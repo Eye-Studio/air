@@ -1,0 +1,174 @@
+(function () {
+  function createRaySceneWGSL() {
+    return `
+fn sampleGroundTexture(normal: vec3f) -> vec3f {
+  let uTex = atan2(normal.z, normal.x) / 6.2831853 + 0.5;
+  let vTex = 0.5 - asin(clamp(normal.y, -1.0, 1.0)) / 3.14159265;
+  var groundColor = pow(textureSampleLevel(groundTexture, groundSampler, vec2f(uTex, vTex), 0.0).rgb, vec3f(1.04));
+  if (u.terrainTile.x > 0.5) {
+    let lon = atan2(normal.z, normal.x) * 180.0 / 3.14159265;
+    let lat = asin(clamp(normal.y, -1.0, 1.0)) * 180.0 / 3.14159265;
+    let inside = step(u.terrainTile.y, lon) * step(lon, u.terrainTile.z) *
+      step(u.terrainTile.w, lat) * step(lat, u.terrainTile.x);
+    if (inside > 0.5) {
+      let tuv = vec2f(
+        (lon - u.terrainTile.y) / max(0.0001, u.terrainTile.z - u.terrainTile.y),
+        (u.terrainTile.x - lat) / max(0.0001, u.terrainTile.x - u.terrainTile.w)
+      );
+      let normalTile = textureSampleLevel(terrainTexture, groundSampler, clamp(tuv, vec2f(0.0), vec2f(1.0)), 0.0).rgb;
+      let tileNormal = normalize(normalTile * 2.0 - 1.0);
+      let hill = clamp(tileNormal.z * 0.55 + tileNormal.y * 0.30 + 0.35, 0.0, 1.0);
+      let reliefCol = mix(vec3f(0.17, 0.20, 0.18), vec3f(0.75, 0.72, 0.61), hill);
+      groundColor = mix(groundColor, reliefCol, 0.72);
+    }
+  }
+  return groundColor;
+}
+
+fn sampleNightTexture(normal: vec3f) -> vec3f {
+  let uTex = atan2(normal.z, normal.x) / 6.2831853 + 0.5;
+  let vTex = 0.5 - asin(clamp(normal.y, -1.0, 1.0)) / 3.14159265;
+  let lights = textureSampleLevel(nightTexture, groundSampler, vec2f(uTex, vTex), 0.0).rgb;
+  return pow(max(lights, vec3f(0.0)), vec3f(1.55));
+}
+
+fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
+  var hit = makeHit();
+  let c = b.centerHalfX.xyz;
+  let ax = normalize(b.axisXHalfY.xyz);
+  let ay = normalize(b.axisYHalfZ.xyz);
+  let az = normalize(b.axisZReflectivity.xyz);
+  let h = vec3f(b.centerHalfX.w, b.axisXHalfY.w, b.axisYHalfZ.w);
+  let p = ro - c;
+  let lo = vec3f(dot(p, ax), dot(p, ay), dot(p, az));
+  let ld = vec3f(dot(rd, ax), dot(rd, ay), dot(rd, az));
+  var tMin = -1.0e20;
+  var tMax = 1.0e20;
+  var nLocal = vec3f(0.0);
+  for (var axis = 0; axis < 3; axis = axis + 1) {
+    let o = select(select(lo.z, lo.y, axis == 1), lo.x, axis == 0);
+    let d = select(select(ld.z, ld.y, axis == 1), ld.x, axis == 0);
+    let he = select(select(h.z, h.y, axis == 1), h.x, axis == 0);
+    if (abs(d) < 1.0e-5) {
+      if (abs(o) > he) {
+        return hit;
+      }
+    } else {
+      var t1 = (-he - o) / d;
+      var t2 = ( he - o) / d;
+      var signN = -1.0;
+      if (t1 > t2) {
+        let tmp = t1;
+        t1 = t2;
+        t2 = tmp;
+        signN = 1.0;
+      }
+      if (t1 > tMin) {
+        tMin = t1;
+        nLocal = select(select(vec3f(0.0, 0.0, signN), vec3f(0.0, signN, 0.0), axis == 1), vec3f(signN, 0.0, 0.0), axis == 0);
+      }
+      tMax = min(tMax, t2);
+      if (tMin > tMax) {
+        return hit;
+      }
+    }
+  }
+  let t = select(tMax, tMin, tMin > 0.001);
+  if (t <= 0.001) {
+    return hit;
+  }
+  hit.t = t;
+  hit.normal = normalize(ax * nLocal.x + ay * nLocal.y + az * nLocal.z);
+  hit.color = b.colorRoughness.xyz;
+  hit.reflectivity = b.axisZReflectivity.w;
+  hit.roughness = b.colorRoughness.w;
+  hit.emission = 0.0;
+  hit.isGravityBody = 0.0;
+  hit.isCharacter = 0.0;
+  hit.uv = vec2f(0.0);
+  return hit;
+}
+
+fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
+  var hit = makeHit();
+
+  for (var i = 0; i < sphereCount(); i = i + 1) {
+    let s = spheres[i];
+    let center = s.centerRadius.xyz;
+    let radius = s.centerRadius.w;
+    let tSphere = intersectSphere(ro, rd, center, radius);
+    if (tSphere > 0.0 && (hit.t < 0.0 || tSphere < hit.t)) {
+      let pos = ro + rd * tSphere;
+      hit.t = tSphere;
+      hit.normal = normalize(pos - center);
+      hit.color = s.colorReflectivity.xyz;
+      hit.reflectivity = s.colorReflectivity.w;
+      hit.roughness = s.roughnessEmission.x;
+      hit.emission = s.roughnessEmission.y;
+      hit.isGravityBody = 0.0;
+      hit.isCharacter = 0.0;
+      hit.uv = vec2f(0.0);
+      if (hit.emission > 0.001) {
+        hit.color = vec3f(1.0, 0.64, 0.32);
+      }
+    }
+  }
+
+  for (var i = 0; i < boxCount(); i = i + 1) {
+    let boxHit = intersectBox(ro, rd, boxes[i]);
+    if (boxHit.t > 0.0 && (hit.t < 0.0 || boxHit.t < hit.t)) {
+      hit = boxHit;
+    }
+  }
+
+  let charHit = traceCharacter(ro, rd);
+  if (charHit.t > 0.0 && (hit.t < 0.0 || charHit.t < hit.t)) {
+    hit = charHit;
+  }
+
+  let tBody = intersectGravityBody(ro, rd);
+  if (tBody > 0.0 && (hit.t < 0.0 || tBody < hit.t)) {
+    let pos = ro + rd * tBody;
+    let bodyN = normalize(pos - uBodyCenter());
+    let scale = 0.22;
+    let lon = atan2(bodyN.z, bodyN.x) * uGravityBodyRadius() * scale;
+    let lat = asin(clamp(bodyN.y, -1.0, 1.0)) * uGravityBodyRadius() * scale;
+    let cx = floor(lon);
+    let cz = floor(lat);
+    var checker = ((cx + cz) - 2.0 * floor((cx + cz) / 2.0));
+    if (checker < 0.0) { checker = checker + 2.0; }
+    checker = step(1.0, checker);
+    let darkAlbedo = 0.12;
+    let lightAlbedo = 0.86;
+    let mean = 0.5 * (darkAlbedo + lightAlbedo);
+    let sign = checker * 2.0 - 1.0;
+    let dist = length(pos - ro);
+    let fade = clamp((dist - 7.0) / (120.0 - 7.0), 0.0, 1.0);
+    let distContrast = mix(1.0, 0.45, fade);
+    let fovFootprint = tBody * scale * tan(radians(uFov()) * 0.5) * 2.0 / max(uResolution().y, 1.0);
+    let mipContrast = 1.0 - smoothstep(0.25, 0.95, fovFootprint);
+    let contrast = distContrast * mix(1.0, mipContrast, u.renderParams.x);
+    let amp = 0.5 * (lightAlbedo - darkAlbedo) * contrast;
+    let filtered = mean + sign * amp;
+    let groundTex = sampleGroundTexture(bodyN);
+    hit.t = tBody;
+    hit.normal = bodyN;
+    hit.color = groundTex * 0.68;
+    if (length(groundTex) < 0.001) {
+      hit.color = vec3f(filtered);
+    }
+    hit.reflectivity = 0.0;
+    hit.roughness = 0.82;
+    hit.emission = 0.0;
+    hit.isGravityBody = 1.0;
+    hit.isCharacter = 0.0;
+    hit.uv = vec2f(0.0);
+  }
+  return hit;
+}
+`;
+  }
+
+  window.EngineShaderChunks = window.EngineShaderChunks || {};
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRaySceneWGSL });
+})();

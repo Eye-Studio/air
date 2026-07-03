@@ -1,0 +1,217 @@
+(function () {
+  const { limitBitmapForTexture, viewCameraBasis } = window.EngineRHIUtils;
+  const { createWebGPUSceneTextures } = window.EngineWebGPUTextures;
+  const { createWebGPUSceneBuffers } = window.EngineWebGPUSceneBuffers;
+  const { createWebGPURenderPipeline, createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
+  const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
+  const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
+
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, groundTextureURL, nightTextureURL }) {
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error('WebGPU adapter not found');
+    const device = await adapter.requestDevice();
+    const context = canvas.getContext('webgpu');
+    if (!context) throw new Error('WebGPU context not found');
+
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    const sceneFormat = 'rgba8unorm';
+    context.configure({ device, format, alphaMode: 'opaque' });
+
+    device.addEventListener('uncapturederror', (event) => {
+      console.error('WebGPU uncaptured error:', event.error);
+    });
+
+    const uniformBufferSize = 23 * 16;
+    const uniformData = new Float32Array(uniformBufferSize / 4);
+    const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
+      size: uniformBufferSize,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    }));
+    const postUniformData = new Float32Array(16);
+    const postUniformBuffer = device.createBuffer({
+      size: 64,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    });
+    const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes });
+    const sceneTextures = await createWebGPUSceneTextures(device, {
+      groundTextureURL,
+      nightTextureURL,
+      characterTextureURLs: {
+        color: 'assets/character/textures/spacesuit_3d_model_metallic.PNG',
+        normal: 'assets/character/textures/Normal.png',
+        metallic: 'assets/character/textures/Color.png',
+        roughness: 'assets/character/textures/spacesuit_3d_model_roughness.PNG',
+      },
+      limitBitmapForTexture,
+    });
+
+    const renderPipeline = await createWebGPURenderPipeline(device, {
+      maxSpheres,
+      sceneFormat,
+      sceneBuffers,
+      sceneTextures,
+    });
+    const pipeline = renderPipeline.pipeline;
+    const bindGroups = uniformBuffers.map(renderPipeline.createSceneBindGroup);
+    const postPipelines = await createWebGPUPostPipelines(device, {
+      sceneFormat,
+      canvasFormat: format,
+    });
+    const {
+      postBindGroupLayout,
+      postPipeline,
+      blitBindGroupLayout,
+      blitPipeline,
+      blitSampler,
+    } = postPipelines;
+
+    const targets = createWebGPUFrameTargets({
+      device,
+      context,
+      canvas,
+      sceneFormat,
+      postBindGroupLayout,
+      blitBindGroupLayout,
+      blitSampler,
+      postUniformBuffer,
+    });
+
+    const characterPass = window.EngineCharacterPass
+      ? await window.EngineCharacterPass.createWebGPUPass(device, format)
+      : null;
+
+    let frame = null;
+    let encoder = null;
+
+
+    return {
+      backend: 'webgpu',
+      dispose() {
+        for (const buffer of uniformBuffers) buffer.destroy();
+        postUniformBuffer.destroy();
+        sceneBuffers.dispose();
+        sceneTextures.dispose();
+        targets.dispose();
+        device.destroy();
+      },
+      resize(canvasWidth, canvasHeight, renderWidth, renderHeight) {
+        context.configure({ device, format, alphaMode: 'opaque' });
+        targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
+      },
+      updateTerrainTile(sample) {
+        sceneTextures.updateTerrainTile(sample);
+      },
+      setScene(scene) {
+        if (frame) frame.characterShadow = scene.characterShadow || null;
+        sceneBuffers.setScene(frame, scene);
+      },
+      beginFrame(nextFrame) {
+        frame = nextFrame;
+        frame.sphereCount = 0;
+        frame.boxCount = 0;
+        encoder = device.createCommandEncoder();
+        targets.beginFrame(frame);
+      },
+      drawView(view) {
+        const viewSlot = targets.nextViewSlot(uniformBuffers.length);
+        writeWebGPUUniforms({
+          device,
+          viewCameraBasis,
+          uniformData,
+          frame,
+          view,
+          buffer: uniformBuffers[viewSlot],
+          terrainTileUniform: sceneTextures.terrainTileUniform,
+        });
+        const shouldClear = targets.state.firstPass;
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [
+            {
+              view: targets.state.sceneTextureView,
+              loadOp: shouldClear ? 'clear' : 'load',
+              storeOp: 'store',
+              clearValue: { r: 0, g: 0, b: 0, a: 1 },
+            },
+            {
+              view: targets.state.focusTextureView,
+              loadOp: shouldClear ? 'clear' : 'load',
+              storeOp: 'store',
+              clearValue: { r: 0, g: 0, b: 0, a: 1 },
+            },
+          ],
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroups[viewSlot]);
+        pass.setViewport(view.x, view.y, view.width, view.height, 0, 1);
+        pass.setScissorRect(view.x, view.y, view.width, view.height);
+        pass.draw(6, 1, 0, 0);
+        pass.end();
+        targets.markViewDrawn();
+      },
+      uploadCharacterMesh(mesh) {
+        if (characterPass) return characterPass.uploadMesh(mesh);
+        return Promise.resolve();
+      },
+      drawCharacter(drawState, viewport, lighting) {
+        if (!frame || !characterPass || frame.characterInRayScene) return;
+        if (!drawState || !lighting) return;
+        frame.characterDraw = { state: drawState, viewport, lighting };
+      },
+      endFrame() {
+        postUniformData[0] = targets.state.targetWidth;
+        postUniformData[1] = targets.state.targetHeight;
+        postUniformData[2] = frame.computePostMode;
+        postUniformData[3] = frame.computeSharpness;
+        postUniformData[4] = frame.frameGenerationMode || 0;
+        postUniformData[5] = frame.skipSceneRender ? 1 : 0;
+        postUniformData[6] = frame.frameGenerationMotionX || 0;
+        postUniformData[7] = frame.frameGenerationMotionY || 0;
+        postUniformData[8] = frame.frameAlpha;
+        postUniformData[9] = frame.resetMotionBlur ? 1 : 0;
+        postUniformData[10] = frame.dofMode || 0;
+        postUniformData[11] = frame.frameGenerationRadialMotion || 0;
+        postUniformData[12] = frame.motionBlurAmount || 0;
+        postUniformData[13] = frame.pathDenoise || 0;
+        device.queue.writeBuffer(postUniformBuffer, 0, postUniformData);
+
+        const computePass = encoder.beginComputePass();
+        computePass.setPipeline(postPipeline);
+        computePass.setBindGroup(0, targets.state.postBindGroup);
+        computePass.dispatchWorkgroups(Math.ceil(targets.state.targetWidth / 8), Math.ceil(targets.state.targetHeight / 8));
+        computePass.end();
+
+        const blitPass = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: targets.state.canvasTextureView,
+            loadOp: 'clear',
+            storeOp: 'store',
+            clearValue: { r: 0, g: 0, b: 0, a: 1 },
+          }],
+        });
+        blitPass.setPipeline(blitPipeline);
+        blitPass.setBindGroup(0, targets.state.blitBindGroup);
+        blitPass.draw(6, 1, 0, 0);
+        blitPass.end();
+
+        if (frame.characterDraw && characterPass && !frame.characterInRayScene) {
+          if (characterPass.setSceneReflectionView) {
+            characterPass.setSceneReflectionView(targets.state.postTextureView);
+          }
+          characterPass.draw(
+            encoder,
+            targets.state.canvasTextureView,
+            frame.characterDraw.state,
+            frame.characterDraw.viewport,
+            frame.characterDraw.lighting,
+          );
+        }
+
+        targets.copyPostToHistory(encoder);
+
+        device.queue.submit([encoder.finish()]);
+      },
+    };
+  }
+
+  window.EngineWebGPURHI = { createWebGPURHI };
+})();

@@ -1,0 +1,136 @@
+(function () {
+  function createRayHeaderWGSL(maxSpheres) {
+    return `
+const BODY_ATMOSPHERE_THICKNESS = 100000.0;
+const BODY_ATMOSPHERE_SCALE_HEIGHT = 8500.0;
+const CLOUD_LAYER_BOTTOM = 1800.0;
+const CLOUD_LAYER_TOP = 12000.0;
+const SURFACE_RAY_BIAS = 2.0;
+
+struct FrameUniforms {
+  resolutionEyeTime: vec4f,
+  camPosFov: vec4f,
+  camAnglesApertureFocus: vec4f,
+  flags0: vec4f,
+  flags1: vec4f,
+  flags2: vec4f,
+  params0: vec4f,
+  lightColor: vec4f,
+  playerLightPosIntensity: vec4f,
+  playerLightColor: vec4f,
+  sunDirIntensity: vec4f,
+  atmosphereParams: vec4f,
+  atmosphereColor: vec4f,
+  renderParams: vec4f,
+  bodyCenterRadius: vec4f,
+  renderOriginPad: vec4f,
+  cloudLayer: vec4f,
+  terrainTile: vec4f,
+  cameraForward: vec4f,
+  cameraRight: vec4f,
+  cameraUp: vec4f,
+  characterShadow: vec4f,
+  characterParams: vec4f,
+};
+
+struct Sphere {
+  centerRadius: vec4f,
+  colorReflectivity: vec4f,
+  roughnessEmission: vec4f,
+};
+
+struct BoxPrim {
+  centerHalfX: vec4f,
+  axisXHalfY: vec4f,
+  axisYHalfZ: vec4f,
+  axisZReflectivity: vec4f,
+  colorRoughness: vec4f,
+};
+
+struct Hit {
+  t: f32,
+  normal: vec3f,
+  color: vec3f,
+  reflectivity: f32,
+  roughness: f32,
+  emission: f32,
+  isGravityBody: f32,
+  isCharacter: f32,
+  uv: vec2f,
+};
+
+struct FragmentOutput {
+  @location(0) color: vec4f,
+  @location(1) focus: vec4f,
+};
+
+@group(0) @binding(0) var<uniform> u: FrameUniforms;
+@group(0) @binding(1) var<storage, read> spheres: array<Sphere, ${maxSpheres}>;
+@group(0) @binding(2) var groundSampler: sampler;
+@group(0) @binding(3) var groundTexture: texture_2d<f32>;
+@group(0) @binding(4) var nightTexture: texture_2d<f32>;
+@group(0) @binding(5) var terrainTexture: texture_2d<f32>;
+@group(0) @binding(6) var<storage, read> boxes: array<BoxPrim>;
+@group(0) @binding(7) var<storage, read> characterTris: array<f32>;
+@group(0) @binding(8) var characterColorMap: texture_2d<f32>;
+@group(0) @binding(9) var characterNormalMap: texture_2d<f32>;
+@group(0) @binding(10) var characterMetallicMap: texture_2d<f32>;
+@group(0) @binding(11) var characterRoughnessMap: texture_2d<f32>;
+
+fn characterTriCount() -> i32 { return i32(u.characterParams.x + 0.5); }
+
+@vertex
+fn vsMain(@builtin(vertex_index) vertexIndex: u32) -> @builtin(position) vec4f {
+  var pos = array<vec2f, 6>(
+    vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0),
+    vec2f(-1.0, 1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0)
+  );
+  return vec4f(pos[vertexIndex], 0.0, 1.0);
+}
+
+fn sphereCount() -> i32 { return i32(u.params0.w + 0.5); }
+fn boxCount() -> i32 { return i32(u.lightColor.w + 0.5); }
+fn uResolution() -> vec2f { return u.resolutionEyeTime.xy; }
+fn uEyeOffsetX() -> f32 { return u.resolutionEyeTime.z; }
+fn uTime() -> f32 { return u.resolutionEyeTime.w; }
+fn uCamPos() -> vec3f { return u.camPosFov.xyz; }
+fn uBodyCenter() -> vec3f { return u.bodyCenterRadius.xyz; }
+fn uCameraHeight() -> f32 { return u.bodyCenterRadius.w; }
+fn uGravityBodyRadius() -> f32 { return max(u.characterParams.y, 1.0); }
+fn uRenderOrigin() -> vec3f { return u.renderOriginPad.xyz; }
+fn uRenderSolverMode() -> f32 { return u.renderOriginPad.w; }
+fn uPlayerLensIntensity() -> f32 { return u.cameraForward.w; }
+fn uFov() -> f32 { return u.camPosFov.w; }
+fn uCamYaw() -> f32 { return u.camAnglesApertureFocus.x; }
+fn uCamPitch() -> f32 { return u.camAnglesApertureFocus.y; }
+fn uAperture() -> f32 { return u.camAnglesApertureFocus.z; }
+fn uFocusDist() -> f32 { return u.camAnglesApertureFocus.w; }
+fn uCamRoll() -> f32 { return u.renderParams.y; }
+fn uGlowStrength() -> f32 { return u.params0.z; }
+fn uEnableLensGhosts() -> f32 { return u.renderParams.z; }
+fn uEnableLensStreak() -> f32 { return u.renderParams.w; }
+fn uSkyRotation() -> f32 { return u.playerLightColor.w; }
+fn uCamForward() -> vec3f { return normalize(u.cameraForward.xyz); }
+fn uCamRight() -> vec3f { return normalize(u.cameraRight.xyz); }
+fn uCamUp() -> vec3f { return normalize(u.cameraUp.xyz); }
+fn uDofNoiseResample() -> f32 { return u.cameraRight.w; }
+
+fn dofNoiseSeed(uv: vec2f, salt: vec2f) -> vec2f {
+  let pixelSeed = uv * uResolution().y;
+  let frameIndex = floor(uTime() * 60.0);
+  let animated = vec2f(
+    hash(vec2f(frameIndex, 13.37)),
+    hash(vec2f(frameIndex, 91.71))
+  ) * uDofNoiseResample();
+  return pixelSeed + salt + animated * vec2f(97.13, 53.71);
+}
+
+fn makeHit() -> Hit {
+  return Hit(-1.0, vec3f(0.0), vec3f(0.0), 0.0, 0.0, 0.0, 0.0, 0.0, vec2f(0.0));
+}
+`;
+  }
+
+  window.EngineShaderChunks = window.EngineShaderChunks || {};
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayHeaderWGSL });
+})();

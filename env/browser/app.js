@@ -1,0 +1,1963 @@
+/**
+ * Browser environment app (Layer 1).
+ * Wires input/settings/RHI presentation to Game + Physics + Render + Audio engines.
+ */
+const {
+  constants: WORLD_CONSTANTS,
+  intersectSphereJS,
+  intersectPlaneJS,
+  dot3,
+  normalize3,
+  projectOnTangent,
+  cross3,
+  clamp01,
+  smoothstepJS,
+  inverseSmoothstepJS,
+  expApproach,
+  cameraFocalMmFromFov,
+  formatSpeed,
+  formatDistance,
+  heightAboveSurface,
+} = window.EngineWorld;
+const {
+  MAX_SPHERES,
+  MAX_BOXES,
+  PLAYER_INDEX,
+  USE_WASM_BODY_PHYSICS,
+} = WORLD_CONSTANTS;
+
+const worldConfig = window.EngineBodies.createDefaultWorld();
+const gravityBody = worldConfig.primaryContext;
+const getBodyUp = (pos) => gravityBody.getUp(pos);
+
+let canvas = document.getElementById('glcanvas');
+if (!canvas) throw new Error('Canvas #glcanvas not found');
+let rhi = null;
+let rhiBackendMode = localStorage.getItem('rhiBackendMode') || 'auto';
+let isSwitchingRHI = false;
+let rhiGeneration = 0;
+let lastRhiTerrainTileKey = '';
+let renderWidth = 1;
+let renderHeight = 1;
+const groundTextureURL = gravityBody.textures?.day || 'assets/earth_bmng_august_16384.jpg';
+const nightTextureURL = gravityBody.textures?.night || 'assets/earth_black_marble_8192.jpg';
+const SUN_ANGULAR_RADIUS = worldConfig.sun.angularRadius;
+
+const audioLayer = window.EngineAudio.createAudioLayer({ collisionUrl: 'dzin.mp3' });
+
+const settingsUI = window.EngineSettingsUI.createSettingsUI({ rhiBackendMode });
+const { elements: ui, webgpuOnlyControls } = settingsUI;
+const graphicsCompare = window.EngineGraphicsCompare.createGraphicsCompare({
+  onChange() {
+    forceResetAccumulation = true;
+    lastRayCamState = null;
+  },
+});
+graphicsCompare.bind();
+const {
+  cameraModeToggle,
+  cameraHud,
+  fpsHud,
+  clockHud,
+  rhiBackendSelect,
+  rhiBackendStatus,
+  physicsBackendSelect,
+  physicsBackendStatus,
+  computePostSelect,
+  computeSharpnessSlider,
+  webgpuUpscalerCheckbox,
+  proceduralMipFilteringCheckbox,
+  webgpuFrameGenCheckbox,
+  webgpuFrameGenModeSelect,
+  webgpuRenderFpsSelect,
+  fovMinusBtn,
+  fovPlusBtn,
+  fovSlider,
+  apertureSlider,
+  gravitySlider,
+  floorBounceSlider,
+  objBounceSlider,
+  reflectionMaxDistSlider,
+  enableSunCheckbox,
+  sunElevationSlider,
+  sunAzimuthSlider,
+  sunIntensitySlider,
+  enableAtmosphereCheckbox,
+  atmosphereDensitySlider,
+  atmosphereThicknessSlider,
+  atmosphereRSlider,
+  atmosphereGSlider,
+  atmosphereBSlider,
+  enableCloudLayerCheckbox,
+  cloudLayerBottomSlider,
+  cloudLayerTopSlider,
+  cloudLayerDensitySlider,
+  enableGoogleTerrainProviderCheckbox,
+  googleMapsApiKeyInput,
+  googleMapZoomSlider,
+  terrainProviderStatus,
+  terrainProviderPreview,
+  renderSolverSelect,
+  lightIntensitySlider,
+  lightRSlider,
+  lightGSlider,
+  lightBSlider,
+  pixelScaleSlider,
+  motionBlurSlider,
+  glowStrengthSlider,
+  lensGhostsCheckbox,
+  lensStreakCheckbox,
+  manualFocusDistSlider,
+  crosshairCheckbox,
+  enableShadowsCheckbox,
+  shadowMethodSelect,
+  enableReflectionsCheckbox,
+  enableSmartReflectionsCheckbox,
+  reflectionBlurMethodSelect,
+  enableReflectionShadowsCheckbox,
+  dofModeSelect,
+  dofNoiseResampleCheckbox,
+  ambientMethodSelect,
+  autoISOCheckbox,
+  enableAACheckbox,
+  autoFocusCheckbox,
+  thirdPersonCheckbox,
+  handheldCheckbox,
+  stereoCheckbox,
+  stereoSepSlider,
+  characterAnimWrap,
+  characterAnimSelect,
+} = ui;
+
+let cameraMode = 'ball';
+function updateCameraModeToggle() {
+  cameraModeToggle.textContent = cameraMode === 'free' ? 'Free view' : 'Шар';
+  cameraModeToggle.classList.toggle('active', cameraMode === 'free');
+}
+cameraModeToggle.addEventListener('click', () => {
+  if (cameraMode === 'ball') {
+    cameraMode = 'free';
+    freeCamPos.x = viewCamPos.x;
+    freeCamPos.y = viewCamPos.y;
+    freeCamPos.z = viewCamPos.z;
+    setFreeCameraBasisFromAngles(camYaw, camPitch, 0);
+    freeCamVel.x = 0;
+    freeCamVel.y = 0;
+    freeCamVel.z = 0;
+    pitchVel = 0;
+    rollVel = 0;
+  } else {
+    cameraMode = 'ball';
+    freeCamVel.x = 0;
+    freeCamVel.y = 0;
+    freeCamVel.z = 0;
+  }
+  lastRayCamState = null;
+  updateCameraModeToggle();
+});
+updateCameraModeToggle();
+
+let fovMinusHold = false;
+let fovPlusHold = false;
+function bindHold(btn, setter) {
+  btn.addEventListener('mousedown', () => setter(true));
+  btn.addEventListener('mouseup', () => setter(false));
+  btn.addEventListener('mouseleave', () => setter(false));
+  btn.addEventListener('touchstart', (e) => { e.preventDefault(); setter(true); }, { passive: false });
+  btn.addEventListener('touchend', () => setter(false));
+  btn.addEventListener('touchcancel', () => setter(false));
+}
+bindHold(fovMinusBtn, (v) => { fovMinusHold = v; });
+bindHold(fovPlusBtn, (v) => { fovPlusHold = v; });
+window.addEventListener('mouseup', () => { fovMinusHold = false; fovPlusHold = false; });
+window.addEventListener('touchend', () => { fovMinusHold = false; fovPlusHold = false; });
+
+let computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
+let computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
+let renderSolverMode = renderSolverSelect.value === 'path' ? 1 : 0;
+let physicsBackendMode = localStorage.getItem('physicsBackendMode') || 'jolt';
+physicsBackendSelect.value = ['js', 'wasm', 'jolt'].includes(physicsBackendMode) ? physicsBackendMode : 'jolt';
+physicsBackendMode = physicsBackendSelect.value;
+let webgpuUpscaler = webgpuUpscalerCheckbox.checked;
+let proceduralMipFiltering = proceduralMipFilteringCheckbox.checked;
+let webgpuFrameGen = webgpuFrameGenCheckbox.checked;
+let webgpuFrameGenMode = webgpuFrameGenModeSelect.value === 'reproject' ? 2 : 1;
+let webgpuRenderFps = parseFloat(webgpuRenderFpsSelect.value);
+const targetFpsSelect = ui.targetFpsSelect;
+let targetFps = targetFpsSelect ? parseFloat(targetFpsSelect.value) : 60;
+if (Number.isFinite(Number(localStorage.getItem('targetFps')))) {
+  targetFps = parseFloat(localStorage.getItem('targetFps'));
+}
+if (targetFpsSelect) {
+  targetFpsSelect.value = String(targetFps);
+  targetFps = parseFloat(targetFpsSelect.value);
+}
+
+let fov = parseFloat(fovSlider.value);
+let speedFovOffset = 0;
+let aperture = (parseFloat(apertureSlider.value) / 100) * 0.4;
+let gravityK = parseFloat(gravitySlider.value) / 100;      // 0..2
+let floorBounceGlobal = parseFloat(floorBounceSlider.value) / 100; // 0..1
+let objBounceGlobal = parseFloat(objBounceSlider.value) / 100;     // 0..1
+let reflectionMaxDist = parseFloat(reflectionMaxDistSlider.value);
+let enableSun = enableSunCheckbox.checked;
+let sunElevation = parseFloat(sunElevationSlider.value);
+let sunAzimuth = parseFloat(sunAzimuthSlider.value);
+let sunIntensity = parseFloat(sunIntensitySlider.value);
+let enableAtmosphere = enableAtmosphereCheckbox.checked;
+let atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
+let atmosphereThickness = parseFloat(atmosphereThicknessSlider.value) / 100;
+let atmosphereColor = {
+  r: parseFloat(atmosphereRSlider.value) / 100,
+  g: parseFloat(atmosphereGSlider.value) / 100,
+  b: parseFloat(atmosphereBSlider.value) / 100,
+};
+googleMapsApiKeyInput.value = localStorage.getItem('googleMapsApiKey') || '';
+enableGoogleTerrainProviderCheckbox.checked = false;
+enableCloudLayerCheckbox.checked = false;
+const environmentLayers = window.EngineBodies.createEnvironmentLayers({
+  body: worldConfig.primary,
+  atmosphere: {
+    enabled: () => enableAtmosphere,
+    density: () => atmosphereDensity,
+    thickness: () => atmosphereThickness,
+    color: () => atmosphereColor,
+  },
+  cloudLayer: {
+    enabled: enableCloudLayerCheckbox.checked,
+    bottom: parseFloat(cloudLayerBottomSlider.value),
+    top: parseFloat(cloudLayerTopSlider.value),
+    density: parseFloat(cloudLayerDensitySlider.value) / 100,
+  },
+  terrainProvider: {
+    enabled: enableGoogleTerrainProviderCheckbox.checked,
+    apiKey: googleMapsApiKeyInput.value.trim(),
+    zoom: parseInt(googleMapZoomSlider.value, 10),
+  },
+});
+const cloudLayer = environmentLayers.find((layer) => layer.type === 'cloudLayer');
+const terrainProviderLayer = environmentLayers.find((layer) => layer.type === 'terrainProvider');
+terrainProviderLayer.enabled = false;
+terrainProviderLayer.status = 'off';
+const googleTerrainProvider = new window.EngineProviders.NextzenTerrainProviderLayer(terrainProviderLayer);
+let lightIntensity = parseFloat(lightIntensitySlider.value);
+let lightColor = {
+  r: parseFloat(lightRSlider.value) / 100,
+  g: parseFloat(lightGSlider.value) / 100,
+  b: parseFloat(lightBSlider.value) / 100,
+};
+let pixelScale = Math.round(parseFloat(pixelScaleSlider.value));
+let motionBlur = parseFloat(motionBlurSlider.value) / 100;
+let glowStrength = parseFloat(glowStrengthSlider.value) / 100;
+let lensGhosts = lensGhostsCheckbox.checked;
+let lensStreak = lensStreakCheckbox.checked;
+let manualFocusDist = parseFloat(manualFocusDistSlider.value);
+
+let showCrosshair = crosshairCheckbox.checked;
+let enableHandheld = handheldCheckbox.checked;
+let enableShadows = enableShadowsCheckbox.checked;
+function shadowMethodValue(value) {
+  if (value === 'hard') return 0;
+  if (value === 'poisson') return 2;
+  return 3;
+}
+let shadowMethod = shadowMethodValue(shadowMethodSelect.value);
+let enableReflections = enableReflectionsCheckbox.checked;
+let enableSmartReflections = enableSmartReflectionsCheckbox.checked;
+let reflectionBlurMethod = reflectionBlurMethodSelect.value === 'noise' ? 1 : (reflectionBlurMethodSelect.value === 'poisson' ? 2 : 0);
+let enableReflectionShadows = enableReflectionShadowsCheckbox.checked;
+let ambientMethod = ambientMethodSelect.value === 'flat' ? 1 : (ambientMethodSelect.value === 'hemi' ? 2 : 0);
+let autoISO = autoISOCheckbox.checked;
+let enableAA = enableAACheckbox.checked;
+let autoFocus = autoFocusCheckbox.checked;
+function dofModeValue(value) {
+  if (value === 'multiply') return 1;
+  if (value === 'noise') return 2;
+  if (value === 'smoothGpu') return 3;
+  return 0;
+}
+let dofMode = dofModeValue(dofModeSelect.value);
+let dofNoiseResample = dofNoiseResampleCheckbox.checked;
+let thirdPerson = thirdPersonCheckbox.checked;
+
+let enableStereo = stereoCheckbox.checked;
+let stereoSeparation = parseFloat(stereoSepSlider.value) / 100;
+manualFocusDistSlider.disabled = autoFocus;
+
+fovSlider.addEventListener('input', () => {
+  fov = parseFloat(fovSlider.value);
+});
+apertureSlider.addEventListener('input', () => {
+  aperture = (parseFloat(apertureSlider.value) / 100) * 0.4;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+gravitySlider.addEventListener('input', () => {
+  gravityK = parseFloat(gravitySlider.value) / 100;
+});
+floorBounceSlider.addEventListener('input', () => {
+  floorBounceGlobal = parseFloat(floorBounceSlider.value) / 100;
+});
+objBounceSlider.addEventListener('input', () => {
+  objBounceGlobal = parseFloat(objBounceSlider.value) / 100;
+});
+reflectionMaxDistSlider.addEventListener('input', () => {
+  reflectionMaxDist = parseFloat(reflectionMaxDistSlider.value);
+});
+enableSunCheckbox.addEventListener('change', () => {
+  enableSun = enableSunCheckbox.checked;
+});
+sunElevationSlider.addEventListener('input', () => {
+  sunElevation = parseFloat(sunElevationSlider.value);
+});
+sunAzimuthSlider.addEventListener('input', () => {
+  sunAzimuth = parseFloat(sunAzimuthSlider.value);
+});
+sunIntensitySlider.addEventListener('input', () => {
+  sunIntensity = parseFloat(sunIntensitySlider.value);
+});
+enableAtmosphereCheckbox.addEventListener('change', () => {
+  enableAtmosphere = enableAtmosphereCheckbox.checked;
+});
+atmosphereDensitySlider.addEventListener('input', () => {
+  atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
+});
+atmosphereThicknessSlider.addEventListener('input', () => {
+  atmosphereThickness = parseFloat(atmosphereThicknessSlider.value) / 100;
+});
+atmosphereRSlider.addEventListener('input', () => {
+  atmosphereColor.r = parseFloat(atmosphereRSlider.value) / 100;
+});
+atmosphereGSlider.addEventListener('input', () => {
+  atmosphereColor.g = parseFloat(atmosphereGSlider.value) / 100;
+});
+atmosphereBSlider.addEventListener('input', () => {
+  atmosphereColor.b = parseFloat(atmosphereBSlider.value) / 100;
+});
+enableCloudLayerCheckbox.addEventListener('change', () => {
+  cloudLayer.enabled = enableCloudLayerCheckbox.checked;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+cloudLayerBottomSlider.addEventListener('input', () => {
+  cloudLayer.bottom = parseFloat(cloudLayerBottomSlider.value);
+  if (cloudLayer.top <= cloudLayer.bottom + 250) {
+    cloudLayer.top = cloudLayer.bottom + 250;
+    cloudLayerTopSlider.value = String(cloudLayer.top);
+  }
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+cloudLayerTopSlider.addEventListener('input', () => {
+  cloudLayer.top = Math.max(parseFloat(cloudLayerTopSlider.value), cloudLayer.bottom + 250);
+  cloudLayerTopSlider.value = String(cloudLayer.top);
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+cloudLayerDensitySlider.addEventListener('input', () => {
+  cloudLayer.density = parseFloat(cloudLayerDensitySlider.value) / 100;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+enableGoogleTerrainProviderCheckbox.addEventListener('change', () => {
+  terrainProviderLayer.enabled = enableGoogleTerrainProviderCheckbox.checked;
+  terrainProviderLayer.status = terrainProviderLayer.enabled ? 'Nextzen ready' : 'off';
+  if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
+  if (!terrainProviderLayer.enabled && terrainProviderPreview) {
+    terrainProviderPreview.classList.add('hidden');
+    terrainProviderPreview.removeAttribute('src');
+  }
+  if (!terrainProviderLayer.enabled && rhi?.updateTerrainTile) {
+    rhi.updateTerrainTile(null);
+    lastRhiTerrainTileKey = '';
+    forceResetAccumulation = true;
+  }
+});
+googleMapsApiKeyInput.addEventListener('input', () => {
+  terrainProviderLayer.apiKey = googleMapsApiKeyInput.value.trim();
+  localStorage.setItem('googleMapsApiKey', terrainProviderLayer.apiKey);
+  googleTerrainProvider.resetSession();
+  if (terrainProviderPreview) {
+    terrainProviderPreview.classList.add('hidden');
+    terrainProviderPreview.removeAttribute('src');
+  }
+});
+googleMapZoomSlider.addEventListener('input', () => {
+  terrainProviderLayer.zoom = parseInt(googleMapZoomSlider.value, 10);
+});
+lightIntensitySlider.addEventListener('input', () => {
+  lightIntensity = parseFloat(lightIntensitySlider.value);
+});
+lightRSlider.addEventListener('input', () => {
+  lightColor.r = parseFloat(lightRSlider.value) / 100;
+});
+lightGSlider.addEventListener('input', () => {
+  lightColor.g = parseFloat(lightGSlider.value) / 100;
+});
+lightBSlider.addEventListener('input', () => {
+  lightColor.b = parseFloat(lightBSlider.value) / 100;
+});
+pixelScaleSlider.addEventListener('input', () => {
+  pixelScale = Math.max(1, Math.min(4, Math.round(parseFloat(pixelScaleSlider.value))));
+  pixelScaleSlider.value = String(pixelScale);
+  resize();
+});
+motionBlurSlider.addEventListener('input', () => {
+  motionBlur = parseFloat(motionBlurSlider.value) / 100;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+glowStrengthSlider.addEventListener('input', () => {
+  glowStrength = parseFloat(glowStrengthSlider.value) / 100;
+});
+lensGhostsCheckbox.addEventListener('change', () => {
+  lensGhosts = lensGhostsCheckbox.checked;
+});
+lensStreakCheckbox.addEventListener('change', () => {
+  lensStreak = lensStreakCheckbox.checked;
+});
+manualFocusDistSlider.addEventListener('input', () => {
+  manualFocusDist = parseFloat(manualFocusDistSlider.value);
+});
+crosshairCheckbox.addEventListener('change', () => {
+  showCrosshair = crosshairCheckbox.checked;
+});
+enableShadowsCheckbox.addEventListener('change', () => {
+  enableShadows = enableShadowsCheckbox.checked;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+shadowMethodSelect.addEventListener('change', () => {
+  shadowMethod = shadowMethodValue(shadowMethodSelect.value);
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+enableReflectionsCheckbox.addEventListener('change', () => {
+  enableReflections = enableReflectionsCheckbox.checked;
+});
+enableSmartReflectionsCheckbox.addEventListener('change', () => {
+  enableSmartReflections = enableSmartReflectionsCheckbox.checked;
+});
+reflectionBlurMethodSelect.addEventListener('change', () => {
+  reflectionBlurMethod = reflectionBlurMethodSelect.value === 'noise' ? 1 : (reflectionBlurMethodSelect.value === 'poisson' ? 2 : 0);
+});
+enableReflectionShadowsCheckbox.addEventListener('change', () => {
+  enableReflectionShadows = enableReflectionShadowsCheckbox.checked;
+});
+dofModeSelect.addEventListener('change', () => {
+  dofMode = dofModeValue(dofModeSelect.value);
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+dofNoiseResampleCheckbox.addEventListener('change', () => {
+  dofNoiseResample = dofNoiseResampleCheckbox.checked;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+});
+ambientMethodSelect.addEventListener('change', () => {
+  ambientMethod = ambientMethodSelect.value === 'flat' ? 1 : (ambientMethodSelect.value === 'hemi' ? 2 : 0);
+});
+autoISOCheckbox.addEventListener('change', () => {
+  autoISO = autoISOCheckbox.checked;
+});
+enableAACheckbox.addEventListener('change', () => {
+  enableAA = enableAACheckbox.checked;
+});
+autoFocusCheckbox.addEventListener('change', () => {
+  autoFocus = autoFocusCheckbox.checked;
+  manualFocusDistSlider.disabled = autoFocus;
+});
+thirdPersonCheckbox.addEventListener('change', () => {
+  thirdPerson = thirdPersonCheckbox.checked;
+  characterAnimUI?.syncVisibility?.();
+});
+handheldCheckbox.addEventListener('change', () => {
+  enableHandheld = handheldCheckbox.checked;
+});
+
+// НОВОЕ: 3D UI
+stereoCheckbox.addEventListener('change', () => {
+  enableStereo = stereoCheckbox.checked;
+  forceResetAccumulation = true;
+});
+stereoSepSlider.addEventListener('input', () => {
+  stereoSeparation = parseFloat(stereoSepSlider.value) / 100;
+  forceResetAccumulation = true;
+});
+physicsBackendSelect.addEventListener('change', () => {
+  physicsBackendMode = physicsBackendSelect.value;
+  localStorage.setItem('physicsBackendMode', physicsBackendMode);
+  physicsEngine.setBackendMode(physicsBackendMode);
+  physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
+  updatePhysicsBackendStatus();
+});
+renderSolverSelect.addEventListener('change', () => {
+  renderSolverMode = renderSolverSelect.value === 'path' ? 1 : 0;
+  forceResetAccumulation = true;
+  lastRayFrameTimeMs = 0;
+  lastRayCamState = null;
+});
+computePostSelect.addEventListener('change', () => {
+  computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
+});
+computeSharpnessSlider.addEventListener('input', () => {
+  computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
+});
+webgpuUpscalerCheckbox.addEventListener('change', () => {
+  webgpuUpscaler = webgpuUpscalerCheckbox.checked;
+  resize();
+});
+proceduralMipFilteringCheckbox.addEventListener('change', () => {
+  proceduralMipFiltering = proceduralMipFilteringCheckbox.checked;
+});
+webgpuFrameGenCheckbox.addEventListener('change', () => {
+  webgpuFrameGen = webgpuFrameGenCheckbox.checked;
+  lastRayFrameTimeMs = 0;
+  lastRayCamState = null;
+});
+webgpuFrameGenModeSelect.addEventListener('change', () => {
+  webgpuFrameGenMode = webgpuFrameGenModeSelect.value === 'reproject' ? 2 : 1;
+  lastRayCamState = null;
+});
+webgpuRenderFpsSelect.addEventListener('change', () => {
+  webgpuRenderFps = parseFloat(webgpuRenderFpsSelect.value);
+  lastRayFrameTimeMs = 0;
+  lastRayCamState = null;
+});
+if (targetFpsSelect) {
+  targetFpsSelect.addEventListener('change', () => {
+    targetFps = parseFloat(targetFpsSelect.value);
+    localStorage.setItem('targetFps', String(targetFps));
+    lastPresentTimeMs = 0;
+  });
+}
+updateWebGPUSettingsVisibility();
+
+    // ==== Управление (камера: только углы, позиция = шар) ====
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      const key = (e.key || '').toLowerCase();
+      if (!e.repeat && (e.code === 'KeyL' || key === 'l' || key === 'д')) {
+        playerLightEnabled = !playerLightEnabled;
+        e.preventDefault();
+      }
+      if (e.code === 'Equal' || e.code === 'NumpadAdd' || e.key === '+' || e.key === '=') {
+        if (!e.repeat) targetTimeScale = Math.min(4096, targetTimeScale * 2);
+        e.preventDefault();
+      }
+      if (e.code === 'Minus' || e.code === 'NumpadSubtract' || e.key === '-' || e.key === '_') {
+        if (!e.repeat) targetTimeScale = Math.max(1 / 4096, targetTimeScale / 2);
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'Space') {
+        playerCtrl.tryJump(gravityK);
+      }
+    });
+
+let camYaw = 180;
+let camPitch = -5;
+let viewCamPos = { x: 0, y: 0, z: 0 };
+let yawVel = 0;
+let pitchVel = 0;
+let rollVel = 0;
+let fovVel = 0;
+let freeCamYaw = 180;
+let freeCamPitch = -5;
+let freeCamRoll = 0;
+let freeCamPos = { x: 0, y: 2, z: 6 };
+let freeCamVel = { x: 0, y: 0, z: 0 };
+let freeCamForward = { x: 0, y: 0, z: -1 };
+let freeCamRight = { x: 1, y: 0, z: 0 };
+let freeCamUp = { x: 0, y: 1, z: 0 };
+
+const cameraTools = window.EngineCamera.createCameraTools({
+  math: { normalize3, cross3, dot3 },
+  world: { getBodyUp, gravityBody },
+});
+const { getBallCameraBasis, keepAboveBodySurface } = cameraTools;
+const { skyRotationFromDate, renderCameraHud, renderClockHud, renderFpsHud } = window.EngineHud;
+const freeCameraState = {
+  get forward() { return freeCamForward; },
+  set forward(value) { freeCamForward = value; },
+  get right() { return freeCamRight; },
+  set right(value) { freeCamRight = value; },
+  get up() { return freeCamUp; },
+  set up(value) { freeCamUp = value; },
+  get yaw() { return freeCamYaw; },
+  set yaw(value) { freeCamYaw = value; },
+  get pitch() { return freeCamPitch; },
+  set pitch(value) { freeCamPitch = value; },
+  get roll() { return freeCamRoll; },
+  set roll(value) { freeCamRoll = value; },
+};
+
+let handheldYawOffset = 0;
+let handheldPitchOffset = 0;
+
+let lastTimeMs = 0;
+let lastPresentTimeMs = 0;
+let displayedFps = 0;
+let lastRayFrameTimeMs = 0;
+let lastRayCamState = null;
+let lastFrameMotionPixels = { x: 0, y: 0 };
+let lastFrameRadialMotionPixels = 0;
+let pathSampleCount = 0;
+let currentFocusDist = 6;
+let focusInitialized = false;
+let currentExposure = 1.0;
+let exposureSceneLuma = 0.18;
+let virtualFStop = 5.6;
+let virtualISO = 100;
+let virtualApertureMm = 6.25;
+let virtualFocalMm = 35;
+const collisionAudioEvents = [];
+let simulationDate = new Date();
+let timeScale = 1;
+let targetTimeScale = 1;
+let playerLightEnabled = false;
+let wasMotionBlurActive = false;
+let forceResetAccumulation = false;
+
+// Мышь
+let mouseDown = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
+function bindCanvasInput(targetCanvas) {
+  targetCanvas.addEventListener('mousedown', (e) => {
+    mouseDown = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+}
+bindCanvasInput(canvas);
+window.addEventListener('mouseup', () => {
+  mouseDown = false;
+});
+window.addEventListener('mousemove', (e) => {
+  if (!mouseDown) return;
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  const sens = 0.15;
+  if (cameraMode === 'free') {
+    rotateFreeCamera(dx * sens * Math.PI / 180, dy * sens * Math.PI / 180, 0);
+    syncFreeCameraAngles();
+  } else {
+    camYaw += dx * sens;
+    camPitch -= dy * sens;
+    if (camPitch > 89) camPitch = 89;
+    if (camPitch < -89) camPitch = -89; // не даём "перевернуть" камеру
+  }
+});
+
+const {
+  spheres,
+  sceneObjects,
+  playerSphere,
+  startFrame,
+  localSurfacePoint,
+} = window.EngineScene.createDefaultScene({
+  maxSpheres: MAX_SPHERES,
+  playerIndex: PLAYER_INDEX,
+  bodyCenter: gravityBody.center,
+  bodyRadius: gravityBody.radius,
+  normalize3,
+  spawnLatDeg: gravityBody.spawn?.latDeg,
+  spawnLonDeg: gravityBody.spawn?.lonDeg,
+  playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
+  playerGroundOffset: window.EnginePlayer.GROUND_OFFSET,
+});
+
+const playerCtrl = window.EnginePlayer.createPlayerController({
+  playerIndex: PLAYER_INDEX,
+  playerSphere,
+  spheres,
+  world: {
+    gravityBody,
+    getBodyUp,
+    surfaceContactGap: window.EngineWorld.surfaceContactGap,
+    placeAboveSurface: window.EngineWorld.placeAboveSurface,
+  },
+  math: { dot3, projectOnTangent },
+  camera: { getBallCameraBasis },
+});
+
+const characterAnimUI = window.EngineBrowserHost.bindCharacterAnimUI({
+  elements: ui,
+  playerCtrl,
+  getThirdPerson: () => thirdPerson,
+});
+
+characterAnimSelect.addEventListener('change', () => {
+  playerCtrl.characterLayer?.setPreviewAnimation?.(characterAnimSelect.value || null);
+});
+
+const {
+  FLOATS_PER_SPHERE,
+  snapAllSpheresToBody,
+} = window.EngineBodyPhysics;
+
+window.EngineBodyPhysics.snapAllSpheresToBody({
+  spheres,
+  playerIndex: PLAYER_INDEX,
+  bodyCenter: gravityBody.center,
+  bodyRadius: gravityBody.radius,
+  getBodyUp,
+  getPlayerFeetOffset: () => playerCtrl.getFeetOffset(),
+});
+
+const physicsEngine = window.EnginePhysics.createPhysicsEngine({
+  maxSpheres: MAX_SPHERES,
+  floatsPerSphere: FLOATS_PER_SPHERE,
+  useWasmBodyPhysics: USE_WASM_BODY_PHYSICS,
+  surfaceFrameAnchor: { origin: startFrame.origin, up: startFrame.up },
+});
+
+function updatePhysicsBackendStatus(text = null, active = null) {
+  if (!physicsBackendStatus) return;
+  if (text === null) {
+    const status = physicsEngine.getStatus();
+    text = status.text;
+    active = status.active;
+  }
+  physicsBackendStatus.textContent = text;
+  physicsBackendStatus.classList.toggle('active', active);
+}
+updatePhysicsBackendStatus();
+physicsEngine.setBackendMode(physicsBackendMode);
+physicsEngine.bootWasm().then(() => updatePhysicsBackendStatus());
+physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
+
+const groundY = -1.0;
+const {
+  intersectBoxJS,
+  collideSphereWithBox,
+  sweepSphereAgainstBox,
+  resolveSphereBoxCollisions,
+} = window.EngineCollisions;
+
+const {
+  sunVisibilityFromCameraJS,
+  sunVisibilityFromSceneJS,
+  sourceVisibilityFromSceneJS,
+} = window.EngineVisibility.createVisibility({
+  world: {
+    gravityBody,
+    SUN_ANGULAR_RADIUS,
+    MAX_SPHERES,
+  },
+  scene: { spheres, sceneObjects },
+  math: { dot3, clamp01, smoothstepJS },
+  intersectBoxJS,
+  intersectSphereJS,
+});
+
+function queueCollisionAudio(position, impact) {
+  if (impact <= 0.01) return;
+  collisionAudioEvents.push({
+    position: { x: position.x, y: position.y, z: position.z },
+    intensity: Math.max(0, Math.min(1, impact)),
+  });
+}
+
+function tangentComponent(v, up) {
+  return window.EngineCollisions.tangentComponent(v, up, dot3);
+}
+
+function sampleCharacterSunShadow(worldPos, normal, sunDir, renderOrigin) {
+  if (!enableSun || sunIntensity <= 0.001) return 0;
+  const ro = {
+    x: worldPos.x + normal.x * 0.04 + sunDir.x * 0.002,
+    y: worldPos.y + normal.y * 0.04 + sunDir.y * 0.002,
+    z: worldPos.z + normal.z * 0.04 + sunDir.z * 0.002,
+  };
+  const hitT = raySceneOcclusionDistance(ro, sunDir, 5000, {
+    ignoreSphereIndex: PLAYER_INDEX,
+    minT: 0.02,
+  });
+  return hitT >= 4999 ? 1 : 0;
+}
+
+function raySceneOcclusionDistance(ro, rd, maxDist, options = {}) {
+  const ignoreSphereIndex = options.ignoreSphereIndex ?? -1;
+  const sphereInflate = options.sphereInflate ?? 0;
+  const boxInflate = options.boxInflate ?? 0;
+  const minT = options.minT ?? 0.03;
+  let hitT = maxDist;
+  for (const obj of sceneObjects) {
+    if (obj.type !== 'box') continue;
+    const t = intersectBoxJS(ro, rd, obj, boxInflate);
+    if (t > minT && t < hitT) hitT = t;
+  }
+  const maxCount = Math.min(spheres.length, MAX_SPHERES);
+  for (let i = 0; i < maxCount; i++) {
+    if (i === ignoreSphereIndex) continue;
+    const s = spheres[i];
+    const t = intersectSphereJS(ro, rd, s.pos, s.radius + sphereInflate);
+    if (t > minT && t < hitT) hitT = t;
+  }
+  const tBody = intersectSphereJS(ro, rd, gravityBody.center, gravityBody.radius);
+  if (tBody > minT && tBody < hitT) hitT = tBody;
+  return hitT;
+}
+
+function enforceMinDistanceFromPoint(pos, anchor, minDist) {
+  const dx = pos.x - anchor.x;
+  const dy = pos.y - anchor.y;
+  const dz = pos.z - anchor.z;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist >= minDist || dist <= 1e-6) return;
+  const scale = minDist / dist;
+  pos.x = anchor.x + dx * scale;
+  pos.y = anchor.y + dy * scale;
+  pos.z = anchor.z + dz * scale;
+}
+
+function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER_INDEX, minDistance = 0.12) {
+  const dx = desired.x - anchor.x;
+  const dy = desired.y - anchor.y;
+  const dz = desired.z - anchor.z;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist <= 1e-5) return { x: desired.x, y: desired.y, z: desired.z };
+  const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
+  const cameraRadius = 0.18;
+  const hitT = raySceneOcclusionDistance(anchor, dir, dist, {
+    ignoreSphereIndex,
+    sphereInflate: cameraRadius,
+    boxInflate: cameraRadius,
+    minT: 0.05,
+  });
+  const blocked = hitT < dist - 1e-4;
+  const safeT = blocked
+    ? Math.max(minDistance, Math.min(dist, hitT - cameraRadius * 1.35))
+    : dist;
+  const resolved = {
+    x: anchor.x + dir.x * safeT,
+    y: anchor.y + dir.y * safeT,
+    z: anchor.z + dir.z * safeT,
+  };
+  keepAboveBodySurface(resolved, cameraRadius);
+  return resolved;
+}
+
+let playerAccelBlockedUntil = 0;
+let lastPlayerCollisionTime = 0;
+
+function resize() {
+  const scale = Math.max(1, Math.min(4, pixelScale));
+  renderWidth = Math.max(1, Math.floor(window.innerWidth / scale));
+  renderHeight = Math.max(1, Math.floor(window.innerHeight / scale));
+  const useWebGPUUpscaler = rhi && rhi.backend === 'webgpu' && webgpuUpscaler && scale > 1;
+  canvas.width = useWebGPUUpscaler ? Math.max(1, Math.floor(window.innerWidth)) : renderWidth;
+  canvas.height = useWebGPUUpscaler ? Math.max(1, Math.floor(window.innerHeight)) : renderHeight;
+  canvas.style.width = '100vw';
+  canvas.style.height = '100vh';
+  if (rhi) {
+    rhi.resize(canvas.width, canvas.height, renderWidth, renderHeight);
+  }
+}
+window.addEventListener('resize', resize);
+
+function replaceRenderCanvas() {
+  const nextCanvas = document.createElement('canvas');
+  nextCanvas.id = 'glcanvas';
+  nextCanvas.width = canvas.width;
+  nextCanvas.height = canvas.height;
+  nextCanvas.style.width = canvas.style.width || '100vw';
+  nextCanvas.style.height = canvas.style.height || '100vh';
+  canvas.replaceWith(nextCanvas);
+  canvas = nextCanvas;
+  bindCanvasInput(canvas);
+}
+
+function updateRHIStatus(text) {
+  rhiBackendStatus.textContent = text;
+}
+
+function updateWebGPUSettingsVisibility() {
+  const selectedWebGPU = rhiBackendMode === 'webgpu';
+  const activeWebGPU = rhi && rhi.backend === 'webgpu';
+  const show = selectedWebGPU || activeWebGPU;
+  for (const node of webgpuOnlyControls) {
+    node.classList.toggle('webgpuHidden', !show);
+  }
+}
+
+async function initRHI(mode) {
+  updateRHIStatus('starting...');
+  updateWebGPUSettingsVisibility();
+  const webglShaders = window.EngineShaders.webgl.createWebGLShaders(MAX_SPHERES, MAX_BOXES);
+  rhi = await window.createRHI(canvas, {
+    ...webglShaders,
+    maxSpheres: MAX_SPHERES,
+    maxBoxes: MAX_BOXES,
+    backendMode: mode,
+    groundTextureURL,
+    nightTextureURL,
+  });
+  lastRhiTerrainTileKey = '';
+  window.__rhiBackend = rhi.backend;
+  updateRHIStatus(rhi.backend.toUpperCase());
+  updateWebGPUSettingsVisibility();
+  resize();
+  await syncCharacterMeshToRHI();
+}
+
+async function syncCharacterMeshToRHI() {
+  const layer = playerCtrl.characterLayer;
+  if (!layer?.meshUpload || !rhi?.uploadCharacterMesh) return;
+  try {
+    await rhi.uploadCharacterMesh(layer.meshUpload);
+  } catch (error) {
+    console.error('Character mesh upload failed:', error);
+  }
+}
+
+async function switchRHI(mode) {
+  if (isSwitchingRHI) return;
+  isSwitchingRHI = true;
+
+  const previousMode = rhiBackendMode;
+  const previousBackend = rhi ? rhi.backend : null;
+  const previousRHI = rhi;
+  const generation = ++rhiGeneration;
+
+  rhiBackendMode = mode;
+  rhiBackendSelect.value = mode;
+  localStorage.setItem('rhiBackendMode', mode);
+  updateRHIStatus('switching...');
+  updateWebGPUSettingsVisibility();
+
+  try {
+    rhi = null;
+    replaceRenderCanvas();
+    if (previousRHI && previousRHI.dispose) previousRHI.dispose();
+    if (generation !== rhiGeneration) return;
+    await initRHI(mode);
+    if (generation !== rhiGeneration) return;
+    wasMotionBlurActive = false;
+    console.info(`RHI switched: ${previousBackend || 'none'} -> ${rhi.backend}`);
+  } catch (error) {
+    console.error('RHI switch failed:', error);
+    updateRHIStatus('failed');
+
+    if (mode !== 'webgl') {
+      rhiBackendMode = previousMode;
+      localStorage.setItem('rhiBackendMode', previousMode);
+      rhiBackendSelect.value = previousMode;
+      replaceRenderCanvas();
+      await initRHI(previousMode);
+      return;
+    }
+
+    // WebGL is the last-resort backend. If switching to it fails once,
+    // retry on a fresh canvas and keep the UI selection on WebGL.
+    replaceRenderCanvas();
+    await initRHI('webgl');
+  } finally {
+    isSwitchingRHI = false;
+  }
+}
+
+rhiBackendSelect.addEventListener('change', () => {
+  switchRHI(rhiBackendSelect.value);
+});
+
+function estimateViewPeakLuminance(camPos, forward, sunDir, fovDeg) {
+  const localUp = getBodyUp(camPos);
+  const sunHeightHere = dot3(sunDir, localUp);
+  const dayAmount = smoothstepJS(-0.18, 0.24, sunHeightHere);
+  const sunAngle = Math.acos(Math.max(-1, Math.min(1, dot3(forward, sunDir))));
+  const fovRad = fovDeg * Math.PI / 180;
+  const sunInView = inverseSmoothstepJS(fovRad * 0.18, fovRad * 0.62, sunAngle);
+  const sunVisible = enableSun ? sunVisibilityFromCameraJS(camPos, sunDir) * sunVisibilityFromSceneJS(camPos, sunDir) : 0;
+  const bodyT = intersectSphereJS(camPos, forward, gravityBody.center, gravityBody.radius);
+  const sunScale = enableSun ? Math.max(0, sunIntensity / 36.0) : 0;
+  let baseLuma;
+  if (bodyT > 0) {
+    const hitPos = {
+      x: camPos.x + forward.x * bodyT,
+      y: camPos.y + forward.y * bodyT,
+      z: camPos.z + forward.z * bodyT,
+    };
+    const n = getBodyUp(hitPos);
+    const direct = Math.max(0, dot3(n, sunDir));
+    const terminator = smoothstepJS(-0.12, 0.18, dot3(n, sunDir));
+    baseLuma = 0.018 + direct * 1.15 * sunScale + dayAmount * terminator * 0.12;
+  } else {
+    const viewUp = dot3(forward, localUp);
+    const horizon = Math.pow(1 - clamp01(Math.abs(viewUp)), 2);
+    const skyDay = dayAmount * (0.10 + horizon * 0.16);
+    const nightSky = 0.012 + horizon * 0.018;
+    baseLuma = nightSky + skyDay;
+  }
+  let peakLuma = baseLuma + sunInView * sunVisible * 42.0 * sunScale;
+  for (const s of spheres) {
+    if ((s.emission || 0) <= 0.001) continue;
+    const toSphere = {
+      x: s.pos.x - camPos.x,
+      y: s.pos.y - camPos.y,
+      z: s.pos.z - camPos.z,
+    };
+    const dist = Math.max(1e-6, Math.hypot(toSphere.x, toSphere.y, toSphere.z));
+    const dir = { x: toSphere.x / dist, y: toSphere.y / dist, z: toSphere.z / dist };
+    const angle = Math.acos(Math.max(-1, Math.min(1, dot3(forward, dir))));
+    const inView = inverseSmoothstepJS(fovRad * 0.12, fovRad * 0.55, angle);
+    peakLuma = Math.max(peakLuma, inView * s.emission * 3.0 / Math.max(1, dist * dist * 0.08));
+  }
+  return Math.max(0.006, peakLuma);
+}
+
+function estimateLocalSkyOpenness(camPos, forward, sunDir) {
+  const localUp = getBodyUp(camPos);
+  let right = cross3(forward, localUp);
+  if (Math.hypot(right.x, right.y, right.z) < 1e-5) {
+    right = cross3({ x: 0, y: 1, z: 0 }, localUp);
+  }
+  right = normalize3(right);
+  const back = { x: -forward.x, y: -forward.y, z: -forward.z };
+  const dirs = [
+    { dir: localUp, weight: 0.30 },
+    { dir: sunDir, weight: 0.22 },
+    { dir: forward, weight: 0.18 },
+    { dir: back, weight: 0.10 },
+    { dir: right, weight: 0.10 },
+    { dir: { x: -right.x, y: -right.y, z: -right.z }, weight: 0.10 },
+  ];
+  let open = 0;
+  let total = 0;
+  for (const sample of dirs) {
+    const dir = normalize3(sample.dir);
+    const t = raySceneOcclusionDistance(camPos, dir, 80.0, {
+      ignoreSphereIndex: cameraMode === 'ball' ? PLAYER_INDEX : -1,
+      minT: 0.08,
+    });
+    const visibility = t >= 80.0 ? 1.0 : smoothstepJS(0.6, 9.0, t);
+    open += visibility * sample.weight;
+    total += sample.weight;
+  }
+  return total > 0 ? clamp01(open / total) : 1;
+}
+
+function estimateCameraSceneLuminance(camPos, forward, sunDir) {
+  const localUp = getBodyUp(camPos);
+  const sunHeightHere = dot3(sunDir, localUp);
+  const cameraHeight = Math.max(0, Math.hypot(
+    camPos.x - gravityBody.center.x,
+    camPos.y - gravityBody.center.y,
+    camPos.z - gravityBody.center.z
+  ) - gravityBody.radius);
+  const sunVisible = enableSun ? sunVisibilityFromCameraJS(camPos, sunDir) : 0;
+  const sunScale = enableSun ? Math.max(0, sunIntensity / 36.0) : 0;
+  const daylight = smoothstepJS(-0.20, 0.34, sunHeightHere) * sunVisible;
+  const twilight = (1.0 - daylight) * smoothstepJS(-0.42, 0.06, sunHeightHere) * sunVisible;
+  const spaceFade = smoothstepJS(120000.0, 900000.0, cameraHeight);
+  const atmosphereSky = enableAtmosphere ? (1.0 - spaceFade) : 0.0;
+  const localSkyOpen = estimateLocalSkyOpenness(camPos, forward, sunDir);
+  const enclosure = 0.16 + localSkyOpen * 0.84;
+  let luma = 0.004;
+  luma += atmosphereSky * (0.022 + daylight * 0.62 + twilight * 0.16) * Math.max(0.35, atmosphereDensity) * enclosure;
+  luma += daylight * sunScale * (0.18 + 0.72 * Math.max(0, sunHeightHere)) * enclosure;
+  luma += twilight * sunScale * 0.08 * Math.max(0.35, enclosure);
+  if (cameraHeight > 90000.0) {
+    luma += daylight * sunScale * 0.08;
+  }
+  if (playerLightEnabled) {
+    const toPlayer = {
+      x: spheres[PLAYER_INDEX].pos.x - camPos.x,
+      y: spheres[PLAYER_INDEX].pos.y - camPos.y,
+      z: spheres[PLAYER_INDEX].pos.z - camPos.z,
+    };
+    const d2 = Math.max(0.25, dot3(toPlayer, toPlayer));
+    luma += 0.35 / d2;
+  }
+  return Math.max(0.002, luma);
+}
+
+function setFreeCameraBasisFromAngles(yawDeg, pitchDeg, rollDeg = 0) {
+  cameraTools.setFreeCameraBasisFromAngles(freeCameraState, yawDeg, pitchDeg, rollDeg);
+}
+
+function rotateFreeCamera(yawRad, pitchRad, rollRad) {
+  cameraTools.rotateFreeCamera(freeCameraState, yawRad, pitchRad, rollRad);
+}
+
+function syncFreeCameraAngles() {
+  return cameraTools.syncFreeCameraAngles(freeCameraState);
+}
+
+function render(timeMs) {
+  requestAnimationFrame(render);
+  if (!rhi || isSwitchingRHI) {
+    return;
+  }
+
+  if (targetFps > 0) {
+    const minInterval = 1000 / targetFps;
+    if (lastPresentTimeMs > 0 && (timeMs - lastPresentTimeMs) < minInterval - 0.5) {
+      return;
+    }
+  }
+
+  const g = gravityBody.g * gravityK;
+  const player = playerSphere;
+
+  const time = timeMs * 0.001;
+  let dt = 0;
+  if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
+  lastTimeMs = timeMs;
+  if (dt > 0.05) dt = 0.05;
+  if (dt > 0) {
+    timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
+    simulationDate = new Date(simulationDate.getTime() + dt * timeScale * 1000);
+  }
+
+  // ==== дрожание камеры (handheld) ====
+  if (enableHandheld) {
+    const playerSpeed2D = Math.hypot(player.vel.x, player.vel.z);
+    const moveFactor = Math.min(1, playerSpeed2D / 80.0);
+
+    const baseYawAmp   = 1.5;
+    const basePitchAmp = 0.8;
+
+    const moveYawAmp   = 1.5 * moveFactor;
+    const movePitchAmp = 1.0 * moveFactor;
+
+    const yawAmp   = baseYawAmp   + moveYawAmp;
+    const pitchAmp = basePitchAmp + movePitchAmp;
+
+    handheldYawOffset =
+      yawAmp * (
+        Math.sin(time * 0.8) * 0.7 +
+        Math.sin(time * 1.7 + 1.3) * 0.3
+      );
+
+    handheldPitchOffset =
+      pitchAmp * (
+        Math.sin(time * 1.1 + 0.4) * 0.6 +
+        Math.sin(time * 0.6 + 2.0) * 0.4
+      );
+  } else {
+    const decay = Math.max(0, 1 - 5 * dt);
+    handheldYawOffset   *= decay;
+    handheldPitchOffset *= decay;
+  }
+
+  let yawView = camYaw + (enableHandheld && cameraMode === 'ball' ? handheldYawOffset : 0);
+  let pitchView = camPitch + (enableHandheld && cameraMode === 'ball' ? handheldPitchOffset : 0);
+  let rollView = 0;
+
+  if (cameraMode === 'free' && dt > 0) {
+    const freeBasis = { forward: freeCamForward, right: freeCamRight, up: freeCamUp };
+    const freeInputs = [
+      { pressed: keys['KeyW'], dir: freeBasis.forward },
+      { pressed: keys['KeyS'], dir: { x: -freeBasis.forward.x, y: -freeBasis.forward.y, z: -freeBasis.forward.z } },
+      { pressed: keys['KeyA'], dir: { x: -freeBasis.right.x, y: -freeBasis.right.y, z: -freeBasis.right.z } },
+      { pressed: keys['KeyD'], dir: freeBasis.right },
+    ];
+    let anyFreeMove = false;
+    const minFreeAccel = 0.65;
+    const growthPerSecond = 1.85;
+    for (const input of freeInputs) {
+      if (!input.pressed) continue;
+      anyFreeMove = true;
+      const axisSpeed = dot3(freeCamVel, input.dir);
+      const axisAccel = Math.max(minFreeAccel, Math.abs(axisSpeed) * growthPerSecond);
+      freeCamVel.x += input.dir.x * axisAccel * dt;
+      freeCamVel.y += input.dir.y * axisAccel * dt;
+      freeCamVel.z += input.dir.z * axisAccel * dt;
+    }
+    if (!anyFreeMove) {
+      const freeDamp = Math.exp(-2.8 * dt);
+      freeCamVel.x *= freeDamp;
+      freeCamVel.y *= freeDamp;
+      freeCamVel.z *= freeDamp;
+    } else {
+      const crossAxisDamp = Math.exp(-0.08 * dt);
+      freeCamVel.x *= crossAxisDamp;
+      freeCamVel.y *= crossAxisDamp;
+      freeCamVel.z *= crossAxisDamp;
+    }
+    freeCamPos.x += freeCamVel.x * dt;
+    freeCamPos.y += freeCamVel.y * dt;
+    freeCamPos.z += freeCamVel.z * dt;
+
+    let freePitchInput = 0;
+    if (keys['ArrowUp']) freePitchInput -= 1;
+    if (keys['ArrowDown']) freePitchInput += 1;
+    let freeRollInput = 0;
+    if (keys['ArrowLeft']) freeRollInput += 1;
+    if (keys['ArrowRight']) freeRollInput -= 1;
+    const freeRotAccel = 320.0;
+    const freeRotDamp = 5.0;
+    pitchVel += freePitchInput * freeRotAccel * dt;
+    rollVel += freeRollInput * freeRotAccel * dt;
+    if (freePitchInput === 0) pitchVel *= Math.max(0, 1 - freeRotDamp * dt);
+    if (freeRollInput === 0) rollVel *= Math.max(0, 1 - freeRotDamp * dt);
+    pitchVel = Math.max(-130, Math.min(130, pitchVel));
+    rollVel = Math.max(-180, Math.min(180, rollVel));
+    rotateFreeCamera(0, -pitchVel * dt * Math.PI / 180, rollVel * dt * Math.PI / 180);
+    if (Math.abs(pitchVel) < 0.001) pitchVel = 0;
+    if (Math.abs(rollVel) < 0.001) rollVel = 0;
+    const freeAngles = syncFreeCameraAngles();
+    yawView = freeAngles.yaw;
+    pitchView = freeAngles.pitch;
+    rollView = freeAngles.roll;
+  }
+
+  const moveInput = playerCtrl.collectMoveInput({
+    keys,
+    cameraMode,
+    camYaw,
+    playerPos: player.pos,
+  });
+  const {
+    playerUp,
+    moveForward,
+    dirX,
+    dirY,
+    dirZ,
+    dirLen,
+    hasMoveInput: playerHasMoveInput,
+    isSprinting: playerIsSprinting,
+  } = moveInput;
+  const damping = 8.0;
+  const physicsResult = physicsEngine.stepPlayer({
+    dt,
+    g,
+    time,
+    player,
+    playerUp,
+    playerCtrl,
+    dirX,
+    dirY,
+    dirZ,
+    dirLen,
+    playerHasMoveInput,
+    playerIsSprinting,
+    bodyCenter: gravityBody.center,
+    bodyRadius: gravityBody.radius,
+    floorBounceGlobal,
+    objBounceGlobal,
+    damping,
+    getBodyUp,
+    dot3,
+    resolveSphereBoxCollisions,
+    sceneObjects,
+    playerIndex: PLAYER_INDEX,
+    spheres,
+    queueCollisionAudio,
+  });
+  if (physicsResult.contacts.some((c) => c.playerHit)) {
+    lastPlayerCollisionTime = time;
+  }
+
+  // ==== камера ====
+  let renderBasis = cameraMode === 'free'
+    ? { forward: freeCamForward, right: freeCamRight, up: freeCamUp }
+    : getBallCameraBasis(player.pos, yawView, pitchView, rollView);
+  if (cameraMode === 'free') {
+    viewCamPos.x = freeCamPos.x;
+    viewCamPos.y = freeCamPos.y;
+    viewCamPos.z = freeCamPos.z;
+  } else if (!thirdPerson) {
+    viewCamPos.x = player.pos.x;
+    viewCamPos.y = player.pos.y;
+    viewCamPos.z = player.pos.z;
+  } else {
+    const thirdPersonRig = playerCtrl.getThirdPersonRig(player.pos, playerUp);
+    const desiredCamPos = {
+      x: player.pos.x - renderBasis.forward.x * thirdPersonRig.distBack + playerUp.x * thirdPersonRig.heightOffset,
+      y: player.pos.y - renderBasis.forward.y * thirdPersonRig.distBack + playerUp.y * thirdPersonRig.heightOffset,
+      z: player.pos.z - renderBasis.forward.z * thirdPersonRig.distBack + playerUp.z * thirdPersonRig.heightOffset,
+    };
+    const safeCamPos = resolveFollowCameraPosition(
+      thirdPersonRig.cameraAnchor,
+      desiredCamPos,
+      PLAYER_INDEX,
+      thirdPersonRig.minCamDist * 0.55,
+    );
+    viewCamPos.x = safeCamPos.x;
+    viewCamPos.y = safeCamPos.y;
+    viewCamPos.z = safeCamPos.z;
+    enforceMinDistanceFromPoint(viewCamPos, player.pos, thirdPersonRig.minCamDist);
+  }
+  if (cameraMode === 'ball') {
+    renderBasis = getBallCameraBasis(player.pos, yawView, pitchView, rollView);
+  }
+
+  const framePacket = window.EngineFramePacket.createFramePacket();
+  window.EngineFramePacket.applyAudioFromPhysics(framePacket, physicsResult);
+  for (const event of collisionAudioEvents.splice(0)) {
+    framePacket.audio.collisionEvents.push(event);
+  }
+  framePacket.audio.listener = {
+    position: viewCamPos,
+    forward: renderBasis.forward,
+    up: renderBasis.up,
+  };
+  window.EngineFramePacket.flushAudio(framePacket, audioLayer);
+
+  // ==== автофокус из viewCamPos ====
+  const fwd = normalize3(renderBasis.forward);
+
+  const ro = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
+  let tMin = Infinity;
+
+  const maxCount = Math.min(spheres.length, MAX_SPHERES);
+  const { showCharacterLayer, hidePlayerSphere } = playerCtrl.getVisibilityFlags({
+    cameraMode,
+    thirdPerson,
+    enableStereo,
+  });
+  const characterLayer = playerCtrl.characterLayer;
+  if (characterAnimUI) characterAnimUI.syncVisibility?.();
+
+  for (let i = 0; i < maxCount; i++) {
+    if (hidePlayerSphere && i === PLAYER_INDEX) continue;
+
+    const s = spheres[i];
+    const tS = intersectSphereJS(ro, fwd, s.pos, s.radius);
+    if (tS > 0 && tS < tMin) tMin = tS;
+  }
+  for (const obj of sceneObjects) {
+    if (obj.type !== 'box') continue;
+    const tB = intersectBoxJS(ro, fwd, obj);
+    if (tB > 0 && tB < tMin) tMin = tB;
+  }
+
+  const tP = intersectSphereJS(ro, fwd, gravityBody.center, gravityBody.radius);
+  if (tP > 0 && tP < tMin) tMin = tP;
+
+  if (autoFocus) {
+    let focusDistAuto = isFinite(tMin) ? tMin : 10.0;
+    if (focusDistAuto < 0.5) focusDistAuto = 0.5;
+
+    if (!focusInitialized) {
+      currentFocusDist = focusDistAuto;
+      focusInitialized = true;
+    } else if (dt > 0) {
+      const tau = 0.25;
+      const alpha = 1 - Math.exp(-dt / tau);
+      currentFocusDist += (focusDistAuto - currentFocusDist) * alpha;
+    }
+  } else {
+    currentFocusDist = Math.max(0.5, manualFocusDist);
+    focusInitialized = true;
+  }
+
+  const rotAccel = 480.0;
+  const rotDamp  = 6.0;
+  const maxRotSpeed = 140.0;
+
+  let yawInput = 0;
+  if (cameraMode === 'ball' && keys['ArrowLeft'])  yawInput -= 1;
+  if (cameraMode === 'ball' && keys['ArrowRight']) yawInput += 1;
+
+  let pitchInput = 0;
+  if (cameraMode === 'ball' && keys['ArrowUp'])    pitchInput += 1;
+  if (cameraMode === 'ball' && keys['ArrowDown'])  pitchInput -= 1;
+
+  if (dt > 0) {
+    yawVel   += yawInput   * rotAccel * dt;
+    pitchVel += pitchInput * rotAccel * dt;
+
+    if (yawInput === 0)   yawVel   *= Math.max(0, 1 - rotDamp * dt);
+    if (pitchInput === 0) pitchVel *= Math.max(0, 1 - rotDamp * dt);
+
+    const yawSpeedMag = Math.abs(yawVel);
+    if (yawSpeedMag > maxRotSpeed) yawVel *= maxRotSpeed / yawSpeedMag;
+    const pitchSpeedMag = Math.abs(pitchVel);
+    if (pitchSpeedMag > maxRotSpeed) pitchVel *= maxRotSpeed / pitchSpeedMag;
+
+    const eps = 0.001;
+    if (Math.abs(yawVel) < eps) yawVel = 0;
+    if (Math.abs(pitchVel) < eps) pitchVel = 0;
+
+    if (cameraMode === 'ball') {
+      camYaw += yawVel * dt;
+      camPitch += pitchVel * dt;
+      yawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
+      pitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
+      rollView = 0;
+    }
+
+    const fovInput = (fovPlusHold ? 1 : 0) - (fovMinusHold ? 1 : 0);
+    const fovAccel = 220.0;
+    const fovDamp = 7.0;
+    const maxFovSpeed = 140.0;
+    fovVel += fovInput * fovAccel * dt;
+    if (fovInput === 0) fovVel *= Math.max(0, 1 - fovDamp * dt);
+    if (Math.abs(fovVel) > maxFovSpeed) fovVel *= maxFovSpeed / Math.abs(fovVel);
+    if (Math.abs(fovVel) < 0.001) fovVel = 0;
+    fov += fovVel * dt;
+    fov = Math.max(25, Math.min(150, fov));
+    fovSlider.value = String(fov);
+  }
+
+  if (camPitch > 89) camPitch = 89;
+  if (camPitch < -89) camPitch = -89;
+  const tangentPlayerVel = tangentComponent(player.vel, playerUp);
+  const ballSpeedForFov = Math.hypot(tangentPlayerVel.x, tangentPlayerVel.y, tangentPlayerVel.z);
+  const targetSpeedFovOffset = cameraMode === 'ball'
+    ? smoothstepJS(0.5, 30.0, ballSpeedForFov) * 12.0
+    : 0.0;
+  if (dt > 0) {
+    speedFovOffset = expApproach(speedFovOffset, targetSpeedFovOffset, 2.8, dt);
+  } else {
+    speedFovOffset = targetSpeedFovOffset;
+  }
+  const effectiveFov = Math.max(25, Math.min(125, fov + speedFovOffset));
+  if (cameraMode === 'ball') {
+    const localYawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
+    const localPitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
+    renderBasis = getBallCameraBasis(player.pos, localYawView, localPitchView, 0);
+    fwd.x = renderBasis.forward.x;
+    fwd.y = renderBasis.forward.y;
+    fwd.z = renderBasis.forward.z;
+  }
+
+  const skyRotation = skyRotationFromDate(simulationDate);
+  const sunElevationRad = sunElevation * Math.PI / 180;
+  const sunAzimuthRad = sunAzimuth * Math.PI / 180 - skyRotation;
+  const sunDir = {
+    x: Math.cos(sunElevationRad) * Math.sin(sunAzimuthRad),
+    y: Math.sin(sunElevationRad),
+    z: Math.cos(sunElevationRad) * Math.cos(sunAzimuthRad),
+  };
+
+  if (!autoISO) {
+    virtualFocalMm = cameraFocalMmFromFov(effectiveFov);
+    const aperture01 = parseFloat(apertureSlider.value) / 100;
+    const manualFStop = 22.0 - aperture01 * (22.0 - 1.0);
+    virtualFStop = expApproach(virtualFStop, manualFStop, 8.0, dt);
+    virtualApertureMm = virtualFocalMm / Math.max(0.7, virtualFStop);
+    const apertureArea = Math.pow(5.6 / Math.max(0.7, virtualFStop), 2.0);
+    currentExposure = Math.max(0.02, Math.min(96.0, apertureArea * (virtualISO / 100.0)));
+    virtualISO = expApproach(virtualISO, Math.max(25, Math.min(25600, 100 * apertureArea)), 5.0, dt);
+  } else {
+    const baseFStop = 5.6;
+    const sceneLuma = estimateCameraSceneLuminance(viewCamPos, fwd, sunDir);
+    const lumaSpeed = sceneLuma > exposureSceneLuma ? 1.4 : 0.65;
+    exposureSceneLuma = expApproach(exposureSceneLuma, sceneLuma, lumaSpeed, dt);
+    const targetExposure = Math.max(0.02, Math.min(160.0, 0.24 / exposureSceneLuma));
+    const targetFStop = Math.max(1.0, Math.min(22.0, baseFStop / Math.sqrt(targetExposure)));
+    const irisSpeed = targetFStop > virtualFStop ? 1.1 : 0.75;
+    virtualFStop = expApproach(virtualFStop, targetFStop, irisSpeed, dt);
+    virtualFocalMm = cameraFocalMmFromFov(effectiveFov);
+    virtualApertureMm = virtualFocalMm / Math.max(0.7, virtualFStop);
+    const apertureArea = Math.pow(baseFStop / Math.max(0.7, virtualFStop), 2.0);
+    const targetISO = Math.max(25, Math.min(51200, 100 * targetExposure / Math.max(0.02, apertureArea)));
+    virtualISO = expApproach(virtualISO, targetISO, targetISO > virtualISO ? 0.8 : 1.4, dt);
+    currentExposure = Math.max(0.02, Math.min(160.0, apertureArea * (virtualISO / 100.0)));
+  }
+
+  renderCameraHud(cameraHud, {
+    virtualFStop,
+    virtualApertureMm,
+    virtualISO,
+    virtualFocalMm,
+    viewCamPos,
+    bodyCenter: gravityBody.center,
+    bodyRadius: gravityBody.radius,
+    playerVelocity: player.vel,
+    freeVelocity: freeCamVel,
+    formatDistance,
+  });
+  renderClockHud(clockHud, simulationDate, timeScale);
+
+  // ==== подготовка данных для шейдера ====
+  const playerManualEmission = playerLightEnabled ? 1.25 : 0.0;
+  const playerLensIntensity = playerManualEmission > 0.001 && (thirdPerson || cameraMode === 'free')
+    ? playerManualEmission * sourceVisibilityFromSceneJS(viewCamPos, player.pos, player.radius, PLAYER_INDEX)
+    : 0.0;
+  const renderOrigin = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
+  const localBodyCenter = {
+    x: gravityBody.center.x - renderOrigin.x,
+    y: gravityBody.center.y - renderOrigin.y,
+    z: gravityBody.center.z - renderOrigin.z,
+  };
+  const cameraHeight = Math.hypot(
+    viewCamPos.x - gravityBody.center.x,
+    viewCamPos.y - gravityBody.center.y,
+    viewCamPos.z - gravityBody.center.z
+  ) - gravityBody.radius;
+  if (terrainProviderLayer.enabled) {
+    googleTerrainProvider.probe(viewCamPos, timeMs);
+    if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
+  }
+  if (!terrainProviderLayer.enabled && lastRhiTerrainTileKey && rhi?.updateTerrainTile) {
+    rhi.updateTerrainTile(null);
+    lastRhiTerrainTileKey = '';
+    forceResetAccumulation = true;
+  }
+  const terrainSample = terrainProviderLayer.lastSample;
+  if (terrainProviderPreview && terrainSample?.objectUrl) {
+    if (terrainProviderPreview.src !== terrainSample.objectUrl) {
+      terrainProviderPreview.src = terrainSample.objectUrl;
+    }
+    terrainProviderPreview.classList.remove('hidden');
+  }
+  if (terrainSample?.tileKey && terrainSample.tileKey !== lastRhiTerrainTileKey && rhi?.updateTerrainTile) {
+    rhi.updateTerrainTile(terrainSample);
+    lastRhiTerrainTileKey = terrainSample.tileKey;
+    forceResetAccumulation = true;
+  }
+  const localPlayerLightPos = {
+    x: player.pos.x - renderOrigin.x,
+    y: player.pos.y - renderOrigin.y,
+    z: player.pos.z - renderOrigin.z,
+  };
+
+  const characterInRayScene = false;
+  let characterTris = null;
+  let characterDraw = null;
+  if (showCharacterLayer && characterLayer) {
+    playerCtrl.updateFacing({
+      playerVel: player.vel,
+      playerUp,
+      hasMoveInput: playerHasMoveInput,
+      dirX,
+      dirY,
+      dirZ,
+      dirLen,
+      moveForward,
+    });
+    characterLayer.update(dt, playerCtrl.buildCharacterUpdateState({
+      dt,
+      playerPos: player.pos,
+      playerVel: player.vel,
+      playerUp,
+      renderOrigin,
+      hasMoveInput: playerHasMoveInput,
+      isSprinting: playerIsSprinting,
+      gravityBody,
+      playerGrounded: physicsResult.playerGrounded,
+      hitboxRadius: player.radius,
+    }));
+
+    const lightingAnchor = characterLayer.getLightingAnchor();
+    const sunShadow = sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
+    const sunUp = dot3(sunDir, playerUp);
+    const ambientSky = 0.24 + Math.max(0, sunUp) * 0.32;
+    const charSunDir = {
+      x: dot3(sunDir, renderBasis.right),
+      y: dot3(sunDir, renderBasis.up),
+      z: -dot3(sunDir, renderBasis.forward),
+    };
+    const charSunLen = Math.hypot(charSunDir.x, charSunDir.y, charSunDir.z) || 1;
+    const charSunDirNorm = {
+      x: charSunDir.x / charSunLen,
+      y: charSunDir.y / charSunLen,
+      z: charSunDir.z / charSunLen,
+    };
+    const charViewportW = rhi?.backend === 'webgpu' ? canvas.width : renderWidth;
+    const charViewportH = rhi?.backend === 'webgpu' ? canvas.height : renderHeight;
+    characterDraw = {
+      state: characterLayer.buildDrawState({
+        fov: effectiveFov,
+        width: charViewportW,
+        height: charViewportH,
+        renderBasis,
+      }),
+      viewport: { x: 0, y: 0, width: charViewportW, height: charViewportH },
+      lighting: {
+        sunDir: charSunDirNorm,
+        sunIntensity: enableSun ? sunIntensity : 0,
+        sunShadow,
+        ambient: Math.max(0.42, 0.22 + ambientSky * 0.28),
+        exposure: Math.max(0.35, currentExposure),
+      },
+    };
+  }
+
+  let characterShadow = null;
+
+  const centers = new Float32Array(MAX_SPHERES * 3);
+  const radii   = new Float32Array(MAX_SPHERES);
+  const colors  = new Float32Array(MAX_SPHERES * 3);
+  const refls   = new Float32Array(MAX_SPHERES);
+  const roughs  = new Float32Array(MAX_SPHERES);
+  const emissions = new Float32Array(MAX_SPHERES);
+  const boxCenters = new Float32Array(MAX_BOXES * 3);
+  const boxAxes = new Float32Array(MAX_BOXES * 9);
+  const boxHalves = new Float32Array(MAX_BOXES * 3);
+  const boxColors = new Float32Array(MAX_BOXES * 3);
+  const boxMaterials = new Float32Array(MAX_BOXES * 2);
+
+  let outIndex = 0;
+  for (let i = 0; i < spheres.length; i++) {
+    if (hidePlayerSphere && i === PLAYER_INDEX) continue;
+
+    const s = spheres[i];
+    centers[outIndex*3 + 0] = s.pos.x - renderOrigin.x;
+    centers[outIndex*3 + 1] = s.pos.y - renderOrigin.y;
+    centers[outIndex*3 + 2] = s.pos.z - renderOrigin.z;
+    radii[outIndex] = s.radius;
+    colors[outIndex*3 + 0] = s.color.r;
+    colors[outIndex*3 + 1] = s.color.g;
+    colors[outIndex*3 + 2] = s.color.b;
+    refls[outIndex]  = enableReflections ? s.reflectivity : 0.0;
+    roughs[outIndex] = s.roughness;
+    emissions[outIndex] = (i === PLAYER_INDEX) ? playerManualEmission : 0.0;
+    outIndex++;
+  }
+  const hitboxDebug = showCharacterLayer ? playerCtrl.getHitboxDebugState?.() : null;
+  if (hitboxDebug && outIndex < MAX_SPHERES) {
+    centers[outIndex * 3 + 0] = hitboxDebug.center.x - renderOrigin.x;
+    centers[outIndex * 3 + 1] = hitboxDebug.center.y - renderOrigin.y;
+    centers[outIndex * 3 + 2] = hitboxDebug.center.z - renderOrigin.z;
+    radii[outIndex] = hitboxDebug.radius;
+    colors[outIndex * 3 + 0] = 0.15;
+    colors[outIndex * 3 + 1] = 0.95;
+    colors[outIndex * 3 + 2] = 0.55;
+    refls[outIndex] = 0.05;
+    roughs[outIndex] = 0.85;
+    emissions[outIndex] = 0.55;
+    outIndex++;
+  }
+  let boxOutIndex = 0;
+  for (const obj of sceneObjects) {
+    if (obj.type !== 'box' || boxOutIndex >= MAX_BOXES) continue;
+    boxCenters[boxOutIndex * 3 + 0] = obj.center.x - renderOrigin.x;
+    boxCenters[boxOutIndex * 3 + 1] = obj.center.y - renderOrigin.y;
+    boxCenters[boxOutIndex * 3 + 2] = obj.center.z - renderOrigin.z;
+    boxAxes[boxOutIndex * 9 + 0] = obj.axisX.x;
+    boxAxes[boxOutIndex * 9 + 1] = obj.axisX.y;
+    boxAxes[boxOutIndex * 9 + 2] = obj.axisX.z;
+    boxAxes[boxOutIndex * 9 + 3] = obj.axisY.x;
+    boxAxes[boxOutIndex * 9 + 4] = obj.axisY.y;
+    boxAxes[boxOutIndex * 9 + 5] = obj.axisY.z;
+    boxAxes[boxOutIndex * 9 + 6] = obj.axisZ.x;
+    boxAxes[boxOutIndex * 9 + 7] = obj.axisZ.y;
+    boxAxes[boxOutIndex * 9 + 8] = obj.axisZ.z;
+    boxHalves[boxOutIndex * 3 + 0] = obj.half.x;
+    boxHalves[boxOutIndex * 3 + 1] = obj.half.y;
+    boxHalves[boxOutIndex * 3 + 2] = obj.half.z;
+    boxColors[boxOutIndex * 3 + 0] = obj.color.r;
+    boxColors[boxOutIndex * 3 + 1] = obj.color.g;
+    boxColors[boxOutIndex * 3 + 2] = obj.color.b;
+    boxMaterials[boxOutIndex * 2 + 0] = enableReflections ? obj.reflectivity : 0.0;
+    boxMaterials[boxOutIndex * 2 + 1] = obj.roughness;
+    boxOutIndex++;
+  }
+
+  // ==== рендер ====
+  const pathTracingActive = rhi.backend === 'webgpu' && renderSolverMode > 0;
+  if (pathTracingActive && lastRayCamState) {
+    const camMove =
+      Math.hypot(viewCamPos.x - lastRayCamState.x, viewCamPos.y - lastRayCamState.y, viewCamPos.z - lastRayCamState.z) +
+      Math.hypot(
+        renderBasis.forward.x - lastRayCamState.fx,
+        renderBasis.forward.y - lastRayCamState.fy,
+        renderBasis.forward.z - lastRayCamState.fz
+      ) * 25.0;
+    if (camMove > 0.002) {
+      forceResetAccumulation = true;
+    }
+  }
+  const resetAccumulation = forceResetAccumulation;
+  if (!pathTracingActive || resetAccumulation) {
+    pathSampleCount = 0;
+  }
+  const temporalDofActive =
+    !pathTracingActive &&
+    rhi.backend === 'webgpu' &&
+    dofNoiseResample &&
+    dofMode > 1.5 &&
+    motionBlur > 0.0001;
+  const frameAlpha = pathTracingActive
+    ? (1.0 / Math.min(pathSampleCount + 1, 96))
+    : (motionBlur > 0.0001
+      ? Math.min(Math.max(0.05, 1.0 - motionBlur), temporalDofActive ? 0.18 : 1.0)
+      : 1.0);
+  const postMotionBlurActive = motionBlur > 0.0001;
+  const motionBlurActive = !pathTracingActive && postMotionBlurActive && frameAlpha < 0.999;
+  const resetMotionBlur = resetAccumulation || (postMotionBlurActive && !wasMotionBlurActive);
+  forceResetAccumulation = false;
+  wasMotionBlurActive = postMotionBlurActive;
+  const compareActive = graphicsCompare.state.enabled && !enableStereo;
+  const frameGenActive = rhi.backend === 'webgpu' && webgpuFrameGen && !enableStereo && !compareActive && !pathTracingActive;
+  const rayFrameIntervalMs = 1000 / Math.max(1, webgpuRenderFps);
+  const shouldRenderRayFrame = !frameGenActive ||
+    lastRayFrameTimeMs === 0 ||
+    (timeMs - lastRayFrameTimeMs) >= rayFrameIntervalMs;
+  const skipSceneRender = frameGenActive && !shouldRenderRayFrame;
+  if (shouldRenderRayFrame) {
+    lastRayFrameTimeMs = timeMs;
+    const prev = lastRayCamState;
+    if (prev) {
+      const focusDepth = Math.max(1.0, currentFocusDist);
+      const prevForward = { x: prev.fx, y: prev.fy, z: prev.fz };
+      const prevCenterPoint = {
+        x: prev.x + prevForward.x * focusDepth,
+        y: prev.y + prevForward.y * focusDepth,
+        z: prev.z + prevForward.z * focusDepth,
+      };
+      const rel = {
+        x: prevCenterPoint.x - viewCamPos.x,
+        y: prevCenterPoint.y - viewCamPos.y,
+        z: prevCenterPoint.z - viewCamPos.z,
+      };
+      const viewZ = Math.max(0.05, dot3(rel, renderBasis.forward));
+      const fovScale = Math.tan(effectiveFov * Math.PI / 360);
+      const screenX = dot3(rel, renderBasis.right) / Math.max(viewZ * fovScale, 0.001);
+      const screenY = dot3(rel, renderBasis.up) / Math.max(viewZ * fovScale, 0.001);
+      lastFrameMotionPixels.x = Math.max(-72, Math.min(72, screenX * renderHeight));
+      lastFrameMotionPixels.y = Math.max(-72, Math.min(72, screenY * renderHeight));
+      const posDelta = {
+        x: viewCamPos.x - prev.x,
+        y: viewCamPos.y - prev.y,
+        z: viewCamPos.z - prev.z,
+      };
+      const forwardMove = dot3(posDelta, renderBasis.forward);
+      lastFrameRadialMotionPixels = Math.max(-42, Math.min(42, forwardMove / focusDepth * renderHeight * 0.75));
+    } else {
+      lastFrameMotionPixels.x = 0;
+      lastFrameMotionPixels.y = 0;
+      lastFrameRadialMotionPixels = 0;
+    }
+    lastRayCamState = {
+      x: viewCamPos.x,
+      y: viewCamPos.y,
+      z: viewCamPos.z,
+      fx: renderBasis.forward.x,
+      fy: renderBasis.forward.y,
+      fz: renderBasis.forward.z,
+      rx: renderBasis.right.x,
+      ry: renderBasis.right.y,
+      rz: renderBasis.right.z,
+      ux: renderBasis.up.x,
+      uy: renderBasis.up.y,
+      uz: renderBasis.up.z,
+    };
+  }
+
+  const baseFrame = {
+    time,
+    fov: effectiveFov,
+    aperture,
+    focusDist: currentFocusDist,
+    showCrosshair: (showCrosshair && cameraMode === 'free') ? 1.0 : 0.0,
+    enableShadows: enableShadows ? 1.0 : 0.0,
+    shadowMethod,
+    enableReflections: enableReflections ? 1.0 : 0.0,
+    enableSmartReflections: enableSmartReflections ? 1.0 : 0.0,
+    reflectionBlurMethod,
+    enableReflectionShadows: enableReflectionShadows ? 1.0 : 0.0,
+    dofMode,
+    dofNoiseResample: dofNoiseResample ? 1.0 : 0.0,
+    ambientMethod,
+    renderSolverMode: pathTracingActive ? 1.0 : 0.0,
+    exposure: currentExposure,
+    enableAA: enableAA ? 1.0 : 0.0,
+    frameAlpha,
+    reflectionMaxDist,
+    proceduralMipFiltering: proceduralMipFiltering ? 1.0 : 0.0,
+    lightColor,
+    lightIntensity,
+    glowStrength,
+    enableLensGhosts: lensGhosts ? 1.0 : 0.0,
+    enableLensStreak: lensStreak ? 1.0 : 0.0,
+    enableSun: enableSun ? 1.0 : 0.0,
+    sunDir,
+    sunIntensity,
+    sunAngularRadius: SUN_ANGULAR_RADIUS,
+    enableAtmosphere: enableAtmosphere ? 1.0 : 0.0,
+    atmosphereDensity,
+    atmosphereThickness,
+    atmosphereColor,
+    cloudLayer,
+    skyRotation,
+    playerLightPos: localPlayerLightPos,
+    playerLightColor: { r: 1.0, g: 0.64, b: 0.32 },
+    playerLightIntensity: playerManualEmission,
+    playerLensIntensity,
+    computePostMode,
+    computeSharpness,
+    frameGenerationMode: frameGenActive ? webgpuFrameGenMode : 0,
+    frameGenerationMotionX: lastFrameMotionPixels.x,
+    frameGenerationMotionY: lastFrameMotionPixels.y,
+    frameGenerationRadialMotion: lastFrameRadialMotionPixels,
+    motionBlurAmount: postMotionBlurActive ? motionBlur * (pathTracingActive ? 0.42 : 1.0) : 0,
+    pathDenoise: 0.0,
+    renderWidth,
+    renderHeight,
+    skipSceneRender,
+    motionBlurActive,
+    resetMotionBlur,
+    characterDraw,
+    characterInRayScene,
+    characterTriCount: characterTris?.triCount ?? 0,
+    gravityBodyRadius: gravityBody.radius,
+  };
+  framePacket.render.baseFrame = baseFrame;
+  framePacket.render.characterInRayScene = characterInRayScene;
+  framePacket.render.scene = {
+    sphereCount: outIndex,
+    centers,
+    radii,
+    colors,
+    refls,
+    roughs,
+    emissions,
+    boxCount: boxOutIndex,
+    boxCenters,
+    boxAxes,
+    boxHalves,
+    boxColors,
+    boxMaterials,
+    characterShadow,
+    characterTris,
+  };
+  framePacket.render.characterDraw = characterDraw;
+  framePacket.render.skipSceneRender = skipSceneRender;
+
+  if (!skipSceneRender) {
+    const baseView = {
+      camPos: { x: 0, y: 0, z: 0 },
+      renderOrigin,
+      bodyCenter: localBodyCenter,
+      cameraHeight,
+      camYaw: yawView,
+      camPitch: pitchView,
+      camRoll: rollView,
+      camForward: renderBasis.forward,
+      camRight: renderBasis.right,
+      camUp: renderBasis.up,
+    };
+    if (!enableStereo) {
+      framePacket.render.views = [baseView];
+    } else {
+      const halfW = Math.floor(renderWidth / 2);
+      const rightW = renderWidth - halfW;
+      const rightDir = renderBasis.right;
+      const eyeHalfSep = stereoSeparation * 0.5;
+      const leftCam = {
+        x: -rightDir.x * eyeHalfSep,
+        y: -rightDir.y * eyeHalfSep,
+        z: -rightDir.z * eyeHalfSep,
+      };
+      const rightCam = {
+        x: rightDir.x * eyeHalfSep,
+        y: rightDir.y * eyeHalfSep,
+        z: rightDir.z * eyeHalfSep,
+      };
+      framePacket.render.views = [
+        {
+          x: 0,
+          y: 0,
+          width: halfW,
+          height: renderHeight,
+          resolutionWidth: halfW,
+          resolutionHeight: renderHeight,
+          eyeOffsetX: 0,
+          camPos: leftCam,
+          renderOrigin,
+          bodyCenter: localBodyCenter,
+          cameraHeight,
+          camYaw: yawView,
+          camPitch: pitchView,
+          camRoll: rollView,
+          camForward: renderBasis.forward,
+          camRight: renderBasis.right,
+          camUp: renderBasis.up,
+        },
+        {
+          x: halfW,
+          y: 0,
+          width: rightW,
+          height: renderHeight,
+          resolutionWidth: rightW,
+          resolutionHeight: renderHeight,
+          eyeOffsetX: halfW,
+          camPos: rightCam,
+          renderOrigin,
+          bodyCenter: localBodyCenter,
+          cameraHeight,
+          camYaw: yawView,
+          camPitch: pitchView,
+          camRoll: rollView,
+          camForward: renderBasis.forward,
+          camRight: renderBasis.right,
+          camUp: renderBasis.up,
+        },
+      ];
+    }
+  } else {
+    framePacket.render.views = [];
+  }
+
+  if (pathTracingActive && !skipSceneRender) {
+    pathSampleCount = Math.min(pathSampleCount + 1, 4096);
+  }
+
+  if (lastPresentTimeMs > 0) {
+    const frameMs = timeMs - lastPresentTimeMs;
+    if (frameMs > 0) {
+      displayedFps = displayedFps > 0
+        ? displayedFps * 0.88 + (1000 / frameMs) * 0.12
+        : 1000 / frameMs;
+    }
+  }
+  lastPresentTimeMs = timeMs;
+  renderFpsHud(fpsHud, {
+    fps: displayedFps,
+    targetFps,
+    rayFps: rhi.backend === 'webgpu' ? webgpuRenderFps : 0,
+    raySkipped: skipSceneRender,
+    backend: rhi.backend,
+  });
+
+  window.EnginePresenter.presentFrame(rhi, framePacket, {
+    graphicsCompare,
+    enableStereo,
+    renderWidth,
+    renderHeight,
+  });
+}
+
+async function boot() {
+  try {
+    await initRHI(rhiBackendMode);
+    if (window.EngineCharacterReady) {
+      const characterLayer = await window.EngineCharacterReady;
+      playerCtrl.setCharacterLayer(characterLayer);
+      if (characterLayer) {
+        if (characterLayer.getPhysicsProfile) {
+          playerCtrl.applyPhysicsProfile();
+          window.EngineBodyPhysics.snapSphereToBodySurface(
+            playerSphere,
+            gravityBody.center,
+            gravityBody.radius,
+            playerCtrl.getFeetOffset(),
+            getBodyUp
+          );
+          characterAnimUI?.syncVisibility?.();
+          characterLayer.setPreviewAnimation?.(characterAnimSelect.value || null);
+          console.info('Character physics synced', {
+            hitboxRadius: spheres[PLAYER_INDEX].radius,
+          });
+        }
+        await syncCharacterMeshToRHI();
+        if (characterLayer.ready) {
+          thirdPerson = true;
+          if (thirdPersonCheckbox) thirdPersonCheckbox.checked = true;
+          characterAnimUI?.syncVisibility?.();
+        }
+      }
+    }
+    requestAnimationFrame(render);
+  } catch (error) {
+    console.error(error);
+    alert('RHI не стартанул. Подробности в консоли.');
+  }
+}
+
+window.__glBrowserAppBoot = boot;
+window.EngineBrowserHost.createWebHost().bootApp();

@@ -1,0 +1,40 @@
+(function () {
+  const BACKEND_WEBGPU = 'webgpu';
+  const BACKEND_WEBGL = 'webgl';
+
+  async function createRHI(canvas, options) {
+    const mode = options.backendMode || 'auto';
+
+    if (mode === BACKEND_WEBGL) {
+      const webgl = createWebGLRHI(canvas, options);
+      console.info('RHI backend: WebGL');
+      return webgl;
+    }
+
+    if (navigator.gpu) {
+      try {
+        const gpu = await createWebGPURHI(canvas, options);
+        console.info('RHI backend: WebGPU');
+        return gpu;
+      } catch (error) {
+        if (mode === BACKEND_WEBGPU) {
+          throw error;
+        }
+        console.warn('WebGPU init failed, falling back to WebGL:', error);
+      }
+    } else if (mode === BACKEND_WEBGPU) {
+      throw new Error('WebGPU is not available in this browser');
+    }
+
+    const webgl = createWebGLRHI(canvas, options);
+    console.info('RHI backend: WebGL');
+    return webgl;
+  }
+
+  window.createRHI = createRHI;
+
+  const { createWebGLRHI } = window.EngineWebGLRHI;
+  const { createWebGPURHI } = window.EngineWebGPURHI;
+
+
+})();

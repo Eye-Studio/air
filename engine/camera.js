@@ -1,0 +1,150 @@
+(function () {
+  function createCameraTools({ math, world }) {
+    const { normalize3, cross3, dot3 } = math;
+    const { getBodyUp, gravityBody } = world;
+
+    function rotateAroundAxis(v, axis, angleRad) {
+      const a = normalize3(axis);
+      const c = Math.cos(angleRad);
+      const s = Math.sin(angleRad);
+      const k = dot3(v, a) * (1 - c);
+      return {
+        x: v.x * c + (a.y * v.z - a.z * v.y) * s + a.x * k,
+        y: v.y * c + (a.z * v.x - a.x * v.z) * s + a.y * k,
+        z: v.z * c + (a.x * v.y - a.y * v.x) * s + a.z * k,
+      };
+    }
+
+    function getCameraBasis(yawDeg, pitchDeg, rollDeg) {
+      const yaw = yawDeg * Math.PI / 180;
+      const pitch = pitchDeg * Math.PI / 180;
+      const roll = rollDeg * Math.PI / 180;
+      const forward = normalize3({
+        x: Math.cos(pitch) * Math.sin(yaw),
+        y: Math.sin(pitch),
+        z: Math.cos(pitch) * Math.cos(yaw),
+      });
+      const right = normalize3({ x: forward.z, y: 0, z: -forward.x });
+      const up = normalize3(cross3(right, forward));
+      const cr = Math.cos(roll);
+      const sr = Math.sin(roll);
+      const rolledRight = normalize3({
+        x: right.x * cr + up.x * sr,
+        y: right.y * cr + up.y * sr,
+        z: right.z * cr + up.z * sr,
+      });
+      const rolledUp = normalize3(cross3(rolledRight, forward));
+      return { forward, right: rolledRight, up: rolledUp };
+    }
+
+    function getTangentBasis(up) {
+      let east = cross3({ x: 0, y: 1, z: 0 }, up);
+      if (Math.hypot(east.x, east.y, east.z) < 1e-5) {
+        east = cross3({ x: 0, y: 0, z: 1 }, up);
+      }
+      east = normalize3(east);
+      const north = normalize3(cross3(up, east));
+      return { east, north };
+    }
+
+    function getBallCameraBasis(pos, yawDeg, pitchDeg, rollDeg = 0) {
+      const bodyUp = getBodyUp(pos);
+      const { east, north } = getTangentBasis(bodyUp);
+      const yaw = yawDeg * Math.PI / 180;
+      const pitch = pitchDeg * Math.PI / 180;
+      const roll = rollDeg * Math.PI / 180;
+      const flatForward = normalize3({
+        x: east.x * Math.sin(yaw) + north.x * Math.cos(yaw),
+        y: east.y * Math.sin(yaw) + north.y * Math.cos(yaw),
+        z: east.z * Math.sin(yaw) + north.z * Math.cos(yaw),
+      });
+      let right = normalize3(cross3(bodyUp, flatForward));
+      const forward = normalize3(rotateAroundAxis(flatForward, right, -pitch));
+      let up = normalize3(cross3(forward, right));
+      if (Math.abs(roll) > 1e-8) {
+        right = normalize3(rotateAroundAxis(right, forward, roll));
+        up = normalize3(cross3(forward, right));
+      }
+      return { forward, right, up };
+    }
+
+    function setFreeCameraBasisFromAngles(state, yawDeg, pitchDeg, rollDeg = 0) {
+      const basis = getCameraBasis(yawDeg, pitchDeg, rollDeg);
+      state.forward = basis.forward;
+      state.right = basis.right;
+      state.up = basis.up;
+      return syncFreeCameraAngles(state);
+    }
+
+    function orthonormalizeFreeCamera(state) {
+      state.forward = normalize3(state.forward);
+      state.right = normalize3(cross3(state.forward, state.up));
+      state.up = normalize3(cross3(state.right, state.forward));
+    }
+
+    function rotateFreeCamera(state, yawRad, pitchRad, rollRad) {
+      if (Math.abs(yawRad) > 1e-8) {
+        state.forward = rotateAroundAxis(state.forward, state.up, yawRad);
+        state.right = rotateAroundAxis(state.right, state.up, yawRad);
+      }
+      if (Math.abs(pitchRad) > 1e-8) {
+        state.forward = rotateAroundAxis(state.forward, state.right, pitchRad);
+        state.up = rotateAroundAxis(state.up, state.right, pitchRad);
+      }
+      if (Math.abs(rollRad) > 1e-8) {
+        state.right = rotateAroundAxis(state.right, state.forward, rollRad);
+        state.up = rotateAroundAxis(state.up, state.forward, rollRad);
+      }
+      orthonormalizeFreeCamera(state);
+    }
+
+    function getFreeCameraAngles(state) {
+      const f = normalize3(state.forward);
+      const yaw = Math.atan2(f.x, f.z);
+      const pitch = Math.asin(Math.max(-1, Math.min(1, f.y)));
+      const baseRight = normalize3({ x: f.z, y: 0, z: -f.x });
+      const baseUp = normalize3(cross3(baseRight, f));
+      const roll = Math.atan2(dot3(state.right, baseUp), dot3(state.right, baseRight));
+      return {
+        yaw: yaw * 180 / Math.PI,
+        pitch: pitch * 180 / Math.PI,
+        roll: roll * 180 / Math.PI,
+      };
+    }
+
+    function syncFreeCameraAngles(state) {
+      const angles = getFreeCameraAngles(state);
+      state.yaw = angles.yaw;
+      state.pitch = angles.pitch;
+      state.roll = angles.roll;
+      return angles;
+    }
+
+    function keepAboveBodySurface(pos, clearance = 0.2) {
+      const up = getBodyUp(pos);
+      const minDist = gravityBody.radius + clearance;
+      const dist = Math.hypot(pos.x - gravityBody.center.x, pos.y - gravityBody.center.y, pos.z - gravityBody.center.z);
+      if (dist < minDist) {
+        pos.x = gravityBody.center.x + up.x * minDist;
+        pos.y = gravityBody.center.y + up.y * minDist;
+        pos.z = gravityBody.center.z + up.z * minDist;
+      }
+      return pos;
+    }
+
+    return {
+      getCameraBasis,
+      getTangentBasis,
+      getBallCameraBasis,
+      rotateAroundAxis,
+      setFreeCameraBasisFromAngles,
+      orthonormalizeFreeCamera,
+      rotateFreeCamera,
+      getFreeCameraAngles,
+      syncFreeCameraAngles,
+      keepAboveBodySurface,
+    };
+  }
+
+  window.EngineCamera = { createCameraTools };
+})();

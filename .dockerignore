@@ -1,0 +1,8 @@
+.git
+.github
+.DS_Store
+node_modules
+physics_wasm/target
+pkg
+npm-debug.log*
+

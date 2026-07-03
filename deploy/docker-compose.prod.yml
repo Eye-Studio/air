@@ -1,0 +1,8 @@
+services:
+  frontend:
+    image: ghcr.io/${GHCR_OWNER}/${GHCR_REPO}-frontend:${IMAGE_TAG}
+    container_name: ${GHCR_REPO}-frontend
+    ports:
+      - "${PROJECT_AIR_PORT}:80"
+    restart: unless-stopped
+
