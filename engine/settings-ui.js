@@ -56,6 +56,7 @@
       lightGSlider: byId('lightG'),
       lightBSlider: byId('lightB'),
       pixelScaleSlider: byId('pixelScale'),
+      temporalBlendSlider: byId('temporalBlend'),
       motionBlurSlider: byId('motionBlur'),
       glowStrengthSlider: byId('glowStrength'),
       lensGhostsCheckbox: byId('lensGhosts'),
@@ -115,7 +116,8 @@
       lightB: '%',
       reflectionMaxDist: 'm',
       pixelScale: 'px',
-      motionBlur: '%',
+      temporalBlend: 'Temporal %',
+      motionBlur: 'MB %',
       glowStrength: '%',
       stereoSep: '%',
     };

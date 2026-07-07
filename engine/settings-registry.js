@@ -61,6 +61,7 @@
     { id: 'lightG', field: 'lightColor.g', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'lightB', field: 'lightColor.b', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'pixelScale', field: 'pixelScale', parse: (el) => Math.round(parseFloat(el.value)) },
+    { id: 'temporalBlend', field: 'temporalBlend', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'motionBlur', field: 'motionBlur', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'glowStrength', field: 'glowStrength', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'lensGhosts', field: 'lensGhosts', parse: (el) => el.checked },

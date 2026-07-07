@@ -12,8 +12,26 @@ struct PostUniforms {
   resetAccum: f32,
   dofMode: f32,
   radialMotion: f32,
-  blurStrength: f32,
+  motionBlurStrength: f32,
   pathDenoise: f32,
+  fov: f32,
+  _pad0: f32,
+  camPos: vec3f,
+  _pad1: f32,
+  camForward: vec3f,
+  _pad2: f32,
+  camRight: vec3f,
+  _pad3: f32,
+  camUp: vec3f,
+  _pad4: f32,
+  prevCamPos: vec3f,
+  _pad5: f32,
+  prevForward: vec3f,
+  _pad6: f32,
+  prevRight: vec3f,
+  _pad7: f32,
+  prevUp: vec3f,
+  _pad8: f32,
 };
 
 @group(0) @binding(0) var sourceTex: texture_2d<f32>;
@@ -45,6 +63,65 @@ fn loadFocusClamped(p: vec2i) -> vec4f {
 
 fn luma(c: vec3f) -> f32 {
   return dot(c, vec3f(0.299, 0.587, 0.114));
+}
+
+fn decodeDepth(logDepth: f32) -> f32 {
+  return max(exp2(logDepth) - 1.0, 0.0);
+}
+
+fn fovScale() -> f32 {
+  return tan(radians(post.fov) * 0.5);
+}
+
+fn pixelToRay(uv: vec2f, forward: vec3f, right: vec3f, up: vec3f) -> vec3f {
+  let screen = (uv - vec2f(0.5)) * 2.0;
+  return normalize(forward + screen.x * fovScale() * right + screen.y * fovScale() * up);
+}
+
+fn projectToUv(world: vec3f, camPos: vec3f, forward: vec3f, right: vec3f, up: vec3f) -> vec2f {
+  let rel = world - camPos;
+  let vz = dot(rel, forward);
+  if (vz <= 0.01) {
+    return vec2f(-10.0);
+  }
+  let scale = fovScale();
+  let vx = dot(rel, right);
+  let vy = dot(rel, up);
+  return vec2f(vx / (vz * scale), vy / (vz * scale)) * 0.5 + vec2f(0.5);
+}
+
+fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32) -> vec3f {
+  let strength = clamp(post.motionBlurStrength, 0.0, 1.0);
+  if (strength < 0.001 || depth <= 0.0) {
+    return color;
+  }
+  let uv = (vec2f(p) + vec2f(0.5)) / post.size;
+  let world = post.camPos + pixelToRay(uv, post.camForward, post.camRight, post.camUp) * depth;
+  let prevUv = projectToUv(world, post.prevCamPos, post.prevForward, post.prevRight, post.prevUp);
+  if (prevUv.x < -5.0) {
+    return color;
+  }
+  var velPx = (uv - prevUv) * post.size;
+  velPx = velPx * (0.25 + strength * 1.75);
+  let len = length(velPx);
+  if (len < 0.35) {
+    return color;
+  }
+  const SAMPLE_COUNT = 14;
+  var sum = color;
+  var wsum = 1.0;
+  for (var i = 1; i <= SAMPLE_COUNT; i = i + 1) {
+    let t = f32(i) / f32(SAMPLE_COUNT);
+    let off = round(velPx * t);
+    let sampleP = p - vec2i(off);
+    let sampleColor = loadClamped(sampleP).rgb;
+    let sampleDepth = decodeDepth(loadFocusClamped(sampleP).g);
+    let depthOk = 1.0 - smoothstep(0.12, 0.42, abs(sampleDepth - depth) / max(depth, 0.1));
+    let w = (1.0 - t * 0.3) * depthOk;
+    sum = sum + sampleColor * w;
+    wsum = wsum + w;
+  }
+  return sum / max(wsum, 0.001);
 }
 
 fn pathDenoiseColor(p: vec2i, centerColor: vec3f, centerFocus: vec4f) -> vec3f {
@@ -100,7 +177,8 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
   var color = center.rgb;
   let centerFocus = loadFocusClamped(p);
   let centerCoc = clamp(centerFocus.r, 0.0, 32.0);
-  let centerDepth = centerFocus.g;
+  let centerDepth = decodeDepth(centerFocus.g);
+  let centerLogDepth = centerFocus.g;
   if (post.pathDenoise > 0.5) {
     let denoised = pathDenoiseColor(p, color, centerFocus);
     color = mix(color, denoised, 0.72);
@@ -117,8 +195,8 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
       let sampleP = p + vec2i(round(disk));
       let sampleFocus = loadFocusClamped(sampleP);
       let sampleCoc = clamp(sampleFocus.r, 0.0, 32.0);
-      let sampleDepth = sampleFocus.g;
-      let depthWeight = 1.0 - smoothstep(0.08, 0.28, abs(sampleDepth - centerDepth));
+      let sampleLogDepth = sampleFocus.g;
+      let depthWeight = 1.0 - smoothstep(0.08, 0.28, abs(sampleLogDepth - centerLogDepth));
       let cocWeight = 1.0 - smoothstep(1.0, 6.0, abs(sampleCoc - centerCoc));
       let spatialWeight = 1.0 - smoothstep(0.0, denoiseRadius + 1.0, length(disk));
       let sampleWeight = max(depthWeight * cocWeight * spatialWeight, 0.0);
@@ -126,6 +204,9 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
       weight = weight + sampleWeight;
     }
     color = mix(color, filtered / max(weight, 0.001), 0.22);
+  }
+  if (post.motionBlurStrength > 0.001) {
+    color = velocityMotionBlur(color, p, centerDepth);
   }
   let alpha = clamp(post.frameAlpha, 0.0, 1.0);
   if (post.mode > 0.5 && post.sharpness > 0.001) {
@@ -135,20 +216,6 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
     let down = loadClamped(p + vec2i(0, 1)).rgb;
     let blur = (left + right + up + down) * 0.25;
     color = clamp(color + (color - blur) * post.sharpness * 1.35, vec3f(0.0), vec3f(1.0));
-  }
-  if (post.blurStrength > 0.001) {
-    let centered = (vec2f(p) + vec2f(0.5) - post.size * 0.5) / max(post.size.y, 1.0);
-    let radial = centered * post.radialMotion;
-    let motion = clamp(post.motion + radial, vec2f(-72.0), vec2f(72.0)) * clamp(post.blurStrength, 0.0, 1.0);
-    let mLen = length(motion);
-    if (mLen > 0.15) {
-      var trail = color * 1.25;
-      trail = trail + loadClamped(p - vec2i(round(motion * 0.25))).rgb;
-      trail = trail + loadClamped(p - vec2i(round(motion * 0.50))).rgb;
-      trail = trail + loadClamped(p - vec2i(round(motion * 0.75))).rgb;
-      trail = trail + loadClamped(p - vec2i(round(motion))).rgb;
-      color = mix(color, trail / 5.25, clamp(post.blurStrength * 0.72, 0.0, 0.68));
-    }
   }
   let current = vec4f(color, 1.0);
   let history = loadAccumClamped(p);

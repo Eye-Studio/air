@@ -323,7 +323,7 @@
           <select id="shadowMethod">
             <option value="hard">Hard</option>
             <option value="poisson">Multipoint</option>
-            <option value="analytic" selected>Analytic solar disk</option>
+            <option value="analytic" selected>Analytic</option>
           </select>
         </label>
       </fieldset>
@@ -344,7 +344,7 @@
           <select id="compareLeftShadow">
             <option value="hard">Hard</option>
             <option value="poisson">Multipoint</option>
-            <option value="analytic" selected>Analytic solar disk</option>
+            <option value="analytic" selected>Analytic</option>
           </select>
         </label>
         <label class="inline">
@@ -386,7 +386,7 @@
           <select id="compareRightShadow">
             <option value="hard">Hard</option>
             <option value="poisson">Multipoint</option>
-            <option value="analytic" selected>Analytic solar disk</option>
+            <option value="analytic" selected>Analytic</option>
           </select>
         </label>
         <label class="inline">
@@ -503,9 +503,15 @@
         <p class="hint webgpuOnly">Render FPS: частота полного ray-pass (WebGPU). Между проходами — frame generation.</p>
         <p class="hint webgpuOnly">FG: Frame Generation, дорисовка промежуточных кадров. Reproject сдвигает прошлый кадр по screen-space motion estimate; полный per-pixel motion vector pass будет следующим уровнем.</p>
         <label>
-          Motion Blur
-          <input type="range" id="motionBlur" min="0" max="90" value="50" />
+          Temporal blend
+          <input type="range" id="temporalBlend" min="0" max="90" value="50" />
         </label>
+        <p class="hint">Temporal blend: смешивание кадра с history buffer (EMA). Для path tracing — накопление сэмплов.</p>
+        <label class="webgpuOnly">
+          Motion blur
+          <input type="range" id="motionBlur" min="0" max="100" value="35" />
+        </label>
+        <p class="hint webgpuOnly">Motion blur: per-pixel размытие по velocity из depth reprojection (текущая vs прошлая камера).</p>
         <label>
           Glow
           <input type="range" id="glowStrength" min="0" max="100" value="20" />

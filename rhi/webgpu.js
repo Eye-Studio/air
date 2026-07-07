@@ -28,9 +28,9 @@
       size: uniformBufferSize,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     }));
-    const postUniformData = new Float32Array(16);
+    const postUniformData = new Float32Array(48);
     const postUniformBuffer = device.createBuffer({
-      size: 64,
+      size: 192,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
@@ -178,6 +178,35 @@
         postUniformData[11] = frame.frameGenerationRadialMotion || 0;
         postUniformData[12] = frame.motionBlurAmount || 0;
         postUniformData[13] = frame.pathDenoise || 0;
+        postUniformData[14] = frame.fov || 60;
+        postUniformData[15] = 0;
+        const cam = frame.postCamera;
+        if (cam) {
+          postUniformData[16] = cam.camPos.x;
+          postUniformData[17] = cam.camPos.y;
+          postUniformData[18] = cam.camPos.z;
+          postUniformData[20] = cam.camForward.x;
+          postUniformData[21] = cam.camForward.y;
+          postUniformData[22] = cam.camForward.z;
+          postUniformData[24] = cam.camRight.x;
+          postUniformData[25] = cam.camRight.y;
+          postUniformData[26] = cam.camRight.z;
+          postUniformData[28] = cam.camUp.x;
+          postUniformData[29] = cam.camUp.y;
+          postUniformData[30] = cam.camUp.z;
+          postUniformData[32] = cam.prevCamPos.x;
+          postUniformData[33] = cam.prevCamPos.y;
+          postUniformData[34] = cam.prevCamPos.z;
+          postUniformData[36] = cam.prevForward.x;
+          postUniformData[37] = cam.prevForward.y;
+          postUniformData[38] = cam.prevForward.z;
+          postUniformData[40] = cam.prevRight.x;
+          postUniformData[41] = cam.prevRight.y;
+          postUniformData[42] = cam.prevRight.z;
+          postUniformData[44] = cam.prevUp.x;
+          postUniformData[45] = cam.prevUp.y;
+          postUniformData[46] = cam.prevUp.z;
+        }
         device.queue.writeBuffer(postUniformBuffer, 0, postUniformData);
 
         const computePass = encoder.beginComputePass();

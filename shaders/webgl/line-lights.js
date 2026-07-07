@@ -154,6 +154,67 @@
     return visibility;
   }
 
+  float rayLineSegmentParam(vec3 ro, vec3 rd, vec3 a, vec3 b) {
+    vec3 ab = b - a;
+    vec3 w = ro - a;
+    float aa = max(dot(rd, rd), 1.0e-8);
+    float bb = dot(rd, ab);
+    float cc = max(dot(ab, ab), 1.0e-8);
+    float dd = dot(rd, w);
+    float ee = dot(ab, w);
+    float denom = aa * cc - bb * bb;
+    if (abs(denom) < 1.0e-7) {
+      return clamp(dot(ro + rd - a, ab) / cc, 0.0, 1.0);
+    }
+    return clamp((aa * ee - bb * dd) / denom, 0.0, 1.0);
+  }
+
+  float boxCornerParam(vec3 pos, vec3 a, vec3 b, vec3 corner) {
+    vec3 dir = normalize(corner - pos);
+    return rayLineSegmentParam(pos, dir, a, b);
+  }
+
+  float boxLineLightVisibilityAnalytic(vec3 pos, vec3 normal, vec3 a, vec3 b, float physicalRadius) {
+    vec3 ba = b - a;
+    float segLen = max(length(ba), 1.0e-5);
+    vec3 closest = closestPointOnLineSegment(pos, a, b);
+    vec3 toClosest = closest - pos;
+    float closestDist = length(toClosest);
+    if (closestDist < 0.04) return 1.0;
+    float visibility = 1.0;
+
+    for (int i = 0; i < MAX_BOXES; i++) {
+      if (i >= uBoxCount) break;
+      if (uBoxMaterial[i].x < 0.0) continue;
+      vec3 dirCenter = toClosest / closestDist;
+      vec3 ro = shadowRayOrigin(pos, normal, dirCenter);
+      vec3 boxNormal;
+      float tBox = intersectBoxData(ro, dirCenter, uBoxCenter[i], uBoxAxisX[i], uBoxAxisY[i], uBoxAxisZ[i], uBoxHalfSize[i], boxNormal);
+      if (tBox <= 0.015 || tBox >= closestDist - 0.02) continue;
+
+      vec3 c = uBoxCenter[i];
+      vec3 ax = normalize(uBoxAxisX[i]) * uBoxHalfSize[i].x;
+      vec3 ay = normalize(uBoxAxisY[i]) * uBoxHalfSize[i].y;
+      vec3 az = normalize(uBoxAxisZ[i]) * uBoxHalfSize[i].z;
+
+      float t000 = boxCornerParam(pos, a, b, c - ax - ay - az);
+      float t001 = boxCornerParam(pos, a, b, c - ax - ay + az);
+      float t010 = boxCornerParam(pos, a, b, c - ax + ay - az);
+      float t011 = boxCornerParam(pos, a, b, c - ax + ay + az);
+      float t100 = boxCornerParam(pos, a, b, c + ax - ay - az);
+      float t101 = boxCornerParam(pos, a, b, c + ax - ay + az);
+      float t110 = boxCornerParam(pos, a, b, c + ax + ay - az);
+      float t111 = boxCornerParam(pos, a, b, c + ax + ay + az);
+      float tMin = min(min(min(t000, t001), min(t010, t011)), min(min(t100, t101), min(t110, t111)));
+      float tMax = max(max(max(t000, t001), max(t010, t011)), max(max(t100, t101), max(t110, t111)));
+
+      float pad = clamp(physicalRadius / segLen * 1.5, 0.0, 0.18);
+      float covered = clamp((tMax + pad) - (tMin - pad), 0.0, 1.0);
+      visibility *= (1.0 - covered);
+    }
+    return visibility;
+  }
+
   vec3 lineLightIrradiance(vec3 pos, vec3 normal, vec3 a, vec3 b, vec3 lampCol, float physicalRadius, float allowShadows) {
     vec3 ba = b - a;
     float segLen = length(ba);
@@ -175,15 +236,20 @@
 
     float visibility = 1.0;
     if (allowShadows > 0.5) {
-      visibility = sphereLineLightVisibilityAnalytic(pos, a, b);
-      vec3 q0 = a + ba * 0.18;
-      vec3 q1 = a + ba * 0.50;
-      vec3 q2 = a + ba * 0.82;
-      visibility *= (
-        lineLightSampleVisibility(pos, normal, q0) +
-        lineLightSampleVisibility(pos, normal, q1) +
-        lineLightSampleVisibility(pos, normal, q2)
-      ) / 3.0;
+      if (uShadowMethod > 2.5) {
+        visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+      } else if (uShadowMethod > 1.5) {
+        vec3 q0 = a + ba * 0.18;
+        vec3 q1 = a + ba * 0.50;
+        vec3 q2 = a + ba * 0.82;
+        visibility = (
+          lineLightSampleVisibility(pos, normal, q0) +
+          lineLightSampleVisibility(pos, normal, q1) +
+          lineLightSampleVisibility(pos, normal, q2)
+        ) / 3.0;
+      } else {
+        visibility = lineLightSampleVisibility(pos, normal, closest);
+      }
     }
 
     return lampCol * ndotl * integral * visibility;

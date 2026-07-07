@@ -154,6 +154,76 @@ fn sphereLineLightVisibilityAnalytic(pos: vec3f, a: vec3f, b: vec3f) -> f32 {
   return visibility;
 }
 
+fn rayLineSegmentParam(ro: vec3f, rd: vec3f, a: vec3f, b: vec3f) -> f32 {
+  let ab = b - a;
+  let w = ro - a;
+  let aa = max(dot(rd, rd), 1.0e-8);
+  let bb = dot(rd, ab);
+  let cc = max(dot(ab, ab), 1.0e-8);
+  let dd = dot(rd, w);
+  let ee = dot(ab, w);
+  let denom = aa * cc - bb * bb;
+  if (abs(denom) < 1.0e-7) {
+    return clamp(dot(ro + rd - a, ab) / cc, 0.0, 1.0);
+  }
+  return clamp((aa * ee - bb * dd) / denom, 0.0, 1.0);
+}
+
+fn boxCornerParam(pos: vec3f, a: vec3f, b: vec3f, corner: vec3f) -> f32 {
+  let dir = normalize(corner - pos);
+  return rayLineSegmentParam(pos, dir, a, b);
+}
+
+fn boxLineLightVisibilityAnalytic(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, physicalRadius: f32) -> f32 {
+  let ba = b - a;
+  let segLen = max(length(ba), 1.0e-5);
+  let closest = closestPointOnLineSegment(pos, a, b);
+  let toClosest = closest - pos;
+  let closestDist = length(toClosest);
+  if (closestDist < 0.04) { return 1.0; }
+  var visibility = 1.0;
+
+  for (var i = 0; i < boxCount(); i = i + 1) {
+    let boxPrim = boxes[i];
+    if (boxPrim.axisZReflectivity.w < 0.0) { continue; }
+    let dirCenter = toClosest / closestDist;
+    let ro = shadowRayOrigin(pos, normal, dirCenter);
+    let boxHit = intersectBox(ro, dirCenter, boxPrim);
+    if (boxHit.t <= 0.015 || boxHit.t >= closestDist - 0.02) { continue; }
+
+    let c = boxPrim.centerHalfX.xyz;
+    let ax = normalize(boxPrim.axisXHalfY.xyz) * boxPrim.centerHalfX.w;
+    let ay = normalize(boxPrim.axisYHalfZ.xyz) * boxPrim.axisXHalfY.w;
+    let az = normalize(boxPrim.axisZReflectivity.xyz) * boxPrim.axisYHalfZ.w;
+    var tMin = 1.0;
+    var tMax = 0.0;
+
+    let c000 = c - ax - ay - az;
+    let c001 = c - ax - ay + az;
+    let c010 = c - ax + ay - az;
+    let c011 = c - ax + ay + az;
+    let c100 = c + ax - ay - az;
+    let c101 = c + ax - ay + az;
+    let c110 = c + ax + ay - az;
+    let c111 = c + ax + ay + az;
+    let t000 = boxCornerParam(pos, a, b, c000);
+    let t001 = boxCornerParam(pos, a, b, c001);
+    let t010 = boxCornerParam(pos, a, b, c010);
+    let t011 = boxCornerParam(pos, a, b, c011);
+    let t100 = boxCornerParam(pos, a, b, c100);
+    let t101 = boxCornerParam(pos, a, b, c101);
+    let t110 = boxCornerParam(pos, a, b, c110);
+    let t111 = boxCornerParam(pos, a, b, c111);
+    tMin = min(min(min(t000, t001), min(t010, t011)), min(min(t100, t101), min(t110, t111)));
+    tMax = max(max(max(t000, t001), max(t010, t011)), max(max(t100, t101), max(t110, t111)));
+
+    let pad = clamp(physicalRadius / segLen * 1.5, 0.0, 0.18);
+    let covered = clamp((tMax + pad) - (tMin - pad), 0.0, 1.0);
+    visibility = visibility * (1.0 - covered);
+  }
+  return visibility;
+}
+
 fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: vec3f, physicalRadius: f32, allowShadows: f32) -> vec3f {
   let ba = b - a;
   let segLen = length(ba);
@@ -175,13 +245,18 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
 
   var visibility = 1.0;
   if (allowShadows > 0.5) {
-    visibility = sphereLineLightVisibilityAnalytic(pos, a, b);
-    let q0 = a + ba * 0.18;
-    let q1 = a + ba * 0.50;
-    let q2 = a + ba * 0.82;
-    visibility = visibility * ((lineLightSampleVisibility(pos, normal, q0) +
-      lineLightSampleVisibility(pos, normal, q1) +
-      lineLightSampleVisibility(pos, normal, q2)) / 3.0);
+    if (u.flags0.z > 2.5) {
+      visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+    } else if (u.flags0.z > 1.5) {
+      let q0 = a + ba * 0.18;
+      let q1 = a + ba * 0.50;
+      let q2 = a + ba * 0.82;
+      visibility = (lineLightSampleVisibility(pos, normal, q0) +
+        lineLightSampleVisibility(pos, normal, q1) +
+        lineLightSampleVisibility(pos, normal, q2)) / 3.0;
+    } else {
+      visibility = lineLightSampleVisibility(pos, normal, closest);
+    }
   }
 
   return lampCol * ndotl * integral * visibility;

@@ -80,6 +80,7 @@ const graphicsCompare = window.EngineGraphicsCompare.createGraphicsCompare({
   onChange() {
     forceResetAccumulation = true;
     lastRayCamState = null;
+    postPrevCamera = null;
   },
 });
 graphicsCompare.bind();
@@ -132,6 +133,7 @@ const {
   lightGSlider,
   lightBSlider,
   pixelScaleSlider,
+  temporalBlendSlider,
   motionBlurSlider,
   glowStrengthSlider,
   lensGhostsCheckbox,
@@ -276,6 +278,7 @@ let lightColor = {
   b: parseFloat(lightBSlider.value) / 100,
 };
 let pixelScale = Math.round(parseFloat(pixelScaleSlider.value));
+let temporalBlend = parseFloat(temporalBlendSlider.value) / 100;
 let motionBlur = parseFloat(motionBlurSlider.value) / 100;
 let glowStrength = parseFloat(glowStrengthSlider.value) / 100;
 let lensGhosts = lensGhostsCheckbox.checked;
@@ -445,10 +448,14 @@ pixelScaleSlider.addEventListener('input', () => {
   pixelScaleSlider.value = String(pixelScale);
   resize();
 });
-motionBlurSlider.addEventListener('input', () => {
-  motionBlur = parseFloat(motionBlurSlider.value) / 100;
+temporalBlendSlider.addEventListener('input', () => {
+  temporalBlend = parseFloat(temporalBlendSlider.value) / 100;
   forceResetAccumulation = true;
   lastRayCamState = null;
+  postPrevCamera = null;
+});
+motionBlurSlider.addEventListener('input', () => {
+  motionBlur = parseFloat(motionBlurSlider.value) / 100;
 });
 glowStrengthSlider.addEventListener('input', () => {
   glowStrength = parseFloat(glowStrengthSlider.value) / 100;
@@ -648,6 +655,7 @@ let smoothedRayFps = 0;
 let lastRayFramePresentMs = 0;
 let lastRayFrameTimeMs = 0;
 let lastRayCamState = null;
+let postPrevCamera = null;
 let lastFrameMotionPixels = { x: 0, y: 0 };
 let lastFrameRadialMotionPixels = 0;
 let pathSampleCount = 0;
@@ -664,7 +672,7 @@ let simulationDate = new Date();
 let timeScale = 1;
 let targetTimeScale = 1;
 let playerLightEnabled = false;
-let wasMotionBlurActive = false;
+let wasTemporalAccumActive = false;
 let forceResetAccumulation = false;
 
 // Мышь
@@ -1800,7 +1808,7 @@ function render(timeMs) {
 
   // ==== рендер ====
   const pathTracingActive = rhi.backend === 'webgpu' && renderSolverMode > 0;
-  const pathTemporalMotionActive = pathTracingActive && motionBlur > 0.0001;
+  const pathTemporalMotionActive = pathTracingActive && temporalBlend > 0.0001;
   if (pathTracingActive && lastRayCamState) {
     const camMove =
       Math.hypot(viewCamPos.x - lastRayCamState.x, viewCamPos.y - lastRayCamState.y, viewCamPos.z - lastRayCamState.z) +
@@ -1823,20 +1831,20 @@ function render(timeMs) {
     rhi.backend === 'webgpu' &&
     dofNoiseResample &&
     dofMode > 1.5 &&
-    motionBlur > 0.0001;
+    temporalBlend > 0.0001;
   const frameAlpha = pathTracingActive
     ? (pathTemporalMotionActive
-      ? Math.min(Math.max(0.035, 1.0 - motionBlur), 0.22)
+      ? Math.min(Math.max(0.035, 1.0 - temporalBlend), 0.22)
       : (1.0 / Math.min(pathSampleCount + 1, 96)))
-    : (motionBlur > 0.0001
-      ? Math.min(Math.max(0.05, 1.0 - motionBlur), temporalDofActive ? 0.18 : 1.0)
+    : (temporalBlend > 0.0001
+      ? Math.min(Math.max(0.05, 1.0 - temporalBlend), temporalDofActive ? 0.18 : 1.0)
       : 1.0);
-  const postMotionBlurActive = motionBlur > 0.0001;
-  const screenSpaceMotionBlurActive = !pathTracingActive && postMotionBlurActive && frameAlpha < 0.999;
-  const motionBlurActive = screenSpaceMotionBlurActive || pathTemporalMotionActive;
-  const resetMotionBlur = resetAccumulation || (postMotionBlurActive && !wasMotionBlurActive);
+  const temporalAccumActive = temporalBlend > 0.0001;
+  const velocityMotionBlurActive = rhi.backend === 'webgpu' && motionBlur > 0.0001;
+  const motionBlurActive = temporalAccumActive;
+  const resetMotionBlur = resetAccumulation || (temporalAccumActive && !wasTemporalAccumActive);
   forceResetAccumulation = false;
-  wasMotionBlurActive = postMotionBlurActive;
+  wasTemporalAccumActive = temporalAccumActive;
   const compareActive = graphicsCompare.state.enabled && !enableStereo;
   const frameGenActive = rhi.backend === 'webgpu' && webgpuFrameGen && !enableStereo && !compareActive && !pathTracingActive;
   const rayFrameIntervalMs = 1000 / Math.max(1, webgpuRenderFps);
@@ -1894,6 +1902,25 @@ function render(timeMs) {
     };
   }
 
+  const postCamera = {
+    camPos: viewCamPos,
+    camForward: renderBasis.forward,
+    camRight: renderBasis.right,
+    camUp: renderBasis.up,
+    prevCamPos: postPrevCamera
+      ? { x: postPrevCamera.x, y: postPrevCamera.y, z: postPrevCamera.z }
+      : viewCamPos,
+    prevForward: postPrevCamera
+      ? { x: postPrevCamera.fx, y: postPrevCamera.fy, z: postPrevCamera.fz }
+      : renderBasis.forward,
+    prevRight: postPrevCamera
+      ? { x: postPrevCamera.rx, y: postPrevCamera.ry, z: postPrevCamera.rz }
+      : renderBasis.right,
+    prevUp: postPrevCamera
+      ? { x: postPrevCamera.ux, y: postPrevCamera.uy, z: postPrevCamera.uz }
+      : renderBasis.up,
+  };
+
   const baseFrame = {
     time,
     fov: effectiveFov,
@@ -1943,7 +1970,8 @@ function render(timeMs) {
     frameGenerationMotionX: pathTracingActive ? 0 : lastFrameMotionPixels.x,
     frameGenerationMotionY: pathTracingActive ? 0 : lastFrameMotionPixels.y,
     frameGenerationRadialMotion: pathTracingActive ? 0 : lastFrameRadialMotionPixels,
-    motionBlurAmount: screenSpaceMotionBlurActive ? motionBlur : 0,
+    motionBlurAmount: velocityMotionBlurActive ? motionBlur : 0,
+    postCamera,
     pathDenoise: 0.0,
     renderWidth,
     renderHeight,
@@ -2102,6 +2130,21 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
   });
+
+  postPrevCamera = {
+    x: viewCamPos.x,
+    y: viewCamPos.y,
+    z: viewCamPos.z,
+    fx: renderBasis.forward.x,
+    fy: renderBasis.forward.y,
+    fz: renderBasis.forward.z,
+    rx: renderBasis.right.x,
+    ry: renderBasis.right.y,
+    rz: renderBasis.right.z,
+    ux: renderBasis.up.x,
+    uy: renderBasis.up.y,
+    uz: renderBasis.up.z,
+  };
 }
 
 async function boot() {
