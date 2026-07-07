@@ -362,7 +362,10 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     return texture;
   }
 
-  async function createWebGPUPass(device, format) {
+  async function createWebGPUPass(device, format, runStep) {
+    const step = typeof runStep === 'function'
+      ? runStep
+      : async (label, work) => (typeof work === 'function' ? work() : undefined);
     const uniformSize = 256;
     const uniformBuffer = device.createBuffer({
       size: uniformSize,
@@ -397,6 +400,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
 
     let pipeline = null;
+    let pipelineModule = null;
     let bindGroup = null;
     let vertexBuffer = null;
     let indexBuffer = null;
@@ -412,35 +416,55 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
 
     async function ensurePipeline() {
       if (pipeline) return;
-      const module = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
-      const compilationInfo = await module.getCompilationInfo();
-      for (const message of compilationInfo.messages) {
-        if (message.type === 'error') {
-          console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
-        }
-      }
-      pipeline = await device.createRenderPipelineAsync({
-        layout: pipelineLayout,
-        vertex: {
-          module,
-          entryPoint: 'vsMain',
-          buffers: [{
-            arrayStride: 32,
-            attributes: [
-              { shaderLocation: 0, offset: 0, format: 'float32x3' },
-              { shaderLocation: 1, offset: 12, format: 'float32x3' },
-              { shaderLocation: 2, offset: 24, format: 'float32x2' },
-            ],
-          }],
+      const runProcess = step.runProcess || ((name, phases) => Promise.all(phases.map((p) => step(p.label, p.work))));
+      await runProcess('Character shader compile', [
+        {
+          label: 'createShaderModule',
+          work: () => {
+            pipelineModule = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
+          },
         },
-        fragment: {
-          module,
-          entryPoint: 'fsMain',
-          targets: [{ format }],
+        {
+          label: 'getCompilationInfo',
+          work: async () => {
+            const compilationInfo = await pipelineModule.getCompilationInfo();
+            for (const message of compilationInfo.messages) {
+              if (message.type === 'error') {
+                console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
+              }
+            }
+          },
         },
-        primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
-      });
+        {
+          label: 'createRenderPipelineAsync',
+          work: () => device.createRenderPipelineAsync({
+            layout: pipelineLayout,
+            vertex: {
+              module: pipelineModule,
+              entryPoint: 'vsMain',
+              buffers: [{
+                arrayStride: 32,
+                attributes: [
+                  { shaderLocation: 0, offset: 0, format: 'float32x3' },
+                  { shaderLocation: 1, offset: 12, format: 'float32x3' },
+                  { shaderLocation: 2, offset: 24, format: 'float32x2' },
+                ],
+              }],
+            },
+            fragment: {
+              module: pipelineModule,
+              entryPoint: 'fsMain',
+              targets: [{ format }],
+            },
+            primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
+          }).then((created) => {
+            pipeline = created;
+          }),
+        },
+      ]);
     }
+
+    await ensurePipeline();
 
     function rebuildBindGroup() {
       if (!colorTexture || !normalTexture || !metallicTexture || !roughnessTexture || !sceneTextureView) return;

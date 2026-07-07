@@ -158,6 +158,26 @@ async function copyIfExists(from, to) {
 
 async function main() {
   const started = Date.now();
+  const steps = [
+    'Read index.html',
+    'Bundle classic scripts',
+    'Obfuscate app bundle',
+    'Bundle character module',
+    'Minify CSS',
+    'Write production HTML',
+    'Copy assets',
+    'Copy pkg',
+    'Copy dzin.mp3',
+    'Clean pkg extras',
+  ];
+  let stepIndex = 0;
+  const report = (label) => {
+    stepIndex += 1;
+    const pct = Math.round((stepIndex / steps.length) * 100);
+    console.log(`[${pct}%] ${label}`);
+  };
+
+  report('Read index.html');
   const htmlPath = join(root, 'index.html');
   const html = await readFile(htmlPath, 'utf8');
   const { classic, modules } = extractScripts(html);
@@ -170,27 +190,29 @@ async function main() {
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 
-  console.log(`Bundling ${classic.length} classic scripts…`);
+  report(`Bundle ${classic.length} classic scripts`);
   const classicSource = await concatenateClassic(classic);
   const classicMin = await minifyJs(classicSource, {
     format: 'iife',
     banner: '/* project-air */',
   });
-  console.log('Obfuscating app bundle…');
+  report('Obfuscate app bundle');
   const classicOut = obfuscate(classicMin, { sourceType: 'script' });
   const appName = `app.${contentHash(classicOut)}.js`;
   await writeFile(join(dist, appName), classicOut);
 
-  console.log(`Bundling module ${modules[0]}…`);
+  report(`Bundle module ${modules[0]}`);
   const characterMin = await bundleCharacter(modules[0]);
   const characterName = `character.${contentHash(characterMin)}.js`;
   await writeFile(join(dist, characterName), characterMin);
 
+  report('Minify CSS');
   const cssSource = await readFile(join(root, 'styles.css'), 'utf8');
   const cssOut = await minifyCss(cssSource);
   const cssName = `styles.${contentHash(cssOut)}.css`;
   await writeFile(join(dist, cssName), cssOut);
 
+  report('Write production HTML');
   const prodHtml = buildHtml(html, {
     cssHref: cssName,
     appSrc: appName,
@@ -206,17 +228,17 @@ async function main() {
   for (const [fromRel, to] of copies) {
     const from = join(root, fromRel);
     const ok = await copyIfExists(from, to);
-    console.log(ok ? `Copied ${fromRel}` : `Skip missing ${fromRel}`);
+    report(ok ? `Copy ${fromRel}` : `Skip missing ${fromRel}`);
   }
 
-  // Drop source maps / typings from wasm-pack output if present.
+  report('Clean pkg extras');
   for (const name of ['package.json', 'README.md', 'physics_wasm.d.ts', 'physics_wasm_bg.wasm.d.ts']) {
     const p = join(dist, 'pkg', name);
     if (await exists(p)) await rm(p);
   }
 
   const elapsed = ((Date.now() - started) / 1000).toFixed(1);
-  console.log(`Build complete → ${relative(root, dist)} (${elapsed}s)`);
+  console.log(`[100%] Build complete → ${relative(root, dist)} (${elapsed}s)`);
   console.log(`  ${appName}`);
   console.log(`  ${characterName}`);
   console.log(`  ${cssName}`);

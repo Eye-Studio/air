@@ -958,17 +958,27 @@ function updateWebGPUSettingsVisibility() {
   }
 }
 
-function setBootStage(text) {
-  const el = document.getElementById('bootLoaderStage');
-  if (el) el.textContent = text || '';
-}
-
 function nextPaint() {
   return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
-async function setBootStageAsync(text) {
-  setBootStage(text);
+const bootRunStep = window.EngineBootProgress?.createBootReporter(nextPaint)
+  ?? (async (label, work) => {
+    console.warn('Boot reporter missing, running:', label);
+    return typeof work === 'function' ? work() : undefined;
+  });
+if (bootRunStep.setPlan) bootRunStep.setPlan(window.EngineBootProgress?.BOOT_PLAN_WEBGPU ?? 37);
+
+function setBootStage(stageLine, percent, processLine) {
+  window.EngineBootProgress?.setBootProgress(
+    typeof percent === 'number' ? percent : Math.round((bootRunStep.getStep?.() ?? 0) / Math.max(1, bootRunStep.getTotal?.() ?? 1) * 100),
+    stageLine,
+    processLine ?? '',
+  );
+}
+
+async function setBootStageAsync(text, percent) {
+  setBootStage(text, percent);
   await nextPaint();
 }
 
@@ -979,8 +989,9 @@ function setBootLoaderVisible(visible) {
 async function initRHI(mode) {
   updateRHIStatus('starting...');
   updateWebGPUSettingsVisibility();
-  setBootStage('Preparing renderer…');
-  const webglShaders = window.EngineShaders.webgl.createWebGLShaders(MAX_SPHERES, MAX_BOXES, MAX_LINE_LIGHTS);
+  const webglShaders = await bootRunStep('Prepare · WebGL shader sources', () =>
+    window.EngineShaders.webgl.createWebGLShaders(MAX_SPHERES, MAX_BOXES, MAX_LINE_LIGHTS)
+  );
   rhi = await window.createRHI(canvas, {
     ...webglShaders,
     maxSpheres: MAX_SPHERES,
@@ -990,7 +1001,7 @@ async function initRHI(mode) {
     groundTextureURL,
     nightTextureURL,
     labTextureURLs,
-    onStage: setBootStageAsync,
+    onStage: bootRunStep,
   });
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
@@ -2179,13 +2190,15 @@ function render(timeMs) {
 }
 
 async function boot() {
+  window.EngineBootProgress?.resetBootProgress();
+  bootRunStep.reset();
+  bootRunStep.setPlan(window.EngineBootProgress.BOOT_PLAN_WEBGPU);
   setBootLoaderVisible(true);
-  setBootStage('Starting…');
   try {
+    await bootRunStep('Boot · starting');
     await initRHI(rhiBackendMode);
     if (window.EngineCharacterReady) {
-      setBootStage('Loading character…');
-      const characterLayer = await window.EngineCharacterReady;
+      const characterLayer = await bootRunStep('Boot · loading character', () => window.EngineCharacterReady);
       playerCtrl.setCharacterLayer(characterLayer);
       if (characterLayer) {
         if (characterLayer.getPhysicsProfile) {
@@ -2205,10 +2218,11 @@ async function boot() {
         }
       }
     }
+    await bootRunStep('Boot · ready');
     setBootLoaderVisible(false);
     requestAnimationFrame(render);
   } catch (error) {
-    setBootStage('Failed');
+    window.EngineBootProgress?.setBootProgress(0, 'Boot failed', String(error?.message || error));
     console.error(error);
     alert('RHI не стартанул. Подробности в консоли.');
   }

@@ -24,10 +24,21 @@
       </div>
     </div>
   </div>
-  <div id="bootLoader" aria-live="polite">
-    <div class="bootLoader__pie" role="progressbar" aria-label="Loading"></div>
-    <p class="bootLoader__text">Loading</p>
-    <p class="bootLoader__stage" id="bootLoaderStage"></p>
+  <div id="bootLoader" class="hidden" aria-live="polite">
+    <div
+      id="bootLoaderPie"
+      class="bootLoader__pie"
+      role="progressbar"
+      aria-label="Loading"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-progress="0"
+      style="--progress: 0"
+    ></div>
+    <p class="bootLoader__text" id="bootLoaderText">0%</p>
+    <p class="bootLoader__stage" id="bootLoaderStage">Boot</p>
+    <p class="bootLoader__process" id="bootLoaderProcess"></p>
   </div>
   <div id="hudTop">
     <button id="backToMenuBtn" class="hidden" type="button">← Меню</button>
@@ -651,6 +662,7 @@
   <script src="rhi.js" defer></script>
   <script src="env/browser/presenter.js" defer></script>
   <script src="env/browser/scene-menu.js" defer></script>
+  <script src="env/browser/boot-progress.js" defer></script>
   <script src="env/browser/app.js" defer></script>
 </body>
 </html>

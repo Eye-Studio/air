@@ -1,21 +1,26 @@
 (function () {
   const BACKEND_WEBGPU = 'webgpu';
   const BACKEND_WEBGL = 'webgl';
+  const { BOOT_PLAN_WEBGPU, BOOT_PLAN_WEBGL } = window.EngineBootProgress || {};
 
   async function createRHI(canvas, options) {
     const mode = options.backendMode || 'auto';
-    const onStage = options.onStage;
+    const runStep = options.onStage;
+    if (typeof runStep !== 'function') {
+      throw new Error('createRHI requires onStage boot step runner');
+    }
 
     if (mode === BACKEND_WEBGL) {
-      await onStage?.('Initializing WebGL…');
-      const webgl = await createWebGLRHI(canvas, options);
+      runStep.setPlan?.(BOOT_PLAN_WEBGL || 12);
+      const webgl = await createWebGLRHI(canvas, { ...options, onStage: runStep });
       console.info('RHI backend: WebGL');
       return webgl;
     }
 
     if (navigator.gpu) {
       try {
-        const gpu = await createWebGPURHI(canvas, options);
+        runStep.setPlan?.(BOOT_PLAN_WEBGPU || 38);
+        const gpu = await createWebGPURHI(canvas, { ...options, onStage: runStep });
         console.info('RHI backend: WebGPU');
         return gpu;
       } catch (error) {
@@ -28,8 +33,8 @@
       throw new Error('WebGPU is not available in this browser');
     }
 
-    await onStage?.('Falling back to WebGL…');
-    const webgl = await createWebGLRHI(canvas, options);
+    runStep.setPlan?.(BOOT_PLAN_WEBGL || 12);
+    const webgl = await createWebGLRHI(canvas, { ...options, onStage: runStep });
     console.info('RHI backend: WebGL');
     return webgl;
   }

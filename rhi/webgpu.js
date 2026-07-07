@@ -6,15 +6,16 @@
   const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage }) {
-    await onStage?.('Requesting GPU adapter…');
-    const adapter = await navigator.gpu.requestAdapter();
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage: runStep }) {
+    const adapter = await runStep('WebGPU · requestAdapter', () => navigator.gpu.requestAdapter());
     if (!adapter) throw new Error('WebGPU adapter not found');
-    await onStage?.('Requesting GPU device…');
-    const device = await adapter.requestDevice();
-    await onStage?.('Configuring WebGPU canvas…');
+    const device = await runStep('WebGPU · requestDevice', () => adapter.requestDevice());
+    await runStep('WebGPU · configure canvas', () => {
+      const context = canvas.getContext('webgpu');
+      if (!context) throw new Error('WebGPU context not found');
+      return context;
+    });
     const context = canvas.getContext('webgpu');
-    if (!context) throw new Error('WebGPU context not found');
 
     const format = navigator.gpu.getPreferredCanvasFormat();
     const sceneFormat = 'rgba8unorm';
@@ -36,7 +37,7 @@
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
-    await onStage?.('Loading textures…');
+    await runStep('Textures · begin');
     const sceneTextures = await createWebGPUSceneTextures(device, {
       groundTextureURL,
       nightTextureURL,
@@ -48,23 +49,23 @@
         roughness: 'assets/character/textures/spacesuit_3d_model_roughness.PNG',
       },
       limitBitmapForTexture,
-      onStage,
+      onStage: runStep,
     });
 
-    await onStage?.('Preparing WebGPU shaders…');
+    await runStep('Shaders · begin');
     const renderPipeline = await createWebGPURenderPipeline(device, {
       maxSpheres,
       sceneFormat,
       sceneBuffers,
       sceneTextures,
-      onStage,
+      onStage: runStep,
     });
     const pipeline = renderPipeline.pipeline;
     const bindGroups = uniformBuffers.map(renderPipeline.createSceneBindGroup);
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
       canvasFormat: format,
-      onStage,
+      onStage: runStep,
     });
     const {
       postBindGroupLayout,
@@ -85,9 +86,8 @@
       postUniformBuffer,
     });
 
-    await onStage?.('Finishing WebGPU setup…');
     const characterPass = window.EngineCharacterPass
-      ? await window.EngineCharacterPass.createWebGPUPass(device, format)
+      ? await window.EngineCharacterPass.createWebGPUPass(device, format, runStep)
       : null;
 
     let frame = null;
