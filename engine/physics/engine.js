@@ -238,6 +238,7 @@
           getBodyUp,
           dot3,
           queueCollisionAudio,
+          flatGravity: !!args.flatGravity,
         });
         playerCtrl.isGrounded = jsResult.isGrounded;
         playerCtrl.snapToGround(player, playerUp);
@@ -245,6 +246,12 @@
         if (resolveSphereBoxCollisions({ ...boxCollisionArgs, playerUp, dt })) {
           playerCtrl.isGrounded = true;
         }
+      }
+
+      const orbitalRing = args.orbitalRing;
+      if (orbitalRing && window.EngineRing) {
+        const ringHit = window.EngineRing.collideSphereWithRing(player, orbitalRing, playerUp, dot3);
+        if (ringHit.grounded) playerCtrl.isGrounded = true;
       }
 
       playerCtrl.pushOffDecorativeSpheres();

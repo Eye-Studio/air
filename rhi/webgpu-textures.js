@@ -66,8 +66,10 @@
     const {
       groundTextureURL,
       nightTextureURL,
+      labTextureURLs = {},
       characterTextureURLs = {},
       limitBitmapForTexture,
+      onStage,
     } = options;
     const sampler = device.createSampler({
       addressModeU: 'repeat',
@@ -77,14 +79,33 @@
       mipmapFilter: 'linear',
       maxAnisotropy: 8,
     });
-    const groundBitmap = await loadBitmap(device, limitBitmapForTexture, groundTextureURL, 'Ground');
-    const nightBitmap = await loadBitmap(device, limitBitmapForTexture, nightTextureURL, 'Night');
-    const charColorBitmap = await loadBitmap(device, limitBitmapForTexture, characterTextureURLs.color, 'CharacterColor');
-    const charNormalBitmap = await loadBitmap(device, limitBitmapForTexture, characterTextureURLs.normal, 'CharacterNormal');
-    const charMetallicBitmap = await loadBitmap(device, limitBitmapForTexture, characterTextureURLs.metallic, 'CharacterMetallic');
-    const charRoughBitmap = await loadBitmap(device, limitBitmapForTexture, characterTextureURLs.roughness, 'CharacterRoughness');
+    const [
+      groundBitmap,
+      nightBitmap,
+      labFloorBitmap,
+      labWallBitmap,
+      labCeilingBitmap,
+      charColorBitmap,
+      charNormalBitmap,
+      charMetallicBitmap,
+      charRoughBitmap,
+    ] = await Promise.all([
+      loadBitmap(device, limitBitmapForTexture, groundTextureURL, 'Ground'),
+      loadBitmap(device, limitBitmapForTexture, nightTextureURL, 'Night'),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.floor, 'LabFloor'),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.wall, 'LabWall'),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.ceiling || labTextureURLs.wall, 'LabCeiling'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.color, 'CharacterColor'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.normal, 'CharacterNormal'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.metallic, 'CharacterMetallic'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.roughness, 'CharacterRoughness'),
+    ]);
+    onStage?.('Uploading textures…');
     const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]));
     const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
+    const labFloorTexture = createTextureFromBitmap(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
+    const labWallTexture = createTextureFromBitmap(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
+    const labCeilingTexture = createTextureFromBitmap(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]));
     const characterColorTexture = createTextureFromBitmap(device, charColorBitmap, new Uint8Array([140, 140, 140, 255]));
     const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]));
     const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]));
@@ -128,6 +149,9 @@
       terrainTexture,
       groundTextureView: groundTexture.createView(),
       nightTextureView: nightTexture.createView(),
+      labFloorView: labFloorTexture.createView(),
+      labWallView: labWallTexture.createView(),
+      labCeilingView: labCeilingTexture.createView(),
       terrainTextureView: terrainTexture.createView(),
       characterColorView: characterColorTexture.createView(),
       characterNormalView: characterNormalTexture.createView(),
@@ -138,6 +162,9 @@
       dispose() {
         groundTexture.destroy();
         nightTexture.destroy();
+        labFloorTexture.destroy();
+        labWallTexture.destroy();
+        labCeilingTexture.destroy();
         terrainTexture.destroy();
         characterColorTexture.destroy();
         characterNormalTexture.destroy();

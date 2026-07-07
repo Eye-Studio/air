@@ -4,5 +4,6 @@
 node_modules
 physics_wasm/target
 pkg
+dist
 npm-debug.log*
 

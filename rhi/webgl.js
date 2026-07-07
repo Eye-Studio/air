@@ -1,7 +1,7 @@
 (function () {
   const { limitBitmapForTexture, viewCameraBasis } = window.EngineRHIUtils;
 
-  function createWebGLRHI(canvas, { vsSource, fsSource, maxSpheres, maxBoxes = 32, groundTextureURL, nightTextureURL }) {
+  function createWebGLRHI(canvas, { vsSource, fsSource, maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs = {} }) {
     const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true });
     if (!gl) {
       alert('WebGPU/WebGL не завезли. Браузер, брат, совсем не вывез.');
@@ -81,6 +81,8 @@
       uCloudLayer: gl.getUniformLocation(program, 'uCloudLayer'),
       uRenderOrigin: gl.getUniformLocation(program, 'uRenderOrigin'),
       uPlayerLightPos: gl.getUniformLocation(program, 'uPlayerLightPos'),
+      uPlayerLightDir: gl.getUniformLocation(program, 'uPlayerLightDir'),
+      uPlayerLightSpot: gl.getUniformLocation(program, 'uPlayerLightSpot'),
       uPlayerLightColor: gl.getUniformLocation(program, 'uPlayerLightColor'),
       uPlayerLightIntensity: gl.getUniformLocation(program, 'uPlayerLightIntensity'),
       uPlayerLensIntensity: gl.getUniformLocation(program, 'uPlayerLensIntensity'),
@@ -99,12 +101,22 @@
       uBoxHalfSize: gl.getUniformLocation(program, 'uBoxHalfSize[0]'),
       uBoxColor: gl.getUniformLocation(program, 'uBoxColor[0]'),
       uBoxMaterial: gl.getUniformLocation(program, 'uBoxMaterial[0]'),
+      uLineLightCount: gl.getUniformLocation(program, 'uLineLightCount'),
+      uLineLightP0: gl.getUniformLocation(program, 'uLineLightP0[0]'),
+      uLineLightP1: gl.getUniformLocation(program, 'uLineLightP1[0]'),
+      uLineLightMeta: gl.getUniformLocation(program, 'uLineLightMeta[0]'),
+      uLineLightColor: gl.getUniformLocation(program, 'uLineLightColor[0]'),
       uEyeOffsetX: gl.getUniformLocation(program, 'uEyeOffsetX'),
       uGroundTexture: gl.getUniformLocation(program, 'uGroundTexture'),
       uNightTexture: gl.getUniformLocation(program, 'uNightTexture'),
       uTerrainTexture: gl.getUniformLocation(program, 'uTerrainTexture'),
       uTerrainTile: gl.getUniformLocation(program, 'uTerrainTile'),
       uUseGroundTexture: gl.getUniformLocation(program, 'uUseGroundTexture'),
+      uUseLabMaterials: gl.getUniformLocation(program, 'uUseLabMaterials'),
+      uLineLightDrawGeometry: gl.getUniformLocation(program, 'uLineLightDrawGeometry'),
+      uLabFloorTexture: gl.getUniformLocation(program, 'uLabFloorTexture'),
+      uLabWallTexture: gl.getUniformLocation(program, 'uLabWallTexture'),
+      uLabCeilingTexture: gl.getUniformLocation(program, 'uLabCeilingTexture'),
       uSkyRotation: gl.getUniformLocation(program, 'uSkyRotation'),
       uCharacterShadowCenter: gl.getUniformLocation(program, 'uCharacterShadowCenter'),
       uCharacterShadowRadius: gl.getUniformLocation(program, 'uCharacterShadowRadius'),
@@ -122,6 +134,9 @@
     gl.uniform1i(loc.uGroundTexture, 0);
     gl.uniform1i(loc.uNightTexture, 1);
     gl.uniform1i(loc.uTerrainTexture, 2);
+    gl.uniform1i(loc.uLabFloorTexture, 3);
+    gl.uniform1i(loc.uLabWallTexture, 4);
+    gl.uniform1i(loc.uLabCeilingTexture, 5);
 
     const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') ||
       gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
@@ -165,6 +180,14 @@
     const groundTexture = createTexture(gl.TEXTURE0, new Uint8Array([92, 88, 82, 255]), groundTextureURL, 'Ground');
     const nightTexture = createTexture(gl.TEXTURE1, new Uint8Array([0, 0, 0, 255]), nightTextureURL, 'Night');
     const terrainTexture = createTexture(gl.TEXTURE2, new Uint8Array([128, 128, 255, 255]), '', 'Terrain');
+    const labFloorTexture = createTexture(gl.TEXTURE3, new Uint8Array([92, 88, 82, 255]), labTextureURLs.floor, 'LabFloor');
+    const labWallTexture = createTexture(gl.TEXTURE4, new Uint8Array([235, 235, 238, 255]), labTextureURLs.wall, 'LabWall');
+    const labCeilingTexture = createTexture(
+      gl.TEXTURE5,
+      new Uint8Array([250, 250, 252, 255]),
+      labTextureURLs.ceiling || labTextureURLs.wall,
+      'LabCeiling'
+    );
     let terrainTileUniform = [0, 0, 0, 0];
 
     const characterPass = window.EngineCharacterPass
@@ -181,6 +204,9 @@
         gl.deleteTexture(groundTexture);
         gl.deleteTexture(nightTexture);
         gl.deleteTexture(terrainTexture);
+        gl.deleteTexture(labFloorTexture);
+        gl.deleteTexture(labWallTexture);
+        gl.deleteTexture(labCeilingTexture);
       },
       updateTerrainTile(sample) {
         if (!sample?.image || !sample.bounds) {
@@ -225,7 +251,27 @@
         gl.uniform3fv(loc.uBoxAxisZ, axisZ);
         gl.uniform3fv(loc.uBoxHalfSize, scene.boxHalves || new Float32Array(maxBoxes * 3));
         gl.uniform3fv(loc.uBoxColor, scene.boxColors || new Float32Array(maxBoxes * 3));
-        gl.uniform2fv(loc.uBoxMaterial, scene.boxMaterials || new Float32Array(maxBoxes * 2));
+        const materials = scene.boxMaterials || new Float32Array(maxBoxes * 3);
+        const materialVec4 = new Float32Array(maxBoxes * 4);
+        for (let i = 0; i < maxBoxes; i++) {
+          materialVec4[i * 4 + 0] = materials[i * 3 + 0];
+          materialVec4[i * 4 + 1] = materials[i * 3 + 1];
+          materialVec4[i * 4 + 2] = materials[i * 3 + 2];
+        }
+        gl.uniform4fv(loc.uBoxMaterial, materialVec4);
+        gl.uniform1i(loc.uLineLightCount, scene.lineLightCount || 0);
+        gl.uniform3fv(loc.uLineLightP0, scene.lineLightP0 || new Float32Array(maxLineLights * 3));
+        gl.uniform3fv(loc.uLineLightP1, scene.lineLightP1 || new Float32Array(maxLineLights * 3));
+        gl.uniform4fv(loc.uLineLightMeta, (() => {
+          const src = scene.lineLightMeta || new Float32Array(maxLineLights * 2);
+          const out = new Float32Array(maxLineLights * 4);
+          for (let i = 0; i < maxLineLights; i++) {
+            out[i * 4 + 0] = src[i * 2 + 0];
+            out[i * 4 + 1] = src[i * 2 + 1];
+          }
+          return out;
+        })());
+        gl.uniform3fv(loc.uLineLightColor, scene.lineLightColors || new Float32Array(maxLineLights * 3));
         const shadow = scene.characterShadow;
         if (shadow?.radius > 0) {
           gl.uniform3f(loc.uCharacterShadowCenter, shadow.center.x, shadow.center.y, shadow.center.z);
@@ -277,8 +323,16 @@
         gl.bindTexture(gl.TEXTURE_2D, nightTexture);
         gl.activeTexture(gl.TEXTURE2);
         gl.bindTexture(gl.TEXTURE_2D, terrainTexture);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, labFloorTexture);
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, labWallTexture);
+        gl.activeTexture(gl.TEXTURE5);
+        gl.bindTexture(gl.TEXTURE_2D, labCeilingTexture);
         gl.uniform4f(loc.uTerrainTile, terrainTileUniform[0], terrainTileUniform[1], terrainTileUniform[2], terrainTileUniform[3]);
-        gl.uniform1f(loc.uUseGroundTexture, 1.0);
+        gl.uniform1f(loc.uUseLabMaterials, frame.useLabMaterials ? 1.0 : 0.0);
+        gl.uniform1f(loc.uLineLightDrawGeometry, frame.lineLightDrawGeometry ? 1.0 : 0.0);
+        gl.uniform1f(loc.uUseGroundTexture, frame.useLabMaterials ? 0.0 : 1.0);
         gl.uniform3f(loc.uLightColor, frame.lightColor.r, frame.lightColor.g, frame.lightColor.b);
         gl.uniform1f(loc.uLightIntensity, frame.lightIntensity);
         gl.uniform1f(loc.uGlowStrength, frame.glowStrength);
@@ -301,6 +355,10 @@
           cloudLayer.density
         );
         gl.uniform3f(loc.uPlayerLightPos, frame.playerLightPos.x, frame.playerLightPos.y, frame.playerLightPos.z);
+        const lightDir = frame.playerLightDir || { x: 0, y: 0, z: 1 };
+        gl.uniform3f(loc.uPlayerLightDir, lightDir.x, lightDir.y, lightDir.z);
+        const spot = frame.playerLightSpot || { cosOuter: 0.951, lampRadius: 0.05 };
+        gl.uniform2f(loc.uPlayerLightSpot, frame.playerLightCosOuter ?? spot.cosOuter ?? 0.951, spot.lampRadius ?? 0.05);
         gl.uniform3f(loc.uPlayerLightColor, frame.playerLightColor.r, frame.playerLightColor.g, frame.playerLightColor.b);
         gl.uniform1f(loc.uPlayerLightIntensity, frame.playerLightIntensity);
       },
@@ -313,7 +371,7 @@
         gl.uniform3f(loc.uRenderOrigin, renderOrigin.x, renderOrigin.y, renderOrigin.z);
         gl.uniform3f(loc.uBodyCenter, view.bodyCenter.x, view.bodyCenter.y, view.bodyCenter.z);
         gl.uniform1f(loc.uCameraHeight, view.cameraHeight || 0);
-        gl.uniform1f(loc.uGravityBodyRadius, frame.gravityBodyRadius || 6371000);
+        gl.uniform1f(loc.uGravityBodyRadius, frame.gravityBodyRadius ?? 6371000);
         gl.uniform1f(loc.uCamYaw, view.camYaw);
         gl.uniform1f(loc.uCamPitch, view.camPitch);
         gl.uniform1f(loc.uCamRoll, view.camRoll || 0);

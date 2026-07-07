@@ -25,13 +25,16 @@ const CLIPS = [
   { key: 'falling', file: 'falling.fbx' },
 ];
 
-const TARGET_HEIGHT = 1.75;
+const TARGET_HEIGHT = 1.76;
 
 function setupDom() {
   const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', { url: 'http://localhost/' });
   globalThis.window = dom.window;
   globalThis.document = dom.window.document;
-  globalThis.navigator = dom.window.navigator;
+  Object.defineProperty(globalThis, 'navigator', {
+    value: dom.window.navigator,
+    configurable: true,
+  });
   globalThis.self = dom.window;
   globalThis.Blob = dom.window.Blob;
   globalThis.HTMLImageElement = dom.window.HTMLImageElement;
@@ -60,6 +63,20 @@ function findSkinnedMesh(object) {
   return found;
 }
 
+function computeMeshLocalYBounds(root) {
+  const mesh = findSkinnedMesh(root);
+  if (!mesh) return { minY: 0, maxY: TARGET_HEIGHT };
+  const posAttr = mesh.geometry.attributes.position;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < posAttr.count; i++) {
+    const y = posAttr.getY(i);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  return { minY, maxY };
+}
+
 function sortBonesHierarchically(bones) {
   const byName = new Map(bones.map((b, i) => [b.name, { ...b, oldIndex: i }]));
   const sorted = [];
@@ -78,18 +95,12 @@ function sortBonesHierarchically(bones) {
 }
 
 function computeMixamoRoot(fbxRoot) {
-  const clone = fbxRoot.clone(true);
-  clone.rotation.y = Math.PI;
-  clone.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(clone);
-  const scale = TARGET_HEIGHT / Math.max(box.max.y - box.min.y, 0.001);
-  clone.scale.setScalar(scale);
-  clone.updateMatrixWorld(true);
-  const box2 = new THREE.Box3().setFromObject(clone);
+  const bounds = computeMeshLocalYBounds(fbxRoot);
+  const scale = TARGET_HEIGHT / Math.max(bounds.maxY - bounds.minY, 0.001);
   return {
     rotationY: Math.PI,
     scale,
-    footOffsetY: -box2.min.y,
+    footOffsetY: -bounds.minY * scale,
   };
 }
 

@@ -1,0 +1,220 @@
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
+import JavaScriptObfuscator from 'javascript-obfuscator';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const root = join(__dirname, '..');
+const dist = join(root, 'dist');
+
+const CLASSIC_SCRIPT_RE = /<script(?![^>]*\btype=["']module["'])[^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g;
+const MODULE_SCRIPT_RE = /<script[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g;
+
+const OBFUSCATOR_OPTIONS = {
+  compact: true,
+  controlFlowFlattening: false,
+  deadCodeInjection: false,
+  debugProtection: false,
+  disableConsoleOutput: true,
+  identifierNamesGenerator: 'hexadecimal',
+  renameGlobals: false,
+  selfDefending: false,
+  stringArray: true,
+  stringArrayCallsTransform: false,
+  stringArrayEncoding: ['base64'],
+  stringArrayThreshold: 0.75,
+  transformObjectKeys: false,
+  unicodeEscapeSequence: false,
+};
+
+async function exists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function stripQuery(url) {
+  return url.split('?')[0];
+}
+
+function contentHash(buf) {
+  return createHash('sha256').update(buf).digest('hex').slice(0, 10);
+}
+
+function extractScripts(html) {
+  const classic = [];
+  const modules = [];
+  for (const match of html.matchAll(CLASSIC_SCRIPT_RE)) {
+    classic.push(stripQuery(match[1]));
+  }
+  for (const match of html.matchAll(MODULE_SCRIPT_RE)) {
+    modules.push(stripQuery(match[1]));
+  }
+  return { classic, modules };
+}
+
+function rewriteRuntimeImports(source) {
+  return source
+    .replaceAll(`import('../../pkg/physics_wasm.js')`, `import('/pkg/physics_wasm.js')`)
+    .replaceAll(`import("../../pkg/physics_wasm.js")`, `import("/pkg/physics_wasm.js")`);
+}
+
+async function concatenateClassic(scripts) {
+  const parts = [];
+  for (const src of scripts) {
+    const path = join(root, src);
+    if (!(await exists(path))) {
+      throw new Error(`Missing classic script: ${src}`);
+    }
+    const code = await readFile(path, 'utf8');
+    parts.push(`;\n${rewriteRuntimeImports(code)}\n`);
+  }
+  return parts.join('\n');
+}
+
+async function minifyJs(code, { format = 'iife', banner } = {}) {
+  const result = await esbuild.transform(code, {
+    loader: 'js',
+    minify: true,
+    target: ['es2020'],
+    format,
+    legalComments: 'none',
+    banner,
+  });
+  return result.code;
+}
+
+function obfuscate(code, { sourceType = 'script' } = {}) {
+  return JavaScriptObfuscator.obfuscate(code, {
+    ...OBFUSCATOR_OPTIONS,
+    sourceType,
+  }).getObfuscatedCode();
+}
+
+async function bundleCharacter(entry) {
+  const result = await esbuild.build({
+    absWorkingDir: root,
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'browser',
+    target: ['es2020'],
+    minify: true,
+    legalComments: 'none',
+    logLevel: 'warning',
+  });
+  return result.outputFiles[0].text;
+}
+
+async function minifyCss(code) {
+  const result = await esbuild.transform(code, {
+    loader: 'css',
+    minify: true,
+    legalComments: 'none',
+  });
+  return result.code;
+}
+
+function buildHtml(html, { cssHref, appSrc, characterSrc }) {
+  let out = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i, `<link rel="stylesheet" href="${cssHref}" />`);
+
+  if (!out.includes(cssHref)) {
+    out = out.replace('</head>', `  <link rel="stylesheet" href="${cssHref}" />\n</head>`);
+  }
+
+  const scripts = [
+    `  <script src="${appSrc}" defer></script>`,
+    `  <script type="module" src="${characterSrc}"></script>`,
+  ].join('\n');
+
+  out = out.replace('</body>', `${scripts}\n</body>\n`);
+  return out.replace(/\n{3,}/g, '\n\n');
+}
+
+async function copyIfExists(from, to) {
+  if (!(await exists(from))) return false;
+  await mkdir(dirname(to), { recursive: true });
+  await cp(from, to, { recursive: true });
+  return true;
+}
+
+async function main() {
+  const started = Date.now();
+  const htmlPath = join(root, 'index.html');
+  const html = await readFile(htmlPath, 'utf8');
+  const { classic, modules } = extractScripts(html);
+
+  if (classic.length === 0) throw new Error('No classic scripts found in index.html');
+  if (modules.length !== 1) {
+    throw new Error(`Expected exactly one module script, found ${modules.length}`);
+  }
+
+  await rm(dist, { recursive: true, force: true });
+  await mkdir(dist, { recursive: true });
+
+  console.log(`Bundling ${classic.length} classic scripts…`);
+  const classicSource = await concatenateClassic(classic);
+  const classicMin = await minifyJs(classicSource, {
+    format: 'iife',
+    banner: '/* project-air */',
+  });
+  console.log('Obfuscating app bundle…');
+  const classicOut = obfuscate(classicMin, { sourceType: 'script' });
+  const appName = `app.${contentHash(classicOut)}.js`;
+  await writeFile(join(dist, appName), classicOut);
+
+  console.log(`Bundling module ${modules[0]}…`);
+  const characterMin = await bundleCharacter(modules[0]);
+  console.log('Obfuscating character bundle…');
+  const characterOut = obfuscate(characterMin, { sourceType: 'module' });
+  const characterName = `character.${contentHash(characterOut)}.js`;
+  await writeFile(join(dist, characterName), characterOut);
+
+  const cssSource = await readFile(join(root, 'styles.css'), 'utf8');
+  const cssOut = await minifyCss(cssSource);
+  const cssName = `styles.${contentHash(cssOut)}.css`;
+  await writeFile(join(dist, cssName), cssOut);
+
+  const prodHtml = buildHtml(html, {
+    cssHref: cssName,
+    appSrc: appName,
+    characterSrc: characterName,
+  });
+  await writeFile(join(dist, 'index.html'), prodHtml);
+
+  const copies = [
+    ['assets', join(dist, 'assets')],
+    ['pkg', join(dist, 'pkg')],
+    ['dzin.mp3', join(dist, 'dzin.mp3')],
+  ];
+  for (const [fromRel, to] of copies) {
+    const from = join(root, fromRel);
+    const ok = await copyIfExists(from, to);
+    console.log(ok ? `Copied ${fromRel}` : `Skip missing ${fromRel}`);
+  }
+
+  // Drop source maps / typings from wasm-pack output if present.
+  for (const name of ['package.json', 'README.md', 'physics_wasm.d.ts', 'physics_wasm_bg.wasm.d.ts']) {
+    const p = join(dist, 'pkg', name);
+    if (await exists(p)) await rm(p);
+  }
+
+  const elapsed = ((Date.now() - started) / 1000).toFixed(1);
+  console.log(`Build complete → ${relative(root, dist)} (${elapsed}s)`);
+  console.log(`  ${appName}`);
+  console.log(`  ${characterName}`);
+  console.log(`  ${cssName}`);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

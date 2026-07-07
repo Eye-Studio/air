@@ -19,12 +19,17 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
 
   let hit1 = traceScene(camPos, rd);
   var color: vec3f;
+  var atmosphereDist = hit1.t;
   if (hit1.t < 0.0) {
     color = getPrimarySkyColor(rd);
+  } else if (hit1.isRing > 0.5) {
+    let glass = composeGlassColor(camPos, rd, hit1);
+    color = glass.rgb;
+    atmosphereDist = glass.a;
   } else {
     let baseColor = shadeHit(camPos, rd, hit1);
     color = baseColor;
-    if (uRenderSolverMode() > 0.5 && hit1.t < 80.0) {
+    if (uRenderSolverMode() > 0.5 && hit1.t < 80.0 && lineLightCount() < 1) {
       color = color + pathIndirect(camPos, rd, hit1, uv);
     }
     if (hit1.reflectivity > 0.01 && u.flags0.w > 0.5) {
@@ -34,7 +39,7 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
         let reflDir = reflect(rd, hit1.normal);
         let reflOrigin = camPos + rd * hit1.t + hit1.normal * 0.01;
         var reflColor: vec3f;
-        if (u.flags1.y > 0.5 && hit1.roughness > 0.02) {
+        if (u.flags1.y > 0.5 && hit1.roughness > 0.02 && hit1.roughness < 0.5) {
           reflColor = blurredReflection(reflOrigin, reflDir, hit1, uv);
         } else {
           let h2 = traceScene(reflOrigin, reflDir);
@@ -52,11 +57,11 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
       }
     }
   }
-  if (hit1.t > 0.0 && u.atmosphereParams.z > 0.5) {
-    let atmosphereLayer = atmosphereVolumeToSurface(rd, hit1.t);
+  if (hit1.t > 0.0 && u.atmosphereParams.z > 0.5 && hit1.isRing < 0.5) {
+    let atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
     color = color * (1.0 - atmosphereLayer.a) + atmosphereLayer.rgb;
-    if (hit1.t > 900.0) {
-      let cloudLayer = integrateClouds(rd, hit1.t);
+    if (atmosphereDist > 900.0) {
+      let cloudLayer = integrateClouds(rd, atmosphereDist);
       color = color * (1.0 - cloudLayer.a) + cloudLayer.rgb;
     }
   }
@@ -65,10 +70,11 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
   var glow = max(lum - 1.0, 0.0) * u.params0.z;
   if (hit1.t > 0.0 && hit1.emission > 0.001) {
     let edge = pow(clamp(1.0 - abs(dot(hit1.normal, -rd)), 0.0, 1.0), 2.2);
-    color = color + hit1.color * edge * u.params0.z * min(hit1.emission, 2.2) * 0.28;
+    color = color + hit1.color * edge * u.params0.z * min(hit1.emission, 5.0) * 0.32;
   }
   color = color + u.lightColor.xyz * glow;
   color = color + lensFlare(uv, forward, right, up, fovScale);
+  color = color + emissiveMinPixelGlow(uv, forward, right, up, fovScale, hit1);
   color = color * max(u.flags2.y, 0.01);
   color = color / (color + vec3f(1.0));
   color = pow(max(color, vec3f(0.0)), vec3f(0.4545));

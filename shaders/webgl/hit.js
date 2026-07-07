@@ -9,6 +9,8 @@
     float roughness;
     float emission;
     float isGravityBody;
+    float isRing;
+    vec2 uv;
   };
 `;
   }

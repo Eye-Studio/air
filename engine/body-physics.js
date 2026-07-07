@@ -352,41 +352,48 @@
     getBodyUp,
     dot3,
     queueCollisionAudio,
+    flatGravity = false,
   }) {
     let isGrounded = false;
     for (let i = 0; i < spheres.length; i++) {
       const s = spheres[i];
       const prevPos = { x: s.pos.x, y: s.pos.y, z: s.pos.z };
       if (dt > 0) {
-        const up = getBodyUp(s.pos);
-        const distFromCenter = Math.max(1e-4, Math.hypot(
-          s.pos.x - bodyCenter.x,
-          s.pos.y - bodyCenter.y,
-          s.pos.z - bodyCenter.z
-        ));
-        const gLocal = g * (bodyRadius * bodyRadius) / (distFromCenter * distFromCenter);
-        s.vel.x -= up.x * gLocal * dt;
-        s.vel.y -= up.y * gLocal * dt;
-        s.vel.z -= up.z * gLocal * dt;
+        if (flatGravity) {
+          s.vel.y -= g * dt;
+        } else {
+          const up = getBodyUp(s.pos);
+          const distFromCenter = Math.max(1e-4, Math.hypot(
+            s.pos.x - bodyCenter.x,
+            s.pos.y - bodyCenter.y,
+            s.pos.z - bodyCenter.z
+          ));
+          const gLocal = g * (bodyRadius * bodyRadius) / (distFromCenter * distFromCenter);
+          s.vel.x -= up.x * gLocal * dt;
+          s.vel.y -= up.y * gLocal * dt;
+          s.vel.z -= up.z * gLocal * dt;
+        }
         s.pos.x += s.vel.x * dt;
         s.pos.y += s.vel.y * dt;
         s.pos.z += s.vel.z * dt;
       }
       s.prevPos = prevPos;
-      applyBodySurfaceContact({
-        body: s,
-        bodyCenter,
-        bodyRadius,
-        surfaceOffset: i === playerIndex ? getPlayerFeetOffset() : s.radius,
-        getBodyUp,
-        dot3,
-        g,
-        floorBounceGlobal,
-        objBounceGlobal,
-        dt,
-        zeroBounce: i === playerIndex,
-        skipFriction: i === playerIndex && playerHasMoveInput,
-      });
+      if (!flatGravity) {
+        applyBodySurfaceContact({
+          body: s,
+          bodyCenter,
+          bodyRadius,
+          surfaceOffset: i === playerIndex ? getPlayerFeetOffset() : s.radius,
+          getBodyUp,
+          dot3,
+          g,
+          floorBounceGlobal,
+          objBounceGlobal,
+          dt,
+          zeroBounce: i === playerIndex,
+          skipFriction: i === playerIndex && playerHasMoveInput,
+        });
+      }
       if (i === playerIndex) isGrounded = isPlayerOnBody(player);
     }
 
@@ -414,7 +421,9 @@
     bodyRadius,
     getBodyUp,
     getPlayerFeetOffset,
+    skip = false,
   }) {
+    if (skip) return;
     for (let i = 0; i < spheres.length; i++) {
       const offset = i === playerIndex ? getPlayerFeetOffset() : spheres[i].radius;
       snapSphereToBodySurface(spheres[i], bodyCenter, bodyRadius, offset, getBodyUp);

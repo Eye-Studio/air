@@ -162,12 +162,21 @@
     playerSphere.restitution = 0;
     playerSphere.friction = 0.85;
     playerSphere.mass = playerSphere.radius * playerSphere.radius * playerSphere.radius * 2.0;
-    playerSphere.pos = tools.localSurfacePoint(PLAYER_SPAWN_EAST, playerGroundOffset, PLAYER_SPAWN_NORTH);
+    const orbitalRing = window.EngineRing?.createOrbitalRing?.({
+      center: bodyCenter,
+      radius: bodyRadius,
+      mass: 5.9722e24,
+    });
+    if (orbitalRing) {
+      window.EngineRing.placeSphereInside(playerSphere, orbitalRing);
+    } else {
+      playerSphere.pos = tools.localSurfacePoint(PLAYER_SPAWN_EAST, playerGroundOffset, PLAYER_SPAWN_NORTH);
+    }
     playerSphere.color = { r: 0.0, g: 0.0, b: 0.0 };
     playerSphere.reflectivity = 0.1;
     playerSphere.roughness = 0;
 
-    return { spheres, sceneObjects, playerSphere, ...tools };
+    return { spheres, sceneObjects, playerSphere, orbitalRing, ...tools };
   }
 
   window.EngineScene = {

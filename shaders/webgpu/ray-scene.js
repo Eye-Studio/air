@@ -80,16 +80,18 @@ fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
   hit.t = t;
   hit.normal = normalize(ax * nLocal.x + ay * nLocal.y + az * nLocal.z);
   hit.color = b.colorRoughness.xyz;
-  hit.reflectivity = b.axisZReflectivity.w;
+  let refl = b.axisZReflectivity.w;
+  hit.reflectivity = select(refl, 0.0, refl < 0.0);
   hit.roughness = b.colorRoughness.w;
-  hit.emission = 0.0;
+  hit.emission = select(0.0, -refl, refl < 0.0);
   hit.isGravityBody = 0.0;
   hit.isCharacter = 0.0;
+  hit.isRing = 0.0;
   hit.uv = vec2f(0.0);
   return hit;
 }
 
-fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
+fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
   var hit = makeHit();
 
   for (var i = 0; i < sphereCount(); i = i + 1) {
@@ -107,6 +109,7 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
       hit.emission = s.roughnessEmission.y;
       hit.isGravityBody = 0.0;
       hit.isCharacter = 0.0;
+      hit.isRing = 0.0;
       hit.uv = vec2f(0.0);
       if (hit.emission > 0.001) {
         hit.color = vec3f(1.0, 0.64, 0.32);
@@ -118,6 +121,18 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
     let boxHit = intersectBox(ro, rd, boxes[i]);
     if (boxHit.t > 0.0 && (hit.t < 0.0 || boxHit.t < hit.t)) {
       hit = boxHit;
+      hit.isRing = 0.0;
+      let pos = ro + rd * hit.t;
+      applyLabBoxMaterial(&hit, pos, boxes[i]);
+    }
+  }
+
+  for (var i = 0; i < lineLightCount(); i = i + 1) {
+    if (uLineLightDrawGeometry() < 0.5) { break; }
+    let lineHit = intersectLineLight(ro, rd, lineLights[i]);
+    if (lineHit.t > 0.0 && (hit.t < 0.0 || lineHit.t < hit.t)) {
+      hit = lineHit;
+      hit.isRing = 0.0;
     }
   }
 
@@ -126,8 +141,24 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
     hit = charHit;
   }
 
+  if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {
+    let tRing = intersectOrbitalTube(ro, rd);
+    if (tRing > 0.0 && (hit.t < 0.0 || tRing < hit.t)) {
+      hit.t = tRing;
+      hit.normal = orbitalTubeNormalAt(ro + rd * tRing, rd);
+      hit.color = vec3f(0.92, 0.96, 1.0);
+      hit.reflectivity = 0.5;
+      hit.roughness = 0.03;
+      hit.emission = 0.0;
+      hit.isGravityBody = 0.0;
+      hit.isCharacter = 0.0;
+      hit.isRing = 1.0;
+      hit.uv = vec2f(0.0);
+    }
+  }
+
   let tBody = intersectGravityBody(ro, rd);
-  if (tBody > 0.0 && (hit.t < 0.0 || tBody < hit.t)) {
+  if (tBody > 0.0 && uGravityBodyRadius() > 1.0 && (hit.t < 0.0 || tBody < hit.t)) {
     let pos = ro + rd * tBody;
     let bodyN = normalize(pos - uBodyCenter());
     let scale = 0.22;
@@ -162,9 +193,14 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
     hit.emission = 0.0;
     hit.isGravityBody = 1.0;
     hit.isCharacter = 0.0;
+    hit.isRing = 0.0;
     hit.uv = vec2f(0.0);
   }
   return hit;
+}
+
+fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
+  return traceSceneEx(ro, rd, 0.0);
 }
 `;
   }

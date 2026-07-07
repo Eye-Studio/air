@@ -34,6 +34,28 @@
     return max(ndotl, 0.0);
   }
 
+  float headlampSpotFactor(vec3 pos) {
+    vec3 beamDir = normalize(uPlayerLightDir);
+    vec3 toSurface = pos - uPlayerLightPos;
+    float axialDist = dot(toSurface, beamDir);
+    if (axialDist < 0.02) return 0.0;
+    float cosAngle = dot(beamDir, normalize(toSurface));
+    float cosOuter = uPlayerLightSpot.x;
+    if (cosAngle < cosOuter) return 0.0;
+    float edgeT = (cosAngle - cosOuter) / max(1.0 - cosOuter, 1e-4);
+    float cone = smoothstep(0.0, 0.10, edgeT);
+    float radialT = 1.0 - edgeT;
+    float lens = 0.68 + 0.32 * pow(radialT, 1.12);
+    float lampRadius = uPlayerLightSpot.y;
+    float penumbra = smoothstep(
+      cosOuter - lampRadius / max(axialDist, 0.08),
+      cosOuter + lampRadius * 0.35 / max(axialDist, 0.08),
+      cosAngle
+    );
+    float distAtt = 1.0 / (1.0 + 0.10 * axialDist + 0.012 * axialDist * axialDist);
+    return cone * lens * penumbra * distAtt;
+  }
+
   vec3 shadeInternal(vec3 ro, vec3 rd, Hit hit, float allowMainShadows, float allowPlayerShadows) {
     if (hit.emission > 0.001) {
       return hit.color * hit.emission;
@@ -46,22 +68,21 @@
     if (uAmbientMethod > 1.5) {
       ambient = 0.04 + 0.20 * max(hit.normal.y, 0.0);
     } else if (uAmbientMethod > 0.5) {
-      ambient = 0.18;
+      ambient = (uUseLabMaterials > 0.5) ? 0.10 : 0.18;
     }
 
     vec3 outCol = hit.color * ambient;
 
     if (uPlayerLightIntensity > 0.001) {
       vec3 pL = uPlayerLightPos - pos;
-      float pDist = max(0.05, length(pL));
-      vec3 pDir = pL / pDist;
+      vec3 pDir = pL / max(length(pL), 0.05);
       float pDiff = max(dot(hit.normal, pDir), 0.0);
       float pShadow = 1.0;
       if (allowPlayerShadows > 0.5 && pDiff > 0.0001) {
-        pShadow = softShadow(pos, uPlayerLightPos, 0.8, 1.0);
+        pShadow = softShadow(pos, hit.normal, uPlayerLightPos, 0.8, 1.0);
       }
-      float pAtt = 1.0 / (1.0 + 0.35 * pDist + 0.09 * pDist * pDist);
-      float pLight = pDiff * pShadow * pAtt * uPlayerLightIntensity * 2.4;
+      float spot = headlampSpotFactor(pos);
+      float pLight = pDiff * pShadow * spot * uPlayerLightIntensity * 2.4;
       outCol += hit.color * uPlayerLightColor * pLight;
     }
 
@@ -78,6 +99,10 @@
         vec3 sunColor = (uEnableAtmosphere > 0.5) ? sunAtmosphereColor(pos) : vec3(1.0);
         outCol += hit.color * sunColor * sunDiff * sunShadow * uSunIntensity * 0.06;
       }
+    }
+
+    if (uLineLightCount > 0) {
+      outCol += shadeLineLights(pos, hit.normal, hit.color, allowMainShadows);
     }
 
     if (hit.isGravityBody > 0.5 && uUseGroundTexture > 0.5) {

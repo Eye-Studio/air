@@ -31,6 +31,14 @@ struct FrameUniforms {
   cameraUp: vec4f,
   characterShadow: vec4f,
   characterParams: vec4f,
+  playerLightBeam: vec4f,
+  labMaterialParams: vec4f,
+};
+
+struct LineLightPrim {
+  p0Radius: vec4f,
+  p1Emission: vec4f,
+  colorPad: vec4f,
 };
 
 struct Sphere {
@@ -45,6 +53,7 @@ struct BoxPrim {
   axisYHalfZ: vec4f,
   axisZReflectivity: vec4f,
   colorRoughness: vec4f,
+  matTypePad: vec4f,
 };
 
 struct Hit {
@@ -56,6 +65,7 @@ struct Hit {
   emission: f32,
   isGravityBody: f32,
   isCharacter: f32,
+  isRing: f32,
   uv: vec2f,
 };
 
@@ -76,6 +86,13 @@ struct FragmentOutput {
 @group(0) @binding(9) var characterNormalMap: texture_2d<f32>;
 @group(0) @binding(10) var characterMetallicMap: texture_2d<f32>;
 @group(0) @binding(11) var characterRoughnessMap: texture_2d<f32>;
+@group(0) @binding(12) var<storage, read> lineLights: array<LineLightPrim>;
+@group(0) @binding(13) var labFloorTexture: texture_2d<f32>;
+@group(0) @binding(14) var labWallTexture: texture_2d<f32>;
+@group(0) @binding(15) var labCeilingTexture: texture_2d<f32>;
+
+fn uUseLabMaterials() -> f32 { return u.labMaterialParams.x; }
+fn uLineLightDrawGeometry() -> f32 { return u.labMaterialParams.y; }
 
 fn characterTriCount() -> i32 { return i32(u.characterParams.x + 0.5); }
 
@@ -90,13 +107,17 @@ fn vsMain(@builtin(vertex_index) vertexIndex: u32) -> @builtin(position) vec4f {
 
 fn sphereCount() -> i32 { return i32(u.params0.w + 0.5); }
 fn boxCount() -> i32 { return i32(u.lightColor.w + 0.5); }
+fn lineLightCount() -> i32 { return i32(u.characterParams.z + 0.5); }
 fn uResolution() -> vec2f { return u.resolutionEyeTime.xy; }
 fn uEyeOffsetX() -> f32 { return u.resolutionEyeTime.z; }
 fn uTime() -> f32 { return u.resolutionEyeTime.w; }
 fn uCamPos() -> vec3f { return u.camPosFov.xyz; }
 fn uBodyCenter() -> vec3f { return u.bodyCenterRadius.xyz; }
 fn uCameraHeight() -> f32 { return u.bodyCenterRadius.w; }
-fn uGravityBodyRadius() -> f32 { return max(u.characterParams.y, 1.0); }
+fn uGravityBodyRadius() -> f32 { return u.characterParams.y; }
+fn uPlayerLightDir() -> vec3f { return normalize(u.playerLightBeam.xyz); }
+fn uPlayerLightCosOuter() -> f32 { return u.playerLightBeam.w; }
+fn uHeadlampRadius() -> f32 { return u.characterParams.w; }
 fn uRenderOrigin() -> vec3f { return u.renderOriginPad.xyz; }
 fn uRenderSolverMode() -> f32 { return u.renderOriginPad.w; }
 fn uPlayerLensIntensity() -> f32 { return u.cameraForward.w; }
@@ -126,7 +147,7 @@ fn dofNoiseSeed(uv: vec2f, salt: vec2f) -> vec2f {
 }
 
 fn makeHit() -> Hit {
-  return Hit(-1.0, vec3f(0.0), vec3f(0.0), 0.0, 0.0, 0.0, 0.0, 0.0, vec2f(0.0));
+  return Hit(-1.0, vec3f(0.0), vec3f(0.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, vec2f(0.0));
 }
 `;
   }

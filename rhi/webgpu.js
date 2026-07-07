@@ -6,7 +6,8 @@
   const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, groundTextureURL, nightTextureURL }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage }) {
+    onStage?.('Requesting GPU…');
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) throw new Error('WebGPU adapter not found');
     const device = await adapter.requestDevice();
@@ -21,7 +22,7 @@
       console.error('WebGPU uncaptured error:', event.error);
     });
 
-    const uniformBufferSize = 23 * 16;
+    const uniformBufferSize = 25 * 16;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
@@ -32,19 +33,23 @@
       size: 64,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
-    const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes });
+    const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
+    onStage?.('Loading textures…');
     const sceneTextures = await createWebGPUSceneTextures(device, {
       groundTextureURL,
       nightTextureURL,
+      labTextureURLs,
       characterTextureURLs: {
-        color: 'assets/character/textures/spacesuit_3d_model_metallic.PNG',
+        color: 'assets/character/textures/Color.png',
         normal: 'assets/character/textures/Normal.png',
-        metallic: 'assets/character/textures/Color.png',
+        metallic: 'assets/character/textures/spacesuit_3d_model_metallic.PNG',
         roughness: 'assets/character/textures/spacesuit_3d_model_roughness.PNG',
       },
       limitBitmapForTexture,
+      onStage,
     });
 
+    onStage?.('Compiling shaders…');
     const renderPipeline = await createWebGPURenderPipeline(device, {
       maxSpheres,
       sceneFormat,
@@ -76,6 +81,7 @@
       postUniformBuffer,
     });
 
+    onStage?.('Finishing setup…');
     const characterPass = window.EngineCharacterPass
       ? await window.EngineCharacterPass.createWebGPUPass(device, format)
       : null;

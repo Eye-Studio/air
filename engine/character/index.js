@@ -4,9 +4,9 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
 const MESH_FILE = `${ASSET_BASE}breathing-idle-mesh.fbx`;
-const SUIT_COLOR_MAP = `${TEXTURE_DIR}spacesuit_3d_model_metallic.PNG`;
+const SUIT_COLOR_MAP = `${TEXTURE_DIR}Color.png`;
 const SUIT_NORMAL_MAP = `${TEXTURE_DIR}Normal.png`;
-const SUIT_MATERIAL_MASK = `${TEXTURE_DIR}Color.png`;
+const SUIT_MATERIAL_MASK = `${TEXTURE_DIR}spacesuit_3d_model_metallic.PNG`;
 const SUIT_ROUGHNESS_MAP = `${TEXTURE_DIR}spacesuit_3d_model_roughness.PNG`;
 const ANIM_FILES = {
   idle: MESH_FILE,
@@ -19,7 +19,7 @@ const ANIM_FILES = {
 
 const TARGET_HEIGHT = window.EnginePlayer?.HEIGHT ?? 1.78;
 const HITBOX_RADIUS = window.EnginePlayer?.COLLISION_RADIUS ?? 0.36;
-const CHARACTER_BUILD = '2026-07-03g';
+const CHARACTER_BUILD = '2026-07-04a';
 const FOOT_GROUND_SINK = 0.015;
 const RUNNING2_TIME_SCALE = 1.08;
 const FADE_SEC = 0.12;

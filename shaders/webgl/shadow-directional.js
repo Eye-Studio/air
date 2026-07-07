@@ -124,7 +124,7 @@
       vec3 toSphere = uSphereCenter[i] - ro;
       float dist = length(toSphere);
       float radius = uSphereRadius[i];
-      if (dist <= radius * 1.001) continue;
+      if (dist < radius * 0.85) continue;
       vec3 sphereDir = toSphere / dist;
       float forward = dot(sphereDir, lightDir);
       if (forward <= 0.0) continue;

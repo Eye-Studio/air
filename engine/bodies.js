@@ -69,6 +69,33 @@
     };
   }
 
+  /** Empty lab room: flat Y-up gravity, no planet render. */
+  function createLabRoomWorld() {
+    const primary = {
+      id: 'lab-room',
+      kind: 'flat',
+      flatGravity: true,
+      center: { x: 0, y: 0, z: 0 },
+      radius: 0,
+      mass: 1,
+      gravitySource: false,
+      g: 9.81,
+      getUp() {
+        return { x: 0, y: 1, z: 0 };
+      },
+    };
+    return {
+      bodies: [primary],
+      primary,
+      primaryContext: primary,
+      sun: {
+        radius: 696_340_000,
+        distance: 149_597_870_700,
+        angularRadius: 0.0046,
+      },
+    };
+  }
+
   function createEnvironmentLayers({ body, atmosphere, cloudLayer, terrainProvider }) {
     const bodyAtmosphere = body?.atmosphere || {};
     return [
@@ -107,6 +134,7 @@
     surfaceGravity,
     createBodyContext,
     createDefaultWorld,
+    createLabRoomWorld,
     createEnvironmentLayers,
   };
 })();

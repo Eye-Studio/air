@@ -2,6 +2,7 @@
   const constants = {
     MAX_SPHERES: 32,
     MAX_BOXES: 32,
+    MAX_LINE_LIGHTS: 8,
     PLAYER_INDEX: 0,
     USE_WASM_BODY_PHYSICS: true,
   };

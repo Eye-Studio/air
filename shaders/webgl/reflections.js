@@ -1,12 +1,140 @@
 (function () {
   function createReflectionsGLSL() {
     return `
+  float glassFresnel(vec3 rd, vec3 n, float R0) {
+    float cosTheta = clamp(dot(-rd, n), 0.0, 1.0);
+    return R0 + (1.0 - R0) * pow(1.0 - cosTheta, 5.0);
+  }
+
+  Hit resolveSceneHit(vec3 ro, vec3 rd, float skipRing) {
+    Hit hit = traceSceneEx(ro, rd, skipRing);
+    float tEarth = intersectGravityBodyDirect(ro, rd);
+    if (tEarth > 0.0 && (hit.t < 0.0 || tEarth < hit.t)) {
+      vec3 pos = ro + rd * tEarth;
+      vec3 bodyN = normalize(pos - uBodyCenter);
+      hit.t = tEarth;
+      hit.normal = bodyN;
+      vec3 groundTex = sampleGroundTexture(bodyN);
+      hit.color = mix(vec3(0.5), groundTex * 0.68, uUseGroundTexture);
+      hit.reflectivity = 0.0;
+      hit.roughness = 0.82;
+      hit.emission = 0.0;
+      hit.isGravityBody = 1.0;
+      hit.isRing = 0.0;
+    }
+    return hit;
+  }
+
+  vec3 addPathAtmosphere(vec3 sceneCol, vec3 rd, float pathDist) {
+    if (uEnableAtmosphere < 0.5 || pathDist < 50.0) return sceneCol;
+    vec4 atm = integrateAtmosphere(rd, pathDist);
+    return sceneCol * (1.0 - atm.a) + atm.rgb;
+  }
+
+  vec3 shadeTransmissionScene(vec3 ro, vec3 rd, Hit hit, float pathDist) {
+    vec3 col;
+    if (hit.t > 0.0 && hit.isGravityBody > 0.5) {
+      col = shadeHit(ro, rd, hit);
+    } else if (hit.t > 0.0) {
+      col = shadeHit(ro, rd, hit);
+    } else {
+      Hit earth = resolveSceneHit(ro, rd, 1.0);
+      if (earth.t < 0.0) return getSkyColor(rd);
+      col = shadeHit(ro, rd, earth);
+      pathDist = earth.t;
+    }
+    return addPathAtmosphere(col, rd, pathDist);
+  }
+
+  void glassTransmissionColor(vec3 ro, vec3 rd, Hit firstWall, out vec3 col, out float behindDist, out float transAcc) {
+    const float shellStep = 1.0;
+    float R0 = clamp(firstWall.reflectivity, 0.0, 1.0);
+    transAcc = 1.0 - glassFresnel(rd, firstWall.normal, R0);
+    float arcT = firstWall.t + shellStep;
+
+    vec3 exitRo = ro + rd * arcT;
+    Hit wall2 = traceSceneEx(exitRo, rd, 0.0);
+    if (wall2.isRing > 0.5 && wall2.t > 0.05) {
+      transAcc *= 1.0 - glassFresnel(rd, wall2.normal, R0);
+      arcT += wall2.t + shellStep;
+      exitRo = ro + rd * arcT;
+    }
+
+    Hit behind = resolveSceneHit(exitRo, rd, 1.0);
+    float pathBehind = behind.t > 0.0 ? behind.t : 0.0;
+    if (behind.t < 0.0) {
+      float tEarth = intersectGravityBodyDirect(exitRo, rd);
+      pathBehind = tEarth > 0.0 ? tEarth : 0.0;
+      behindDist = tEarth > 0.0 ? arcT + tEarth : arcT;
+    } else {
+      behindDist = arcT + behind.t;
+    }
+
+    vec3 sceneCol = shadeTransmissionScene(exitRo, rd, behind, pathBehind);
+    col = sceneCol * transAcc;
+  }
+
+  vec3 glassReflectionColor(vec3 ro, vec3 rd, Hit hit) {
+    hit = resolveSceneHit(ro, rd, 1.0);
+    if (hit.t < 0.0) return getSkyColor(rd);
+    if (hit.isGravityBody > 0.5) return shadeHit(ro, rd, hit);
+    return reflectionHitColor(ro, rd, hit, uEnableReflectionShadows, 0.0);
+  }
+
+  vec3 glassSpecularGlint(vec3 rd, vec3 n, float roughness) {
+    if (uEnableSun < 0.5) return vec3(0.0);
+    if (insideOrbitalTube(uCamPos - uBodyCenter)) return vec3(0.0);
+    vec3 sunDir = normalize(uSunDir);
+    vec3 viewDir = -rd;
+    vec3 specDir = reflect(-sunDir, n);
+    float spec = pow(max(dot(viewDir, specDir), 0.0), mix(32.0, 220.0, 1.0 - roughness));
+    float grazing = pow(1.0 - clamp(dot(viewDir, n), 0.0, 1.0), 1.6);
+    float sunFace = smoothstep(-0.05, 0.25, dot(n, sunDir));
+    return vec3(1.0, 0.98, 0.92) * spec * grazing * sunFace * uSunIntensity * 2.4;
+  }
+
+  vec4 composeGlassColor(vec3 ro, vec3 rd, Hit hit) {
+    float R0 = clamp(hit.reflectivity, 0.0, 1.0);
+    float fresnel = glassFresnel(rd, hit.normal, R0);
+
+    float behindDist;
+    float transAcc;
+    vec3 transmit;
+    glassTransmissionColor(ro, rd, hit, transmit, behindDist, transAcc);
+
+    vec3 surface = shadeHit(ro, rd, hit);
+    vec3 reflColor = vec3(0.0);
+    if (uEnableReflections > 0.5) {
+      vec3 reflDir = reflect(rd, hit.normal);
+      vec3 reflOrigin = ro + rd * hit.t + hit.normal * 0.02;
+      Hit h2 = traceSceneEx(reflOrigin, reflDir, 1.0);
+      Hit resolved = resolveSceneHit(reflOrigin, reflDir, 1.0);
+      reflColor = glassReflectionColor(reflOrigin, reflDir, h2);
+      if (resolved.t < 0.0 || resolved.isGravityBody < 0.5) {
+        float pathDist = resolved.t > 0.0 ? resolved.t : 0.0;
+        if (resolved.t < 0.0) {
+          float tEarth = intersectGravityBodyDirect(reflOrigin, reflDir);
+          pathDist = max(tEarth, 0.0);
+        }
+        reflColor = addPathAtmosphere(reflColor, reflDir, pathDist);
+      }
+    }
+
+    float surfMix = 0.04 * (1.0 - fresnel);
+    vec3 color = surface * surfMix + transmit + reflColor * fresnel;
+    color += glassSpecularGlint(rd, hit.normal, hit.roughness);
+    if (uUseLabMaterials < 0.5) {
+      color += orbitalTubeHoopGlow(ro + rd * hit.t, ro, hit.normal);
+    }
+    return vec4(color, behindDist);
+  }
+
   vec3 reflectionHitColor(vec3 ro, vec3 rd, Hit hit, float useShaded, float useApprox) {
     if (hit.t < 0.0) {
       return getSkyColor(rd);
     }
     if (hit.isGravityBody > 0.5) {
-      return shadeHitApprox(ro, rd, hit) * 0.35;
+      return useShaded > 0.5 ? shadeHitApprox(ro, rd, hit) : hit.color;
     }
     if (useShaded > 0.5) {
       return useApprox > 0.5 ? shadeHitApprox(ro, rd, hit) : shadeHit(ro, rd, hit);

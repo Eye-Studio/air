@@ -65,7 +65,7 @@ fn lensFlare(uv: vec2f, forward: vec3f, right: vec3f, up: vec3f, fovScale: f32) 
     let sourceForward = dot(sourceDir, forward);
     if (sourceForward > 0.02) {
       let sourceUv = vec2f(dot(sourceDir, right), dot(sourceDir, up)) / max(sourceForward * fovScale, 0.001);
-      let pad = max((0.8 / sourceDist) / max(fovScale, 0.001), 0.10);
+      let pad = max((uHeadlampRadius() * 2.0 / sourceDist) / max(fovScale, 0.001), 0.012);
       let inFrameX = 1.0 - smoothstep(aspectHalf + pad, aspectHalf + pad * 2.2, abs(sourceUv.x));
       let inFrameY = 1.0 - smoothstep(0.5 + pad, 0.5 + pad * 2.2, abs(sourceUv.y));
       let inFrame = inFrameX * inFrameY;
@@ -90,6 +90,59 @@ fn lensFlare(uv: vec2f, forward: vec3f, right: vec3f, up: vec3f, fovScale: f32) 
       }
     }
   }
+  return col;
+}
+
+fn emissiveMinPixelGlow(uv: vec2f, forward: vec3f, right: vec3f, up: vec3f, fovScale: f32, primaryHit: Hit) -> vec3f {
+  let MIN_DIAMETER_PX = 2.0;
+  let minRadiusUv = (MIN_DIAMETER_PX * 0.5) / max(uResolution().y, 1.0);
+  let fovSafe = max(fovScale, 0.001);
+  var col = vec3f(0.0);
+
+  for (var i = 0; i < sphereCount(); i = i + 1) {
+    let s = spheres[i];
+    let emission = s.roughnessEmission.y;
+    if (emission < 0.001) { continue; }
+
+    let center = s.centerRadius.xyz;
+    let toSource = center - uCamPos();
+    let sourceDist = max(length(toSource), 0.001);
+    let sourceDir = toSource / sourceDist;
+    let sourceForward = dot(sourceDir, forward);
+    if (sourceForward < 0.02) { continue; }
+    if (primaryHit.t > 0.0 && primaryHit.emission < 0.001 && primaryHit.t < sourceDist - 0.05) { continue; }
+
+    let diameter = s.centerRadius.w * 2.0;
+    let apparentPx = diameter / (sourceDist * fovSafe) * uResolution().y;
+    if (apparentPx >= MIN_DIAMETER_PX) { continue; }
+
+    let sourceUv = vec2f(dot(sourceDir, right), dot(sourceDir, up)) / max(sourceForward * fovSafe, 0.001);
+    let d = length(uv - sourceUv);
+    let disc = exp(-pow(d / minRadiusUv, 2.0));
+    let boost = MIN_DIAMETER_PX / max(apparentPx, 0.05);
+    let tint = select(s.colorReflectivity.xyz, vec3f(1.0, 0.64, 0.32), emission > 0.001);
+    col = col + tint * emission * disc * boost * 0.20;
+  }
+
+  if (u.playerLightPosIntensity.w > 0.001) {
+    let center = u.playerLightPosIntensity.xyz;
+    let toSource = center - uCamPos();
+    let sourceDist = max(length(toSource), 0.001);
+    let sourceDir = toSource / sourceDist;
+    let sourceForward = dot(sourceDir, forward);
+    if (sourceForward >= 0.02 && !(primaryHit.t > 0.0 && primaryHit.emission < 0.001 && primaryHit.t < sourceDist - 0.05)) {
+      let thickness = uHeadlampRadius() * 2.0;
+      let apparentPx = thickness / (sourceDist * fovSafe) * uResolution().y;
+      if (apparentPx < MIN_DIAMETER_PX) {
+        let sourceUv = vec2f(dot(sourceDir, right), dot(sourceDir, up)) / max(sourceForward * fovSafe, 0.001);
+        let d = length(uv - sourceUv);
+        let disc = exp(-pow(d / minRadiusUv, 2.0));
+        let boost = MIN_DIAMETER_PX / max(apparentPx, 0.05);
+        col = col + u.playerLightColor.xyz * u.playerLightPosIntensity.w * disc * boost * 0.16;
+      }
+    }
+  }
+
   return col;
 }
 `;

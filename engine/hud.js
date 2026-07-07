@@ -51,13 +51,18 @@
     target.innerHTML = `${formatSimulationDate(simulationDate)}<br>Time x${timeScale.toFixed(2)}`;
   }
 
-  function renderFpsHud(target, { fps, targetFps, rayFps, raySkipped, backend }) {
+  function renderFpsHud(target, { fps, targetFps, rayFps, presentFps, raySkipped, backend }) {
     if (!target) return;
     const fpsText = fps > 0 ? fps.toFixed(1) : '—';
     const capText = targetFps > 0 ? String(targetFps) : '∞';
     let extra = '';
-    if (backend === 'webgpu' && rayFps > 0) {
-      extra = `<br>Ray pass ${rayFps}${raySkipped ? ' (hold)' : ''}`;
+    if (backend === 'webgpu') {
+      if (rayFps > 0) {
+        extra = `<br>Ray ${rayFps.toFixed(1)}${raySkipped ? ' (hold)' : ''}`;
+      }
+      if (presentFps > 0 && Math.abs(presentFps - fps) > 2) {
+        extra += `<br>Present ${presentFps.toFixed(1)}`;
+      }
     }
     target.innerHTML = `FPS ${fpsText}<br>Sim cap ${capText}${extra}`;
   }

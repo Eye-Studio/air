@@ -7,13 +7,28 @@ COPY physics_wasm/Cargo.toml physics_wasm/Cargo.lock ./physics_wasm/
 COPY physics_wasm/src ./physics_wasm/src
 RUN cd physics_wasm && wasm-pack build --target web --release --out-dir ../pkg
 
+FROM node:22-bookworm AS build
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY index.html styles.css ./
+COPY engine ./engine
+COPY env ./env
+COPY rhi ./rhi
+COPY rhi.js ./
+COPY shaders ./shaders
+COPY tools ./tools
+COPY assets ./assets
+COPY dzin.mp3 ./
+COPY --from=wasm /app/pkg ./pkg
+
+RUN npm run build
+
 FROM nginx:1.27-alpine
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-WORKDIR /usr/share/nginx/html
-
-COPY . .
-RUN rm -rf Dockerfile deploy physics_wasm node_modules pkg
-COPY --from=wasm /app/pkg ./pkg
+COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80

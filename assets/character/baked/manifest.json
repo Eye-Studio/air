@@ -1,10 +1,10 @@
 {
   "version": 4,
-  "targetHeight": 1.75,
+  "targetHeight": 1.76,
   "mixamoRoot": {
     "rotationY": 3.141592653589793,
-    "scale": 0.017513241121965922,
-    "footOffsetY": 0.9724913998339024
+    "scale": 0.017613316953354472,
+    "footOffsetY": 0.8793610281210845
   },
   "mesh": {
     "vertexCount": 284400,

@@ -8,7 +8,29 @@
 </head>
 <body>
   <canvas id="glcanvas" width="900" height="500"></canvas>
+  <div id="sceneMenu" class="hidden" role="dialog" aria-modal="true" aria-label="Выбор сцены">
+    <div class="sceneMenu__panel">
+      <h1 class="sceneMenu__heading">Выбор сцены</h1>
+      <p class="sceneMenu__sub">Куда отправиться?</p>
+      <div class="sceneMenu__grid">
+        <button type="button" class="sceneMenu__card" data-scene-id="planet">
+          <span class="sceneMenu__title">Планета</span>
+          <span class="sceneMenu__desc">Орбитальная сцена с поверхностью, солнцем и атмосферой</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="lab-room">
+          <span class="sceneMenu__title">Лабораторный зал</span>
+          <span class="sceneMenu__desc">Помещение с паркетом, штукатуркой и потолочными лампами</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="bootLoader" aria-live="polite">
+    <div class="bootLoader__pie" role="progressbar" aria-label="Loading"></div>
+    <p class="bootLoader__text">Loading</p>
+    <p class="bootLoader__stage" id="bootLoaderStage"></p>
+  </div>
   <div id="hudTop">
+    <button id="backToMenuBtn" class="hidden" type="button">← Меню</button>
     <button id="fovMinusBtn">-</button>
     <button id="fovPlusBtn">+</button>
     <button id="cameraModeToggle">Шар</button>
@@ -435,7 +457,7 @@
         </label>
         <label>
           Дистанция отражений
-          <input type="range" id="reflectionMaxDist" min="3" max="40" value="14" />
+          <input type="range" id="reflectionMaxDist" min="30" max="400" value="140" />
         </label>
       </fieldset>
 
@@ -544,8 +566,10 @@
   <script src="env/browser/web-host.js" defer></script>
   <script src="engine/world.js" defer></script>
   <script src="engine/bodies.js" defer></script>
+  <script src="engine/ring.js" defer></script>
   <script src="engine/body-physics.js" defer></script>
   <script src="engine/scene.js" defer></script>
+  <script src="engine/scene-lab-room.js" defer></script>
   <script src="engine/collisions.js" defer></script>
   <script src="engine/visibility.js" defer></script>
   <script src="engine/camera.js" defer></script>
@@ -566,6 +590,8 @@
   <script src="shaders/webgpu/ray-atmosphere.js" defer></script>
   <script src="shaders/webgpu/ray-clouds.js" defer></script>
   <script src="shaders/webgpu/ray-sky.js" defer></script>
+  <script src="shaders/webgpu/ray-line-lights.js" defer></script>
+  <script src="shaders/webgpu/ray-box-materials.js" defer></script>
   <script src="shaders/webgpu/ray-scene.js" defer></script>
   <script src="shaders/webgpu/ray-character.js" defer></script>
   <script src="shaders/webgpu/ray-shadow-sampling.js" defer></script>
@@ -584,6 +610,8 @@
   <script src="shaders/webgl/atmosphere.js" defer></script>
   <script src="shaders/webgl/clouds.js" defer></script>
   <script src="shaders/webgl/sky.js" defer></script>
+  <script src="shaders/webgl/line-lights.js" defer></script>
+  <script src="shaders/webgl/box-materials.js" defer></script>
   <script src="shaders/webgl/scene.js" defer></script>
   <script src="shaders/webgl/shadow-local.js" defer></script>
   <script src="shaders/webgl/shadow-directional.js" defer></script>
@@ -604,7 +632,7 @@
   </script>
   <script src="engine/character/math.js" defer></script>
   <script src="engine/character/ray-lod.js" defer></script>
-  <script type="module" src="engine/character/index.js?v=20260703g"></script>
+  <script type="module" src="engine/character/index.js?v=20260704a"></script>
   <script src="rhi/utils.js" defer></script>
   <script src="rhi/character-pass.js" defer></script>
   <script src="rhi/webgl.js" defer></script>
@@ -616,6 +644,7 @@
   <script src="rhi/webgpu.js" defer></script>
   <script src="rhi.js" defer></script>
   <script src="env/browser/presenter.js" defer></script>
+  <script src="env/browser/scene-menu.js" defer></script>
   <script src="env/browser/app.js" defer></script>
 </body>
 </html>

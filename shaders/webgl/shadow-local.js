@@ -1,18 +1,31 @@
 (function () {
   function createShadowLocalGLSL() {
     return `
-  float softShadow(vec3 pos, vec3 lightPos, float lightRadius, float ignoreLightSphere) {
+  bool sphereSilhouetteBlock(vec3 pos, vec3 lightDir, vec3 center, float radius) {
+    vec3 toSphere = center - pos;
+    float along = dot(toSphere, lightDir);
+    if (along <= 0.0) return false;
+    float perp2 = max(dot(toSphere, toSphere) - along * along, 0.0);
+    float r = radius + 0.02;
+    return perp2 <= r * r;
+  }
+
+  vec3 shadowRayOrigin(vec3 pos, vec3 normal, vec3 lightDir) {
+    vec3 n = length(normal) > 0.25 ? normal : vec3(0.0, 1.0, 0.0);
+    return pos + n * 0.035 + lightDir * 0.003;
+  }
+
+  float softShadow(vec3 pos, vec3 normal, vec3 lightPos, float lightRadius, float ignoreLightSphere) {
     if (uEnableShadows < 0.5) {
       return 1.0;
     }
 
-    if (uShadowMethod < 0.5) {
-      vec3 L = lightPos - pos;
-      float distToLight = length(L);
-      vec3 dir = L / distToLight;
-      vec3 ro = pos + dir * 0.02;
-      vec3 rd = dir;
+    vec3 lightDir = normalize(lightPos - pos);
+    vec3 ro = shadowRayOrigin(pos, normal, lightDir);
 
+    if (uShadowMethod < 0.5) {
+      float distToLight = length(lightPos - pos);
+      vec3 dir = lightDir;
       float tMin = 1e20;
       for (int i = 0; i < MAX_SPHERES; i++) {
         if (i >= uSphereCount) break;
@@ -20,30 +33,28 @@
           float dLS = length(uSphereCenter[i] - lightPos);
           if (dLS <= uSphereRadius[i] * 1.05) continue;
         }
-        float tS = intersectSphere(ro, rd, uSphereCenter[i], uSphereRadius[i]);
-        if (tS > 0.0 && tS < distToLight) {
+        float tS = intersectSphere(ro, dir, uSphereCenter[i], uSphereRadius[i]);
+        if (tS > 0.015 && tS < distToLight - 0.02) {
           tMin = min(tMin, tS);
         }
       }
       for (int i = 0; i < MAX_BOXES; i++) {
         if (i >= uBoxCount) break;
+        if (uBoxMaterial[i].x < 0.0) continue;
         vec3 boxNormal = vec3(0.0);
-        float tB = intersectBoxData(ro, rd, uBoxCenter[i], uBoxAxisX[i], uBoxAxisY[i], uBoxAxisZ[i], uBoxHalfSize[i], boxNormal);
-        if (tB > 0.0 && tB < distToLight) {
+        float tB = intersectBoxData(ro, dir, uBoxCenter[i], uBoxAxisX[i], uBoxAxisY[i], uBoxAxisZ[i], uBoxHalfSize[i], boxNormal);
+        if (tB > 0.015 && tB < distToLight - 0.02) {
           tMin = min(tMin, tB);
         }
       }
-      float tP = intersectGravityBody(ro, rd);
-      if (tP > 0.0 && tP < distToLight) tMin = min(tMin, tP);
+      float tP = intersectGravityBody(ro, dir);
+      if (tP > 0.015 && tP < distToLight - 0.02) tMin = min(tMin, tP);
 
       return (tMin >= 1e19) ? 1.0 : 0.0;
     }
 
     if (uShadowMethod > 2.5) {
-      vec3 L = lightPos - pos;
-      float distToLight = length(L);
-      vec3 lightDir = L / distToLight;
-      vec3 ro = pos + lightDir * 0.02;
+      float distToLight = length(lightPos - pos);
       float lightAngularRadius = lightRadius / max(distToLight, lightRadius + 0.0001);
       float visibility = 1.0;
 
@@ -53,10 +64,13 @@
           float dLS = length(uSphereCenter[i] - lightPos);
           if (dLS <= uSphereRadius[i] * 1.05) continue;
         }
+        if (sphereSilhouetteBlock(pos, lightDir, uSphereCenter[i], uSphereRadius[i])) {
+          return 0.0;
+        }
         vec3 toSphere = uSphereCenter[i] - ro;
         float dist = length(toSphere);
         float radius = uSphereRadius[i];
-        if (dist <= radius * 1.001 || dist >= distToLight) continue;
+        if (dist < radius * 0.85 || dist >= distToLight) continue;
         vec3 sphereDir = toSphere / dist;
         float forward = dot(sphereDir, lightDir);
         if (forward <= 0.0) continue;
@@ -83,24 +97,45 @@
         vec3 sampleL = lp - pos;
         float sampleDist = length(sampleL);
         vec3 sampleDir = sampleL / sampleDist;
-        vec3 sampleRo = pos + sampleDir * 0.02;
+        vec3 sampleRo = shadowRayOrigin(pos, normal, sampleDir);
         bool blocked = false;
-        for (int b = 0; b < MAX_BOXES; b++) {
-          if (b >= uBoxCount) break;
-          vec3 boxNormal = vec3(0.0);
-          float tB = intersectBoxData(sampleRo, sampleDir, uBoxCenter[b], uBoxAxisX[b], uBoxAxisY[b], uBoxAxisZ[b], uBoxHalfSize[b], boxNormal);
-          if (tB > 0.015 && tB < sampleDist) {
+        for (int si = 0; si < MAX_SPHERES; si++) {
+          if (si >= uSphereCount) break;
+          if (ignoreLightSphere > 0.5) {
+            float dLS = length(uSphereCenter[si] - lightPos);
+            if (dLS <= uSphereRadius[si] * 1.05) continue;
+          }
+          if (sphereSilhouetteBlock(pos, sampleDir, uSphereCenter[si], uSphereRadius[si])) {
+            blocked = true;
+            break;
+          }
+          float tS = intersectSphere(sampleRo, sampleDir, uSphereCenter[si], uSphereRadius[si]);
+          if (tS > 0.015 && tS < sampleDist - 0.02) {
             blocked = true;
             break;
           }
         }
-        if (!blocked) boxVisibility += 1.0;
+        if (!blocked) {
+          for (int b = 0; b < MAX_BOXES; b++) {
+            if (b >= uBoxCount) break;
+            if (uBoxMaterial[b].x < 0.0) continue;
+            vec3 boxNormal = vec3(0.0);
+            float tB = intersectBoxData(sampleRo, sampleDir, uBoxCenter[b], uBoxAxisX[b], uBoxAxisY[b], uBoxAxisZ[b], uBoxHalfSize[b], boxNormal);
+            if (tB > 0.015 && tB < sampleDist - 0.02) {
+              blocked = true;
+              break;
+            }
+          }
+        }
+        if (!blocked) {
+          boxVisibility += 1.0;
+        }
       }
       visibility *= boxVisibility / float(SAMPLES_MAX);
       if (visibility <= 0.001) return 0.0;
 
       float tP = intersectGravityBody(ro, lightDir);
-      if (tP > 0.0 && tP < distToLight) return 0.0;
+      if (tP > 0.015 && tP < distToLight - 0.02) return 0.0;
       return clamp(visibility, 0.0, 1.0);
     }
 
@@ -118,7 +153,7 @@
     if (baseDist > 20.0) sampleCount = imax(4, sampleCount - 1);
     vec3 diskRight;
     vec3 diskUp;
-    diskBasis(normalize(lightPos - pos), diskRight, diskUp);
+    diskBasis(lightDir, diskRight, diskUp);
 
     for (int i = 0; i < SAMPLES_MAX; i++) {
       if (i >= sampleCount) break;
@@ -130,9 +165,7 @@
       float distToLight = length(L);
       vec3 dir = L / distToLight;
 
-      vec3 ro = pos + dir * 0.02;
-      vec3 rd = dir;
-
+      vec3 sampleRo = shadowRayOrigin(pos, normal, dir);
       float tMin = 1e20;
 
       for (int i2 = 0; i2 < MAX_SPHERES; i2++) {
@@ -141,22 +174,27 @@
           float dLS = length(uSphereCenter[i2] - lightPos);
           if (dLS <= uSphereRadius[i2] * 1.05) continue;
         }
-        float tS = intersectSphere(ro, rd, uSphereCenter[i2], uSphereRadius[i2]);
-        if (tS > 0.0 && tS < distToLight) {
+        if (sphereSilhouetteBlock(pos, dir, uSphereCenter[i2], uSphereRadius[i2])) {
+          tMin = 0.0;
+          break;
+        }
+        float tS = intersectSphere(sampleRo, dir, uSphereCenter[i2], uSphereRadius[i2]);
+        if (tS > 0.015 && tS < distToLight - 0.02) {
           tMin = min(tMin, tS);
         }
       }
       for (int b = 0; b < MAX_BOXES; b++) {
         if (b >= uBoxCount) break;
+        if (uBoxMaterial[b].x < 0.0) continue;
         vec3 boxNormal = vec3(0.0);
-        float tB = intersectBoxData(ro, rd, uBoxCenter[b], uBoxAxisX[b], uBoxAxisY[b], uBoxAxisZ[b], uBoxHalfSize[b], boxNormal);
-        if (tB > 0.015 && tB < distToLight) {
+        float tB = intersectBoxData(sampleRo, dir, uBoxCenter[b], uBoxAxisX[b], uBoxAxisY[b], uBoxAxisZ[b], uBoxHalfSize[b], boxNormal);
+        if (tB > 0.015 && tB < distToLight - 0.02) {
           tMin = min(tMin, tB);
         }
       }
 
-      float tP = intersectGravityBody(ro, rd);
-      if (tP > 0.0 && tP < distToLight) tMin = min(tMin, tP);
+      float tP = intersectGravityBody(sampleRo, dir);
+      if (tP > 0.015 && tP < distToLight - 0.02) tMin = min(tMin, tP);
 
       if (tMin >= 1e19) {
         visibility += 1.0;

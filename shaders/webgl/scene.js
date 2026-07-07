@@ -85,7 +85,7 @@
     return t;
   }
 
-  Hit traceScene(vec3 ro, vec3 rd) {
+  Hit traceSceneEx(vec3 ro, vec3 rd, float skipRing) {
     Hit hit;
     hit.t = -1.0;
     hit.normal = vec3(0.0);
@@ -94,6 +94,7 @@
     hit.roughness = 0.0;
     hit.emission = 0.0;
     hit.isGravityBody = 0.0;
+    hit.isRing = 0.0;
 
     for (int i = 0; i < MAX_SPHERES; i++) {
       if (i >= uSphereCount) break;
@@ -120,6 +121,7 @@
         hit.roughness    = rough;
         hit.emission     = uSphereEmission[i];
         hit.isGravityBody      = 0.0;
+        hit.isRing = 0.0;
         if (hit.emission > 0.001) {
           hit.color = vec3(1.0, 0.64, 0.32);
         }
@@ -134,15 +136,40 @@
         hit.t = tBox;
         hit.normal = boxNormal;
         hit.color = uBoxColor[i];
-        hit.reflectivity = uBoxMaterial[i].x;
+        hit.reflectivity = uBoxMaterial[i].x < 0.0 ? 0.0 : uBoxMaterial[i].x;
         hit.roughness = uBoxMaterial[i].y;
+        hit.emission = uBoxMaterial[i].x < 0.0 ? -uBoxMaterial[i].x : 0.0;
+        hit.isGravityBody = 0.0;
+        hit.isRing = 0.0;
+        hit.uv = vec2(0.0);
+        applyLabBoxMaterial(hit, ro + rd * tBox, i);
+      }
+    }
+
+    for (int i = 0; i < MAX_LINE_LIGHTS; i++) {
+      if (i >= uLineLightCount) break;
+      Hit lineHit;
+      if (uLineLightDrawGeometry > 0.5 && traceLineLight(ro, rd, i, lineHit) && (hit.t < 0.0 || lineHit.t < hit.t)) {
+        hit = lineHit;
+      }
+    }
+
+    if (skipRing < 0.5 && uGravityBodyRadius > 0.5) {
+      float tRing = intersectOrbitalTube(ro, rd);
+      if (tRing > 0.0 && (hit.t < 0.0 || tRing < hit.t)) {
+        hit.t = tRing;
+        hit.normal = orbitalTubeNormalAt(ro + rd * tRing, rd);
+        hit.color = vec3(0.92, 0.96, 1.0);
+        hit.reflectivity = 0.5;
+        hit.roughness = 0.03;
         hit.emission = 0.0;
         hit.isGravityBody = 0.0;
+        hit.isRing = 1.0;
       }
     }
 
     float tBody = intersectGravityBody(ro, rd);
-    if (tBody > 0.0) {
+    if (tBody > 0.0 && uGravityBodyRadius > 1.0) {
       vec3 pos = ro + rd * tBody;
       if (hit.t < 0.0 || tBody < hit.t) {
         vec3 bodyN = normalize(pos - uBodyCenter);
@@ -179,10 +206,15 @@
         hit.roughness   = 0.82;
         hit.emission = 0.0;
         hit.isGravityBody = 1.0;
+        hit.isRing = 0.0;
       }
     }
 
     return hit;
+  }
+
+  Hit traceScene(vec3 ro, vec3 rd) {
+    return traceSceneEx(ro, rd, 0.0);
   }
 `;
   }

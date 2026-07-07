@@ -4,8 +4,10 @@
 
   async function createRHI(canvas, options) {
     const mode = options.backendMode || 'auto';
+    const onStage = options.onStage;
 
     if (mode === BACKEND_WEBGL) {
+      onStage?.('Initializing WebGL…');
       const webgl = createWebGLRHI(canvas, options);
       console.info('RHI backend: WebGL');
       return webgl;

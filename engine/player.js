@@ -9,6 +9,11 @@
   const JUMP_HEIGHT = 0.45;
   const SURFACE_CONTACT_THRESHOLD = 0.2;
   const SPHERE_STICK_SLOPE = 0.62;
+  const HEADLAMP_DIAMETER = 0.10;
+  const HEADLAMP_RADIUS = HEADLAMP_DIAMETER * 0.5;
+  const HEADLAMP_OUTER_COS = Math.cos((18 * Math.PI) / 180);
+  const HEADLAMP_INTENSITY = 3.2;
+  const HEADLAMP_FORWARD_OFFSET = 0.07;
 
   function createPlayerController({
     playerIndex,
@@ -37,10 +42,16 @@
     }
 
     function getSurfaceGap(body) {
+      if (gravityBody.flatGravity) {
+        return body.pos.y - body.radius;
+      }
       return surfaceContactGap(body.pos, body.radius, gravityBody.center, gravityBody.radius);
     }
 
     function isOnBodySurface(body) {
+      if (gravityBody.flatGravity) {
+        return getSurfaceGap(body) <= SURFACE_CONTACT_THRESHOLD;
+      }
       return getSurfaceGap(body) <= SURFACE_CONTACT_THRESHOLD;
     }
 
@@ -61,13 +72,23 @@
       body.restitution = 0;
       body.friction = 0.85;
       body.mass = body.radius * body.radius * body.radius * 2.0;
-      const placed = placeAboveSurface(body.pos, body.radius, gravityBody.center, gravityBody.radius);
-      body.pos.x = placed.x;
-      body.pos.y = placed.y;
-      body.pos.z = placed.z;
-      body.vel.x = 0;
-      body.vel.y = 0;
-      body.vel.z = 0;
+      const ring = gravityBody.flatGravity ? null : window.EngineRing?.createOrbitalRing?.(gravityBody);
+      if (ring) {
+        window.EngineRing.placeSphereInside(body, ring);
+      } else if (gravityBody.flatGravity) {
+        body.pos.y = Math.max(body.radius, body.pos.y);
+        body.vel.x = 0;
+        body.vel.y = 0;
+        body.vel.z = 0;
+      } else {
+        const placed = placeAboveSurface(body.pos, body.radius, gravityBody.center, gravityBody.radius);
+        body.pos.x = placed.x;
+        body.pos.y = placed.y;
+        body.pos.z = placed.z;
+        body.vel.x = 0;
+        body.vel.y = 0;
+        body.vel.z = 0;
+      }
     }
 
     function snapToGround(body, playerUp) {
@@ -77,6 +98,14 @@
       // In air — body surface contact handles landing; only fix tiny penetration here.
       if (gap > 0.015) return;
       if (radial > 0.45 && gap > -0.04) return;
+
+      if (gravityBody.flatGravity) {
+        if (body.pos.y < body.radius) body.pos.y = body.radius;
+        const radial = body.vel.y;
+        if (radial < 0) body.vel.y = 0;
+        else if (gap <= 0.05 && radial > 0 && radial <= 1.25) body.vel.y = 0;
+        return;
+      }
 
       if (gap < -1e-4 || Math.abs(gap) < 1e-4) {
         const placed = placeAboveSurface(body.pos, body.radius, gravityBody.center, gravityBody.radius);
@@ -289,6 +318,40 @@
       return null;
     }
 
+    function getHeadlampState(playerPos, playerUp, renderBasis, enabled) {
+      if (!enabled) {
+        return {
+          enabled: false,
+          pos: playerPos,
+          dir: renderBasis?.forward || { x: 0, y: 0, z: 1 },
+          intensity: 0,
+          cosOuter: HEADLAMP_OUTER_COS,
+          lampRadius: HEADLAMP_RADIUS,
+        };
+      }
+      const rig = getThirdPersonRig(playerPos, playerUp);
+      const beamDir = renderBasis.forward;
+      const beamLen = Math.hypot(beamDir.x, beamDir.y, beamDir.z) || 1;
+      const dir = {
+        x: beamDir.x / beamLen,
+        y: beamDir.y / beamLen,
+        z: beamDir.z / beamLen,
+      };
+      const head = rig.cameraAnchor;
+      return {
+        enabled: true,
+        pos: {
+          x: head.x + dir.x * HEADLAMP_FORWARD_OFFSET,
+          y: head.y + dir.y * HEADLAMP_FORWARD_OFFSET,
+          z: head.z + dir.z * HEADLAMP_FORWARD_OFFSET,
+        },
+        dir,
+        intensity: HEADLAMP_INTENSITY,
+        cosOuter: HEADLAMP_OUTER_COS,
+        lampRadius: HEADLAMP_RADIUS,
+      };
+    }
+
     function getVisibilityFlags({ cameraMode, thirdPerson, enableStereo }) {
       const characterReady = !!(characterLayer && characterLayer.ready);
       const showCharacterLayer = characterReady
@@ -334,6 +397,7 @@
       updateFacing,
       buildCharacterUpdateState,
       getThirdPersonRig,
+      getHeadlampState,
       getHitboxDebugState,
       getVisibilityFlags,
     };
@@ -347,6 +411,10 @@
     SPEED_WALK,
     SPEED_SPRINT,
     JUMP_HEIGHT,
+    HEADLAMP_DIAMETER,
+    HEADLAMP_RADIUS,
+    HEADLAMP_OUTER_COS,
+    HEADLAMP_INTENSITY,
     createPlayerController,
   };
 })();

@@ -30,9 +30,14 @@
     Hit hit1 = traceScene(camPos, rd);
 
     vec3 color;
+    float atmosphereDist = hit1.t;
 
     if (hit1.t < 0.0) {
       color = getPrimarySkyColor(rd);
+    } else if (hit1.isRing > 0.5) {
+      vec4 glass = composeGlassColor(camPos, rd, hit1);
+      color = glass.rgb;
+      atmosphereDist = glass.a;
     } else {
       vec3 baseColor = shadeHit(camPos, rd, hit1);
 
@@ -46,7 +51,7 @@
 
         vec3 reflColor;
 
-        if (uReflectionBlurMethod > 0.5 && hit1.roughness > 0.02) {
+        if (uReflectionBlurMethod > 0.5 && hit1.roughness > 0.02 && hit1.roughness < 0.5) {
           reflColor = blurredReflection(reflOrigin, reflDir, hit1, uv);
         } else {
           Hit h2 = traceScene(reflOrigin, reflDir);
@@ -78,11 +83,11 @@
       }
     }
 
-    if (uEnableAtmosphere > 0.5) {
-      vec4 atmosphereLayer = atmosphereVolumeToSurface(rd, hit1.t);
+    if (uEnableAtmosphere > 0.5 && hit1.isRing < 0.5) {
+      vec4 atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
       color = color * (1.0 - atmosphereLayer.a) + atmosphereLayer.rgb;
-      if (hit1.t > 900.0) {
-        vec4 cloudLayer = integrateClouds(rd, hit1.t);
+      if (atmosphereDist > 900.0) {
+        vec4 cloudLayer = integrateClouds(rd, atmosphereDist);
         color = color * (1.0 - cloudLayer.a) + cloudLayer.rgb;
       }
     }
@@ -92,10 +97,11 @@
 
     if (hit1.t > 0.0 && hit1.emission > 0.001) {
       float edge = pow(clamp(1.0 - abs(dot(hit1.normal, -rd)), 0.0, 1.0), 2.2);
-      color += hit1.color * edge * uGlowStrength * min(hit1.emission, 2.2) * 0.28;
+      color += hit1.color * edge * uGlowStrength * min(hit1.emission, 5.0) * 0.32;
     }
     color += uLightColor * glow;
     color += lensFlare(uv, forward, right, up, fovScale);
+    color += emissiveMinPixelGlow(uv, forward, right, up, fovScale, hit1);
     color *= max(uExposure, 0.01);
     color = color / (color + vec3(1.0));
     // гамма

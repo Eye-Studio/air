@@ -80,6 +80,7 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
       hit.emission = 0.0;
       hit.isGravityBody = 0.0;
       hit.isCharacter = 1.0;
+      hit.isRing = 0.0;
       hit.uv = uv;
     }
   }

@@ -62,7 +62,7 @@
       float sourceForward = dot(sourceDir, forward);
       if (sourceForward > 0.02) {
         vec2 sourceUv = vec2(dot(sourceDir, right), dot(sourceDir, up)) / max(sourceForward * fovScale, 0.001);
-        float pad = max((0.8 / sourceDist) / max(fovScale, 0.001), 0.10);
+        float pad = max((uPlayerLightSpot.y * 2.0 / sourceDist) / max(fovScale, 0.001), 0.012);
         float inFrameX = 1.0 - smoothstep(aspectHalf + pad, aspectHalf + pad * 2.2, abs(sourceUv.x));
         float inFrameY = 1.0 - smoothstep(0.5 + pad, 0.5 + pad * 2.2, abs(sourceUv.y));
         float inFrame = inFrameX * inFrameY;
@@ -86,6 +86,63 @@
         }
       }
     }
+    return col;
+  }
+
+  vec3 headlampMinPixelGlow(vec2 uv, vec3 forward, vec3 right, vec3 up, float fovScale, Hit primaryHit) {
+    if (uPlayerLightIntensity < 0.001) return vec3(0.0);
+    const float MIN_DIAMETER_PX = 2.0;
+    float minRadiusUv = (MIN_DIAMETER_PX * 0.5) / max(uResolution.y, 1.0);
+    float fovSafe = max(fovScale, 0.001);
+    vec3 center = uPlayerLightPos;
+    vec3 toSource = center - uCamPos;
+    float sourceDist = max(length(toSource), 0.001);
+    vec3 sourceDir = toSource / sourceDist;
+    float sourceForward = dot(sourceDir, forward);
+    if (sourceForward < 0.02) return vec3(0.0);
+    if (primaryHit.t > 0.0 && primaryHit.emission < 0.001 && primaryHit.t < sourceDist - 0.05) return vec3(0.0);
+    float thickness = uPlayerLightSpot.y * 2.0;
+    float apparentPx = thickness / (sourceDist * fovSafe) * uResolution.y;
+    if (apparentPx >= MIN_DIAMETER_PX) return vec3(0.0);
+    vec2 sourceUv = vec2(dot(sourceDir, right), dot(sourceDir, up)) / max(sourceForward * fovSafe, 0.001);
+    float d = length(uv - sourceUv);
+    float disc = exp(-pow(d / minRadiusUv, 2.0));
+    float boost = MIN_DIAMETER_PX / max(apparentPx, 0.05);
+    return uPlayerLightColor * uPlayerLightIntensity * disc * boost * 0.16;
+  }
+
+  vec3 emissiveMinPixelGlow(vec2 uv, vec3 forward, vec3 right, vec3 up, float fovScale, Hit primaryHit) {
+    const float MIN_DIAMETER_PX = 2.0;
+    float minRadiusUv = (MIN_DIAMETER_PX * 0.5) / max(uResolution.y, 1.0);
+    float fovSafe = max(fovScale, 0.001);
+    vec3 col = vec3(0.0);
+
+    for (int i = 0; i < MAX_SPHERES; i++) {
+      if (i >= uSphereCount) break;
+      float emission = uSphereEmission[i];
+      if (emission < 0.001) continue;
+
+      vec3 center = uSphereCenter[i];
+      vec3 toSource = center - uCamPos;
+      float sourceDist = max(length(toSource), 0.001);
+      vec3 sourceDir = toSource / sourceDist;
+      float sourceForward = dot(sourceDir, forward);
+      if (sourceForward < 0.02) continue;
+      if (primaryHit.t > 0.0 && primaryHit.emission < 0.001 && primaryHit.t < sourceDist - 0.05) continue;
+
+      float diameter = uSphereRadius[i] * 2.0;
+      float apparentPx = diameter / (sourceDist * fovSafe) * uResolution.y;
+      if (apparentPx >= MIN_DIAMETER_PX) continue;
+
+      vec2 sourceUv = vec2(dot(sourceDir, right), dot(sourceDir, up)) / max(sourceForward * fovSafe, 0.001);
+      float d = length(uv - sourceUv);
+      float disc = exp(-pow(d / minRadiusUv, 2.0));
+      float boost = MIN_DIAMETER_PX / max(apparentPx, 0.05);
+      vec3 tint = emission > 0.001 ? vec3(1.0, 0.64, 0.32) : uSphereColor[i];
+      col += tint * emission * disc * boost * 0.20;
+    }
+
+    col += headlampMinPixelGlow(uv, forward, right, up, fovScale, primaryHit);
     return col;
   }
 `;

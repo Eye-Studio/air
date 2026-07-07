@@ -14,6 +14,46 @@ canvas {
   height: 100vh;
   display: block;
 }
+#bootLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+}
+#bootLoader.hidden {
+  display: none;
+}
+.bootLoader__pie {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #3e84ff 0deg 110deg, rgba(255, 255, 255, 0.1) 110deg 360deg);
+  animation: bootLoaderSpin 0.85s linear infinite;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+.bootLoader__text {
+  margin: 0;
+  font: 600 15px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+.bootLoader__stage {
+  margin: 0;
+  min-height: 1.2em;
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(255, 255, 255, 0.55);
+}
+@keyframes bootLoaderSpin {
+  to { transform: rotate(360deg); }
+}
 #charcanvas {
   display: none;
 }
@@ -116,6 +156,87 @@ canvas {
 }
 .hidden {
   display: none !important;
+}
+body.menu-mode #glcanvas,
+body.menu-mode #hudTop,
+body.menu-mode #cameraHud,
+body.menu-mode #fpsHud,
+body.menu-mode #clockHud,
+body.menu-mode #compareLabels,
+body.menu-mode #bootLoader {
+  visibility: hidden;
+  pointer-events: none;
+}
+#sceneMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(62, 132, 255, 0.18), transparent 70%),
+    rgba(4, 6, 10, 0.94);
+}
+.sceneMenu__panel {
+  width: min(720px, 100%);
+  padding: 28px 28px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 14, 18, 0.92);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+.sceneMenu__heading {
+  margin: 0 0 6px;
+  font: 600 28px/1.15 system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.sceneMenu__sub {
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, 0.58);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+.sceneMenu__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .sceneMenu__grid {
+    grid-template-columns: 1fr;
+  }
+}
+.sceneMenu__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 18px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.sceneMenu__card:hover,
+.sceneMenu__card:focus-visible {
+  border-color: rgba(62, 132, 255, 0.65);
+  background: rgba(62, 132, 255, 0.12);
+  transform: translateY(-1px);
+  outline: none;
+}
+.sceneMenu__title {
+  font: 600 17px/1.2 system-ui, sans-serif;
+}
+.sceneMenu__desc {
+  color: rgba(255, 255, 255, 0.62);
+  font: 13px/1.45 system-ui, sans-serif;
+}
+#backToMenuBtn {
+  border-color: rgba(255, 255, 255, 0.28);
 }
 #controls {
   position: fixed;

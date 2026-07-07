@@ -96,7 +96,16 @@
       uniformData[87] = shadow.radius;
     }
     uniformData[88] = frame.characterTriCount || 0;
-    uniformData[89] = frame.gravityBodyRadius || 6371000;
+    uniformData[89] = frame.gravityBodyRadius ?? 6371000;
+    uniformData[90] = frame.lineLightCount || 0;
+    uniformData[91] = frame.playerLightSpot?.lampRadius ?? 0.05;
+    const lightDir = frame.playerLightDir || { x: 0, y: 0, z: 1 };
+    uniformData[92] = lightDir.x;
+    uniformData[93] = lightDir.y;
+    uniformData[94] = lightDir.z;
+    uniformData[95] = frame.playerLightCosOuter ?? 0.951;
+    uniformData[96] = frame.useLabMaterials ? 1 : 0;
+    uniformData[97] = frame.lineLightDrawGeometry ? 1 : 0;
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 

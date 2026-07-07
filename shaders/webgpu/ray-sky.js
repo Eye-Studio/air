@@ -50,7 +50,7 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let sunGlare = (core + veil + skirt) * visibilityGlow * apertureGlow * glowSetting * airGlowAttenuation * sunViewLuma;
   let rawSunDisk = sunViewTransmittance * (disk * 12.0 + sunGlare) * u.sunDirIntensity.w;
   if (u.atmosphereParams.z < 0.5) {
-    return stars + rawSunDisk;
+    return stars + rawSunDisk + orbitalRingSkyGlow(rd, uCamPos());
   }
 
   let atmosphere = integrateAtmosphere(rd, -1.0);
@@ -60,6 +60,7 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
     let clouds = integrateClouds(rd, -1.0);
     sky = sky * (1.0 - clouds.a) + clouds.rgb;
   }
+  sky = sky + orbitalRingSkyGlow(rd, uCamPos());
   return sky;
 }
 

@@ -95,7 +95,7 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
     let toSphere = s.centerRadius.xyz - ro;
     let dist = length(toSphere);
     let radius = s.centerRadius.w;
-    if (dist <= radius * 1.001) { continue; }
+    if (dist < radius * 0.85) { continue; }
     let sphereDir = toSphere / dist;
     let forward = dot(sphereDir, lightDir);
     if (forward <= 0.0) { continue; }

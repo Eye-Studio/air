@@ -42,7 +42,7 @@
     float skirt = exp(-pow(sunAngle / max(glareRadius * 3.20, 0.001), 1.14)) * 0.18;
     float sunGlare = (core + veil + skirt) * visibilityGlow * apertureGlow * glowSetting * airGlowAttenuation * sunViewLuma;
     vec3 rawSunDisk = sunViewTransmittance * (disk * 12.0 + sunGlare) * uSunIntensity;
-    if (uEnableAtmosphere < 0.5) return stars + rawSunDisk;
+    if (uEnableAtmosphere < 0.5) return stars + rawSunDisk + orbitalRingSkyGlow(rd, uCamPos);
     vec4 atmosphere = integrateAtmosphere(rd, -1.0);
     vec3 sunDisk = sunViewTransmittance * (disk * 12.0 + sunGlare) * uSunIntensity;
     vec3 sky = stars * (1.0 - atmosphere.a) + atmosphere.rgb + sunDisk;
@@ -50,6 +50,7 @@
       vec4 clouds = integrateClouds(rd, -1.0);
       sky = sky * (1.0 - clouds.a) + clouds.rgb;
     }
+    sky += orbitalRingSkyGlow(rd, uCamPos);
     return sky;
   }
 

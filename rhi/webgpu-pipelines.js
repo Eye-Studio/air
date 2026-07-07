@@ -25,6 +25,10 @@
         { binding: 9, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
         { binding: 10, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
         { binding: 11, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+        { binding: 12, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
+        { binding: 13, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+        { binding: 14, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+        { binding: 15, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
       ],
     });
     device.pushErrorScope('validation');
@@ -66,6 +70,10 @@
           { binding: 9, resource: sceneTextures.characterNormalView },
           { binding: 10, resource: sceneTextures.characterMetallicView },
           { binding: 11, resource: sceneTextures.characterRoughnessView },
+          { binding: 12, resource: { buffer: sceneBuffers.lineLightBuffer } },
+          { binding: 13, resource: sceneTextures.labFloorView },
+          { binding: 14, resource: sceneTextures.labWallView },
+          { binding: 15, resource: sceneTextures.labCeilingView },
         ],
       });
     }
