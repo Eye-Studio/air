@@ -17,7 +17,7 @@ const OBFUSCATOR_OPTIONS = {
   controlFlowFlattening: false,
   deadCodeInjection: false,
   debugProtection: false,
-  disableConsoleOutput: true,
+  disableConsoleOutput: false,
   identifierNamesGenerator: 'hexadecimal',
   renameGlobals: false,
   selfDefending: false,
@@ -27,6 +27,13 @@ const OBFUSCATOR_OPTIONS = {
   stringArrayThreshold: 0.75,
   transformObjectKeys: false,
   unicodeEscapeSequence: false,
+};
+
+const THREE_IMPORTMAP = {
+  imports: {
+    three: 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/',
+  },
 };
 
 async function exists(path) {
@@ -108,6 +115,7 @@ async function bundleCharacter(entry) {
     minify: true,
     legalComments: 'none',
     logLevel: 'warning',
+    external: ['three', 'three/addons/loaders/FBXLoader.js'],
   });
   return result.outputFiles[0].text;
 }
@@ -130,7 +138,9 @@ function buildHtml(html, { cssHref, appSrc, characterSrc }) {
     out = out.replace('</head>', `  <link rel="stylesheet" href="${cssHref}" />\n</head>`);
   }
 
+  const importMap = `  <script type="importmap">\n${JSON.stringify(THREE_IMPORTMAP, null, 2)}\n  </script>`;
   const scripts = [
+    importMap,
     `  <script src="${appSrc}" defer></script>`,
     `  <script type="module" src="${characterSrc}"></script>`,
   ].join('\n');
@@ -173,10 +183,8 @@ async function main() {
 
   console.log(`Bundling module ${modules[0]}…`);
   const characterMin = await bundleCharacter(modules[0]);
-  console.log('Obfuscating character bundle…');
-  const characterOut = obfuscate(characterMin, { sourceType: 'module' });
-  const characterName = `character.${contentHash(characterOut)}.js`;
-  await writeFile(join(dist, characterName), characterOut);
+  const characterName = `character.${contentHash(characterMin)}.js`;
+  await writeFile(join(dist, characterName), characterMin);
 
   const cssSource = await readFile(join(root, 'styles.css'), 'utf8');
   const cssOut = await minifyCss(cssSource);
