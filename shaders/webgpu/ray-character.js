@@ -76,7 +76,7 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
       hit.normal = n;
       hit.color = albedo;
       hit.reflectivity = metallic * 0.35;
-      hit.roughness = mix(max(roughness, 0.62), roughness, metallic);
+      hit.roughness = mix(clamp(roughness, 0.28, 1.0), roughness, metallic);
       hit.emission = 0.0;
       hit.isGravityBody = 0.0;
       hit.isCharacter = 1.0;

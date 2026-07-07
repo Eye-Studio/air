@@ -967,7 +967,7 @@ const bootRunStep = window.EngineBootProgress?.createBootReporter(nextPaint)
     console.warn('Boot reporter missing, running:', label);
     return typeof work === 'function' ? work() : undefined;
   });
-if (bootRunStep.setPlan) bootRunStep.setPlan(window.EngineBootProgress?.BOOT_PLAN_WEBGPU ?? 37);
+if (bootRunStep.setPlan) bootRunStep.setPlan(window.EngineBootProgress?.BOOT_PLAN_WEBGPU ?? 13);
 
 function setBootStage(stageLine, percent, processLine) {
   window.EngineBootProgress?.setBootProgress(
@@ -1597,11 +1597,13 @@ function render(timeMs) {
     y: gravityBody.center.y - renderOrigin.y,
     z: gravityBody.center.z - renderOrigin.z,
   };
-  const cameraHeight = Math.hypot(
-    viewCamPos.x - gravityBody.center.x,
-    viewCamPos.y - gravityBody.center.y,
-    viewCamPos.z - gravityBody.center.z
-  ) - gravityBody.radius;
+  const cameraHeight = sceneMode === 'lab-room'
+    ? Math.max(0, viewCamPos.y)
+    : Math.hypot(
+      viewCamPos.x - gravityBody.center.x,
+      viewCamPos.y - gravityBody.center.y,
+      viewCamPos.z - gravityBody.center.z,
+    ) - gravityBody.radius;
   if (terrainProviderLayer.enabled) {
     googleTerrainProvider.probe(viewCamPos, timeMs);
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
@@ -1635,8 +1637,8 @@ function render(timeMs) {
   };
 
   let characterInRayScene = false;
-  let characterTris = null;
   let characterDraw = null;
+  let characterShadow = null;
   if (showCharacterLayer && characterLayer) {
     playerCtrl.updateFacing({
       playerVel: player.vel,
@@ -1661,55 +1663,16 @@ function render(timeMs) {
       hitboxRadius: player.radius,
     }));
 
-    if (sceneMode === 'lab-room' && rhi?.backend === 'webgpu') {
-      characterTris = characterLayer.buildRayMesh({
-        screenPx: Math.min(renderWidth, renderHeight, 180),
-        renderOrigin,
-        up: renderBasis.up,
-        right: renderBasis.right,
-        forward: renderBasis.forward,
-      });
-      characterInRayScene = (characterTris?.triCount ?? 0) > 0;
-    }
-
-    if (!characterInRayScene) {
-      const lightingAnchor = characterLayer.getLightingAnchor();
-      const sunShadow = sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
-      const sunUp = dot3(sunDir, playerUp);
-      const ambientSky = 0.24 + Math.max(0, sunUp) * 0.32;
-      const charSunDir = {
-        x: dot3(sunDir, renderBasis.right),
-        y: dot3(sunDir, renderBasis.up),
-        z: -dot3(sunDir, renderBasis.forward),
-      };
-      const charSunLen = Math.hypot(charSunDir.x, charSunDir.y, charSunDir.z) || 1;
-      const charSunDirNorm = {
-        x: charSunDir.x / charSunLen,
-        y: charSunDir.y / charSunLen,
-        z: charSunDir.z / charSunLen,
-      };
-      const charViewportW = rhi?.backend === 'webgpu' ? canvas.width : renderWidth;
-      const charViewportH = rhi?.backend === 'webgpu' ? canvas.height : renderHeight;
-      characterDraw = {
-        state: characterLayer.buildDrawState({
-          fov: effectiveFov,
-          width: charViewportW,
-          height: charViewportH,
-          renderBasis,
-        }),
-        viewport: { x: 0, y: 0, width: charViewportW, height: charViewportH },
-        lighting: {
-          sunDir: charSunDirNorm,
-          sunIntensity: enableSun ? sunIntensity : 0,
-          sunShadow,
-          ambient: Math.max(0.42, 0.22 + ambientSky * 0.28),
-          exposure: Math.max(0.35, currentExposure),
-        },
-      };
+    if (enableShadows) {
+      const shadow = characterLayer.getShadowSphere?.();
+      if (shadow?.radius > 0) {
+        characterShadow = {
+          center: { x: shadow.center.x, y: shadow.center.y, z: shadow.center.z },
+          radius: shadow.radius,
+        };
+      }
     }
   }
-
-  let characterShadow = null;
 
   const centers = new Float32Array(MAX_SPHERES * 3);
   const radii   = new Float32Array(MAX_SPHERES);
@@ -1824,6 +1787,63 @@ function render(timeMs) {
     lineLightColors[lineLightOutIndex * 3 + 1] = obj.color.g;
     lineLightColors[lineLightOutIndex * 3 + 2] = obj.color.b;
     lineLightOutIndex++;
+  }
+
+  if (showCharacterLayer && characterLayer) {
+    const isLab = sceneMode === 'lab-room';
+    const charW = renderWidth;
+    const charH = renderHeight;
+    let lighting;
+    if (isLab) {
+      const labSunWorld = { x: 0, y: -1, z: 0 };
+      const labSunLen = Math.hypot(labSunWorld.x, labSunWorld.y, labSunWorld.z) || 1;
+      const labSunCam = {
+        x: dot3(labSunWorld, renderBasis.right) / labSunLen,
+        y: dot3(labSunWorld, renderBasis.up) / labSunLen,
+        z: -dot3(labSunWorld, renderBasis.forward) / labSunLen,
+      };
+      lighting = {
+        sunDir: labSunCam,
+        sunIntensity: 2.2,
+        sunShadow: 1,
+        ambient: 0.48,
+        exposure: 1.0,
+      };
+    } else {
+      const lightingAnchor = characterLayer.getLightingAnchor();
+      const sunShadow = sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
+      const sunUp = dot3(sunDir, playerUp);
+      const ambientSky = 0.24 + Math.max(0, sunUp) * 0.32;
+      const charSunDir = {
+        x: dot3(sunDir, renderBasis.right),
+        y: dot3(sunDir, renderBasis.up),
+        z: -dot3(sunDir, renderBasis.forward),
+      };
+      const charSunLen = Math.hypot(charSunDir.x, charSunDir.y, charSunDir.z) || 1;
+      const charSunDirNorm = {
+        x: charSunDir.x / charSunLen,
+        y: charSunDir.y / charSunLen,
+        z: charSunDir.z / charSunLen,
+      };
+      const sunLit = enableSun ? sunIntensity * sunShadow : 0;
+      lighting = {
+        sunDir: charSunDirNorm,
+        sunIntensity: sunLit,
+        sunShadow,
+        ambient: Math.max(0.42, 0.22 + ambientSky * 0.28),
+        exposure: Math.max(0.35, currentExposure),
+      };
+    }
+    characterDraw = {
+      state: characterLayer.buildDrawState({
+        fov: effectiveFov,
+        width: charW,
+        height: charH,
+        renderBasis,
+      }),
+      viewport: { x: 0, y: 0, width: charW, height: charH },
+      lighting,
+    };
   }
 
   // ==== рендер ====
@@ -2022,7 +2042,7 @@ function render(timeMs) {
     resetMotionBlur,
     characterDraw,
     characterInRayScene,
-    characterTriCount: characterTris?.triCount ?? 0,
+    characterTriCount: 0,
     gravityBodyRadius: sceneMode === 'lab-room' ? 0 : gravityBody.radius,
     useLabMaterials: sceneMode === 'lab-room',
     lineLightDrawGeometry: false,
@@ -2049,7 +2069,7 @@ function render(timeMs) {
     lineLightMeta,
     lineLightColors,
     characterShadow,
-    characterTris,
+    characterTris: null,
   };
   framePacket.render.characterDraw = characterDraw;
   framePacket.render.skipSceneRender = skipSceneRender;

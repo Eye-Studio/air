@@ -6,16 +6,13 @@
   const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage: runStep }) {
-    const adapter = await runStep('WebGPU · requestAdapter', () => navigator.gpu.requestAdapter());
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage }) {
+    await onStage?.('WebGPU · init');
+    const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) throw new Error('WebGPU adapter not found');
-    const device = await runStep('WebGPU · requestDevice', () => adapter.requestDevice());
-    await runStep('WebGPU · configure canvas', () => {
-      const context = canvas.getContext('webgpu');
-      if (!context) throw new Error('WebGPU context not found');
-      return context;
-    });
+    const device = await adapter.requestDevice();
     const context = canvas.getContext('webgpu');
+    if (!context) throw new Error('WebGPU context not found');
 
     const format = navigator.gpu.getPreferredCanvasFormat();
     const sceneFormat = 'rgba8unorm';
@@ -37,7 +34,7 @@
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
-    await runStep('Textures · begin');
+    await onStage?.('Loading textures');
     const sceneTextures = await createWebGPUSceneTextures(device, {
       groundTextureURL,
       nightTextureURL,
@@ -49,23 +46,23 @@
         roughness: 'assets/character/textures/spacesuit_3d_model_roughness.PNG',
       },
       limitBitmapForTexture,
-      onStage: runStep,
+      onStage,
     });
 
-    await runStep('Shaders · begin');
+    await onStage?.('Compiling shaders');
     const renderPipeline = await createWebGPURenderPipeline(device, {
       maxSpheres,
       sceneFormat,
       sceneBuffers,
       sceneTextures,
-      onStage: runStep,
+      onStage,
     });
     const pipeline = renderPipeline.pipeline;
     const bindGroups = uniformBuffers.map(renderPipeline.createSceneBindGroup);
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
       canvasFormat: format,
-      onStage: runStep,
+      onStage,
     });
     const {
       postBindGroupLayout,
@@ -87,12 +84,19 @@
     });
 
     const characterPass = window.EngineCharacterPass
-      ? await window.EngineCharacterPass.createWebGPUPass(device, format, runStep)
+      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat)
       : null;
+    if (characterPass?.setTextureViews) {
+      characterPass.setTextureViews({
+        color: sceneTextures.characterColorView,
+        normal: sceneTextures.characterNormalView,
+        metallic: sceneTextures.characterMetallicView,
+        roughness: sceneTextures.characterRoughnessView,
+      });
+    }
 
     let frame = null;
     let encoder = null;
-
 
     return {
       backend: 'webgpu',
@@ -213,6 +217,20 @@
         }
         device.queue.writeBuffer(postUniformBuffer, 0, postUniformData);
 
+        if (frame.characterDraw && characterPass && !frame.characterInRayScene) {
+          targets.copySceneForCharacter(encoder);
+          if (characterPass.setSceneReflectionView) {
+            characterPass.setSceneReflectionView(targets.state.sceneCopyTextureView);
+          }
+          characterPass.draw(
+            encoder,
+            targets.state.sceneTextureView,
+            frame.characterDraw.state,
+            frame.characterDraw.viewport,
+            frame.characterDraw.lighting,
+          );
+        }
+
         const computePass = encoder.beginComputePass();
         computePass.setPipeline(postPipeline);
         computePass.setBindGroup(0, targets.state.postBindGroup);
@@ -232,21 +250,7 @@
         blitPass.draw(6, 1, 0, 0);
         blitPass.end();
 
-        if (frame.characterDraw && characterPass && !frame.characterInRayScene) {
-          if (characterPass.setSceneReflectionView) {
-            characterPass.setSceneReflectionView(targets.state.postTextureView);
-          }
-          characterPass.draw(
-            encoder,
-            targets.state.canvasTextureView,
-            frame.characterDraw.state,
-            frame.characterDraw.viewport,
-            frame.characterDraw.lighting,
-          );
-        }
-
         targets.copyPostToHistory(encoder);
-
         device.queue.submit([encoder.finish()]);
       },
     };

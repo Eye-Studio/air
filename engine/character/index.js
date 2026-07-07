@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
@@ -19,8 +20,10 @@ const ANIM_FILES = {
 
 const TARGET_HEIGHT = window.EnginePlayer?.HEIGHT ?? 1.78;
 const HITBOX_RADIUS = window.EnginePlayer?.COLLISION_RADIUS ?? 0.36;
-const CHARACTER_BUILD = '2026-07-04a';
-const FOOT_GROUND_SINK = 0.015;
+const CHARACTER_BUILD = '2026-07-09m';
+const FOOT_GROUND_SINK = 0.02;
+const WALK_ENTER_SPEED = 0.45;
+const WALK_EXIT_SPEED = 0.12;
 const RUNNING2_TIME_SCALE = 1.08;
 const FADE_SEC = 0.12;
 const WALK_SPEED = window.EnginePlayer?.SPEED_WALK ?? (10 / 3.6);
@@ -94,6 +97,8 @@ function loadFbx(loader, url) {
   });
 }
 
+let locomotionMode = 'idle';
+
 function resolveAnimState({
   isGrounded,
   hasMoveInput,
@@ -104,17 +109,25 @@ function resolveAnimState({
   airTime,
 }) {
   if (!isGrounded) {
+    locomotionMode = 'idle';
     if (jumpBoostActive && hasMoveInput && horizontalSpeed > 1.2) return 'runningJump';
     if (airTime < 0.4 || verticalSpeed > 0.15) return 'jumping';
     if (airTime > 0.55 && verticalSpeed < 0.5) return 'falling';
     if (verticalSpeed < -1.5) return 'falling';
     return 'jumping';
   }
-  if (hasMoveInput) {
-    if (isSprinting) return 'running2';
-    return 'running';
+  if (locomotionMode === 'idle') {
+    if (hasMoveInput && horizontalSpeed > WALK_ENTER_SPEED) {
+      locomotionMode = isSprinting ? 'running2' : 'running';
+    }
+  } else if (!hasMoveInput || horizontalSpeed < WALK_EXIT_SPEED) {
+    locomotionMode = 'idle';
+  } else if (isSprinting) {
+    locomotionMode = 'running2';
+  } else {
+    locomotionMode = 'running';
   }
-  return 'idle';
+  return locomotionMode;
 }
 
 function dot3(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -140,6 +153,37 @@ function pointRotatedOffset(px, py, pz, right, up, forward) {
     y: right.y * px + up.y * py - forward.y * pz,
     z: right.z * px + up.z * py - forward.z * pz,
   };
+}
+
+function transformPointMat4(m, x, y, z) {
+  return {
+    x: m[0] * x + m[4] * y + m[8] * z + m[12],
+    y: m[1] * x + m[5] * y + m[9] * z + m[13],
+    z: m[2] * x + m[6] * y + m[10] * z + m[14],
+  };
+}
+
+function heightAlongAxis(x, y, z, axis) {
+  return x * axis.x + y * axis.y + z * axis.z;
+}
+
+function snapModelMatrixFeetUpOnly(modelMatrix, positions, vertexCount, targetFootHeight, up) {
+  let minH = Infinity;
+  for (let i = 0; i < vertexCount; i++) {
+    const p = transformPointMat4(
+      modelMatrix,
+      positions[i * 3],
+      positions[i * 3 + 1],
+      positions[i * 3 + 2],
+    );
+    minH = Math.min(minH, heightAlongAxis(p.x, p.y, p.z, up));
+  }
+  if (!Number.isFinite(minH)) return;
+  const delta = targetFootHeight - minH;
+  if (delta <= 0) return;
+  modelMatrix[12] += up.x * delta;
+  modelMatrix[13] += up.y * delta;
+  modelMatrix[14] += up.z * delta;
 }
 
 function bakeSkinnedFrame(skinnedMesh, outPos, outNorm) {
@@ -276,7 +320,8 @@ async function createCharacterSystem() {
     if (node.isSkinnedMesh && !skinnedMesh) skinnedMesh = node;
   });
   if (!skinnedMesh) throw new Error('No skinned mesh in character FBX');
-  alignModelFeetToGround(modelRoot, skinnedMesh);
+  skinnedMesh.geometry = mergeVertices(skinnedMesh.geometry);
+  skinnedMesh.geometry.computeVertexNormals();
 
   const texLoader = new THREE.TextureLoader();
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
@@ -315,7 +360,12 @@ async function createCharacterSystem() {
   const geom = skinnedMesh.geometry;
   const indices = geom.index
     ? new Uint32Array(geom.index.array)
-    : new Uint32Array(Array.from({ length: vertexCount }, (_, i) => i));
+    : (() => { throw new Error('Character mesh has no index buffer after mergeVertices'); })();
+
+  console.info('Character mesh', {
+    verts: vertexCount,
+    tris: Math.floor(indices.length / 3),
+  });
 
   const mixer = new THREE.AnimationMixer(modelRoot);
   const actions = {};
@@ -396,16 +446,14 @@ async function createCharacterSystem() {
   function playState(nextState) {
     if (!actions[nextState] || currentState === nextState) return;
     const nextAction = actions[nextState];
-    if (currentAction) {
-      currentAction.stop();
-    }
-    nextAction.reset().setEffectiveWeight(1).fadeIn(FADE_SEC);
-    if (nextState === 'running2') {
-      nextAction.setEffectiveTimeScale(RUNNING2_TIME_SCALE);
-    } else {
-      nextAction.setEffectiveTimeScale(1.0);
-    }
+    const prevAction = currentAction;
+    nextAction.setEffectiveTimeScale(nextState === 'running2' ? RUNNING2_TIME_SCALE : 1.0);
+    nextAction.enabled = true;
+    nextAction.setEffectiveWeight(1);
     nextAction.play();
+    if (prevAction && prevAction !== nextAction) {
+      prevAction.crossFadeTo(nextAction, FADE_SEC, false);
+    }
     currentAction = nextAction;
     currentState = nextState;
   }
@@ -482,10 +530,9 @@ async function createCharacterSystem() {
       const right = normalize(cross(up, forward));
       forward = normalize(cross(right, up));
 
-      const bounds = measureBoundsY(positions, vertexCount);
       const frameFootAnchor = {
         x: physicsProfile.modelCenterBaked.x,
-        y: bounds.exactMinY + FOOT_GROUND_SINK,
+        y: physicsProfile.minY + FOOT_GROUND_SINK,
         z: physicsProfile.modelCenterBaked.z,
       };
       const footOffset = pointRotatedOffset(
@@ -505,11 +552,37 @@ async function createCharacterSystem() {
         state.playerPos.y - state.renderOrigin.y - footOffset.y,
         state.playerPos.z - state.renderOrigin.z - footOffset.z,
       );
+      if (state.isGrounded) {
+        snapModelMatrixFeetUpOnly(
+          modelMatrix,
+          positions,
+          vertexCount,
+          heightAlongAxis(
+            state.playerPos.x - state.renderOrigin.x,
+            state.playerPos.y - state.renderOrigin.y,
+            state.playerPos.z - state.renderOrigin.z,
+            up,
+          ),
+          up,
+        );
+      }
+
+      const origin = transformPointMat4(modelMatrix, 0, 0, 0);
+      const hitR = state.hitboxRadius ?? HITBOX_RADIUS;
+      const shadowLift = Math.max(physicsProfile.height * 0.14, hitR * 0.55);
+      shadowSphere = {
+        center: {
+          x: origin.x + up.x * shadowLift,
+          y: origin.y + up.y * shadowLift,
+          z: origin.z + up.z * shadowLift,
+        },
+        radius: Math.max(hitR * 0.82, physicsProfile.height * 0.17),
+      };
 
       lightingAnchor = {
-        x: state.playerPos.x - state.renderOrigin.x + up.x * (bounds.height * 0.55),
-        y: state.playerPos.y - state.renderOrigin.y + up.y * (bounds.height * 0.55),
-        z: state.playerPos.z - state.renderOrigin.z + up.z * (bounds.height * 0.55),
+        x: state.playerPos.x - state.renderOrigin.x + up.x * (physicsProfile.height * 0.55),
+        y: state.playerPos.y - state.renderOrigin.y + up.y * (physicsProfile.height * 0.55),
+        z: state.playerPos.z - state.renderOrigin.z + up.z * (physicsProfile.height * 0.55),
       };
     },
     getShadowSphere() {
@@ -523,9 +596,22 @@ async function createCharacterSystem() {
       mat4Perspective(projMatrix, view.fov, view.width / Math.max(view.height, 1), 0.1, 5000);
       mat4Multiply(viewProjMatrix, projMatrix, viewMatrix);
 
+      const px = modelMatrix[12];
+      const py = modelMatrix[13];
+      const pz = modelMatrix[14];
+      const fwd = view.renderBasis.forward;
+      const upV = view.renderBasis.up;
+      const depth = Math.max(0.05, px * fwd.x + py * fwd.y + pz * fwd.z);
+      const vy = px * upV.x + py * upV.y + pz * upV.z;
+      const fovScale = Math.tan((view.fov * Math.PI) / 360);
+      const ndcStd = -(vy / (depth * fovScale));
+      const ndcRaster = (2 * vy) / (depth * fovScale);
+      const screenYBias = (ndcStd - ndcRaster) * 0.34;
+
       return {
         modelMatrix,
         viewProjMatrix,
+        screenYBias,
         positions,
         normals,
         uvs,
@@ -539,6 +625,7 @@ async function createCharacterSystem() {
       right,
       forward,
       centerWorld,
+      minTris = 0,
     }) {
       if (!window.EngineCharacterRayLod) return null;
       const center = centerWorld ?? {
@@ -564,6 +651,7 @@ async function createCharacterSystem() {
         right,
         forward,
         radius: physicsProfile.collisionRadius,
+        minTris,
       });
     },
   };

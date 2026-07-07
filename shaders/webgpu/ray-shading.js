@@ -36,6 +36,9 @@ fn shadeInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPla
   } else if (u.flags2.x > 0.5) {
     ambient = select(0.18, 0.10, uUseLabMaterials() > 0.5);
   }
+  if (hit.isCharacter > 0.5 && uUseLabMaterials() > 0.5) {
+    ambient = max(ambient, 0.38);
+  }
   var outCol = hit.color * ambient;
   if (u.playerLightPosIntensity.w > 0.001) {
     let pL = u.playerLightPosIntensity.xyz - pos;
@@ -50,7 +53,11 @@ fn shadeInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPla
     outCol = outCol + hit.color * u.playerLightColor.xyz * pLight;
   }
   if (lineLightCount() > 0) {
-    outCol = outCol + shadeLineLights(pos, hit.normal, hit.color, allowMainShadows);
+    var lineLightCol = shadeLineLights(pos, hit.normal, hit.color, allowMainShadows);
+    if (hit.isCharacter > 0.5) {
+      lineLightCol = lineLightCol * 1.8;
+    }
+    outCol = outCol + lineLightCol;
   }
   let sunDir = normalize(u.sunDirIntensity.xyz);
   if (u.atmosphereParams.x > 0.5 && u.sunDirIntensity.w > 0.001) {

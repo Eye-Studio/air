@@ -164,7 +164,7 @@
     return runStep;
   }
 
-  const BOOT_PLAN_WEBGPU = 37;
+  const BOOT_PLAN_WEBGPU = 13;
   const BOOT_PLAN_WEBGL = 10;
 
   window.EngineBootProgress = {

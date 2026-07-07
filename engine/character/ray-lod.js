@@ -8,11 +8,12 @@
     return Math.max(0, pixels);
   }
 
-  function selectLod(screenPx) {
-    if (screenPx < 80) return 0;
-    if (screenPx < 200) return 1;
-    if (screenPx < 400) return 2;
-    return 3;
+  /** LOD = max consecutive triangles (never stride-skip — that leaves holes). */
+  function selectLodMaxTris(screenPx) {
+    if (screenPx < 70) return 0;
+    if (screenPx < 140) return 512;
+    if (screenPx < 280) return 2048;
+    return MAX_TRIS;
   }
 
   function transformPoint(m, x, y, z) {
@@ -47,7 +48,7 @@
     const halfH = height * 0.5;
     const top = { x: center.x + up.x * halfH, y: center.y + up.y * halfH, z: center.z + up.z * halfH };
     const bottom = { x: center.x - up.x * halfH, y: center.y - up.y * halfH, z: center.z - up.z * halfH };
-    const segments = 8;
+    const segments = 12;
     let count = 0;
     const gray = { u: 0.5, v: 0.5 };
 
@@ -85,18 +86,17 @@
     uvs,
     indices,
     modelMatrix,
-    renderOrigin,
-    stride,
     maxTris,
   }) {
     const out = new Float32Array(maxTris * FLOATS_PER_TRI);
+    const totalTris = Math.floor(indices.length / 3);
+    const limit = Math.min(maxTris, totalTris);
     let triCount = 0;
-    const triStride = Math.max(1, stride);
-    for (let ti = 0; ti < indices.length; ti += 3 * triStride) {
-      if (triCount >= maxTris) break;
+    for (let tri = 0; tri < limit; tri++) {
+      const ti = tri * 3;
       const i0 = indices[ti];
-      const i1 = indices[Math.min(ti + 1, indices.length - 1)];
-      const i2 = indices[Math.min(ti + 2, indices.length - 1)];
+      const i1 = indices[ti + 1];
+      const i2 = indices[ti + 2];
       const p0 = transformPoint(
         modelMatrix,
         positions[i0 * 3],
@@ -137,26 +137,24 @@
     right,
     forward,
     radius = 0.35,
+    minTris = 0,
   }) {
-    const lod = selectLod(screenPx);
-    if (lod === 0) {
+    const maxTris = Math.max(selectLodMaxTris(screenPx), minTris);
+    if (maxTris === 0) {
       const out = new Float32Array(64 * FLOATS_PER_TRI);
       const triCount = buildCapsuleTris(out, 0, center, up, right, forward, radius, heightM);
-      return { data: out.subarray(0, triCount * FLOATS_PER_TRI), triCount, lod };
+      return { data: out.subarray(0, triCount * FLOATS_PER_TRI), triCount, lod: 0 };
     }
-    const stride = lod === 1 ? 32 : (lod === 2 ? 8 : 2);
-    const maxTris = lod === 1 ? 128 : (lod === 2 ? 512 : MAX_TRIS);
+    const built = buildMeshTris({
+      positions,
+      uvs,
+      indices,
+      modelMatrix,
+      maxTris,
+    });
     return {
-      ...buildMeshTris({
-        positions,
-        uvs,
-        indices,
-        modelMatrix,
-        renderOrigin,
-        stride,
-        maxTris,
-      }),
-      lod,
+      ...built,
+      lod: maxTris >= MAX_TRIS ? 3 : (maxTris >= 2048 ? 2 : 1),
       center,
     };
   }
@@ -165,7 +163,7 @@
     MAX_TRIS,
     FLOATS_PER_TRI,
     estimateScreenPixels,
-    selectLod,
+    selectLodMaxTris,
     build,
   };
 })();

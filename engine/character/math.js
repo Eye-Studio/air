@@ -42,7 +42,21 @@
     out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
     out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
     out[8] = 0; out[9] = 0; out[10] = far / (near - far); out[11] = -1;
-    out[12] = 0; out[13] = 0; out[14] = (near * far) / (near - far); out[15] = 0;
+    out[12] =  0; out[13] = 0; out[14] = (near * far) / (near - far); out[15] = 0;
+    return out;
+  }
+
+  /** Ray-traced scene UV uses flipped/scaled Y vs GL-style mat4Perspective. */
+  function mat4PerspectiveRayOverlay(out, fovDeg, aspect, near, far) {
+    mat4Perspective(out, fovDeg, aspect, near, far);
+    out[5] = -2 * out[5];
+    return out;
+  }
+
+  /** WebGPU framebuffer Y axis vs GL-style projection used by the ray pass. */
+  function mat4PerspectiveWebGPU(out, fovDeg, aspect, near, far) {
+    mat4Perspective(out, fovDeg, aspect, near, far);
+    out[5] = -out[5];
     return out;
   }
 
@@ -144,6 +158,8 @@
     mat4FromBasisTranslationScale,
     mat4ViewFromBasis,
     mat4Perspective,
+    mat4PerspectiveWebGPU,
+    mat4PerspectiveRayOverlay,
     mat4Translation,
     mat4RotationY,
     mat4Scaling,

@@ -287,7 +287,9 @@ struct VSOut {
 fn vsMain(input: VSIn) -> VSOut {
   var result: VSOut;
   let wp = u.model * vec4f(input.position, 1.0);
-  result.position = u.viewProj * wp;
+  var clip = u.viewProj * wp;
+  clip.y = clip.y - clip.w * u.lighting.w;
+  result.position = clip;
   result.normal = normalize((u.model * vec4f(input.normal, 0.0)).xyz);
   result.worldPos = wp.xyz;
   result.uv = input.uv;
@@ -362,10 +364,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     return texture;
   }
 
-  async function createWebGPUPass(device, format, runStep) {
-    const step = typeof runStep === 'function'
-      ? runStep
-      : async (label, work) => (typeof work === 'function' ? work() : undefined);
+  async function createWebGPUPass(device, format) {
     const uniformSize = 256;
     const uniformBuffer = device.createBuffer({
       size: uniformSize,
@@ -400,95 +399,86 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
 
     let pipeline = null;
-    let pipelineModule = null;
     let bindGroup = null;
     let vertexBuffer = null;
     let indexBuffer = null;
     let indexCount = 0;
     let indexFormat = 'uint16';
     let vertexCount = 0;
+    let sourceVertexCount = 0;
+    let gpuRemap = null;
     let ready = false;
     let colorTexture = null;
     let normalTexture = null;
     let metallicTexture = null;
     let roughnessTexture = null;
     let sceneTextureView = null;
+    let externalColorView = null;
+    let externalNormalView = null;
+    let externalMetallicView = null;
+    let externalRoughnessView = null;
 
     async function ensurePipeline() {
       if (pipeline) return;
-      const runProcess = step.runProcess || ((name, phases) => Promise.all(phases.map((p) => step(p.label, p.work))));
-      await runProcess('Character shader compile', [
-        {
-          label: 'createShaderModule',
-          work: () => {
-            pipelineModule = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
-          },
+      const module = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
+      const compilationInfo = await module.getCompilationInfo();
+      for (const message of compilationInfo.messages) {
+        if (message.type === 'error') {
+          console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
+        }
+      }
+      pipeline = await device.createRenderPipelineAsync({
+        layout: pipelineLayout,
+        vertex: {
+          module,
+          entryPoint: 'vsMain',
+          buffers: [{
+            arrayStride: 32,
+            attributes: [
+              { shaderLocation: 0, offset: 0, format: 'float32x3' },
+              { shaderLocation: 1, offset: 12, format: 'float32x3' },
+              { shaderLocation: 2, offset: 24, format: 'float32x2' },
+            ],
+          }],
         },
-        {
-          label: 'getCompilationInfo',
-          work: async () => {
-            const compilationInfo = await pipelineModule.getCompilationInfo();
-            for (const message of compilationInfo.messages) {
-              if (message.type === 'error') {
-                console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
-              }
-            }
-          },
+        fragment: {
+          module,
+          entryPoint: 'fsMain',
+          targets: [{ format }],
         },
-        {
-          label: 'createRenderPipelineAsync',
-          work: () => device.createRenderPipelineAsync({
-            layout: pipelineLayout,
-            vertex: {
-              module: pipelineModule,
-              entryPoint: 'vsMain',
-              buffers: [{
-                arrayStride: 32,
-                attributes: [
-                  { shaderLocation: 0, offset: 0, format: 'float32x3' },
-                  { shaderLocation: 1, offset: 12, format: 'float32x3' },
-                  { shaderLocation: 2, offset: 24, format: 'float32x2' },
-                ],
-              }],
-            },
-            fragment: {
-              module: pipelineModule,
-              entryPoint: 'fsMain',
-              targets: [{ format }],
-            },
-            primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
-          }).then((created) => {
-            pipeline = created;
-          }),
-        },
-      ]);
+        primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
+      });
     }
 
-    await ensurePipeline();
-
     function rebuildBindGroup() {
-      if (!colorTexture || !normalTexture || !metallicTexture || !roughnessTexture || !sceneTextureView) return;
+      const colorView = externalColorView || colorTexture?.createView();
+      const normalView = externalNormalView || normalTexture?.createView();
+      const metallicView = externalMetallicView || metallicTexture?.createView();
+      const roughnessView = externalRoughnessView || roughnessTexture?.createView();
+      if (!colorView || !normalView || !metallicView || !roughnessView || !sceneTextureView) return;
       bindGroup = device.createBindGroup({
         layout: bindGroupLayout,
         entries: [
           { binding: 0, resource: { buffer: uniformBuffer } },
           { binding: 1, resource: texSampler },
-          { binding: 2, resource: colorTexture.createView() },
-          { binding: 3, resource: normalTexture.createView() },
-          { binding: 4, resource: metallicTexture.createView() },
-          { binding: 5, resource: roughnessTexture.createView() },
+          { binding: 2, resource: colorView },
+          { binding: 3, resource: normalView },
+          { binding: 4, resource: metallicView },
+          { binding: 5, resource: roughnessView },
           { binding: 6, resource: sceneTextureView },
           { binding: 7, resource: sceneSampler },
         ],
       });
     }
 
-    function interleaveFrame(positions, normals, uvs) {
-      const data = new Float32Array(vertexCount * 8);
-      for (let i = 0; i < vertexCount; i++) {
+    function interleaveFrame(positions, normals, uvs, remap, compactCount) {
+      const count = remap ? compactCount : sourceVertexCount;
+      const data = new Float32Array(count * 8);
+      for (let i = 0; i < count; i++) {
+        const src = remap ? remap[i] : i;
         const o = i * 8;
-        const p = i * 3;
-        const u = i * 2;
+        const p = src * 3;
+        const u = src * 2;
         data[o] = positions[p];
         data[o + 1] = positions[p + 1];
         data[o + 2] = positions[p + 2];
@@ -502,17 +492,29 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     }
 
     return {
+      setTextureViews(views) {
+        if (!views) return;
+        externalColorView = views.color || null;
+        externalNormalView = views.normal || null;
+        externalMetallicView = views.metallic || null;
+        externalRoughnessView = views.roughness || null;
+        rebuildBindGroup();
+      },
       async uploadMesh(mesh) {
         await ensurePipeline();
+        gpuRemap = mesh.gpuRemap || null;
+        sourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
         vertexCount = mesh.vertexCount;
         if (vertexBuffer) vertexBuffer.destroy();
         if (indexBuffer) indexBuffer.destroy();
-        if (colorTexture) colorTexture.destroy();
-        if (normalTexture) normalTexture.destroy();
-        if (metallicTexture) metallicTexture.destroy();
-        if (roughnessTexture) roughnessTexture.destroy();
+        if (!externalColorView) {
+          if (colorTexture) colorTexture.destroy();
+          if (normalTexture) normalTexture.destroy();
+          if (metallicTexture) metallicTexture.destroy();
+          if (roughnessTexture) roughnessTexture.destroy();
+        }
         vertexBuffer = device.createBuffer({
-          size: Math.max(1, vertexCount) * 32,
+          size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * 32,
           usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
         });
         indexBuffer = device.createBuffer({
@@ -522,11 +524,13 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         device.queue.writeBuffer(indexBuffer, 0, mesh.indices);
         indexCount = mesh.indexCount;
         indexFormat = mesh.indices instanceof Uint32Array ? 'uint32' : 'uint16';
-        const t = mesh.textures || {};
-        colorTexture = await loadGPUTexture(device, t.color, true, false);
-        normalTexture = await loadGPUTexture(device, t.normal, false, false);
-        metallicTexture = await loadGPUTexture(device, t.metallic, false, false);
-        roughnessTexture = await loadGPUTexture(device, t.roughness, false, false);
+        if (!externalColorView) {
+          const t = mesh.textures || {};
+          colorTexture = await loadGPUTexture(device, t.color, true, false);
+          normalTexture = await loadGPUTexture(device, t.normal, false, false);
+          metallicTexture = await loadGPUTexture(device, t.metallic, false, false);
+          roughnessTexture = await loadGPUTexture(device, t.roughness, false, false);
+        }
         if (!sceneTextureView) {
           const dummyScene = device.createTexture({
             size: [1, 1],
@@ -553,8 +557,19 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         uniformData[36] = lighting.sunShadow ?? 1;
         uniformData[37] = lighting.ambient ?? 0.35;
         uniformData[38] = lighting.exposure ?? 1;
+        uniformData[39] = drawState.screenYBias ?? 0;
         device.queue.writeBuffer(uniformBuffer, 0, uniformData);
-        device.queue.writeBuffer(vertexBuffer, 0, interleaveFrame(drawState.positions, drawState.normals, drawState.uvs));
+        device.queue.writeBuffer(
+          vertexBuffer,
+          0,
+          interleaveFrame(
+            drawState.positions,
+            drawState.normals,
+            drawState.uvs,
+            drawState.gpuRemap || gpuRemap,
+            drawState.gpuVertexCount || vertexCount,
+          ),
+        );
 
         const pass = encoder.beginRenderPass({
           colorAttachments: [{

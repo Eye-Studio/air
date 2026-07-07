@@ -1,8 +1,8 @@
 (function () {
-  function createTextureFromBitmap(device, bitmap, placeholder) {
+  function createTextureFromBitmap(device, bitmap, placeholder, format = 'rgba8unorm') {
     const texture = device.createTexture({
       size: bitmap ? [bitmap.width, bitmap.height] : [1, 1],
-      format: 'rgba8unorm',
+      format,
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
     if (bitmap) {
@@ -79,29 +79,6 @@
       mipmapFilter: 'linear',
       maxAnisotropy: 8,
     });
-    const textureSpecs = [
-      { url: groundTextureURL, label: 'Ground' },
-      { url: nightTextureURL, label: 'Night' },
-      { url: labTextureURLs.floor, label: 'LabFloor' },
-      { url: labTextureURLs.wall, label: 'LabWall' },
-      { url: labTextureURLs.ceiling || labTextureURLs.wall, label: 'LabCeiling' },
-      { url: characterTextureURLs.color, label: 'CharacterColor' },
-      { url: characterTextureURLs.normal, label: 'CharacterNormal' },
-      { url: characterTextureURLs.metallic, label: 'CharacterMetallic' },
-      { url: characterTextureURLs.roughness, label: 'CharacterRoughness' },
-    ];
-    const textureBitmaps = [];
-    const runStep = onStage;
-    for (const spec of textureSpecs) {
-      if (spec.url) {
-        textureBitmaps.push(await runStep(`Texture · ${spec.label}`, () =>
-          loadBitmap(device, limitBitmapForTexture, spec.url, spec.label)
-        ));
-      } else {
-        await runStep(`Texture · ${spec.label} (skip)`);
-        textureBitmaps.push(null);
-      }
-    }
     const [
       groundBitmap,
       nightBitmap,
@@ -112,29 +89,33 @@
       charNormalBitmap,
       charMetallicBitmap,
       charRoughBitmap,
-    ] = textureBitmaps;
-    let groundTexture;
-    let nightTexture;
-    let labFloorTexture;
-    let labWallTexture;
-    let labCeilingTexture;
-    let characterColorTexture;
-    let characterNormalTexture;
-    let characterMetallicTexture;
-    let characterRoughnessTexture;
-    let terrainTexture;
-    await runStep('Textures · upload to GPU', () => {
-      groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]));
-      nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
-      labFloorTexture = createTextureFromBitmap(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
-      labWallTexture = createTextureFromBitmap(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
-      labCeilingTexture = createTextureFromBitmap(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]));
-      characterColorTexture = createTextureFromBitmap(device, charColorBitmap, new Uint8Array([140, 140, 140, 255]));
-      characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]));
-      characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]));
-      characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]));
-      terrainTexture = createTerrainTexture(device);
-    });
+    ] = await Promise.all([
+      loadBitmap(device, limitBitmapForTexture, groundTextureURL, 'Ground'),
+      loadBitmap(device, limitBitmapForTexture, nightTextureURL, 'Night'),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.floor, 'LabFloor'),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.wall, 'LabWall'),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.ceiling || labTextureURLs.wall, 'LabCeiling'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.color, 'CharacterColor'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.normal, 'CharacterNormal'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.metallic, 'CharacterMetallic'),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.roughness, 'CharacterRoughness'),
+    ]);
+    onStage?.('Uploading textures');
+    const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]));
+    const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
+    const labFloorTexture = createTextureFromBitmap(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
+    const labWallTexture = createTextureFromBitmap(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
+    const labCeilingTexture = createTextureFromBitmap(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]));
+    const characterColorTexture = createTextureFromBitmap(
+      device,
+      charColorBitmap,
+      new Uint8Array([140, 140, 140, 255]),
+      'rgba8unorm-srgb',
+    );
+    const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]));
+    const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]));
+    const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]));
+    const terrainTexture = createTerrainTexture(device);
     const terrainTileUniform = [0, 0, 0, 0];
 
     function updateTerrainTile(sample) {

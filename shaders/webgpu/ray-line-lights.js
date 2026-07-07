@@ -108,6 +108,18 @@ fn closestPointOnLineSegment(p: vec3f, a: vec3f, b: vec3f) -> vec3f {
   return a + ab * t;
 }
 
+fn characterBlocksLineLight(pos: vec3f, normal: vec3f, lightPos: vec3f) -> f32 {
+  if (u.characterShadow.w <= 0.0) { return 1.0; }
+  let toLight = lightPos - pos;
+  let distToLight = length(toLight);
+  if (distToLight <= 0.04) { return 1.0; }
+  let dir = toLight / distToLight;
+  let ro = shadowRayOrigin(pos, normal, dir);
+  let tChar = intersectSphere(ro, dir, u.characterShadow.xyz, u.characterShadow.w);
+  if (tChar > 0.015 && tChar < distToLight - 0.02) { return 0.0; }
+  return 1.0;
+}
+
 fn lineLightSampleVisibility(pos: vec3f, normal: vec3f, lightPos: vec3f) -> f32 {
   if (u.flags0.y < 0.5) { return 1.0; }
 
@@ -129,7 +141,7 @@ fn lineLightSampleVisibility(pos: vec3f, normal: vec3f, lightPos: vec3f) -> f32 
   }
   let tP = intersectGravityBody(ro, dir);
   if (tP > 0.015 && tP < distToLight - 0.02) { return 0.0; }
-  return 1.0;
+  return characterBlocksLineLight(pos, normal, lightPos);
 }
 
 fn sphereLineLightVisibilityAnalytic(pos: vec3f, a: vec3f, b: vec3f) -> f32 {
@@ -247,6 +259,7 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
   if (allowShadows > 0.5) {
     if (u.flags0.z > 2.5) {
       visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+      visibility = visibility * characterBlocksLineLight(pos, normal, closest);
     } else if (u.flags0.z > 1.5) {
       let q0 = a + ba * 0.18;
       let q1 = a + ba * 0.50;

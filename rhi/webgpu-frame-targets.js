@@ -17,11 +17,13 @@
     let postTexture = null;
     let prevPostTexture = null;
     let accumTexture = null;
+    let sceneCopyTexture = null;
     let viewPassIndex = 0;
 
     const state = {
       canvasTextureView: null,
       sceneTextureView: null,
+      sceneCopyTextureView: null,
       focusTextureView: null,
       postTextureView: null,
       prevPostTextureView: null,
@@ -39,6 +41,7 @@
       if (postTexture) postTexture.destroy();
       if (prevPostTexture) prevPostTexture.destroy();
       if (accumTexture) accumTexture.destroy();
+      if (sceneCopyTexture) sceneCopyTexture.destroy();
     }
 
     function ensurePostTextures(width, height) {
@@ -49,7 +52,7 @@
       sceneTexture = device.createTexture({
         size: [width, height],
         format: sceneFormat,
-        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC,
       });
       focusTexture = device.createTexture({
         size: [width, height],
@@ -71,7 +74,13 @@
         format: sceneFormat,
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
       });
+      sceneCopyTexture = device.createTexture({
+        size: [width, height],
+        format: sceneFormat,
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+      });
       state.sceneTextureView = sceneTexture.createView();
+      state.sceneCopyTextureView = sceneCopyTexture.createView();
       state.focusTextureView = focusTexture.createView();
       state.postTextureView = postTexture.createView();
       state.prevPostTextureView = prevPostTexture.createView();
@@ -112,6 +121,13 @@
       },
       markViewDrawn() {
         state.firstPass = false;
+      },
+      copySceneForCharacter(encoder) {
+        encoder.copyTextureToTexture(
+          { texture: sceneTexture },
+          { texture: sceneCopyTexture },
+          [targetWidth, targetHeight],
+        );
       },
       copyPostToHistory(encoder) {
         encoder.copyTextureToTexture({ texture: postTexture }, { texture: prevPostTexture }, [targetWidth, targetHeight]);
