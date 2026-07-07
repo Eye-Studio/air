@@ -963,6 +963,15 @@ function setBootStage(text) {
   if (el) el.textContent = text || '';
 }
 
+function nextPaint() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
+async function setBootStageAsync(text) {
+  setBootStage(text);
+  await nextPaint();
+}
+
 function setBootLoaderVisible(visible) {
   document.getElementById('bootLoader')?.classList.toggle('hidden', !visible);
 }
@@ -981,7 +990,7 @@ async function initRHI(mode) {
     groundTextureURL,
     nightTextureURL,
     labTextureURLs,
-    onStage: setBootStage,
+    onStage: setBootStageAsync,
   });
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
@@ -1810,15 +1819,26 @@ function render(timeMs) {
   const pathTracingActive = rhi.backend === 'webgpu' && renderSolverMode > 0;
   const pathTemporalMotionActive = pathTracingActive && temporalBlend > 0.0001;
   if (pathTracingActive && lastRayCamState) {
-    const camMove =
-      Math.hypot(viewCamPos.x - lastRayCamState.x, viewCamPos.y - lastRayCamState.y, viewCamPos.z - lastRayCamState.z) +
-      Math.hypot(
-        renderBasis.forward.x - lastRayCamState.fx,
-        renderBasis.forward.y - lastRayCamState.fy,
-        renderBasis.forward.z - lastRayCamState.fz
-      ) * 25.0;
-    const resetThreshold = pathTemporalMotionActive ? 10.0 : 0.002;
-    if (camMove > resetThreshold) {
+    const translationMove = Math.hypot(
+      viewCamPos.x - lastRayCamState.x,
+      viewCamPos.y - lastRayCamState.y,
+      viewCamPos.z - lastRayCamState.z
+    );
+    const basisMove = Math.hypot(
+      renderBasis.forward.x - lastRayCamState.fx,
+      renderBasis.forward.y - lastRayCamState.fy,
+      renderBasis.forward.z - lastRayCamState.fz,
+      renderBasis.right.x - lastRayCamState.rx,
+      renderBasis.right.y - lastRayCamState.ry,
+      renderBasis.right.z - lastRayCamState.rz,
+      renderBasis.up.x - lastRayCamState.ux,
+      renderBasis.up.y - lastRayCamState.uy,
+      renderBasis.up.z - lastRayCamState.uz
+    );
+    const movedCamera = pathTemporalMotionActive
+      ? (translationMove > 0.035 || basisMove > 0.018)
+      : (translationMove + basisMove * 25.0 > 0.002);
+    if (movedCamera) {
       forceResetAccumulation = true;
     }
   }
@@ -1872,15 +1892,26 @@ function render(timeMs) {
       const fovScale = Math.tan(effectiveFov * Math.PI / 360);
       const screenX = dot3(rel, renderBasis.right) / Math.max(viewZ * fovScale, 0.001);
       const screenY = dot3(rel, renderBasis.up) / Math.max(viewZ * fovScale, 0.001);
-      lastFrameMotionPixels.x = Math.max(-72, Math.min(72, screenX * renderHeight));
-      lastFrameMotionPixels.y = Math.max(-72, Math.min(72, screenY * renderHeight));
       const posDelta = {
         x: viewCamPos.x - prev.x,
         y: viewCamPos.y - prev.y,
         z: viewCamPos.z - prev.z,
       };
+      const motionDepth = Math.max(1.5, Math.min(focusDepth, cameraMode === 'free' ? 10.0 : 6.0));
+      const focusDenom = Math.max(focusDepth * fovScale, 0.001);
+      const motionDenom = Math.max(motionDepth * fovScale, 0.001);
+      const deltaRight = dot3(posDelta, renderBasis.right);
+      const deltaUp = dot3(posDelta, renderBasis.up);
+      const focusTranslateX = -deltaRight / focusDenom * renderHeight;
+      const focusTranslateY = -deltaUp / focusDenom * renderHeight;
+      const nearTranslateX = -deltaRight / motionDenom * renderHeight;
+      const nearTranslateY = -deltaUp / motionDenom * renderHeight;
+      const translationBoostX = nearTranslateX - focusTranslateX;
+      const translationBoostY = nearTranslateY - focusTranslateY;
+      lastFrameMotionPixels.x = Math.max(-72, Math.min(72, screenX * renderHeight + translationBoostX));
+      lastFrameMotionPixels.y = Math.max(-72, Math.min(72, screenY * renderHeight + translationBoostY));
       const forwardMove = dot3(posDelta, renderBasis.forward);
-      lastFrameRadialMotionPixels = Math.max(-42, Math.min(42, forwardMove / focusDepth * renderHeight * 0.75));
+      lastFrameRadialMotionPixels = Math.max(-42, Math.min(42, forwardMove / motionDepth * renderHeight * 0.75));
     } else {
       lastFrameMotionPixels.x = 0;
       lastFrameMotionPixels.y = 0;
@@ -1967,9 +1998,9 @@ function render(timeMs) {
     computePostMode,
     computeSharpness,
     frameGenerationMode: frameGenActive ? webgpuFrameGenMode : 0,
-    frameGenerationMotionX: pathTracingActive ? 0 : lastFrameMotionPixels.x,
-    frameGenerationMotionY: pathTracingActive ? 0 : lastFrameMotionPixels.y,
-    frameGenerationRadialMotion: pathTracingActive ? 0 : lastFrameRadialMotionPixels,
+    frameGenerationMotionX: lastFrameMotionPixels.x,
+    frameGenerationMotionY: lastFrameMotionPixels.y,
+    frameGenerationRadialMotion: lastFrameRadialMotionPixels,
     motionBlurAmount: velocityMotionBlurActive ? motionBlur : 0,
     postCamera,
     pathDenoise: 0.0,

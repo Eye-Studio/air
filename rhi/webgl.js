@@ -1,7 +1,8 @@
 (function () {
   const { limitBitmapForTexture, viewCameraBasis } = window.EngineRHIUtils;
 
-  function createWebGLRHI(canvas, { vsSource, fsSource, maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs = {} }) {
+  async function createWebGLRHI(canvas, { vsSource, fsSource, maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs = {}, onStage }) {
+    await onStage?.('Creating WebGL context…');
     const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true });
     if (!gl) {
       alert('WebGPU/WebGL не завезли. Браузер, брат, совсем не вывез.');
@@ -20,8 +21,11 @@
       return shader;
     }
 
+    await onStage?.('Compiling WebGL vertex shader…');
     const vs = createShader(gl.VERTEX_SHADER, vsSource);
+    await onStage?.('Compiling WebGL fragment shader…');
     const fs = createShader(gl.FRAGMENT_SHADER, fsSource);
+    await onStage?.('Linking WebGL shader program…');
     const program = gl.createProgram();
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
@@ -177,6 +181,7 @@
       img.src = url;
       return texture;
     }
+    await onStage?.('Creating WebGL textures…');
     const groundTexture = createTexture(gl.TEXTURE0, new Uint8Array([92, 88, 82, 255]), groundTextureURL, 'Ground');
     const nightTexture = createTexture(gl.TEXTURE1, new Uint8Array([0, 0, 0, 255]), nightTextureURL, 'Night');
     const terrainTexture = createTexture(gl.TEXTURE2, new Uint8Array([128, 128, 255, 255]), '', 'Terrain');

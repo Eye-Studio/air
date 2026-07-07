@@ -8,9 +8,12 @@
   }
 
   async function createWebGPURenderPipeline(device, options) {
-    const { maxSpheres, sceneFormat, sceneBuffers, sceneTextures } = options;
+    const { maxSpheres, sceneFormat, sceneBuffers, sceneTextures, onStage } = options;
+    await onStage?.('Building ray shader WGSL…');
     const shader = device.createShaderModule({ code: window.EngineShaders.webgpu.createWGSL(maxSpheres) });
+    await onStage?.('Checking ray shader…');
     await assertShaderClean(shader);
+    await onStage?.('Creating ray bind groups…');
     const bindGroupLayout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
@@ -32,6 +35,7 @@
       ],
     });
     device.pushErrorScope('validation');
+    await onStage?.('Compiling ray render pipeline…');
     const pipeline = await device.createRenderPipelineAsync({
       layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
       vertex: { module: shader, entryPoint: 'vsMain' },
@@ -81,9 +85,12 @@
     return { pipeline, createSceneBindGroup };
   }
 
-  async function createWebGPUPostPipelines(device, { sceneFormat, canvasFormat }) {
+  async function createWebGPUPostPipelines(device, { sceneFormat, canvasFormat, onStage }) {
+    await onStage?.('Building post-process WGSL…');
     const postModule = device.createShaderModule({ code: window.EngineShaders.webgpu.createPostWGSL(sceneFormat) });
+    await onStage?.('Checking post-process shader…');
     await assertShaderClean(postModule);
+    await onStage?.('Creating post-process bind groups…');
     const postBindGroupLayout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
@@ -94,18 +101,25 @@
         { binding: 5, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
       ],
     });
-    const postPipeline = device.createComputePipeline({
+    const postDescriptor = {
       layout: device.createPipelineLayout({ bindGroupLayouts: [postBindGroupLayout] }),
       compute: { module: postModule, entryPoint: 'postMain' },
-    });
+    };
+    await onStage?.('Compiling post-process compute pipeline…');
+    const postPipeline = device.createComputePipelineAsync
+      ? await device.createComputePipelineAsync(postDescriptor)
+      : device.createComputePipeline(postDescriptor);
+    await onStage?.('Building blit WGSL…');
     const blitModule = device.createShaderModule({ code: window.EngineShaders.webgpu.createBlitWGSL() });
+    await onStage?.('Checking blit shader…');
+    await assertShaderClean(blitModule);
     const blitBindGroupLayout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
         { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
       ],
     });
-    const blitPipeline = device.createRenderPipeline({
+    const blitDescriptor = {
       layout: device.createPipelineLayout({ bindGroupLayouts: [blitBindGroupLayout] }),
       vertex: { module: blitModule, entryPoint: 'vsMain' },
       fragment: {
@@ -120,7 +134,11 @@
         }],
       },
       primitive: { topology: 'triangle-list' },
-    });
+    };
+    await onStage?.('Compiling blit render pipeline…');
+    const blitPipeline = device.createRenderPipelineAsync
+      ? await device.createRenderPipelineAsync(blitDescriptor)
+      : device.createRenderPipeline(blitDescriptor);
     const blitSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     return { postBindGroupLayout, postPipeline, blitBindGroupLayout, blitPipeline, blitSampler };
   }

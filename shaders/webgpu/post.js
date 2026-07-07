@@ -102,10 +102,19 @@ fn velocityMotionBlur(color: vec3f, p: vec2i, depth: f32) -> vec3f {
     return color;
   }
   var velPx = (uv - prevUv) * post.size;
+  let screenFromCenter = uv - vec2f(0.5);
+  let fallbackVel = post.motion + screenFromCenter * post.radialMotion;
+  if (length(fallbackVel) > length(velPx)) {
+    velPx = mix(velPx, fallbackVel, 0.65);
+  }
   velPx = velPx * (0.25 + strength * 1.75);
   let len = length(velPx);
   if (len < 0.35) {
     return color;
+  }
+  let maxLen = mix(18.0, 54.0, strength);
+  if (len > maxLen) {
+    velPx = velPx * (maxLen / len);
   }
   const SAMPLE_COUNT = 14;
   var sum = color;

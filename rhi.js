@@ -7,8 +7,8 @@
     const onStage = options.onStage;
 
     if (mode === BACKEND_WEBGL) {
-      onStage?.('Initializing WebGL…');
-      const webgl = createWebGLRHI(canvas, options);
+      await onStage?.('Initializing WebGL…');
+      const webgl = await createWebGLRHI(canvas, options);
       console.info('RHI backend: WebGL');
       return webgl;
     }
@@ -28,7 +28,8 @@
       throw new Error('WebGPU is not available in this browser');
     }
 
-    const webgl = createWebGLRHI(canvas, options);
+    await onStage?.('Falling back to WebGL…');
+    const webgl = await createWebGLRHI(canvas, options);
     console.info('RHI backend: WebGL');
     return webgl;
   }

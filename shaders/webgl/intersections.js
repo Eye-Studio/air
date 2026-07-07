@@ -126,12 +126,12 @@
     return t > 0.0 ? t : -1.0;
   }
 
-  float orbitalRingMajorRadius() {
-    return max(uGravityBodyRadius * 1.04, uGravityBodyRadius + orbitalRingTubeRadius() * 1.05);
-  }
-
   float orbitalRingTubeRadius() {
     return 500000.0;
+  }
+
+  float orbitalRingMajorRadius() {
+    return max(uGravityBodyRadius * 1.04, uGravityBodyRadius + orbitalRingTubeRadius() * 1.05);
   }
 
   const float ORBITAL_TUBE_MAX_RANGE = 50000000.0;

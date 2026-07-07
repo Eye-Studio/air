@@ -5,8 +5,8 @@
     const fsSource = [
       glsl.createDeclarationsGLSL(maxSpheres, maxBoxes, maxLineLights),
       glsl.createIntersectionsGLSL(),
-      glsl.createLineLightsGLSL(maxLineLights),
       glsl.createHitGLSL(),
+      glsl.createLineLightsGLSL(maxLineLights),
       glsl.createStarsGLSL(),
       glsl.createAtmosphereGLSL(),
       glsl.createCloudsGLSL(),
