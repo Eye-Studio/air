@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
@@ -19,7 +20,7 @@ const ANIM_FILES = {
 
 const TARGET_HEIGHT = window.EnginePlayer?.HEIGHT ?? 1.78;
 const HITBOX_RADIUS = window.EnginePlayer?.COLLISION_RADIUS ?? 0.36;
-const CHARACTER_BUILD = '2026-07-09q';
+const CHARACTER_BUILD = '2026-07-09s';
 const FOOT_GROUND_SINK = 0.02;
 const WALK_ENTER_SPEED = 0.45;
 const WALK_EXIT_SPEED = 0.12;
@@ -329,9 +330,8 @@ async function createCharacterSystem() {
     if (node.isSkinnedMesh && !skinnedMesh) skinnedMesh = node;
   });
   if (!skinnedMesh) throw new Error('No skinned mesh in character FBX');
-  if (!skinnedMesh.geometry.attributes.normal) {
-    skinnedMesh.geometry.computeVertexNormals();
-  }
+  skinnedMesh.geometry = mergeVertices(skinnedMesh.geometry);
+  skinnedMesh.geometry.computeVertexNormals();
 
   const texLoader = new THREE.TextureLoader();
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
@@ -341,10 +341,10 @@ async function createCharacterSystem() {
     texLoader.loadAsync(SUIT_ROUGHNESS_MAP),
   ]);
   colorMap.colorSpace = THREE.SRGBColorSpace;
-  colorMap.flipY = false;
+  colorMap.flipY = true;
   for (const tex of [normalMap, metallicMap, roughnessMap]) {
     tex.colorSpace = THREE.NoColorSpace;
-    tex.flipY = false;
+    tex.flipY = true;
   }
   const materials = Array.isArray(skinnedMesh.material) ? skinnedMesh.material : [skinnedMesh.material];
   for (const mat of materials) {
@@ -370,7 +370,7 @@ async function createCharacterSystem() {
   const geom = skinnedMesh.geometry;
   const indices = geom.index
     ? new Uint32Array(geom.index.array)
-    : (() => { throw new Error('Character mesh has no index buffer after mergeVertices'); })();
+    : Uint32Array.from({ length: vertexCount }, (_, i) => i);
 
   console.info('Character mesh', {
     verts: vertexCount,

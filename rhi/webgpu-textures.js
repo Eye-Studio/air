@@ -1,5 +1,5 @@
 (function () {
-  function createTextureFromBitmap(device, bitmap, placeholder, format = 'rgba8unorm') {
+  function createTextureFromBitmap(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false) {
     const texture = device.createTexture({
       size: bitmap ? [bitmap.width, bitmap.height] : [1, 1],
       format,
@@ -7,7 +7,7 @@
     });
     if (bitmap) {
       device.queue.copyExternalImageToTexture(
-        { source: bitmap },
+        { source: bitmap, flipY },
         { texture },
         [bitmap.width, bitmap.height]
       );
@@ -111,10 +111,11 @@
       charColorBitmap,
       new Uint8Array([140, 140, 140, 255]),
       'rgba8unorm-srgb',
+      true,
     );
-    const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]));
-    const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]));
-    const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]));
+    const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]), 'rgba8unorm', true);
+    const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]), 'rgba8unorm', true);
+    const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true);
     const terrainTexture = createTerrainTexture(device);
     const terrainTileUniform = [0, 0, 0, 0];
 

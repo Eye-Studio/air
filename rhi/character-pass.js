@@ -334,10 +334,10 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         indexFormat = mesh.indices instanceof Uint32Array ? 'uint32' : 'uint16';
         if (!externalColorView) {
           const t = mesh.textures || {};
-          colorTexture = await loadGPUTexture(device, t.color, true, false);
-          normalTexture = await loadGPUTexture(device, t.normal, false, false);
-          metallicTexture = await loadGPUTexture(device, t.metallic, false, false);
-          roughnessTexture = await loadGPUTexture(device, t.roughness, false, false);
+          colorTexture = await loadGPUTexture(device, t.color, true, true);
+          normalTexture = await loadGPUTexture(device, t.normal, false, true);
+          metallicTexture = await loadGPUTexture(device, t.metallic, false, true);
+          roughnessTexture = await loadGPUTexture(device, t.roughness, false, true);
         }
         if (!sceneTextureView) {
           const dummyScene = device.createTexture({

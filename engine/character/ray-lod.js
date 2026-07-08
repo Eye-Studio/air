@@ -135,29 +135,6 @@
     count += buildCapsuleTris(out, count, leftLegCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.05, height * 0.42);
     count += buildCapsuleTris(out, count, rightLegCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.05, height * 0.42);
 
-    const leftShoulderAxis = makeBasisFromAxis(
-      addScaled(addScaled({ x: 0, y: 0, z: 0 }, right, 1.0), up, -0.35),
-      forward,
-      up,
-    );
-    const rightShoulderAxis = makeBasisFromAxis(
-      addScaled(addScaled({ x: 0, y: 0, z: 0 }, right, -1.0), up, -0.35),
-      forward,
-      up,
-    );
-    const leftShoulderCenter = addScaled(addScaled(center, up, height * 0.14), right, height * 0.115);
-    const rightShoulderCenter = addScaled(addScaled(center, up, height * 0.14), right, -height * 0.115);
-    count += buildCapsuleTris(out, count, leftShoulderCenter, leftShoulderAxis.axis, leftShoulderAxis.right, leftShoulderAxis.forward, height * 0.042, height * 0.16);
-    count += buildCapsuleTris(out, count, rightShoulderCenter, rightShoulderAxis.axis, rightShoulderAxis.right, rightShoulderAxis.forward, height * 0.042, height * 0.16);
-
-    const leftUpperArmCenter = addScaled(addScaled(center, up, height * 0.07), right, height * 0.18);
-    const rightUpperArmCenter = addScaled(addScaled(center, up, height * 0.07), right, -height * 0.18);
-    const leftForeArmCenter = addScaled(addScaled(center, up, -height * 0.06), right, height * 0.225);
-    const rightForeArmCenter = addScaled(addScaled(center, up, -height * 0.06), right, -height * 0.225);
-    count += buildCapsuleTris(out, count, leftUpperArmCenter, leftShoulderAxis.axis, leftShoulderAxis.right, leftShoulderAxis.forward, height * 0.038, height * 0.18);
-    count += buildCapsuleTris(out, count, rightUpperArmCenter, rightShoulderAxis.axis, rightShoulderAxis.right, rightShoulderAxis.forward, height * 0.038, height * 0.18);
-    count += buildCapsuleTris(out, count, leftForeArmCenter, leftShoulderAxis.axis, leftShoulderAxis.right, leftShoulderAxis.forward, height * 0.033, height * 0.16);
-    count += buildCapsuleTris(out, count, rightForeArmCenter, rightShoulderAxis.axis, rightShoulderAxis.right, rightShoulderAxis.forward, height * 0.033, height * 0.16);
     return count;
   }
 
@@ -224,7 +201,7 @@
   }) {
     const maxTris = Math.max(selectLodMaxTris(screenPx), minTris);
     if (maxTris === 0) {
-      const out = new Float32Array(640 * FLOATS_PER_TRI);
+      const out = new Float32Array(320 * FLOATS_PER_TRI);
       const triCount = buildHumanoidProxyTris(out, center, up, right, forward, heightM);
       return { data: out.subarray(0, triCount * FLOATS_PER_TRI), triCount, lod: 0 };
     }
