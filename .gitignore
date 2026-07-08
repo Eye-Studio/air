@@ -1,3 +1,5 @@
 node_modules/
 physics_wasm/target/
+native/target/
+native/shaders/generated/
 dist/

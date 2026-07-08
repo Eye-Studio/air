@@ -3,14 +3,23 @@
   const { createWebGPUSceneTextures } = window.EngineWebGPUTextures;
   const { createWebGPUSceneBuffers } = window.EngineWebGPUSceneBuffers;
   const { createWebGPURenderPipeline, createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
+  const { createWebGPUProRenderPipelines } = window.EngineWebGPUProPipelines;
   const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, proRender = true, onStage }) {
     await onStage?.('WebGPU · init');
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) throw new Error('WebGPU adapter not found');
-    const device = await adapter.requestDevice();
+    const adapterLimits = adapter.limits;
+    const device = await adapter.requestDevice({
+      requiredLimits: {
+        maxStorageTexturesPerShaderStage: Math.min(
+          8,
+          adapterLimits.maxStorageTexturesPerShaderStage,
+        ),
+      },
+    });
     const context = canvas.getContext('webgpu');
     if (!context) throw new Error('WebGPU context not found');
 
@@ -50,15 +59,79 @@
     });
 
     await onStage?.('Compiling shaders');
-    const renderPipeline = await createWebGPURenderPipeline(device, {
+    let pipeline = null;
+    let bindGroups = null;
+    let standardPipelinePromise = null;
+
+    async function ensureStandardPipeline() {
+      if (pipeline) return { pipeline, bindGroups };
+      if (!standardPipelinePromise) {
+        standardPipelinePromise = (async () => {
+          const renderPipeline = await createWebGPURenderPipeline(device, {
+            maxSpheres,
+            sceneFormat,
+            sceneBuffers,
+            sceneTextures,
+            onStage,
+          });
+          pipeline = renderPipeline.pipeline;
+          bindGroups = uniformBuffers.map(renderPipeline.createSceneBindGroup);
+          return { pipeline, bindGroups };
+        })();
+      }
+      return standardPipelinePromise;
+    }
+
+    if (!proRender) {
+      await ensureStandardPipeline();
+    } else if (typeof onStage === 'function') {
+      await onStage('Standard Render · deferred (Pro Render on)');
+    }
+
+    await onStage?.('Compiling Pro Render passes…');
+    const proPipelines = await createWebGPUProRenderPipelines(device, {
       maxSpheres,
-      sceneFormat,
       sceneBuffers,
       sceneTextures,
       onStage,
     });
-    const pipeline = renderPipeline.pipeline;
-    const bindGroups = uniformBuffers.map(renderPipeline.createSceneBindGroup);
+    const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
+    let proBufferBindGroups = null;
+    let effectsPromise = null;
+    let finishDofPromise = null;
+
+    function ensureEffectsPipeline() {
+      if (proPipelines.hasEffects()) {
+        return Promise.resolve();
+      }
+      if (!effectsPromise) {
+        effectsPromise = proPipelines.ensureEffects().catch((error) => {
+          effectsPromise = null;
+          throw error;
+        });
+      }
+      return effectsPromise;
+    }
+
+    function needsFinishDof(frame) {
+      return (frame.dofMode > 0.5) && (frame.aperture > 0.0001);
+    }
+
+    function ensureFinishDofPipeline() {
+      if (proPipelines.hasFinishDof()) {
+        return Promise.resolve();
+      }
+      if (!finishDofPromise) {
+        finishDofPromise = proPipelines.ensureFinishDof().catch((error) => {
+          finishDofPromise = null;
+          throw error;
+        });
+      }
+      return finishDofPromise;
+    }
+    ensureEffectsPipeline().catch((error) => {
+      console.error('Pro Render effects compile failed:', error);
+    });
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
       canvasFormat: format,
@@ -100,6 +173,8 @@
 
     return {
       backend: 'webgpu',
+      ensureStandardPipeline,
+      ensureFinishDofPipeline,
       dispose() {
         for (const buffer of uniformBuffers) buffer.destroy();
         postUniformBuffer.destroy();
@@ -111,6 +186,7 @@
       resize(canvasWidth, canvasHeight, renderWidth, renderHeight) {
         context.configure({ device, format, alphaMode: 'opaque' });
         targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
+        proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
       },
       updateTerrainTile(sample) {
         sceneTextures.updateTerrainTile(sample);
@@ -137,6 +213,45 @@
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
         });
+
+        const useProRender = frame.proRender > 0.5;
+        if (useProRender) {
+          if (!proBufferBindGroups) {
+            proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
+          }
+          let effectsPassId = proPipelines.hasEffects() ? 'effects' : 'effectsFast';
+          if (!proPipelines.hasEffects()) {
+            ensureEffectsPipeline().catch((error) => {
+              console.error('Pro Render effects compile failed:', error);
+            });
+          }
+          let finishPassId = 'finishFast';
+          if (needsFinishDof(frame)) {
+            if (proPipelines.hasFinishDof()) {
+              finishPassId = 'finishDof';
+            } else {
+              ensureFinishDofPipeline().catch((error) => {
+                console.error('Pro Render finishDof compile failed:', error);
+              });
+            }
+          }
+          targets.dispatchProRender(
+            encoder,
+            proPipelines,
+            proSceneBindGroups[viewSlot],
+            proBufferBindGroups,
+            { effectsPassId, finishPassId },
+          );
+          targets.markViewDrawn();
+          return;
+        }
+
+        if (!pipeline) {
+          ensureStandardPipeline().catch((error) => {
+            console.error('Standard Render pipeline compile failed:', error);
+          });
+          return;
+        }
         const shouldClear = targets.state.firstPass;
         const pass = encoder.beginRenderPass({
           colorAttachments: [

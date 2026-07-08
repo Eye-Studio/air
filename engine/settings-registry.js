@@ -86,6 +86,7 @@
     { id: 'stereoSep', field: 'stereoSeparation', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'computePost', field: 'computePostMode', parse: (el) => (el.value === 'sharpen' ? 1 : 0) },
     { id: 'computeSharpness', field: 'computeSharpness', parse: (el) => parseFloat(el.value) / 100 },
+    { id: 'proRender', field: 'proRender', parse: (el) => el.checked },
     { id: 'renderSolver', field: 'renderSolverMode', parse: (el) => (el.value === 'path' ? 1 : 0) },
     { id: 'webgpuUpscaler', field: 'webgpuUpscaler', parse: (el) => el.checked },
     { id: 'proceduralMipFiltering', field: 'proceduralMipFiltering', parse: (el) => el.checked },

@@ -3,7 +3,7 @@
     return document.getElementById(id);
   }
 
-  function createSettingsUI({ rhiBackendMode }) {
+  function createSettingsUI() {
     const elements = {
       settingsBtn: byId('settingsBtn'),
       cameraModeToggle: byId('cameraModeToggle'),
@@ -13,7 +13,6 @@
       controlsPanel: byId('controls'),
       settingsOverlay: byId('settingsOverlay'),
       closeSettingsBtn: byId('closeSettingsBtn'),
-      rhiBackendSelect: byId('rhiBackend'),
       rhiBackendStatus: byId('rhiBackendStatus'),
       physicsBackendSelect: byId('physicsBackend'),
       physicsBackendStatus: byId('physicsBackendStatus'),
@@ -51,6 +50,7 @@
       terrainProviderStatus: byId('terrainProviderStatus'),
       terrainProviderPreview: byId('terrainProviderPreview'),
       renderSolverSelect: byId('renderSolver'),
+      proRenderCheckbox: byId('proRender'),
       lightIntensitySlider: byId('lightIntensity'),
       lightRSlider: byId('lightR'),
       lightGSlider: byId('lightG'),
@@ -88,7 +88,6 @@
     const webgpuOnlyControls = Array.from(document.querySelectorAll('.webgpuOnly'));
     const settingsTabButtons = Array.from(document.querySelectorAll('[data-settings-tab]'));
     const settingsFieldsets = Array.from(document.querySelectorAll('#controls fieldset[data-tab]'));
-    elements.rhiBackendSelect.value = rhiBackendMode;
 
     const rangeUnits = {
       computeSharpness: '%',

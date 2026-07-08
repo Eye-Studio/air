@@ -1,0 +1,320 @@
+use egui_wgpu::ScreenDescriptor;
+use winit::event::WindowEvent;
+use winit::window::Window;
+
+pub struct UiLayer {
+    pub ctx: egui::Context,
+    winit_state: egui_winit::State,
+    renderer: egui_wgpu::Renderer,
+}
+
+impl UiLayer {
+    pub fn new(window: &Window, device: &wgpu::Device, surface_format: wgpu::TextureFormat) -> Self {
+        let ctx = egui::Context::default();
+        let viewport_id = egui::ViewportId::ROOT;
+        let winit_state = egui_winit::State::new(
+            ctx.clone(),
+            viewport_id,
+            window,
+            Some(window.scale_factor() as f32),
+            None,
+            None,
+        );
+        let renderer = egui_wgpu::Renderer::new(device, surface_format, None, 1, false);
+        Self {
+            ctx,
+            winit_state,
+            renderer,
+        }
+    }
+
+    pub fn on_window_event(&mut self, window: &Window, event: &WindowEvent) -> egui_winit::EventResponse {
+        self.winit_state.on_window_event(window, event)
+    }
+
+    pub fn render(
+        &mut self,
+        window: &Window,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+        build_ui: impl FnMut(&egui::Context),
+    ) {
+        let raw_input = self.winit_state.take_egui_input(window);
+        let full_output = self.ctx.run(raw_input, build_ui);
+        self.winit_state
+            .handle_platform_output(window, full_output.platform_output);
+
+        let pixels_per_point = window.scale_factor() as f32;
+        let screen_desc = ScreenDescriptor {
+            size_in_pixels: [width, height],
+            pixels_per_point,
+        };
+
+        let clipped = self
+            .ctx
+            .tessellate(full_output.shapes, pixels_per_point);
+
+        for (id, image_delta) in &full_output.textures_delta.set {
+            self.renderer
+                .update_texture(device, queue, *id, image_delta);
+        }
+
+        self.renderer.update_buffers(
+            device,
+            queue,
+            encoder,
+            &clipped,
+            &screen_desc,
+        );
+
+        {
+            let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("egui-pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                occlusion_query_set: None,
+                timestamp_writes: None,
+            });
+            self.renderer
+                .render(&mut pass.forget_lifetime(), &clipped, &screen_desc);
+        }
+
+        for id in &full_output.textures_delta.free {
+            self.renderer.free_texture(id);
+        }
+    }
+}
+
+pub struct UiActions {
+    pub pick_scene: Option<crate::scene::GameSceneKind>,
+    pub back_to_menu: bool,
+    pub quit: bool,
+}
+
+#[derive(Clone, Default)]
+pub struct HudStats {
+    pub fps: f32,
+    pub speed_kmh: f32,
+    pub fov: f32,
+    pub exposure: f32,
+    pub height_m: f32,
+}
+
+pub fn draw_scene_menu(
+    ctx: &egui::Context,
+    actions: &mut UiActions,
+    ray_ready: bool,
+    ray_warming: bool,
+) {
+    egui::CentralPanel::default().show(ctx, |ui| {
+        ui.vertical_centered(|ui| {
+            ui.add_space(40.0);
+            ui.heading("gl — native");
+            ui.label("Выбор сцены");
+            ui.add_space(16.0);
+            ui.label("Куда отправиться?");
+            ui.add_space(8.0);
+            ui.label("Меню работает сразу. Нажми «Играть» — загрузка ~30 с в фоне, окно не блокируется.");
+            if ray_ready {
+                ui.colored_label(egui::Color32::LIGHT_GREEN, "Ray-shader: готов");
+            } else if ray_warming {
+                ui.label("Ray-shader: компиляция… (можно ждать в меню или нажать «Играть»)");
+            }
+            ui.add_space(16.0);
+
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.group(|ui| {
+                        ui.heading(crate::scene::GameSceneKind::Planet.label());
+                        ui.label(crate::scene::GameSceneKind::Planet.description());
+                        if ui.button("Играть →").clicked() {
+                            actions.pick_scene = Some(crate::scene::GameSceneKind::Planet);
+                        }
+                    });
+                });
+                ui.add_space(24.0);
+                ui.vertical(|ui| {
+                    ui.group(|ui| {
+                        ui.heading(crate::scene::GameSceneKind::LabRoom.label());
+                        ui.label(crate::scene::GameSceneKind::LabRoom.description());
+                        if ui.button("Играть →").clicked() {
+                            actions.pick_scene = Some(crate::scene::GameSceneKind::LabRoom);
+                        }
+                    });
+                });
+            });
+
+            ui.add_space(32.0);
+            if ui.button("Выход").clicked() {
+                actions.quit = true;
+            }
+        });
+    });
+}
+
+pub fn draw_hud(
+    ctx: &egui::Context,
+    scene_label: &str,
+    mouse_captured: bool,
+    settings_open: bool,
+    stats: &HudStats,
+) {
+    egui::Area::new(egui::Id::new("camera_hud"))
+        .anchor(egui::Align2::LEFT_TOP, [8.0, 8.0])
+        .interactable(false)
+        .show(ctx, |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.label(format!("Сцена: {scene_label}"));
+                ui.label(format!(
+                    "FOV {:.0}° | Exp {:.2} | H {:.2} m",
+                    stats.fov, stats.exposure, stats.height_m
+                ));
+                ui.label(format!(
+                    "Speed {:.1} km/h | FPS {:.0}",
+                    stats.speed_kmh, stats.fps
+                ));
+                ui.label(if mouse_captured {
+                    "Мышь захвачена — Esc отпустит"
+                } else {
+                    "ЛКМ — захват | Tab — настройки | M — меню"
+                });
+                if settings_open {
+                    ui.colored_label(egui::Color32::YELLOW, "Настройки (Tab)");
+                }
+            });
+        });
+
+    egui::Area::new(egui::Id::new("fps_hud"))
+        .anchor(egui::Align2::RIGHT_TOP, [-8.0, 8.0])
+        .interactable(false)
+        .show(ctx, |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.label(format!("Present {:.0} FPS", stats.fps));
+                ui.label("Ray trace (wgpu native)");
+            });
+        });
+}
+
+pub fn draw_settings(ctx: &egui::Context, settings: &mut crate::settings::Settings, actions: &mut UiActions) {
+    egui::Window::new("Настройки")
+        .default_width(360.0)
+        .default_height(520.0)
+        .show(ctx, |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                ui.heading("Камера");
+                ui.add(egui::Slider::new(&mut settings.fov, 25.0..=150.0).text("FOV"));
+                ui.add(egui::Slider::new(&mut settings.aperture, 0.0..=0.25).text("Aperture (DOF)"));
+                ui.add(egui::Slider::new(&mut settings.focus_dist, 0.5..=80.0).text("Focus dist"));
+                ui.checkbox(&mut settings.show_crosshair, "Crosshair");
+
+                ui.separator();
+                ui.heading("FX / Post");
+                ui.add(
+                    egui::Slider::new(&mut settings.temporal_blend, 0.0..=0.9)
+                        .text("Temporal blend")
+                        .suffix("%")
+                        .custom_formatter(|v, _| format!("{:.0}", v * 100.0)),
+                );
+                ui.add(
+                    egui::Slider::new(&mut settings.motion_blur, 0.0..=1.0)
+                        .text("Motion blur")
+                        .suffix("%")
+                        .custom_formatter(|v, _| format!("{:.0}", v * 100.0)),
+                );
+                ui.add(egui::Slider::new(&mut settings.glow_strength, 0.0..=1.0).text("Glow"));
+                ui.checkbox(&mut settings.enable_lens_ghosts, "Lens ghosts");
+                ui.checkbox(&mut settings.enable_lens_streak, "Lens streak");
+                ui.add(
+                    egui::Slider::new(&mut settings.compute_sharpness, 0.0..=1.0).text("Sharpen"),
+                );
+                ui.add(egui::Slider::new(&mut settings.exposure, 0.1..=3.0).text("Exposure"));
+                ui.horizontal(|ui| {
+                    ui.label("DOF mode");
+                    ui.selectable_value(&mut settings.dof_mode, 0.0, "Off");
+                    ui.selectable_value(&mut settings.dof_mode, 1.0, "Multiply");
+                    ui.selectable_value(&mut settings.dof_mode, 2.0, "Noise");
+                    ui.selectable_value(&mut settings.dof_mode, 3.0, "Smooth");
+                });
+                ui.checkbox(&mut settings.dof_noise_resample, "DOF noise resample");
+                ui.checkbox(&mut settings.enable_aa, "Post AA (4x)");
+
+                ui.separator();
+                ui.heading("Свет / атмосфера");
+                ui.checkbox(&mut settings.enable_sun, "Солнце");
+                ui.add(
+                    egui::Slider::new(&mut settings.sun_intensity, 0.0..=80.0).text("Sun intensity"),
+                );
+                ui.checkbox(&mut settings.enable_atmosphere, "Атмосфера");
+                ui.add(
+                    egui::Slider::new(&mut settings.atmosphere_density, 0.0..=2.0)
+                        .text("Atmosphere density"),
+                );
+
+                ui.separator();
+                ui.heading("Рендер");
+                ui.checkbox(&mut settings.enable_reflections, "Отражения");
+                ui.checkbox(&mut settings.enable_smart_reflections, "Smart reflections");
+                ui.checkbox(&mut settings.enable_shadows, "Тени");
+                ui.horizontal(|ui| {
+                    ui.label("Shadows");
+                    ui.selectable_value(&mut settings.shadow_method, 1.0, "Hard");
+                    ui.selectable_value(&mut settings.shadow_method, 2.0, "Multi");
+                    ui.selectable_value(&mut settings.shadow_method, 3.0, "Analytic");
+                });
+                ui.add(
+                    egui::Slider::new(&mut settings.reflection_max_dist, 30.0..=400.0)
+                        .text("Reflection dist"),
+                );
+
+                ui.separator();
+                if ui.button("← В меню сцен").clicked() {
+                    actions.back_to_menu = true;
+                }
+            });
+        });
+}
+
+pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>) {
+    egui::CentralPanel::default().show(ctx, |ui| {
+        ui.vertical_centered(|ui| {
+            ui.add_space(80.0);
+            ui.heading("Компиляция ray-shader…");
+            ui.add_space(12.0);
+            if let Some(err) = error {
+                ui.colored_label(egui::Color32::LIGHT_RED, err);
+                ui.label("Esc — вернуться в меню");
+            } else {
+                ui.spinner();
+                ui.add_space(8.0);
+                ui.label(format!("Прошло {:.0} с — окно отвечает, GPU компилирует шейдер", elapsed_secs));
+                ui.label("Esc — отмена");
+            }
+        });
+    });
+}
+
+pub fn draw_play_overlay(ctx: &egui::Context, actions: &mut UiActions) {
+    egui::Area::new(egui::Id::new("play_controls"))
+        .anchor(egui::Align2::RIGHT_BOTTOM, [-8.0, -8.0])
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("Меню (M)").clicked() {
+                    actions.back_to_menu = true;
+                }
+                if ui.button("Выход").clicked() {
+                    actions.quit = true;
+                }
+            });
+        });
+}

@@ -1,0 +1,32 @@
+[package]
+name = "gl-native"
+version = "0.1.0"
+edition = "2021"
+description = "Native Windows/Android/Metal host for the gl engine (wgpu RHI)"
+build = "build.rs"
+
+[build-dependencies]
+naga = { version = "24", features = ["wgsl-in", "spv-out"] }
+bytemuck = "1"
+
+[dependencies]
+bytemuck = { version = "1", features = ["derive"] }
+egui = "0.31"
+egui-wgpu = "0.31"
+egui-winit = "0.31"
+env_logger = "0.11"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+log = "0.4"
+pollster = "0.4"
+wgpu = { version = "24", features = ["spirv"] }
+winit = "0.30"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[[bin]]
+name = "shader-compile-bench"
+path = "src/bin/shader-compile-bench.rs"
+test = false
+bench = false

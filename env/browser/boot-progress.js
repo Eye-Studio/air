@@ -164,12 +164,10 @@
     return runStep;
   }
 
-  const BOOT_PLAN_WEBGPU = 13;
-  const BOOT_PLAN_WEBGL = 10;
+  const BOOT_PLAN_WEBGPU = 24;
 
   window.EngineBootProgress = {
     BOOT_PLAN_WEBGPU,
-    BOOT_PLAN_WEBGL,
     setBootProgress,
     resetBootProgress,
     createBootReporter,

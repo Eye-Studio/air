@@ -51,9 +51,6 @@ const getBodyUp = (pos) => gravityBody.getUp(pos);
 let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
-let rhiBackendMode = localStorage.getItem('rhiBackendMode') || 'auto';
-let isSwitchingRHI = false;
-let rhiGeneration = 0;
 let lastRhiTerrainTileKey = '';
 let renderWidth = 1;
 let renderHeight = 1;
@@ -74,7 +71,7 @@ const SUN_ANGULAR_RADIUS = worldConfig.sun.angularRadius;
 
 const audioLayer = window.EngineAudio.createAudioLayer({ collisionUrl: 'dzin.mp3' });
 
-const settingsUI = window.EngineSettingsUI.createSettingsUI({ rhiBackendMode });
+const settingsUI = window.EngineSettingsUI.createSettingsUI();
 const { elements: ui, webgpuOnlyControls } = settingsUI;
 const graphicsCompare = window.EngineGraphicsCompare.createGraphicsCompare({
   onChange() {
@@ -89,7 +86,6 @@ const {
   cameraHud,
   fpsHud,
   clockHud,
-  rhiBackendSelect,
   rhiBackendStatus,
   physicsBackendSelect,
   physicsBackendStatus,
@@ -128,6 +124,7 @@ const {
   terrainProviderStatus,
   terrainProviderPreview,
   renderSolverSelect,
+  proRenderCheckbox,
   lightIntensitySlider,
   lightRSlider,
   lightGSlider,
@@ -206,6 +203,7 @@ window.addEventListener('touchend', () => { fovMinusHold = false; fovPlusHold = 
 let computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
 let computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
 let renderSolverMode = renderSolverSelect.value === 'path' ? 1 : 0;
+let proRender = proRenderCheckbox.checked;
 let physicsBackendMode = localStorage.getItem('physicsBackendMode') || 'jolt';
 physicsBackendSelect.value = ['js', 'wasm', 'jolt'].includes(physicsBackendMode) ? physicsBackendMode : 'jolt';
 physicsBackendMode = physicsBackendSelect.value;
@@ -494,10 +492,21 @@ reflectionBlurMethodSelect.addEventListener('change', () => {
 enableReflectionShadowsCheckbox.addEventListener('change', () => {
   enableReflectionShadows = enableReflectionShadowsCheckbox.checked;
 });
-dofModeSelect.addEventListener('change', () => {
+dofModeSelect.addEventListener('change', async () => {
   dofMode = dofModeValue(dofModeSelect.value);
   forceResetAccumulation = true;
   lastRayCamState = null;
+  if (dofMode > 0.5 && rhi?.ensureFinishDofPipeline) {
+    setBootLoaderVisible(true);
+    setBootStage('Compiling DOF pipeline…', 0, 'Heavy shader — may take several minutes on some GPUs');
+    try {
+      await rhi.ensureFinishDofPipeline();
+    } catch (error) {
+      console.error('DOF pipeline compile failed:', error);
+    } finally {
+      setBootLoaderVisible(false);
+    }
+  }
 });
 dofNoiseResampleCheckbox.addEventListener('change', () => {
   dofNoiseResample = dofNoiseResampleCheckbox.checked;
@@ -546,6 +555,24 @@ renderSolverSelect.addEventListener('change', () => {
   forceResetAccumulation = true;
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
+});
+proRenderCheckbox.addEventListener('change', async () => {
+  proRender = proRenderCheckbox.checked;
+  forceResetAccumulation = true;
+  lastRayCamState = null;
+  if (!proRender && rhi?.ensureStandardPipeline) {
+    setBootLoaderVisible(true);
+    setBootStage('Compiling Standard Render…', 0, 'Monolithic ray pipeline — may take several minutes on some GPUs');
+    try {
+      await rhi.ensureStandardPipeline();
+    } catch (error) {
+      console.error('Standard Render pipeline compile failed:', error);
+      proRender = true;
+      proRenderCheckbox.checked = true;
+    } finally {
+      setBootLoaderVisible(false);
+    }
+  }
 });
 computePostSelect.addEventListener('change', () => {
   computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
@@ -950,11 +977,8 @@ function updateRHIStatus(text) {
 }
 
 function updateWebGPUSettingsVisibility() {
-  const selectedWebGPU = rhiBackendMode === 'webgpu';
-  const activeWebGPU = rhi && rhi.backend === 'webgpu';
-  const show = selectedWebGPU || activeWebGPU;
   for (const node of webgpuOnlyControls) {
-    node.classList.toggle('webgpuHidden', !show);
+    node.classList.remove('webgpuHidden');
   }
 }
 
@@ -986,27 +1010,21 @@ function setBootLoaderVisible(visible) {
   document.getElementById('bootLoader')?.classList.toggle('hidden', !visible);
 }
 
-async function initRHI(mode) {
+async function initRHI() {
   updateRHIStatus('starting...');
-  updateWebGPUSettingsVisibility();
-  const webglShaders = await bootRunStep('Prepare · WebGL shader sources', () =>
-    window.EngineShaders.webgl.createWebGLShaders(MAX_SPHERES, MAX_BOXES, MAX_LINE_LIGHTS)
-  );
   rhi = await window.createRHI(canvas, {
-    ...webglShaders,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
-    backendMode: mode,
     groundTextureURL,
     nightTextureURL,
     labTextureURLs,
+    proRender,
     onStage: bootRunStep,
   });
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
-  updateRHIStatus(rhi.backend.toUpperCase());
-  updateWebGPUSettingsVisibility();
+  updateRHIStatus('WEBGPU');
   resize();
   await syncCharacterMeshToRHI();
 }
@@ -1020,57 +1038,6 @@ async function syncCharacterMeshToRHI() {
     console.error('Character mesh upload failed:', error);
   }
 }
-
-async function switchRHI(mode) {
-  if (isSwitchingRHI) return;
-  isSwitchingRHI = true;
-
-  const previousMode = rhiBackendMode;
-  const previousBackend = rhi ? rhi.backend : null;
-  const previousRHI = rhi;
-  const generation = ++rhiGeneration;
-
-  rhiBackendMode = mode;
-  rhiBackendSelect.value = mode;
-  localStorage.setItem('rhiBackendMode', mode);
-  updateRHIStatus('switching...');
-  updateWebGPUSettingsVisibility();
-
-  try {
-    rhi = null;
-    replaceRenderCanvas();
-    if (previousRHI && previousRHI.dispose) previousRHI.dispose();
-    if (generation !== rhiGeneration) return;
-    await initRHI(mode);
-    if (generation !== rhiGeneration) return;
-    wasMotionBlurActive = false;
-    console.info(`RHI switched: ${previousBackend || 'none'} -> ${rhi.backend}`);
-  } catch (error) {
-    console.error('RHI switch failed:', error);
-    updateRHIStatus('failed');
-
-    if (mode !== 'webgl') {
-      rhiBackendMode = previousMode;
-      localStorage.setItem('rhiBackendMode', previousMode);
-      rhiBackendSelect.value = previousMode;
-      replaceRenderCanvas();
-      await initRHI(previousMode);
-      return;
-    }
-
-    // WebGL is the last-resort backend. If switching to it fails once,
-    // retry on a fresh canvas and keep the UI selection on WebGL.
-    replaceRenderCanvas();
-    await initRHI('webgl');
-  } finally {
-    isSwitchingRHI = false;
-  }
-}
-
-rhiBackendSelect.addEventListener('change', () => {
-  switchRHI(rhiBackendSelect.value);
-});
-
 function estimateViewPeakLuminance(camPos, forward, sunDir, fovDeg) {
   const localUp = getBodyUp(camPos);
   const sunHeightHere = dot3(sunDir, localUp);
@@ -1204,7 +1171,7 @@ function syncFreeCameraAngles() {
 
 function render(timeMs) {
   requestAnimationFrame(render);
-  if (!rhi || isSwitchingRHI) {
+  if (!rhi) {
     return;
   }
 
@@ -1999,6 +1966,7 @@ function render(timeMs) {
     dofNoiseResample: dofNoiseResample ? 1.0 : 0.0,
     ambientMethod,
     renderSolverMode: pathTracingActive ? 1.0 : 0.0,
+    proRender: proRender ? 1.0 : 0.0,
     exposure: sceneMode === 'lab-room' ? Math.min(currentExposure, 0.92) : currentExposure,
     enableAA: enableAA ? 1.0 : 0.0,
     frameAlpha,
@@ -2216,7 +2184,7 @@ async function boot() {
   setBootLoaderVisible(true);
   try {
     await bootRunStep('Boot · starting');
-    await initRHI(rhiBackendMode);
+    await initRHI();
     if (window.EngineCharacterReady) {
       const characterLayer = await bootRunStep('Boot · loading character', () => window.EngineCharacterReady);
       playerCtrl.setCharacterLayer(characterLayer);

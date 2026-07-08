@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>WebGL Ray Tracing + DOF + Physics Walk</title>
+  <title>WebGPU Ray Tracing + DOF + Physics Walk</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -78,16 +78,8 @@
     <div class="settingsGrid">
       <fieldset data-tab="system">
         <legend>Backend</legend>
-        <label class="inline">
-          RHI
-          <select id="rhiBackend">
-            <option value="auto" selected>Auto</option>
-            <option value="webgpu">WebGPU</option>
-            <option value="webgl">WebGL</option>
-          </select>
-          <span id="rhiBackendStatus">...</span>
-        </label>
-        <p class="hint">RHI: Render Hardware Interface, общий слой движка над WebGPU/WebGL. WebGPU: современный GPU API. WebGL: старый браузерный OpenGL ES fallback.</p>
+        <p class="hint">RHI: WebGPU · Pro Render multi-pass pipeline</p>
+        <p id="rhiBackendStatus">WebGPU</p>
         <label class="inline">
           Target FPS
           <select id="targetFps">
@@ -101,19 +93,19 @@
           </select>
         </label>
         <p class="hint">Target FPS: лимит частоты кадров симуляции и отрисовки. Unlimited = максимум браузера.</p>
-        <label class="inline webgpuOnly">
+        <label class="inline">
           WebGPU Post
           <select id="computePost">
             <option value="off">Off</option>
             <option value="sharpen" selected>Compute sharpen</option>
           </select>
         </label>
-        <p class="hint webgpuOnly">WebGPU Post: постобработка после основного рендера через compute shader.</p>
-        <label class="webgpuOnly">
+        <p class="hint">WebGPU Post: постобработка после основного рендера через compute shader.</p>
+        <label>
           Sharpness
           <input type="range" id="computeSharpness" min="0" max="100" value="35" />
         </label>
-        <p class="hint webgpuOnly">Compute shader: GPU-программа для общих вычислений, не привязанная к vertex/fragment pipeline.</p>
+        <p class="hint">Compute shader: GPU-программа для общих вычислений, не привязанная к vertex/fragment pipeline.</p>
       </fieldset>
 
       <fieldset data-tab="camera">
@@ -433,6 +425,15 @@
       </fieldset>
 
       <fieldset data-tab="render">
+        <legend>Pro Render</legend>
+        <label class="inline">
+          <input type="checkbox" id="proRender" checked />
+          Pro Render (multi-pass)
+        </label>
+        <p class="hint">Pro Render: профессиональный multi-pass pipeline (primary → shade → effects → finish). Компилируется быстрее на каждом backend. Standard Render — legacy монолитный fsMain.</p>
+      </fieldset>
+
+      <fieldset data-tab="render">
         <legend>Render Solver</legend>
         <label class="inline">
           Solver
@@ -479,28 +480,28 @@
           <input type="range" id="pixelScale" min="1" max="4" value="2" step="1" />
         </label>
         <p class="hint">Размер пикселя снижает внутреннее разрешение рендера. 1 = native, 2 = в 2 раза меньше по ширине и высоте.</p>
-        <label class="inline webgpuOnly">
+        <label class="inline">
           <input type="checkbox" id="proceduralMipFiltering" checked />
           Procedural mip filtering
         </label>
-        <p class="hint webgpuOnly">Procedural mip filtering: антиалиасинг процедурных шахмат. Mip filtering усредняет дальние клетки, чтобы убрать муар и шум на горизонте.</p>
-        <label class="inline webgpuOnly">
+        <p class="hint">Procedural mip filtering: антиалиасинг процедурных шахмат. Mip filtering усредняет дальние клетки, чтобы убрать муар и шум на горизонте.</p>
+        <label class="inline">
           <input type="checkbox" id="webgpuUpscaler" checked />
           WebGPU Upscaler
         </label>
-        <p class="hint webgpuOnly">Upscaler: canvas остается в полном разрешении, сцена считается ниже и поднимается compute/blit pass.</p>
-        <label class="inline webgpuOnly">
+        <p class="hint">Upscaler: canvas остается в полном разрешении, сцена считается ниже и поднимается compute/blit pass.</p>
+        <label class="inline">
           <input type="checkbox" id="webgpuFrameGen" />
           FG Lite
         </label>
-        <label class="inline webgpuOnly">
+        <label class="inline">
           FG Mode
           <select id="webgpuFrameGenMode">
             <option value="hold">Hold</option>
             <option value="reproject" selected>Reproject</option>
           </select>
         </label>
-        <label class="inline webgpuOnly">
+        <label class="inline">
           Render FPS
           <select id="webgpuRenderFps">
             <option value="15">15</option>
@@ -511,18 +512,18 @@
             <option value="120">120</option>
           </select>
         </label>
-        <p class="hint webgpuOnly">Render FPS: частота полного ray-pass (WebGPU). Между проходами — frame generation.</p>
-        <p class="hint webgpuOnly">FG: Frame Generation, дорисовка промежуточных кадров. Reproject сдвигает прошлый кадр по screen-space motion estimate; полный per-pixel motion vector pass будет следующим уровнем.</p>
+        <p class="hint">Render FPS: частота полного ray-pass (WebGPU). Между проходами — frame generation.</p>
+        <p class="hint">FG: Frame Generation, дорисовка промежуточных кадров. Reproject сдвигает прошлый кадр по screen-space motion estimate; полный per-pixel motion vector pass будет следующим уровнем.</p>
         <label>
           Temporal blend
           <input type="range" id="temporalBlend" min="0" max="90" value="50" />
         </label>
         <p class="hint">Temporal blend: смешивание кадра с history buffer (EMA). Для path tracing — накопление сэмплов.</p>
-        <label class="webgpuOnly">
+        <label>
           Motion blur
           <input type="range" id="motionBlur" min="0" max="100" value="35" />
         </label>
-        <p class="hint webgpuOnly">Motion blur: per-pixel размытие по velocity из depth reprojection (текущая vs прошлая камера).</p>
+        <p class="hint">Motion blur: per-pixel размытие по velocity из depth reprojection (текущая vs прошлая камера).</p>
         <label>
           Glow
           <input type="range" id="glowStrength" min="0" max="100" value="20" />
@@ -544,11 +545,11 @@
             <option value="smoothGpu">Smooth GPU</option>
           </select>
         </label>
-        <label class="inline webgpuOnly">
+        <label class="inline">
           <input type="checkbox" id="dofNoiseResample" checked />
           Animate noise samples
         </label>
-        <p class="hint webgpuOnly">Animate noise samples: пересэмпливает шумное боке каждый кадр, чтобы motion/temporal accumulation усреднял шум в гладкое размытие.</p>
+        <p class="hint">Animate noise samples: пересэмпливает шумное боке каждый кадр, чтобы motion/temporal accumulation усреднял шум в гладкое размытие.</p>
         <p class="hint">DOF: Depth of Field, размытие вне плоскости фокуса. AA: Anti-Aliasing, сглаживание краев. ISO: автоэкспозиция.</p>
         <label class="inline">
           <input type="checkbox" id="autoISO" checked />
@@ -619,25 +620,17 @@
   <script src="shaders/webgpu/ray-lens.js" defer></script>
   <script src="shaders/webgpu/ray-render.js" defer></script>
   <script src="shaders/webgpu/ray-fragment.js" defer></script>
-  <script src="shaders/webgl/vertex.js" defer></script>
-  <script src="shaders/webgl/declarations.js" defer></script>
-  <script src="shaders/webgl/intersections.js" defer></script>
-  <script src="shaders/webgl/hit.js" defer></script>
-  <script src="shaders/webgl/stars.js" defer></script>
-  <script src="shaders/webgl/atmosphere.js" defer></script>
-  <script src="shaders/webgl/clouds.js" defer></script>
-  <script src="shaders/webgl/sky.js" defer></script>
-  <script src="shaders/webgl/line-lights.js" defer></script>
-  <script src="shaders/webgl/box-materials.js" defer></script>
-  <script src="shaders/webgl/scene.js" defer></script>
-  <script src="shaders/webgl/shadow-local.js" defer></script>
-  <script src="shaders/webgl/shadow-directional.js" defer></script>
-  <script src="shaders/webgl/shading.js" defer></script>
-  <script src="shaders/webgl/reflections.js" defer></script>
-  <script src="shaders/webgl/postfx.js" defer></script>
-  <script src="shaders/webgl/render.js" defer></script>
-  <script src="shaders/webgl/fragment.js" defer></script>
-  <script src="shaders/webgl.js" defer></script>
+  <script src="shaders/webgpu/ray-pro-gbuffer.js?v=20260708j" defer></script>
+  <script src="shaders/webgpu/ray-pro-effects.js" defer></script>
+  <script src="shaders/webgpu/ray-pro-sample.js" defer></script>
+  <script src="shaders/webgpu/ray-primary-entry.js" defer></script>
+  <script src="shaders/webgpu/ray-shade-entry.js" defer></script>
+  <script src="shaders/webgpu/ray-effects-fast-entry.js?v=20260708m" defer></script>
+  <script src="shaders/webgpu/ray-effects-entry.js?v=20260708m" defer></script>
+  <script src="shaders/webgpu/ray-finish-tone.js?v=20260708m" defer></script>
+  <script src="shaders/webgpu/ray-finish-fast-entry.js?v=20260708m" defer></script>
+  <script src="shaders/webgpu/ray-finish-entry.js?v=20260708m" defer></script>
+  <script src="shaders/webgpu/ray-pass-manifest.js?v=20260708m" defer></script>
   <script src="shaders/webgpu.js" defer></script>
   <script type="importmap">
   {
@@ -653,17 +646,17 @@
   <script src="rhi/utils.js" defer></script>
   <script src="rhi/character-debug.js?v=20260708c" defer></script>
   <script src="rhi/character-pass.js?v=20260709k" defer></script>
-  <script src="rhi/webgl.js" defer></script>
   <script src="rhi/webgpu-textures.js" defer></script>
   <script src="rhi/webgpu-scene-buffers.js" defer></script>
-  <script src="rhi/webgpu-pipelines.js" defer></script>
+  <script src="rhi/webgpu-pipelines.js?v=20260708g" defer></script>
+  <script src="rhi/webgpu-pro-pipelines.js?v=20260708m" defer></script>
   <script src="rhi/webgpu-uniforms.js" defer></script>
-  <script src="rhi/webgpu-frame-targets.js" defer></script>
-  <script src="rhi/webgpu.js?v=20260708e" defer></script>
+  <script src="rhi/webgpu-frame-targets.js?v=20260708m" defer></script>
+  <script src="env/browser/boot-progress.js" defer></script>
+  <script src="rhi/webgpu.js?v=20260708m" defer></script>
   <script src="rhi.js" defer></script>
   <script src="env/browser/presenter.js" defer></script>
   <script src="env/browser/scene-menu.js" defer></script>
-  <script src="env/browser/boot-progress.js" defer></script>
   <script src="env/browser/app.js" defer></script>
 </body>
 </html>

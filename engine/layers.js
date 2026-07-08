@@ -15,7 +15,7 @@
    *    shared linear algebra — used by all layers, not owned by physics
    *
    *  Render Engine / RHI (rhi/*)
-   *    WebGPU WGSL, WebGL GLSL; native Metal/Vulkan later
+   *    WebGPU WGSL multi-pass Pro Render; native wgpu later
    *
    *  Audio Engine (engine/audio.js)
    *    spatial audio; consumes positions/events from FramePacket

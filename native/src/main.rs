@@ -1,0 +1,450 @@
+mod camera;
+mod constants;
+mod gfx;
+mod input;
+mod math;
+mod scene;
+mod settings;
+mod ui;
+
+use std::sync::Arc;
+use std::time::Instant;
+
+use winit::application::ApplicationHandler;
+use winit::event::{DeviceEvent, WindowEvent};
+use winit::event_loop::{ActiveEventLoop, ControlFlow, DeviceEvents, EventLoop};
+use winit::keyboard::{KeyCode, PhysicalKey};
+use winit::window::{Fullscreen, Window, WindowAttributes, WindowId};
+
+use camera::Camera;
+use input::InputState;
+use scene::{ActiveScene, GameSceneKind};
+use settings::Settings;
+use ui::{draw_hud, draw_loading, draw_play_overlay, draw_scene_menu, draw_settings, HudStats, UiActions};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum AppMode {
+    SceneMenu,
+    Loading,
+    Playing,
+}
+
+struct App {
+    window: Option<Arc<Window>>,
+    gpu: Option<gfx::GpuRenderer>,
+    ui: Option<ui::UiLayer>,
+    input: InputState,
+    mode: AppMode,
+    scene: Option<ActiveScene>,
+    camera: Camera,
+    settings: Settings,
+    settings_open: bool,
+    last_frame: Instant,
+    start: Instant,
+    fps: f32,
+    fps_samples: f32,
+    last_speed: f64,
+    pending_scene: Option<GameSceneKind>,
+    loading_started: Option<Instant>,
+}
+
+impl App {
+    fn new() -> Self {
+        let now = Instant::now();
+        Self {
+            window: None,
+            gpu: None,
+            ui: None,
+            input: InputState::default(),
+            mode: AppMode::SceneMenu,
+            scene: None,
+            camera: Camera::at_lab_spawn(),
+            settings: Settings::default(),
+            settings_open: false,
+            last_frame: now,
+            start: now,
+            fps: 0.0,
+            fps_samples: 0.0,
+            last_speed: 0.0,
+            pending_scene: None,
+            loading_started: None,
+        }
+    }
+
+    fn warmup_elapsed_secs(&self) -> f32 {
+        self.gpu
+            .as_ref()
+            .and_then(|g| g.ray_warmup_started_at())
+            .map(|t| t.elapsed().as_secs_f32())
+            .or_else(|| self.loading_started.map(|t| t.elapsed().as_secs_f32()))
+            .unwrap_or(0.0)
+    }
+
+    fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        if let Some(gpu) = self.gpu.as_mut() {
+            if gpu.is_ray_ready() {
+                self.finish_enter_scene(kind);
+                return;
+            }
+            gpu.start_ray_warmup();
+        }
+        self.pending_scene = Some(kind);
+        self.loading_started = Some(Instant::now());
+        self.mode = AppMode::Loading;
+    }
+
+    fn finish_enter_scene(&mut self, kind: GameSceneKind) {
+        let scene = ActiveScene::new(kind);
+        self.settings = scene.default_settings();
+        self.camera = scene.default_camera();
+        self.settings_open = false;
+        self.input.release_pointer_lock();
+        if let Some(window) = &self.window {
+            self.input.apply_pointer(window);
+        }
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.load_scene(&scene, &self.settings);
+        }
+        self.scene = Some(scene);
+        self.mode = AppMode::Playing;
+        self.pending_scene = None;
+        self.loading_started = None;
+    }
+
+    fn poll_ray_warmup(&mut self) {
+        let became_ready = self
+            .gpu
+            .as_mut()
+            .map(|gpu| gpu.poll_ray_warmup())
+            .unwrap_or(false);
+
+        if became_ready {
+            if let Some(kind) = self.pending_scene.take() {
+                self.finish_enter_scene(kind);
+            } else if let Some(window) = &self.window {
+                window.set_title("gl — native (wgpu)");
+            }
+        }
+    }
+
+    fn return_to_menu(&mut self) {
+        self.mode = AppMode::SceneMenu;
+        self.settings_open = false;
+        self.pending_scene = None;
+        self.loading_started = None;
+        self.input.release_pointer_lock();
+    }
+
+    fn apply_mouse_from_input(&mut self) {
+        if self.mode != AppMode::Playing || !self.input.mouse_look {
+            return;
+        }
+        let (dx, dy) = self.input.take_mouse_look_delta();
+        if dx.abs() + dy.abs() < 1e-6 {
+            return;
+        }
+        self.camera.apply_mouse_look(dx as f64, dy as f64);
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.note_camera_moved();
+        }
+        if let Some(window) = &self.window {
+            window.request_redraw();
+        }
+    }
+
+    fn update_frame(&mut self, event_loop: &ActiveEventLoop) {
+        let now = Instant::now();
+        let dt = (now - self.last_frame).as_secs_f64().min(0.05);
+        if dt > 1e-6 {
+            let instant_fps = (1.0 / dt as f32).min(1000.0);
+            self.fps_samples = self.fps_samples * 0.9 + instant_fps * 0.1;
+            self.fps = self.fps_samples;
+        }
+        self.last_frame = now;
+
+        self.poll_ray_warmup();
+
+        if self.mode == AppMode::Playing {
+            if self.input.take_tab() {
+                self.settings_open = !self.settings_open;
+                if self.settings_open {
+                    self.input.release_mouse_look();
+                }
+            }
+            if self.input.take_m() {
+                self.return_to_menu();
+            }
+            if self.input.take_bracket_left() {
+                self.settings.fov = (self.settings.fov - 2.0).max(60.0);
+            }
+            if self.input.take_bracket_right() {
+                self.settings.fov = (self.settings.fov + 2.0).min(140.0);
+            }
+            if self.input.scroll_y.abs() > 0.0 && self.settings_open {
+                self.settings.fov =
+                    (self.settings.fov + self.input.scroll_y * 2.0).clamp(60.0, 140.0);
+            }
+
+            if let Some(scene) = self.scene.as_ref() {
+                let prev_pos = self.camera.pos;
+                self.camera.update(&self.input, dt, scene);
+                let moved = self.camera.pos.sub(prev_pos);
+                self.last_speed = if dt > 0.0 {
+                    moved.length() / dt
+                } else {
+                    0.0
+                };
+            }
+        }
+
+        if let Some(window) = &self.window {
+            self.input.apply_pointer(window);
+            self.input.end_frame();
+        }
+
+        // Keep event loop alive during compile — main thread never blocks.
+        event_loop.set_control_flow(ControlFlow::Poll);
+    }
+
+    fn render_frame(&mut self, event_loop: &ActiveEventLoop) {
+        self.apply_mouse_from_input();
+        let elapsed = self.start.elapsed().as_secs_f32();
+        let draw_scene = self.mode == AppMode::Playing;
+        let warmup_elapsed = self.warmup_elapsed_secs();
+        let loading_failed = self
+            .gpu
+            .as_ref()
+            .and_then(|gpu| gpu.ray_warmup_failed())
+            .map(str::to_owned);
+        let ray_ready = self.gpu.as_ref().is_some_and(|g| g.is_ray_ready());
+        let ray_warming = self.gpu.as_ref().is_some_and(|g| g.is_ray_warming_up());
+
+        let mut actions = UiActions {
+            pick_scene: None,
+            back_to_menu: false,
+            quit: false,
+        };
+
+        let mode = self.mode;
+        let settings_open = self.settings_open;
+        let mouse_captured = self.input.is_captured();
+        let scene_label = self
+            .scene
+            .as_ref()
+            .map(|s| s.kind().label())
+            .unwrap_or("Меню");
+        let settings = self.settings.clone();
+        let mut settings_mut = self.settings.clone();
+        let hud = HudStats {
+            fps: self.fps,
+            speed_kmh: (self.last_speed * 3.6) as f32,
+            fov: settings.fov,
+            exposure: settings.exposure,
+            height_m: self
+                .scene
+                .as_ref()
+                .map(|s| self.camera.height_above_surface(s))
+                .unwrap_or(0.0),
+        };
+
+        if let (Some(gpu), Some(ui), Some(scene)) = (
+            self.gpu.as_mut(),
+            self.ui.as_mut(),
+            self.scene.as_ref(),
+        ) {
+            let camera = self.camera.clone();
+            if let Err(err) = gpu.render(
+                ui,
+                elapsed,
+                &camera,
+                scene,
+                &settings,
+                draw_scene,
+                |ctx| match mode {
+                    AppMode::SceneMenu => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
+                    AppMode::Loading => {
+                        draw_loading(ctx, warmup_elapsed, loading_failed.as_deref())
+                    }
+                    AppMode::Playing => {
+                        draw_play_overlay(ctx, &mut actions);
+                        draw_hud(ctx, scene_label, mouse_captured, settings_open, &hud);
+                        if settings_open {
+                            draw_settings(ctx, &mut settings_mut, &mut actions);
+                        }
+                    }
+                },
+                scene_label,
+            ) {
+                log::error!("render error: {err}");
+            }
+        } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
+            let dummy = ActiveScene::new(GameSceneKind::Planet);
+            let camera = Camera::at_planet_spawn(dummy.render_origin());
+            let mode = self.mode;
+            if let Err(err) = gpu.render(
+                ui,
+                elapsed,
+                &camera,
+                &dummy,
+                &settings,
+                false,
+                |ctx| match mode {
+                    AppMode::Loading => draw_loading(ctx, warmup_elapsed, loading_failed.as_deref()),
+                    _ => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
+                },
+                if mode == AppMode::Loading {
+                    "Загрузка"
+                } else {
+                    "Меню"
+                },
+            ) {
+                log::error!("render error: {err}");
+            }
+        }
+
+        if let Some(kind) = actions.pick_scene {
+            self.begin_scene_load(kind);
+        }
+        if actions.back_to_menu {
+            self.return_to_menu();
+        }
+        if actions.quit {
+            event_loop.exit();
+        }
+        if settings_mut != self.settings {
+            self.settings = settings_mut;
+            if let Some(gpu) = self.gpu.as_mut() {
+                gpu.note_camera_moved();
+            }
+        }
+    }
+
+    fn handle_escape(&mut self, event_loop: &ActiveEventLoop) {
+        if self.mode == AppMode::Loading {
+            self.return_to_menu();
+            if let Some(window) = &self.window {
+                window.set_title("gl — native (wgpu)");
+            }
+            return;
+        }
+        if self.input.is_captured() {
+            self.input.release_pointer_lock();
+            if let Some(window) = &self.window {
+                self.input.apply_pointer(window);
+            }
+            return;
+        }
+        event_loop.exit();
+    }
+}
+
+impl ApplicationHandler for App {
+    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        if self.window.is_some() {
+            return;
+        }
+
+        let monitor = event_loop.primary_monitor();
+        let window = Arc::new(
+            event_loop
+                .create_window(
+                    WindowAttributes::default()
+                        .with_title("gl — native (wgpu)")
+                        .with_fullscreen(Some(Fullscreen::Borderless(monitor))),
+                )
+                .expect("failed to create window"),
+        );
+
+        let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
+            .expect("failed to initialize GPU");
+
+        self.window = Some(window);
+        self.gpu = Some(gpu);
+        self.ui = Some(ui);
+    }
+
+    fn window_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        _window_id: WindowId,
+        event: WindowEvent,
+    ) {
+        if let WindowEvent::KeyboardInput { event, .. } = &event {
+            if event.state.is_pressed()
+                && !event.repeat
+                && matches!(event.physical_key, PhysicalKey::Code(KeyCode::Escape))
+            {
+                self.handle_escape(event_loop);
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+                return;
+            }
+        }
+
+        if let (Some(window), Some(ui)) = (&self.window, self.ui.as_mut()) {
+            let egui_response = ui.on_window_event(window, &event);
+            let allow_mouse_capture = !egui_response.consumed;
+            if matches!(
+                event,
+                WindowEvent::KeyboardInput { .. }
+                    | WindowEvent::MouseInput { .. }
+                    | WindowEvent::CursorMoved { .. }
+                    | WindowEvent::MouseWheel { .. }
+            ) {
+                self.input
+                    .handle_window_event(&event, allow_mouse_capture);
+                if matches!(event, WindowEvent::CursorMoved { .. } | WindowEvent::MouseInput { .. }) {
+                    self.apply_mouse_from_input();
+                }
+            }
+        } else {
+            self.input.handle_window_event(&event, true);
+        }
+
+        if self.input.take_escape() {
+            self.handle_escape(event_loop);
+        }
+
+        match event {
+            WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::Resized(size) => {
+                if let Some(gpu) = self.gpu.as_mut() {
+                    gpu.resize(size.width, size.height, &self.settings);
+                }
+            }
+            WindowEvent::RedrawRequested => {
+                self.render_frame(event_loop);
+            }
+            _ => {}
+        }
+    }
+
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        self.update_frame(event_loop);
+        if let Some(window) = &self.window {
+            window.request_redraw();
+        }
+    }
+
+    fn device_event(
+        &mut self,
+        _event_loop: &ActiveEventLoop,
+        _device_id: winit::event::DeviceId,
+        event: DeviceEvent,
+    ) {
+        self.input.handle_device_event(&event);
+        if matches!(event, DeviceEvent::MouseMotion { .. }) {
+            self.apply_mouse_from_input();
+        }
+    }
+}
+
+fn main() {
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+
+    let event_loop = EventLoop::new().expect("failed to create event loop");
+    event_loop.listen_device_events(DeviceEvents::Always);
+    let mut app = App::new();
+    event_loop.run_app(&mut app).expect("event loop failed");
+}

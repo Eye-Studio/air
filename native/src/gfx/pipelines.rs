@@ -1,0 +1,341 @@
+use crate::constants::{FOCUS_FORMAT, SCENE_FORMAT};
+use crate::gfx::scene_buffers::SceneBuffers;
+use crate::gfx::textures::SceneTextures;
+
+pub struct RayPipeline {
+    pub pipeline: wgpu::RenderPipeline,
+    pub bind_group_layout: wgpu::BindGroupLayout,
+}
+
+pub struct PostPipelines {
+    pub post_pipeline: wgpu::ComputePipeline,
+    pub post_bind_group_layout: wgpu::BindGroupLayout,
+    pub blit_pipeline: wgpu::RenderPipeline,
+    pub blit_bind_group_layout: wgpu::BindGroupLayout,
+    pub blit_sampler: wgpu::Sampler,
+}
+
+pub fn create_ray_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("ray-bind-group-layout"),
+        entries: &[
+            uniform_binding(0, wgpu::ShaderStages::FRAGMENT),
+            storage_binding(1, wgpu::ShaderStages::FRAGMENT),
+            sampler_binding(2, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(3, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(4, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(5, wgpu::ShaderStages::FRAGMENT),
+            storage_binding(6, wgpu::ShaderStages::FRAGMENT),
+            storage_binding(7, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(8, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(9, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(10, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(11, wgpu::ShaderStages::FRAGMENT),
+            storage_binding(12, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(13, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(14, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(15, wgpu::ShaderStages::FRAGMENT),
+        ],
+    })
+}
+
+pub fn create_ray_render_pipeline(
+    device: &wgpu::Device,
+    bind_group_layout: &wgpu::BindGroupLayout,
+) -> wgpu::RenderPipeline {
+    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("ray-shader"),
+        source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/ray.wgsl").into()),
+    });
+
+    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("ray-pipeline-layout"),
+        bind_group_layouts: &[bind_group_layout],
+        push_constant_ranges: &[],
+    });
+
+    let blend = Some(wgpu::BlendState::ALPHA_BLENDING);
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("ray-pipeline"),
+        layout: Some(&pipeline_layout),
+        vertex: wgpu::VertexState {
+            module: &shader,
+            entry_point: Some("vsMain"),
+            buffers: &[],
+            compilation_options: Default::default(),
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &shader,
+            entry_point: Some("fsMain"),
+            targets: &[
+                Some(wgpu::ColorTargetState {
+                    format: SCENE_FORMAT,
+                    blend,
+                    write_mask: wgpu::ColorWrites::ALL,
+                }),
+                Some(wgpu::ColorTargetState {
+                    format: FOCUS_FORMAT,
+                    blend: None,
+                    write_mask: wgpu::ColorWrites::ALL,
+                }),
+            ],
+            compilation_options: Default::default(),
+        }),
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: wgpu::MultisampleState::default(),
+        multiview: None,
+        cache: None,
+    })
+}
+
+pub fn create_ray_pipeline(
+    device: &wgpu::Device,
+    scene_buffers: &SceneBuffers,
+    scene_textures: &SceneTextures,
+) -> RayPipeline {
+    let bind_group_layout = create_ray_bind_group_layout(device);
+    let pipeline = create_ray_render_pipeline(device, &bind_group_layout);
+    let _ = (scene_buffers, scene_textures);
+    RayPipeline {
+        pipeline,
+        bind_group_layout,
+    }
+}
+
+pub fn create_scene_bind_group(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+    uniform_buffer: &wgpu::Buffer,
+    scene_buffers: &SceneBuffers,
+    scene_textures: &SceneTextures,
+) -> wgpu::BindGroup {
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("scene-bind-group"),
+        layout,
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: uniform_buffer.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: scene_buffers.sphere_buffer.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: wgpu::BindingResource::Sampler(&scene_textures.sampler),
+            },
+            wgpu::BindGroupEntry {
+                binding: 3,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.ground_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 4,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.night_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 5,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.terrain_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 6,
+                resource: scene_buffers.box_buffer.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 7,
+                resource: scene_buffers.character_buffer.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 8,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.character_color_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 9,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.character_normal_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 10,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.character_metallic_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 11,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.character_roughness_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 12,
+                resource: scene_buffers.line_light_buffer.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 13,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.lab_floor_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 14,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.lab_wall_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 15,
+                resource: wgpu::BindingResource::TextureView(&scene_textures.lab_ceiling_view),
+            },
+        ],
+    })
+}
+
+pub fn create_post_pipelines(device: &wgpu::Device, canvas_format: wgpu::TextureFormat) -> PostPipelines {
+    let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("post-shader"),
+        source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/post.wgsl").into()),
+    });
+    let blit_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("blit-shader"),
+        source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/blit.wgsl").into()),
+    });
+
+    let post_bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("post-bind-group-layout"),
+        entries: &[
+            texture_binding(0, wgpu::ShaderStages::COMPUTE),
+            storage_texture_binding(1, wgpu::ShaderStages::COMPUTE, SCENE_FORMAT),
+            uniform_binding(2, wgpu::ShaderStages::COMPUTE),
+            texture_binding(3, wgpu::ShaderStages::COMPUTE),
+            texture_binding(4, wgpu::ShaderStages::COMPUTE),
+            texture_binding(5, wgpu::ShaderStages::COMPUTE),
+        ],
+    });
+
+    let post_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("post-pipeline"),
+        layout: Some(
+            &device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("post-pipeline-layout"),
+                bind_group_layouts: &[&post_bind_group_layout],
+                push_constant_ranges: &[],
+            }),
+        ),
+        module: &post_shader,
+        entry_point: Some("postMain"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+
+    let blit_bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("blit-bind-group-layout"),
+        entries: &[
+            sampler_binding(0, wgpu::ShaderStages::FRAGMENT),
+            texture_binding(1, wgpu::ShaderStages::FRAGMENT),
+        ],
+    });
+
+    let blit_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("blit-pipeline"),
+        layout: Some(
+            &device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("blit-pipeline-layout"),
+                bind_group_layouts: &[&blit_bind_group_layout],
+                push_constant_ranges: &[],
+            }),
+        ),
+        vertex: wgpu::VertexState {
+            module: &blit_shader,
+            entry_point: Some("vsMain"),
+            buffers: &[],
+            compilation_options: Default::default(),
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &blit_shader,
+            entry_point: Some("fsMain"),
+            targets: &[Some(wgpu::ColorTargetState {
+                format: canvas_format,
+                blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
+            compilation_options: Default::default(),
+        }),
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: wgpu::MultisampleState::default(),
+        multiview: None,
+        cache: None,
+    });
+
+    let blit_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+        label: Some("blit-sampler"),
+        mag_filter: wgpu::FilterMode::Linear,
+        min_filter: wgpu::FilterMode::Linear,
+        ..Default::default()
+    });
+
+    PostPipelines {
+        post_pipeline,
+        post_bind_group_layout,
+        blit_pipeline,
+        blit_bind_group_layout,
+        blit_sampler,
+    }
+}
+
+fn uniform_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::Buffer {
+            ty: wgpu::BufferBindingType::Uniform,
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        },
+        count: None,
+    }
+}
+
+fn storage_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::Buffer {
+            ty: wgpu::BufferBindingType::Storage { read_only: true },
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        },
+        count: None,
+    }
+}
+
+fn sampler_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+        count: None,
+    }
+}
+
+fn texture_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::Texture {
+            sample_type: wgpu::TextureSampleType::Float { filterable: true },
+            view_dimension: wgpu::TextureViewDimension::D2,
+            multisampled: false,
+        },
+        count: None,
+    }
+}
+
+fn storage_texture_binding(
+    binding: u32,
+    visibility: wgpu::ShaderStages,
+    format: wgpu::TextureFormat,
+) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::StorageTexture {
+            access: wgpu::StorageTextureAccess::WriteOnly,
+            format,
+            view_dimension: wgpu::TextureViewDimension::D2,
+        },
+        count: None,
+    }
+}

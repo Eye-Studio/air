@@ -9,9 +9,17 @@
 
   async function createWebGPURenderPipeline(device, options) {
     const { maxSpheres, sceneFormat, sceneBuffers, sceneTextures, onStage } = options;
-    await onStage?.('Ray · compile shader');
-    const shader = device.createShaderModule({ code: window.EngineShaders.webgpu.createWGSL(maxSpheres), label: 'ray-main' });
-    await assertShaderClean(shader);
+    const shader = await (typeof onStage === 'function'
+      ? onStage('Ray · compile shader', async () => {
+        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createWGSL(maxSpheres), label: 'ray-main' });
+        await assertShaderClean(module);
+        return module;
+      })
+      : (async () => {
+        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createWGSL(maxSpheres), label: 'ray-main' });
+        await assertShaderClean(module);
+        return module;
+      })());
     const bindGroupLayout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
@@ -33,26 +41,45 @@
       ],
     });
     device.pushErrorScope('validation');
-    await onStage?.('Ray · create pipeline');
-    const pipeline = await device.createRenderPipelineAsync({
-      layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
-      vertex: { module: shader, entryPoint: 'vsMain' },
-      fragment: {
-        module: shader,
-        entryPoint: 'fsMain',
-        targets: [
-          {
-            format: sceneFormat,
-            blend: {
-              color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-              alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+    const pipeline = await (typeof onStage === 'function'
+      ? onStage('Ray · create pipeline', () => device.createRenderPipelineAsync({
+        layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
+        vertex: { module: shader, entryPoint: 'vsMain' },
+        fragment: {
+          module: shader,
+          entryPoint: 'fsMain',
+          targets: [
+            {
+              format: sceneFormat,
+              blend: {
+                color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+              },
             },
-          },
-          { format: 'rgba16float' },
-        ],
-      },
-      primitive: { topology: 'triangle-list' },
-    });
+            { format: 'rgba16float' },
+          ],
+        },
+        primitive: { topology: 'triangle-list' },
+      }))
+      : device.createRenderPipelineAsync({
+        layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
+        vertex: { module: shader, entryPoint: 'vsMain' },
+        fragment: {
+          module: shader,
+          entryPoint: 'fsMain',
+          targets: [
+            {
+              format: sceneFormat,
+              blend: {
+                color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+              },
+            },
+            { format: 'rgba16float' },
+          ],
+        },
+        primitive: { topology: 'triangle-list' },
+      }));
     const pipelineError = await device.popErrorScope();
     if (pipelineError) throw new Error(pipelineError.message);
 
@@ -84,9 +111,17 @@
   }
 
   async function createWebGPUPostPipelines(device, { sceneFormat, canvasFormat, onStage }) {
-    await onStage?.('Post · compile shader');
-    const postModule = device.createShaderModule({ code: window.EngineShaders.webgpu.createPostWGSL(sceneFormat), label: 'post-main' });
-    await assertShaderClean(postModule);
+    const postModule = await (typeof onStage === 'function'
+      ? onStage('Post · compile shader', async () => {
+        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createPostWGSL(sceneFormat), label: 'post-main' });
+        await assertShaderClean(module);
+        return module;
+      })
+      : (async () => {
+        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createPostWGSL(sceneFormat), label: 'post-main' });
+        await assertShaderClean(module);
+        return module;
+      })());
     const postBindGroupLayout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
@@ -101,14 +136,25 @@
       layout: device.createPipelineLayout({ bindGroupLayouts: [postBindGroupLayout] }),
       compute: { module: postModule, entryPoint: 'postMain' },
     };
-    await onStage?.('Post · create pipeline');
-    const postPipeline = device.createComputePipelineAsync
-      ? await device.createComputePipelineAsync(postDescriptor)
-      : device.createComputePipeline(postDescriptor);
+    const postPipeline = await (typeof onStage === 'function'
+      ? onStage('Post · create pipeline', () => (device.createComputePipelineAsync
+        ? device.createComputePipelineAsync(postDescriptor)
+        : Promise.resolve(device.createComputePipeline(postDescriptor))))
+      : (device.createComputePipelineAsync
+        ? device.createComputePipelineAsync(postDescriptor)
+        : Promise.resolve(device.createComputePipeline(postDescriptor))));
 
-    await onStage?.('Blit · compile shader');
-    const blitModule = device.createShaderModule({ code: window.EngineShaders.webgpu.createBlitWGSL(), label: 'blit-main' });
-    await assertShaderClean(blitModule);
+    const blitModule = await (typeof onStage === 'function'
+      ? onStage('Blit · compile shader', async () => {
+        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createBlitWGSL(), label: 'blit-main' });
+        await assertShaderClean(module);
+        return module;
+      })
+      : (async () => {
+        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createBlitWGSL(), label: 'blit-main' });
+        await assertShaderClean(module);
+        return module;
+      })());
     const blitBindGroupLayout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
@@ -131,10 +177,13 @@
       },
       primitive: { topology: 'triangle-list' },
     };
-    await onStage?.('Blit · create pipeline');
-    const blitPipeline = device.createRenderPipelineAsync
-      ? await device.createRenderPipelineAsync(blitDescriptor)
-      : device.createRenderPipeline(blitDescriptor);
+    const blitPipeline = await (typeof onStage === 'function'
+      ? onStage('Blit · create pipeline', () => (device.createRenderPipelineAsync
+        ? device.createRenderPipelineAsync(blitDescriptor)
+        : Promise.resolve(device.createRenderPipeline(blitDescriptor))))
+      : (device.createRenderPipelineAsync
+        ? device.createRenderPipelineAsync(blitDescriptor)
+        : Promise.resolve(device.createRenderPipeline(blitDescriptor))));
     const blitSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     return { postBindGroupLayout, postPipeline, blitBindGroupLayout, blitPipeline, blitSampler };
   }
