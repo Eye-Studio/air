@@ -1,8 +1,8 @@
 /**
  * Canonical ray-tracing pass layout for web + native.
  *
- * monolithic — legacy single fsMain (Standard Render)
- * primary / shade / effects / finish — Pro Render multi-pass compute chain
+ * Pro Render pipeline:
+ *   trace → direct → [glass → specular → glossy → indirect → atmosphere] → output
  */
 (function () {
   const SHARED = [
@@ -46,6 +46,14 @@
     { fn: 'createRaySkyWGSL' },
   ];
 
+  const TRACE_SCENE = [
+    { fn: 'createRayCharacterWGSL' },
+    { fn: 'createRaySceneWGSL' },
+    { fn: 'createRayLineLightsWGSL' },
+    { fn: 'createRayBoxMaterialsWGSL' },
+  ];
+
+
   const PASSES = {
     monolithic: {
       status: 'active',
@@ -54,11 +62,11 @@
       entryPoints: { vertex: 'vsMain', fragment: 'fsMain' },
       chunks: [...SHARED, ...MONOLITHIC_BODY],
     },
-    primary: {
+    trace: {
       status: 'active',
       stage: 'compute',
-      label: 'Pro · Primary trace',
-      entryPoints: { compute: 'primaryMain' },
+      label: 'Trace',
+      entryPoints: { compute: 'traceMain' },
       chunks: [
         ...SHARED,
         ...PRO_BUFFER_COMMON,
@@ -71,11 +79,11 @@
         { fn: 'createRayPrimaryEntryWGSL' },
       ],
     },
-    shade: {
+    direct: {
       status: 'active',
       stage: 'compute',
-      label: 'Pro · Direct shading',
-      entryPoints: { compute: 'shadeMain' },
+      label: 'Direct lighting',
+      entryPoints: { compute: 'directMain' },
       chunks: [
         ...SHARED,
         ...PRO_BUFFER_COMMON,
@@ -92,71 +100,113 @@
         { fn: 'createRayShadeEntryWGSL' },
       ],
     },
-    effects: {
+    resolve: {
       status: 'active',
       stage: 'compute',
-      label: 'Pro · Reflections (deferred)',
-      entryPoints: { compute: 'effectsMain' },
-      chunks: [
-        ...SHARED,
-        ...PRO_BUFFER_COMMON,
-        { fn: 'createRayProGBufferEffectsWGSL' },
-        { fn: 'createRayProGBufferLoadWGSL' },
-        { fn: 'createRayCharacterWGSL' },
-        { fn: 'createRaySceneWGSL' },
-        ...SKY_STACK,
-        { fn: 'createRayLineLightsWGSL' },
-        { fn: 'createRayBoxMaterialsWGSL' },
-        { fn: 'createRayAmbientWGSL' },
-        { fn: 'createRayShadingWGSL' },
-        ...SHADOWS,
-        { fn: 'createRayProEffectsWGSL' },
-        { fn: 'createRayEffectsEntryWGSL' },
-      ],
-    },
-    effectsFast: {
-      status: 'active',
-      stage: 'compute',
-      label: 'Pro · Effects (fast)',
-      entryPoints: { compute: 'effectsFastMain' },
+      label: 'Resolve',
+      entryPoints: { compute: 'resolveMain' },
       chunks: [
         { fn: 'createRayHeaderWGSL', args: ['maxSpheres'] },
         { fn: 'createRayIntersectionsWGSL' },
         ...PRO_BUFFER_COMMON,
         { fn: 'createRayProGBufferEffectsWGSL' },
-        { fn: 'createRayEffectsFastEntryWGSL' },
+        { fn: 'createRayResolveEntryWGSL' },
       ],
     },
-    finishDof: {
+    glass: {
       status: 'active',
       stage: 'compute',
-      label: 'Pro · Finish DOF (deferred)',
-      entryPoints: { compute: 'finishDofMain' },
+      label: 'Glass',
+      entryPoints: { compute: 'glassMain' },
       chunks: [
         ...SHARED,
         ...PRO_BUFFER_COMMON,
-        { fn: 'createRayProGBufferFinishWGSL' },
+        { fn: 'createRayProGBufferGlassWGSL' },
         { fn: 'createRayProGBufferLoadWGSL' },
-        { fn: 'createRayCharacterWGSL' },
+        ...TRACE_SCENE,
         ...SKY_STACK,
-        { fn: 'createRayLineLightsWGSL' },
-        { fn: 'createRayBoxMaterialsWGSL' },
-        { fn: 'createRaySceneWGSL' },
-        ...SHADOWS,
         { fn: 'createRayAmbientWGSL' },
         { fn: 'createRayShadingWGSL' },
-        { fn: 'createRayProEffectsWGSL' },
-        { fn: 'createRayLensWGSL' },
-        { fn: 'createRayFinishToneWGSL' },
-        { fn: 'createRayProSampleWGSL' },
-        { fn: 'createRayFinishEntryWGSL' },
+        ...SHADOWS,
+        { fn: 'createRayGlassEntryWGSL' },
       ],
     },
-    finishFast: {
+    specular: {
       status: 'active',
       stage: 'compute',
-      label: 'Pro · Finish (fast)',
-      entryPoints: { compute: 'finishFastMain' },
+      label: 'Specular reflections',
+      entryPoints: { compute: 'specularMain' },
+      chunks: [
+        ...SHARED,
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferSpecularWGSL' },
+        { fn: 'createRayProGBufferLoadWGSL' },
+        ...TRACE_SCENE,
+        ...SKY_STACK,
+        { fn: 'createRayAmbientWGSL' },
+        { fn: 'createRayShadingWGSL' },
+        ...SHADOWS,
+        { fn: 'createRayProEffectsReflectWGSL' },
+        { fn: 'createRaySpecularEntryWGSL' },
+      ],
+    },
+    glossy: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Glossy reflections',
+      entryPoints: { compute: 'glossyMain' },
+      chunks: [
+        ...SHARED,
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferGlossyWGSL' },
+        { fn: 'createRayProGBufferLoadWGSL' },
+        ...TRACE_SCENE,
+        ...SKY_STACK,
+        { fn: 'createRayAmbientWGSL' },
+        { fn: 'createRayShadingWGSL' },
+        ...SHADOWS,
+        { fn: 'createRayProEffectsReflectWGSL' },
+        { fn: 'createRayGlossyEntryWGSL' },
+      ],
+    },
+    indirect: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Indirect lighting',
+      entryPoints: { compute: 'indirectMain' },
+      chunks: [
+        ...SHARED,
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferIndirectWGSL' },
+        { fn: 'createRayProGBufferLoadWGSL' },
+        ...TRACE_SCENE,
+        ...SKY_STACK,
+        { fn: 'createRayAmbientWGSL' },
+        { fn: 'createRayShadingWGSL' },
+        ...SHADOWS,
+        { fn: 'createRayIndirectEntryWGSL' },
+      ],
+    },
+    atmosphere: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Atmosphere',
+      entryPoints: { compute: 'atmosphereMain' },
+      chunks: [
+        ...SHARED,
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferEffectsAtmosWGSL' },
+        { fn: 'createRayProGBufferLoadWGSL' },
+        ...SKY_STACK,
+        { fn: 'createRayProEffectsAtmosWGSL' },
+        { fn: 'createRayEffectsAtmosEntryWGSL' },
+      ],
+    },
+    output: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Output',
+      entryPoints: { compute: 'outputMain' },
       chunks: [
         ...SHARED,
         ...PRO_BUFFER_COMMON,
@@ -168,11 +218,32 @@
         { fn: 'createRayFinishFastEntryWGSL' },
       ],
     },
+    outputDof: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Output · depth of field',
+      entryPoints: { compute: 'outputDofMain' },
+      chunks: [
+        ...SHARED,
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferFinishWGSL' },
+        { fn: 'createRayProGBufferLoadWGSL' },
+        { fn: 'createRayStarsWGSL' },
+        { fn: 'createRayLensWGSL' },
+        { fn: 'createRayFinishToneWGSL' },
+        { fn: 'createRayFinishDofWGSL' },
+      ],
+    },
   };
 
-  const PRO_RENDER_BOOT_ORDER = ['primary', 'shade', 'effectsFast', 'finishFast'];
-  const PRO_RENDER_DEFERRED_PASSES = ['effects', 'finishDof'];
-  const PRO_RENDER_PASS_ORDER = [...PRO_RENDER_BOOT_ORDER, ...PRO_RENDER_DEFERRED_PASSES];
+  const PRO_RENDER_CORE_ORDER = ['trace', 'direct', 'resolve', 'output'];
+  const PRO_RENDER_REFLECTION_ORDER = ['glass', 'specular', 'glossy', 'indirect', 'atmosphere'];
+  const PRO_RENDER_OPTIONAL_ORDER = ['outputDof'];
+  const PRO_RENDER_PASS_ORDER = [
+    ...PRO_RENDER_CORE_ORDER,
+    ...PRO_RENDER_REFLECTION_ORDER,
+    ...PRO_RENDER_OPTIONAL_ORDER,
+  ];
 
   function invokeChunk(ray, chunk, params) {
     const fn = ray[chunk.fn];
@@ -208,8 +279,9 @@
   window.EngineRayPassManifest = {
     PASSES,
     PRO_RENDER_PASS_ORDER,
-    PRO_RENDER_BOOT_ORDER,
-    PRO_RENDER_DEFERRED_PASSES,
+    PRO_RENDER_CORE_ORDER,
+    PRO_RENDER_REFLECTION_ORDER,
+    PRO_RENDER_OPTIONAL_ORDER,
     SHARED,
     buildRayPassWGSL,
     listRayPasses,

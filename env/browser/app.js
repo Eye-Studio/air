@@ -496,11 +496,11 @@ dofModeSelect.addEventListener('change', async () => {
   dofMode = dofModeValue(dofModeSelect.value);
   forceResetAccumulation = true;
   lastRayCamState = null;
-  if (dofMode > 0.5 && rhi?.ensureFinishDofPipeline) {
+  if (dofMode > 0.5 && rhi?.ensureOutputDofPipeline) {
     setBootLoaderVisible(true);
-    setBootStage('Compiling DOF pipeline…', 0, 'Heavy shader — may take several minutes on some GPUs');
+    setBootStage('Compiling DOF pipeline…', 0, 'Screen-space DOF pass');
     try {
-      await rhi.ensureFinishDofPipeline();
+      await rhi.ensureOutputDofPipeline();
     } catch (error) {
       console.error('DOF pipeline compile failed:', error);
     } finally {
@@ -885,18 +885,26 @@ function raySceneOcclusionDistance(ro, rd, maxDist, options = {}) {
   const sphereInflate = options.sphereInflate ?? 0;
   const boxInflate = options.boxInflate ?? 0;
   const minT = options.minT ?? 0.03;
+  const checkBoxes = options.checkBoxes ?? true;
+  const checkSpheres = options.checkSpheres ?? true;
+  const boxFilter = options.boxFilter ?? null;
   let hitT = maxDist;
-  for (const obj of sceneObjects) {
-    if (obj.type !== 'box') continue;
-    const t = intersectBoxJS(ro, rd, obj, boxInflate);
-    if (t > minT && t < hitT) hitT = t;
+  if (checkBoxes) {
+    for (const obj of sceneObjects) {
+      if (obj.type !== 'box') continue;
+      if (boxFilter && !boxFilter(obj)) continue;
+      const t = intersectBoxJS(ro, rd, obj, boxInflate);
+      if (t > minT && t < hitT) hitT = t;
+    }
   }
-  const maxCount = Math.min(spheres.length, MAX_SPHERES);
-  for (let i = 0; i < maxCount; i++) {
-    if (i === ignoreSphereIndex) continue;
-    const s = spheres[i];
-    const t = intersectSphereJS(ro, rd, s.pos, s.radius + sphereInflate);
-    if (t > minT && t < hitT) hitT = t;
+  if (checkSpheres) {
+    const maxCount = Math.min(spheres.length, MAX_SPHERES);
+    for (let i = 0; i < maxCount; i++) {
+      if (i === ignoreSphereIndex) continue;
+      const s = spheres[i];
+      const t = intersectSphereJS(ro, rd, s.pos, s.radius + sphereInflate);
+      if (t > minT && t < hitT) hitT = t;
+    }
   }
   const tBody = intersectSphereJS(ro, rd, gravityBody.center, gravityBody.radius);
   if (tBody > minT && tBody < hitT) hitT = tBody;
@@ -915,6 +923,61 @@ function enforceMinDistanceFromPoint(pos, anchor, minDist) {
   pos.z = anchor.z + dz * scale;
 }
 
+function isFollowCameraBlocker(obj) {
+  if (obj?.type !== 'box') return false;
+  if ((obj.materialType || 0) >= 1) return true;
+  return Math.max(obj.half.x, obj.half.y, obj.half.z) >= 2.5
+    && (obj.half.y >= 1.0 || Math.min(obj.half.x, obj.half.z) >= 1.0);
+}
+
+function pushCameraOutOfBlockers(pos, radius) {
+  const inflated = radius + 0.02;
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (const obj of sceneObjects) {
+      if (!isFollowCameraBlocker(obj)) continue;
+      const dx = pos.x - obj.center.x;
+      const dy = pos.y - obj.center.y;
+      const dz = pos.z - obj.center.z;
+      const lx = dx * obj.axisX.x + dy * obj.axisX.y + dz * obj.axisX.z;
+      const ly = dx * obj.axisY.x + dy * obj.axisY.y + dz * obj.axisY.z;
+      const lz = dx * obj.axisZ.x + dy * obj.axisZ.y + dz * obj.axisZ.z;
+      const hx = obj.half.x + inflated;
+      const hy = obj.half.y + inflated;
+      const hz = obj.half.z + inflated;
+      if (Math.abs(lx) > hx || Math.abs(ly) > hy || Math.abs(lz) > hz) continue;
+      const px = hx - Math.abs(lx);
+      const py = hy - Math.abs(ly);
+      const pz = hz - Math.abs(lz);
+      if (px <= py && px <= pz) {
+        const sign = lx >= 0 ? 1 : -1;
+        const target = sign * hx;
+        const delta = target - lx;
+        pos.x += obj.axisX.x * delta;
+        pos.y += obj.axisX.y * delta;
+        pos.z += obj.axisX.z * delta;
+      } else if (py <= pz) {
+        const sign = ly >= 0 ? 1 : -1;
+        const target = sign * hy;
+        const delta = target - ly;
+        pos.x += obj.axisY.x * delta;
+        pos.y += obj.axisY.y * delta;
+        pos.z += obj.axisY.z * delta;
+      } else {
+        const sign = lz >= 0 ? 1 : -1;
+        const target = sign * hz;
+        const delta = target - lz;
+        pos.x += obj.axisZ.x * delta;
+        pos.y += obj.axisZ.y * delta;
+        pos.z += obj.axisZ.z * delta;
+      }
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return pos;
+}
+
 function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER_INDEX, minDistance = 0.12) {
   const dx = desired.x - anchor.x;
   const dy = desired.y - anchor.y;
@@ -928,16 +991,20 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
     sphereInflate: cameraRadius,
     boxInflate: cameraRadius,
     minT: 0.05,
+    checkSpheres: false,
+    boxFilter: isFollowCameraBlocker,
   });
   const blocked = hitT < dist - 1e-4;
   const safeT = blocked
-    ? Math.max(minDistance, Math.min(dist, hitT - cameraRadius * 1.35))
+    ? Math.max(0.02, Math.min(dist, hitT - cameraRadius * 1.35))
     : dist;
   const resolved = {
     x: anchor.x + dir.x * safeT,
     y: anchor.y + dir.y * safeT,
     z: anchor.z + dir.z * safeT,
   };
+  keepAboveBodySurface(resolved, cameraRadius);
+  pushCameraOutOfBlockers(resolved, cameraRadius);
   keepAboveBodySurface(resolved, cameraRadius);
   return resolved;
 }
@@ -1366,7 +1433,6 @@ function render(timeMs) {
     viewCamPos.x = safeCamPos.x;
     viewCamPos.y = safeCamPos.y;
     viewCamPos.z = safeCamPos.z;
-    enforceMinDistanceFromPoint(viewCamPos, player.pos, thirdPersonRig.minCamDist);
   }
   if (cameraMode === 'ball') {
     renderBasis = getBallCameraBasis(player.pos, yawView, pitchView, rollView);
@@ -1606,6 +1672,7 @@ function render(timeMs) {
   let characterInRayScene = false;
   let characterDraw = null;
   let characterShadow = null;
+  let characterTris = null;
   if (showCharacterLayer && characterLayer) {
     playerCtrl.updateFacing({
       playerVel: player.vel,
@@ -1630,7 +1697,18 @@ function render(timeMs) {
       hitboxRadius: player.radius,
     }));
 
-    if (enableShadows) {
+    if (proRender && enableShadows && window.EngineCharacterRayLod?.build) {
+      characterTris = characterLayer.buildRayMesh({
+        screenPx: 0,
+        renderOrigin,
+        up: playerUp,
+        right: renderBasis.right,
+        forward: renderBasis.forward,
+        centerWorld: player.pos,
+      });
+    }
+
+    if (enableShadows && !characterTris?.triCount) {
       const shadow = characterLayer.getShadowSphere?.();
       if (shadow?.radius > 0) {
         characterShadow = {
@@ -1762,6 +1840,7 @@ function render(timeMs) {
     const charH = renderHeight;
     let lighting;
     if (isLab) {
+      const lightingAnchor = characterLayer.getLightingAnchor();
       const labSunWorld = { x: 0, y: -1, z: 0 };
       const labSunLen = Math.hypot(labSunWorld.x, labSunWorld.y, labSunWorld.z) || 1;
       const labSunCam = {
@@ -1769,12 +1848,47 @@ function render(timeMs) {
         y: dot3(labSunWorld, renderBasis.up) / labSunLen,
         z: -dot3(labSunWorld, renderBasis.forward) / labSunLen,
       };
+      const localLights = [];
+      for (const obj of sceneObjects) {
+        if (obj.type !== 'lineLight') continue;
+        const ax = obj.p0.x - renderOrigin.x;
+        const ay = obj.p0.y - renderOrigin.y;
+        const az = obj.p0.z - renderOrigin.z;
+        const bx = obj.p1.x - renderOrigin.x;
+        const by = obj.p1.y - renderOrigin.y;
+        const bz = obj.p1.z - renderOrigin.z;
+        const abx = bx - ax;
+        const aby = by - ay;
+        const abz = bz - az;
+        const apx = lightingAnchor.x - ax;
+        const apy = lightingAnchor.y - ay;
+        const apz = lightingAnchor.z - az;
+        const denom = abx * abx + aby * aby + abz * abz;
+        const t = denom > 1e-6
+          ? Math.max(0, Math.min(1, (apx * abx + apy * aby + apz * abz) / denom))
+          : 0;
+        const px = ax + abx * t;
+        const py = ay + aby * t;
+        const pz = az + abz * t;
+        const dx = px - lightingAnchor.x;
+        const dy = py - lightingAnchor.y;
+        const dz = pz - lightingAnchor.z;
+        const dist2 = dx * dx + dy * dy + dz * dz;
+        localLights.push({
+          dist2,
+          pos: { x: px, y: py, z: pz },
+          color: obj.color,
+          intensity: obj.emission * 12.0,
+        });
+      }
+      localLights.sort((a, b) => a.dist2 - b.dist2);
       lighting = {
         sunDir: labSunCam,
-        sunIntensity: 2.2,
+        sunIntensity: 0.45,
         sunShadow: 1,
-        ambient: 0.48,
-        exposure: 1.0,
+        ambient: 0.72,
+        exposure: 1.12,
+        localLights: localLights.slice(0, 3),
       };
     } else {
       const lightingAnchor = characterLayer.getLightingAnchor();
@@ -1799,6 +1913,7 @@ function render(timeMs) {
         sunShadow,
         ambient: Math.max(0.42, 0.22 + ambientSky * 0.28),
         exposure: Math.max(0.35, currentExposure),
+        localLights: [],
       };
     }
     characterDraw = {
@@ -2037,7 +2152,7 @@ function render(timeMs) {
     lineLightMeta,
     lineLightColors,
     characterShadow,
-    characterTris: null,
+    characterTris,
   };
   framePacket.render.characterDraw = characterDraw;
   framePacket.render.skipSceneRender = skipSceneRender;

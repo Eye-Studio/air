@@ -430,7 +430,7 @@
           <input type="checkbox" id="proRender" checked />
           Pro Render (multi-pass)
         </label>
-        <p class="hint">Pro Render: профессиональный multi-pass pipeline (primary → shade → effects → finish). Компилируется быстрее на каждом backend. Standard Render — legacy монолитный fsMain.</p>
+        <p class="hint">Pro Render: trace → direct → glass → specular → glossy → indirect → atmosphere → output. Core passes compile at boot; reflection passes compile in the background.</p>
       </fieldset>
 
       <fieldset data-tab="render">
@@ -585,13 +585,13 @@
   <script src="engine/world.js" defer></script>
   <script src="engine/bodies.js" defer></script>
   <script src="engine/ring.js" defer></script>
-  <script src="engine/body-physics.js" defer></script>
+  <script src="engine/body-physics.js?v=20260709r" defer></script>
   <script src="engine/scene.js" defer></script>
   <script src="engine/scene-lab-room.js" defer></script>
   <script src="engine/collisions.js" defer></script>
   <script src="engine/visibility.js" defer></script>
   <script src="engine/camera.js" defer></script>
-  <script src="engine/player.js" defer></script>
+  <script src="engine/player.js?v=20260709q" defer></script>
   <script src="engine/physics/jolt-body.js" defer></script>
   <script src="engine/physics/engine.js" defer></script>
   <script src="engine/game/frame-packet.js" defer></script>
@@ -602,35 +602,42 @@
   <script src="engine/settings-ui.js" defer></script>
   <script src="shaders/webgpu/post.js" defer></script>
   <script src="shaders/webgpu/blit.js" defer></script>
-  <script src="shaders/webgpu/ray-header.js" defer></script>
+  <script src="shaders/webgpu/ray-header.js?v=20260709n" defer></script>
   <script src="shaders/webgpu/ray-intersections.js" defer></script>
   <script src="shaders/webgpu/ray-stars.js" defer></script>
   <script src="shaders/webgpu/ray-atmosphere.js" defer></script>
   <script src="shaders/webgpu/ray-clouds.js" defer></script>
   <script src="shaders/webgpu/ray-sky.js" defer></script>
-  <script src="shaders/webgpu/ray-line-lights.js?v=20260708i" defer></script>
+  <script src="shaders/webgpu/ray-line-lights.js?v=20260709n" defer></script>
   <script src="shaders/webgpu/ray-box-materials.js" defer></script>
-  <script src="shaders/webgpu/ray-scene.js" defer></script>
-  <script src="shaders/webgpu/ray-character.js" defer></script>
+  <script src="shaders/webgpu/ray-scene.js?v=20260709n" defer></script>
+  <script src="shaders/webgpu/ray-character.js?v=20260709w" defer></script>
   <script src="shaders/webgpu/ray-shadow-sampling.js" defer></script>
-  <script src="shaders/webgpu/ray-shadow-local.js" defer></script>
-  <script src="shaders/webgpu/ray-shadow-directional.js" defer></script>
+  <script src="shaders/webgpu/ray-shadow-local.js?v=20260709t" defer></script>
+  <script src="shaders/webgpu/ray-shadow-directional.js?v=20260709n" defer></script>
   <script src="shaders/webgpu/ray-ambient.js" defer></script>
-  <script src="shaders/webgpu/ray-shading.js" defer></script>
+  <script src="shaders/webgpu/ray-shading.js?v=20260709t" defer></script>
+  <script src="shaders/webgpu/ray-shading-reflection.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-lens.js" defer></script>
   <script src="shaders/webgpu/ray-render.js" defer></script>
   <script src="shaders/webgpu/ray-fragment.js" defer></script>
-  <script src="shaders/webgpu/ray-pro-gbuffer.js?v=20260708j" defer></script>
-  <script src="shaders/webgpu/ray-pro-effects.js" defer></script>
+  <script src="shaders/webgpu/ray-pro-gbuffer.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-pro-effects-reflect.js?v=20260709t" defer></script>
+  <script src="shaders/webgpu/ray-pro-effects-atmos.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-pro-effects.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-pro-sample.js" defer></script>
-  <script src="shaders/webgpu/ray-primary-entry.js" defer></script>
-  <script src="shaders/webgpu/ray-shade-entry.js" defer></script>
-  <script src="shaders/webgpu/ray-effects-fast-entry.js?v=20260708m" defer></script>
-  <script src="shaders/webgpu/ray-effects-entry.js?v=20260708m" defer></script>
-  <script src="shaders/webgpu/ray-finish-tone.js?v=20260708m" defer></script>
-  <script src="shaders/webgpu/ray-finish-fast-entry.js?v=20260708m" defer></script>
-  <script src="shaders/webgpu/ray-finish-entry.js?v=20260708m" defer></script>
-  <script src="shaders/webgpu/ray-pass-manifest.js?v=20260708m" defer></script>
+  <script src="shaders/webgpu/ray-finish-tone.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-primary-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-shade-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-resolve-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-glass-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-specular-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-glossy-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-indirect-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-effects-atmos-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-finish-fast-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-finish-entry.js?v=20260709u" defer></script>
+  <script src="shaders/webgpu/ray-pass-manifest.js?v=20260709u" defer></script>
   <script src="shaders/webgpu.js" defer></script>
   <script type="importmap">
   {
@@ -641,22 +648,22 @@
   }
   </script>
   <script src="engine/character/math.js" defer></script>
-  <script src="engine/character/ray-lod.js" defer></script>
-  <script type="module" src="engine/character/index.js?v=20260709m"></script>
+  <script src="engine/character/ray-lod.js?v=20260709w" defer></script>
+  <script type="module" src="engine/character/index.js?v=20260709q"></script>
   <script src="rhi/utils.js" defer></script>
   <script src="rhi/character-debug.js?v=20260708c" defer></script>
-  <script src="rhi/character-pass.js?v=20260709k" defer></script>
+  <script src="rhi/character-pass.js?v=20260709w" defer></script>
   <script src="rhi/webgpu-textures.js" defer></script>
   <script src="rhi/webgpu-scene-buffers.js" defer></script>
   <script src="rhi/webgpu-pipelines.js?v=20260708g" defer></script>
-  <script src="rhi/webgpu-pro-pipelines.js?v=20260708m" defer></script>
+  <script src="rhi/webgpu-pro-pipelines.js?v=20260709s" defer></script>
   <script src="rhi/webgpu-uniforms.js" defer></script>
-  <script src="rhi/webgpu-frame-targets.js?v=20260708m" defer></script>
+  <script src="rhi/webgpu-frame-targets.js?v=20260709s" defer></script>
   <script src="env/browser/boot-progress.js" defer></script>
-  <script src="rhi/webgpu.js?v=20260708m" defer></script>
+  <script src="rhi/webgpu.js?v=20260709s" defer></script>
   <script src="rhi.js" defer></script>
   <script src="env/browser/presenter.js" defer></script>
   <script src="env/browser/scene-menu.js" defer></script>
-  <script src="env/browser/app.js" defer></script>
+  <script src="env/browser/app.js?v=20260709w" defer></script>
 </body>
 </html>

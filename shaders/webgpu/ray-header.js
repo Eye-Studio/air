@@ -134,6 +134,7 @@ fn uSkyRotation() -> f32 { return u.playerLightColor.w; }
 fn uCamForward() -> vec3f { return normalize(u.cameraForward.xyz); }
 fn uCamRight() -> vec3f { return normalize(u.cameraRight.xyz); }
 fn uCamUp() -> vec3f { return normalize(u.cameraUp.xyz); }
+fn uCharacterPrimaryVisible() -> f32 { return u.cameraUp.w; }
 fn uDofNoiseResample() -> f32 { return u.cameraRight.w; }
 
 fn dofNoiseSeed(uv: vec2f, salt: vec2f) -> vec2f {

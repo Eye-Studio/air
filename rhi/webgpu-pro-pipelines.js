@@ -1,8 +1,10 @@
 (function () {
   const {
     buildRayPassWGSL,
-    PRO_RENDER_BOOT_ORDER,
-    PRO_RENDER_DEFERRED_PASSES,
+    PASSES,
+    PRO_RENDER_CORE_ORDER,
+    PRO_RENDER_REFLECTION_ORDER,
+    PRO_RENDER_OPTIONAL_ORDER,
   } = window.EngineRayPassManifest;
 
   const GBUF_FORMAT = 'rgba16float';
@@ -10,12 +12,16 @@
   const ST = (access, format) => ({ access, format, viewDimension: '2d' });
 
   const PASS_LAYOUT_KEY = {
-    primary: 'primary',
-    shade: 'shade',
-    effects: 'effects',
-    effectsFast: 'effects',
-    finishFast: 'finish',
-    finishDof: 'finish',
+    trace: 'primary',
+    direct: 'shade',
+    resolve: 'effects',
+    glass: 'glass',
+    specular: 'specular',
+    glossy: 'glossy',
+    indirect: 'indirect',
+    atmosphere: 'atmosphere',
+    output: 'finish',
+    outputDof: 'finish',
   };
 
   const PRO_BUFFER_LAYOUT_ENTRIES = {
@@ -40,6 +46,47 @@
       { binding: 4, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 5, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
+    glass: [
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 4, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 8, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+    ],
+    specular: [
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 4, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 8, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 9, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+    ],
+    glossy: [
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 8, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+      { binding: 9, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+    ],
+    indirect: [
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 8, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 9, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+    ],
+    atmosphere: [
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 5, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+      { binding: 9, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+    ],
     finish: [
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -55,6 +102,11 @@
     primary: [0, 1, 2, 3],
     shade: [0, 1, 2, 3, 4],
     effects: [0, 1, 2, 3, 4, 5],
+    glass: [0, 1, 2, 3, 4, 8],
+    specular: [0, 1, 2, 3, 4, 8, 9],
+    glossy: [0, 1, 2, 3, 8, 9],
+    indirect: [0, 1, 2, 3, 8, 9],
+    atmosphere: [0, 1, 2, 3, 5, 9],
     finish: [0, 1, 2, 3, 5, 6, 7],
   };
 
@@ -67,6 +119,14 @@
     'fxColorView',
     'sceneOutView',
     'focusOutView',
+    'fxScratchView',
+    'fxTempView',
+  ];
+
+  const ALL_PASS_IDS = [
+    ...PRO_RENDER_CORE_ORDER,
+    ...PRO_RENDER_REFLECTION_ORDER,
+    ...PRO_RENDER_OPTIONAL_ORDER,
   ];
 
   async function assertShaderClean(module) {
@@ -109,7 +169,7 @@
 
     const proBufferLayouts = {};
     const pipelineLayouts = {};
-    for (const layoutKey of ['primary', 'shade', 'effects', 'finish']) {
+    for (const layoutKey of Object.keys(PRO_BUFFER_LAYOUT_ENTRIES)) {
       proBufferLayouts[layoutKey] = device.createBindGroupLayout({
         entries: PRO_BUFFER_LAYOUT_ENTRIES[layoutKey],
       });
@@ -139,6 +199,11 @@
       return pipelineLayouts[passId];
     }
 
+    function passLabel(passId, suffix) {
+      const label = PASSES[passId]?.label || passId;
+      return suffix ? `${label} · ${suffix}` : label;
+    }
+
     async function compilePass(passId, options = {}) {
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
@@ -154,18 +219,18 @@
 
       compilePromises[passId] = (async () => {
         const code = buildRayPassWGSL(ray, passId, { maxSpheres });
-        const module = await report(`Pro Render · ${passId} shader`, async () => {
+        const module = await report(passLabel(passId, 'shader'), async () => {
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
-        const entryPoint = window.EngineRayPassManifest.PASSES[passId].entryPoints.compute;
+        const entryPoint = PASSES[passId].entryPoints.compute;
         const descriptor = {
           label: `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
           compute: { module, entryPoint },
         };
-        const pipeline = await report(`Pro Render · ${passId} pipeline`, () => (device.createComputePipelineAsync
+        const pipeline = await report(passLabel(passId, 'pipeline'), () => (device.createComputePipelineAsync
           ? device.createComputePipelineAsync(descriptor)
           : Promise.resolve(device.createComputePipeline(descriptor))));
         pipelines[passId] = pipeline;
@@ -175,9 +240,13 @@
       return compilePromises[passId];
     }
 
-    await reportStage('Pro Render · boot passes (parallel)', () => Promise.all(
-      PRO_RENDER_BOOT_ORDER.map((passId) => compilePass(passId, { quiet: true })),
+    await reportStage('Pro Render · core passes', () => Promise.all(
+      PRO_RENDER_CORE_ORDER.map((passId) => compilePass(passId, { quiet: true })),
     ));
+
+    function compileReflectionPasses() {
+      return Promise.all(PRO_RENDER_REFLECTION_ORDER.map((passId) => compilePass(passId, { quiet: true })));
+    }
 
     function createSceneBindGroup(buffer) {
       return device.createBindGroup({
@@ -205,8 +274,7 @@
 
     function createProBufferBindGroups(proViews) {
       const groups = {};
-      const passIds = [...PRO_RENDER_BOOT_ORDER, ...PRO_RENDER_DEFERRED_PASSES];
-      for (const passId of passIds) {
+      for (const passId of ALL_PASS_IDS) {
         const layoutKey = PASS_LAYOUT_KEY[passId];
         const bindings = PRO_BUFFER_BINDINGS[layoutKey];
         groups[passId] = device.createBindGroup({
@@ -220,28 +288,34 @@
       return groups;
     }
 
+    function hasReflectionPasses() {
+      return PRO_RENDER_REFLECTION_ORDER.every((passId) => Boolean(pipelines[passId]));
+    }
+
     function getDispatchOrder(options = {}) {
-      const effectsPassId = options.effectsPassId || 'effectsFast';
-      const finishPassId = options.finishPassId || 'finishFast';
-      return ['primary', 'shade', effectsPassId, finishPassId];
+      const outputPassId = options.outputPassId || 'output';
+      if (options.midPassIds) {
+        return ['trace', 'direct', ...options.midPassIds, outputPassId];
+      }
+      if (hasReflectionPasses()) {
+        return ['trace', 'direct', ...PRO_RENDER_REFLECTION_ORDER, outputPassId];
+      }
+      return ['trace', 'direct', 'resolve', outputPassId];
     }
 
     return {
       pipelines,
-      bootPassOrder: PRO_RENDER_BOOT_ORDER.slice(),
+      corePassOrder: PRO_RENDER_CORE_ORDER.slice(),
+      reflectionPassOrder: PRO_RENDER_REFLECTION_ORDER.slice(),
       getDispatchOrder,
       compilePass,
-      ensureEffects() {
-        return compilePass('effects');
+      compileReflectionPasses,
+      hasReflectionPasses,
+      ensureOutputDof() {
+        return compilePass('outputDof');
       },
-      hasEffects() {
-        return Boolean(pipelines.effects);
-      },
-      ensureFinishDof() {
-        return compilePass('finishDof');
-      },
-      hasFinishDof() {
-        return Boolean(pipelines.finishDof);
+      hasOutputDof() {
+        return Boolean(pipelines.outputDof);
       },
       createSceneBindGroup,
       createProBufferBindGroups,

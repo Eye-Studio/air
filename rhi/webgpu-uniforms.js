@@ -88,6 +88,7 @@
     uniformData[80] = basis.up.x;
     uniformData[81] = basis.up.y;
     uniformData[82] = basis.up.z;
+    uniformData[83] = frame.characterInRayScene ? 1 : 0;
     const shadow = frame.characterShadow;
     if (shadow?.radius > 0) {
       uniformData[84] = shadow.center.x;

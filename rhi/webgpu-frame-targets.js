@@ -24,6 +24,8 @@
     let gbufHit3 = null;
     let litColorTexture = null;
     let fxColorTexture = null;
+    let fxScratchTexture = null;
+    let fxTempTexture = null;
     let viewPassIndex = 0;
 
     const state = {
@@ -36,6 +38,8 @@
       gbufHit3View: null,
       litColorView: null,
       fxColorView: null,
+      fxScratchView: null,
+      fxTempView: null,
       sceneStorageView: null,
       focusStorageView: null,
       focusTextureView: null,
@@ -62,6 +66,8 @@
       if (gbufHit3) gbufHit3.destroy();
       if (litColorTexture) litColorTexture.destroy();
       if (fxColorTexture) fxColorTexture.destroy();
+      if (fxScratchTexture) fxScratchTexture.destroy();
+      if (fxTempTexture) fxTempTexture.destroy();
     }
 
     function createProStorageTexture(width, height, format) {
@@ -118,6 +124,8 @@
       gbufHit3 = createProStorageTexture(width, height, 'rgba16float');
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
       fxColorTexture = createProStorageTexture(width, height, 'rgba16float');
+      fxScratchTexture = createProStorageTexture(width, height, 'rgba16float');
+      fxTempTexture = createProStorageTexture(width, height, 'rgba16float');
       state.sceneTextureView = sceneTexture.createView();
       state.sceneCopyTextureView = sceneCopyTexture.createView();
       state.sceneStorageView = sceneTexture.createView();
@@ -128,6 +136,8 @@
       state.gbufHit3View = gbufHit3.createView();
       state.litColorView = litColorTexture.createView();
       state.fxColorView = fxColorTexture.createView();
+      state.fxScratchView = fxScratchTexture.createView();
+      state.fxTempView = fxTempTexture.createView();
       state.focusTextureView = focusTexture.createView();
       state.postTextureView = postTexture.createView();
       state.prevPostTextureView = prevPostTexture.createView();
@@ -188,6 +198,8 @@
           gbufHit3View: state.gbufHit3View,
           litColorView: state.litColorView,
           fxColorView: state.fxColorView,
+          fxScratchView: state.fxScratchView,
+          fxTempView: state.fxTempView,
           sceneOutView: state.sceneStorageView,
           focusOutView: state.focusStorageView,
         };

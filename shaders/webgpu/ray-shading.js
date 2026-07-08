@@ -46,7 +46,7 @@ fn shadeInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPla
     let pDiff = max(dot(hit.normal, pDir), 0.0);
     var pShadow = 1.0;
     if (allowPlayerShadows > 0.5 && pDiff > 0.0001) {
-      pShadow = softShadow(pos, hit.normal, u.playerLightPosIntensity.xyz, 0.8, 1.0);
+      pShadow = headlampShadow(pos, hit.normal);
     }
     let spot = headlampSpotFactor(pos);
     let pLight = pDiff * pShadow * spot * u.playerLightPosIntensity.w * 2.4;
@@ -143,6 +143,9 @@ fn indirectSunVisibility(pos: vec3f, normal: vec3f, sunDir: vec3f) -> f32 {
   }
   let tBody = intersectGravityBody(ro, sunDir);
   if (tBody > 0.0) {
+    return 0.0;
+  }
+  if (characterShadowBlocked(ro, sunDir, 1.0e20)) {
     return 0.0;
   }
   if (u.characterShadow.w > 0.0) {
@@ -386,7 +389,8 @@ fn reflectionHitColor(ro: vec3f, rd: vec3f, hit: Hit, useShaded: f32, useApprox:
     if (useApprox > 0.5) {
       return shadeHitApprox(ro, rd, hit);
     }
-    return shadeHit(ro, rd, hit);
+    let allowPlayerShadows = select(0.0, 1.0, u.playerLightPosIntensity.w < 0.001);
+    return shadeInternal(ro, rd, hit, u.flags1.z, allowPlayerShadows);
   }
   return hit.color;
 }

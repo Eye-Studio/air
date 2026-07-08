@@ -125,6 +125,73 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 `;
   }
 
+  function createRayProGBufferEffectsReflectWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(4) var litColor: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(8) var fxScratch: texture_storage_2d<${GBUF_FORMAT}, write>;
+`;
+  }
+
+  function createRayProGBufferEffectsAtmosWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(5) var fxColor: texture_storage_2d<${GBUF_FORMAT}, write>;
+@group(1) @binding(9) var fxTemp: texture_storage_2d<${GBUF_FORMAT}, read>;
+`;
+  }
+
+  function createRayProGBufferGlassWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(4) var litColor: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(8) var fxScratch: texture_storage_2d<${GBUF_FORMAT}, write>;
+`;
+  }
+
+  function createRayProGBufferSpecularWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(4) var litColor: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(8) var fxScratch: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(9) var fxTemp: texture_storage_2d<${GBUF_FORMAT}, write>;
+`;
+  }
+
+  function createRayProGBufferGlossyWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(8) var fxScratch: texture_storage_2d<${GBUF_FORMAT}, write>;
+@group(1) @binding(9) var fxTemp: texture_storage_2d<${GBUF_FORMAT}, read>;
+`;
+  }
+
+  function createRayProGBufferIndirectWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(8) var fxScratch: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(9) var fxTemp: texture_storage_2d<${GBUF_FORMAT}, write>;
+`;
+  }
+
   function createRayProGBufferFinishWGSL() {
     return `
 @group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -145,6 +212,12 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
     createRayProGBufferPrimaryWGSL,
     createRayProGBufferShadeWGSL,
     createRayProGBufferEffectsWGSL,
+    createRayProGBufferEffectsReflectWGSL,
+    createRayProGBufferGlassWGSL,
+    createRayProGBufferSpecularWGSL,
+    createRayProGBufferGlossyWGSL,
+    createRayProGBufferIndirectWGSL,
+    createRayProGBufferEffectsAtmosWGSL,
     createRayProGBufferFinishWGSL,
   });
 })();

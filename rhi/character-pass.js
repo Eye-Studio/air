@@ -5,6 +5,12 @@ struct Uniforms {
   model: mat4x4f,
   sunDir: vec4f,
   lighting: vec4f,
+  localLightPos0: vec4f,
+  localLightColor0: vec4f,
+  localLightPos1: vec4f,
+  localLightColor1: vec4f,
+  localLightPos2: vec4f,
+  localLightColor2: vec4f,
 };
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @group(0) @binding(1) var texSampler: sampler;
@@ -14,6 +20,7 @@ struct Uniforms {
 @group(0) @binding(5) var roughnessMap: texture_2d<f32>;
 @group(0) @binding(6) var sceneColor: texture_2d<f32>;
 @group(0) @binding(7) var sceneSampler: sampler;
+@group(0) @binding(8) var focusMap: texture_2d<f32>;
 
 struct VSIn {
   @location(0) position: vec3f,
@@ -25,6 +32,8 @@ struct VSOut {
   @location(0) normal: vec3f,
   @location(1) worldPos: vec3f,
   @location(2) uv: vec2f,
+  @location(3) sceneUv: vec2f,
+  @location(4) cameraDepth: f32,
 };
 
 @vertex
@@ -37,21 +46,37 @@ fn vsMain(input: VSIn) -> VSOut {
   result.normal = normalize((u.model * vec4f(input.normal, 0.0)).xyz);
   result.worldPos = wp.xyz;
   result.uv = input.uv;
+  result.sceneUv = vec2f(clip.x / max(clip.w, 1e-4), clip.y / max(clip.w, 1e-4)) * 0.5 + 0.5;
+  result.sceneUv.y = 1.0 - result.sceneUv.y;
+  result.cameraDepth = clip.w;
   return result;
 }
 
 @fragment
 fn fsMain(input: VSOut) -> @location(0) vec4f {
   let uv = input.uv;
-  let albedo = textureSample(colorMap, texSampler, uv).rgb;
+  let rawAlbedo = textureSample(colorMap, texSampler, uv).rgb;
   let nGeom = normalize(input.normal);
-  let mapN = textureSample(normalMap, texSampler, uv).rgb * 2.0 - 1.0;
+  let rawMapN = textureSample(normalMap, texSampler, uv).rgb * 2.0 - 1.0;
+  let mapN = normalize(vec3f(rawMapN.x * 2.0, rawMapN.y * 2.0, rawMapN.z));
   let upRef = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(nGeom.y) > 0.92);
   let t = normalize(cross(upRef, nGeom));
   let b = cross(nGeom, t);
   let n = normalize(t * mapN.x + b * mapN.y + nGeom * mapN.z);
-  let metallic = textureSample(metallicMap, texSampler, uv).r;
   let roughness = clamp(textureSample(roughnessMap, texSampler, uv).r, 0.04, 1.0);
+  let albedoLuma = dot(rawAlbedo, vec3f(0.299, 0.587, 0.114));
+  let visorMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
+  let relief = clamp(1.0 - rawMapN.z, 0.0, 1.0);
+  let seamShade = clamp((0.66 - roughness) * 0.58 + relief * 0.18, 0.0, 0.22);
+  let suitAlbedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
+  let visorAlbedo = vec3f(0.018, 0.02, 0.024);
+  let albedo = mix(suitAlbedo, visorAlbedo, visorMask);
+  let clampedSceneUV = clamp(input.sceneUv, vec2f(0.0), vec2f(1.0));
+  let sceneDepthLog = textureSampleLevel(focusMap, sceneSampler, clampedSceneUV, 0.0).g;
+  let sceneDepth = exp2(sceneDepthLog) - 1.0;
+  if (sceneDepth > 0.0 && input.cameraDepth > sceneDepth + 0.03) {
+    discard;
+  }
 
   let sunDir = normalize(u.sunDir.xyz);
   let ndl = max(dot(n, sunDir), 0.0);
@@ -59,30 +84,66 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   let skyAmb = vec3f(0.74, 0.78, 0.84) * u.lighting.y;
   let diffuse = max(albedo * (sunCol * 0.85 + skyAmb * 1.15), albedo * 0.35 + vec3f(0.06));
 
-  let visorMask = smoothstep(0.75, 0.92, metallic) * (1.0 - smoothstep(0.08, 0.28, roughness));
-  let suitRoughness = mix(clamp(max(roughness, 0.62), 0.62, 1.0), roughness, visorMask);
+  let suitRoughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
 
   let viewDir = normalize(-input.worldPos);
   let halfDir = normalize(sunDir + viewDir);
   let ndh = max(dot(n, halfDir), 0.0);
-  let specPower = mix(48.0, 160.0, visorMask);
-  let spec = pow(ndh, specPower) * visorMask * 0.9;
+  let specPower = mix(180.0, 28.0, 1.0 - visorMask);
+  let specStrength = mix(0.78, 0.025, 1.0 - visorMask);
+  let spec = pow(ndh, specPower) * specStrength;
 
   let R = reflect(-viewDir, n);
   let reflClip = u.viewProj * vec4f(input.worldPos + R * 0.12, 1.0);
   var sceneUV = reflClip.xy / max(reflClip.w, 1e-4) * 0.5 + 0.5;
   sceneUV.y = 1.0 - sceneUV.y;
   let inSceneBounds = sceneUV.x >= 0.0 && sceneUV.x <= 1.0 && sceneUV.y >= 0.0 && sceneUV.y <= 1.0;
-  let clampedSceneUV = clamp(sceneUV, vec2f(0.0, 0.0), vec2f(1.0, 1.0));
-  let sceneRefl = textureSample(sceneColor, sceneSampler, clampedSceneUV).rgb;
+  let clampedReflUV = clamp(sceneUV, vec2f(0.0, 0.0), vec2f(1.0, 1.0));
+  let sceneRefl = textureSample(sceneColor, sceneSampler, clampedReflUV).rgb;
   let sky = pow(max(R.y * 0.5 + 0.5, 0.0), 1.4);
   let skyRefl = mix(vec3f(0.55, 0.62, 0.72), vec3f(1.0, 0.97, 0.92), sky) * (0.35 + u.sunDir.w * 0.08);
   let refl = mix(skyRefl, sceneRefl, select(0.0, 1.0, inSceneBounds));
 
   let ndv = max(dot(n, viewDir), 0.0);
   let fresnel = 0.04 + (1.0 - 0.04) * pow(1.0 - ndv, 5.0);
-  let reflWeight = visorMask * mix(fresnel, 0.92, 0.85) * (1.0 - suitRoughness * 0.08);
-  let color = (diffuse + vec3f(spec) * sunCol + refl * reflWeight) * u.lighting.z;
+  let reflWeight = mix(0.02, mix(fresnel, 0.92, 0.85), visorMask) * (1.0 - suitRoughness * 0.12);
+  var color = diffuse + vec3f(spec) * sunCol + refl * reflWeight;
+  let localSpecPow = mix(150.0, 24.0, 1.0 - visorMask);
+  let localSpecScale = mix(0.45, 0.02, 1.0 - visorMask);
+  let localVec0 = u.localLightPos0.xyz - input.worldPos;
+  let localDist0 = length(localVec0);
+  if (u.localLightPos0.w > 0.001 && localDist0 > 0.04) {
+    let lDir = localVec0 / localDist0;
+    let localNdl = max(dot(n, lDir), 0.0);
+    let localHalf = normalize(lDir + viewDir);
+    let localSpec = pow(max(dot(n, localHalf), 0.0), localSpecPow) * localSpecScale;
+    let falloff = u.localLightPos0.w / (1.0 + localDist0 * 0.30 + localDist0 * localDist0 * 0.05);
+    color = color + albedo * u.localLightColor0.rgb * localNdl * falloff;
+    color = color + u.localLightColor0.rgb * localSpec * falloff;
+  }
+  let localVec1 = u.localLightPos1.xyz - input.worldPos;
+  let localDist1 = length(localVec1);
+  if (u.localLightPos1.w > 0.001 && localDist1 > 0.04) {
+    let lDir = localVec1 / localDist1;
+    let localNdl = max(dot(n, lDir), 0.0);
+    let localHalf = normalize(lDir + viewDir);
+    let localSpec = pow(max(dot(n, localHalf), 0.0), localSpecPow) * localSpecScale;
+    let falloff = u.localLightPos1.w / (1.0 + localDist1 * 0.30 + localDist1 * localDist1 * 0.05);
+    color = color + albedo * u.localLightColor1.rgb * localNdl * falloff;
+    color = color + u.localLightColor1.rgb * localSpec * falloff;
+  }
+  let localVec2 = u.localLightPos2.xyz - input.worldPos;
+  let localDist2 = length(localVec2);
+  if (u.localLightPos2.w > 0.001 && localDist2 > 0.04) {
+    let lDir = localVec2 / localDist2;
+    let localNdl = max(dot(n, lDir), 0.0);
+    let localHalf = normalize(lDir + viewDir);
+    let localSpec = pow(max(dot(n, localHalf), 0.0), localSpecPow) * localSpecScale;
+    let falloff = u.localLightPos2.w / (1.0 + localDist2 * 0.30 + localDist2 * localDist2 * 0.05);
+    color = color + albedo * u.localLightColor2.rgb * localNdl * falloff;
+    color = color + u.localLightColor2.rgb * localSpec * falloff;
+  }
+  color = color * u.lighting.z;
   return vec4f(color, 1.0);
 }`;
 
@@ -138,6 +199,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         { binding: 5, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
         { binding: 6, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
         { binding: 7, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } },
+        { binding: 8, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
       ],
     });
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
@@ -157,6 +219,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     let metallicTexture = null;
     let roughnessTexture = null;
     let sceneTextureView = null;
+    let focusTextureView = null;
     let externalColorView = null;
     let externalNormalView = null;
     let externalMetallicView = null;
@@ -199,7 +262,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
       const normalView = externalNormalView || normalTexture?.createView();
       const metallicView = externalMetallicView || metallicTexture?.createView();
       const roughnessView = externalRoughnessView || roughnessTexture?.createView();
-      if (!colorView || !normalView || !metallicView || !roughnessView || !sceneTextureView) return;
+      if (!colorView || !normalView || !metallicView || !roughnessView || !sceneTextureView || !focusTextureView) return;
       bindGroup = device.createBindGroup({
         layout: bindGroupLayout,
         entries: [
@@ -211,6 +274,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
           { binding: 5, resource: roughnessView },
           { binding: 6, resource: sceneTextureView },
           { binding: 7, resource: sceneSampler },
+          { binding: 8, resource: focusTextureView },
         ],
       });
     }
@@ -283,11 +347,23 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
           });
           sceneTextureView = dummyScene.createView();
         }
+        if (!focusTextureView) {
+          const dummyFocus = device.createTexture({
+            size: [1, 1],
+            format: 'rgba16float',
+            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
+          });
+          focusTextureView = dummyFocus.createView();
+        }
         ready = true;
         rebuildBindGroup();
       },
       setSceneReflectionView(view) {
         sceneTextureView = view;
+        rebuildBindGroup();
+      },
+      setSceneDepthView(view) {
+        focusTextureView = view;
         rebuildBindGroup();
       },
       draw(encoder, textureView, drawState, viewport, lighting) {
@@ -302,6 +378,34 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         uniformData[37] = lighting.ambient ?? 0.35;
         uniformData[38] = lighting.exposure ?? 1;
         uniformData[39] = drawState.screenYBias ?? 0;
+        const localLights = lighting.localLights || [];
+        const l0 = localLights[0] || null;
+        const l1 = localLights[1] || null;
+        const l2 = localLights[2] || null;
+        uniformData[40] = l0?.pos?.x ?? 0;
+        uniformData[41] = l0?.pos?.y ?? 0;
+        uniformData[42] = l0?.pos?.z ?? 0;
+        uniformData[43] = l0?.intensity ?? 0;
+        uniformData[44] = l0?.color?.r ?? 0;
+        uniformData[45] = l0?.color?.g ?? 0;
+        uniformData[46] = l0?.color?.b ?? 0;
+        uniformData[47] = 0;
+        uniformData[48] = l1?.pos?.x ?? 0;
+        uniformData[49] = l1?.pos?.y ?? 0;
+        uniformData[50] = l1?.pos?.z ?? 0;
+        uniformData[51] = l1?.intensity ?? 0;
+        uniformData[52] = l1?.color?.r ?? 0;
+        uniformData[53] = l1?.color?.g ?? 0;
+        uniformData[54] = l1?.color?.b ?? 0;
+        uniformData[55] = 0;
+        uniformData[56] = l2?.pos?.x ?? 0;
+        uniformData[57] = l2?.pos?.y ?? 0;
+        uniformData[58] = l2?.pos?.z ?? 0;
+        uniformData[59] = l2?.intensity ?? 0;
+        uniformData[60] = l2?.color?.r ?? 0;
+        uniformData[61] = l2?.color?.g ?? 0;
+        uniformData[62] = l2?.color?.b ?? 0;
+        uniformData[63] = 0;
         device.queue.writeBuffer(uniformBuffer, 0, uniformData);
         device.queue.writeBuffer(
           vertexBuffer,

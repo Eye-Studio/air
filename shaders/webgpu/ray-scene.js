@@ -136,9 +136,11 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     }
   }
 
-  let charHit = traceCharacter(ro, rd);
-  if (charHit.t > 0.0 && (hit.t < 0.0 || charHit.t < hit.t)) {
-    hit = charHit;
+  if (uCharacterPrimaryVisible() > 0.5) {
+    let charHit = traceCharacter(ro, rd);
+    if (charHit.t > 0.0 && (hit.t < 0.0 || charHit.t < hit.t)) {
+      hit = charHit;
+    }
   }
 
   if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {

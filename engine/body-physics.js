@@ -277,12 +277,14 @@
   function resolveSpherePairs({
     spheres,
     playerIndex,
+    playerUp,
+    dot3,
     objBounceGlobal,
     queueCollisionAudio,
   }) {
+    let playerSupported = false;
     for (let i = 0; i < spheres.length; i++) {
       for (let j = i + 1; j < spheres.length; j++) {
-        if (i === playerIndex || j === playerIndex) continue;
         const a = spheres[i];
         const b = spheres[j];
         const dx = b.pos.x - a.pos.x;
@@ -306,6 +308,14 @@
         b.pos.x += nx * moveB;
         b.pos.y += ny * moveB;
         b.pos.z += nz * moveB;
+        if (i === playerIndex || j === playerIndex) {
+          const playerNormal = i === playerIndex
+            ? { x: -nx, y: -ny, z: -nz }
+            : { x: nx, y: ny, z: nz };
+          if (playerUp && dot3 && dot3(playerNormal, playerUp) > 0.45) {
+            playerSupported = true;
+          }
+        }
         const rvx = b.vel.x - a.vel.x;
         const rvy = b.vel.y - a.vel.y;
         const rvz = b.vel.z - a.vel.z;
@@ -334,6 +344,7 @@
         }, impact);
       }
     }
+    return playerSupported;
   }
 
   function runJsBodyStep({
@@ -397,12 +408,16 @@
       if (i === playerIndex) isGrounded = isPlayerOnBody(player);
     }
 
-    resolveSpherePairs({
+    if (resolveSpherePairs({
       spheres,
       playerIndex,
+      playerUp: flatGravity ? { x: 0, y: 1, z: 0 } : getBodyUp(player.pos),
+      dot3,
       objBounceGlobal,
       queueCollisionAudio,
-    });
+    })) {
+      isGrounded = true;
+    }
 
     return { isGrounded };
   }

@@ -24,6 +24,43 @@
     };
   }
 
+  function addScaled(a, b, s) {
+    return { x: a.x + b.x * s, y: a.y + b.y * s, z: a.z + b.z * s };
+  }
+
+  function normalize(v) {
+    const len = Math.hypot(v.x, v.y, v.z) || 1;
+    return { x: v.x / len, y: v.y / len, z: v.z / len };
+  }
+
+  function cross(a, b) {
+    return {
+      x: a.y * b.z - a.z * b.y,
+      y: a.z * b.x - a.x * b.z,
+      z: a.x * b.y - a.y * b.x,
+    };
+  }
+
+  function projectOnPlane(v, axis) {
+    const dot = v.x * axis.x + v.y * axis.y + v.z * axis.z;
+    return {
+      x: v.x - axis.x * dot,
+      y: v.y - axis.y * dot,
+      z: v.z - axis.z * dot,
+    };
+  }
+
+  function makeBasisFromAxis(axis, refA, refB) {
+    const nAxis = normalize(axis);
+    let right = projectOnPlane(refA, nAxis);
+    if (Math.hypot(right.x, right.y, right.z) < 1e-4) {
+      right = projectOnPlane(refB, nAxis);
+    }
+    right = normalize(right);
+    const forward = normalize(cross(nAxis, right));
+    return { axis: nAxis, right, forward };
+  }
+
   function pushTri(out, offset, v0, v1, v2, uv0, uv1, uv2, reflectivity, roughness) {
     const base = offset * FLOATS_PER_TRI;
     out[base + 0] = v0.x;
@@ -44,10 +81,10 @@
     out[base + 15] = reflectivity * 0.5 + roughness * 0.5;
   }
 
-  function buildCapsuleTris(out, startIndex, center, up, right, forward, radius, height) {
+  function buildCapsuleTris(out, startIndex, center, axis, right, forward, radius, height) {
     const halfH = height * 0.5;
-    const top = { x: center.x + up.x * halfH, y: center.y + up.y * halfH, z: center.z + up.z * halfH };
-    const bottom = { x: center.x - up.x * halfH, y: center.y - up.y * halfH, z: center.z - up.z * halfH };
+    const top = { x: center.x + axis.x * halfH, y: center.y + axis.y * halfH, z: center.z + axis.z * halfH };
+    const bottom = { x: center.x - axis.x * halfH, y: center.y - axis.y * halfH, z: center.z - axis.z * halfH };
     const segments = 12;
     let count = 0;
     const gray = { u: 0.5, v: 0.5 };
@@ -81,6 +118,49 @@
     return count;
   }
 
+  function buildHumanoidProxyTris(out, center, up, right, forward, height) {
+    let count = 0;
+    const basisUp = makeBasisFromAxis(up, right, forward);
+    const torsoCenter = addScaled(center, up, height * 0.08);
+    count += buildCapsuleTris(out, count, torsoCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.105, height * 0.36);
+
+    const pelvisCenter = addScaled(center, up, -height * 0.12);
+    count += buildCapsuleTris(out, count, pelvisCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.11, height * 0.16);
+
+    const headCenter = addScaled(center, up, height * 0.31);
+    count += buildCapsuleTris(out, count, headCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.075, height * 0.12);
+
+    const leftLegCenter = addScaled(addScaled(center, up, -height * 0.31), right, height * 0.055);
+    const rightLegCenter = addScaled(addScaled(center, up, -height * 0.31), right, -height * 0.055);
+    count += buildCapsuleTris(out, count, leftLegCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.05, height * 0.42);
+    count += buildCapsuleTris(out, count, rightLegCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.05, height * 0.42);
+
+    const leftShoulderAxis = makeBasisFromAxis(
+      addScaled(addScaled({ x: 0, y: 0, z: 0 }, right, 1.0), up, -0.35),
+      forward,
+      up,
+    );
+    const rightShoulderAxis = makeBasisFromAxis(
+      addScaled(addScaled({ x: 0, y: 0, z: 0 }, right, -1.0), up, -0.35),
+      forward,
+      up,
+    );
+    const leftShoulderCenter = addScaled(addScaled(center, up, height * 0.14), right, height * 0.115);
+    const rightShoulderCenter = addScaled(addScaled(center, up, height * 0.14), right, -height * 0.115);
+    count += buildCapsuleTris(out, count, leftShoulderCenter, leftShoulderAxis.axis, leftShoulderAxis.right, leftShoulderAxis.forward, height * 0.042, height * 0.16);
+    count += buildCapsuleTris(out, count, rightShoulderCenter, rightShoulderAxis.axis, rightShoulderAxis.right, rightShoulderAxis.forward, height * 0.042, height * 0.16);
+
+    const leftUpperArmCenter = addScaled(addScaled(center, up, height * 0.07), right, height * 0.18);
+    const rightUpperArmCenter = addScaled(addScaled(center, up, height * 0.07), right, -height * 0.18);
+    const leftForeArmCenter = addScaled(addScaled(center, up, -height * 0.06), right, height * 0.225);
+    const rightForeArmCenter = addScaled(addScaled(center, up, -height * 0.06), right, -height * 0.225);
+    count += buildCapsuleTris(out, count, leftUpperArmCenter, leftShoulderAxis.axis, leftShoulderAxis.right, leftShoulderAxis.forward, height * 0.038, height * 0.18);
+    count += buildCapsuleTris(out, count, rightUpperArmCenter, rightShoulderAxis.axis, rightShoulderAxis.right, rightShoulderAxis.forward, height * 0.038, height * 0.18);
+    count += buildCapsuleTris(out, count, leftForeArmCenter, leftShoulderAxis.axis, leftShoulderAxis.right, leftShoulderAxis.forward, height * 0.033, height * 0.16);
+    count += buildCapsuleTris(out, count, rightForeArmCenter, rightShoulderAxis.axis, rightShoulderAxis.right, rightShoulderAxis.forward, height * 0.033, height * 0.16);
+    return count;
+  }
+
   function buildMeshTris({
     positions,
     uvs,
@@ -93,7 +173,10 @@
     const limit = Math.min(maxTris, totalTris);
     let triCount = 0;
     for (let tri = 0; tri < limit; tri++) {
-      const ti = tri * 3;
+      const srcTri = limit >= totalTris
+        ? tri
+        : Math.min(totalTris - 1, Math.floor((tri + 0.5) * totalTris / limit));
+      const ti = srcTri * 3;
       const i0 = indices[ti];
       const i1 = indices[ti + 1];
       const i2 = indices[ti + 2];
@@ -141,8 +224,8 @@
   }) {
     const maxTris = Math.max(selectLodMaxTris(screenPx), minTris);
     if (maxTris === 0) {
-      const out = new Float32Array(64 * FLOATS_PER_TRI);
-      const triCount = buildCapsuleTris(out, 0, center, up, right, forward, radius, heightM);
+      const out = new Float32Array(640 * FLOATS_PER_TRI);
+      const triCount = buildHumanoidProxyTris(out, center, up, right, forward, heightM);
       return { data: out.subarray(0, triCount * FLOATS_PER_TRI), triCount, lod: 0 };
     }
     const built = buildMeshTris({

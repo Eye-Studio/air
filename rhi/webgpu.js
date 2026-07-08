@@ -49,7 +49,7 @@
       nightTextureURL,
       labTextureURLs,
       characterTextureURLs: {
-        color: 'assets/character/textures/Color.png',
+        color: 'assets/character/textures/spacesuit_3d_model_metallic.PNG',
         normal: 'assets/character/textures/Normal.png',
         metallic: 'assets/character/textures/spacesuit_3d_model_metallic.PNG',
         roughness: 'assets/character/textures/spacesuit_3d_model_roughness.PNG',
@@ -97,40 +97,40 @@
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
     let proBufferBindGroups = null;
-    let effectsPromise = null;
-    let finishDofPromise = null;
+    let outputDofPromise = null;
+    let reflectionCompilePromise = null;
 
-    function ensureEffectsPipeline() {
-      if (proPipelines.hasEffects()) {
+    function ensureReflectionPasses() {
+      if (proPipelines.hasReflectionPasses()) {
         return Promise.resolve();
       }
-      if (!effectsPromise) {
-        effectsPromise = proPipelines.ensureEffects().catch((error) => {
-          effectsPromise = null;
+      if (!reflectionCompilePromise) {
+        reflectionCompilePromise = proPipelines.compileReflectionPasses().catch((error) => {
+          reflectionCompilePromise = null;
           throw error;
         });
       }
-      return effectsPromise;
+      return reflectionCompilePromise;
     }
 
-    function needsFinishDof(frame) {
+    function needsOutputDof(frame) {
       return (frame.dofMode > 0.5) && (frame.aperture > 0.0001);
     }
 
-    function ensureFinishDofPipeline() {
-      if (proPipelines.hasFinishDof()) {
+    function ensureOutputDofPipeline() {
+      if (proPipelines.hasOutputDof()) {
         return Promise.resolve();
       }
-      if (!finishDofPromise) {
-        finishDofPromise = proPipelines.ensureFinishDof().catch((error) => {
-          finishDofPromise = null;
+      if (!outputDofPromise) {
+        outputDofPromise = proPipelines.ensureOutputDof().catch((error) => {
+          outputDofPromise = null;
           throw error;
         });
       }
-      return finishDofPromise;
+      return outputDofPromise;
     }
-    ensureEffectsPipeline().catch((error) => {
-      console.error('Pro Render effects compile failed:', error);
+    proPipelines.compileReflectionPasses().catch((error) => {
+      console.error('Pro Render reflection passes compile failed:', error);
     });
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
@@ -174,7 +174,7 @@
     return {
       backend: 'webgpu',
       ensureStandardPipeline,
-      ensureFinishDofPipeline,
+      ensureOutputDofPipeline,
       dispose() {
         for (const buffer of uniformBuffers) buffer.destroy();
         postUniformBuffer.destroy();
@@ -219,19 +219,18 @@
           if (!proBufferBindGroups) {
             proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
           }
-          let effectsPassId = proPipelines.hasEffects() ? 'effects' : 'effectsFast';
-          if (!proPipelines.hasEffects()) {
-            ensureEffectsPipeline().catch((error) => {
-              console.error('Pro Render effects compile failed:', error);
+          if (!proPipelines.hasReflectionPasses()) {
+            ensureReflectionPasses().catch((error) => {
+              console.error('Pro Render reflection passes compile failed:', error);
             });
           }
-          let finishPassId = 'finishFast';
-          if (needsFinishDof(frame)) {
-            if (proPipelines.hasFinishDof()) {
-              finishPassId = 'finishDof';
+          let outputPassId = 'output';
+          if (needsOutputDof(frame)) {
+            if (proPipelines.hasOutputDof()) {
+              outputPassId = 'outputDof';
             } else {
-              ensureFinishDofPipeline().catch((error) => {
-                console.error('Pro Render finishDof compile failed:', error);
+              ensureOutputDofPipeline().catch((error) => {
+                console.error('Pro Render outputDof compile failed:', error);
               });
             }
           }
@@ -240,7 +239,7 @@
             proPipelines,
             proSceneBindGroups[viewSlot],
             proBufferBindGroups,
-            { effectsPassId, finishPassId },
+            { outputPassId },
           );
           targets.markViewDrawn();
           return;
@@ -336,6 +335,9 @@
           targets.copySceneForCharacter(encoder);
           if (characterPass.setSceneReflectionView) {
             characterPass.setSceneReflectionView(targets.state.sceneCopyTextureView);
+          }
+          if (characterPass.setSceneDepthView) {
+            characterPass.setSceneDepthView(targets.state.focusTextureView);
           }
           characterPass.draw(
             encoder,

@@ -2,7 +2,7 @@
   function createRayFinishFastEntryWGSL() {
     return `
 @compute @workgroup_size(8, 8)
-fn finishFastMain(@builtin(global_invocation_id) gid: vec3u) {
+fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
   let pixel = proPixelCoord(gid);
   let dims = textureDimensions(gbufHit0);
   if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }

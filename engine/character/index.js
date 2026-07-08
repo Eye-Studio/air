@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
 const MESH_FILE = `${ASSET_BASE}breathing-idle-mesh.fbx`;
-const SUIT_COLOR_MAP = `${TEXTURE_DIR}Color.png`;
+const SUIT_COLOR_MAP = `${TEXTURE_DIR}spacesuit_3d_model_metallic.PNG`;
 const SUIT_NORMAL_MAP = `${TEXTURE_DIR}Normal.png`;
 const SUIT_MATERIAL_MASK = `${TEXTURE_DIR}spacesuit_3d_model_metallic.PNG`;
 const SUIT_ROUGHNESS_MAP = `${TEXTURE_DIR}spacesuit_3d_model_roughness.PNG`;
@@ -20,7 +19,7 @@ const ANIM_FILES = {
 
 const TARGET_HEIGHT = window.EnginePlayer?.HEIGHT ?? 1.78;
 const HITBOX_RADIUS = window.EnginePlayer?.COLLISION_RADIUS ?? 0.36;
-const CHARACTER_BUILD = '2026-07-09m';
+const CHARACTER_BUILD = '2026-07-09q';
 const FOOT_GROUND_SINK = 0.02;
 const WALK_ENTER_SPEED = 0.45;
 const WALK_EXIT_SPEED = 0.12;
@@ -135,6 +134,16 @@ function len(v) { return Math.hypot(v.x, v.y, v.z); }
 function normalize(v) {
   const l = len(v) || 1;
   return { x: v.x / l, y: v.y / l, z: v.z / l };
+}
+function blendDirection(current, target, response, dt) {
+  if (!current) return normalize(target);
+  const mixT = 1.0 - Math.exp(-Math.max(0, response) * Math.max(0, dt));
+  const blended = {
+    x: current.x + (target.x - current.x) * mixT,
+    y: current.y + (target.y - current.y) * mixT,
+    z: current.z + (target.z - current.z) * mixT,
+  };
+  return len(blended) > 1e-6 ? normalize(blended) : normalize(target);
 }
 function cross(a, b) {
   return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
@@ -320,8 +329,9 @@ async function createCharacterSystem() {
     if (node.isSkinnedMesh && !skinnedMesh) skinnedMesh = node;
   });
   if (!skinnedMesh) throw new Error('No skinned mesh in character FBX');
-  skinnedMesh.geometry = mergeVertices(skinnedMesh.geometry);
-  skinnedMesh.geometry.computeVertexNormals();
+  if (!skinnedMesh.geometry.attributes.normal) {
+    skinnedMesh.geometry.computeVertexNormals();
+  }
 
   const texLoader = new THREE.TextureLoader();
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
@@ -394,6 +404,7 @@ async function createCharacterSystem() {
 
   let currentState = 'idle';
   let currentAction = actions.idle || null;
+  let visualForward = null;
   if (currentAction) currentAction.play();
 
   if (currentAction) {
@@ -523,12 +534,20 @@ async function createCharacterSystem() {
       bakeSkinnedFrame(skinnedMesh, positions, normals);
 
       const up = normalize(state.isGrounded ? (state.supportNormal || state.playerUp) : state.playerUp);
-      let forward = normalize(state.facingForward);
-      forward = projectOnPlane(forward, up);
-      if (len(forward) < 1e-6) forward = { x: 0, y: 0, z: 1 };
+      let targetForward = normalize(state.facingForward);
+      targetForward = projectOnPlane(targetForward, up);
+      if (len(targetForward) < 1e-6) targetForward = { x: 0, y: 0, z: 1 };
+      targetForward = normalize(targetForward);
+      const turnResponse = state.isGrounded
+        ? (state.hasMoveInput ? 13.0 : 8.5)
+        : 6.5;
+      visualForward = blendDirection(visualForward, targetForward, turnResponse, dt);
+      let forward = projectOnPlane(visualForward, up);
+      if (len(forward) < 1e-6) forward = targetForward;
       forward = normalize(forward);
       const right = normalize(cross(up, forward));
       forward = normalize(cross(right, up));
+      visualForward = forward;
 
       const frameFootAnchor = {
         x: physicsProfile.modelCenterBaked.x,

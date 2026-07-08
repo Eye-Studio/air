@@ -11,6 +11,26 @@ fn charTriUv(tri: i32, slot: i32) -> vec2f {
   return vec2f(characterTris[b + 0], characterTris[b + 1]);
 }
 
+fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
+  let count = characterTriCount();
+  if (count <= 0) {
+    return -1.0;
+  }
+  var best = -1.0;
+  for (var i = 0; i < count; i = i + 1) {
+    let triHit = intersectTriangle(ro, rd, charTriPos(i, 0), charTriPos(i, 1), charTriPos(i, 2));
+    let t = triHit.x;
+    if (t > 0.0 && t < maxDist && (best < 0.0 || t < best)) {
+      best = t;
+    }
+  }
+  return best;
+}
+
+fn characterShadowBlocked(ro: vec3f, rd: vec3f, maxDist: f32) -> bool {
+  return characterShadowHitDistance(ro, rd, maxDist) > 0.0;
+}
+
 fn intersectTriangle(ro: vec3f, rd: vec3f, v0: vec3f, v1: vec3f, v2: vec3f) -> vec4f {
   let e1 = v1 - v0;
   let e2 = v2 - v0;
@@ -38,7 +58,8 @@ fn intersectTriangle(ro: vec3f, rd: vec3f, v0: vec3f, v1: vec3f, v2: vec3f) -> v
 }
 
 fn applyCharacterNormal(n: vec3f, uv: vec2f) -> vec3f {
-  let mapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
+  let rawMapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
+  let mapN = normalize(vec3f(rawMapN.x * 2.0, rawMapN.y * 2.0, rawMapN.z));
   let up = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.92);
   let t = normalize(cross(up, n));
   let b = cross(n, t);
@@ -69,14 +90,21 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
         n = -n;
       }
       n = applyCharacterNormal(n, uv);
-      let albedo = textureSampleLevel(characterColorMap, groundSampler, uv, 0.0).rgb;
-      let metallic = textureSampleLevel(characterMetallicMap, groundSampler, uv, 0.0).r;
+      let rawAlbedo = textureSampleLevel(characterColorMap, groundSampler, uv, 0.0).rgb;
       let roughness = clamp(textureSampleLevel(characterRoughnessMap, groundSampler, uv, 0.0).r, 0.04, 1.0);
+      let albedoLuma = dot(rawAlbedo, vec3f(0.299, 0.587, 0.114));
+      let visorMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
+      let rawMapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
+      let relief = clamp(1.0 - rawMapN.z, 0.0, 1.0);
+      let seamShade = clamp((0.66 - roughness) * 0.58 + relief * 0.18, 0.0, 0.22);
+      let suitAlbedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
+      let visorAlbedo = vec3f(0.018, 0.02, 0.024);
+      let albedo = mix(suitAlbedo, visorAlbedo, visorMask);
       hit.t = triHit.x;
       hit.normal = n;
       hit.color = albedo;
-      hit.reflectivity = metallic * 0.35;
-      hit.roughness = mix(clamp(roughness, 0.28, 1.0), roughness, metallic);
+      hit.reflectivity = mix(0.03, 0.62, visorMask);
+      hit.roughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
       hit.emission = 0.0;
       hit.isGravityBody = 0.0;
       hit.isCharacter = 1.0;
