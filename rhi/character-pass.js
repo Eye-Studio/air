@@ -506,18 +506,22 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         uniformData[61] = l2?.color?.g ?? 0;
         uniformData[62] = l2?.color?.b ?? 0;
         uniformData[63] = 0;
-        uniformData[64] = shadow?.planePoint?.x ?? 0;
-        uniformData[65] = shadow?.planePoint?.y ?? 0;
-        uniformData[66] = shadow?.planePoint?.z ?? 0;
+        const shadowList = Array.isArray(shadow)
+          ? shadow.filter((entry) => (entry?.opacity ?? 0) > 0.001)
+          : ((shadow?.opacity ?? 0) > 0.001 ? [shadow] : []);
+        const shadowBase = shadowList[0] || null;
+        uniformData[64] = shadowBase?.planePoint?.x ?? 0;
+        uniformData[65] = shadowBase?.planePoint?.y ?? 0;
+        uniformData[66] = shadowBase?.planePoint?.z ?? 0;
         uniformData[67] = 0;
-        uniformData[68] = shadow?.planeNormal?.x ?? 0;
-        uniformData[69] = shadow?.planeNormal?.y ?? 1;
-        uniformData[70] = shadow?.planeNormal?.z ?? 0;
+        uniformData[68] = shadowBase?.planeNormal?.x ?? 0;
+        uniformData[69] = shadowBase?.planeNormal?.y ?? 1;
+        uniformData[70] = shadowBase?.planeNormal?.z ?? 0;
         uniformData[71] = 0;
-        uniformData[72] = shadow?.dir?.x ?? 0;
-        uniformData[73] = shadow?.dir?.y ?? -1;
-        uniformData[74] = shadow?.dir?.z ?? 0;
-        uniformData[75] = shadow?.opacity ?? 0;
+        uniformData[72] = shadowBase?.dir?.x ?? 0;
+        uniformData[73] = shadowBase?.dir?.y ?? -1;
+        uniformData[74] = shadowBase?.dir?.z ?? 0;
+        uniformData[75] = shadowBase?.opacity ?? 0;
         device.queue.writeBuffer(uniformBuffer, 0, uniformData);
         device.queue.writeBuffer(
           vertexBuffer,
@@ -531,22 +535,35 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
           ),
         );
 
-        if (shadowPipeline && (shadow?.opacity ?? 0) > 0.001) {
-          const shadowPass = encoder.beginRenderPass({
-            colorAttachments: [{
-              view: textureView,
-              loadOp: 'load',
-              storeOp: 'store',
-            }],
-          });
-          shadowPass.setPipeline(shadowPipeline);
-          shadowPass.setBindGroup(0, bindGroup);
-          shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
-          shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-          shadowPass.setVertexBuffer(0, vertexBuffer);
-          shadowPass.setIndexBuffer(indexBuffer, indexFormat);
-          shadowPass.drawIndexed(indexCount);
-          shadowPass.end();
+        if (shadowPipeline && shadowList.length) {
+          for (const shadowEntry of shadowList) {
+            uniformData[64] = shadowEntry?.planePoint?.x ?? 0;
+            uniformData[65] = shadowEntry?.planePoint?.y ?? 0;
+            uniformData[66] = shadowEntry?.planePoint?.z ?? 0;
+            uniformData[68] = shadowEntry?.planeNormal?.x ?? 0;
+            uniformData[69] = shadowEntry?.planeNormal?.y ?? 1;
+            uniformData[70] = shadowEntry?.planeNormal?.z ?? 0;
+            uniformData[72] = shadowEntry?.dir?.x ?? 0;
+            uniformData[73] = shadowEntry?.dir?.y ?? -1;
+            uniformData[74] = shadowEntry?.dir?.z ?? 0;
+            uniformData[75] = shadowEntry?.opacity ?? 0;
+            device.queue.writeBuffer(uniformBuffer, 0, uniformData);
+            const shadowPass = encoder.beginRenderPass({
+              colorAttachments: [{
+                view: textureView,
+                loadOp: 'load',
+                storeOp: 'store',
+              }],
+            });
+            shadowPass.setPipeline(shadowPipeline);
+            shadowPass.setBindGroup(0, bindGroup);
+            shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
+            shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
+            shadowPass.setVertexBuffer(0, vertexBuffer);
+            shadowPass.setIndexBuffer(indexBuffer, indexFormat);
+            shadowPass.drawIndexed(indexCount);
+            shadowPass.end();
+          }
         }
 
         const pass = encoder.beginRenderPass({

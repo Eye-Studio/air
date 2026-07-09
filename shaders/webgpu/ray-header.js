@@ -93,6 +93,8 @@ struct FragmentOutput {
 
 fn uUseLabMaterials() -> f32 { return u.labMaterialParams.x; }
 fn uLineLightDrawGeometry() -> f32 { return u.labMaterialParams.y; }
+fn characterCapsuleCount() -> i32 { return i32(u.labMaterialParams.z + 0.5); }
+fn characterCapsuleBase() -> i32 { return i32(u.labMaterialParams.w + 0.5); }
 
 fn characterTriCount() -> i32 { return i32(u.characterParams.x + 0.5); }
 

@@ -779,6 +779,11 @@ const playerCtrl = window.EnginePlayer.createPlayerController({
   math: { dot3, projectOnTangent },
   camera: { getBallCameraBasis },
 });
+window.__glDebug = {
+  playerSphere,
+  playerCtrl,
+  sceneMode,
+};
 
 const characterAnimUI = window.EngineBrowserHost.bindCharacterAnimUI({
   elements: ui,
@@ -1672,6 +1677,7 @@ function render(timeMs) {
   let characterInRayScene = false;
   let characterDraw = null;
   let characterShadow = null;
+  let characterShadowCapsules = null;
   let characterTris = null;
   if (showCharacterLayer && characterLayer) {
     playerCtrl.updateFacing({
@@ -1697,8 +1703,64 @@ function render(timeMs) {
       hitboxRadius: player.radius,
     }));
 
-    characterTris = null;
-    characterShadow = null;
+    characterShadow = characterLayer.getShadowSphere?.() || null;
+    characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
+    const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
+    const charHeightM = Math.max(
+      shadowProfile?.height ?? 0,
+      player.radius * 2.0,
+      0.5,
+    );
+    const charDx = player.pos.x - renderOrigin.x;
+    const charDy = player.pos.y - renderOrigin.y;
+    const charDz = player.pos.z - renderOrigin.z;
+    const charDistM = Math.hypot(charDx, charDy, charDz);
+    const shadowScreenPx = window.EngineCharacterRayLod?.estimateScreenPixels
+      ? window.EngineCharacterRayLod.estimateScreenPixels({
+          heightM: charHeightM,
+          distM: charDistM,
+          fovDeg: effectiveFov,
+          renderHeight,
+        })
+      : 280;
+    const facingForward = playerCtrl.facingForward || moveForward || renderBasis.forward;
+    let shadowForward = normalize3({
+      x: facingForward.x,
+      y: facingForward.y,
+      z: facingForward.z,
+    });
+    const upDot = dot3(shadowForward, playerUp);
+    shadowForward = normalize3({
+      x: shadowForward.x - playerUp.x * upDot,
+      y: shadowForward.y - playerUp.y * upDot,
+      z: shadowForward.z - playerUp.z * upDot,
+    });
+    if (!Number.isFinite(shadowForward.x) || !Number.isFinite(shadowForward.y) || !Number.isFinite(shadowForward.z)) {
+      shadowForward = normalize3({
+        x: renderBasis.forward.x,
+        y: renderBasis.forward.y,
+        z: renderBasis.forward.z,
+      });
+    }
+    let shadowRight = normalize3(cross3(playerUp, shadowForward));
+    if (!Number.isFinite(shadowRight.x) || !Number.isFinite(shadowRight.y) || !Number.isFinite(shadowRight.z)) {
+      shadowRight = normalize3({
+        x: renderBasis.right.x,
+        y: renderBasis.right.y,
+        z: renderBasis.right.z,
+      });
+    }
+    shadowForward = normalize3(cross3(shadowRight, playerUp));
+    const rayShadowScreenPx = Math.min(Math.max(160, shadowScreenPx), 240);
+    const rayShadowMinTris = shadowScreenPx >= 190 ? 1024 : 512;
+    characterTris = characterLayer.buildRayMesh?.({
+      screenPx: rayShadowScreenPx,
+      renderOrigin,
+      up: playerUp,
+      right: shadowRight,
+      forward: shadowForward,
+      minTris: rayShadowMinTris,
+    }) || null;
   }
 
   const centers = new Float32Array(MAX_SPHERES * 3);
@@ -1878,34 +1940,49 @@ function render(timeMs) {
         exposure: 1.12,
         localLights: localLights.slice(0, 3),
       };
-      const keyLight = lighting.localLights[0] || null;
-      let shadowDir = keyLight
-        ? normalize3({
-            x: lightingAnchor.x - keyLight.pos.x,
-            y: lightingAnchor.y - keyLight.pos.y,
-            z: lightingAnchor.z - keyLight.pos.z,
-          })
-        : { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
       const downDir = { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
-      const upDot = dot3(shadowDir, playerUp);
-      const lateralX = shadowDir.x - playerUp.x * upDot;
-      const lateralY = shadowDir.y - playerUp.y * upDot;
-      const lateralZ = shadowDir.z - playerUp.z * upDot;
-      const lateralLen = Math.hypot(lateralX, lateralY, lateralZ);
-      const lateralDir = lateralLen > 1e-5
-        ? { x: lateralX / lateralLen, y: lateralY / lateralLen, z: lateralZ / lateralLen }
-        : { x: 0, y: 0, z: 0 };
-      shadowDir = normalize3({
-        x: downDir.x * 0.82 + lateralDir.x * 0.58,
-        y: downDir.y * 0.82 + lateralDir.y * 0.58,
-        z: downDir.z * 0.82 + lateralDir.z * 0.58,
+      const shadowLights = localLights.length ? localLights : [{
+        dist2: 0,
+        pos: {
+          x: lightingAnchor.x + downDir.x,
+          y: lightingAnchor.y + downDir.y,
+          z: lightingAnchor.z + downDir.z,
+        },
+        intensity: 1,
+      }];
+      const shadowWeights = shadowLights.map((light) => {
+        const distFactor = 1 / (1 + light.dist2 * 0.085);
+        const intensityFactor = Math.max(0.18, light.intensity ?? 1);
+        return distFactor * intensityFactor;
       });
-      shadow = {
-        planePoint: shadowPlanePoint,
-        planeNormal: { x: playerUp.x, y: playerUp.y, z: playerUp.z },
-        dir: shadowDir,
-        opacity: 0.46,
-      };
+      const shadowWeightSum = shadowWeights.reduce((sum, w) => sum + w, 0) || 1;
+      shadow = shadowLights.map((light, index) => {
+        const lightVec = normalize3({
+          x: lightingAnchor.x - light.pos.x,
+          y: lightingAnchor.y - light.pos.y,
+          z: lightingAnchor.z - light.pos.z,
+        });
+        const upDot = dot3(lightVec, playerUp);
+        const lateralX = lightVec.x - playerUp.x * upDot;
+        const lateralY = lightVec.y - playerUp.y * upDot;
+        const lateralZ = lightVec.z - playerUp.z * upDot;
+        const lateralLen = Math.hypot(lateralX, lateralY, lateralZ);
+        const lateralDir = lateralLen > 1e-5
+          ? { x: lateralX / lateralLen, y: lateralY / lateralLen, z: lateralZ / lateralLen }
+          : { x: 0, y: 0, z: 0 };
+        const shadowDir = normalize3({
+          x: downDir.x * 0.82 + lateralDir.x * 0.58,
+          y: downDir.y * 0.82 + lateralDir.y * 0.58,
+          z: downDir.z * 0.82 + lateralDir.z * 0.58,
+        });
+        const opacity = 0.52 * (shadowWeights[index] / shadowWeightSum);
+        return {
+          planePoint: shadowPlanePoint,
+          planeNormal: { x: playerUp.x, y: playerUp.y, z: playerUp.z },
+          dir: shadowDir,
+          opacity,
+        };
+      }).filter((entry) => entry.opacity > 0.012);
     } else {
       const lightingAnchor = characterLayer.getLightingAnchor();
       const shadowPlanePoint = characterLayer.getShadowPlanePoint?.() || {
@@ -1952,6 +2029,7 @@ function render(timeMs) {
         opacity: enableSun ? 0.28 : 0.0,
       };
     }
+    shadow = null;
     characterDraw = {
       state: characterLayer.buildDrawState({
         fov: effectiveFov,
@@ -2189,6 +2267,7 @@ function render(timeMs) {
     lineLightMeta,
     lineLightColors,
     characterShadow,
+    characterShadowCapsules,
     characterTris,
   };
   framePacket.render.characterDraw = characterDraw;

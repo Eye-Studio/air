@@ -115,10 +115,28 @@ fn characterBlocksLineLight(pos: vec3f, normal: vec3f, lightPos: vec3f) -> f32 {
   let dir = toLight / distToLight;
   let ro = shadowRayOrigin(pos, normal, dir);
   if (characterShadowBlocked(ro, dir, distToLight - 0.02)) { return 0.0; }
-  if (!useCharacterShadowFallback()) { return 1.0; }
-  let tChar = intersectSphere(ro, dir, u.characterShadow.xyz, u.characterShadow.w);
-  if (tChar > 0.015 && tChar < distToLight - 0.02) { return 0.0; }
   return 1.0;
+}
+
+fn characterLineLightVisibilityAnalytic(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f) -> f32 {
+  let ba = b - a;
+  let t0 = 0.05;
+  let t1 = 0.25;
+  let t2 = 0.50;
+  let t3 = 0.75;
+  let t4 = 0.95;
+  let p0 = a + ba * t0;
+  let p1 = a + ba * t1;
+  let p2 = a + ba * t2;
+  let p3 = a + ba * t3;
+  let p4 = a + ba * t4;
+  return (
+    characterBlocksLineLight(pos, normal, p0) +
+    characterBlocksLineLight(pos, normal, p1) +
+    characterBlocksLineLight(pos, normal, p2) +
+    characterBlocksLineLight(pos, normal, p3) +
+    characterBlocksLineLight(pos, normal, p4)
+  ) / 5.0;
 }
 
 fn lineLightSampleVisibility(pos: vec3f, normal: vec3f, lightPos: vec3f) -> f32 {
@@ -257,11 +275,11 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
   if (ndotl <= 0.0) { return vec3f(0.0); }
 
   var visibility = 1.0;
-  if (allowShadows > 0.5) {
-    if (u.flags0.z > 2.5) {
-      visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
-      visibility = visibility * characterBlocksLineLight(pos, normal, closest);
-    } else if (u.flags0.z > 1.5) {
+    if (allowShadows > 0.5) {
+      if (u.flags0.z > 2.5) {
+        visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+        visibility = visibility * characterLineLightVisibilityAnalytic(pos, normal, a, b);
+      } else if (u.flags0.z > 1.5) {
       let q0 = a + ba * 0.18;
       let q1 = a + ba * 0.50;
       let q2 = a + ba * 0.82;

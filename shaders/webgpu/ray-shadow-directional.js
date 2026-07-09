@@ -25,10 +25,6 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
     if (characterShadowBlocked(ro, lightDir, 1.0e20)) {
       return 0.0;
     }
-    if (useCharacterShadowFallback()) {
-      let tChar = intersectSphere(ro, lightDir, u.characterShadow.xyz, u.characterShadow.w);
-      if (tChar > 0.0) { return 0.0; }
-    }
     return 1.0;
   }
   if (u.flags0.z < 2.5) {
@@ -67,10 +63,6 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
       }
       if (!blocked && characterShadowBlocked(sampleRo, dir, 1.0e20)) {
         blocked = true;
-      }
-      if (!blocked && useCharacterShadowFallback()) {
-        let tChar = intersectSphere(sampleRo, dir, u.characterShadow.xyz, u.characterShadow.w);
-        if (tChar > 0.0) { blocked = true; }
       }
       if (!blocked) { visibility = visibility + 1.0; }
     }
@@ -115,23 +107,6 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
   }
   if (characterShadowBlocked(ro, lightDir, 1.0e20)) {
     return 0.0;
-  }
-  if (useCharacterShadowFallback()) {
-    let toChar = u.characterShadow.xyz - ro;
-    let dist = length(toChar);
-    let radius = u.characterShadow.w;
-    if (dist > radius * 1.001) {
-      let charDir = toChar / dist;
-      let forward = dot(charDir, lightDir);
-      if (forward > 0.0) {
-        let blockerRadius = radius / max(dist, radius + 0.0001);
-        let separation = sqrt(max(0.0, 2.0 * (1.0 - clamp(forward, -1.0, 1.0))));
-        let inner = abs(blockerRadius - sunRadius);
-        let outer = blockerRadius + sunRadius;
-        let covered = 1.0 - smoothstep(inner, outer, separation);
-        visibility = visibility * (1.0 - clamp(covered, 0.0, 1.0));
-      }
-    }
   }
   return clamp(visibility, 0.0, 1.0);
 }

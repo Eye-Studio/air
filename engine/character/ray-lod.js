@@ -1,5 +1,5 @@
 (function () {
-  const MAX_TRIS = 4096;
+  const MAX_TRIS = 8192;
   const FLOATS_PER_TRI = 16;
 
   function estimateScreenPixels({ heightM, distM, fovDeg, renderHeight }) {
@@ -130,10 +130,64 @@
     const headCenter = addScaled(center, up, height * 0.31);
     count += buildCapsuleTris(out, count, headCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.075, height * 0.12);
 
-    const leftLegCenter = addScaled(addScaled(center, up, -height * 0.31), right, height * 0.055);
-    const rightLegCenter = addScaled(addScaled(center, up, -height * 0.31), right, -height * 0.055);
-    count += buildCapsuleTris(out, count, leftLegCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.05, height * 0.42);
-    count += buildCapsuleTris(out, count, rightLegCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.05, height * 0.42);
+    const leftShoulder = addScaled(addScaled(center, up, height * 0.13), right, height * 0.105);
+    const rightShoulder = addScaled(addScaled(center, up, height * 0.13), right, -height * 0.105);
+    const leftUpperArmAxis = normalize({
+      x: right.x * 0.34 - up.x * 0.94,
+      y: right.y * 0.34 - up.y * 0.94,
+      z: right.z * 0.34 - up.z * 0.94,
+    });
+    const rightUpperArmAxis = normalize({
+      x: -right.x * 0.34 - up.x * 0.94,
+      y: -right.y * 0.34 - up.y * 0.94,
+      z: -right.z * 0.34 - up.z * 0.94,
+    });
+    const leftUpperArmBasis = makeBasisFromAxis(leftUpperArmAxis, up, forward);
+    const rightUpperArmBasis = makeBasisFromAxis(rightUpperArmAxis, up, forward);
+    const leftUpperArmCenter = addScaled(leftShoulder, leftUpperArmAxis, height * 0.08);
+    const rightUpperArmCenter = addScaled(rightShoulder, rightUpperArmAxis, height * 0.08);
+    count += buildCapsuleTris(out, count, leftUpperArmCenter, leftUpperArmBasis.axis, leftUpperArmBasis.right, leftUpperArmBasis.forward, height * 0.033, height * 0.16);
+    count += buildCapsuleTris(out, count, rightUpperArmCenter, rightUpperArmBasis.axis, rightUpperArmBasis.right, rightUpperArmBasis.forward, height * 0.033, height * 0.16);
+
+    const leftForearmAxis = normalize({
+      x: right.x * 0.12 - up.x * 0.99,
+      y: right.y * 0.12 - up.y * 0.99,
+      z: right.z * 0.12 - up.z * 0.99,
+    });
+    const rightForearmAxis = normalize({
+      x: -right.x * 0.12 - up.x * 0.99,
+      y: -right.y * 0.12 - up.y * 0.99,
+      z: -right.z * 0.12 - up.z * 0.99,
+    });
+    const leftForearmBasis = makeBasisFromAxis(leftForearmAxis, up, forward);
+    const rightForearmBasis = makeBasisFromAxis(rightForearmAxis, up, forward);
+    const leftForearmCenter = addScaled(addScaled(leftShoulder, leftUpperArmAxis, height * 0.15), leftForearmAxis, height * 0.085);
+    const rightForearmCenter = addScaled(addScaled(rightShoulder, rightUpperArmAxis, height * 0.15), rightForearmAxis, height * 0.085);
+    count += buildCapsuleTris(out, count, leftForearmCenter, leftForearmBasis.axis, leftForearmBasis.right, leftForearmBasis.forward, height * 0.026, height * 0.17);
+    count += buildCapsuleTris(out, count, rightForearmCenter, rightForearmBasis.axis, rightForearmBasis.right, rightForearmBasis.forward, height * 0.026, height * 0.17);
+
+    const leftThighCenter = addScaled(addScaled(center, up, -height * 0.27), right, height * 0.058);
+    const rightThighCenter = addScaled(addScaled(center, up, -height * 0.27), right, -height * 0.058);
+    count += buildCapsuleTris(out, count, leftThighCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.052, height * 0.24);
+    count += buildCapsuleTris(out, count, rightThighCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.052, height * 0.24);
+
+    const leftCalfCenter = addScaled(addScaled(center, up, -height * 0.50), right, height * 0.058);
+    const rightCalfCenter = addScaled(addScaled(center, up, -height * 0.50), right, -height * 0.058);
+    count += buildCapsuleTris(out, count, leftCalfCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.044, height * 0.24);
+    count += buildCapsuleTris(out, count, rightCalfCenter, basisUp.axis, basisUp.right, basisUp.forward, height * 0.044, height * 0.24);
+
+    const leftFootAxis = normalize({
+      x: forward.x * 0.94 - up.x * 0.16,
+      y: forward.y * 0.94 - up.y * 0.16,
+      z: forward.z * 0.94 - up.z * 0.16,
+    });
+    const rightFootAxis = leftFootAxis;
+    const leftFootBasis = makeBasisFromAxis(leftFootAxis, right, up);
+    const rightFootBasis = makeBasisFromAxis(rightFootAxis, right, up);
+    const leftFootCenter = addScaled(addScaled(addScaled(center, up, -height * 0.69), right, height * 0.058), forward, height * 0.04);
+    const rightFootCenter = addScaled(addScaled(addScaled(center, up, -height * 0.69), right, -height * 0.058), forward, height * 0.04);
+    count += buildCapsuleTris(out, count, leftFootCenter, leftFootBasis.axis, leftFootBasis.right, leftFootBasis.forward, height * 0.04, height * 0.14);
+    count += buildCapsuleTris(out, count, rightFootCenter, rightFootBasis.axis, rightFootBasis.right, rightFootBasis.forward, height * 0.04, height * 0.14);
 
     return count;
   }

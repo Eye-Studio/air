@@ -107,6 +107,8 @@
     uniformData[95] = frame.playerLightCosOuter ?? 0.951;
     uniformData[96] = frame.useLabMaterials ? 1 : 0;
     uniformData[97] = frame.lineLightDrawGeometry ? 1 : 0;
+    uniformData[98] = frame.characterCapsuleCount || 0;
+    uniformData[99] = frame.characterCapsuleOffset || 0;
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 

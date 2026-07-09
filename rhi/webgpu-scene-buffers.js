@@ -1,11 +1,19 @@
 (function () {
-  const RayLod = window.EngineCharacterRayLod || { MAX_TRIS: 4096, FLOATS_PER_TRI: 16 };
+  const MAX_SHADOW_CAPSULES = 24;
+  const FLOATS_PER_SHADOW_CAPSULE = 8;
+
+  function getRayLodConfig() {
+    return window.EngineCharacterRayLod || { MAX_TRIS: 4096, FLOATS_PER_TRI: 16 };
+  }
 
   function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8 }) {
+    const rayLod = getRayLodConfig();
     const sphereStrideFloats = 12;
     const boxStrideFloats = 24;
     const lineLightStrideFloats = 12;
-    const maxCharFloats = RayLod.MAX_TRIS * RayLod.FLOATS_PER_TRI;
+    const characterTriFloatCapacity = rayLod.MAX_TRIS * rayLod.FLOATS_PER_TRI;
+    const characterCapsuleFloatCapacity = MAX_SHADOW_CAPSULES * FLOATS_PER_SHADOW_CAPSULE;
+    const maxCharFloats = characterTriFloatCapacity + characterCapsuleFloatCapacity;
     const sphereData = new Float32Array(maxSpheres * sphereStrideFloats);
     const boxData = new Float32Array(maxBoxes * boxStrideFloats);
     const lineLightData = new Float32Array(maxLineLights * lineLightStrideFloats);
@@ -31,7 +39,10 @@
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;
-      frame.characterTriCount = scene.characterTris?.triCount || 0;
+      const charTriCapacity = Math.floor(characterTriFloatCapacity / rayLod.FLOATS_PER_TRI);
+      frame.characterTriCount = Math.min(scene.characterTris?.triCount || 0, charTriCapacity);
+      frame.characterCapsuleCount = Math.min(scene.characterShadowCapsules?.count || 0, MAX_SHADOW_CAPSULES);
+      frame.characterCapsuleOffset = characterTriFloatCapacity;
       sphereData.fill(0);
       for (let i = 0; i < scene.sphereCount; i++) {
         const base = i * sphereStrideFloats;
@@ -94,7 +105,21 @@
 
       characterData.fill(0);
       if (scene.characterTris?.data && frame.characterTriCount > 0) {
-        characterData.set(scene.characterTris.data.subarray(0, frame.characterTriCount * RayLod.FLOATS_PER_TRI));
+        const floatCount = Math.min(
+          scene.characterTris.data.length,
+          frame.characterTriCount * rayLod.FLOATS_PER_TRI
+        );
+        characterData.set(scene.characterTris.data.subarray(0, floatCount), 0);
+      }
+      if (scene.characterShadowCapsules?.data && frame.characterCapsuleCount > 0) {
+        const capsuleFloatCount = Math.min(
+          scene.characterShadowCapsules.data.length,
+          frame.characterCapsuleCount * FLOATS_PER_SHADOW_CAPSULE
+        );
+        characterData.set(
+          scene.characterShadowCapsules.data.subarray(0, capsuleFloatCount),
+          characterTriFloatCapacity
+        );
       }
       device.queue.writeBuffer(characterBuffer, 0, characterData);
     }

@@ -12,7 +12,22 @@ fn charTriUv(tri: i32, slot: i32) -> vec2f {
 }
 
 fn useCharacterShadowFallback() -> bool {
-  return characterTriCount() <= 0 && u.characterShadow.w > 0.0;
+  return characterCapsuleCount() <= 0 && characterTriCount() <= 0 && u.characterShadow.w > 0.0;
+}
+
+fn charCapsuleA(index: i32) -> vec3f {
+  let b = characterCapsuleBase() + index * 8;
+  return vec3f(characterTris[b + 0], characterTris[b + 1], characterTris[b + 2]);
+}
+
+fn charCapsuleB(index: i32) -> vec3f {
+  let b = characterCapsuleBase() + index * 8;
+  return vec3f(characterTris[b + 4], characterTris[b + 5], characterTris[b + 6]);
+}
+
+fn charCapsuleRadius(index: i32) -> f32 {
+  let b = characterCapsuleBase() + index * 8;
+  return characterTris[b + 3];
 }
 
 fn characterShadowUpDir() -> vec3f {
@@ -29,12 +44,11 @@ fn characterShadowUpDir() -> vec3f {
 }
 
 fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
-  let count = characterTriCount();
-  if (count > 0) {
+  let capsuleCount = characterCapsuleCount();
+  if (capsuleCount > 0) {
     var best = -1.0;
-    for (var i = 0; i < count; i = i + 1) {
-      let triHit = intersectTriangle(ro, rd, charTriPos(i, 0), charTriPos(i, 1), charTriPos(i, 2));
-      let t = triHit.x;
+    for (var i = 0; i < capsuleCount; i = i + 1) {
+      let t = intersectCapsule(ro, rd, charCapsuleA(i), charCapsuleB(i), charCapsuleRadius(i));
       if (t > 0.0 && t < maxDist && (best < 0.0 || t < best)) {
         best = t;
       }

@@ -27,6 +27,29 @@ const WALK_EXIT_SPEED = 0.12;
 const RUNNING2_TIME_SCALE = 1.08;
 const FADE_SEC = 0.12;
 const WALK_SPEED = window.EnginePlayer?.SPEED_WALK ?? (10 / 3.6);
+const SHADOW_CAPSULE_SEGMENTS = [
+  ['mixamorigHips', 'mixamorigSpine', 0.072],
+  ['mixamorigSpine', 'mixamorigSpine1', 0.070],
+  ['mixamorigSpine1', 'mixamorigSpine2', 0.068],
+  ['mixamorigSpine2', 'mixamorigNeck', 0.062],
+  ['mixamorigNeck', 'mixamorigHead', 0.084],
+  ['mixamorigLeftShoulder', 'mixamorigRightShoulder', 0.054],
+  ['mixamorigLeftUpLeg', 'mixamorigRightUpLeg', 0.058],
+  ['mixamorigHips', 'mixamorigLeftUpLeg', 0.048],
+  ['mixamorigHips', 'mixamorigRightUpLeg', 0.048],
+  ['mixamorigLeftShoulder', 'mixamorigLeftArm', 0.040],
+  ['mixamorigLeftArm', 'mixamorigLeftForeArm', 0.034],
+  ['mixamorigLeftForeArm', 'mixamorigLeftHand', 0.028],
+  ['mixamorigRightShoulder', 'mixamorigRightArm', 0.040],
+  ['mixamorigRightArm', 'mixamorigRightForeArm', 0.034],
+  ['mixamorigRightForeArm', 'mixamorigRightHand', 0.028],
+  ['mixamorigLeftUpLeg', 'mixamorigLeftLeg', 0.046],
+  ['mixamorigLeftLeg', 'mixamorigLeftFoot', 0.038],
+  ['mixamorigLeftFoot', 'mixamorigLeftToeBase', 0.030],
+  ['mixamorigRightUpLeg', 'mixamorigRightLeg', 0.046],
+  ['mixamorigRightLeg', 'mixamorigRightFoot', 0.038],
+  ['mixamorigRightFoot', 'mixamorigRightToeBase', 0.030],
+];
 
 const _v = new THREE.Vector3();
 const _n = new THREE.Vector3();
@@ -35,6 +58,8 @@ const _sn = new THREE.Vector3();
 const _tb = new THREE.Vector3();
 const _tn = new THREE.Vector3();
 const _m = new THREE.Matrix4();
+const _boneA = new THREE.Vector3();
+const _boneB = new THREE.Vector3();
 
 function alignModelFeetToGround(modelRoot, skinnedMesh) {
   modelRoot.updateMatrixWorld(true);
@@ -171,6 +196,10 @@ function transformPointMat4(m, x, y, z) {
     y: m[1] * x + m[5] * y + m[9] * z + m[13],
     z: m[2] * x + m[6] * y + m[10] * z + m[14],
   };
+}
+
+function clamp01(v) {
+  return Math.max(0, Math.min(1, v));
 }
 
 function heightAlongAxis(x, y, z, axis) {
@@ -371,6 +400,10 @@ async function createCharacterSystem() {
   const indices = geom.index
     ? new Uint32Array(geom.index.array)
     : Uint32Array.from({ length: vertexCount }, (_, i) => i);
+  const skeletonBones = skinnedMesh.skeleton.bones || [];
+  const bonesByName = new Map(skeletonBones.map((bone) => [bone.name, bone]));
+  const shadowCapsuleData = new Float32Array(SHADOW_CAPSULE_SEGMENTS.length * 8);
+  let shadowCapsuleCount = 0;
 
   console.info('Character mesh', {
     verts: vertexCount,
@@ -445,6 +478,7 @@ async function createCharacterSystem() {
   let airTime = 0;
   let prevMoveSpeed = 0;
   let shadowSphere = null;
+  let shadowCapsules = null;
   let shadowPlanePoint = { x: 0, y: 0, z: 0 };
   let lightingAnchor = { x: 0, y: 0, z: 0 };
 
@@ -598,6 +632,39 @@ async function createCharacterSystem() {
         },
         radius: Math.max(hitR * 0.5, physicsProfile.height * 0.105),
       };
+      shadowCapsuleCount = 0;
+      const capsuleRadiusScale = physicsProfile.height;
+      for (const [boneAName, boneBName, radiusScale] of SHADOW_CAPSULE_SEGMENTS) {
+        const boneA = bonesByName.get(boneAName);
+        const boneB = bonesByName.get(boneBName);
+        if (!boneA || !boneB) continue;
+        boneA.getWorldPosition(_boneA);
+        boneB.getWorldPosition(_boneB);
+        const a = transformPointMat4(modelMatrix, _boneA.x, _boneA.y, _boneA.z);
+        const b = transformPointMat4(modelMatrix, _boneB.x, _boneB.y, _boneB.z);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dz = b.z - a.z;
+        const segLen = Math.hypot(dx, dy, dz);
+        if (segLen < 1e-4) continue;
+        const radius = Math.max(physicsProfile.collisionRadius * 0.12, capsuleRadiusScale * radiusScale);
+        const base = shadowCapsuleCount * 8;
+        shadowCapsuleData[base + 0] = a.x;
+        shadowCapsuleData[base + 1] = a.y;
+        shadowCapsuleData[base + 2] = a.z;
+        shadowCapsuleData[base + 3] = radius;
+        shadowCapsuleData[base + 4] = b.x;
+        shadowCapsuleData[base + 5] = b.y;
+        shadowCapsuleData[base + 6] = b.z;
+        shadowCapsuleData[base + 7] = clamp01(segLen / Math.max(physicsProfile.height, 1e-4));
+        shadowCapsuleCount += 1;
+      }
+      shadowCapsules = shadowCapsuleCount > 0
+        ? {
+            data: shadowCapsuleData,
+            count: shadowCapsuleCount,
+          }
+        : null;
       shadowPlanePoint = transformPointMat4(
         modelMatrix,
         frameFootAnchor.x,
@@ -613,6 +680,9 @@ async function createCharacterSystem() {
     },
     getShadowSphere() {
       return shadowSphere;
+    },
+    getShadowCapsules() {
+      return shadowCapsules;
     },
     getLightingAnchor() {
       return lightingAnchor;

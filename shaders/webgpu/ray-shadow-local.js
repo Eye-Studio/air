@@ -276,10 +276,6 @@ fn headlampShadow(pos: vec3f, normal: vec3f) -> f32 {
   var visibility = headlampSphereVisibilityAnalytic(pos, ro, lightDir, distToLight, lightAngularRadius);
   visibility = visibility * headlampBoxVisibilityAnalytic(pos, ro, lightDir, distToLight, lightAngularRadius);
   if (characterShadowBlocked(ro, lightDir, distToLight - 0.02)) { return 0.0; }
-  if (useCharacterShadowFallback()) {
-    let tChar = intersectSphere(ro, lightDir, u.characterShadow.xyz, u.characterShadow.w);
-    if (tChar > 0.015 && tChar < distToLight - 0.02) { return 0.0; }
-  }
   let tP = intersectGravityBody(ro, lightDir);
   if (tP > 0.015 && tP < distToLight - 0.02) { return 0.0; }
   return clamp(visibility, 0.0, 1.0);
