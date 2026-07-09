@@ -148,7 +148,7 @@ fn indirectSunVisibility(pos: vec3f, normal: vec3f, sunDir: vec3f) -> f32 {
   if (characterShadowBlocked(ro, sunDir, 1.0e20)) {
     return 0.0;
   }
-  if (u.characterShadow.w > 0.0) {
+  if (useCharacterShadowFallback()) {
     let toChar = u.characterShadow.xyz - ro;
     let dist = length(toChar);
     let radius = u.characterShadow.w;

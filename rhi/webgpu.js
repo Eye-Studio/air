@@ -280,10 +280,10 @@
         if (characterPass) return characterPass.uploadMesh(mesh);
         return Promise.resolve();
       },
-      drawCharacter(drawState, viewport, lighting) {
+      drawCharacter(drawState, viewport, lighting, shadow = null) {
         if (!frame || !characterPass || frame.characterInRayScene) return;
         if (!drawState || !lighting) return;
-        frame.characterDraw = { state: drawState, viewport, lighting };
+        frame.characterDraw = { state: drawState, viewport, lighting, shadow };
       },
       endFrame() {
         postUniformData[0] = targets.state.targetWidth;
@@ -345,6 +345,7 @@
             frame.characterDraw.state,
             frame.characterDraw.viewport,
             frame.characterDraw.lighting,
+            frame.characterDraw.shadow,
           );
         }
 

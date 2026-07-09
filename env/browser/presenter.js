@@ -42,7 +42,12 @@
     }
 
     if (characterDraw && rhi.drawCharacter && !packet.render.characterInRayScene) {
-      rhi.drawCharacter(characterDraw.state, characterDraw.viewport, characterDraw.lighting);
+      rhi.drawCharacter(
+        characterDraw.state,
+        characterDraw.viewport,
+        characterDraw.lighting,
+        characterDraw.shadow || null,
+      );
     }
 
     rhi.endFrame();

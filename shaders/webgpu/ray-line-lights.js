@@ -115,7 +115,7 @@ fn characterBlocksLineLight(pos: vec3f, normal: vec3f, lightPos: vec3f) -> f32 {
   let dir = toLight / distToLight;
   let ro = shadowRayOrigin(pos, normal, dir);
   if (characterShadowBlocked(ro, dir, distToLight - 0.02)) { return 0.0; }
-  if (u.characterShadow.w <= 0.0) { return 1.0; }
+  if (!useCharacterShadowFallback()) { return 1.0; }
   let tChar = intersectSphere(ro, dir, u.characterShadow.xyz, u.characterShadow.w);
   if (tChar > 0.015 && tChar < distToLight - 0.02) { return 0.0; }
   return 1.0;

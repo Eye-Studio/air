@@ -11,20 +11,49 @@ fn charTriUv(tri: i32, slot: i32) -> vec2f {
   return vec2f(characterTris[b + 0], characterTris[b + 1]);
 }
 
+fn useCharacterShadowFallback() -> bool {
+  return characterTriCount() <= 0 && u.characterShadow.w > 0.0;
+}
+
+fn characterShadowUpDir() -> vec3f {
+  if (uUseLabMaterials() > 0.5 || uGravityBodyRadius() <= 0.5) {
+    return vec3f(0.0, 1.0, 0.0);
+  }
+  let centerWorld = u.characterShadow.xyz + uRenderOrigin();
+  let up = centerWorld - uBodyCenter();
+  let upLen = length(up);
+  if (upLen <= 1.0e-5) {
+    return vec3f(0.0, 1.0, 0.0);
+  }
+  return up / upLen;
+}
+
 fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
   let count = characterTriCount();
-  if (count <= 0) {
+  if (count > 0) {
+    var best = -1.0;
+    for (var i = 0; i < count; i = i + 1) {
+      let triHit = intersectTriangle(ro, rd, charTriPos(i, 0), charTriPos(i, 1), charTriPos(i, 2));
+      let t = triHit.x;
+      if (t > 0.0 && t < maxDist && (best < 0.0 || t < best)) {
+        best = t;
+      }
+    }
+    return best;
+  }
+  if (!useCharacterShadowFallback()) {
     return -1.0;
   }
-  var best = -1.0;
-  for (var i = 0; i < count; i = i + 1) {
-    let triHit = intersectTriangle(ro, rd, charTriPos(i, 0), charTriPos(i, 1), charTriPos(i, 2));
-    let t = triHit.x;
-    if (t > 0.0 && t < maxDist && (best < 0.0 || t < best)) {
-      best = t;
-    }
+  let radius = u.characterShadow.w;
+  let up = characterShadowUpDir();
+  let halfSegment = radius * 3.0;
+  let a = u.characterShadow.xyz - up * halfSegment;
+  let b = u.characterShadow.xyz + up * halfSegment;
+  let t = intersectCapsule(ro, rd, a, b, radius);
+  if (t > 0.0 && t < maxDist) {
+    return t;
   }
-  return best;
+  return -1.0;
 }
 
 fn characterShadowBlocked(ro: vec3f, rd: vec3f, maxDist: f32) -> bool {

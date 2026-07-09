@@ -25,7 +25,7 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
     if (characterShadowBlocked(ro, lightDir, 1.0e20)) {
       return 0.0;
     }
-    if (u.characterShadow.w > 0.0) {
+    if (useCharacterShadowFallback()) {
       let tChar = intersectSphere(ro, lightDir, u.characterShadow.xyz, u.characterShadow.w);
       if (tChar > 0.0) { return 0.0; }
     }
@@ -68,7 +68,7 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
       if (!blocked && characterShadowBlocked(sampleRo, dir, 1.0e20)) {
         blocked = true;
       }
-      if (!blocked && u.characterShadow.w > 0.0) {
+      if (!blocked && useCharacterShadowFallback()) {
         let tChar = intersectSphere(sampleRo, dir, u.characterShadow.xyz, u.characterShadow.w);
         if (tChar > 0.0) { blocked = true; }
       }
@@ -116,7 +116,7 @@ fn directionalShadow(pos: vec3f, normal: vec3f, lightDir: vec3f, receiverIsGravi
   if (characterShadowBlocked(ro, lightDir, 1.0e20)) {
     return 0.0;
   }
-  if (u.characterShadow.w > 0.0) {
+  if (useCharacterShadowFallback()) {
     let toChar = u.characterShadow.xyz - ro;
     let dist = length(toChar);
     let radius = u.characterShadow.w;

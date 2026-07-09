@@ -1697,26 +1697,8 @@ function render(timeMs) {
       hitboxRadius: player.radius,
     }));
 
-    if (proRender && enableShadows && window.EngineCharacterRayLod?.build) {
-      characterTris = characterLayer.buildRayMesh({
-        screenPx: 0,
-        renderOrigin,
-        up: playerUp,
-        right: renderBasis.right,
-        forward: renderBasis.forward,
-        centerWorld: player.pos,
-      });
-    }
-
-    if (enableShadows && !characterTris?.triCount) {
-      const shadow = characterLayer.getShadowSphere?.();
-      if (shadow?.radius > 0) {
-        characterShadow = {
-          center: { x: shadow.center.x, y: shadow.center.y, z: shadow.center.z },
-          radius: shadow.radius,
-        };
-      }
-    }
+    characterTris = null;
+    characterShadow = null;
   }
 
   const centers = new Float32Array(MAX_SPHERES * 3);
@@ -1839,8 +1821,14 @@ function render(timeMs) {
     const charW = renderWidth;
     const charH = renderHeight;
     let lighting;
+    let shadow = null;
     if (isLab) {
       const lightingAnchor = characterLayer.getLightingAnchor();
+      const shadowPlanePoint = characterLayer.getShadowPlanePoint?.() || {
+        x: player.pos.x - renderOrigin.x,
+        y: player.pos.y - renderOrigin.y,
+        z: player.pos.z - renderOrigin.z,
+      };
       const labSunWorld = { x: 0, y: -1, z: 0 };
       const labSunLen = Math.hypot(labSunWorld.x, labSunWorld.y, labSunWorld.z) || 1;
       const labSunCam = {
@@ -1890,8 +1878,41 @@ function render(timeMs) {
         exposure: 1.12,
         localLights: localLights.slice(0, 3),
       };
+      const keyLight = lighting.localLights[0] || null;
+      let shadowDir = keyLight
+        ? normalize3({
+            x: lightingAnchor.x - keyLight.pos.x,
+            y: lightingAnchor.y - keyLight.pos.y,
+            z: lightingAnchor.z - keyLight.pos.z,
+          })
+        : { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
+      const downDir = { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
+      const upDot = dot3(shadowDir, playerUp);
+      const lateralX = shadowDir.x - playerUp.x * upDot;
+      const lateralY = shadowDir.y - playerUp.y * upDot;
+      const lateralZ = shadowDir.z - playerUp.z * upDot;
+      const lateralLen = Math.hypot(lateralX, lateralY, lateralZ);
+      const lateralDir = lateralLen > 1e-5
+        ? { x: lateralX / lateralLen, y: lateralY / lateralLen, z: lateralZ / lateralLen }
+        : { x: 0, y: 0, z: 0 };
+      shadowDir = normalize3({
+        x: downDir.x * 0.82 + lateralDir.x * 0.58,
+        y: downDir.y * 0.82 + lateralDir.y * 0.58,
+        z: downDir.z * 0.82 + lateralDir.z * 0.58,
+      });
+      shadow = {
+        planePoint: shadowPlanePoint,
+        planeNormal: { x: playerUp.x, y: playerUp.y, z: playerUp.z },
+        dir: shadowDir,
+        opacity: 0.46,
+      };
     } else {
       const lightingAnchor = characterLayer.getLightingAnchor();
+      const shadowPlanePoint = characterLayer.getShadowPlanePoint?.() || {
+        x: player.pos.x - renderOrigin.x,
+        y: player.pos.y - renderOrigin.y,
+        z: player.pos.z - renderOrigin.z,
+      };
       const sunShadow = sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
       const sunUp = dot3(sunDir, playerUp);
       const ambientSky = 0.24 + Math.max(0, sunUp) * 0.32;
@@ -1915,6 +1936,21 @@ function render(timeMs) {
         exposure: Math.max(0.35, currentExposure),
         localLights: [],
       };
+      const downDir = { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
+      const sunProjDot = dot3(downDir, { x: -sunDir.x, y: -sunDir.y, z: -sunDir.z });
+      const shadowDir = sunProjDot > 0.8
+        ? normalize3({ x: -sunDir.x, y: -sunDir.y, z: -sunDir.z })
+        : normalize3({
+            x: downDir.x * 0.94 - sunDir.x * 0.20,
+            y: downDir.y * 0.94 - sunDir.y * 0.20,
+            z: downDir.z * 0.94 - sunDir.z * 0.20,
+          });
+      shadow = {
+        planePoint: shadowPlanePoint,
+        planeNormal: { x: playerUp.x, y: playerUp.y, z: playerUp.z },
+        dir: shadowDir,
+        opacity: enableSun ? 0.28 : 0.0,
+      };
     }
     characterDraw = {
       state: characterLayer.buildDrawState({
@@ -1925,6 +1961,7 @@ function render(timeMs) {
       }),
       viewport: { x: 0, y: 0, width: charW, height: charH },
       lighting,
+      shadow,
     };
   }
 

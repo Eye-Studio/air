@@ -11,6 +11,9 @@ struct Uniforms {
   localLightColor1: vec4f,
   localLightPos2: vec4f,
   localLightColor2: vec4f,
+  shadowPlanePoint: vec4f,
+  shadowPlaneNormal: vec4f,
+  shadowDirOpacity: vec4f,
 };
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @group(0) @binding(1) var texSampler: sampler;
@@ -147,6 +150,68 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   return vec4f(color, 1.0);
 }`;
 
+  const SHADOW_WGSL = `
+struct Uniforms {
+  viewProj: mat4x4f,
+  model: mat4x4f,
+  sunDir: vec4f,
+  lighting: vec4f,
+  localLightPos0: vec4f,
+  localLightColor0: vec4f,
+  localLightPos1: vec4f,
+  localLightColor1: vec4f,
+  localLightPos2: vec4f,
+  localLightColor2: vec4f,
+  shadowPlanePoint: vec4f,
+  shadowPlaneNormal: vec4f,
+  shadowDirOpacity: vec4f,
+};
+@group(0) @binding(0) var<uniform> u: Uniforms;
+@group(0) @binding(7) var sceneSampler: sampler;
+@group(0) @binding(8) var focusMap: texture_2d<f32>;
+
+struct VSIn {
+  @location(0) position: vec3f,
+};
+struct VSOut {
+  @builtin(position) position: vec4f,
+  @location(0) sceneUv: vec2f,
+  @location(1) cameraDepth: f32,
+};
+
+@vertex
+fn vsMain(input: VSIn) -> VSOut {
+  var result: VSOut;
+  let wp = u.model * vec4f(input.position, 1.0);
+  let planeN = normalize(u.shadowPlaneNormal.xyz);
+  var shadowDir = normalize(u.shadowDirOpacity.xyz);
+  if (dot(planeN, shadowDir) > 0.0) {
+    shadowDir = -shadowDir;
+  }
+  let denom = dot(planeN, shadowDir);
+  if (abs(denom) < 1.0e-4) {
+    result.position = vec4f(2.0, 2.0, 2.0, 1.0);
+    result.sceneUv = vec2f(2.0, 2.0);
+    result.cameraDepth = -1.0;
+    return result;
+  }
+  let t = clamp(dot(planeN, u.shadowPlanePoint.xyz - wp.xyz) / denom, 0.0, 6.0);
+  let projected = wp.xyz + shadowDir * t + planeN * 0.008;
+  var clip = u.viewProj * vec4f(projected, 1.0);
+  clip.y = clip.y - clip.w * u.lighting.w;
+  result.position = clip;
+  result.sceneUv = vec2f(clip.x / max(clip.w, 1e-4), clip.y / max(clip.w, 1e-4)) * 0.5 + 0.5;
+  result.sceneUv.y = 1.0 - result.sceneUv.y;
+  result.cameraDepth = clip.w;
+  return result;
+}
+
+@fragment
+fn fsMain(input: VSOut) -> @location(0) vec4f {
+  let alpha = clamp(u.shadowDirOpacity.w, 0.0, 1.0);
+  return vec4f(vec3f(0.0), alpha);
+}`;
+
   async function loadGPUTexture(device, url, srgb = false, flipY = false) {
     const img = await new Promise((resolve, reject) => {
       const image = new Image();
@@ -170,7 +235,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   }
 
   async function createWebGPUPass(device, format) {
-    const uniformSize = 256;
+    const uniformSize = 320;
     const uniformBuffer = device.createBuffer({
       size: uniformSize,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -205,6 +270,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
 
     let pipeline = null;
+    let shadowPipeline = null;
     let bindGroup = null;
     let vertexBuffer = null;
     let indexBuffer = null;
@@ -224,37 +290,71 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     let externalNormalView = null;
     let externalMetallicView = null;
     let externalRoughnessView = null;
-
     async function ensurePipeline() {
-      if (pipeline) return;
-      const module = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
-      const compilationInfo = await module.getCompilationInfo();
-      for (const message of compilationInfo.messages) {
-        if (message.type === 'error') {
-          console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
+      if (!pipeline) {
+        const module = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
+        const compilationInfo = await module.getCompilationInfo();
+        for (const message of compilationInfo.messages) {
+          if (message.type === 'error') {
+            console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
+          }
         }
+        pipeline = await device.createRenderPipelineAsync({
+          layout: pipelineLayout,
+          vertex: {
+            module,
+            entryPoint: 'vsMain',
+            buffers: [{
+              arrayStride: 32,
+              attributes: [
+                { shaderLocation: 0, offset: 0, format: 'float32x3' },
+                { shaderLocation: 1, offset: 12, format: 'float32x3' },
+                { shaderLocation: 2, offset: 24, format: 'float32x2' },
+              ],
+            }],
+          },
+          fragment: {
+            module,
+            entryPoint: 'fsMain',
+            targets: [{ format }],
+          },
+          primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
+        });
       }
-      pipeline = await device.createRenderPipelineAsync({
-        layout: pipelineLayout,
-        vertex: {
-          module,
-          entryPoint: 'vsMain',
-          buffers: [{
-            arrayStride: 32,
-            attributes: [
-              { shaderLocation: 0, offset: 0, format: 'float32x3' },
-              { shaderLocation: 1, offset: 12, format: 'float32x3' },
-              { shaderLocation: 2, offset: 24, format: 'float32x2' },
-            ],
-          }],
-        },
-        fragment: {
-          module,
-          entryPoint: 'fsMain',
-          targets: [{ format }],
-        },
-        primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
-      });
+      if (!shadowPipeline) {
+        const shadowModule = device.createShaderModule({ code: SHADOW_WGSL, label: 'character-shadow-pass' });
+        const shadowInfo = await shadowModule.getCompilationInfo();
+        for (const message of shadowInfo.messages) {
+          if (message.type === 'error') {
+            console.error(`CharacterShadow WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
+          }
+        }
+        shadowPipeline = await device.createRenderPipelineAsync({
+          layout: pipelineLayout,
+          vertex: {
+            module: shadowModule,
+            entryPoint: 'vsMain',
+            buffers: [{
+              arrayStride: 32,
+              attributes: [
+                { shaderLocation: 0, offset: 0, format: 'float32x3' },
+              ],
+            }],
+          },
+          fragment: {
+            module: shadowModule,
+            entryPoint: 'fsMain',
+            targets: [{
+              format,
+              blend: {
+                color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+              },
+            }],
+          },
+          primitive: { topology: 'triangle-list', cullMode: 'none', frontFace: 'ccw' },
+        });
+      }
     }
 
     function rebuildBindGroup() {
@@ -366,7 +466,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         focusTextureView = view;
         rebuildBindGroup();
       },
-      draw(encoder, textureView, drawState, viewport, lighting) {
+      draw(encoder, textureView, drawState, viewport, lighting, shadow) {
         if (!ready || !indexCount || !pipeline || !lighting || !bindGroup) return;
         uniformData.set(drawState.viewProjMatrix, 0);
         uniformData.set(drawState.modelMatrix, 16);
@@ -406,6 +506,18 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         uniformData[61] = l2?.color?.g ?? 0;
         uniformData[62] = l2?.color?.b ?? 0;
         uniformData[63] = 0;
+        uniformData[64] = shadow?.planePoint?.x ?? 0;
+        uniformData[65] = shadow?.planePoint?.y ?? 0;
+        uniformData[66] = shadow?.planePoint?.z ?? 0;
+        uniformData[67] = 0;
+        uniformData[68] = shadow?.planeNormal?.x ?? 0;
+        uniformData[69] = shadow?.planeNormal?.y ?? 1;
+        uniformData[70] = shadow?.planeNormal?.z ?? 0;
+        uniformData[71] = 0;
+        uniformData[72] = shadow?.dir?.x ?? 0;
+        uniformData[73] = shadow?.dir?.y ?? -1;
+        uniformData[74] = shadow?.dir?.z ?? 0;
+        uniformData[75] = shadow?.opacity ?? 0;
         device.queue.writeBuffer(uniformBuffer, 0, uniformData);
         device.queue.writeBuffer(
           vertexBuffer,
@@ -418,6 +530,24 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
             drawState.gpuVertexCount || vertexCount,
           ),
         );
+
+        if (shadowPipeline && (shadow?.opacity ?? 0) > 0.001) {
+          const shadowPass = encoder.beginRenderPass({
+            colorAttachments: [{
+              view: textureView,
+              loadOp: 'load',
+              storeOp: 'store',
+            }],
+          });
+          shadowPass.setPipeline(shadowPipeline);
+          shadowPass.setBindGroup(0, bindGroup);
+          shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
+          shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
+          shadowPass.setVertexBuffer(0, vertexBuffer);
+          shadowPass.setIndexBuffer(indexBuffer, indexFormat);
+          shadowPass.drawIndexed(indexCount);
+          shadowPass.end();
+        }
 
         const pass = encoder.beginRenderPass({
           colorAttachments: [{

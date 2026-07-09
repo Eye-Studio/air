@@ -20,7 +20,7 @@ const ANIM_FILES = {
 
 const TARGET_HEIGHT = window.EnginePlayer?.HEIGHT ?? 1.78;
 const HITBOX_RADIUS = window.EnginePlayer?.COLLISION_RADIUS ?? 0.36;
-const CHARACTER_BUILD = '2026-07-09s';
+const CHARACTER_BUILD = '2026-07-09t';
 const FOOT_GROUND_SINK = 0.02;
 const WALK_ENTER_SPEED = 0.45;
 const WALK_EXIT_SPEED = 0.12;
@@ -445,6 +445,7 @@ async function createCharacterSystem() {
   let airTime = 0;
   let prevMoveSpeed = 0;
   let shadowSphere = null;
+  let shadowPlanePoint = { x: 0, y: 0, z: 0 };
   let lightingAnchor = { x: 0, y: 0, z: 0 };
 
   const modelMatrix = new Float32Array(16);
@@ -588,15 +589,21 @@ async function createCharacterSystem() {
 
       const origin = transformPointMat4(modelMatrix, 0, 0, 0);
       const hitR = state.hitboxRadius ?? HITBOX_RADIUS;
-      const shadowLift = Math.max(physicsProfile.height * 0.14, hitR * 0.55);
+      const shadowLift = Math.max(physicsProfile.height * 0.46, hitR * 0.95);
       shadowSphere = {
         center: {
           x: origin.x + up.x * shadowLift,
           y: origin.y + up.y * shadowLift,
           z: origin.z + up.z * shadowLift,
         },
-        radius: Math.max(hitR * 0.82, physicsProfile.height * 0.17),
+        radius: Math.max(hitR * 0.5, physicsProfile.height * 0.105),
       };
+      shadowPlanePoint = transformPointMat4(
+        modelMatrix,
+        frameFootAnchor.x,
+        frameFootAnchor.y,
+        frameFootAnchor.z,
+      );
 
       lightingAnchor = {
         x: state.playerPos.x - state.renderOrigin.x + up.x * (physicsProfile.height * 0.55),
@@ -609,6 +616,9 @@ async function createCharacterSystem() {
     },
     getLightingAnchor() {
       return lightingAnchor;
+    },
+    getShadowPlanePoint() {
+      return shadowPlanePoint;
     },
     buildDrawState(view) {
       mat4ViewFromBasis(viewMatrix, view.renderBasis.right, view.renderBasis.up, view.renderBasis.forward);
