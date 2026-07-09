@@ -85,7 +85,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   let ndl = max(dot(n, sunDir), 0.0);
   let sunCol = vec3f(1.0, 0.98, 0.94) * ndl * u.sunDir.w * u.lighting.x;
   let skyAmb = vec3f(0.74, 0.78, 0.84) * u.lighting.y;
-  let diffuse = max(albedo * (sunCol * 0.85 + skyAmb * 1.15), albedo * 0.35 + vec3f(0.06));
+  let diffuse = albedo * (sunCol * 0.85 + skyAmb * 1.15) + albedo * 0.015;
 
   let suitRoughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
 

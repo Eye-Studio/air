@@ -272,31 +272,45 @@ fn shadeTransmissionScene(ro: vec3f, rd: vec3f, hit: Hit, pathDist: f32) -> vec3
 }
 
 fn glassTransmissionColor(ro: vec3f, rd: vec3f, firstWall: Hit) -> vec4f {
-  let shellStep = 1.0;
+  let shellStep = 0.08;
+  let eta = 1.0 / 1.12;
   let R0 = clamp(firstWall.reflectivity, 0.0, 1.0);
   var transAcc = 1.0 - glassFresnel(rd, firstWall.normal, R0);
+  var glassDir = refract(rd, firstWall.normal, eta);
+  if (dot(glassDir, glassDir) < 1e-8) {
+    glassDir = rd;
+  } else {
+    glassDir = normalize(glassDir);
+  }
   var arcT = firstWall.t + shellStep;
 
-  var exitRo = ro + rd * arcT;
-  let wall2 = traceSceneEx(exitRo, rd, 0.0);
+  var exitRo = ro + rd * firstWall.t + glassDir * shellStep;
+  let wall2 = traceSceneEx(exitRo, glassDir, 0.0);
+  var exitDir = glassDir;
   if (wall2.isRing > 0.5 && wall2.t > 0.05) {
-    transAcc = transAcc * (1.0 - glassFresnel(rd, wall2.normal, R0));
+    transAcc = transAcc * (1.0 - glassFresnel(glassDir, wall2.normal, R0));
     arcT = arcT + wall2.t + shellStep;
-    exitRo = ro + rd * arcT;
+    exitRo = exitRo + glassDir * (wall2.t + shellStep);
+    exitDir = refract(glassDir, -wall2.normal, 1.12);
+    if (dot(exitDir, exitDir) < 1e-8) {
+      exitDir = glassDir;
+    } else {
+      exitDir = normalize(exitDir);
+    }
   }
 
-  let behind = resolveSceneHit(exitRo, rd, 1.0);
+  let behind = resolveSceneHit(exitRo, exitDir, 1.0);
   var pathBehind = select(0.0, behind.t, behind.t > 0.0);
   var behindDist: f32;
   if (behind.t < 0.0) {
-    let tEarth = intersectGravityBodyDirect(exitRo, rd);
+    let tEarth = intersectGravityBodyDirect(exitRo, exitDir);
     pathBehind = max(tEarth, 0.0);
     behindDist = select(arcT, arcT + tEarth, tEarth > 0.0);
   } else {
     behindDist = arcT + behind.t;
   }
 
-  let sceneCol = shadeTransmissionScene(exitRo, rd, behind, pathBehind);
+  let sceneCol = shadeTransmissionScene(exitRo, exitDir, behind, pathBehind);
   return vec4f(sceneCol * transAcc, behindDist);
 }
 

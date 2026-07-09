@@ -151,9 +151,9 @@ fn orbitalRingTubeRadius() -> f32 {
 }
 
 const ORBITAL_TUBE_MAX_RANGE: f32 = 50000000.0;
-const ORBITAL_HOOP_SPACING: f32 = 1000.0;
+const ORBITAL_HOOP_SPACING: f32 = 100.0;
 const ORBITAL_HOOP_MAX_DIST: f32 = 1000000.0;
-const ORBITAL_HOOP_WIDTH: f32 = 2.0;
+const ORBITAL_HOOP_WIDTH: f32 = 3.0;
 
 struct OrbitalTubeFrame {
   cross: vec2f,
@@ -299,10 +299,10 @@ fn sampleHoopRingRay(rd: vec3f, camPos: vec3f, phi: f32) -> f32 {
     let align = dot(rd, dir);
     let angErr = acos(clamp(align, -1.0, 1.0));
     let angHit = atan(ra / max(dist, 1.0));
-    if (angErr > angHit * 2.4) {
+    if (angErr > angHit * 4.0) {
       continue;
     }
-    let gate = exp(-(angErr * angErr) / (angHit * angHit * 0.07 + 1e-8));
+    let gate = exp(-(angErr * angErr) / (angHit * angHit * 0.22 + 1e-8));
     let fade = 1.0 - smoothstep(ORBITAL_HOOP_MAX_DIST * 0.96, ORBITAL_HOOP_MAX_DIST, dist);
     let boost = select(1.0, hoopImpostorBoost(dist), dist > HOOP_GLOW_EXPAND_START);
     best = max(best, gate * fade * boost);
@@ -318,10 +318,10 @@ fn hoopRayContribution(rd: vec3f, camPos: vec3f, hoopPt: vec3f, arc: f32, dist: 
   let align = dot(rd, dir);
   let angErr = acos(clamp(align, -1.0, 1.0));
   let angHit = atan(orbitalRingTubeRadius() / max(dist, 1.0));
-  if (angErr > angHit * 1.8) {
+  if (angErr > angHit * 3.0) {
     return 0.0;
   }
-  let gate = exp(-(angErr * angErr) / (angHit * angHit * 0.1 + 1e-8));
+  let gate = exp(-(angErr * angErr) / (angHit * angHit * 0.16 + 1e-8));
   let fade = 1.0 - smoothstep(ORBITAL_HOOP_MAX_DIST * 0.96, ORBITAL_HOOP_MAX_DIST, dist);
   let boost = select(1.0, hoopImpostorBoost(dist), dist > HOOP_GLOW_EXPAND_START);
   return gate * fade * boost;

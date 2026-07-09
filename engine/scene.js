@@ -139,7 +139,9 @@
     });
     const spheres = [];
     const sceneObjects = [];
-    addHouseObject(sceneObjects, tools);
+    if (spawnMode !== 'ring') {
+      addHouseObject(sceneObjects, tools);
+    }
 
     for (let i = 0; i < maxSpheres; i++) {
       const radius = 0.4 + Math.random() * 0.8;

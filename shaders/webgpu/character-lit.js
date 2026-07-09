@@ -220,13 +220,13 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
       let vis = lineLightSampleVisibility(worldPos, n, closest);
       direct = direct + vec3f(pow(ndh, specPower) * vis * visorMask * 0.35);
     }
-    color = max(ambient + direct, albedo * 0.35);
+    color = max(ambient + direct, albedo * 0.08);
   } else {
     let sunDir = normalize(u.sunDir.xyz);
     let ndl = max(dot(n, sunDir), 0.0);
     let sunCol = vec3f(1.0, 0.98, 0.94) * ndl * u.sunDir.w;
     let skyAmb = vec3f(0.74, 0.78, 0.84) * u.lighting.x;
-    color = max(albedo * (sunCol * 0.85 + skyAmb * 1.15), albedo * 0.35 + vec3f(0.06));
+    color = albedo * (sunCol * 0.85 + skyAmb * 1.15) + albedo * 0.015;
     let R = reflect(-viewDir, n);
     let reflClip = u.viewProj * vec4f(worldPos + R * 0.12, 1.0);
     var sceneUV = reflClip.xy / max(reflClip.w, 1e-4) * 0.5 + 0.5;

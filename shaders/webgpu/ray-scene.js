@@ -148,9 +148,9 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     if (tRing > 0.0 && (hit.t < 0.0 || tRing < hit.t)) {
       hit.t = tRing;
       hit.normal = orbitalTubeNormalAt(ro + rd * tRing, rd);
-      hit.color = vec3f(0.92, 0.96, 1.0);
-      hit.reflectivity = 0.5;
-      hit.roughness = 0.03;
+      hit.color = vec3f(0.96, 0.985, 1.0);
+      hit.reflectivity = 0.08;
+      hit.roughness = 0.008;
       hit.emission = 0.0;
       hit.isGravityBody = 0.0;
       hit.isCharacter = 0.0;

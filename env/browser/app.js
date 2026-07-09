@@ -817,7 +817,7 @@ window.EngineBodyPhysics.snapAllSpheresToBody({
   bodyRadius: gravityBody.radius,
   getBodyUp,
   getPlayerFeetOffset: () => playerCtrl.getFeetOffset(),
-  skip: sceneMode === 'lab-room',
+  skip: sceneMode === 'lab-room' || sceneMode === 'orbit',
 });
 
 const physicsEngine = window.EnginePhysics.createPhysicsEngine({
@@ -881,8 +881,13 @@ function tangentComponent(v, up) {
   return window.EngineCollisions.tangentComponent(v, up, dot3);
 }
 
-function sampleCharacterSunShadow(worldPos, normal, sunDir, renderOrigin) {
+function sampleCharacterSunShadow(localPos, normal, sunDir, renderOrigin) {
   if (!enableSun || sunIntensity <= 0.001) return 0;
+  const worldPos = {
+    x: localPos.x + renderOrigin.x,
+    y: localPos.y + renderOrigin.y,
+    z: localPos.z + renderOrigin.z,
+  };
   const ro = {
     x: worldPos.x + normal.x * 0.04 + sunDir.x * 0.002,
     y: worldPos.y + normal.y * 0.04 + sunDir.y * 0.002,
@@ -1022,6 +1027,96 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
   pushCameraOutOfBlockers(resolved, cameraRadius);
   keepAboveBodySurface(resolved, cameraRadius);
   return resolved;
+}
+
+function appendOrbitalRenderHoops({
+  boxCenters,
+  boxAxes,
+  boxHalves,
+  boxColors,
+  boxMaterials,
+  boxOutIndex,
+  ring,
+  focusPos,
+  renderOrigin,
+}) {
+  if (!ring || boxOutIndex >= MAX_BOXES) return boxOutIndex;
+  const spacing = 100.0;
+  const segments = 10;
+  const hoopRadius = ring.tubeRadius * 0.9;
+  const halfSeg = Math.PI * hoopRadius / segments * 0.9;
+  const thetaRef = Math.atan2(focusPos.z - ring.center.z, focusPos.x - ring.center.x);
+  const playerArc = thetaRef * ring.majorRadius;
+  const centerIndex = Math.round(playerArc / spacing);
+  const hoopIndices = [centerIndex - 1, centerIndex, centerIndex + 1];
+  const emission = 0.028;
+
+  for (const hoopIndex of hoopIndices) {
+    const phi = (hoopIndex * spacing) / ring.majorRadius;
+    const cosPhi = Math.cos(phi);
+    const sinPhi = Math.sin(phi);
+    const hoopRadial = { x: cosPhi, y: 0, z: sinPhi };
+    const torusTangent = { x: -sinPhi, y: 0, z: cosPhi };
+    const centerline = {
+      x: ring.center.x + hoopRadial.x * ring.majorRadius,
+      y: ring.center.y,
+      z: ring.center.z + hoopRadial.z * ring.majorRadius,
+    };
+
+    for (let i = 0; i < segments && boxOutIndex < MAX_BOXES; i++) {
+      const alpha = (i / segments) * Math.PI * 2;
+      const cosA = Math.cos(alpha);
+      const sinA = Math.sin(alpha);
+      const outward = {
+        x: hoopRadial.x * -cosA,
+        y: sinA,
+        z: hoopRadial.z * -cosA,
+      };
+      const outLen = Math.max(1e-6, Math.hypot(outward.x, outward.y, outward.z));
+      outward.x /= outLen;
+      outward.y /= outLen;
+      outward.z /= outLen;
+      const segTangent = {
+        x: hoopRadial.x * sinA,
+        y: cosA,
+        z: hoopRadial.z * sinA,
+      };
+      const segLen = Math.max(1e-6, Math.hypot(segTangent.x, segTangent.y, segTangent.z));
+      segTangent.x /= segLen;
+      segTangent.y /= segLen;
+      segTangent.z /= segLen;
+      const center = {
+        x: centerline.x + outward.x * hoopRadius,
+        y: centerline.y + outward.y * hoopRadius,
+        z: centerline.z + outward.z * hoopRadius,
+      };
+
+      boxCenters[boxOutIndex * 3 + 0] = center.x - renderOrigin.x;
+      boxCenters[boxOutIndex * 3 + 1] = center.y - renderOrigin.y;
+      boxCenters[boxOutIndex * 3 + 2] = center.z - renderOrigin.z;
+      boxAxes[boxOutIndex * 9 + 0] = segTangent.x;
+      boxAxes[boxOutIndex * 9 + 1] = segTangent.y;
+      boxAxes[boxOutIndex * 9 + 2] = segTangent.z;
+      boxAxes[boxOutIndex * 9 + 3] = torusTangent.x;
+      boxAxes[boxOutIndex * 9 + 4] = torusTangent.y;
+      boxAxes[boxOutIndex * 9 + 5] = torusTangent.z;
+      boxAxes[boxOutIndex * 9 + 6] = outward.x;
+      boxAxes[boxOutIndex * 9 + 7] = outward.y;
+      boxAxes[boxOutIndex * 9 + 8] = outward.z;
+      boxHalves[boxOutIndex * 3 + 0] = halfSeg;
+      boxHalves[boxOutIndex * 3 + 1] = 0.12;
+      boxHalves[boxOutIndex * 3 + 2] = 0.12;
+      boxColors[boxOutIndex * 3 + 0] = 0.80;
+      boxColors[boxOutIndex * 3 + 1] = 0.88;
+      boxColors[boxOutIndex * 3 + 2] = 0.96;
+      boxMaterials[boxOutIndex * 3 + 0] = -emission;
+      boxMaterials[boxOutIndex * 3 + 1] = 0.16;
+      boxMaterials[boxOutIndex * 3 + 2] = 0.0;
+      boxOutIndex++;
+    }
+  }
+
+  return boxOutIndex;
 }
 
 let playerAccelBlockedUntil = 0;
@@ -1876,6 +1971,19 @@ function render(timeMs) {
     boxMaterials[boxOutIndex * 3 + 2] = obj.materialType || 0;
     boxOutIndex++;
   }
+  if (sceneMode === 'orbit' && orbitalRing) {
+    boxOutIndex = appendOrbitalRenderHoops({
+      boxCenters,
+      boxAxes,
+      boxHalves,
+      boxColors,
+      boxMaterials,
+      boxOutIndex,
+      ring: orbitalRing,
+      focusPos: player.pos,
+      renderOrigin,
+    });
+  }
   let lineLightOutIndex = 0;
   for (const obj of sceneObjects) {
     if (obj.type !== 'lineLight' || lineLightOutIndex >= MAX_LINE_LIGHTS) continue;
@@ -2006,14 +2114,22 @@ function render(timeMs) {
       }).filter((entry) => entry.opacity > 0.012);
     } else {
       const lightingAnchor = characterLayer.getLightingAnchor();
+      const lightingAnchorWorld = {
+        x: lightingAnchor.x + renderOrigin.x,
+        y: lightingAnchor.y + renderOrigin.y,
+        z: lightingAnchor.z + renderOrigin.z,
+      };
       const shadowPlanePoint = characterLayer.getShadowPlanePoint?.() || {
         x: player.pos.x - renderOrigin.x,
         y: player.pos.y - renderOrigin.y,
         z: player.pos.z - renderOrigin.z,
       };
       const sunShadow = sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
+      const sunVisibleAtCharacter = enableSun
+        ? sunVisibilityFromCameraJS(lightingAnchorWorld, sunDir) * sunVisibilityFromSceneJS(lightingAnchorWorld, sunDir)
+        : 0;
       const sunUp = dot3(sunDir, playerUp);
-      const ambientSky = 0.24 + Math.max(0, sunUp) * 0.32;
+      const ambientSky = 0.05 + Math.max(0, sunUp) * 0.18;
       const charSunDir = {
         x: dot3(sunDir, renderBasis.right),
         y: dot3(sunDir, renderBasis.up),
@@ -2025,13 +2141,17 @@ function render(timeMs) {
         y: charSunDir.y / charSunLen,
         z: charSunDir.z / charSunLen,
       };
-      const sunLit = enableSun ? sunIntensity * sunShadow : 0;
+      const orbitAmbient = 0.02 + sunVisibleAtCharacter * 0.08;
+      const earthAmbient = 0.06 + ambientSky * 0.22;
+      const sunLit = enableSun ? sunIntensity * sunVisibleAtCharacter * sunShadow : 0;
       lighting = {
         sunDir: charSunDirNorm,
         sunIntensity: sunLit,
         sunShadow,
-        ambient: Math.max(0.42, 0.22 + ambientSky * 0.28),
-        exposure: Math.max(0.35, currentExposure),
+        ambient: sceneMode === 'orbit' ? orbitAmbient : earthAmbient,
+        exposure: sceneMode === 'orbit'
+          ? Math.max(0.16, currentExposure * (0.38 + sunVisibleAtCharacter * 0.42))
+          : Math.max(0.28, currentExposure),
         localLights: [],
       };
       const downDir = { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
