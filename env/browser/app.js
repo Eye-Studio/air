@@ -3,8 +3,13 @@
  * Wires input/settings/RHI presentation to Game + Physics + Render + Audio engines.
  */
 (function () {
-const selectedScene = sessionStorage.getItem('glActiveScene');
-const VALID_SCENES = new Set(['planet', 'lab-room']);
+const rawSelectedScene = sessionStorage.getItem('glActiveScene');
+const selectedScene = rawSelectedScene === 'planet' ? 'earth' : rawSelectedScene;
+const VALID_SCENES = new Set(['earth', 'orbit', 'lab-room']);
+
+if (rawSelectedScene === 'planet') {
+  sessionStorage.setItem('glActiveScene', selectedScene);
+}
 
 if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
   window.__glBrowserAppBoot = function sceneMenuBoot() {};
@@ -172,6 +177,7 @@ cameraModeToggle.addEventListener('click', () => {
     freeCamVel.x = 0;
     freeCamVel.y = 0;
     freeCamVel.z = 0;
+    yawVel = 0;
     pitchVel = 0;
     rollVel = 0;
   } else {
@@ -179,6 +185,9 @@ cameraModeToggle.addEventListener('click', () => {
     freeCamVel.x = 0;
     freeCamVel.y = 0;
     freeCamVel.z = 0;
+    yawVel = 0;
+    pitchVel = 0;
+    rollVel = 0;
   }
   lastRayCamState = null;
   updateCameraModeToggle();
@@ -750,6 +759,8 @@ const {
       playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
     })
   : window.EngineScene.createDefaultScene({
+      sceneMode: ACTIVE_SCENE,
+      spawnMode: ACTIVE_SCENE === 'orbit' ? 'ring' : 'surface',
       maxSpheres: MAX_SPHERES,
       playerIndex: PLAYER_INDEX,
       bodyCenter: gravityBody.center,
@@ -763,7 +774,6 @@ const {
 const orbitalRing = sceneMode === 'lab-room' ? null : (sceneOrbitalRing || window.EngineRing.createOrbitalRing(gravityBody));
 if (orbitalRing) {
   orbitalRing.rotation = 0;
-  window.EngineRing.placeSphereInside(playerSphere, orbitalRing);
 }
 
 const playerCtrl = window.EnginePlayer.createPlayerController({
@@ -1340,18 +1350,29 @@ function render(timeMs) {
     let freePitchInput = 0;
     if (keys['ArrowUp']) freePitchInput -= 1;
     if (keys['ArrowDown']) freePitchInput += 1;
+    const freeRollModifier = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+    let freeYawInput = 0;
     let freeRollInput = 0;
-    if (keys['ArrowLeft']) freeRollInput += 1;
-    if (keys['ArrowRight']) freeRollInput -= 1;
+    if (freeRollModifier) {
+      if (keys['ArrowLeft']) freeRollInput -= 1;
+      if (keys['ArrowRight']) freeRollInput += 1;
+    } else {
+      if (keys['ArrowLeft']) freeYawInput += 1;
+      if (keys['ArrowRight']) freeYawInput -= 1;
+    }
     const freeRotAccel = 320.0;
     const freeRotDamp = 5.0;
+    yawVel += freeYawInput * freeRotAccel * dt;
     pitchVel += freePitchInput * freeRotAccel * dt;
     rollVel += freeRollInput * freeRotAccel * dt;
+    if (freeYawInput === 0) yawVel *= Math.max(0, 1 - freeRotDamp * dt);
     if (freePitchInput === 0) pitchVel *= Math.max(0, 1 - freeRotDamp * dt);
     if (freeRollInput === 0) rollVel *= Math.max(0, 1 - freeRotDamp * dt);
+    yawVel = Math.max(-180, Math.min(180, yawVel));
     pitchVel = Math.max(-130, Math.min(130, pitchVel));
     rollVel = Math.max(-180, Math.min(180, rollVel));
-    rotateFreeCamera(0, -pitchVel * dt * Math.PI / 180, rollVel * dt * Math.PI / 180);
+    rotateFreeCamera(yawVel * dt * Math.PI / 180, -pitchVel * dt * Math.PI / 180, rollVel * dt * Math.PI / 180);
+    if (Math.abs(yawVel) < 0.001) yawVel = 0;
     if (Math.abs(pitchVel) < 0.001) pitchVel = 0;
     if (Math.abs(rollVel) < 0.001) rollVel = 0;
     const freeAngles = syncFreeCameraAngles();
@@ -1509,8 +1530,8 @@ function render(timeMs) {
   const maxRotSpeed = 140.0;
 
   let yawInput = 0;
-  if (cameraMode === 'ball' && keys['ArrowLeft'])  yawInput -= 1;
-  if (cameraMode === 'ball' && keys['ArrowRight']) yawInput += 1;
+  if (cameraMode === 'ball' && keys['ArrowLeft'])  yawInput += 1;
+  if (cameraMode === 'ball' && keys['ArrowRight']) yawInput -= 1;
 
   let pitchInput = 0;
   if (cameraMode === 'ball' && keys['ArrowUp'])    pitchInput += 1;
@@ -2422,7 +2443,6 @@ async function boot() {
       if (characterLayer) {
         if (characterLayer.getPhysicsProfile) {
           playerCtrl.applyPhysicsProfile();
-          if (orbitalRing) window.EngineRing.placeSphereInside(playerSphere, orbitalRing);
           characterAnimUI?.syncVisibility?.();
           characterLayer.setPreviewAnimation?.(characterAnimSelect.value || null);
           console.info('Character physics synced', {

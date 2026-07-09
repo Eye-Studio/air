@@ -13,9 +13,13 @@
       <h1 class="sceneMenu__heading">Выбор сцены</h1>
       <p class="sceneMenu__sub">Куда отправиться?</p>
       <div class="sceneMenu__grid">
-        <button type="button" class="sceneMenu__card" data-scene-id="planet">
-          <span class="sceneMenu__title">Планета</span>
-          <span class="sceneMenu__desc">Орбитальная сцена с поверхностью, солнцем и атмосферой</span>
+        <button type="button" class="sceneMenu__card" data-scene-id="earth">
+          <span class="sceneMenu__title">Земля</span>
+          <span class="sceneMenu__desc">Поверхность у домика и шариков под небом Земли</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="orbit">
+          <span class="sceneMenu__title">Орбита</span>
+          <span class="sceneMenu__desc">Старт внутри стеклянного тора на высоте 200 км</span>
         </button>
         <button type="button" class="sceneMenu__card" data-scene-id="lab-room">
           <span class="sceneMenu__title">Лабораторный зал</span>
@@ -584,14 +588,14 @@
   <script src="env/browser/web-host.js" defer></script>
   <script src="engine/world.js" defer></script>
   <script src="engine/bodies.js" defer></script>
-  <script src="engine/ring.js" defer></script>
+  <script src="engine/ring.js?v=20260709w" defer></script>
   <script src="engine/body-physics.js?v=20260709r" defer></script>
-  <script src="engine/scene.js" defer></script>
+  <script src="engine/scene.js?v=20260709w" defer></script>
   <script src="engine/scene-lab-room.js" defer></script>
   <script src="engine/collisions.js" defer></script>
   <script src="engine/visibility.js" defer></script>
   <script src="engine/camera.js" defer></script>
-  <script src="engine/player.js?v=20260709q" defer></script>
+  <script src="engine/player.js?v=20260709u" defer></script>
   <script src="engine/physics/jolt-body.js" defer></script>
   <script src="engine/physics/engine.js" defer></script>
   <script src="engine/game/frame-packet.js" defer></script>
@@ -603,7 +607,7 @@
   <script src="shaders/webgpu/post.js" defer></script>
   <script src="shaders/webgpu/blit.js" defer></script>
   <script src="shaders/webgpu/ray-header.js?v=20260709o" defer></script>
-  <script src="shaders/webgpu/ray-intersections.js" defer></script>
+  <script src="shaders/webgpu/ray-intersections.js?v=20260709u" defer></script>
   <script src="shaders/webgpu/ray-stars.js" defer></script>
   <script src="shaders/webgpu/ray-atmosphere.js" defer></script>
   <script src="shaders/webgpu/ray-clouds.js" defer></script>
@@ -664,6 +668,6 @@
   <script src="env/browser/presenter.js?v=20260709a" defer></script>
   <script src="env/browser/scene-menu.js" defer></script>
   <script src="engine/character/ray-lod.js?v=20260709ab" defer></script>
-  <script src="env/browser/app.js?v=20260709ao" defer></script>
+  <script src="env/browser/app.js?v=20260709x" defer></script>
 </body>
 </html>

@@ -1,9 +1,7 @@
 (function () {
-  /** Orbital tube: default major = Earth × 1.04; thick tubes auto-lift so inner wall clears the planet. */
-  const MAJOR_SCALE = 1.04;
-  const TUBE_CLEARANCE = 1.05;
-  /** Tube Ø 1000 km — thick enough to see from orbit. */
-  const TUBE_RADIUS = 500000;
+  /** Glass torus centered 200 km above the surface, 50 m thick overall. */
+  const ORBITAL_RING_ALTITUDE = 200000;
+  const TUBE_RADIUS = 25;
   const LOCAL_PROP_RENDER_DIST = 280;
 
   function unwrapAngleDelta(prev, next) {
@@ -57,11 +55,7 @@
   }
 
   function createOrbitalRing(body) {
-    const tubeRadius = TUBE_RADIUS;
-    const majorRadius = Math.max(
-      body.radius * MAJOR_SCALE,
-      body.radius + tubeRadius * TUBE_CLEARANCE
-    );
+    const majorRadius = body.radius + ORBITAL_RING_ALTITUDE;
     return {
       center: { x: body.center.x, y: body.center.y, z: body.center.z },
       /** World Y — equatorial ring in the XZ plane through the body center. */
@@ -73,7 +67,7 @@
       /** Static structure: mass is recorded but not integrated (won't fall). */
       mass: body.mass * 1e-8,
       static: true,
-      altitude: majorRadius - body.radius,
+      altitude: ORBITAL_RING_ALTITUDE,
     };
   }
 
@@ -119,46 +113,83 @@
   }
 
   /**
-   * Keep a sphere inside the hollow tube. Returns contact info for grounding.
-   * Floor is the planet-facing wall (gravity pulls there).
+   * Collide a sphere against a solid glass torus.
+   * The sphere stays outside the tube volume and can stand on the upper side.
    */
   function collideSphereWithRing(body, ring, planetUp, dot3) {
+    if ((ring.collisionMode || 'solid') === 'interior') {
+      const cl = centerlinePoint(ring, body.pos);
+      const ox = body.pos.x - cl.x;
+      const oy = body.pos.y - cl.y;
+      const oz = body.pos.z - cl.z;
+      const dist = Math.hypot(ox, oy, oz);
+      const maxDist = Math.max(ring.tubeRadius - body.radius, 0.05);
+      if (dist <= maxDist || dist < 1e-8) {
+        const gap = maxDist - dist;
+        const grounded = gap < 0.12 && dist > 1e-6 && dot3(
+          { x: -ox / dist, y: -oy / dist, z: -oz / dist },
+          planetUp
+        ) > 0.35;
+        return { hit: false, grounded };
+      }
+
+      const inv = 1 / dist;
+      const nx = ox * inv;
+      const ny = oy * inv;
+      const nz = oz * inv;
+      body.pos.x = cl.x + nx * maxDist;
+      body.pos.y = cl.y + ny * maxDist;
+      body.pos.z = cl.z + nz * maxDist;
+
+      const pushX = -nx;
+      const pushY = -ny;
+      const pushZ = -nz;
+      const vn = body.vel.x * pushX + body.vel.y * pushY + body.vel.z * pushZ;
+      if (vn < 0) {
+        body.vel.x -= pushX * vn;
+        body.vel.y -= pushY * vn;
+        body.vel.z -= pushZ * vn;
+      }
+
+      const grounded = dot3({ x: pushX, y: pushY, z: pushZ }, planetUp) > 0.35;
+      return { hit: true, grounded, normal: { x: pushX, y: pushY, z: pushZ } };
+    }
+
     const cl = centerlinePoint(ring, body.pos);
     const ox = body.pos.x - cl.x;
     const oy = body.pos.y - cl.y;
     const oz = body.pos.z - cl.z;
     const dist = Math.hypot(ox, oy, oz);
-    const maxDist = Math.max(ring.tubeRadius - body.radius, 0.05);
-    if (dist <= maxDist || dist < 1e-8) {
-      const gap = maxDist - dist;
-      const grounded = gap < 0.12 && dist > 1e-6 && dot3(
-        { x: -ox / dist, y: -oy / dist, z: -oz / dist },
-        planetUp
-      ) > 0.35;
-      return { hit: false, grounded };
+    const minDist = ring.tubeRadius + body.radius;
+    if (dist >= minDist) {
+      return { hit: false, grounded: false };
     }
 
-    const inv = 1 / dist;
-    const nx = ox * inv;
-    const ny = oy * inv;
-    const nz = oz * inv;
-    body.pos.x = cl.x + nx * maxDist;
-    body.pos.y = cl.y + ny * maxDist;
-    body.pos.z = cl.z + nz * maxDist;
+    let nx = ox;
+    let ny = oy;
+    let nz = oz;
+    if (dist < 1e-8) {
+      nx = body.pos.x - ring.center.x;
+      ny = body.pos.y - ring.center.y;
+      nz = body.pos.z - ring.center.z;
+    }
+    const inv = 1 / Math.max(1e-8, Math.hypot(nx, ny, nz));
+    nx *= inv;
+    ny *= inv;
+    nz *= inv;
+    body.pos.x = cl.x + nx * minDist;
+    body.pos.y = cl.y + ny * minDist;
+    body.pos.z = cl.z + nz * minDist;
 
-    // Push normal points into the cavity (toward centerline).
-    const pushX = -nx;
-    const pushY = -ny;
-    const pushZ = -nz;
-    const vn = body.vel.x * pushX + body.vel.y * pushY + body.vel.z * pushZ;
+    const vn = body.vel.x * nx + body.vel.y * ny + body.vel.z * nz;
     if (vn < 0) {
-      body.vel.x -= pushX * vn;
-      body.vel.y -= pushY * vn;
-      body.vel.z -= pushZ * vn;
+      body.vel.x -= nx * vn;
+      body.vel.y -= ny * vn;
+      body.vel.z -= nz * vn;
     }
 
-    const grounded = dot3({ x: pushX, y: pushY, z: pushZ }, planetUp) > 0.35;
-    return { hit: true, grounded, normal: { x: pushX, y: pushY, z: pushZ } };
+    const grounded = dot3({ x: nx, y: ny, z: nz }, planetUp) > 0.35;
+    return { hit: true, grounded, normal: { x: nx, y: ny, z: nz } };
   }
 
   function isNearRing(pos, ring, margin = 200) {
@@ -168,7 +199,7 @@
   }
 
   window.EngineRing = {
-    MAJOR_SCALE,
+    ORBITAL_RING_ALTITUDE,
     TUBE_RADIUS,
     LOCAL_PROP_RENDER_DIST,
     createOrbitalRing,

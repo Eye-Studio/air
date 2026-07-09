@@ -118,6 +118,8 @@
   }
 
   function createDefaultScene({
+    sceneMode = 'earth',
+    spawnMode = 'surface',
     maxSpheres,
     playerIndex,
     bodyCenter,
@@ -168,6 +170,9 @@
       mass: 5.9722e24,
     });
     if (orbitalRing) {
+      orbitalRing.collisionMode = spawnMode === 'ring' ? 'interior' : 'solid';
+    }
+    if (spawnMode === 'ring' && orbitalRing) {
       window.EngineRing.placeSphereInside(playerSphere, orbitalRing);
     } else {
       playerSphere.pos = tools.localSurfacePoint(PLAYER_SPAWN_EAST, playerGroundOffset, PLAYER_SPAWN_NORTH);
@@ -176,7 +181,7 @@
     playerSphere.reflectivity = 0.1;
     playerSphere.roughness = 0;
 
-    return { spheres, sceneObjects, playerSphere, orbitalRing, ...tools };
+    return { spheres, sceneObjects, playerSphere, orbitalRing, sceneMode, ...tools };
   }
 
   window.EngineScene = {

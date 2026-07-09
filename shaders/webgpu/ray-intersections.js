@@ -143,11 +143,11 @@ fn intersectPlane(ro: vec3f, rd: vec3f, n: vec3f, d: f32) -> f32 {
 }
 
 fn orbitalRingMajorRadius() -> f32 {
-  return max(uGravityBodyRadius() * 1.04, uGravityBodyRadius() + orbitalRingTubeRadius() * 1.05);
+  return uGravityBodyRadius() + 200000.0;
 }
 
 fn orbitalRingTubeRadius() -> f32 {
-  return 500000.0;
+  return 25.0;
 }
 
 const ORBITAL_TUBE_MAX_RANGE: f32 = 50000000.0;
@@ -341,38 +341,11 @@ fn sampleCurvedHoopImpostor(rd: vec3f, camPos: vec3f, camTheta: f32) -> f32 {
 }
 
 fn orbitalTubeHoopGlow(hitWorld: vec3f, camPos: vec3f, nor: vec3f) -> vec3f {
-  let hitDist = length(hitWorld - camPos);
-  let hoop = hoopRibMask3D(hitWorld, hitDist);
-  if (hoop < 0.02) {
-    return vec3f(0.0);
-  }
-  let lod = 1.0 - smoothstep(ORBITAL_HOOP_MAX_DIST * 0.98, ORBITAL_HOOP_MAX_DIST, hitDist);
-  let boost = select(1.0, hoopImpostorBoost(hitDist), hitDist > HOOP_GLOW_EXPAND_START);
-  return vec3f(0.55, 0.90, 1.0) * hoop * lod * boost * 1.6;
+  return vec3f(0.0);
 }
 
 fn orbitalRingSkyGlow(rd: vec3f, camPos: vec3f) -> vec3f {
-  let ro = camPos - uBodyCenter();
-  let R = orbitalRingMajorRadius();
-  let camTheta = orbitalHoopWorldArc(camPos) / R;
-
-  if (insideOrbitalTube(ro)) {
-    let glow = sampleCurvedHoopImpostor(rd, camPos, camTheta);
-    if (glow < 0.02) {
-      return vec3f(0.0);
-    }
-    return vec3f(0.55, 0.90, 1.0) * glow * 1.2;
-  }
-
-  var glow = 0.0;
-  for (var i = 0; i < 48; i = i + 1) {
-    let phi = (f32(i) + 0.5) / 48.0 * 6.2831853;
-    glow = glow + sampleHoopRingRay(rd, camPos, phi);
-  }
-  if (glow < 0.02) {
-    return vec3f(0.0);
-  }
-  return vec3f(0.55, 0.90, 1.0) * min(glow, 3.0) * 1.0;
+  return vec3f(0.0);
 }
 
 fn orbitalTubeFrameAtRef(posWorld: vec3f, thetaRef: f32) -> OrbitalTubeFrame {

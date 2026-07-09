@@ -72,10 +72,7 @@
       body.restitution = 0;
       body.friction = 0.85;
       body.mass = body.radius * body.radius * body.radius * 2.0;
-      const ring = gravityBody.flatGravity ? null : window.EngineRing?.createOrbitalRing?.(gravityBody);
-      if (ring) {
-        window.EngineRing.placeSphereInside(body, ring);
-      } else if (gravityBody.flatGravity) {
+      if (gravityBody.flatGravity) {
         body.pos.y = Math.max(body.radius, body.pos.y);
         body.vel.x = 0;
         body.vel.y = 0;
