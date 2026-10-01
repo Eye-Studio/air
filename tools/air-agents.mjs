@@ -77,9 +77,11 @@ async function git(cwd, ...args) {
 async function files(cwd) {
   return [...new Set((await git(cwd, 'ls-files', '-co', '--exclude-standard', '-z')).split('\0').filter(Boolean))].sort();
 }
-async function baseline(cwd) {
+export async function baseline(cwd, expectedPaths = []) {
   const result = {};
-  for (const relative of await files(cwd)) {
+  // A copied source-index file may be ignored and not yet tracked here.
+  const paths = [...new Set([...await files(cwd), ...expectedPaths])].sort();
+  for (const relative of paths) {
     const file = path.join(cwd, relative);
     try {
       const stat = await fs.lstat(file);
@@ -108,13 +110,19 @@ async function snapshot(job) {
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.copyFile(source, target);
   }
-  const copied = await baseline(workspace);
+  const copied = await baseline(workspace, Object.keys(before));
   if (changedFiles(before, copied).length || changedFiles(before, await baseline(root)).length) {
     throw new Error('Source changed during snapshot; no worker launched');
   }
   await fs.writeFile(path.join(jobDir(job.id), 'baseline.json'), JSON.stringify(before));
   // Establish the dirty snapshot as the index baseline without making a commit.
   await git(workspace, 'add', '-A');
+  // Preserve source-index files even when the copied ignore rules hide them.
+  // Bound arguments to stay below Windows CreateProcess command-line limits.
+  const sourcePaths = Object.keys(before);
+  for (let i = 0; i < sourcePaths.length; i += 20) {
+    await git(workspace, 'add', '-f', '--', ...sourcePaths.slice(i, i + 20));
+  }
   return { workspace, head };
 }
 function cursorCommand(args) {

@@ -2,7 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import readline from 'node:readline';
-import { validateRequest, changedFiles, cursorPermissions } from '../tools/air-agents.mjs';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { validateRequest, changedFiles, cursorPermissions, baseline } from '../tools/air-agents.mjs';
+
+test('snapshot retains copied ignored source-index files and detects mutations', async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'air-snapshot-'));
+  const git = (...args) => promisify(execFile)('git', ['-C', cwd, ...args]);
+  try {
+    await git('init');
+    await writeFile(path.join(cwd, '.gitignore'), 'copied.bin\n');
+    await writeFile(path.join(cwd, 'copied.bin'), 'source content');
+    const before = await baseline(cwd, ['copied.bin']);
+    assert.ok(before['copied.bin']);
+    assert.equal((await baseline(cwd))['copied.bin'], undefined);
+    await git('add', '-A');
+    await git('add', '-f', '--', 'copied.bin');
+    assert.deepEqual(await baseline(cwd), before);
+    await writeFile(path.join(cwd, 'copied.bin'), 'changed content');
+    assert.deepEqual(changedFiles(before, await baseline(cwd)), ['copied.bin']);
+  } finally {
+    const root = path.resolve(tmpdir()) + path.sep;
+    assert.ok(path.resolve(cwd).startsWith(root));
+    assert.ok(path.basename(cwd).startsWith('air-snapshot-'));
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
 
 test('worker permissions permit tests without broad approval bypass', () => {
   const config = cursorPermissions({ allowedFiles: ['shaders/example.js'] }, {
