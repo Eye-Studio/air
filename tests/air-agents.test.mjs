@@ -2,7 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import readline from 'node:readline';
-import { validateRequest, changedFiles } from '../tools/air-agents.mjs';
+import { validateRequest, changedFiles, cursorPermissions } from '../tools/air-agents.mjs';
+
+test('worker permissions permit tests without broad approval bypass', () => {
+  const config = cursorPermissions({ allowedFiles: ['shaders/example.js'] }, {
+    permissions: { allow: ['Shell(ls)'], deny: ['Shell(cargo)'] },
+  });
+  assert.ok(config.permissions.allow.includes('Shell(node)'));
+  assert.ok(config.permissions.allow.includes('Write(shaders/example.js)'));
+  assert.ok(config.permissions.deny.includes('Shell(cargo)'));
+  assert.ok(config.permissions.deny.includes('Write(.cursor/cli.json)'));
+  assert.ok(!config.permissions.allow.includes('Write(**)'));
+});
 
 const request = { key: 'sample-review', role: 'air_validator', task: 'Review the presentation pipeline.' };
 test('delegation rejects path escape and unbounded requests', () => {
