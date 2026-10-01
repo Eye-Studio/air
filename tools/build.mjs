@@ -29,13 +29,6 @@ const OBFUSCATOR_OPTIONS = {
   unicodeEscapeSequence: false,
 };
 
-const THREE_IMPORTMAP = {
-  imports: {
-    three: 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
-    'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/',
-  },
-};
-
 async function exists(path) {
   try {
     await access(path);
@@ -115,7 +108,6 @@ async function bundleCharacter(entry) {
     minify: true,
     legalComments: 'none',
     logLevel: 'warning',
-    external: ['three', 'three/addons/loaders/FBXLoader.js'],
   });
   return result.outputFiles[0].text;
 }
@@ -138,9 +130,7 @@ function buildHtml(html, { cssHref, appSrc, characterSrc }) {
     out = out.replace('</head>', `  <link rel="stylesheet" href="${cssHref}" />\n</head>`);
   }
 
-  const importMap = `  <script type="importmap">\n${JSON.stringify(THREE_IMPORTMAP, null, 2)}\n  </script>`;
   const scripts = [
-    importMap,
     `  <script src="${appSrc}" defer></script>`,
     `  <script type="module" src="${characterSrc}"></script>`,
   ].join('\n');
@@ -168,6 +158,7 @@ async function main() {
     'Copy assets',
     'Copy pkg',
     'Copy dzin.mp3',
+    'Copy vendor/jolt-physics',
     'Clean pkg extras',
   ];
   let stepIndex = 0;
@@ -229,6 +220,22 @@ async function main() {
     const from = join(root, fromRel);
     const ok = await copyIfExists(from, to);
     report(ok ? `Copy ${fromRel}` : `Skip missing ${fromRel}`);
+  }
+
+  const joltFrom = join(root, 'node_modules', 'jolt-physics', 'dist');
+  const joltTo = join(dist, 'vendor', 'jolt-physics', 'dist');
+  if (await exists(joltFrom)) {
+    await mkdir(joltTo, { recursive: true });
+    for (const name of [
+      'jolt-physics.wasm-compat.js',
+      'jolt-physics.wasm-compat.d.ts',
+    ]) {
+      const src = join(joltFrom, name);
+      if (await exists(src)) await cp(src, join(joltTo, name));
+    }
+    report('Copy vendor/jolt-physics');
+  } else {
+    report('Skip missing jolt-physics');
   }
 
   report('Clean pkg extras');

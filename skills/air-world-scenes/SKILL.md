@@ -47,8 +47,10 @@ clarify the chosen convention before changing it.
 
 ## Gameplay Checks
 
-Use the active physics adapter, not the requested UI label. Baseline Jolt body
-adapter is a stub; fallback may be running. For collision changes test high-speed
+Use the active physics adapter, not the requested UI label. The browser now has
+a real local Jolt WASM body adapter; native Jolt remains a separate gate. Verify
+readiness and actual solver execution rather than assuming selection means success.
+For collision changes test high-speed
 movement, jump apex, large spheres, wall/floor contact, and varying frame delta.
 
 Test left/right controls in both free and third-person modes, with and without

@@ -841,7 +841,7 @@ function updatePhysicsBackendStatus(text = null, active = null) {
   physicsBackendStatus.classList.toggle('active', active);
 }
 updatePhysicsBackendStatus();
-physicsEngine.setBackendMode(sceneMode === 'lab-room' ? 'js' : physicsBackendMode);
+physicsEngine.setBackendMode(physicsBackendMode);
 physicsEngine.bootWasm().then(() => updatePhysicsBackendStatus());
 physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
 

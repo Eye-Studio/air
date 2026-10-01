@@ -1,9 +1,12 @@
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { createServer as createSecureServer } from 'node:https';
+import { createReadStream, existsSync, statSync, readFileSync } from 'node:fs';
+import { extname, join, normalize, resolve, relative, isAbsolute } from 'node:path';
 
 const root = resolve(process.argv[2] || process.cwd());
 const port = Number(process.argv[3] || 4173);
+const host = process.argv[4] || '127.0.0.1';
+const pfx = process.env.AIR_TLS_PFX;
 
 const mimeTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -31,15 +34,35 @@ function send(res, status, body, type = 'text/plain; charset=utf-8') {
 }
 
 function safePath(urlPath) {
-  const decoded = decodeURIComponent((urlPath || '/').split('?')[0]);
+  let decoded;
+  try { decoded = decodeURIComponent((urlPath || '/').split('?')[0]); }
+  catch { return null; }
   const normalized = normalize(decoded).replace(/^([/\\])+/, '');
   const target = resolve(join(root, normalized || 'index.html'));
-  if (!target.startsWith(root)) return null;
+  const rel = relative(root, target);
+  if (rel.startsWith('..') || isAbsolute(rel)) return null;
   return target;
 }
 
-createServer((req, res) => {
-  const filePath = safePath(req.url || '/');
+function resolveVendorJolt(urlPath) {
+  let decoded;
+  try { decoded = decodeURIComponent((urlPath || '').split('?')[0]); }
+  catch { return null; }
+  const prefix = '/vendor/jolt-physics/';
+  if (!decoded.startsWith(prefix)) return null;
+  const rel = decoded.slice(prefix.length);
+  // Only serve the published runtime; never resolve arbitrary traversal paths.
+  if (!['dist/jolt-physics.wasm-compat.js', 'dist/jolt-physics.wasm-compat.d.ts'].includes(rel)) return null;
+  const fromRoot = resolve(join(root, 'vendor', 'jolt-physics', rel));
+  if (existsSync(fromRoot)) return fromRoot;
+  const fromNm = resolve(join(root, 'node_modules', 'jolt-physics', rel));
+  if (existsSync(fromNm)) return fromNm;
+  return null;
+}
+
+const handler = (req, res) => {
+  const vendorJolt = resolveVendorJolt(req.url || '/');
+  const filePath = vendorJolt || safePath(req.url || '/');
   if (!filePath) {
     send(res, 403, 'Forbidden');
     return;
@@ -58,6 +81,10 @@ createServer((req, res) => {
     'Cache-Control': 'no-store',
   });
   createReadStream(target).pipe(res);
-}).listen(port, '127.0.0.1', () => {
-  console.log(`Static server: http://127.0.0.1:${port}/`);
+};
+const server = pfx
+  ? createSecureServer({ pfx: readFileSync(pfx), passphrase: process.env.AIR_TLS_PASSWORD || '' }, handler)
+  : createServer(handler);
+server.listen(port, host, () => {
+  console.log(`Static server: ${pfx ? 'https' : 'http'}://${host}:${port}/`);
 });

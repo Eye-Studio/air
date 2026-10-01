@@ -2,6 +2,8 @@
   const BodyPhysics = window.EngineBodyPhysics;
 
   const BACKEND_ORDER = ['jolt', 'wasm', 'js'];
+  /** Local vendor path — build/dev copy from node_modules/jolt-physics (no CDN). */
+  const JOLT_MODULE_URL = '/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js';
 
   /** Physics engine facade — Jolt / WASM / JS with auto-fallback. World coords always double in JS. */
   function createPhysicsEngine({
@@ -38,7 +40,7 @@
     }
 
     function canUseJolt() {
-      return !!(jolt.body?.ready && jolt.body.stepBody);
+      return !!(jolt.body?.ready && typeof jolt.body.stepBody === 'function' && !jolt.body.stub);
     }
 
     function canUseWasm() {
@@ -75,6 +77,9 @@
       }
       if (preferredBackend === 'jolt' && jolt.loading) {
         return { text: 'Jolt loading…', active: false, backend: 'jolt-fallback' };
+      }
+      if (preferredBackend === 'jolt' && jolt.error) {
+        return { text: 'Jolt unavailable, fallback', active: false, backend: 'jolt-fallback' };
       }
       if (preferredBackend !== 'js' && wasm.loaded && !canUseWasm()) {
         return { text: 'WASM unavailable, JS fallback', active: false, backend: 'wasm-fallback' };
@@ -114,12 +119,23 @@
       jolt.loading = true;
       jolt.error = null;
       try {
-        const mod = await import('https://cdn.jsdelivr.net/npm/jolt-physics/dist/jolt-physics.wasm-compat.js');
-        jolt.module = mod;
-        jolt.body = window.EngineJoltBody?.createJoltBodyAdapter(mod) ?? { ready: false };
-        jolt.ready = true;
+        const mod = await import(JOLT_MODULE_URL);
+        const factory = mod.default;
+        if (typeof factory !== 'function') {
+          throw new Error('jolt-physics default export is not an async factory');
+        }
+        const Jolt = await factory();
+        jolt.module = Jolt;
+        const adapter = window.EngineJoltBody?.createJoltBodyAdapter(Jolt);
+        jolt.body = adapter ?? { ready: false, stepBody: null, stub: true };
+        jolt.ready = canUseJolt();
+        if (!jolt.ready) {
+          jolt.error = jolt.body?.stub ? 'stub adapter' : 'Jolt adapter not ready';
+        }
       } catch (e) {
         jolt.error = e;
+        jolt.ready = false;
+        jolt.body = { ready: false, stepBody: null, stub: true };
         console.warn('Jolt physics module not loaded:', e);
       } finally {
         jolt.loading = false;
@@ -180,9 +196,14 @@
           ...args,
           locoDelta,
           sphereFloats,
+          sceneRevision: args.sceneRevision,
+          colliderRevision: args.colliderRevision,
+          gravityScale: args.gravityScale,
         });
         if (hit?.contacts) contacts.push(...hit.contacts);
-        playerCtrl.isGrounded = playerCtrl.isOnBodySurface(player);
+        // Solver contacts own sphere/box support; do not apply legacy flat snap
+        // or decorative-sphere push that would invalidate supported box contacts.
+        playerCtrl.isGrounded = !!(hit?.grounded);
       } else if (backend === 'wasm') {
         const wasmHit = BodyPhysics.runWasmBodyStep({
           physicsWasm: { ...wasm, stepBodyLocal: wasm.stepBodyLocal },
@@ -219,8 +240,9 @@
           });
         }
       } else {
+        // The delta calculation above already advanced the speed ramp.
         playerCtrl.applyLocomotion(
-          dt, player, playerUp, dirX, dirY, dirZ, dirLen, playerHasMoveInput, playerIsSprinting, true
+          dt, player, playerUp, dirX, dirY, dirZ, dirLen, playerHasMoveInput, playerIsSprinting, true, false
         );
         const jsResult = BodyPhysics.runJsBodyStep({
           spheres,
@@ -248,14 +270,17 @@
         }
       }
 
+      // Analytic ring boundary stays outside Jolt (documented post-step correction).
       const orbitalRing = args.orbitalRing;
       if (orbitalRing && window.EngineRing) {
         const ringHit = window.EngineRing.collideSphereWithRing(player, orbitalRing, playerUp, dot3);
         if (ringHit.grounded) playerCtrl.isGrounded = true;
       }
 
-      playerCtrl.pushOffDecorativeSpheres();
-      playerCtrl.finalizeGroundContact(playerUp);
+      if (backend !== 'jolt') {
+        playerCtrl.pushOffDecorativeSpheres();
+        playerCtrl.finalizeGroundContact(playerUp);
+      }
 
       return {
         contacts,
@@ -278,11 +303,13 @@
       bootWasm,
       loadJolt,
       stepPlayer,
+      joltModuleUrl: JOLT_MODULE_URL,
     };
   }
 
   window.EnginePhysics = {
     LAYER: 'physics',
     createPhysicsEngine,
+    JOLT_MODULE_URL,
   };
 })();
