@@ -21,7 +21,8 @@ const OBFUSCATOR_OPTIONS = {
   identifierNamesGenerator: 'hexadecimal',
   renameGlobals: false,
   selfDefending: false,
-  stringArray: true,
+  // Property-name decoding in numeric hot loops adds measurable frame CPU cost.
+  stringArray: false,
   stringArrayCallsTransform: false,
   stringArrayEncoding: ['base64'],
   stringArrayThreshold: 0.75,
