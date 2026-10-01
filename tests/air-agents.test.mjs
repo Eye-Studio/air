@@ -7,7 +7,26 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { validateRequest, changedFiles, cursorPermissions, baseline } from '../tools/air-agents.mjs';
+import { validateRequest, changedFiles, cursorPermissions, baseline, pruneSnapshotFiles } from '../tools/air-agents.mjs';
+
+test('snapshot removes HEAD files absent from a nested source index', async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'air-snapshot-'));
+  const git = (...args) => promisify(execFile)('git', ['-C', cwd, ...args]);
+  try {
+    await git('init');
+    await writeFile(path.join(cwd, 'kept.txt'), 'keep');
+    await writeFile(path.join(cwd, 'removed.txt'), 'old HEAD');
+    await git('add', '-A');
+    const before = await baseline(cwd);
+    delete before['removed.txt'];
+    await pruneSnapshotFiles(cwd, before);
+    assert.deepEqual(await baseline(cwd), before);
+  } finally {
+    assert.ok(path.resolve(cwd).startsWith(path.resolve(tmpdir()) + path.sep));
+    assert.ok(path.basename(cwd).startsWith('air-snapshot-'));
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
 
 test('snapshot retains copied ignored source-index files and detects mutations', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'air-snapshot-'));

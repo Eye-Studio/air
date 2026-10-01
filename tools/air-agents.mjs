@@ -95,6 +95,15 @@ export function changedFiles(before, after) {
   return [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
     .filter(file => before[file] !== after[file]);
 }
+export async function pruneSnapshotFiles(workspace, before) {
+  const boundary = path.resolve(workspace) + path.sep;
+  for (const relative of await files(workspace)) {
+    if (relative in before) continue;
+    const target = path.resolve(workspace, relative);
+    if (!target.startsWith(boundary)) throw new Error('Snapshot path escapes worktree');
+    await fs.rm(target, { force: true });
+  }
+}
 async function snapshot(job) {
   const head = (await git(root, 'rev-parse', 'HEAD')).trim();
   const before = await baseline(root);
@@ -110,6 +119,8 @@ async function snapshot(job) {
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.copyFile(source, target);
   }
+  // A nested snapshot index may already record deletions absent from HEAD.
+  await pruneSnapshotFiles(workspace, before);
   const copied = await baseline(workspace, Object.keys(before));
   if (changedFiles(before, copied).length || changedFiles(before, await baseline(root)).length) {
     throw new Error('Source changed during snapshot; no worker launched');
