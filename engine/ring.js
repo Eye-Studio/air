@@ -1,7 +1,7 @@
 (function () {
-  /** Glass torus centered 200 km above the surface, 50 m thick overall. */
+  /** Glass torus centerline 200 km above the surface, 250 m tube diameter. */
   const ORBITAL_RING_ALTITUDE = 200000;
-  const TUBE_RADIUS = 25;
+  const TUBE_RADIUS = 125;
   const LOCAL_PROP_RENDER_DIST = 280;
 
   function unwrapAngleDelta(prev, next) {

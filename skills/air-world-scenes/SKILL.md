@@ -26,8 +26,9 @@ only Planet and LabRoom variants; verify parity rather than assuming it.
 
 ## Orbital Torus Requirement
 
-The requested baseline is a ring around the planet at about 200 km altitude,
-with about 50 m tube diameter and structural ribs every 100 m. Treat these as
+The current requested ring is around the planet at about 200 km altitude,
+with 250 m tube diameter (increased fivefold on 2026-10-01) and structural ribs
+every 100 m. Treat these as
 scene dimensions, not tolerances. Distinguish tube diameter from glass wall
 thickness and centerline altitude from walkable-floor altitude; preserve or
 clarify the chosen convention before changing it.
