@@ -43,6 +43,19 @@ Recheck current sources and evidence when resuming a feature.
 
 ## Maintenance
 
+World/geospatial: `engine/world.js` now has spherical/WGS84 explicit forward/
+inverse, GPS-field conversion and local ENU. `air-geospatial/SKILL.md` and
+`docs/world-geospatial.md` preserve permanent-assets streaming requirements and
+future Sun/Moon frames. CPU tests pass; native runtime, actual streamed relief,
+photo mosaics and orbital ephemerides remain open.
+New-task delegation: `air-agent-workflow/SKILL.md` applies the user's economical
+one-Cursor-worker workflow to new workspace tasks, not only the original goal.
+Offline terrain assets: `tools/download-terrain.mjs` and `docs/offline-terrain.md`;
+5461Terrarium tiles plus NOAA ETOPO global60s/polar/bathymetry source downloaded
+into persistent assets/world/terrain, about769MB. Transfer/resume/PNG integrity
+verified; full191working-tree tests pass. No active relief geometry or detail
+photo streaming/native geospatial runtime acceptance yet.
+
 Route graphics resources to air-render-architecture, transport to
 air-light-transport, optical/temporal reconstruction to air-temporal-camera,
 assets/pose to air-character-rendering, scenes/coordinates to air-world-scenes,

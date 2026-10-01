@@ -3,15 +3,22 @@
 User requirement recorded 2026-10-02. This is the target architecture, not a
 claim that the current repository already enforces every boundary.
 
-## Three Product Layers
+## Four Product Layers
 
 | Layer | Inputs / Responsibilities | Outputs / Exclusions |
 | --- | --- | --- |
 | 3D engine | Render objects, posed meshes, materials, cameras, lights, world/environment data; video settings and effect algorithms | Rendered frame, capabilities, timings and diagnostics. No Jolt bodies, gameplay rules, scene names or DOM controls |
 | Gameplay engine | Object identities, physics shapes/roles, transforms, velocities, simulation settings, input intents and time; Jolt integration, contacts, movement and animation state | Simulation snapshot and events from which render data is built. No GPU resource ownership or host-specific input APIs |
+| World | Celestial bodies, reference frames, geospatial layers, terrain/imagery providers, body-fixed locations, simulation epoch and future ephemerides | World snapshots, local terrain/collider descriptions and environment data via gameplay/render ports. No game rules, device handles or DOM/network implementation |
 | Game | Scene/level definitions, entities, mechanics, player policy, asset references and authored defaults | Configures simulation and builds render descriptions. Assets include cooked models, textures, animations and materials; no second per-platform game implementation |
 
-The game composes the gameplay engine and 3D engine. The gameplay engine does
+The game uses the world and gameplay services and composes their snapshots for
+the 3D engine. World owns domain data and coordinates; it requests generic
+simulation through gameplay ports, rather than embedding Jolt or invoking GPU
+draws. Dependency direction is game -> world -> gameplay -> common services;
+rendering is an independent consumer of descriptions, not a simulation clock.
+Neither gameplay nor rendering imports this game's concrete world or scenes.
+The gameplay engine does
 not need a renderer to step; the renderer does not need a physics solver to draw.
 A render object's identity can refer to a simulation entity, but render data
 must not contain live solver pointers. Static visual-only entities need no Jolt
@@ -63,3 +70,7 @@ Names and directory placement alone do not prove separation.
   images, GPU errors and measured frame costs on actual supported backends.
 - Track migration gaps and unavailable hardware in `docs/platform-parity-goal.md`.
   Do not close parity from exports, compilation or a reduced native scene viewer.
+
+World/geospatial and future celestial-motion contracts are maintained in
+`docs/world-geospatial.md` and `skills/air-geospatial/SKILL.md`. Earth-Sun orbit,
+Moon and body spin are requested future capabilities, not implemented ephemerides.

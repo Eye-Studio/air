@@ -21,6 +21,11 @@ boundaries and keep render descriptions free of live Jolt objects.
 
 ## Coordinates First
 
+For GPS, latitude/longitude, terrain/photo assets and future Earth/Sun/Moon
+frames read `skills/air-geospatial/SKILL.md` and `docs/world-geospatial.md`.
+For substantial delegated tasks follow `docs/agent-workflow.md`; new workspace
+tasks share the same one-Cursor-worker cost policy as goal continuations.
+
 1. Define global planet coordinates, local simulation/render origin, local
    tangent frame, units, and time/spin convention. Keep CPU global positions
    precise and GPU nearby coordinates small.

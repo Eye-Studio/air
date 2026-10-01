@@ -1759,7 +1759,7 @@ function render(timeMs) {
       viewCamPos.z - gravityBody.center.z,
     ) - gravityBody.radius;
   if (terrainProviderLayer.enabled) {
-    googleTerrainProvider.probe(viewCamPos, timeMs);
+    googleTerrainProvider.probe(viewCamPos, timeMs, gravityBody);
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
   if (!terrainProviderLayer.enabled && lastRhiTerrainTileKey && rhi?.updateTerrainTile) {

@@ -15,6 +15,8 @@ before making changes in its area; do not load every skill for every task.
 | Camera optics, DOF, motion blur, temporal history, reconstruction | `skills/air-temporal-camera/SKILL.md` |
 | FBX, UVs, materials, animation, character silhouettes | `skills/air-character-rendering/SKILL.md` |
 | Lab/orbit/Earth, torus, coordinates, collision, controls | `skills/air-world-scenes/SKILL.md` |
+| GPS/geography, imagery/terrain assets, world layer, Sun/Moon frames | `skills/air-geospatial/SKILL.md` |
+| Multi-step tasks, Cursor delegation, integration and cost controls | `skills/air-agent-workflow/SKILL.md` |
 | Jolt WASM/native, contacts, solver lifecycle, orbital shell | `skills/air-physics/SKILL.md` |
 | Volumetric liquids, surface waves, water/glass optics, lake basins | `skills/air-water/SKILL.md` |
 | Graphics regressions, console/GPU errors, performance evidence | `skills/air-render-validation/SKILL.md` |
@@ -63,6 +65,13 @@ An offline dependency failure is an environment limitation, not
 evidence that the code is broken.
 
 ## Agent Coordination
+
+This workflow applies to NEW substantial tasks in this workspace as well as
+goal continuations. Read `skills/air-agent-workflow/SKILL.md`; default to one
+bounded Cursor worker at a time for implementation/review while Codex owns
+architecture, integration and acceptance. Trivial changes need no paid worker.
+Never claim delegation happened when no executor ran. Preserve the user's
+cost-reduction preference without promising measured savings.
 
 For continued goal work, follow `docs/agent-workflow.md`. The user has authorized
 delegation to Codex specialists and Cursor. At the start of a continuation,

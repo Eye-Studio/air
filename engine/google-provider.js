@@ -101,7 +101,7 @@
       };
     }
 
-    async probe(camPos, nowMs) {
+    async probe(camPos, nowMs, body) {
       if (!this.layer.enabled) {
         this.layer.status = 'off';
         return;
@@ -111,7 +111,7 @@
       this.inFlight = true;
       this.lastProbeMs = nowMs;
       try {
-        const { lat, lon } = window.EngineWorld.worldToLatLon(camPos);
+        const { lat, lon } = window.EngineWorld.worldToGeodetic(camPos, body);
         const zoom = Math.max(2, Math.min(15, this.layer.zoom));
         const tile = window.EngineWorld.latLonToTile(lat, lon, zoom);
         this.layer.status = `Nextzen loading z${tile.z} ${tile.x}/${tile.y}...`;

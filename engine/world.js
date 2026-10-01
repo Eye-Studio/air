@@ -137,7 +137,106 @@
     };
   }
 
+  function finiteCoordinate(value, label) {
+    if (!Number.isFinite(value)) throw new RangeError(`${label} must be finite`);
+    return value;
+  }
+
+  function normalizeLongitude(lon) {
+    finiteCoordinate(lon, 'longitude');
+    return ((lon % 360 + 540) % 360) - 180;
+  }
+
+  function validateGeodetic(geo) {
+    finiteCoordinate(geo.lat, 'latitude');
+    if (Math.abs(geo.lat) > 90) throw new RangeError('latitude must be within [-90, 90]');
+    return { lat: geo.lat, lon: normalizeLongitude(geo.lon),
+      height: finiteCoordinate(geo.height, 'height in metres') };
+  }
+
+  function geodeticReference(body) {
+    for (const axis of ['x', 'y', 'z']) finiteCoordinate(body.center[axis], `center.${axis}`);
+    const model = body.geodeticModel || 'sphere';
+    if (model !== 'sphere' && model !== 'wgs84') throw new RangeError('unknown geodetic model');
+    const a = model === 'wgs84' ? 6378137 : finiteCoordinate(body.radius, 'radius');
+    if (a <= 0) throw new RangeError('radius must be positive');
+    const f = model === 'wgs84' ? 1 / 298.257223563 : 0;
+    return { a, b: a * (1 - f), e2: f * (2 - f), center: body.center };
+  }
+
+  // Air body-fixed axes: north +Y, Greenwich +Z, 90 degrees east +X.
+  function latLonToWorld(coordinates, body) {
+    const geo = validateGeodetic(coordinates);
+    const { a, e2, center } = geodeticReference(body);
+    const lat = geo.lat * Math.PI / 180;
+    const lon = geo.lon * Math.PI / 180;
+    const n = a / Math.sqrt(1 - e2 * Math.sin(lat) ** 2);
+    if (geo.height <= -a * (1 - e2)) throw new RangeError('height is outside the surface coordinate domain');
+    const horizontal = (n + geo.height) * Math.cos(lat);
+    return {
+      x: finiteCoordinate(center.x + horizontal * Math.sin(lon), 'world.x'),
+      y: finiteCoordinate(center.y + (n * (1 - e2) + geo.height) * Math.sin(lat), 'world.y'),
+      z: finiteCoordinate(center.z + horizontal * Math.cos(lon), 'world.z'),
+    };
+  }
+
+  function worldToGeodetic(pos, body) {
+    const { a, b, e2, center } = geodeticReference(body);
+    const x = finiteCoordinate(pos.x, 'position.x') - center.x;
+    const y = finiteCoordinate(pos.y, 'position.y') - center.y;
+    const z = finiteCoordinate(pos.z, 'position.z') - center.z;
+    const p = Math.hypot(x, z);
+    if (!Number.isFinite(p) || !Number.isFinite(y)) throw new RangeError('position overflow');
+    if (Math.hypot(p, y) < a * 0.5) throw new RangeError('position is outside the surface coordinate domain');
+    if (p < 1e-9) return { lat: Math.sign(y) * 90, lon: 0, height: Math.abs(y) - b };
+    let lat = Math.atan2(y, p * (1 - e2));
+    for (let i = 0; i < 12; i++) {
+      const n = a / Math.sqrt(1 - e2 * Math.sin(lat) ** 2);
+      const next = Math.atan2(y + e2 * n * Math.sin(lat), p);
+      if (Math.abs(next - lat) < 1e-14) { lat = next; break; }
+      lat = next;
+    }
+    const s = Math.sin(lat);
+    const c = Math.cos(lat);
+    const n = a / Math.sqrt(1 - e2 * s * s);
+    // Normal projection avoids dividing by cos(latitude) near the poles.
+    const height = p * c + y * s - n * (1 - e2 * s * s);
+    return { lat: lat * 180 / Math.PI,
+      lon: normalizeLongitude(Math.atan2(x, z) * 180 / Math.PI), height };
+  }
+
+  function gpsCoordinatesToGeodetic(coords) {
+    const geo = validateGeodetic({ lat: coords.latitude, lon: coords.longitude,
+      height: coords.altitude == null ? 0 : coords.altitude });
+    // Missing GPS altitude is unknown, not sea level. Positioning requires a fallback.
+    if (coords.altitude == null) geo.height = null;
+    return geo;
+  }
+
+  function geographicFrame(coordinates, body) {
+    const geo = validateGeodetic(coordinates);
+    const lat = geo.lat * Math.PI / 180;
+    const lon = geo.lon * Math.PI / 180;
+    return {
+      origin: latLonToWorld(geo, body),
+      east: { x: Math.cos(lon), y: 0, z: -Math.sin(lon) },
+      north: { x: -Math.sin(lat) * Math.sin(lon), y: Math.cos(lat), z: -Math.sin(lat) * Math.cos(lon) },
+      up: { x: Math.cos(lat) * Math.sin(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.cos(lon) },
+    };
+  }
+
+  function worldToENU(pos, frame) {
+    const delta = {};
+    for (const axis of ['x', 'y', 'z']) {
+      delta[axis] = finiteCoordinate(pos[axis], `position.${axis}`) - frame.origin[axis];
+    }
+    return { east: dot3(delta, frame.east), north: dot3(delta, frame.north), up: dot3(delta, frame.up) };
+  }
+
   function latLonToTile(lat, lon, zoom) {
+    validateGeodetic({ lat, lon, height: 0 });
+    if (!Number.isInteger(zoom) || zoom < 0 || zoom > 30) throw new RangeError('zoom must be an integer within [0, 30]');
+    lon = normalizeLongitude(lon);
     const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
     const n = 2 ** zoom;
     const x = Math.floor(((lon + 180) / 360) * n);
@@ -172,6 +271,12 @@
     formatSpeed,
     formatDistance,
     worldToLatLon,
+    normalizeLongitude,
+    latLonToWorld,
+    worldToGeodetic,
+    gpsCoordinatesToGeodetic,
+    geographicFrame,
+    worldToENU,
     latLonToTile,
   };
 })();
