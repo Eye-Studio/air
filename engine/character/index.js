@@ -207,15 +207,16 @@ function heightAlongAxis(x, y, z, axis) {
 }
 
 function snapModelMatrixFeetUpOnly(modelMatrix, positions, vertexCount, targetFootHeight, up) {
+  // Project the transform once rather than allocating a world point per vertex.
+  const hx = modelMatrix[0] * up.x + modelMatrix[1] * up.y + modelMatrix[2] * up.z;
+  const hy = modelMatrix[4] * up.x + modelMatrix[5] * up.y + modelMatrix[6] * up.z;
+  const hz = modelMatrix[8] * up.x + modelMatrix[9] * up.y + modelMatrix[10] * up.z;
+  const ht = modelMatrix[12] * up.x + modelMatrix[13] * up.y + modelMatrix[14] * up.z;
   let minH = Infinity;
   for (let i = 0; i < vertexCount; i++) {
-    const p = transformPointMat4(
-      modelMatrix,
-      positions[i * 3],
-      positions[i * 3 + 1],
-      positions[i * 3 + 2],
-    );
-    minH = Math.min(minH, heightAlongAxis(p.x, p.y, p.z, up));
+    const o = i * 3;
+    const h = hx * positions[o] + hy * positions[o + 1] + hz * positions[o + 2] + ht;
+    minH = Math.min(minH, h);
   }
   if (!Number.isFinite(minH)) return;
   const delta = targetFootHeight - minH;
