@@ -102,3 +102,14 @@ Mesh SHA256: `0d9db5094acaae52702243d3c9ca0179c486e703ddab7255ed99a56784bd0431`.
 These are offline geometry results, not GPU or gameplay acceptance.
 Full working-tree `npm test`: 215 passed, zero failures/skips. Regional pack
 resume and the z14 cook were rerun successfully after review.
+
+`node --test tests/jolt-geographic-terrain.test.mjs` now executes actual Jolt
+WASM against three points on a curved high-altitude synthetic DEM at a 1AU
+translated body, and three points on the actual downloaded Earth-spawn z14 DEM.
+Contact is checked against the selected triangle's normal plane, not merely
+vertical height plus radius. Observed gaps were -0.20 to -0.63 mm, within the
+8 mm test budget; both tests ran without skips in this workspace.
+The real-data case explicitly skips when the permanent ignored assets are
+absent. This proves the component mesh/collider contract, not scene integration,
+native Jolt or browser rendering. Construction temporaries are checked and
+bodies/terrain/world released after the probe.

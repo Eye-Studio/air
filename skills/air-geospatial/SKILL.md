@@ -53,6 +53,10 @@ Use numeric half-pixel Terrarium sampling and height-anchored f64 local patches.
 Keep exact regular X/Z and solve curved Y, not radial projection that drifts
 the grid underneath collision queries. Binary decode bounds and triangle
 queries have tests. Cooked meshes are not yet wired into game or native draws.
+`tests/jolt-geographic-terrain.test.mjs` runs actual WASM contacts on this same
+mesh, including real permanent DEM when available; compare triangle-normal
+distance to sphere radius on slopes, not vertical Y alone. Asset absence is an
+explicit skip, not evidence of real-data acceptance.
 
 Run `node --test tests/geographic-coordinates.test.mjs` for CPU coordinate changes.
 For geometry changes also use `air-world-scenes`, `air-physics` and actual GPU
