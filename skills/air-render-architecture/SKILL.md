@@ -1,0 +1,62 @@
+---
+name: air-render-architecture
+description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
+---
+
+# Air Render Architecture
+
+Use inside the Air repository, identified by `rhi/webgpu.js`,
+`native/Cargo.toml`, and `shaders/webgpu/ray-pass-manifest.js`.
+Paths below are repository-relative. Reinspect current code; the audit is dated.
+
+## Entry Points
+
+- `rhi.js`: browser backend selection, currently WebGPU only.
+- `rhi/webgpu.js`, `rhi/webgpu-frame-targets.js`: command submission and targets.
+- `rhi/webgpu-uniforms.js`, `shaders/webgpu/ray-header.js`: browser/WGSL ABI.
+- `shaders/webgpu/ray-pass-manifest.js`: shared shader composition and pass order.
+- `native/src/gfx/renderer.rs`, `native/src/gfx/pipelines.rs`: native execution.
+- `native/src/gfx/uniforms.rs`, `native/src/constants.rs`: native ABI mirror.
+- `native/tools/assemble-shaders.mjs`, `native/build.rs`: generated shaders.
+- `engine/game/frame-packet.js`: game-to-render boundary.
+
+## Workflow
+
+1. Identify the active frontend and renderer mode. Shader generation does not
+   imply native execution of that pass. Check both the manifest and its caller.
+2. Before changing a resource, list producers, consumers, lifetime, format,
+   units, coordinate space, and maximum range. Propagate ABI changes through
+   JavaScript, WGSL, Rust, bind-group layouts, and target allocation together.
+3. Keep gameplay and DOM settings outside GPU resource ownership. Prefer typed
+   frame data and an explicit capability query over backend-name branching.
+4. Record pipeline inputs/outputs and optional-pass dependencies. Reuse the
+   shared manifest instead of adding another independent pass list.
+5. Validate shader assembly, affected pipelines, and both frontends where
+   affected. Report unavailable platforms rather than assuming parity.
+
+## Fragile Contracts
+
+- Raw meter distances cannot be stored in half floats at orbital scale.
+  Choose a documented depth encoding or suitable float32 resource and update
+  every reconstruction consumer. Float32 world coordinates alone also do not
+  preserve centimeter detail at planet radius.
+- Multiple `queue.writeBuffer` calls to one uniform allocation before a single
+  command-buffer submission do not snapshot uniforms per draw. Use separate
+  allocations, aligned dynamic offsets, or an indexed per-draw data buffer.
+- Define projection Y, UV origin, handedness, depth range, and camera-relative
+  origin explicitly. Do not solve native orientation with blind shader-text
+  replacements.
+- Account for bytes per pixel and peak resource lifetimes before adding targets.
+  Allocate optional resources only when needed; verify resize/disposal behavior.
+
+## Native Direction
+
+Preserve WGSL/wgpu portability where practical. Vulkan and Metal are graphics
+backends; MetalFX is an optional native reconstruction integration. A Metal
+backend does not provide MetalFX automatically. Inspect the repository's pinned
+wgpu version and official API documentation before designing interop.
+
+Require a shared color/depth/motion/jitter/exposure/history-reset contract
+before adding a temporal upscaler. Keep a working portable path when native
+features are unavailable. Do not advertise hardware ray tracing or WebGL until
+an implemented, tested path exists.

@@ -1,0 +1,66 @@
+# Air Engine Working Guide
+
+This repository is Eye-Studio/air: a browser WebGPU renderer, a Rust/wgpu
+native frontend, and a game with lab, orbit, and Earth locations.
+
+## Project Skills
+
+Canonical skill sources live in `skills/`. Read the relevant `SKILL.md`
+before making changes in its area; do not load every skill for every task.
+
+| Area | Skill |
+| --- | --- |
+| RHI, bindings, render passes, Vulkan/Metal portability | `skills/air-render-architecture/SKILL.md` |
+| Intersections, lighting, shadows, reflections, glass, path transport | `skills/air-light-transport/SKILL.md` |
+| Camera optics, DOF, motion blur, temporal history, reconstruction | `skills/air-temporal-camera/SKILL.md` |
+| FBX, UVs, materials, animation, character silhouettes | `skills/air-character-rendering/SKILL.md` |
+| Lab/orbit/Earth, torus, coordinates, collision, controls | `skills/air-world-scenes/SKILL.md` |
+| Graphics regressions, console/GPU errors, performance evidence | `skills/air-render-validation/SKILL.md` |
+
+Install personal copies with `./tools/install-project-skills.ps1`.
+Edit canonical sources here, then explicitly use `-Update` to refresh copies.
+
+## Ground Truth
+
+- Read `docs/engine-audit-2026-09-24.md` as a dated baseline, not a permanent
+  description of current bugs. Recheck code before relying on a finding.
+- The browser currently requires WebGPU; do not claim a WebGL fallback exists.
+- Native currently uses wgpu 24. MetalFX is not implemented, and native does
+  not yet have browser feature parity.
+- Shader assembly success is not shader compilation, pipeline validation,
+  visual validation, or a performance measurement.
+- For graphics fixes, reuse the existing application tab when available.
+  Record settings and inspect console, image, and frame time. If runtime
+  verification is unavailable, state that explicitly rather than declaring
+  a visual issue fixed.
+
+## Basic Checks
+
+```text
+node native/tools/validate-pro-passes.mjs
+npm run build
+cargo check --offline --manifest-path native/Cargo.toml --bin gl-native
+```
+
+The first command checks assembly and unresolved function names only.
+The Cargo build validates all active generated WGSL through Naga, but does not
+execute GPU pipelines. Run `npm test` and the GPU precision page described in
+`docs/world-precision.md` for large-world changes.
+An offline dependency failure is an environment limitation, not
+evidence that the code is broken.
+
+## Agent Coordination
+
+For continued goal work, follow `docs/agent-workflow.md`. The user has authorized
+delegation to Codex specialists and Cursor. At the start of a continuation,
+read the short `docs/agent-status.md` handoff and the goal's acceptance gates;
+avoid rereading the whole chronological goal log unless a specific gap needs it.
+inspect `node tools/air-agents.mjs list` before starting another worker.
+Delegate bounded independent tasks when useful; keep integration and shared
+GPU contracts with the coordinator. Use project agents in `.codex/agents/`.
+The user's cost priority is a 3-4x reduction in Codex usage: default to one
+Cursor executor, no parallel Codex specialists, compact reports and no paid
+automatic retries. See the cost controls in the workflow before delegation.
+Use the `air_cursor` MCP tools for Cursor, or the equivalent CLI below when
+the current session has not loaded the new MCP configuration. Preserve the
+original goal's acceptance gates in `docs/platform-parity-goal.md`.

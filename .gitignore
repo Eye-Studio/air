@@ -3,3 +3,4 @@ physics_wasm/target/
 native/target/
 native/shaders/generated/
 dist/
+.air-agents/

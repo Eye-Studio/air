@@ -1,0 +1,53 @@
+---
+name: air-character-rendering
+description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning, ray/raster character agreement, depth occlusion, and animated shadow silhouettes in Eye-Studio/air."
+---
+
+# Air Character Rendering
+
+Start at `engine/character/index.js`, `tools/bake-character.mjs`,
+`rhi/character-pass.js`, `shaders/webgpu/ray-character.js`,
+`rhi/webgpu.js`, and character/light packing in `env/browser/app.js`.
+Paths are relative to the Air repository.
+
+## Diagnose Before Replacing Assets
+
+1. Identify the FBX actually loaded, mesh/material groups, UV set, texture URLs,
+   and runtime asset revision. Inspect source images and embedded material
+   assignments; filenames alone do not prove map semantics.
+2. Isolate unlit base color and UV checker views from lighting, normal maps,
+   roughness, reflections, and tone mapping. Compare against the supplied
+   Mixamo/source reference without expecting identical scene lighting.
+3. Verify UV indexing after welding/remapping, UV seams, texture orientation,
+   wrap mode, and sRGB versus linear interpretation. Flip UV/image exactly once.
+4. Build tangent-space normals from the actual UV tangent basis and handedness.
+   An arbitrary world-up basis cannot preserve an authored normal map.
+5. Check skin bind matrices, coordinate conversion, scale, posed normals, and
+   material boundaries. The baseline importer takes only the first skinned
+   mesh; do not assume all FBX parts survive.
+
+## Keep Representations Consistent
+
+The browser currently bakes skinned vertices on CPU and has separate raster,
+ray geometry, and capsule/projection shadow paths. Determine which are active
+before modifying buffers. Share pose, topology mapping, UVs, and material data
+where possible; do not assume changes propagate between representations.
+
+Collision capsules may stay approximate. Visible mesh and requested real shadow
+must track the current animation. A cheaper shadow LOD needs an explicit
+silhouette/error check, not a cylinder substituted without disclosure.
+
+For multiple shadow draws, inspect GPU buffer lifetime as well as geometry:
+repeated writes to one allocation before submission are not per-draw snapshots.
+Check mesh occlusion against the ray scene's decoded depth in the same space.
+
+## Verification Set
+
+- Neutral front/back/side views: visor, chest, limbs, and UV seams.
+- Idle and running poses: no detached shadow or bind-pose silhouette.
+- Behind a sphere/wall, on a raised surface, and under two independently toggled
+  lights; no character/shadow drawn through foreground geometry.
+- Compare CPU skinning/upload time and GPU passes before/after at equal settings.
+
+Preserve working textures while fixing unrelated shadows. If only source-level
+checks were possible, do not report that the character now looks correct.

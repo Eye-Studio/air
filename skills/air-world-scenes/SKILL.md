@@ -1,0 +1,59 @@
+---
+name: air-world-scenes
+description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
+---
+
+# Air World Scenes
+
+Repository entry points: `engine/ring.js`, `engine/world.js`, `engine/game/`,
+`engine/physics/`, `env/browser/app.js`, `index.html`,
+`shaders/webgpu/ray-intersections.js`, `ray-scene.js`, `ray-shading.js`, and
+`native/src/scene/`. The latter two shader names are under `shaders/webgpu/`.
+
+The browser has `lab-room`, `orbit`, and `earth` locations. Native baseline has
+only Planet and LabRoom variants; verify parity rather than assuming it.
+
+## Coordinates First
+
+1. Define global planet coordinates, local simulation/render origin, local
+   tangent frame, units, and time/spin convention. Keep CPU global positions
+   precise and GPU nearby coordinates small.
+2. Audit every reconstruction and subtraction, including secondary rays and
+   depth buffers. Camera-relative uploads do not help if a shader immediately
+   reconstructs huge positions and subtracts them again.
+3. Use the same geometry parameters for rendering, collision, spawn, and camera
+   constraints. Validate a signed inside/outside test at wall boundaries.
+
+## Orbital Torus Requirement
+
+The requested baseline is a ring around the planet at about 200 km altitude,
+with about 50 m tube diameter and structural ribs every 100 m. Treat these as
+scene dimensions, not tolerances. Distinguish tube diameter from glass wall
+thickness and centerline altitude from walkable-floor altitude; preserve or
+clarify the chosen convention before changing it.
+
+- Use one global shape definition with a near representation for interior detail
+  and a far representation for the planet-wide silhouette. Maintain overlap and
+  stable transitions instead of changing geometry identity with camera rounding.
+- Index ribs in world arc length. The baseline nearby implementation intersects
+  flat annuli around seven camera-selected indices; it is not volumetric ribs.
+  Test looking straight up, edge-on, crossing an index boundary, and reversing.
+- A hollow glass shell needs defined inner/outer surfaces and media. A solid
+  torus or a single transparent sheet does not represent the same object.
+- Verify spawn, feet, camera, and collision against the same tube cross-section.
+  Check night-side sunlight occlusion by Earth independently of exposure.
+- At long distances use screen-space error/coverage budgets rather than tracing
+  every rib for every pixel. Keep nearby geometry stable and measurable.
+
+## Gameplay Checks
+
+Use the active physics adapter, not the requested UI label. Baseline Jolt body
+adapter is a stub; fallback may be running. For collision changes test high-speed
+movement, jump apex, large spheres, wall/floor contact, and varying frame delta.
+
+Test left/right controls in both free and third-person modes, with and without
+Shift. Camera collision must not move through walls/floors, but ordinary
+foreground props need not force the camera onto the player.
+
+Use reproducible scene seeds, camera poses, and simulation time when evaluating
+geometry or performance. Verify lab and Earth after changing shared coordinates.

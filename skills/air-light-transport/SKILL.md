@@ -1,0 +1,62 @@
+---
+name: air-light-transport
+description: "Implement or debug lighting, real character shadows, analytic area-light visibility, reflections, refraction, intersections, and ray/path transport in Eye-Studio/air WGSL shaders."
+---
+
+# Air Light Transport
+
+Paths are relative to the Air repository. Start with
+`shaders/webgpu/ray-pass-manifest.js` to find the active monolithic/pro passes.
+
+## Trace The Whole Path
+
+- Geometry: `ray-intersections.js`, `ray-scene.js`, `ray-character.js` under
+  `shaders/webgpu/`.
+- Lighting: `ray-shadow-local.js`, `ray-shadow-directional.js`,
+  `ray-line-lights.js`, `ray-line-light-shading.js`, `ray-shading.js`.
+- Pass outputs: `ray-pro-gbuffer.js`, effect entry chunks, and `ray-indirect-entry.js`.
+- Raster character and projected shadows: `rhi/character-pass.js`.
+- Light selection/packing: `env/browser/app.js`, `rhi/webgpu-scene-buffers.js`.
+
+Identify which implementation produced the pixel before adjusting constants.
+Ray-character capsule shadows and raster mesh-projection shadows are distinct
+paths. Fixing one does not prove the other works.
+
+## Shadow Contract
+
+1. Establish receiver, occluder, emitter geometry, coordinate space, and ray
+   interval. Local-light blockers must lie between receiver and sampled light;
+   infinite directional-light tests are not interchangeable.
+2. Preserve the posed mesh silhouette when the user requests a real character
+   shadow. A capsule, cylinder, static bind pose, or painted blob is not an
+   acceptable silent substitute. Keep collision proxies separate.
+3. Treat point, finite sphere/disk, and line emitters separately. Partial emitter
+   visibility must not be replaced by a hard center-ray rejection. Increasing
+   emitter size should change penumbra, not arbitrarily erase the silhouette.
+4. Block only the affected light contribution, not unrelated lights or ambient.
+   Test two independently switchable lights and overlapping shadows.
+5. Use accelerated mesh visibility or another justified mesh-accurate technique.
+   Do not add a full triangle loop to every pixel/light/sample without a measured
+   cost estimate. A planar projected shadow is limited to that receiver plane.
+
+## Reflection And Glass Contract
+
+Track normal orientation, entry/exit medium, IOR, Fresnel, absorption distance,
+and total internal reflection. Distinguish a solid dielectric from a hollow
+glass tube with two boundaries. Avoid tint/opacity constants that compensate
+for invalid intersections or missing exit surfaces. Check from both sides.
+
+## Ray Versus Path Rendering
+
+Inspect actual bounce loops, sampling PDFs, throughput, emitter sampling, and
+history. The baseline `pathIndirect` is a small one-bounce approximation gated
+off when line lights exist, not a general path tracer. Do not equate a UI label
+with implementation. For a requested physical integrator, define sampling and
+energy accounting first, then use a fixed-seed high-sample reference.
+
+## Required Evidence
+
+Use the relevant subset: one/two lights; blocker beyond a local light; small
+blocker against a large emitter; animated limbs; floor and raised receiver;
+glass inside/outside; monolithic/pro comparison. Record reference images and
+frame times with identical settings. Compilation alone cannot validate shadows.

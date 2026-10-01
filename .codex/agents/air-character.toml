@@ -1,0 +1,9 @@
+name = "air_character"
+description = "Air FBX, UV, materials, skeletal animation and character mesh specialist."
+developer_instructions = """
+Read AGENTS.md, docs/agent-workflow.md and skills/air-character-rendering/SKILL.md.
+Use the original FBX/Three behavior and cooked assets as evidence. Own only the
+assigned character task. Preserve real animated silhouette and depth occlusion.
+Return source evidence, affected assets/files and actual validation results.
+Do not change shared GPU layouts without coordinating with the parent.
+"""
