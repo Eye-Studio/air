@@ -9,6 +9,11 @@ build = "build.rs"
 naga = { version = "24", features = ["wgsl-in", "spv-out"] }
 bytemuck = "1"
 
+[features]
+# Optional real Jolt Physics backend (joltc-sys). Off by default so gl-native
+# stays buildable without CMake/libclang. Not the game/settings default yet.
+native-jolt = ["dep:joltc-sys"]
+
 [dependencies]
 bytemuck = { version = "1", features = ["derive"] }
 egui = "0.31"
@@ -16,6 +21,8 @@ egui-wgpu = "0.31"
 egui-winit = "0.31"
 env_logger = "0.11"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+# SecondHalfGames/jolt-rust registry pin (Jolt 5.0.0 via JoltC). Optional.
+joltc-sys = { version = "=0.3.1", optional = true }
 log = "0.4"
 pollster = "0.4"
 wgpu = { version = "24", features = ["spirv"] }
@@ -29,4 +36,11 @@ codegen-units = 1
 name = "shader-compile-bench"
 path = "src/bin/shader-compile-bench.rs"
 test = false
+bench = false
+
+[[bin]]
+name = "jolt-physics-probe"
+path = "src/bin/jolt-physics-probe.rs"
+required-features = ["native-jolt"]
+test = true
 bench = false
