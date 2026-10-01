@@ -6,7 +6,8 @@ Recheck current sources and evidence when resuming a feature.
 
 | Feature | Implementation / Method | Evidence / Boundary |
 | --- | --- | --- |
-| Engine layers | Renderer/video settings; gameplay/Jolt; authored game/scenes/assets; separate host/RHI adapters | `docs/engine-layer-contract.md`; target boundaries, migration not complete |
+| Engine layers | Renderer/video settings; gameplay/Jolt; world/geography/bodies; authored game/scenes/assets; separate host/RHI adapters | `docs/engine-layer-contract.md`; target boundaries, migration not complete |
+| Geographic terrain mesh | Numeric Terrarium decode, half-pixel sampling, height-anchored f64 curved local grid and triangle-height queries | `docs/terrain-mesh-foundation.md`; 24 mesh/cooker/regional tests, real offline cook; no game/GPU/native wiring |
 | Water | Small-volume particle fluid and large-body surface waves; common dielectric optics, bathymetry and Jolt coupling | `air-water/SKILL.md`, `docs/water-system-contract.md`; requested, not implemented/accepted |
 | Moving vessel boundary | `engine/water/vessel.mjs`; finite open cylinder glass SDF, pose and angular/linear wall velocity | `tests/water-vessel.test.mjs`; CPU reference only, no fluid/render/UI integration |
 | Lake basin foundation | `engine/water/basin.js`, `engine/physics/water-terrain.js`; one local triangle mesh for depth and Jolt static ground | `docs/water-basin-foundation.md`; WASM component tests, not a connected planet scene/native terrain |

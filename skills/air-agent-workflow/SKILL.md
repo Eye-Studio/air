@@ -12,7 +12,8 @@ Inspect current dirty files and existing live jobs before assigning work.
 - Main Codex handles architecture/contracts, scoped prompts, review,
   integration and runtime acceptance. Prefer Cursor for bounded implementation,
   inventories and independent source reviews. One Cursor job at a time; no
-  Codex subagents by default, no recursive delegation or paid auto-retries.
+  Codex subagents by default outside the geo/water exception below. No recursive
+  delegation or paid auto-retries.
 - CLI fallback: `node tools/air-agents.mjs start <request.json>`, then
   `status <id>` / `report <id>`. Exact allowed files for edit jobs, stable keys
   to avoid duplicate runs, isolated snapshots. Reports are evidence to review,
@@ -27,3 +28,15 @@ Inspect current dirty files and existing live jobs before assigning work.
 - Update routed skills/linked references and handoff with actual methods,
   invariants, limitations and acceptance gates. New threads must not restart
   completed jobs or treat old pending paragraphs as current live state.
+
+## Geo And Water Specialists
+
+User authorization2026-10-02: geography and water may use dedicated subagents
+for independently useful tasks while Cursor handles implementation. Start with
+at most one additional specialist; use disjoint files, a small self-contained
+prompt and relevant skill, not the entire conversation. Examples: geography
+datum/seam/precision or asset-integrity review; water conservation/moving-vessel
+or optical-medium verification. Do not duplicate the coordinator/Cursor task.
+Use actual spawn_agent when exposed; do not create a new app task as a silent
+substitute. Keep immediate blocking work local. Review returned changes/tests,
+record outcome and close completed agents. Savings are still unmeasured.

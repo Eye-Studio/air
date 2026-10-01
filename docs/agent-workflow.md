@@ -21,6 +21,12 @@ implementation, inventories, tests and source review. Codex defines the task,
 reviews affected contracts and changed lines, integrates, and performs runtime
 acceptance. Use one Cursor job at a time and no Codex subagents by default.
 The one Codex specialist slot is reserved for a concrete unresolved issue.
+User clarification2026-10-02: geography and water may use a dedicated subagent
+for an independent useful task alongside Cursor. Start with one extra specialist,
+disjoint write scope and concise prompt; do not duplicate the main task, fork
+the full history by default, or recursively delegate. Actual subagent API must
+be available; new app tasks are not a silent fallback. Close completed agents
+after reviewing their outputs, and record whether source/runtime gates passed.
 Cross-provider review is useful, but validate findings and real pipelines.
 
 ## Cost controls

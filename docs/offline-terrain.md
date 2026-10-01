@@ -60,6 +60,24 @@ independent pack. This prevents false completion of unchecked higher levels.
 
 ## Coarse ground spacing
 
+For near-surface regions use `tools/download-terrain-region.mjs`, not a global
+high-zoom pull. It preloads at most81 tiles (radius0..4), zoom0..15, default
+100MiB budget, sequential bounded requests, full PNG validation/checksums and
+resumable region.json. Longitude neighbors wrap across the date line. Separate
+region/source definitions require separate output directories.
+
+```text
+node tools/download-terrain-region.mjs --lat 23 --lon 0 --zoom 14 --out assets/world/terrain/regions/earth-spawn
+node --test tests/terrain-region.test.mjs
+```
+
+Actual Earth-spawn region downloaded9tiles690194bytes. At23N/z14 the nominal
+pixel sampling interval is about8.8m; source elevation accuracy/resolution is
+NOT guaranteed8.8m and may be overzoomed. Eight regional tests verify planning,
+date-line wrapping, resume, source identity, malformed manifests, tampering,
+cached byte budgets and explicit budget/HTTP failure.
+The regional directory can be passed as the terrain cooker's source-dir.
+
 At zoom 6, equatorial ground sample spacing is about **2446 m** per pixel
 (`Earth circumference / (256 × 2^6)`). This is an overview scale only — not a
 detailed terrain mesh or collision resolution claim.

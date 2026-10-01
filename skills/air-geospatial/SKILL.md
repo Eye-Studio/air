@@ -9,6 +9,10 @@ Read `docs/world-geospatial.md` for APIs, provider research, current limits and
 future Sun/Moon contracts; follow `docs/engine-layer-contract.md` for dependency
 direction. For significant bounded implementation/review, use the economical
 delegation workflow in `docs/agent-workflow.md` (one Cursor worker at a time).
+The user also permits a dedicated geography subagent for independent datum,
+seam, precision, asset-integrity or terrain/collision checks. Keep its task and
+write scope disjoint from Cursor/coordinator work; start with one specialist.
+Read `skills/air-agent-workflow/SKILL.md` for cost/lifecycle safeguards.
 
 Source: `engine/world.js`, `engine/bodies.js`, `engine/google-provider.js`,
 `engine/scene.js`, and native scene exports. Geographic CPU math is shared
@@ -36,9 +40,19 @@ source but new native runtime integration is not yet accepted.
 
 Offline preparation: `tools/download-terrain.mjs` bounded/resumable Terrarium
 asset downloader; `tests/terrain-download.test.mjs`, `docs/offline-terrain.md`.
+Use `tools/download-terrain-region.mjs` for bounded local higher-zoom asset
+packs; tests/terrain-region.test.mjs covers date line, resume and error state.
+Pixel spacing does not establish source DEM survey resolution or accuracy.
 NOAA ETOPO60arcsecond GeoTIFF supplements Mercator polar gaps and bathymetry.
 Downloaded data is not yet active terrain geometry; track transfer validation
 separately from decode/datum/seam/collision/runtime acceptance.
+
+Local DEM mesh foundation: `engine/terrain/height-grid.js` and
+`tools/cook-terrain-patch.mjs`; read `docs/terrain-mesh-foundation.md`.
+Use numeric half-pixel Terrarium sampling and height-anchored f64 local patches.
+Keep exact regular X/Z and solve curved Y, not radial projection that drifts
+the grid underneath collision queries. Binary decode bounds and triangle
+queries have tests. Cooked meshes are not yet wired into game or native draws.
 
 Run `node --test tests/geographic-coordinates.test.mjs` for CPU coordinate changes.
 For geometry changes also use `air-world-scenes`, `air-physics` and actual GPU

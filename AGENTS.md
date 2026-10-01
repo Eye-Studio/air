@@ -72,6 +72,10 @@ bounded Cursor worker at a time for implementation/review while Codex owns
 architecture, integration and acceptance. Trivial changes need no paid worker.
 Never claim delegation happened when no executor ran. Preserve the user's
 cost-reduction preference without promising measured savings.
+For geospatial and water tasks the user explicitly permits a dedicated subagent
+on independent scoped work alongside Cursor. Start with one extra specialist;
+read the routed skills and keep files/tasks disjoint. Other tasks retain the
+no-Codex-subagents-by-default policy.
 
 For continued goal work, follow `docs/agent-workflow.md`. The user has authorized
 delegation to Codex specialists and Cursor. At the start of a continuation,

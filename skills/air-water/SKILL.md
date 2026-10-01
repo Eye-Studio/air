@@ -9,6 +9,10 @@ Read `docs/water-system-contract.md` before implementing water. It preserves
 the two required modes, glass controls, optical media and acceptance gates.
 Read `skills/feature-map.md` for current implementation/evidence; a contract is
 not a completed solver. Keep candidate work explicitly separated from main.
+The user permits a dedicated water subagent for independent conservation,
+moving-boundary, wave/depth or optical-medium checks. Prefer Cursor for bounded
+implementation and start with one additional specialist on disjoint work;
+follow `skills/air-agent-workflow/SKILL.md` for cost and agent lifecycle.
 
 `engine/water/vessel.mjs` is the CPU moving-boundary reference: finite annular
 walls and solid bottom, open mouth, signed glass distance, oriented fluid-side

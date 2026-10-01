@@ -11,8 +11,10 @@ Paths below are repository-relative. Reinspect current code; the audit is dated.
 Use `skills/feature-map.md` for routing and `docs/native-render-mode-gap.md`
 before claiming frontend mode parity.
 Read `docs/engine-layer-contract.md` when changing engine/game/host boundaries.
-Preserve three product layers: standalone renderer with video settings,
-gameplay engine with Jolt, and authored game with scenes/mechanics/assets.
+Preserve four product layers: standalone renderer with video settings,
+gameplay engine with Jolt, world with geographic/celestial domain data, and
+authored game with scenes/mechanics/assets. World emits terrain/environment
+descriptions through ports, not GPU commands or live solver pointers.
 Platform/RHI adapters must not become separate games. Shared algorithms/data
 contracts, not matching directory names, establish portability.
 
