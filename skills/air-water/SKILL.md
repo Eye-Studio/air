@@ -18,6 +18,14 @@ meters/second and radians/second; world origins subtract in double precision.
 velocity and invalid/paused updates. This is not a PBF solver, rendered glass
 or connected keyboard/mouse scene. Wire those separately before acceptance.
 
+`engine/water/basin.js` generates a bounded local-meter island/lake mesh and
+triangle-consistent height/depth samples (default512m patch,210m lake radius,
+12m water depth). Reject out-of-bounds samples rather than extrapolating a
+nonexistent floor. `engine/physics/water-terrain.js` builds an owned WASM Jolt
+static mesh from that data; construction settings/results/POD temporaries are
+released after body handoff. See `docs/water-basin-foundation.md` for evidence.
+No game scene/planet masking or native MeshShape adapter is connected yet.
+
 ## Required Boundaries
 
 - Small volumes: all-liquid particle simulation, moving hollow vessels,
