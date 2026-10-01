@@ -58,6 +58,14 @@ mesh, including real permanent DEM when available; compare triangle-normal
 distance to sphere radius on slopes, not vertical Y alone. Asset absence is an
 explicit skip, not evidence of real-data acceptance.
 
+Runtime consumer: `engine/terrain/runtime-patch.js`,
+`docs/terrain-runtime-patch.md`; validates bounded binary/grid topology and
+f64 frames, provides exact triangle height/normal and accelerated XZ DDA rays.
+The same loaded arrays passed real Jolt WASM component tests. Before scene
+activation replace base-sphere support AND covered render/secondary-ray hits;
+do not put props on DEM with an invisible sphere or tangent collider beneath.
+Runtime tests compare acceleration against independent exhaustive triangles.
+
 Run `node --test tests/geographic-coordinates.test.mjs` for CPU coordinate changes.
 For geometry changes also use `air-world-scenes`, `air-physics` and actual GPU
 precision/runtime validation. Passing conversion tests is not rendered relief,

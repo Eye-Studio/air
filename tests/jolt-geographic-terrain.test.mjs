@@ -18,10 +18,12 @@ function loadApis() {
   const context = vm.createContext({ window: {}, console, Math });
   vm.runInContext(readFileSync(join(root, 'engine/world.js'), 'utf8'), context);
   vm.runInContext(readFileSync(join(root, 'engine/terrain/height-grid.js'), 'utf8'), context);
+  vm.runInContext(readFileSync(join(root, 'engine/terrain/runtime-patch.js'), 'utf8'), context);
   vm.runInContext(readFileSync(join(root, 'engine/physics/water-terrain.js'), 'utf8'), context);
   return {
     World: context.window.EngineWorld,
     HeightGrid: context.window.EngineTerrainHeightGrid,
+    RuntimePatch: context.window.EngineTerrainRuntimePatch,
     Terrain: context.window.EngineWaterTerrain,
   };
 }
@@ -137,7 +139,8 @@ async function runContactTest(patch, t) {
       origin: { x: 0, y: 0, z: 0 }, quaternion: IDENTITY, groundRole: 3,
     });
     for (const [x, z] of [[0, 0], [-24, 16], [24, -16]]) {
-      bodies.push(addSphere(Jolt, world.bodyInterface, x, patch.sampleMeshHeight(x, z) + RADIUS + 2, z));
+      const height = patch.queryLocal ? patch.queryLocal(x, z).height : patch.sampleMeshHeight(x, z);
+      bodies.push(addSphere(Jolt, world.bodyInterface, x, height + RADIUS + 2, z));
     }
     settle(world.jolt);
     const gaps = bodies.map(body => contactGap(patch, bodyPos(body)));
@@ -177,12 +180,19 @@ test('real WASM contacts with permanent downloaded Earth DEM, when present', asy
   }
   const outDir = mkdtempSync(join(tmpdir(), 'air-dem-contact-'));
   try {
-    const { patch } = cookTerrainPatch({
+    const { patch, manifest, meshPath } = cookTerrainPatch({
       lat: 23, lon: 0, zoom: 14, halfExtent: 64, spacing: 8,
       sourceDir, outDir, name: 'dem-contact',
     });
     assert.ok(patch.descriptor.anchorHeight > 300, 'actual elevation, not zero fallback');
-    await runContactTest(patch, t);
+    const { RuntimePatch } = loadApis();
+    const runtime = RuntimePatch.load(manifest, readFileSync(meshPath));
+    const surface = runtime.queryLocal(0, 0);
+    const down = { x: -runtime.frame.up.x, y: -runtime.frame.up.y, z: -runtime.frame.up.z };
+    const ray = runtime.intersectRay(runtime.localToWorld({ x: 0, y: 10, z: 0 }), down, 0, 100);
+    assert.ok(ray, 'actual cooked mesh ray hit');
+    assert.ok(Math.abs(ray.localPoint.y-surface.height) < 1e-6);
+    await runContactTest(runtime, t);
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
