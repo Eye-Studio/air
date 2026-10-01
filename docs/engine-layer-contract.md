@@ -17,6 +17,12 @@ A render object's identity can refer to a simulation entity, but render data
 must not contain live solver pointers. Static visual-only entities need no Jolt
 body. Do not confuse the gameplay engine with this game's authored mechanics.
 
+GPU use does not make simulation part of the renderer. Fluid physics owns its
+solver state and compute schedule; a shared compute/RHI service provides GPU
+execution independent of drawing. The renderer consumes fluid surfaces/media
+for reflection, refraction and caustics. Support headless GPU simulation without
+requiring a render camera or presented frame. See `docs/water-system-contract.md`.
+
 ## Host And Backend Boundary
 
 Browser, Windows, Apple and authorized console hosts provide window/surface,

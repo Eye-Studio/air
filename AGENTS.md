@@ -16,6 +16,7 @@ before making changes in its area; do not load every skill for every task.
 | FBX, UVs, materials, animation, character silhouettes | `skills/air-character-rendering/SKILL.md` |
 | Lab/orbit/Earth, torus, coordinates, collision, controls | `skills/air-world-scenes/SKILL.md` |
 | Jolt WASM/native, contacts, solver lifecycle, orbital shell | `skills/air-physics/SKILL.md` |
+| Volumetric liquids, surface waves, water/glass optics, lake basins | `skills/air-water/SKILL.md` |
 | Graphics regressions, console/GPU errors, performance evidence | `skills/air-render-validation/SKILL.md` |
 
 Install personal copies with `./tools/install-project-skills.ps1`.

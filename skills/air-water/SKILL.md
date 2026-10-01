@@ -1,0 +1,49 @@
+---
+name: air-water
+description: "Implement Air volumetric particle liquids for movable glass vessels, large-water surface waves/storms, bathymetry, dielectric water/glass transport and Jolt coupling. Use for water-specific simulation and rendering, not generic rigid-body physics."
+---
+
+# Air Water
+
+Read `docs/water-system-contract.md` before implementing water. It preserves
+the two required modes, glass controls, optical media and acceptance gates.
+Read `skills/feature-map.md` for current implementation/evidence; a contract is
+not a completed solver. Keep candidate work explicitly separated from main.
+
+## Required Boundaries
+
+- Small volumes: all-liquid particle simulation, moving hollow vessels,
+  conservation, spill/pour and actual free surface. Do not substitute a tilted
+  water plane or independent ballistic dots for the requested liquid solver.
+- Large bodies: surface/depth-aware waves, shoreline, wind/storm, foam/spray;
+  do not simulate the entire sea as a full-volume particle system.
+- Simulation belongs to the gameplay engine. Jolt handles rigid bodies;
+  shared GPU compute implements the fluid, through RHI adapters. Renderer
+  consumes surface/medium data. Scenes and interactions belong to the game.
+  Shared compute access must work without a rendered frame; a GPU physics
+  shader is not automatically a render pass. Define resource ownership/barriers
+  and synchronization rather than making physics depend on the camera loop.
+- Common inputs specify meters, seconds, density, particle spacing, absorption
+  units, anchors and transform velocities. Keep local GPU/solver coordinates
+  precise on the planet. Do not duplicate scene/simulation logic by platform.
+
+## Fragile Implementation Points
+
+Neighbor searches must be spatially indexed, not all-pairs. Budget particles,
+iterations/substeps, buffers and synchronization; measure solver separately
+from reconstruction/transport. Do not infer cost from particle count alone.
+Motion of vessel walls must enter contact velocities, not only positions.
+Preserve displaced/spilled mass; numerical stabilization must not erase water.
+
+One water material/transport contract serves both modes. Trace air/glass/water
+interfaces with thickness, refraction, Fresnel/TIR and path-length attenuation.
+Reconstruct particle surfaces rather than rendering the bulk fluid as opaque
+spheres. Caustics must derive from refracted light with receiver/energy checks.
+
+Bathymetry must affect planet ray intersections and Jolt/manual surface
+corrections together. A flat/spherical hidden collider will block bottom walking
+even when a render mesh appears submerged. Water itself is not a solid floor.
+
+For related work read air-light-transport for rays/media, air-physics for Jolt
+lifetime/contact ownership, air-render-architecture for compute ABI and
+air-render-validation before claiming visual/performance acceptance.

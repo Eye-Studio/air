@@ -7,6 +7,7 @@ Recheck current sources and evidence when resuming a feature.
 | Feature | Implementation / Method | Evidence / Boundary |
 | --- | --- | --- |
 | Engine layers | Renderer/video settings; gameplay/Jolt; authored game/scenes/assets; separate host/RHI adapters | `docs/engine-layer-contract.md`; target boundaries, migration not complete |
+| Water | Small-volume particle fluid and large-body surface waves; common dielectric optics, bathymetry and Jolt coupling | `air-water/SKILL.md`, `docs/water-system-contract.md`; requested, not implemented/accepted |
 | Shared shaders | WGSL chunks in `shaders/webgpu/ray-pass-manifest.js`; native assembler/build consume them | Assembly is not GPU validation |
 | Backends | Browser WebGPU; native wgpu 24 Vulkan/Metal portability | No implemented WebGL fallback or MetalFX; `docs/native-render-mode-gap.md` |
 | Pro ray transport | Trace/G-buffer, direct and secondary effects, atmosphere, resolve/output | Manifest plus actual callers in `native/src/gfx/pro.rs` |
