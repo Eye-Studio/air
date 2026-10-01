@@ -10,6 +10,14 @@ the two required modes, glass controls, optical media and acceptance gates.
 Read `skills/feature-map.md` for current implementation/evidence; a contract is
 not a completed solver. Keep candidate work explicitly separated from main.
 
+`engine/water/vessel.mjs` is the CPU moving-boundary reference: finite annular
+walls and solid bottom, open mouth, signed glass distance, oriented fluid-side
+normal and wall velocity `linear + angular cross radius`. Pose intents use
+meters/second and radians/second; world origins subtract in double precision.
+`tests/water-vessel.test.mjs` covers walls/mouth, tilt, translated coordinates,
+velocity and invalid/paused updates. This is not a PBF solver, rendered glass
+or connected keyboard/mouse scene. Wire those separately before acceptance.
+
 ## Required Boundaries
 
 - Small volumes: all-liquid particle simulation, moving hollow vessels,
