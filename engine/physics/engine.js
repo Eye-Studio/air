@@ -190,6 +190,7 @@
       };
       const contacts = [];
       const backend = resolveBackend();
+      let solverOwnsRing = false;
 
       if (backend === 'jolt') {
         const hit = runJoltBodyStep({
@@ -201,6 +202,7 @@
           gravityScale: args.gravityScale,
         });
         if (hit?.contacts) contacts.push(...hit.contacts);
+        solverOwnsRing = hit?.shellOwned === true;
         // Solver contacts own sphere/box support; do not apply legacy flat snap
         // or decorative-sphere push that would invalidate supported box contacts.
         playerCtrl.isGrounded = !!(hit?.grounded);
@@ -270,9 +272,9 @@
         }
       }
 
-      // Analytic ring boundary stays outside Jolt (documented post-step correction).
+      // Only one owner may resolve the ring boundary during this step.
       const orbitalRing = args.orbitalRing;
-      if (orbitalRing && window.EngineRing) {
+      if (orbitalRing && window.EngineRing && !solverOwnsRing) {
         const ringHit = window.EngineRing.collideSphereWithRing(player, orbitalRing, playerUp, dot3);
         if (ringHit.grounded) playerCtrl.isGrounded = true;
       }
@@ -286,6 +288,7 @@
         contacts,
         playerGrounded: playerCtrl.isGrounded,
         backendUsed: activeBackend,
+        ringCollisionOwner: orbitalRing ? (solverOwnsRing ? 'jolt' : 'manual') : 'none',
       };
     }
 

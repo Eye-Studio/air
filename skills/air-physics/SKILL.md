@@ -25,6 +25,12 @@ for setup and evidence; recheck source before treating dated results as current.
   initialization must release every resource exactly once.
 - As of 2026-10-02 native owns orbital shell contacts; browser production ring
   still reports `post-step-js`/`not-in-jolt`. Isolated candidates are not parity.
+- Browser facade now selects ring collision ownership from the current step's
+  `shellOwned` result. Manual correction must not run when Jolt owns it. Do not
+  monkey-patch `EngineRing.collideSphereWithRing` globally or put persistent
+  ownership flags on scene objects: backend transitions must remain explicit.
+  `tests/ring-physics-ownership.test.mjs` covers dispatch/error propagation;
+  it does not prove that a real shell has been integrated.
 
 ## Restitution Contract
 
@@ -60,5 +66,15 @@ Last-contact snapshots are last-writer-wins; isolate pairs from unrelated
 contacts. Never accept `coefficient matches OR any contact exists`.
 Verify initial inside/outside before penetration checks. Production tube
 diameter is 250 m; synthetic 50 m probes do not prove production acceptance.
+The production native probe now checks 250 m floor rest and ceiling/side hits
+at 30 m/s. Segment counts derive from the 2 mm sagitta budget without a 512 cap
+(125 m radius requires 556). Use `2*asin(sqrt(error/(2*radius)))` to avoid
+`acos(1-error/radius)` cancellation. Do not relax tessellation precision after
+changing dimensions.
+Default Jolt CCD threshold .75 can miss a substep that moves a small sphere
+deep into a thin wall. Current native typed settings/readback use threshold .05
+and max penetration .001, both fractions of inner radius, NOT meters. Verify
+large sphere radii separately: a fractional CCD tolerance is not a universal
+millimeter budget. Record collider construction separately from steady step cost.
 Cover floor/underside/wall/ceiling, body ordering, high speed, seams, translated
 worlds, variable dt, cleanup and feature-off identity.
