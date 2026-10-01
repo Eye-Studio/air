@@ -47,3 +47,27 @@ Record reusable contracts in the skill and detailed measurements/failures in
 linked docs. Keep failed approaches when they materially change the next decision.
 Do not promote candidates from worker summaries. The full acceptance checklist
 remains `docs/platform-parity-goal.md`, not a narrowed subset of this map.
+
+### Feature Knowledge Contract
+
+For each implemented or changed feature, maintain the following in its routed
+skill or a linked repository reference. Keep this map as the discovery index,
+not a second copy of implementation details.
+
+- Source of truth: entrypoints, shared data/shader contracts and platform adapters.
+- Method: the actual algorithm and why it was chosen; distinguish alternatives
+  exposed in settings from methods that really execute.
+- Invariants: units, coordinate frames, precision, ownership/lifetime, buffer
+  layout and ordering where they affect correctness.
+- Verification: reproducible command or scene/settings, expected observable
+  result, and whether evidence covers assembly, compilation, GPU execution,
+  visual correctness or performance. Include the tested revision/date.
+- Limits: browser/native differences, unsupported cases, unfinished acceptance
+  gates and failed approaches that would otherwise be repeated.
+
+Promote verified worker discoveries from ignored worktrees into tracked skills
+or references before closing the corresponding milestone. A chat message or
+worker report alone is not maintained project knowledge. Preserve unverified
+findings as candidates, not facts. Recheck stale evidence against current code.
+Feature changes should update the corresponding map row and routed knowledge
+in the same milestone; documentation must not claim completion ahead of tests.

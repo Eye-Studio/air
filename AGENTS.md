@@ -27,6 +27,10 @@ change or discovery, update its skill/reference with the implementation,
 invariants, verification and limitations. Separate main-tree implementation
 from isolated candidates and build checks from runtime acceptance. Keep skill
 entrypoints concise; link detailed evidence instead of copying entire logs.
+Use the Feature Knowledge Contract in `skills/feature-map.md` when closing a
+milestone. Include source paths, actual methods, invariants, reproducible
+evidence and open limits. Promote reviewed discoveries from temporary worker
+worktrees into tracked repository knowledge; do not leave them only in chat.
 
 ## Ground Truth
 
