@@ -6,6 +6,7 @@ Recheck current sources and evidence when resuming a feature.
 
 | Feature | Implementation / Method | Evidence / Boundary |
 | --- | --- | --- |
+| Engine layers | Renderer/video settings; gameplay/Jolt; authored game/scenes/assets; separate host/RHI adapters | `docs/engine-layer-contract.md`; target boundaries, migration not complete |
 | Shared shaders | WGSL chunks in `shaders/webgpu/ray-pass-manifest.js`; native assembler/build consume them | Assembly is not GPU validation |
 | Backends | Browser WebGPU; native wgpu 24 Vulkan/Metal portability | No implemented WebGL fallback or MetalFX; `docs/native-render-mode-gap.md` |
 | Pro ray transport | Trace/G-buffer, direct and secondary effects, atmosphere, resolve/output | Manifest plus actual callers in `native/src/gfx/pro.rs` |
@@ -15,7 +16,7 @@ Recheck current sources and evidence when resuming a feature.
 | Planet precision | f64 CPU globals, local GPU/Jolt origins, full-precision metric hits | `docs/world-precision.md`; planet/orbital GPU precision pages |
 | Orbital torus | `engine/ring.js`, `native/src/scene/ring.rs`; hollow glass, near/far representations | 200 km centerline altitude, 250 m tube diameter, ribs 100 m; media/coverage gates remain |
 | Physics | Real Jolt WASM/native, local anchors, native radial gravity and convex shell compounds | `air-physics/SKILL.md`; `docs/native-jolt-integration.md` |
-| Contact bounce | Explicit roles, Added/Persisted live pair coefficients, support-normal gating | `docs/restitution-contact-gates.md`; browser shell still post-step JS |
+| Contact bounce | Explicit roles, Added/Persisted live pair coefficients, support-normal gating | `docs/restitution-contact-gates.md`; browser shell WASM gates in `docs/browser-jolt-orbital-shell.md` |
 | Camera/controls | `engine/camera.js`, `native/src/camera.rs`; basis, free yaw/Shift roll, follow collision | Camera/ring-camera reference tests |
 | Character import | `tools/character-cook.mjs`, `native/src/character/`; UV/material inventory and portable data | Material/cook tests, not filename guesses |
 | Skinning | `engine/character/skinning.mjs`; prepared CPU pose and native pose path | Skinning/reference tests; preserve full mesh |

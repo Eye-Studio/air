@@ -10,6 +10,11 @@ Use inside the Air repository, identified by `rhi/webgpu.js`,
 Paths below are repository-relative. Reinspect current code; the audit is dated.
 Use `skills/feature-map.md` for routing and `docs/native-render-mode-gap.md`
 before claiming frontend mode parity.
+Read `docs/engine-layer-contract.md` when changing engine/game/host boundaries.
+Preserve three product layers: standalone renderer with video settings,
+gameplay engine with Jolt, and authored game with scenes/mechanics/assets.
+Platform/RHI adapters must not become separate games. Shared algorithms/data
+contracts, not matching directory names, establish portability.
 
 ## Entry Points
 

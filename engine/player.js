@@ -72,6 +72,8 @@
       body.restitution = 0;
       body.friction = 0.85;
       body.mass = body.radius * body.radius * body.radius * 2.0;
+      // Asset readiness changes the hitbox, not an airborne/orbital spawn.
+      if (getSurfaceGap(body) >= 0) return;
       if (gravityBody.flatGravity) {
         body.pos.y = Math.max(body.radius, body.pos.y);
         body.vel.x = 0;

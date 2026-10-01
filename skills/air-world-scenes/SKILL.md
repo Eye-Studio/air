@@ -14,6 +14,10 @@ The browser has `lab-room`, `orbit`, and `earth` locations. Native now has
 lab/Earth/orbit scene wiring, not full feature parity. See `skills/feature-map.md`.
 Keep scene factories as the source for `native/tools/export-scenes.mjs` instead
 of independent native constants. For solver policy read `skills/air-physics/SKILL.md`.
+Scenes, levels, mechanics and asset references belong to the authored game;
+solver lifecycle and generic simulation belong to the gameplay engine, not
+scene-specific host loops. Follow `docs/engine-layer-contract.md` for these
+boundaries and keep render descriptions free of live Jolt objects.
 
 ## Coordinates First
 
@@ -54,6 +58,11 @@ Use the active physics adapter, not the requested UI label. The browser now has
 a real local Jolt WASM body adapter; native has executable lab/Earth/orbit probes,
 while browser orbital shell ownership remains a separate gap. Verify
 readiness and actual solver execution rather than assuming selection means success.
+Model-load `applyPhysicsProfile` must not teleport an airborne/orbital player
+onto the planet or reset its velocity. Update hitbox properties, then repair
+only actual surface penetration. `tests/player-profile-position.test.mjs`
+covers translated planet/orbit and flat-world cases; the old unconditional
+placement produced Height1.40m after an intended200km spawn.
 For collision changes test high-speed
 movement, jump apex, large spheres, wall/floor contact, and varying frame delta.
 
