@@ -15,10 +15,18 @@ before making changes in its area; do not load every skill for every task.
 | Camera optics, DOF, motion blur, temporal history, reconstruction | `skills/air-temporal-camera/SKILL.md` |
 | FBX, UVs, materials, animation, character silhouettes | `skills/air-character-rendering/SKILL.md` |
 | Lab/orbit/Earth, torus, coordinates, collision, controls | `skills/air-world-scenes/SKILL.md` |
+| Jolt WASM/native, contacts, solver lifecycle, orbital shell | `skills/air-physics/SKILL.md` |
 | Graphics regressions, console/GPU errors, performance evidence | `skills/air-render-validation/SKILL.md` |
 
 Install personal copies with `./tools/install-project-skills.ps1`.
 Edit canonical sources here, then explicitly use `-Update` to refresh copies.
+
+Keep reusable knowledge in canonical skills, not only chat history. Use
+`skills/feature-map.md` to locate implementations and evidence. After a feature
+change or discovery, update its skill/reference with the implementation,
+invariants, verification and limitations. Separate main-tree implementation
+from isolated candidates and build checks from runtime acceptance. Keep skill
+entrypoints concise; link detailed evidence instead of copying entire logs.
 
 ## Ground Truth
 

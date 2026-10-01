@@ -7,6 +7,7 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 Paths are relative to the Air repository. Start with
 `shaders/webgpu/ray-pass-manifest.js` to find the active monolithic/pro passes.
+Feature/evidence routing: `skills/feature-map.md`.
 
 ## Trace The Whole Path
 
@@ -39,12 +40,23 @@ paths. Fixing one does not prove the other works.
    Do not add a full triangle loop to every pixel/light/sample without a measured
    cost estimate. A planar projected shadow is limited to that receiver plane.
 
+All-light finite-emitter posed-mesh shadows remain unaccepted. Dense edge/flat
+bin trials were too expensive; an edge hierarchy also failed reference agreement.
+Read shadow sections of `docs/aa-resolve-review-notes.md` before another prototype.
+Keep mesh correctness and GPU/CPU upload cost gates independent.
+
 ## Reflection And Glass Contract
 
 Track normal orientation, entry/exit medium, IOR, Fresnel, absorption distance,
 and total internal reflection. Distinguish a solid dielectric from a hollow
 glass tube with two boundaries. Avoid tint/opacity constants that compensate
 for invalid intersections or missing exit surfaces. Check from both sides.
+
+Texture LOD follows UV gradients and transported footprint, not secondary
+segment distance alone. Reflection preserves incoming footprint; refraction and
+curvature require their own differential treatment. Read
+`docs/mip-runtime-review-2026-10-01.md`; accepted footprint math does not establish
+integrated mip upload/sampling or full secondary-ray acceptance.
 
 ## Ray Versus Path Rendering
 

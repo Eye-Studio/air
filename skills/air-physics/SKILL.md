@@ -1,0 +1,64 @@
+---
+name: air-physics
+description: "Implement or validate Air Jolt WASM/native physics, restitution contacts, large-world rebasing, solver lifecycle and orbital-shell collision. Use for actual solver parity, not renderer shadows."
+---
+
+# Air Physics
+
+Paths are repository-relative. See `skills/feature-map.md` for related systems.
+Browser adapter: `engine/physics/jolt-body.js`; native:
+`native/src/physics/{mod.rs,gameplay.rs,jolt.rs,jolt-settings.cpp,jolt-settings.h}`.
+Scene roles originate in browser factories and `native/tools/export-scenes.mjs`.
+Read `docs/native-jolt-integration.md` and `docs/restitution-contact-gates.md`
+for setup and evidence; recheck source before treating dated results as current.
+
+## Solver Ownership
+
+- Selected Jolt is not execution. Require a ready world, successful finite
+  positive-dt steps and observable failures. Native diagnostics use
+  `successful_jolt_steps`; unavailable/feature-off must not fake completion.
+- CPU positions are f64/JS doubles. Subtract the anchor before f32 Jolt input.
+  Rebase must preserve velocity, identity and contact behavior.
+- Native pins joltc-sys 0.3.1/Jolt 5.0.0; browser uses jolt-physics WASM. The
+  typed C++ bridge needs matching headers/flags, not guessed struct offsets.
+  Detach the owned listener before freeing it or the physics system. Partial
+  initialization must release every resource exactly once.
+- As of 2026-10-02 native owns orbital shell contacts; browser production ring
+  still reports `post-step-js`/`not-in-jolt`. Isolated candidates are not parity.
+
+## Restitution Contract
+
+UserData roles agree in JS/Rust/C++: player=1, dynamic=2, ground=3,
+static-wall=4, ring=5. Author roles, never infer floor from dimensions or names.
+Lab ceiling is static-wall; planet tangent is ground. CPU exported roles are
+parallel to boxes, leaving the GPU box ABI unchanged.
+
+Apply live multipliers in Added AND Persisted, without rewriting authored
+body restitution, rebuilding worlds or resetting velocities:
+
+- Player involved: zero.
+- Dynamic/dynamic: `object * 0.5 * (a + b)`, not maximum.
+- Supporting Ground/Ring: `dynamicRestitution * object * floor`.
+- Other static or unsupported Ground/Ring: `object * a * b`.
+
+Jolt normal moves body2 out. Negate when dynamic is body1 before testing
+`normal dot localUp > 0.35`. Ground AND Ring need this gate; ceilings and
+undersides must not become floors. Up is lab +Y or planet radial. Audit whether
+player-derived up is sufficient for distant bodies before claiming world-wide
+accuracy. Browser callback errors are retained and thrown after Step, not
+through WASM.
+
+## Verification
+
+`node --test tests/jolt-restitution.test.mjs` executes actual WASM.
+`native/tools/run-jolt-probe.ps1` checks feature-on/off and runs real
+physics/gameplay/Earth/orbit probes. Use an idle `-CargoTargetDir` to avoid
+replacing the live release; inspect source paths when reusing worktree caches.
+Change settings during an existing contact: prove Persisted coefficient AND
+physical response, unchanged rebuild count, and authored restitution.
+Last-contact snapshots are last-writer-wins; isolate pairs from unrelated
+contacts. Never accept `coefficient matches OR any contact exists`.
+Verify initial inside/outside before penetration checks. Production tube
+diameter is 250 m; synthetic 50 m probes do not prove production acceptance.
+Cover floor/underside/wall/ceiling, body ordering, high speed, seams, translated
+worlds, variable dt, cleanup and feature-off identity.

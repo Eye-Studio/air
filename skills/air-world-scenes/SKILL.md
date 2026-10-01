@@ -10,8 +10,10 @@ Repository entry points: `engine/ring.js`, `engine/world.js`, `engine/game/`,
 `shaders/webgpu/ray-intersections.js`, `ray-scene.js`, `ray-shading.js`, and
 `native/src/scene/`. The latter two shader names are under `shaders/webgpu/`.
 
-The browser has `lab-room`, `orbit`, and `earth` locations. Native baseline has
-only Planet and LabRoom variants; verify parity rather than assuming it.
+The browser has `lab-room`, `orbit`, and `earth` locations. Native now has
+lab/Earth/orbit scene wiring, not full feature parity. See `skills/feature-map.md`.
+Keep scene factories as the source for `native/tools/export-scenes.mjs` instead
+of independent native constants. For solver policy read `skills/air-physics/SKILL.md`.
 
 ## Coordinates First
 
@@ -49,7 +51,8 @@ clarify the chosen convention before changing it.
 ## Gameplay Checks
 
 Use the active physics adapter, not the requested UI label. The browser now has
-a real local Jolt WASM body adapter; native Jolt remains a separate gate. Verify
+a real local Jolt WASM body adapter; native has executable lab/Earth/orbit probes,
+while browser orbital shell ownership remains a separate gap. Verify
 readiness and actual solver execution rather than assuming selection means success.
 For collision changes test high-speed
 movement, jump apex, large spheres, wall/floor contact, and varying frame delta.

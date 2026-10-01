@@ -8,6 +8,8 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 Use inside the Air repository, identified by `rhi/webgpu.js`,
 `native/Cargo.toml`, and `shaders/webgpu/ray-pass-manifest.js`.
 Paths below are repository-relative. Reinspect current code; the audit is dated.
+Use `skills/feature-map.md` for routing and `docs/native-render-mode-gap.md`
+before claiming frontend mode parity.
 
 ## Entry Points
 
@@ -48,6 +50,10 @@ Paths below are repository-relative. Reinspect current code; the audit is dated.
   replacements.
 - Account for bytes per pixel and peak resource lifetimes before adding targets.
   Allocate optional resources only when needed; verify resize/disposal behavior.
+- CPU physics roles remain parallel to exported boxes, not new GPU ABI fields.
+- Add common effects to shared WGSL composition and common scenes to the export,
+  with frontend resource/input/UI adapters rather than duplicate implementations.
+  Native Pro execution does not establish Standard-mode parity.
 
 ## Native Direction
 

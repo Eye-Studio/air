@@ -10,6 +10,29 @@ Start at `engine/character/index.js`, `tools/bake-character.mjs`,
 `rhi/webgpu.js`, and character/light packing in `env/browser/app.js`.
 Paths are relative to the Air repository.
 
+Feature routing: `skills/feature-map.md`. Portable preparation lives in
+`tools/character-cook.mjs`, CPU skinning in `engine/character/skinning.mjs`,
+native data/pose in `native/src/character/`.
+
+## Learned Contracts
+
+- Authored forward is local -Z; model basis right/up/-forward has determinant +1.
+  Do not mirror UVs or invert controls to compensate.
+- Browser exterior winding is CCW; native CCW uses a different projection Y.
+  Test projected triangles instead of blindly copying sign replacements.
+- Visor classification is dark AND smooth, with dielectric F0 rather than a
+  forced metal-like reflection floor. Preserve the albedo diagnostic.
+- Use shortest-arc angular response with deterministic 180-degree reversal;
+  normalized linear interpolation can stall at exact opposition.
+- Animation uses finite nonnegative actual dt, no artificial minimum step.
+  Previous posed vertices advance only when committing a presented scene.
+- Foot support projects matrix columns onto local up once, then uses scalar
+  vertex heights, no temporary world objects and no downward snap. Preserve
+  full posed mesh accuracy when optimizing.
+
+See character material/projection/skinning/turning/foot-support and animation
+time tests; `docs/web-character-cpu-2026-10-02.md` contains timing limitations.
+
 ## Diagnose Before Replacing Assets
 
 1. Identify the FBX actually loaded, mesh/material groups, UV set, texture URLs,

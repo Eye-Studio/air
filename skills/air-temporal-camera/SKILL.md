@@ -9,6 +9,7 @@ Repository entry points: `shaders/webgpu/ray-lens.js`, `ray-finish-tone.js`,
 `ray-pro-gbuffer.js`, `post.js`; `rhi/webgpu-frame-targets.js`,
 `rhi/webgpu.js`; `env/browser/app.js`; native counterparts in `native/src/gfx/`.
 Shader filenames without a directory are under `shaders/webgpu/`.
+Feature routing and acceptance boundaries: `skills/feature-map.md`.
 
 ## Establish The Signal Contract
 
@@ -17,11 +18,20 @@ Write down color space, exposure, tone/gamma state, depth encoding, render and
 display resolution, jitter, velocity convention, and ownership of previous data.
 Check the exact projection used by both ray and raster character passes.
 
-Scene color is `rgba8unorm` after tone/gamma. Post output and both history
-textures are `rgba16float` to avoid stalled low-alpha feedback updates, but
-still blend display-encoded history at the same pixel. This is not linear
-radiance accumulation or a full reprojection pipeline. Do not hide this
-limitation behind more blur samples.
+Scene, post output and both history textures are now `rgba16float` linear,
+with exposure applied before post. Display transfer runs in shared blit after
+motion blur/history; native reduced-canvas composition must not transfer again.
+History still blends at the same pixel with eligibility masks, not full
+reprojection. Check `docs/motion-vector-contract.md` and current code before
+assuming runtime acceptance: the HDR migration is not yet a proven visual or
+performance milestone.
+
+Motion vectors are current-minus-previous UV in render pixels, including posed
+character and sphere motion. Strength 1 means a centered 180-degree shutter:
+endpoints at +/- velocity * 0.25. Velocity tiles use log-depth, never raw meters
+in half-float. Test silhouette coverage AND integrated excess radiance against
+a temporal reference; a visible trail can still multiply energy or fail to
+attenuate a moving foreground center.
 
 ## Temporal Changes
 
@@ -54,3 +64,15 @@ limitation behind more blur samples.
 Validate optics/temporal effects with reconstruction disabled first, then test
 their combination. Capture a short deterministic motion sequence, not only a
 single screenshot, and check real GPU frame time where available.
+
+## Coverage And Minification
+
+World speed alone cannot determine blur: distant objects may barely move on
+screen. Preserve projected displacement, object identity, previous posed vertices
+and stereo/reduced-canvas view rectangles. Vector correctness is separate from
+shutter-energy and temporal-reference acceptance.
+AA needs subpixel geometry coverage AND texture footprint filtering. Mipmaps
+cannot repair orbital ribs breaking into dots. Read
+`docs/antialiasing-audit-2026-10-01.md` and `docs/aa-resolve-review-notes.md`.
+Previous full-transport AA mega-entrypoints were expensive and unaccepted;
+require compile/runtime cost gates before repeating those experiments.

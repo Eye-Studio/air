@@ -1,0 +1,49 @@
+# Air Feature And Implementation Map
+
+Repository-relative routing map, updated 2026-10-02. Not a declaration of full
+parity: main contains WIP and isolated candidates require reviewed integration.
+Recheck current sources and evidence when resuming a feature.
+
+| Feature | Implementation / Method | Evidence / Boundary |
+| --- | --- | --- |
+| Shared shaders | WGSL chunks in `shaders/webgpu/ray-pass-manifest.js`; native assembler/build consume them | Assembly is not GPU validation |
+| Backends | Browser WebGPU; native wgpu 24 Vulkan/Metal portability | No implemented WebGL fallback or MetalFX; `docs/native-render-mode-gap.md` |
+| Pro ray transport | Trace/G-buffer, direct and secondary effects, atmosphere, resolve/output | Manifest plus actual callers in `native/src/gfx/pro.rs` |
+| Path mode | Sampling PDFs, throughput and actual bounce loops determine capability | `ray-shading.js`, `ray-indirect-entry.js`; UI name alone is insufficient |
+| Single-source scenes | Browser factories exported as Rust by `native/tools/export-scenes.mjs` | `tests/native-scenes.test.mjs` |
+| Lab/Earth/orbit | Spawn, settings, sun/sky, physics identity in `engine/` and `native/src/scene/` | Three native scene paths exist, full parity still open |
+| Planet precision | f64 CPU globals, local GPU/Jolt origins, full-precision metric hits | `docs/world-precision.md`; planet/orbital GPU precision pages |
+| Orbital torus | `engine/ring.js`, `native/src/scene/ring.rs`; hollow glass, near/far representations | 200 km centerline altitude, 250 m tube diameter, ribs 100 m; media/coverage gates remain |
+| Physics | Real Jolt WASM/native, local anchors, native radial gravity and convex shell compounds | `air-physics/SKILL.md`; `docs/native-jolt-integration.md` |
+| Contact bounce | Explicit roles, Added/Persisted live pair coefficients, support-normal gating | `docs/restitution-contact-gates.md`; browser shell still post-step JS |
+| Camera/controls | `engine/camera.js`, `native/src/camera.rs`; basis, free yaw/Shift roll, follow collision | Camera/ring-camera reference tests |
+| Character import | `tools/character-cook.mjs`, `native/src/character/`; UV/material inventory and portable data | Material/cook tests, not filename guesses |
+| Skinning | `engine/character/skinning.mjs`; prepared CPU pose and native pose path | Skinning/reference tests; preserve full mesh |
+| Character direction | Local -Z forward, right/up/-forward basis, shortest-arc exponential turn | Facing/turning tests, including exact reversal |
+| Visor/material | Dark AND smooth classification, dielectric Fresnel, UV-handed tangent basis | Material/reflection tests; no forced metal reflection floor |
+| Mesh performance | Scalar foot-axis projection, no per-vertex world-object allocations | `docs/web-character-cpu-2026-10-02.md`; Node timing is not browser FPS |
+| Character occlusion | Raster projection/winding and ray metric depth agreement | Projection tests; `rhi/character-pass.js` |
+| Shadows | Analytic emitter visibility, mesh/BVH and projected paths are distinct | All-light finite-emitter posed-mesh acceptance still open; `docs/aa-resolve-review-notes.md` |
+| Reflections/glass | Fresnel, medium boundaries, secondary-hit material/normal data | `air-light-transport/SKILL.md`; glass/specular/glossy passes |
+| Atmosphere | Float32 metric distance, radial planet frame, sun occlusion separate from exposure | Atmosphere entry pass, native atmosphere probe/contracts |
+| DOF/bokeh | Lens modes, CoC, focus and depth-aware silhouettes | `ray-lens.js`, post, DOF stability probe |
+| Motion blur | Projected object/camera displacement in render pixels, centered shutter, linear HDR | `docs/motion-vector-contract.md`; energy/reference acceptance still open |
+| History/frame generation | Presented-history ownership, cut/reset and view rectangle contracts | `engine/game/motion-history.js`; same-pixel blend is not full reprojection |
+| Exposure/display | Linear scene/post/history; final shared blit transfers once | Native color/presentation and motion-HDR contracts |
+| AA | Subpixel geometry coverage separate from texture filtering | `docs/antialiasing-audit-2026-10-01.md`; complete accepted solution open |
+| Texture mips | Shared footprint foundation; secondary cones/mip candidates | `docs/mip-runtime-review-2026-10-01.md`; candidates not production acceptance |
+| Performance | CPU/character subset, GPU pass timing, scene renders vs presentation | `docs/frame-performance.md`; fixed settings, median/tails |
+| Native diagnostics | Deterministic motion phases, readbacks, solver execution snapshots | `native/src/motion_diagnostic.rs`; readback latency is not FPS |
+| LAN WebGPU | HTTPS secure context, trusted certificate and LAN bind | `docs/lan-webgpu.md`; PC HTTP 200 does not prove Mac reachability |
+| Delegation | One bounded Cursor worker, isolated snapshots, reviewed integration | `docs/agent-workflow.md`, `tools/air-agents.mjs` |
+
+## Maintenance
+
+Route graphics resources to air-render-architecture, transport to
+air-light-transport, optical/temporal reconstruction to air-temporal-camera,
+assets/pose to air-character-rendering, scenes/coordinates to air-world-scenes,
+solver policy to air-physics and runtime evidence to air-render-validation.
+Record reusable contracts in the skill and detailed measurements/failures in
+linked docs. Keep failed approaches when they materially change the next decision.
+Do not promote candidates from worker summaries. The full acceptance checklist
+remains `docs/platform-parity-goal.md`, not a narrowed subset of this map.

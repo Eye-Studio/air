@@ -8,6 +8,8 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 Use for graphics work in Eye-Studio/air. Paths and commands below are relative
 to the repository root. This is evidence collection, not permission to change
 the user's graphics preferences or replace their scene.
+Use `skills/feature-map.md` for evidence routing and `skills/air-physics/SKILL.md`
+for real solver execution gates. Record main-tree versus candidate revision.
 
 ## Establish A Baseline
 
