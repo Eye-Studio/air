@@ -36,6 +36,8 @@ struct Case {
     previous_name: Option<String>,
     #[serde(default)]
     observe_only: bool,
+    #[serde(default)]
+    stage_diagnostics: bool,
 }
 
 #[derive(Deserialize)]
@@ -107,7 +109,10 @@ fn encode_combined_substep(
     trial_p: &wgpu::Buffer,
     new_trial_p: &wgpu::Buffer,
     particle_bytes: u64,
+    stage_trace: Option<&wgpu::Buffer>,
+    initial_candidates: Option<(&wgpu::Buffer, &wgpu::Buffer, &wgpu::Buffer)>,
 ) {
+    let mut stage_index = 0u64;
     if params.clear_status {
         dispatch(encoder, pipes.clear_frame, groups.bridge_frame, 1);
     }
@@ -120,6 +125,11 @@ fn encode_combined_substep(
         );
     }
     dispatch(encoder, pipes.fold_motion, groups.bridge_frame, 1);
+    snapshot_stage(encoder, status, stage_trace, &mut stage_index);
+    if let Some((positions, velocities, trace)) = initial_candidates {
+        encoder.copy_buffer_to_buffer(positions, 0, trace, 0, particle_bytes);
+        encoder.copy_buffer_to_buffer(velocities, 0, trace, particle_bytes, particle_bytes);
+    }
     let particle_groups = params.count.div_ceil(64);
     for iteration in 0..params.iterations {
         let iteration_group = if params.fail_density_iteration == Some(iteration) {
@@ -143,6 +153,7 @@ fn encode_combined_substep(
             params.density_snapshot_bytes,
         );
         dispatch(encoder, pipes.fold_density, groups.bridge_frame, 1);
+        snapshot_stage(encoder, status, stage_trace, &mut stage_index);
         dispatch(
             encoder,
             pipes.prepare,
@@ -158,6 +169,7 @@ fn encode_combined_substep(
             );
         }
         dispatch(encoder, pipes.fold_motion, groups.bridge_frame, 1);
+        snapshot_stage(encoder, status, stage_trace, &mut stage_index);
         if particle_bytes > 0 {
             encoder.copy_buffer_to_buffer(new_trial_p, 0, trial_p, 0, particle_bytes);
         }
@@ -169,7 +181,9 @@ fn encode_combined_substep(
         particle_groups,
     );
     dispatch(encoder, pipes.validate_vessel, groups.vessel_commit, 1);
+    snapshot_stage(encoder, status, stage_trace, &mut stage_index);
     dispatch(encoder, pipes.prepare_vessel, groups.vessel_prepare, 1);
+    snapshot_stage(encoder, status, stage_trace, &mut stage_index);
     dispatch(
         encoder,
         pipes.commit_frame,
@@ -177,6 +191,38 @@ fn encode_combined_substep(
         particle_groups,
     );
     dispatch(encoder, pipes.commit_vessel, groups.vessel_commit, 1);
+    snapshot_stage(encoder, status, stage_trace, &mut stage_index);
+}
+
+fn snapshot_stage(encoder: &mut wgpu::CommandEncoder, status: &wgpu::Buffer,
+    trace: Option<&wgpu::Buffer>, index: &mut u64) {
+    if let Some(trace) = trace {
+        for (word, offset) in [0, 256, 512].into_iter().enumerate() {
+            encoder.copy_buffer_to_buffer(status, offset, trace, *index * 48 + word as u64 * 16, 16);
+        }
+        *index += 1;
+    }
+}
+
+fn diagnostic_stage_names(iterations: u32) -> Vec<String> {
+    let mut names = vec!["initialMotion".to_string()];
+    for i in 0..iterations {
+        names.push(format!("density-{i}")); names.push(format!("correction-{i}"));
+    }
+    names.extend(["velocityAndCapacity", "vesselPrepare", "publication"].map(str::to_string));
+    names
+}
+
+#[test]
+fn stage_trace_has_one_record_per_snapshot() {
+    for iterations in [1, 4, 16] {
+        let names = diagnostic_stage_names(iterations);
+        assert_eq!(names.len(), (4 + iterations * 2) as usize);
+        assert_eq!(names[0], "initialMotion");
+        assert_eq!(names[1], "density-0");
+        assert_eq!(names[2], "correction-0");
+        assert_eq!(names.last().unwrap(), "publication");
+    }
 }
 
 fn storage_ty(read_only: bool) -> wgpu::BindingType {
@@ -913,6 +959,8 @@ async fn run_root_frames(
                 &trial_p,
                 &new_trial_p,
                 particle_bytes,
+                None,
+                None,
             );
             encoder.copy_buffer_to_buffer(&status, 0, &substep_flag_buf, step_i as u64 * 4, 4);
             encoder.copy_buffer_to_buffer(
@@ -1455,9 +1503,14 @@ async fn run() {
                 entire(&public_v),
             ],
         );
+        let stage_count = 4 + case.density.iterations * 2;
+        let trace_bytes = if case.stage_diagnostics { u64::from(stage_count) * 48 } else { 0 };
+        let stage_trace = case.stage_diagnostics.then(|| scratch("fluid stage status trace", trace_bytes));
+        let candidate_trace = case.stage_diagnostics.then(|| scratch("initial motion candidates", bytes * 2));
+        let candidate_trace_bytes = if case.stage_diagnostics { bytes * 2 } else { 0 };
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("diagnostic fluid readback"),
-            size: bytes * 2 + 16 + case.density.iterations as u64 * 4 + 48,
+            size: bytes * 2 + 16 + case.density.iterations as u64 * 4 + 48 + trace_bytes + candidate_trace_bytes,
             mapped_at_creation: false,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         });
@@ -1531,6 +1584,8 @@ async fn run() {
             &trial_p,
             &new_trial_p,
             bytes,
+            stage_trace.as_ref(),
+            candidate_trace.as_ref().map(|trace| (&motion_cand_p, &motion_cand_v, trace)),
         );
         encoder.copy_buffer_to_buffer(&public_p, 0, &readback, 0, bytes);
         encoder.copy_buffer_to_buffer(&public_v, 0, &readback, bytes, bytes);
@@ -1544,6 +1599,12 @@ async fn run() {
         );
         let vessel_offset = bytes * 2 + 16 + case.density.iterations as u64 * 4;
         encoder.copy_buffer_to_buffer(&public_vessel, 0, &readback, vessel_offset, 48);
+        if let Some(trace) = &stage_trace {
+            encoder.copy_buffer_to_buffer(trace, 0, &readback, vessel_offset + 48, trace_bytes);
+        }
+        if let Some(trace) = &candidate_trace {
+            encoder.copy_buffer_to_buffer(trace, 0, &readback, vessel_offset + 48 + trace_bytes, candidate_trace_bytes);
+        }
         queue.submit([encoder.finish()]);
         let slice = readback.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
@@ -1560,7 +1621,7 @@ async fn run() {
         let stats: &[u32] = bytemuck::cast_slice(&mapped[count * 32..count * 32 + 16]);
         let density_flags: &[u32] =
             bytemuck::cast_slice(&mapped[count * 32 + 16..vessel_offset as usize]);
-        let vessel_actual: &[f32] = bytemuck::cast_slice(&mapped[vessel_offset as usize..]);
+        let vessel_actual: &[f32] = bytemuck::cast_slice(&mapped[vessel_offset as usize..vessel_offset as usize + 48]);
         let vessel_input = if case.previous_name.is_some() {
             &previous.as_ref().unwrap().5
         } else {
@@ -1673,7 +1734,7 @@ async fn run() {
                 );
             }
         }
-        results.push(serde_json::json!({
+        let mut result = serde_json::json!({
             "name": case.name,
             "observeOnly": case.observe_only,
             "actual": actual,
@@ -1681,7 +1742,22 @@ async fn run() {
             "densityFlags": density_flags,
             "vesselActual": vessel_actual,
             "vesselInput": vessel_input,
-        }));
+        });
+        if case.stage_diagnostics {
+            let trace_start = vessel_offset as usize + 48;
+            let trace_end = trace_start + trace_bytes as usize;
+            let trace: &[u32] = bytemuck::cast_slice(&mapped[trace_start..trace_end]);
+            let names = diagnostic_stage_names(case.density.iterations);
+            let stages: Vec<_> = names.iter().zip(trace.chunks_exact(12)).map(|(name, words)| {
+                serde_json::json!({ "name": name, "aggregate": &words[..4],
+                    "density": &words[4..8], "motion": &words[8..12] })
+            }).collect();
+            assert_eq!(stages.len(), stage_count as usize);
+            result["stages"] = serde_json::json!(stages);
+            let candidates: &[f32] = bytemuck::cast_slice(&mapped[trace_end..]);
+            result["initialMotionCandidates"] = serde_json::json!(candidates);
+        }
+        results.push(result);
         println!(
             "{} {} count={} flags={} work={}",
             if case.observe_only {

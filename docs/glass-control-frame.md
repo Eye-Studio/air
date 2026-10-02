@@ -44,11 +44,12 @@ at1.2rad/s and lift Y at0.15m/s for240steps, hold180steps. At1/120s this authors
 2.4rad and30cm lift over four seconds, not the old tiny0.2rad tilt. Eight tests
 cover intents, old endpoints, path bounds, predecessor feedback and hold.
 
-The exact-provenance actual GPU run rejects frame208 with status[1,18288,1105,0]
+Before the small-angle fix below, the exact-provenance actual GPU run rejected
+frame208 with status[1,18288,1105,0]
 and all density flags zero. The208healthy-prefix snapshots pass strict sequence
 checks; rejected particles, velocities, vessel pose and clock all roll back
-bit-exactly. No later authored pose was committed. This is an OPEN collision
-failure, not accepted pouring. Inspect the first failing contact phase next;
+bit-exactly. No later authored pose was committed in that baseline. This was a
+collision failure, not accepted pouring. Inspect the first failing phase;
 do not increase tolerances, skip particles or restart until a run happens to pass.
 Extracting frame208 with the actual prior GPU particles/velocities/vessel into
 `.air-agents/glass-pour-contact-208.json` reproduces identical rejection standalone.
@@ -70,11 +71,48 @@ node native/tools/glass-control-fixture.mjs .air-agents/glass-control-shared-exa
 node --test tests/glass-control-frame.test.mjs tests/glass-fluid-profiles.test.mjs
 ```
 
-The pour command is expected to exit nonzero and preserve its prefix until the
-collision failure is fixed. TLS browser verification is awaiting explicit user
+The pre-fix pour command exited nonzero and preserved its prefix. The fix below
+passes this sequence. TLS browser verification is awaiting explicit user
 approval to trust this host-only development certificate; do not bypass TLS.
 
 Cursor glass-pour-sequence-20261003-v1-ce2151a5 completed exit0/165.32s, two
 allowed paths, no scope violations. Codex Poincare found the quaternion issue;
 main fixed it and the post-fix review found no remaining provenance defect.
 Additional malformed/antipodal/moving-pause tests cover its remaining test gaps.
+
+## Small-Angle GPU Contact Fix (2026-10-03)
+
+Opt-in `stageDiagnostics` records aggregate/density/motion status after each
+phase and initial motion candidates without changing dispatches or acceptance.
+Frame208's first failure was initial motion, particle25 (one failure), not the
+1105 cascading failures of its rejected correction phases. Diagnostic-only
+generated shaders preserve failing returns and record source reason codes;
+only the sine guard records meaningful angle/time/sine scalars.
+
+Actual RTX3060Ti Vulkan reported angle3.015979928e-7, t0 and sinTheta0 at the
+quaternion interpolation guard. For half-angle below1e-4, the shared contact
+shader now evaluates SLERP weights with a stable even sinc polynomial instead
+of dividing by GPU sin(theta). Larger angles retain the existing sine path;
+normalization, invalid-input rejection and all work/tolerance limits remain.
+Endpoint normalization is not bit-exact raw quaternion preservation.
+
+Five strict motion GPU cases pass against independent CPU contact oracles.
+The exact old ae6ce96 shader still rejects the recorded particle25 case on the
+same GPU (work39/flag1); the new shader accepts it (work40/flag0). Only this
+recorded case carries old-GPU numerical-failure metadata. JS interpolation
+mirrors are authoring checks, not independent GPU interpolation oracles.
+Direct adjacent-f32 threshold/mixed-axis interpolation coverage remains open.
+The unchanged50 combined fixtures and12 root-frame fixtures also pass on Vulkan,
+including late sticky failure and exact rollback; strict root CPU validation
+passes with maximum inward speed1.13598e-9m/s.
+
+The isolated483particle frame now passes (work19041/flags0). Full480step pour
+passes strict predecessor, pose, compensated-clock and clearance validation,
+with no failed frames and clock4.000000208616257s. This is collision-regression
+evidence, NOT accepted liquid quality/conservation or game FPS. Free liquid
+falls28.7m because world-floor coupling is missing; spill-domain growth and
+interactive browser/native glass acceptance remain required.
+
+Cursor implemented the bounded shader/fixture candidate; Codex Nash reviewed
+math and diagnostic layouts. The sole metadata finding was corrected. Neither
+review nor native probes establish browser images or full engine perfection.

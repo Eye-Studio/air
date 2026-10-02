@@ -6,6 +6,8 @@ const GLASS_F32_MAX: f32 = 3.4028234663852886e+38;
 const GLASS_PI: f32 = 3.141592653589793;
 const GLASS_EPS: f32 = 1.1920928955078125e-7;
 const GLASS_QUAT_EPS: f32 = 1.0e-12;
+// Below this half-angle, sin(theta) is too small/unreliable for slerp weights.
+const GLASS_SLERP_SMALL: f32 = 1.0e-4;
 const GLASS_ANGLE_LIMIT: f32 = GLASS_PI * 0.5 + 1.0e-10;
 const GLASS_MAX_WINDOW_ANGLE: f32 = GLASS_PI / 8.0;
 const GLASS_MAX_CONTACTS: u32 = 32u;
@@ -127,17 +129,33 @@ fn glassChordAngle(a: vec4f, b: vec4f) -> f32 {
   return 4.0 * asin(min(1.0, halfChord));
 }
 
+// Even Taylor for sinc(x)=sin(x)/x: 1 - x^2/6 + x^4/120 - x^6/5040.
+fn glassSincPoly(x: f32) -> f32 {
+  let x2 = x * x;
+  return 1.0 - x2 * (1.0 / 6.0 - x2 * (1.0 / 120.0 - x2 * (1.0 / 5040.0)));
+}
+
 fn glassInterpQuat(a: vec4f, b: vec4f, angle: f32, t: f32) -> vec4f {
   var wa = 1.0 - t;
   var wb = t;
   if (angle > 0.0) {
     let theta = angle * 0.5;
-    let sinTheta = sin(theta);
-    if (!(abs(sinTheta) > GLASS_QUAT_EPS)) {
-      return vec4f(0.0, 0.0, 0.0, 0.0);
+    if (abs(theta) < GLASS_SLERP_SMALL) {
+      // Stable SLERP weights use sinc ratios without dividing by small sin(theta).
+      let sincTheta = glassSincPoly(theta);
+      if (!(abs(sincTheta) > GLASS_QUAT_EPS)) {
+        return vec4f(0.0, 0.0, 0.0, 0.0);
+      }
+      wa = (1.0 - t) * glassSincPoly((1.0 - t) * theta) / sincTheta;
+      wb = t * glassSincPoly(t * theta) / sincTheta;
+    } else {
+      let sinTheta = sin(theta);
+      if (!(abs(sinTheta) > GLASS_QUAT_EPS)) {
+        return vec4f(0.0, 0.0, 0.0, 0.0);
+      }
+      wa = sin((1.0 - t) * theta) / sinTheta;
+      wb = sin(t * theta) / sinTheta;
     }
-    wa = sin((1.0 - t) * theta) / sinTheta;
-    wb = sin(t * theta) / sinTheta;
   }
   return glassNormalizeQuat(a * wa + b * wb);
 }
