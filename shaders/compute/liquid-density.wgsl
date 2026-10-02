@@ -31,6 +31,7 @@ struct Params {
 @group(0) @binding(4) var<storage, read_write> constraints: array<vec4f>;
 @group(0) @binding(5) var<storage, read_write> corrected: array<vec4f>;
 @group(0) @binding(6) var<storage, read_write> status: array<atomic<u32>>;
+@group(0) @binding(7) var<storage, read_write> committed: array<vec4f>;
 
 fn finite_f32(x: f32) -> bool {
   return abs(x) <= F32_MAX;
@@ -65,6 +66,9 @@ fn capacities_ok() -> bool {
     return false;
   }
   if (arrayLength(&corrected) < params.count) {
+    return false;
+  }
+  if (arrayLength(&committed) < params.count) {
     return false;
   }
   return true;
@@ -469,4 +473,19 @@ fn projectPositions(@builtin(global_invocation_id) gid: vec3u) {
     return;
   }
   corrected[i] = vec4f(outP, positions[i].w);
+}
+
+// A separate phase sees the final global status after every candidate lane.
+// Inputs remain immutable and output is all-or-nothing, without CPU readback.
+@compute @workgroup_size(64)
+fn commitPositions(@builtin(global_invocation_id) gid: vec3u) {
+  let i = gid.x;
+  if (i >= params.count || i >= arrayLength(&positions) || i >= arrayLength(&committed)) {
+    return;
+  }
+  if (arrayLength(&status) < 4u || !capacities_ok() || global_invalid()) {
+    committed[i] = positions[i];
+    return;
+  }
+  committed[i] = corrected[i];
 }

@@ -43,7 +43,7 @@ export function densityOracle(positions, { h, mass, restDensity, epsilon }) {
   return [...diagnostics, ...corrected];
 }
 
-export function makeDensityFixtures() {
+export function makeDensityFixtures({ large = false } = {}) {
   function make(name, xyz, options = {}) {
     const params = { h: .024, mass: .003456, restDensity: 1000, epsilon: 1e-6,
       bucketCount: 127, maxVisits: 10000, ...options };
@@ -57,7 +57,7 @@ export function makeDensityFixtures() {
     lattice.push([x * .012 - .006, y * .012 + .007, z * .012 + .003]);
   }
   const aliases = [...lattice, [.9, -.9, .9], [-.7, .7, -.7]];
-  return [
+  const fixtures = [
     make('self-term-zero-epsilon', [[0, 0, 0]], { mass: .000001, epsilon: 0 }),
     make('compressed-pair', [[-.005, .001, 0], [.005, .001, 0]]),
     make('negative-cells-lattice', lattice),
@@ -68,10 +68,20 @@ export function makeDensityFixtures() {
     make('unrepresentable-cell', [[1e10, 0, 0]], { expectFailure: true }),
     make('singular-coincident-compression', [[0, 0, 0], [0, 0, 0]],
       { epsilon: 0, mass: .1, expectFailure: true }),
+    make('mixed-valid-and-singular-lanes', [...lattice, [.5, .5, .5], [.5, .5, .5]],
+      { epsilon: 0, mass: .1, expectFailure: true }),
   ];
+  if (large) {
+    const volume = [];
+    for (let y = 0; y < 10; y++) for (let z = 0; z < 10; z++) for (let x = 0; x < 10; x++) {
+      volume.push([(x - 4.5) * .012, (y + .5) * .012, (z - 4.5) * .012]);
+    }
+    fixtures.push(make('1000-particle-compressed-volume', volume, { bucketCount: 2048 }));
+  }
+  return fixtures;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const destination = process.argv[2];
   if (!destination) throw new Error('output JSON path required');
-  fs.writeFileSync(destination, JSON.stringify(makeDensityFixtures()));
+  fs.writeFileSync(destination, JSON.stringify(makeDensityFixtures({ large: process.argv.includes('--large') })));
 }

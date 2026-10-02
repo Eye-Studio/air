@@ -38,13 +38,19 @@ async fn run() {
         .request_adapter(&Default::default())
         .await
         .expect("Vulkan adapter");
-    let (device, queue) = adapter
-        .request_device(&Default::default(), None)
-        .await
-        .unwrap();
+    let timestamps = adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY);
+    let descriptor = wgpu::DeviceDescriptor {
+        required_features: if timestamps {
+            wgpu::Features::TIMESTAMP_QUERY
+        } else {
+            wgpu::Features::empty()
+        },
+        ..Default::default()
+    };
+    let (device, queue) = adapter.request_device(&descriptor, None).await.unwrap();
     println!("liquid-density-probe adapter={:?}", adapter.get_info());
     device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let entries: Vec<_> = (0..7)
+    let entries: Vec<_> = (0..8)
         .map(|binding| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::COMPUTE,
@@ -80,6 +86,7 @@ async fn run() {
         "buildCells",
         "densityLambda",
         "projectPositions",
+        "commitPositions",
     ]
     .map(|entry| {
         device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
@@ -133,6 +140,7 @@ async fn run() {
         let next = scratch(count as u64 * 4);
         let constraints = scratch(count as u64 * 16);
         let corrected = scratch(count as u64 * 16);
+        let committed = scratch(count as u64 * 16);
         let status = scratch(16);
         let buffers = [
             &params,
@@ -142,6 +150,7 @@ async fn run() {
             &constraints,
             &corrected,
             &status,
+            &committed,
         ];
         let bindings: Vec<_> = buffers
             .iter()
@@ -156,7 +165,22 @@ async fn run() {
             layout: &group_layout,
             entries: &bindings,
         });
-        let size = count as u64 * 32 + 16;
+        let size = count as u64 * 32 + 32;
+        let query = timestamps.then(|| {
+            device.create_query_set(&wgpu::QuerySetDescriptor {
+                label: Some("density diagnostic timing"),
+                ty: wgpu::QueryType::Timestamp,
+                count: 2,
+            })
+        });
+        let timing = timestamps.then(|| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("density timestamp resolve"),
+                size: 16,
+                mapped_at_creation: false,
+                usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+            })
+        });
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("diagnostic-only fluid readback"),
             size,
@@ -168,7 +192,15 @@ async fn run() {
         for (i, pipeline) in pipelines.iter().enumerate() {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                 label: Some("liquid phase barrier"),
-                timestamp_writes: None,
+                timestamp_writes: query.as_ref().and_then(|q| {
+                    (i == 0 || i == pipelines.len() - 1).then_some(
+                        wgpu::ComputePassTimestampWrites {
+                            query_set: q,
+                            beginning_of_pass_write_index: (i == 0).then_some(0),
+                            end_of_pass_write_index: (i == pipelines.len() - 1).then_some(1),
+                        },
+                    )
+                }),
             });
             pass.set_pipeline(pipeline);
             pass.set_bind_group(0, &group, &[]);
@@ -181,13 +213,17 @@ async fn run() {
         }
         encoder.copy_buffer_to_buffer(&constraints, 0, &readback, 0, count as u64 * 16);
         encoder.copy_buffer_to_buffer(
-            &corrected,
+            &committed,
             0,
             &readback,
             count as u64 * 16,
             count as u64 * 16,
         );
         encoder.copy_buffer_to_buffer(&status, 0, &readback, count as u64 * 32, 16);
+        if let (Some(q), Some(t)) = (&query, &timing) {
+            encoder.resolve_query_set(q, 0..2, t, 0);
+            encoder.copy_buffer_to_buffer(t, 0, &readback, count as u64 * 32 + 16, 16);
+        }
         queue.submit([encoder.finish()]);
         let slice = readback.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
@@ -201,8 +237,24 @@ async fn run() {
         }
         let mapped = slice.get_mapped_range();
         let flags = u32::from_le_bytes(mapped[count * 32..count * 32 + 4].try_into().unwrap());
+        let elapsed_ms = query.as_ref().map(|_| {
+            let offset = count * 32 + 16;
+            let start = u64::from_le_bytes(mapped[offset..offset + 8].try_into().unwrap());
+            let end = u64::from_le_bytes(mapped[offset + 8..offset + 16].try_into().unwrap());
+            assert!(end >= start, "timestamp ordering");
+            (end - start) as f64 * queue.get_timestamp_period() as f64 / 1e6
+        });
         if case.expect_failure {
             assert_ne!(flags, 0, "{} must invalidate the candidate", case.name);
+            let published: &[f32] = bytemuck::cast_slice(&mapped[count * 16..count * 32]);
+            for (i, (got, original)) in published.iter().zip(&case.positions).enumerate() {
+                assert_eq!(
+                    got.to_bits(),
+                    original.to_bits(),
+                    "{} rollback component{i}",
+                    case.name
+                );
+            }
         } else {
             assert_eq!(flags, 0, "{} unexpectedly invalid: {flags}", case.name);
             let actual: &[f32] = bytemuck::cast_slice(&mapped[..count * 32]);
@@ -219,7 +271,10 @@ async fn run() {
         }
         drop(mapped);
         readback.unmap();
-        println!("PASS {} particles={} flags={}", case.name, count, flags);
+        println!(
+            "PASS {} particles={} flags={} diagnostic_gpu_ms={:?}",
+            case.name, count, flags, elapsed_ms
+        );
     }
     println!(
         "PASS {} fixtures, {} numerical particle cases; not scene/FPS acceptance",
