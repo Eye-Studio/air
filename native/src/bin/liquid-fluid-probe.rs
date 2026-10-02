@@ -1,4 +1,5 @@
 //! Combined Vulkan liquid substep diagnostic: motion, density, frame bridge.
+//! Optional composed root-frame witness (len9 CLI) encodes the RHI stepFrame schedule.
 use serde::Deserialize;
 use std::num::NonZeroU64;
 use wgpu::util::DeviceExt;
@@ -32,6 +33,131 @@ struct Case {
     fail_density_iteration: Option<u32>,
     #[serde(default)]
     previous_name: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RootSubstep {
+    parameters: Vec<f32>,
+    limits: Vec<u32>,
+    density: Density,
+    #[serde(default)]
+    fail_density_iteration: Option<u32>,
+    #[serde(default)]
+    inject_work_overflow: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RootCase {
+    name: String,
+    positions: Vec<f32>,
+    velocities: Vec<f32>,
+    vessel_state: Vec<f32>,
+    substeps: Vec<RootSubstep>,
+    #[serde(default)]
+    expect_failure: bool,
+}
+
+struct FluidPipelines<'a> {
+    motion: &'a [wgpu::ComputePipeline; 3],
+    density: &'a [wgpu::ComputePipeline; 5],
+    clear_frame: &'a wgpu::ComputePipeline,
+    fold_motion: &'a wgpu::ComputePipeline,
+    fold_density: &'a wgpu::ComputePipeline,
+    prepare: &'a wgpu::ComputePipeline,
+    reconstruct: &'a wgpu::ComputePipeline,
+    commit_frame: &'a wgpu::ComputePipeline,
+    validate_vessel: &'a wgpu::ComputePipeline,
+    prepare_vessel: &'a wgpu::ComputePipeline,
+    commit_vessel: &'a wgpu::ComputePipeline,
+}
+
+struct FluidBindGroups<'a> {
+    motion_initial: &'a wgpu::BindGroup,
+    motion_static: &'a wgpu::BindGroup,
+    density: &'a wgpu::BindGroup,
+    density_failure: &'a wgpu::BindGroup,
+    bridge_frame: &'a wgpu::BindGroup,
+    bridge_prepare: &'a wgpu::BindGroup,
+    vessel_prepare: &'a wgpu::BindGroup,
+    vessel_commit: &'a wgpu::BindGroup,
+}
+
+struct FluidSubstepParams {
+    clear_status: bool,
+    count: u32,
+    bucket_count: u32,
+    iterations: u32,
+    fail_density_iteration: Option<u32>,
+    density_snapshot_bytes: u64,
+}
+
+/// Shared combined-pass schedule for legacy single-step and root private substeps.
+fn encode_combined_substep(
+    encoder: &mut wgpu::CommandEncoder,
+    pipes: &FluidPipelines<'_>,
+    groups: &FluidBindGroups<'_>,
+    params: &FluidSubstepParams,
+    status: &wgpu::Buffer,
+    density_history: &wgpu::Buffer,
+    trial_p: &wgpu::Buffer,
+    new_trial_p: &wgpu::Buffer,
+    particle_bytes: u64,
+) {
+    if params.clear_status {
+        dispatch(encoder, pipes.clear_frame, groups.bridge_frame, 1);
+    }
+    for (i, pipe) in pipes.motion.iter().enumerate() {
+        dispatch(
+            encoder,
+            pipe,
+            groups.motion_initial,
+            if i == 0 {
+                1
+            } else {
+                params.count.div_ceil(64)
+            },
+        );
+    }
+    dispatch(encoder, pipes.fold_motion, groups.bridge_frame, 1);
+    let particle_groups = params.count.div_ceil(64);
+    for iteration in 0..params.iterations {
+        let iteration_group = if params.fail_density_iteration == Some(iteration) {
+            groups.density_failure
+        } else {
+            groups.density
+        };
+        for (i, pipe) in pipes.density.iter().enumerate() {
+            let groups_n = if i == 0 {
+                params.bucket_count.max(4).div_ceil(64)
+            } else {
+                particle_groups
+            };
+            dispatch(encoder, pipe, iteration_group, groups_n);
+        }
+        encoder.copy_buffer_to_buffer(status, 256, density_history,
+            iteration as u64 * params.density_snapshot_bytes, params.density_snapshot_bytes);
+        dispatch(encoder, pipes.fold_density, groups.bridge_frame, 1);
+        dispatch(encoder, pipes.prepare, groups.bridge_prepare, particle_groups);
+        for (i, pipe) in pipes.motion.iter().enumerate() {
+            dispatch(
+                encoder,
+                pipe,
+                groups.motion_static,
+                if i == 0 { 1 } else { particle_groups },
+            );
+        }
+        dispatch(encoder, pipes.fold_motion, groups.bridge_frame, 1);
+        if particle_bytes > 0 {
+            encoder.copy_buffer_to_buffer(new_trial_p, 0, trial_p, 0, particle_bytes);
+        }
+    }
+    dispatch(encoder, pipes.reconstruct, groups.bridge_frame, particle_groups);
+    dispatch(encoder, pipes.validate_vessel, groups.vessel_commit, 1);
+    dispatch(encoder, pipes.prepare_vessel, groups.vessel_prepare, 1);
+    dispatch(encoder, pipes.commit_frame, groups.bridge_frame, particle_groups);
+    dispatch(encoder, pipes.commit_vessel, groups.vessel_commit, 1);
 }
 
 fn storage_ty(read_only: bool) -> wgpu::BindingType {
@@ -130,6 +256,44 @@ fn dispatch(
     pass.set_pipeline(pipeline);
     pass.set_bind_group(0, group, &[]);
     pass.dispatch_workgroups(groups.max(1), 1, 1);
+}
+
+fn binding_bytes(count: usize) -> u64 {
+    (count.max(1) as u64) * 16
+}
+
+fn density_uniform_words(count: u32, density: &Density) -> [u32; 8] {
+    [
+        count,
+        density.bucket_count,
+        density.max_visits,
+        0,
+        density.h.to_bits(),
+        density.mass.to_bits(),
+        density.rest_density.to_bits(),
+        density.epsilon.to_bits(),
+    ]
+}
+
+fn static_parameter_words(parameters: &[f32], limits: &[u32]) -> Vec<u32> {
+    let mut static_params = parameters.to_vec();
+    static_params[0] = 0.0;
+    static_params[1] = 0.0;
+    static_params[2] = 0.0;
+    static_params[3] = 1.0;
+    static_params[10] = 0.0;
+    for i in 0..8 {
+        static_params[12 + i] = static_params[20 + i];
+    }
+    let mut words: Vec<u32> = static_params.iter().map(|x| x.to_bits()).collect();
+    words.extend_from_slice(limits);
+    words
+}
+
+fn motion_parameter_words(parameters: &[f32], limits: &[u32]) -> Vec<u32> {
+    let mut words: Vec<u32> = parameters.iter().map(|x| x.to_bits()).collect();
+    words.extend_from_slice(limits);
+    words
 }
 
 fn main() {
@@ -238,7 +402,9 @@ async fn check_root_publication(device: &wgpu::Device, queue: &wgpu::Queue) {
     });
     let validate = pipeline(device, &pl, &module, "validateRootPublication");
     let publish = pipeline(device, &pl, &module, "publishRoot");
-    if let Some(error) = device.pop_error_scope().await { panic!("root pipelines: {error}"); }
+    if let Some(error) = device.pop_error_scope().await {
+        panic!("root pipelines: {error}");
+    }
     for (label, count, flag, status_words, working_count, vessel_count, accepted) in [
         ("success", 2u32, 0u32, 132usize, 2usize, 3usize, true),
         ("empty particles", 0, 0, 132, 2, 3, true),
@@ -249,27 +415,67 @@ async fn check_root_publication(device: &wgpu::Device, queue: &wgpu::Queue) {
         ("excess population", 8193, 0, 132, 2, 3, false),
     ] {
         device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let init = |label, bytes: &[u8], usage| device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some(label), contents: bytes, usage,
-        });
+        let init = |label, bytes: &[u8], usage| {
+            device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some(label),
+                contents: bytes,
+                usage,
+            })
+        };
         let storage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC;
-        let uniform = init("root count", bytemuck::cast_slice(&[count, 0u32, 0, 0]), wgpu::BufferUsages::UNIFORM);
-        let mut flags = vec![0u32; status_words]; flags[0] = flag;
+        let uniform = init(
+            "root count",
+            bytemuck::cast_slice(&[count, 0u32, 0, 0]),
+            wgpu::BufferUsages::UNIFORM,
+        );
+        let mut flags = vec![0u32; status_words];
+        flags[0] = flag;
         let status = init("root sticky flags", bytemuck::cast_slice(&flags), storage);
         let p = [1.0f32, 2.0, 3.0, 4.0, -1.0, -2.0, -3.0, -4.0];
         let v = [0.1f32, 0.2, 0.3, 8.0, -0.1, -0.2, -0.3, 9.0];
-        let body = [1.0f32, 2.0, 3.0, 7.0, 0.0, 0.0, 0.0, 1.0, 2_000_000.0, 0.155, 11.0, 12.0];
-        let wp = init("private root positions", bytemuck::cast_slice(&p[..working_count * 4]), storage);
+        let body = [
+            1.0f32, 2.0, 3.0, 7.0, 0.0, 0.0, 0.0, 1.0, 2_000_000.0, 0.155, 11.0, 12.0,
+        ];
+        let wp = init(
+            "private root positions",
+            bytemuck::cast_slice(&p[..working_count * 4]),
+            storage,
+        );
         let wv = init("private root velocities", bytemuck::cast_slice(&v), storage);
         let wb = init("private root vessel", bytemuck::cast_slice(&body), storage);
-        let cp = init("public root positions", bytemuck::cast_slice(&[99.0f32; 8]), storage);
-        let cv = init("public root velocities", bytemuck::cast_slice(&[99.0f32; 8]), storage);
-        let cb = init("public root vessel", bytemuck::cast_slice(&vec![99.0f32; vessel_count * 4]), storage);
-        let group = bind_group(device, &layout, [entire(&uniform), entire(&status), entire(&wp),
-            entire(&wv), entire(&wb), entire(&cp), entire(&cv), entire(&cb)]);
+        let cp = init(
+            "public root positions",
+            bytemuck::cast_slice(&[99.0f32; 8]),
+            storage,
+        );
+        let cv = init(
+            "public root velocities",
+            bytemuck::cast_slice(&[99.0f32; 8]),
+            storage,
+        );
+        let cb = init(
+            "public root vessel",
+            bytemuck::cast_slice(&vec![99.0f32; vessel_count * 4]),
+            storage,
+        );
+        let group = bind_group(
+            device,
+            &layout,
+            [
+                entire(&uniform),
+                entire(&status),
+                entire(&wp),
+                entire(&wv),
+                entire(&wb),
+                entire(&cp),
+                entire(&cv),
+                entire(&cb),
+            ],
+        );
         let body_bytes = (vessel_count * 16) as u64;
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("root diagnostic readback"), size: 68 + body_bytes,
+            label: Some("root diagnostic readback"),
+            size: 68 + body_bytes,
             mapped_at_creation: false,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
         });
@@ -283,30 +489,610 @@ async fn check_root_publication(device: &wgpu::Device, queue: &wgpu::Queue) {
         queue.submit([encoder.finish()]);
         let slice = readback.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
-        slice.map_async(wgpu::MapMode::Read, move |r| { tx.send(r).unwrap(); });
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            tx.send(r).unwrap();
+        });
         device.poll(wgpu::Maintain::Wait);
         rx.recv().unwrap().unwrap();
-        if let Some(error) = device.pop_error_scope().await { panic!("root witness {label}: {error}"); }
+        if let Some(error) = device.pop_error_scope().await {
+            panic!("root witness {label}: {error}");
+        }
         let mapped = slice.get_mapped_range();
         let result_flag = bytemuck::cast_slice::<u8, u32>(&mapped[..4])[0];
         assert_eq!(result_flag == 0, accepted, "root flag {label}");
         let values = bytemuck::cast_slice::<u8, f32>(&mapped[4..]);
         let mut expected = vec![99.0f32; 16 + vessel_count * 4];
         if accepted {
-            if count != 0 { expected[..8].copy_from_slice(&p); expected[8..16].copy_from_slice(&v); }
+            if count != 0 {
+                expected[..8].copy_from_slice(&p);
+                expected[8..16].copy_from_slice(&v);
+            }
             expected[16..].copy_from_slice(&body);
         }
-        assert!(values.iter().zip(&expected).all(|(a, b)| a.to_bits() == b.to_bits()), "root publication {label}");
-        drop(mapped); readback.unmap();
+        assert!(
+            values
+                .iter()
+                .zip(&expected)
+                .all(|(a, b)| a.to_bits() == b.to_bits()),
+            "root publication {label}"
+        );
+        drop(mapped);
+        readback.unmap();
         println!("PASS root publication {label}");
     }
+}
+
+async fn run_root_frames(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    motion_bgl: &wgpu::BindGroupLayout,
+    density_bgl: &wgpu::BindGroupLayout,
+    bridge_bgl: &wgpu::BindGroupLayout,
+    root_bgl: &wgpu::BindGroupLayout,
+    pipes: &FluidPipelines<'_>,
+    root_validate: &wgpu::ComputePipeline,
+    root_publish: &wgpu::ComputePipeline,
+    root_cases: &[RootCase],
+    results_path: &str,
+) {
+    let mut root_results = Vec::new();
+    for case in root_cases {
+        let count = case.positions.len() / 4;
+        assert!(count <= 8192);
+        assert_eq!(case.positions.len(), count * 4);
+        assert_eq!(case.velocities.len(), count * 4);
+        assert_eq!(case.vessel_state.len(), 12);
+        assert!(!case.substeps.is_empty() && case.substeps.len() <= 16);
+        assert!(case
+            .positions
+            .iter()
+            .chain(&case.velocities)
+            .chain(&case.vessel_state)
+            .all(|v| v.is_finite()));
+        for step in &case.substeps {
+            assert_eq!(step.parameters.len(), 28);
+            assert_eq!(step.limits.len(), 4);
+            assert_eq!(step.limits[0], count as u32);
+            assert!(step.density.iterations >= 1 && step.density.iterations <= 4);
+            assert!(step.density.bucket_count > 0 && step.density.bucket_count <= 65536);
+            assert!(step.parameters.iter().all(|v| v.is_finite()));
+            if let Some(iteration) = step.fail_density_iteration {
+                assert!(
+                    case.expect_failure && iteration > 0 && iteration < step.density.iterations
+                );
+            }
+        }
+
+        let particle_bytes = (count as u64) * 16;
+        let bind_bytes = binding_bytes(count);
+        let max_buckets = case
+            .substeps
+            .iter()
+            .map(|s| s.density.bucket_count)
+            .max()
+            .unwrap();
+        let persist = |label, contents: &[u8]| {
+            device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some(label),
+                contents,
+                usage: wgpu::BufferUsages::STORAGE
+                    | wgpu::BufferUsages::COPY_SRC
+                    | wgpu::BufferUsages::COPY_DST,
+            })
+        };
+        let scratch = |label, size| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size,
+                mapped_at_creation: false,
+                usage: wgpu::BufferUsages::STORAGE
+                    | wgpu::BufferUsages::COPY_SRC
+                    | wgpu::BufferUsages::COPY_DST,
+            })
+        };
+
+        let mut public_p_init = case.positions.clone();
+        let mut public_v_init = case.velocities.clone();
+        if count == 0 {
+            public_p_init = vec![0.0; 4];
+            public_v_init = vec![0.0; 4];
+        }
+        let public_p = persist("root public positions", bytemuck::cast_slice(&public_p_init));
+        let public_v = persist("root public velocities", bytemuck::cast_slice(&public_v_init));
+        let public_vessel = persist(
+            "root public vessel",
+            bytemuck::cast_slice(&case.vessel_state),
+        );
+        let working_p = persist("root working positions", bytemuck::cast_slice(&public_p_init));
+        let working_v = persist("root working velocities", bytemuck::cast_slice(&public_v_init));
+        let working_vessel = persist(
+            "root working vessel",
+            bytemuck::cast_slice(&case.vessel_state),
+        );
+        let frozen_p = scratch("root frozen positions", bind_bytes);
+        let frozen_v = scratch("root frozen velocities", bind_bytes);
+        let frozen_vessel = scratch("root frozen vessel", 48);
+        let trial_p = scratch("root trial positions", bind_bytes);
+        let trial_v = scratch("root trial velocities", bind_bytes);
+        let new_trial_p = scratch("root static output positions", bind_bytes);
+        let new_trial_v = scratch("root static output velocities", bind_bytes);
+        let motion_cand_p = scratch("root motion candidate positions", bind_bytes);
+        let motion_cand_v = scratch("root motion candidate velocities", bind_bytes);
+        let density_heads = scratch("root density heads", max_buckets as u64 * 4);
+        let density_next = scratch("root density next", (count.max(1) as u64) * 4);
+        let density_constraints = scratch("root density constraints", bind_bytes);
+        let density_corrected = scratch("root density corrected private", bind_bytes);
+        let density_published = scratch("root density published private", bind_bytes);
+        let candidate_vessel = scratch("root candidate vessel", 48);
+        let status = scratch("root aggregate status 528", 528);
+
+        let n_substeps = case.substeps.len();
+        let density_flag_words: u64 = case
+            .substeps
+            .iter()
+            .map(|s| s.density.iterations as u64)
+            .sum();
+        let substep_flag_buf = scratch("root substep flags", n_substeps as u64 * 4);
+        let density_hist_buf = scratch("root density flag history", density_flag_words.max(1) * 16);
+        let vessel_hist_buf = scratch("root vessel history", n_substeps as u64 * 48);
+        let particle_hist_size = particle_bytes * 4 * n_substeps as u64;
+        let particle_hist_buf = scratch("root particle input/output history", particle_hist_size.max(16));
+
+        let original_public_p = public_p_init.clone();
+        let original_public_v = public_v_init.clone();
+        let original_vessel = case.vessel_state.clone();
+
+        let root_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("root publication count"),
+            contents: bytemuck::cast_slice(&[count as u32, 0u32, 0, 0]),
+            usage: wgpu::BufferUsages::UNIFORM,
+        });
+
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let mut encoder = device.create_command_encoder(&Default::default());
+        let mut density_hist_offset = 0u64;
+        // Bind groups / uniforms must outlive encoder.finish + submit.
+        let mut retained_uniforms: Vec<wgpu::Buffer> = Vec::new();
+        let mut retained_groups: Vec<wgpu::BindGroup> = Vec::new();
+        let mut retained_histories: Vec<wgpu::Buffer> = Vec::new();
+
+        for (step_i, step) in case.substeps.iter().enumerate() {
+            if step.inject_work_overflow {
+                assert!(step_i > 0 && case.expect_failure);
+                let injection = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                    label: Some("diagnostic saturated root counter"),
+                    contents: bytemuck::cast_slice(&[u32::MAX]),
+                    usage: wgpu::BufferUsages::COPY_SRC,
+                });
+                encoder.copy_buffer_to_buffer(&injection, 0, &status, 4, 4);
+                retained_uniforms.push(injection);
+            }
+            let motion_words = motion_parameter_words(&step.parameters, &step.limits);
+            let static_words = static_parameter_words(&step.parameters, &step.limits);
+            let density_words = density_uniform_words(count as u32, &step.density);
+            let mut failure_words = density_words;
+            failure_words[2] = 1;
+            let original_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("root substep motion uniform"),
+                contents: bytemuck::cast_slice(&motion_words),
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+            let static_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("root substep static uniform"),
+                contents: bytemuck::cast_slice(&static_words),
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+            let density_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("root substep density uniform"),
+                contents: bytemuck::cast_slice(&density_words),
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+            let failure_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("root diagnostic late density failure"),
+                contents: bytemuck::cast_slice(&failure_words),
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+            let step_density_history = scratch(
+                "root per-substep density flags",
+                step.density.iterations as u64 * 16,
+            );
+
+            if particle_bytes > 0 {
+                let history = step_i as u64 * particle_bytes * 4;
+                encoder.copy_buffer_to_buffer(&working_p, 0, &particle_hist_buf, history, particle_bytes);
+                encoder.copy_buffer_to_buffer(&working_v, 0, &particle_hist_buf, history + particle_bytes, particle_bytes);
+                encoder.copy_buffer_to_buffer(&working_p, 0, &frozen_p, 0, particle_bytes);
+                encoder.copy_buffer_to_buffer(&working_v, 0, &frozen_v, 0, particle_bytes);
+            }
+            encoder.copy_buffer_to_buffer(&working_vessel, 0, &frozen_vessel, 0, 48);
+
+            retained_uniforms.push(original_uniform);
+            retained_uniforms.push(static_uniform);
+            retained_uniforms.push(density_uniform);
+            retained_uniforms.push(failure_uniform);
+            let u_base = retained_uniforms.len() - 4;
+            retained_histories.push(step_density_history);
+            let hist_i = retained_histories.len() - 1;
+
+            retained_groups.push(bind_group(
+                device,
+                motion_bgl,
+                [
+                    entire(&retained_uniforms[u_base]),
+                    entire(&frozen_p),
+                    entire(&frozen_v),
+                    entire(&motion_cand_p),
+                    entire(&motion_cand_v),
+                    slice(&status, 512, 16),
+                    entire(&trial_p),
+                    entire(&trial_v),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                motion_bgl,
+                [
+                    entire(&retained_uniforms[u_base + 1]),
+                    entire(&trial_p),
+                    entire(&trial_v),
+                    entire(&motion_cand_p),
+                    entire(&motion_cand_v),
+                    slice(&status, 512, 16),
+                    entire(&new_trial_p),
+                    entire(&new_trial_v),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                density_bgl,
+                [
+                    entire(&retained_uniforms[u_base + 2]),
+                    entire(&trial_p),
+                    entire(&density_heads),
+                    entire(&density_next),
+                    entire(&density_constraints),
+                    entire(&density_corrected),
+                    slice(&status, 256, 16),
+                    entire(&density_published),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                density_bgl,
+                [
+                    entire(&retained_uniforms[u_base + 3]),
+                    entire(&trial_p),
+                    entire(&density_heads),
+                    entire(&density_next),
+                    entire(&density_constraints),
+                    entire(&density_corrected),
+                    slice(&status, 256, 16),
+                    entire(&density_published),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                bridge_bgl,
+                [
+                    entire(&retained_uniforms[u_base]),
+                    entire(&frozen_p),
+                    entire(&frozen_v),
+                    entire(&trial_p),
+                    entire(&trial_v),
+                    entire(&status),
+                    entire(&working_p),
+                    entire(&working_v),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                bridge_bgl,
+                [
+                    entire(&retained_uniforms[u_base]),
+                    entire(&frozen_p),
+                    entire(&frozen_v),
+                    entire(&trial_p),
+                    entire(&trial_v),
+                    entire(&status),
+                    entire(&density_published),
+                    entire(&working_v),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                bridge_bgl,
+                [
+                    entire(&retained_uniforms[u_base]),
+                    entire(&frozen_vessel),
+                    entire(&frozen_vessel),
+                    entire(&trial_p),
+                    entire(&trial_v),
+                    entire(&status),
+                    entire(&candidate_vessel),
+                    entire(&working_vessel),
+                ],
+            ));
+            retained_groups.push(bind_group(
+                device,
+                bridge_bgl,
+                [
+                    entire(&retained_uniforms[u_base]),
+                    entire(&frozen_vessel),
+                    entire(&candidate_vessel),
+                    entire(&trial_p),
+                    entire(&trial_v),
+                    entire(&status),
+                    entire(&working_vessel),
+                    entire(&working_v),
+                ],
+            ));
+            let g_base = retained_groups.len() - 8;
+            let groups = FluidBindGroups {
+                motion_initial: &retained_groups[g_base],
+                motion_static: &retained_groups[g_base + 1],
+                density: &retained_groups[g_base + 2],
+                density_failure: &retained_groups[g_base + 3],
+                bridge_frame: &retained_groups[g_base + 4],
+                bridge_prepare: &retained_groups[g_base + 5],
+                vessel_prepare: &retained_groups[g_base + 6],
+                vessel_commit: &retained_groups[g_base + 7],
+            };
+            encode_combined_substep(
+                &mut encoder,
+                pipes,
+                &groups,
+                &FluidSubstepParams {
+                    clear_status: step_i == 0,
+                    count: count as u32,
+                    bucket_count: step.density.bucket_count,
+                    iterations: step.density.iterations,
+                    fail_density_iteration: step.fail_density_iteration,
+                    density_snapshot_bytes: 16,
+                },
+                &status,
+                &retained_histories[hist_i],
+                &trial_p,
+                &new_trial_p,
+                particle_bytes,
+            );
+            encoder.copy_buffer_to_buffer(
+                &status,
+                0,
+                &substep_flag_buf,
+                step_i as u64 * 4,
+                4,
+            );
+            encoder.copy_buffer_to_buffer(
+                &retained_histories[hist_i],
+                0,
+                &density_hist_buf,
+                density_hist_offset,
+                step.density.iterations as u64 * 16,
+            );
+            density_hist_offset += step.density.iterations as u64 * 16;
+            if particle_bytes > 0 {
+                let history = step_i as u64 * particle_bytes * 4;
+                encoder.copy_buffer_to_buffer(&working_p, 0, &particle_hist_buf, history + particle_bytes * 2, particle_bytes);
+                encoder.copy_buffer_to_buffer(&working_v, 0, &particle_hist_buf, history + particle_bytes * 3, particle_bytes);
+            }
+            encoder.copy_buffer_to_buffer(
+                &working_vessel,
+                0,
+                &vessel_hist_buf,
+                step_i as u64 * 48,
+                48,
+            );
+        }
+
+        retained_groups.push(bind_group(
+            device,
+            root_bgl,
+            [
+                entire(&root_uniform),
+                entire(&status),
+                entire(&working_p),
+                entire(&working_v),
+                entire(&working_vessel),
+                entire(&public_p),
+                entire(&public_v),
+                entire(&public_vessel),
+            ],
+        ));
+        {
+            let root_group = &retained_groups[retained_groups.len() - 1];
+            dispatch(&mut encoder, root_validate, root_group, 1);
+            dispatch(
+                &mut encoder,
+                root_publish,
+                root_group,
+                (count as u32).div_ceil(64),
+            );
+        }
+
+        let status_off = particle_bytes * 2;
+        let flags_off = status_off + 16;
+        let density_off = flags_off + n_substeps as u64 * 4;
+        let vessel_hist_off = density_off + density_flag_words * 16;
+        let public_vessel_off = vessel_hist_off + n_substeps as u64 * 48;
+        let particle_hist_off = public_vessel_off + 48;
+        let readback_size = particle_hist_off + particle_hist_size;
+        let readback = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("root frame diagnostic readback"),
+            size: readback_size.max(48),
+            mapped_at_creation: false,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        });
+        if particle_bytes > 0 {
+            encoder.copy_buffer_to_buffer(&public_p, 0, &readback, 0, particle_bytes);
+            encoder.copy_buffer_to_buffer(&public_v, 0, &readback, particle_bytes, particle_bytes);
+        }
+        encoder.copy_buffer_to_buffer(&status, 0, &readback, status_off, 16);
+        encoder.copy_buffer_to_buffer(
+            &substep_flag_buf,
+            0,
+            &readback,
+            flags_off,
+            n_substeps as u64 * 4,
+        );
+        if density_flag_words > 0 {
+            encoder.copy_buffer_to_buffer(
+                &density_hist_buf,
+                0,
+                &readback,
+                density_off,
+                density_flag_words * 16,
+            );
+        }
+        encoder.copy_buffer_to_buffer(
+            &vessel_hist_buf,
+            0,
+            &readback,
+            vessel_hist_off,
+            n_substeps as u64 * 48,
+        );
+        encoder.copy_buffer_to_buffer(&public_vessel, 0, &readback, public_vessel_off, 48);
+        if particle_hist_size > 0 {
+            encoder.copy_buffer_to_buffer(&particle_hist_buf, 0, &readback, particle_hist_off, particle_hist_size);
+        }
+        queue.submit([encoder.finish()]);
+        // Retain encoded bind groups/uniforms until after submit.
+        drop((retained_uniforms, retained_groups, retained_histories));
+
+        let slice = readback.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            tx.send(r).unwrap();
+        });
+        device.poll(wgpu::Maintain::Wait);
+        rx.recv().unwrap().unwrap();
+        if let Some(error) = device.pop_error_scope().await {
+            panic!("root frame {}: {error}", case.name);
+        }
+        let mapped = slice.get_mapped_range();
+        let actual: Vec<f32> = if particle_bytes > 0 {
+            bytemuck::cast_slice(&mapped[..particle_bytes as usize * 2]).to_vec()
+        } else {
+            Vec::new()
+        };
+        let status4: &[u32] = bytemuck::cast_slice(
+            &mapped[status_off as usize..status_off as usize + 16],
+        );
+        let substep_flags: &[u32] = bytemuck::cast_slice(
+            &mapped[flags_off as usize..density_off as usize],
+        );
+        let density_flat: &[u32] = if density_flag_words > 0 {
+            bytemuck::cast_slice(&mapped[density_off as usize..vessel_hist_off as usize])
+        } else {
+            &[]
+        };
+        let mut density_flags_by_substep = Vec::new();
+        let mut density_counters_by_substep = Vec::new();
+        let mut dens_cursor = 0usize;
+        for step in &case.substeps {
+            let n = step.density.iterations as usize;
+            let counters: Vec<Vec<u32>> = density_flat[dens_cursor..dens_cursor + n * 4].chunks_exact(4).map(|a| a.to_vec()).collect();
+            density_flags_by_substep.push(counters.iter().map(|a| a[0]).collect::<Vec<_>>());
+            density_counters_by_substep.push(counters);
+            dens_cursor += n * 4;
+        }
+        let vessel_hist_bytes = bytemuck::cast_slice::<u8, f32>(
+            &mapped[vessel_hist_off as usize..public_vessel_off as usize],
+        );
+        let mut vessel_history = Vec::new();
+        for i in 0..n_substeps {
+            vessel_history.push(vessel_hist_bytes[i * 12..(i + 1) * 12].to_vec());
+        }
+        let vessel_actual: &[f32] =
+            bytemuck::cast_slice(&mapped[public_vessel_off as usize..particle_hist_off as usize]);
+        let particle_history_flat: &[f32] = bytemuck::cast_slice(&mapped[particle_hist_off as usize..]);
+        let mut particle_input_history = Vec::new();
+        let mut particle_history = Vec::new();
+        for i in 0..n_substeps {
+            let start = i * count * 16;
+            particle_input_history.push(particle_history_flat[start..start + count * 8].to_vec());
+            particle_history.push(particle_history_flat[start + count * 8..start + count * 16].to_vec());
+        }
+
+        if case.expect_failure {
+            if particle_bytes > 0 {
+                for (got, want) in actual[..count * 4]
+                    .iter()
+                    .zip(&original_public_p)
+                {
+                    assert_eq!(
+                        got.to_bits(),
+                        want.to_bits(),
+                        "{} failure public P changed",
+                        case.name
+                    );
+                }
+                for (got, want) in actual[count * 4..]
+                    .iter()
+                    .zip(&original_public_v)
+                {
+                    assert_eq!(
+                        got.to_bits(),
+                        want.to_bits(),
+                        "{} failure public V changed",
+                        case.name
+                    );
+                }
+            }
+            for (got, want) in vessel_actual.iter().zip(&original_vessel) {
+                assert_eq!(
+                    got.to_bits(),
+                    want.to_bits(),
+                    "{} failure public vessel changed",
+                    case.name
+                );
+            }
+        } else {
+            assert_eq!(
+                status4[0], 0,
+                "{} unexpected root failure {}",
+                case.name, status4[0]
+            );
+            assert!(
+                actual.iter().chain(vessel_actual).all(|v| v.is_finite()),
+                "{} non-finite public root output",
+                case.name
+            );
+        }
+
+        root_results.push(serde_json::json!({
+            "name": case.name,
+            "actual": actual,
+            "vesselActual": vessel_actual,
+            "status": status4,
+            "substepFlags": substep_flags,
+            "densityFlagsBySubstep": density_flags_by_substep,
+            "densityCountersBySubstep": density_counters_by_substep,
+            "particleInputHistory": particle_input_history,
+            "particleHistory": particle_history,
+            "vesselHistory": vessel_history,
+        }));
+        println!(
+            "PASS root {} substeps={} count={} status={}",
+            case.name,
+            n_substeps,
+            count,
+            status4[0]
+        );
+        drop(mapped);
+        readback.unmap();
+    }
+    std::fs::write(results_path, serde_json::to_vec_pretty(&root_results).unwrap()).unwrap();
+    println!(
+        "PASS {} composed root frames; not adaptive-budget/surface/scene acceptance",
+        root_cases.len()
+    );
 }
 
 async fn run() {
     let args: Vec<_> = std::env::args().collect();
     assert!(
-        args.len() == 6 || args.len() == 7,
-        "usage: liquid-fluid-probe <contact WGSL> <motion WGSL> <density WGSL> <bridge WGSL> <fixture JSON> [results JSON]"
+        args.len() == 6 || args.len() == 7 || args.len() == 9,
+        "usage: liquid-fluid-probe <contact> <motion> <density> <bridge> <legacy fixtures> [legacy results] [<root fixtures> <root results>]"
     );
     let contact = std::fs::read_to_string(&args[1]).unwrap();
     let motion_src = format!("{contact}\n{}", std::fs::read_to_string(&args[2]).unwrap());
@@ -314,6 +1100,14 @@ async fn run() {
     let bridge_src = format!("{contact}\n{}", std::fs::read_to_string(&args[4]).unwrap());
     let cases: Vec<Case> = serde_json::from_slice(&std::fs::read(&args[5]).unwrap()).unwrap();
     assert!(!cases.is_empty(), "empty fixture is not acceptance");
+    let root_cases: Option<Vec<RootCase>> = if args.len() == 9 {
+        let roots: Vec<RootCase> =
+            serde_json::from_slice(&std::fs::read(&args[7]).unwrap()).unwrap();
+        assert!(!roots.is_empty(), "empty root fixture is not acceptance");
+        Some(roots)
+    } else {
+        None
+    };
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: wgpu::Backends::VULKAN,
         ..Default::default()
@@ -332,6 +1126,7 @@ async fn run() {
     let motion_bgl = bind_layout(&device, "liquid motion ABI", &[1, 2]);
     let density_bgl = bind_layout(&device, "liquid density ABI", &[1]);
     let bridge_bgl = bind_layout(&device, "liquid bridge ABI", &[1, 2, 3]);
+    let root_bgl = bind_layout(&device, "liquid root publication ABI", &[2, 3, 4]);
     let motion_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("liquid motion"),
         bind_group_layouts: &[&motion_bgl],
@@ -347,6 +1142,11 @@ async fn run() {
         bind_group_layouts: &[&bridge_bgl],
         push_constant_ranges: &[],
     });
+    let root_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("liquid root"),
+        bind_group_layouts: &[&root_bgl],
+        push_constant_ranges: &[],
+    });
     let motion_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("contact+motion"),
         source: wgpu::ShaderSource::Wgsl(motion_src.into()),
@@ -358,6 +1158,12 @@ async fn run() {
     let bridge_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("contact+bridge"),
         source: wgpu::ShaderSource::Wgsl(bridge_src.into()),
+    });
+    let root_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("shared liquid root"),
+        source: wgpu::ShaderSource::Wgsl(
+            include_str!("../../../shaders/compute/liquid-root.wgsl").into(),
+        ),
     });
     let motion_pipes = ["clearMotion", "predictLiquid", "commitMotion"]
         .map(|entry| pipeline(&device, &motion_pl, &motion_mod, entry));
@@ -378,9 +1184,25 @@ async fn run() {
     let prepare_vessel = pipeline(&device, &bridge_pl, &bridge_mod, "prepareVesselFrame");
     let commit_vessel = pipeline(&device, &bridge_pl, &bridge_mod, "commitVesselFrame");
     let validate_vessel = pipeline(&device, &bridge_pl, &bridge_mod, "validateVesselCommit");
+    let root_validate = pipeline(&device, &root_pl, &root_mod, "validateRootPublication");
+    let root_publish = pipeline(&device, &root_pl, &root_mod, "publishRoot");
     if let Some(error) = device.pop_error_scope().await {
         panic!("liquid fluid pipeline validation: {error}");
     }
+
+    let pipes = FluidPipelines {
+        motion: &motion_pipes,
+        density: &density_pipes,
+        clear_frame: &clear_frame,
+        fold_motion: &fold_motion,
+        fold_density: &fold_density,
+        prepare: &prepare,
+        reconstruct: &reconstruct,
+        commit_frame: &commit_frame,
+        validate_vessel: &validate_vessel,
+        prepare_vessel: &prepare_vessel,
+        commit_vessel: &commit_vessel,
+    };
 
     check_vessel_capacity(&device, &queue, &bridge_bgl, &validate_vessel, &cases[0]).await;
 
@@ -432,19 +1254,8 @@ async fn run() {
                     | wgpu::BufferUsages::COPY_DST,
             })
         };
-        let mut motion_words: Vec<u32> = case.parameters.iter().map(|x| x.to_bits()).collect();
-        motion_words.extend_from_slice(&case.limits);
-        let mut static_params = case.parameters.clone();
-        static_params[0] = 0.0;
-        static_params[1] = 0.0;
-        static_params[2] = 0.0;
-        static_params[3] = 1.0;
-        static_params[10] = 0.0;
-        for i in 0..8 {
-            static_params[12 + i] = static_params[20 + i];
-        }
-        let mut static_words: Vec<u32> = static_params.iter().map(|x| x.to_bits()).collect();
-        static_words.extend_from_slice(&case.limits);
+        let motion_words = motion_parameter_words(&case.parameters, &case.limits);
+        let static_words = static_parameter_words(&case.parameters, &case.limits);
         let original_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("original motion uniform"),
             contents: bytemuck::cast_slice(&motion_words),
@@ -455,16 +1266,7 @@ async fn run() {
             contents: bytemuck::cast_slice(&static_words),
             usage: wgpu::BufferUsages::UNIFORM,
         });
-        let density_words = [
-            count as u32,
-            case.density.bucket_count,
-            case.density.max_visits,
-            0,
-            case.density.h.to_bits(),
-            case.density.mass.to_bits(),
-            case.density.rest_density.to_bits(),
-            case.density.epsilon.to_bits(),
-        ];
+        let density_words = density_uniform_words(count as u32, &case.density);
         let density_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("density uniform"),
             contents: bytemuck::cast_slice(&density_words),
@@ -629,54 +1431,34 @@ async fn run() {
             encoder.copy_buffer_to_buffer(last_v, 0, &frame_v, 0, bytes);
             encoder.copy_buffer_to_buffer(last_vessel, 0, &frozen_vessel, 0, 48);
         }
-        dispatch(&mut encoder, &clear_frame, &bridge_frame, 1);
-        for (i, pipe) in motion_pipes.iter().enumerate() {
-            dispatch(
-                &mut encoder,
-                pipe,
-                &motion_initial,
-                if i == 0 {
-                    1
-                } else {
-                    (count as u32).div_ceil(64)
-                },
-            );
-        }
-        dispatch(&mut encoder, &fold_motion, &bridge_frame, 1);
-        let particle_groups = (count as u32).div_ceil(64);
-        for iteration in 0..case.density.iterations {
-            let iteration_group = if case.fail_density_iteration == Some(iteration) {
-                &failure_group
-            } else {
-                &density_group
-            };
-            for (i, pipe) in density_pipes.iter().enumerate() {
-                let groups = if i == 0 {
-                    case.density.bucket_count.max(4).div_ceil(64)
-                } else {
-                    particle_groups
-                };
-                dispatch(&mut encoder, pipe, iteration_group, groups);
-            }
-            encoder.copy_buffer_to_buffer(&status, 256, &density_history, iteration as u64 * 4, 4);
-            dispatch(&mut encoder, &fold_density, &bridge_frame, 1);
-            dispatch(&mut encoder, &prepare, &bridge_prepare, particle_groups);
-            for (i, pipe) in motion_pipes.iter().enumerate() {
-                dispatch(
-                    &mut encoder,
-                    pipe,
-                    &motion_static,
-                    if i == 0 { 1 } else { particle_groups },
-                );
-            }
-            dispatch(&mut encoder, &fold_motion, &bridge_frame, 1);
-            encoder.copy_buffer_to_buffer(&new_trial_p, 0, &trial_p, 0, bytes);
-        }
-        dispatch(&mut encoder, &reconstruct, &bridge_frame, particle_groups);
-        dispatch(&mut encoder, &validate_vessel, &vessel_commit_group, 1);
-        dispatch(&mut encoder, &prepare_vessel, &vessel_prepare_group, 1);
-        dispatch(&mut encoder, &commit_frame, &bridge_frame, particle_groups);
-        dispatch(&mut encoder, &commit_vessel, &vessel_commit_group, 1);
+        let groups = FluidBindGroups {
+            motion_initial: &motion_initial,
+            motion_static: &motion_static,
+            density: &density_group,
+            density_failure: &failure_group,
+            bridge_frame: &bridge_frame,
+            bridge_prepare: &bridge_prepare,
+            vessel_prepare: &vessel_prepare_group,
+            vessel_commit: &vessel_commit_group,
+        };
+        encode_combined_substep(
+            &mut encoder,
+            &pipes,
+            &groups,
+            &FluidSubstepParams {
+                clear_status: true,
+                count: count as u32,
+                bucket_count: case.density.bucket_count,
+                iterations: case.density.iterations,
+                fail_density_iteration: case.fail_density_iteration,
+                density_snapshot_bytes: 4,
+            },
+            &status,
+            &density_history,
+            &trial_p,
+            &new_trial_p,
+            bytes,
+        );
         encoder.copy_buffer_to_buffer(&public_p, 0, &readback, 0, bytes);
         encoder.copy_buffer_to_buffer(&public_v, 0, &readback, bytes, bytes);
         encoder.copy_buffer_to_buffer(&status, 0, &readback, bytes * 2, 16);
@@ -841,4 +1623,21 @@ async fn run() {
         "PASS {} combined liquid fixtures; not root-frame/surface/scene acceptance",
         cases.len()
     );
+
+    if let Some(roots) = root_cases.as_ref() {
+        run_root_frames(
+            &device,
+            &queue,
+            &motion_bgl,
+            &density_bgl,
+            &bridge_bgl,
+            &root_bgl,
+            &pipes,
+            &root_validate,
+            &root_publish,
+            roots,
+            &args[8],
+        )
+        .await;
+    }
 }

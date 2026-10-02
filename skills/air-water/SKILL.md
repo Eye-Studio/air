@@ -18,15 +18,21 @@ the preceding actual GPU clock, not a differently rounded CPU trajectory.
 Status is 528 bytes, with density/motion subranges at 256/512 bytes. Fold failure
 before resetting stages; density correction must pass static-pose CCD. Handles
 are live resources, not snapshots or solver-success flags. Normal stepping never
-reads the full particle population back. Root-frame rollback, reconstructed
+reads the full particle population back. Adaptive retry/budget handling, reconstructed
 surface and usable glass scene remain delivery gates, not completed features.
 
-Experimental stepFrame accepts 1..16 authored continuous packets and optional
-root WGSL. Substeps write private working state; clear failure once and validate
-root bindings before one publication. Never use the last dt as a root pause
-test. Read the bounded-root section in docs/water-fluid-gpu.md: publisher Vulkan
-witnesses and mock scheduling do not prove composed root solver execution,
-adaptive retries, global budgets or a playable scene. Keep those gates open.
+stepFrame accepts 1..16 authored continuous packets and optional root WGSL.
+Substeps write private working state; clear failure once and validate root
+bindings before one publication. Never use the last dt as a root pause test.
+Read docs/water-fluid-gpu.md for the 12 actual composed Vulkan root witnesses.
+Require GPU input/output particle snapshots for exact pause/rollback, independent
+CPU comparison of successful early substeps even when the root later fails,
+bounded compensated clock representation/progress and GPU-written density visit
+counters after injected failure. Zero flags alone are not execution evidence.
+Aggregate counter overflow saturates and rejects; do not permit u32 wraparound.
+These diagnostics do not prove adaptive retries, global budgets, arbitrary
+stability, a reconstructed surface or a playable scene. Prioritize the usable
+glass scene and continuous surface over further isolated foundation milestones.
 
 Read `docs/water-system-contract.md` before implementing water. It preserves
 the two required modes, glass controls, optical media and acceptance gates.

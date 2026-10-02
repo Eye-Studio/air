@@ -108,14 +108,28 @@ Publication does not inspect the final dt: a paused last substep cannot discard
 earlier progress. Empty populations still dispatch vessel publication.
 
 This is a bounded authored substep list, NOT adaptive retries, a global work
-budget, long-run fluid acceptance or a playable glass scene. Full composed
-multi-substep GPU execution still needs its own runtime oracle, including late
-failure followed by success and progress followed by pause. Seven actual Vulkan
-publisher witnesses pass (success, empty population, preexisting sticky failure,
-short working particles/public vessel/status and excessive count); these execute
-the publisher on preinitialized inputs, not the whole root solver schedule.
-The existing 50 combined substep cases still pass independently. Mock tests
-check private bindings, single submission/publication, one clear and lifetime.
+budget, long-run fluid acceptance or a playable glass scene. Actual composed
+Vulkan execution now passes 12 root frames using one encoder/submit per frame:
+gravity, compressed liquid, movement/tilt followed by pause, pause then movement,
+late failure then healthy density execution, empty moving vessel, 16 substeps,
+all-paused compression, 65 particles spanning workgroups, invalid previous
+position/quaternion after movement, and injected aggregate-counter overflow.
+Seven publisher-only capacity/failure witnesses and all 50 existing combined
+substep cases still pass; do not confuse those narrower checks with root frames.
+
+The legacy and root native paths share one `encode_combined_substep` schedule.
+Diagnostics copy private particles before/after EVERY substep, vessel/time and
+four density status words per iteration on GPU; readback happens only after
+final submission. The validator checks independent CPU particles even for
+successful early substeps in a subsequently failed root, bit-exact private
+pause/rollback/input provenance, root rollback, compensated clock progression,
+and nonzero lambda/projection neighbor visits in healthy nonempty iterations.
+Zero flags alone cannot prove later computation ran. Empty iterations have no
+neighbor execution claim. Counter overflow saturates and raises sticky failure;
+the injected MAX witness is not evidence of billions of actual iterations.
+Physical root witnesses: minimum clearance +3.919699 micrometers, max inward
+speed 1.13598e-9 m/s, 13 active contacts. These are numerical diagnostics, not
+scene optics, measured application FPS or arbitrary-motion convergence.
 
 Submitted uniform ownership is registered before completion queries; synchronous
 query failure cannot orphan resources. Disposal retains ownership on a failed
@@ -125,10 +139,11 @@ readback or submission revision constitutes solver acceptance.
 
 Integrate the persistent combined owner into actual web/native gameplay; unify
 resource-lifetime helpers duplicated across the three owners rather than
-chaining independently publishing public APIs. Validate the composed bounded
-root-frame schedule, then add adaptive retries and aggregate frame budgets.
-The accepted solver runtime transaction is still one substep, not an entire
-adaptively subdivided gameplay frame. The bounded
+chaining independently publishing public APIs. Add adaptive retries and aggregate
+frame budgets when needed; bounded authored root lists are now runtime-checked,
+not arbitrary adaptively subdivided gameplay frames. Prioritize connecting the
+continuous liquid surface and usable vessel scene instead of more isolated
+foundation milestones. The bounded
 combined sequence is not proof of general long-run fluid stability.
 
 Continuous surface reconstruction, finite-thickness glass/water transport,

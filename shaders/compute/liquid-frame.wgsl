@@ -27,6 +27,14 @@ fn frameCapacityValid() -> bool {
     && arrayLength(&outputPositions) >= n && arrayLength(&outputVelocities) >= n;
 }
 fn frameFailure() { atomicOr(&frameStatus[0], 1u); }
+fn frameAddCounter(index: u32, value: u32) {
+  // Only the fold invocation writes aggregate counters between phase barriers.
+  let previous = atomicLoad(&frameStatus[index]);
+  if (value > 0xffffffffu - previous) {
+    atomicStore(&frameStatus[index], 0xffffffffu);
+    frameFailure();
+  } else { atomicAdd(&frameStatus[index], value); }
+}
 @compute @workgroup_size(64)
 fn clearFrame(@builtin(global_invocation_id) id: vec3u) {
   if (id.x < 4u && id.x < arrayLength(&frameStatus)) { atomicStore(&frameStatus[id.x], 0u); }
@@ -36,8 +44,8 @@ fn clearFrame(@builtin(global_invocation_id) id: vec3u) {
 fn foldMotion(@builtin(global_invocation_id) id: vec3u) {
   if (id.x != 0u || arrayLength(&frameStatus) < 132u) { return; }
   atomicOr(&frameStatus[0], atomicLoad(&frameStatus[128]));
-  atomicAdd(&frameStatus[1], atomicLoad(&frameStatus[129]));
-  atomicAdd(&frameStatus[2], atomicLoad(&frameStatus[130]));
+  frameAddCounter(1u, atomicLoad(&frameStatus[129]));
+  frameAddCounter(2u, atomicLoad(&frameStatus[130]));
 }
 @compute @workgroup_size(64)
 fn foldDensity(@builtin(global_invocation_id) id: vec3u) {
