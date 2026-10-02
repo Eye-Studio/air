@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For volumetric ray interfaces read docs/water-liquid-interface.md. Shared
+ray-liquid.js uses cell DDA and segment-local trilinear cubics; never replace
+that with fixed steps or broad residual-tolerance hits. Outward normals follow
+the scalar's geometric derivative. Invalid/unresolved and budget exhaustion are
+not misses: nonbinary grazing precision refinement is still a delivery gate.
+Native numerical probes do not prove active renderer/scene/optical integration.
+
 For small-volume surface reconstruction read docs/water-liquid-surface.md.
 Use the shared liquid-surface.wgsl and rhi/liquid-surface-gpu.mjs directly from
 committed GPU particles, not particle-ball rendering or full readback. Authenticate
