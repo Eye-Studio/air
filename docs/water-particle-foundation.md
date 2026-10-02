@@ -152,6 +152,51 @@ bounded probes, not complete fluid dynamics. Strong curved motion can still
 exhaust budgets. GPU, reconstructed liquid surface, viscosity/cohesion, two-way
 Jolt coupling, glass optics and an interactive glass scene remain unfinished.
 
+## Gameplay State Owner
+
+`engine/water/liquid-session.mjs` connects vessel poses, seeded mass cells and
+adaptive liquid stepping into a headless gameplay owner. `advance(dt,intent)`
+commits vessel, particles and time together; a late child failure rolls back
+the whole frame. Neighbor/collision budgets are shared across all root and
+adaptive child attempts. Paused frames do not advance anything. Oversize frames
+are rejected explicitly, not silently clamped or dropped.
+
+Snapshots use `coordinateSpace: solver-local` with separate f64 `origin` world
+metadata. Initial vessel position subtracts origin once; subsequent motion is
+local, so centimeter/submillimeter deltas never add to trillion-meter anchors.
+Snapshots copy mutable arrays/poses; callers cannot edit live solver state.
+Reset restores the authored population and vessel, including time and mass.
+`fixedStep` bounds root dt; frame partitioning is not a persistent fixed-clock
+scheduler. The renderer must consume origin plus local pose/particle data without
+reconstructing global f32 positions. No DOM, camera, Jolt or GPU ownership here.
+
+Session regressions cover alias isolation/reset, actual moving-glass commit,
+whole-frame rollback after an accepted child, pause, huge-origin equivalence
+and50particles through0.25rad tilt using real density/contact solves. They do
+not make the glass scene available or prove pour/full-tilt/GPU performance.
+
+Independent Ramanujan review found no actionable session defect. Bounded probes
+covered late-child neighbor/collision rollback, eight mixed-frame exact
+covariance at1e12 with arbitrary initial orientation and nonzero offsets, plus
+180degree x-axis tilt over240frames with gravity at0/4 density iterations.
+No particle loss or negative glass clearance in those probes; this is not
+arbitrary-motion or GPU certification. Full pre-controls suite669PASS/zero skips
+55.643s in `.air-agents/full-suite-liquid-session-20261002-v1.log`.
+
+`vessel-controls.mjs` maps portable grab intents to m/s and rad/s, not DOM
+events. Right tilt is negative world-Z rotation because the vessel starts with
+up along +Y; verify actual rim displacement, not only velocity sign. Shift
+up/down lifts; primary deltas tilt; alternate drag translates vessel-local X/Z;
+wheel lifts. Supplied pointer intent defaults to drag, explicit false ignores
+stale deltas; concurrent active drags reject. Paused intent produces no motion.
+Vector speed caps apply to the whole vector. Hosts must normalize wheel units,
+manage grab/release/reset and exclude camera handlers while cameraConsumed.
+These controls are not wired to the currently running applications yet.
+Final integrated suite684PASS/zero skips60.620s in
+`.air-agents/full-suite-liquid-session-controls-20261002-v2.log`. Actual mapper
+to session probe advanced50particles and moved the top rim0.785393mm right.
+This is CPU integration evidence, not browser/native FPS or glass appearance.
+
 ## Historical Translational Milestone
 
 `liquid-step.mjs` predicts under gravity, resolves moving glass contact, alternates
