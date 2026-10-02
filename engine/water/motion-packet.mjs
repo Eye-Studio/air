@@ -14,7 +14,7 @@ function finiteScalar(value, name, min, max = Infinity) {
  * authoredAngularPath bounds the real interval, not its aliased endpoint chord.
  */
 export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
-  tolerance, authoredAngularPath, origin = zero }) {
+  tolerance, authoredAngularPath, origin = zero, committedPreviousQuaternion }) {
   finiteScalar(dt, 'dt', 0, 1);
   finiteScalar(authoredAngularPath, 'authoredAngularPath', 0, Math.PI / 2);
   const anchor = finiteVector(origin, 'origin');
@@ -39,6 +39,16 @@ export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
     return [...p, 0, ...normalizeVesselQuaternion(pose.orientation)];
   });
   const q0 = frames[0].slice(4), q1 = frames[1].slice(4);
+  if (committedPreviousQuaternion !== undefined) {
+    const raw = committedPreviousQuaternion;
+    if (!(raw instanceof Float32Array) || raw.length !== 4 || !raw.every(Number.isFinite)
+      || Math.abs(Math.hypot(...raw) - 1) > 1e-5) {
+      throw new RangeError('committed previous quaternion must be normalized f32');
+    }
+    const normalized = normalizeVesselQuaternion({ x: raw[0], y: raw[1], z: raw[2], w: raw[3] });
+    const same = normalized.every((v, i) => Math.abs(v - q0[i]) <= 1e-12);
+    if (!same) throw new RangeError('committed quaternion does not match historical pose');
+  }
   if (q0.reduce((sum, v, k) => sum + v * q1[k], 0) < 0) {
     for (let k = 0; k < 4; k++) q1[k] = -q1[k];
   }
@@ -50,6 +60,12 @@ export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
   }
   const packed = new Float32Array([...g, dt, ...dimensions,
     radius, tolerance, authoredAngularPath, 0, ...frames[0], ...frames[1]]);
+  // Renormalizing GPU feedback can move a component by one ULP. Keep the
+  // authenticated raw start while contact math normalizes its working copy.
+  if (committedPreviousQuaternion !== undefined) {
+    packed.set(committedPreviousQuaternion, 16);
+    if (dt === 0) packed.set(committedPreviousQuaternion, 24);
+  }
   if (!packed.every(Number.isFinite)) throw new RangeError('motion payload overflows float32');
   for (const k of [4, 5, 6, 7, 8, 9]) {
     if (!(packed[k] > 0)) throw new RangeError('positive motion value underflows float32');
