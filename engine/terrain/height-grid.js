@@ -297,7 +297,7 @@
    * Build a geographic local patch.
    * @param sampleHeight (lat, lon) => metres; MUST throw on missing samples (never invent 0).
    */
-  function createGeographicPatch(opts) {
+  function* geographicPatchSteps(opts) {
     const world = requireWorld(opts && opts.world);
     const body = defaultSphereBody(opts.body);
     const lat0 = validateMercatorLat(opts.lat);
@@ -305,17 +305,7 @@
     const halfExtent = finiteNumber(opts.halfExtent, 'halfExtent');
     const spacing = finiteNumber(opts.spacing, 'spacing');
     const cells = integerCells(halfExtent, spacing);
-    const sampleHeight = opts.sampleHeight;
-    if (typeof sampleHeight !== 'function') {
-      throw new Error('EngineTerrainHeightGrid: sampleHeight callback required');
-    }
-
-    const readHeight = (lat, lon) => {
-      const h = sampleHeight(lat, lon);
-      if (h == null || !Number.isFinite(h)) throw new Error('EngineTerrainHeightGrid: missing height sample (refusing silent zero)');
-      return h;
-    };
-    const anchorHeight = readHeight(lat0, lon0);
+    const anchorHeight = yield { lat: lat0, lon: lon0 };
     const anchorGeo = { lat: lat0, lon: lon0, height: anchorHeight };
     const frame = world.geographicFrame(anchorGeo, body);
     const count = cells + 1;
@@ -349,7 +339,7 @@
           }
           geoApprox = world.worldToGeodetic(point, body);
           validateMercatorLat(geoApprox.lat);
-          demH = readHeight(geoApprox.lat, geoApprox.lon);
+          demH = yield { lat: geoApprox.lat, lon: geoApprox.lon };
           const r = body.radius + demH;
           if (!(r > 0) || r * r <= horizontal2) throw new RangeError('terrain radial surface does not intersect local vertical');
           const root = Math.sqrt(r * r - horizontal2);
@@ -428,6 +418,7 @@
           indices[t++] = c;
         }
       }
+      yield null;
     }
     for (let v = 0; v < count * count; v++) {
       const nx = normals[v * 3];
@@ -440,6 +431,7 @@
       normals[v * 3] = nx / len;
       normals[v * 3 + 1] = ny / len;
       normals[v * 3 + 2] = nz / len;
+      if ((v + 1) % 1024 === 0) yield null;
     }
 
     const grid = {
@@ -512,6 +504,63 @@
       sampleMeshHeight,
       verticalDatum: VERTICAL_DATUM,
     };
+  }
+
+  function requireHeight(height) {
+    if (typeof height !== 'number' || !Number.isFinite(height)) {
+      throw new Error('EngineTerrainHeightGrid: missing height sample (refusing silent zero)');
+    }
+    return height;
+  }
+
+  function createGeographicPatch(opts) {
+    if (typeof opts?.sampleHeight !== 'function') throw new Error('EngineTerrainHeightGrid: sampleHeight callback required');
+    const steps = geographicPatchSteps(opts);
+    let step = steps.next();
+    while (!step.done) {
+      step = step.value === null ? steps.next()
+        : steps.next(requireHeight(opts.sampleHeight(step.value.lat, step.value.lon)));
+    }
+    return step.value;
+  }
+
+  async function createGeographicPatchAsync(opts) {
+    if (typeof opts?.sampleHeight !== 'function') throw new Error('EngineTerrainHeightGrid: sampleHeight callback required');
+    const check = () => { if (opts.signal?.aborted) throw opts.signal.reason || new Error('terrain build aborted'); };
+    const yieldControl = opts.yieldControl || (() => new Promise((resolve) => setTimeout(resolve, 0)));
+    const wait = async (promise) => {
+      if (!opts.signal) return await promise;
+      let onAbort;
+      const abort = new Promise((_, reject) => { onAbort = () => reject(opts.signal.reason || new Error('terrain build aborted')); });
+      opts.signal.addEventListener('abort', onAbort, { once: true });
+      if (opts.signal.aborted) onAbort();
+      try { return await Promise.race([promise, abort]); }
+      finally { opts.signal.removeEventListener('abort', onAbort); }
+    };
+    const steps = geographicPatchSteps(opts);
+    check();
+    let step;
+    let samples = 0;
+    try {
+      step = steps.next();
+      while (!step.done) {
+        check();
+        if (step.value === null) {
+          await wait(yieldControl());
+          check();
+          step = steps.next();
+          continue;
+        }
+        const height = await wait(opts.sampleHeight(step.value.lat, step.value.lon, opts.signal));
+        check();
+        step = steps.next(requireHeight(height));
+        if (++samples % 256 === 0) {
+          await wait(yieldControl());
+          check();
+        }
+      }
+      return step.value;
+    } finally { steps.return(); }
   }
 
   /**
@@ -594,6 +643,7 @@
     integerCells,
     interpolateCell,
     createGeographicPatch,
+    createGeographicPatchAsync,
     encodeMeshBinary,
     decodeMeshBinary,
   };

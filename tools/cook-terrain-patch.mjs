@@ -35,7 +35,7 @@ function repoRoot() {
 }
 
 export function loadEngineApis(root = repoRoot()) {
-  const context = vm.createContext({ window: {}, console, Math });
+  const context = vm.createContext({ window: {}, console, Math, setTimeout });
   for (const rel of ['engine/world.js', 'engine/terrain/height-grid.js']) {
     vm.runInContext(readFileSync(join(root, rel), 'utf8'), context);
   }

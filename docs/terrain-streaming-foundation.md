@@ -49,6 +49,44 @@ This proves data consumption, not camera-driven meshing or render/collision
 atomic residency. Next wiring needs a bounded host PNG decoder, patch scheduler,
 seam/LOD transitions and synchronized Jolt/GPU replacement before activation.
 
+## Async Mesh And Browser Host Port
+
+The same geographic mesh generator now serves synchronous offline cooking and
+`createGeographicPatchAsync`. It yields height requests rather than maintaining
+two geometry algorithms. Sync consumes them immediately; async waits on a shared
+sampler. Coordinate solving, triangle order and normal arithmetic are unchanged.
+Tests compare bit-identical synthetic meshes at1e12translated anchors. Async
+cancellation closes the generator and returns no partially built patch; a pending
+sampler or host-yield cannot prevent abort settlement. Default task-level yields
+occur each256height requests, per triangle row and each1024normal vertices.
+Caller-provided `yieldControl` must actually yield to the host for responsiveness.
+
+`env/browser/terrain-tile-port.js` fetches permanent PNG tiles using an injected
+SHA256 lookup, then invokes a numeric decoder. Each encoded response is bounded
+to1MiB owned storage/4096chunks, with20second default deadline. All pre-reader
+errors cancel response bodies best-effort; cleanup never awaits an uncooperative
+cancel callback. Two actual operations may be live across all instances in the
+same module realm. Abort returns promptly but stalled underlying operations keep
+their slots until terminal, preventing new work from accumulating behind them.
+Ports, sampler and mesher still need game activation, LOD seams and atomic GPU/
+Jolt replacement. Foundation tests are not browser render/performance acceptance.
+
+`engine/terrain/numeric-png.js` decodes RGB/RGBA8 PNG tiles using numeric filter
+reversal0..4 and bounded DecompressionStream deflate (or an injected inflater).
+CRC/signature/chunk order/format/decoded size are validated, and colour/gamma
+metadata never transforms elevation channels. Only256x256 noninterlaced tiles
+are supported. Both encoded and concatenated IDAT are limited to1MiB; output is
+exactly the expected scanline size. The injected inflater must honor its output
+budget; the decoder rejects an invalid returned size but cannot undo allocations
+inside an arbitrary host implementation.
+
+Real installed regional tiles passed SHA256 before default browser-style numeric
+decompression, residency and asynchronous geographic meshing at1e12translation.
+The resulting positions/normals/indices agree with existing offline cooking
+within1e-7. This test uses host Response/DecompressionStream in Node, not an
+interactive browser or an executing Jolt/GPU replacement. Current game remains
+on its resident patch. PNG source images are terrain heights, NOT photo imagery.
+
 ## Verified Global Asset Metadata
 
 Independent read-only inspection found the installed ETOPO2022 60arcsecond TIFF:
