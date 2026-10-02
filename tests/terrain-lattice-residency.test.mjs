@@ -57,6 +57,19 @@ test('prefetches nine common-lattice chunks; steady frames never remesh', async 
   f.controller.dispose();
 });
 
+test('collection exposes a copied common anchor and rejects ambiguous geographic metadata', () => {
+  const f = fixture();
+  const right = f.patch(32);
+  const entries = [{ patch: f.initialPatch, offsetEast: 0, offsetSouth: 0 },
+    { patch: right, offsetEast: 32, offsetSouth: 0 }];
+  const collection = f.a.EngineTerrainPatchCollection.create({ entries, referenceFrame: f.initialPatch.frame });
+  assert.deepEqual({ ...collection.anchor }, { ...f.initialPatch.anchor });
+  collection.anchor.lat = 24;
+  assert.equal(f.initialPatch.anchor.lat, 23);
+  right.anchor.lat = 24;
+  assert.throws(() => f.a.EngineTerrainPatchCollection.create({ entries, referenceFrame: f.initialPatch.frame }), /anchor mismatch/);
+});
+
 test('retains remote occupied props when moving the neighborhood, evicts only unoccupied chunks', async () => {
   const f = fixture();
   f.request(); await drain(f);

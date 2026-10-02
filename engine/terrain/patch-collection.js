@@ -39,6 +39,8 @@
     const datum = first?.verticalDatum;
     const spacing = first?.grid?.spacing;
     if (!body || !datum || !(spacing > 0)) throw new TypeError('terrain collection: runtime patch required');
+    const anchor = first.anchor;
+    if (!anchor || !['lat', 'lon', 'height'].every(k => Number.isFinite(anchor[k]))) throw new TypeError('terrain collection: reference anchor required');
     const chunks = [];
     const seen = new Set();
     let vertices = 0;
@@ -50,6 +52,7 @@
       if (!p?.mesh || typeof p.queryLocal !== 'function' || typeof p.intersectLocalRay !== 'function') throw new TypeError('terrain collection: validated runtime patch required');
       if (seen.has(p)) throw new RangeError('terrain collection: duplicate patch');
       seen.add(p);
+      if (!p.anchor || !['lat', 'lon', 'height'].every(k => p.anchor[k] === anchor[k])) throw new RangeError('terrain collection: reference anchor mismatch');
       if (p.body.radius !== body.radius || p.body.geodeticModel !== body.geodeticModel || !sameVec(p.body.center, body.center)
         || p.verticalDatum.input !== datum.input || p.verticalDatum.application !== datum.application
         || p.verticalDatum.algorithm !== datum.algorithm) throw new RangeError('terrain collection: body/datum mismatch');
@@ -173,7 +176,7 @@
     }
     return { version: 1, kind: 'regional-terrain-collection', patches: chunks.map(c => c.patch),
       entries: chunks.map(c => ({ patch: c.patch, offsetEast: c.offsetEast, offsetSouth: c.offsetSouth })),
-      body, verticalDatum: { ...datum }, frame, transform: frame,
+      body, anchor: { ...anchor }, verticalDatum: { ...datum }, frame, transform: frame,
       mesh: { positions: positions.slice(0, vertex * 3), normals: normals.slice(0, vertex * 3), indices,
         vertexCount: vertex, triangleCount: triangles },
       queryWorld, queryLocal, worldToLocal, localToWorld, intersectRay, intersectLocalRay };
