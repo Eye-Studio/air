@@ -10,7 +10,7 @@ function quaternion(q) {
     throw new TypeError('orientation must be a finite quaternion');
   }
   const n = Math.hypot(q.x, q.y, q.z, q.w);
-  if (n < 1e-12) throw new RangeError('orientation cannot be zero');
+  if (!Number.isFinite(n) || n < 1e-12) throw new RangeError('orientation norm must be finite and nonzero');
   return { x: q.x / n, y: q.y / n, z: q.z / n, w: q.w / n };
 }
 function multiply(a, b) {
@@ -79,6 +79,16 @@ export function toVesselLocal(vessel, worldPoint) {
   return rotate({ x: -q.x, y: -q.y, z: -q.z, w: q.w },
     { x: p.x-c.x, y: p.y-c.y, z: p.z-c.z });
 }
+// Produce solver-local coordinates without adding a small point to a huge
+// global anchor first. The same transform seeds particles on every host.
+export function fromVesselLocal(vessel, localPoint, origin = zero()) {
+  const p = vector(localPoint, 'local point');
+  const o = vector(origin, 'origin');
+  const c = vector(vessel.pose.position, 'vessel position');
+  const rotated = rotate(quaternion(vessel.pose.orientation), p);
+  return vector({ x: c.x - o.x + rotated.x, y: c.y - o.y + rotated.y,
+    z: c.z - o.z + rotated.z }, 'solver point');
+}
 export function vesselSignedDistance(vessel, worldPoint) {
   return localDistance(vessel, toVesselLocal(vessel, worldPoint));
 }
@@ -93,17 +103,37 @@ export function vesselBoundaryVelocity(vessel, worldPoint) {
 }
 export function queryVesselBoundary(vessel, worldPoint) {
   const p = toVesselLocal(vessel, worldPoint);
-  const e = 1e-6;
-  const grad = {};
-  for (const k of ['x', 'y', 'z']) {
-    grad[k] = localDistance(vessel, { ...p, [k]: p[k]+e })
-      - localDistance(vessel, { ...p, [k]: p[k]-e });
+  const r = Math.hypot(p.x, p.z);
+  const wall = rectangleDistance(r, p.y, vessel.innerRadius, vessel.outerRadius,
+    vessel.bottomThickness, vessel.height);
+  const bottomDr = r - vessel.outerRadius;
+  const bottomDy = Math.abs(p.y - vessel.bottomThickness * 0.5) - vessel.bottomThickness * 0.5;
+  const bottom = Math.hypot(Math.max(bottomDr, 0), Math.max(bottomDy, 0))
+    + Math.min(Math.max(bottomDr, bottomDy), 0);
+  // Select one nearest real feature at ties; differentiating min(wall,bottom)
+  // would blend normals and invent a contact point in the fluid-filled corner.
+  const wallSelected = wall <= bottom;
+  const radialOffset = r - (vessel.innerRadius + vessel.outerRadius) * 0.5;
+  const verticalOffset = p.y - (wallSelected
+    ? (vessel.bottomThickness + vessel.height) * 0.5 : vessel.bottomThickness * 0.5);
+  const dr = wallSelected
+    ? Math.abs(radialOffset) - (vessel.outerRadius - vessel.innerRadius) * 0.5 : bottomDr;
+  const dy = wallSelected
+    ? Math.abs(verticalOffset) - (vessel.height - vessel.bottomThickness) * 0.5 : bottomDy;
+  const radialSign = wallSelected ? (radialOffset < 0 ? -1 : 1) : 1;
+  const verticalSign = verticalOffset < 0 ? -1 : 1;
+  const outsideLength = Math.hypot(Math.max(dr, 0), Math.max(dy, 0));
+  let nr, ny;
+  if (outsideLength > 0) {
+    nr = radialSign * Math.max(dr, 0) / outsideLength;
+    ny = verticalSign * Math.max(dy, 0) / outsideLength;
+  } else {
+    nr = dr > dy ? radialSign : 0;
+    ny = dr > dy ? 0 : verticalSign;
   }
-  const n = Math.hypot(grad.x, grad.y, grad.z);
-  if (n < 1e-12) throw new RangeError('boundary normal undefined on medial axis');
   const normal = rotate(vessel.pose.orientation,
-    { x: grad.x/n, y: grad.y/n, z: grad.z/n });
-  const distance = localDistance(vessel, p);
+    { x: nr * (r > 0 ? p.x / r : 1), y: ny, z: nr * (r > 0 ? p.z / r : 0) });
+  const distance = Math.min(wall, bottom);
   const surfacePoint = { x: worldPoint.x-normal.x*distance,
     y: worldPoint.y-normal.y*distance, z: worldPoint.z-normal.z*distance };
   return { distance, normal, surfacePoint,
