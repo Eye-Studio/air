@@ -1,0 +1,631 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeFluidFixtures } from '../native/tools/liquid-fluid-fixture.mjs';
+import {
+  createLiquidFluidGpu,
+  LiquidFluidGpuAbi,
+} from '../rhi/liquid-fluid-gpu.mjs';
+
+const CONTACT = '// mock liquid-glass-contact source verbatim\n';
+const MOTION = '// mock liquid-motion source verbatim\n';
+const DENSITY = '// mock liquid-density source verbatim\n';
+const FRAME = '// mock liquid-frame source with prepareVesselFrame/commitVesselFrame\n';
+const SOURCES = { contact: CONTACT, motion: MOTION, density: DENSITY, frame: FRAME };
+const USAGE = {
+  MAP_READ: 1,
+  MAP_WRITE: 2,
+  COPY_SRC: 4,
+  COPY_DST: 8,
+  UNIFORM: 64,
+  STORAGE: 128,
+};
+
+test('non-normalized endpoint parameters reject before submission', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, { capacity: 1, bucketCount: 127, bufferUsage: USAGE });
+  for (const offset of [19, 27]) assert.throws(() => gpu.step(makeValidParameters({ [offset]: 2 }), densityParams()), /normalized/);
+  assert.equal(mock.submits.length, 0);
+  await gpu.dispose();
+});
+
+function makeValidParameters(overrides = {}) {
+  const base = new Float32Array([
+    0, -9.81, 0, 0.01,
+    0.04, 0.045, 0.12, 0.004,
+    0.001, 1e-6, 0.02, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 1,
+    0, 0, 0, 0,
+    0, 0, 0, 1,
+  ]);
+  for (const [key, value] of Object.entries(overrides)) {
+    base[Number(key)] = value;
+  }
+  return base;
+}
+
+function makeVesselState(overrides = {}) {
+  const base = new Float32Array([
+    0, 0, 0, 0,
+    0, 0, 0, 1,
+    0, 0, 0, 0,
+  ]);
+  for (const [key, value] of Object.entries(overrides)) {
+    base[Number(key)] = value;
+  }
+  return base;
+}
+
+function vesselStateFromParameters(parameters) {
+  return new Float32Array([
+    parameters[12], parameters[13], parameters[14], parameters[15],
+    parameters[16], parameters[17], parameters[18], parameters[19],
+    0, 0, 0, 0,
+  ]);
+}
+
+function densityParams(overrides = {}) {
+  return {
+    h: 0.02,
+    mass: 0.001,
+    restDensity: 1000,
+    epsilon: 1e-6,
+    maxVisits: 64,
+    iterations: 1,
+    maxWork: 64,
+    ...overrides,
+  };
+}
+
+function makeMockDevice(hooks = {}) {
+  const buffers = [];
+  const writes = [];
+  const submits = [];
+  const copies = [];
+  const passes = [];
+  const bindGroups = [];
+  const pipelines = [];
+  const modules = [];
+  const layouts = [];
+  let failLabel = hooks.failBufferLabel || null;
+  let submitGate = hooks.submitGate || null;
+  let scopeDepth = 0;
+  let validationError = hooks.validationError || null;
+
+  const device = {
+    pushErrorScope(filter) {
+      assert.equal(filter, 'validation');
+      scopeDepth += 1;
+    },
+    async popErrorScope() {
+      assert.ok(scopeDepth > 0);
+      scopeDepth -= 1;
+      return validationError;
+    },
+    createBindGroupLayout(desc) {
+      layouts.push(desc);
+      return { kind: 'bgl', desc };
+    },
+    createPipelineLayout(desc) {
+      return { kind: 'pll', desc };
+    },
+    createShaderModule(desc) {
+      modules.push(desc);
+      return { kind: 'module', code: desc.code };
+    },
+    async createComputePipelineAsync(desc) {
+      const pipeline = { kind: 'pipeline', entryPoint: desc.compute.entryPoint, desc };
+      pipelines.push(pipeline);
+      return pipeline;
+    },
+    createBuffer(desc) {
+      if (desc.label === hooks.validationBufferLabel) validationError = new Error('buffer validation');
+      if (failLabel && desc.label === failLabel) {
+        throw new Error(`alloc fail:${failLabel}`);
+      }
+      const buffer = {
+        label: desc.label,
+        size: desc.size,
+        usage: desc.usage,
+        mappedAtCreation: !!desc.mappedAtCreation,
+        destroyed: false,
+        _map: null,
+        getMappedRange() {
+          if (!this.mappedAtCreation) throw new Error('not mapped');
+          this._map = new ArrayBuffer(this.size);
+          return this._map;
+        },
+        unmap() {
+          this.mappedAtCreation = false;
+        },
+        destroy() {
+          this.destroyed = true;
+        },
+      };
+      buffers.push(buffer);
+      return buffer;
+    },
+    createBindGroup(desc) {
+      bindGroups.push(desc);
+      return desc;
+    },
+    createCommandEncoder() {
+      const encoder = {
+        copyBufferToBuffer(src, srcOffset, dst, dstOffset, size) {
+          copies.push({ src, srcOffset, dst, dstOffset, size });
+        },
+        beginComputePass(desc) {
+          const pass = {
+            label: desc?.label,
+            pipeline: null,
+            bindGroup: null,
+            dispatch: null,
+            setPipeline(p) { this.pipeline = p; },
+            setBindGroup(index, group) {
+              assert.equal(index, 0);
+              this.bindGroup = group;
+            },
+            dispatchWorkgroups(x, y, z) { this.dispatch = [x, y, z]; },
+            end() { passes.push(this); },
+          };
+          return pass;
+        },
+        finish() {
+          return { kind: 'commands', copies: copies.slice(), passes: passes.slice() };
+        },
+      };
+      return encoder;
+    },
+    queue: {
+      writeBuffer(buffer, offset, data, dataOffset = 0, size) {
+        writes.push({ buffer, offset, data, dataOffset, size });
+      },
+      submit(commands) {
+        submits.push(commands);
+        if (submitGate) return;
+      },
+      onSubmittedWorkDone() {
+        if (submitGate) return submitGate.promise;
+        return Promise.resolve();
+      },
+    },
+  };
+
+  return {
+    device,
+    buffers,
+    writes,
+    submits,
+    copies,
+    passes,
+    bindGroups,
+    pipelines,
+    modules,
+    layouts,
+    setFailLabel(label) { failLabel = label; },
+    setValidationError(err) { validationError = err; },
+    setSubmitGate(gate) { submitGate = gate; },
+  };
+}
+
+function gate() {
+  let release;
+  const promise = new Promise((resolve) => { release = resolve; });
+  return { promise, release: () => release() };
+}
+
+function entryNames(mock) {
+  return mock.passes.map((p) => p.pipeline.entryPoint);
+}
+
+test('production fluid fixtures fit owner upload/step ABI without queue reads', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 16,
+    bucketCount: 127,
+    bufferUsage: USAGE,
+  });
+  for (const f of makeFluidFixtures().filter(f => !f.expectFailure)) {
+    const parameters = new Float32Array(f.parameters);
+    const vessel = new Float32Array(f.vesselState);
+    gpu.upload(new Float32Array(f.positions), new Float32Array(f.velocities), vessel, f.limits[0]);
+    const result = gpu.step(parameters, {
+      ...f.density,
+      maxWork: f.limits[1],
+    });
+    assert.equal(result.positions, gpu.positions);
+    assert.equal(result.velocities, gpu.velocities);
+    assert.equal(result.vessel, gpu.vessel);
+    assert.equal(result.status, gpu.status);
+    assert.equal('ok' in result, false);
+    const motion = mock.buffers.filter((b) => b.label === 'liquid-fluid-motion-params').at(-1);
+    const density = mock.buffers.filter((b) => b.label === 'liquid-fluid-density-params').at(-1);
+    assert.deepEqual(Array.from(new Float32Array(motion._map, 0, 28)), f.parameters);
+    assert.deepEqual(Array.from(new Uint32Array(motion._map, 112, 4)), f.limits);
+    const densityWords = new Uint32Array(density._map);
+    const densityFloats = new Float32Array(density._map);
+    assert.equal(densityWords[0], f.limits[0]);
+    assert.equal(densityWords[1], gpu.bucketCount);
+    assert.equal(densityWords[2], f.density.maxVisits);
+    assert.equal(densityFloats[4], f.density.h);
+    assert.equal(densityFloats[5], f.density.mass);
+    assert.equal(densityFloats[6], f.density.restDensity);
+    assert.equal(densityFloats[7], f.density.epsilon);
+  }
+  assert.equal(mock.writes.every((w) => w.buffer.label !== 'liquid-fluid-status'), true);
+  await gpu.dispose();
+});
+
+test('createLiquidFluidGpu builds three verbatim modules and exact RO layouts', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 8,
+    bucketCount: 16,
+    bufferUsage: USAGE,
+    shaderStageCompute: 4,
+  });
+  assert.equal(mock.modules.length, 3);
+  assert.equal(mock.modules[0].code, `${CONTACT}\n${MOTION}`);
+  assert.equal(mock.modules[1].code, DENSITY);
+  assert.equal(mock.modules[2].code, `${CONTACT}\n${FRAME}`);
+  assert.deepEqual(
+    mock.pipelines.map((p) => p.entryPoint),
+    [
+      ...LiquidFluidGpuAbi.MOTION_ENTRIES,
+      ...LiquidFluidGpuAbi.DENSITY_ENTRIES,
+      ...LiquidFluidGpuAbi.FRAME_ENTRIES,
+    ],
+  );
+  assert.ok(LiquidFluidGpuAbi.FRAME_ENTRIES.includes('prepareVesselFrame'));
+  assert.ok(LiquidFluidGpuAbi.FRAME_ENTRIES.includes('commitVesselFrame'));
+
+  assert.equal(mock.layouts.length, 3);
+  assert.deepEqual(mock.layouts[0].entries.map((e) => e.buffer.type), [
+    'uniform', 'read-only-storage', 'read-only-storage',
+    'storage', 'storage', 'storage', 'storage', 'storage',
+  ]);
+  assert.deepEqual(mock.layouts[1].entries.map((e) => e.buffer.type), [
+    'uniform', 'read-only-storage',
+    'storage', 'storage', 'storage', 'storage', 'storage', 'storage',
+  ]);
+  assert.deepEqual(mock.layouts[2].entries.map((e) => e.buffer.type), [
+    'uniform', 'read-only-storage', 'read-only-storage', 'read-only-storage',
+    'storage', 'storage', 'storage', 'storage',
+  ]);
+
+  const byLabel = Object.fromEntries(mock.buffers.map((b) => [b.label, b]));
+  assert.equal(byLabel['liquid-fluid-committed-positions'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-committed-velocities'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-frozen-positions'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-frozen-velocities'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-trial-positions'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-trial-velocities'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-new-trial-positions'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-new-trial-velocities'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-motion-cand-positions'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-motion-cand-velocities'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-heads'].size, 16 * 4);
+  assert.equal(byLabel['liquid-fluid-next'].size, 8 * 4);
+  assert.equal(byLabel['liquid-fluid-constraints'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-density-corrected'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-density-private'].size, 8 * 16);
+  assert.equal(byLabel['liquid-fluid-status'].size, 528);
+  assert.equal(byLabel['liquid-fluid-frozen-vessel'].size, 48);
+  assert.equal(byLabel['liquid-fluid-candidate-vessel'].size, 48);
+  assert.equal(byLabel['liquid-fluid-committed-vessel'].size, 48);
+  await gpu.dispose();
+});
+
+test('upload validates all payloads before any queue write', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  const positions = new Float32Array([1, 2, 3, 9, -1, 0.5, 0.25, 8]);
+  const velocities = new Float32Array([0.1, -0.2, 0.3, 0, 0, 0, 0, 0]);
+  const vessel = makeVesselState();
+  const out = gpu.upload(positions, velocities, vessel, 2);
+  assert.equal(out.count, 2);
+  assert.equal(out.revision, 1);
+  assert.equal(out.positions, gpu.positions);
+  assert.equal(out.velocities, gpu.velocities);
+  assert.equal(out.vessel, gpu.vessel);
+  assert.equal(mock.writes.length, 3);
+  assert.equal(mock.writes[0].buffer.label, 'liquid-fluid-committed-positions');
+  assert.equal(mock.writes[1].buffer.label, 'liquid-fluid-committed-velocities');
+  assert.equal(mock.writes[2].buffer.label, 'liquid-fluid-committed-vessel');
+  assert.equal(mock.writes[2].size, 48);
+
+  const writeCount = mock.writes.length;
+  assert.throws(
+    () => gpu.upload(new Float32Array([1, 2, 3, 1]), new Float32Array([0, NaN, 0, 0]), makeVesselState(), 1),
+    /finite/,
+  );
+  assert.throws(
+    () => gpu.upload(new Float32Array([1e5, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1),
+    /world-scale|local/,
+  );
+  assert.throws(
+    () => gpu.upload(new Float32Array(4), new Float32Array(4), makeVesselState({ 4: 0, 5: 0, 6: 0, 7: 0 }), 1),
+    /quaternion/,
+  );
+  assert.throws(
+    () => gpu.upload(new Float32Array(4), new Float32Array(4), makeVesselState({ 8: -1, 9: -1 }), 1),
+    /clock/,
+  );
+  assert.throws(
+    () => gpu.upload(new Float32Array(4), new Float32Array(4), new Float32Array(11), 1),
+    /length 12/,
+  );
+  assert.equal(mock.writes.length, writeCount);
+  await gpu.dispose();
+});
+
+test('step freezes particles+vessel and dispatches exact prepare/commit vessel order', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 8,
+    bucketCount: 16,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(
+    new Float32Array([0, 0, 0, 1, 0.2, 0, 0, 1, 0.4, 0, 0, 1]),
+    new Float32Array(12),
+    makeVesselState({ 8: 1, 9: 0.5 }),
+    3,
+  );
+  mock.writes.length = 0;
+  const result = gpu.step(makeValidParameters(), densityParams({ iterations: 2, maxWork: 64 }));
+  assert.equal(result.count, 3);
+  assert.equal('ok' in result, false);
+
+  assert.equal(mock.copies[0].src.label, 'liquid-fluid-committed-positions');
+  assert.equal(mock.copies[0].dst.label, 'liquid-fluid-frozen-positions');
+  assert.equal(mock.copies[0].size, 48);
+  assert.equal(mock.copies[1].src.label, 'liquid-fluid-committed-velocities');
+  assert.equal(mock.copies[1].dst.label, 'liquid-fluid-frozen-velocities');
+  assert.equal(mock.copies[2].src.label, 'liquid-fluid-committed-vessel');
+  assert.equal(mock.copies[2].dst.label, 'liquid-fluid-frozen-vessel');
+  assert.equal(mock.copies[2].size, 48);
+
+  const names = entryNames(mock);
+  assert.deepEqual(names.slice(0, 5), [
+    'clearFrame', 'clearMotion', 'predictLiquid', 'commitMotion', 'foldMotion',
+  ]);
+  const firstDensity = names.indexOf('clearCells');
+  assert.deepEqual(names.slice(firstDensity, firstDensity + 5), [...LiquidFluidGpuAbi.DENSITY_ENTRIES]);
+  assert.equal(names[firstDensity + 5], 'foldDensity');
+  assert.equal(names[firstDensity + 6], 'prepareCorrection');
+  assert.deepEqual(names.slice(firstDensity + 7, firstDensity + 10), [...LiquidFluidGpuAbi.MOTION_ENTRIES]);
+  assert.equal(names[firstDensity + 10], 'foldMotion');
+  assert.equal(mock.copies.some((c) => (
+    c.src.label === 'liquid-fluid-new-trial-positions'
+    && c.dst.label === 'liquid-fluid-trial-positions'
+    && c.size === 48
+  )), true);
+
+  assert.equal(names.at(-5), 'reconstructVelocity');
+  assert.equal(names.at(-4), 'validateVesselCommit');
+  assert.equal(names.at(-3), 'prepareVesselFrame');
+  assert.equal(names.at(-2), 'commitFrame');
+  assert.equal(names.at(-1), 'commitVesselFrame');
+  assert.deepEqual(mock.passes.at(-3).dispatch, [1, 1, 1]);
+  assert.deepEqual(mock.passes.at(-1).dispatch, [1, 1, 1]);
+  assert.equal(names.filter((n) => n === 'clearCells').length, 2);
+  assert.equal(mock.submits.length, 1);
+
+  const prepareVessel = mock.bindGroups.find((g) => g.label === 'liquid-fluid-prepare-vessel');
+  const commitVessel = mock.bindGroups.find((g) => g.label === 'liquid-fluid-commit-vessel');
+  assert.equal(mock.passes.at(-4).bindGroup, commitVessel);
+  assert.equal(prepareVessel.entries[1].resource.buffer.label, 'liquid-fluid-frozen-vessel');
+  assert.equal(prepareVessel.entries[2].resource.buffer.label, 'liquid-fluid-frozen-vessel');
+  assert.equal(prepareVessel.entries[6].resource.buffer.label, 'liquid-fluid-candidate-vessel');
+  assert.equal(prepareVessel.entries[7].resource.buffer.label, 'liquid-fluid-committed-vessel');
+  assert.equal(commitVessel.entries[1].resource.buffer.label, 'liquid-fluid-frozen-vessel');
+  assert.equal(commitVessel.entries[2].resource.buffer.label, 'liquid-fluid-candidate-vessel');
+  assert.equal(commitVessel.entries[6].resource.buffer.label, 'liquid-fluid-committed-vessel');
+  assert.equal(commitVessel.entries[7].resource.buffer.label, 'liquid-fluid-committed-velocities');
+
+  const prepareCorrection = mock.bindGroups.find((g) => g.label === 'liquid-fluid-bridge-prepare');
+  assert.equal(prepareCorrection.entries[6].resource.buffer.label, 'liquid-fluid-density-private');
+
+  const motionInitial = mock.bindGroups.find((g) => g.label === 'liquid-fluid-motion-initial');
+  assert.equal(motionInitial.entries[5].resource.offset, 512);
+  assert.equal(motionInitial.entries[5].resource.size, 16);
+  const densityGroup = mock.bindGroups.find((g) => g.label === 'liquid-fluid-density');
+  assert.equal(densityGroup.entries[6].resource.offset, 256);
+  assert.equal(densityGroup.entries[6].resource.size, 16);
+  const bridgeFrame = mock.bindGroups.find((g) => g.label === 'liquid-fluid-bridge-frame');
+  assert.equal(bridgeFrame.entries[5].resource.size, 528);
+
+  const staticParams = mock.buffers.find((b) => b.label === 'liquid-fluid-static-params');
+  const staticFloats = new Float32Array(staticParams._map);
+  assert.equal(staticFloats[0], 0);
+  assert.equal(staticFloats[1], 0);
+  assert.equal(staticFloats[2], 0);
+  assert.equal(staticFloats[3], 1);
+  assert.equal(staticFloats[10], 0);
+  assert.deepEqual(Array.from(staticFloats.slice(12, 20)), Array.from(staticFloats.slice(20, 28)));
+  await gpu.dispose();
+});
+
+test('count 0 skips particle copies, keeps min-16 bindings, vessel entries one group', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array(0), new Float32Array(0), makeVesselState(), 0);
+  assert.equal(mock.writes.length, 1);
+  assert.equal(mock.writes[0].buffer.label, 'liquid-fluid-committed-vessel');
+  const result = gpu.step(makeValidParameters(), densityParams({ iterations: 1, maxWork: 1 }));
+  assert.equal(result.count, 0);
+  assert.equal(mock.copies.length, 1);
+  assert.equal(mock.copies[0].src.label, 'liquid-fluid-committed-vessel');
+  assert.deepEqual(mock.passes.find((p) => p.pipeline.entryPoint === 'clearFrame').dispatch, [1, 1, 1]);
+  assert.deepEqual(mock.passes.find((p) => p.pipeline.entryPoint === 'predictLiquid').dispatch, [0, 1, 1]);
+  assert.deepEqual(mock.passes.find((p) => p.pipeline.entryPoint === 'prepareVesselFrame').dispatch, [1, 1, 1]);
+  assert.deepEqual(mock.passes.find((p) => p.pipeline.entryPoint === 'commitVesselFrame').dispatch, [1, 1, 1]);
+  const motionInitial = mock.bindGroups.find((g) => g.label === 'liquid-fluid-motion-initial');
+  for (const binding of [1, 2, 3, 4, 6, 7]) {
+    assert.equal(motionInitial.entries[binding].resource.size, 16);
+  }
+  await gpu.dispose();
+});
+
+test('consecutive steps use distinct immutable motion/static/density uniforms', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  gpu.step(makeValidParameters(), densityParams({ maxWork: 8 }));
+  gpu.step(makeValidParameters({ 3: 0.02 }), densityParams({ maxWork: 16, h: 0.03 }));
+  const motion = mock.buffers.filter((b) => b.label === 'liquid-fluid-motion-params');
+  const staticU = mock.buffers.filter((b) => b.label === 'liquid-fluid-static-params');
+  const density = mock.buffers.filter((b) => b.label === 'liquid-fluid-density-params');
+  assert.equal(motion.length, 2);
+  assert.equal(staticU.length, 2);
+  assert.equal(density.length, 2);
+  assert.notEqual(motion[0], motion[1]);
+  assert.notEqual(staticU[0], staticU[1]);
+  assert.notEqual(density[0], density[1]);
+  await gpu.dispose();
+});
+
+test('dispose waits for in-flight work before destroying resources', async () => {
+  const pending = gate();
+  const mock = makeMockDevice({ submitGate: pending });
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  gpu.step(makeValidParameters(), densityParams({ maxWork: 4 }));
+  const positions = gpu.positions;
+  const velocities = gpu.velocities;
+  const vessel = gpu.vessel;
+  const status = gpu.status;
+  const params = mock.buffers.find((b) => b.label === 'liquid-fluid-motion-params');
+  const disposePromise = gpu.dispose();
+  assert.equal(gpu.dispose(), disposePromise);
+  await Promise.resolve();
+  assert.equal(positions.destroyed, false);
+  assert.equal(velocities.destroyed, false);
+  assert.equal(vessel.destroyed, false);
+  assert.equal(status.destroyed, false);
+  assert.equal(params.destroyed, false);
+  pending.release();
+  await disposePromise;
+  assert.equal(positions.destroyed, true);
+  assert.equal(velocities.destroyed, true);
+  assert.equal(vessel.destroyed, true);
+  assert.equal(status.destroyed, true);
+  assert.equal(params.destroyed, true);
+  assert.throws(
+    () => gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1),
+    /dispose/,
+  );
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams()), /dispose/);
+  await gpu.dispose();
+});
+
+test('invalid creation/upload/step never queue-write or submit', async () => {
+  const mock = makeMockDevice();
+  await assert.rejects(
+    () => createLiquidFluidGpu(mock.device, SOURCES, { capacity: 0, bucketCount: 4, bufferUsage: USAGE }),
+    /capacity/,
+  );
+  assert.equal(mock.buffers.length, 0);
+
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  const writesBefore = mock.writes.length;
+  assert.throws(() => gpu.step(makeValidParameters({ 3: -0.1 }), densityParams()), /dt/);
+  assert.throws(() => gpu.step(makeValidParameters({ 10: Math.PI }), densityParams()), /angularPath/);
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams({ iterations: 0 })), /iterations/);
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams({ iterations: 5 })), /iterations/);
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams({ h: 0 })), /h/);
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams({ mass: -1 })), /mass/);
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams({ maxWork: 0 })), /maxWork/);
+  assert.throws(() => gpu.step(makeValidParameters({ 3: 0, 20: 1 }), densityParams()), /paused/);
+  assert.equal(mock.submits.length, 0);
+  assert.equal(mock.writes.length, writesBefore);
+  await gpu.dispose();
+});
+
+test('buffer validation remains scoped through allocation and cleans all resources', async () => {
+  const mock = makeMockDevice({ validationBufferLabel: 'liquid-fluid-status' });
+  await assert.rejects(
+    () => createLiquidFluidGpu(mock.device, SOURCES, {
+      capacity: 4,
+      bucketCount: 8,
+      bufferUsage: USAGE,
+    }),
+    /buffer validation/,
+  );
+  assert.ok(mock.buffers.length > 0);
+  assert.ok(mock.buffers.every((b) => b.destroyed));
+});
+
+test('rejected queue completion still retires uniforms safely', async () => {
+  let reject;
+  const pending = { promise: new Promise((_, fail) => { reject = fail; }) };
+  const mock = makeMockDevice({ submitGate: pending });
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  gpu.step(makeValidParameters(), densityParams({ maxWork: 4 }));
+  const uniforms = mock.buffers.filter((b) => b.label.includes('-params'));
+  assert.ok(uniforms.every((b) => !b.destroyed));
+  reject(new Error('device lost'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.ok(uniforms.every((b) => b.destroyed));
+  await gpu.dispose();
+  assert.ok(mock.buffers.every((b) => b.destroyed));
+});
+
+test('allocation failure destroys partial persistent buffers', async () => {
+  const mock = makeMockDevice({ failBufferLabel: 'liquid-fluid-candidate-vessel' });
+  await assert.rejects(
+    () => createLiquidFluidGpu(mock.device, SOURCES, {
+      capacity: 4,
+      bucketCount: 8,
+      bufferUsage: USAGE,
+    }),
+    /alloc fail/,
+  );
+  const persistent = mock.buffers.filter((b) => b.label.startsWith('liquid-fluid-')
+    && !b.label.endsWith('-params'));
+  assert.ok(persistent.length > 0);
+  assert.ok(persistent.every((b) => b.destroyed));
+  assert.equal(mock.submits.length, 0);
+});
+
+test('module import does not require GPU globals', async () => {
+  assert.equal(globalThis.GPUShaderStage, undefined);
+  assert.equal(globalThis.GPUBufferUsage, undefined);
+  assert.deepEqual(LiquidFluidGpuAbi.MOTION_ENTRIES, [
+    'clearMotion', 'predictLiquid', 'commitMotion',
+  ]);
+  assert.deepEqual(LiquidFluidGpuAbi.FRAME_ENTRIES.slice(-3), [
+    'prepareVesselFrame', 'commitVesselFrame', 'validateVesselCommit',
+  ]);
+  assert.equal(LiquidFluidGpuAbi.STATUS_BYTES, 528);
+  assert.equal(LiquidFluidGpuAbi.STATUS_MOTION_OFFSET, 512);
+  assert.equal(LiquidFluidGpuAbi.STATUS_DENSITY_OFFSET, 256);
+  assert.equal(LiquidFluidGpuAbi.VESSEL_BYTES, 48);
+});

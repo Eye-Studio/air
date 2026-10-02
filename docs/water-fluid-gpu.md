@@ -3,6 +3,45 @@
 Actual Vulkan diagnostic evidence, 2026-10-02. This is bounded PBF/contact
 simulation, not the rendered glass scene or complete gameplay frame owner.
 
+## Persistent Substep And Vessel State
+
+`rhi/liquid-fluid-gpu.mjs` owns the combined WebGPU schedule and persistent
+particle/vessel resources; no normal-step readback. Three immutable uniforms per
+submission are retired after queue completion, including rejection. Handles are
+LIVE queue-ordered buffers, not revision snapshots or CPU success flags.
+Upload validates all particle/velocity/vessel inputs before queue writes.
+Endpoint quaternions must be normalized, not merely finite/nonzero.
+
+Portable vessel state is48bytes: local position/opaque w, quaternion, clock high/
+low seconds/reserved words. `packLiquidVesselState` starts from the common local
+motion packet; never insert global planet coordinates into these buffers.
+The actual final vessel commit group is validated before publication; preparation
+then computes candidate pose/time and can fail the aggregate step. Only after
+those checks do particle AND vessel commits run. Stale previous positions,
+invalid clock and unrepresentable clock advance roll back all state. Paused
+state is preserved bit-exactly. Actual short candidate/public capacity witnesses
+flag failure and leave public sentinels untouched.
+
+Clock addition uses two compensated f32 additions with explicit atomic-bit
+round-trips in status padding56..63. An initial arithmetic-only implementation
+failed actual Vulkan at2,000,000seconds because residuals optimized to zero.
+Do not remove the rounding barriers or drop the first low+dt addition residual.
+The clock is a float pair, NOT native f64. Oracle tolerance is half an ULP of the
+result low word plus two f64 summation ULPs; unrepresentable progress rejects.
+For GPU-resident sequences, the diagnostic oracle uses the preceding actual GPU
+clock, not an independently rounded CPU clock path. This does not upload it:
+positions, velocities and vessel/time are copied between GPU buffers directly.
+
+Current evidence:50 Vulkan cases (20 isolated plus30 combined8-particle steps,
+including pauses at sequence frames10/20),
+two malformed-capacity witnesses, bit-exact rollback/pause and an explicit
+nonzero-clock-residual case. Validator also checks vessel pose/time and prior
+GPU state provenance. Minimum clearance+3.99889um, max inward2.40781e-9m/s,
+224 active feature contacts. Paused oracle comparisons use the actual preceding
+GPU particle/vessel state, not differently rounded CPU fixture state.
+Thirty steps are not arbitrary long-run stability.
+Owner mock tests prove API scheduling/lifetime, not browser runtime execution.
+
 ## Shared Algorithms
 
 The same sources run as separate compute modules with explicit eight-binding
@@ -56,12 +95,12 @@ numerical checks, not arbitrary-motion convergence or a measured FPS result.
 
 ## Remaining Delivery
 
-Integrate the combined scheduler into persistent web/native stepping; unify
-resource-lifetime code rather than chaining independently publishing public
-owners. Commit vessel pose/time with the particles, add adaptive frame substeps
-and aggregate frame budgets. This probe commits particles only and is not the
-frame-wide transactional owner. Neither this evidence nor the single-stage
-GPU-resident motion sequence proves combined long-run fluid stability.
+Integrate the persistent combined owner into actual web/native gameplay; unify
+resource-lifetime helpers duplicated across the three owners rather than
+chaining independently publishing public APIs. Add adaptive frame substeps and
+aggregate frame budgets with ROOT-frame rollback: the completed transaction is
+one substep, not an entire adaptively subdivided gameplay frame. The bounded
+combined sequence is not proof of general long-run fluid stability.
 
 Continuous surface reconstruction, finite-thickness glass/water transport,
 viscosity/cohesion, spill interaction, Jolt coupling, mouse/arrow controls and

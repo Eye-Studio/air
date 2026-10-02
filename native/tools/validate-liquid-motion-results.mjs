@@ -17,10 +17,31 @@ export function validateMotionResults(fixtures, results) {
     const contactPasses = f.density ? f.density.iterations + 1 : 1;
     if (!Number.isInteger(contactPasses) || contactPasses < 1 || contactPasses > 5) fail('invalid contact pass bound');
     if (r.status[1] > f.limits[0] * f.limits[1] * contactPasses) fail('work budget exceeded');
+    if (f.vesselState) {
+      const state = r.vesselActual;
+      if (!Array.isArray(state) || state.length !== 12 || !state.every(Number.isFinite)) fail('invalid vessel/time output');
+      let input = f.vesselState;
+      if (f.previousName) {
+        if (index === 0 || results[index - 1].name !== f.previousName) fail('missing previous vessel frame');
+        input = r.vesselInput;
+        if (!Array.isArray(input) || input.length !== 12
+          || input.some((v, i) => !Object.is(v, results[index - 1].vesselActual[i]))) fail('vessel input is not previous GPU state');
+      }
+      if (f.expectFailure || f.parameters[3] === 0) {
+        if (state.some((value, i) => !Object.is(Math.fround(value), Math.fround(input[i])))) fail('partial vessel/time rollback');
+      } else {
+        const pose = [...f.parameters.slice(20, 23), f.vesselState[3], ...f.parameters.slice(24, 28)];
+        if (pose.some((value, i) => !Object.is(Math.fround(state[i]), Math.fround(value)))) fail('vessel pose not committed');
+        if (state[10] !== f.vesselState[10] || state[11] !== f.vesselState[11]) fail('clock reserved words changed');
+        const expectedTime = input[8] + input[9] + f.parameters[3];
+        const lowUlp = state[9] === 0 ? 2 ** -149 : Math.max(2 ** -149, 2 ** (Math.floor(Math.log2(Math.abs(state[9]))) - 23));
+        if (Math.abs(state[8] + state[9] - expectedTime) > lowUlp * .5 + Math.abs(expectedTime) * Number.EPSILON * 2) fail('simulation clock did not advance');
+      }
+    }
     if (f.expectFailure || f.parameters[3] === 0) {
       if (f.expectFailure && !r.status[0]) fail('invalid step accepted');
       if (!f.expectFailure && r.status[0]) fail('paused step rejected');
-      const frozen = [...f.positions, ...f.velocities];
+      const frozen = f.previousName ? results[index - 1].actual : [...f.positions, ...f.velocities];
       if (r.actual.some((value, i) => Math.fround(value) !== Math.fround(frozen[i]))) fail('partial rollback');
       continue;
     }

@@ -25,10 +25,13 @@ struct Case {
     velocities: Vec<f32>,
     density: Density,
     expected: Vec<f64>,
+    vessel_state: Vec<f32>,
     #[serde(default)]
     expect_failure: bool,
     #[serde(default)]
     fail_density_iteration: Option<u32>,
+    #[serde(default)]
+    previous_name: Option<String>,
 }
 
 fn storage_ty(read_only: bool) -> wgpu::BindingType {
@@ -133,6 +136,94 @@ fn main() {
     pollster::block_on(run());
 }
 
+async fn check_vessel_capacity(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    layout: &wgpu::BindGroupLayout,
+    validate: &wgpu::ComputePipeline,
+    case: &Case,
+) {
+    for (label, candidate_bytes, public_bytes) in
+        [("short candidate", 16, 48), ("short public", 48, 16)]
+    {
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let buffer = |size| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size,
+                mapped_at_creation: false,
+                usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+            })
+        };
+        let mut words: Vec<u32> = case.parameters.iter().map(|x| x.to_bits()).collect();
+        words.extend_from_slice(&case.limits);
+        let uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("capacity witness parameters"),
+            contents: bytemuck::cast_slice(&words),
+            usage: wgpu::BufferUsages::UNIFORM,
+        });
+        let frozen = buffer(48);
+        let candidate = buffer(candidate_bytes);
+        let trial_p = buffer(16);
+        let trial_v = buffer(16);
+        let status = buffer(528);
+        let sentinel = vec![7.0f32; public_bytes as usize / 4];
+        let public = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("unchanged public sentinel"),
+            contents: bytemuck::cast_slice(&sentinel),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        });
+        let unused = buffer(16);
+        let group = bind_group(
+            device,
+            layout,
+            [
+                entire(&uniform),
+                entire(&frozen),
+                entire(&candidate),
+                entire(&trial_p),
+                entire(&trial_v),
+                entire(&status),
+                entire(&public),
+                entire(&unused),
+            ],
+        );
+        let readback = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("capacity witness readback"),
+            size: 20,
+            mapped_at_creation: false,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        dispatch(&mut encoder, validate, &group, 1);
+        encoder.copy_buffer_to_buffer(&status, 0, &readback, 0, 4);
+        encoder.copy_buffer_to_buffer(&public, 0, &readback, 4, 16);
+        queue.submit([encoder.finish()]);
+        let slice = readback.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            tx.send(r).unwrap();
+        });
+        device.poll(wgpu::Maintain::Wait);
+        rx.recv().unwrap().unwrap();
+        if let Some(error) = device.pop_error_scope().await {
+            panic!("capacity witness: {error}");
+        }
+        let mapped = slice.get_mapped_range();
+        assert_ne!(
+            bytemuck::cast_slice::<u8, u32>(&mapped[..4])[0],
+            0,
+            "malformed commit accepted"
+        );
+        assert!(bytemuck::cast_slice::<u8, f32>(&mapped[4..])
+            .iter()
+            .all(|v| v.to_bits() == 7.0f32.to_bits()));
+        drop(mapped);
+        readback.unmap();
+        println!("PASS vessel commit capacity {label}");
+    }
+}
+
 async fn run() {
     let args: Vec<_> = std::env::args().collect();
     assert!(
@@ -205,11 +296,25 @@ async fn run() {
     let prepare = pipeline(&device, &bridge_pl, &bridge_mod, "prepareCorrection");
     let reconstruct = pipeline(&device, &bridge_pl, &bridge_mod, "reconstructVelocity");
     let commit_frame = pipeline(&device, &bridge_pl, &bridge_mod, "commitFrame");
+    let prepare_vessel = pipeline(&device, &bridge_pl, &bridge_mod, "prepareVesselFrame");
+    let commit_vessel = pipeline(&device, &bridge_pl, &bridge_mod, "commitVesselFrame");
+    let validate_vessel = pipeline(&device, &bridge_pl, &bridge_mod, "validateVesselCommit");
     if let Some(error) = device.pop_error_scope().await {
         panic!("liquid fluid pipeline validation: {error}");
     }
 
+    check_vessel_capacity(&device, &queue, &bridge_bgl, &validate_vessel, &cases[0]).await;
+
     let mut results = Vec::new();
+    let mut previous: Option<(
+        String,
+        wgpu::Buffer,
+        wgpu::Buffer,
+        wgpu::Buffer,
+        usize,
+        Vec<f32>,
+    )> = None;
+    let mut previous_particles: Option<Vec<f32>> = None;
     for case in &cases {
         let count = case.positions.len() / 4;
         assert!(count > 0 && count <= 8192);
@@ -219,6 +324,7 @@ async fn run() {
         assert_eq!(case.parameters.len(), 28);
         assert_eq!(case.limits.len(), 4);
         assert_eq!(case.limits[0], count as u32);
+        assert_eq!(case.vessel_state.len(), 12);
         assert!(case.density.iterations >= 1 && case.density.iterations <= 4);
         assert!(case.density.bucket_count > 0 && case.density.bucket_count <= 65536);
         assert!(case
@@ -300,6 +406,12 @@ async fn run() {
         let density_published = scratch("density published public", bytes);
         let public_p = scratch("frame public positions", bytes);
         let public_v = scratch("frame public velocities", bytes);
+        let frozen_vessel = persist(
+            "frozen vessel/time",
+            bytemuck::cast_slice(&case.vessel_state),
+        );
+        let candidate_vessel = scratch("candidate vessel/time", 48);
+        let public_vessel = scratch("published vessel/time", 48);
         let status = scratch("aggregate status 528", 528);
         let motion_initial = bind_group(
             &device,
@@ -391,12 +503,53 @@ async fn run() {
         );
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("diagnostic fluid readback"),
-            size: bytes * 2 + 16 + case.density.iterations as u64 * 4,
+            size: bytes * 2 + 16 + case.density.iterations as u64 * 4 + 48,
             mapped_at_creation: false,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         });
+        let vessel_prepare_group = bind_group(
+            &device,
+            &bridge_bgl,
+            [
+                entire(&original_uniform),
+                entire(&frozen_vessel),
+                entire(&frozen_vessel),
+                entire(&trial_p),
+                entire(&trial_v),
+                entire(&status),
+                entire(&candidate_vessel),
+                entire(&public_vessel),
+            ],
+        );
+        let vessel_commit_group = bind_group(
+            &device,
+            &bridge_bgl,
+            [
+                entire(&original_uniform),
+                entire(&frozen_vessel),
+                entire(&candidate_vessel),
+                entire(&trial_p),
+                entire(&trial_v),
+                entire(&status),
+                entire(&public_vessel),
+                entire(&public_v),
+            ],
+        );
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         let mut encoder = device.create_command_encoder(&Default::default());
+        if let Some(name) = &case.previous_name {
+            let (last_name, last_p, last_v, last_vessel, last_count, _) =
+                previous.as_ref().expect("missing previous fluid state");
+            assert_eq!(name, last_name);
+            assert_eq!(*last_count, count);
+            assert!(
+                !case.expect_failure,
+                "chained failure requires frozen GPU-state oracle"
+            );
+            encoder.copy_buffer_to_buffer(last_p, 0, &frame_p, 0, bytes);
+            encoder.copy_buffer_to_buffer(last_v, 0, &frame_v, 0, bytes);
+            encoder.copy_buffer_to_buffer(last_vessel, 0, &frozen_vessel, 0, 48);
+        }
         dispatch(&mut encoder, &clear_frame, &bridge_frame, 1);
         for (i, pipe) in motion_pipes.iter().enumerate() {
             dispatch(
@@ -441,7 +594,10 @@ async fn run() {
             encoder.copy_buffer_to_buffer(&new_trial_p, 0, &trial_p, 0, bytes);
         }
         dispatch(&mut encoder, &reconstruct, &bridge_frame, particle_groups);
+        dispatch(&mut encoder, &validate_vessel, &vessel_commit_group, 1);
+        dispatch(&mut encoder, &prepare_vessel, &vessel_prepare_group, 1);
         dispatch(&mut encoder, &commit_frame, &bridge_frame, particle_groups);
+        dispatch(&mut encoder, &commit_vessel, &vessel_commit_group, 1);
         encoder.copy_buffer_to_buffer(&public_p, 0, &readback, 0, bytes);
         encoder.copy_buffer_to_buffer(&public_v, 0, &readback, bytes, bytes);
         encoder.copy_buffer_to_buffer(&status, 0, &readback, bytes * 2, 16);
@@ -452,6 +608,8 @@ async fn run() {
             bytes * 2 + 16,
             case.density.iterations as u64 * 4,
         );
+        let vessel_offset = bytes * 2 + 16 + case.density.iterations as u64 * 4;
+        encoder.copy_buffer_to_buffer(&public_vessel, 0, &readback, vessel_offset, 48);
         queue.submit([encoder.finish()]);
         let slice = readback.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
@@ -466,7 +624,67 @@ async fn run() {
         let mapped = slice.get_mapped_range();
         let actual: &[f32] = bytemuck::cast_slice(&mapped[..count * 32]);
         let stats: &[u32] = bytemuck::cast_slice(&mapped[count * 32..count * 32 + 16]);
-        let density_flags: &[u32] = bytemuck::cast_slice(&mapped[count * 32 + 16..]);
+        let density_flags: &[u32] =
+            bytemuck::cast_slice(&mapped[count * 32 + 16..vessel_offset as usize]);
+        let vessel_actual: &[f32] = bytemuck::cast_slice(&mapped[vessel_offset as usize..]);
+        let vessel_input = if case.previous_name.is_some() {
+            &previous.as_ref().unwrap().5
+        } else {
+            &case.vessel_state
+        };
+        let particle_input: Vec<f32> = if case.previous_name.is_some() {
+            previous_particles.as_ref().unwrap().clone()
+        } else {
+            case.positions
+                .iter()
+                .chain(&case.velocities)
+                .copied()
+                .collect()
+        };
+        if case.expect_failure || case.parameters[3] == 0.0 {
+            for (got, original) in vessel_actual.iter().zip(vessel_input) {
+                assert_eq!(
+                    got.to_bits(),
+                    original.to_bits(),
+                    "vessel/time atomic rollback"
+                );
+            }
+        } else {
+            for i in 0..3 {
+                assert_eq!(
+                    vessel_actual[i].to_bits(),
+                    case.parameters[20 + i].to_bits()
+                );
+            }
+            assert_eq!(vessel_actual[3].to_bits(), case.vessel_state[3].to_bits());
+            for i in 0..4 {
+                assert_eq!(
+                    vessel_actual[4 + i].to_bits(),
+                    case.parameters[24 + i].to_bits()
+                );
+            }
+            let expected_time =
+                vessel_input[8] as f64 + vessel_input[9] as f64 + case.parameters[3] as f64;
+            let actual_time = vessel_actual[8] as f64 + vessel_actual[9] as f64;
+            let low_ulp = if vessel_actual[9] == 0.0 {
+                2.0f64.powi(-149)
+            } else {
+                2.0f64
+                    .powf((vessel_actual[9] as f64).abs().log2().floor() - 23.0)
+                    .max(2.0f64.powi(-149))
+            };
+            assert!(
+                (actual_time - expected_time).abs()
+                    <= low_ulp * 0.5 + expected_time.abs() * f64::EPSILON * 2.0,
+                "{} clock input={:?} actual={:?} dt={} expected={} actual={}",
+                case.name,
+                &case.vessel_state[8..10],
+                &vessel_actual[8..10],
+                case.parameters[3],
+                expected_time,
+                actual_time
+            );
+        }
         if let Some(iteration) = case.fail_density_iteration {
             assert!(density_flags[..iteration as usize]
                 .iter()
@@ -478,11 +696,7 @@ async fn run() {
         }
         if case.expect_failure {
             assert_ne!(stats[0], 0, "{} expected failure", case.name);
-            for (i, (got, want)) in actual
-                .iter()
-                .zip(case.positions.iter().chain(&case.velocities))
-                .enumerate()
-            {
+            for (i, (got, want)) in actual.iter().zip(&particle_input).enumerate() {
                 assert_eq!(
                     got.to_bits(),
                     want.to_bits(),
@@ -497,10 +711,7 @@ async fn run() {
                 case.name, stats[0]
             );
             if case.parameters[3] == 0.0 {
-                for (got, original) in actual
-                    .iter()
-                    .zip(case.positions.iter().chain(&case.velocities))
-                {
+                for (got, original) in actual.iter().zip(&particle_input) {
                     assert_eq!(
                         got.to_bits(),
                         original.to_bits(),
@@ -524,13 +735,25 @@ async fn run() {
             "actual": actual,
             "status": stats,
             "densityFlags": density_flags,
+            "vesselActual": vessel_actual,
+            "vesselInput": vessel_input,
         }));
         println!(
             "PASS {} count={} flags={} work={}",
             case.name, count, stats[0], stats[1]
         );
+        let vessel_snapshot = vessel_actual.to_vec();
+        previous_particles = Some(actual.to_vec());
         drop(mapped);
         readback.unmap();
+        previous = Some((
+            case.name.clone(),
+            public_p,
+            public_v,
+            public_vessel,
+            count,
+            vessel_snapshot,
+        ));
     }
     if let Some(path) = args.get(6) {
         std::fs::write(path, serde_json::to_vec_pretty(&results).unwrap()).unwrap();

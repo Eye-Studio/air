@@ -1,0 +1,1140 @@
+/**
+ * Portable WebGPU RHI owner for one combined GPU liquid substep
+ * (motion + density iterations + frame bridge + vessel commit).
+ * Schedules shared contact/motion/density/frame WGSL; not surface/optics/runtime acceptance.
+ */
+
+const MOTION_ENTRIES = Object.freeze([
+  'clearMotion',
+  'predictLiquid',
+  'commitMotion',
+]);
+
+const DENSITY_ENTRIES = Object.freeze([
+  'clearCells',
+  'buildCells',
+  'densityLambda',
+  'projectPositions',
+  'commitPositions',
+]);
+
+const FRAME_ENTRIES = Object.freeze([
+  'clearFrame',
+  'foldMotion',
+  'foldDensity',
+  'prepareCorrection',
+  'reconstructVelocity',
+  'commitFrame',
+  'prepareVesselFrame',
+  'commitVesselFrame',
+  'validateVesselCommit',
+]);
+
+const WORKGROUP = 64;
+const MOTION_PARAMS_BYTES = 128;
+const DENSITY_PARAMS_BYTES = 32;
+const PARAMS_FLOATS = 28;
+const STATUS_BYTES = 528;
+const STATUS_MOTION_OFFSET = 512;
+const STATUS_DENSITY_OFFSET = 256;
+const STATUS_SLICE_BYTES = 16;
+const VEC4_BYTES = 16;
+const U32_BYTES = 4;
+const VESSEL_FLOATS = 12;
+const VESSEL_BYTES = 48;
+const MAX_LOCAL_ABS = 4096;
+const MAX_CAPACITY = 8192;
+const MAX_BUCKETS = 65536;
+const MAX_ANGULAR_PATH = Math.fround(Math.PI / 2);
+const DEFAULT_SHADER_STAGE_COMPUTE = 4;
+const DEFAULT_BUFFER_USAGE = Object.freeze({
+  MAP_READ: 0x0001,
+  MAP_WRITE: 0x0002,
+  COPY_SRC: 0x0004,
+  COPY_DST: 0x0008,
+  INDEX: 0x0010,
+  VERTEX: 0x0020,
+  UNIFORM: 0x0040,
+  STORAGE: 0x0080,
+  INDIRECT: 0x0100,
+  QUERY_RESOLVE: 0x0200,
+});
+
+function resolveComputeStage(options) {
+  if (options.shaderStageCompute != null) return options.shaderStageCompute | 0;
+  const stage = globalThis.GPUShaderStage?.COMPUTE;
+  return stage == null ? DEFAULT_SHADER_STAGE_COMPUTE : stage;
+}
+
+function resolveBufferUsage(options) {
+  if (options.bufferUsage) return options.bufferUsage;
+  return globalThis.GPUBufferUsage ?? DEFAULT_BUFFER_USAGE;
+}
+
+function assertPositiveInt(value, name, max) {
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    throw new RangeError(`${name} must be an integer in 1..${max}`);
+  }
+}
+
+function assertNonNegInt(value, name, max) {
+  if (!Number.isInteger(value) || value < 0 || value > max) {
+    throw new RangeError(`${name} must be an integer in 0..${max}`);
+  }
+}
+
+function assertFiniteNumber(value, name) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${name} must be finite`);
+  }
+}
+
+function assertFinitePositive(value, name, allowZero = false) {
+  assertFiniteNumber(value, name);
+  if (allowZero ? value < 0 : value <= 0) {
+    throw new RangeError(`${name} must be ${allowZero ? 'nonnegative' : 'positive'}`);
+  }
+  const packed = Math.fround(value);
+  if (!Number.isFinite(packed) || (value > 0 && packed <= 0)) {
+    throw new RangeError(`${name} is outside float32 range`);
+  }
+}
+
+function assertLocalVec3(x, y, z, name) {
+  assertFiniteNumber(x, `${name}.x`);
+  assertFiniteNumber(y, `${name}.y`);
+  assertFiniteNumber(z, `${name}.z`);
+  if (Math.abs(x) > MAX_LOCAL_ABS || Math.abs(y) > MAX_LOCAL_ABS || Math.abs(z) > MAX_LOCAL_ABS) {
+    throw new RangeError(`${name} world-scale positions rejected as local without rebasing`);
+  }
+}
+
+function assertValidQuat(x, y, z, w, name) {
+  assertFiniteNumber(x, `${name}.x`);
+  assertFiniteNumber(y, `${name}.y`);
+  assertFiniteNumber(z, `${name}.z`);
+  assertFiniteNumber(w, `${name}.w`);
+  const px = Math.fround(x);
+  const py = Math.fround(y);
+  const pz = Math.fround(z);
+  const pw = Math.fround(w);
+  if (![px, py, pz, pw].every(Number.isFinite)) {
+    throw new RangeError(`${name} is outside float32 range`);
+  }
+  if (!(px * px + py * py + pz * pz + pw * pw > 0)) {
+    throw new RangeError(`${name} must be a nonzero quaternion`);
+  }
+}
+
+function workgroupsFor(lanes) {
+  return Math.max(0, Math.ceil(lanes / WORKGROUP));
+}
+
+function bindingBytes(count) {
+  return Math.max(count * VEC4_BYTES, VEC4_BYTES);
+}
+
+function bindingU32(count) {
+  return Math.max(count * U32_BYTES, U32_BYTES);
+}
+
+function destroyQuiet(resource) {
+  try {
+    resource?.destroy?.();
+  } catch {
+    // Best-effort cleanup during partial failure.
+  }
+}
+
+function validateUploadVec4(data, count, { checkLocal = false, label }) {
+  if (!(data instanceof Float32Array)) {
+    throw new TypeError(`${label} must be Float32Array vec4`);
+  }
+  const need = count * 4;
+  if (data.length < need) {
+    throw new RangeError(`partial ${label} payload rejected`);
+  }
+  for (let i = 0; i < count; i++) {
+    const o = i * 4;
+    const x = data[o];
+    const y = data[o + 1];
+    const z = data[o + 2];
+    const w = data[o + 3];
+    if (![x, y, z, w].every(Number.isFinite)) {
+      throw new RangeError(`${label} coordinates must be finite`);
+    }
+    if (checkLocal
+      && (Math.abs(x) > MAX_LOCAL_ABS || Math.abs(y) > MAX_LOCAL_ABS || Math.abs(z) > MAX_LOCAL_ABS)) {
+      throw new RangeError('world-scale positions rejected as local without rebasing');
+    }
+  }
+}
+
+function validateVesselState(vesselState) {
+  if (!(vesselState instanceof Float32Array)) {
+    throw new TypeError('vesselState must be Float32Array length 12');
+  }
+  if (vesselState.length !== VESSEL_FLOATS) {
+    throw new RangeError('vesselState must be Float32Array length 12');
+  }
+  assertLocalVec3(vesselState[0], vesselState[1], vesselState[2], 'vesselState.position');
+  assertFiniteNumber(vesselState[3], 'vesselState.position.w');
+  assertValidQuat(
+    vesselState[4],
+    vesselState[5],
+    vesselState[6],
+    vesselState[7],
+    'vesselState.quaternion',
+  );
+  if (Math.abs(Math.hypot(...vesselState.slice(4, 8)) - 1) > 1e-5) throw new RangeError('vesselState quaternion must be normalized');
+  assertFiniteNumber(vesselState[8], 'vesselState.clockHi');
+  assertFiniteNumber(vesselState[9], 'vesselState.clockLo');
+  if (!(vesselState[8] + vesselState[9] >= 0)) {
+    throw new RangeError('vesselState clock hi/lo sum must be nonnegative');
+  }
+  assertFiniteNumber(vesselState[10], 'vesselState.reserved.z');
+  assertFiniteNumber(vesselState[11], 'vesselState.reserved.w');
+}
+
+function validatePackedParameters(parameters) {
+  if (!(parameters instanceof Float32Array)) {
+    throw new TypeError('parameters must be Float32Array length 28');
+  }
+  if (parameters.length !== PARAMS_FLOATS) {
+    throw new RangeError('parameters must be Float32Array length 28');
+  }
+  for (let i = 0; i < PARAMS_FLOATS; i++) {
+    assertFiniteNumber(parameters[i], `parameters[${i}]`);
+  }
+
+  const dt = parameters[3];
+  assertFiniteNumber(dt, 'dt');
+  if (dt < 0 || dt > 1) {
+    throw new RangeError('dt must be in 0..1');
+  }
+  const packedDt = Math.fround(dt);
+  if (!Number.isFinite(packedDt) || (dt > 0 && packedDt <= 0)) {
+    throw new RangeError('dt is outside float32 range');
+  }
+
+  const inner = parameters[4];
+  const outer = parameters[5];
+  const height = parameters[6];
+  const bottom = parameters[7];
+  const radius = parameters[8];
+  const tolerance = parameters[9];
+  const angularPath = parameters[10];
+
+  assertFinitePositive(inner, 'inner');
+  assertFinitePositive(outer, 'outer');
+  if (!(outer > inner)) {
+    throw new RangeError('outer must be greater than inner');
+  }
+  assertFinitePositive(height, 'height');
+  assertFinitePositive(bottom, 'bottom');
+  if (!(height > bottom)) throw new RangeError('bottom must leave a cavity');
+  assertFinitePositive(radius, 'radius');
+  assertFinitePositive(tolerance, 'tolerance');
+  if (!(radius > tolerance)) throw new RangeError('tolerance must be smaller than radius');
+  assertFinitePositive(angularPath, 'angularPath', true);
+  if (angularPath > MAX_ANGULAR_PATH) {
+    throw new RangeError('angularPath must be in 0..pi/2');
+  }
+
+  assertLocalVec3(parameters[12], parameters[13], parameters[14], 'previousPosition');
+  assertFiniteNumber(parameters[15], 'previousPosition.w');
+  assertValidQuat(parameters[16], parameters[17], parameters[18], parameters[19], 'previousQuaternion');
+  assertLocalVec3(parameters[20], parameters[21], parameters[22], 'position');
+  assertFiniteNumber(parameters[23], 'position.w');
+  assertValidQuat(parameters[24], parameters[25], parameters[26], parameters[27], 'quaternion');
+  for (const offset of [16, 24]) {
+    if (Math.abs(Math.hypot(...parameters.slice(offset, offset + 4)) - 1) > 1e-5) throw new RangeError('motion endpoint quaternions must be normalized');
+  }
+  if (dt === 0) {
+    const a = Array.from(parameters.slice(16, 20));
+    const b = Array.from(parameters.slice(24, 28));
+    const an = Math.hypot(...a);
+    const bn = Math.hypot(...b);
+    const sign = a.reduce((sum, v, k) => sum + v * b[k], 0) < 0 ? -1 : 1;
+    if (angularPath !== 0 || [0, 1, 2].some((k) => parameters[12 + k] !== parameters[20 + k])
+      || a.some((v, k) => v / an !== sign * b[k] / bn)) {
+      throw new RangeError('paused step cannot move the vessel');
+    }
+  }
+}
+
+function writeMotionParamsBytes(view, parameters, count, maxWork) {
+  const f32 = new Float32Array(view.buffer, view.byteOffset, PARAMS_FLOATS);
+  f32.set(parameters);
+  const u32 = new Uint32Array(view.buffer, view.byteOffset, 32);
+  u32[28] = count >>> 0;
+  u32[29] = maxWork >>> 0;
+  u32[30] = 0;
+  u32[31] = 0;
+}
+
+function buildStaticParameters(parameters) {
+  const staticParams = Float32Array.from(parameters);
+  staticParams[0] = 0;
+  staticParams[1] = 0;
+  staticParams[2] = 0;
+  staticParams[3] = 1;
+  staticParams[10] = 0;
+  for (let i = 0; i < 8; i++) {
+    staticParams[12 + i] = staticParams[20 + i];
+  }
+  return staticParams;
+}
+
+function writeDensityParamsBytes(view, count, bucketCount, maxVisits, h, mass, restDensity, epsilon) {
+  const u32 = new Uint32Array(view.buffer, view.byteOffset, 8);
+  const f32 = new Float32Array(view.buffer, view.byteOffset, 8);
+  u32[0] = count >>> 0;
+  u32[1] = bucketCount >>> 0;
+  u32[2] = maxVisits >>> 0;
+  u32[3] = 0;
+  f32[4] = h;
+  f32[5] = mass;
+  f32[6] = restDensity;
+  f32[7] = epsilon;
+}
+
+function createMappedUniform(device, usage, label, size, fill) {
+  if (typeof device.createBuffer !== 'function') {
+    throw new TypeError('device.createBuffer required');
+  }
+  const mapped = device.createBuffer({
+    label,
+    size,
+    usage: usage.UNIFORM,
+    mappedAtCreation: true,
+  });
+  try {
+    fill(new Uint8Array(mapped.getMappedRange()));
+    mapped.unmap();
+    return mapped;
+  } catch (error) {
+    destroyQuiet(mapped);
+    throw error;
+  }
+}
+
+function dispatchPass(encoder, pipeline, bindGroup, groups, label) {
+  const pass = encoder.beginComputePass({ label });
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, bindGroup);
+  pass.dispatchWorkgroups(groups, 1, 1);
+  pass.end();
+}
+
+class LiquidFluidGpu {
+  constructor(state) {
+    Object.assign(this, state);
+    this._dead = false;
+    this._count = 0;
+    this._revision = 0;
+    this._inflight = [];
+    this._tempUniforms = new Set();
+  }
+
+  get capacity() {
+    return this._capacity;
+  }
+
+  get bucketCount() {
+    return this._bucketCount;
+  }
+
+  get count() {
+    return this._count;
+  }
+
+  get revision() {
+    return this._revision;
+  }
+
+  get status() {
+    return this._status;
+  }
+
+  get positions() {
+    return this._committedPositions;
+  }
+
+  get velocities() {
+    return this._committedVelocities;
+  }
+
+  get vessel() {
+    return this._committedVessel;
+  }
+
+  _assertLive(op) {
+    if (this._dead) throw new Error(`liquid fluid GPU ${op} after dispose`);
+  }
+
+  _track(promise) {
+    const tracked = Promise.resolve(promise).then(
+      () => undefined,
+      () => undefined,
+    );
+    this._inflight.push(tracked);
+    tracked.finally(() => {
+      const index = this._inflight.indexOf(tracked);
+      if (index >= 0) this._inflight.splice(index, 1);
+    });
+    return tracked;
+  }
+
+  _retireUniform(buffer, afterSubmit) {
+    this._tempUniforms.add(buffer);
+    const retire = () => {
+      if (this._tempUniforms.has(buffer)) {
+        this._tempUniforms.delete(buffer);
+        destroyQuiet(buffer);
+      }
+    };
+    const done = Promise.resolve(afterSubmit).then(retire, retire);
+    this._track(done);
+  }
+
+  upload(positions, velocities, vesselState, count) {
+    this._assertLive('upload');
+    assertNonNegInt(count, 'count', this._capacity);
+    validateUploadVec4(positions, count, { checkLocal: true, label: 'positions' });
+    validateUploadVec4(velocities, count, { checkLocal: false, label: 'velocities' });
+    validateVesselState(vesselState);
+
+    const bytes = count * VEC4_BYTES;
+    if (bytes > 0) {
+      this._device.queue.writeBuffer(
+        this._committedPositions,
+        0,
+        positions.buffer,
+        positions.byteOffset,
+        bytes,
+      );
+      this._device.queue.writeBuffer(
+        this._committedVelocities,
+        0,
+        velocities.buffer,
+        velocities.byteOffset,
+        bytes,
+      );
+    }
+    this._device.queue.writeBuffer(
+      this._committedVessel,
+      0,
+      vesselState.buffer,
+      vesselState.byteOffset,
+      VESSEL_BYTES,
+    );
+    this._count = count;
+    this._revision += 1;
+    return {
+      count: this._count,
+      revision: this._revision,
+      positions: this._committedPositions,
+      velocities: this._committedVelocities,
+      vessel: this._committedVessel,
+      status: this._status,
+    };
+  }
+
+  step(parameters, density) {
+    this._assertLive('step');
+    validatePackedParameters(parameters);
+    if (!density || typeof density !== 'object') {
+      throw new TypeError('density step params required');
+    }
+    const {
+      h,
+      mass,
+      restDensity,
+      epsilon,
+      maxVisits,
+      iterations,
+      maxWork,
+    } = density;
+    assertFinitePositive(h, 'h');
+    assertFinitePositive(mass, 'mass');
+    assertFinitePositive(restDensity, 'restDensity');
+    assertFinitePositive(epsilon, 'epsilon', true);
+    assertPositiveInt(maxVisits, 'maxVisits', 0xffffffff);
+    assertPositiveInt(iterations, 'iterations', 4);
+    assertPositiveInt(maxWork, 'maxWork', MAX_CAPACITY);
+
+    const count = this._count;
+    const bucketCount = this._bucketCount;
+    const usage = this._usage;
+    const device = this._device;
+    const queue = device.queue;
+    const particleBytes = Math.max(count, 0) * VEC4_BYTES;
+    const particleBinding = bindingBytes(count);
+    const nextBinding = bindingU32(count);
+    const headsBytes = bucketCount * U32_BYTES;
+    const particleGroups = workgroupsFor(count);
+    const clearCellGroups = workgroupsFor(Math.max(bucketCount, 4));
+
+    const motionUniform = createMappedUniform(
+      device,
+      usage,
+      'liquid-fluid-motion-params',
+      MOTION_PARAMS_BYTES,
+      (view) => writeMotionParamsBytes(view, parameters, count, maxWork),
+    );
+    let staticUniform;
+    let densityUniform;
+    try {
+      staticUniform = createMappedUniform(
+        device,
+        usage,
+        'liquid-fluid-static-params',
+        MOTION_PARAMS_BYTES,
+        (view) => writeMotionParamsBytes(view, buildStaticParameters(parameters), count, maxWork),
+      );
+      densityUniform = createMappedUniform(
+        device,
+        usage,
+        'liquid-fluid-density-params',
+        DENSITY_PARAMS_BYTES,
+        (view) => writeDensityParamsBytes(
+          view,
+          count,
+          bucketCount,
+          maxVisits,
+          h,
+          mass,
+          restDensity,
+          epsilon,
+        ),
+      );
+    } catch (error) {
+      destroyQuiet(motionUniform);
+      destroyQuiet(staticUniform);
+      destroyQuiet(densityUniform);
+      throw error;
+    }
+
+    let encoder;
+    try {
+      encoder = device.createCommandEncoder({ label: 'liquid-fluid-step' });
+      if (particleBytes > 0) {
+        encoder.copyBufferToBuffer(
+          this._committedPositions,
+          0,
+          this._frozenPositions,
+          0,
+          particleBytes,
+        );
+        encoder.copyBufferToBuffer(
+          this._committedVelocities,
+          0,
+          this._frozenVelocities,
+          0,
+          particleBytes,
+        );
+      }
+      encoder.copyBufferToBuffer(
+        this._committedVessel,
+        0,
+        this._frozenVessel,
+        0,
+        VESSEL_BYTES,
+      );
+
+      const motionInitial = device.createBindGroup({
+        label: 'liquid-fluid-motion-initial',
+        layout: this._motionBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._frozenPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._frozenVelocities, offset: 0, size: particleBinding } },
+          { binding: 3, resource: { buffer: this._motionCandPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._motionCandVelocities, offset: 0, size: particleBinding } },
+          {
+            binding: 5,
+            resource: {
+              buffer: this._status,
+              offset: STATUS_MOTION_OFFSET,
+              size: STATUS_SLICE_BYTES,
+            },
+          },
+          { binding: 6, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+        ],
+      });
+
+      const motionStatic = device.createBindGroup({
+        label: 'liquid-fluid-motion-static',
+        layout: this._motionBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: staticUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          { binding: 3, resource: { buffer: this._motionCandPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._motionCandVelocities, offset: 0, size: particleBinding } },
+          {
+            binding: 5,
+            resource: {
+              buffer: this._status,
+              offset: STATUS_MOTION_OFFSET,
+              size: STATUS_SLICE_BYTES,
+            },
+          },
+          { binding: 6, resource: { buffer: this._newTrialPositions, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: this._newTrialVelocities, offset: 0, size: particleBinding } },
+        ],
+      });
+
+      const densityGroup = device.createBindGroup({
+        label: 'liquid-fluid-density',
+        layout: this._densityBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: densityUniform, offset: 0, size: DENSITY_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._heads, offset: 0, size: headsBytes } },
+          { binding: 3, resource: { buffer: this._next, offset: 0, size: nextBinding } },
+          { binding: 4, resource: { buffer: this._constraints, offset: 0, size: particleBinding } },
+          { binding: 5, resource: { buffer: this._densityCorrected, offset: 0, size: particleBinding } },
+          {
+            binding: 6,
+            resource: {
+              buffer: this._status,
+              offset: STATUS_DENSITY_OFFSET,
+              size: STATUS_SLICE_BYTES,
+            },
+          },
+          { binding: 7, resource: { buffer: this._densityPrivate, offset: 0, size: particleBinding } },
+        ],
+      });
+
+      const bridgeFrame = device.createBindGroup({
+        label: 'liquid-fluid-bridge-frame',
+        layout: this._frameBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._frozenPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._frozenVelocities, offset: 0, size: particleBinding } },
+          { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+          { binding: 6, resource: { buffer: this._committedPositions, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
+        ],
+      });
+
+      const bridgePrepare = device.createBindGroup({
+        label: 'liquid-fluid-bridge-prepare',
+        layout: this._frameBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._frozenPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._frozenVelocities, offset: 0, size: particleBinding } },
+          { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+          { binding: 6, resource: { buffer: this._densityPrivate, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
+        ],
+      });
+
+      const prepareVessel = device.createBindGroup({
+        label: 'liquid-fluid-prepare-vessel',
+        layout: this._frameBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._frozenVessel, offset: 0, size: VESSEL_BYTES } },
+          // b2 was candidateVessel RO but aliases b6 RW; bind frozenVessel RO instead (unused).
+          { binding: 2, resource: { buffer: this._frozenVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+          { binding: 6, resource: { buffer: this._candidateVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 7, resource: { buffer: this._committedVessel, offset: 0, size: VESSEL_BYTES } },
+        ],
+      });
+
+      const commitVessel = device.createBindGroup({
+        label: 'liquid-fluid-commit-vessel',
+        layout: this._frameBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._frozenVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 2, resource: { buffer: this._candidateVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+          { binding: 6, resource: { buffer: this._committedVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 7, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
+        ],
+      });
+
+      const [
+        clearMotion,
+        predictLiquid,
+        commitMotion,
+      ] = this._motionPipelines;
+      const densityPipes = this._densityPipelines;
+      const [
+        clearFrame,
+        foldMotion,
+        foldDensity,
+        prepareCorrection,
+        reconstructVelocity,
+        commitFrame,
+        prepareVesselFrame,
+        commitVesselFrame,
+        validateVesselCommit,
+      ] = this._framePipelines;
+
+      dispatchPass(encoder, clearFrame, bridgeFrame, 1, 'liquid-fluid-clearFrame');
+      dispatchPass(encoder, clearMotion, motionInitial, 1, 'liquid-fluid-clearMotion');
+      dispatchPass(encoder, predictLiquid, motionInitial, particleGroups, 'liquid-fluid-predictLiquid');
+      dispatchPass(encoder, commitMotion, motionInitial, particleGroups, 'liquid-fluid-commitMotion');
+      dispatchPass(encoder, foldMotion, bridgeFrame, 1, 'liquid-fluid-foldMotion-initial');
+
+      for (let iteration = 0; iteration < iterations; iteration++) {
+        for (let i = 0; i < densityPipes.length; i++) {
+          const groups = i === 0 ? clearCellGroups : particleGroups;
+          dispatchPass(
+            encoder,
+            densityPipes[i],
+            densityGroup,
+            groups,
+            `liquid-fluid-density-${DENSITY_ENTRIES[i]}-${iteration}`,
+          );
+        }
+        dispatchPass(encoder, foldDensity, bridgeFrame, 1, `liquid-fluid-foldDensity-${iteration}`);
+        dispatchPass(
+          encoder,
+          prepareCorrection,
+          bridgePrepare,
+          particleGroups,
+          `liquid-fluid-prepareCorrection-${iteration}`,
+        );
+        dispatchPass(encoder, clearMotion, motionStatic, 1, `liquid-fluid-static-clear-${iteration}`);
+        dispatchPass(
+          encoder,
+          predictLiquid,
+          motionStatic,
+          particleGroups,
+          `liquid-fluid-static-predict-${iteration}`,
+        );
+        dispatchPass(
+          encoder,
+          commitMotion,
+          motionStatic,
+          particleGroups,
+          `liquid-fluid-static-commit-${iteration}`,
+        );
+        dispatchPass(encoder, foldMotion, bridgeFrame, 1, `liquid-fluid-foldMotion-${iteration}`);
+        if (particleBytes > 0) {
+          encoder.copyBufferToBuffer(
+            this._newTrialPositions,
+            0,
+            this._trialPositions,
+            0,
+            particleBytes,
+          );
+        }
+      }
+
+      dispatchPass(encoder, reconstructVelocity, bridgeFrame, particleGroups, 'liquid-fluid-reconstruct');
+      dispatchPass(encoder, validateVesselCommit, commitVessel, 1, 'liquid-fluid-validateVesselCommit');
+      dispatchPass(encoder, prepareVesselFrame, prepareVessel, 1, 'liquid-fluid-prepareVesselFrame');
+      dispatchPass(encoder, commitFrame, bridgeFrame, particleGroups, 'liquid-fluid-commitFrame');
+      dispatchPass(encoder, commitVesselFrame, commitVessel, 1, 'liquid-fluid-commitVesselFrame');
+
+      const command = encoder.finish();
+      queue.submit([command]);
+    } catch (error) {
+      destroyQuiet(motionUniform);
+      destroyQuiet(staticUniform);
+      destroyQuiet(densityUniform);
+      throw error;
+    }
+
+    const submitted = queue.onSubmittedWorkDone();
+    this._retireUniform(motionUniform, submitted);
+    this._retireUniform(staticUniform, submitted);
+    this._retireUniform(densityUniform, submitted);
+    this._revision += 1;
+
+    return {
+      status: this._status,
+      positions: this._committedPositions,
+      velocities: this._committedVelocities,
+      vessel: this._committedVessel,
+      count,
+      revision: this._revision,
+    };
+  }
+
+  dispose() {
+    if (this._dead) return this._disposal;
+    this._dead = true;
+    this._disposal = (async () => {
+      const pending = this._inflight.slice();
+      pending.push(Promise.resolve(this._device.queue.onSubmittedWorkDone()).catch(() => undefined));
+      await Promise.all(pending);
+      for (const buffer of this._tempUniforms) destroyQuiet(buffer);
+      this._tempUniforms.clear();
+      for (const buffer of this._persistent) destroyQuiet(buffer);
+      this._persistent.length = 0;
+    })();
+    return this._disposal;
+  }
+}
+
+async function createPipelines(device, layout, module, entries, labelPrefix) {
+  const pipelines = [];
+  for (const entryPoint of entries) {
+    const descriptor = {
+      label: `${labelPrefix}-${entryPoint}`,
+      layout,
+      compute: { module, entryPoint },
+    };
+    if (typeof device.createComputePipelineAsync === 'function') {
+      pipelines.push(await device.createComputePipelineAsync(descriptor));
+    } else {
+      pipelines.push(device.createComputePipeline(descriptor));
+    }
+  }
+  return pipelines;
+}
+
+function storageLayoutEntries(computeStage, readonlyBindings) {
+  const entries = [];
+  for (let binding = 0; binding < 8; binding++) {
+    if (binding === 0) {
+      entries.push({ binding, visibility: computeStage, buffer: { type: 'uniform' } });
+    } else if (readonlyBindings.includes(binding)) {
+      entries.push({ binding, visibility: computeStage, buffer: { type: 'read-only-storage' } });
+    } else {
+      entries.push({ binding, visibility: computeStage, buffer: { type: 'storage' } });
+    }
+  }
+  return entries;
+}
+
+/**
+ * @param {GPUDevice} device
+ * @param {{contact:string,motion:string,density:string,frame:string}} sources
+ * @param {{capacity:number,bucketCount:number,shaderStageCompute?:number,bufferUsage?:object}} options
+ */
+export async function createLiquidFluidGpu(device, sources, options = {}) {
+  if (!device || typeof device !== 'object') {
+    throw new TypeError('WebGPU device required');
+  }
+  if (!sources || typeof sources !== 'object') {
+    throw new TypeError('WGSL source object required');
+  }
+  const { contact, motion, density, frame } = sources;
+  for (const [name, source] of Object.entries({ contact, motion, density, frame })) {
+    if (typeof source !== 'string' || source.length === 0) {
+      throw new TypeError(`${name} WGSL source string required`);
+    }
+  }
+  assertPositiveInt(options.capacity, 'capacity', MAX_CAPACITY);
+  assertPositiveInt(options.bucketCount, 'bucketCount', MAX_BUCKETS);
+  if (typeof device.queue?.onSubmittedWorkDone !== 'function') {
+    throw new TypeError('queue.onSubmittedWorkDone required for resource retirement');
+  }
+
+  const capacity = options.capacity;
+  const bucketCount = options.bucketCount;
+  const computeStage = resolveComputeStage(options);
+  const usage = resolveBufferUsage(options);
+  const persistent = [];
+  let created = false;
+  let scopeOpen = false;
+
+  const track = (buffer) => {
+    persistent.push(buffer);
+    return buffer;
+  };
+
+  const cleanupPartial = () => {
+    if (!created) {
+      for (const buffer of persistent) destroyQuiet(buffer);
+      persistent.length = 0;
+    }
+  };
+
+  try {
+    if (typeof device.pushErrorScope === 'function') {
+      device.pushErrorScope('validation');
+      scopeOpen = true;
+    }
+
+    const motionBindGroupLayout = device.createBindGroupLayout({
+      label: 'liquid-fluid-motion-bgl',
+      entries: storageLayoutEntries(computeStage, [1, 2]),
+    });
+    const densityBindGroupLayout = device.createBindGroupLayout({
+      label: 'liquid-fluid-density-bgl',
+      entries: storageLayoutEntries(computeStage, [1]),
+    });
+    const frameBindGroupLayout = device.createBindGroupLayout({
+      label: 'liquid-fluid-frame-bgl',
+      entries: storageLayoutEntries(computeStage, [1, 2, 3]),
+    });
+
+    const motionPipelineLayout = device.createPipelineLayout({
+      label: 'liquid-fluid-motion-pll',
+      bindGroupLayouts: [motionBindGroupLayout],
+    });
+    const densityPipelineLayout = device.createPipelineLayout({
+      label: 'liquid-fluid-density-pll',
+      bindGroupLayouts: [densityBindGroupLayout],
+    });
+    const framePipelineLayout = device.createPipelineLayout({
+      label: 'liquid-fluid-frame-pll',
+      bindGroupLayouts: [frameBindGroupLayout],
+    });
+
+    const motionSource = `${contact}\n${motion}`;
+    const frameSource = `${contact}\n${frame}`;
+    const motionModule = device.createShaderModule({
+      label: 'liquid-fluid-motion-module',
+      code: motionSource,
+    });
+    const densityModule = device.createShaderModule({
+      label: 'liquid-fluid-density-module',
+      code: density,
+    });
+    const frameModule = device.createShaderModule({
+      label: 'liquid-fluid-frame-module',
+      code: frameSource,
+    });
+
+    const motionPipelines = await createPipelines(
+      device,
+      motionPipelineLayout,
+      motionModule,
+      MOTION_ENTRIES,
+      'liquid-fluid-motion',
+    );
+    const densityPipelines = await createPipelines(
+      device,
+      densityPipelineLayout,
+      densityModule,
+      DENSITY_ENTRIES,
+      'liquid-fluid-density',
+    );
+    const framePipelines = await createPipelines(
+      device,
+      framePipelineLayout,
+      frameModule,
+      FRAME_ENTRIES,
+      'liquid-fluid-frame',
+    );
+
+    const storageCopy = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
+    const storageDst = usage.STORAGE | usage.COPY_DST;
+    const storageOnly = usage.STORAGE;
+    const particleBytes = capacity * VEC4_BYTES;
+
+    const committedPositions = track(device.createBuffer({
+      label: 'liquid-fluid-committed-positions',
+      size: particleBytes,
+      usage: storageCopy,
+    }));
+    const committedVelocities = track(device.createBuffer({
+      label: 'liquid-fluid-committed-velocities',
+      size: particleBytes,
+      usage: storageCopy,
+    }));
+    const frozenPositions = track(device.createBuffer({
+      label: 'liquid-fluid-frozen-positions',
+      size: particleBytes,
+      usage: storageDst,
+    }));
+    const frozenVelocities = track(device.createBuffer({
+      label: 'liquid-fluid-frozen-velocities',
+      size: particleBytes,
+      usage: storageDst,
+    }));
+    const trialPositions = track(device.createBuffer({
+      label: 'liquid-fluid-trial-positions',
+      size: particleBytes,
+      usage: storageCopy,
+    }));
+    const trialVelocities = track(device.createBuffer({
+      label: 'liquid-fluid-trial-velocities',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const newTrialPositions = track(device.createBuffer({
+      label: 'liquid-fluid-new-trial-positions',
+      size: particleBytes,
+      usage: storageCopy,
+    }));
+    const newTrialVelocities = track(device.createBuffer({
+      label: 'liquid-fluid-new-trial-velocities',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const motionCandPositions = track(device.createBuffer({
+      label: 'liquid-fluid-motion-cand-positions',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const motionCandVelocities = track(device.createBuffer({
+      label: 'liquid-fluid-motion-cand-velocities',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const heads = track(device.createBuffer({
+      label: 'liquid-fluid-heads',
+      size: bucketCount * U32_BYTES,
+      usage: storageOnly,
+    }));
+    const next = track(device.createBuffer({
+      label: 'liquid-fluid-next',
+      size: capacity * U32_BYTES,
+      usage: storageOnly,
+    }));
+    const constraints = track(device.createBuffer({
+      label: 'liquid-fluid-constraints',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const densityCorrected = track(device.createBuffer({
+      label: 'liquid-fluid-density-corrected',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const densityPrivate = track(device.createBuffer({
+      label: 'liquid-fluid-density-private',
+      size: particleBytes,
+      usage: storageOnly,
+    }));
+    const status = track(device.createBuffer({
+      label: 'liquid-fluid-status',
+      size: STATUS_BYTES,
+      usage: storageOnly | usage.COPY_SRC,
+    }));
+    const frozenVessel = track(device.createBuffer({
+      label: 'liquid-fluid-frozen-vessel',
+      size: VESSEL_BYTES,
+      usage: storageDst,
+    }));
+    const candidateVessel = track(device.createBuffer({
+      label: 'liquid-fluid-candidate-vessel',
+      size: VESSEL_BYTES,
+      usage: storageOnly,
+    }));
+    const committedVessel = track(device.createBuffer({
+      label: 'liquid-fluid-committed-vessel',
+      size: VESSEL_BYTES,
+      usage: storageCopy,
+    }));
+
+    if (scopeOpen) {
+      const validationError = await device.popErrorScope();
+      scopeOpen = false;
+      if (validationError) {
+        throw validationError instanceof Error ? validationError
+          : new Error(String(validationError.message ?? validationError));
+      }
+    }
+
+    created = true;
+    return new LiquidFluidGpu({
+      _device: device,
+      _usage: usage,
+      _capacity: capacity,
+      _bucketCount: bucketCount,
+      _motionBindGroupLayout: motionBindGroupLayout,
+      _densityBindGroupLayout: densityBindGroupLayout,
+      _frameBindGroupLayout: frameBindGroupLayout,
+      _motionPipelines: motionPipelines,
+      _densityPipelines: densityPipelines,
+      _framePipelines: framePipelines,
+      _committedPositions: committedPositions,
+      _committedVelocities: committedVelocities,
+      _frozenPositions: frozenPositions,
+      _frozenVelocities: frozenVelocities,
+      _trialPositions: trialPositions,
+      _trialVelocities: trialVelocities,
+      _newTrialPositions: newTrialPositions,
+      _newTrialVelocities: newTrialVelocities,
+      _motionCandPositions: motionCandPositions,
+      _motionCandVelocities: motionCandVelocities,
+      _heads: heads,
+      _next: next,
+      _constraints: constraints,
+      _densityCorrected: densityCorrected,
+      _densityPrivate: densityPrivate,
+      _status: status,
+      _frozenVessel: frozenVessel,
+      _candidateVessel: candidateVessel,
+      _committedVessel: committedVessel,
+      _persistent: persistent,
+    });
+  } catch (error) {
+    cleanupPartial();
+    if (scopeOpen && typeof device.popErrorScope === 'function') {
+      try {
+        await device.popErrorScope();
+      } catch {
+        // Ignore nested scope errors while propagating the original failure.
+      }
+    }
+    throw error;
+  }
+}
+
+export const LiquidFluidGpuAbi = Object.freeze({
+  MOTION_ENTRIES,
+  DENSITY_ENTRIES,
+  FRAME_ENTRIES,
+  WORKGROUP,
+  MOTION_PARAMS_BYTES,
+  DENSITY_PARAMS_BYTES,
+  PARAMS_FLOATS,
+  STATUS_BYTES,
+  STATUS_MOTION_OFFSET,
+  STATUS_DENSITY_OFFSET,
+  STATUS_SLICE_BYTES,
+  VESSEL_BYTES,
+  VESSEL_FLOATS,
+  MAX_LOCAL_ABS,
+  MAX_CAPACITY,
+  MAX_BUCKETS,
+  MAX_ANGULAR_PATH,
+  BINDINGS: Object.freeze({
+    motion: Object.freeze({
+      params: 0,
+      frozenPositions: 1,
+      frozenVelocities: 2,
+      candidatePositions: 3,
+      candidateVelocities: 4,
+      status: 5,
+      publishedPositions: 6,
+      publishedVelocities: 7,
+    }),
+    density: Object.freeze({
+      params: 0,
+      frozenPositions: 1,
+      heads: 2,
+      next: 3,
+      constraints: 4,
+      correctedPositions: 5,
+      status: 6,
+      privatePositions: 7,
+    }),
+    frame: Object.freeze({
+      params: 0,
+      binding1: 1,
+      binding2: 2,
+      binding3: 3,
+      binding4: 4,
+      status: 5,
+      binding6: 6,
+      binding7: 7,
+    }),
+  }),
+});

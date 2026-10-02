@@ -90,3 +90,84 @@ fn commitFrame(@builtin(global_invocation_id) id: vec3u) {
   }
   outputPositions[i] = trialPositions[i]; outputVelocities[i] = trialVelocities[i];
 }
+
+// Vessel state reuses the bridge ABI in separate bind groups: three vec4f
+// (local position, quaternion, compensated time high/low + reserved words).
+// Prepare BEFORE particle publication so invalid metadata rolls back everything.
+@compute @workgroup_size(64)
+fn prepareVesselFrame(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x != 0u || arrayLength(&frameStatus) == 0u) { return; }
+  if (arrayLength(&frameStatus) < 132u || arrayLength(&framePositions) < 3u || arrayLength(&outputPositions) < 3u
+    || arrayLength(&outputVelocities) < 3u) { frameFailure(); return; }
+  if (atomicLoad(&frameStatus[0]) != 0u) { return; }
+  let dt = frameParameters.gravityDt.w;
+  let oldPosition = framePositions[0];
+  let oldQuaternion = framePositions[1];
+  let oldClock = framePositions[2];
+  let previousQ = glassNormalizeQuat(frameParameters.previousQuaternion);
+  var stateQ = glassNormalizeQuat(oldQuaternion);
+  if (dot(previousQ, stateQ) < 0.0) { stateQ = -stateQ; }
+  let currentQ = glassNormalizeQuat(frameParameters.quaternion);
+  if (!glassFiniteVec4(oldPosition) || !glassFiniteVec4(oldClock)
+    || !glassFiniteVec4(frameParameters.position) || !glassFiniteVec4(frameParameters.quaternion)
+    || !(length(previousQ) > 0.0) || !(length(stateQ) > 0.0) || !(length(currentQ) > 0.0)
+    || abs(length(frameParameters.previousQuaternion) - 1.0) > 1.0e-5
+    || abs(length(frameParameters.quaternion) - 1.0) > 1.0e-5
+    || any(oldPosition.xyz != frameParameters.previousPosition.xyz)
+    || glassChordAngle(previousQ, stateQ) > 1.0e-5
+    || !(dt >= 0.0) || dt > 1.0 || !glassDimsValid(glassParseDims(frameParameters.dimensions))
+    || !(frameParameters.particle.x > frameParameters.particle.y) || !(frameParameters.particle.y > 0.0)
+    || !(frameParameters.particle.z >= 0.0) || frameParameters.particle.z > GLASS_ANGLE_LIMIT
+    || oldClock.x + oldClock.y < 0.0) { frameFailure(); return; }
+  var alignedCurrentQ = currentQ;
+  if (dot(previousQ, alignedCurrentQ) < 0.0) { alignedCurrentQ = -alignedCurrentQ; }
+  if (glassChordAngle(previousQ, alignedCurrentQ) > frameParameters.particle.z + 1.0e-5) {
+    frameFailure(); return;
+  }
+  if (dt == 0.0) {
+    if (frameParameters.particle.z != 0.0 || any(previousQ != alignedCurrentQ)
+      || any(frameParameters.previousPosition.xyz != frameParameters.position.xyz)) { frameFailure(); return; }
+    for (var i = 0u; i < 3u; i++) { outputPositions[i] = framePositions[i]; }
+    return;
+  }
+  // WGSL permits reassociation. Atomic bit round-trips in unused status padding
+  // force f32 rounding; otherwise a driver can optimize the residual to zero.
+  atomicStore(&frameStatus[60], bitcast<u32>(oldClock.y + dt));
+  let delta = bitcast<f32>(atomicLoad(&frameStatus[60]));
+  atomicStore(&frameStatus[61], bitcast<u32>(delta - oldClock.y));
+  let virtualDt = bitcast<f32>(atomicLoad(&frameStatus[61]));
+  atomicStore(&frameStatus[62], bitcast<u32>(delta - virtualDt));
+  let recoveredLow = bitcast<f32>(atomicLoad(&frameStatus[62]));
+  atomicStore(&frameStatus[63], bitcast<u32>((oldClock.y - recoveredLow) + (dt - virtualDt)));
+  let deltaError = bitcast<f32>(atomicLoad(&frameStatus[63]));
+  atomicStore(&frameStatus[56], bitcast<u32>(oldClock.x + delta));
+  let high = bitcast<f32>(atomicLoad(&frameStatus[56]));
+  atomicStore(&frameStatus[57], bitcast<u32>(high - oldClock.x));
+  let virtualDelta = bitcast<f32>(atomicLoad(&frameStatus[57]));
+  atomicStore(&frameStatus[58], bitcast<u32>(high - virtualDelta));
+  let recoveredHigh = bitcast<f32>(atomicLoad(&frameStatus[58]));
+  atomicStore(&frameStatus[59], bitcast<u32>((oldClock.x - recoveredHigh) + (delta - virtualDelta)));
+  let low = bitcast<f32>(atomicLoad(&frameStatus[59])) + deltaError;
+  if (!glassFiniteF32(high) || !glassFiniteF32(low)
+    || (high == oldClock.x && low == oldClock.y)) { frameFailure(); return; }
+  outputPositions[0] = vec4f(frameParameters.position.xyz, oldPosition.w);
+  outputPositions[1] = frameParameters.quaternion;
+  outputPositions[2] = vec4f(high, low, oldClock.zw);
+}
+@compute @workgroup_size(64)
+fn commitVesselFrame(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x != 0u || arrayLength(&frameStatus) == 0u
+    || arrayLength(&framePositions) < 3u || arrayLength(&frameVelocities) < 3u
+    || arrayLength(&outputPositions) < 3u) { return; }
+  let rollback = atomicLoad(&frameStatus[0]) != 0u || frameParameters.gravityDt.w == 0.0;
+  for (var i = 0u; i < 3u; i++) {
+    if (rollback) { outputPositions[i] = framePositions[i]; }
+    else { outputPositions[i] = frameVelocities[i]; }
+  }
+}
+@compute @workgroup_size(64)
+fn validateVesselCommit(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x != 0u || arrayLength(&frameStatus) == 0u) { return; }
+  if (arrayLength(&frameStatus) < 132u || arrayLength(&framePositions) < 3u
+    || arrayLength(&frameVelocities) < 3u || arrayLength(&outputPositions) < 3u) { frameFailure(); }
+}

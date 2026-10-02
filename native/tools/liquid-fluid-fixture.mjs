@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { createGlassVessel, advanceVesselPose } from '../../engine/water/vessel.mjs';
 import { packLiquidMotionParameters } from '../../engine/water/motion-packet.mjs';
 import { stepLiquid } from '../../engine/water/liquid-step.mjs';
+import { packLiquidVesselState } from '../../engine/water/vessel-gpu-state.mjs';
 
 const xyz = p => [p.x, p.y, p.z];
 const quat = q => [q.x, q.y, q.z, q.w];
@@ -59,7 +60,7 @@ function assertFinite(values, label) {
   }
 }
 
-export function makeFluidFixtures() {
+export function makeFluidFixtures({ sequence = false } = {}) {
   function make(name, particles, {
     dt = 1 / 60,
     gravity = { x: 0, y: -9.81, z: 0 },
@@ -133,7 +134,9 @@ export function makeFluidFixtures() {
         expected.push(stepped.velocities[i * 3], stepped.velocities[i * 3 + 1], stepped.velocities[i * 3 + 2], velocities[i * 4 + 3]);
       }
     }
-    const fixture = { name, parameters, limits, positions, velocities, density, expected, vesselFrame: v, expectFailure };
+    const vesselState = Array.from(packLiquidVesselState(new Float32Array(parameters), 2_000_000.125));
+    vesselState[3] = 7;
+    const fixture = { name, parameters, limits, positions, velocities, density, expected, vesselState, vesselFrame: v, expectFailure };
     assertFinite([
       ...parameters, ...positions, ...velocities, ...expected,
       density.h, density.mass, density.restDensity, density.epsilon,
@@ -181,14 +184,40 @@ export function makeFluidFixtures() {
       [[.01, .05, 0], [0, 0, 0]],
       [[.01, .05, 0], [0, 0, 0]],
     ], { epsilon: 0, mass: .1, expectFailure: true }),
+    make('invalid-vessel-clock-rollback', [[[0, .06, 0], [.1, 0, 0]]], { expectFailure: true }),
+    make('mismatched-previous-pose-rollback', [[[0, .06, 0], [.1, 0, 0]]], { expectFailure: true }),
+    make('unrepresentable-clock-advance-rollback', [[[0, .06, 0], [.1, 0, 0]]], { expectFailure: true }),
+    make('nonzero-clock-residual', [[[0, .06, 0], [0, 0, 0]]], { dt: .1, gravity: zero }),
+    make('nonnormalized-vessel-quaternion-rollback', [[[0, .06, 0], [.1, 0, 0]]], { expectFailure: true }),
   ];
   fixtures.find(f => f.name === 'late-iteration-density-budget-rollback').failDensityIteration = 2;
+  fixtures.find(f => f.name === 'invalid-vessel-clock-rollback').vesselState[8] = -1;
+  fixtures.find(f => f.name === 'invalid-vessel-clock-rollback').vesselState[9] = 0;
+  fixtures.find(f => f.name === 'mismatched-previous-pose-rollback').vesselState[0] = Math.fround(.001);
+  const stalledClock = fixtures.find(f => f.name === 'unrepresentable-clock-advance-rollback').vesselState;
+  stalledClock[8] = Math.fround(1e30); stalledClock[9] = Math.fround(1e20);
+  fixtures.find(f => f.name === 'nonzero-clock-residual').vesselState[9] = Math.fround(.03);
+  fixtures.find(f => f.name === 'nonnormalized-vessel-quaternion-rollback').parameters[27] = 2;
+  if (sequence) {
+    let particles = structuredClone(eight);
+    let seconds = 2_000_000.155;
+    for (let frame = 0; frame < 30; frame++) {
+      const f = make(`resident-fluid-${frame}`, particles, { mass: .003, dt: frame === 10 || frame === 20 ? 0 : 1 / 120 });
+      f.vesselState = Array.from(packLiquidVesselState(new Float32Array(f.parameters), seconds));
+      if (frame > 0) f.previousName = fixtures.at(-1).name;
+      fixtures.push(f);
+      const offset = f.positions.length;
+      particles = Array.from({ length: f.limits[0] }, (_, i) =>
+        [f.expected.slice(i * 4, i * 4 + 3), f.expected.slice(offset + i * 4, offset + i * 4 + 3)]);
+      seconds += f.parameters[3];
+    }
+  }
   return fixtures;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (!process.argv[2]) throw new Error('output JSON path required');
-  const fixtures = makeFluidFixtures();
+  const fixtures = makeFluidFixtures({ sequence: process.argv.includes('--sequence') });
   const json = JSON.stringify(fixtures);
   if (json.includes('NaN') || /":null/.test(json)) throw new Error('NaN/null leaked into fixture JSON');
   fs.writeFileSync(process.argv[2], json);
