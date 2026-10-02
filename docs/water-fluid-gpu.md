@@ -95,11 +95,40 @@ numerical checks, not arbitrary-motion convergence or a measured FPS result.
 
 ## Remaining Delivery
 
+### Bounded Root Transaction (Experimental)
+
+`createLiquidFluidGpu` optionally accepts a fourth verbatim source, `root`, from
+`shaders/compute/liquid-root.wgsl`. `stepFrame(substeps, density)` validates and
+copies 1..16 continuous motion packets before allocating commands/uniforms. Each
+substep freezes private working state, runs the same combined schedule and
+commits only into working buffers. Aggregate failure clears only once. A separate
+capacity-validation dispatch precedes the single public particle/vessel/clock
+publication. The public buffers remain the root snapshot on any failure.
+Publication does not inspect the final dt: a paused last substep cannot discard
+earlier progress. Empty populations still dispatch vessel publication.
+
+This is a bounded authored substep list, NOT adaptive retries, a global work
+budget, long-run fluid acceptance or a playable glass scene. Full composed
+multi-substep GPU execution still needs its own runtime oracle, including late
+failure followed by success and progress followed by pause. Seven actual Vulkan
+publisher witnesses pass (success, empty population, preexisting sticky failure,
+short working particles/public vessel/status and excessive count); these execute
+the publisher on preinitialized inputs, not the whole root solver schedule.
+The existing 50 combined substep cases still pass independently. Mock tests
+check private bindings, single submission/publication, one clear and lifetime.
+
+Submitted uniform ownership is registered before completion queries; synchronous
+query failure cannot orphan resources. Disposal retains ownership on a failed
+query and permits explicit retry, or waits for a device-loss signal. Endpoint
+capacity/usage and cross-channel/scratch aliases reject before encoding. No
+readback or submission revision constitutes solver acceptance.
+
 Integrate the persistent combined owner into actual web/native gameplay; unify
 resource-lifetime helpers duplicated across the three owners rather than
-chaining independently publishing public APIs. Add adaptive frame substeps and
-aggregate frame budgets with ROOT-frame rollback: the completed transaction is
-one substep, not an entire adaptively subdivided gameplay frame. The bounded
+chaining independently publishing public APIs. Validate the composed bounded
+root-frame schedule, then add adaptive retries and aggregate frame budgets.
+The accepted solver runtime transaction is still one substep, not an entire
+adaptively subdivided gameplay frame. The bounded
 combined sequence is not proof of general long-run fluid stability.
 
 Continuous surface reconstruction, finite-thickness glass/water transport,

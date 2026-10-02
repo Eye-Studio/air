@@ -20,6 +20,128 @@ const USAGE = {
   STORAGE: 128,
 };
 
+test('root frame publishes once, keeps substeps private and clears failure only once', async () => {
+  const completion = gate();
+  const mock = makeMockDevice({ submitGate: completion });
+  const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root shader' },
+    { capacity: 4, bucketCount: 8, bufferUsage: USAGE });
+  const original = [gpu.positions, gpu.velocities, gpu.vessel];
+  gpu.upload(new Float32Array([0, .02, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const revision = gpu.revision;
+  const result = gpu.stepFrame([makeValidParameters(), makeValidParameters({ 3: 0, 10: 0 })], densityParams());
+  assert.equal(mock.submits.length, 1);
+  assert.equal(gpu.revision, revision + 1);
+  assert.deepEqual([result.positions, result.velocities, result.vessel], original);
+  assert.equal(entryNames(mock).filter(x => x === 'clearFrame').length, 1);
+  assert.equal(entryNames(mock).filter(x => x === 'commitVesselFrame').length, 2);
+  assert.deepEqual(entryNames(mock).slice(-2), ['validateRootPublication', 'publishRoot']);
+  for (const pass of mock.passes.filter(p => ['commitFrame', 'commitVesselFrame'].includes(p.pipeline.entryPoint))) {
+    assert.ok(pass.bindGroup.entries.every(e => !original.includes(e.resource.buffer)));
+  }
+  const publication = mock.passes.at(-1).bindGroup.entries;
+  assert.deepEqual(publication.slice(5).map(e => e.resource.buffer), original);
+  const params = mock.buffers.filter(b => b.label.endsWith('-params'));
+  assert.equal(params.length, 7);
+  assert.ok(params.every(b => !b.destroyed));
+  mock.setSubmitGate(null);
+  // The first completion promise is still pending; disposal must retain it.
+  const disposal = gpu.dispose();
+  await Promise.resolve();
+  assert.ok(params.every(b => !b.destroyed));
+  completion.release();
+  await disposal;
+  assert.ok(params.every(b => b.destroyed));
+});
+
+test('root frame validates every packet and continuity before resources or copies', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root shader' },
+    { capacity: 4, bucketCount: 8, bufferUsage: USAGE });
+  const before = mock.buffers.length;
+  for (const packets of [[], Array(17).fill(makeValidParameters()),
+    [makeValidParameters(), makeValidParameters({ 3: -1 })],
+    [makeValidParameters(), makeValidParameters({ 12: .1 })],
+    [makeValidParameters(), makeValidParameters({ 16: 1, 19: 0 })]]) {
+    assert.throws(() => gpu.stepFrame(packets, densityParams()));
+  }
+  assert.equal(mock.buffers.length, before);
+  assert.equal(mock.copies.length, 0);
+  assert.equal(mock.submits.length, 0);
+  await gpu.dispose();
+});
+
+test('synchronous post-submit fence failure retains ownership and disposal can retry', async () => {
+  for (const frame of [false, true]) {
+    const mock = makeMockDevice();
+    mock.device.lost = new Promise(() => {});
+    const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root shader' },
+      { capacity: 4, bucketCount: 8, bufferUsage: USAGE });
+    gpu.upload(new Float32Array([0, .02, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+    const revision = gpu.revision;
+    const fence = mock.device.queue.onSubmittedWorkDone;
+    mock.device.queue.onSubmittedWorkDone = () => { throw new Error('fence query failure'); };
+    assert.throws(() => frame ? gpu.stepFrame([makeValidParameters()], densityParams())
+      : gpu.step(makeValidParameters(), densityParams()), /fence query/);
+    assert.equal(mock.submits.length, 1);
+    assert.equal(gpu.revision, revision + 1);
+    const uniforms = mock.buffers.filter(b => b.label.endsWith('-params'));
+    assert.equal(gpu._tempUniforms.size, uniforms.length);
+    await assert.rejects(gpu.dispose(), /fence query/);
+    assert.ok(mock.buffers.every(b => !b.destroyed));
+    assert.throws(() => gpu.step(makeValidParameters(), densityParams()), /after dispose/);
+    mock.device.queue.onSubmittedWorkDone = fence;
+    await gpu.dispose();
+    assert.ok(mock.buffers.every(b => b.destroyed));
+  }
+});
+
+test('substep endpoint aliases, capacity and usage reject before encoding', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, { capacity: 4, bucketCount: 8, bufferUsage: USAGE });
+  gpu.upload(new Float32Array([0, .02, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const endpoints = { inputPositions: gpu.positions, inputVelocities: gpu.velocities, inputVessel: gpu.vessel,
+    outputPositions: gpu.positions, outputVelocities: gpu.velocities, outputVessel: gpu.vessel };
+  for (const change of [{ outputVelocities: gpu.positions }, { outputPositions: gpu._trialPositions },
+    { inputVessel: { size: 16, usage: USAGE.COPY_SRC } },
+    { outputPositions: { size: 64, usage: USAGE.COPY_SRC } }]) {
+    const before = mock.buffers.length;
+    assert.throws(() => gpu._encodeSubstep(mock.device.createCommandEncoder(), makeValidParameters(),
+      densityParams(), { ...endpoints, ...change }), /alias|capacity|usage/);
+    assert.equal(mock.buffers.length, before);
+    assert.equal(mock.copies.length, 0);
+  }
+  await gpu.dispose();
+});
+
+test('actual device-loss signal retires resources retained after a failed fence query', async () => {
+  const mock = makeMockDevice(), lost = gate();
+  mock.device.lost = lost.promise;
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES,
+    { capacity: 1, bucketCount: 8, bufferUsage: USAGE });
+  mock.device.queue.onSubmittedWorkDone = () => { throw new Error('query failure'); };
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams()), /query failure/);
+  assert.ok(mock.buffers.every(b => !b.destroyed));
+  lost.release();
+  await Promise.resolve(); await Promise.resolve();
+  assert.ok(mock.buffers.every(b => b.destroyed));
+  assert.throws(() => gpu.upload(new Float32Array(), new Float32Array(), makeVesselState(), 0), /after dispose/);
+  await gpu.dispose();
+});
+
+test('empty root still dispatches vessel publication and missing source rejects', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root shader' },
+    { capacity: 1, bucketCount: 8, bufferUsage: USAGE });
+  gpu.upload(new Float32Array(), new Float32Array(), makeVesselState(), 0);
+  gpu.stepFrame([makeValidParameters()], densityParams());
+  assert.deepEqual(mock.passes.at(-1).dispatch, [1, 1, 1]);
+  assert.ok(mock.copies.every(c => c.size === 48));
+  await gpu.dispose();
+  const old = await createLiquidFluidGpu(mock.device, SOURCES, { capacity: 1, bucketCount: 8, bufferUsage: USAGE });
+  assert.throws(() => old.stepFrame([makeValidParameters()], densityParams()), /root WGSL/);
+  await old.dispose();
+});
+
 test('non-normalized endpoint parameters reject before submission', async () => {
   const mock = makeMockDevice();
   const gpu = await createLiquidFluidGpu(mock.device, SOURCES, { capacity: 1, bucketCount: 127, bufferUsage: USAGE });
@@ -628,4 +750,177 @@ test('module import does not require GPU globals', async () => {
   assert.equal(LiquidFluidGpuAbi.STATUS_MOTION_OFFSET, 512);
   assert.equal(LiquidFluidGpuAbi.STATUS_DENSITY_OFFSET, 256);
   assert.equal(LiquidFluidGpuAbi.VESSEL_BYTES, 48);
+});
+
+test('step public handles and scheduling stay unchanged after encode extraction', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const before = gpu.revision;
+  const result = gpu.step(makeValidParameters(), densityParams({ maxWork: 4 }));
+  assert.equal(result.positions, gpu.positions);
+  assert.equal(result.velocities, gpu.velocities);
+  assert.equal(result.vessel, gpu.vessel);
+  assert.equal(result.status, gpu.status);
+  assert.equal(result.revision, before + 1);
+  assert.equal(mock.submits.length, 1);
+  assert.equal(mock.copies[0].src, gpu.positions);
+  assert.equal(mock.copies[0].dst.label, 'liquid-fluid-frozen-positions');
+  const bridgeFrame = mock.bindGroups.find((g) => g.label === 'liquid-fluid-bridge-frame');
+  assert.equal(bridgeFrame.entries[6].resource.buffer, gpu.positions);
+  assert.equal(bridgeFrame.entries[7].resource.buffer, gpu.velocities);
+  const commitVessel = mock.bindGroups.find((g) => g.label === 'liquid-fluid-commit-vessel');
+  assert.equal(commitVessel.entries[6].resource.buffer, gpu.vessel);
+  assert.equal(entryNames(mock).at(-1), 'commitVesselFrame');
+  await gpu.dispose();
+});
+
+test('direct _encodeSubstep uses private endpoints and does not submit or revise', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const privateIn = {
+    positions: mock.device.createBuffer({
+      label: 'private-input-positions', size: 64, usage: USAGE.STORAGE | USAGE.COPY_SRC,
+    }),
+    velocities: mock.device.createBuffer({
+      label: 'private-input-velocities', size: 64, usage: USAGE.STORAGE | USAGE.COPY_SRC,
+    }),
+    vessel: mock.device.createBuffer({
+      label: 'private-input-vessel', size: 48, usage: USAGE.STORAGE | USAGE.COPY_SRC,
+    }),
+  };
+  const privateOut = {
+    positions: mock.device.createBuffer({
+      label: 'private-output-positions', size: 64, usage: USAGE.STORAGE,
+    }),
+    velocities: mock.device.createBuffer({
+      label: 'private-output-velocities', size: 64, usage: USAGE.STORAGE,
+    }),
+    vessel: mock.device.createBuffer({
+      label: 'private-output-vessel', size: 48, usage: USAGE.STORAGE,
+    }),
+  };
+  const revisionBefore = gpu.revision;
+  const submitsBefore = mock.submits.length;
+  const encoder = mock.device.createCommandEncoder();
+  const uniforms = gpu._encodeSubstep(
+    encoder,
+    makeValidParameters(),
+    densityParams({ maxWork: 4 }),
+    {
+      inputPositions: privateIn.positions,
+      inputVelocities: privateIn.velocities,
+      inputVessel: privateIn.vessel,
+      outputPositions: privateOut.positions,
+      outputVelocities: privateOut.velocities,
+      outputVessel: privateOut.vessel,
+    },
+  );
+  assert.equal(uniforms.length, 3);
+  assert.equal(mock.submits.length, submitsBefore);
+  assert.equal(gpu.revision, revisionBefore);
+  assert.equal(mock.copies[0].src, privateIn.positions);
+  assert.equal(mock.copies[0].dst.label, 'liquid-fluid-frozen-positions');
+  assert.equal(mock.copies[1].src, privateIn.velocities);
+  assert.equal(mock.copies[2].src, privateIn.vessel);
+  const bridgeFrame = mock.bindGroups.find((g) => g.label === 'liquid-fluid-bridge-frame');
+  assert.equal(bridgeFrame.entries[6].resource.buffer, privateOut.positions);
+  assert.equal(bridgeFrame.entries[7].resource.buffer, privateOut.velocities);
+  assert.notEqual(bridgeFrame.entries[6].resource.buffer, gpu.positions);
+  const commitVessel = mock.bindGroups.find((g) => g.label === 'liquid-fluid-commit-vessel');
+  assert.equal(commitVessel.entries[6].resource.buffer, privateOut.vessel);
+  assert.notEqual(commitVessel.entries[6].resource.buffer, gpu.vessel);
+  assert.equal(entryNames(mock).at(-4), 'validateVesselCommit');
+  assert.equal(entryNames(mock).at(-1), 'commitVesselFrame');
+  for (const buffer of uniforms) buffer.destroy();
+  await gpu.dispose();
+});
+
+test('malformed _encodeSubstep inputs allocate no uniforms and copy nothing', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const buffersBefore = mock.buffers.length;
+  const copiesBefore = mock.copies.length;
+  const encoder = mock.device.createCommandEncoder();
+  const endpoints = {
+    inputPositions: gpu.positions,
+    inputVelocities: gpu.velocities,
+    inputVessel: gpu.vessel,
+    outputPositions: gpu.positions,
+    outputVelocities: gpu.velocities,
+    outputVessel: gpu.vessel,
+  };
+  assert.throws(
+    () => gpu._encodeSubstep(encoder, makeValidParameters({ 3: -0.1 }), densityParams(), endpoints),
+    /dt/,
+  );
+  assert.throws(
+    () => gpu._encodeSubstep(encoder, makeValidParameters(), densityParams({ iterations: 0 }), endpoints),
+    /iterations/,
+  );
+  assert.throws(
+    () => gpu._encodeSubstep(encoder, makeValidParameters(), densityParams(), {
+      ...endpoints,
+      outputVessel: null,
+    }),
+    /outputVessel/,
+  );
+  assert.equal(mock.buffers.length, buffersBefore);
+  assert.equal(mock.copies.length, copiesBefore);
+  assert.equal(mock.submits.length, 0);
+  await gpu.dispose();
+});
+
+test('encode failure cleans caller-owned uniform batch without submit', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES, {
+    capacity: 4,
+    bucketCount: 8,
+    bufferUsage: USAGE,
+  });
+  gpu.upload(new Float32Array([0, 0, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const encoder = mock.device.createCommandEncoder();
+  const originalCreateBindGroup = mock.device.createBindGroup.bind(mock.device);
+  mock.device.createBindGroup = (desc) => {
+    if (desc.label === 'liquid-fluid-bridge-frame') {
+      throw new Error('bind-group fail');
+    }
+    return originalCreateBindGroup(desc);
+  };
+  const paramsBefore = mock.buffers.filter((b) => b.label.endsWith('-params')).length;
+  assert.throws(
+    () => gpu._encodeSubstep(
+      encoder,
+      makeValidParameters(),
+      densityParams({ maxWork: 4 }),
+      {
+        inputPositions: gpu.positions,
+        inputVelocities: gpu.velocities,
+        inputVessel: gpu.vessel,
+        outputPositions: gpu.positions,
+        outputVelocities: gpu.velocities,
+        outputVessel: gpu.vessel,
+      },
+    ),
+    /bind-group fail/,
+  );
+  const params = mock.buffers.filter((b) => b.label.endsWith('-params'));
+  assert.ok(params.length > paramsBefore);
+  assert.ok(params.slice(paramsBefore).every((b) => b.destroyed));
+  assert.equal(mock.submits.length, 0);
+  await gpu.dispose();
 });

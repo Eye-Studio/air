@@ -224,6 +224,84 @@ async fn check_vessel_capacity(
     }
 }
 
+async fn check_root_publication(device: &wgpu::Device, queue: &wgpu::Queue) {
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let layout = bind_layout(device, "liquid root publication ABI", &[2, 3, 4]);
+    let pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("liquid root publication"),
+        bind_group_layouts: &[&layout],
+        push_constant_ranges: &[],
+    });
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("shared liquid root publication"),
+        source: wgpu::ShaderSource::Wgsl(include_str!("../../../shaders/compute/liquid-root.wgsl").into()),
+    });
+    let validate = pipeline(device, &pl, &module, "validateRootPublication");
+    let publish = pipeline(device, &pl, &module, "publishRoot");
+    if let Some(error) = device.pop_error_scope().await { panic!("root pipelines: {error}"); }
+    for (label, count, flag, status_words, working_count, vessel_count, accepted) in [
+        ("success", 2u32, 0u32, 132usize, 2usize, 3usize, true),
+        ("empty particles", 0, 0, 132, 2, 3, true),
+        ("late sticky failure", 2, 1, 132, 2, 3, false),
+        ("short working particles", 2, 0, 132, 1, 3, false),
+        ("short committed vessel", 2, 0, 132, 2, 1, false),
+        ("short status", 2, 0, 1, 2, 3, false),
+        ("excess population", 8193, 0, 132, 2, 3, false),
+    ] {
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let init = |label, bytes: &[u8], usage| device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some(label), contents: bytes, usage,
+        });
+        let storage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC;
+        let uniform = init("root count", bytemuck::cast_slice(&[count, 0u32, 0, 0]), wgpu::BufferUsages::UNIFORM);
+        let mut flags = vec![0u32; status_words]; flags[0] = flag;
+        let status = init("root sticky flags", bytemuck::cast_slice(&flags), storage);
+        let p = [1.0f32, 2.0, 3.0, 4.0, -1.0, -2.0, -3.0, -4.0];
+        let v = [0.1f32, 0.2, 0.3, 8.0, -0.1, -0.2, -0.3, 9.0];
+        let body = [1.0f32, 2.0, 3.0, 7.0, 0.0, 0.0, 0.0, 1.0, 2_000_000.0, 0.155, 11.0, 12.0];
+        let wp = init("private root positions", bytemuck::cast_slice(&p[..working_count * 4]), storage);
+        let wv = init("private root velocities", bytemuck::cast_slice(&v), storage);
+        let wb = init("private root vessel", bytemuck::cast_slice(&body), storage);
+        let cp = init("public root positions", bytemuck::cast_slice(&[99.0f32; 8]), storage);
+        let cv = init("public root velocities", bytemuck::cast_slice(&[99.0f32; 8]), storage);
+        let cb = init("public root vessel", bytemuck::cast_slice(&vec![99.0f32; vessel_count * 4]), storage);
+        let group = bind_group(device, &layout, [entire(&uniform), entire(&status), entire(&wp),
+            entire(&wv), entire(&wb), entire(&cp), entire(&cv), entire(&cb)]);
+        let body_bytes = (vessel_count * 16) as u64;
+        let readback = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("root diagnostic readback"), size: 68 + body_bytes,
+            mapped_at_creation: false,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        dispatch(&mut encoder, &validate, &group, 1);
+        dispatch(&mut encoder, &publish, &group, count.div_ceil(64));
+        encoder.copy_buffer_to_buffer(&status, 0, &readback, 0, 4);
+        encoder.copy_buffer_to_buffer(&cp, 0, &readback, 4, 32);
+        encoder.copy_buffer_to_buffer(&cv, 0, &readback, 36, 32);
+        encoder.copy_buffer_to_buffer(&cb, 0, &readback, 68, body_bytes);
+        queue.submit([encoder.finish()]);
+        let slice = readback.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| { tx.send(r).unwrap(); });
+        device.poll(wgpu::Maintain::Wait);
+        rx.recv().unwrap().unwrap();
+        if let Some(error) = device.pop_error_scope().await { panic!("root witness {label}: {error}"); }
+        let mapped = slice.get_mapped_range();
+        let result_flag = bytemuck::cast_slice::<u8, u32>(&mapped[..4])[0];
+        assert_eq!(result_flag == 0, accepted, "root flag {label}");
+        let values = bytemuck::cast_slice::<u8, f32>(&mapped[4..]);
+        let mut expected = vec![99.0f32; 16 + vessel_count * 4];
+        if accepted {
+            if count != 0 { expected[..8].copy_from_slice(&p); expected[8..16].copy_from_slice(&v); }
+            expected[16..].copy_from_slice(&body);
+        }
+        assert!(values.iter().zip(&expected).all(|(a, b)| a.to_bits() == b.to_bits()), "root publication {label}");
+        drop(mapped); readback.unmap();
+        println!("PASS root publication {label}");
+    }
+}
+
 async fn run() {
     let args: Vec<_> = std::env::args().collect();
     assert!(
@@ -249,6 +327,7 @@ async fn run() {
         .await
         .unwrap();
     println!("liquid-fluid-probe adapter={:?}", adapter.get_info());
+    check_root_publication(&device, &queue).await;
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let motion_bgl = bind_layout(&device, "liquid motion ABI", &[1, 2]);
     let density_bgl = bind_layout(&device, "liquid density ABI", &[1]);
@@ -759,7 +838,7 @@ async fn run() {
         std::fs::write(path, serde_json::to_vec_pretty(&results).unwrap()).unwrap();
     }
     println!(
-        "PASS {} combined liquid fixtures; not vessel-time/surface/scene acceptance",
+        "PASS {} combined liquid fixtures; not root-frame/surface/scene acceptance",
         cases.len()
     );
 }

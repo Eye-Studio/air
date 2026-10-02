@@ -5,6 +5,29 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For combined GPU PBF/contact, read docs/water-fluid-gpu.md and use the persistent
+owner rhi/liquid-fluid-gpu.mjs, not chained independently publishing owners.
+One substep commits or rolls back particles, vessel pose and compensated clock
+together. Validate the actual final vessel commit group before ANY publication.
+The 48-byte vessel state is local position, normalized quaternion and clock pair;
+packLiquidVesselState rejects global coordinates and invalid pose/time values.
+Clock TwoSum requires atomic bit round-trips in status padding 56..63 to prevent
+WGSL reassociation; preserve both addition residuals. Actual Vulkan caught lost
+clock progress in an arithmetic-only implementation. Sequence diagnostics use
+the preceding actual GPU clock, not a differently rounded CPU trajectory.
+Status is 528 bytes, with density/motion subranges at 256/512 bytes. Fold failure
+before resetting stages; density correction must pass static-pose CCD. Handles
+are live resources, not snapshots or solver-success flags. Normal stepping never
+reads the full particle population back. Root-frame rollback, reconstructed
+surface and usable glass scene remain delivery gates, not completed features.
+
+Experimental stepFrame accepts 1..16 authored continuous packets and optional
+root WGSL. Substeps write private working state; clear failure once and validate
+root bindings before one publication. Never use the last dt as a root pause
+test. Read the bounded-root section in docs/water-fluid-gpu.md: publisher Vulkan
+witnesses and mock scheduling do not prove composed root solver execution,
+adaptive retries, global budgets or a playable scene. Keep those gates open.
+
 Read `docs/water-system-contract.md` before implementing water. It preserves
 the two required modes, glass controls, optical media and acceptance gates.
 Read `skills/feature-map.md` for current implementation/evidence; a contract is

@@ -31,6 +31,8 @@ const FRAME_ENTRIES = Object.freeze([
 ]);
 
 const WORKGROUP = 64;
+const MAX_FRAME_SUBSTEPS = 16;
+const ROOT_ENTRIES = Object.freeze(['validateRootPublication', 'publishRoot']);
 const MOTION_PARAMS_BYTES = 128;
 const DENSITY_PARAMS_BYTES = 32;
 const PARAMS_FLOATS = 28;
@@ -335,6 +337,14 @@ class LiquidFluidGpu {
     this._revision = 0;
     this._inflight = [];
     this._tempUniforms = new Set();
+    // Device loss is an alternative safe retirement signal, not a fence that
+    // every normal disposal must await (it usually never resolves).
+    if (this._device.lost?.then) {
+      Promise.resolve(this._device.lost).then(() => {
+        this._dead = true;
+        this._releaseResources();
+      }, () => undefined);
+    }
   }
 
   get capacity() {
@@ -398,6 +408,18 @@ class LiquidFluidGpu {
     this._track(done);
   }
 
+  _observeSubmission(uniforms) {
+    // Submission happened: own resources and revision even if fence querying throws.
+    for (const buffer of uniforms) this._tempUniforms.add(buffer);
+    this._revision += 1;
+    let submitted;
+    try { submitted = this._device.queue.onSubmittedWorkDone(); }
+    catch (error) {
+      throw error;
+    }
+    for (const buffer of uniforms) this._retireUniform(buffer, submitted);
+  }
+
   upload(positions, velocities, vesselState, count) {
     this._assertLive('upload');
     assertNonNegInt(count, 'count', this._capacity);
@@ -441,9 +463,7 @@ class LiquidFluidGpu {
     };
   }
 
-  step(parameters, density) {
-    this._assertLive('step');
-    validatePackedParameters(parameters);
+  _validateDensityParams(density) {
     if (!density || typeof density !== 'object') {
       throw new TypeError('density step params required');
     }
@@ -463,12 +483,97 @@ class LiquidFluidGpu {
     assertPositiveInt(maxVisits, 'maxVisits', 0xffffffff);
     assertPositiveInt(iterations, 'iterations', 4);
     assertPositiveInt(maxWork, 'maxWork', MAX_CAPACITY);
+    return {
+      h,
+      mass,
+      restDensity,
+      epsilon,
+      maxVisits,
+      iterations,
+      maxWork,
+    };
+  }
 
+  _validateEndpoints(endpoints) {
+    if (!endpoints || typeof endpoints !== 'object') {
+      throw new TypeError('substep endpoints required');
+    }
+    const required = [
+      'inputPositions',
+      'inputVelocities',
+      'inputVessel',
+      'outputPositions',
+      'outputVelocities',
+      'outputVessel',
+    ];
+    for (const name of required) {
+      if (endpoints[name] == null || typeof endpoints[name] !== 'object') {
+        throw new TypeError(`endpoints.${name} buffer required`);
+      }
+      const buffer = endpoints[name];
+      const size = name.endsWith('Vessel') ? VESSEL_BYTES : bindingBytes(this._count);
+      const usage = name.startsWith('input') ? this._usage.COPY_SRC : this._usage.STORAGE;
+      if (!Number.isFinite(buffer.size) || buffer.size < size || (buffer.usage & usage) !== usage) {
+        throw new RangeError(`endpoints.${name} capacity or usage invalid`);
+      }
+      const allowed = [this._committedPositions, this._committedVelocities, this._committedVessel,
+        this._workingPositions, this._workingVelocities, this._workingVessel];
+      if (this._persistent.includes(buffer) && !allowed.includes(buffer)) {
+        throw new RangeError(`endpoints.${name} aliases substep scratch`);
+      }
+    }
+    for (let i = 0; i < required.length; i++) {
+      for (let j = i + 1; j < required.length; j++) {
+        // A same-channel in-place step is safe because inputs are frozen first.
+        if (endpoints[required[i]] === endpoints[required[j]] && j !== i + 3) {
+          throw new RangeError('substep endpoint channels alias');
+        }
+      }
+    }
+    return {
+      inputPositions: endpoints.inputPositions,
+      inputVelocities: endpoints.inputVelocities,
+      inputVessel: endpoints.inputVessel,
+      outputPositions: endpoints.outputPositions,
+      outputVelocities: endpoints.outputVelocities,
+      outputVessel: endpoints.outputVessel,
+      clearStatus: endpoints.clearStatus !== false,
+    };
+  }
+
+  _destroyUniformBatch(uniforms) {
+    if (!uniforms) return;
+    for (const buffer of uniforms) destroyQuiet(buffer);
+  }
+
+  /**
+   * Encode one combined substep into an existing command encoder.
+   * Does not submit, read back, bump revision, or retire uniforms.
+   * Returns the caller-owned immutable uniform batch for later retirement.
+   * Frozen/trial/candidate scratch remains owner-owned and serially reused.
+   */
+  _encodeSubstep(encoder, parameters, density, endpoints) {
+    this._assertLive('encodeSubstep');
+    if (!encoder || typeof encoder !== 'object') {
+      throw new TypeError('command encoder required');
+    }
+    validatePackedParameters(parameters);
+    const densityParams = this._validateDensityParams(density);
+    const resolved = this._validateEndpoints(endpoints);
+
+    const {
+      h,
+      mass,
+      restDensity,
+      epsilon,
+      maxVisits,
+      iterations,
+      maxWork,
+    } = densityParams;
     const count = this._count;
     const bucketCount = this._bucketCount;
     const usage = this._usage;
     const device = this._device;
-    const queue = device.queue;
     const particleBytes = Math.max(count, 0) * VEC4_BYTES;
     const particleBinding = bindingBytes(count);
     const nextBinding = bindingU32(count);
@@ -476,24 +581,23 @@ class LiquidFluidGpu {
     const particleGroups = workgroupsFor(count);
     const clearCellGroups = workgroupsFor(Math.max(bucketCount, 4));
 
-    const motionUniform = createMappedUniform(
-      device,
-      usage,
-      'liquid-fluid-motion-params',
-      MOTION_PARAMS_BYTES,
-      (view) => writeMotionParamsBytes(view, parameters, count, maxWork),
-    );
-    let staticUniform;
-    let densityUniform;
+    const uniforms = [];
     try {
-      staticUniform = createMappedUniform(
+      uniforms.push(createMappedUniform(
+        device,
+        usage,
+        'liquid-fluid-motion-params',
+        MOTION_PARAMS_BYTES,
+        (view) => writeMotionParamsBytes(view, parameters, count, maxWork),
+      ));
+      uniforms.push(createMappedUniform(
         device,
         usage,
         'liquid-fluid-static-params',
         MOTION_PARAMS_BYTES,
         (view) => writeMotionParamsBytes(view, buildStaticParameters(parameters), count, maxWork),
-      );
-      densityUniform = createMappedUniform(
+      ));
+      uniforms.push(createMappedUniform(
         device,
         usage,
         'liquid-fluid-density-params',
@@ -508,27 +612,20 @@ class LiquidFluidGpu {
           restDensity,
           epsilon,
         ),
-      );
-    } catch (error) {
-      destroyQuiet(motionUniform);
-      destroyQuiet(staticUniform);
-      destroyQuiet(densityUniform);
-      throw error;
-    }
+      ));
 
-    let encoder;
-    try {
-      encoder = device.createCommandEncoder({ label: 'liquid-fluid-step' });
+      const [motionUniform, staticUniform, densityUniform] = uniforms;
+
       if (particleBytes > 0) {
         encoder.copyBufferToBuffer(
-          this._committedPositions,
+          resolved.inputPositions,
           0,
           this._frozenPositions,
           0,
           particleBytes,
         );
         encoder.copyBufferToBuffer(
-          this._committedVelocities,
+          resolved.inputVelocities,
           0,
           this._frozenVelocities,
           0,
@@ -536,7 +633,7 @@ class LiquidFluidGpu {
         );
       }
       encoder.copyBufferToBuffer(
-        this._committedVessel,
+        resolved.inputVessel,
         0,
         this._frozenVessel,
         0,
@@ -619,8 +716,8 @@ class LiquidFluidGpu {
           { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
           { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
           { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
-          { binding: 6, resource: { buffer: this._committedPositions, offset: 0, size: particleBinding } },
-          { binding: 7, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
+          { binding: 6, resource: { buffer: resolved.outputPositions, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: resolved.outputVelocities, offset: 0, size: particleBinding } },
         ],
       });
 
@@ -635,7 +732,7 @@ class LiquidFluidGpu {
           { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
           { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
           { binding: 6, resource: { buffer: this._densityPrivate, offset: 0, size: particleBinding } },
-          { binding: 7, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: resolved.outputVelocities, offset: 0, size: particleBinding } },
         ],
       });
 
@@ -651,7 +748,7 @@ class LiquidFluidGpu {
           { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
           { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
           { binding: 6, resource: { buffer: this._candidateVessel, offset: 0, size: VESSEL_BYTES } },
-          { binding: 7, resource: { buffer: this._committedVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 7, resource: { buffer: resolved.outputVessel, offset: 0, size: VESSEL_BYTES } },
         ],
       });
 
@@ -665,8 +762,8 @@ class LiquidFluidGpu {
           { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
           { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
           { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
-          { binding: 6, resource: { buffer: this._committedVessel, offset: 0, size: VESSEL_BYTES } },
-          { binding: 7, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
+          { binding: 6, resource: { buffer: resolved.outputVessel, offset: 0, size: VESSEL_BYTES } },
+          { binding: 7, resource: { buffer: resolved.outputVelocities, offset: 0, size: particleBinding } },
         ],
       });
 
@@ -688,7 +785,7 @@ class LiquidFluidGpu {
         validateVesselCommit,
       ] = this._framePipelines;
 
-      dispatchPass(encoder, clearFrame, bridgeFrame, 1, 'liquid-fluid-clearFrame');
+      if (resolved.clearStatus) dispatchPass(encoder, clearFrame, bridgeFrame, 1, 'liquid-fluid-clearFrame');
       dispatchPass(encoder, clearMotion, motionInitial, 1, 'liquid-fluid-clearMotion');
       dispatchPass(encoder, predictLiquid, motionInitial, particleGroups, 'liquid-fluid-predictLiquid');
       dispatchPass(encoder, commitMotion, motionInitial, particleGroups, 'liquid-fluid-commitMotion');
@@ -746,20 +843,42 @@ class LiquidFluidGpu {
       dispatchPass(encoder, commitFrame, bridgeFrame, particleGroups, 'liquid-fluid-commitFrame');
       dispatchPass(encoder, commitVesselFrame, commitVessel, 1, 'liquid-fluid-commitVesselFrame');
 
+      return uniforms;
+    } catch (error) {
+      this._destroyUniformBatch(uniforms);
+      throw error;
+    }
+  }
+
+  step(parameters, density) {
+    this._assertLive('step');
+    validatePackedParameters(parameters);
+    this._validateDensityParams(density);
+
+    const count = this._count;
+    const device = this._device;
+    const queue = device.queue;
+    const publicEndpoints = {
+      inputPositions: this._committedPositions,
+      inputVelocities: this._committedVelocities,
+      inputVessel: this._committedVessel,
+      outputPositions: this._committedPositions,
+      outputVelocities: this._committedVelocities,
+      outputVessel: this._committedVessel,
+    };
+
+    let uniforms = null;
+    try {
+      const encoder = device.createCommandEncoder({ label: 'liquid-fluid-step' });
+      uniforms = this._encodeSubstep(encoder, parameters, density, publicEndpoints);
       const command = encoder.finish();
       queue.submit([command]);
     } catch (error) {
-      destroyQuiet(motionUniform);
-      destroyQuiet(staticUniform);
-      destroyQuiet(densityUniform);
+      this._destroyUniformBatch(uniforms);
       throw error;
     }
 
-    const submitted = queue.onSubmittedWorkDone();
-    this._retireUniform(motionUniform, submitted);
-    this._retireUniform(staticUniform, submitted);
-    this._retireUniform(densityUniform, submitted);
-    this._revision += 1;
+    this._observeSubmission(uniforms);
 
     return {
       status: this._status,
@@ -771,18 +890,88 @@ class LiquidFluidGpu {
     };
   }
 
+  /** A bounded list of substeps is one transaction, not adaptive retry logic. */
+  stepFrame(substeps, density) {
+    this._assertLive('stepFrame');
+    if (!this._rootPipelines) throw new Error('root WGSL source required for stepFrame');
+    if (!Array.isArray(substeps) || substeps.length < 1 || substeps.length > MAX_FRAME_SUBSTEPS) {
+      throw new RangeError('frame requires 1..16 substeps');
+    }
+    const packets = substeps.map(parameters => {
+      validatePackedParameters(parameters);
+      return parameters.slice();
+    });
+    const settings = this._validateDensityParams(density);
+    for (let i = 1; i < packets.length; i++) {
+      const a = packets[i - 1], b = packets[i];
+      if ([0, 1, 2].some(k => a[20 + k] !== b[12 + k])) {
+        throw new RangeError('discontinuous frame vessel position');
+      }
+      const same = [0, 1, 2, 3].every(k => a[24 + k] === b[16 + k]);
+      const opposite = [0, 1, 2, 3].every(k => a[24 + k] === -b[16 + k]);
+      if (!same && !opposite) throw new RangeError('discontinuous frame vessel orientation');
+    }
+    const device = this._device, queue = device.queue, uniforms = [];
+    const count = this._count, bytes = count * VEC4_BYTES;
+    try {
+      const rootUniform = createMappedUniform(device, this._usage, 'liquid-root-params', 16,
+        view => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
+      uniforms.push(rootUniform);
+      const encoder = device.createCommandEncoder({ label: 'liquid-fluid-root-frame' });
+      if (bytes > 0) {
+        encoder.copyBufferToBuffer(this._committedPositions, 0, this._workingPositions, 0, bytes);
+        encoder.copyBufferToBuffer(this._committedVelocities, 0, this._workingVelocities, 0, bytes);
+      }
+      encoder.copyBufferToBuffer(this._committedVessel, 0, this._workingVessel, 0, VESSEL_BYTES);
+      for (let i = 0; i < packets.length; i++) {
+        uniforms.push(...this._encodeSubstep(encoder, packets[i], settings, {
+          inputPositions: this._workingPositions, inputVelocities: this._workingVelocities,
+          inputVessel: this._workingVessel, outputPositions: this._workingPositions,
+          outputVelocities: this._workingVelocities, outputVessel: this._workingVessel,
+          clearStatus: i === 0,
+        }));
+      }
+      const buffers = [rootUniform, this._status, this._workingPositions, this._workingVelocities,
+        this._workingVessel, this._committedPositions, this._committedVelocities, this._committedVessel];
+      const sizes = [16, STATUS_BYTES, bindingBytes(count), bindingBytes(count), VESSEL_BYTES,
+        bindingBytes(count), bindingBytes(count), VESSEL_BYTES];
+      const group = device.createBindGroup({ label: 'liquid-root-publication', layout: this._rootBindGroupLayout,
+        entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer, offset: 0, size: sizes[binding] } })),
+      });
+      dispatchPass(encoder, this._rootPipelines[0], group, 1, 'liquid-root-validate');
+      dispatchPass(encoder, this._rootPipelines[1], group, Math.max(1, workgroupsFor(count)), 'liquid-root-publish');
+      queue.submit([encoder.finish()]);
+    } catch (error) {
+      this._destroyUniformBatch(uniforms);
+      throw error;
+    }
+    this._observeSubmission(uniforms);
+    return { status: this._status, positions: this._committedPositions, velocities: this._committedVelocities,
+      vessel: this._committedVessel, count, revision: this._revision };
+  }
+
+  _releaseResources() {
+    for (const buffer of this._tempUniforms) destroyQuiet(buffer);
+    this._tempUniforms.clear();
+    for (const buffer of this._persistent) destroyQuiet(buffer);
+    this._persistent.length = 0;
+  }
+
   dispose() {
-    if (this._dead) return this._disposal;
+    if (this._disposal) return this._disposal;
     this._dead = true;
+    if (this._persistent.length === 0) return Promise.resolve();
     this._disposal = (async () => {
       const pending = this._inflight.slice();
-      pending.push(Promise.resolve(this._device.queue.onSubmittedWorkDone()).catch(() => undefined));
+      const completion = this._device.queue.onSubmittedWorkDone();
+      pending.push(Promise.resolve(completion).catch(() => undefined));
       await Promise.all(pending);
-      for (const buffer of this._tempUniforms) destroyQuiet(buffer);
-      this._tempUniforms.clear();
-      for (const buffer of this._persistent) destroyQuiet(buffer);
-      this._persistent.length = 0;
-    })();
+      this._releaseResources();
+    })().catch(error => {
+      // Retain ownership and allow a later disposal to obtain a safe fence.
+      this._disposal = null;
+      throw error;
+    });
     return this._disposal;
   }
 }
@@ -931,6 +1120,17 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       'liquid-fluid-frame',
     );
 
+    let rootBindGroupLayout, rootPipelines;
+    if (sources.root != null) {
+      if (typeof sources.root !== 'string' || !sources.root.trim()) throw new TypeError('root WGSL source required');
+      rootBindGroupLayout = device.createBindGroupLayout({
+        label: 'liquid-fluid-root-bgl', entries: storageLayoutEntries(computeStage, [2, 3, 4]),
+      });
+      const rootLayout = device.createPipelineLayout({ label: 'liquid-fluid-root-pll', bindGroupLayouts: [rootBindGroupLayout] });
+      const rootModule = device.createShaderModule({ label: 'liquid-fluid-root-module', code: sources.root });
+      rootPipelines = await createPipelines(device, rootLayout, rootModule, ROOT_ENTRIES, 'liquid-fluid-root');
+    }
+
     const storageCopy = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
     const storageDst = usage.STORAGE | usage.COPY_DST;
     const storageOnly = usage.STORAGE;
@@ -1031,6 +1231,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       size: VESSEL_BYTES,
       usage: storageCopy,
     }));
+    const working = (label, size) => rootPipelines && track(device.createBuffer({ label, size, usage: storageCopy }));
+    const workingPositions = working('liquid-fluid-working-positions', particleBytes);
+    const workingVelocities = working('liquid-fluid-working-velocities', particleBytes);
+    const workingVessel = working('liquid-fluid-working-vessel', VESSEL_BYTES);
 
     if (scopeOpen) {
       const validationError = await device.popErrorScope();
@@ -1053,6 +1257,11 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _motionPipelines: motionPipelines,
       _densityPipelines: densityPipelines,
       _framePipelines: framePipelines,
+      _rootBindGroupLayout: rootBindGroupLayout,
+      _rootPipelines: rootPipelines,
+      _workingPositions: workingPositions,
+      _workingVelocities: workingVelocities,
+      _workingVessel: workingVessel,
       _committedPositions: committedPositions,
       _committedVelocities: committedVelocities,
       _frozenPositions: frozenPositions,
@@ -1088,6 +1297,8 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
 }
 
 export const LiquidFluidGpuAbi = Object.freeze({
+  MAX_FRAME_SUBSTEPS,
+  ROOT_ENTRIES,
   MOTION_ENTRIES,
   DENSITY_ENTRIES,
   FRAME_ENTRIES,
