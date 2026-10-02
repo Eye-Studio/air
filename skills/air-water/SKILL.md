@@ -5,6 +5,14 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For the shared authored glass seed and fluid-to-field owner read
+docs/glass-liquid-runtime.md. Renderer pose/clock comes from surface headers4..6,
+not the latest physics handle; field failure freezes that coherent render pair.
+Binding8 is optional read-only 48B vessel input (eight storage bindings total).
+Reject collision packets whose f32 geometry differs from rendered dimensions.
+Failed GPU fences retain resources until confirmed completion/device loss.
+This runtime still lacks host controls, renderer hookup and a usable menu scene.
+
 For volumetric ray interfaces read docs/water-liquid-interface.md. Shared
 ray-liquid.js uses cell DDA and segment-local trilinear cubics; never replace
 that with fixed steps or broad residual-tolerance hits. Outward normals follow

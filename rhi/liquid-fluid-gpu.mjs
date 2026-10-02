@@ -404,7 +404,7 @@ class LiquidFluidGpu {
         destroyQuiet(buffer);
       }
     };
-    const done = Promise.resolve(afterSubmit).then(retire, retire);
+    const done = Promise.resolve(afterSubmit).then(retire, () => undefined);
     this._track(done);
   }
 
@@ -964,7 +964,7 @@ class LiquidFluidGpu {
     this._disposal = (async () => {
       const pending = this._inflight.slice();
       const completion = this._device.queue.onSubmittedWorkDone();
-      pending.push(Promise.resolve(completion).catch(() => undefined));
+      pending.push(Promise.resolve(completion));
       await Promise.all(pending);
       this._releaseResources();
     })().catch(error => {

@@ -27,8 +27,8 @@ export async function createLiquidSurfaceGpu(device, source, spec, options = {})
   device.pushErrorScope('validation');
   let scopeOpen = true;
   try {
-    const layout = device.createBindGroupLayout({ entries: Array.from({ length: 8 }, (_, binding) => ({
-      binding, visibility: compute, buffer: { type: binding === 0 ? 'uniform' : binding === 1 || binding === 7 ? 'read-only-storage' : 'storage' },
+    const layout = device.createBindGroupLayout({ entries: Array.from({ length: 9 }, (_, binding) => ({
+      binding, visibility: compute, buffer: { type: binding === 0 ? 'uniform' : binding === 1 || binding === 7 || binding === 8 ? 'read-only-storage' : 'storage' },
     })) });
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
     const module = device.createShaderModule({ code: source, label: 'shared liquid surface' });
@@ -43,24 +43,27 @@ export async function createLiquidSurfaceGpu(device, source, spec, options = {})
     const status = buffer('surface status', 16, storage);
     const published = buffer('surface published', bytes, storage);
     const frozen = buffer('surface frozen', bytes, storage);
+    const disabledVessel = buffer('surface disabled vessel', 16, storage);
     const error = await device.popErrorScope(); scopeOpen = false;
     if (error) throw new Error(`liquid surface pipeline: ${error.message}`);
     return Object.freeze({
       get field() { if (dead) throw new Error('surface disposed'); return published; },
       get status() { if (dead) throw new Error('surface disposed'); return status; },
       get revision() { return revision; },
-      reconstruct(positions, count) {
+      reconstruct(positions, count, vessel = null) {
         if (dead) throw new Error('surface disposed');
-        const words = packLiquidSurfaceParameters(spec, count);
+        const words = packLiquidSurfaceParameters(spec, count, { withVessel: vessel !== null });
         if (!positions || positions.size < Math.max(16, count * 16) || !(positions.usage & usage.STORAGE)) throw new RangeError('surface needs a full GPU particle storage buffer');
         if (owned.includes(positions)) throw new RangeError('surface input aliases owned writable resources');
+        if (vessel !== null && (!vessel || vessel.size < 48 || !(vessel.usage & usage.STORAGE))) throw new RangeError('surface needs full GPU vessel state');
+        if (vessel !== null && (owned.includes(vessel) || vessel === positions)) throw new RangeError('surface vessel aliases another resource');
         const uniform = device.createBuffer({ size: 80, usage: usage.UNIFORM, mappedAtCreation: true, label: 'surface immutable parameters' });
         let submitted = false;
         let submissionScope = false;
         try {
           device.pushErrorScope('validation'); submissionScope = true;
           new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
-          const buffers = [uniform, positions, heads, links, candidate, status, published, frozen];
+          const buffers = [uniform, positions, heads, links, candidate, status, published, frozen, vessel ?? disabledVessel];
           const group = device.createBindGroup({ layout, entries: buffers.map((b, binding) => ({ binding, resource: { buffer: b } })) });
           const encoder = device.createCommandEncoder({ label: 'liquid surface reconstruction' });
           encoder.copyBufferToBuffer(published, 0, frozen, 0, bytes);

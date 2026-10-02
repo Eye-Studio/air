@@ -699,7 +699,7 @@ test('buffer validation remains scoped through allocation and cleans all resourc
   assert.ok(mock.buffers.every((b) => b.destroyed));
 });
 
-test('rejected queue completion still retires uniforms safely', async () => {
+test('rejected queue completion retains uniforms until a later confirmed fence', async () => {
   let reject;
   const pending = { promise: new Promise((_, fail) => { reject = fail; }) };
   const mock = makeMockDevice({ submitGate: pending });
@@ -712,10 +712,13 @@ test('rejected queue completion still retires uniforms safely', async () => {
   gpu.step(makeValidParameters(), densityParams({ maxWork: 4 }));
   const uniforms = mock.buffers.filter((b) => b.label.includes('-params'));
   assert.ok(uniforms.every((b) => !b.destroyed));
-  reject(new Error('device lost'));
+  reject(new Error('fence query rejected'));
   await Promise.resolve();
   await Promise.resolve();
-  assert.ok(uniforms.every((b) => b.destroyed));
+  assert.ok(uniforms.every((b) => !b.destroyed));
+  await assert.rejects(gpu.dispose(), /fence query rejected/);
+  assert.ok(mock.buffers.every((b) => !b.destroyed));
+  mock.setSubmitGate(null);
   await gpu.dispose();
   assert.ok(mock.buffers.every((b) => b.destroyed));
 });

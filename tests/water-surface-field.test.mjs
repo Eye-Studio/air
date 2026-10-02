@@ -15,6 +15,8 @@ test('surface packet authenticates immutable specifications and preserves 80-byt
   assert.throws(() => reconstructLiquidSurfaceReference(new Float32Array(), { ...s }), /canonical/);
   assert.throws(() => createLiquidSurfaceSpec({ ...defaults, support: '0.08' }), /numbers/);
   assert.throws(() => createLiquidSurfaceSpec({ ...defaults, isoLevel: true }), /numbers/);
+  assert.throws(() => createLiquidSurfaceSpec({ ...defaults, dimensions: new Array(3) }), /dimensions/);
+  assert.throws(() => createLiquidSurfaceSpec({ ...defaults, min: new Array(3) }), /min/);
 });
 
 test('surface rejects collapsed grids, unsafe kernel intermediates and aggregate overflow', () => {
@@ -47,7 +49,7 @@ test('continuous interpolation derivative agrees with finite differences off axi
 test('surface validator rejects partial rollback tails and missing GPU execution', () => {
   const fixtures = makeSurfaceFixtures();
   const results = fixtures.map(f => ({ name: f.name, actual: f.expected.map(Math.fround), status: [Number(f.expectFailure), f.nodeCount, f.positions.length ? 1 : 0, 0] }));
-  assert.equal(validateSurfaceResults(fixtures, results).cases, 14);
+  assert.equal(validateSurfaceResults(fixtures, results).cases, 19);
   const failure = fixtures.findIndex(f => f.expectFailure);
   results[failure].actual[results[failure].actual.length - 1] = fixtures[failure].initialPublished.at(-1);
   assert.throws(() => validateSurfaceResults(fixtures, results), /rollback/);

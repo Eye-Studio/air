@@ -10,14 +10,14 @@ export const LIQUID_SURFACE_MAX_NODES = 64 ** 3;
 export function createLiquidSurfaceSpec({ min, step, dimensions, support, particleVolume,
   isoLevel = .5, bucketCount = 4096, maxVisits = 4096 } = {}) {
   const triple = (a, name, positive = false) => {
-    if (!Array.isArray(a) || a.length !== 3 || a.some(n => !Number.isFinite(n) || (positive && n <= 0))) {
+    if (!Array.isArray(a) || a.length !== 3 || Array.from(a).some(n => !Number.isFinite(n) || (positive && n <= 0))) {
       throw new RangeError(`invalid surface ${name}`);
     }
     return Object.freeze(a.map(Math.fround));
   };
   const origin = triple(min, 'min'), spacing = triple(step, 'step', true);
   if (!Array.isArray(dimensions) || dimensions.length !== 3
-    || dimensions.some(n => !Number.isInteger(n) || n < 2 || n > 64)) throw new RangeError('invalid surface dimensions');
+    || Array.from(dimensions).some(n => !Number.isInteger(n) || n < 2 || n > 64)) throw new RangeError('invalid surface dimensions');
   const dims = Object.freeze([...dimensions]), nodeCount = dims.reduce((a, b) => a * b, 1);
   if ([support, particleVolume, isoLevel].some(n => typeof n !== 'number')) throw new TypeError('surface scalars require numbers');
   const values = [support, particleVolume, isoLevel].map(Math.fround);
@@ -45,8 +45,9 @@ export function createLiquidSurfaceSpec({ min, step, dimensions, support, partic
   return spec;
 }
 
-export function packLiquidSurfaceParameters(spec, count) {
+export function packLiquidSurfaceParameters(spec, count, { withVessel = false } = {}) {
   requireSpec(spec);
+  if (typeof withVessel !== 'boolean') throw new TypeError('surface vessel mode requires boolean');
   if (!Number.isInteger(count) || count < 0 || count > 8192) throw new RangeError('invalid surface particle count');
   if (!Number.isFinite(f32(Math.max(spec.amplitude, spec.gpuAmplitude) * count))
     || !Number.isFinite(f32(spec.gradientBound * count))) throw new RangeError('surface aggregate exceeds f32 range');
@@ -56,6 +57,7 @@ export function packLiquidSurfaceParameters(spec, count) {
   floats.set([...spec.step, spec.particleVolume], 8);
   words.set([...spec.dimensions, 0], 12);
   floats[16] = spec.isoLevel;
+  floats[17] = Number(withVessel);
   return words;
 }
 

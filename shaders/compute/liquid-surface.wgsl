@@ -17,6 +17,8 @@ const SURFACE_MAX_VISITS: u32 = 4096u;
 const SURFACE_MIN_DIM: u32 = 2u;
 const SURFACE_MAX_DIM: u32 = 64u;
 const SURFACE_MAX_NODES: u32 = 262144u;
+const SURFACE_POSE_NORM_EPS: f32 = 2.0e-5;
+const SURFACE_POSE_CLOCK_FLOOR: f32 = 1.0e-30;
 
 // 80-byte uniform: five tightly packed vec4 words.
 struct SurfaceParams {
@@ -24,7 +26,7 @@ struct SurfaceParams {
   gridMinSupport: vec4f,   // min xyz, h
   stepVolume: vec4f,       // step xyz, particleVolume
   dimensions: vec4u,       // nx, ny, nz, 0
-  options: vec4f,          // isoLevel, 0, 0, 0
+  options: vec4f,          // isoLevel, poseEnable (exact 0/1), 0, 0
 }
 
 @group(0) @binding(0) var<uniform> surfaceParams: SurfaceParams;
@@ -35,6 +37,8 @@ struct SurfaceParams {
 @group(0) @binding(5) var<storage, read_write> surfaceStatus: array<atomic<u32>>;
 @group(0) @binding(6) var<storage, read_write> surfacePublished: array<vec4f>;
 @group(0) @binding(7) var<storage, read> surfaceFrozen: array<vec4f>;
+// Optional coherent render pose (48B / 3xvec4). Binding keeps 8 storage + 1 uniform.
+@group(0) @binding(8) var<storage, read> surfaceVessel: array<vec4f>;
 
 fn surface_finite_f32(x: f32) -> bool {
   return abs(x) <= SURFACE_F32_MAX;
@@ -65,6 +69,7 @@ fn surface_node_count() -> u32 { return surfaceParams.control.w; }
 fn surface_h() -> f32 { return surfaceParams.gridMinSupport.w; }
 fn surface_particle_volume() -> f32 { return surfaceParams.stepVolume.w; }
 fn surface_iso() -> f32 { return surfaceParams.options.x; }
+fn surface_pose_enable() -> f32 { return surfaceParams.options.y; }
 fn surface_grid_min() -> vec3f { return surfaceParams.gridMinSupport.xyz; }
 fn surface_step() -> vec3f { return surfaceParams.stepVolume.xyz; }
 fn surface_nx() -> u32 { return surfaceParams.dimensions.x; }
@@ -222,8 +227,60 @@ fn surface_scalars_ok() -> bool {
   return true;
 }
 
+fn surface_finite_vec4(v: vec4f) -> bool {
+  return surface_finite_f32(v.x) && surface_finite_f32(v.y)
+    && surface_finite_f32(v.z) && surface_finite_f32(v.w);
+}
+
+// options.y exact 0: backward-compatible; ignore vessel (16B stub allowed).
+// options.y exact 1: require 48B pose/clock payload before reconstruct/publish.
+// Any other options.y is invalid.
+fn surface_pose_payload_ok() -> bool {
+  if (arrayLength(&surfaceVessel) < 3u) {
+    return false;
+  }
+  let pos = surfaceVessel[0];
+  let quat = surfaceVessel[1];
+  let clock = surfaceVessel[2];
+  if (!surface_finite_vec4(pos) || !surface_finite_vec4(quat) || !surface_finite_vec4(clock)) {
+    return false;
+  }
+  if (!surface_solver_abs_ok(pos.xyz) || pos.w != 0.0) {
+    return false;
+  }
+  let n2 = dot(quat, quat);
+  if (!surface_finite_f32(n2) || abs(n2 - 1.0) > SURFACE_POSE_NORM_EPS) {
+    return false;
+  }
+  let clockHi = clock.x;
+  let clockLo = clock.y;
+  if (clockHi < 0.0) {
+    return false;
+  }
+  let bound = max(SURFACE_POSE_CLOCK_FLOOR, clockHi * exp2(-23.0));
+  if (abs(clockLo) > bound || (clockHi + clockLo) < 0.0) {
+    return false;
+  }
+  if (clock.z != 0.0 || clock.w != 0.0) {
+    return false;
+  }
+  return true;
+}
+
+fn surface_pose_meta_ok() -> bool {
+  let poseMode = surface_pose_enable();
+  if (poseMode == 0.0) {
+    return true;
+  }
+  if (poseMode == 1.0) {
+    return surface_pose_payload_ok();
+  }
+  return false;
+}
+
 fn surface_params_ok() -> bool {
-  return surface_capacities_ok() && surface_control_ok() && surface_scalars_ok();
+  return surface_capacities_ok() && surface_control_ok() && surface_scalars_ok()
+    && surface_pose_meta_ok();
 }
 
 fn surface_publish_length_ok() -> bool {
@@ -497,14 +554,17 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
   let i = gid.x;
 
   // Short published/frozen: no partial-valid success path; copy frozen only where both fit.
+  // Pose/meta rechecked here without OR'ing status — publish never introduces new failure.
   let lengthOk = surface_publish_length_ok();
   let failed = arrayLength(&surfaceStatus) < 4u
     || !surface_capacities_ok()
+    || !surface_pose_meta_ok()
     || surface_global_invalid()
     || !lengthOk;
 
   if (failed) {
     // Invalid controls cannot determine the extent of rollback.
+    // Full frozen extent restored (including any prior pose header words).
     let extent = min(arrayLength(&surfacePublished), arrayLength(&surfaceFrozen));
     for (var node = i; node < extent; node += groups.x * 64u) {
       surfacePublished[node] = surfaceFrozen[node];
@@ -513,18 +573,27 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
   }
 
   // Success: publish ALL candidates; lane0 writes the 8-vec4 header.
+  // Headers 0..3 unchanged except header1.z = options.y (pose enable).
   if (i == 0u) {
     let nx = f32(surface_nx());
     let ny = f32(surface_ny());
     let nz = f32(surface_nz());
+    let poseEnable = surface_pose_enable();
     surfacePublished[0] = vec4f(1.0, 1.0, nx, ny);
-    surfacePublished[1] = vec4f(nz, surface_iso(), 0.0, 0.0);
+    surfacePublished[1] = vec4f(nz, surface_iso(), poseEnable, 0.0);
     surfacePublished[2] = surfaceParams.gridMinSupport;
     surfacePublished[3] = surfaceParams.stepVolume;
-    surfacePublished[4] = vec4f(0.0);
-    surfacePublished[5] = vec4f(0.0);
-    surfacePublished[6] = vec4f(0.0);
-    surfacePublished[7] = vec4f(0.0);
+    if (poseEnable == 1.0) {
+      surfacePublished[4] = surfaceVessel[0];
+      surfacePublished[5] = surfaceVessel[1];
+      surfacePublished[6] = surfaceVessel[2];
+      surfacePublished[7] = vec4f(0.0);
+    } else {
+      surfacePublished[4] = vec4f(0.0);
+      surfacePublished[5] = vec4f(0.0);
+      surfacePublished[6] = vec4f(0.0);
+      surfacePublished[7] = vec4f(0.0);
+    }
   }
 
   if (i < surface_node_count()) {

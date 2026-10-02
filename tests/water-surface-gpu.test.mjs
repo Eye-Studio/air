@@ -63,6 +63,17 @@ test('surface owner rejects short/non-storage input before allocation or queue s
   const disposing = owner.dispose(); await Promise.resolve(); m.waits.forEach(resolve => resolve()); await disposing;
 });
 
+test('surface pose binding is readonly and accepts only full nonaliased vessel states', async () => {
+  const m = mock(), owner = await createLiquidSurfaceGpu(m.device, 'shader', specification());
+  const input = { size: 48, usage: 128 }, vessel = { size: 48, usage: 128 };
+  assert.throws(() => owner.reconstruct(input, 1, input), /aliases/);
+  assert.throws(() => owner.reconstruct(input, 1, { size: 32, usage: 128 }), /vessel state/);
+  owner.reconstruct(input, 1, vessel);
+  const uniform = m.buffers.find(b => b.size === 80);
+  assert.equal(new Float32Array(uniform.data)[17], 1);
+  const disposing = owner.dispose(); await Promise.resolve(); m.waits.forEach(resolve => resolve()); await disposing;
+});
+
 test('surface rejects writable aliases and reports asynchronous validation errors', async () => {
   const m = mock(), owner = await createLiquidSurfaceGpu(m.device, 'shader', specification());
   assert.throws(() => owner.reconstruct(owner.field, 1), /aliases/);

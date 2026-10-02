@@ -12,6 +12,8 @@ struct Case {
     bucket_count: u32,
     frozen: Vec<f32>,
     initial_published: Vec<f32>,
+    #[serde(default)]
+    vessel: Vec<f32>,
 }
 
 fn main() { pollster::block_on(run()); }
@@ -27,11 +29,11 @@ async fn run() {
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("liquid surface ABI"),
-        entries: &(0..8).map(|binding| wgpu::BindGroupLayoutEntry {
+        entries: &(0..9).map(|binding| wgpu::BindGroupLayoutEntry {
             binding, visibility: wgpu::ShaderStages::COMPUTE,
             ty: wgpu::BindingType::Buffer {
                 ty: if binding == 0 { wgpu::BufferBindingType::Uniform }
-                    else { wgpu::BufferBindingType::Storage { read_only: binding == 1 || binding == 7 } },
+                    else { wgpu::BufferBindingType::Storage { read_only: binding == 1 || binding == 7 || binding == 8 } },
                 has_dynamic_offset: false, min_binding_size: None,
             }, count: None,
         }).collect::<Vec<_>>(),
@@ -74,7 +76,9 @@ async fn run() {
         let status = scratch("surface aggregate status", 16);
         let public = init("surface public", bytemuck::cast_slice(&case.initial_published), storage);
         let frozen = init("surface frozen", bytemuck::cast_slice(&case.frozen), storage);
-        let buffers = [&uniform, &positions, &heads, &next, &candidate, &status, &public, &frozen];
+        let mut pose = case.vessel.clone(); if pose.is_empty() { pose.resize(4, 0.0); }
+        let vessel = init("surface committed vessel", bytemuck::cast_slice(&pose), storage);
+        let buffers = [&uniform, &positions, &heads, &next, &candidate, &status, &public, &frozen, &vessel];
         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("surface resources"), layout: &layout,
             entries: &buffers.iter().enumerate().map(|(i, buffer)| wgpu::BindGroupEntry {

@@ -30,6 +30,12 @@ particle count is bounded to 8192. Full particle support must fit inside the
 grid. This rejects clipping instead of making spilled water silently disappear.
 Dynamic reconstruction domains for spills remain required, not implemented.
 
+Optional coherent render pose/time now uses read-only storage binding8 and
+uniform options.y exact0/1; headers4..6 contain its three vec4 entries only when
+header1.z is1. All metadata validates before publication and rolls back with the
+field. See glass-liquid-runtime.md for ABI, twenty actual Vulkan witnesses and
+the distinction between coherent rendering and atomic physics/field state.
+
 `rhi/liquid-surface-gpu.mjs` consumes the solver's live committed GPU position
 buffer on the same device/queue without normal particle readback. It preserves
 the previous field before dispatch and owns scratch/publication buffers and

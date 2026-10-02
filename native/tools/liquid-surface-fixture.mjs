@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createLiquidSurfaceSpec, packLiquidSurfaceParameters, reconstructLiquidSurfaceReference } from '../../engine/water/surface-field.mjs';
+import { createGlassLiquidScene } from '../../engine/game/glass-liquid-scene.mjs';
 
 export function makeSurfaceFixtures() {
   function make(name, particles, options = {}) {
@@ -38,6 +39,20 @@ export function makeSurfaceFixtures() {
       const words = new Uint32Array(f.uniformWords), floats = new Float32Array(words.buffer);
       floats.set([1, 1, 1], 4); floats.set([1e-8, 1e-8, 1e-8], 8); f.uniformWords = Array.from(words);
     }));
+  const pose = make('surface-coherent-vessel-pose', pair);
+  pose.vessel = [0.025, .01, -.02, 0, 0, 0, Math.SQRT1_2, Math.SQRT1_2, 123.5, 1e-6, 0, 0].map(Math.fround);
+  const words = new Uint32Array(pose.uniformWords); new Float32Array(words.buffer)[17] = 1;
+  pose.uniformWords = Array.from(words); pose.expected[6] = 1; pose.expected.splice(16, 12, ...pose.vessel);
+  cases.push(pose);
+  for (const [name, mutate] of [
+    ['surface-vessel-invalid-quaternion', f => { f.vessel[7] = 2; }],
+    ['surface-vessel-short-state', f => { f.vessel = f.vessel.slice(0, 8); }],
+    ['surface-vessel-invalid-clock', f => { f.vessel[9] = 1; }],
+    ['surface-vessel-field-budget-rollback', f => { f.uniformWords[2] = 1; }],
+  ]) {
+    const f = structuredClone(pose); f.name = name; mutate(f);
+    f.expectFailure = true; f.expected = [...f.frozen]; cases.push(f);
+  }
   return cases;
 }
 
@@ -73,11 +88,23 @@ export function validateSurfaceResults(fixtures, results) {
   return { cases: fixtures.length, maxScalarError, maxGradientError };
 }
 
+export function makeAuthoredGlassSurfaceFixture() {
+  const scene = createGlassLiquidScene(), spec = scene.surface;
+  const expected = Array.from(reconstructLiquidSurfaceReference(scene.positions, spec, { maxEvaluations: 15_000_000 }).packed);
+  expected[6] = 1; expected.splice(16, 12, ...scene.initialVessel);
+  const frozen = expected.map((_, i) => Math.fround(.125 + i % 17));
+  return { name: 'surface-authored-glass-483-particles', positions: Array.from(scene.positions),
+    uniformWords: Array.from(packLiquidSurfaceParameters(spec, scene.count, { withVessel: true })),
+    nodeCount: spec.nodeCount, bucketCount: spec.bucketCount, vessel: Array.from(scene.initialVessel),
+    expected, frozen, initialPublished: frozen.map(n => -n - 3), expectFailure: false };
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  if (process.argv[3]) console.log(JSON.stringify(validateSurfaceResults(JSON.parse(fs.readFileSync(process.argv[2])), JSON.parse(fs.readFileSync(process.argv[3])))));
+  if (process.argv[3] && process.argv[3] !== '--scene') console.log(JSON.stringify(validateSurfaceResults(JSON.parse(fs.readFileSync(process.argv[2])), JSON.parse(fs.readFileSync(process.argv[3])))));
   else {
     if (!process.argv[2]) throw new Error('surface fixture JSON output required');
     const cases = makeSurfaceFixtures();
+    if (process.argv[3] === '--scene') cases.push(makeAuthoredGlassSurfaceFixture());
     fs.writeFileSync(process.argv[2], JSON.stringify(cases));
     console.log(`wrote ${cases.length} surface fixtures`);
   }
