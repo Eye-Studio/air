@@ -59,6 +59,33 @@ surface reconstruction or actual glass interaction.
 
 ## Moving Glass Collision
 
+### Motion Reference
+
+`vessel-motion.mjs` owns the shared normalized quaternion interpolation used by
+CCD and supplies an immutable, local-meter pose-motion snapshot. Linear velocity
+comes from pose displacement over dt; world-axis angular velocity comes from the
+shortest relative quaternion, with a difference product preserving tiny turns.
+`boundaryVelocity(point,fraction)` evaluates linear plus omega cross the actual
+relative point at that interpolated pose. Its point and returned poses are
+already LOCAL to the supplied origin; do not subtract that origin again.
+
+The snapshot copies anchors and endpoints. Returned velocity fields are frozen
+so callers cannot change the curve while leaving the reported derivative stale.
+Antipodal quaternion endpoints do not invent a full turn. More than90degrees
+or declared angular-velocity full-spin aliases require explicit motion substeps.
+This pose helper is not rotational contact response or a completed tilt solver.
+
+Independent Raman review found no actionable issue. A120case bounded probe
+covered arbitrary initial orientations/tiny turns/antipodal endpoints (maximum
+angular error7.66e-16). Unit tests also compare boundary velocity against a rigid
+finite-difference trajectory with an arbitrary initial orientation and cover
+large-origin covariance, antipodal endpoints and rejected full spins.
+Final full suite651PASS/zero skips60.941s in
+`.air-agents/full-suite-vessel-motion-20261002-v3.log`. This verifies source
+regressions, not a deployed rotational fluid or render/GPU feature.
+
+### Collision Query
+
 `engine/water/vessel-collision.mjs` conservatively sweeps a finite-radius
 particle against moving finite annular walls and a solid bottom; the mouth
 remains open. Particle endpoints are local to the supplied f64 origin. Vessel

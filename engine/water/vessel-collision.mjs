@@ -1,4 +1,5 @@
 import { vesselSignedDistance, queryVesselBoundary, toVesselLocal } from './vessel.mjs';
+import { normalizeVesselQuaternion as normalized, interpolateVesselQuaternion as interpolateQuaternion } from './vessel-motion.mjs';
 
 const zero = Object.freeze({ x: 0, y: 0, z: 0 });
 function vector(value, label) {
@@ -6,27 +7,6 @@ function vector(value, label) {
     throw new TypeError(`${label} must be a finite local vector`);
   }
   return value;
-}
-function normalized(q) {
-  if (!q || !['x', 'y', 'z', 'w'].every(key => Number.isFinite(q[key]))) {
-    throw new TypeError('vessel orientation must be finite');
-  }
-  const n = Math.hypot(q.x, q.y, q.z, q.w);
-  if (!Number.isFinite(n) || !(n > 1e-12)) throw new RangeError('vessel orientation norm invalid');
-  return ['x', 'y', 'z', 'w'].map(key => q[key] / n);
-}
-function interpolateQuaternion(a, b, angle, t) {
-  let wa = 1 - t, wb = t;
-  if (angle > 0) {
-    const theta = angle * 0.5;
-    const sinTheta = Math.sin(theta);
-    wa = Math.sin((1 - t) * theta) / sinTheta;
-    wb = Math.sin(t * theta) / sinTheta;
-  }
-  const q = a.map((value, i) => value * wa + b[i] * wb);
-  const n = Math.hypot(...q);
-  if (!Number.isFinite(n) || !(n > 1e-12)) throw new RangeError('interpolated vessel orientation invalid');
-  return { x: q[0] / n, y: q[1] / n, z: q[2] / n, w: q[3] / n };
 }
 
 /** Conservative continuous sphere/glass contact, not a full fluid response.
