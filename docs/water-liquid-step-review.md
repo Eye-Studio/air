@@ -2,7 +2,9 @@
 
 2026-10-02: Cursor job water-liquid-step-20261002-v1-4278bdb2 completed in
 230.203s, exit0, exactly two allowed new files, no violations. Worker reported
-nine passing tests. Candidate remains only in its worktree; NOT integrated.
+nine passing tests. That original candidate was NOT integrated unchanged.
+Coordinator subsequently integrated a repaired translational CPU prototype;
+see docs/water-particle-foundation.md. Rotation/GPU/scene remain incomplete.
 
 ## Confirmed Defects
 
@@ -33,5 +35,7 @@ need the same release/sliding semantics against the current pose. Test actual
 particle paths and final side/confinement, not merely no endpoint penetration
 and inherited velocity. Final density diagnostics remain post-constraint.
 
-No extra paid retry was launched. The next integration must repair these
-reproductions before accepting CPU dynamics, much less GPU/scene liquid.
+No extra paid retry was launched. Coordinator repaired these reproductions
+using translating-frame remaining-time response, geometric clearance
+certificates and multi-contact velocity constraints. These original findings
+remain a record of why the worker's nine tests were insufficient.

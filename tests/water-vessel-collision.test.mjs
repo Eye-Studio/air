@@ -71,7 +71,9 @@ test('sub-dot-precision rotation cannot be mistaken for a stationary boundary', 
 
 test('iteration exhaustion and initial overlap are explicit, never a fabricated clear path', () => {
   const v = createGlassVessel();
-  assert.equal(sweep(v, { x: 0, y: 0.06, z: 0 }, { x: 0.1, y: 0.06, z: 0 }, { maxIterations: 1 }).status, 'unresolved');
+  // Rim-crossing paths still use conservative iteration, not the certified
+  // interior cylinder/plane roots that can solve an ordinary wall in one step.
+  assert.equal(sweep(v, { x: 0, y: 0.125, z: 0 }, { x: 0.1, y: 0.06, z: 0 }, { maxIterations: 1 }).status, 'unresolved');
   assert.equal(sweep(v, { x: 0.041, y: 0.06, z: 0 }, { x: 0.1, y: 0.06, z: 0 }).status, 'overlap');
   assert.throws(() => sweep(v, { x: 0, y: 0.06, z: 0 }, { x: NaN, y: 0, z: 0 }), /finite/);
   advanceVesselPose(v, { angularVelocity: { x: 0, y: 0, z: Math.PI * 2 } }, 1);
@@ -85,6 +87,42 @@ test('overflowing orientation cannot fabricate a clear stationary sweep', () => 
   v.previousPose.orientation = huge;
   assert.throws(() => sweep(v, { x: 0, y: 0.06, z: 0 }, { x: 0, y: 0.06, z: 0 }), /norm invalid/);
   assert.throws(() => createGlassVessel({ orientation: huge }), /norm/);
+});
+
+test('certified interior roots match an independent cylinder and floor oracle', () => {
+  const vessel = createGlassVessel();
+  for (let i = 0; i < 200; i++) {
+    const start = { x: .015 * Math.sin(i * .71), y: .03 + .01 * Math.cos(i), z: .015 * Math.cos(i * .41) };
+    const end = { x: .07 * Math.sin(i * .37), y: .001 + .08 * (i % 19) / 19, z: .07 * Math.cos(i * .53) };
+    const dx = end.x - start.x, dz = end.z - start.z;
+    const a = dx * dx + dz * dz;
+    const b = 2 * (start.x * dx + start.z * dz);
+    const c = start.x * start.x + start.z * start.z - .039 ** 2;
+    const wall = a > 0 ? (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a) : Infinity;
+    const bottom = end.y < start.y ? (start.y - .005) / (start.y - end.y) : Infinity;
+    const fraction = Math.min(wall, bottom);
+    const out = sweep(vessel, start, end, { maxIterations: 2 });
+    if (fraction <= 1) {
+      assert.equal(out.status, 'hit', `ray ${i}`);
+      assert.ok(Math.abs(out.fraction - fraction) < 1e-9, `ray ${i}: ${out.fraction} vs ${fraction}`);
+    } else assert.equal(out.status, 'clear', `ray ${i}`);
+  }
+});
+
+test('analytic tangent tolerance and ill-conditioned huge rays cannot fabricate clear', () => {
+  const vessel = createGlassVessel({ innerRadius: 1, wallThickness: .1, height: 2, bottomThickness: .1 });
+  const options = { radius: .01, tolerance: 1e-7 };
+  const tangent = sweep(vessel, { x: -1, y: 1, z: 1.11000005 },
+    { x: 1, y: 1, z: 1.11000005 }, options);
+  assert.equal(tangent.status, 'hit');
+  const huge = sweep(vessel, { x: -996959541981.3434, y: 1, z: -77920932055.19485 },
+    { x: 996959541981.1703, y: 1, z: 77920932057.40808 }, options);
+  assert.equal(huge.status, 'unresolved');
+  assert.match(huge.reason, /conditioning/);
+  const capped = sweep(vessel, { x: 0, y: 1, z: 0 }, { x: 2, y: 1, z: 0 },
+    { ...options, maxIterations: 1 });
+  assert.equal(capped.status, 'unresolved');
+  assert.equal(capped.iterations, 1);
 });
 
 test('wall-bottom tied contact selects an actual glass point for rotational boundary velocity', () => {

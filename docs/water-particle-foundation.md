@@ -52,8 +52,9 @@ separation direction is injected. Final densities refer to returned positions;
 multipliers come from the last pre-correction constraint evaluation, which may
 stop without correction if that population is already within tolerance.
 
-Not yet implemented: prediction/gravity, velocities, viscosity, artificial
-pressure/cohesion, boundary coupling, adaptive substeps, GPU execution,
+Not implemented in the density module: prediction/gravity or velocities.
+The combined prototype below adds those for translating vessels. Viscosity,
+artificial pressure/cohesion, full rotational boundary response, adaptive substeps, GPU execution,
 surface reconstruction or actual glass interaction.
 
 ## Moving Glass Collision
@@ -94,5 +95,49 @@ constraints while preserving all particles, then validate fixed-step liquid
 motion, density error and leakage before porting the same algorithm to GPU.
 These tests do not certify fluid conservation dynamics, rendering or speed.
 The first liquid-step candidate was rejected after concrete contact-path
-reproductions; see docs/water-liquid-step-review.md. Do not integrate it based
-on the worker's nine passing tests.
+reproductions; see docs/water-liquid-step-review.md. Its repaired successor is
+described below; the worker's original nine tests were not acceptance evidence.
+
+## Translational Liquid Substep Prototype
+
+`liquid-step.mjs` predicts under gravity, resolves moving glass contact, alternates
+Jacobi density projection with current-pose collision, then measures density
+on the actual returned positions and reconstructs contact-constrained velocity.
+`contact-response.mjs` follows remaining time in the translating vessel frame:
+frictionless/inelastic response permits separation and sliding rather than
+freezing at the first time of impact. Every recorded contact normal constrains
+the reconstructed velocity, not just the last wall after touching the bottom.
+Vessel carry is derived from the supplied pose displacement over dt.
+
+Fixed orientation can be arbitrary. Actual changing orientation is explicitly
+unsupported and returns a non-retryable implementation-limit failure; splitting
+dt is not advertised as a fix for missing rotational response. Prediction or
+density failures return the original state atomically; spills remain particles.
+Neighbour, collision and event budgets are explicit; no auto-substepper exists.
+
+Static-orientation CCD has certified cylinder/plane roots for the full finite
+wall-height interval, including earliest floor/wall contact inside the cavity.
+Rim/rotation/other paths retain conservative advancement. A convex-clearance
+certificate may skip tracing a whole segment known to lie away from all glass;
+neither method changes geometry or simply raises the iteration limit.
+Near-tangent paths without exact circle roots still check the tolerance
+envelope. Ill-conditioned local rays return unresolved and require rebasing;
+perpendicular cancellation at trillion-meter offsets cannot certify clear.
+The analytical pre-sample consumes iteration budget; maxIterations1 cannot
+also evaluate a root contact.
+
+Regressions include resting release, floor-to-wall sliding, raised floor carry,
+fast translating wall confinement, bottom+wall velocity constraints, and a
+276-particle fill over60 steps at120Hz without glass penetration/count loss.
+This is CPU prototype evidence, not GPU performance or a visible glass scene.
+Density may remain unconverged and is reported rather than hidden. Surface
+cohesion/viscosity, two-way Jolt reactions, rotation, GPU and optics remain open.
+
+Independent Euler review found lost earlier contact normals and floor grazing
+budget stalls; both have reproducing regressions. Independent Avicenna review
+found missed tangent tolerance, huge-ray conditioning and an uncounted initial
+sample; all repaired/tested. The cylinder/floor shortcut has a separate
+200-segment closed-form oracle, not only fluid settling tests.
+Final focused suite29PASS/zero skips1.355s in
+`.air-agents/liquid-step-response-20261002-v6.log`; full final suite646PASS/zero
+skips60.079s in `.air-agents/full-suite-liquid-response-20261002-v6.log`.
