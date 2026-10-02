@@ -1,6 +1,7 @@
 (function () {
   /**
-   * Shared CPU consumer of cooked local terrain patches (manifest + mesh binary).
+   * Shared CPU consumer of cooked local terrain patches (manifest + mesh binary)
+   * and authored local-meter regular triangle heightfields (createAuthored).
    * Pure data: no fetch, DOM, GPU, Jolt, or Earth singleton. Browser / Node vm.
    *
    * Local axes: x=east, y=up, z=south (right-handed). World maps subtract f64
@@ -17,6 +18,11 @@
   const RAY_AABB_PAD = 1e-6;
   const TRI_EPS = 1e-9;
   const PARALLEL_DET = 1e-18;
+  /** Honest provenance for caller-supplied local heightfields (not Terrarium/GPS). */
+  const AUTHORED_VERTICAL_DATUM = Object.freeze({
+    input: 'authored-local-meters',
+    application: 'authored-local-heightfield',
+  });
 
   function finiteNumber(value, label) {
     const n = value;
@@ -131,6 +137,11 @@
     return { center, radius, geodeticModel: 'sphere' };
   }
 
+  function normalizeLongitude(lon) {
+    const n = finiteNumber(lon, 'anchor.lon');
+    return ((n % 360 + 540) % 360) - 180;
+  }
+
   function validateAnchor(anchor) {
     const lat = finiteNumber(anchor && anchor.lat, 'anchor.lat');
     const lon = finiteNumber(anchor && anchor.lon, 'anchor.lon');
@@ -141,6 +152,38 @@
     }
     if (Math.abs(lon) > 180) throw new RangeError('EngineTerrainRuntimePatch: longitude out of range');
     return { lat, lon, height };
+  }
+
+  /** Authored anchors allow poles; longitude is wrapped, never Mercator-rejected. */
+  function validateAuthoredAnchor(anchor) {
+    const lat = finiteNumber(anchor && anchor.lat, 'anchor.lat');
+    const height = finiteNumber(anchor && anchor.height, 'anchor.height');
+    if (Math.abs(lat) > 90) throw new RangeError('EngineTerrainRuntimePatch: latitude out of range');
+    const lon = normalizeLongitude(anchor && anchor.lon);
+    return { lat, lon, height };
+  }
+
+  function validateAuthoredGrid(grid) {
+    if (!grid) throw new RangeError('EngineTerrainRuntimePatch: grid required');
+    const sized = integerCells(grid.halfExtent, grid.spacing);
+    const cells = finiteNumber(grid.cells, 'grid.cells');
+    if (cells !== sized.cells) throw new RangeError('EngineTerrainRuntimePatch: grid.cells mismatch');
+    const count = cells + 1;
+    const vertexCount = count * count;
+    const triangleCount = cells * cells * 2;
+    if (vertexCount > MAX_VERTICES) throw new RangeError('EngineTerrainRuntimePatch: vertex budget exceeded');
+    return {
+      halfExtent: sized.halfExtent,
+      spacing: sized.spacing,
+      cells,
+      count,
+      minX: -sized.halfExtent,
+      minZ: -sized.halfExtent,
+      maxX: sized.halfExtent,
+      maxZ: sized.halfExtent,
+      vertexCount,
+      triangleCount,
+    };
   }
 
   function validateFrame(frame) {
@@ -246,9 +289,41 @@
       || !(indices instanceof Uint32Array)) {
       throw new RangeError('EngineTerrainRuntimePatch: decoded mesh typed arrays required');
     }
+    const computed = validateMeshGeometry(positions, indices, grid, bounds);
+    validateMeshNormals(normals, grid.vertexCount);
+    return computed;
+  }
+
+  function validateMeshNormals(normals, vCount) {
+    if (!(normals instanceof Float32Array) || normals.length !== vCount * 3) {
+      throw new RangeError('EngineTerrainRuntimePatch: mesh section counts inconsistent with grid');
+    }
+    for (let v = 0; v < vCount; v++) {
+      const nx = normals[v * 3];
+      const ny = normals[v * 3 + 1];
+      const nz = normals[v * 3 + 2];
+      if (![nx, ny, nz].every(Number.isFinite)) {
+        throw new RangeError('EngineTerrainRuntimePatch: non-finite mesh normal');
+      }
+      const nlen = Math.hypot(nx, ny, nz);
+      if (!(nlen > 0) || !Number.isFinite(nlen)) {
+        throw new RangeError('EngineTerrainRuntimePatch: degenerate mesh normal');
+      }
+    }
+  }
+
+  /**
+   * Shared geometry checks for cooked decode and authored typed arrays:
+   * finite f64 positions on the regular X/Z grid, index range, exact cell
+   * topology/winding, and bounds matching positions.
+   */
+  function validateMeshGeometry(positions, indices, grid, bounds) {
+    if (!(positions instanceof Float64Array) || !(indices instanceof Uint32Array)) {
+      throw new RangeError('EngineTerrainRuntimePatch: mesh typed arrays required');
+    }
     const vCount = grid.vertexCount;
     const tCount = grid.triangleCount;
-    if (positions.length !== vCount * 3 || normals.length !== vCount * 3 || indices.length !== tCount * 3) {
+    if (positions.length !== vCount * 3 || indices.length !== tCount * 3) {
       throw new RangeError('EngineTerrainRuntimePatch: mesh section counts inconsistent with grid');
     }
     let minX = Infinity;
@@ -273,16 +348,6 @@
       const gz = grid.minZ + j * grid.spacing;
       if (Math.abs(x - gx) > GRID_XZ_ABS || Math.abs(z - gz) > GRID_XZ_ABS) {
         throw new RangeError('EngineTerrainRuntimePatch: mesh X/Z is not the regular local grid');
-      }
-      const nx = normals[v * 3];
-      const ny = normals[v * 3 + 1];
-      const nz = normals[v * 3 + 2];
-      if (![nx, ny, nz].every(Number.isFinite)) {
-        throw new RangeError('EngineTerrainRuntimePatch: non-finite mesh normal');
-      }
-      const nlen = Math.hypot(nx, ny, nz);
-      if (!(nlen > 0) || !Number.isFinite(nlen)) {
-        throw new RangeError('EngineTerrainRuntimePatch: degenerate mesh normal');
       }
       if (x < minX) minX = x;
       if (y < minY) minY = y;
@@ -328,6 +393,57 @@
       min: { x: minX, y: minY, z: minZ },
       max: { x: maxX, y: maxY, z: maxZ },
     };
+  }
+
+  function copyFloat64(src, label) {
+    if (!src || Object.prototype.toString.call(src) !== '[object Float64Array]') {
+      throw new RangeError(`EngineTerrainRuntimePatch: ${label} must be Float64Array`);
+    }
+    return new Float64Array(src);
+  }
+
+  function copyUint32(src, label) {
+    if (!src || Object.prototype.toString.call(src) !== '[object Uint32Array]') {
+      throw new RangeError(`EngineTerrainRuntimePatch: ${label} must be Uint32Array`);
+    }
+    return new Uint32Array(src);
+  }
+
+  /** Area-weighted vertex normals from triangle faces (authored meshes may omit normals). */
+  function deriveVertexNormals(positions, indices, vCount) {
+    const normals = new Float32Array(vCount * 3);
+    const triCount = (indices.length / 3) | 0;
+    for (let t = 0; t < triCount; t++) {
+      const ia = indices[t * 3];
+      const ib = indices[t * 3 + 1];
+      const ic = indices[t * 3 + 2];
+      const n = triangleNormal(
+        positions[ia * 3], positions[ia * 3 + 1], positions[ia * 3 + 2],
+        positions[ib * 3], positions[ib * 3 + 1], positions[ib * 3 + 2],
+        positions[ic * 3], positions[ic * 3 + 1], positions[ic * 3 + 2]
+      );
+      if (![n.x, n.y, n.z].every(Number.isFinite)) {
+        throw new RangeError('EngineTerrainRuntimePatch: non-finite derived face normal');
+      }
+      for (const iv of [ia, ib, ic]) {
+        normals[iv * 3] += n.x;
+        normals[iv * 3 + 1] += n.y;
+        normals[iv * 3 + 2] += n.z;
+      }
+    }
+    for (let v = 0; v < vCount; v++) {
+      const nx = normals[v * 3];
+      const ny = normals[v * 3 + 1];
+      const nz = normals[v * 3 + 2];
+      const len = Math.hypot(nx, ny, nz);
+      if (!(len > 0) || !Number.isFinite(len)) {
+        throw new RangeError('EngineTerrainRuntimePatch: degenerate derived mesh normal');
+      }
+      normals[v * 3] = nx / len;
+      normals[v * 3 + 1] = ny / len;
+      normals[v * 3 + 2] = nz / len;
+    }
+    return normals;
   }
 
   function cellAndLocal(grid, x, z) {
@@ -544,25 +660,16 @@
   }
 
   /**
-   * Load a cooked patch. `binary` is ArrayBuffer or typed-array view.
-   * Optional opts.heightGrid supplies decodeMeshBinary (else window.EngineTerrainHeightGrid).
+   * Shared query/transform runtime used by cooked load() and createAuthored().
+   * Interpolation and XZ DDA live here once; both entry points reuse them.
    */
-  function load(manifest, binary, opts) {
-    validateVersion(manifest);
-    validateAxes(manifest.axes);
-    validateDatum(manifest.verticalDatum);
-    const body = validateBody(manifest.body);
-    const anchor = validateAnchor(manifest.anchor);
-    const frame = validateFrame(manifest.frame);
-    const grid = validateGrid(manifest.grid, manifest.mesh);
-    const heightGrid = requireHeightGrid(opts);
-    const decoded = heightGrid.decodeMeshBinary(binary, meshLayoutFromManifest(manifest.mesh));
-    const bounds = validateDecodedMesh(decoded, grid, manifest.bounds);
+  function buildRuntimePatch(params) {
+    const { body, anchor, frame, grid, verticalDatum, positions, normals, indices, bounds } = params;
 
     const mesh = {
-      positions: decoded.positions,
-      normals: decoded.normals,
-      indices: decoded.indices,
+      positions,
+      normals,
+      indices,
       vertexCount: grid.vertexCount,
       triangleCount: grid.triangleCount,
       bounds: {
@@ -677,7 +784,7 @@
         maxX: grid.maxX,
         maxZ: grid.maxZ,
       },
-      verticalDatum: manifest.verticalDatum,
+      verticalDatum,
       mesh,
       transform,
       localToWorld,
@@ -688,11 +795,96 @@
     };
   }
 
+  /**
+   * Load a cooked patch. `binary` is ArrayBuffer or typed-array view.
+   * Optional opts.heightGrid supplies decodeMeshBinary (else window.EngineTerrainHeightGrid).
+   */
+  function load(manifest, binary, opts) {
+    validateVersion(manifest);
+    validateAxes(manifest.axes);
+    validateDatum(manifest.verticalDatum);
+    const body = validateBody(manifest.body);
+    const anchor = validateAnchor(manifest.anchor);
+    const frame = validateFrame(manifest.frame);
+    const grid = validateGrid(manifest.grid, manifest.mesh);
+    const heightGrid = requireHeightGrid(opts);
+    const decoded = heightGrid.decodeMeshBinary(binary, meshLayoutFromManifest(manifest.mesh));
+    const bounds = validateDecodedMesh(decoded, grid, manifest.bounds);
+
+    return buildRuntimePatch({
+      body,
+      anchor,
+      frame,
+      grid,
+      verticalDatum: manifest.verticalDatum,
+      positions: decoded.positions,
+      normals: decoded.normals,
+      indices: decoded.indices,
+      bounds,
+    });
+  }
+
+  /**
+   * Authored local-meter regular triangle heightfield (no cooked binary/manifest).
+   * Reuses the same query/ray/transform runtime as load(). Copies mesh arrays.
+   * verticalDatum reports authored-local-meter provenance only.
+   */
+  function createAuthored(spec, opts) {
+    void opts;
+    if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
+      throw new RangeError('EngineTerrainRuntimePatch: authored spec object required');
+    }
+    const body = validateBody(spec.body);
+    const anchor = validateAuthoredAnchor(spec.anchor);
+    const frame = validateFrame(spec.frame);
+    const grid = validateAuthoredGrid(spec.grid);
+    if (!spec.mesh || typeof spec.mesh !== 'object') {
+      throw new RangeError('EngineTerrainRuntimePatch: authored mesh required');
+    }
+    // Reject unexpected buffers before making owned copies; grid counts bound allocations.
+    if (spec.mesh.positions?.length !== grid.vertexCount * 3
+      || spec.mesh.indices?.length !== grid.triangleCount * 3
+      || (spec.mesh.normals != null && spec.mesh.normals.length !== grid.vertexCount * 3)) {
+      throw new RangeError('EngineTerrainRuntimePatch: mesh section counts inconsistent with grid');
+    }
+    const positions = copyFloat64(spec.mesh.positions, 'mesh.positions');
+    const indices = copyUint32(spec.mesh.indices, 'mesh.indices');
+    const bounds = validateMeshGeometry(positions, indices, grid, spec.mesh.bounds);
+    let normals;
+    if (spec.mesh.normals != null) {
+      if (Object.prototype.toString.call(spec.mesh.normals) !== '[object Float32Array]') {
+        throw new RangeError('EngineTerrainRuntimePatch: mesh.normals must be Float32Array when provided');
+      }
+      normals = new Float32Array(spec.mesh.normals);
+      validateMeshNormals(normals, grid.vertexCount);
+    } else {
+      normals = deriveVertexNormals(positions, indices, grid.vertexCount);
+    }
+
+    return buildRuntimePatch({
+      body,
+      anchor,
+      frame,
+      grid,
+      verticalDatum: {
+        input: AUTHORED_VERTICAL_DATUM.input,
+        application: AUTHORED_VERTICAL_DATUM.application,
+      },
+      positions,
+      normals,
+      indices,
+      bounds,
+    });
+  }
+
   const api = {
     MAX_CELLS,
     MAX_VERTICES,
     MAX_LOCAL_METERS,
+    MERCATOR_MAX_LAT,
+    AUTHORED_VERTICAL_DATUM,
     load,
+    createAuthored,
   };
 
   if (typeof window !== 'undefined') window.EngineTerrainRuntimePatch = api;
