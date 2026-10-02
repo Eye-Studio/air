@@ -1,0 +1,56 @@
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { queryVesselBoundary } from '../../engine/water/vessel.mjs';
+import { createVesselMotion } from '../../engine/water/vessel-motion.mjs';
+
+export function validateMotionResults(fixtures, results) {
+  if (fixtures.length !== results.length) throw new Error('result count mismatch');
+  let minClearance = Infinity, maxInwardSpeed = 0, activeContacts = 0;
+  for (let index = 0; index < fixtures.length; index++) {
+    const f = fixtures[index], r = results[index];
+    const fail = message => { throw new Error(`${f.name}: ${message}`); };
+    if (r.name !== f.name) fail('result order/name mismatch');
+    if (!Array.isArray(r.actual) || r.actual.length !== f.expected.length
+      || !r.actual.every(Number.isFinite)) fail('invalid particle output');
+    if (!Array.isArray(r.status) || r.status.length !== 4
+      || !r.status.every(n => Number.isInteger(n) && n >= 0)) fail('invalid status');
+    if (r.status[1] > f.limits[0] * f.limits[1]) fail('work budget exceeded');
+    if (f.expectFailure) {
+      if (!r.status[0]) fail('invalid step accepted');
+      const frozen = [...f.positions, ...f.velocities];
+      if (r.actual.some((value, i) => Math.fround(value) !== Math.fround(frozen[i]))) fail('partial rollback');
+      continue;
+    }
+    if (r.status[0] || r.status[2]) fail('valid step rejected');
+    if (f.parameters[3] === 0) continue;
+    const motion = createVesselMotion(f.vesselFrame, f.parameters[3]);
+    const radius = f.parameters[8], tolerance = f.parameters[9];
+    for (let i = 0; i < f.limits[0]; i++) {
+      const offset = i * 4, velocityOffset = f.positions.length + offset;
+      const position = { x: r.actual[offset], y: r.actual[offset + 1], z: r.actual[offset + 2] };
+      const velocity = { x: r.actual[velocityOffset], y: r.actual[velocityOffset + 1], z: r.actual[velocityOffset + 2] };
+      for (const feature of ['wall', 'bottom']) {
+        const boundary = queryVesselBoundary(f.vesselFrame, position, feature);
+        const clearance = boundary.distance - radius;
+        minClearance = Math.min(minClearance, clearance);
+        if (clearance < -tolerance) fail(`particle ${i} penetrates ${feature}: ${clearance}`);
+        if (Math.abs(clearance) > tolerance * 8) continue;
+        activeContacts++;
+        const surfaceVelocity = motion.boundaryVelocity(boundary.surfacePoint, 1);
+        const inward = -['x', 'y', 'z'].reduce((sum, k) =>
+          sum + (velocity[k] - surfaceVelocity[k]) * boundary.normal[k], 0);
+        maxInwardSpeed = Math.max(maxInwardSpeed, inward);
+        // Allow f32 pose/velocity rounding, not millimeter-per-second leakage.
+        if (inward > 1e-5) fail(`particle ${i} moves into ${feature}: ${inward}`);
+      }
+    }
+  }
+  return { cases: fixtures.length, minClearance: Number.isFinite(minClearance) ? minClearance : null,
+    maxInwardSpeed, activeContacts };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  if (!process.argv[2] || !process.argv[3]) throw new Error('fixture and result JSON paths required');
+  console.log(JSON.stringify(validateMotionResults(JSON.parse(fs.readFileSync(process.argv[2])),
+    JSON.parse(fs.readFileSync(process.argv[3])))));
+}

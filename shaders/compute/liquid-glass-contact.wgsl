@@ -1,0 +1,928 @@
+// Shared continuous glass contact helper (no bindings / entry points).
+// Ports engine/water vessel SDF + translating/rotating remaining-time CCD.
+// Frictionless inelastic finite-radius particle vs finite open hollow cylinder.
+
+const GLASS_F32_MAX: f32 = 3.4028234663852886e+38;
+const GLASS_PI: f32 = 3.141592653589793;
+const GLASS_EPS: f32 = 1.1920928955078125e-7;
+const GLASS_QUAT_EPS: f32 = 1.0e-12;
+const GLASS_ANGLE_LIMIT: f32 = GLASS_PI * 0.5 + 1.0e-10;
+const GLASS_MAX_WINDOW_ANGLE: f32 = GLASS_PI / 8.0;
+const GLASS_MAX_CONTACTS: u32 = 32u;
+const GLASS_MAX_SWEEP_ITERS: u32 = 256u;
+const GLASS_STALL_LIMIT: u32 = 12u;
+
+const GLASS_SWEEP_CLEAR: u32 = 0u;
+const GLASS_SWEEP_HIT: u32 = 1u;
+const GLASS_SWEEP_OVERLAP: u32 = 2u;
+const GLASS_SWEEP_UNRESOLVED: u32 = 3u;
+const GLASS_SWEEP_INVALID: u32 = 4u;
+
+struct GlassMotion {
+  previousPosition: vec3f,
+  previousQuaternion: vec4f,
+  position: vec3f,
+  quaternion: vec4f,
+  dimensions: vec4f,
+}
+
+struct GlassContactResult {
+  position: vec3f,
+  velocity: vec3f,
+  ok: u32,
+  work: u32,
+}
+
+struct GlassPoseLocal {
+  position: vec3f,
+  orientation: vec4f,
+}
+
+struct GlassDims {
+  innerR: f32,
+  outerR: f32,
+  height: f32,
+  bottomThickness: f32,
+}
+
+struct GlassMotionDerived {
+  angle: f32,
+  linearVelocity: vec3f,
+  angularVelocity: vec3f,
+  q0: vec4f,
+  q1: vec4f,
+  c0: vec3f,
+  c1: vec3f,
+  changesGeometry: bool,
+  valid: bool,
+}
+
+struct GlassBoundaryHit {
+  distance: f32,
+  normal: vec3f,
+  surfacePoint: vec3f,
+  valid: bool,
+}
+
+struct GlassSweepResult {
+  position: vec3f,
+  normal: vec3f,
+  boundaryVelocity: vec3f,
+  fraction: f32,
+  clearance: f32,
+  status: u32,
+  iterations: u32,
+}
+
+struct GlassResolveState {
+  position: vec3f,
+  velocity: vec3f,
+  ok: u32,
+  work: u32,
+}
+
+fn glassFiniteF32(x: f32) -> bool {
+  return abs(x) <= GLASS_F32_MAX;
+}
+
+fn glassFiniteVec3(v: vec3f) -> bool {
+  return glassFiniteF32(v.x) && glassFiniteF32(v.y) && glassFiniteF32(v.z);
+}
+
+fn glassFiniteVec4(v: vec4f) -> bool {
+  return glassFiniteF32(v.x) && glassFiniteF32(v.y) && glassFiniteF32(v.z) && glassFiniteF32(v.w);
+}
+
+fn glassFail(start: vec3f, velocity: vec3f, work: u32) -> GlassContactResult {
+  return GlassContactResult(start, velocity, 0u, work);
+}
+
+fn glassOk(position: vec3f, velocity: vec3f, work: u32) -> GlassContactResult {
+  return GlassContactResult(position, velocity, 1u, work);
+}
+
+fn glassNormalizeQuat(q: vec4f) -> vec4f {
+  let n = length(q);
+  if (!(n > GLASS_QUAT_EPS) || !glassFiniteF32(n)) {
+    return vec4f(0.0, 0.0, 0.0, 0.0);
+  }
+  return q / n;
+}
+
+fn glassQuatNeg(q: vec4f) -> vec4f {
+  return -q;
+}
+
+fn glassRotateByQuat(q: vec4f, v: vec3f) -> vec3f {
+  let t = 2.0 * cross(q.xyz, v);
+  return v + q.w * t + cross(q.xyz, t);
+}
+
+fn glassRotateInverse(q: vec4f, v: vec3f) -> vec3f {
+  return glassRotateByQuat(vec4f(-q.xyz, q.w), v);
+}
+
+fn glassChordAngle(a: vec4f, b: vec4f) -> f32 {
+  let halfChord = length(a - b) * 0.5;
+  return 4.0 * asin(min(1.0, halfChord));
+}
+
+fn glassInterpQuat(a: vec4f, b: vec4f, angle: f32, t: f32) -> vec4f {
+  var wa = 1.0 - t;
+  var wb = t;
+  if (angle > 0.0) {
+    let theta = angle * 0.5;
+    let sinTheta = sin(theta);
+    if (!(abs(sinTheta) > GLASS_QUAT_EPS)) {
+      return vec4f(0.0, 0.0, 0.0, 0.0);
+    }
+    wa = sin((1.0 - t) * theta) / sinTheta;
+    wb = sin(t * theta) / sinTheta;
+  }
+  return glassNormalizeQuat(a * wa + b * wb);
+}
+
+fn glassParseDims(d: vec4f) -> GlassDims {
+  return GlassDims(d.x, d.y, d.z, d.w);
+}
+
+fn glassDimsValid(d: GlassDims) -> bool {
+  if (!(d.innerR > 0.0) || !(d.outerR > d.innerR) || !(d.height > 0.0)
+    || !(d.bottomThickness > 0.0) || !(d.bottomThickness < d.height)) {
+    return false;
+  }
+  return glassFiniteF32(d.innerR) && glassFiniteF32(d.outerR)
+    && glassFiniteF32(d.height) && glassFiniteF32(d.bottomThickness);
+}
+
+fn glassRectDistance(r: f32, y: f32, r0: f32, r1: f32, y0: f32, y1: f32) -> f32 {
+  let dr = abs(r - (r0 + r1) * 0.5) - (r1 - r0) * 0.5;
+  let dy = abs(y - (y0 + y1) * 0.5) - (y1 - y0) * 0.5;
+  return length(vec2f(max(dr, 0.0), max(dy, 0.0))) + min(max(dr, dy), 0.0);
+}
+
+fn glassLocalDistance(dims: GlassDims, p: vec3f) -> f32 {
+  let r = length(vec2f(p.x, p.z));
+  let wall = glassRectDistance(r, p.y, dims.innerR, dims.outerR, dims.bottomThickness, dims.height);
+  let bottomDr = r - dims.outerR;
+  let bottomDy = abs(p.y - dims.bottomThickness * 0.5) - dims.bottomThickness * 0.5;
+  let bottom = length(vec2f(max(bottomDr, 0.0), max(bottomDy, 0.0)))
+    + min(max(bottomDr, bottomDy), 0.0);
+  return min(wall, bottom);
+}
+
+fn glassToLocal(pose: GlassPoseLocal, worldPoint: vec3f) -> vec3f {
+  return glassRotateInverse(pose.orientation, worldPoint - pose.position);
+}
+
+fn glassFromLocal(pose: GlassPoseLocal, localPoint: vec3f) -> vec3f {
+  return pose.position + glassRotateByQuat(pose.orientation, localPoint);
+}
+
+fn glassSignedDistance(pose: GlassPoseLocal, dims: GlassDims, worldPoint: vec3f) -> f32 {
+  return glassLocalDistance(dims, glassToLocal(pose, worldPoint));
+}
+
+fn glassQueryFeature(pose: GlassPoseLocal, dims: GlassDims, worldPoint: vec3f, feature: u32) -> GlassBoundaryHit {
+  let p = glassToLocal(pose, worldPoint);
+  let r = length(vec2f(p.x, p.z));
+  let wall = glassRectDistance(r, p.y, dims.innerR, dims.outerR, dims.bottomThickness, dims.height);
+  let bottomDr = r - dims.outerR;
+  let bottomDy = abs(p.y - dims.bottomThickness * 0.5) - dims.bottomThickness * 0.5;
+  let bottom = length(vec2f(max(bottomDr, 0.0), max(bottomDy, 0.0)))
+    + min(max(bottomDr, bottomDy), 0.0);
+  let wallSelected = feature == 1u || (feature == 0u && wall <= bottom);
+  let radialOffset = r - (dims.innerR + dims.outerR) * 0.5;
+  var verticalCenter = dims.bottomThickness * 0.5;
+  if (wallSelected) {
+    verticalCenter = (dims.bottomThickness + dims.height) * 0.5;
+  }
+  let verticalOffset = p.y - verticalCenter;
+  var dr = bottomDr;
+  var dy = bottomDy;
+  if (wallSelected) {
+    dr = abs(radialOffset) - (dims.outerR - dims.innerR) * 0.5;
+    dy = abs(verticalOffset) - (dims.height - dims.bottomThickness) * 0.5;
+  }
+  var radialSign = 1.0;
+  if (wallSelected && radialOffset < 0.0) {
+    radialSign = -1.0;
+  }
+  var verticalSign = 1.0;
+  if (verticalOffset < 0.0) {
+    verticalSign = -1.0;
+  }
+  let outsideLength = length(vec2f(max(dr, 0.0), max(dy, 0.0)));
+  var nr: f32;
+  var ny: f32;
+  if (outsideLength > 0.0) {
+    nr = radialSign * max(dr, 0.0) / outsideLength;
+    ny = verticalSign * max(dy, 0.0) / outsideLength;
+  } else if (dr > dy) {
+    nr = radialSign;
+    ny = 0.0;
+  } else {
+    nr = 0.0;
+    ny = verticalSign;
+  }
+  var rx = 1.0;
+  var rz = 0.0;
+  if (r > 0.0) {
+    rx = p.x / r;
+    rz = p.z / r;
+  }
+  let localNormal = vec3f(nr * rx, ny, nr * rz);
+  let normal = glassRotateByQuat(pose.orientation, localNormal);
+  let distance = select(bottom, wall, wallSelected);
+  if (!glassFiniteF32(distance) || !glassFiniteVec3(normal)) {
+    return GlassBoundaryHit(0.0, vec3f(0.0), vec3f(0.0), false);
+  }
+  let surfacePoint = worldPoint - normal * distance;
+  if (!glassFiniteVec3(surfacePoint)) {
+    return GlassBoundaryHit(0.0, vec3f(0.0), vec3f(0.0), false);
+  }
+  return GlassBoundaryHit(distance, normal, surfacePoint, true);
+}
+
+fn glassQueryBoundary(pose: GlassPoseLocal, dims: GlassDims, worldPoint: vec3f) -> GlassBoundaryHit {
+  return glassQueryFeature(pose, dims, worldPoint, 0u);
+}
+
+fn glassBoundaryVelocityAt(
+  center: vec3f,
+  linearVelocity: vec3f,
+  angularVelocity: vec3f,
+  point: vec3f,
+) -> vec3f {
+  let r = point - center;
+  return linearVelocity + cross(angularVelocity, r);
+}
+
+fn glassCylinderAxis(q: vec4f) -> vec3f {
+  return vec3f(
+    2.0 * (q.x * q.y - q.z * q.w),
+    1.0 - 2.0 * (q.x * q.x + q.z * q.z),
+    2.0 * (q.y * q.z + q.x * q.w),
+  );
+}
+
+fn glassMotionChangesGeometry(
+  dims: GlassDims,
+  angle: f32,
+  q0: vec4f,
+  angularVelocity: vec3f,
+  tolerance: f32,
+) -> bool {
+  if (!(angle > 0.0)) {
+    return false;
+  }
+  let axis = glassCylinderAxis(q0);
+  let speed = length(angularVelocity);
+  if (!(speed > 0.0)) {
+    return angle > 0.0;
+  }
+  let offAxis = length(cross(angularVelocity, axis)) / speed;
+  let extent = max(dims.height, dims.outerR);
+  let errorBound = extent * angle * offAxis;
+  return !(offAxis <= GLASS_EPS * 16.0 && glassFiniteF32(errorBound)
+    && errorBound <= tolerance * 0.001);
+}
+
+fn glassDeriveMotion(motion: GlassMotion, dt: f32, tolerance: f32) -> GlassMotionDerived {
+  var invalid = GlassMotionDerived(
+    0.0, vec3f(0.0), vec3f(0.0), vec4f(0.0), vec4f(0.0),
+    vec3f(0.0), vec3f(0.0), false, false,
+  );
+  if (!(dt > 0.0) || !glassFiniteF32(dt) || !glassFiniteF32(tolerance) || !(tolerance > 0.0)) {
+    return invalid;
+  }
+  let dims = glassParseDims(motion.dimensions);
+  if (!glassDimsValid(dims)) {
+    return invalid;
+  }
+  if (!glassFiniteVec3(motion.previousPosition) || !glassFiniteVec3(motion.position)
+    || !glassFiniteVec4(motion.previousQuaternion) || !glassFiniteVec4(motion.quaternion)) {
+    return invalid;
+  }
+  let q0 = glassNormalizeQuat(motion.previousQuaternion);
+  var q1 = glassNormalizeQuat(motion.quaternion);
+  if (length(q0) == 0.0 || length(q1) == 0.0) {
+    return invalid;
+  }
+  if (dot(q0, q1) < 0.0) {
+    q1 = glassQuatNeg(q1);
+  }
+  let angle = glassChordAngle(q0, q1);
+  if (!glassFiniteF32(angle) || angle > GLASS_ANGLE_LIMIT) {
+    return invalid;
+  }
+  let c0 = motion.previousPosition;
+  let c1 = motion.position;
+  let linearVelocity = (c1 - c0) / dt;
+  if (!glassFiniteVec3(linearVelocity)) {
+    return invalid;
+  }
+  let difference = q1 - q0;
+  // Imaginary part of difference * conjugate(q0); preserves tiny rotations.
+  let axisVec = vec3f(
+    difference.x * q0.w - difference.w * q0.x - difference.y * q0.z + difference.z * q0.y,
+    difference.y * q0.w - difference.w * q0.y - difference.z * q0.x + difference.x * q0.z,
+    difference.z * q0.w - difference.w * q0.z - difference.x * q0.y + difference.y * q0.x,
+  );
+  let axisNorm = length(axisVec);
+  if (angle > 0.0 && !(axisNorm > 0.0)) {
+    return invalid;
+  }
+  var angularVelocity = vec3f(0.0);
+  if (axisNorm > 0.0) {
+    angularVelocity = (axisVec / axisNorm) * (angle / dt);
+  }
+  if (!glassFiniteVec3(angularVelocity)) {
+    return invalid;
+  }
+  if (length(angularVelocity) * dt > GLASS_ANGLE_LIMIT) {
+    return invalid;
+  }
+  let changes = glassMotionChangesGeometry(dims, angle, q0, angularVelocity, tolerance);
+  return GlassMotionDerived(angle, linearVelocity, angularVelocity, q0, q1, c0, c1, changes, true);
+}
+
+fn glassPoseAt(derived: GlassMotionDerived, fraction: f32) -> GlassPoseLocal {
+  let q = glassInterpQuat(derived.q0, derived.q1, derived.angle, fraction);
+  let p = derived.c0 + (derived.c1 - derived.c0) * fraction;
+  return GlassPoseLocal(p, q);
+}
+
+fn glassSweepInvalid(position: vec3f) -> GlassSweepResult {
+  return GlassSweepResult(position, vec3f(0.0), vec3f(0.0), 0.0, 0.0, GLASS_SWEEP_INVALID, 0u);
+}
+
+fn glassSweepParticle(
+  dims: GlassDims,
+  pose0: GlassPoseLocal,
+  pose1: GlassPoseLocal,
+  angle: f32,
+  linearVelocity: vec3f,
+  angularVelocity: vec3f,
+  start: vec3f,
+  endpoint: vec3f,
+  radius: f32,
+  tolerance: f32,
+  maxIterations: u32,
+) -> GlassSweepResult {
+  if (!(radius > 0.0) || !(tolerance > 0.0) || !(tolerance < radius)
+    || maxIterations < 1u || !glassFiniteVec3(start) || !glassFiniteVec3(endpoint)) {
+    return glassSweepInvalid(start);
+  }
+  let c0 = pose0.position;
+  let c1 = pose1.position;
+  let r0 = start - c0;
+  let r1 = endpoint - c1;
+  let dr = r1 - r0;
+  var speedBound = length(dr) + angle * max(length(r0), length(r1));
+  var radialOnly = false;
+  var innerCavity = false;
+  var radialStart = vec3f(0.0);
+  var radialEnd = vec3f(0.0);
+  let staticPose = GlassPoseLocal(vec3f(0.0), pose0.orientation);
+  if (angle == 0.0) {
+    let lp = glassToLocal(staticPose, r0);
+    let le = glassToLocal(staticPose, r1);
+    radialOnly = min(lp.y, le.y) > dims.bottomThickness + radius + tolerance
+      && max(lp.y, le.y) <= dims.height;
+    innerCavity = lp.y >= dims.bottomThickness + radius - tolerance
+      && max(lp.y, le.y) <= dims.height
+      && length(vec2f(lp.x, lp.z)) <= dims.innerR - radius + tolerance;
+    if (radialOnly) {
+      speedBound = length(vec2f(le.x - lp.x, le.z - lp.z));
+    }
+    radialStart = lp;
+    radialEnd = le;
+  }
+  if (!glassFiniteVec3(c0) || !glassFiniteVec3(c1) || !glassFiniteVec3(r0)
+    || !glassFiniteVec3(r1) || !glassFiniteF32(speedBound)) {
+    return glassSweepInvalid(start);
+  }
+
+  var t = 0.0;
+  var analyticEvaluations = 0u;
+  if ((radialOnly || innerCavity) && speedBound > 0.0) {
+    let p = radialStart;
+    let e = radialEnd;
+    let midR = (dims.innerR + dims.outerR) * 0.5;
+    let halfWall = (dims.outerR - dims.innerR) * 0.5;
+    var clear0: f32;
+    if (radialOnly) {
+      clear0 = abs(length(vec2f(p.x, p.z)) - midR) - halfWall - radius;
+    } else {
+      clear0 = glassLocalDistance(dims, p) - radius;
+    }
+    if (glassFiniteF32(clear0) && clear0 > tolerance) {
+      analyticEvaluations = 1u;
+      let maxCoord = max(max(max(abs(p.x), abs(p.y)), abs(p.z)),
+        max(max(max(abs(e.x), abs(e.y)), abs(e.z)), max(dims.height, dims.outerR)));
+      // Reserve sixteen ulps for local radial/root arithmetic in f32.
+      if (maxCoord * GLASS_EPS * 16.0 > tolerance) {
+        return GlassSweepResult(start, vec3f(0.0), vec3f(0.0), 0.0, 0.0, GLASS_SWEEP_UNRESOLVED, 1u);
+      }
+      let radialTravel = length(vec2f(e.x - p.x, e.z - p.z));
+      let rr = length(vec2f(p.x, p.z));
+      var boundaryRadius = dims.outerR + radius;
+      if (rr < dims.innerR - radius) {
+        boundaryRadius = dims.innerR - radius;
+      }
+      var ux = 0.0;
+      var uz = 0.0;
+      if (radialTravel > 0.0) {
+        ux = (e.x - p.x) / radialTravel;
+        uz = (e.z - p.z) / radialTravel;
+      }
+      let projection = p.x * ux + p.z * uz;
+      let cTerm = (rr - boundaryRadius) * (rr + boundaryRadius);
+      let perpendicular = p.x * uz - p.z * ux;
+      let discriminant = boundaryRadius * boundaryRadius - perpendicular * perpendicular;
+      if (!glassFiniteF32(cTerm) || !glassFiniteF32(discriminant)) {
+        return glassSweepInvalid(start);
+      }
+      var root0 = 0.0;
+      var root1 = 0.0;
+      var rootCount = 0u;
+      if (discriminant >= 0.0 && radialTravel > 0.0) {
+        var signProj = 1.0;
+        if (projection < 0.0) {
+          signProj = -1.0;
+        }
+        let qRoot = -projection - signProj * sqrt(discriminant);
+        if (qRoot == 0.0) {
+          root0 = 0.0;
+          rootCount = 1u;
+        } else {
+          root0 = qRoot;
+          root1 = cTerm / qRoot;
+          rootCount = 2u;
+        }
+      }
+      var first = 2.0;
+      var found = false;
+      if (rootCount >= 1u && radialTravel > 0.0) {
+        let f0 = root0 / radialTravel;
+        if (f0 >= 0.0 && f0 <= 1.0) {
+          first = f0;
+          found = true;
+        }
+      }
+      if (rootCount == 2u && radialTravel > 0.0) {
+        let f1 = root1 / radialTravel;
+        if (f1 >= 0.0 && f1 <= 1.0 && f1 < first) {
+          first = f1;
+          found = true;
+        }
+      }
+      if (!found && radialTravel > 0.0) {
+        var closest = 0.0;
+        if (rr > dims.outerR + radius) {
+          closest = clamp(-projection / radialTravel, 0.0, 1.0);
+        } else if (length(vec2f(e.x, e.z)) > rr) {
+          closest = 1.0;
+        }
+        let closestRadius = length(vec2f(
+          p.x + (e.x - p.x) * closest,
+          p.z + (e.z - p.z) * closest,
+        ));
+        let clearance = abs(closestRadius - midR) - halfWall - radius;
+        if (clearance <= tolerance) {
+          first = closest;
+          found = true;
+        }
+      }
+      if (innerCavity && e.y < p.y) {
+        let floorFrac = (p.y - dims.bottomThickness - radius) / (p.y - e.y);
+        if (floorFrac >= 0.0 && floorFrac <= 1.0 && (!found || floorFrac < first)) {
+          first = floorFrac;
+          found = true;
+        }
+      }
+      if (!found) {
+        return GlassSweepResult(endpoint, vec3f(0.0), vec3f(0.0), 1.0, 0.0, GLASS_SWEEP_CLEAR, 1u);
+      }
+      t = first;
+    }
+  }
+
+  var iterationsExecuted = analyticEvaluations;
+  var iter = analyticEvaluations;
+  loop {
+    if (iter >= maxIterations) {
+      break;
+    }
+    iterationsExecuted = iterationsExecuted + 1u;
+
+    let relative = r0 + dr * t;
+    let orient = glassInterpQuat(pose0.orientation, pose1.orientation, angle, t);
+    if (length(orient) == 0.0) {
+      return GlassSweepResult(start + (endpoint - start) * t, vec3f(0.0), vec3f(0.0), t, 0.0,
+        GLASS_SWEEP_INVALID, iterationsExecuted);
+    }
+    let shape = GlassPoseLocal(vec3f(0.0), orient);
+    var distance: f32;
+    if (radialOnly) {
+      let local = glassToLocal(shape, relative);
+      let midR = (dims.innerR + dims.outerR) * 0.5;
+      let halfWall = (dims.outerR - dims.innerR) * 0.5;
+      distance = abs(length(vec2f(local.x, local.z)) - midR) - halfWall;
+    } else {
+      distance = glassSignedDistance(shape, dims, relative);
+    }
+    let clearance = distance - radius;
+    if (!glassFiniteF32(clearance)) {
+      return GlassSweepResult(start + (endpoint - start) * t, vec3f(0.0), vec3f(0.0), t, clearance,
+        GLASS_SWEEP_INVALID, iterationsExecuted);
+    }
+    // Rounded analytic roots must not become contacts on the opposite face.
+    if (clearance < -tolerance) {
+      return GlassSweepResult(start, vec3f(0.0), vec3f(0.0), 0.0, clearance,
+        GLASS_SWEEP_OVERLAP, iterationsExecuted);
+    }
+    if (clearance <= tolerance) {
+      let boundary = glassQueryBoundary(shape, dims, relative);
+      if (!boundary.valid) {
+        return GlassSweepResult(start + (endpoint - start) * t, vec3f(0.0), vec3f(0.0), t, clearance,
+          GLASS_SWEEP_INVALID, iterationsExecuted);
+      }
+      let hitPos = start + (endpoint - start) * t;
+      // Relative-space surface + vessel center at TOI -> solver-frame omega cross r.
+      let centerSolver = c0 + (c1 - c0) * t;
+      let surfaceSolver = centerSolver + boundary.surfacePoint;
+      let bv = glassBoundaryVelocityAt(centerSolver, linearVelocity, angularVelocity, surfaceSolver);
+      if (!glassFiniteVec3(bv) || !glassFiniteVec3(boundary.normal)) {
+        return GlassSweepResult(hitPos, vec3f(0.0), vec3f(0.0), t, clearance,
+          GLASS_SWEEP_INVALID, iterationsExecuted);
+      }
+      return GlassSweepResult(hitPos, boundary.normal, bv, t, clearance,
+        GLASS_SWEEP_HIT, iterationsExecuted);
+    }
+    if (t == 1.0 || speedBound == 0.0) {
+      return GlassSweepResult(endpoint, vec3f(0.0), vec3f(0.0), 1.0, clearance,
+        GLASS_SWEEP_CLEAR, iterationsExecuted);
+    }
+    let nextT = min(1.0, t + clearance / speedBound * 0.9);
+    if (nextT == t) {
+      break;
+    }
+    t = nextT;
+    iter = iter + 1u;
+  }
+  let unresolvedPos = start + (endpoint - start) * t;
+  return GlassSweepResult(unresolvedPos, vec3f(0.0), vec3f(0.0), t, 0.0,
+    GLASS_SWEEP_UNRESOLVED, iterationsExecuted);
+}
+
+fn glassFinishTranslating(
+  dims: GlassDims,
+  derived: GlassMotionDerived,
+  relativePoint: vec3f,
+  relativeVelocity: vec3f,
+  carry: vec3f,
+  start: vec3f,
+  velocity: vec3f,
+  work: u32,
+  radius: f32,
+  tolerance: f32,
+) -> GlassResolveState {
+  let outP = relativePoint + derived.c1;
+  let outV = relativeVelocity + carry;
+  if (!glassFiniteVec3(outP) || !glassFiniteVec3(outV)) {
+    return GlassResolveState(start, velocity, 0u, work);
+  }
+  let finalPose = GlassPoseLocal(derived.c1, derived.q0);
+  let clearance = glassSignedDistance(finalPose, dims, outP) - radius;
+  if (!glassFiniteF32(clearance) || clearance < -tolerance) {
+    return GlassResolveState(start, velocity, 0u, work);
+  }
+  return GlassResolveState(outP, outV, 1u, work);
+}
+
+fn glassResolveTranslating(
+  dims: GlassDims,
+  derived: GlassMotionDerived,
+  start: vec3f,
+  velocity: vec3f,
+  dt: f32,
+  radius: f32,
+  tolerance: f32,
+  maxWork: u32,
+) -> GlassResolveState {
+  let carry = derived.linearVelocity;
+  var p = start - derived.c0;
+  var v = velocity - carry;
+  if (!glassFiniteVec3(p) || !glassFiniteVec3(v) || !glassFiniteVec3(carry)) {
+    return GlassResolveState(start, velocity, 0u, 0u);
+  }
+  let staticPose = GlassPoseLocal(vec3f(0.0), derived.q0);
+  var remaining = dt;
+  var work = 0u;
+  var eventCount = 0u;
+  loop {
+    if (eventCount >= GLASS_MAX_CONTACTS) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    if (work >= maxWork) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let endpoint = p + v * remaining;
+    if (!glassFiniteVec3(endpoint)) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let lp = glassToLocal(staticPose, p);
+    let le = glassToLocal(staticPose, endpoint);
+    // Certified convex cavity segment: cannot touch annular wall or bottom.
+    if (min(lp.y, le.y) > dims.bottomThickness + radius + tolerance
+      && max(length(vec2f(lp.x, lp.z)), length(vec2f(le.x, le.z)))
+        < dims.innerR - radius - tolerance) {
+      return glassFinishTranslating(
+        dims, derived, endpoint, v, carry, start, velocity, work, radius, tolerance);
+    }
+    let budget = min(GLASS_MAX_SWEEP_ITERS, maxWork - work);
+    let hit = glassSweepParticle(
+      dims, staticPose, staticPose, 0.0, vec3f(0.0), vec3f(0.0),
+      p, endpoint, radius, tolerance, budget,
+    );
+    work = work + hit.iterations;
+    if (hit.status == GLASS_SWEEP_CLEAR) {
+      return glassFinishTranslating(
+        dims, derived, endpoint, v, carry, start, velocity, work, radius, tolerance);
+    }
+    if (hit.status != GLASS_SWEEP_HIT) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let n = hit.normal;
+    let inward = dot(v, n);
+    if (inward < 0.0) {
+      v = v - n * inward;
+    }
+    p = hit.position + n * (tolerance * 4.0);
+    remaining = remaining * (1.0 - hit.fraction);
+    eventCount = eventCount + 1u;
+    if (remaining == 0.0) {
+      return glassFinishTranslating(
+        dims, derived, p, v, carry, start, velocity, work, radius, tolerance);
+    }
+  }
+  return GlassResolveState(start, velocity, 0u, work);
+}
+
+fn glassResolveRotating(
+  dims: GlassDims,
+  derived: GlassMotionDerived,
+  start: vec3f,
+  velocity: vec3f,
+  dt: f32,
+  radius: f32,
+  tolerance: f32,
+  maxWork: u32,
+) -> GlassResolveState {
+  var p = start;
+  var v = velocity;
+  var t0 = 0.0;
+  var work = 0u;
+  var contactCount = 0u;
+  var lastProgress = -1.0;
+  var stallCount = 0u;
+
+  loop {
+    if (!(t0 < 1.0)) {
+      break;
+    }
+    if (work >= maxWork) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    if (contactCount >= GLASS_MAX_CONTACTS) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+
+    let remainingAngle = derived.angle * (1.0 - t0);
+    var windowSpan = 1.0 - t0;
+    if (remainingAngle > GLASS_MAX_WINDOW_ANGLE) {
+      windowSpan = min(1.0 - t0, GLASS_MAX_WINDOW_ANGLE / max(derived.angle, 1.0e-30));
+    }
+    var t1 = t0 + windowSpan;
+    if (stallCount > 0u) {
+      let shrinkPow = min(stallCount, 6u);
+      var denom = 1.0;
+      var k = 0u;
+      loop {
+        if (k >= shrinkPow) { break; }
+        denom = denom * 2.0;
+        k = k + 1u;
+      }
+      let shrink = max(1.0e-4, windowSpan / denom);
+      t1 = t0 + min(windowSpan, shrink);
+    }
+    let windowDt = dt * (t1 - t0);
+    if (!(windowDt > 0.0)) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+
+    let poseStart = glassPoseAt(derived, t0);
+    if (length(poseStart.orientation) == 0.0) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let startClearance = glassSignedDistance(poseStart, dims, p) - radius;
+    if (!glassFiniteF32(startClearance)) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    if (startClearance < -tolerance) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    if (startClearance <= tolerance) {
+      if (contactCount >= GLASS_MAX_CONTACTS) {
+        return GlassResolveState(start, velocity, 0u, work);
+      }
+      let frame = glassQueryBoundary(poseStart, dims, p);
+      if (!frame.valid) {
+        return GlassResolveState(start, velocity, 0u, work);
+      }
+      let bv = glassBoundaryVelocityAt(
+        poseStart.position, derived.linearVelocity, derived.angularVelocity, frame.surfacePoint);
+      let inward = dot(v - bv, frame.normal);
+      if (inward < 0.0) {
+        v = v - frame.normal * inward;
+      }
+      p = p + frame.normal * (tolerance * 4.0);
+      contactCount = contactCount + 1u;
+      lastProgress = -1.0;
+      stallCount = 0u;
+    }
+
+    let endpoint = p + v * windowDt;
+    if (!glassFiniteVec3(endpoint)) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let poseEnd = glassPoseAt(derived, t1);
+    if (length(poseEnd.orientation) == 0.0) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let budget = min(GLASS_MAX_SWEEP_ITERS, max(1u, maxWork - work));
+    let windowAngle = derived.angle * (t1 - t0);
+    let hit = glassSweepParticle(
+      dims, poseStart, poseEnd, windowAngle,
+      derived.linearVelocity, derived.angularVelocity,
+      p, endpoint, radius, tolerance, budget,
+    );
+    work = work + hit.iterations;
+
+    if (hit.status == GLASS_SWEEP_CLEAR) {
+      p = endpoint;
+      t0 = t1;
+      lastProgress = -1.0;
+      stallCount = 0u;
+      continue;
+    }
+    if (hit.status == GLASS_SWEEP_OVERLAP) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    if (hit.status == GLASS_SWEEP_UNRESOLVED) {
+      if (work >= maxWork) {
+        return GlassResolveState(start, velocity, 0u, work);
+      }
+      if (hit.fraction > GLASS_EPS) {
+        let absFraction = t0 + hit.fraction * (t1 - t0);
+        let salvagePose = glassPoseAt(derived, absFraction);
+        if (length(salvagePose.orientation) != 0.0) {
+          let clearance = glassSignedDistance(salvagePose, dims, hit.position) - radius;
+          if (glassFiniteF32(clearance) && clearance > tolerance) {
+            p = hit.position;
+            if (absFraction <= lastProgress + 1.0e-15) {
+              stallCount = stallCount + 1u;
+            } else if (stallCount > 0u) {
+              stallCount = stallCount - 1u;
+            }
+            lastProgress = absFraction;
+            t0 = absFraction;
+            if (stallCount > GLASS_STALL_LIMIT) {
+              return GlassResolveState(start, velocity, 0u, work);
+            }
+            continue;
+          }
+        }
+      }
+      if ((t1 - t0) > 1.0e-5) {
+        stallCount = stallCount + 1u;
+        if (stallCount > GLASS_STALL_LIMIT) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        continue;
+      }
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    if (hit.status != GLASS_SWEEP_HIT) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+
+    let absFraction = t0 + hit.fraction * (t1 - t0);
+    if (contactCount >= GLASS_MAX_CONTACTS) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let impactPose = glassPoseAt(derived, absFraction);
+    if (length(impactPose.orientation) == 0.0) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let frame = glassQueryBoundary(impactPose, dims, hit.position);
+    if (!frame.valid) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+    let bv = glassBoundaryVelocityAt(
+      impactPose.position, derived.linearVelocity, derived.angularVelocity, frame.surfacePoint);
+    let inward = dot(v - bv, frame.normal);
+    if (inward < 0.0) {
+      v = v - frame.normal * inward;
+    }
+    p = hit.position + frame.normal * (tolerance * 4.0);
+    contactCount = contactCount + 1u;
+    lastProgress = -1.0;
+    stallCount = 0u;
+    t0 = absFraction;
+    if (t0 == 1.0) {
+      break;
+    }
+  }
+
+  if (!glassFiniteVec3(p) || !glassFiniteVec3(v)) {
+    return GlassResolveState(start, velocity, 0u, work);
+  }
+  let finalPose = glassPoseAt(derived, 1.0);
+  if (length(finalPose.orientation) == 0.0) {
+    return GlassResolveState(start, velocity, 0u, work);
+  }
+  let clearance = glassSignedDistance(finalPose, dims, p) - radius;
+  if (!glassFiniteF32(clearance) || clearance < -tolerance) {
+    return GlassResolveState(start, velocity, 0u, work);
+  }
+  return GlassResolveState(p, v, 1u, work);
+}
+
+fn resolveGlassContact(
+  start: vec3f,
+  velocity: vec3f,
+  dt: f32,
+  radius: f32,
+  motion: GlassMotion,
+  tolerance: f32,
+  maxWork: u32,
+) -> GlassContactResult {
+  if (!glassFiniteVec3(start) || !glassFiniteVec3(velocity)
+    || !(dt > 0.0) || !glassFiniteF32(dt)
+    || !(radius > 0.0) || !glassFiniteF32(radius)
+    || !(tolerance > 0.0) || !(tolerance < radius) || !glassFiniteF32(tolerance)
+    || maxWork < 1u) {
+    return glassFail(start, velocity, 0u);
+  }
+  let derived = glassDeriveMotion(motion, dt, tolerance);
+  if (!derived.valid) {
+    return glassFail(start, velocity, 0u);
+  }
+  let dims = glassParseDims(motion.dimensions);
+  var state: GlassResolveState;
+  if (derived.changesGeometry) {
+    state = glassResolveRotating(dims, derived, start, velocity, dt, radius, tolerance, maxWork);
+  } else {
+    state = glassResolveTranslating(dims, derived, start, velocity, dt, radius, tolerance, maxWork);
+  }
+  if (state.ok == 0u) {
+    return glassFail(start, velocity, state.work);
+  }
+  if (!glassFiniteVec3(state.position) || !glassFiniteVec3(state.velocity)) {
+    return glassFail(start, velocity, state.work);
+  }
+  // Impact normals are historical; final velocity uses the actual active
+  // wall AND bottom manifold, at current surface points (not transported TOI).
+  let finalPose = glassPoseAt(derived, 1.0);
+  let wall = glassQueryFeature(finalPose, dims, state.position, 1u);
+  let bottom = glassQueryFeature(finalPose, dims, state.position, 2u);
+  if (!wall.valid || !bottom.valid) { return glassFail(start, velocity, state.work); }
+  let wallActive = abs(wall.distance - radius) <= tolerance * 8.0;
+  let bottomActive = abs(bottom.distance - radius) <= tolerance * 8.0;
+  let wallVelocity = glassBoundaryVelocityAt(finalPose.position,
+    derived.linearVelocity, derived.angularVelocity, wall.surfacePoint);
+  let bottomVelocity = glassBoundaryVelocityAt(finalPose.position,
+    derived.linearVelocity, derived.angularVelocity, bottom.surfacePoint);
+  var finalVelocity = state.velocity;
+  for (var projection = 0u; projection < 32u; projection++) {
+    if (wallActive) {
+      let inward = dot(finalVelocity - wallVelocity, wall.normal);
+      if (inward < 0.0) { finalVelocity = finalVelocity - wall.normal * inward; }
+    }
+    if (bottomActive) {
+      let inward = dot(finalVelocity - bottomVelocity, bottom.normal);
+      if (inward < 0.0) { finalVelocity = finalVelocity - bottom.normal * inward; }
+    }
+  }
+  let velocityTolerance = GLASS_EPS * 8.0
+    * max(1.0, max(length(finalVelocity), max(length(wallVelocity), length(bottomVelocity))));
+  if (!glassFiniteVec3(finalVelocity) || !glassFiniteVec3(wallVelocity) || !glassFiniteVec3(bottomVelocity)
+    || (wallActive && dot(finalVelocity - wallVelocity, wall.normal) < -velocityTolerance)
+    || (bottomActive && dot(finalVelocity - bottomVelocity, bottom.normal) < -velocityTolerance)) {
+    return glassFail(start, velocity, state.work);
+  }
+  return glassOk(state.position, finalVelocity, state.work);
+}
