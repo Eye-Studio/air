@@ -555,6 +555,7 @@
 
   const api = {
     create,
+    buildManifest,
     INNER_RADIUS_FRACTION,
   };
 
