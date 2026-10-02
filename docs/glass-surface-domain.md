@@ -27,6 +27,10 @@ silently coarsening, clipping or deleting particles.
 
 ## Evidence
 
+GPU phase measurement and extrema-first fitting refactor:
+see glass-surface-performance.md. Grid pitch and directed bounds remain exact;
+the measured cost is surface compute only, not game FPS.
+
 Actual483particle lift:240Vulkan steps,2.0000001043s,0.3m vessel rise, no rejected
 step. Maximum particle displacement0.316881m; count remains483. These checks
 do not establish volume conservation, density convergence, pouring or FPS.

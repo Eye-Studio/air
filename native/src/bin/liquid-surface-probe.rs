@@ -19,12 +19,23 @@ struct Case {
 fn main() { pollster::block_on(run()); }
 async fn run() {
     let args: Vec<_> = std::env::args().collect();
-    assert_eq!(args.len(), 4, "liquid-surface-probe <WGSL> <fixtures> <results>");
+    assert!(args.len() == 4 || args.len() == 6,
+        "liquid-surface-probe <WGSL> <fixtures> <results> [--timing-samples 1..100]");
+    let timing_samples = if args.len() == 6 {
+        assert_eq!(args[4], "--timing-samples");
+        let count: u32 = args[5].parse().expect("integer timing sample count");
+        assert!((1..=100).contains(&count), "timing samples must be 1..100");
+        count
+    } else { 0 };
     let cases: Vec<Case> = serde_json::from_slice(&std::fs::read(&args[2]).unwrap()).unwrap();
     assert!(!cases.is_empty());
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor { backends: wgpu::Backends::VULKAN, ..Default::default() });
     let adapter = instance.request_adapter(&Default::default()).await.expect("Vulkan adapter");
-    let (device, queue) = adapter.request_device(&Default::default(), None).await.unwrap();
+    let features = if timing_samples > 0 { wgpu::Features::TIMESTAMP_QUERY } else { wgpu::Features::empty() };
+    assert!(adapter.features().contains(features), "adapter lacks requested GPU timestamp queries");
+    let (device, queue) = adapter.request_device(&wgpu::DeviceDescriptor {
+        required_features: features, ..Default::default()
+    }, None).await.unwrap();
     println!("liquid-surface-probe adapter={:?}", adapter.get_info());
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -87,16 +98,42 @@ async fn run() {
             }).collect::<Vec<_>>(),
         });
         let bytes = case.frozen.len() as u64 * 4;
+        let queries_per_sample = if fitted { 10 } else { 8 };
+        let timing_bytes = u64::from(timing_samples) * u64::from(queries_per_sample) * 8;
+        let queries = (timing_samples > 0).then(|| device.create_query_set(&wgpu::QuerySetDescriptor {
+            label: Some("surface phase GPU timestamps"), ty: wgpu::QueryType::Timestamp, count: timing_samples * queries_per_sample,
+        }));
+        let timing_resolve = (timing_samples > 0).then(|| device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("surface timestamp resolve"), size: timing_bytes, mapped_at_creation: false,
+            usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+        }));
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("surface diagnostic readback"), size: bytes + 16, mapped_at_creation: false,
+            label: Some("surface diagnostic readback"), size: bytes + 16 + timing_bytes, mapped_at_creation: false,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
         });
         let counts = [case.bucket_count.max(4), 1, case.uniform_words[0], case.node_count, case.node_count.max(8)];
         let mut encoder = device.create_command_encoder(&Default::default());
-        for (i, pipeline) in pipelines.iter().enumerate() {
-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("surface phase"), timestamp_writes: None });
-            pass.set_pipeline(pipeline); pass.set_bind_group(0, &group, &[]);
-            pass.dispatch_workgroups(counts[i].div_ceil(64).max(1), 1, 1);
+        // One untimed warmup, then repeated reconstruction of the same immutable snapshot.
+        // Never include mapping/polling time in the GPU measurements.
+        for repeat in 0..=timing_samples {
+            for (i, pipeline) in pipelines.iter().enumerate() {
+                // Match the production owner's legacy four-phase dispatch.
+                if i == 1 && !fitted { continue; }
+                let timestamp_writes = queries.as_ref().filter(|_| repeat > 0).map(|set| {
+                    let phase_index = if !fitted && i > 1 { i - 1 } else { i };
+                    let index = (repeat - 1) * queries_per_sample + phase_index as u32 * 2;
+                    wgpu::ComputePassTimestampWrites {
+                        query_set: set, beginning_of_pass_write_index: Some(index), end_of_pass_write_index: Some(index + 1),
+                    }
+                });
+                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("surface phase"), timestamp_writes });
+                pass.set_pipeline(pipeline); pass.set_bind_group(0, &group, &[]);
+                pass.dispatch_workgroups(counts[i].div_ceil(64).max(1), 1, 1);
+            }
+        }
+        if let (Some(set), Some(resolve)) = (&queries, &timing_resolve) {
+            encoder.resolve_query_set(set, 0..timing_samples * queries_per_sample, resolve, 0);
+            encoder.copy_buffer_to_buffer(resolve, 0, &readback, bytes + 16, timing_bytes);
         }
         encoder.copy_buffer_to_buffer(&public, 0, &readback, 0, bytes);
         encoder.copy_buffer_to_buffer(&status, 0, &readback, bytes, 16);
@@ -107,8 +144,27 @@ async fn run() {
         if let Some(error) = device.pop_error_scope().await { panic!("surface {}: {error}", case.name); }
         let mapped = slice.get_mapped_range();
         let actual = bytemuck::cast_slice::<u8, f32>(&mapped[..bytes as usize]);
-        let flags = bytemuck::cast_slice::<u8, u32>(&mapped[bytes as usize..]);
-        results.push(serde_json::json!({ "name": case.name, "actual": actual, "status": flags }));
+        let flags = bytemuck::cast_slice::<u8, u32>(&mapped[bytes as usize..bytes as usize + 16]);
+        let mut result = serde_json::json!({ "name": case.name, "actual": actual, "status": flags });
+        if timing_samples > 0 {
+            let ticks = bytemuck::cast_slice::<u8, u64>(&mapped[bytes as usize + 16..]);
+            let period_ms = f64::from(queue.get_timestamp_period()) / 1_000_000.0;
+            let samples: Vec<Vec<Option<f64>>> = ticks.chunks_exact(queries_per_sample as usize).map(|sample| {
+                (0..5).map(|i| {
+                    if i == 1 && !fitted { return None; }
+                    let index = if !fitted && i > 1 { i - 1 } else { i };
+                    assert!(sample[index * 2 + 1] >= sample[index * 2], "nonmonotonic GPU timestamps");
+                    Some((sample[index * 2 + 1] - sample[index * 2]) as f64 * period_ms)
+                }).collect()
+            }).collect();
+            result["gpuTiming"] = serde_json::json!({
+                "unit": "ms", "phases": ["clear", "fit", "build", "reconstruct", "publish"],
+                "samples": samples, "untimedWarmups": 1,
+                "scope": "surface compute phases only; immutable snapshot; excludes fluid/view/readback/host",
+                "adapter": format!("{:?}", adapter.get_info()),
+            });
+        }
+        results.push(result);
         println!("EXECUTED {} nodes={} flags={}", case.name, case.node_count, flags[0]);
         drop(mapped); readback.unmap();
     }

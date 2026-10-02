@@ -455,9 +455,13 @@ fn surfaceFitDomain(@builtin(global_invocation_id) gid: vec3u) {
   for (var i = 0u; i < surface_count(); i++) {
     let p = surfaceParticles[i];
     if (!surface_finite_vec4(p)) { surface_flag_invalid(); return; }
-    lo = min(lo, surface_support_lower(p.xyz));
-    hi = max(hi, surface_support_upper(p.xyz));
+    lo = min(lo, p.xyz);
+    hi = max(hi, p.xyz);
   }
+  // Uniform support and directed rounding are monotone: round the extrema,
+  // not every particle. This preserves the conservative union exactly.
+  lo = surface_support_lower(lo);
+  hi = surface_support_upper(hi);
   if (!surface_finite_vec3(lo) || !surface_finite_vec3(hi)) { surface_flag_invalid(); return; }
   let step = surface_step();
   var fitted = floor(lo / step) * step;
