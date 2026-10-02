@@ -49,6 +49,16 @@ fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
     atomicOr(&motionStatus[0], 1u); return;
   }
   if (dt == 0.0) {
+    let pausedQ0 = glassNormalizeQuat(motionParameters.previousQuaternion);
+    var pausedQ1 = glassNormalizeQuat(motionParameters.quaternion);
+    if (dot(pausedQ0, pausedQ1) < 0.0) { pausedQ1 = -pausedQ1; }
+    if (angularPath != 0.0 || !motionFinite(motionParameters.previousPosition.xyz)
+      || !motionFinite(motionParameters.position.xyz)
+      || any(motionParameters.previousPosition.xyz != motionParameters.position.xyz)
+      || !(dot(pausedQ0, pausedQ0) > 0.0) || !(dot(pausedQ1, pausedQ1) > 0.0)
+      || any(pausedQ0 != pausedQ1)) {
+      atomicOr(&motionStatus[0], 1u); return;
+    }
     motionCandidates[i] = motionPositions[i];
     velocityCandidates[i] = motionVelocities[i];
     return;

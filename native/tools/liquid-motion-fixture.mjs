@@ -4,6 +4,7 @@ import { createGlassVessel, advanceVesselPose, queryVesselBoundary } from '../..
 import { resolveVesselContact } from '../../engine/water/contact-response.mjs';
 import { createVesselMotion } from '../../engine/water/vessel-motion.mjs';
 import { seedVesselLiquid } from '../../engine/water/particle-seed.mjs';
+import { packLiquidMotionParameters } from '../../engine/water/motion-packet.mjs';
 
 const xyz = p => [p.x, p.y, p.z];
 const quat = q => [q.x, q.y, q.z, q.w];
@@ -22,10 +23,14 @@ export function makeMotionFixtures({ sequence = false } = {}) {
     const vessel = structuredClone(authoredVessel ?? createGlassVessel());
     advanceVesselPose(vessel, { linearVelocity: linear, angularVelocity: angular }, dt);
     const v = packedVessel(vessel);
-    const parameters = [...xyz(gravity), dt, v.innerRadius, v.outerRadius, v.height, v.bottomThickness,
+    const rawParameters = [...xyz(gravity), dt, v.innerRadius, v.outerRadius, v.height, v.bottomThickness,
       radius, tolerance, Math.hypot(...xyz(angular)) * dt, 0,
       ...xyz(v.previousPose.position), 0, ...quat(v.previousPose.orientation),
       ...xyz(v.pose.position), 0, ...quat(v.pose.orientation)].map(Math.fround);
+    // Invalid witnesses deliberately bypass the host guard to exercise GPU rejection.
+    const parameters = expectFailure ? rawParameters : Array.from(packLiquidMotionParameters({
+      vessel, dt, gravity, radius, tolerance, authoredAngularPath: Math.hypot(...xyz(angular)) * dt,
+    }));
     const positions = particles.flatMap(p => [...p[0].map(Math.fround), 1]);
     const velocities = particles.flatMap(p => [...p[1].map(Math.fround), 0]);
     const outputs = [], outputVelocities = [];
@@ -57,6 +62,8 @@ export function makeMotionFixtures({ sequence = false } = {}) {
   const fixtures = [
     make('free-gravity', [[[0, .06, 0], [0, 0, 0]]], { gravity: { x: 0, y: -9.81, z: 0 } }),
     make('paused', [[[.02, .06, 0], [.1, .2, .3]]], { dt: 0 }),
+    make('paused-translation-rollback', [[[0, .06, 0], [0, 0, 0]]], { dt: 0, expectFailure: true }),
+    make('paused-rotation-rollback', [[[0, .06, 0], [0, 0, 0]]], { dt: 0, expectFailure: true }),
     make('floor-rest-under-gravity', [[[0, .005, 0], [0, 0, 0]]], { gravity: { x: 0, y: -9.81, z: 0 } }),
     make('separating-floor', [[[0, .005, 0], [.1, .1, 0]]]),
     make('floor-to-inner-wall', [[[.038, .005, 0], [.2, -.1, 0]]]),
@@ -69,6 +76,8 @@ export function makeMotionFixtures({ sequence = false } = {}) {
       { dt: 1 / 60, linear: { x: .5, y: .2, z: 0 }, angular: { x: 0, y: 0, z: 2 } }),
     make('axial-spin-no-tangent-force', [[[.038, .06, 0], [.1, 0, 0]]],
       { dt: .1, angular: { x: 0, y: 10, z: 0 } }),
+    make('exact-quarter-turn-bound', [[[.2, .2, .2], [0, 0, 0]]],
+      { dt: .01, angular: { x: 0, y: (Math.PI / 2) / .01, z: 0 } }),
     make('initial-glass-overlap-rollback', [[[.041, .06, 0], [0, 0, 0]]], { expectFailure: true }),
     make('full-population-overlap-rollback', [[[0, .06, 0], [.1, 0, 0]], [[.041, .06, 0], [0, 0, 0]]],
       { expectFailure: true }),
@@ -84,6 +93,8 @@ export function makeMotionFixtures({ sequence = false } = {}) {
   // A true complete turn can legitimately have an exactly identity endpoint.
   // Its authored path must still be rejected, not inferred from endpoint chord.
   fixtures.find(f => f.name === 'full-spin-alias-rollback').parameters.splice(24, 4, 0, 0, 0, 1);
+  fixtures.find(f => f.name === 'paused-translation-rollback').parameters[20] = 1;
+  fixtures.find(f => f.name === 'paused-rotation-rollback').parameters[24] = .1;
   if (sequence) {
     let vessel = createGlassVessel();
     const seed = seedVesselLiquid({ vessel, spacing: .012, fillDepth: .032 });

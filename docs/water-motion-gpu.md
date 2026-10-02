@@ -58,10 +58,46 @@ Minimum clearance is+1.04455 micrometers; maximum residual inward speed is
 evidence, not arbitrary-motion certification or gameplay frame-time evidence.
 Independent review found no further actionable final-manifold defect in scope.
 
+## Persistent Host Resources
+
+`engine/water/motion-packet.mjs` packs the platform-neutral112-byte float prefix;
+`rhi/liquid-motion-gpu.mjs` appends count/work/reserved u32 fields to128bytes.
+World poses are rebased in f64 before f32; previous/current mutable snapshots
+must not alias. Paused steps require equivalent poses. Authored angular bounds
+round outward to f32 and reject positive underflow. An exact quarter-turn bound
+uses the shader's representable f32 pi/2 rather than silently shortening motion.
+
+The WebGPU owner creates persistent frozen/candidate/published position AND
+velocity buffers and a status buffer. upload validates both payloads before any
+queue write. step freezes both states, submits three ordered passes, and returns
+live GPU handles, not immutable snapshots or a CPU success flag. Consumers must
+enqueue reads before a subsequent overwrite. Normal stepping has no readback.
+Uniforms are unique per submission and retire after completion (including a
+rejected completion); dispose blocks new calls immediately and waits queued work.
+Scoped validation/allocation failure destroys partially created resources.
+
+Mock scheduling/lifetime tests exercise these WebGPU API contracts, not actual
+browser pipelines. Updated Vulkan fixtures now use the production packet builder
+for valid cases; deliberately invalid cases bypass host guards to verify GPU
+rejection.51 actual cases pass, including exact90degree rotation, direct paused
+translation/rotation rollback and1500
+GPU-resident particle frames. Output clearance/velocity gates remain unchanged.
+The raw owner ABI and shader also reject non-equivalent paused endpoints; the
+producer guard alone is insufficient because native callers can bypass it.
+
 ## Remaining Delivery
+
+Do not chain the two public density/motion owners and call that a transactional
+fluid step: each publishes independently and density changes require contact
+revalidation and reconstructed velocities. A combined scheduler needs frozen
+frame inputs, private iteration state, shared failure propagation and a single
+final publish of particles plus vessel/time. Consolidate common immutable-uniform
+and resource-lifetime helpers while implementing that scheduler, with existing
+queue/teardown tests preserved. This is a known integration/refactoring task,
+not permission to omit density or declare the current separate stages complete.
 
 This motion probe is NOT a complete GPU liquid simulation or a playable glass
 scene. Integrate density correction, reconstructed velocity and frame-wide
-vessel/time rollback; add a persistent production GPU owner, continuous liquid
-surface and multi-medium glass/water optics. Browser runtime, native production
+vessel/time rollback; integrate the persistent owner into actual host stepping,
+continuous liquid surface and multi-medium glass/water optics. Browser runtime, native production
 integration, mouse/arrow controls and matched performance remain required.
