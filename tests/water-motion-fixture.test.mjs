@@ -19,6 +19,12 @@ test('motion acceptance rejects penetration, inward velocity and partial rollbac
   const failed = fixtures.findIndex(f => f.expectFailure);
   rollback[failed].actual[0] += .001;
   assert.throws(() => validateMotionResults(fixtures, rollback), /partial rollback/);
+  const paused = structuredClone(results);
+  paused[fixtures.findIndex(f => f.name === 'paused')].actual[0] += .001;
+  assert.throws(() => validateMotionResults(fixtures, paused), /partial rollback/);
+  const padding = structuredClone(results);
+  padding[floor].actual[3] = 0;
+  assert.throws(() => validateMotionResults(fixtures, padding), /opaque w/);
 });
 
 test('motion fixture has complete bounded ABI and explicit failure witnesses', () => {

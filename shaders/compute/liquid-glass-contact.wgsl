@@ -894,19 +894,28 @@ fn resolveGlassContact(
   if (!glassFiniteVec3(state.position) || !glassFiniteVec3(state.velocity)) {
     return glassFail(start, velocity, state.work);
   }
+  let projected = glassProjectFinalVelocity(state.position, state.velocity, derived, dims, radius, tolerance, state.work);
+  if (projected.ok == 0u) { return glassFail(start, velocity, state.work); }
+  return projected;
+}
+
+fn glassProjectFinalVelocity(position: vec3f, velocity: vec3f,
+  derived: GlassMotionDerived, dims: GlassDims, radius: f32, tolerance: f32,
+  work: u32) -> GlassContactResult {
   // Impact normals are historical; final velocity uses the actual active
   // wall AND bottom manifold, at current surface points (not transported TOI).
   let finalPose = glassPoseAt(derived, 1.0);
-  let wall = glassQueryFeature(finalPose, dims, state.position, 1u);
-  let bottom = glassQueryFeature(finalPose, dims, state.position, 2u);
-  if (!wall.valid || !bottom.valid) { return glassFail(start, velocity, state.work); }
+  let wall = glassQueryFeature(finalPose, dims, position, 1u);
+  let bottom = glassQueryFeature(finalPose, dims, position, 2u);
+  if (!wall.valid || !bottom.valid || wall.distance - radius < -tolerance
+    || bottom.distance - radius < -tolerance) { return glassFail(position, velocity, work); }
   let wallActive = abs(wall.distance - radius) <= tolerance * 8.0;
   let bottomActive = abs(bottom.distance - radius) <= tolerance * 8.0;
   let wallVelocity = glassBoundaryVelocityAt(finalPose.position,
     derived.linearVelocity, derived.angularVelocity, wall.surfacePoint);
   let bottomVelocity = glassBoundaryVelocityAt(finalPose.position,
     derived.linearVelocity, derived.angularVelocity, bottom.surfacePoint);
-  var finalVelocity = state.velocity;
+  var finalVelocity = velocity;
   for (var projection = 0u; projection < 32u; projection++) {
     if (wallActive) {
       let inward = dot(finalVelocity - wallVelocity, wall.normal);
@@ -922,7 +931,7 @@ fn resolveGlassContact(
   if (!glassFiniteVec3(finalVelocity) || !glassFiniteVec3(wallVelocity) || !glassFiniteVec3(bottomVelocity)
     || (wallActive && dot(finalVelocity - wallVelocity, wall.normal) < -velocityTolerance)
     || (bottomActive && dot(finalVelocity - bottomVelocity, bottom.normal) < -velocityTolerance)) {
-    return glassFail(start, velocity, state.work);
+    return glassFail(position, velocity, work);
   }
-  return glassOk(state.position, finalVelocity, state.work);
+  return glassOk(position, finalVelocity, work);
 }

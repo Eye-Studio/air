@@ -14,19 +14,23 @@ export function validateMotionResults(fixtures, results) {
       || !r.actual.every(Number.isFinite)) fail('invalid particle output');
     if (!Array.isArray(r.status) || r.status.length !== 4
       || !r.status.every(n => Number.isInteger(n) && n >= 0)) fail('invalid status');
-    if (r.status[1] > f.limits[0] * f.limits[1]) fail('work budget exceeded');
-    if (f.expectFailure) {
-      if (!r.status[0]) fail('invalid step accepted');
+    const contactPasses = f.density ? f.density.iterations + 1 : 1;
+    if (!Number.isInteger(contactPasses) || contactPasses < 1 || contactPasses > 5) fail('invalid contact pass bound');
+    if (r.status[1] > f.limits[0] * f.limits[1] * contactPasses) fail('work budget exceeded');
+    if (f.expectFailure || f.parameters[3] === 0) {
+      if (f.expectFailure && !r.status[0]) fail('invalid step accepted');
+      if (!f.expectFailure && r.status[0]) fail('paused step rejected');
       const frozen = [...f.positions, ...f.velocities];
       if (r.actual.some((value, i) => Math.fround(value) !== Math.fround(frozen[i]))) fail('partial rollback');
       continue;
     }
     if (r.status[0] || r.status[2]) fail('valid step rejected');
-    if (f.parameters[3] === 0) continue;
     const motion = createVesselMotion(f.vesselFrame, f.parameters[3]);
     const radius = f.parameters[8], tolerance = f.parameters[9];
     for (let i = 0; i < f.limits[0]; i++) {
       const offset = i * 4, velocityOffset = f.positions.length + offset;
+      if (r.actual[offset + 3] !== f.positions[offset + 3]
+        || r.actual[velocityOffset + 3] !== f.velocities[offset + 3]) fail(`particle ${i} opaque w changed`);
       const position = { x: r.actual[offset], y: r.actual[offset + 1], z: r.actual[offset + 2] };
       const velocity = { x: r.actual[velocityOffset], y: r.actual[velocityOffset + 1], z: r.actual[velocityOffset + 2] };
       for (const feature of ['wall', 'bottom']) {
