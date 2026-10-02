@@ -19,8 +19,11 @@ selection; do not choose paid models or increase effort without a task reason.
 The user requests a 3-4x reduction in Codex usage. Default to Cursor for bounded
 implementation, inventories, tests and source review. Codex defines the task,
 reviews affected contracts and changed lines, integrates, and performs runtime
-acceptance. Use one Cursor job at a time and no Codex subagents by default.
-The one Codex specialist slot is reserved for a concrete unresolved issue.
+acceptance. Updated user preference2026-10-02: approximately one third of all
+worker-agent assignments use Codex, across all domains, with the remainder
+using Cursor. Balance agent assignments over useful work, not token counts or
+task counts; never create agents merely to fill a quota. Keep one Cursor and
+at most one Codex worker live initially, with disjoint scopes.
 User clarification2026-10-02: geography and water may use a dedicated subagent
 for an independent useful task alongside Cursor. Start with one extra specialist,
 disjoint write scope and concise prompt; do not duplicate the main task, fork
@@ -56,8 +59,8 @@ render/simulation work separate; inspect the remote and staged diff first.
 1. Read agent-status.md, current goal acceptance gates and list persisted Cursor jobs. Poll a live
    job; consume a completed report; never restart just because a handle timed out.
 2. Select the next unmet requirement and define its reproduction, deliverable,
-   allowed files and acceptance evidence. Run one Cursor job; use a Codex
-   specialist only for a concrete issue the worker cannot resolve.
+   allowed files and acceptance evidence. Choose Cursor or Codex according to
+   the overall one-third Codex agent balance and task suitability.
 3. Delegate independent work through project subagents if available. If this
    client exposes only task creation, create an explicitly scoped project task
    and inspect its result through task tools. Never pretend an unavailable

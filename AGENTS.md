@@ -74,8 +74,10 @@ Never claim delegation happened when no executor ran. Preserve the user's
 cost-reduction preference without promising measured savings.
 For geospatial and water tasks the user explicitly permits a dedicated subagent
 on independent scoped work alongside Cursor. Start with one extra specialist;
-read the routed skills and keep files/tasks disjoint. Other tasks retain the
-no-Codex-subagents-by-default policy.
+read the routed skills and keep files/tasks disjoint. Updated user preference:
+approximately one third of ALL worker-agent assignments use Codex, across all
+domains, not just geography/water. The remainder use Cursor. This is not a
+token/task-size ratio or a reason to spawn unnecessary agents.
 
 For continued goal work, follow `docs/agent-workflow.md`. The user has authorized
 delegation to Codex specialists and Cursor. At the start of a continuation,
@@ -85,7 +87,7 @@ inspect `node tools/air-agents.mjs list` before starting another worker.
 Delegate bounded independent tasks when useful; keep integration and shared
 GPU contracts with the coordinator. Use project agents in `.codex/agents/`.
 The user's cost priority is a 3-4x reduction in Codex usage: default to one
-Cursor executor, no parallel Codex specialists, compact reports and no paid
+Cursor executor plus at most one independent Codex worker initially, compact reports and no paid
 automatic retries. See the cost controls in the workflow before delegation.
 Use the `air_cursor` MCP tools for Cursor, or the equivalent CLI below when
 the current session has not loaded the new MCP configuration. Preserve the

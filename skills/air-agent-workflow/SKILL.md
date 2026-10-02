@@ -10,9 +10,11 @@ chat. Read `docs/agent-workflow.md` and the short `docs/agent-status.md` handoff
 Inspect current dirty files and existing live jobs before assigning work.
 
 - Main Codex handles architecture/contracts, scoped prompts, review,
-  integration and runtime acceptance. Prefer Cursor for bounded implementation,
-  inventories and independent source reviews. One Cursor job at a time; no
-  Codex subagents by default outside the geo/water exception below. No recursive
+  integration and runtime acceptance. User clarification2026-10-02: roughly
+  one third of all worker agents should be Codex, not only geo/water specialists;
+  the remaining workers use Cursor. This is an agent-assignment balance, not
+  a token, task-size or concurrent-agent quota. Never spawn work just for a ratio.
+  Keep one Cursor job and at most one Codex worker live initially. No recursive
   delegation or paid auto-retries.
 - CLI fallback: `node tools/air-agents.mjs start <request.json>`, then
   `status <id>` / `report <id>`. Exact allowed files for edit jobs, stable keys
