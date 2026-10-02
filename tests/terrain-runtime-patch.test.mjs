@@ -11,6 +11,20 @@ const world = context.window.EngineWorld;
 const T = context.window.EngineTerrainHeightGrid;
 const R = context.window.EngineTerrainRuntimePatch;
 
+test('world and local ray entry points validate direction in their input coordinate space', () => {
+  const patch = makePatch({});
+  const encoded = T.encodeMeshBinary(patch.mesh);
+  const manifest = manifestFrom(patch, encoded);
+  manifest.frame.up = Object.fromEntries(Object.entries(manifest.frame.up).map(([k, v]) => [k, v * (1 + 5e-6)]));
+  const runtime = R.load(manifest, encoded.buffer);
+  const origin = runtime.localToWorld({ x: 0, y: 50, z: 0 });
+  const dir = Object.fromEntries(Object.entries(patch.frame.up).map(([k, v]) => [k, -v]));
+  assert.doesNotThrow(() => runtime.intersectRay(origin, dir, 0, 200));
+  const short = Object.fromEntries(Object.entries(dir).map(([k, v]) => [k, v / (1 + 5e-6)]));
+  assert.throws(() => runtime.intersectRay(origin, short, 0, 200), /normalized/);
+  assert.throws(() => runtime.intersectLocalRay({ x: 0, y: 50, z: 0 }, { x: 0, y: -0.999995, z: 0 }, 0, 200), /normalized/);
+});
+
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b} (tol ${tol})`);
 const near3 = (p, q, tol = 1e-8) => {
   near(p.x, q.x, tol);

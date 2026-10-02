@@ -293,9 +293,57 @@
     return { i, j, fu: u - i, fv: v - j };
   }
 
+  function validateLattice(lattice, world, body, lat, lon, halfExtent) {
+    if (!lattice || typeof lattice !== 'object') throw new RangeError('EngineTerrainHeightGrid: lattice object required');
+    const anchorHeight = finiteNumber(lattice.anchorHeight, 'lattice.anchorHeight');
+    if (!(body.radius + anchorHeight > 0)) throw new RangeError('EngineTerrainHeightGrid: lattice anchor radius must be positive');
+    const offsetEast = finiteNumber(lattice.offsetEast, 'lattice.offsetEast');
+    const offsetSouth = finiteNumber(lattice.offsetSouth, 'lattice.offsetSouth');
+    if (Math.abs(offsetEast) + halfExtent > MAX_LOCAL_METERS
+      || Math.abs(offsetSouth) + halfExtent > MAX_LOCAL_METERS) {
+      throw new RangeError('EngineTerrainHeightGrid: lattice footprint exceeds regional meter budget');
+    }
+    const expected = world.geographicFrame({ lat, lon, height: anchorHeight }, body);
+    const referenceFrame = {};
+    const basisTolerance = 16 * Number.EPSILON;
+    for (const name of ['origin', 'east', 'north', 'up']) {
+      referenceFrame[name] = {};
+      for (const axis of ['x', 'y', 'z']) {
+        const value = finiteNumber(lattice.frame?.[name]?.[axis], `lattice.frame.${name}.${axis}`);
+        // Origins need f64-scale tolerance, never the much looser f32 tolerance.
+        const tolerance = name === 'origin'
+          ? 4 * Number.EPSILON * Math.max(1, Math.abs(expected[name][axis])) : basisTolerance;
+        if (Math.abs(value - expected[name][axis]) > tolerance) {
+          throw new RangeError('EngineTerrainHeightGrid: lattice frame must equal reference geographic anchor frame');
+        }
+        referenceFrame[name][axis] = value;
+      }
+    }
+    const vectors = ['east', 'north', 'up'];
+    for (let i = 0; i < vectors.length; i++) {
+      for (let j = i; j < vectors.length; j++) {
+        const a = referenceFrame[vectors[i]];
+        const b = referenceFrame[vectors[j]];
+        const dot = a.x * b.x + a.y * b.y + a.z * b.z;
+        if (Math.abs(dot - (i === j ? 1 : 0)) > 32 * Number.EPSILON) {
+          throw new RangeError('EngineTerrainHeightGrid: lattice frame basis must be orthonormal');
+        }
+      }
+    }
+    return { anchorHeight, offsetEast, offsetSouth, referenceFrame,
+      referenceAnchor: { lat, lon, height: anchorHeight },
+      outputOrigin: 'laterally-shifted-reference-origin' };
+  }
+
   /**
    * Build a geographic local patch.
    * @param sampleHeight (lat, lon) => metres; MUST throw on missing samples (never invent 0).
+   * Optional lattice: {frame, anchorHeight, offsetEast, offsetSouth}. lat/lon identify
+   * the shared reference anchor, NOT the laterally shifted patch center. Each
+   * footprint stays within +/-4096m of that reference in east/south; Y is relative
+   * to anchorHeight. Same lattice/grid coordinates produce identical DEM samples.
+   * Lattice geographic sampling stays body-relative, avoiding astronomical
+   * world-origin quantization in the height convergence loop.
    */
   function* geographicPatchSteps(opts) {
     const world = requireWorld(opts && opts.world);
@@ -305,9 +353,21 @@
     const halfExtent = finiteNumber(opts.halfExtent, 'halfExtent');
     const spacing = finiteNumber(opts.spacing, 'spacing');
     const cells = integerCells(halfExtent, spacing);
-    const anchorHeight = yield { lat: lat0, lon: lon0 };
+    const lattice = opts.lattice === undefined ? null
+      : validateLattice(opts.lattice, world, body, lat0, lon0, halfExtent);
+    const anchorHeight = lattice ? lattice.anchorHeight : yield { lat: lat0, lon: lon0 };
     const anchorGeo = { lat: lat0, lon: lon0, height: anchorHeight };
-    const frame = world.geographicFrame(anchorGeo, body);
+    const referenceFrame = lattice ? lattice.referenceFrame : world.geographicFrame(anchorGeo, body);
+    const samplingBody = lattice ? { ...body, center: { x: 0, y: 0, z: 0 } } : body;
+    const samplingOrigin = lattice ? world.geographicFrame(anchorGeo, samplingBody).origin : referenceFrame.origin;
+    const frame = lattice ? { ...referenceFrame, origin: {} } : referenceFrame;
+    if (lattice) {
+      for (const axis of ['x', 'y', 'z']) {
+        frame.origin[axis] = referenceFrame.origin[axis] + lattice.offsetEast * referenceFrame.east[axis]
+          - lattice.offsetSouth * referenceFrame.north[axis];
+        finiteNumber(frame.origin[axis], `lattice output origin.${axis}`);
+      }
+    }
     const count = cells + 1;
     const heights = new Float64Array(count * count);
     const positions = new Float64Array(count * count * 3);
@@ -321,12 +381,13 @@
 
     for (let j = 0; j < count; j++) {
       const south = -halfExtent + j * spacing;
-      const north = -south;
+      const north = lattice ? -(south + lattice.offsetSouth) : -south;
       for (let i = 0; i < count; i++) {
         const east = -halfExtent + i * spacing;
+        const globalEast = lattice ? east + lattice.offsetEast : east;
         // Intersect a fixed tangent-grid vertical with the sampled radial surface.
         // Radial reprojection would move x/z and break regular-grid collision queries.
-        const horizontal2 = east * east + north * north;
+        const horizontal2 = globalEast * globalEast + north * north;
         let y = 0;
         let geoApprox;
         let demH;
@@ -334,10 +395,12 @@
         for (let iteration = 0; iteration < 16; iteration++) {
           const point = {};
           for (const axis of ['x', 'y', 'z']) {
-            point[axis] = frame.origin[axis] + east * frame.east[axis]
-              + north * frame.north[axis] + y * frame.up[axis];
+            // Always sample from the BASE anchor, not the shifted output origin:
+            // regrouping f64 additions per patch can change DEM samples at seams.
+            point[axis] = samplingOrigin[axis] + globalEast * referenceFrame.east[axis]
+              + north * referenceFrame.north[axis] + y * referenceFrame.up[axis];
           }
-          geoApprox = world.worldToGeodetic(point, body);
+          geoApprox = world.worldToGeodetic(point, samplingBody);
           validateMercatorLat(geoApprox.lat);
           demH = yield { lat: geoApprox.lat, lon: geoApprox.lon };
           const r = body.radius + demH;
@@ -490,6 +553,7 @@
         anchorHeight,
         verticalDatum: VERTICAL_DATUM,
         body,
+        ...(lattice ? { lattice } : {}),
       },
       frame: {
         origin: frame.origin,

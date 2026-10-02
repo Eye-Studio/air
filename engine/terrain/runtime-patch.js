@@ -724,17 +724,29 @@
     }
 
     function intersectRay(origin, direction, tMin, tMax) {
-      const o = vec3(origin, 'ray.origin');
+      return traceLocalRay(worldToLocalPoint(vec3(origin, 'ray.origin'), frame),
+        worldDirToLocal(validateRayDirection(direction), frame), tMin, tMax);
+    }
+
+    function intersectLocalRay(origin, direction, tMin, tMax) {
+      return traceLocalRay(vec3(origin, 'ray.origin'), validateRayDirection(direction), tMin, tMax);
+    }
+
+    function validateRayDirection(direction) {
       const d = vec3(direction, 'ray.direction');
       const dlen = hypot3(d);
       if (!Number.isFinite(dlen) || Math.abs(dlen - 1) > DIR_UNIT_ABS) {
         throw new RangeError('EngineTerrainRuntimePatch: ray direction must be normalized');
       }
+      return d;
+    }
+
+    function traceLocalRay(o, d, tMin, tMax) {
       const t0 = finiteNumber(tMin, 'tMin');
       const t1 = finiteNumber(tMax, 'tMax');
       if (!(t1 >= t0)) throw new RangeError('EngineTerrainRuntimePatch: tMax must be >= tMin');
-      const localO = worldToLocalPoint(o, frame);
-      const localD = worldDirToLocal(d, frame);
+      const localO = o;
+      const localD = d;
       const best = traverseGridRay(
         mesh.positions, mesh.indices, grid, bounds,
         localO.x, localO.y, localO.z, localD.x, localD.y, localD.z, t0, t1
@@ -792,6 +804,7 @@
       queryLocal,
       queryWorld,
       intersectRay,
+      intersectLocalRay,
     };
   }
 
