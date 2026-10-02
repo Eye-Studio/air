@@ -125,7 +125,34 @@ The first liquid-step candidate was rejected after concrete contact-path
 reproductions; see docs/water-liquid-step-review.md. Its repaired successor is
 described below; the worker's original nine tests were not acceptance evidence.
 
-## Translational Liquid Substep Prototype
+## Current Rotating Liquid Prototype
+
+The following current implementation supersedes the historical translational
+limitations below. contact-response.mjs dispatches to translating-contact-response
+for invariant cylinder geometry and rotating-contact-response for actual tilt.
+Each remaining-time advance is CCD-certified; budget stalls and unresolved
+clearance fail instead of skipping time. Final clearance is checked explicitly.
+Pure axial spin uses cylinder symmetry, not costly changing-geometry sweeps.
+
+liquid-step reconstructs velocity against all currently active wall/bottom
+features at their actual final surface points. Historical transported normals
+are not active constraints and previously injected false tangential velocity.
+liquid-advance splits frozen pose intervals chronologically, charges failed
+attempts against shared work budgets, and rolls back the entire frame on failure.
+The caller must also commit external vessel state only after success.
+
+Regressions include50particles over30frames at120Hz through0.25rad tilt,
+final posed containment/contact velocity and axial-spin no-tangential-force
+with collision work at most3 in the fixture. Full suite663PASS/zero skips58.454s
+preceded removal of unused historical-contact bookkeeping; post-cleanup focused
+suite39PASS/zero skips2.893s. Final full rerun663PASS/zero skips60.064s in
+`.air-agents/full-suite-rotating-liquid-20261002-v5.log`.
+Independent adaptive/control-flow review passed
+bounded probes, not complete fluid dynamics. Strong curved motion can still
+exhaust budgets. GPU, reconstructed liquid surface, viscosity/cohesion, two-way
+Jolt coupling, glass optics and an interactive glass scene remain unfinished.
+
+## Historical Translational Milestone
 
 `liquid-step.mjs` predicts under gravity, resolves moving glass contact, alternates
 Jacobi density projection with current-pose collision, then measures density

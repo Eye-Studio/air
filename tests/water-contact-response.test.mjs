@@ -57,6 +57,16 @@ test('floor sliding continues to the inner wall within default work budget', () 
   assert.ok(out.work < 256);
 });
 
+test('axial spin has the same collision geometry as a stationary round vessel', () => {
+  const vessel = createGlassVessel();
+  advanceVesselPose(vessel, { angularVelocity: { x: 0, y: 10, z: 0 } }, .1);
+  const out = resolveVesselContact(vessel, { ...params, dt: .1,
+    start: { x: .038, y: .06, z: 0 }, velocity: { x: .1, y: 0, z: 0 } });
+  assert.equal(out.ok, true, out.reason);
+  assert.ok(out.work <= 3);
+  near(out.velocity.x, 0); near(out.velocity.z, 0);
+});
+
 test('rebased contact covariance, explicit rotation limit and bounded failure', () => {
   const origin = { x: 1e12, y: -1e12, z: 1e12 };
   const local = resolveVesselContact(createGlassVessel(), params);
@@ -64,7 +74,9 @@ test('rebased contact covariance, explicit rotation limit and bounded failure', 
   assert.deepEqual(far, local);
   const rotating = createGlassVessel();
   advanceVesselPose(rotating, { angularVelocity: { x: 0, y: 0, z: 1 } }, params.dt);
-  assert.equal(resolveVesselContact(rotating, params).reason, 'rotating-contact-response-not-implemented');
+  const tilted = resolveVesselContact(rotating, params);
+  assert.equal(tilted.ok, true, tilted.reason);
+  assert.ok(vesselSignedDistance(rotating, tilted.position) >= params.radius - 1e-7);
   const budget = resolveVesselContact(createGlassVessel(), { ...params, maxWork: 1 });
   assert.equal(budget.ok, false); assert.equal(budget.work, 1);
   assert.equal(budget.position, undefined);

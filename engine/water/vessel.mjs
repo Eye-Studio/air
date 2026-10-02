@@ -101,7 +101,8 @@ export function vesselBoundaryVelocity(vessel, worldPoint) {
   return { x: v.x + w.y*r.z - w.z*r.y,
     y: v.y + w.z*r.x - w.x*r.z, z: v.z + w.x*r.y - w.y*r.x };
 }
-export function queryVesselBoundary(vessel, worldPoint) {
+export function queryVesselBoundary(vessel, worldPoint, feature = 'nearest') {
+  if (!['nearest', 'wall', 'bottom'].includes(feature)) throw new RangeError('unknown glass feature');
   const p = toVesselLocal(vessel, worldPoint);
   const r = Math.hypot(p.x, p.z);
   const wall = rectangleDistance(r, p.y, vessel.innerRadius, vessel.outerRadius,
@@ -112,7 +113,7 @@ export function queryVesselBoundary(vessel, worldPoint) {
     + Math.min(Math.max(bottomDr, bottomDy), 0);
   // Select one nearest real feature at ties; differentiating min(wall,bottom)
   // would blend normals and invent a contact point in the fluid-filled corner.
-  const wallSelected = wall <= bottom;
+  const wallSelected = feature === 'wall' || (feature === 'nearest' && wall <= bottom);
   const radialOffset = r - (vessel.innerRadius + vessel.outerRadius) * 0.5;
   const verticalOffset = p.y - (wallSelected
     ? (vessel.bottomThickness + vessel.height) * 0.5 : vessel.bottomThickness * 0.5);
@@ -133,7 +134,7 @@ export function queryVesselBoundary(vessel, worldPoint) {
   }
   const normal = rotate(vessel.pose.orientation,
     { x: nr * (r > 0 ? p.x / r : 1), y: ny, z: nr * (r > 0 ? p.z / r : 0) });
-  const distance = Math.min(wall, bottom);
+  const distance = wallSelected ? wall : bottom;
   const surfacePoint = { x: worldPoint.x-normal.x*distance,
     y: worldPoint.y-normal.y*distance, z: worldPoint.z-normal.z*distance };
   return { distance, normal, surfacePoint,

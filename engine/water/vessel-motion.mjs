@@ -1,5 +1,19 @@
 const keys = ['x', 'y', 'z'];
 const zero = Object.freeze({ x: 0, y: 0, z: 0 });
+
+export function vesselMotionChangesGeometry(vessel, motion, tolerance) {
+  if (!Number.isFinite(tolerance) || tolerance <= 0) throw new RangeError('motion tolerance must be positive');
+  if (motion.angle === 0) return false;
+  const q = motion.poseAt(0).orientation;
+  const axis = { x: 2 * (q.x * q.y - q.z * q.w),
+    y: 1 - 2 * (q.x * q.x + q.z * q.z), z: 2 * (q.y * q.z + q.x * q.w) };
+  const w = motion.angularVelocity, speed = Math.hypot(w.x, w.y, w.z);
+  const offAxis = Math.hypot(w.y * axis.z - w.z * axis.y,
+    w.z * axis.x - w.x * axis.z, w.x * axis.y - w.y * axis.x) / speed;
+  const errorBound = Math.max(vessel.height, vessel.outerRadius) * motion.angle * offAxis;
+  return !(offAxis <= Number.EPSILON * 16 && Number.isFinite(errorBound)
+    && errorBound <= tolerance * .001);
+}
 function vector(v, label) {
   if (!v || !keys.every(k => Number.isFinite(v[k]))) throw new TypeError(`${label} must be finite`);
   return v;

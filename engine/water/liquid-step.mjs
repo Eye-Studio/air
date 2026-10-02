@@ -21,7 +21,8 @@
 
 import { projectDensity, PBF_BUDGET_DEFAULTS } from './pbf-reference.mjs';
 import { resolveVesselContact } from './contact-response.mjs';
-import { toVesselLocal, vesselSignedDistance } from './vessel.mjs';
+import { toVesselLocal, vesselSignedDistance, queryVesselBoundary } from './vessel.mjs';
+import { createVesselMotion } from './vessel-motion.mjs';
 
 export const LIQUID_STEP_BUDGET_DEFAULTS = Object.freeze({
   maxParticles: PBF_BUDGET_DEFAULTS.maxParticles,
@@ -137,6 +138,8 @@ function staticCurrentVessel(vessel) {
     ...vessel,
     previousPose: pose,
     pose,
+    linearVelocity: ZERO,
+    angularVelocity: ZERO,
   };
 }
 
@@ -258,6 +261,7 @@ export function stepLiquid({
   const inputVelocities = Float64Array.from(velocities);
   const vesselSnap = freezeVesselSnapshot(vessel);
   const staticVessel = staticCurrentVessel(vesselSnap);
+  const motion = createVesselMotion(vesselSnap, dt, originVec);
 
   const fail = (reason, retrySubstep, details = {}) => originalState(inputPositions, inputVelocities, {
     reason,
@@ -301,7 +305,6 @@ export function stepLiquid({
   // Working predicted / constrained state (never alias inputs).
   const predicted = new Float64Array(inputPositions);
   const workVel = new Float64Array(inputVelocities);
-  const contacts = Array.from({ length: count }, () => []);
   let collisionWork = 0;
   let neighborVisits = 0;
   const warnings = [];
@@ -334,16 +337,9 @@ export function stepLiquid({
     });
     const budgetFail = spendCollision(response.work);
     if (!response.ok) return { budgetFail: budgetFail ?? fail(response.reason,
-      response.reason !== 'overlap' && response.reason !== 'rotating-contact-response-not-implemented', { collisionWork, neighborVisits,
+      response.reason !== 'overlap', { collisionWork, neighborVisits,
         contactStart: { ...start }, contactEnd: { ...end } }) };
-    const contact = response.contacts.at(-1);
-    const hit = { status: contact ? 'hit' : 'clear', position: response.position,
-      contacts: response.contacts.map(c => ({ normal: c.normal,
-        boundaryVelocity: {
-          x: (vesselSnap.pose.position.x - vesselSnap.previousPose.position.x) / dt,
-          y: (vesselSnap.pose.position.y - vesselSnap.previousPose.position.y) / dt,
-          z: (vesselSnap.pose.position.z - vesselSnap.previousPose.position.z) / dt,
-        } })) };
+    const hit = { status: response.contacts.length ? 'hit' : 'clear', position: response.position };
     return { hit, budgetFail };
   };
 
@@ -381,7 +377,6 @@ export function stepLiquid({
     }
     if (hit.status === 'hit') {
       writeParticle(predicted, i, hit.position);
-      contacts[i].push(...hit.contacts);
     } else if (hit.status !== 'clear') {
       return fail(`unexpected collision status ${hit.status}`, true, {
         collisionWork,
@@ -458,7 +453,6 @@ export function stepLiquid({
       }
       if (hit.status === 'hit') {
         writeParticle(predicted, i, hit.position);
-        contacts[i].push(...hit.contacts);
       } else if (hit.status === 'clear') {
         writeParticle(predicted, i, hit.position);
       } else {
@@ -539,21 +533,33 @@ export function stepLiquid({
   const invDt = 1 / dt;
   let contactCount = 0;
   let spilledCount = 0;
+  const finalVessel = vesselInLocalFrame(vesselSnap, originVec);
   for (let i = 0; i < count; i++) {
     const o = i * 3;
     let vx = (predicted[o] - inputPositions[o]) * invDt;
     let vy = (predicted[o + 1] - inputPositions[o + 1]) * invDt;
     let vz = (predicted[o + 2] - inputPositions[o + 2]) * invDt;
-    if (contacts[i].length) {
+    // A sliding particle's final contact point differs from the material point
+    // first touched. Rotating-wall normal velocity must use the current point.
+    // Detached historical material points must not impose stale constraints.
+    const contacts = [];
+    for (const feature of ['wall', 'bottom']) {
+      const boundary = queryVesselBoundary(finalVessel, readParticle(predicted, i), feature);
+      if (Math.abs(boundary.distance - radius) <= collisionTolerance * 8) {
+        contacts.push({ normal: boundary.normal,
+          boundaryVelocity: motion.boundaryVelocity(boundary.surfacePoint, 1) });
+      }
+    }
+    if (contacts.length) {
       contactCount++;
       // Density corrections reconstruct a new velocity. Preserve every active
       // contact half-space, not just the last wall after touching the bottom.
       for (let iteration = 0; iteration < 32; iteration++) {
-        for (const { normal: n, boundaryVelocity: bv } of contacts[i]) {
+        for (const { normal: n, boundaryVelocity: bv } of contacts) {
           const rel = (vx - bv.x) * n.x + (vy - bv.y) * n.y + (vz - bv.z) * n.z;
           if (rel < 0) { vx -= rel * n.x; vy -= rel * n.y; vz -= rel * n.z; }
         }
-        const admissible = contacts[i].every(({ normal: n, boundaryVelocity: bv }) =>
+        const admissible = contacts.every(({ normal: n, boundaryVelocity: bv }) =>
           (vx - bv.x) * n.x + (vy - bv.y) * n.y + (vz - bv.z) * n.z >= -1e-10);
         if (admissible) break;
         if (iteration === 31) return fail('contact velocity constraints unresolved', true,

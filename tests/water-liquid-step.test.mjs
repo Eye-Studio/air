@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGlassVessel, advanceVesselPose, vesselSignedDistance } from '../engine/water/vessel.mjs';
+import { createGlassVessel, advanceVesselPose, vesselSignedDistance, queryVesselBoundary } from '../engine/water/vessel.mjs';
 import { stepLiquid } from '../engine/water/liquid-step.mjs';
 import { seedVesselLiquid } from '../engine/water/particle-seed.mjs';
+import { advanceLiquid } from '../engine/water/liquid-advance.mjs';
 
 const dt = 1 / 60;
 const radius = 0.001;
@@ -298,6 +299,57 @@ test('actual 276-particle rest fill advances 60 steps without loss or glass pene
   }
   assert.equal(seed.particleCount, 276);
   assert.ok(velocities.every(Number.isFinite));
+});
+
+test('50-particle liquid follows a quarter-radian tilt with correct final contact velocity', () => {
+  const vessel = createGlassVessel();
+  const seed = seedVesselLiquid({ vessel, spacing: .012, fillDepth: .032 });
+  let { positions, velocities } = seed;
+  for (let frame = 0; frame < 30; frame++) {
+    advanceVesselPose(vessel, { angularVelocity: { x: 0, y: 0, z: 1 } }, 1 / 120);
+    const out = advanceLiquid(baseArgs({ positions, velocities, vessel, dt: 1 / 120,
+      radius: seed.radius, particleMass: seed.particleMass,
+      smoothingRadius: .024, densityIterations: 4 }));
+    assert.equal(out.ok, true, `frame ${frame}: ${out.reason}`);
+    assert.equal(out.particleCount, 50);
+    ({ positions, velocities } = out);
+    for (let i = 0; i < positions.length; i += 3) {
+      const b = queryVesselBoundary(vessel, { x: positions[i], y: positions[i + 1], z: positions[i + 2] });
+      assert.ok(b.distance >= seed.radius - 1e-7);
+      if (b.distance - seed.radius < 8e-7) {
+        const inward = (velocities[i] - b.velocity.x) * b.normal.x
+          + (velocities[i + 1] - b.velocity.y) * b.normal.y
+          + (velocities[i + 2] - b.velocity.z) * b.normal.z;
+        assert.ok(inward >= -1e-9, `frame ${frame} particle ${i / 3}: ${inward}`);
+      }
+    }
+  }
+  assert.ok(Math.abs(vessel.pose.orientation.z - Math.sin(.125)) < 1e-12);
+});
+
+test('frictionless axial spin neither injects tangent velocity nor burns rotating CCD work', () => {
+  for (const speed of [0, 1, 10]) {
+    const vessel = createGlassVessel();
+    advanceVesselPose(vessel, { angularVelocity: { x: 0, y: speed, z: 0 } }, .1);
+    const out = stepLiquid(baseArgs({ vessel, positions: pack(.038, .06, 0),
+      velocities: pack(.1, 0, 0), dt: .1, gravity: { x: 0, y: 0, z: 0 },
+      densityIterations: 0, smoothingRadius: .01 }));
+    assert.equal(out.ok, true, out.reason);
+    for (const v of out.velocities) assert.ok(Math.abs(v) < 1e-10);
+    assert.ok(out.collisionWork <= 3, `speed ${speed}: ${out.collisionWork}`);
+  }
+});
+
+test('adaptive failure rolls back the whole frame and charges unsuccessful work', () => {
+  const positions = pack(0, .06, 0), velocities = pack(40, 0, 0);
+  const args = baseArgs({ positions, velocities, dt: .1,
+    gravity: { x: 0, y: 0, z: 0 }, maxCollisionWork: 1, densityIterations: 0 });
+  const out = advanceLiquid(args);
+  assert.equal(out.ok, false);
+  assert.deepEqual(out.positions, positions); assert.deepEqual(out.velocities, velocities);
+  assert.equal(out.collisionWork, 1);
+  assert.equal(out.attempts, 1);
+  assert.throws(() => advanceLiquid({ ...args, maxCollisionWork: NaN }), /budget/);
 });
 
 test('neighbor-budget exhaustion fails atomically with diagnosticsComplete honor path', () => {
