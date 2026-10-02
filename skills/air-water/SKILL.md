@@ -5,6 +5,15 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For small-volume surface reconstruction read docs/water-liquid-surface.md.
+Use the shared liquid-surface.wgsl and rhi/liquid-surface-gpu.mjs directly from
+committed GPU particles, not particle-ball rendering or full readback. Authenticate
+specs, reject adjacent f32 node collapse and kernel/aggregate overflow; preserve
+full frozen field extent on failure even if node controls are malformed. Handles
+are live, completion is not shader acceptance, and failed fence queries retain
+submitted resources. The fourteen Vulkan numerical witnesses do not deliver a
+glass scene, spill domains or validated optical/performance quality.
+
 For combined GPU PBF/contact, read docs/water-fluid-gpu.md and use the persistent
 owner rhi/liquid-fluid-gpu.mjs, not chained independently publishing owners.
 One substep commits or rolls back particles, vessel pose and compensated clock

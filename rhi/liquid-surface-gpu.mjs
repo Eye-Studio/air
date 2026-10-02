@@ -1,0 +1,111 @@
+import { packLiquidSurfaceParameters } from '../engine/water/surface-field.mjs';
+
+const ENTRIES = ['surfaceClearCells', 'surfaceBuildCells', 'surfaceReconstruct', 'surfacePublish'];
+const USAGE = { COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 };
+
+/** Reconstruct directly from a live committed particle buffer on the same GPU queue. */
+export async function createLiquidSurfaceGpu(device, source, spec, options = {}) {
+  packLiquidSurfaceParameters(spec, 0);
+  if (typeof source !== 'string' || !source.trim()) throw new TypeError('surface WGSL required');
+  const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
+  const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
+  const owned = [], pending = new Set(), uniforms = new Set();
+  let dead = false, revision = 0, disposal = null, lossRetirement = null;
+  const buffer = (label, size, flags) => {
+    const result = device.createBuffer({ label, size, usage: flags }); owned.push(result); return result;
+  };
+  const destroy = () => { for (const resource of owned) resource.destroy(); for (const resource of uniforms) resource.destroy(); uniforms.clear(); };
+  const fence = () => Promise.resolve().then(() => device.queue.onSubmittedWorkDone());
+  const retainUntilFence = uniform => {
+    uniforms.add(uniform);
+    const retirement = fence().then(() => { uniform.destroy(); uniforms.delete(uniform); }, () => {
+      // A failed query is not evidence that submitted GPU references have retired.
+    });
+    pending.add(retirement); retirement.then(() => pending.delete(retirement));
+    return retirement;
+  };
+  device.pushErrorScope('validation');
+  let scopeOpen = true;
+  try {
+    const layout = device.createBindGroupLayout({ entries: Array.from({ length: 8 }, (_, binding) => ({
+      binding, visibility: compute, buffer: { type: binding === 0 ? 'uniform' : binding === 1 || binding === 7 ? 'read-only-storage' : 'storage' },
+    })) });
+    const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
+    const module = device.createShaderModule({ code: source, label: 'shared liquid surface' });
+    const pipelines = [];
+    for (const entryPoint of ENTRIES) pipelines.push(await device.createComputePipelineAsync({
+      layout: pipelineLayout, compute: { module, entryPoint }, label: entryPoint,
+    }));
+    const bytes = (8 + spec.nodeCount) * 16, storage = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
+    const heads = buffer('surface hash', spec.bucketCount * 4, storage);
+    const links = buffer('surface links', 8192 * 4, storage);
+    const candidate = buffer('surface candidate', spec.nodeCount * 16, storage);
+    const status = buffer('surface status', 16, storage);
+    const published = buffer('surface published', bytes, storage);
+    const frozen = buffer('surface frozen', bytes, storage);
+    const error = await device.popErrorScope(); scopeOpen = false;
+    if (error) throw new Error(`liquid surface pipeline: ${error.message}`);
+    return Object.freeze({
+      get field() { if (dead) throw new Error('surface disposed'); return published; },
+      get status() { if (dead) throw new Error('surface disposed'); return status; },
+      get revision() { return revision; },
+      reconstruct(positions, count) {
+        if (dead) throw new Error('surface disposed');
+        const words = packLiquidSurfaceParameters(spec, count);
+        if (!positions || positions.size < Math.max(16, count * 16) || !(positions.usage & usage.STORAGE)) throw new RangeError('surface needs a full GPU particle storage buffer');
+        if (owned.includes(positions)) throw new RangeError('surface input aliases owned writable resources');
+        const uniform = device.createBuffer({ size: 80, usage: usage.UNIFORM, mappedAtCreation: true, label: 'surface immutable parameters' });
+        let submitted = false;
+        let submissionScope = false;
+        try {
+          device.pushErrorScope('validation'); submissionScope = true;
+          new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
+          const buffers = [uniform, positions, heads, links, candidate, status, published, frozen];
+          const group = device.createBindGroup({ layout, entries: buffers.map((b, binding) => ({ binding, resource: { buffer: b } })) });
+          const encoder = device.createCommandEncoder({ label: 'liquid surface reconstruction' });
+          encoder.copyBufferToBuffer(published, 0, frozen, 0, bytes);
+          const lanes = [Math.max(4, spec.bucketCount), Math.max(1, count), spec.nodeCount, Math.max(8, spec.nodeCount)];
+          for (let i = 0; i < pipelines.length; i++) {
+            const pass = encoder.beginComputePass({ label: ENTRIES[i] });
+            pass.setPipeline(pipelines[i]); pass.setBindGroup(0, group); pass.dispatchWorkgroups(Math.ceil(lanes[i] / 64)); pass.end();
+          }
+          device.queue.submit([encoder.finish()]); submitted = true; revision++;
+          retainUntilFence(uniform);
+          const validation = device.popErrorScope().then(error => { if (error) throw new Error(`surface submission: ${error.message}`); });
+          submissionScope = false;
+          const completion = Promise.all([fence(), validation]).then(() => undefined);
+          // Observe validation internally too; callers still receive its rejection.
+          completion.catch(() => {});
+          // Completion is queue completion, NOT a successful shader status or a snapshot.
+          return Object.freeze({ field: published, status, revision, completion });
+        } catch (error) {
+          if (submitted) {
+            if (!uniforms.has(uniform)) retainUntilFence(uniform);
+          } else uniform.destroy();
+          if (submissionScope) device.popErrorScope().catch(() => {});
+          throw error;
+        }
+      },
+      dispose() {
+        if (!disposal) {
+          dead = true;
+          // Includes downstream render reads queued before dispose, not just reconstruction.
+          const attempt = fence().then(async () => { await Promise.all(pending); destroy(); }, error => {
+            // Keep resources, but a healthy device may permit a later fence retry.
+            if (disposal === attempt) disposal = null;
+            if (device.lost && !lossRetirement) lossRetirement = device.lost.then(async () => {
+              await Promise.all(pending); destroy();
+            });
+            throw error;
+          });
+          disposal = attempt;
+        }
+        return disposal;
+      },
+    });
+  } catch (error) {
+    destroy();
+    if (scopeOpen) await device.popErrorScope();
+    throw error;
+  }
+}
