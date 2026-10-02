@@ -44,7 +44,7 @@ async fn run() {
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("common liquid surface"), source: wgpu::ShaderSource::Wgsl(std::fs::read_to_string(&args[1]).unwrap().into()),
     });
-    let pipelines = ["surfaceClearCells", "surfaceBuildCells", "surfaceReconstruct", "surfacePublish"].map(|entry| {
+    let pipelines = ["surfaceClearCells", "surfaceFitDomain", "surfaceBuildCells", "surfaceReconstruct", "surfacePublish"].map(|entry| {
         device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
             label: Some(entry), layout: Some(&pipeline_layout), module: &module, entry_point: Some(entry),
             compilation_options: Default::default(), cache: None,
@@ -72,7 +72,8 @@ async fn run() {
         let positions = init("committed liquid particles", bytemuck::cast_slice(&particles), storage);
         let heads = scratch("surface heads", case.bucket_count as u64 * 4);
         let next = scratch("surface links", (case.positions.len() as u64).max(4));
-        let candidate = scratch("surface candidate nodes", case.node_count as u64 * 16);
+        let fitted = case.uniform_words[18] == 1.0f32.to_bits();
+        let candidate = scratch("surface candidate nodes", (case.node_count as u64 + u64::from(fitted)) * 16);
         let status = scratch("surface aggregate status", 16);
         let public = init("surface public", bytemuck::cast_slice(&case.initial_published), storage);
         let frozen = init("surface frozen", bytemuck::cast_slice(&case.frozen), storage);
@@ -90,7 +91,7 @@ async fn run() {
             label: Some("surface diagnostic readback"), size: bytes + 16, mapped_at_creation: false,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
         });
-        let counts = [case.bucket_count.max(4), case.uniform_words[0], case.node_count, case.node_count.max(8)];
+        let counts = [case.bucket_count.max(4), 1, case.uniform_words[0], case.node_count, case.node_count.max(8)];
         let mut encoder = device.create_command_encoder(&Default::default());
         for (i, pipeline) in pipelines.iter().enumerate() {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("surface phase"), timestamp_writes: None });

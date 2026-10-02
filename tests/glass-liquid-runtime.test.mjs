@@ -52,6 +52,8 @@ test('glass runtime queues root simulation before coherent surface using the sam
   assert.equal(surfacePass.group.entries[8].resource.buffer.size, 48);
   const params = surfacePass.group.entries[0].resource.buffer;
   assert.equal(new Float32Array(params.data)[17], 1);
+  assert.equal(new Float32Array(params.data)[18], 1);
+  assert.ok(mock.submits[2][0].some(pass => pass.pipeline?.entryPoint === 'surfaceFitDomain'));
   assert.equal(runtime.renderData.field, frame.render.field);
   assert.equal(runtime.renderData.poseHeaderVec4, 4);
   assert.equal(mock.writes.length, 3); // Initial seed only, no normal particle readback/upload.

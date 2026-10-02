@@ -45,9 +45,10 @@ export function createLiquidSurfaceSpec({ min, step, dimensions, support, partic
   return spec;
 }
 
-export function packLiquidSurfaceParameters(spec, count, { withVessel = false } = {}) {
+export function packLiquidSurfaceParameters(spec, count, { withVessel = false, fitDomain = false } = {}) {
   requireSpec(spec);
   if (typeof withVessel !== 'boolean') throw new TypeError('surface vessel mode requires boolean');
+  if (typeof fitDomain !== 'boolean') throw new TypeError('surface domain mode requires boolean');
   if (!Number.isInteger(count) || count < 0 || count > 8192) throw new RangeError('invalid surface particle count');
   if (!Number.isFinite(f32(Math.max(spec.amplitude, spec.gpuAmplitude) * count))
     || !Number.isFinite(f32(spec.gradientBound * count))) throw new RangeError('surface aggregate exceeds f32 range');
@@ -58,6 +59,7 @@ export function packLiquidSurfaceParameters(spec, count, { withVessel = false } 
   words.set([...spec.dimensions, 0], 12);
   floats[16] = spec.isoLevel;
   floats[17] = Number(withVessel);
+  floats[18] = Number(fitDomain);
   return words;
 }
 

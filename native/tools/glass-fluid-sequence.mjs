@@ -9,14 +9,16 @@ const scene = createGlassLiquidScene();
 if (mode === 'create') {
   const frames = Number(resultsPath ?? 240);
   if (!Number.isInteger(frames) || frames < 1 || frames > 480) throw new Error('frames must be1..480');
-  const tilt = process.argv.includes('--tilt'), cases = [];
+  const tilt = process.argv.includes('--tilt'), lift = process.argv.includes('--lift'), cases = [];
+  if (tilt && lift) throw new Error('Choose one motion profile');
+  const linearVelocity = { x: 0, y: lift ? .15 : 0, z: 0 };
   for (let frame = 0; frame < frames; frame++) {
     const angular = { x: 0, y: 0, z: tilt && frame >= 120 && frame < 180 ? .4 : 0 };
-    advanceVesselPose(scene.vessel, { linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: angular }, scene.fixedStep);
+    advanceVesselPose(scene.vessel, { linearVelocity, angularVelocity: angular }, scene.fixedStep);
     const parameters = Array.from(packLiquidMotionParameters({ vessel: scene.vessel, dt: scene.fixedStep,
       gravity: { x: 0, y: -9.81, z: 0 }, radius: scene.radius, tolerance: scene.tolerance,
       authoredAngularPath: Math.abs(angular.z) * scene.fixedStep }));
-    const name = `${tilt ? 'tilt' : 'static'}-glass-${frame}`;
+    const name = `${tilt ? 'tilt' : lift ? 'lift' : 'static'}-glass-${frame}`;
     cases.push({ name, observeOnly: true, parameters, limits: [scene.count, scene.density.maxWork, 0, 0],
       positions: Array.from(scene.positions), velocities: Array.from(scene.velocities), vesselState: Array.from(scene.initialVessel),
       density: { ...scene.density, bucketCount: 4096 }, expected: [], ...(frame ? { previousName: cases.at(-1).name } : {}) });
@@ -49,4 +51,4 @@ if (mode === 'create') {
   const summary = { ...continuity, frames: fixtures.length, particles: scene.count, rejected: 0, minClearance, maxSpeed, movement,
     clock: results.at(-1).vesselActual[8]+results.at(-1).vesselActual[9], fluidQualityAccepted: false };
   console.log(JSON.stringify(summary));
-} else throw new Error('Usage: glass-fluid-sequence create <fixture> [frames] [--tilt] | validate <fixture> <results>');
+} else throw new Error('Usage: glass-fluid-sequence create <fixture> [frames] [--tilt|--lift] | validate <fixture> <results>');

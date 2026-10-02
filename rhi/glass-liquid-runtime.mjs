@@ -5,7 +5,8 @@ import { packLiquidSurfaceParameters } from '../engine/water/surface-field.mjs';
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
   if (!sources?.root || !sources?.surface) throw new TypeError('glass runtime requires root and surface WGSL');
-  packLiquidSurfaceParameters(scene.surface, scene.count, { withVessel: true });
+  const fitDomain = options.fitSurfaceDomain ?? true;
+  packLiquidSurfaceParameters(scene.surface, scene.count, { withVessel: true, fitDomain });
   if (scene.coordinateSpace !== 'solver-local' || !scene.dimensions || scene.dimensions.length !== 4) throw new TypeError('glass runtime needs authored local scene data');
   if (!scene.origin || !['x', 'y', 'z'].every(k => Number.isFinite(scene.origin[k]))) throw new TypeError('glass runtime needs finite world origin');
   const origin = Object.freeze({ ...scene.origin }), dimensions = Object.freeze(Array.from(scene.dimensions, Math.fround));
@@ -15,7 +16,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   const fluid = await createLiquidFluidGpu(device, sources, { ...options, capacity: Math.max(1, scene.count), bucketCount: options.bucketCount ?? 4096 });
   let surface;
   try {
-    surface = await createLiquidSurfaceGpu(device, sources.surface, scene.surface, options);
+    surface = await createLiquidSurfaceGpu(device, sources.surface, scene.surface, { ...options, fitDomain });
     fluid.upload(scene.positions, scene.velocities, scene.initialVessel, scene.count);
     const initial = surface.reconstruct(fluid.positions, fluid.count, fluid.vessel);
     let dead = false, disposal = null;

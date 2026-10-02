@@ -26,7 +26,7 @@ struct SurfaceParams {
   gridMinSupport: vec4f,   // min xyz, h
   stepVolume: vec4f,       // step xyz, particleVolume
   dimensions: vec4u,       // nx, ny, nz, 0
-  options: vec4f,          // isoLevel, poseEnable (exact 0/1), 0, 0
+  options: vec4f,          // isoLevel, poseEnable (0/1), fitDomain (0/1), 0
 }
 
 @group(0) @binding(0) var<uniform> surfaceParams: SurfaceParams;
@@ -70,7 +70,12 @@ fn surface_h() -> f32 { return surfaceParams.gridMinSupport.w; }
 fn surface_particle_volume() -> f32 { return surfaceParams.stepVolume.w; }
 fn surface_iso() -> f32 { return surfaceParams.options.x; }
 fn surface_pose_enable() -> f32 { return surfaceParams.options.y; }
-fn surface_grid_min() -> vec3f { return surfaceParams.gridMinSupport.xyz; }
+fn surface_fit_domain() -> bool { return surfaceParams.options.z == 1.0; }
+fn surface_candidate_offset() -> u32 { return select(0u, 1u, surface_fit_domain()); }
+fn surface_grid_min() -> vec3f {
+  if (surface_fit_domain()) { return surfaceCandidate[0].xyz; }
+  return surfaceParams.gridMinSupport.xyz;
+}
 fn surface_step() -> vec3f { return surfaceParams.stepVolume.xyz; }
 fn surface_nx() -> u32 { return surfaceParams.dimensions.x; }
 fn surface_ny() -> u32 { return surfaceParams.dimensions.y; }
@@ -122,7 +127,7 @@ fn surface_capacities_ok() -> bool {
   if (arrayLength(&surfaceNext) < count) {
     return false;
   }
-  if (arrayLength(&surfaceCandidate) < nodes) {
+  if (arrayLength(&surfaceCandidate) < nodes + surface_candidate_offset()) {
     return false;
   }
   let need = surface_field_need();
@@ -279,6 +284,7 @@ fn surface_pose_meta_ok() -> bool {
 }
 
 fn surface_params_ok() -> bool {
+  if (surfaceParams.options.z != 0.0 && surfaceParams.options.z != 1.0) { return false; }
   return surface_capacities_ok() && surface_control_ok() && surface_scalars_ok()
     && surface_pose_meta_ok();
 }
@@ -315,6 +321,55 @@ fn surface_try_signed_cell(p: vec3f, cell: ptr<function, vec3i>) -> bool {
   return true;
 }
 
+fn surface_shift_jam(value: u32, shift: u32) -> u32 {
+  if (shift == 0u) { return value; }
+  if (shift >= 32u) { return select(0u,1u,value != 0u); }
+  let discarded = value & ((1u << shift) - 1u);
+  return (value >> shift) | select(0u,1u,discarded != 0u);
+}
+
+fn surface_outward_sum(a: f32, b: f32, lower: bool) -> f32 {
+  // Integer significands keep directed rounding independent of float
+  // reassociation. Three guard/round/sticky bits survive exponent alignment.
+  var aa = bitcast<u32>(a);
+  var bb = bitcast<u32>(b);
+  if ((aa & 0x7fffffffu) < (bb & 0x7fffffffu)) { let swap = aa; aa = bb; bb = swap; }
+  let negative = (aa & 0x80000000u) != 0u;
+  let ea = (aa >> 23u) & 255u;
+  let eb = (bb >> 23u) & 255u;
+  var exponent = max(ea,1u);
+  let ma = ((aa & 0x7fffffu) | select(0u,0x800000u,ea != 0u)) << 3u;
+  let mb = ((bb & 0x7fffffu) | select(0u,0x800000u,eb != 0u)) << 3u;
+  let aligned = surface_shift_jam(mb,exponent-max(eb,1u));
+  var significand = 0u;
+  if (((aa ^ bb) & 0x80000000u) == 0u) {
+    significand = ma + aligned;
+    if (significand >= 0x8000000u) { significand = surface_shift_jam(significand,1u); exponent++; }
+  } else {
+    significand = ma - aligned;
+    if (significand == 0u) { return 0.0; }
+    for (var i = 0u; i < 27u; i++) {
+      if (significand >= 0x4000000u || exponent <= 1u) { break; }
+      significand <<= 1u; exponent--;
+    }
+  }
+  var mantissa = significand >> 3u;
+  if ((significand & 7u) != 0u && lower == negative) { mantissa++; }
+  if (mantissa >= 0x1000000u) { mantissa >>= 1u; exponent++; }
+  if (mantissa < 0x800000u) { exponent = 0u; }
+  if (exponent >= 255u) { return bitcast<f32>(select(0x7f800000u,0xff800000u,negative)); }
+  return bitcast<f32>(select(0u,0x80000000u,negative) | (exponent << 23u) | (mantissa & 0x7fffffu));
+}
+
+fn surface_support_lower(p: vec3f) -> vec3f {
+  let h = -surface_h();
+  return vec3f(surface_outward_sum(p.x,h,true), surface_outward_sum(p.y,h,true), surface_outward_sum(p.z,h,true));
+}
+fn surface_support_upper(p: vec3f) -> vec3f {
+  let h = surface_h();
+  return vec3f(surface_outward_sum(p.x,h,false), surface_outward_sum(p.y,h,false), surface_outward_sum(p.z,h,false));
+}
+
 fn surface_support_inside_grid(p: vec3f) -> bool {
   let h = surface_h();
   if (!surface_finite_vec3(p) || !surface_finite_f32(h) || h <= 0.0) {
@@ -322,8 +377,9 @@ fn surface_support_inside_grid(p: vec3f) -> bool {
   }
   let gmin = surface_grid_min();
   let gmax = surface_grid_max();
-  let lo = p - vec3f(h, h, h);
-  let hi = p + vec3f(h, h, h);
+  var lo = p - vec3f(h, h, h);
+  var hi = p + vec3f(h, h, h);
+  if (surface_fit_domain()) { lo = surface_support_lower(p); hi = surface_support_upper(p); }
   if (!surface_finite_vec3(lo) || !surface_finite_vec3(hi)) {
     return false;
   }
@@ -366,6 +422,9 @@ fn surfaceClearCells(@builtin(global_invocation_id) gid: vec3u) {
     if (arrayLength(&surfaceStatus) >= 1u) {
       atomicStore(&surfaceStatus[0], 0u);
     }
+    if (surface_fit_domain() && arrayLength(&surfaceCandidate) > 0u) {
+      surfaceCandidate[0] = vec4f(surfaceParams.gridMinSupport.xyz, 0.0);
+    }
   } else if (gid.x < 4u && gid.x < arrayLength(&surfaceStatus)) {
     atomicStore(&surfaceStatus[gid.x], 0u);
   }
@@ -384,6 +443,34 @@ fn surfaceClearCells(@builtin(global_invocation_id) gid: vec3u) {
       surface_flag_invalid();
     }
   }
+}
+
+@compute @workgroup_size(64)
+fn surfaceFitDomain(@builtin(global_invocation_id) gid: vec3u) {
+  if (gid.x != 0u || !surface_fit_domain() || surface_global_invalid()) { return; }
+  if (!surface_params_ok()) { surface_flag_invalid(); return; }
+  if (surface_count() == 0u) { return; }
+  var lo = vec3f(SURFACE_F32_MAX);
+  var hi = vec3f(-SURFACE_F32_MAX);
+  for (var i = 0u; i < surface_count(); i++) {
+    let p = surfaceParticles[i];
+    if (!surface_finite_vec4(p)) { surface_flag_invalid(); return; }
+    lo = min(lo, surface_support_lower(p.xyz));
+    hi = max(hi, surface_support_upper(p.xyz));
+  }
+  if (!surface_finite_vec3(lo) || !surface_finite_vec3(hi)) { surface_flag_invalid(); return; }
+  let step = surface_step();
+  var fitted = floor(lo / step) * step;
+  for (var k = 0u; k < 3u; k++) {
+    if (fitted[k] > lo[k]) { fitted[k] -= step[k]; }
+    let extent = step[k] * f32(surfaceParams.dimensions[k] - 1u);
+    if (fitted[k] + extent < hi[k]) { fitted[k] = lo[k]; }
+  }
+  let gmax = fitted + step * vec3f(surfaceParams.dimensions.xyz - vec3u(1));
+  if (any(gmax < hi)) { surface_flag_invalid(); return; }
+  // Reserved scratch header: no public field or resolution change until publish.
+  surfaceCandidate[0] = vec4f(fitted, 0.0);
+  if (!surface_params_ok()) { surface_flag_invalid(); }
 }
 
 @compute @workgroup_size(64)
@@ -543,7 +630,7 @@ fn surfaceReconstruct(@builtin(global_invocation_id) gid: vec3u) {
     return;
   }
   // Valid nodes include exact zeros when no particle contributes.
-  surfaceCandidate[nodeIndex] = vec4f(value, grad.x, grad.y, grad.z);
+  surfaceCandidate[nodeIndex + surface_candidate_offset()] = vec4f(value, grad.x, grad.y, grad.z);
   atomicAdd(&surfaceStatus[1], 1u);
 }
 
@@ -581,7 +668,7 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
     let poseEnable = surface_pose_enable();
     surfacePublished[0] = vec4f(1.0, 1.0, nx, ny);
     surfacePublished[1] = vec4f(nz, surface_iso(), poseEnable, 0.0);
-    surfacePublished[2] = surfaceParams.gridMinSupport;
+    surfacePublished[2] = vec4f(surface_grid_min(), surface_h());
     surfacePublished[3] = surfaceParams.stepVolume;
     if (poseEnable == 1.0) {
       surfacePublished[4] = surfaceVessel[0];
@@ -597,6 +684,6 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
   }
 
   if (i < surface_node_count()) {
-    surfacePublished[SURFACE_HEADER_VEC4 + i] = surfaceCandidate[i];
+    surfacePublished[SURFACE_HEADER_VEC4 + i] = surfaceCandidate[i + surface_candidate_offset()];
   }
 }

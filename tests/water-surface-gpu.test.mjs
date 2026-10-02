@@ -27,6 +27,20 @@ function mock() {
 }
 const specification = () => createLiquidSurfaceSpec({ min: [-.2, -.2, -.2], step: [.04, .04, .04], dimensions: [11, 11, 11], support: .08, particleVolume: .000512, bucketCount: 127 });
 
+test('fitted surface preserves grid pitch, reserves scratch and orders GPU domain fit before hashing', async () => {
+  const m = mock(), spec = specification();
+  const owner = await createLiquidSurfaceGpu(m.device, 'shader', spec, { fitDomain: true });
+  owner.reconstruct({ size: 32, usage: 128 }, 2);
+  assert.deepEqual(m.pipelines, ['surfaceClearCells','surfaceFitDomain','surfaceBuildCells','surfaceReconstruct','surfacePublish']);
+  const params = m.buffers.find(b => b.label === 'surface immutable parameters');
+  assert.equal(new Float32Array(params.data)[18], 1);
+  assert.deepEqual(Array.from(new Float32Array(params.data).slice(8,11)), spec.step);
+  assert.equal(m.buffers.find(b => b.label === 'surface candidate').size, (spec.nodeCount+1)*16);
+  const operations = m.submissions[0][0];
+  assert.equal(operations.filter(op => op[0] === 'pass').length, 5);
+  const disposing = owner.dispose(); await Promise.resolve(); m.waits.forEach(resolve => resolve()); await disposing;
+});
+
 test('surface owner schedules four phases from GPU particles without reading them back', async () => {
   const m = mock(), owner = await createLiquidSurfaceGpu(m.device, 'shader', specification());
   const external = { size: 32, usage: 128 };
