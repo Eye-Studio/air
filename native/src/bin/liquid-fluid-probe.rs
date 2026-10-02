@@ -1,5 +1,6 @@
 //! Combined Vulkan liquid substep diagnostic: motion, density, frame bridge.
 //! Optional composed root-frame witness (len9 CLI) encodes the RHI stepFrame schedule.
+//! observeOnly cases retain solver rejection as diagnostic output, not acceptance.
 use serde::Deserialize;
 use std::num::NonZeroU64;
 use wgpu::util::DeviceExt;
@@ -33,6 +34,8 @@ struct Case {
     fail_density_iteration: Option<u32>,
     #[serde(default)]
     previous_name: Option<String>,
+    #[serde(default)]
+    observe_only: bool,
 }
 
 #[derive(Deserialize)]
@@ -113,11 +116,7 @@ fn encode_combined_substep(
             encoder,
             pipe,
             groups.motion_initial,
-            if i == 0 {
-                1
-            } else {
-                params.count.div_ceil(64)
-            },
+            if i == 0 { 1 } else { params.count.div_ceil(64) },
         );
     }
     dispatch(encoder, pipes.fold_motion, groups.bridge_frame, 1);
@@ -136,10 +135,20 @@ fn encode_combined_substep(
             };
             dispatch(encoder, pipe, iteration_group, groups_n);
         }
-        encoder.copy_buffer_to_buffer(status, 256, density_history,
-            iteration as u64 * params.density_snapshot_bytes, params.density_snapshot_bytes);
+        encoder.copy_buffer_to_buffer(
+            status,
+            256,
+            density_history,
+            iteration as u64 * params.density_snapshot_bytes,
+            params.density_snapshot_bytes,
+        );
         dispatch(encoder, pipes.fold_density, groups.bridge_frame, 1);
-        dispatch(encoder, pipes.prepare, groups.bridge_prepare, particle_groups);
+        dispatch(
+            encoder,
+            pipes.prepare,
+            groups.bridge_prepare,
+            particle_groups,
+        );
         for (i, pipe) in pipes.motion.iter().enumerate() {
             dispatch(
                 encoder,
@@ -153,10 +162,20 @@ fn encode_combined_substep(
             encoder.copy_buffer_to_buffer(new_trial_p, 0, trial_p, 0, particle_bytes);
         }
     }
-    dispatch(encoder, pipes.reconstruct, groups.bridge_frame, particle_groups);
+    dispatch(
+        encoder,
+        pipes.reconstruct,
+        groups.bridge_frame,
+        particle_groups,
+    );
     dispatch(encoder, pipes.validate_vessel, groups.vessel_commit, 1);
     dispatch(encoder, pipes.prepare_vessel, groups.vessel_prepare, 1);
-    dispatch(encoder, pipes.commit_frame, groups.bridge_frame, particle_groups);
+    dispatch(
+        encoder,
+        pipes.commit_frame,
+        groups.bridge_frame,
+        particle_groups,
+    );
     dispatch(encoder, pipes.commit_vessel, groups.vessel_commit, 1);
 }
 
@@ -398,7 +417,9 @@ async fn check_root_publication(device: &wgpu::Device, queue: &wgpu::Queue) {
     });
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("shared liquid root publication"),
-        source: wgpu::ShaderSource::Wgsl(include_str!("../../../shaders/compute/liquid-root.wgsl").into()),
+        source: wgpu::ShaderSource::Wgsl(
+            include_str!("../../../shaders/compute/liquid-root.wgsl").into(),
+        ),
     });
     let validate = pipeline(device, &pl, &module, "validateRootPublication");
     let publish = pipeline(device, &pl, &module, "publishRoot");
@@ -434,7 +455,18 @@ async fn check_root_publication(device: &wgpu::Device, queue: &wgpu::Queue) {
         let p = [1.0f32, 2.0, 3.0, 4.0, -1.0, -2.0, -3.0, -4.0];
         let v = [0.1f32, 0.2, 0.3, 8.0, -0.1, -0.2, -0.3, 9.0];
         let body = [
-            1.0f32, 2.0, 3.0, 7.0, 0.0, 0.0, 0.0, 1.0, 2_000_000.0, 0.155, 11.0, 12.0,
+            1.0f32,
+            2.0,
+            3.0,
+            7.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            2_000_000.0,
+            0.155,
+            11.0,
+            12.0,
         ];
         let wp = init(
             "private root positions",
@@ -597,14 +629,26 @@ async fn run_root_frames(
             public_p_init = vec![0.0; 4];
             public_v_init = vec![0.0; 4];
         }
-        let public_p = persist("root public positions", bytemuck::cast_slice(&public_p_init));
-        let public_v = persist("root public velocities", bytemuck::cast_slice(&public_v_init));
+        let public_p = persist(
+            "root public positions",
+            bytemuck::cast_slice(&public_p_init),
+        );
+        let public_v = persist(
+            "root public velocities",
+            bytemuck::cast_slice(&public_v_init),
+        );
         let public_vessel = persist(
             "root public vessel",
             bytemuck::cast_slice(&case.vessel_state),
         );
-        let working_p = persist("root working positions", bytemuck::cast_slice(&public_p_init));
-        let working_v = persist("root working velocities", bytemuck::cast_slice(&public_v_init));
+        let working_p = persist(
+            "root working positions",
+            bytemuck::cast_slice(&public_p_init),
+        );
+        let working_v = persist(
+            "root working velocities",
+            bytemuck::cast_slice(&public_v_init),
+        );
         let working_vessel = persist(
             "root working vessel",
             bytemuck::cast_slice(&case.vessel_state),
@@ -636,7 +680,10 @@ async fn run_root_frames(
         let density_hist_buf = scratch("root density flag history", density_flag_words.max(1) * 16);
         let vessel_hist_buf = scratch("root vessel history", n_substeps as u64 * 48);
         let particle_hist_size = particle_bytes * 4 * n_substeps as u64;
-        let particle_hist_buf = scratch("root particle input/output history", particle_hist_size.max(16));
+        let particle_hist_buf = scratch(
+            "root particle input/output history",
+            particle_hist_size.max(16),
+        );
 
         let original_public_p = public_p_init.clone();
         let original_public_v = public_v_init.clone();
@@ -699,8 +746,20 @@ async fn run_root_frames(
 
             if particle_bytes > 0 {
                 let history = step_i as u64 * particle_bytes * 4;
-                encoder.copy_buffer_to_buffer(&working_p, 0, &particle_hist_buf, history, particle_bytes);
-                encoder.copy_buffer_to_buffer(&working_v, 0, &particle_hist_buf, history + particle_bytes, particle_bytes);
+                encoder.copy_buffer_to_buffer(
+                    &working_p,
+                    0,
+                    &particle_hist_buf,
+                    history,
+                    particle_bytes,
+                );
+                encoder.copy_buffer_to_buffer(
+                    &working_v,
+                    0,
+                    &particle_hist_buf,
+                    history + particle_bytes,
+                    particle_bytes,
+                );
                 encoder.copy_buffer_to_buffer(&working_p, 0, &frozen_p, 0, particle_bytes);
                 encoder.copy_buffer_to_buffer(&working_v, 0, &frozen_v, 0, particle_bytes);
             }
@@ -855,13 +914,7 @@ async fn run_root_frames(
                 &new_trial_p,
                 particle_bytes,
             );
-            encoder.copy_buffer_to_buffer(
-                &status,
-                0,
-                &substep_flag_buf,
-                step_i as u64 * 4,
-                4,
-            );
+            encoder.copy_buffer_to_buffer(&status, 0, &substep_flag_buf, step_i as u64 * 4, 4);
             encoder.copy_buffer_to_buffer(
                 &retained_histories[hist_i],
                 0,
@@ -872,8 +925,20 @@ async fn run_root_frames(
             density_hist_offset += step.density.iterations as u64 * 16;
             if particle_bytes > 0 {
                 let history = step_i as u64 * particle_bytes * 4;
-                encoder.copy_buffer_to_buffer(&working_p, 0, &particle_hist_buf, history + particle_bytes * 2, particle_bytes);
-                encoder.copy_buffer_to_buffer(&working_v, 0, &particle_hist_buf, history + particle_bytes * 3, particle_bytes);
+                encoder.copy_buffer_to_buffer(
+                    &working_p,
+                    0,
+                    &particle_hist_buf,
+                    history + particle_bytes * 2,
+                    particle_bytes,
+                );
+                encoder.copy_buffer_to_buffer(
+                    &working_v,
+                    0,
+                    &particle_hist_buf,
+                    history + particle_bytes * 3,
+                    particle_bytes,
+                );
             }
             encoder.copy_buffer_to_buffer(
                 &working_vessel,
@@ -952,7 +1017,13 @@ async fn run_root_frames(
         );
         encoder.copy_buffer_to_buffer(&public_vessel, 0, &readback, public_vessel_off, 48);
         if particle_hist_size > 0 {
-            encoder.copy_buffer_to_buffer(&particle_hist_buf, 0, &readback, particle_hist_off, particle_hist_size);
+            encoder.copy_buffer_to_buffer(
+                &particle_hist_buf,
+                0,
+                &readback,
+                particle_hist_off,
+                particle_hist_size,
+            );
         }
         queue.submit([encoder.finish()]);
         // Retain encoded bind groups/uniforms until after submit.
@@ -974,12 +1045,10 @@ async fn run_root_frames(
         } else {
             Vec::new()
         };
-        let status4: &[u32] = bytemuck::cast_slice(
-            &mapped[status_off as usize..status_off as usize + 16],
-        );
-        let substep_flags: &[u32] = bytemuck::cast_slice(
-            &mapped[flags_off as usize..density_off as usize],
-        );
+        let status4: &[u32] =
+            bytemuck::cast_slice(&mapped[status_off as usize..status_off as usize + 16]);
+        let substep_flags: &[u32] =
+            bytemuck::cast_slice(&mapped[flags_off as usize..density_off as usize]);
         let density_flat: &[u32] = if density_flag_words > 0 {
             bytemuck::cast_slice(&mapped[density_off as usize..vessel_hist_off as usize])
         } else {
@@ -990,7 +1059,10 @@ async fn run_root_frames(
         let mut dens_cursor = 0usize;
         for step in &case.substeps {
             let n = step.density.iterations as usize;
-            let counters: Vec<Vec<u32>> = density_flat[dens_cursor..dens_cursor + n * 4].chunks_exact(4).map(|a| a.to_vec()).collect();
+            let counters: Vec<Vec<u32>> = density_flat[dens_cursor..dens_cursor + n * 4]
+                .chunks_exact(4)
+                .map(|a| a.to_vec())
+                .collect();
             density_flags_by_substep.push(counters.iter().map(|a| a[0]).collect::<Vec<_>>());
             density_counters_by_substep.push(counters);
             dens_cursor += n * 4;
@@ -1004,21 +1076,20 @@ async fn run_root_frames(
         }
         let vessel_actual: &[f32] =
             bytemuck::cast_slice(&mapped[public_vessel_off as usize..particle_hist_off as usize]);
-        let particle_history_flat: &[f32] = bytemuck::cast_slice(&mapped[particle_hist_off as usize..]);
+        let particle_history_flat: &[f32] =
+            bytemuck::cast_slice(&mapped[particle_hist_off as usize..]);
         let mut particle_input_history = Vec::new();
         let mut particle_history = Vec::new();
         for i in 0..n_substeps {
             let start = i * count * 16;
             particle_input_history.push(particle_history_flat[start..start + count * 8].to_vec());
-            particle_history.push(particle_history_flat[start + count * 8..start + count * 16].to_vec());
+            particle_history
+                .push(particle_history_flat[start + count * 8..start + count * 16].to_vec());
         }
 
         if case.expect_failure {
             if particle_bytes > 0 {
-                for (got, want) in actual[..count * 4]
-                    .iter()
-                    .zip(&original_public_p)
-                {
+                for (got, want) in actual[..count * 4].iter().zip(&original_public_p) {
                     assert_eq!(
                         got.to_bits(),
                         want.to_bits(),
@@ -1026,10 +1097,7 @@ async fn run_root_frames(
                         case.name
                     );
                 }
-                for (got, want) in actual[count * 4..]
-                    .iter()
-                    .zip(&original_public_v)
-                {
+                for (got, want) in actual[count * 4..].iter().zip(&original_public_v) {
                     assert_eq!(
                         got.to_bits(),
                         want.to_bits(),
@@ -1073,15 +1141,16 @@ async fn run_root_frames(
         }));
         println!(
             "PASS root {} substeps={} count={} status={}",
-            case.name,
-            n_substeps,
-            count,
-            status4[0]
+            case.name, n_substeps, count, status4[0]
         );
         drop(mapped);
         readback.unmap();
     }
-    std::fs::write(results_path, serde_json::to_vec_pretty(&root_results).unwrap()).unwrap();
+    std::fs::write(
+        results_path,
+        serde_json::to_vec_pretty(&root_results).unwrap(),
+    )
+    .unwrap();
     println!(
         "PASS {} composed root frames; not adaptive-budget/surface/scene acceptance",
         root_cases.len()
@@ -1221,7 +1290,11 @@ async fn run() {
         assert!(count > 0 && count <= 8192);
         assert_eq!(case.positions.len(), count * 4);
         assert_eq!(case.velocities.len(), count * 4);
-        assert_eq!(case.expected.len(), count * 8);
+        if case.observe_only {
+            assert!(case.expected.is_empty());
+        } else {
+            assert_eq!(case.expected.len(), count * 8);
+        }
         assert_eq!(case.parameters.len(), 28);
         assert_eq!(case.limits.len(), 4);
         assert_eq!(case.limits[0], count as u32);
@@ -1502,7 +1575,8 @@ async fn run() {
                 .copied()
                 .collect()
         };
-        if case.expect_failure || case.parameters[3] == 0.0 {
+        let rejected = case.expect_failure || (case.observe_only && stats[0] != 0);
+        if rejected || case.parameters[3] == 0.0 {
             for (got, original) in vessel_actual.iter().zip(vessel_input) {
                 assert_eq!(
                     got.to_bits(),
@@ -1555,7 +1629,7 @@ async fn run() {
                 "late density failure not exercised"
             );
         }
-        if case.expect_failure {
+        if rejected {
             assert_ne!(stats[0], 0, "{} expected failure", case.name);
             for (i, (got, want)) in actual.iter().zip(&particle_input).enumerate() {
                 assert_eq!(
@@ -1566,6 +1640,14 @@ async fn run() {
                 );
             }
         } else {
+            assert!(
+                actual.iter().all(|v| v.is_finite()),
+                "non-finite healthy particle snapshot"
+            );
+            assert!(
+                vessel_actual.iter().all(|v| v.is_finite()),
+                "non-finite healthy vessel snapshot"
+            );
             assert_eq!(
                 stats[0], 0,
                 "{} unexpected fluid failure {}",
@@ -1593,6 +1675,7 @@ async fn run() {
         }
         results.push(serde_json::json!({
             "name": case.name,
+            "observeOnly": case.observe_only,
             "actual": actual,
             "status": stats,
             "densityFlags": density_flags,
@@ -1600,13 +1683,27 @@ async fn run() {
             "vesselInput": vessel_input,
         }));
         println!(
-            "PASS {} count={} flags={} work={}",
-            case.name, count, stats[0], stats[1]
+            "{} {} count={} flags={} work={}",
+            if case.observe_only {
+                "OBSERVED"
+            } else {
+                "PASS"
+            },
+            case.name,
+            count,
+            stats[0],
+            stats[1]
         );
         let vessel_snapshot = vessel_actual.to_vec();
         previous_particles = Some(actual.to_vec());
         drop(mapped);
         readback.unmap();
+        if case.observe_only && rejected {
+            if let Some(path) = args.get(6) {
+                std::fs::write(path, serde_json::to_vec_pretty(&results).unwrap()).unwrap();
+            }
+            panic!("{} observational frame rejected; saved prefix, later authored poses are not committed", case.name);
+        }
         previous = Some((
             case.name.clone(),
             public_p,
@@ -1620,8 +1717,8 @@ async fn run() {
         std::fs::write(path, serde_json::to_vec_pretty(&results).unwrap()).unwrap();
     }
     println!(
-        "PASS {} combined liquid fixtures; not root-frame/surface/scene acceptance",
-        cases.len()
+        "PASS {} strict combined fixtures; OBSERVED {} diagnostics; not root-frame/surface/scene acceptance",
+        cases.iter().filter(|c| !c.observe_only).count(), cases.iter().filter(|c| c.observe_only).count()
     );
 
     if let Some(roots) = root_cases.as_ref() {
