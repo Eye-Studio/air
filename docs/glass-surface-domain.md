@@ -65,3 +65,25 @@ node --test tests/water-surface-domain.test.mjs tests/water-surface-gpu.test.mjs
 
 Use freshly rebuilt probes. Scene/view/host integration stays a separate WIP
 acceptance gate; the reconstruction owner and shader are the shared engine path.
+
+## Spill Growth Sizing Oracle, 2026-10-03
+
+`planLiquidSurfaceGrowth` is an independent CPU sizing oracle, not a new GPU
+specification or runtime upload. It preserves the canonical f32 pitch, derives
+outward support bounds from every particle, and caps the plan at1024nodes/axis
+and1048576nodes total. Snapping is optional: on capacity exhaustion retry all
+axes at their outward lower bound before rejecting. No coarsening or particle
+deletion is permitted. Existing fixed-domain fitting shares input/bound checks
+but retains its original fixed dimensions and failure behavior.
+
+All480 saved actual Vulkan floor-pour snapshots,483particles each, fit this
+budget with every support endpoint contained. Maximum plan is302x6x344 =623328
+nodes at8mm pitch, frame479. Read only the first particleCount*4 floats of each
+probe `actual` record: the remaining half contains velocities, not positions.
+A full-capacity published field requires16777344bytes including its header;
+scratch/frozen allocations are additional. This is sizing evidence, not GPU
+dispatch timing, full field reconstruction, browser rendering or spill acceptance.
+
+Next integration must retain GPU-resident particle bounds, generated dispatch
+sizes, complete failure rollback and a consistent published header/field pair.
+Do not pass this plan through the legacy64-axis GPU parameter contract.
