@@ -5,7 +5,7 @@ import { planLiquidSurfaceGrowth } from '../../engine/water/surface-domain.mjs';
 import { validateSurfaceResults } from './liquid-surface-fixture.mjs';
 import { createGlassLiquidScene } from '../../engine/game/glass-liquid-scene.mjs';
 
-export function makeFloorPourGrowthFixture(record) {
+export function makeFloorPourGrowthFixture(record, { withVessel = false } = {}) {
   const scene = createGlassLiquidScene(), spec = scene.surface;
   const positions = new Float32Array(record.actual.slice(0, scene.count * 4));
   const plan = planLiquidSurfaceGrowth(positions, spec);
@@ -32,12 +32,14 @@ export function makeFloorPourGrowthFixture(record) {
     }
     return { index, expected };
   });
+  const expectedHeader = [1,1,...plan.dimensions.slice(0,2),plan.dimensions[2],spec.isoLevel,Number(withVessel),0,
+    ...plan.min,spec.support,...spec.step,spec.particleVolume,...Array(16).fill(0)];
+  if (withVessel) expectedHeader.splice(16,12,...record.vesselActual);
   return { name: 'growth-floor-pour-483', positions: Array.from(positions),
-    uniformWords: Array.from(packLiquidSurfaceParameters(spec, scene.count, { fitDomain: true, growDomain: true, nodeCapacity: capacity })),
+    uniformWords: Array.from(packLiquidSurfaceParameters(spec, scene.count, { withVessel, fitDomain: true, growDomain: true, nodeCapacity: capacity })),
     nodeCount: capacity, activeNodeCount: plan.nodeCount, bucketCount: spec.bucketCount,
     frozen: Array(32 + capacity * 4).fill(0), initialPublished: Array(32 + capacity * 4).fill(0),
-    expectedHeader: [1,1,...plan.dimensions.slice(0,2),plan.dimensions[2],spec.isoLevel,0,0,
-      ...plan.min,spec.support,...spec.step,spec.particleVolume,...Array(16).fill(0)], sampledNodes };
+    expectedHeader, vessel: withVessel ? [...record.vesselActual] : [], sampledNodes };
 }
 
 export function validateFloorPourGrowth(f, r) {
