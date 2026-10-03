@@ -1,4 +1,5 @@
 import { normalizeVesselQuaternion } from './vessel-motion.mjs';
+import { validateLiquidFloorPacket } from './floor-packet.mjs';
 
 const axes = ['x', 'y', 'z'];
 const zero = Object.freeze({ x: 0, y: 0, z: 0 });
@@ -14,7 +15,7 @@ function finiteScalar(value, name, min, max = Infinity) {
  * authoredAngularPath bounds the real interval, not its aliased endpoint chord.
  */
 export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
-  tolerance, authoredAngularPath, origin = zero, committedPreviousQuaternion }) {
+  tolerance, authoredAngularPath, origin = zero, committedPreviousQuaternion, floorY }) {
   finiteScalar(dt, 'dt', 0, 1);
   finiteScalar(authoredAngularPath, 'authoredAngularPath', 0, Math.PI / 2);
   const anchor = finiteVector(origin, 'origin');
@@ -60,6 +61,12 @@ export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
   }
   const packed = new Float32Array([...g, dt, ...dimensions,
     radius, tolerance, authoredAngularPath, 0, ...frames[0], ...frames[1]]);
+  if (floorY !== undefined) {
+    if (!Number.isFinite(floorY)) throw new RangeError('floorY must be finite');
+    packed[11] = floorY - anchor[1];
+    packed[15] = 1;
+    packed[23] = 1;
+  }
   // Renormalizing GPU feedback can move a component by one ULP. Keep the
   // authenticated raw start while contact math normalizes its working copy.
   if (committedPreviousQuaternion !== undefined) {
@@ -75,6 +82,7 @@ export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
   }
   if (dt > 0 && packed[3] === 0) throw new RangeError('dt underflows float32');
   if (authoredAngularPath > 0 && packed[10] === 0) throw new RangeError('angular path underflows float32');
+  validateLiquidFloorPacket(packed);
   // Round the bound outward: round-to-nearest must not shorten authored motion.
   if (packed[10] < authoredAngularPath) {
     const bits = new Uint32Array(packed.buffer);

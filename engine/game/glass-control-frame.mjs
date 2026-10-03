@@ -17,7 +17,7 @@ export function prepareGlassControlFrame(scene, intent, dt) {
     advanceVesselPose(trial, intent, subDt);
     const packet = packLiquidMotionParameters({ vessel: trial, dt: subDt,
       gravity: { x: 0, y: -9.81, z: 0 }, radius: scene.radius,
-      tolerance: scene.tolerance, authoredAngularPath: angularPath, committedPreviousQuaternion });
+      tolerance: scene.tolerance, authoredAngularPath: angularPath, committedPreviousQuaternion, floorY: scene.floorY });
     if (i > 0) {
       const previous = packets[i - 1];
       const positionMatches = [0, 1, 2].every(k => packet[12 + k] === previous[20 + k]);

@@ -160,7 +160,7 @@ test('f32 pose feedback chain seeds each next authored step', () => {
       const packed = Array.from(packLiquidMotionParameters({
         vessel: scene.vessel, dt: DT, gravity: { x: 0, y: -9.81, z: 0 },
         radius: scene.radius, tolerance: scene.tolerance,
-        authoredAngularPath: Math.abs(intent.angularVelocity.z) * DT,
+        authoredAngularPath: Math.abs(intent.angularVelocity.z) * DT, floorY: scene.floorY,
       }));
       assert.deepEqual(
         packed.slice(20, 28),

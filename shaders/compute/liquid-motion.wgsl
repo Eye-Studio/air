@@ -2,10 +2,10 @@
 struct LiquidMotionParameters {
   gravityDt: vec4f,
   dimensions: vec4f,
-  particle: vec4f, // radius, tolerance, authored angular-path bound, reserved
-  previousPosition: vec4f,
+  particle: vec4f, // radius, tolerance, authored angular-path bound, floor height
+  previousPosition: vec4f, // xyz + floor enabled flag (exact 0/1)
   previousQuaternion: vec4f,
-  position: vec4f,
+  position: vec4f, // xyz + floor enabled flag (exact 0/1, must match previous)
   quaternion: vec4f,
   limits: vec4u, // particle count, contact work per particle, reserved, reserved
 }
@@ -27,16 +27,23 @@ fn motionCapacities() -> bool {
     && arrayLength(&velocityCandidates) >= n && arrayLength(&publishedPositions) >= n
     && arrayLength(&publishedVelocities) >= n;
 }
+fn motionFloorValid() -> bool {
+  return glassFloorPacketValid(motionParameters.particle.w,
+    motionParameters.previousPosition.w, motionParameters.position.w, motionParameters.particle.x);
+}
 @compute @workgroup_size(64)
 fn clearMotion(@builtin(global_invocation_id) id: vec3u) {
   if (id.x < 4u && id.x < arrayLength(&motionStatus)) { atomicStore(&motionStatus[id.x], 0u); }
-  if (id.x == 0u && arrayLength(&motionStatus) >= 4u && !motionCapacities()) {
+  if (id.x == 0u && arrayLength(&motionStatus) >= 4u && (!motionCapacities() || !motionFloorValid())) {
     atomicOr(&motionStatus[0], 1u);
   }
 }
 @compute @workgroup_size(64)
 fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
   let i = id.x;
+  if (i == 0u && arrayLength(&motionStatus) >= 4u && !motionFloorValid()) {
+    atomicOr(&motionStatus[0], 1u);
+  }
   if (!motionCapacities() || i >= motionParameters.limits.x) { return; }
   if (atomicLoad(&motionStatus[0]) != 0u) { return; }
   let dt = motionParameters.gravityDt.w;
@@ -56,7 +63,8 @@ fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
       || !motionFinite(motionParameters.position.xyz)
       || any(motionParameters.previousPosition.xyz != motionParameters.position.xyz)
       || !(dot(pausedQ0, pausedQ0) > 0.0) || !(dot(pausedQ1, pausedQ1) > 0.0)
-      || any(pausedQ0 != pausedQ1)) {
+      || any(pausedQ0 != pausedQ1)
+      || !motionFloorValid()) {
       atomicOr(&motionStatus[0], 1u); return;
     }
     motionCandidates[i] = motionPositions[i];
@@ -74,8 +82,9 @@ fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
   let glass = GlassMotion(motionParameters.previousPosition.xyz,
     motionParameters.previousQuaternion, motionParameters.position.xyz,
     motionParameters.quaternion, motionParameters.dimensions);
-  let result = resolveGlassContact(start, velocity, dt, motionParameters.particle.x,
-    glass, motionParameters.particle.y, motionParameters.limits.y);
+  let floor = vec2f(motionParameters.particle.w, motionParameters.previousPosition.w);
+  let result = resolveLiquidWorldContact(start, velocity, dt, motionParameters.particle.x,
+    glass, motionParameters.particle.y, motionParameters.limits.y, floor);
   atomicAdd(&motionStatus[1], result.work);
   if (result.ok == 0u || !motionFinite(result.position) || !motionFinite(result.velocity)) {
     atomicOr(&motionStatus[0], 1u); atomicAdd(&motionStatus[2], 1u); return;

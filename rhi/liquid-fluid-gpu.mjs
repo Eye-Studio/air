@@ -4,6 +4,8 @@
  * Schedules shared contact/motion/density/frame WGSL; not surface/optics/runtime acceptance.
  */
 
+import { validateLiquidFloorPacket } from '../engine/water/floor-packet.mjs';
+
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
   'predictLiquid',
@@ -208,6 +210,7 @@ function validatePackedParameters(parameters) {
   for (let i = 0; i < PARAMS_FLOATS; i++) {
     assertFiniteNumber(parameters[i], `parameters[${i}]`);
   }
+  validateLiquidFloorPacket(parameters);
 
   const dt = parameters[3];
   assertFiniteNumber(dt, 'dt');

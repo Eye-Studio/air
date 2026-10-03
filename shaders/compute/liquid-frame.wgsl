@@ -26,6 +26,10 @@ fn frameCapacityValid() -> bool {
     && arrayLength(&trialPositions) >= n && arrayLength(&trialVelocities) >= n
     && arrayLength(&outputPositions) >= n && arrayLength(&outputVelocities) >= n;
 }
+fn frameFloorValid() -> bool {
+  return glassFloorPacketValid(frameParameters.particle.w,
+    frameParameters.previousPosition.w, frameParameters.position.w, frameParameters.particle.x);
+}
 fn frameFailure() { atomicOr(&frameStatus[0], 1u); }
 fn frameAddCounter(index: u32, value: u32) {
   // Only the fold invocation writes aggregate counters between phase barriers.
@@ -38,7 +42,9 @@ fn frameAddCounter(index: u32, value: u32) {
 @compute @workgroup_size(64)
 fn clearFrame(@builtin(global_invocation_id) id: vec3u) {
   if (id.x < 4u && id.x < arrayLength(&frameStatus)) { atomicStore(&frameStatus[id.x], 0u); }
-  if (id.x == 0u && arrayLength(&frameStatus) > 0u && !frameCapacityValid()) { frameFailure(); }
+  if (id.x == 0u && arrayLength(&frameStatus) > 0u && (!frameCapacityValid() || !frameFloorValid())) {
+    frameFailure();
+  }
 }
 @compute @workgroup_size(64)
 fn foldMotion(@builtin(global_invocation_id) id: vec3u) {
@@ -77,10 +83,11 @@ fn reconstructVelocity(@builtin(global_invocation_id) id: vec3u) {
     frameParameters.previousQuaternion, frameParameters.position.xyz,
     frameParameters.quaternion, frameParameters.dimensions);
   let derived = glassDeriveMotion(motion, dt, frameParameters.particle.y);
-  if (!derived.valid || !glassFiniteVec3(velocity)) { frameFailure(); return; }
-  let result = glassProjectFinalVelocity(trialPositions[i].xyz, velocity, derived,
+  if (!derived.valid || !glassFiniteVec3(velocity) || !frameFloorValid()) { frameFailure(); return; }
+  let floor = vec2f(frameParameters.particle.w, frameParameters.previousPosition.w);
+  let result = liquidWorldProjectFinalVelocity(trialPositions[i].xyz, velocity, derived,
     glassParseDims(frameParameters.dimensions), frameParameters.particle.x,
-    frameParameters.particle.y, 0u);
+    frameParameters.particle.y, 0u, floor);
   if (result.ok == 0u || !glassFiniteVec3(result.velocity)) { frameFailure(); return; }
   trialVelocities[i] = vec4f(result.velocity, frameVelocities[i].w);
 }
@@ -126,7 +133,7 @@ fn prepareVesselFrame(@builtin(global_invocation_id) id: vec3u) {
     || !(dt >= 0.0) || dt > 1.0 || !glassDimsValid(glassParseDims(frameParameters.dimensions))
     || !(frameParameters.particle.x > frameParameters.particle.y) || !(frameParameters.particle.y > 0.0)
     || !(frameParameters.particle.z >= 0.0) || frameParameters.particle.z > GLASS_ANGLE_LIMIT
-    || oldClock.x + oldClock.y < 0.0) { frameFailure(); return; }
+    || oldClock.x + oldClock.y < 0.0 || !frameFloorValid()) { frameFailure(); return; }
   var alignedCurrentQ = currentQ;
   if (dot(previousQ, alignedCurrentQ) < 0.0) { alignedCurrentQ = -alignedCurrentQ; }
   if (glassChordAngle(previousQ, alignedCurrentQ) > frameParameters.particle.z + 1.0e-5) {

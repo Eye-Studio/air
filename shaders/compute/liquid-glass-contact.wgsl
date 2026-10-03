@@ -689,7 +689,54 @@ fn glassResolveTranslating(
   return GlassResolveState(start, velocity, 0u, work);
 }
 
-fn glassResolveRotating(
+struct GlassFloorContactState {
+  position: vec3f,
+  velocity: vec3f,
+  ok: bool,
+}
+
+fn glassFloorClearance(position: vec3f, floorHeight: f32, radius: f32) -> f32 {
+  return position.y - floorHeight - radius;
+}
+
+fn glassFloorNormal() -> vec3f {
+  return vec3f(0.0, 1.0, 0.0);
+}
+
+fn glassFloorFlagsValid(previousFlag: f32, currentFlag: f32) -> bool {
+  return previousFlag == currentFlag && (previousFlag == 0.0 || previousFlag == 1.0);
+}
+
+fn glassFloorPacketValid(height: f32, previousFlag: f32, currentFlag: f32, radius: f32) -> bool {
+  if (!glassFloorFlagsValid(previousFlag, currentFlag) || !glassFiniteF32(height)) { return false; }
+  if (previousFlag == 0.0) { return height == 0.0; }
+  return abs(height) <= 4096.0 && height + radius > height;
+}
+
+fn glassApplyFloorContact(position: vec3f, velocity: vec3f,
+  floorHeight: f32, radius: f32, tolerance: f32) -> GlassFloorContactState {
+  let n = glassFloorNormal();
+  var v = velocity;
+  let inward = dot(v, n);
+  if (inward < 0.0) {
+    v = v - n * inward;
+  }
+  // A plane needs no skin: keep valid support positions intact. If correction
+  // is needed, round its support outward by one representable value.
+  let support = floorHeight + radius;
+  var upperSupport = support;
+  if (support > 0.0) { upperSupport = bitcast<f32>(bitcast<u32>(support) + 1u); }
+  if (support < 0.0) { upperSupport = bitcast<f32>(bitcast<u32>(support) - 1u); }
+  let p = vec3f(position.x, select(position.y, upperSupport, position.y < support), position.z);
+  let clearance = glassFloorClearance(p, floorHeight, radius);
+  let ok = glassFiniteF32(clearance) && clearance >= -tolerance
+    && glassFiniteVec3(p) && glassFiniteVec3(v);
+  return GlassFloorContactState(p, v, ok);
+}
+
+// Remaining-time CCD core. Optional static world floor truncates the glass sweep
+// window to the earliest floor TOI; translating+floor reuses this path.
+fn glassResolveRemainingTime(
   dims: GlassDims,
   derived: GlassMotionDerived,
   start: vec3f,
@@ -698,6 +745,8 @@ fn glassResolveRotating(
   radius: f32,
   tolerance: f32,
   maxWork: u32,
+  floorEnabled: bool,
+  floorHeight: f32,
 ) -> GlassResolveState {
   var p = start;
   var v = velocity;
@@ -706,6 +755,13 @@ fn glassResolveRotating(
   var contactCount = 0u;
   var lastProgress = -1.0;
   var stallCount = 0u;
+
+  if (floorEnabled) {
+    let initialFloor = glassFloorClearance(start, floorHeight, radius);
+    if (!glassFiniteF32(initialFloor) || initialFloor < -tolerance) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+  }
 
   loop {
     if (!(t0 < 1.0)) {
@@ -736,7 +792,7 @@ fn glassResolveRotating(
       let shrink = max(1.0e-4, windowSpan / denom);
       t1 = t0 + min(windowSpan, shrink);
     }
-    let windowDt = dt * (t1 - t0);
+    var windowDt = dt * (t1 - t0);
     if (!(windowDt > 0.0)) {
       return GlassResolveState(start, velocity, 0u, work);
     }
@@ -770,6 +826,65 @@ fn glassResolveRotating(
       contactCount = contactCount + 1u;
       lastProgress = -1.0;
       stallCount = 0u;
+      if (floorEnabled) {
+        let afterGlass = glassFloorClearance(p, floorHeight, radius);
+        if (!glassFiniteF32(afterGlass) || afterGlass < -tolerance) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        if (afterGlass <= tolerance) {
+          if (contactCount >= GLASS_MAX_CONTACTS) {
+            return GlassResolveState(start, velocity, 0u, work);
+          }
+          let floored = glassApplyFloorContact(p, v, floorHeight, radius, tolerance);
+          if (!floored.ok) {
+            return GlassResolveState(start, velocity, 0u, work);
+          }
+          p = floored.position;
+          v = floored.velocity;
+          contactCount = contactCount + 1u;
+        }
+      }
+    }
+
+    var floorEvent = false;
+    if (floorEnabled) {
+      let floorClear = glassFloorClearance(p, floorHeight, radius);
+      if (!glassFiniteF32(floorClear)) {
+        return GlassResolveState(start, velocity, 0u, work);
+      }
+      if (floorClear < -tolerance) {
+        return GlassResolveState(start, velocity, 0u, work);
+      }
+      if (floorClear <= tolerance) {
+        if (contactCount >= GLASS_MAX_CONTACTS) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        let floored = glassApplyFloorContact(p, v, floorHeight, radius, tolerance);
+        if (!floored.ok) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        p = floored.position;
+        v = floored.velocity;
+        contactCount = contactCount + 1u;
+        lastProgress = -1.0;
+        stallCount = 0u;
+      } else if (v.y < 0.0) {
+        let toi = floorClear / (-v.y);
+        if (!glassFiniteF32(toi) || toi < 0.0) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        if (toi < windowDt) {
+          let frac = toi / windowDt;
+          t1 = t0 + frac * (t1 - t0);
+          windowDt = dt * (t1 - t0);
+          if (!(windowDt > 0.0)) {
+            return GlassResolveState(start, velocity, 0u, work);
+          }
+          floorEvent = true;
+        } else if (toi == windowDt) {
+          floorEvent = true;
+        }
+      }
     }
 
     let endpoint = p + v * windowDt;
@@ -794,6 +909,18 @@ fn glassResolveRotating(
       t0 = t1;
       lastProgress = -1.0;
       stallCount = 0u;
+      if (floorEvent) {
+        if (contactCount >= GLASS_MAX_CONTACTS) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        let floored = glassApplyFloorContact(p, v, floorHeight, radius, tolerance);
+        if (!floored.ok) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        p = floored.position;
+        v = floored.velocity;
+        contactCount = contactCount + 1u;
+      }
       continue;
     }
     if (hit.status == GLASS_SWEEP_OVERLAP) {
@@ -810,6 +937,12 @@ fn glassResolveRotating(
           let clearance = glassSignedDistance(salvagePose, dims, hit.position) - radius;
           if (glassFiniteF32(clearance) && clearance > tolerance) {
             p = hit.position;
+            if (floorEnabled) {
+              let salvageFloor = glassFloorClearance(p, floorHeight, radius);
+              if (!glassFiniteF32(salvageFloor) || salvageFloor < -tolerance) {
+                return GlassResolveState(start, velocity, 0u, work);
+              }
+            }
             if (absFraction <= lastProgress + 1.0e-15) {
               stallCount = stallCount + 1u;
             } else if (stallCount > 0u) {
@@ -859,6 +992,24 @@ fn glassResolveRotating(
     contactCount = contactCount + 1u;
     lastProgress = -1.0;
     stallCount = 0u;
+    if (floorEnabled) {
+      let afterGlass = glassFloorClearance(p, floorHeight, radius);
+      if (!glassFiniteF32(afterGlass) || afterGlass < -tolerance) {
+        return GlassResolveState(start, velocity, 0u, work);
+      }
+      if (afterGlass <= tolerance) {
+        if (contactCount >= GLASS_MAX_CONTACTS) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        let floored = glassApplyFloorContact(p, v, floorHeight, radius, tolerance);
+        if (!floored.ok) {
+          return GlassResolveState(start, velocity, 0u, work);
+        }
+        p = floored.position;
+        v = floored.velocity;
+        contactCount = contactCount + 1u;
+      }
+    }
     t0 = absFraction;
     if (t0 == 1.0) {
       break;
@@ -876,7 +1027,27 @@ fn glassResolveRotating(
   if (!glassFiniteF32(clearance) || clearance < -tolerance) {
     return GlassResolveState(start, velocity, 0u, work);
   }
+  if (floorEnabled) {
+    let floorClear = glassFloorClearance(p, floorHeight, radius);
+    if (!glassFiniteF32(floorClear) || floorClear < -tolerance) {
+      return GlassResolveState(start, velocity, 0u, work);
+    }
+  }
   return GlassResolveState(p, v, 1u, work);
+}
+
+fn glassResolveRotating(
+  dims: GlassDims,
+  derived: GlassMotionDerived,
+  start: vec3f,
+  velocity: vec3f,
+  dt: f32,
+  radius: f32,
+  tolerance: f32,
+  maxWork: u32,
+) -> GlassResolveState {
+  return glassResolveRemainingTime(
+    dims, derived, start, velocity, dt, radius, tolerance, maxWork, false, 0.0);
 }
 
 fn resolveGlassContact(
@@ -920,20 +1091,37 @@ fn resolveGlassContact(
 fn glassProjectFinalVelocity(position: vec3f, velocity: vec3f,
   derived: GlassMotionDerived, dims: GlassDims, radius: f32, tolerance: f32,
   work: u32) -> GlassContactResult {
-  // Impact normals are historical; final velocity uses the actual active
-  // wall AND bottom manifold, at current surface points (not transported TOI).
+  return liquidWorldProjectFinalVelocity(position, velocity, derived, dims,
+    radius, tolerance, work, vec2f(0.0));
+}
+
+fn liquidWorldProjectFinalVelocity(position: vec3f, velocity: vec3f,
+  derived: GlassMotionDerived, dims: GlassDims, radius: f32, tolerance: f32,
+  work: u32, floor: vec2f) -> GlassContactResult {
+  if (!glassFloorPacketValid(floor.x, floor.y, floor.y, radius)) {
+    return glassFail(position, velocity, work);
+  }
+  let floorEnabled = floor.y == 1.0;
   let finalPose = glassPoseAt(derived, 1.0);
   let wall = glassQueryFeature(finalPose, dims, position, 1u);
   let bottom = glassQueryFeature(finalPose, dims, position, 2u);
+  let floorClear = glassFloorClearance(position, floor.x, radius);
   if (!wall.valid || !bottom.valid || wall.distance - radius < -tolerance
-    || bottom.distance - radius < -tolerance) { return glassFail(position, velocity, work); }
+    || bottom.distance - radius < -tolerance
+    || (floorEnabled && (!glassFiniteF32(floorClear) || floorClear < -tolerance))) {
+    return glassFail(position, velocity, work);
+  }
   let wallActive = abs(wall.distance - radius) <= tolerance * 8.0;
   let bottomActive = abs(bottom.distance - radius) <= tolerance * 8.0;
+  let floorActive = floorEnabled && abs(floorClear) <= tolerance * 8.0;
   let wallVelocity = glassBoundaryVelocityAt(finalPose.position,
     derived.linearVelocity, derived.angularVelocity, wall.surfacePoint);
   let bottomVelocity = glassBoundaryVelocityAt(finalPose.position,
     derived.linearVelocity, derived.angularVelocity, bottom.surfacePoint);
+  let floorVelocity = vec3f(0.0);
+  let floorN = glassFloorNormal();
   var finalVelocity = velocity;
+  // Simultaneous active manifolds: floor + glass wall/bottom in one projection loop.
   for (var projection = 0u; projection < 32u; projection++) {
     if (wallActive) {
       let inward = dot(finalVelocity - wallVelocity, wall.normal);
@@ -943,13 +1131,62 @@ fn glassProjectFinalVelocity(position: vec3f, velocity: vec3f,
       let inward = dot(finalVelocity - bottomVelocity, bottom.normal);
       if (inward < 0.0) { finalVelocity = finalVelocity - bottom.normal * inward; }
     }
+    if (floorActive) {
+      let inward = dot(finalVelocity - floorVelocity, floorN);
+      if (inward < 0.0) { finalVelocity = finalVelocity - floorN * inward; }
+    }
   }
   let velocityTolerance = GLASS_EPS * 8.0
-    * max(1.0, max(length(finalVelocity), max(length(wallVelocity), length(bottomVelocity))));
+    * max(1.0, max(length(finalVelocity),
+      max(length(wallVelocity), max(length(bottomVelocity), length(floorVelocity)))));
   if (!glassFiniteVec3(finalVelocity) || !glassFiniteVec3(wallVelocity) || !glassFiniteVec3(bottomVelocity)
     || (wallActive && dot(finalVelocity - wallVelocity, wall.normal) < -velocityTolerance)
-    || (bottomActive && dot(finalVelocity - bottomVelocity, bottom.normal) < -velocityTolerance)) {
+    || (bottomActive && dot(finalVelocity - bottomVelocity, bottom.normal) < -velocityTolerance)
+    || (floorActive && dot(finalVelocity - floorVelocity, floorN) < -velocityTolerance)) {
     return glassFail(position, velocity, work);
   }
   return glassOk(position, finalVelocity, work);
+}
+
+fn resolveLiquidWorldContact(
+  start: vec3f,
+  velocity: vec3f,
+  dt: f32,
+  radius: f32,
+  motion: GlassMotion,
+  tolerance: f32,
+  maxWork: u32,
+  floor: vec2f,
+) -> GlassContactResult {
+  if (floor.y == 0.0) {
+    return resolveGlassContact(start, velocity, dt, radius, motion, tolerance, maxWork);
+  }
+  if (floor.y != 1.0 || !glassFiniteF32(floor.x)) {
+    return glassFail(start, velocity, 0u);
+  }
+  if (!glassFiniteVec3(start) || !glassFiniteVec3(velocity)
+    || !(dt > 0.0) || !glassFiniteF32(dt)
+    || !(radius > 0.0) || !glassFiniteF32(radius)
+    || !(tolerance > 0.0) || !(tolerance < radius) || !glassFiniteF32(tolerance)
+    || maxWork < 1u) {
+    return glassFail(start, velocity, 0u);
+  }
+  let derived = glassDeriveMotion(motion, dt, tolerance);
+  if (!derived.valid) {
+    return glassFail(start, velocity, 0u);
+  }
+  let dims = glassParseDims(motion.dimensions);
+  // Enabled floor always uses remaining-time CCD (translating included).
+  let state = glassResolveRemainingTime(
+    dims, derived, start, velocity, dt, radius, tolerance, maxWork, true, floor.x);
+  if (state.ok == 0u) {
+    return glassFail(start, velocity, state.work);
+  }
+  if (!glassFiniteVec3(state.position) || !glassFiniteVec3(state.velocity)) {
+    return glassFail(start, velocity, state.work);
+  }
+  let projected = liquidWorldProjectFinalVelocity(
+    state.position, state.velocity, derived, dims, radius, tolerance, state.work, floor);
+  if (projected.ok == 0u) { return glassFail(start, velocity, state.work); }
+  return projected;
 }

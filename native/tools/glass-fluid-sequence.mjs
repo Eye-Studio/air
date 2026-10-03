@@ -5,6 +5,7 @@ import { createGlassLiquidScene } from '../../engine/game/glass-liquid-scene.mjs
 import { advanceVesselPose, vesselSignedDistance } from '../../engine/water/vessel.mjs';
 import { packLiquidMotionParameters } from '../../engine/water/motion-packet.mjs';
 import { validateGlassSequence } from './glass-sequence-contract.mjs';
+import { validateGlassFloorContacts } from './glass-floor-contract.mjs';
 
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
 /** Mutually exclusive authored motion profiles for the GPU sequence generator. */
@@ -63,7 +64,7 @@ export function buildGlassFluidSequence({ frames = 240, profile = 'static', scen
       vessel: scene.vessel, dt: scene.fixedStep,
       gravity: { x: 0, y: -9.81, z: 0 }, radius: scene.radius, tolerance: scene.tolerance,
       authoredAngularPath: Math.abs(intent.angularVelocity.z) * scene.fixedStep,
-      committedPreviousQuaternion,
+      committedPreviousQuaternion, floorY: scene.floorY,
     }));
     cases.push({
       name: `${profile}-glass-${frame}`, observeOnly: true, parameters,
@@ -114,9 +115,13 @@ async function runCli(argv) {
     const fixtures = JSON.parse(await readFile(fixturePath, 'utf8'));
     const results = JSON.parse(await readFile(resultsPath, 'utf8'));
     const continuity = validateGlassSequence(fixtures, results, scene.count);
-    let minClearance = Infinity, maxSpeed = 0, movement = 0;
+    let minClearance = Infinity, minFloorClearance = Infinity, maxSpeed = 0, movement = 0;
     for (let i = 0; i < fixtures.length; i++) {
       const c = fixtures[i], r = results[i], n = scene.count, a = r.actual;
+      const floor = validateGlassFloorContacts(c.parameters, a, n, c.name);
+      if (floor?.minClearance !== null && floor?.minClearance !== undefined) {
+        minFloorClearance = Math.min(minFloorClearance, floor.minClearance);
+      }
       const body = structuredClone(scene.vessel);
       body.pose = {
         position: Object.fromEntries(['x', 'y', 'z'].map((k, kid) => [k, r.vesselActual[kid]])),
@@ -134,6 +139,7 @@ async function runCli(argv) {
     }
     const summary = {
       ...continuity, frames: fixtures.length, particles: scene.count, rejected: 0, minClearance, maxSpeed, movement,
+      minFloorClearance: Number.isFinite(minFloorClearance) ? minFloorClearance : null,
       clock: results.at(-1).vesselActual[8] + results.at(-1).vesselActual[9], fluidQualityAccepted: false,
     };
     console.log(JSON.stringify(summary));

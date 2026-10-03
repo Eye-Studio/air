@@ -3,6 +3,8 @@
  * Schedules shared liquid-motion WGSL; does not claim density, surface, or vessel commit.
  */
 
+import { validateLiquidFloorPacket } from '../engine/water/floor-packet.mjs';
+
 const ENTRY_POINTS = Object.freeze([
   'clearMotion',
   'predictLiquid',
@@ -148,6 +150,7 @@ function validatePackedParameters(parameters) {
   for (let i = 0; i < PARAMS_FLOATS; i++) {
     assertFiniteNumber(parameters[i], `parameters[${i}]`);
   }
+  validateLiquidFloorPacket(parameters);
 
   const dt = parameters[3];
   assertFiniteNumber(dt, 'dt');

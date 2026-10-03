@@ -116,3 +116,7 @@ interactive browser/native glass acceptance remain required.
 Cursor implemented the bounded shader/fixture candidate; Codex Nash reviewed
 math and diagnostic layouts. The sole metadata finding was corrected. Neither
 review nor native probes establish browser images or full engine perfection.
+
+Later update: docs/glass-world-floor.md supersedes the missing-floor status.
+Shared floor CCD now passes480pour steps without floor penetration; fixed
+surface spill-domain growth and interactive/FPS acceptance remain open.
