@@ -38,3 +38,32 @@ test('only content-hashed bundles have immutable caching', () => {
   assert.match(config, /location = \/build-info\.json \{\s+add_header Cache-Control "no-store"/);
   assert.ok(config.includes('\\.[0-9a-f]{10}\\.(?:js|css)$'));
 });
+
+test('automatic deployment covers every local Docker input, not docs/native-only pushes', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const pathBlock = workflow.split('    paths:\n')[1]?.split('  workflow_dispatch:')[0];
+  assert.ok(pathBlock, 'push must filter production build inputs');
+  const patterns = [...pathBlock.matchAll(/^\s+- '([^']+)'/gm)].map(match => match[1]);
+  const matches = (path, pattern) => pattern.endsWith('/**')
+    ? path === pattern.slice(0, -3) || path.startsWith(pattern.slice(0, -2))
+    : path === pattern;
+  const triggers = path => patterns.reduce((included, pattern) => pattern.startsWith('!')
+    ? (matches(path, pattern.slice(1)) ? false : included)
+    : included || matches(path, pattern), false);
+  const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+  for (const line of docker.split(/\r?\n/)) {
+    if (!line.startsWith('COPY ') || line.startsWith('COPY --from=')) continue;
+    for (const source of line.split(/\s+/).slice(1, -1)) {
+      assert.ok(triggers(source), `Docker input ${source} must trigger deployment`);
+    }
+  }
+  for (const path of ['.dockerignore', 'deploy/nginx.conf', '.github/workflows/deploy.yml',
+    'engine/game/lake-scene.js', 'shaders/compute/liquid-geometric-field.wgsl']) {
+    assert.ok(triggers(path), path);
+  }
+  for (const path of ['docs/agent-status.md', 'skills/air-water/SKILL.md',
+    'tests/water-geometric-indexed.test.mjs', 'native/src/main.rs',
+    'native/tools/liquid-geometric-probe.mjs', 'tools/agent-requests/job.json']) {
+    assert.equal(triggers(path), false, path);
+  }
+});

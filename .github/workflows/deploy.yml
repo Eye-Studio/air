@@ -3,6 +3,26 @@ name: Deploy
 on:
   push:
     branches: ["main"]
+    # Keep this aligned with Dockerfile inputs; probe/docs-only pushes are not releases.
+    paths:
+      - '.github/workflows/deploy.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'deploy/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'index.html'
+      - 'styles.css'
+      - 'rhi.js'
+      - 'engine/**'
+      - 'env/**'
+      - 'rhi/**'
+      - 'shaders/**'
+      - 'tools/**'
+      - '!tools/agent-requests/**'
+      - 'assets/**'
+      - 'physics_wasm/**'
+      - 'dzin.mp3'
   workflow_dispatch:
 
 concurrency:

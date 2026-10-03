@@ -4,6 +4,14 @@ GitHub deployment builds only the pushed main revision. Local dirty/untracked
 game, renderer and asset changes do not enter the Docker image. Numerical water
 probe commits do not imply delivery of a water scene. Never report otherwise.
 
+Automatic main deployment is filtered to Docker web-build inputs and deployment
+configuration. Docs, skills, tests, native-only code and worker request files do
+not trigger it. Shared shaders and engine changes still do: they can affect the
+playable runtime. workflow_dispatch remains available for an explicit rebuild.
+The build-provenance test checks local Docker COPY inputs against this filter;
+update both when introducing a new production input. This filter reduces empty
+releases, but does not publish uncommitted features or prove public-stand parity.
+
 Every successful production build writes `/build-info.json`: full Git revision,
 local dirty flag, UTC build time and content-hashed bundle names. Docker receives
 the exact workflow SHA via AIR_BUILD_REVISION because .git is excluded from its
