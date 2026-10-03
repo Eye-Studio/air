@@ -6,6 +6,7 @@ import { advanceVesselPose, vesselSignedDistance } from '../../engine/water/vess
 import { packLiquidMotionParameters } from '../../engine/water/motion-packet.mjs';
 import { validateGlassSequence } from './glass-sequence-contract.mjs';
 import { validateGlassFloorContacts } from './glass-floor-contract.mjs';
+import { packSurfaceEnergyParameters } from '../../engine/water/surface-energy-reference.mjs';
 
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
 /** Mutually exclusive authored motion profiles for the GPU sequence generator. */
@@ -51,9 +52,13 @@ export function glassFluidMotionIntent(profile, frame) {
 }
 
 /** Build observeOnly GPU fixture cases with browser-matching f32 pose feedback. */
-export function buildGlassFluidSequence({ frames = 240, profile = 'static', scene = createGlassLiquidScene() } = {}) {
+export function buildGlassFluidSequence({ frames = 240, profile = 'static', scene = createGlassLiquidScene(), surfaceEnergy = false } = {}) {
   if (!Number.isInteger(frames) || frames < 1 || frames > 480) throw new Error('frames must be1..480');
   if (!GLASS_FLUID_PROFILES.includes(profile)) throw new Error(`unknown profile ${profile}`);
+  if (typeof surfaceEnergy !== 'boolean') throw new TypeError('surfaceEnergy must be boolean');
+  const energyWords = surfaceEnergy ? [...packSurfaceEnergyParameters(scene.count, {
+    spacing: Math.cbrt(scene.density.mass/scene.density.restDensity), mass: scene.density.mass, sigma: .0728,
+  })] : null;
   const cases = [];
   for (let frame = 0; frame < frames; frame++) {
     const intent = glassFluidMotionIntent(profile, frame);
@@ -72,6 +77,7 @@ export function buildGlassFluidSequence({ frames = 240, profile = 'static', scen
       positions: Array.from(scene.positions), velocities: Array.from(scene.velocities),
       vesselState: Array.from(scene.initialVessel),
       density: { ...scene.density, bucketCount: 4096 }, expected: [],
+      ...(energyWords ? {surfaceEnergyWords:[...energyWords]} : {}),
       ...(frame ? { previousName: cases.at(-1).name } : {}),
     });
     // Pose feedback is f32 in the browser; match that provenance, not an ideal
@@ -101,7 +107,7 @@ async function runCli(argv) {
     const frames = positionals[2] === undefined
       ? (profile === 'pour' ? 480 : 240)
       : Number(positionals[2]);
-    const { cases, scene } = buildGlassFluidSequence({ frames, profile });
+    const { cases, scene } = buildGlassFluidSequence({ frames, profile, surfaceEnergy: argv.includes('--surface-energy') });
     await writeFile(fixturePath, JSON.stringify(cases));
     console.log(`Authored ${frames} GPU-resident ${scene.count}-particle frames; independent invariants required`);
     return;
@@ -115,6 +121,12 @@ async function runCli(argv) {
     const fixtures = JSON.parse(await readFile(fixturePath, 'utf8'));
     const results = JSON.parse(await readFile(resultsPath, 'utf8'));
     const continuity = validateGlassSequence(fixtures, results, scene.count);
+    for (let i=0;i<fixtures.length;i++) {
+      if (!fixtures[i].surfaceEnergyWords) continue;
+      const expected=[0,scene.count,scene.count**2,scene.count], actual=results[i].surfaceStatus;
+      if (!Array.isArray(actual) || actual.length!==4 || actual.some((v,k) => v!==expected[k]))
+        throw new Error(`${fixtures[i].name}: surface energy execution incomplete`);
+    }
     let minClearance = Infinity, minFloorClearance = Infinity, maxSpeed = 0, movement = 0;
     for (let i = 0; i < fixtures.length; i++) {
       const c = fixtures[i], r = results[i], n = scene.count, a = r.actual;

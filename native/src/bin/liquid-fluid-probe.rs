@@ -4,6 +4,8 @@
 use serde::Deserialize;
 use std::num::NonZeroU64;
 use wgpu::util::DeviceExt;
+#[path = "liquid-fluid-probe/surface_step.rs"]
+mod surface_step;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +40,8 @@ struct Case {
     observe_only: bool,
     #[serde(default)]
     stage_diagnostics: bool,
+    #[serde(default)]
+    surface_energy_words: Option<Vec<u32>>,
 }
 
 #[derive(Deserialize)]
@@ -1208,8 +1212,8 @@ async fn run_root_frames(
 async fn run() {
     let args: Vec<_> = std::env::args().collect();
     assert!(
-        args.len() == 6 || args.len() == 7 || args.len() == 9,
-        "usage: liquid-fluid-probe <contact> <motion> <density> <bridge> <legacy fixtures> [legacy results] [<root fixtures> <root results>]"
+        matches!(args.len(), 6 | 7 | 8 | 9),
+        "usage: liquid-fluid-probe <contact> <motion> <density> <bridge> <fixtures> [results] [energyWGSL | <root fixtures> <root results>]"
     );
     let contact = std::fs::read_to_string(&args[1]).unwrap();
     let motion_src = format!("{contact}\n{}", std::fs::read_to_string(&args[2]).unwrap());
@@ -1238,6 +1242,12 @@ async fn run() {
         .await
         .unwrap();
     println!("liquid-fluid-probe adapter={:?}", adapter.get_info());
+    let surface_pipelines = if args.len() == 8 {
+        Some(surface_step::Pipelines::new(&device, &std::fs::read_to_string(&args[7]).unwrap(),
+            include_str!("../../../shaders/compute/liquid-surface-kick.wgsl")))
+    } else { None };
+    assert!(surface_pipelines.is_some() || cases.iter().all(|case| case.surface_energy_words.is_none()),
+        "surface energy packets require the shared energy shader CLI argument");
     check_root_publication(&device, &queue).await;
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let motion_bgl = bind_layout(&device, "liquid motion ABI", &[1, 2]);
@@ -1415,13 +1425,17 @@ async fn run() {
         let candidate_vessel = scratch("candidate vessel/time", 48);
         let public_vessel = scratch("published vessel/time", 48);
         let status = scratch("aggregate status 528", 528);
+        let surface_step = case.surface_energy_words.as_ref().map(|words| {
+            surface_step::Step::new(&device, surface_pipelines.as_ref().unwrap(), words,
+                case.parameters[3], count as u32, &frame_p, &frame_v, &status)
+        });
         let motion_initial = bind_group(
             &device,
             &motion_bgl,
             [
                 entire(&original_uniform),
                 entire(&frame_p),
-                entire(&frame_v),
+                entire(surface_step.as_ref().map(|step| &step.velocity).unwrap_or(&frame_v)),
                 entire(&motion_cand_p),
                 entire(&motion_cand_v),
                 slice(&status, 512, 16),
@@ -1508,9 +1522,10 @@ async fn run() {
         let stage_trace = case.stage_diagnostics.then(|| scratch("fluid stage status trace", trace_bytes));
         let candidate_trace = case.stage_diagnostics.then(|| scratch("initial motion candidates", bytes * 2));
         let candidate_trace_bytes = if case.stage_diagnostics { bytes * 2 } else { 0 };
+        let surface_status_offset = bytes * 2 + 16 + case.density.iterations as u64 * 4 + 48 + trace_bytes + candidate_trace_bytes;
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("diagnostic fluid readback"),
-            size: bytes * 2 + 16 + case.density.iterations as u64 * 4 + 48 + trace_bytes + candidate_trace_bytes,
+            size: surface_status_offset + if surface_step.is_some() {16} else {0},
             mapped_at_creation: false,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         });
@@ -1567,12 +1582,16 @@ async fn run() {
             vessel_prepare: &vessel_prepare_group,
             vessel_commit: &vessel_commit_group,
         };
+        if let Some(step) = &surface_step {
+            dispatch(&mut encoder, &clear_frame, &bridge_frame, 1);
+            step.encode(&mut encoder, surface_pipelines.as_ref().unwrap());
+        }
         encode_combined_substep(
             &mut encoder,
             &pipes,
             &groups,
             &FluidSubstepParams {
-                clear_status: true,
+                clear_status: surface_step.is_none(),
                 count: count as u32,
                 bucket_count: case.density.bucket_count,
                 iterations: case.density.iterations,
@@ -1588,6 +1607,9 @@ async fn run() {
             candidate_trace.as_ref().map(|trace| (&motion_cand_p, &motion_cand_v, trace)),
         );
         encoder.copy_buffer_to_buffer(&public_p, 0, &readback, 0, bytes);
+        if let Some(step) = &surface_step {
+            encoder.copy_buffer_to_buffer(&step.status,0,&readback,surface_status_offset,16);
+        }
         encoder.copy_buffer_to_buffer(&public_v, 0, &readback, bytes, bytes);
         encoder.copy_buffer_to_buffer(&status, 0, &readback, bytes * 2, 16);
         encoder.copy_buffer_to_buffer(
@@ -1743,6 +1765,10 @@ async fn run() {
             "vesselActual": vessel_actual,
             "vesselInput": vessel_input,
         });
+        if surface_step.is_some() {
+            let words: &[u32] = bytemuck::cast_slice(&mapped[surface_status_offset as usize..]);
+            result["surfaceStatus"] = serde_json::json!(words);
+        }
         if case.stage_diagnostics {
             let trace_start = vessel_offset as usize + 48;
             let trace_end = trace_start + trace_bytes as usize;
@@ -1754,7 +1780,7 @@ async fn run() {
             }).collect();
             assert_eq!(stages.len(), stage_count as usize);
             result["stages"] = serde_json::json!(stages);
-            let candidates: &[f32] = bytemuck::cast_slice(&mapped[trace_end..]);
+            let candidates: &[f32] = bytemuck::cast_slice(&mapped[trace_end..surface_status_offset as usize]);
             result["initialMotionCandidates"] = serde_json::json!(candidates);
         }
         results.push(result);
