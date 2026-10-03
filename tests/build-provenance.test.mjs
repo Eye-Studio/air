@@ -39,6 +39,20 @@ test('only content-hashed bundles have immutable caching', () => {
   assert.ok(config.includes('\\.[0-9a-f]{10}\\.(?:js|css)$'));
 });
 
+test('public HTTPS bundle verification gates the successful deployment notification', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const start = workflow.indexOf('- name: Verify public HTTPS release');
+  const success = workflow.indexOf('- name: Notify Telegram (deployed)');
+  assert.ok(start > workflow.indexOf('- name: Deploy via SSH'));
+  assert.ok(start < success);
+  const gate = workflow.slice(start, success);
+  assert.match(gate, /EXPECTED_REVISION: \$\{\{ needs\.build-push\.outputs\.tag \}\}/);
+  assert.ok(gate.includes('node tools/verify-web-release.mjs "https://${PUBLIC_DOMAIN}/" "$EXPECTED_REVISION"'));
+  assert.ok(gate.includes('exit 1'));
+  assert.doesNotMatch(gate, /continue-on-error|NODE_TLS_REJECT_UNAUTHORIZED|\|\| true/);
+  assert.ok(workflow.indexOf('npm ci --ignore-scripts') < start);
+});
+
 test('automatic deployment covers every local Docker input, not docs/native-only pushes', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
   const pathBlock = workflow.split('    paths:\n')[1]?.split('  workflow_dispatch:')[0];

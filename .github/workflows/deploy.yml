@@ -225,6 +225,26 @@ jobs:
             docker compose -f docker-compose.prod.yml --env-file .env exec -T frontend \
               grep -F '"revision": "${{ needs.build-push.outputs.tag }}"' /tmp/air-build-info.json
 
+      - name: Set up public release verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install release verification dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Verify public HTTPS release
+        env:
+          PUBLIC_DOMAIN: ${{ vars.PROJECT_AIR_DOMAIN }}
+          EXPECTED_REVISION: ${{ needs.build-push.outputs.tag }}
+        run: |
+          set -eu
+          if [ -z "$PUBLIC_DOMAIN" ]; then
+            echo "PROJECT_AIR_DOMAIN must identify the public HTTPS stand" >&2
+            exit 1
+          fi
+          node tools/verify-web-release.mjs "https://${PUBLIC_DOMAIN}/" "$EXPECTED_REVISION"
+
       - name: Notify Telegram (deployed)
         if: ${{ success() }}
         env:

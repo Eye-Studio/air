@@ -22,10 +22,29 @@ reporting deployment success. This is an origin-container check, not a reverse
 proxy/CDN or browser rendering check. Compare the public URL's manifest with the
 expected SHA separately. A missing manifest identifies a pre-provenance build.
 
+The deploy job now also runs the trusted-HTTPS release checker against
+`https://PROJECT_AIR_DOMAIN/` before sending the successful Telegram notification.
+Missing domain, stale public revision, stale HTML, invalid TLS, or mismatched
+bundle bytes fail the deployment job even when the container itself is healthy.
+The domain variable is a hostname (optionally including a port), not a full URL.
+This gate does not publish unfinished working-tree changes or prove browser
+GPU startup.
+
 Only hashed app/character/CSS bundles receive immutable annual caching. Stable
 asset, WASM and module paths require revalidation; HTML and provenance are no-store.
 Old responses already cached as immutable may require a one-time cache clear;
 the new headers cannot retroactively invalidate them.
+
+## Public Stand Verification
+
+Run `node tools/verify-web-release.mjs https://<stand>/ <full-expected-sha>`
+after a deployment. The checker requires trusted HTTPS, rejects redirects and
+dirty/stale manifests, verifies that HTML references the declared bundles, and
+checks each downloaded bundle against its SHA-256 filename. Responses have
+bounded sizes and timeouts. It also supports a deployment under a path prefix.
+There is no TLS bypass option. This verifies delivered files, not WebGPU startup,
+scene correctness or frame time; those still require browser runtime evidence.
+Tests include stale HTML, mismatched bytes, missing files and malformed metadata.
 
 2026-10-03 inspection: HEAD3429964 still has only three scene cards, while the
 dirty local index includes Lake and glass-liquid. Local HTTPS4173 serves the dirty
