@@ -8,6 +8,8 @@ COPY physics_wasm/src ./physics_wasm/src
 RUN cd physics_wasm && wasm-pack build --target web --release --out-dir ../pkg
 
 FROM node:22-bookworm AS build
+ARG AIR_BUILD_REVISION
+ENV AIR_BUILD_REVISION=${AIR_BUILD_REVISION}
 
 WORKDIR /app
 COPY package.json package-lock.json ./

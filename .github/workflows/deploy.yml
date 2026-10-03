@@ -70,6 +70,7 @@ jobs:
         run: |
           docker build \
             -f Dockerfile \
+            --build-arg AIR_BUILD_REVISION=${{ github.sha }} \
             -t ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-frontend:${{ steps.meta.outputs.tag }} \
             .
           docker push ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-frontend:${{ steps.meta.outputs.tag }}
@@ -198,6 +199,11 @@ jobs:
             docker compose -f docker-compose.prod.yml --env-file .env pull
             docker compose -f docker-compose.prod.yml --env-file .env up -d
             docker compose -f docker-compose.prod.yml --env-file .env ps
+            # A running container is not proof that it serves this revision.
+            docker compose -f docker-compose.prod.yml --env-file .env exec -T frontend \
+              wget -q -O /tmp/air-build-info.json http://127.0.0.1/build-info.json
+            docker compose -f docker-compose.prod.yml --env-file .env exec -T frontend \
+              grep -F '"revision": "${{ needs.build-push.outputs.tag }}"' /tmp/air-build-info.json
 
       - name: Notify Telegram (deployed)
         if: ${{ success() }}

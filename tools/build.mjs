@@ -4,6 +4,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
+import { createBuildInfo, readBuildRevision } from './build-info.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -149,6 +150,7 @@ async function copyIfExists(from, to) {
 
 async function main() {
   const started = Date.now();
+  const provenance = readBuildRevision(root);
   const steps = [
     'Read index.html',
     'Bundle classic scripts',
@@ -246,10 +248,19 @@ async function main() {
   }
 
   const elapsed = ((Date.now() - started) / 1000).toFixed(1);
+  const buildInfo = createBuildInfo({
+    ...provenance,
+    builtAt: new Date().toISOString(),
+    app: appName,
+    character: characterName,
+    css: cssName,
+  });
+  await writeFile(join(dist, 'build-info.json'), `${JSON.stringify(buildInfo, null, 2)}\n`);
   console.log(`[100%] Build complete → ${relative(root, dist)} (${elapsed}s)`);
   console.log(`  ${appName}`);
   console.log(`  ${characterName}`);
   console.log(`  ${cssName}`);
+  console.log(`  revision ${buildInfo.revision}${buildInfo.dirty ? ' (local changes)' : ''}`);
 }
 
 main().catch((error) => {
