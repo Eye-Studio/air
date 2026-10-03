@@ -1,4 +1,4 @@
-//! Bounded standalone Vulkan CSF probe. Independent CPU oracle is external.
+//! Bounded standalone Vulkan surface-force probe. Independent CPU oracle is external.
 use serde::Deserialize;
 use wgpu::util::DeviceExt;
 
@@ -17,6 +17,9 @@ async fn run() {
     assert_eq!(args.len(), 4, "liquid-surface-tension-probe <WGSL> <fixturesJSON> <resultsJSON>");
     let cases: Vec<Case> = serde_json::from_slice(&std::fs::read(&args[2]).unwrap()).unwrap();
     assert!(!cases.is_empty() && cases.len() <= 1024, "bounded nonempty fixture batch");
+    let uniform_words = cases[0].uniform_words.len();
+    assert!(matches!(uniform_words, 8 | 12), "32-byte CSF or 48-byte energy uniform");
+    assert!(cases.iter().all(|case| case.uniform_words.len() == uniform_words), "one uniform ABI per batch");
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: wgpu::Backends::VULKAN, ..Default::default()
     });
@@ -34,7 +37,7 @@ async fn run() {
                 ty: if binding == 0 { wgpu::BufferBindingType::Uniform }
                     else { wgpu::BufferBindingType::Storage { read_only: binding == 1 || binding == 6 } },
                 has_dynamic_offset: false,
-                min_binding_size: wgpu::BufferSize::new(if binding == 0 { 32 } else { 16 }),
+                min_binding_size: wgpu::BufferSize::new(if binding == 0 { uniform_words as u64 * 4 } else { 16 }),
             }, count: None,
         }).collect::<Vec<_>>(),
     });
@@ -53,7 +56,7 @@ async fn run() {
     if let Some(error) = device.pop_error_scope().await { panic!("CSF pipelines: {error}"); }
     let mut results = Vec::new();
     for case in cases {
-        assert_eq!(case.uniform_words.len(), 8, "32-byte uniform");
+        assert!(matches!(case.uniform_words.len(), 8 | 12), "32-byte CSF or 48-byte energy uniform");
         assert_eq!(case.positions.len() % 4, 0, "vec4 positions");
         assert!(case.positions.len() <= 512 * 4, "bounded particle allocation");
         assert!(case.frozen.len() >= 4 && case.frozen.len() <= 512 * 4);
