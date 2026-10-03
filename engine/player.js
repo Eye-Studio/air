@@ -247,10 +247,11 @@
         z: playerVel.z - playerUp.z * dot3(playerVel, playerUp),
       };
       const tangentSpeed = Math.hypot(tangentVel.x, tangentVel.y, tangentVel.z);
-      if (tangentSpeed > 0.35) {
-        facingForward = tangentVel;
-      } else if (hasMoveInput && dirLen > 0.0001) {
+      // Turn toward current intent without waiting for velocity to reverse.
+      if (hasMoveInput && dirLen > 0.0001) {
         facingForward = { x: dirX / dirLen, y: dirY / dirLen, z: dirZ / dirLen };
+      } else if (tangentSpeed > 0.35) {
+        facingForward = tangentVel;
       } else if (!facingForward) {
         facingForward = moveForward;
       }
