@@ -17,16 +17,19 @@ const SURFACE_MAX_VISITS: u32 = 4096u;
 const SURFACE_MIN_DIM: u32 = 2u;
 const SURFACE_MAX_DIM: u32 = 64u;
 const SURFACE_MAX_NODES: u32 = 262144u;
+const SURFACE_GROW_MAX_DIM: u32 = 1024u;
+const SURFACE_GROW_MAX_NODES: u32 = 1048576u;
+const SURFACE_GROW_RESERVE: u32 = 3u;
 const SURFACE_POSE_NORM_EPS: f32 = 2.0e-5;
 const SURFACE_POSE_CLOCK_FLOOR: f32 = 1.0e-30;
 
 // 80-byte uniform: five tightly packed vec4 words.
 struct SurfaceParams {
-  control: vec4u,          // count, bucketCount, maxVisits, nodeCount
+  control: vec4u,          // count, bucketCount, maxVisits, nodeCount|capacity
   gridMinSupport: vec4f,   // min xyz, h
   stepVolume: vec4f,       // step xyz, particleVolume
-  dimensions: vec4u,       // nx, ny, nz, 0
-  options: vec4f,          // isoLevel, poseEnable (0/1), fitDomain (0/1), 0
+  dimensions: vec4u,       // nx, ny, nz, 0 (canonical base dims)
+  options: vec4f,          // isoLevel, poseEnable (0/1), fitDomain (0/1), growDomain (0/1)
 }
 
 @group(0) @binding(0) var<uniform> surfaceParams: SurfaceParams;
@@ -65,21 +68,48 @@ fn surface_global_invalid() -> bool {
 fn surface_count() -> u32 { return surfaceParams.control.x; }
 fn surface_bucket_count() -> u32 { return surfaceParams.control.y; }
 fn surface_max_visits() -> u32 { return surfaceParams.control.z; }
-fn surface_node_count() -> u32 { return surfaceParams.control.w; }
+fn surface_allocated_nodes() -> u32 { return surfaceParams.control.w; }
 fn surface_h() -> f32 { return surfaceParams.gridMinSupport.w; }
 fn surface_particle_volume() -> f32 { return surfaceParams.stepVolume.w; }
 fn surface_iso() -> f32 { return surfaceParams.options.x; }
 fn surface_pose_enable() -> f32 { return surfaceParams.options.y; }
 fn surface_fit_domain() -> bool { return surfaceParams.options.z == 1.0; }
-fn surface_candidate_offset() -> u32 { return select(0u, 1u, surface_fit_domain()); }
+fn surface_grow_domain() -> bool { return surfaceParams.options.w == 1.0; }
+fn surface_candidate_offset() -> u32 {
+  if (surface_grow_domain()) { return SURFACE_GROW_RESERVE; }
+  return select(0u, 1u, surface_fit_domain());
+}
+
+fn surface_grow_header_ready() -> bool {
+  return arrayLength(&surfaceCandidate) >= SURFACE_GROW_RESERVE;
+}
+
+fn surface_active_dims_u() -> vec4u {
+  return bitcast<vec4u>(surfaceCandidate[1]);
+}
+
+fn surface_nx() -> u32 {
+  if (surface_grow_domain()) { return surface_active_dims_u().x; }
+  return surfaceParams.dimensions.x;
+}
+fn surface_ny() -> u32 {
+  if (surface_grow_domain()) { return surface_active_dims_u().y; }
+  return surfaceParams.dimensions.y;
+}
+fn surface_nz() -> u32 {
+  if (surface_grow_domain()) { return surface_active_dims_u().z; }
+  return surfaceParams.dimensions.z;
+}
+fn surface_node_count() -> u32 {
+  if (surface_grow_domain()) { return surface_active_dims_u().w; }
+  return surfaceParams.control.w;
+}
+
 fn surface_grid_min() -> vec3f {
   if (surface_fit_domain()) { return surfaceCandidate[0].xyz; }
   return surfaceParams.gridMinSupport.xyz;
 }
 fn surface_step() -> vec3f { return surfaceParams.stepVolume.xyz; }
-fn surface_nx() -> u32 { return surfaceParams.dimensions.x; }
-fn surface_ny() -> u32 { return surfaceParams.dimensions.y; }
-fn surface_nz() -> u32 { return surfaceParams.dimensions.z; }
 
 fn surface_grid_max() -> vec3f {
   let n = vec3f(
@@ -91,7 +121,7 @@ fn surface_grid_max() -> vec3f {
 }
 
 fn surface_field_need() -> u32 {
-  let nodes = surface_node_count();
+  let nodes = surface_allocated_nodes();
   // Avoid u32 wrap when nodeCount is malformed; publish guards on array lengths too.
   if (nodes > (0xffffffffu - SURFACE_HEADER_VEC4)) {
     return 0xffffffffu;
@@ -111,13 +141,37 @@ fn surface_kernel_coeff() -> f32 {
   return SURFACE_POLY6_NUM * surface_particle_volume() / h3;
 }
 
+fn surface_dispatch_groups(nodeCount: u32) -> u32 {
+  return (nodeCount + 63u) / 64u;
+}
+
+fn surface_write_grow_header(minXyz: vec3f, nx: u32, ny: u32, nz: u32, nodeCount: u32) {
+  surfaceCandidate[0] = vec4f(minXyz, 0.0);
+  surfaceCandidate[1] = bitcast<vec4f>(vec4u(nx, ny, nz, nodeCount));
+  surfaceCandidate[2] = bitcast<vec4f>(vec4u(surface_dispatch_groups(nodeCount), 1u, 1u, 0u));
+}
+
+fn surface_write_base_grow_header() {
+  let nx = surfaceParams.dimensions.x;
+  let ny = surfaceParams.dimensions.y;
+  let nz = surfaceParams.dimensions.z;
+  // Even a rejected packet must leave legal indirect arguments for the host.
+  // Preserve invalid base dimensions in the uniform for the later strict check.
+  if (nx < 2u || ny < 2u || nz < 2u || nx > 64u || ny > 64u || nz > 64u) {
+    surface_write_grow_header(surfaceParams.gridMinSupport.xyz, 2u, 2u, 2u, 8u);
+    return;
+  }
+  surface_write_grow_header(surfaceParams.gridMinSupport.xyz, nx, ny, nz, nx * ny * nz);
+}
+
 fn surface_capacities_ok() -> bool {
   if (arrayLength(&surfaceStatus) < 4u) {
     return false;
   }
   let buckets = surface_bucket_count();
   let count = surface_count();
-  let nodes = surface_node_count();
+  let allocated = surface_allocated_nodes();
+  let offset = surface_candidate_offset();
   if (buckets == 0u || arrayLength(&surfaceHeads) < buckets) {
     return false;
   }
@@ -127,7 +181,7 @@ fn surface_capacities_ok() -> bool {
   if (arrayLength(&surfaceNext) < count) {
     return false;
   }
-  if (arrayLength(&surfaceCandidate) < nodes + surface_candidate_offset()) {
+  if (arrayLength(&surfaceCandidate) < allocated + offset) {
     return false;
   }
   let need = surface_field_need();
@@ -140,21 +194,68 @@ fn surface_capacities_ok() -> bool {
   return true;
 }
 
-fn surface_dims_ok() -> bool {
+fn surface_axis_dim_ok(n: u32, maxDim: u32) -> bool {
+  return n >= SURFACE_MIN_DIM && n <= maxDim;
+}
+
+fn surface_product_or_zero(nx: u32, ny: u32, nz: u32) -> u32 {
+  if (nx == 0u || ny == 0u || nz == 0u) { return 0u; }
+  // All legal axes are <=1024: their product is <=2^30, safely within u32.
+  if (nx > SURFACE_GROW_MAX_DIM || ny > SURFACE_GROW_MAX_DIM || nz > SURFACE_GROW_MAX_DIM) { return 0u; }
+  return nx * ny * nz;
+}
+
+fn surface_base_params_dims_ok() -> bool {
+  let nx = surfaceParams.dimensions.x;
+  let ny = surfaceParams.dimensions.y;
+  let nz = surfaceParams.dimensions.z;
+  if (!surface_axis_dim_ok(nx, SURFACE_MAX_DIM)
+    || !surface_axis_dim_ok(ny, SURFACE_MAX_DIM)
+    || !surface_axis_dim_ok(nz, SURFACE_MAX_DIM)) {
+    return false;
+  }
+  let product = surface_product_or_zero(nx, ny, nz);
+  if (product == 0u || product > SURFACE_MAX_NODES) {
+    return false;
+  }
+  return true;
+}
+
+fn surface_active_dims_ok() -> bool {
+  let maxDim = select(SURFACE_MAX_DIM, SURFACE_GROW_MAX_DIM, surface_grow_domain());
+  let maxNodes = select(SURFACE_MAX_NODES, SURFACE_GROW_MAX_NODES, surface_grow_domain());
   let nx = surface_nx();
   let ny = surface_ny();
   let nz = surface_nz();
-  if (nx < SURFACE_MIN_DIM || nx > SURFACE_MAX_DIM) {
+  if (!surface_axis_dim_ok(nx, maxDim)
+    || !surface_axis_dim_ok(ny, maxDim)
+    || !surface_axis_dim_ok(nz, maxDim)) {
     return false;
   }
-  if (ny < SURFACE_MIN_DIM || ny > SURFACE_MAX_DIM) {
+  let product = surface_product_or_zero(nx, ny, nz);
+  let activeNodes = surface_node_count();
+  let allocated = surface_allocated_nodes();
+  if (product == 0u || product != activeNodes || product > maxNodes || product > allocated) {
     return false;
   }
-  if (nz < SURFACE_MIN_DIM || nz > SURFACE_MAX_DIM) {
+  return true;
+}
+
+fn surface_dims_ok() -> bool {
+  if (surface_grow_domain()) {
+    if (!surface_grow_header_ready()) { return false; }
+    return surface_base_params_dims_ok() && surface_active_dims_ok();
+  }
+  let nx = surfaceParams.dimensions.x;
+  let ny = surfaceParams.dimensions.y;
+  let nz = surfaceParams.dimensions.z;
+  if (!surface_axis_dim_ok(nx, SURFACE_MAX_DIM)
+    || !surface_axis_dim_ok(ny, SURFACE_MAX_DIM)
+    || !surface_axis_dim_ok(nz, SURFACE_MAX_DIM)) {
     return false;
   }
-  let product = nx * ny * nz;
-  if (product != surface_node_count() || product > SURFACE_MAX_NODES || product == 0u) {
+  let product = surface_product_or_zero(nx, ny, nz);
+  if (product != surface_allocated_nodes() || product > SURFACE_MAX_NODES || product == 0u) {
     return false;
   }
   return true;
@@ -173,10 +274,41 @@ fn surface_control_ok() -> bool {
   if (maxVisits < 1u || maxVisits > SURFACE_MAX_VISITS) {
     return false;
   }
+  if (surface_grow_domain()) {
+    if (!surface_fit_domain()) { return false; }
+    let capacity = surface_allocated_nodes();
+    if (capacity < 8u || capacity > SURFACE_GROW_MAX_NODES) { return false; }
+    if (!surface_base_params_dims_ok()) { return false; }
+    let baseProduct = surface_product_or_zero(
+      surfaceParams.dimensions.x,
+      surfaceParams.dimensions.y,
+      surfaceParams.dimensions.z
+    );
+    if (capacity < baseProduct) { return false; }
+  }
   return surface_dims_ok();
 }
 
-fn surface_scalars_ok() -> bool {
+fn surface_adjacent_nodes_ok(gmin: vec3f, step: vec3f, dims: vec3u) -> bool {
+  let h = surface_h();
+  for (var axis = 0u; axis < 3u; axis++) {
+    var previous = gmin[axis];
+    let n = dims[axis];
+    for (var index = 1u; index < n; index++) {
+      let coordinate = gmin[axis] + step[axis] * f32(index);
+      if (coordinate <= previous) { return false; }
+      previous = coordinate;
+    }
+    let gmaxAxis = gmin[axis] + step[axis] * f32(n - 1u);
+    if (abs(floor(gmin[axis] / h)) > SURFACE_MAX_CELL_ABS
+      || abs(floor(gmaxAxis / h)) > SURFACE_MAX_CELL_ABS) {
+      return false;
+    }
+  }
+  return true;
+}
+
+fn surface_scalars_core_ok() -> bool {
   let h = surface_h();
   let step = surface_step();
   let volume = surface_particle_volume();
@@ -204,15 +336,10 @@ fn surface_scalars_ok() -> bool {
   if (!surface_solver_abs_ok(gmin) || !surface_solver_abs_ok(gmax)) {
     return false;
   }
-  let dimensions = surfaceParams.dimensions.xyz;
-  for (var axis = 0u; axis < 3u; axis++) {
-    var previous = gmin[axis];
-    for (var index = 1u; index < dimensions[axis]; index++) {
-      let coordinate = gmin[axis] + step[axis] * f32(index);
-      if (coordinate <= previous) { return false; }
-      previous = coordinate;
-    }
-    if (abs(floor(gmin[axis] / h)) > SURFACE_MAX_CELL_ABS || abs(floor(gmax[axis] / h)) > SURFACE_MAX_CELL_ABS) { return false; }
+  if (abs(floor(gmin.x / h)) > SURFACE_MAX_CELL_ABS || abs(floor(gmax.x / h)) > SURFACE_MAX_CELL_ABS
+    || abs(floor(gmin.y / h)) > SURFACE_MAX_CELL_ABS || abs(floor(gmax.y / h)) > SURFACE_MAX_CELL_ABS
+    || abs(floor(gmin.z / h)) > SURFACE_MAX_CELL_ABS || abs(floor(gmax.z / h)) > SURFACE_MAX_CELL_ABS) {
+    return false;
   }
   let h3 = h * h * h;
   if (!surface_finite_f32(h3) || h3 <= 0.0) {
@@ -230,6 +357,12 @@ fn surface_scalars_ok() -> bool {
     return false;
   }
   return true;
+}
+
+fn surface_scalars_ok() -> bool {
+  if (!surface_scalars_core_ok()) { return false; }
+  let dims = vec3u(surface_nx(), surface_ny(), surface_nz());
+  return surface_adjacent_nodes_ok(surface_grid_min(), surface_step(), dims);
 }
 
 fn surface_finite_vec4(v: vec4f) -> bool {
@@ -283,10 +416,29 @@ fn surface_pose_meta_ok() -> bool {
   return false;
 }
 
+fn surface_options_ok() -> bool {
+  let fit = surfaceParams.options.z;
+  let grow = surfaceParams.options.w;
+  if (fit != 0.0 && fit != 1.0) { return false; }
+  if (grow != 0.0 && grow != 1.0) { return false; }
+  if (grow == 1.0 && fit != 1.0) { return false; }
+  return true;
+}
+
+// Full immutable validation for clear/fit only (includes adjacent-node loops).
 fn surface_params_ok() -> bool {
-  if (surfaceParams.options.z != 0.0 && surfaceParams.options.z != 1.0) { return false; }
-  return surface_capacities_ok() && surface_control_ok() && surface_scalars_ok()
-    && surface_pose_meta_ok();
+  return surface_options_ok() && surface_capacities_ok() && surface_control_ok()
+    && surface_scalars_ok() && surface_pose_meta_ok();
+}
+
+// Later entries: sticky failure plus capacity/active checks; no 1024-axis loops.
+fn surface_runtime_ok() -> bool {
+  if (!surface_options_ok()) { return false; }
+  if (!surface_capacities_ok()) { return false; }
+  if (!surface_control_ok()) { return false; }
+  if (!surface_scalars_core_ok()) { return false; }
+  if (!surface_pose_meta_ok()) { return false; }
+  return true;
 }
 
 fn surface_publish_length_ok() -> bool {
@@ -402,7 +554,10 @@ fn surface_node_ijk(index: u32) -> vec3u {
 }
 
 fn surface_node_position(ijk: vec3u) -> vec3f {
-  return surface_grid_min() + surface_step() * vec3f(f32(ijk.x), f32(ijk.y), f32(ijk.z));
+  // Nonlinear rounding barrier preserves the split f32 lattice contract.
+  // Validated spans are finite; clamp does not change their numerical value.
+  let span = clamp(surface_step() * vec3f(ijk), vec3f(-SURFACE_F32_MAX), vec3f(SURFACE_F32_MAX));
+  return surface_grid_min() + span;
 }
 
 fn surface_record_visit() -> bool {
@@ -414,6 +569,85 @@ fn surface_record_visit() -> bool {
   return true;
 }
 
+fn surface_endpoint(origin: f32, step: f32, n: u32) -> f32 {
+  let span = step * f32(n - 1u);
+  return origin + span;
+}
+
+fn surface_grow_size_axis(lower: f32, upper: f32, step: f32, snapped: bool) -> vec2f {
+  // x = origin, y = size as f32 (integer). Returns size 0 on failure.
+  var origin = lower;
+  if (snapped) {
+    origin = floor(lower / step) * step;
+    if (origin > lower) { origin = origin - step; }
+  }
+  if (!surface_finite_f32(origin)) { return vec2f(0.0, 0.0); }
+  let extent = upper - origin;
+  if (!surface_finite_f32(extent) || step <= 0.0) { return vec2f(0.0, 0.0); }
+  var size = u32(ceil(extent / step)) + 1u;
+  if (size < SURFACE_MIN_DIM) { size = SURFACE_MIN_DIM; }
+  if (size > SURFACE_GROW_MAX_DIM && surface_endpoint(origin, step, SURFACE_GROW_MAX_DIM) >= upper) {
+    size = SURFACE_GROW_MAX_DIM;
+  }
+  // Shrink while the prior endpoint still covers the upper support bound.
+  var guard = 0u;
+  while (size > SURFACE_MIN_DIM && size <= SURFACE_GROW_MAX_DIM
+    && surface_endpoint(origin, step, size - 1u) >= upper && guard < SURFACE_GROW_MAX_DIM) {
+    size = size - 1u;
+    guard = guard + 1u;
+  }
+  // Grow when f32 lattice endpoint still falls short of upper.
+  guard = 0u;
+  while (size <= SURFACE_GROW_MAX_DIM && surface_endpoint(origin, step, size) < upper
+    && guard < SURFACE_GROW_MAX_DIM) {
+    size = size + 1u;
+    guard = guard + 1u;
+  }
+  if (size < SURFACE_MIN_DIM || size > SURFACE_GROW_MAX_DIM) { return vec2f(0.0, 0.0); }
+  return vec2f(origin, f32(size));
+}
+
+fn surface_grow_axis_valid(origin: f32, size: u32, step: f32, lower: f32, upper: f32) -> bool {
+  if (!surface_finite_f32(origin) || size < SURFACE_MIN_DIM || size > SURFACE_GROW_MAX_DIM) {
+    return false;
+  }
+  let end = surface_endpoint(origin, step, size);
+  if (!surface_finite_f32(end) || origin > lower || end < upper) { return false; }
+  if (abs(origin) > SURFACE_MAX_SOLVER_ABS || abs(end) > SURFACE_MAX_SOLVER_ABS) { return false; }
+  let h = surface_h();
+  if (abs(floor(origin / h)) > SURFACE_MAX_CELL_ABS || abs(floor(end / h)) > SURFACE_MAX_CELL_ABS) {
+    return false;
+  }
+  var previous = origin;
+  for (var index = 1u; index < size; index++) {
+    let coordinate = origin + step * f32(index);
+    if (!(coordinate > previous)) { return false; }
+    previous = coordinate;
+  }
+  return true;
+}
+
+fn surface_try_grow_plan(lo: vec3f, hi: vec3f, snapped: bool) -> bool {
+  let step = surface_step();
+  let capacity = surface_allocated_nodes();
+  var origins = vec3f(0.0);
+  var sizes = vec3u(0u);
+  for (var k = 0u; k < 3u; k++) {
+    let sized = surface_grow_size_axis(lo[k], hi[k], step[k], snapped);
+    let size = u32(sized.y);
+    if (size < SURFACE_MIN_DIM) { return false; }
+    if (!surface_grow_axis_valid(sized.x, size, step[k], lo[k], hi[k])) { return false; }
+    origins[k] = sized.x;
+    sizes[k] = size;
+  }
+  let product = surface_product_or_zero(sizes.x, sizes.y, sizes.z);
+  if (product == 0u || product > capacity || product > SURFACE_GROW_MAX_NODES) { return false; }
+  // Full adjacent validation for the candidate lattice before publishing header.
+  if (!surface_adjacent_nodes_ok(origins, step, sizes)) { return false; }
+  surface_write_grow_header(origins, sizes.x, sizes.y, sizes.z, product);
+  return true;
+}
+
 @compute @workgroup_size(64)
 fn surfaceClearCells(@builtin(global_invocation_id) gid: vec3u) {
   // Lane0 owns word0 zero + validation; lanes1..3 only clear their words.
@@ -422,7 +656,12 @@ fn surfaceClearCells(@builtin(global_invocation_id) gid: vec3u) {
     if (arrayLength(&surfaceStatus) >= 1u) {
       atomicStore(&surfaceStatus[0], 0u);
     }
-    if (surface_fit_domain() && arrayLength(&surfaceCandidate) > 0u) {
+    // Initialize safe base grow/fit scratch before parameter checks; never OOB.
+    if (surface_grow_domain()) {
+      if (arrayLength(&surfaceCandidate) >= SURFACE_GROW_RESERVE) {
+        surface_write_base_grow_header();
+      }
+    } else if (surface_fit_domain() && arrayLength(&surfaceCandidate) > 0u) {
       surfaceCandidate[0] = vec4f(surfaceParams.gridMinSupport.xyz, 0.0);
     }
   } else if (gid.x < 4u && gid.x < arrayLength(&surfaceStatus)) {
@@ -463,6 +702,18 @@ fn surfaceFitDomain(@builtin(global_invocation_id) gid: vec3u) {
   lo = surface_support_lower(lo);
   hi = surface_support_upper(hi);
   if (!surface_finite_vec3(lo) || !surface_finite_vec3(hi)) { surface_flag_invalid(); return; }
+
+  if (surface_grow_domain()) {
+    if (!surface_try_grow_plan(lo, hi, true)) {
+      if (!surface_try_grow_plan(lo, hi, false)) {
+        surface_flag_invalid();
+        return;
+      }
+    }
+    if (!surface_params_ok()) { surface_flag_invalid(); }
+    return;
+  }
+
   let step = surface_step();
   var fitted = floor(lo / step) * step;
   for (var k = 0u; k < 3u; k++) {
@@ -480,7 +731,7 @@ fn surfaceFitDomain(@builtin(global_invocation_id) gid: vec3u) {
 @compute @workgroup_size(64)
 fn surfaceBuildCells(@builtin(global_invocation_id) gid: vec3u) {
   let i = gid.x;
-  if (!surface_params_ok()) {
+  if (!surface_runtime_ok()) {
     if (i == 0u) {
       surface_flag_invalid();
     }
@@ -515,7 +766,7 @@ fn surfaceBuildCells(@builtin(global_invocation_id) gid: vec3u) {
 @compute @workgroup_size(64)
 fn surfaceReconstruct(@builtin(global_invocation_id) gid: vec3u) {
   let nodeIndex = gid.x;
-  if (!surface_params_ok()) {
+  if (!surface_runtime_ok()) {
     if (nodeIndex == 0u) {
       surface_flag_invalid();
     }
@@ -646,6 +897,7 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
 
   // Short published/frozen: no partial-valid success path; copy frozen only where both fit.
   // Pose/meta rechecked here without OR'ing status — publish never introduces new failure.
+  // Publish dispatches against allocated capacity; active nodes may be smaller in grow mode.
   let lengthOk = surface_publish_length_ok();
   let failed = arrayLength(&surfaceStatus) < 4u
     || !surface_capacities_ok()
@@ -663,7 +915,7 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
     return;
   }
 
-  // Success: publish ALL candidates; lane0 writes the 8-vec4 header.
+  // Success: publish ALL active candidates; lane0 writes the 8-vec4 header.
   // Headers 0..3 unchanged except header1.z = options.y (pose enable).
   if (i == 0u) {
     let nx = f32(surface_nx());

@@ -65,7 +65,8 @@ async fn run() {
     let mut results = Vec::new();
     for case in &cases {
         assert_eq!(case.uniform_words.len(), 20);
-        assert!(case.node_count > 0 && case.node_count <= 64u32.pow(3));
+        let growing = case.uniform_words[19] == 1.0f32.to_bits();
+        assert!(case.node_count > 0 && case.node_count <= if growing { 1048576 } else { 64u32.pow(3) });
         assert!(case.bucket_count > 0 && case.bucket_count <= 65536);
         assert_eq!(case.frozen.len(), 32 + case.node_count as usize * 4);
         assert_eq!(case.initial_published.len(), case.frozen.len());
@@ -84,7 +85,11 @@ async fn run() {
         let heads = scratch("surface heads", case.bucket_count as u64 * 4);
         let next = scratch("surface links", (case.positions.len() as u64).max(4));
         let fitted = case.uniform_words[18] == 1.0f32.to_bits();
-        let candidate = scratch("surface candidate nodes", (case.node_count as u64 + u64::from(fitted)) * 16);
+        let candidate = scratch("surface candidate nodes", (case.node_count as u64 + if growing { 3 } else { u64::from(fitted) }) * 16);
+        let indirect = growing.then(|| device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("surface generated dispatch"), size: 16, mapped_at_creation: false,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::INDIRECT,
+        }));
         let status = scratch("surface aggregate status", 16);
         let public = init("surface public", bytemuck::cast_slice(&case.initial_published), storage);
         let frozen = init("surface frozen", bytemuck::cast_slice(&case.frozen), storage);
@@ -119,6 +124,11 @@ async fn run() {
             for (i, pipeline) in pipelines.iter().enumerate() {
                 // Match the production owner's legacy four-phase dispatch.
                 if i == 1 && !fitted { continue; }
+                if i == 3 {
+                    if let Some(args) = &indirect {
+                        encoder.copy_buffer_to_buffer(&candidate, 32, args, 0, 16);
+                    }
+                }
                 let timestamp_writes = queries.as_ref().filter(|_| repeat > 0).map(|set| {
                     let phase_index = if !fitted && i > 1 { i - 1 } else { i };
                     let index = (repeat - 1) * queries_per_sample + phase_index as u32 * 2;
@@ -128,7 +138,11 @@ async fn run() {
                 });
                 let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("surface phase"), timestamp_writes });
                 pass.set_pipeline(pipeline); pass.set_bind_group(0, &group, &[]);
-                pass.dispatch_workgroups(counts[i].div_ceil(64).max(1), 1, 1);
+                if i == 3 && growing {
+                    pass.dispatch_workgroups_indirect(indirect.as_ref().unwrap(), 0);
+                } else {
+                    pass.dispatch_workgroups(counts[i].div_ceil(64).max(1), 1, 1);
+                }
             }
         }
         if let (Some(set), Some(resolve)) = (&queries, &timing_resolve) {

@@ -87,3 +87,43 @@ dispatch timing, full field reconstruction, browser rendering or spill acceptanc
 Next integration must retain GPU-resident particle bounds, generated dispatch
 sizes, complete failure rollback and a consistent published header/field pair.
 Do not pass this plan through the legacy64-axis GPU parameter contract.
+
+## Opt-In GPU Growth, 2026-10-03
+
+The shared80B parameter contract now accepts growDomain with fitDomain and an
+allocated nodeCapacity up to1048576. Float19 is the exact growth flag; control.w
+is capacity only in growth mode. Candidate reserves3vec4: min, bitcast active
+dimensions/count, and legal indirect dispatch arguments. RHI copies byte32 to
+its COPY_DST|INDIRECT buffer after fit/hash; reconstruction dispatches active
+nodes, publication dispatches allocated capacity for complete frozen rollback.
+Eight storage bindings and the32float public field/pose header remain unchanged.
+This opt-in owner is not yet enabled in the ordinary glass host/reader.
+
+Full adjacent-node checks run during clear/fit, not once per reconstructed node.
+Bounded1024axis checks make the product <=2^30 without unsigned division. The
+first implementation's division-based overflow check reproducibly failed NVIDIA
+NVVM compilation during clear-pipeline creation; the bounded product compiles.
+Use explicit nested branches for snapped/unsnapped plans: the original combined
+boolean calls produced the unsnapped field even when the snapped plan fit.
+Actual full-field comparison, not zero GPU flags, exposed that difference.
+
+Large-domain gradient comparison also exposed contracted multiply/add in node
+coordinates. A finite clamp rounding barrier around the step*index product now
+preserves the split-f32 CPU lattice. Without it117of605sampled nodes failed the
+unchanged numerical tolerance; it is not permission to widen tolerances. The
+ray reader still needs the same coordinate contract before runtime activation.
+
+RTX3060Ti/Vulkan: nine small growth fixtures pass full field comparison and
+rollback (max scalar4.3352e-8, gradient8.3998e-7);19legacy fixtures pass. The actual
+final483particle floor-pour snapshot reconstructs623328nodes with zero flags.
+All outputs are finite, header and inactive tail agree,605independently evaluated
+nodes pass unchanged scalar/gradient tolerances. This is sampled large-field
+evidence, not a full623328node CPU comparison or conservation/visual acceptance.
+Ten GPU timestamp samples give median phase-sum about0.94ms, excluding copy,
+fluid, ray/view, readback and host. No game FPS claim follows from these samples.
+
+Cursor glass-surface-growth-20261003-v1-f8b369ca exited0 after270.392s, three
+allowed files/no scope violations. Coordinator integrated RHI/native probe,
+fixtures and the three GPU-discovered corrections. Full862JS tests pass;
+actual Vulkan pipelines execute. Next gates: reader ABI/rounding, fitted-domain
+regressions, browser/native scene activation and matched image/frame times.

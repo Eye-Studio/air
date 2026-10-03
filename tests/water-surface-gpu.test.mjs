@@ -18,7 +18,7 @@ function mock() {
     createCommandEncoder() {
       const operations = [];
       return { copyBufferToBuffer(...args) { operations.push(['copy', ...args]); },
-        beginComputePass(d) { operations.push(['pass', d.label]); return { setPipeline() {}, setBindGroup() {}, dispatchWorkgroups(n) { operations.push(['dispatch', n]); }, end() {} }; },
+        beginComputePass(d) { operations.push(['pass', d.label]); return { setPipeline() {}, setBindGroup() {}, dispatchWorkgroups(n) { operations.push(['dispatch', n]); }, dispatchWorkgroupsIndirect(buffer, offset) { operations.push(['indirect', buffer, offset]); }, end() {} }; },
         finish: () => operations };
     },
     queue: { submit(commands) { submissions.push(commands); }, onSubmittedWorkDone() { return new Promise(resolve => waits.push(resolve)); } },
@@ -26,6 +26,36 @@ function mock() {
   return { device, buffers, submissions, waits, pipelines };
 }
 const specification = () => createLiquidSurfaceSpec({ min: [-.2, -.2, -.2], step: [.04, .04, .04], dimensions: [11, 11, 11], support: .08, particleVolume: .000512, bucketCount: 127 });
+
+test('growth owns bounded capacity and copies GPU dispatch after fit/hash without readback', async () => {
+  const m = mock(), spec = specification(), capacity = 32768;
+  const owner = await createLiquidSurfaceGpu(m.device, 'shader', spec, { fitDomain: true, growDomain: true, nodeCapacity: capacity });
+  owner.reconstruct({ size: 32, usage: 128 }, 2);
+  const candidate = m.buffers.find(b => b.label === 'surface candidate');
+  const indirect = m.buffers.find(b => b.label === 'surface dispatch');
+  assert.equal(candidate.size, (capacity + 3) * 16);
+  assert.equal(owner.field.size, (capacity + 8) * 16);
+  assert.equal(indirect.usage, 8 | 256);
+  const operations = m.submissions[0][0];
+  const copyIndex = operations.findIndex(op => op[0] === 'copy' && op[1] === candidate);
+  assert.deepEqual(operations[copyIndex], ['copy', candidate, 32, indirect, 0, 16]);
+  assert.deepEqual(operations[copyIndex + 1], ['pass', 'surfaceReconstruct']);
+  assert.deepEqual(operations[copyIndex + 2], ['indirect', indirect, 0]);
+  assert.ok(operations.slice(0,copyIndex).some(op => op[0] === 'pass' && op[1] === 'surfaceBuildCells'));
+  assert.deepEqual(operations.at(-1), ['dispatch', capacity / 64]);
+  const disposing = owner.dispose(); await Promise.resolve(); m.waits.forEach(resolve => resolve()); await disposing;
+  assert.ok(m.buffers.every(b => b.destroyed));
+});
+
+test('invalid growth contracts fail before GPU allocations', async () => {
+  for (const options of [{ growDomain: true }, { fitDomain: true, growDomain: true, nodeCapacity: 8 },
+    { fitDomain: true, growDomain: true, nodeCapacity: 1048577 }, { fitDomain: true, growDomain: 'yes' },
+    { nodeCapacity: 32768 }, { fitDomain: true, growDomain: true, bufferUsage: { COPY_SRC: 4, COPY_DST: 8, STORAGE: 128, UNIFORM: 64 } }]) {
+    const m = mock();
+    await assert.rejects(createLiquidSurfaceGpu(m.device, 'shader', specification(), options), /growth|indirect/);
+    assert.equal(m.buffers.length, 0);
+  }
+});
 
 test('fitted surface preserves grid pitch, reserves scratch and orders GPU domain fit before hashing', async () => {
   const m = mock(), spec = specification();

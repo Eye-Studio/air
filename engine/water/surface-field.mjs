@@ -45,21 +45,31 @@ export function createLiquidSurfaceSpec({ min, step, dimensions, support, partic
   return spec;
 }
 
-export function packLiquidSurfaceParameters(spec, count, { withVessel = false, fitDomain = false } = {}) {
+export function packLiquidSurfaceParameters(spec, count, {
+  withVessel = false, fitDomain = false, growDomain = false, nodeCapacity = spec.nodeCount,
+} = {}) {
   requireSpec(spec);
   if (typeof withVessel !== 'boolean') throw new TypeError('surface vessel mode requires boolean');
   if (typeof fitDomain !== 'boolean') throw new TypeError('surface domain mode requires boolean');
+  if (typeof growDomain !== 'boolean') throw new TypeError('surface growth mode requires boolean');
   if (!Number.isInteger(count) || count < 0 || count > 8192) throw new RangeError('invalid surface particle count');
+  if (growDomain) {
+    if (!fitDomain) throw new RangeError('surface growth requires fitDomain');
+    if (!Number.isInteger(nodeCapacity) || nodeCapacity < spec.nodeCount || nodeCapacity > 1048576) {
+      throw new RangeError('invalid surface growth capacity');
+    }
+  }
   if (!Number.isFinite(f32(Math.max(spec.amplitude, spec.gpuAmplitude) * count))
     || !Number.isFinite(f32(spec.gradientBound * count))) throw new RangeError('surface aggregate exceeds f32 range');
   const words = new Uint32Array(20), floats = new Float32Array(words.buffer);
-  words.set([count, spec.bucketCount, spec.maxVisits, spec.nodeCount]);
+  words.set([count, spec.bucketCount, spec.maxVisits, growDomain ? nodeCapacity : spec.nodeCount]);
   floats.set([...spec.min, spec.support], 4);
   floats.set([...spec.step, spec.particleVolume], 8);
   words.set([...spec.dimensions, 0], 12);
   floats[16] = spec.isoLevel;
   floats[17] = Number(withVessel);
   floats[18] = Number(fitDomain);
+  floats[19] = Number(growDomain);
   return words;
 }
 

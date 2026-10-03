@@ -11,12 +11,41 @@ test('surface packet authenticates immutable specifications and preserves 80-byt
   assert.equal(words.byteLength, 80);
   assert.deepEqual(Array.from(words.slice(12, 15)), [11, 11, 11]);
   assert.equal(new Float32Array(words.buffer)[7], s.support);
+  assert.equal(words[3], s.nodeCount);
+  assert.equal(new Float32Array(words.buffer)[18], 0);
+  assert.equal(new Float32Array(words.buffer)[19], 0);
   assert.throws(() => packLiquidSurfaceParameters({ ...s, maxVisits: -1 }, 2), /canonical/);
   assert.throws(() => reconstructLiquidSurfaceReference(new Float32Array(), { ...s }), /canonical/);
   assert.throws(() => createLiquidSurfaceSpec({ ...defaults, support: '0.08' }), /numbers/);
   assert.throws(() => createLiquidSurfaceSpec({ ...defaults, isoLevel: true }), /numbers/);
   assert.throws(() => createLiquidSurfaceSpec({ ...defaults, dimensions: new Array(3) }), /dimensions/);
   assert.throws(() => createLiquidSurfaceSpec({ ...defaults, min: new Array(3) }), /min/);
+});
+
+test('opt-in growDomain packs capacity in control.w and exact grow flag in float19', () => {
+  const s = spec();
+  const legacyFit = packLiquidSurfaceParameters(s, 3, { fitDomain: true });
+  assert.equal(legacyFit.byteLength, 80);
+  assert.equal(legacyFit[3], s.nodeCount);
+  assert.equal(new Float32Array(legacyFit.buffer)[18], 1);
+  assert.equal(new Float32Array(legacyFit.buffer)[19], 0);
+
+  const capacity = 623328;
+  const grown = packLiquidSurfaceParameters(s, 3, { fitDomain: true, growDomain: true, nodeCapacity: capacity });
+  assert.equal(grown.byteLength, 80);
+  assert.equal(grown[3], capacity);
+  assert.deepEqual(Array.from(grown.slice(12, 15)), [11, 11, 11]);
+  const floats = new Float32Array(grown.buffer);
+  assert.equal(floats[18], 1);
+  assert.equal(floats[19], 1);
+  assert.equal(packLiquidSurfaceParameters(s, 0, { fitDomain: true, growDomain: true })[3], s.nodeCount);
+
+  assert.throws(() => packLiquidSurfaceParameters(s, 1, { growDomain: true }), /fitDomain/);
+  assert.throws(() => packLiquidSurfaceParameters(s, 1, { fitDomain: true, growDomain: true, nodeCapacity: s.nodeCount - 1 }), /capacity/);
+  assert.throws(() => packLiquidSurfaceParameters(s, 1, { fitDomain: true, growDomain: true, nodeCapacity: 1048577 }), /capacity/);
+  assert.throws(() => packLiquidSurfaceParameters(s, 1, { fitDomain: true, growDomain: true, nodeCapacity: 32.5 }), /capacity/);
+  assert.throws(() => packLiquidSurfaceParameters(s, 1, { fitDomain: true, growDomain: '1' }), /growth mode/);
+  assert.throws(() => packLiquidSurfaceParameters(s, 1, { fitDomain: true, growDomain: true, nodeCapacity: 0 }), /capacity/);
 });
 
 test('surface rejects collapsed grids, unsafe kernel intermediates and aggregate overflow', () => {

@@ -1,15 +1,21 @@
 import { packLiquidSurfaceParameters } from '../engine/water/surface-field.mjs';
 
 const ENTRIES = ['surfaceClearCells', 'surfaceFitDomain', 'surfaceBuildCells', 'surfaceReconstruct', 'surfacePublish'];
-const USAGE = { COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 };
+const USAGE = { COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128, INDIRECT: 256 };
 
 /** Reconstruct directly from a live committed particle buffer on the same GPU queue. */
 export async function createLiquidSurfaceGpu(device, source, spec, options = {}) {
   const fitDomain = options.fitDomain ?? false;
-  packLiquidSurfaceParameters(spec, 0, { fitDomain });
+  const growDomain = options.growDomain ?? false;
+  const nodeCapacity = options.nodeCapacity ?? spec.nodeCount;
+  if (typeof growDomain !== 'boolean' || (growDomain && !fitDomain)
+    || !Number.isInteger(nodeCapacity) || nodeCapacity < spec.nodeCount || nodeCapacity > 1048576
+    || (!growDomain && nodeCapacity !== spec.nodeCount)) throw new RangeError('invalid surface growth capacity or mode');
+  packLiquidSurfaceParameters(spec, 0, { fitDomain, growDomain, nodeCapacity });
   const entries = fitDomain ? ENTRIES : ENTRIES.filter(entry => entry !== 'surfaceFitDomain');
   if (typeof source !== 'string' || !source.trim()) throw new TypeError('surface WGSL required');
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
+  if (growDomain && !usage.INDIRECT) throw new RangeError('surface growth requires indirect buffer usage');
   const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const owned = [], pending = new Set(), uniforms = new Set();
   let dead = false, revision = 0, disposal = null, lossRetirement = null;
@@ -38,10 +44,11 @@ export async function createLiquidSurfaceGpu(device, source, spec, options = {})
     for (const entryPoint of entries) pipelines.push(await device.createComputePipelineAsync({
       layout: pipelineLayout, compute: { module, entryPoint }, label: entryPoint,
     }));
-    const bytes = (8 + spec.nodeCount) * 16, storage = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
+    const bytes = (8 + nodeCapacity) * 16, storage = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
     const heads = buffer('surface hash', spec.bucketCount * 4, storage);
     const links = buffer('surface links', 8192 * 4, storage);
-    const candidate = buffer('surface candidate', (spec.nodeCount + Number(fitDomain)) * 16, storage);
+    const candidate = buffer('surface candidate', (nodeCapacity + (growDomain ? 3 : Number(fitDomain))) * 16, storage);
+    const indirect = growDomain ? buffer('surface dispatch', 16, usage.COPY_DST | usage.INDIRECT) : null;
     const status = buffer('surface status', 16, storage);
     const published = buffer('surface published', bytes, storage);
     const frozen = buffer('surface frozen', bytes, storage);
@@ -54,7 +61,7 @@ export async function createLiquidSurfaceGpu(device, source, spec, options = {})
       get revision() { return revision; },
       reconstruct(positions, count, vessel = null) {
         if (dead) throw new Error('surface disposed');
-        const words = packLiquidSurfaceParameters(spec, count, { withVessel: vessel !== null, fitDomain });
+        const words = packLiquidSurfaceParameters(spec, count, { withVessel: vessel !== null, fitDomain, growDomain, nodeCapacity });
         if (!positions || positions.size < Math.max(16, count * 16) || !(positions.usage & usage.STORAGE)) throw new RangeError('surface needs a full GPU particle storage buffer');
         if (owned.includes(positions)) throw new RangeError('surface input aliases owned writable resources');
         if (vessel !== null && (!vessel || vessel.size < 48 || !(vessel.usage & usage.STORAGE))) throw new RangeError('surface needs full GPU vessel state');
@@ -69,10 +76,15 @@ export async function createLiquidSurfaceGpu(device, source, spec, options = {})
           const group = device.createBindGroup({ layout, entries: buffers.map((b, binding) => ({ binding, resource: { buffer: b } })) });
           const encoder = device.createCommandEncoder({ label: 'liquid surface reconstruction' });
           encoder.copyBufferToBuffer(published, 0, frozen, 0, bytes);
-          const lanes = [Math.max(4, spec.bucketCount), ...(fitDomain ? [1] : []), Math.max(1, count), spec.nodeCount, Math.max(8, spec.nodeCount)];
+          const lanes = [Math.max(4, spec.bucketCount), ...(fitDomain ? [1] : []), Math.max(1, count), spec.nodeCount, Math.max(8, nodeCapacity)];
           for (let i = 0; i < pipelines.length; i++) {
+            const reconstructIndirect = growDomain && entries[i] === 'surfaceReconstruct';
+            if (reconstructIndirect) encoder.copyBufferToBuffer(candidate, 32, indirect, 0, 16);
             const pass = encoder.beginComputePass({ label: entries[i] });
-            pass.setPipeline(pipelines[i]); pass.setBindGroup(0, group); pass.dispatchWorkgroups(Math.ceil(lanes[i] / 64)); pass.end();
+            pass.setPipeline(pipelines[i]); pass.setBindGroup(0, group);
+            if (reconstructIndirect) pass.dispatchWorkgroupsIndirect(indirect, 0);
+            else pass.dispatchWorkgroups(Math.ceil(lanes[i] / 64));
+            pass.end();
           }
           device.queue.submit([encoder.finish()]); submitted = true; revision++;
           retainUntilFence(uniform);
