@@ -1,4 +1,4 @@
-/** Bounded volume enclosure of {trilinear density > iso}, not a particle mass integral. */
+/** Bounded volume enclosure of {trilinear scalar > iso}, not a particle mass integral. */
 const bits = new DataView(new ArrayBuffer(8));
 function directed(value, up) {
   if (value === 0) return up ? Number.MIN_VALUE : -Number.MIN_VALUE;
@@ -55,8 +55,8 @@ function subdivideCorners(corners,up) {
 }
 
 export function encloseLiquidVisibleVolume(field,{absoluteToleranceM3=1e-9,maxRefinements=100000,maxFrontier=250000,maxDepth=16}={}) {
-  if (!(field instanceof Float32Array) || field.length<32 || field[0]!==1 || field[1]!==1 || !field.every(Number.isFinite)
-    || !(field[5]>0)) throw new TypeError('visible volume requires an enabled finite field');
+  if (!(field instanceof Float32Array) || field.length<32 || field[0]!==1 || field[1]!==1 || !field.every(Number.isFinite))
+    throw new TypeError('visible volume requires an enabled finite field');
   if (!Number.isFinite(absoluteToleranceM3) || absoluteToleranceM3<=0) throw new RangeError('positive volume tolerance');
   for (const [value,max] of [[maxRefinements,1000000],[maxFrontier,1000000],[maxDepth,32]])
     if (!Number.isInteger(value) || value<1 || value>max) throw new RangeError('visible volume work bounds');

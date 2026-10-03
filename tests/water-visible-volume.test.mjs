@@ -14,6 +14,13 @@ test('visible volume encloses an independent plane cut, not its scalar integral'
   assert.ok(r.converged);assert.ok(r.lowerVolumeM3<=18&&r.upperVolumeM3>=18);
   assert.ok(r.uncertaintyM3<=1e-9);
 });
+test('signed scalar fields allow zero and negative iso without shifting node values',()=>{
+  const r=encloseLiquidVisibleVolume(field([-1,1,-1,1,-1,1,-1,1],{iso:0}),{absoluteToleranceM3:1e-6});
+  assert.ok(r.lowerVolumeM3 <= .5 && r.upperVolumeM3 >= .5);
+  const n=encloseLiquidVisibleVolume(field([-1,1,-1,1,-1,1,-1,1],{iso:-.5}),{absoluteToleranceM3:1e-6});
+  assert.ok(n.lowerVolumeM3 <= .75 && n.upperVolumeM3 >= .75);
+});
+
 test('empty, iso-equal plateau and full fields have exact occupancy decisions',()=>{
   for (const v of [0,.25,.5]) {
     const r=encloseLiquidVisibleVolume(field(Array(8).fill(v)));
