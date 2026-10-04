@@ -36,7 +36,13 @@ try {
   if (new URLSearchParams(location.search).has('jolt')) {
     const factory = (await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;
     const { createLiquidJoltAcceptanceFixture } = await import('./liquid-jolt-browser-fixture.mjs');
-    joltFixture = createLiquidJoltAcceptanceFixture(await factory());
+    let hollowOptions;
+    if (new URLSearchParams(location.search).has('hollow')) {
+      const { createGlassVesselBody } = await import('../engine/physics/glass-vessel-body.mjs');
+      const { createGlassVessel } = await import('../engine/water/vessel.mjs');
+      hollowOptions = { createVesselBody: createGlassVesselBody, vessel: createGlassVessel() };
+    }
+    joltFixture = createLiquidJoltAcceptanceFixture(await factory(), hollowOptions);
   }
   const files = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density',
     frame: 'liquid-frame', root: 'liquid-root', boundaryNeighbors: 'liquid-boundary-neighbors',
@@ -345,6 +351,9 @@ try {
       await device.queue.onSubmittedWorkDone();
       await owner?.dispose(); boundaryBuffer?.destroy(); volumeBuffer?.destroy(); readback?.destroy(); traceBuffer?.destroy();
     }
+  }
+  if (joltFixture && new URLSearchParams(location.search).has('hollow')) {
+    report.glassControl = joltFixture.verifyGrabControls();
   }
   report.phase = report.errors.length ? 'failed' : 'passed';
 } catch (error) { report.phase = 'failed'; report.errors.push(String(error.stack ?? error)); }

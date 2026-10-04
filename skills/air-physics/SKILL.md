@@ -80,3 +80,5 @@ Cover floor/underside/wall/ceiling, body ordering, high speed, seams, translated
 worlds, variable dt, cleanup and feature-off identity.
 
 Capillary feedback consumer: `engine/physics/liquid-rigid-feedback.mjs`, `docs/liquid-jolt-feedback.md`. Require explicit between-step phase and dynamic body, matching owner/body/solver-frame epochs before pointer use. Correct fixed-origin moment at actual COM, reject overflow and poison partial mutation. Isolated GPU-to-Jolt evidence is not ordinary vessel scene wiring.
+
+For dynamic hollow glass and bottom-origin grab controls read `docs/glass-vessel-jolt.md`: density-bearing compound bottom/annular convex sectors, actual COM, native-pointer/f32/phase guards and retryable detached cleanup.44GPU cases include10 compound applications and real-Jolt grab/release witness. Faceted shape differs from analytic SDF; ordinary scene pressure/CCD/interleaving/pour/puddle/native/FPS remain open.

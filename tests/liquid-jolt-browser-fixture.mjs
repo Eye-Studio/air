@@ -1,4 +1,5 @@
 import { createLiquidRigidFeedbackConsumer } from '../engine/physics/liquid-rigid-feedback.mjs';
+import { applyGlassVesselControl } from '../engine/physics/glass-vessel-controls.mjs';
 
 const vector = v => [v.GetX(), v.GetY(), v.GetZ()];
 const rotate = ([x, y, z]) => [z, y, -x];
@@ -11,7 +12,7 @@ export function assertFiniteJoltState(body) {
 }
 
 /** An isolated real body for GPU-feedback acceptance, not authored glass geometry. */
-export function createLiquidJoltAcceptanceFixture(Jolt) {
+export function createLiquidJoltAcceptanceFixture(Jolt, { createVesselBody = null, vessel = null } = {}) {
   const settings = new Jolt.JoltSettings(); settings.mMaxWorkerThreads = 0;
   const filter = new Jolt.ObjectLayerPairFilterTable(2); filter.EnableCollision(0, 1);
   const broad = new Jolt.BroadPhaseLayerInterfaceTable(2, 2);
@@ -23,18 +24,57 @@ export function createLiquidJoltAcceptanceFixture(Jolt) {
   const world = new Jolt.JoltInterface(settings); Jolt.destroy(settings);
   const system = world.GetPhysicsSystem(), bodyInterface = system.GetBodyInterface();
   const zero = new Jolt.Vec3(0, 0, 0); system.SetGravity(zero); Jolt.destroy(zero);
-  const origin = [2, 3, -4], center = [0, .3, 0], mass = .2, radius = .04;
+  const origin = [2, 3, -4], mass = .2, radius = .04;
+  let vesselHandle;
+  let body;
+  try {
+  if (createVesselBody) {
+    const authored = structuredClone(vessel);
+    authored.pose = { position: { x: 2, y: 3.3, z: -4 },
+      orientation: { x: 0, y: Math.SQRT1_2, z: 0, w: Math.SQRT1_2 } };
+    vesselHandle = createVesselBody({ Jolt, bodyInterface, vessel: authored,
+      objectLayer: 1, isStepping: () => false, bodyGeneration: 9 });
+    body = vesselHandle.body;
+    body.GetMotionProperties().SetLinearDamping(0);
+    body.GetMotionProperties().SetAngularDamping(0);
+  } else {
   const shape = new Jolt.SphereShape(radius);
   const position = new Jolt.RVec3(2, 3.3, -4), rotation = Jolt.Quat.prototype.sIdentity();
   const creation = new Jolt.BodyCreationSettings(shape, position, rotation, Jolt.EMotionType_Dynamic, 1);
   creation.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
   creation.mMassPropertiesOverride.mMass = mass;
   creation.mLinearDamping = 0; creation.mAngularDamping = 0;
-  const body = bodyInterface.CreateBody(creation); bodyInterface.AddBody(body.GetID(), Jolt.EActivation_Activate);
+  body = bodyInterface.CreateBody(creation); bodyInterface.AddBody(body.GetID(), Jolt.EActivation_Activate);
   Jolt.destroy(creation); Jolt.destroy(position); Jolt.destroy(rotation);
   // Shape was handed to the body/settings RefTarget; world disposal releases it.
+  }
+  } catch (error) {
+    try { vesselHandle?.dispose(); }
+    finally { Jolt.destroy(world); Jolt.destroy(staticLayer); Jolt.destroy(movingLayer); }
+    throw error;
+  }
   let live = true;
   return {
+    verifyGrabControls() {
+      if (!live || !vesselHandle) throw Error('hollow body required for control acceptance');
+      const intent = { active: true, linearVelocity: { x: 0, y: .2, z: 0 },
+        angularVelocity: { x: 1, y: 0, z: 0 } };
+      const adapter = { Jolt, bodyInterface, vesselBody: vesselHandle, isStepping: () => false };
+      applyGlassVesselControl(adapter, intent);
+      const actual = vesselHandle.getSnapshot();
+      for (const key of ['x', 'y', 'z']) {
+        if (!Number.isFinite(actual.linearVelocity[key]) || !Number.isFinite(actual.angularVelocity[key])
+          || Math.abs(actual.linearVelocity[key] - intent.linearVelocity[key]) > 1e-7
+          || Math.abs(actual.angularVelocity[key] - intent.angularVelocity[key]) > 1e-7) {
+          throw Error('actual Jolt bottom-origin grab velocity mismatch');
+        }
+      }
+      applyGlassVesselControl(adapter, { active: false });
+      const released = vesselHandle.getSnapshot();
+      if (JSON.stringify(actual) !== JSON.stringify(released)) throw Error('release overwrote physical body velocity');
+      return { bottomLinearVelocity: actual.linearVelocity, angularVelocity: actual.angularVelocity,
+        releasePreservedState: true, bodyGeometry: 'hollow-glass-compound' };
+    },
     applySnapshot(snapshot) {
       if (!live) throw Error('Jolt fixture disposed');
       const reset = new Jolt.Vec3(0, 0, 0);
@@ -53,10 +93,20 @@ export function createLiquidJoltAcceptanceFixture(Jolt) {
         consumer.apply(snapshot);
         assertFiniteJoltState(body);
         const actualLinear = vector(body.GetLinearVelocity()), actualAngular = vector(body.GetAngularVelocity());
+        const com = vector(body.GetCenterOfMassPosition()).map((v, k) => v - origin[k]);
+        const center = [-com[2], com[1], com[0]];
         const lever = cross(center, snapshot.linear);
         const corrected = snapshot.angular.map((v, k) => v - lever[k]);
-        const expectedLinear = rotate(snapshot.linear).map(v => v / mass);
-        const expectedAngular = rotate(corrected).map(v => v / (.4 * mass * radius * radius));
+        const inverseMass = body.GetMotionProperties().GetInverseMass();
+        const expectedLinear = rotate(snapshot.linear).map(v => v * (vesselHandle ? inverseMass : 1 / mass));
+        let expectedAngular;
+        if (vesselHandle) {
+          const angularInput = new Jolt.Vec3(...rotate(corrected));
+          const inertia = body.GetInverseInertia();
+          const angularOutput = inertia.Multiply3x3(angularInput);
+          expectedAngular = vector(angularOutput);
+          Jolt.destroy(angularOutput); Jolt.destroy(inertia); Jolt.destroy(angularInput);
+        } else expectedAngular = rotate(corrected).map(v => v / (.4 * mass * radius * radius));
         const linearError = Math.max(...actualLinear.map((v, k) => Math.abs(v - expectedLinear[k])));
         const angularError = Math.max(...actualAngular.map((v, k) => Math.abs(v - expectedAngular[k])));
         if (linearError > 1e-10 || angularError > 1e-8) throw Error(`Jolt impulse mismatch ${linearError}/${angularError}`);
@@ -66,13 +116,16 @@ export function createLiquidJoltAcceptanceFixture(Jolt) {
         world.Step(1 / 120, 1);
         assertFiniteJoltState(body);
         return { accepted: snapshot.accepted, linearError, angularError, actualLinear, actualAngular,
-          expectedLinear, expectedAngular, duplicateUnchanged: true, actualJoltStep: true };
+          expectedLinear, expectedAngular, duplicateUnchanged: true, actualJoltStep: true,
+          bodyGeometry: vesselHandle ? 'hollow-glass-compound' : 'sphere', inverseMass };
       } finally { consumer.dispose(); }
     },
     dispose() {
       if (!live) return; live = false;
-      bodyInterface.RemoveBody(body.GetID()); bodyInterface.DestroyBody(body.GetID());
-      Jolt.destroy(world); Jolt.destroy(staticLayer); Jolt.destroy(movingLayer);
+      try {
+        if (vesselHandle) vesselHandle.dispose();
+        else { bodyInterface.RemoveBody(body.GetID()); bodyInterface.DestroyBody(body.GetID()); }
+      } finally { Jolt.destroy(world); Jolt.destroy(staticLayer); Jolt.destroy(movingLayer); }
     },
   };
 }

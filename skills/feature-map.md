@@ -101,3 +101,4 @@ worker report alone is not maintained project knowledge. Preserve unverified
 findings as candidates, not facts. Recheck stale evidence against current code.
 Feature changes should update the corresponding map row and routed knowledge
 in the same milestone; documentation must not claim completion ahead of tests.
+| Hollow glass rigid body and grab | Dynamic compound disk/annular sectors, actual mass/inertia, bottom-origin controls and retryable detached cleanup | `docs/glass-vessel-jolt.md`; real-WASM contacts and44GPU cases/10compound applications/control witness; faceted SDF agreement/scene/native/pour/FPS open |

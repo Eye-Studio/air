@@ -235,3 +235,5 @@ lifetime/contact ownership, air-render-architecture for compute ABI and
 air-render-validation before claiming visual/performance acceptance.
 
 For live capillary GPU-to-Jolt application read `docs/liquid-jolt-feedback.md`: fixed-origin moment to actual COM, owner/body/frame epochs, exactly-once and fault poisoning.44GPU cases include10 actual-Jolt applications. Ordinary hollow glass, pressure/CCD, rigid interleaving, pouring/puddle/native/FPS remain open.
+
+For dynamic hollow glass and bottom-origin grab controls read `docs/glass-vessel-jolt.md`: density-bearing compound bottom/annular convex sectors, actual COM, native-pointer/f32/phase guards and retryable detached cleanup.44GPU cases include10 compound applications and real-Jolt grab/release witness. Faceted shape differs from analytic SDF; ordinary scene pressure/CCD/interleaving/pour/puddle/native/FPS remain open.
