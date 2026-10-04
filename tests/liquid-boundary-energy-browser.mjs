@@ -1,4 +1,7 @@
 import {createBoundaryEnergyFixtures,validateBoundaryEnergyResult} from './boundary-energy-fixtures.mjs';
+import {createBoundaryEnergyCsrFixtures,validateBoundaryEnergyCsrResult,createCapturedBoundaryEnergyCsrFixture} from './boundary-energy-csr-fixtures.mjs';
+import {assembleBoundaryEnergyCsr} from '../engine/water/boundary-energy-csr-source.mjs';
+const indexed=new URL(location.href).searchParams.has('csr');
 const report={phase:'initializing',errors:[],cases:[]};
 const show=()=>{document.querySelector('#results').textContent=JSON.stringify(report,null,2);};
 let device,stopped=false,intentional=false;
@@ -13,14 +16,18 @@ try{
   void device.lost.then(info=>{if(!intentional)fail(Error(info.message));});
   const response=await fetch('../shaders/compute/liquid-surface-energy-boundary.wgsl',{cache:'no-store'});
   if(!response.ok)throw Error(`boundary shader HTTP ${response.status}`);
-  const source=await response.text();alive();
+  const original=await response.text();alive();
+  const source=indexed?assembleBoundaryEnergyCsr(original):original;
+  report.indexed=indexed;
   report.shaderHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))),n=>n.toString(16).padStart(2,'0')).join('');
   device.pushErrorScope('validation');
   const module=device.createShaderModule({code:source});
   const messages=await module.getCompilationInfo();alive();
   const errors=messages.messages.filter(m=>m.type==='error');if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
-  const entries=['uniform','read-only-storage','storage','storage','storage','storage','read-only-storage']
-    .map((type,binding)=>({binding,visibility:GPUShaderStage.COMPUTE,buffer:{type,minBindingSize:binding===0?64:16}}));
+  const types=['uniform','read-only-storage','storage','storage','storage','storage','read-only-storage'];
+  if(indexed)types.push('read-only-storage','read-only-storage');
+  const entries=types.map((type,binding)=>({binding,visibility:GPUShaderStage.COMPUTE,
+    buffer:{type,minBindingSize:binding===0?64:binding>=7?4:16}}));
   const bindLayout=device.createBindGroupLayout({entries});
   const layout=device.createPipelineLayout({bindGroupLayouts:[bindLayout]});
   const pipelines=[];
@@ -30,7 +37,9 @@ try{
   const pipelineError=await device.popErrorScope();if(pipelineError)throw Error(pipelineError.message);
   report.adapter={vendor:adapter.info.vendor,architecture:adapter.info.architecture};
   report.phase='computing';show();
-  for(const fixture of createBoundaryEnergyFixtures()){
+  const fixtures=indexed?createBoundaryEnergyCsrFixtures():createBoundaryEnergyFixtures();
+  if(indexed&&new URL(location.href).searchParams.has('captured'))fixtures.push(await createCapturedBoundaryEnergyCsrFixture());
+  for(const fixture of fixtures){
     device.pushErrorScope('validation');
     const owned=[];
     const buffer=(size,usage,data)=>{
@@ -46,6 +55,9 @@ try{
         buffer(size,rw),buffer(size,rw),buffer(16,rw,new Uint32Array([99,99,99,99])),
         buffer(size,rw,fixture.initial),buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,fixture.frozen),
       ];
+      if(indexed)for(const data of [fixture.offsets,fixture.neighbors])
+        bindings.push(buffer(Math.max(4,data.byteLength),GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,
+          data.length?data:new Uint32Array(1)));
       const readback=buffer(size+16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
       const group=device.createBindGroup({layout:bindLayout,entries:bindings.map((b,binding)=>({binding,resource:{buffer:b}}))});
       const encoder=device.createCommandEncoder();
@@ -63,9 +75,10 @@ try{
         status=new Uint32Array(readback.getMappedRange(size,16).slice(0));
       }finally{readback.unmap();}
       const validation=await device.popErrorScope();if(validation)throw Error(validation.message);
-      validateBoundaryEnergyResult(fixture,actual,status);
+      (indexed?validateBoundaryEnergyCsrResult:validateBoundaryEnergyResult)(fixture,actual,status);
       let maxError=0;for(let i=0;i<actual.length;i++)maxError=Math.max(maxError,Math.abs(actual[i]-fixture.expected[i]));
-      report.cases.push({name:fixture.name,particles:fixture.total,rollback:fixture.expectFailure,status:[...status],maxForceErrorN:maxError});
+      report.cases.push({name:fixture.name,particles:fixture.total,rollback:fixture.expectFailure,status:[...status],maxForceErrorN:maxError,
+        ...(fixture.snapshotHash?{snapshotHash:fixture.snapshotHash,frame:fixture.frame}: {})});
       show();
     }finally{for(const b of owned){b.destroy();buffers.delete(b);}}
   }

@@ -1,5 +1,9 @@
 # Floor boundary quadrature and spatial energy staging
 
+New indexed WebGPU force/readback evidence and f32 admission contract live in
+`docs/liquid-boundary-csr-gpu.md`. CPU geometry below remains relevant; do not
+interpret the new numerical probe as production wetting or FPS acceptance.
+
 This is a CPU geometry/neighborhood and frozen-energy milestone, not the
 ordinary game's wetting solver, a reconstructed puddle, or GPU/FPS acceptance.
 The public experimental release remains7e01516; these modules are not hooked

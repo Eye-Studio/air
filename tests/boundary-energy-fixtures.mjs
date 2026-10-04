@@ -62,7 +62,8 @@ export function validateBoundaryEnergyResult(fixture, actual, status) {
     return;
   }
   if(JSON.stringify([...status])!==JSON.stringify([0,total,total*total,total]))throw Error(`${name}: incomplete stages`);
-  const forceScale=Math.max(0,...expected.slice(0,total*4).map(Math.abs));
+  let forceScale=0;
+  for(let i=0;i<total*4;i++)forceScale=Math.max(forceScale,Math.abs(expected[i]));
   for(let i=0;i<actual.length;i++){
     if(i>=total*4||i%4===3){if(actual[i]!==expected[i])throw Error(`${name}: tail/padding changed`);}
     else if(Math.abs(actual[i]-expected[i])>1e-20+forceScale*1e-5+Math.abs(expected[i])*5e-4)

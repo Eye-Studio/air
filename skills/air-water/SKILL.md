@@ -5,6 +5,10 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For indexed full-floor WebGPU forces, frozen f32 CSR admission and actual
+33-case readback evidence read `docs/liquid-boundary-csr-gpu.md`. Numerical
+acceptance is not native parity, realtime neighbor construction or wetting.
+
 For volumetric floor quadrature, returned-coordinate precision and complete
 spatial energy CSR read `docs/liquid-floor-boundary.md`. The captured483F+
 51321B CPU force/reaction witness is staging evidence, not GPU wetting or a
