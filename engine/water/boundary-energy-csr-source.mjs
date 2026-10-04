@@ -58,7 +58,7 @@ const FORCE_CSR = `  var force = vec3f(0.0);
     let j = neighbors[edge];
     if (j >= n || (previous != 0xffffffffu && j <= previous)) { fail(); return; }
     previous = j;
-    atomicAdd(&status[2], 1u); // Actual CSR records, not just in-support neighbors.`;
+    // Count completed rows once; avoid one contended atomic for every edge.`;
 
 export const BOUNDARY_ENERGY_CSR_LIMITS = Object.freeze({
   maxCombined: MAX_COMBINED,
@@ -129,6 +129,10 @@ export const BOUNDARY_ENERGY_CSR_ANCHORS = Object.freeze([
     next: '  if (!sawSelf) { fail(); return; }\n  let vapor = 1.0 - sumF - sumB;',
   }),
   Object.freeze({ id: 'force-row', count: 1, needle: FORCE_PAIRS, next: FORCE_CSR }),
+  Object.freeze({ id: 'force-visits', count: 1,
+    needle: '  candidate[i] = vec4f(force, 0.0);',
+    next: '  atomicAdd(&status[2], end - start);\n  candidate[i] = vec4f(force, 0.0);',
+  }),
   Object.freeze({
     id: 'publish-visits', count: 1,
     needle: `  let accepted = count != 0xffffffffu &&
@@ -165,7 +169,7 @@ function assertAssembled(source) {
     || countNeedle(source, 'let forcePrefactor = 2.0 * params.physical.x / 81.0;') !== 1
     || countNeedle(source, 'candidate[i] = vec4f(force, 0.0);') !== 1) fail('numerical body');
   if (countNeedle(source, 'if (!sawSelf) { fail(); return; }') !== 1
-    || countNeedle(source, 'atomicAdd(&status[2], 1u);') !== 1
+    || countNeedle(source, 'atomicAdd(&status[2], end - start);') !== 1
     || countNeedle(source, 'atomicLoad(&status[2]) == offsets[count]') !== 1
     || countNeedle(source, 'c.z > 16000000u') !== 1
     || (source.match(/65536u/g) || []).length !== 7) fail('CSR guards');

@@ -1,5 +1,9 @@
 # Indexed boundary-energy GPU contract
 
+Latest RHI ownership, actual Vulkan readback, nine-anchor row-counter revision
+and matched GPU timing live in `docs/liquid-boundary-force-rhi.md`. The original
+eight-anchor/hash evidence below is historical, not the newest shader identity.
+
 Numerical milestone2026-10-04; NOT production wetting/puddle, gameplay FPS,
 native Vulkan acceptance or complete water delivery. Public release remains
 7e01516. Read liquid-floor-boundary.md for floor geometry and CPU CSR.

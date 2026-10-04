@@ -63,11 +63,15 @@ export function validateBoundaryEnergyCsrResult(fixture, actual, status) {
   validateBoundaryEnergyResult(fixture, actual, status);
 }
 
-export async function createCapturedBoundaryEnergyCsrFixture() {
+export async function createCapturedBoundaryEnergyCsrFixture({ loadBytes } = {}) {
   const hash = 'fe5a1561dd01ff241d86305bf8ee454c4258d1e42126db37c9345d798edde629';
-  const response = await fetch(`../.air-agents/optical-snapshots/${hash}.bin`, { cache: 'no-store' });
-  if (!response.ok) throw Error(`captured geometry HTTP ${response.status}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  let bytes;
+  if (loadBytes) bytes = new Uint8Array(await loadBytes(hash));
+  else {
+    const response = await fetch(`../.air-agents/optical-snapshots/${hash}.bin`, { cache: 'no-store' });
+    if (!response.ok) throw Error(`captured geometry HTTP ${response.status}`);
+    bytes = new Uint8Array(await response.arrayBuffer());
+  }
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
     v => v.toString(16).padStart(2, '0')).join('');
   if (digest !== hash) throw Error('captured geometry hash mismatch');

@@ -14,8 +14,8 @@ const original = readFileSync(new URL('../shaders/compute/liquid-surface-energy-
 test('anchor inventory matches the all-pairs boundary shader exactly once each', () => {
   assert.equal(BOUNDARY_ENERGY_CSR_LIMITS.maxCombined, 65536);
   assert.equal(BOUNDARY_ENERGY_CSR_LIMITS.maxEdges, 16_000_000);
-  assert.equal(BOUNDARY_ENERGY_CSR_ANCHORS.length, 8);
-  assert.equal(BOUNDARY_ENERGY_CSR_REPLACEMENT_COUNT, 8);
+  assert.equal(BOUNDARY_ENERGY_CSR_ANCHORS.length, 9);
+  assert.equal(BOUNDARY_ENERGY_CSR_REPLACEMENT_COUNT, 9);
   assert.ok(Object.isFrozen(BOUNDARY_ENERGY_CSR_ANCHORS));
   for (const anchor of BOUNDARY_ENERGY_CSR_ANCHORS) {
     assert.ok(Object.isFrozen(anchor));
@@ -56,6 +56,8 @@ test('CSR assembly keeps one force/density body, 64B physics and four entries', 
   assert.match(wgsl, /start > end \|\| end > last \|\| \(end - start\) > n/);
   assert.match(wgsl, /j >= n \|\| \(previous != 0xffffffffu && j <= previous\)/);
   assert.match(wgsl, /atomicLoad\(&status\[2\]\) == offsets\[count\]/);
+  assert.match(wgsl, /atomicAdd\(&status\[2\], end - start\);/);
+  assert.doesNotMatch(wgsl, /atomicAdd\(&status\[2\], 1u\)/);
   assert.match(wgsl, /Success writes only the active prefix/);
   assert.match(wgsl, /published\[i\] = frozen\[i\]/);
   assert.equal(wgsl.split(original).length - 1, 0);

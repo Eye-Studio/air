@@ -5,6 +5,10 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For force-N RHI ownership, indexed Vulkan readback and matched GPU timing
+read `docs/liquid-boundary-force-rhi.md`. Native gameplay, GPU-resident
+neighborhoods, mass-aware coupling and wetting remain open.
+
 For indexed full-floor WebGPU forces, frozen f32 CSR admission and actual
 33-case readback evidence read `docs/liquid-boundary-csr-gpu.md`. Numerical
 acceptance is not native parity, realtime neighbor construction or wetting.
