@@ -115,7 +115,10 @@ fn massCapRayInterval(
     if (startsInside == 1u) { return massCapRayInvalid(); }
     return massCapRayMiss(0u);
   }
-  if (!(disc > guard)) { return massCapRayInvalid(); }
+  if (!(disc > guard)) {
+    if(startsInside==0u && massCapRayCompensatedMiss(center,radius,ro,rd)){return massCapRayMiss(0u);}
+    return massCapRayInvalid();
+  }
 
   let d = sqrt(disc);
   if (!(d > 0.0) || !massCapRayFinite(d)) { return massCapRayInvalid(); }
@@ -265,6 +268,36 @@ fn massCapRayPairProduct(a:f32,b:f32)->vec2f{
 }
 fn massCapRayPairScale(a:vec2f,b:f32)->vec2f{
   return massCapRayPairAdd(massCapRayPairProduct(a.x,b),vec2f(a.y*b,0.0));
+}
+fn massCapRayPairMultiply(a:vec2f,b:vec2f)->vec2f{
+  return massCapRayPairAdd(massCapRayPairScale(a,b.x),massCapRayPairScale(a,b.y));
+}
+fn massCapRayCompensationBand(v:vec3f)->bool{
+  return massCapRayFinite3(v)&&all(abs(v)<=vec3f(4096.0))
+    &&all((v==vec3f(0.0))|(abs(v)>=vec3f(1.0e-4)));
+}
+fn massCapRayCompensatedMiss(center:vec3f,radius:f32,ro:vec3f,rd:vec3f)->bool{
+  // Conditional compensated MISS refinement, tested on the current GPU backend.
+  // Portable pair-arithmetic/error proof remains open; uncertain hits still reject.
+  if(!massCapRayCompensationBand(center)||!massCapRayCompensationBand(ro)
+    ||!massCapRayCompensationBand(rd)||!(radius>=1.0e-4&&radius<=1.0)){return false;}
+  let x=massCapRayPairAdd(vec2f(ro.x,0.0),vec2f(-center.x,0.0));
+  let y=massCapRayPairAdd(vec2f(ro.y,0.0),vec2f(-center.y,0.0));
+  let z=massCapRayPairAdd(vec2f(ro.z,0.0),vec2f(-center.z,0.0));
+  let cx=massCapRayPairAdd(massCapRayPairScale(y,rd.z),-massCapRayPairScale(z,rd.y));
+  let cy=massCapRayPairAdd(massCapRayPairScale(z,rd.x),-massCapRayPairScale(x,rd.z));
+  let cz=massCapRayPairAdd(massCapRayPairScale(x,rd.y),-massCapRayPairScale(y,rd.x));
+  let squaredCross=massCapRayPairAdd(massCapRayPairAdd(massCapRayPairMultiply(cx,cx),
+    massCapRayPairMultiply(cy,cy)),massCapRayPairMultiply(cz,cz));
+  let a=massCapRayPairAdd(massCapRayPairAdd(massCapRayPairProduct(rd.x,rd.x),
+    massCapRayPairProduct(rd.y,rd.y)),massCapRayPairProduct(rd.z,rd.z));
+  let arr=massCapRayPairMultiply(a,massCapRayPairProduct(radius,radius));
+  let result=massCapRayPairAdd(arr,-squaredCross);
+  let products=dot(abs(ro-center),abs(rd));
+  let magnitude=products*products+dot(rd,rd)*radius*radius;
+  let allowance=256.0*MASS_CAP_RAY_ULP*MASS_CAP_RAY_ULP*magnitude+1.0e-35;
+  let residual=result.x+result.y;
+  return massCapRayFinite(residual)&&massCapRayFinite(allowance)&&residual < -allowance;
 }
 fn massCapRayFloorFromRadial(oc:vec3f,radius:f32,localFloor:f32,dy:f32)->vec2f{
   let exponent=(bitcast<u32>(radius)>>23u)&255u;

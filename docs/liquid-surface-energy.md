@@ -12,7 +12,8 @@ Primary source: Probst and Teschner, Unified Pressure, Surface Tension and
 Friction for SPH Fluids, equations8-12, section5.2 and appendixC:
 https://cg.informatik.uni-freiburg.de/publications/2024_TOG_unifiedPressureSurfaceTensionFriction_v3.pdf
 
-This implements only one fluid-vapor phase with no boundary contribution.
+The existing GPU implementation covers only one fluid-vapor phase with no
+boundary contribution. The new CPU boundary oracle below is not yet coupled.
 Rest particle volume is spacing^3, support is3*spacing, and rest area is
 pi*spacing^2/4. A normalized cubic spline estimates number density, including
 self. Interface contribution C=1-sum(volume*W), smoothed positive area
@@ -64,6 +65,41 @@ cargo build --offline --no-default-features --manifest-path native/Cargo.toml --
 native/target/debug/liquid-surface-tension-probe.exe shaders/compute/liquid-surface-energy.wgsl .air-agents/surface-energy.json .air-agents/surface-energy-results.json
 node native/tools/liquid-surface-energy-fixture.mjs .air-agents/surface-energy.json .air-agents/surface-energy-results.json
 ```
+
+## Fluid/Solid Boundary Oracle, 2026-10-04
+
+`engine/water/surface-energy-boundary-reference.mjs` adds a bounded independent
+CPU staging target for the full single-fluid/solid energy of the same paper,
+section5.2 and equations8-12. Equal rest volumes/areas and the existing cubic
+kernel are retained; the combined all-pairs count is at most512. Inputs are
+local vec4 meter positions (xyz may be f64), all gamma coefficients and epsilon
+are validated and rounded to f32 like the homogeneous reference.
+
+For each sample, nF and nB sum volume*W over fluid and boundary respectively,
+including self in its own phase. CFV=CBV=1-nF-nB; CFB=nB for fluid samples and
+CBF=nF for boundary samples. With g(c)=sqrt(max(c,0)^2+epsilon^2)-epsilon,
+E=A*(sumF(gammaFV*g(CFV)+gammaFB*g(CFB))
++sumB(gammaBV*g(CBV)+gammaBF*g(CBF))). The implementation uses rationalized g.
+Forces are the exact negative gradient of this energy. Central symmetric pairs
+include boundary-boundary reactions and return forceF/forceB, total net force
+and torque without mean subtraction or adhesion springs. Gamma is J/m^2,
+energy J, force N, torque N m. Total net force is a momentum rate, not momentum.
+
+`tests/water-boundary-surface-energy.test.mjs` checks both sets' coordinates
+against a separately expressed scalar-energy finite difference, an external
+closed-form fluid/boundary pair, each coefficient in isolation, missing-BV
+sensitivity, self-density, soft-zero/support transitions, homogeneous agreement,
+momentum/torque and data/range rejection. Ten new tests pass; with the original
+surface-energy tests19 pass. Cursor review28bd2652 completed172.092s/no edits/
+violations and reported no findings. Its separate scalar kernel/energy difference
+on both sets yields max gradient residual9.2e-14N at step3e-8m; BF-only1.9e-15N.
+This validates the assigned CPU energy, not GPU or runtime acceptance.
+
+This is NOT a wetting solver. Required next steps: shared WGSL matching this
+oracle, spatial boundary quadrature for floor/vessel, pressure/CCD and capillary
+timestep coupling, two-way rigid-body reactions, equilibrium-angle calibration,
+mass-aware connected film reconstruction and actual pour/image/timing gates.
+Do not substitute a floor spring or contact-radius inflation for the full energy.
 
 ## Next Acceptance
 

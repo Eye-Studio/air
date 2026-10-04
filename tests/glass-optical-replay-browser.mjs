@@ -46,6 +46,7 @@ try{
     const {createGlassOpticalTraceSource}=await import('../engine/water/optical-trace-source.mjs');
     const instrumented=createGlassOpticalTraceSource(header.shader,{pixelIndex:Number(traceParameter),width:header.resolution[0],height:header.resolution[1]});
     report.tracePixel=Number(traceParameter);report.traceSites=instrumented.sites;
+    report.capTraceSites=instrumented.capSites;
     report.instrumentedShaderHash=await hash(new TextEncoder().encode(instrumented.source));
     renderer=await createGlassOpticalTraceView(device,gpu,instrumented.source);
   }else{

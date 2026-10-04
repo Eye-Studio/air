@@ -1,5 +1,48 @@
 # Mass-preserving analytic isolated drops
 
+## Near-tangent cap refinement and boundary-energy progress, 2026-10-04
+
+Frozen fe5a frame159 is reproduced twice with exact image
+a6975d750c0aa53baf5c59a2461945fe18bd19e4dea12ab1c36d1cc0fe307e4b.
+New diagnostic payload type3 captures generic cap invalid site, center/radius,
+floor, rayMin/tMax and origin normal; own-boundary arithmetic is not wrapped.
+Cap94893 fails original generic discriminant guard13. Saved packed ray yields
+independent f64 cross discriminant -2.3067614829530157e-9 (sphere miss), inside
+the original broad f32 uncertainty. Evidence glass-fe5a-cap94893-trace-20261004.json.
+
+Shared liquid-mass-cap-ray.wgsl adds a conditional MISS-only compensated
+refinement for outside rays at that ambiguous branch. Paired subtraction,
+cross products and squared products retain residuals; finite bounded inputs,
+radius1e-4..1 and a negative residual beyond256eps^2*magnitude+1e-35 are required.
+It does not generate roots, change normals, widen caps or alter own-boundary
+continuation. Unresolved branches retain explicit invalid status. Pascal's
+independent source review found no concrete unsafe counterexample, but the
+accumulated error constant, FTZ propagation and backend lowering assumptions
+are NOT formally proved. Treat this as a conditional tested-backend candidate,
+not a portable certified predicate. Do not activate ordinary gameplay from it.
+
+Actual NVIDIA Ampere WebGPU140 ray fixtures and direct helper controls pass,
+including observed near-miss at three speeds, true near-hit, severe cross-product
+cancellation hit, analytically packed tangent and out-of-band/band-edge controls;
+errors[]. Direct helper flags never exclude the tested true interfaces.
+Evidence liquid-mass-cap-140-controls-20261004.json. Current frozen replay removes
+cap94893 but coarse80878 remains; it is NOT a successful full optical gate.
+
+Coarse80878 captured trace preserves image/raw-trace identity twice. Root site16
+at path event18 yields cubic [-.0003436560509726405,.0012920289300382137,
+-.0010999348014593124,-.00022002548212185502]. Evaluating the packed polynomial
+in f64 gives interior maximum approximately -4.98501598e-10 at q=.50944637.
+This near-tangent exclusion is still unresolved on GPU; do not suppress the
+failure or use f64 polynomial sign as a bound on all construction/evaluation
+rounding. Evidence glass-fe5a-coarse80878-trace-20261004.json.
+
+Cursor boundary-energy implementation8068df30 timed out420.58s with no changes;
+no paid retry. Codex Wegener adds the full fluid/solid CPU energy oracle and ten
+tests instead, documented in liquid-surface-energy.md. This changes the next
+physics implementation target, not the current pouring scene. Wetting/film,
+conservation, full optical pour, performance, native and public delivery remain
+open. No ordinary analytic activation or public deployment in this checkpoint.
+
 ## Certified singleton DDA intervals and pooling diagnosis, 2026-10-04
 
 Snapshot eb56e56f... reproduces four invalid pixels twice with exact image hash

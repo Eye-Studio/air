@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {createMassCapRayFixtures,massCapRayReference,validateMassCapRayResult} from '../engine/water/mass-cap-ray-reference.mjs';
 
 test('independent cap-ray fixtures cover scale, floor and artificial clipping',()=>{
-  const fixtures=createMassCapRayFixtures();assert.equal(fixtures.length,129);
+  const fixtures=createMassCapRayFixtures();assert.equal(fixtures.length,140);
+  assert.equal(massCapRayReference(fixtures.find(f=>f.name==='observed-near-tangent-hit').input).hit,true);
+  assert.equal(massCapRayReference(fixtures.find(f=>f.name==='compensation-cross-cancellation-hit').input).hit,true);
   for(const f of fixtures){
     const r=massCapRayReference(f.input);
     if(!r.valid||f.uncertain)continue;

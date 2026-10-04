@@ -29,6 +29,20 @@ export function createMassCapRayFixtures(){
   const cases=[];
   const add=(name,center,floor,radius,ro,rd,tMin=0,tMax=100,uncertain=false)=>
     cases.push({name,uncertain,input:new Float32Array([...center,floor,...ro,radius,...rd,tMin,tMax,0,0,0])});
+  const observedCenter=[-.114087775349617,-.006399999838322401,.04530739039182663];
+  const observedOrigin=[.18000000715255737,.1599999964237213,.2199999988079071];
+  const observedDirection=[-.7652835249900818,-.44768500328063965,-.46251407265663147];
+  for(const speed of [.5,1,2])add(`observed-near-tangent-miss-${speed}`,observedCenter,-.009999999776482582,
+    .005059819668531418,observedOrigin,observedDirection.map(v=>v*speed),0,1);
+  add('observed-near-tangent-hit',observedCenter,-1,.0050601,
+    observedOrigin,observedDirection,0,1,true);
+  add('compensation-cross-cancellation-hit',[.001,.001,0],-4096,.005,[-4096,-4096,-4096],[1,1,1],0,5000,true);
+  add('compensation-out-of-band-radius-small',[0,0,0],-1,1e-5,[2,0,0],[0,0,1]);
+  add('compensation-out-of-band-center-small',[1e-5,0,0],-1,.005,[2,0,0],[0,0,1]);
+  add('compensation-out-of-band-origin-small',[0,0,0],-1,.005,[2,1e-5,0],[0,0,1]);
+  add('compensation-out-of-band-direction-small',[0,0,0],-1,.005,[2,0,0],[1e-5,0,1]);
+  add('compensation-band-radius-edge',[0,0,0],-1,1e-4,[2,0,0],[0,0,1]);
+  add('compensation-band-position-edge',[0,0,0],-1,.005,[4096,0,0],[0,0,1]);
   for(const radius of [.000001,.005,.02,.5]){
     for(const speed of [.1,1,3]){
       const c=[0,radius/2,0];

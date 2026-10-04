@@ -56,7 +56,7 @@ test('optical trace preserves invalid-hit calls and layout bounds', () => {
   const invalids = original.split('return liquidInvalidHit();').length - 1;
   assert.ok(invalids > 0);
   assert.match(source, /medium:/);
-  const { source: wgsl, sites } = createGlassOpticalTraceSource(source, {
+  const { source: wgsl, sites, capSites } = createGlassOpticalTraceSource(source, {
     pixelIndex: 46369, width: 384, height: 384,
   });
   Object.freeze(wgsl);
@@ -65,6 +65,16 @@ test('optical trace preserves invalid-hit calls and layout bounds', () => {
   assert.equal(sparse.split('return glvTraceInvalid(').length - 1, invalids);
   assert.equal(sites.length, invalids);
   assert.ok(sites.every((site, id) => site.id === id && typeof site.anchor === 'string'));
+  assert.ok(capSites.length > 0);
+  assert.ok(capSites.every((site, id) => site.id === id && typeof site.anchor === 'string'));
+  assert.match(wgsl, /fn glvTraceCapInvalid\(site:u32\)->MassCapRayInterval/);
+  assert.match(wgsl, /glvTraceCapSite=0xffffffffu/);
+  assert.match(wgsl, /trace\[1\]=vec4f\(f32\(glvTraceCapSite\),1.0,f32\(glvTraceCurrentEvent\),3.0\)/);
+  assert.match(wgsl, /trace\[2\]=c;trace\[3\]=vec4f\(floor,rayMin,min\(\(\*best\).t,1.0e4\),f32\(feature\)\)/);
+  // Instrument only the generic interval: own-boundary arithmetic is untouched.
+  const boundary = wgsl.slice(wgsl.indexOf('fn massCapRayIntervalFromBoundary('),
+    wgsl.indexOf('fn massCapRayIntervalFromBoundary(') + 400);
+  assert.doesNotMatch(boundary, /glvTraceCapInvalid/);
   assert.match(wgsl, /fn glvTraceInvalid\(site: u32\) -> LiquidFieldHit/);
   assert.match(wgsl, /return liquidInvalidHit\(\);/);
   assert.match(wgsl, /@group\(0\) @binding\(4\) var<storage, read_write> trace: array<vec4f>;/);

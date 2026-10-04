@@ -125,6 +125,28 @@ export function createGlassOpticalTraceSource(source, { pixelIndex, width, heigh
   const sparseSpan = functionSpan(source, 'sparseLiquidFieldIntersectAfter');
   const { instrumented: sparseFn, sites, rootSite,spanSite } = instrumentInvalidSites(source.slice(sparseSpan.start, sparseSpan.end));
   let next = replaceSpan(source, sparseSpan, sparseFn);
+  const capSpan=functionSpan(next,'massCapRayInterval');
+  let capFn=next.slice(capSpan.start,capSpan.end),capSite=0;
+  const capSites=[];
+  capFn=capFn.replace(/return massCapRayInvalid\(\);/g,(match,index)=>{
+    capSites.push(Object.freeze({id:capSite,anchor:excerptAt(next.slice(capSpan.start,capSpan.end),index)}));
+    return `return glvTraceCapInvalid(${capSite++}u);`;
+  });
+  if(!capSite)fail('missing generic cap invalid sites');
+  next=replaceSpan(next,capSpan,capFn);
+  next=insertAfter(next,'    var interval:MassCapRayInterval;','cap interval declaration',`
+    if(glvTraceSelected){glvTraceCapSite=0xffffffffu;}`);
+  const capInvalid='if(interval.valid!=1u){*diag=select(7u,8u,originFeature==feature);return;}';
+  uniqueIndex(next,capInvalid,'cap invalid branch');
+  next=next.replace(capInvalid,`if(interval.valid!=1u){
+      if(glvTraceSelected){
+        trace[1]=vec4f(f32(glvTraceCapSite),1.0,f32(glvTraceCurrentEvent),3.0);
+        trace[2]=c;trace[3]=vec4f(floor,rayMin,min((*best).t,1.0e4),f32(feature));
+        trace[508]=vec4f(originNormal,0.0);trace[509]=vec4f(0.0);
+        trace[510]=vec4f(0.0);trace[511]=vec4f(0.0);
+      }
+      *diag=select(7u,8u,originFeature==feature);return;
+    }`);
 
   const traceSpan = functionSpan(next, 'glvTrace');
   let glvTrace = next.slice(traceSpan.start, traceSpan.end);
@@ -177,6 +199,11 @@ var<private> glvTraceSelected: bool = false;
 var<private> glvTraceEventSlot: u32 = 0u;
 var<private> glvTraceTruncated: bool = false;
 var<private> glvTraceCurrentEvent: u32 = 0u;
+var<private> glvTraceCapSite:u32=0xffffffffu;
+fn glvTraceCapInvalid(site:u32)->MassCapRayInterval{
+  if(glvTraceSelected){glvTraceCapSite=site;}
+  return massCapRayInvalid();
+}
 fn glvTraceInvalid(site: u32) -> LiquidFieldHit {
   if (glvTraceSelected) {
     trace[1] = vec4f(f32(site), 1.0, f32(glvTraceCurrentEvent), select(select(0.0,1.0,site==${rootSite}u),2.0,site==${spanSite}u));
@@ -194,5 +221,5 @@ fn glvTraceInvalid(site: u32) -> LiquidFieldHit {
   next = next.slice(0, bind3Line + 1) + helpers + next.slice(bind3Line + 1);
   uniqueIndex(next, '@group(0) @binding(4)', 'binding 4');
   if (!next.includes(`array<vec4f>`) || next.includes(`trace[${TRACE_RECORDS}]`)) fail('layout bounds');
-  return Object.freeze({ source: next, sites });
+  return Object.freeze({ source: next, sites,capSites:Object.freeze(capSites) });
 }

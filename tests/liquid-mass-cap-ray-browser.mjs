@@ -1,4 +1,4 @@
-import {createMassCapRayFixtures,validateMassCapRayResult} from '../engine/water/mass-cap-ray-reference.mjs';
+import {createMassCapRayFixtures,validateMassCapRayResult,massCapRayReference} from '../engine/water/mass-cap-ray-reference.mjs';
 const report={phase:'initializing',errors:[]},owned=[];
 const show=()=>{document.querySelector('#results').textContent=JSON.stringify(report,null,2);};
 let device,stopped=null,intentional=false;
@@ -26,6 +26,13 @@ fn probe(@builtin(global_invocation_id) gid:vec3u){
   output[i]=vec4f(f32(hit.valid),f32(hit.hit),f32(hit.startsInside),0.0);
   output[i+1u]=vec4f(hit.enter,hit.exit,0.0,0.0);
   output[i+2u]=vec4f(hit.enterNormal,0.0);output[i+3u]=vec4f(hit.exitNormal,0.0);
+}
+@compute @workgroup_size(64)
+fn compensationProbe(@builtin(global_invocation_id) gid:vec3u){
+  let i=gid.x*4u;if(i+3u>=arrayLength(&inputs)){return;}
+  let a=inputs[i];let b=inputs[i+1u];let c=inputs[i+2u];
+  // Packed ABI: a.w is floorY; b.w is the sphere radius.
+  output[i]=vec4f(select(0.0,1.0,massCapRayCompensatedMiss(a.xyz,b.w,b.xyz,c.xyz)),0.0,0.0,0.0);
 }`;
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.replaceAll('\r\n','\n')));alive();
   report.shaderHash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
@@ -48,6 +55,24 @@ fn probe(@builtin(global_invocation_id) gid:vec3u){
   const actual=new Float32Array(readback.getMappedRange().slice(0));readback.unmap();
   const validation=await device.popErrorScope();alive();if(validation)throw Error(validation.message);
   fixtures.forEach((f,i)=>validateMassCapRayResult(f,actual.slice(i*16,(i+1)*16)));
+  const compensation=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'compensationProbe'}});alive();
+  const compensationGroup=device.createBindGroup({layout:compensation.getBindGroupLayout(0),entries:[input,output].map((b,binding)=>({binding,resource:{buffer:b}}))});
+  const ce=device.createCommandEncoder(),cp=ce.beginComputePass();cp.setPipeline(compensation);cp.setBindGroup(0,compensationGroup);
+  cp.dispatchWorkgroups(Math.ceil(fixtures.length/64));cp.end();ce.copyBufferToBuffer(output,0,readback,0,data.byteLength);
+  device.queue.submit([ce.finish()]);await readback.mapAsync(GPUMapMode.READ);alive();
+  try{
+    const values=new Float32Array(readback.getMappedRange());report.compensatedControls={tested:fixtures.length,refinedMisses:0};
+    fixtures.forEach((f,i)=>{
+      const flag=values[i*16],expected=massCapRayReference(f.input);
+      if(flag!==0&&flag!==1)throw Error(`${f.name}: nonfinite compensation flag`);
+      if(flag===1){
+        if(!expected.valid||expected.hit||expected.startsInside||f.name==='tangent')throw Error(`${f.name}: compensation hid an interface`);
+        report.compensatedControls.refinedMisses++;
+      }
+      if(f.name.startsWith('observed-near-tangent-miss-')&&flag!==1)throw Error(`${f.name}: witness not refined`);
+      if(f.name.startsWith('compensation-out-of-band-')&&flag!==0)throw Error(`${f.name}: range gate bypassed`);
+    });
+  }finally{readback.unmap();}
   report.cases=fixtures.length;report.adapter={vendor:adapter.info.vendor,architecture:adapter.info.architecture};
   report.phase='passed';report.scope='Actual GPU isolated cap ray intervals/normals; NOT dielectric rendering or puddle acceptance';show();
 }catch(e){fail(e);}
