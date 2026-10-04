@@ -101,6 +101,67 @@ timestep coupling, two-way rigid-body reactions, equilibrium-angle calibration,
 mass-aware connected film reconstruction and actual pour/image/timing gates.
 Do not substitute a floor spring or contact-radius inflation for the full energy.
 
+## Shared Fluid/Solid GPU Module, 2026-10-04
+
+`shaders/compute/liquid-surface-energy-boundary.wgsl` is a separate shared
+four-pass numerical module, NOT the current single-fluid capillary runtime.
+`engine/water/boundary-energy-parameters.mjs` packs64B: control(countF,countB,
+maxVisits,0), physical(spacing,epsilon,0,0), gamma(FV,FB,BV,BF), reserved0.
+Combined positions contain fluid followed by solid samples. Bindings0..6 are
+uniform, positions, contributions/weights, candidate forces, atomic status,
+published forces and frozen forces. Scratch vec4 is(Cvapor,wVapor,Cother,wOther).
+Candidate xyz stores N, not acceleration; applying it requires inverse mass
+and matching solid reaction/torque integration. Capacity is512 combined samples.
+
+The four host-separated passes clear, contribute, compute force, then publish.
+Counters require n contributions, n*n visits and n forces. Failure restores
+the entire frozen output; success preserves inactive output tails. Both test
+hosts use distinct immutable inputs/output buffers and separate compute passes.
+No encoder, queue ownership or fluid runtime is implicitly changed.
+
+Force prefactor cancels dimensions analytically: A*V*(8/(pi*h^4))=2*spacing/81.
+The shader multiplies this by the pair weight and shape derivative, then the
+unit displacement. This avoids forming tiny A*V before amplification. An actual
+pre-fix WebGPU witness silently accepted zero forces at spacing1e-8; it now
+agrees with the reference. Russell's review also found amplified mixed-pair FTZ
+and squared-distance underflow. The former is fixed by cancellation; nonzero
+delta with squared length below minimum normal is explicitly rejected instead
+of treated as coincidence. Derived prefactors and epsilon^2 must remain finite
+and positive, so GPU arithmetic range is narrower than the f64 oracle. No
+universal f32/FTZ certification or calibrated wetting strength is claimed.
+
+Tests live outside engine: `tests/boundary-energy-fixtures.mjs` provides26
+cases; component force tolerance scales with reference force magnitude, and
+zero output must fail all small-scale/amplified witnesses. Independent net
+force/torque checks, tail/padding, whole rollback and completed-density evidence
+for force-stage overflow are retained. The final WebGPU page passes26 cases,
+errors[], max force difference2.572051e-9N on NVIDIA Ampere; shader SHA
+b725a8bc328a6bf58f3d208a2d421965f98d47333b4a6d099b4c3f6fd4c3fb9a.
+Evidence .air-agents/liquid-boundary-energy-gpu-final-v2-20261004.json.
+
+Native probe now accepts a single64B ABI batch and dispatches the combined F+B
+count with saturating/clamped work bounds. The SAME shader executes25 finite
+JSON cases on RTX3060Ti/NVIDIA617.14/Vulkan, max error3.1650416e-9N. JSON cannot
+represent the NaN-position case; browser alone covers that26th case. Original22
+homogeneous-energy and15 original CSF cases still pass. Evidence liquid-boundary-vulkan-v2-20261004
+and liquid-boundary-vulkan-v2-results-20261004 JSON under.air-agents.
+Cursor shader998f9a8d completed188.475s/onefile/no violations; coordinator
+integrated, added range fixes/harness/native support. Codex Russell's actionable
+numerical findings were fixed and final bounded review found no further issues.
+
+Reproduce from repository root:
+```text
+node --test tests/water-boundary-energy-fixtures.test.mjs tests/water-boundary-surface-energy.test.mjs
+node native/tools/liquid-boundary-energy-fixture.mjs .air-agents/boundary-input.json
+cargo build --offline --no-default-features --manifest-path native/Cargo.toml --bin liquid-surface-tension-probe
+native/target/debug/liquid-surface-tension-probe.exe shaders/compute/liquid-surface-energy-boundary.wgsl .air-agents/boundary-input.json .air-agents/boundary-output.json
+node native/tools/liquid-boundary-energy-fixture.mjs .air-agents/boundary-input.json .air-agents/boundary-output.json
+```
+Browser: `/tests/liquid-boundary-energy-gpu.html` on the local source server.
+These are forces/rollback gates, NOT floor/vessel quadrature, spatial production
+neighbor search, moving-wall/Jolt reaction integration, pressure/CCD coupling,
+contact angle, connected films, visible puddles, frame time or public release.
+
 ## Next Acceptance
 
 Couple pressure and surface energy, measure capillary timestep/stability,

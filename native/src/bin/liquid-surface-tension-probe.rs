@@ -18,7 +18,7 @@ async fn run() {
     let cases: Vec<Case> = serde_json::from_slice(&std::fs::read(&args[2]).unwrap()).unwrap();
     assert!(!cases.is_empty() && cases.len() <= 1024, "bounded nonempty fixture batch");
     let uniform_words = cases[0].uniform_words.len();
-    assert!(matches!(uniform_words, 8 | 12), "32-byte CSF or 48-byte energy uniform");
+    assert!(matches!(uniform_words, 8 | 12 | 16), "32-byte CSF, 48-byte fluid or 64-byte boundary energy uniform");
     assert!(cases.iter().all(|case| case.uniform_words.len() == uniform_words), "one uniform ABI per batch");
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: wgpu::Backends::VULKAN, ..Default::default()
@@ -56,14 +56,16 @@ async fn run() {
     if let Some(error) = device.pop_error_scope().await { panic!("CSF pipelines: {error}"); }
     let mut results = Vec::new();
     for case in cases {
-        assert!(matches!(case.uniform_words.len(), 8 | 12), "32-byte CSF or 48-byte energy uniform");
+        assert!(matches!(case.uniform_words.len(), 8 | 12 | 16), "supported surface energy uniform");
         assert_eq!(case.positions.len() % 4, 0, "vec4 positions");
         assert!(case.positions.len() <= 512 * 4, "bounded particle allocation");
         assert!(case.frozen.len() >= 4 && case.frozen.len() <= 512 * 4);
         assert_eq!(case.frozen.len() % 4, 0, "vec4 frozen forces");
         assert_eq!(case.initial_published.len(), case.frozen.len(), "full rollback capacity");
         // Bound dispatch independently of malicious count/maxVisits words.
-        let count = case.uniform_words[0];
+        let count = if uniform_words == 16 {
+            case.uniform_words[0].saturating_add(case.uniform_words[1])
+        } else { case.uniform_words[0] };
         let dispatch_count = count.min(512).max(1);
         let capacity = case.frozen.len() as u32 / 4;
         let scratch_count = dispatch_count.max(capacity);
