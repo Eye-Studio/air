@@ -1,7 +1,45 @@
 (function () {
   // Sparse v3 packed-u32-in-vec4f reader only. Callers declare liquidField and
   // concatenate createRayLiquidWGSL() first for LiquidFieldHit / cubic helpers.
-  function createRayLiquidSparseWGSL() {
+  // publicationGuard:true requires caller WGSL sparsePublicationAdmitted()->bool
+  // before published samples/traces; default still fully validates the directory.
+  function createRayLiquidSparseWGSL(options = {}) {
+    const publicationGuard = options?.publicationGuard === true;
+    const rangePruning = publicationGuard && options?.rangePruning !== false;
+    const guardInvalid = publicationGuard
+      ? '  if (!sparsePublicationAdmitted()) { return liquidInvalidHit(); }\n'
+      : '';
+    const guardSample = publicationGuard
+      ? '  if (!sparsePublicationAdmitted()) { return vec2f(0.0, 0.0); }\n'
+      : '';
+    const guardSide = publicationGuard
+      ? '  if (!sparsePublicationAdmitted()) { return -1; }\n'
+      : `  let admission = sparseReadHeader();
+  if (admission.ok == 0u) { return -1; }
+  for (var tileIndex = 0u; tileIndex < admission.tileCount; tileIndex++) {
+    if (!sparseValidateTile(admission, tileIndex)) { return -1; }
+  }
+`;
+    const sampleDirectory = publicationGuard
+      ? '  // Guarded immutable publication skips full-directory revalidation.\n'
+      : `  // Standalone witness has no external admission certificate. Production must
+  // amortize directory validation once per immutable publication, not per tap.
+  for (var tileIndex = 0u; tileIndex < hdr.tileCount; tileIndex++) {
+    if (!sparseValidateTile(hdr, tileIndex)) { return vec2f(0.0, 0.0); }
+  }
+`;
+    const findValidateMid = publicationGuard
+      ? ''
+      : '    if (!sparseValidateTile(hdr, u32(mid))) { return -2; }\n';
+    const findValidateLo = publicationGuard
+      ? ''
+      : '    if (!sparseValidateTile(hdr, u32(lo))) { return -2; }\n';
+    const tileValidate = publicationGuard
+      ? ''
+      : '    if (!sparseValidateTile(hdr, tileIndex)) { return liquidInvalidHit(); }\n';
+    const tileRange = rangePruning
+      ? 'sparseRayTileRange(hdr, ro, rd, tMin, tMax)'
+      : 'vec2u(0u, hdr.tileCount)';
     return `
 const SPARSE_HDR_VEC4: u32 = 8u;
 const SPARSE_MAX_TILES: u32 = 2048u;
@@ -178,6 +216,55 @@ fn sparseTileXyz(tileIndex: u32) -> vec3i {
 fn sparseTileNodeStart(tileIndex: u32) -> u32 {
   return sparseU32Lane(sparseTileVec(tileIndex), 3u);
 }
+
+${rangePruning ? `// A healthy immutable producer certifies z/y/x order. Standalone readers
+// still inspect the entire directory and must never use this shortcut.
+fn sparseNormalOrZero(value: f32) -> bool {
+  let magnitude = bitcast<u32>(value) & 0x7fffffffu;
+  return magnitude == 0u || (magnitude >= 0x00800000u && magnitude < 0x7f800000u);
+}
+fn sparseRayTileRange(hdr: SparseLiquidHeader, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> vec2u {
+  let full = vec2u(0u, hdr.tileCount);
+  // Restrict the fast path BEFORE arithmetic: WGSL may flush subnormal inputs
+  // or produce indeterminate overflow results. The full scan keeps its existing
+  // uncertainty contract for extreme slab divisions on any axis.
+  if (!sparseNormalOrZero(tMin) || !sparseNormalOrZero(tMax)
+    || tMax > 1.0e6 || tMin > 1.0e6) { return full; }
+  for (var axis = 0u; axis < 3u; axis++) {
+    if (!sparseNormalOrZero(ro[axis]) || !sparseNormalOrZero(rd[axis])
+      || abs(ro[axis]) > 1.0e6 || abs(rd[axis]) > 1.0e6
+      || (rd[axis] != 0.0 && abs(rd[axis]) < 1.0e-20)) { return full; }
+  }
+  let z0 = ro.z + rd.z * tMin;
+  let z1 = ro.z + rd.z * tMax;
+  // Enclose endpoint multiply/add rounding, including cancellation. Nonfinite
+  // or subnormal envelopes fall back to the full scan, never a guessed miss.
+  let scale = abs(ro.z) + abs(rd.z) * max(abs(tMin), abs(tMax));
+  let padding = scale * 1.0e-6;
+  if (!liquidFinite(z0) || !liquidFinite(z1) || !liquidFinite(scale)
+    || !liquidFinite(padding) || padding < SPARSE_MIN_NORMAL) { return full; }
+  let rayLo = min(z0, z1) - padding;
+  let rayHi = max(z0, z1) + padding;
+  if (!liquidFinite(rayLo) || !liquidFinite(rayHi)) { return full; }
+  var low = 0u;
+  var high = hdr.tileCount;
+  loop {
+    if (low >= high) { break; }
+    let mid = low + (high - low) / 2u;
+    let bounds = sparseTileBounds(hdr, sparseTileXyz(mid));
+    if (bounds.hi.z < rayLo) { low = mid + 1u; } else { high = mid; }
+  }
+  let first = low;
+  high = hdr.tileCount;
+  loop {
+    if (low >= high) { break; }
+    let mid = low + (high - low) / 2u;
+    let bounds = sparseTileBounds(hdr, sparseTileXyz(mid));
+    if (bounds.lo.z <= rayHi) { low = mid + 1u; } else { high = mid; }
+  }
+  return vec2u(first, low);
+}
+` : ''}
 
 fn sparseValidateTile(hdr: SparseLiquidHeader, tileIndex: u32) -> bool {
   if (tileIndex >= hdr.tileCount) { return false; }
@@ -389,14 +476,12 @@ fn sparseFindTile(hdr: SparseLiquidHeader, key: vec3i) -> i32 {
   loop {
     if (lo >= hi) { break; }
     let mid = lo + (hi - lo) / 2;
-    if (!sparseValidateTile(hdr, u32(mid))) { return -2; }
-    let xyz = sparseTileXyz(u32(mid));
+${findValidateMid}    let xyz = sparseTileXyz(u32(mid));
     if (sparseTileLess(xyz, key)) { lo = mid + 1; }
     else { hi = mid; }
   }
   if (lo < i32(hdr.tileCount)) {
-    if (!sparseValidateTile(hdr, u32(lo))) { return -2; }
-    if (all(sparseTileXyz(u32(lo)) == key)) { return lo; }
+${findValidateLo}    if (all(sparseTileXyz(u32(lo)) == key)) { return lo; }
   }
   return -1;
 }
@@ -470,15 +555,10 @@ fn sparseTrilinear(p: vec3f, lo: vec3f, hi: vec3f, dens: array<f32, 8>) -> vec2f
 
 fn sparseLiquidSample(p: vec3f) -> vec2f {
   if (!liquidFinite3(p) || any(abs(p) > vec3f(LIQUID_MAX_LOCAL))) { return vec2f(0.0, 0.0); }
-  let hdr = sparseReadHeader();
+${guardSample}  let hdr = sparseReadHeader();
   if (hdr.ok == 0u) { return vec2f(0.0, 0.0); }
   if (hdr.tileCount == 0u) { return vec2f(-hdr.support, 1.0); }
-  // Standalone witness has no external admission certificate. Production must
-  // amortize directory validation once per immutable publication, not per tap.
-  for (var tileIndex = 0u; tileIndex < hdr.tileCount; tileIndex++) {
-    if (!sparseValidateTile(hdr, tileIndex)) { return vec2f(0.0, 0.0); }
-  }
-  let tileIndex = sparseLookupTile(hdr, p);
+${sampleDirectory}  let tileIndex = sparseLookupTile(hdr, p);
   if (tileIndex == -2) { return vec2f(0.0, 0.0); }
   if (tileIndex < 0) { return vec2f(-hdr.support, 1.0); }
   let xyz = sparseTileXyz(u32(tileIndex));
@@ -508,7 +588,11 @@ fn sparseChargeWork(work: ptr<function, u32>, maxWork: u32) -> bool {
 }
 
 fn sparseLiquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxWork: u32) -> LiquidFieldHit {
-  if (!liquidFinite3(ro) || !liquidFinite3(rd) || !liquidFinite(tMin) || !liquidFinite(tMax)) {
+  return sparseLiquidFieldIntersectAfter(ro, rd, tMin, tMax, maxWork, false);
+}
+
+fn sparseLiquidFieldIntersectAfter(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxWork: u32, knownOrigin: bool) -> LiquidFieldHit {
+${guardInvalid}  if (!liquidFinite3(ro) || !liquidFinite3(rd) || !liquidFinite(tMin) || !liquidFinite(tMax)) {
     return liquidInvalidHit();
   }
   if (!(tMin >= 0.0) || !(tMax > tMin)) { return liquidInvalidHit(); }
@@ -527,10 +611,10 @@ fn sparseLiquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxWor
   let stepZ = select(select(-1, 1, rd.z > 0.0), 0, rd.z == 0.0);
 
   // Scan tile AABBs then DDA overlapping cells; never visit every published cell.
-  for (var tileIndex = 0u; tileIndex < hdr.tileCount; tileIndex++) {
+  let tileRange = ${tileRange};
+  for (var tileIndex = tileRange.x; tileIndex < tileRange.y; tileIndex++) {
     if (!sparseChargeWork(&work, maxWork)) { return liquidExhaustedHit(); }
-    if (!sparseValidateTile(hdr, tileIndex)) { return liquidInvalidHit(); }
-    let xyz = sparseTileXyz(tileIndex);
+${tileValidate}    let xyz = sparseTileXyz(tileIndex);
     let bounds = sparseTileBounds(hdr, xyz);
     let clip = sparseRayAabb(ro, rd, bounds.lo, bounds.hi, tMin, tMax);
     if (clip.z == 2.0) { return liquidInvalidHit(); }
@@ -603,7 +687,12 @@ fn sparseLiquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxWor
         );
         if (any(hi <= lo) || !liquidFinite3(lo) || !liquidFinite3(hi)) { return liquidInvalidHit(); }
         let poly = sparseCellCubic(ro + rd * tLo, rd * span, lo, hi, hdr.iso, dens);
-        let root = liquidSolveCubicSegment(poly, 0.0, 1.0, hdr.tol);
+        var root = LIQUID_SENTINEL_T;
+        if (knownOrigin && tLo == 0.0 && span > 0.0) {
+          root = liquidSolveAfterKnownOrigin(poly);
+        } else {
+          root = liquidSolveCubicSegment(poly, 0.0, 1.0, hdr.tol);
+        }
         if (root < 0.0) { return liquidInvalidHit(); }
         if (root < LIQUID_SENTINEL_T * 0.5) {
           let tHit = tLo + root * span;
@@ -669,6 +758,65 @@ fn sparseLiquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxWor
 
   if (bestT < LIQUID_SENTINEL_T * 0.5) { return bestHit; }
   return liquidMissHit();
+}
+
+fn sparseLiquidSideOnIso(p: vec3f, direction: vec3f) -> i32 {
+${guardSide}  if (!liquidFinite3(p) || !liquidFinite3(direction)) { return -1; }
+  let hdr = sparseReadHeader();
+  if (hdr.ok == 0u) { return -1; }
+  if (hdr.tileCount == 0u) { return 0; }
+  let found = sparseLookupTile(hdr, p);
+  if (found == -2) { return -1; }
+  if (found < 0) { return 0; }
+  var xyz = sparseTileXyz(u32(found));
+  var ix = sparseCellIndexAt(p.x, hdr.pitch, xyz.x, hdr.tileCells);
+  var iy = sparseCellIndexAt(p.y, hdr.pitch, xyz.y, hdr.tileCells);
+  var iz = sparseCellIndexAt(p.z, hdr.pitch, xyz.z, hdr.tileCells);
+  let x0 = sparseLatticeCoord(hdr.pitch, xyz.x, hdr.tileCells, ix);
+  let x1 = sparseLatticeCoord(hdr.pitch, xyz.x, hdr.tileCells, ix + 1);
+  let y0 = sparseLatticeCoord(hdr.pitch, xyz.y, hdr.tileCells, iy);
+  let y1 = sparseLatticeCoord(hdr.pitch, xyz.y, hdr.tileCells, iy + 1);
+  let z0 = sparseLatticeCoord(hdr.pitch, xyz.z, hdr.tileCells, iz);
+  let z1 = sparseLatticeCoord(hdr.pitch, xyz.z, hdr.tileCells, iz + 1);
+  if (direction.x < 0.0 && p.x == x0) { ix = ix - 1; }
+  if (direction.x > 0.0 && p.x == x1) { ix = ix + 1; }
+  if (direction.y < 0.0 && p.y == y0) { iy = iy - 1; }
+  if (direction.y > 0.0 && p.y == y1) { iy = iy + 1; }
+  if (direction.z < 0.0 && p.z == z0) { iz = iz - 1; }
+  if (direction.z > 0.0 && p.z == z1) { iz = iz + 1; }
+  if (ix < 0) { xyz.x = xyz.x - 1; ix = hdr.tileCells - 1; }
+  else if (ix >= hdr.tileCells) { xyz.x = xyz.x + 1; ix = 0; }
+  if (iy < 0) { xyz.y = xyz.y - 1; iy = hdr.tileCells - 1; }
+  else if (iy >= hdr.tileCells) { xyz.y = xyz.y + 1; iy = 0; }
+  if (iz < 0) { xyz.z = xyz.z - 1; iz = hdr.tileCells - 1; }
+  else if (iz >= hdr.tileCells) { xyz.z = xyz.z + 1; iz = 0; }
+  if (ix < 0 || iy < 0 || iz < 0 || ix >= hdr.tileCells || iy >= hdr.tileCells || iz >= hdr.tileCells) {
+    return 0;
+  }
+  let owned = sparseFindTile(hdr, xyz);
+  if (owned == -2) { return -1; }
+  if (owned < 0) { return 0; }
+  var dens: array<f32, 8>;
+  if (!sparseCellCorners(hdr, u32(owned), ix, iy, iz, &dens)) { return -1; }
+  let lo = vec3f(
+    sparseLatticeCoord(hdr.pitch, xyz.x, hdr.tileCells, ix),
+    sparseLatticeCoord(hdr.pitch, xyz.y, hdr.tileCells, iy),
+    sparseLatticeCoord(hdr.pitch, xyz.z, hdr.tileCells, iz)
+  );
+  let hi = vec3f(
+    sparseLatticeCoord(hdr.pitch, xyz.x, hdr.tileCells, ix + 1),
+    sparseLatticeCoord(hdr.pitch, xyz.y, hdr.tileCells, iy + 1),
+    sparseLatticeCoord(hdr.pitch, xyz.z, hdr.tileCells, iz + 1)
+  );
+  let poly = sparseCellCubic(p, direction * hdr.pitch, lo, hi, hdr.iso, dens);
+  let bound = 32.0 * 1.1920929e-7 * dot(abs(poly), vec4f(1.0));
+  for (var k = 1u; k < 4u; k++) {
+    if (poly[k] != 0.0) {
+      if (abs(poly[k]) <= bound) { return -1; }
+      return select(0, 1, poly[k] > 0.0);
+    }
+  }
+  return -1;
 }
 `;
   }

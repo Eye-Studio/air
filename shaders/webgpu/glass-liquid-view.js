@@ -3,19 +3,36 @@
   // Concatenates createRayLiquidWGSL(); callers must load ray-liquid.js first.
   // Not particle-ball shading. Parent owns RHI/native probe + PNG review.
 
-  function createGlassLiquidViewWGSL({ floorY = -.01 } = {}) {
+  function createGlassLiquidViewWGSL({ floorY = -.01, surfaceModel, sparseRangePruning = true } = {}) {
+    if (typeof sparseRangePruning !== 'boolean') throw new TypeError('sparseRangePruning must be boolean');
     if (!Number.isFinite(floorY) || Math.abs(floorY) > 4096) throw new RangeError('glass view floor must be solver-local');
+    const model = surfaceModel === undefined ? 'density' : surfaceModel;
+    if (model !== 'density' && model !== 'sparse-geometric') {
+      throw new RangeError('glass view surfaceModel must be density or sparse-geometric');
+    }
+    const sparse = model === 'sparse-geometric';
     const floorLiteral = String(Math.fround(floorY));
-    const createLiquid = window.EngineShaderChunks
-      && window.EngineShaderChunks.webgpuRay
-      && window.EngineShaderChunks.webgpuRay.createRayLiquidWGSL;
+    const chunks = window.EngineShaderChunks && window.EngineShaderChunks.webgpuRay;
+    const createLiquid = chunks && chunks.createRayLiquidWGSL;
+    const createSparse = chunks && chunks.createRayLiquidSparseWGSL;
     if (typeof createLiquid !== 'function') {
       throw new Error('createGlassLiquidViewWGSL requires createRayLiquidWGSL');
     }
+    if (sparse && typeof createSparse !== 'function') {
+      throw new Error('createGlassLiquidViewWGSL sparse-geometric requires createRayLiquidSparseWGSL');
+    }
+
+    const hdrRead = sparse ? 'sparseReadHeader' : 'liquidReadHeader';
+    const intersectAfter = sparse ? 'sparseLiquidFieldIntersectAfter' : 'liquidFieldIntersectAfter';
+    const sideOnIso = sparse ? 'sparseLiquidSideOnIso' : 'liquidSideOnIso';
+    const fieldDisabled = sparse ? 'false' : 'hdr.disabled != 0u';
+    const classifyEnabled = sparse ? 'hdr.ok != 0u' : 'hdr.ok != 0u && hdr.disabled == 0u';
 
     const bindings = `
 // Glass-liquid inspection view: group0 binding0 = 80B camera/vessel uniform,
-// binding1 = liquidField RO (header + scalars + pose at 4..6 when hdr1.z==1).
+// binding1 = liquidField RO (${sparse
+    ? 'sparse v3 integer header; pose at vec4 4..6'
+    : 'header + scalars + pose at 4..6 when hdr1.z==1'}).
 struct GlvUniforms {
   eyeTanHalf: vec4f,
   rightAspect: vec4f,
@@ -26,6 +43,187 @@ struct GlvUniforms {
 
 @group(0) @binding(0) var<uniform> glvU: GlvUniforms;
 @group(0) @binding(1) var<storage, read> liquidField: array<vec4f>;
+${sparse ? `@group(0) @binding(2) var<storage, read> liquidStatus: array<u32>;
+
+fn sparsePublicationAdmitted() -> bool {
+  if (arrayLength(&liquidStatus) < 4u) { return false; }
+  if (liquidStatus[0] != 0u) { return false; }
+  if (arrayLength(&liquidField) < 8u) { return false; }
+  let h0 = bitcast<vec4u>(liquidField[0]);
+  let h3 = bitcast<vec4u>(liquidField[3]);
+  if (h0.x != 3u) { return false; }
+  return liquidStatus[1] == h0.z && liquidStatus[2] == h0.y && liquidStatus[3] == h3.x;
+}
+` : ''}
+`;
+
+    const glvSampleScalarWgsl = sparse ? `
+fn glvSampleScalar(p: vec3f) -> GlvScalarSample {
+  if (!glvFinite3(p)) { return GlvScalarSample(0.0, 0u, 0u); }
+  let hdr = sparseReadHeader();
+  if (hdr.ok == 0u) { return GlvScalarSample(0.0, 0u, 0u); }
+  let sampled = sparseLiquidSample(p);
+  if (sampled.y != 1.0) { return GlvScalarSample(0.0, 0u, 0u); }
+  let tileIndex = sparseLookupTile(hdr, p);
+  if (tileIndex == -2) { return GlvScalarSample(0.0, 0u, 0u); }
+  if (tileIndex < 0) { return GlvScalarSample(sampled.x, 1u, 0u); }
+  return GlvScalarSample(sampled.x, 1u, 1u);
+}
+` : `
+fn glvSampleScalar(p: vec3f) -> GlvScalarSample {
+  let hdr = liquidReadHeader();
+  if (hdr.ok == 0u || !glvFinite3(p)) { return GlvScalarSample(0.0, 0u, 0u); }
+  if (hdr.disabled != 0u) { return GlvScalarSample(0.0, 1u, 0u); }
+  let bmax = vec3f(
+    liquidNodeCoord(hdr.gridMin.x, hdr.step.x, i32(hdr.nx) - 1),
+    liquidNodeCoord(hdr.gridMin.y, hdr.step.y, i32(hdr.ny) - 1),
+    liquidNodeCoord(hdr.gridMin.z, hdr.step.z, i32(hdr.nz) - 1)
+  );
+  if (any(p < hdr.gridMin) || any(p > bmax)) {
+    return GlvScalarSample(0.0, 1u, 0u);
+  }
+  let cellsX = i32(hdr.nx) - 1;
+  let cellsY = i32(hdr.ny) - 1;
+  let cellsZ = i32(hdr.nz) - 1;
+  let ix = liquidCellIndexAt(p.x, hdr.gridMin.x, hdr.step.x, cellsX);
+  let iy = liquidCellIndexAt(p.y, hdr.gridMin.y, hdr.step.y, cellsY);
+  let iz = liquidCellIndexAt(p.z, hdr.gridMin.z, hdr.step.z, cellsZ);
+  var dens: array<f32, 8>;
+  if (!liquidCornerDensities(ix, iy, iz, hdr.nx, hdr.ny, hdr.nz, &dens)) {
+    return GlvScalarSample(0.0, 0u, 0u);
+  }
+  let x0 = liquidNodeCoord(hdr.gridMin.x, hdr.step.x, ix);
+  let x1 = liquidNodeCoord(hdr.gridMin.x, hdr.step.x, ix + 1);
+  let y0 = liquidNodeCoord(hdr.gridMin.y, hdr.step.y, iy);
+  let y1 = liquidNodeCoord(hdr.gridMin.y, hdr.step.y, iy + 1);
+  let z0 = liquidNodeCoord(hdr.gridMin.z, hdr.step.z, iz);
+  let z1 = liquidNodeCoord(hdr.gridMin.z, hdr.step.z, iz + 1);
+  let wx = x1 - x0;
+  let wy = y1 - y0;
+  let wz = z1 - z0;
+  if (!(wx > 0.0 && wy > 0.0 && wz > 0.0)) {
+    return GlvScalarSample(0.0, 0u, 0u);
+  }
+  let u = clamp((p.x - x0) / wx, 0.0, 1.0);
+  let v = clamp((p.y - y0) / wy, 0.0, 1.0);
+  let w = clamp((p.z - z0) / wz, 0.0, 1.0);
+  var value = 0.0;
+  for (var z = 0u; z < 2u; z = z + 1u) {
+    for (var y = 0u; y < 2u; y = y + 1u) {
+      for (var x = 0u; x < 2u; x = x + 1u) {
+        let wu = select(1.0 - u, u, x == 1u);
+        let wv = select(1.0 - v, v, y == 1u);
+        let ww = select(1.0 - w, w, z == 1u);
+        value = value + dens[z * 4u + y * 2u + x] * wu * wv * ww;
+      }
+    }
+  }
+  if (!glvFinite(value)) { return GlvScalarSample(0.0, 0u, 0u); }
+  return GlvScalarSample(value, 1u, 1u);
+}
+`;
+
+    const glvReadPoseWgsl = sparse ? `
+fn glvReadPose() -> GlvPose {
+  var out: GlvPose;
+  out.pos = vec3f(0.0);
+  out.quat = vec4f(0.0, 0.0, 0.0, 1.0);
+  out.ok = 0u;
+  let hdr = sparseReadHeader();
+  if (hdr.ok == 0u) { return out; }
+  let pos4 = liquidField[4];
+  let quat = liquidField[5];
+  let clock = liquidField[6];
+  if (!glvFinite4(pos4) || !glvFinite4(quat) || !glvFinite4(clock)) {
+    return out;
+  }
+  out.pos = pos4.xyz;
+  out.quat = glvQuatNormalize(quat);
+  if (!(length(out.quat) > 0.0)) { return out; }
+  out.ok = 1u;
+  return out;
+}
+` : `
+fn glvReadPose() -> GlvPose {
+  var out: GlvPose;
+  out.pos = vec3f(0.0);
+  out.quat = vec4f(0.0, 0.0, 0.0, 1.0);
+  out.ok = 0u;
+  let len = arrayLength(&liquidField);
+  let hdr = liquidReadHeader();
+  if (hdr.ok == 0u || hdr.disabled != 0u) { return out; }
+  if (len < LIQUID_HDR_VEC4) {
+    return out;
+  }
+  let h0 = liquidField[0];
+  let h1 = liquidField[1];
+  if (!glvFinite4(h0) || !glvFinite4(h1)) {
+    return out;
+  }
+  // Require enabled published field with pose metadata flag hdr1.z == 1.
+  if ((h0.x != 1.0 && h0.x != 2.0) || h0.y != 1.0 || h1.z != 1.0) {
+    return out;
+  }
+  if (len < 7u) {
+    return out;
+  }
+  let pos4 = liquidField[4];
+  let quat = liquidField[5];
+  let clock = liquidField[6];
+  if (!glvFinite4(pos4) || !glvFinite4(quat) || !glvFinite4(clock)) {
+    return out;
+  }
+  if (any(abs(pos4.xyz) > vec3f(LIQUID_MAX_LOCAL))) {
+    return out;
+  }
+  let qn = glvQuatNormalize(quat);
+  if (!(length(qn) > 0.0) || abs(length(quat) - 1.0) > 1.0e-3) {
+    return out;
+  }
+  if (!(clock.x + clock.y >= 0.0) || !glvFinite(clock.x + clock.y)) {
+    return out;
+  }
+  out.pos = pos4.xyz;
+  out.quat = qn;
+  out.ok = 1u;
+  return out;
+}
+`;
+
+    const glvOutsideWgsl = sparse ? `
+fn glvOutsideDensityMedium(p: vec3f, direction: vec3f) -> u32 {
+  let hdr = sparseReadHeader();
+  if (hdr.ok == 0u) { return 3u; }
+  let sample = glvSampleScalar(p);
+  if (sample.valid == 0u) { return 3u; }
+  if (sample.inDomain == 0u) { return GLV_MED_AIR; }
+  if (sample.value == hdr.iso) {
+    let side = sparseLiquidSideOnIso(p, direction);
+    if (side < 0) { return 3u; }
+    return select(GLV_MED_AIR, GLV_MED_WATER, side == 1);
+  }
+  return select(GLV_MED_AIR, GLV_MED_WATER, sample.value > hdr.iso);
+}
+` : `
+fn glvOutsideDensityMedium(p: vec3f, direction: vec3f) -> u32 {
+  let hdr = liquidReadHeader();
+  if (hdr.ok == 0u) { return 3u; }
+  if (hdr.disabled != 0u) { return GLV_MED_AIR; }
+  let bmax = vec3f(liquidNodeCoord(hdr.gridMin.x, hdr.step.x, i32(hdr.nx)-1),
+    liquidNodeCoord(hdr.gridMin.y, hdr.step.y, i32(hdr.ny)-1),
+    liquidNodeCoord(hdr.gridMin.z, hdr.step.z, i32(hdr.nz)-1));
+  if (any((p <= hdr.gridMin) & (direction < vec3f(0.0)))
+    || any((p >= bmax) & (direction > vec3f(0.0)))) { return GLV_MED_AIR; }
+  let sample = glvSampleScalar(p);
+  if (sample.valid == 0u) { return 3u; }
+  if (sample.inDomain == 0u) { return GLV_MED_AIR; }
+  if (sample.value == hdr.iso) {
+    let side = liquidSideOnIso(p, direction);
+    if (side < 0) { return 3u; }
+    return select(GLV_MED_AIR, GLV_MED_WATER, side == 1);
+  }
+  return select(GLV_MED_AIR, GLV_MED_WATER, sample.value > hdr.iso);
+}
 `;
 
     // View body follows createRayLiquidWGSL() so liquid* helpers are declared first.
@@ -206,57 +404,7 @@ struct GlvScalarSample {
   inDomain: u32,
 }
 
-fn glvSampleScalar(p: vec3f) -> GlvScalarSample {
-  let hdr = liquidReadHeader();
-  if (hdr.ok == 0u || !glvFinite3(p)) { return GlvScalarSample(0.0, 0u, 0u); }
-  if (hdr.disabled != 0u) { return GlvScalarSample(0.0, 1u, 0u); }
-  let bmax = vec3f(
-    liquidNodeCoord(hdr.gridMin.x, hdr.step.x, i32(hdr.nx) - 1),
-    liquidNodeCoord(hdr.gridMin.y, hdr.step.y, i32(hdr.ny) - 1),
-    liquidNodeCoord(hdr.gridMin.z, hdr.step.z, i32(hdr.nz) - 1)
-  );
-  if (any(p < hdr.gridMin) || any(p > bmax)) {
-    return GlvScalarSample(0.0, 1u, 0u);
-  }
-  let cellsX = i32(hdr.nx) - 1;
-  let cellsY = i32(hdr.ny) - 1;
-  let cellsZ = i32(hdr.nz) - 1;
-  let ix = liquidCellIndexAt(p.x, hdr.gridMin.x, hdr.step.x, cellsX);
-  let iy = liquidCellIndexAt(p.y, hdr.gridMin.y, hdr.step.y, cellsY);
-  let iz = liquidCellIndexAt(p.z, hdr.gridMin.z, hdr.step.z, cellsZ);
-  var dens: array<f32, 8>;
-  if (!liquidCornerDensities(ix, iy, iz, hdr.nx, hdr.ny, hdr.nz, &dens)) {
-    return GlvScalarSample(0.0, 0u, 0u);
-  }
-  let x0 = liquidNodeCoord(hdr.gridMin.x, hdr.step.x, ix);
-  let x1 = liquidNodeCoord(hdr.gridMin.x, hdr.step.x, ix + 1);
-  let y0 = liquidNodeCoord(hdr.gridMin.y, hdr.step.y, iy);
-  let y1 = liquidNodeCoord(hdr.gridMin.y, hdr.step.y, iy + 1);
-  let z0 = liquidNodeCoord(hdr.gridMin.z, hdr.step.z, iz);
-  let z1 = liquidNodeCoord(hdr.gridMin.z, hdr.step.z, iz + 1);
-  let wx = x1 - x0;
-  let wy = y1 - y0;
-  let wz = z1 - z0;
-  if (!(wx > 0.0 && wy > 0.0 && wz > 0.0)) {
-    return GlvScalarSample(0.0, 0u, 0u);
-  }
-  let u = clamp((p.x - x0) / wx, 0.0, 1.0);
-  let v = clamp((p.y - y0) / wy, 0.0, 1.0);
-  let w = clamp((p.z - z0) / wz, 0.0, 1.0);
-  var value = 0.0;
-  for (var z = 0u; z < 2u; z = z + 1u) {
-    for (var y = 0u; y < 2u; y = y + 1u) {
-      for (var x = 0u; x < 2u; x = x + 1u) {
-        let wu = select(1.0 - u, u, x == 1u);
-        let wv = select(1.0 - v, v, y == 1u);
-        let ww = select(1.0 - w, w, z == 1u);
-        value = value + dens[z * 4u + y * 2u + x] * wu * wv * ww;
-      }
-    }
-  }
-  if (!glvFinite(value)) { return GlvScalarSample(0.0, 0u, 0u); }
-  return GlvScalarSample(value, 1u, 1u);
-}
+${glvSampleScalarWgsl}
 
 fn glvClassify(pWorld: vec3f, pose: GlvPose, dims: vec4f) -> u32 {
   let pLocal = glvRotateInv(pose.quat, pWorld - pose.pos);
@@ -266,8 +414,8 @@ fn glvClassify(pWorld: vec3f, pose: GlvPose, dims: vec4f) -> u32 {
   let sample = glvSampleScalar(pWorld);
   if (sample.valid == 0u) { return 3u; }
   if (sample.inDomain == 0u) { return GLV_MED_AIR; }
-  let hdr = liquidReadHeader();
-  if (hdr.ok != 0u && hdr.disabled == 0u && sample.value >= hdr.iso) {
+  let hdr = ${hdrRead}();
+  if (${classifyEnabled} && sample.value >= hdr.iso) {
     return GLV_MED_WATER;
   }
   return GLV_MED_AIR;
@@ -534,50 +682,7 @@ fn glvRefract(rd: vec3f, n: vec3f, n1: f32, n2: f32) -> vec3f {
   return glvNormalizeSafe(eta * rd + (eta * cosI - cosT) * n);
 }
 
-fn glvReadPose() -> GlvPose {
-  var out: GlvPose;
-  out.pos = vec3f(0.0);
-  out.quat = vec4f(0.0, 0.0, 0.0, 1.0);
-  out.ok = 0u;
-  let len = arrayLength(&liquidField);
-  let hdr = liquidReadHeader();
-  if (hdr.ok == 0u || hdr.disabled != 0u) { return out; }
-  if (len < LIQUID_HDR_VEC4) {
-    return out;
-  }
-  let h0 = liquidField[0];
-  let h1 = liquidField[1];
-  if (!glvFinite4(h0) || !glvFinite4(h1)) {
-    return out;
-  }
-  // Require enabled published field with pose metadata flag hdr1.z == 1.
-  if ((h0.x != 1.0 && h0.x != 2.0) || h0.y != 1.0 || h1.z != 1.0) {
-    return out;
-  }
-  if (len < 7u) {
-    return out;
-  }
-  let pos4 = liquidField[4];
-  let quat = liquidField[5];
-  let clock = liquidField[6];
-  if (!glvFinite4(pos4) || !glvFinite4(quat) || !glvFinite4(clock)) {
-    return out;
-  }
-  if (any(abs(pos4.xyz) > vec3f(LIQUID_MAX_LOCAL))) {
-    return out;
-  }
-  let qn = glvQuatNormalize(quat);
-  if (!(length(qn) > 0.0) || abs(length(quat) - 1.0) > 1.0e-3) {
-    return out;
-  }
-  if (!(clock.x + clock.y >= 0.0) || !glvFinite(clock.x + clock.y)) {
-    return out;
-  }
-  out.pos = pos4.xyz;
-  out.quat = qn;
-  out.ok = 1u;
-  return out;
-}
+${glvReadPoseWgsl}
 
 fn glvNearestScene(
   ro: vec3f,
@@ -616,7 +721,7 @@ fn glvNearestScene(
   var waterMin = rayMin;
   var waterBoundary = originWater;
   for (var masked = 0u; masked < 32u; masked++) {
-    let water = liquidFieldIntersectAfter(waterOrigin, rd, waterMin, tMax - waterOffset, 256u, waterBoundary);
+    let water = ${intersectAfter}(waterOrigin, rd, waterMin, tMax - waterOffset, ${sparse ? '65536u' : '256u'}, waterBoundary);
     if (water.valid == 0u) {
       *diag = select(GLV_DIAG_LIQUID_INVALID, GLV_DIAG_LIQUID_EXHAUST, water.exhausted != 0u);
       return best;
@@ -632,8 +737,8 @@ fn glvNearestScene(
       var before = select(1, 0, alignment < 0.0);
       var after = 1 - before;
       if (abs(alignment) <= 32.0 * 1.1920929e-7) {
-        before = liquidSideOnIso(p, -rd);
-        after = liquidSideOnIso(p, rd);
+        before = ${sideOnIso}(p, -rd);
+        after = ${sideOnIso}(p, rd);
       }
       if (before < 0 || after < 0) { *diag = GLV_DIAG_LIQUID_INVALID; return best; }
       if (before != after) {
@@ -664,25 +769,7 @@ fn glvBoundaryPoint(path: GlvPath, hit: GlvHit, pose: GlvPose, dims: vec4f) -> v
   return pose.pos + glvRotate(pose.quat, local);
 }
 
-fn glvOutsideDensityMedium(p: vec3f, direction: vec3f) -> u32 {
-  let hdr = liquidReadHeader();
-  if (hdr.ok == 0u) { return 3u; }
-  if (hdr.disabled != 0u) { return GLV_MED_AIR; }
-  let bmax = vec3f(liquidNodeCoord(hdr.gridMin.x, hdr.step.x, i32(hdr.nx)-1),
-    liquidNodeCoord(hdr.gridMin.y, hdr.step.y, i32(hdr.ny)-1),
-    liquidNodeCoord(hdr.gridMin.z, hdr.step.z, i32(hdr.nz)-1));
-  if (any((p <= hdr.gridMin) & (direction < vec3f(0.0)))
-    || any((p >= bmax) & (direction > vec3f(0.0)))) { return GLV_MED_AIR; }
-  let sample = glvSampleScalar(p);
-  if (sample.valid == 0u) { return 3u; }
-  if (sample.inDomain == 0u) { return GLV_MED_AIR; }
-  if (sample.value == hdr.iso) {
-    let side = liquidSideOnIso(p, direction);
-    if (side < 0) { return 3u; }
-    return select(GLV_MED_AIR, GLV_MED_WATER, side == 1);
-  }
-  return select(GLV_MED_AIR, GLV_MED_WATER, sample.value > hdr.iso);
-}
+${glvOutsideWgsl}
 
 fn glvMediaForHit(path: GlvPath, hit: GlvHit, pose: GlvPose, dims: vec4f) -> GlvMedia {
   let p = glvBoundaryPoint(path, hit, pose, dims);
@@ -847,8 +934,8 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
     return vec4f(glvLinearToSrgb(glvDiagColor(GLV_DIAG_DIMS)), 1.0);
   }
 
-  let hdr = liquidReadHeader();
-  if (hdr.ok == 0u || hdr.disabled != 0u) {
+  let hdr = ${hdrRead}();
+  if (${sparse ? '!sparsePublicationAdmitted() || ' : ''}hdr.ok == 0u || ${fieldDisabled}) {
     return vec4f(glvLinearToSrgb(glvDiagColor(GLV_DIAG_FIELD)), 1.0);
   }
 
@@ -902,7 +989,9 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
 }
 `;
 
-    return bindings + createLiquid() + viewBody;
+    return bindings + createLiquid()
+      + (sparse ? createSparse({ publicationGuard: true, rangePruning: sparseRangePruning }) : '')
+      + viewBody;
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

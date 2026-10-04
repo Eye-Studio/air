@@ -4,6 +4,10 @@ import { packLiquidSurfaceParameters } from '../engine/water/surface-field.mjs';
 import { createIndexedSurfaceGpu } from './liquid-indexed-surface-gpu.mjs';
 import { assembleIndexedGeometricWGSL } from '../shaders/compute/assemble-indexed-geometric.mjs';
 import { loadLiquidIsoSources } from './liquid-iso-sources.mjs';
+import { createLiquidSparseSurfaceGpu, createSparseSurfaceParameters } from './liquid-sparse-surface-gpu.mjs';
+import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
+import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
+import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
 
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
@@ -22,15 +26,26 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   };
   options.signal?.throwIfAborted();
   const model = options.surfaceModel ?? 'density';
-  if (model!=='density' && model!=='geometric') throw new RangeError('unknown glass surface model');
+  if (!['density','geometric','sparse-geometric'].includes(model)) throw new RangeError('unknown glass surface model');
   const geometric = model==='geometric';
+  const sparse = model==='sparse-geometric';
   const authoredCount = scene.count;
   if (!geometric && options.isoCertification) throw new RangeError('iso certification requires the geometric surface model');
-  if (!sources?.root || (!geometric && !sources?.surface)) throw new TypeError('glass runtime requires root and surface WGSL');
+  if (!sources?.root || ((!geometric || sparse) && !sources?.surface)) throw new TypeError('glass runtime requires root and surface WGSL');
   const growDomain = options.growDomain ?? false;
-  const fitDomain = options.fitSurfaceDomain ?? !geometric;
+  const fitDomain = options.fitSurfaceDomain ?? (!geometric && !sparse);
   const nodeCapacity = options.nodeCapacity ?? scene.surface?.nodeCount;
   let indexedSource;
+  let sparseSources,sparseParameters;
+  if(sparse) {
+    if(options.sparsePrototype!==true||growDomain!==false||fitDomain!==false||options.isoCertification) {
+      throw new RangeError('sparse geometric runtime requires explicit prototype and rejects dense fitting/growth/iso certification');
+    }
+    sparseParameters=createSparseSurfaceParameters({pitch:scene.surface.step[0],...options.sparseSurface,
+      geometry:createLiquidGeometricSpec({influenceM:scene.surface.support,particleVolumeM3:scene.surface.particleVolume})});
+    sparseSources={topology:assembleLiquidSparseSupport(sources.sparseSupport,sources.surface),
+      geometric:assembleLiquidSparseGeometric(sources.sparseGeometric,sources.geometricField)};
+  }
   if (geometric) {
     // Growth is density-only; reject explicitly instead of packing a fixed geometric domain.
     if (growDomain !== false) throw new RangeError('geometric runtime rejects surface domain growth');
@@ -41,7 +56,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     indexedSource=assembleIndexedGeometricWGSL(sources.geometricField,sources.geometricIndex,sources.geometricKernel);
   }
   // Shared pack invariants gate growth/fit before any fluid or surface GPU allocation.
-  packLiquidSurfaceParameters(scene.surface, scene.count, { withVessel: true, fitDomain, growDomain, nodeCapacity });
+  if(!sparse)packLiquidSurfaceParameters(scene.surface, scene.count, { withVessel: true, fitDomain, growDomain, nodeCapacity });
   if (scene.coordinateSpace !== 'solver-local' || !scene.dimensions || scene.dimensions.length !== 4) throw new TypeError('glass runtime needs authored local scene data');
   if (!scene.origin || !['x', 'y', 'z'].every(k => Number.isFinite(scene.origin[k]))) throw new TypeError('glass runtime needs finite world origin');
   const origin = Object.freeze({ ...scene.origin }), dimensions = Object.freeze(Array.from(scene.dimensions, Math.fround));
@@ -61,7 +76,10 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   let surface;
   try {
     options.signal?.throwIfAborted();
-    if (geometric) {
+    if (sparse) {
+      surface=await createLiquidSparseSurfaceGpu(device,sparseSources,{...sparseParameters,
+        signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
+    } else if (geometric) {
       const indexed = await createIndexedSurfaceGpu(device,{
         indexedSource,publicationSource:sources.publication,maxParticles:Math.max(1,authoredCount),
         isoCertification,
@@ -79,12 +97,12 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     fluid.upload(scene.positions, scene.velocities, scene.initialVessel, authoredCount);
     const initial = surface.reconstruct(fluid.positions, fluid.count, fluid.vessel);
     let dead = false, disposal = null;
-    const domainMode = growDomain === true ? 'grow' : fitDomain ? 'fit' : 'fixed';
+    const domainMode = sparse ? 'sparse' : growDomain === true ? 'grow' : fitDomain ? 'fit' : 'fixed';
     const renderData = Object.freeze({ field: initial.field, status: initial.status, origin, dimensions, coordinateSpace: 'solver-local',
       // Renderer MUST take pose/clock from field header4..6, not current fluid.vessel.
       poseHeaderVec4: 4,surfaceModel:model,domainMode,
       isoState: surface.isoState ?? null,
-      feedbackOptions:Object.freeze({expectedModel:geometric ? 2 : 1,
+      feedbackOptions:sparse?sparseParameters:Object.freeze({expectedModel:geometric ? 2 : 1,
         geometricNodeCapacity:geometric ? surface.nodeCount : 4096}) });
     return Object.freeze({
       initialized: initial.completion,
@@ -110,7 +128,28 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       },
     });
   } catch (error) {
-    await Promise.allSettled([surface?.dispose(), fluid.dispose()]);
+    let retirement = null;
+    const retireResources = () => {
+      if (!retirement) retirement = Promise.allSettled([
+        Promise.resolve().then(() => surface?.dispose()),
+        Promise.resolve().then(() => fluid.dispose()),
+      ]).then(results => {
+        const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+        if (errors.length === 1) throw errors[0];
+        if (errors.length) throw new AggregateError(errors, 'glass initialization resource retirement failed');
+      }).catch(failure => { retirement = null; throw failure; });
+      return retirement;
+    };
+    try { await retireResources(); }
+    catch {
+      // No runtime was returned: transfer ownership on the original error when possible.
+      try {
+        Object.defineProperty(error, 'retireResources', { value: retireResources, configurable: true });
+      } catch {
+        error = new Error(error?.message ?? String(error), { cause: error });
+        Object.defineProperty(error, 'retireResources', { value: retireResources, configurable: true });
+      }
+    }
     throw error;
   }
 }

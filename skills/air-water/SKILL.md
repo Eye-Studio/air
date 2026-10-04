@@ -5,6 +5,18 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Current sparse runtime/optics: read `docs/liquid-sparse-runtime.md` and
+`docs/liquid-subcell-resolution.md`. Scene hookup is explicit glassSurface=sparse,
+not the default/public mode. Submitted resources require confirmed fences;
+failed initialization transfers retryable error.retireResources ownership.
+Guarded sorted-directory range pruning has matched actual GPU byte-identical
+images and about2.1x optical-pass speedup at96x96; this is not gameplay FPS.
+Preflight subnormal operands and extreme values BEFORE arithmetic, preserve
+uncertainty/full scans outside that domain. Standalone readers validate all tiles.
+Analytic cap witness proves authored8mm lattice can erase a complete isolated
+drop. Smaller pitch alone is not volume acceptance; no arbitrary iso/radius bump.
+Actual persistent puddle/mass/native/performance quality remains incomplete.
+
 For sparse GPU intersections read `docs/liquid-sparse-gpu-rays.md`.
 Use tile AABB/DDA and segment-local trilinear cubics, not SDF steps; stop
 ordered later cells after the nearest hit but exclude remaining unordered tiles.

@@ -2,11 +2,31 @@
 export async function createGlassLiquidView(device, field, source, format, options = {}) {
   if (!['rgba8unorm', 'bgra8unorm'].includes(format)) throw new RangeError('glass view expects encoded UNORM output');
   const usage = globalThis.GPUBufferUsage ?? {
-    UNIFORM: 64, COPY_DST: 8, COPY_SRC: 4, MAP_READ: 1, QUERY_RESOLVE: 512,
+    UNIFORM: 64, COPY_DST: 8, COPY_SRC: 4, MAP_READ: 1, QUERY_RESOLVE: 512, STORAGE: 128,
   };
   const mapMode = globalThis.GPUMapMode ?? { READ: 1 };
   const wantProfile = options?.profileGpu === true;
   const canProfile = !!(wantProfile && device.features?.has?.('timestamp-query'));
+  const model = options.surfaceModel === undefined ? 'density' : options.surfaceModel;
+  if (model !== 'density' && model !== 'sparse-geometric') {
+    throw new RangeError('glass view surfaceModel must be density or sparse-geometric');
+  }
+  const sparse = model === 'sparse-geometric';
+  const status = options.status;
+  if (!sparse && status != null) {
+    throw new TypeError('glass view status binds only for sparse-geometric');
+  }
+  if (sparse) {
+    if (status == null || status === field) {
+      throw new TypeError('sparse glass view requires a distinct STORAGE status buffer');
+    }
+    if (typeof status.size === 'number' && (status.size < 16 || status.size % 4 !== 0)) {
+      throw new RangeError('sparse glass view status must be at least 16 STORAGE bytes');
+    }
+    if (typeof status.usage === 'number' && (status.usage & (usage.STORAGE ?? 128)) === 0) {
+      throw new TypeError('sparse glass view status must be STORAGE');
+    }
+  }
   device.pushErrorScope('validation');
   let scopeOpen = true;
   let uniform;
@@ -14,15 +34,26 @@ export async function createGlassLiquidView(device, field, source, format, optio
   let resolveBuffer;
   let readback;
   try {
-    const layout = device.createBindGroupLayout({ entries: [
+    const layoutEntries = [
       { binding: 0, visibility: 2, buffer: { type: 'uniform' } },
       { binding: 1, visibility: 2, buffer: { type: 'read-only-storage' } },
-    ] });
+    ];
+    if (sparse) {
+      layoutEntries.push({
+        binding: 2, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: 16 },
+      });
+    }
+    const layout = device.createBindGroupLayout({ entries: layoutEntries });
     const module = device.createShaderModule({ code: source, label: 'shared glass liquid view' });
     const pipeline = await device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
       vertex: { module, entryPoint: 'vsMain' }, fragment: { module, entryPoint: 'fsMain', targets: [{ format }] }, primitive: { topology: 'triangle-list' } });
     uniform = device.createBuffer({ size: 80, usage: usage.UNIFORM | usage.COPY_DST, label: 'glass camera' });
-    const group = device.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: uniform } }, { binding: 1, resource: { buffer: field } }] });
+    const groupEntries = [
+      { binding: 0, resource: { buffer: uniform } },
+      { binding: 1, resource: { buffer: field } },
+    ];
+    if (sparse) groupEntries.push({ binding: 2, resource: { buffer: status } });
+    const group = device.createBindGroup({ layout, entries: groupEntries });
     if (canProfile) {
       querySet = device.createQuerySet({ type: 'timestamp', count: 2, label: 'glass view timestamps' });
       resolveBuffer = device.createBuffer({

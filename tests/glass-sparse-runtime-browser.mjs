@@ -1,0 +1,110 @@
+import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
+import { prepareGlassControlFrame } from '../engine/game/glass-control-frame.mjs';
+import { packGlassViewCamera } from '../engine/game/glass-view-camera.mjs';
+import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
+import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
+import { SPARSE_GLASS_FEEDBACK_BYTES,SPARSE_GLASS_FEEDBACK_OFFSETS as offsets,decodeSparseGlassGpuFeedback } from '../engine/game/glass-sparse-feedback.mjs';
+
+const output=document.getElementById('results'),canvas=document.getElementById('image');
+const report={phase:'initializing',checkpoints:[],errors:[]};
+const show=()=>{output.textContent=JSON.stringify(report,null,2);};
+let device,runtime,renderer,baselineRenderer,readback,target,pixels;
+try {
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+  const profile=adapter.features.has('timestamp-query');
+  device=await adapter.requestDevice({requiredFeatures:profile?['timestamp-query']:[]});
+  device.addEventListener('uncapturederror',e=>{report.errors.push(e.error.message);show();});
+  report.adapter={vendor:adapter.info.vendor,architecture:adapter.info.architecture};
+  const names={contact:'liquid-glass-contact',motion:'liquid-motion',density:'liquid-density',frame:'liquid-frame',root:'liquid-root',
+    surface:'liquid-surface',energy:'liquid-surface-energy',kick:'liquid-capillary-kick',
+    sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'};
+  const sources={};for(const [name,file] of Object.entries(names)){
+    const r=await fetch(`../shaders/compute/${file}.wgsl`,{cache:'no-store'});if(!r.ok)throw Error(`${file}: HTTP ${r.status}`);
+    sources[name]=await r.text();
+  }
+  const scene=createGlassLiquidScene({surfaceTension:true});
+  runtime=await createGlassLiquidRuntime(device,scene,sources,{surfaceModel:'sparse-geometric',sparsePrototype:true});
+  await runtime.initialized;
+  readback=device.createBuffer({size:SPARSE_GLASS_FEEDBACK_BYTES,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  const feedback=async simulation=>{
+    const encoder=device.createCommandEncoder();
+    encoder.copyBufferToBuffer(runtime.renderData.field,0,readback,offsets.header,64);
+    encoder.copyBufferToBuffer(runtime.renderData.field,64,readback,offsets.pose,48);
+    if(simulation)encoder.copyBufferToBuffer(simulation.status,0,readback,offsets.root,4);
+    encoder.copyBufferToBuffer(runtime.renderData.status,0,readback,offsets.surface,16);
+    device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
+    try{return decodeSparseGlassGpuFeedback(readback.getMappedRange(),runtime.renderData.feedbackOptions);}finally{readback.unmap();}
+  };
+  report.checkpoints.push({stage:'initial',...await feedback()});show();
+  const optics=new URLSearchParams(location.search).get('optics')==='1';
+  const compare=new URLSearchParams(location.search).get('compare')==='1';
+  if(optics){
+    const source=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({floorY:scene.floorY,surfaceModel:'sparse-geometric'});
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.replaceAll('\r\n','\n')));
+    report.viewShaderHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    renderer=await createGlassLiquidView(device,runtime.renderData.field,source,'rgba8unorm',
+      {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile});
+    if(compare){
+      const baselineSource=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({
+        floorY:scene.floorY,surfaceModel:'sparse-geometric',sparseRangePruning:false});
+      baselineRenderer=await createGlassLiquidView(device,runtime.renderData.field,baselineSource,'rgba8unorm',
+        {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile});
+    }
+    target=device.createTexture({size:[96,96],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+    pixels=device.createBuffer({size:512*96,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  }
+  const capture=async(view)=>{
+    if(!renderer)return;
+    const rendered=view.draw(target.createView(),packGlassViewCamera(scene,1));await rendered.completion;
+    const encoder=device.createCommandEncoder();
+    encoder.copyTextureToBuffer({texture:target},{buffer:pixels,bytesPerRow:512},[96,96]);
+    device.queue.submit([encoder.finish()]);await pixels.mapAsync(GPUMapMode.READ);
+    try{
+      const bytes=new Uint8Array(pixels.getMappedRange());const image=new ImageData(96,96);
+      for(let y=0;y<96;y++)image.data.set(bytes.subarray(y*512,y*512+384),y*384);
+      canvas.getContext('2d').putImageData(image,0,0);
+      return {gpuViewMs:await rendered.measurement,data:new Uint8Array(image.data)};
+    }finally{pixels.unmap();}
+  };
+  const draw=async()=>{
+    if(!renderer)return;
+    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,resolution:[96,96]};}
+    // Same committed field/camera, alternating order; discard two warm-up pairs.
+    const baseline=[],pruned=[];let byteDifferences=0;
+    for(let sample=0;sample<9;sample++){
+      let before,after;
+      if(sample%2){after=await capture(renderer);before=await capture(baselineRenderer);}
+      else{before=await capture(baselineRenderer);after=await capture(renderer);}
+      const differences=after.data.reduce((n,value,i)=>n+(value!==before.data[i]),0);
+      byteDifferences=Math.max(byteDifferences,differences);
+      if(differences)throw Error(`range-pruned view differs in ${differences} bytes`);
+      if(sample>=2){baseline.push(before.gpuViewMs);pruned.push(after.gpuViewMs);}
+    }
+    const median=values=>values.every(Number.isFinite)?[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)]:null;
+    return {gpuViewMs:median(pruned),baselineGpuViewMs:median(baseline),baselineSamples:baseline,
+      prunedSamples:pruned,byteDifferences,resolution:[96,96]};
+  };
+  const checkpoints=new Set([0,29,79,119,159,198]);let last;
+  for(let frame=0;frame<199;frame++){
+    const time=frame*.025;
+    const intent=time<.75?{linearVelocity:{x:0,y:.12,z:0}}:time<2.75?{angularVelocity:{x:0,y:0,z:-Math.PI/4}}:{};
+    const started=performance.now();
+    const result=runtime.submitFrame(prepareGlassControlFrame(scene,intent,.025));await result.render.completion;
+    last=await feedback(result.simulation);
+    scene.vessel.pose={position:last.position,orientation:last.orientation};scene.vessel.previousPose=structuredClone(scene.vessel.pose);
+    if(checkpoints.has(frame)){
+      report.phase=`frame-${frame}`;
+      report.checkpoints.push({stage:frame,...last,updateQueueFeedbackMs:performance.now()-started,...await draw()});show();
+    }
+  }
+  if(Math.abs(last.clock-4.975)>.00001)throw Error('published time does not match committed controls');
+  report.phase=report.errors.length?'failed':'passed';
+  report.scope=optics?'Actual authored fluid/sparse runtime and optical render; NOT conserved volume, puddle quality, native or full-scene FPS acceptance':
+    'Actual authored fluid -> sparse runtime through full pour; NOT optical/volume/native/FPS acceptance';
+}catch(error){report.phase='failed';report.failure=error.message;}
+finally{
+  await renderer?.dispose().catch(e=>{report.errors.push(e.message);});
+  await baselineRenderer?.dispose().catch(e=>{report.errors.push(e.message);});
+  await runtime?.dispose().catch(e=>{report.errors.push(e.message);});
+  readback?.destroy();target?.destroy();pixels?.destroy();device?.destroy();show();
+}
