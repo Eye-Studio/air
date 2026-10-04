@@ -5,6 +5,10 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For current64B static spatial execution, membership, block prefixes and timing read
+`docs/liquid-boundary-static-spatial.md`. Native builder/gameplay coupling
+remain open; cache directory only, all forces stay fresh and failures reject whole.
+
 For static boundary topology reuse, bitwise stale-wall rejection and cost read
 `docs/liquid-boundary-neighbors-gpu.md`. Native builder/gameplay coupling
 and real-time performance remain open; reuse topology, never frozen forces.

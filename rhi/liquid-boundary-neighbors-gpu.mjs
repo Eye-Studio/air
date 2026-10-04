@@ -18,7 +18,7 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
     device.pushErrorScope('validation'); scopeOpen = true;
     const layout = device.createBindGroupLayout({ entries: Array.from({ length: 9 }, (_, binding) => ({
       binding, visibility: compute, buffer: { type: binding === 0 ? 'uniform' : binding === 1 || binding >= 7 ? 'read-only-storage' : 'storage',
-        minBindingSize: binding === 0 ? 48 : binding <= 2 || binding === 6 ? 16 : 4 },
+        minBindingSize: binding === 0 ? 64 : binding <= 2 || binding === 6 ? 16 : 4 },
     })) });
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
     const module = device.createShaderModule({ code: source, label: 'shared boundary GPU spatial CSR' });
@@ -30,7 +30,8 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
       const b = device.createBuffer({ label, size, usage: usage.STORAGE | usage.COPY_SRC });
       owned.push(b); return b;
     };
-    const raw = allocate('boundary sorted cells', sortCapacity * 16);
+    const rawBytes = sortCapacity * 16;
+    const raw = allocate('boundary sorted cells and prefix blocks', rawBytes + Math.ceil(sortCapacity / 64) * 16);
     const counts = allocate('boundary neighbor row counts', sortCapacity * 4);
     const offsets = allocate('boundary private offsets', (sortCapacity + 1) * 4);
     const neighbors = allocate('boundary private neighbors', maxEdges * 4);
@@ -51,10 +52,15 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
         staticCache, staticRevision } = {}) {
         if (dead) throw Error('boundary neighbors destroyed');
         const reuseStatic = staticCache !== undefined;
-        const base = pack({ count, reuseStatic, countF: staticCache?.countF ?? 0 });
+        const staticIndexed = staticCache?.indexed === true;
+        const countF = staticCache?.countF ?? 0;
+        const cacheNeighborWords = staticIndexed ? staticCache.neighborWords : 0;
+        const stageOptions = { count, reuseStatic, countF, staticIndexed, cacheNeighborWords };
+        const base = pack(stageOptions);
+        const activeSortCapacity = staticIndexed ? 2 ** Math.ceil(Math.log2(Math.max(1, countF))) : sortCapacity;
         if (timestampWrites && phaseTimestampWrites)
           throw new TypeError('choose enclosing or phase timestamps, not both');
-        if ((sortCapacity === 1 || reuseStatic) && phaseTimestampWrites?.[2])
+        if ((activeSortCapacity === 1 || (reuseStatic && !staticIndexed)) && phaseTimestampWrites?.[2])
           throw new RangeError('sort timestamps require a sort dispatch');
         if (!positions || !Number.isInteger(positions.size) || positions.size < Math.max(16, count * 16)
           || positions.size % 16 || !(positions.usage & usage.STORAGE) || owned.includes(positions))
@@ -64,24 +70,27 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
         const cachedNeighbors = staticCache?.neighbors ?? emptyNeighbors;
         if (reuseStatic) {
           if (staticCache.count !== count || staticCache.kernelSupport !== Math.fround(kernelSupport)
+            || (staticIndexed && staticCache.sortCapacity !== sortCapacity)
             || typeof staticRevision !== 'string' || !staticRevision || staticCache.staticRevision !== staticRevision)
             throw new RangeError('boundary static cache epoch/count/support');
           const sources = [cachedOffsets, cachedNeighbors];
           if (sources[0] === sources[1] || sources.some(b => !b || !Number.isInteger(b.size) || b.size % 4
             || !(b.usage & usage.STORAGE) || b === positions || owned.includes(b))
             || cachedOffsets.size !== (count + 1) * 4 + (count - staticCache.countF) * 16 || cachedNeighbors.size < 4
-            || cachedNeighbors.size > maxEdges * 4)
+            || (staticIndexed ? cachedNeighbors.size !== cacheNeighborWords * 4 + sortCapacity * 16
+              : cachedNeighbors.size > maxEdges * 4))
             throw new RangeError('boundary static cache resources/alias');
         }
         const stages = [[0, base, sortCapacity], [1, base, Math.max(1, count)]];
-        if (!reuseStatic) for (let k = 2; k <= sortCapacity; k *= 2) for (let j = k / 2; j >= 1; j /= 2)
-          stages.push([2, pack({ count, sortK: k, sortJ: j }), sortCapacity]);
-        stages.push([3, base, Math.max(1, count)], [4, base, 1], [5, base, Math.max(1, count)], [6, base, 1]);
+        if (!reuseStatic || staticIndexed) for (let k = 2; k <= activeSortCapacity; k *= 2) for (let j = k / 2; j >= 1; j /= 2)
+          stages.push([2, pack({ ...stageOptions, sortK: k, sortJ: j }), activeSortCapacity]);
+        stages.push([3, base, Math.max(1, count)], [4, base, Math.max(1, count)], [5, base, 1],
+          [6, base, Math.max(1, count)], [7, base, Math.max(1, count)], [8, base, 1]);
         const uniforms = [];
         try {
           // Allocation/binding errors occur before changing the caller's command stream.
           const commands = stages.map(([entry, words, lanes]) => {
-            const uniform = device.createBuffer({ size: 48, usage: usage.UNIFORM, mappedAtCreation: true });
+            const uniform = device.createBuffer({ size: 64, usage: usage.UNIFORM, mappedAtCreation: true });
             uniforms.push(uniform);
             new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
             const buffers = [uniform, positions, raw, counts, offsets, neighbors, status, cachedOffsets, cachedNeighbors];
@@ -94,12 +103,12 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
           for (const { entry, lanes, group, words } of commands) {
             const phaseTiming = phaseTimestampWrites?.[entry];
             const first = entry !== 2 || (words[8] === 2 && words[9] === 1);
-            const last = entry !== 2 || (words[8] === sortCapacity && words[9] === 1);
+            const last = entry !== 2 || (words[8] === activeSortCapacity && words[9] === 1);
             const timing = phaseTiming && (first || last)
               ? { querySet: phaseTiming.querySet,
                 ...(first ? { beginningOfPassWriteIndex: phaseTiming.beginningOfPassWriteIndex } : {}),
                 ...(last ? { endOfPassWriteIndex: phaseTiming.endOfPassWriteIndex } : {}) }
-              : timestampWrites && (entry === 0 || entry === 6)
+              : timestampWrites && (entry === 0 || entry === 8)
               ? { querySet: timestampWrites.querySet,
                 ...(entry === 0 ? { beginningOfPassWriteIndex: timestampWrites.beginningOfPassWriteIndex }
                   : { endOfPassWriteIndex: timestampWrites.endOfPassWriteIndex }) } : undefined;
@@ -107,7 +116,7 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
             pass.setPipeline(pipelines[entry]); pass.setBindGroup(0, group);
             pass.dispatchWorkgroups(Math.ceil(lanes / 64)); pass.end();
           }
-          return Object.freeze({ offsets, neighbors, status, count, offsetBytes: (count + 1) * 4,
+          return Object.freeze({ offsets, neighbors, raw, rawBytes, status, count, offsetBytes: (count + 1) * 4,
             uniforms: Object.freeze(uniforms), dispatches: commands.length });
         } catch (error) { uniforms.forEach(destroy); throw error; }
       },

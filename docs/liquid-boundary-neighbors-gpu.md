@@ -1,5 +1,10 @@
 # GPU boundary neighbor construction
 
+Latest implementation uses64B/nine phases, indexed frozen solid cells and
+parallel block prefixes. Read docs/liquid-boundary-static-spatial.md before
+using this API. The48B/seven-phase and scan-only timing sections below are
+historical checkpoints, not the current contract or matched benchmark policy.
+
 ## Static Topology Reuse (2026-10-04)
 
 Optional staticCache on the same RHI owner uses sort.z=countF/sort.w=1 in

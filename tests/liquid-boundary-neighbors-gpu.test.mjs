@@ -28,12 +28,29 @@ function mock(failure) {
 
 test('neighbor parameters retain normal padded support and bound sort/work without row truncation', () => {
   const words = pack({ ...settings, count: 7 }), metric = new Float32Array(words.buffer);
-  assert.equal(words.byteLength, 48); assert.deepEqual([...words.slice(0, 4)], [7, 8, 100, 2000000]);
+  assert.equal(words.byteLength, 64); assert.deepEqual([...words.slice(0, 4)], [7, 8, 100, 2000000]);
   assert.ok(metric[6] > metric[4]); assert.equal(metric[5], metric[6] * 2);
   for (const patch of [{ count: 9 }, { count: -1 }, { sortCapacity: 7 }, { sortCapacity: 131072 },
     { maxEdges: 0 }, { maxEdges: 16000001 }, { maxVisits: 2000001 }, { kernelSupport: NaN },
     { kernelSupport: 1e-50 }, { sortK: 4, sortJ: 3 }, { sortK: 16, sortJ: 8 }])
     assert.throws(() => pack({ ...settings, count: 7, ...patch }));
+});
+
+test('indexed static reuse sorts only current fluid cells and packs bounded cache metadata', async () => {
+  const m = mock(), owner = await createLiquidBoundaryNeighborsGpu(m.device, '// source', settings);
+  const staticCache = { count: 5, countF: 3, kernelSupport: Math.fround(settings.kernelSupport),
+    staticRevision: 'floor-v1', indexed: true, neighborWords: 100, sortCapacity: 8,
+    offsets: { size: 56, usage: 128 }, neighbors: { size: 528, usage: 128 } };
+  const positions = { size: 128, usage: 128 };
+  for (const patch of [{ neighborWords: 101 }, { sortCapacity: 4 }, { neighbors: { size: 400, usage: 128 } }])
+    assert.throws(() => owner.encode(m.encoder, { positions, count: 5,
+      staticRevision: 'floor-v1', staticCache: { ...staticCache, ...patch } }));
+  const result = owner.encode(m.encoder, { positions, count: 5, staticCache, staticRevision: 'floor-v1' });
+  assert.equal(result.dispatches, 11);
+  assert.deepEqual(result.uniforms.slice(2, 5).map(b => [...new Uint32Array(b.memory).slice(8)]),
+    [[2, 1, 3, 2, 100, 8, 4, 0], [4, 2, 3, 2, 100, 8, 4, 0], [4, 1, 3, 2, 100, 8, 4, 0]]);
+  assert.equal(result.rawBytes, 128); assert.equal(result.raw.size, 144);
+  owner.destroy(); result.uniforms.forEach(b => b.destroy());
 });
 
 test('GPU-only builder encodes immutable bitonic stages and returns private count-sized CSR views', async () => {
@@ -45,7 +62,7 @@ test('GPU-only builder encodes immutable bitonic stages and returns private coun
   assert.equal(m.passes.length, 0);
   const result = owner.encode(m.encoder, { positions, count: 5,
     timestampWrites: { querySet, beginningOfPassWriteIndex: 8, endOfPassWriteIndex: 9 } });
-  assert.equal(result.dispatches, 12); // Six bitonic stages + six nonsort phases.
+  assert.equal(result.dispatches, 14); // Six bitonic stages + eight nonsort phases.
   assert.deepEqual(m.passes[0].timing, { querySet, beginningOfPassWriteIndex: 8 });
   assert.deepEqual(m.passes.at(-1).timing, { querySet, endOfPassWriteIndex: 9 });
   assert.ok(m.passes.slice(1, -1).every(p => p.timing === undefined));
@@ -83,7 +100,7 @@ test('static topology reuse checks explicit epoch and disjoint buffers before en
     assert.throws(() => owner.encode(m.encoder, { positions, count: 5, staticCache, staticRevision: 'floor-v1', ...patch }));
   assert.equal(m.passes.length, 0);
   const result = owner.encode(m.encoder, { positions, count: 5, staticCache, staticRevision: 'floor-v1' });
-  assert.equal(result.dispatches, 6);
+  assert.equal(result.dispatches, 8);
   assert.ok(result.uniforms.every(b => new Uint32Array(b.memory)[10] === 2 && new Uint32Array(b.memory)[11] === 1));
   assert.ok(m.groups.every(g => g.entries[7].resource.buffer === staticCache.offsets));
   assert.ok(m.groups.every(g => g.entries[8].resource.buffer === staticCache.neighbors));

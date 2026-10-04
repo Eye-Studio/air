@@ -58,7 +58,9 @@ export function validateBoundaryEnergyCsrResult(fixture, actual, status) {
     const n = fixture.total;
     if (status[0] !== 0 || status[1] !== n || status[2] !== fixture.offsets[n] || status[3] !== n)
       throw Error(`${fixture.name}: incomplete CSR stages`);
-    status = Uint32Array.of(0, n, n * n, n);
+    // This is the legacy oracle's logical pair count, not a GPU u32 counter.
+    // At65536 records n*n is2^32 and must not wrap back to zero.
+    status = [0, n, n * n, n];
   }
   validateBoundaryEnergyResult(fixture, actual, status);
 }
