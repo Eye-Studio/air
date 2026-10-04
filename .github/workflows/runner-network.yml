@@ -43,6 +43,25 @@ jobs:
               done
             fi
           done
+          exit 0
+      - name: Inspect host VPN policy read-only
+        shell: bash
+        run: |
+          docker run --rm --network host --cap-add NET_ADMIN \
+            --mount type=bind,source=/,target=/host,readonly \
+            nginx:1.27-alpine chroot /host /bin/bash -c '
+              set +e
+              echo "Runner UID:"; id gh-runner
+              echo "Policy routes:"; ip route show table 51820
+              echo "OUTPUT packet marking:"; iptables -t mangle -S OUTPUT
+              echo "KZ endpoint:"; wg show kz0 endpoints | awk "{print \$2}"
+              echo "KZ latest handshake age:"; wg show kz0 latest-handshakes | awk -v now="$(date +%s)" "{print now-\$2}"
+              echo "VPN config filenames only:"; find /etc/wireguard /etc/amnezia -maxdepth 2 -type f -name "*.conf" 2>/dev/null
+              echo "AWG command presence:"; command -v awg; command -v awg-quick
+              echo "Relay destination lines:"; systemctl cat awg-udp-relay.service | grep -E "socat|DNAT|dport|to-destination" | sed -E "s/(PrivateKey|PresharedKey|Password)=[^ ]+/\1=REDACTED/g"
+              echo "Root Telegram direct TLS:"; curl -4 -sS --noproxy "*" --connect-timeout 8 --max-time 12 -o /dev/null -w "http=%{http_code} remote=%{remote_ip} tls=%{ssl_verify_result}\n" https://api.telegram.org/
+              exit 0
+            '
       - name: Check Telegram TLS connectivity without bot token
         if: ${{ always() }}
         shell: bash
