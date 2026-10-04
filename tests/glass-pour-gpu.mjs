@@ -9,6 +9,8 @@ import { createLiquidSparseSupportGpu } from '../rhi/liquid-sparse-support-gpu.m
 import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
 import { createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs';
+import { encloseSparseLiquidVisibleVolume } from '../engine/water/sparse-surface-volume.mjs';
+import { glassDomainFromPose } from '../engine/water/glass-pose-domain.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
 
 export function pourIntent(time) {
@@ -48,6 +50,7 @@ async function run() {
     const sources = {};
     const capillary = new URLSearchParams(window.location.search).get('capillary') === '1';
     const sparseFieldEnabled = new URLSearchParams(window.location.search).get('sparseField') === '1';
+    const sparseVolumeEnabled = sparseFieldEnabled && new URLSearchParams(window.location.search).get('sparseVolume') === '1';
     const sparseGpuEnabled = sparseFieldEnabled || new URLSearchParams(window.location.search).get('sparseGpu') === '1';
     const names = ['contact', 'motion', 'density', 'frame', 'root', 'surface'];
     if (capillary) names.push('energy', 'kick');
@@ -144,6 +147,21 @@ async function run() {
           || fieldStatus[3] !== fieldWords[12] || finiteNodes !== fieldWords[2]) {
           report.rejectedSparseGeometricField = geometricField;
           throw new Error(`sparse geometric publication failed: ${fieldStatus}`);
+        }
+        if (sparseVolumeEnabled) {
+          const startVolume = performance.now();
+          const target = report.authoredVolumeM3;
+          const glass = glassDomainFromPose(fieldFloats.subarray(16,19),fieldFloats.subarray(20,24),scene.dimensions.map(Math.fround));
+          const bounds = encloseSparseLiquidVisibleVolume(fieldWords, {
+            status: new Uint32Array(fieldStatus), glass,
+            clipPlanes: [[0,1,0,Math.fround(-scene.floorY)]],
+            absoluteToleranceM3: target * .0025, maxRefinements: 1000000, maxFrontier: 1000000,
+          });
+          geometricField.occupiedVolume = { targetVolumeM3: target, bounds,
+            fractionLower: bounds.lowerVolumeM3 / target, fractionUpper: bounds.upperVolumeM3 / target,
+            massWindowAccepted: bounds.converged && bounds.lowerVolumeM3 >= target*.98 && bounds.upperVolumeM3 <= target*1.02,
+            cpuMs: performance.now()-startVolume,
+            scope: 'Offline joint-clipped trilinear occupied volume, not physical conservation or frame performance' };
         }
       }
       return { status, tileCount: words[1], references: words[2],

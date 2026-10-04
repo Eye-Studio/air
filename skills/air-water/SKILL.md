@@ -5,12 +5,19 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For the sparse occupied-volume oracle read `docs/liquid-sparse-volume.md`.
+Use one directed global budget, joint floor/glass classification and exact
+f32 integer-lattice conversion. Snapshot cell producers; reject impossible
+publication counters and face/edge/corner seams. Actual spill upper bound20.66%
+rejects the mass window; all five enclosures remain unconverged. This CPU
+oracle is offline, not gameplay FPS or visible-puddle/native acceptance.
+
 For the raw sparse geometric GPU candidate read `docs/liquid-sparse-geometric.md`.
 The shared compensated core, global lattice and coherent topology/pose publication
 pass13 actual browser GPU cases and real-pour reconstruction. Require matching
 planParameters and allocation OOM handling; serialize/fence caller-owned work.
 This is NOT conserved volume, sparse ray rendering, visible puddles or native
-acceptance. Review the isolated volume worker candidate before integration.
+acceptance. The volume candidate is now integrated; read the next contract.
 
 
 For current explicit capillary coupling and GPU sparse planning read

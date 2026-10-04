@@ -92,9 +92,21 @@ function subdivideCorners(corners,up) {
   });
 }
 
-export function encloseLiquidVisibleVolume(field,{absoluteToleranceM3=1e-9,maxRefinements=100000,maxFrontier=250000,maxDepth=16,clipPlanes=[],glass=null}={}) {
-  if (!(field instanceof Float32Array) || field.length<32 || (field[0]!==1 && field[0]!==2) || field[1]!==1 || !field.every(Number.isFinite))
-    throw new TypeError('visible volume requires an enabled finite field');
+function directedCellVolumes(spaceLo, spaceHi) {
+  const dx=spaceHi[0]-spaceLo[0],dy=spaceHi[1]-spaceLo[1],dz=spaceHi[2]-spaceLo[2];
+  return {
+    loVolume:directed(directed(directed(dx,false)*directed(dy,false),false)*directed(dz,false),false),
+    hiVolume:directed(directed(directed(dx,true)*directed(dy,true),true)*directed(dz,true),true),
+  };
+}
+
+/** Shared directed adaptive enclosure over canonical f32 cells. Budgets are global.
+ * Producer is synchronous; retained scalar/bounds data is snapshotted per cell.
+ */
+export function encloseDirectedLiquidVolumeCells(addCells,{iso,nodeCount,absoluteToleranceM3=1e-9,maxRefinements=100000,maxFrontier=250000,maxDepth=16,clipPlanes=[],glass=null}={}) {
+  if (typeof addCells!=='function') throw new TypeError('synchronous cell producer required');
+  if (!Number.isFinite(iso) || Math.fround(iso)!==iso) throw new RangeError('visible volume iso');
+  if (!Number.isInteger(nodeCount) || nodeCount<0 || nodeCount>1048576) throw new RangeError('visible volume field capacity');
   if (!Number.isFinite(absoluteToleranceM3) || absoluteToleranceM3<=0) throw new RangeError('positive volume tolerance');
   for (const [value,max] of [[maxRefinements,1000000],[maxFrontier,1000000],[maxDepth,32]])
     if (!Number.isInteger(value) || value<1 || value>max) throw new RangeError('visible volume work bounds');
@@ -103,16 +115,7 @@ export function encloseLiquidVisibleVolume(field,{absoluteToleranceM3=1e-9,maxRe
   // Bound retained corner sets too, not only boxes: adding many planes must
   // not multiply the configured heap into an unbounded memory allocation.
   const frontierLimit = Math.min(maxFrontier, Math.floor(2000000 / (1 + planes.length + (material ? 1 : 0))));
-  const dims=[...field.slice(2,5)],nodeCount=dims.reduce((a,b)=>a*b,1);
-  if (dims.some(n=>!Number.isInteger(n)||n<2||n>1024) || nodeCount>1048576 || field.length<32+nodeCount*4)
-    throw new RangeError('visible volume field capacity');
-  const axes=dims.map((n,k)=>{
-    if (!(field[12+k]>0)) throw new RangeError('visible volume spacing');
-    const coords=Array.from({length:n},(_,i)=>Math.fround(field[8+k]+Math.fround(field[12+k]*i)));
-    if (!coords.every(Number.isFinite) || coords.some((v,i)=>i&&!(v>coords[i-1]))) throw new RangeError('visible volume collapsed lattice');
-    return coords;
-  });
-  const iso=field[5],heap=[];let lower=0,insideUpper=0,uncertainUpper=0,initialAmbiguousCells=0,refinements=0,limitedReason=null;
+  const heap=[];let lower=0,insideUpper=0,uncertainUpper=0,initialAmbiguousCells=0,refinements=0,limitedReason=null;
   const classify=(box, initial=false)=>{
     if (Math.max(...box.hi)<=iso) return;
     if (box.clipHi.some(corners => Math.max(...corners) <= 0)) return;
@@ -125,19 +128,27 @@ export function encloseLiquidVisibleVolume(field,{absoluteToleranceM3=1e-9,maxRe
     uncertainUpper=upperAdd(uncertainUpper,box.hiVolume);
     if (heap.length<frontierLimit) push(heap,box);else limitedReason='frontier';
   };
-  const [nx,ny,nz]=dims;
-  for (let z=0;z<nz-1;z++) for (let y=0;y<ny-1;y++) for (let x=0;x<nx-1;x++) {
-    const values=Array.from({length:8},(_,i)=>field[32+(((z+((i>>2)&1))*ny+y+((i>>1)&1))*nx+x+(i&1))*4]);
-    if (Math.max(...values)<=iso) continue;
-    const dx=axes[0][x+1]-axes[0][x],dy=axes[1][y+1]-axes[1][y],dz=axes[2][z+1]-axes[2][z];
-    const loVolume=directed(directed(directed(dx,false)*directed(dy,false),false)*directed(dz,false),false);
-    const hiVolume=directed(directed(directed(dx,true)*directed(dy,true),true)*directed(dz,true),true);
-    const corners = Array.from({length:8},(_,i) => [axes[0][x+(i&1)],axes[1][y+((i>>1)&1)],axes[2][z+((i>>2)&1)]]);
+  let cellCount=0;
+  const production=addCells((inputValues,corners,inputLo,inputHi)=>{
+    if (++cellCount>nodeCount) throw new RangeError('visible volume initial cell capacity');
+    const canonical=v=>Number.isFinite(v)&&Math.fround(v)===v;
+    const dense=(a,n)=>Array.isArray(a)&&a.length===n&&Array.from(a).every(canonical);
+    if (!dense(inputValues,8)||!dense(inputLo,3)||!dense(inputHi,3)
+      || inputLo.some((v,k)=>!(inputHi[k]>v))
+      || !Array.isArray(corners)||corners.length!==8) throw new TypeError('invalid canonical volume cell');
+    for (let i=0;i<8;i++) {
+      if (!dense(corners[i],3)||corners[i].some((v,k)=>v!==((i&(1<<k))?inputHi[k]:inputLo[k]))) {
+        throw new TypeError('volume corners disagree with bounds');
+      }
+    }
+    const values=inputValues.slice(),spaceLo=inputLo.slice(),spaceHi=inputHi.slice();
+    if (Math.max(...values)<=iso) return;
+    const {loVolume,hiVolume}=directedCellVolumes(spaceLo,spaceHi);
     const clipLo = planes.map(p => corners.map(c => planeCorner(p,c,false)));
     const clipHi = planes.map(p => corners.map(c => planeCorner(p,c,true)));
-    const spaceLo = [axes[0][x],axes[1][y],axes[2][z]],spaceHi = [axes[0][x+1],axes[1][y+1],axes[2][z+1]];
     classify({lo:values,hi:values,clipLo,clipHi,loVolume,hiVolume,depth:0,...(material ? {spaceLo,spaceHi,axisDepth:[0,0,0]} : {})},true);
-  }
+  });
+  if (production!==undefined) throw new TypeError('cell producer must return synchronously without a value');
   while (!limitedReason && heap.length && upperAdd(insideUpper,uncertainUpper)-lower>absoluteToleranceM3) {
     if (refinements>=maxRefinements) {limitedReason='refinements';break;}
     if (heap.length+(material ? 1 : 7)>frontierLimit) {limitedReason='frontier';break;}
@@ -173,4 +184,32 @@ export function encloseLiquidVisibleVolume(field,{absoluteToleranceM3=1e-9,maxRe
   return {lowerVolumeM3:lower,upperVolumeM3:upper,uncertaintyM3:width,
     converged:width<=absoluteToleranceM3,limitedReason,initialAmbiguousCells,refinements,frontier:heap.length,nodeCount,
     clipPlaneCount:planes.length,glassExcluded:material!==null,subdivision:material ? 'binary-material-aware' : 'octree',frontierLimit};
+}
+
+export function encloseLiquidVisibleVolume(field,{absoluteToleranceM3=1e-9,maxRefinements=100000,maxFrontier=250000,maxDepth=16,clipPlanes=[],glass=null}={}) {
+  if (!(field instanceof Float32Array) || field.length<32 || (field[0]!==1 && field[0]!==2) || field[1]!==1 || !field.every(Number.isFinite))
+    throw new TypeError('visible volume requires an enabled finite field');
+  if (!Number.isFinite(absoluteToleranceM3) || absoluteToleranceM3<=0) throw new RangeError('positive volume tolerance');
+  for (const [value,max] of [[maxRefinements,1000000],[maxFrontier,1000000],[maxDepth,32]])
+    if (!Number.isInteger(value) || value<1 || value>max) throw new RangeError('visible volume work bounds');
+  validateLiquidVolumeClipPlanes(clipPlanes);
+  validateLiquidGlassDomain(glass);
+  const dims=[...field.slice(2,5)],nodeCount=dims.reduce((a,b)=>a*b,1);
+  if (dims.some(n=>!Number.isInteger(n)||n<2||n>1024) || nodeCount>1048576 || field.length<32+nodeCount*4)
+    throw new RangeError('visible volume field capacity');
+  const axes=dims.map((n,k)=>{
+    if (!(field[12+k]>0)) throw new RangeError('visible volume spacing');
+    const coords=Array.from({length:n},(_,i)=>Math.fround(field[8+k]+Math.fround(field[12+k]*i)));
+    if (!coords.every(Number.isFinite) || coords.some((v,i)=>i&&!(v>coords[i-1]))) throw new RangeError('visible volume collapsed lattice');
+    return coords;
+  });
+  const [nx,ny,nz]=dims;
+  return encloseDirectedLiquidVolumeCells(add => {
+    for (let z=0;z<nz-1;z++) for (let y=0;y<ny-1;y++) for (let x=0;x<nx-1;x++) {
+      const values=Array.from({length:8},(_,i)=>field[32+(((z+((i>>2)&1))*ny+y+((i>>1)&1))*nx+x+(i&1))*4]);
+      const spaceLo = [axes[0][x],axes[1][y],axes[2][z]],spaceHi = [axes[0][x+1],axes[1][y+1],axes[2][z+1]];
+      const corners = Array.from({length:8},(_,i) => [axes[0][x+(i&1)],axes[1][y+((i>>1)&1)],axes[2][z+((i>>2)&1)]]);
+      add(values,corners,spaceLo,spaceHi);
+    }
+  }, {iso:field[5],nodeCount,absoluteToleranceM3,maxRefinements,maxFrontier,maxDepth,clipPlanes,glass});
 }

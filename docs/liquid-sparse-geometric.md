@@ -80,6 +80,7 @@ Native execution is unverified. Do not deploy this candidate as finished water.
 
 The earlier Cursor volume worker `sparse-liquid-volume-20261004-v1-76b7ef5a`
 is terminal timed_out300.73s, exit1, three allowed changes/no violations.
-Its sparse volume oracle and shared adaptive integrator refactor remain isolated
-in its worktree: inspect/review/test before integrating; do not restart it or
-treat its partial files as accepted implementation.
+Its sparse volume oracle and shared adaptive integrator were subsequently
+reviewed, corrected and integrated. See `docs/liquid-sparse-volume.md` for
+strict admission, global bounds and the actual failing occupied-volume witness.
+Worker completion itself was not acceptance; no paid retry was started.
