@@ -14,6 +14,7 @@ jobs:
       - name: Inspect runner routes and existing proxy listeners
         shell: bash
         run: |
+          set +e
           set -u
           printf 'Runner host: '; hostname
           printf 'Effective user: '; id -un
@@ -24,6 +25,9 @@ jobs:
           printf 'Default routes:\n'
           ip -4 route show default || true
           ip -6 route show default || true
+          ip rule show || true
+          printf 'Passwordless sudo available: '
+          if sudo -n true 2>/dev/null; then echo yes; else echo no; fi
           printf 'TCP listeners (no command-line arguments):\n'
           ss -ltnp || true
           printf 'VPN/proxy services:\n'
@@ -40,8 +44,10 @@ jobs:
             fi
           done
       - name: Check Telegram TLS connectivity without bot token
+        if: ${{ always() }}
         shell: bash
         run: |
+          set +e
           set -u
           printf 'Configured environment route:\n'
           curl -sS --connect-timeout 8 --max-time 15 -o /dev/null \
