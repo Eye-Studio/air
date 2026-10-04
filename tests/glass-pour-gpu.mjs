@@ -4,6 +4,9 @@ import { decodeGlassGpuFeedback, GLASS_FEEDBACK_BYTES } from '../engine/game/gla
 import { toVesselLocal } from '../engine/water/vessel.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { planLiquidSupportTiles } from '../engine/water/liquid-sparse-support.mjs';
+import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
+import { createLiquidSparseSupportGpu } from '../rhi/liquid-sparse-support-gpu.mjs';
+import { packSparseOracle } from './liquid-sparse-oracle.mjs';
 
 export function pourIntent(time) {
   if (time < .75) return { linearVelocity: { x: 0, y: .12, z: 0 } };
@@ -31,7 +34,7 @@ async function run() {
   const output = document.getElementById('results');
   const report = { kind: 'production-glass-pour-v1', phase: 'initializing', checkpoints: [], errors: [], shaderHashes: {} };
   const show = () => { output.textContent = JSON.stringify(report, null, 2); };
-  let device, runtime, feedbackBuffer;
+  let device, runtime, feedbackBuffer, sparseGpu;
   const owned = [];
   try {
     const adapter = await navigator.gpu?.requestAdapter();
@@ -41,8 +44,10 @@ async function run() {
     device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
     const sources = {};
     const capillary = new URLSearchParams(window.location.search).get('capillary') === '1';
+    const sparseGpuEnabled = new URLSearchParams(window.location.search).get('sparseGpu') === '1';
     const names = ['contact', 'motion', 'density', 'frame', 'root', 'surface'];
     if (capillary) names.push('energy', 'kick');
+    if (sparseGpuEnabled) names.push('sparse-support');
     for (const name of names) {
       const file = name === 'contact' ? 'liquid-glass-contact' : name === 'energy' ? 'liquid-surface-energy'
         : name === 'kick' ? 'liquid-capillary-kick' : `liquid-${name}`;
@@ -59,6 +64,10 @@ async function run() {
     report.dt = .025; report.substeps = 3; report.iterations = scene.density.iterations;
     runtime = await createGlassLiquidRuntime(device, scene, sources, scene.surfaceRuntime);
     await runtime.initialized;
+    if (sparseGpuEnabled) sparseGpu = await createLiquidSparseSupportGpu(device,
+      assembleLiquidSparseSupport(sources['sparse-support'], sources.surface), {
+        pitch: scene.surface.step[0], supportRadius: scene.surface.support,
+        tileCells: 8, referenceCapacity: 8192, tileCapacity: 2048 });
     const readback = size => {
       const buffer = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
       owned.push(buffer); return buffer;
@@ -72,6 +81,34 @@ async function run() {
         nodesIncludingSharedFaces: plan.tileCount * plan.nodesPerTile,
         pitch: plan.pitch, support: plan.supportRadius,
         scope: 'CPU diagnostic coverage of actual GPU particles, not reconstructed liquid or visible-volume proof' };
+    };
+    const sparseGpuWitness = async (positions, particles) => {
+      if (!sparseGpu) return null;
+      const start = performance.now();
+      const encoder = device.createCommandEncoder();
+      const result = sparseGpu.encode(encoder, { positions, count: scene.count });
+      const buffer = readback(sparseGpu.byteLength + 16);
+      encoder.copyBufferToBuffer(sparseGpu.plan, 0, buffer, 0, sparseGpu.byteLength);
+      encoder.copyBufferToBuffer(sparseGpu.status, 0, buffer, sparseGpu.byteLength, 16);
+      device.queue.submit([encoder.finish()]);
+      let words;
+      try {
+        await buffer.mapAsync(GPUMapMode.READ);
+        try { words = new Uint32Array(buffer.getMappedRange().slice(0)); } finally { buffer.unmap(); }
+      } finally {
+        await device.queue.onSubmittedWorkDone(); result.uniforms.forEach(b => b.destroy());
+      }
+      const elapsed = performance.now() - start;
+      const cpu = planLiquidSupportTiles({ positions: particles, count: scene.count,
+        pitch: sparseGpu.parameters.pitch, supportRadius: sparseGpu.parameters.supportRadius,
+        tileCells: 8, maxTiles: 2048, maxReferences: 8192 });
+      const expected = packSparseOracle(cpu, sparseGpu.parameters);
+      const mismatch = expected.findIndex((v, i) => v !== words[i]);
+      const status = Array.from(words.slice(expected.length));
+      if (status[0] !== 0 || mismatch !== -1) throw new Error(`sparse GPU oracle failed word${mismatch}, status${status}`);
+      return { status, tileCount: words[1], references: words[2],
+        nodesIncludingSharedFaces: words[1] * 729, elapsedEncodeQueueReadbackMs: elapsed,
+        exactCpuMatch: true, scope: 'Actual GPU support plan, not scalar field or gameplay frame time' };
     };
     async function readFrame(result) {
       const encoder = device.createCommandEncoder();
@@ -116,7 +153,8 @@ async function run() {
       }
       for (let i = 0; i < feedback.nodeCount; i++) if (field[32 + i * 4] >= field[5]) occupiedNodes++;
       report.checkpoints.push({ clock: feedback.clock, nodeCount: feedback.nodeCount, onFloor, inVessel,
-        centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles) });
+        centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles),
+        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles) });
       show();
     }
     for (let frame = 0; frame < 240; frame++) {
@@ -155,6 +193,7 @@ async function run() {
           approximateMinimumNodes: minimumDimensions.reduce((a, b) => a * b, 1),
           nodeCapacity: scene.surfaceRuntime.nodeCapacity };
         report.rejectedSparseSupport = sparseWitness(particles);
+        report.rejectedSparseGpuSupport = await sparseGpuWitness(result.simulation.positions, particles);
         throw error;
       }
       scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
@@ -169,6 +208,7 @@ async function run() {
     if (device) {
       const retired = await Promise.allSettled([runtime?.dispose(), device.queue.onSubmittedWorkDone()]);
       if (retired[1].status === 'rejected') { device.destroy(); await device.lost; }
+      sparseGpu?.destroy();
       owned.forEach(buffer => buffer.destroy()); device.destroy();
       if (retired.some(r => r.status === 'rejected')) report.retirementFailure = true;
     }

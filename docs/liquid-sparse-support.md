@@ -1,5 +1,9 @@
 # Sparse Liquid Support Reference
 
+GPU planning and exact-sum/corrected-index updates now exist; read
+`docs/liquid-sparse-gpu.md` for the current implementation and actual evidence.
+The checkpoint below is historical CPU evidence, not current GPU delivery.
+
 `engine/water/liquid-sparse-support.mjs::planLiquidSupportTiles` is a bounded
 CPU reference for future GPU sparse reconstruction, not a gameplay readback
 path. Inputs are local f32 vec4 particles, count, pitch, supportRadius,

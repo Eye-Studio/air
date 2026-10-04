@@ -5,6 +5,15 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For current explicit capillary coupling and GPU sparse planning read
+`docs/liquid-capillary-runtime.md`, `docs/liquid-sparse-support.md` and
+`docs/liquid-sparse-gpu.md`. Sparse `plan` is topology, not a scalar field:
+18 actual browser GPU cases and the real pour validate CSR/publication only.
+GPU reconstruction/reader, visible puddle/mass and native execution remain open.
+Use exact support sums and corrected integer lattice limits; preserve populated
+rollback and serial validation before parallel publication. Do not equate
+CPU reference, shader compilation, topology or green CI with visible water.
+
 For the shared authored glass seed and fluid-to-field owner read
 docs/glass-liquid-runtime.md. Renderer pose/clock comes from surface headers4..6,
 not the latest physics handle; field failure freezes that coherent render pair.

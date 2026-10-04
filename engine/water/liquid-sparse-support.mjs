@@ -52,14 +52,36 @@ export function planLiquidSupportTiles({
   }
 
   const coordinate = index => f32(step * index);
-  const lowerIndex = value => {
+  const scalar = new Float32Array(1), bits = new Uint32Array(scalar.buffer);
+  // All finite f32 values are integer multiples of 2^-149. Unlike f64 sums,
+  // this comparison retains tiny support radii next to large coordinates.
+  const units = value => {
+    scalar[0] = value;
+    const word = bits[0], exponent = (word >>> 23) & 255;
+    const mantissa = (word & 0x7fffff) | (exponent ? 0x800000 : 0);
+    const magnitude = BigInt(mantissa) << BigInt(exponent ? exponent - 1 : 0);
+    return word >>> 31 ? -magnitude : magnitude;
+  };
+  const supportUnits = units(support), envelope = units(4096);
+  const lowerIndex = (value, exact) => {
     let i = Math.floor(value / step);
-    if (!Number.isSafeInteger(i) || Math.abs(i) > MAX_INDEX - tileCells - 2) {
+    const limit = MAX_INDEX - tileCells - 2;
+    if (!Number.isSafeInteger(i) || Math.abs(i) > limit + 4) {
       throw new RangeError('liquid support tiles exceed exact integer lattice');
     }
-    while (coordinate(i) > value) i--;
-    while (coordinate(i + 1) <= value) i++;
-    return i;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const here = coordinate(i), next = coordinate(i + 1);
+      if (!Number.isFinite(here) || !Number.isFinite(next) || next <= here) {
+        throw new RangeError('liquid support tile f32 nodes overflow or collapse');
+      }
+      if (units(here) > exact) i--;
+      else if (units(next) <= exact) i++;
+      else {
+        if (Math.abs(i) > limit) throw new RangeError('liquid support tiles exceed exact integer lattice');
+        return i;
+      }
+    }
+    throw new RangeError('liquid support lattice correction exhausted');
   };
 
   /** @type {Map<string, number[]>} */
@@ -74,11 +96,13 @@ export function planLiquidSupportTiles({
     for (let k = 0; k < 3; k++) {
       const low = positions[base + k] - support;
       const high = positions[base + k] + support;
-      if (Math.max(Math.abs(low), Math.abs(high)) > 4096) {
+      const pointUnits = units(positions[base + k]);
+      const lowUnits = pointUnits - supportUnits, highUnits = pointUnits + supportUnits;
+      if (lowUnits < -envelope || highUnits > envelope) {
         throw new RangeError('liquid support tiles require rebased local coordinates');
       }
-      min[k] = Math.floor((lowerIndex(low) - 1) / tileCells);
-      max[k] = Math.floor((lowerIndex(high) + 1) / tileCells);
+      min[k] = Math.floor((lowerIndex(low, lowUnits) - 1) / tileCells);
+      max[k] = Math.floor((lowerIndex(high, highUnits) + 1) / tileCells);
       if (!Number.isSafeInteger(min[k]) || !Number.isSafeInteger(max[k]) || max[k] < min[k]) {
         throw new RangeError('liquid support tiles exceed exact integer lattice');
       }

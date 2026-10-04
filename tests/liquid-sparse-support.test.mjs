@@ -257,3 +257,19 @@ test('every shared boundary copy retains all supported particle contributors', (
     }
   }
 });
+
+test('exact f32 support sums retain sub-f64 radius and local-envelope overflow', () => {
+  const options={pitch:.125,supportRadius:2**-60};
+  const result=plan([[1.125,1.125,1.125]],options);
+  assert.equal(result.tileCount,8);
+  assert.equal(result.referenceCount,8);
+  assert.throws(()=>plan([[1.125,1.125,1.125]],{...options,maxReferences:1}),/reference capacity/);
+  assert.throws(()=>plan([[4096,0,0]],options),/rebased/);
+});
+
+test('lattice range applies after correcting the rounded division estimate', () => {
+  const options={pitch:.00020245999621693045,supportRadius:2**-60};
+  assert.throws(()=>plan([[1698.35546875,0,0]],options),/integer lattice/);
+  const result=plan([[1698.3553466796875,0,0]],options);
+  assert.equal(result.tileCount,4);
+});
