@@ -24,7 +24,12 @@ export function decodeGlassGpuFeedback(data, { expectedModel = 1, geometricNodeC
     throw new Error(`GPU liquid field has no valid published header for the expected model ${expectedModel}: header=[${Array.from(floats.slice(0, 8)).join(',')}], surface=[${Array.from(words.slice(21, 25)).join(',')}]`);
   }
   if (words[22] !== nx * ny * nz) throw new Error('GPU liquid field reconstruction is incomplete');
-  const pose = floats.slice(8, 20);
+  return { ...decodePublishedGlassPose(floats.slice(8, 20), { geometric }), nodeCount: nx * ny * nz };
+}
+
+/** Decode the shared 48-byte published pose without renormalizing or losing clock residuals. */
+export function decodePublishedGlassPose(pose, { geometric = false } = {}) {
+  if (!(pose instanceof Float32Array) || pose.length !== 12) throw new Error('Invalid published glass pose');
   if (!pose.every(Number.isFinite) || !pose.slice(0, 3).every(n => Math.abs(n) <= 4096)
     || pose[3] !== 0 || pose[10] !== 0 || pose[11] !== 0) throw new Error('Invalid published glass pose');
   const norm2 = pose[4] ** 2 + pose[5] ** 2 + pose[6] ** 2 + pose[7] ** 2;
@@ -38,6 +43,5 @@ export function decodeGlassGpuFeedback(data, { expectedModel = 1, geometricNodeC
     position: { x: pose[0], y: pose[1], z: pose[2] },
     orientation: { x: pose[4], y: pose[5], z: pose[6], w: pose[7] },
     clock,
-    nodeCount: nx * ny * nz,
   };
 }

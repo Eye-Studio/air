@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { transformSync } from 'esbuild';
 import * as lifetime from '../env/browser/glass-liquid-lifetime.mjs';
 import * as feedback from '../engine/game/glass-gpu-feedback.mjs';
+import * as sparseFeedback from '../engine/game/glass-sparse-feedback.mjs';
 
 // Execute the actual host, replacing its GPU endpoints rather than its control flow.
 const host = transformSync(readFileSync(new URL('../env/browser/glass-liquid.mjs', import.meta.url), 'utf8'), { format: 'cjs' }).code;
@@ -66,9 +67,10 @@ function harness(gates = {}) {
     '../../engine/water/vessel-controls.mjs': { mapVesselControls() {} },
     '../../engine/game/glass-control-frame.mjs': { prepareGlassControlFrame() {} },
     '../../engine/game/glass-gpu-feedback.mjs': { ...feedback, decodeGlassGpuFeedback: () => ({ position: {}, orientation: {}, clock: 0 }) },
+    '../../engine/game/glass-sparse-feedback.mjs': sparseFeedback,
     './glass-liquid-lifetime.mjs': lifetime,
   };
-  const window = {
+const window = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
     removeEventListener() {}, location: { reload() {} },
     EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
@@ -175,6 +177,20 @@ test('actual host retains genuine initialization diagnostics while retiring the 
   await h.boot;
   assert.equal(h.count.deviceDestroyed, 1);
   assert.equal(h.errors.length, 1);
+  assert.equal(h.errors[0], failure);
+  assert.equal(h.raf.length, 0);
+});
+
+test('actual host adopts failed initialization owners before device retirement', async () => {
+  const failure = new Error('initial publication failed');
+  const gate = deferred();let attempts = 0;
+  failure.retireResources = async () => { attempts++;await gate.promise;throw Error('fence still unavailable'); };
+  const h = harness({ runtimeFailure: failure });
+  await tick();
+  assert.equal(attempts, 1);
+  assert.equal(h.count.deviceDestroyed, 0);
+  gate.resolve();await h.boot;
+  assert.equal(h.count.deviceDestroyed, 1);
   assert.equal(h.errors[0], failure);
   assert.equal(h.raf.length, 0);
 });

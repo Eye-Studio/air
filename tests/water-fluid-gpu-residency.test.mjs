@@ -20,6 +20,63 @@ const USAGE = {
   STORAGE: 128,
 };
 
+test('capillary kick stays inside the root transaction and preserves original rollback velocities', async () => {
+  const mock = makeMockDevice();
+  const settings = densityParams();
+  const gpu = await createLiquidFluidGpu(mock.device,
+    { ...SOURCES, root: '// root', energy: '// energy', kick: '// kick' },
+    { capacity: 4, bucketCount: 8, bufferUsage: USAGE,
+      capillarity: { spacing: .008, mass: settings.mass, sigma: .072 } });
+  gpu.upload(new Float32Array([0, .02, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const result = gpu.stepFrame([makeValidParameters(), makeValidParameters()], settings);
+  const names = entryNames(mock);
+  assert.equal(names.filter(n => n === 'clearFrame').length, 1);
+  assert.equal(names.filter(n => n === 'kickSurfaceEnergy').length, 2);
+  assert.ok(names.indexOf('clearFrame') < names.indexOf('clearSurfaceTension'));
+  assert.ok(names.indexOf('publishSurfaceTension') < names.indexOf('kickSurfaceEnergy'));
+  assert.ok(names.indexOf('kickSurfaceEnergy') < names.indexOf('predictLiquid'));
+  assert.equal(mock.submits.length, 1);
+  const initial = mock.bindGroups.find(g => g.label === 'liquid-fluid-motion-initial');
+  const bridge = mock.bindGroups.find(g => g.label === 'liquid-fluid-bridge-frame');
+  assert.equal(initial.entries[2].resource.buffer.label, 'capillary kicked velocities');
+  assert.equal(bridge.entries[2].resource.buffer.label, 'liquid-fluid-frozen-velocities');
+  assert.equal(result.velocities, gpu.velocities);
+  await gpu.dispose();
+  assert.ok(mock.buffers.every(b => b.destroyed));
+});
+
+test('capillary mass mismatch rejects a frame before any commands or uniforms', async () => {
+  const mock = makeMockDevice();
+  const settings = densityParams();
+  const gpu = await createLiquidFluidGpu(mock.device,
+    { ...SOURCES, root: '// root', energy: '// energy', kick: '// kick' },
+    { capacity: 4, bucketCount: 8, bufferUsage: USAGE,
+      capillarity: { spacing: .008, mass: settings.mass, sigma: .072 } });
+  const before = mock.buffers.length;
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], { ...settings, mass: settings.mass * 2 }), /mass must agree/);
+  assert.equal(mock.buffers.length, before);
+  assert.equal(mock.submits.length, 0);
+  await gpu.dispose();
+});
+
+test('pressure strength uses the existing word3 ABI and invalid authoring allocates nothing', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, SOURCES,
+    { capacity: 4, bucketCount: 8, bufferUsage: USAGE });
+  gpu.upload(new Float32Array([0, .02, 0, 1]), new Float32Array(4), makeVesselState(), 1);
+  const before = mock.buffers.length;
+  for (const pressureStrength of [-1, .02, Infinity, NaN, '0.001', 1e-50]) {
+    assert.throws(() => gpu.step(makeValidParameters(), { ...densityParams(), pressureStrength }), /pressureStrength/);
+  }
+  assert.equal(mock.buffers.length, before);
+  assert.equal(mock.submits.length, 0);
+  gpu.step(makeValidParameters(), { ...densityParams(), pressureStrength: .001 });
+  const uniform = mock.buffers.find(buffer => buffer.label === 'liquid-fluid-density-params');
+  assert.equal(uniform.size, 32);
+  assert.equal(new Float32Array(uniform._map)[3], Math.fround(.001));
+  await gpu.dispose();
+});
+
 test('root frame publishes once, keeps substeps private and clears failure only once', async () => {
   const completion = gate();
   const mock = makeMockDevice({ submitGate: completion });

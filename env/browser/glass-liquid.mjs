@@ -5,6 +5,7 @@ import { createGlassLiquidView } from '../../rhi/glass-liquid-view.mjs';
 import { mapVesselControls } from '../../engine/water/vessel-controls.mjs';
 import { prepareGlassControlFrame } from '../../engine/game/glass-control-frame.mjs';
 import { GLASS_FEEDBACK_BYTES, GLASS_FEEDBACK_OFFSETS, decodeGlassGpuFeedback } from '../../engine/game/glass-gpu-feedback.mjs';
+import { SPARSE_GLASS_FEEDBACK_BYTES, SPARSE_GLASS_FEEDBACK_OFFSETS, decodeSparseGlassGpuFeedback } from '../../engine/game/glass-sparse-feedback.mjs';
 import {
   beginGlassPointerActivity,
   clearGlassPointerActivity,
@@ -37,6 +38,10 @@ async function start() {
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
+    const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
+    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
+    const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
+    if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
       const response = await fetch(`/shaders/compute/${file}.wgsl`, { signal: life.signal });
@@ -44,26 +49,30 @@ async function start() {
       sources[name] = await response.text();
       life.throwIfStopped();
     }
-    const scene = createGlassLiquidScene();
-    const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime, signal: life.signal });
+    const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
+    const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
+      ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
+      signal: life.signal });
     life.own({ runtime });
     life.throwIfStopped();
     await runtime.initialized;
     life.throwIfStopped();
-    const readback = device.createBuffer({ size: GLASS_FEEDBACK_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const feedbackOffsets=sparseEnabled?SPARSE_GLASS_FEEDBACK_OFFSETS:GLASS_FEEDBACK_OFFSETS;
+    const feedbackDecoder=sparseEnabled?decodeSparseGlassGpuFeedback:decodeGlassGpuFeedback;
+    const readback = device.createBuffer({ size: sparseEnabled?SPARSE_GLASS_FEEDBACK_BYTES:GLASS_FEEDBACK_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
     life.own({ readback });
     async function feedback(simulation = null) {
       if (life.stopped) throw Object.assign(new Error('glass host stopped'), { name: 'AbortError' });
       const encoder = device.createCommandEncoder({ label: 'glass coherent feedback' });
-      encoder.copyBufferToBuffer(runtime.renderData.field, 0, readback, GLASS_FEEDBACK_OFFSETS.header, 32);
-      encoder.copyBufferToBuffer(runtime.renderData.field, 64, readback, GLASS_FEEDBACK_OFFSETS.pose, 48);
-      if (simulation) encoder.copyBufferToBuffer(simulation.status, 0, readback, GLASS_FEEDBACK_OFFSETS.root, 4);
-      encoder.copyBufferToBuffer(runtime.renderData.status, 0, readback, GLASS_FEEDBACK_OFFSETS.surface, 16);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 0, readback, feedbackOffsets.header, sparseEnabled?64:32);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 64, readback, feedbackOffsets.pose, 48);
+      if (simulation) encoder.copyBufferToBuffer(simulation.status, 0, readback, feedbackOffsets.root, 4);
+      encoder.copyBufferToBuffer(runtime.renderData.status, 0, readback, feedbackOffsets.surface, 16);
       device.queue.submit([encoder.finish()]);
       const mapped = readback.mapAsync(GPUMapMode.READ);
       life.trackMap(mapped);
       await mapped;
-      try { return decodeGlassGpuFeedback(readback.getMappedRange(), runtime.renderData.feedbackOptions); }
+      try { return feedbackDecoder(readback.getMappedRange(), runtime.renderData.feedbackOptions); }
       finally { readback.unmap(); }
     }
     // A fence confirms execution, not successful publication. Validate before drawing.
@@ -72,7 +81,9 @@ async function start() {
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: 'opaque' });
     life.own({ context });
-    const renderer = await createGlassLiquidView(device, runtime.renderData.field, window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({ floorY: scene.floorY }), format, { profileGpu });
+    const renderer = await createGlassLiquidView(device, runtime.renderData.field, window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({ floorY: scene.floorY,
+      surfaceModel:runtime.renderData.surfaceModel }), format, { profileGpu,surfaceModel:runtime.renderData.surfaceModel,
+        ...(sparseEnabled?{status:runtime.renderData.status}:{}) });
     life.own({ renderer });
     life.throwIfStopped();
     const quality = document.createElement('select');
@@ -194,6 +205,9 @@ async function start() {
     }
     requestAnimationFrame(frame);
   } catch (error) {
+    if (typeof error?.retireResources === 'function') {
+      life.own({ runtime: { dispose: error.retireResources } });
+    }
     life.stop(error);
     if (!life.isExpectedStop(error)) {
       show(`Стакан не запущен: ${error.message}`);

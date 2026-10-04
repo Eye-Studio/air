@@ -5,7 +5,8 @@ import { packLiquidVesselState } from '../water/vessel-gpu-state.mjs';
 import { createLiquidSurfaceSpec } from '../water/surface-field.mjs';
 
 /** Authored small-volume scene data, shared by hosts; not a second fluid solver. */
-export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY = -.01 } = {}) {
+export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY = -.01, surfaceTension = false } = {}) {
+  if (typeof surfaceTension !== 'boolean') throw new TypeError('surfaceTension must be boolean');
   if (!origin || !['x', 'y', 'z'].every(k => Number.isFinite(origin[k]))) throw new TypeError('glass scene needs finite world origin');
   const worldOrigin = Object.freeze({ ...origin });
   // Work locally from the start: adding millimeters to an astronomical origin
@@ -22,6 +23,9 @@ export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY =
     positions, velocities, count: seed.particleCount, surface,
     dimensions: Object.freeze([vessel.innerRadius, vessel.outerRadius, vessel.height, vessel.bottomThickness]),
     density: Object.freeze({ h: .016, mass: seed.particleMass, restDensity: seed.restDensity, epsilon: 1e-6, maxVisits: 4096, iterations: 4, maxWork: 8192 }),
+    // Explicit conservative energy coupling remains opt-in until pour/volume acceptance.
+    capillarity: surfaceTension ? Object.freeze({ spacing: .008, mass: seed.particleMass,
+      sigma: .072, epsilon: .05, maxVisits: 512 }) : null,
     radius: seed.radius, tolerance: 1e-5, fixedStep: 1 / 120,
     // Opt-in fixed-pitch spill-domain growth; host must pass this into the runtime.
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
