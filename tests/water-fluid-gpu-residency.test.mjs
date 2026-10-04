@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { makeFluidFixtures } from '../native/tools/liquid-fluid-fixture.mjs';
 import {
   createLiquidFluidGpu,
@@ -19,6 +20,48 @@ const USAGE = {
   UNIFORM: 64,
   STORAGE: 128,
 };
+
+test('boundary energy uses pressure mass and fresh frozen inputs inside root publication', async () => {
+  const mock = makeMockDevice();
+  const boundarySources = { ...SOURCES, root: '// root', boundaryNeighbors: '// neighbors',
+    boundaryEnergy: readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl', import.meta.url), 'utf8'),
+    boundaryKick: '// kick' };
+  const gpu = await createLiquidFluidGpu(mock.device, boundarySources,
+    { capacity: 4, bucketCount: 8, bufferUsage: USAGE,
+      boundaryEnergy: { boundaryCapacity: 2, spacing: .008, epsilon: .05,
+        gammaFV: .072, gammaFB: .031, gammaBV: .092, gammaBF: .047, maxEdges: 64 } });
+  const solid = mock.device.createBuffer({ label: 'external solid', size: 16, usage: USAGE.STORAGE | USAGE.COPY_SRC });
+  gpu.upload(new Float32Array([0, .3, 0, 7]), new Float32Array(4), makeVesselState(), 1);
+  const density = { ...densityParams(), boundary: { positions: solid, count: 1 } };
+  const result = gpu.stepFrame([makeValidParameters(), makeValidParameters()], density);
+  const names = entryNames(mock);
+  assert.equal(names.filter(n => n === 'clearFrame').length, 1);
+  assert.equal(names.filter(n => n === 'kickBoundaryForce').length, 2);
+  assert.ok(names.indexOf('publishSurfaceTension') < names.indexOf('kickBoundaryForce'));
+  assert.ok(names.indexOf('publishBoundaryKick') < names.indexOf('predictLiquid'));
+  const initial = mock.bindGroups.find(g => g.label === 'liquid-fluid-motion-initial');
+  const bridge = mock.bindGroups.find(g => g.label === 'liquid-fluid-bridge-frame');
+  assert.equal(initial.entries[2].resource.buffer.label, 'boundary kicked velocities');
+  assert.equal(bridge.entries[2].resource.buffer.label, 'liquid-fluid-frozen-velocities');
+  const kicks = mock.passes.filter(p => p.pipeline.entryPoint === 'kickBoundaryForce');
+  for (const p of kicks) {
+    const uniform = p.bindGroup.entries[0].resource.buffer;
+    assert.equal(new Float32Array(uniform._map)[5], Math.fround(density.mass));
+  }
+  assert.ok(result.boundaryDiagnostics.candidateForces);
+  assert.equal(mock.submits.length, 1);
+  const allocations = mock.buffers.length, copies = mock.copies.length;
+  for (const invalid of [undefined, { positions: solid, count: 3 },
+    { positions: { size: 48, usage: USAGE.STORAGE | USAGE.COPY_SRC }, count: 1 }]) {
+    assert.throws(() => gpu.stepFrame([makeValidParameters()], { ...density, boundary: invalid }), /boundary/);
+  }
+  assert.equal(mock.buffers.length, allocations);
+  assert.equal(mock.copies.length, copies);
+  assert.equal(mock.submits.length, 1);
+  await gpu.dispose();
+  assert.equal(solid.destroyed, false);
+  assert.ok(mock.buffers.filter(b => b !== solid).every(b => b.destroyed));
+});
 
 test('capillary kick stays inside the root transaction and preserves original rollback velocities', async () => {
   const mock = makeMockDevice();

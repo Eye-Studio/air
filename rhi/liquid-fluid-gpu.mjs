@@ -8,6 +8,7 @@ import { validateLiquidFloorPacket } from '../engine/water/floor-packet.mjs';
 import { normalizePressureStrength } from '../engine/water/pbf-pressure.mjs';
 import { packSurfaceEnergyParameters } from '../engine/water/surface-energy-reference.mjs';
 import { createLiquidCapillaryGpu } from './liquid-capillary-gpu.mjs';
+import { createLiquidBoundaryCapillaryGpu } from './liquid-boundary-capillary-gpu.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -488,6 +489,30 @@ class LiquidFluidGpu {
     if (this._capillarity && Math.fround(mass) !== Math.fround(this._capillarity.mass)) {
       throw new RangeError('capillary and density particle mass must agree');
     }
+    let boundary;
+    if (this._boundaryEnergy) {
+      const input = density.boundary;
+      if (!input || !Number.isInteger(input.count) || input.count < 0
+        || input.count > this._boundaryEnergy.boundaryCapacity) {
+        throw new RangeError('boundary solid sample count');
+      }
+      const positions = input.positions;
+      if (!positions || !Number.isInteger(positions.size) || positions.size % 16
+        || positions.size < Math.max(16, input.count * 16)
+        || positions.size > Math.max(16, this._boundaryEnergy.boundaryCapacity * 16)
+        || !(positions.usage & this._usage.STORAGE) || !(positions.usage & this._usage.COPY_SRC)) {
+        throw new RangeError('boundary solid sample buffer');
+      }
+      if (this._persistent.includes(positions) || positions === this._boundaryCapillary.velocities
+        || positions === this._boundaryCapillary.forces || positions === this._boundaryCapillary.status) {
+        throw new RangeError('boundary solid sample aliases solver resources');
+      }
+      if (Math.fround(mass) < 2 ** -126) throw new RangeError('boundary normal pressure mass');
+      // The producer owns this frozen local-frame geometry through submission.
+      boundary = Object.freeze({ positions, count: input.count });
+    } else if (density.boundary != null) {
+      throw new RangeError('boundary energy must be configured for solid samples');
+    }
     assertFinitePositive(epsilon, 'epsilon', true);
     const pressureStrength = normalizePressureStrength(density.pressureStrength ?? 0, h);
     assertPositiveInt(maxVisits, 'maxVisits', 0xffffffff);
@@ -502,6 +527,7 @@ class LiquidFluidGpu {
       iterations,
       maxWork,
       pressureStrength,
+      boundary,
     };
   }
 
@@ -659,7 +685,7 @@ class LiquidFluidGpu {
         entries: [
           { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
           { binding: 1, resource: { buffer: this._frozenPositions, offset: 0, size: particleBinding } },
-          { binding: 2, resource: { buffer: this._capillary?.velocities ?? this._frozenVelocities, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._boundaryCapillary?.velocities ?? this._capillary?.velocities ?? this._frozenVelocities, offset: 0, size: particleBinding } },
           { binding: 3, resource: { buffer: this._motionCandPositions, offset: 0, size: particleBinding } },
           { binding: 4, resource: { buffer: this._motionCandVelocities, offset: 0, size: particleBinding } },
           {
@@ -804,6 +830,14 @@ class LiquidFluidGpu {
           ...this._capillarity,
           positions: this._frozenPositions, velocities: this._frozenVelocities,
           frameStatus: this._status, count, dt: parameters[3],
+        });
+        uniforms.push(...kick.uniforms);
+      }
+      if (this._boundaryCapillary) {
+        const kick = this._boundaryCapillary.encode(encoder, {
+          positions: this._frozenPositions, velocities: this._frozenVelocities,
+          count, dt: parameters[3], mass: density.mass, frameStatus: this._status,
+          boundary: density.boundary,
         });
         uniforms.push(...kick.uniforms);
       }
@@ -967,13 +1001,17 @@ class LiquidFluidGpu {
       throw error;
     }
     this._observeSubmission(uniforms);
-    return { status: this._status, capillaryStatus: this._capillary?.status ?? null,
+    return { status: this._status, capillaryStatus: this._boundaryCapillary?.status ?? this._capillary?.status ?? null,
+      boundaryDiagnostics: this._boundaryCapillary ? Object.freeze({
+        candidateForces: this._boundaryCapillary.forces, status: this._boundaryCapillary.status,
+      }) : null,
       positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
   }
 
   _releaseResources() {
     this._capillary?.destroy();
+    this._boundaryCapillary?.destroy();
     for (const buffer of this._tempUniforms) destroyQuiet(buffer);
     this._tempUniforms.clear();
     for (const buffer of this._persistent) destroyQuiet(buffer);
@@ -1056,6 +1094,9 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
 
   const capacity = options.capacity;
   const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
+  const boundaryEnergy = options.boundaryEnergy == null ? null : Object.freeze({ ...options.boundaryEnergy });
+  if (boundaryEnergy && capillarity) throw new RangeError('choose one capillary model, not two force kicks');
+  if (boundaryEnergy && !sources.root) throw new TypeError('boundary coupling requires root publication');
   if (capillarity) {
     packSurfaceEnergyParameters(capacity, capillarity);
     if (capillarity.maxVisits != null && capillarity.maxVisits < capacity) throw new RangeError('capillary neighbor capacity');
@@ -1068,6 +1109,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   let created = false;
   let scopeOpen = false;
   let capillary;
+  let boundaryCapillary;
 
   const track = (buffer) => {
     persistent.push(buffer);
@@ -1077,6 +1119,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   const cleanupPartial = () => {
     if (!created) {
       capillary?.destroy();
+      boundaryCapillary?.destroy();
       for (const buffer of persistent) destroyQuiet(buffer);
       persistent.length = 0;
     }
@@ -1180,12 +1223,12 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     const frozenPositions = track(device.createBuffer({
       label: 'liquid-fluid-frozen-positions',
       size: particleBytes,
-      usage: storageDst,
+      usage: boundaryEnergy ? storageCopy : storageDst,
     }));
     const frozenVelocities = track(device.createBuffer({
       label: 'liquid-fluid-frozen-velocities',
       size: particleBytes,
-      usage: storageDst,
+      usage: boundaryEnergy ? storageCopy : storageDst,
     }));
     const trialPositions = track(device.createBuffer({
       label: 'liquid-fluid-trial-positions',
@@ -1270,6 +1313,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       capillary = await createLiquidCapillaryGpu(device, { energy: sources.energy, kick: sources.kick },
         { capacity, bufferUsage: usage, shaderStageCompute: computeStage });
     }
+    if (boundaryEnergy) {
+      boundaryCapillary = await createLiquidBoundaryCapillaryGpu(device, sources,
+        { ...boundaryEnergy, fluidCapacity: capacity, bufferUsage: usage, shaderStageCompute: computeStage });
+    }
 
     if (scopeOpen) {
       const validationError = await device.popErrorScope();
@@ -1285,6 +1332,8 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _device: device,
       _capillary: capillary,
       _capillarity: capillarity,
+      _boundaryCapillary: boundaryCapillary,
+      _boundaryEnergy: boundaryEnergy,
       _usage: usage,
       _capacity: capacity,
       _bucketCount: bucketCount,

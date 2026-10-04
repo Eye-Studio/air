@@ -1,0 +1,222 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { BOUNDARY_NEIGHBOR_ENTRIES } from '../engine/water/boundary-neighbor-parameters.mjs';
+import { packBoundaryKickParameters } from '../rhi/liquid-boundary-kick-gpu.mjs';
+import { createLiquidBoundaryCapillaryGpu } from '../rhi/liquid-boundary-capillary-gpu.mjs';
+
+const USAGE = { COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 };
+const physical = {
+  spacing: .008, epsilon: .05, gammaFV: .0728, gammaFB: .031, gammaBV: .092, gammaBF: .047,
+};
+const sources = {
+  boundaryNeighbors: '// neighbors',
+  boundaryEnergy: readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl', import.meta.url), 'utf8'),
+  boundaryKick: readFileSync(new URL('../shaders/compute/liquid-boundary-kick.wgsl', import.meta.url), 'utf8'),
+};
+
+function mock(failure) {
+  const buffers = [], groups = [], copies = [], passes = [];
+  let depth = 0, groupFails = 0;
+  const device = {
+    pushErrorScope() { depth++; },
+    async popErrorScope() {
+      depth--;
+      return failure === 'scope' ? { message: 'scope failed' } : null;
+    },
+    createBindGroupLayout: d => d,
+    createPipelineLayout: d => d,
+    createShaderModule: d => d,
+    async createComputePipelineAsync(d) {
+      if (failure === 'pipeline') throw Error('pipeline failed');
+      return d.compute.entryPoint;
+    },
+    createBuffer(d) {
+      if (failure === 'allocation' && d.label?.startsWith('boundary capillary combined'))
+        throw Error('allocation failed');
+      const memory = new ArrayBuffer(d.size);
+      const b = {
+        ...d, memory, destroyed: false,
+        getMappedRange: () => memory,
+        unmap() { this.mappedAtCreation = false; },
+        destroy() { this.destroyed = true; },
+      };
+      buffers.push(b);
+      return b;
+    },
+    createBindGroup(d) {
+      if (failure === 'kick-group' && d.entries[0]?.resource?.buffer?.size === 32) {
+        groupFails++;
+        throw Error('kick group failed');
+      }
+      groups.push(d);
+      return d;
+    },
+    queue: { submit() { throw Error('must not submit'); }, writeBuffer() { throw Error('must not upload'); } },
+  };
+  const encoder = {
+    copyBufferToBuffer(...args) { copies.push(args); },
+    beginComputePass(d) {
+      const record = { name: d.label };
+      passes.push(record);
+      return {
+        setPipeline(p) { record.pipeline = p; },
+        setBindGroup(i, g) { record.group = g; },
+        dispatchWorkgroups(n) { record.n = n; },
+        end() {},
+      };
+    },
+  };
+  return { device, encoder, buffers, groups, copies, passes, depth: () => depth, groupFails: () => groupFails };
+}
+
+const settings = (extra = {}) => ({
+  fluidCapacity: 4, boundaryCapacity: 2, maxEdges: 100, maxVisits: 64, ...physical, ...extra,
+});
+
+function external(size, usage = USAGE.STORAGE | USAGE.COPY_SRC) {
+  return { size, usage };
+}
+
+function inputs(count = 3, countB = 1) {
+  return {
+    positions: external(4 * 16),
+    velocities: external(4 * 16),
+    count,
+    dt: 1 / 120,
+    mass: .000512,
+    frameStatus: { size: 16, usage: USAGE.STORAGE },
+    boundary: { positions: external(2 * 16), count: countB },
+  };
+}
+
+test('schedule snapshots F then B, freeze, neighbors, energy N, kick; mass is kick-only', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings());
+  assert.equal(gpu.capacity, 8);
+  const combinedP = m.buffers.find(b => b.label === 'boundary capillary combined positions');
+  const combinedV = m.buffers.find(b => b.label === 'boundary capillary combined velocities');
+  const published = m.buffers.find(b => b.label === 'boundary capillary published force N');
+  const frozen = m.buffers.find(b => b.label === 'boundary capillary frozen force N');
+  assert.equal(combinedP.usage, USAGE.STORAGE | USAGE.COPY_SRC | USAGE.COPY_DST);
+  assert.equal(combinedP.size, 8 * 16);
+  const a = inputs(), before = m.buffers.length;
+  const out = gpu.encode(m.encoder, a);
+  a.mass = 9;
+  a.count = 0;
+  assert.equal(out.countF, 3);
+  assert.equal(out.countB, 1);
+  assert.equal(out.velocities, gpu.velocities);
+  assert.equal(out.forces, published);
+  assert.equal(out.status, m.buffers.find(b => b.label === 'boundary energy status'));
+  assert.equal(out.neighborStatus, m.buffers.find(b => b.label === 'boundary neighbor status'));
+  assert.deepEqual(m.copies[0], [published, 0, frozen, 0, 8 * 16]);
+  assert.deepEqual(m.copies[1], [a.positions, 0, combinedP, 0, 48]);
+  assert.deepEqual(m.copies[2], [a.boundary.positions, 0, combinedP, 48, 16]);
+  assert.deepEqual(m.copies[3], [a.velocities, 0, combinedV, 0, 48]);
+  const names = m.passes.map(p => p.name);
+  const collapsed = names.filter((n, i) => n !== 'sortBoundaryNeighbors' || names[i - 1] !== n);
+  assert.deepEqual(collapsed.slice(0, BOUNDARY_NEIGHBOR_ENTRIES.length), [...BOUNDARY_NEIGHBOR_ENTRIES]);
+  assert.deepEqual(collapsed.slice(-6), [
+    'clearSurfaceTension', 'densitySurfaceTension', 'forceSurfaceTension', 'publishSurfaceTension',
+    'kickBoundaryForce', 'publishBoundaryKick',
+  ]);
+  const kickUniform = out.uniforms.find(u => u.size === 32);
+  const energyUniform = out.uniforms.filter(u => u.size === 64).at(-1);
+  assert.deepEqual([...new Uint32Array(kickUniform.memory)],
+    [...packBoundaryKickParameters(3, 1, 8, 1 / 120, .000512, 100)]);
+  assert.equal(new Float32Array(kickUniform.memory)[5], Math.fround(.000512));
+  assert.deepEqual([...new Uint32Array(energyUniform.memory).slice(0, 4)], [3, 1, 100, 0]);
+  assert.equal(new Float32Array(energyUniform.memory)[4], Math.fround(.008));
+  const offsets = m.buffers.find(b => b.label === 'boundary private offsets');
+  const energyGroup = m.groups.find(g => g.entries.length === 9 && g.entries[7]?.resource?.size === 20);
+  const kickGroup = m.groups.find(g => g.entries[0].resource.buffer.size === 32);
+  assert.equal(energyGroup.entries[7].resource.buffer, offsets);
+  assert.equal(kickGroup.entries[4].resource.buffer, out.status);
+  assert.equal(kickGroup.entries[5].resource.buffer, offsets);
+  assert.equal(kickGroup.entries[5].resource.size, 20);
+  assert.equal(m.buffers.length, before + out.uniforms.length);
+  assert.throws(() => m.device.queue.submit([]), /must not submit/);
+  gpu.destroy();
+});
+
+test('pause dt0 and full-capacity velocity snapshot still schedule without submitting', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings());
+  const combinedV = m.buffers.find(b => b.label === 'boundary capillary combined velocities');
+  const paused = gpu.encode(m.encoder, { ...inputs(4, 0), dt: 0 });
+  assert.equal(new Float32Array(paused.uniforms.find(u => u.size === 32).memory)[4], 0);
+  assert.equal(paused.countF, 4);
+  assert.equal(paused.countB, 0);
+  assert.ok(m.copies.some(c => c[2] === combinedV && c[4] === 64));
+  assert.ok(m.passes.some(p => p.name === 'publishBoundaryKick'));
+  const second = gpu.encode(m.encoder, inputs());
+  assert.notEqual(paused.uniforms[0], second.uniforms[0]);
+  assert.equal(m.depth(), 0);
+  gpu.destroy(); gpu.destroy();
+  assert.throws(() => gpu.encode(m.encoder, inputs()), /destroyed/);
+  assert.throws(() => gpu.velocities, /destroyed/);
+});
+
+test('aliases and invalid counts reject before copies, uniforms or child encodes', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings());
+  const combinedP = m.buffers.find(b => b.label === 'boundary capillary combined positions');
+  for (const mutate of [
+    a => { a.count = 5; },
+    a => { a.count = -1; },
+    a => { a.boundary.count = 3; },
+    a => { a.boundary.count = 1.2; },
+    a => { a.positions = external(16); },
+    a => { a.velocities = gpu.velocities; },
+    a => { a.positions = combinedP; },
+    a => { a.positions.usage = USAGE.STORAGE; },
+    a => { a.mass = 0; },
+    a => { a.dt = -1; },
+    a => { a.frameStatus = a.positions; },
+    a => { a.boundary.positions = a.positions; },
+  ]) {
+    const a = inputs(); mutate(a);
+    const buffers = m.buffers.length, copies = m.copies.length, passes = m.passes.length;
+    assert.throws(() => gpu.encode(m.encoder, a));
+    assert.equal(m.buffers.length, buffers);
+    assert.equal(m.copies.length, copies);
+    assert.equal(m.passes.length, passes);
+  }
+  assert.throws(() => gpu.encode(null, inputs()), /encoder/);
+  gpu.destroy();
+});
+
+test('encoding error after neighbor uniforms destroys them; caller must discard encoder', async () => {
+  const m = mock('kick-group');
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings());
+  const before = m.buffers.filter(b => b.usage === USAGE.UNIFORM).length;
+  assert.throws(() => gpu.encode(m.encoder, inputs()), /kick group failed/);
+  assert.ok(m.groupFails() >= 1);
+  assert.ok(m.copies.length > 0);
+  const created = m.buffers.filter(b => b.usage === USAGE.UNIFORM).slice(before);
+  assert.ok(created.length > 0);
+  assert.ok(created.every(b => b.destroyed));
+  gpu.destroy();
+});
+
+test('create failures release children; capacity and source guards stay closed', async () => {
+  for (const failure of ['pipeline', 'scope', 'allocation']) {
+    const m = mock(failure);
+    await assert.rejects(createLiquidBoundaryCapillaryGpu(m.device, sources, settings()), /failed/);
+    assert.equal(m.depth(), 0);
+    assert.ok(m.buffers.every(b => b.destroyed));
+  }
+  await assert.rejects(createLiquidBoundaryCapillaryGpu(mock().device, sources, {
+    ...settings(), fluidCapacity: 0,
+  }), /fluidCapacity/);
+  await assert.rejects(createLiquidBoundaryCapillaryGpu(mock().device, sources, {
+    ...settings(), boundaryCapacity: -1,
+  }), /boundaryCapacity/);
+  await assert.rejects(createLiquidBoundaryCapillaryGpu(mock().device, sources, {
+    ...settings(), fluidCapacity: 65536, boundaryCapacity: 1,
+  }), /combined/);
+  await assert.rejects(createLiquidBoundaryCapillaryGpu(mock().device, {
+    ...sources, boundaryKick: '   ',
+  }, settings()), /WGSL/);
+});

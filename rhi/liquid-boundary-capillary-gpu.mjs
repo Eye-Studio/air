@@ -1,0 +1,173 @@
+import { prepareBoundaryEnergyGpuCsr } from '../engine/water/boundary-energy-gpu-csr.mjs';
+import { createLiquidBoundaryEnergyGpu } from './liquid-boundary-energy-gpu.mjs';
+import { createLiquidBoundaryKickGpu, packBoundaryKickParameters } from './liquid-boundary-kick-gpu.mjs';
+import { createLiquidBoundaryNeighborsGpu } from './liquid-boundary-neighbors-gpu.mjs';
+
+const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
+const EMPTY = new Float32Array(0);
+const quietDestroy = b => { try { b?.destroy(); } catch { /* partial cleanup */ } };
+
+function nextPow2(n) {
+  return 2 ** Math.ceil(Math.log2(Math.max(1, n)));
+}
+
+function checkStorage(buffer, min, max, multiple, usage, name, copySrc = false) {
+  if (!buffer || !Number.isInteger(buffer.size) || buffer.size < min || buffer.size > max
+    || buffer.size % multiple || !(buffer.usage & usage.STORAGE)
+    || (copySrc && !(buffer.usage & usage.COPY_SRC)))
+    throw new RangeError(`boundary capillary ${name} buffer`);
+}
+
+/**
+ * Compose GPU neighbor CSR -> indexed force N -> mass kick.
+ * Caller discards the encoder if encode throws; this owner never submits or reads back.
+ * Boundary samples are externally authored in the same local frame and frozen pose.
+ */
+export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, options = {}) {
+  const fluidCapacity = options.fluidCapacity;
+  const boundaryCapacity = options.boundaryCapacity;
+  if (!Number.isInteger(fluidCapacity) || fluidCapacity < 1)
+    throw new RangeError('boundary capillary fluidCapacity');
+  if (!Number.isInteger(boundaryCapacity) || boundaryCapacity < 0)
+    throw new RangeError('boundary capillary boundaryCapacity');
+  const combined = fluidCapacity + boundaryCapacity;
+  if (combined > 65536) throw new RangeError('boundary capillary combined capacity');
+  const maxEdges = options.maxEdges ?? 8_000_000;
+  const maxVisits = options.maxVisits ?? 2_000_000;
+  if (typeof sources.boundaryNeighbors !== 'string' || !sources.boundaryNeighbors.trim()
+    || typeof sources.boundaryEnergy !== 'string' || !sources.boundaryEnergy.trim()
+    || typeof sources.boundaryKick !== 'string' || !sources.boundaryKick.trim())
+    throw new TypeError('boundary capillary WGSL sources required');
+  const physical = {
+    spacing: options.spacing, epsilon: options.epsilon ?? 0.05,
+    gammaFV: options.gammaFV, gammaFB: options.gammaFB,
+    gammaBV: options.gammaBV, gammaBF: options.gammaBF,
+  };
+  // Empty staging validates physical scalars only; encode never readbacks particles.
+  const staged = prepareBoundaryEnergyGpuCsr(EMPTY, EMPTY, physical, { maxEdges, maxVisits });
+  const energyTemplate = staged.uniform;
+  const kernelSupport = staged.kernelSupport;
+  const sortCapacity = nextPow2(combined);
+  const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
+  const compute = options.shaderStageCompute;
+  const childOptions = {
+    bufferUsage: usage,
+    ...(compute !== undefined ? { shaderStageCompute: compute } : {}),
+  };
+  const storage = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
+  const particleBytes = sortCapacity * 16;
+  const owned = [];
+  let neighborsGpu, energyGpu, kickGpu;
+  try {
+    neighborsGpu = await createLiquidBoundaryNeighborsGpu(device, sources.boundaryNeighbors, {
+      sortCapacity, maxEdges, maxVisits, kernelSupport, ...childOptions,
+    });
+    energyGpu = await createLiquidBoundaryEnergyGpu(device, sources.boundaryEnergy, {
+      capacity: sortCapacity, ...childOptions,
+    });
+    kickGpu = await createLiquidBoundaryKickGpu(device, sources.boundaryKick, {
+      capacity: sortCapacity, ...childOptions,
+    });
+    const allocate = (label) => {
+      const b = device.createBuffer({ label, size: particleBytes, usage: storage });
+      owned.push(b);
+      return b;
+    };
+    const combinedPositions = allocate('boundary capillary combined positions');
+    const combinedVelocities = allocate('boundary capillary combined velocities');
+    const published = allocate('boundary capillary published force N');
+    const frozen = allocate('boundary capillary frozen force N');
+    let dead = false;
+    return Object.freeze({
+      fluidCapacity,
+      boundaryCapacity,
+      capacity: sortCapacity,
+      get status() { if (dead) throw Error('boundary capillary destroyed'); return energyGpu.status; },
+      get forces() { if (dead) throw Error('boundary capillary destroyed'); return published; },
+      get velocities() {
+        if (dead) throw Error('boundary capillary destroyed');
+        return kickGpu.velocities;
+      },
+      encode(encoder, {
+        positions, velocities, count, dt, mass, frameStatus, boundary,
+      } = {}) {
+        if (dead) throw Error('boundary capillary destroyed');
+        if (!encoder || typeof encoder.copyBufferToBuffer !== 'function'
+          || typeof encoder.beginComputePass !== 'function')
+          throw new TypeError('boundary capillary encoder');
+        const countF = count, countB = boundary?.count;
+        if (!Number.isInteger(countF) || countF < 0 || countF > fluidCapacity)
+          throw new RangeError('boundary capillary countF');
+        if (!Number.isInteger(countB) || countB < 0 || countB > boundaryCapacity)
+          throw new RangeError('boundary capillary countB');
+        const n = countF + countB;
+        packBoundaryKickParameters(countF, countB, sortCapacity, dt, mass, maxEdges);
+        const parameters = energyTemplate.slice();
+        parameters.set([countF, countB, maxEdges, 0]);
+        const fluidBytes = fluidCapacity * 16;
+        const boundaryBytes = Math.max(16, countB * 16);
+        checkStorage(positions, fluidBytes, fluidBytes, 16, usage, 'fluid positions', true);
+        checkStorage(velocities, fluidBytes, fluidBytes, 16, usage, 'fluid velocities', true);
+        checkStorage(frameStatus, 16, Infinity, 16, usage, 'frameStatus');
+        if (countB > 0 || boundaryCapacity > 0)
+          checkStorage(boundary.positions, boundaryBytes, Math.max(16, boundaryCapacity * 16), 16, usage, 'boundary positions', true);
+        const peers = [positions, velocities, frameStatus, combinedPositions, combinedVelocities,
+          published, frozen, kickGpu.velocities, energyGpu.status, neighborsGpu.status];
+        if (boundary?.positions) peers.push(boundary.positions);
+        if (new Set(peers).size !== peers.length)
+          throw new RangeError('boundary capillary aliased buffers');
+
+        encoder.copyBufferToBuffer(published, 0, frozen, 0, particleBytes);
+        if (countF > 0)
+          encoder.copyBufferToBuffer(positions, 0, combinedPositions, 0, countF * 16);
+        if (countB > 0)
+          encoder.copyBufferToBuffer(boundary.positions, 0, combinedPositions, countF * 16, countB * 16);
+        const velocityBytes = countF === fluidCapacity ? fluidBytes : countF * 16;
+        if (velocityBytes > 0)
+          encoder.copyBufferToBuffer(velocities, 0, combinedVelocities, 0, velocityBytes);
+
+        const graph = neighborsGpu.encode(encoder, { positions: combinedPositions, count: n });
+        const uniforms = [...graph.uniforms];
+        try {
+          const energyOut = energyGpu.encode(encoder, {
+            parameters, positions: combinedPositions, published, frozen,
+            offsets: graph.offsets, neighbors: graph.neighbors,
+          });
+          uniforms.push(...energyOut.uniforms);
+          const kickOut = kickGpu.encode(encoder, {
+            countF, countB, dt, mass, maxEdges,
+            positions: combinedPositions, velocities: combinedVelocities,
+            forces: published, status: energyOut.status, offsets: graph.offsets, frameStatus,
+          });
+          uniforms.push(...kickOut.uniforms);
+          return Object.freeze({
+            uniforms: Object.freeze(uniforms),
+            velocities: kickOut.velocities,
+            forces: published,
+            status: energyOut.status,
+            neighborStatus: graph.status,
+            countF,
+            countB,
+          });
+        } catch (error) {
+          uniforms.forEach(quietDestroy);
+          throw error;
+        }
+      },
+      destroy() {
+        if (dead) return;
+        dead = true;
+        for (const b of owned) quietDestroy(b);
+        neighborsGpu.destroy();
+        energyGpu.destroy();
+        kickGpu.destroy();
+      },
+    });
+  } catch (error) {
+    for (const b of owned) quietDestroy(b);
+    neighborsGpu?.destroy();
+    energyGpu?.destroy();
+    kickGpu?.destroy();
+    throw error;
+  }
+}

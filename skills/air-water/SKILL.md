@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For indexed boundary energy in the actual fluid root transaction read
+`docs/liquid-boundary-fluid-chain.md`: fresh F/B, pressure mass and whole-frame
+rollback;15actualGPU cases. Diagnostic candidate N is not a Jolt impulse.
+Scene quadrature/puddle/native/FPS gates remain open.
+
 For force-N mass kick and production root-publication evidence read
 `docs/liquid-boundary-mass-kick.md`. Mass comes from pressure authoring, never
 geometry w;18actualGPU cases do not close moving-wall/gameplay/puddle gates.
