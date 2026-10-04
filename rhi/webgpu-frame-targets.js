@@ -6,18 +6,32 @@
       canvas,
       sceneFormat,
       postBindGroupLayout,
+      tileBindGroupLayout,
       blitBindGroupLayout,
       blitSampler,
-      postUniformBuffer,
+      postUniformBuffers,
+      blitUniformBuffer,
     } = options;
+    // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
+    const postBuffers = Array.isArray(postUniformBuffers)
+      ? postUniformBuffers
+      : [postUniformBuffers];
+    const TILE_SIZE = 16;
     let targetWidth = 0;
     let targetHeight = 0;
+    let tileWidth = 0;
+    let tileHeight = 0;
     let sceneTexture = null;
     let focusTexture = null;
     let postTexture = null;
     let prevPostTexture = null;
     let accumTexture = null;
     let sceneCopyTexture = null;
+    let focusCopyTexture = null;
+    let velTileA = null;
+    let velTileB = null;
+    let velTileAltA = null;
+    let velTileAltB = null;
     let gbufHit0 = null;
     let gbufHit1 = null;
     let gbufHit2 = null;
@@ -26,7 +40,13 @@
     let fxColorTexture = null;
     let fxScratchTexture = null;
     let fxTempTexture = null;
+    let characterDepthTexture = null;
     let viewPassIndex = 0;
+    let currentViewSlot = 0;
+    let glassTransport = null;
+    let specularTransport = null;
+    let directTransport = null;
+    let glossyTransport = null;
 
     const state = {
       canvasTextureView: null,
@@ -40,6 +60,7 @@
       fxColorView: null,
       fxScratchView: null,
       fxTempView: null,
+      characterDepthView: null,
       sceneStorageView: null,
       focusStorageView: null,
       focusTextureView: null,
@@ -47,19 +68,38 @@
       prevPostTextureView: null,
       accumTextureView: null,
       postBindGroup: null,
+      postBindGroups: [],
+      tileMaxBindGroup: null,
+      tileMaxBindGroups: [],
+      tileNeighborBindGroup: null,
+      tileNeighborBindGroups: [],
       blitBindGroup: null,
       firstPass: true,
       get targetWidth() { return targetWidth; },
       get targetHeight() { return targetHeight; },
+      get tileWidth() { return tileWidth; },
+      get tileHeight() { return tileHeight; },
     };
 
     function destroyFrameTextures() {
+      glassTransport?.dispose(); glassTransport = null;
+      specularTransport?.dispose(); specularTransport = null;
+      directTransport?.dispose(); directTransport = null;
+      glossyTransport?.dispose(); glossyTransport = null;
       if (sceneTexture) sceneTexture.destroy();
       if (focusTexture) focusTexture.destroy();
       if (postTexture) postTexture.destroy();
       if (prevPostTexture) prevPostTexture.destroy();
       if (accumTexture) accumTexture.destroy();
       if (sceneCopyTexture) sceneCopyTexture.destroy();
+      if (focusCopyTexture) {
+        focusCopyTexture.destroy();
+        focusCopyTexture = null;
+      }
+      if (velTileA) velTileA.destroy();
+      if (velTileB) velTileB.destroy();
+      if (velTileAltA) velTileAltA.destroy();
+      if (velTileAltB) velTileAltB.destroy();
       if (gbufHit0) gbufHit0.destroy();
       if (gbufHit1) gbufHit1.destroy();
       if (gbufHit2) gbufHit2.destroy();
@@ -68,13 +108,15 @@
       if (fxColorTexture) fxColorTexture.destroy();
       if (fxScratchTexture) fxScratchTexture.destroy();
       if (fxTempTexture) fxTempTexture.destroy();
+      if (characterDepthTexture) characterDepthTexture.destroy();
     }
 
-    function createProStorageTexture(width, height, format) {
+    function createProStorageTexture(width, height, format, renderAttachment = false) {
       return device.createTexture({
         size: [width, height],
         format,
-        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING
+          | (renderAttachment ? GPUTextureUsage.RENDER_ATTACHMENT : 0),
       });
     }
 
@@ -82,6 +124,8 @@
       if (width === targetWidth && height === targetHeight && sceneTexture && postTexture) return;
       targetWidth = width;
       targetHeight = height;
+      tileWidth = Math.max(1, Math.ceil(width / TILE_SIZE));
+      tileHeight = Math.max(1, Math.ceil(height / TILE_SIZE));
       destroyFrameTextures();
       sceneTexture = device.createTexture({
         size: [width, height],
@@ -96,21 +140,22 @@
         format: 'rgba16float',
         usage: GPUTextureUsage.RENDER_ATTACHMENT
           | GPUTextureUsage.TEXTURE_BINDING
-          | GPUTextureUsage.STORAGE_BINDING,
+          | GPUTextureUsage.STORAGE_BINDING
+          | GPUTextureUsage.COPY_SRC,
       });
       postTexture = device.createTexture({
         size: [width, height],
-        format: sceneFormat,
+        format: 'rgba16float',
         usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST,
       });
       prevPostTexture = device.createTexture({
         size: [width, height],
-        format: sceneFormat,
+        format: 'rgba16float',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
       });
       accumTexture = device.createTexture({
         size: [width, height],
-        format: sceneFormat,
+        format: 'rgba16float',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
       });
       sceneCopyTexture = device.createTexture({
@@ -118,12 +163,38 @@
         format: sceneFormat,
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
       });
-      gbufHit0 = createProStorageTexture(width, height, 'rgba16float');
+      // Low-res dual velocity tiles (ceil(res/16)): dominant + non-collinear second.
+      // Lifetime matches other frame targets; never allocate full-res extras.
+      velTileA = device.createTexture({
+        size: [tileWidth, tileHeight],
+        format: 'rgba16float',
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+      });
+      velTileB = device.createTexture({
+        size: [tileWidth, tileHeight],
+        format: 'rgba16float',
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+      });
+      velTileAltA = device.createTexture({
+        size: [tileWidth, tileHeight],
+        format: 'rgba16float',
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+      });
+      velTileAltB = device.createTexture({
+        size: [tileWidth, tileHeight],
+        format: 'rgba16float',
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+      });
+      gbufHit0 = createProStorageTexture(width, height, 'rgba32float', true);
       gbufHit1 = createProStorageTexture(width, height, 'rgba16float');
-      gbufHit2 = createProStorageTexture(width, height, 'rgba16float');
-      gbufHit3 = createProStorageTexture(width, height, 'rgba16float');
+      gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true);
+      gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
-      fxColorTexture = createProStorageTexture(width, height, 'rgba16float');
+      fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
+      characterDepthTexture = device.createTexture({
+        size: [width, height], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT,
+      });
+      state.characterDepthView = characterDepthTexture.createView();
       fxScratchTexture = createProStorageTexture(width, height, 'rgba16float');
       fxTempTexture = createProStorageTexture(width, height, 'rgba16float');
       state.sceneTextureView = sceneTexture.createView();
@@ -139,25 +210,62 @@
       state.fxScratchView = fxScratchTexture.createView();
       state.fxTempView = fxTempTexture.createView();
       state.focusTextureView = focusTexture.createView();
+      // Depth sample for monolithic character must not alias the focus color attachment.
+      focusCopyTexture = device.createTexture({
+        size: [width, height],
+        format: 'rgba16float',
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+      });
+      state.focusCopyTextureView = focusCopyTexture.createView();
       state.postTextureView = postTexture.createView();
       state.prevPostTextureView = prevPostTexture.createView();
       state.accumTextureView = accumTexture.createView();
-      state.postBindGroup = device.createBindGroup({
+      const velTileAView = velTileA.createView();
+      const velTileBView = velTileB.createView();
+      const velTileAltAView = velTileAltA.createView();
+      const velTileAltBView = velTileAltB.createView();
+      state.postBindGroups = postBuffers.map((buf) => device.createBindGroup({
         layout: postBindGroupLayout,
         entries: [
           { binding: 0, resource: state.sceneTextureView },
           { binding: 1, resource: state.postTextureView },
-          { binding: 2, resource: { buffer: postUniformBuffer } },
+          { binding: 2, resource: { buffer: buf } },
           { binding: 3, resource: state.prevPostTextureView },
           { binding: 4, resource: state.accumTextureView },
           { binding: 5, resource: state.focusTextureView },
+          { binding: 6, resource: velTileBView },
+          { binding: 7, resource: velTileAltBView },
         ],
-      });
+      }));
+      state.postBindGroup = state.postBindGroups[0];
+      state.tileMaxBindGroups = postBuffers.map((buf) => device.createBindGroup({
+        layout: tileBindGroupLayout,
+        entries: [
+          { binding: 0, resource: state.focusTextureView },
+          { binding: 1, resource: velTileAView },
+          { binding: 2, resource: { buffer: buf } },
+          { binding: 3, resource: state.focusTextureView },
+          { binding: 4, resource: velTileAltAView },
+        ],
+      }));
+      state.tileMaxBindGroup = state.tileMaxBindGroups[0];
+      state.tileNeighborBindGroups = postBuffers.map((buf) => device.createBindGroup({
+        layout: tileBindGroupLayout,
+        entries: [
+          { binding: 0, resource: velTileAView },
+          { binding: 1, resource: velTileBView },
+          { binding: 2, resource: { buffer: buf } },
+          { binding: 3, resource: velTileAltAView },
+          { binding: 4, resource: velTileAltBView },
+        ],
+      }));
+      state.tileNeighborBindGroup = state.tileNeighborBindGroups[0];
       state.blitBindGroup = device.createBindGroup({
         layout: blitBindGroupLayout,
         entries: [
           { binding: 0, resource: blitSampler },
           { binding: 1, resource: state.postTextureView },
+          { binding: 2, resource: { buffer: blitUniformBuffer } },
         ],
       });
     }
@@ -170,9 +278,14 @@
         state.canvasTextureView = context.getCurrentTexture().createView();
         state.firstPass = true;
         viewPassIndex = 0;
+        glassTransport?.beginFrame();
+        specularTransport?.beginFrame();
+        directTransport?.beginFrame();
+        glossyTransport?.beginFrame();
       },
       nextViewSlot(uniformBufferCount) {
         const slot = viewPassIndex % uniformBufferCount;
+        currentViewSlot = slot;
         viewPassIndex++;
         return slot;
       },
@@ -183,6 +296,13 @@
         encoder.copyTextureToTexture(
           { texture: sceneTexture },
           { texture: sceneCopyTexture },
+          [targetWidth, targetHeight],
+        );
+      },
+      copyFocusForCharacter(encoder) {
+        encoder.copyTextureToTexture(
+          { texture: focusTexture },
+          { texture: focusCopyTexture },
           [targetWidth, targetHeight],
         );
       },
@@ -205,10 +325,40 @@
         };
       },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
-        const passOrder = proPipelines.getDispatchOrder(proPassOptions);
-        const wgX = Math.ceil(targetWidth / 8);
-        const wgY = Math.ceil(targetHeight / 8);
+        const passOrder = proPassOptions.outputOnly
+          ? [proPassOptions.outputPassId || 'output']
+          : proPipelines.getDispatchOrder(proPassOptions);
+        // Constrain every Pro pass to the active view rectangle (stereo/compare).
+        // Shader proPixelCoord maps local gid → shared pixel via uEyeOffsetX.
+        const viewWidth = Math.max(1, proPassOptions.viewWidth ?? targetWidth);
+        const viewHeight = Math.max(1, proPassOptions.viewHeight ?? targetHeight);
+        const wgX = Math.ceil(viewWidth / 8);
+        const wgY = Math.ceil(viewHeight / 8);
         for (const passId of passOrder) {
+          if (passId === 'direct') {
+            directTransport ||= proPipelines.createDirectTransportResources(targetWidth, targetHeight);
+            directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,
+              viewWidth, viewHeight, currentViewSlot);
+            continue;
+          }
+          if (passId === 'glass') {
+            glassTransport ||= proPipelines.createGlassTransportResources(targetWidth, targetHeight);
+            glassTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glass,
+              viewWidth, viewHeight, currentViewSlot);
+            continue;
+          }
+          if (passId === 'specular') {
+            specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
+            specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
+              viewWidth, viewHeight, currentViewSlot);
+            continue;
+          }
+          if (passId === 'glossy') {
+            glossyTransport ||= proPipelines.createGlossyTransportResources(targetWidth, targetHeight);
+            glossyTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glossy,
+              viewWidth, viewHeight, currentViewSlot);
+            continue;
+          }
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);

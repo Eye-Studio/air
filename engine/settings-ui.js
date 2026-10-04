@@ -4,6 +4,22 @@
   }
 
   function createSettingsUI() {
+    const weatherApi = window.EngineWaterWeatherControls;
+    const weatherContainer = byId('waterWeatherControls');
+    if (!weatherApi || !weatherContainer) throw new Error('Water weather controls contract/container required');
+    for (const control of weatherApi.CONTROLS) {
+      const label = document.createElement('label');
+      label.textContent = control.label;
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.id = control.id;
+      input.min = String(control.min);
+      input.max = String(control.max);
+      input.step = String(control.step);
+      input.value = String(control.default);
+      label.appendChild(input);
+      weatherContainer.appendChild(label);
+    }
     const elements = {
       settingsBtn: byId('settingsBtn'),
       cameraModeToggle: byId('cameraModeToggle'),
@@ -90,6 +106,7 @@
     const settingsFieldsets = Array.from(document.querySelectorAll('#controls fieldset[data-tab]'));
 
     const rangeUnits = {
+      ...Object.fromEntries(weatherApi.CONTROLS.map(control => [control.id, control.unit])),
       computeSharpness: '%',
       fov: 'deg',
       aperture: '%',

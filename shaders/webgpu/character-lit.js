@@ -193,8 +193,12 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   let albedo = textureSample(colorMap, texSampler, uv).rgb;
   let nGeom = normalize(input.normal);
   let n = nGeom;
-  let metallic = textureSample(metallicMap, texSampler, uv).r;
   let roughness = clamp(textureSample(roughnessMap, texSampler, uv).r, 0.04, 1.0);
+  // The current metallic-named asset contains authored color, not a metal mask.
+  let albedoLuma = dot(albedo, vec3f(0.299, 0.587, 0.114));
+  let darkMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
+  let glassMask = 1.0 - smoothstep(0.08, 0.28, roughness);
+  let visorMask = darkMask * glassMask;
   let worldPos = input.worldPos;
   let viewDir = normalize(select(vec3f(0.0, 0.0, 1.0), -worldPos, dot(worldPos, worldPos) > 1e-8));
 
@@ -207,7 +211,6 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   if (labMode() > 0.5) {
     let ambient = albedo * u.lighting.x;
     var direct = shadeLineLights(worldPos, n, albedo) * 1.8;
-    let visorMask = smoothstep(0.75, 0.92, metallic) * (1.0 - smoothstep(0.08, 0.28, roughness));
     let specPower = mix(32.0, 128.0, visorMask);
     for (var i = 0; i < lineLightCount(); i = i + 1) {
       let light = lineLights[i];
@@ -235,7 +238,6 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     let sceneRefl = textureSample(sceneColor, sceneSampler, clamp(sceneUV, vec2f(0.0), vec2f(1.0))).rgb;
     let ndv = max(dot(n, viewDir), 0.0);
     let fresnel = 0.04 + (1.0 - 0.04) * pow(1.0 - ndv, 5.0);
-    let visorMask = smoothstep(0.75, 0.92, metallic) * (1.0 - smoothstep(0.08, 0.28, roughness));
     let reflWeight = select(0.0, visorMask * fresnel * 0.85, inBounds);
     color = color + sceneRefl * reflWeight;
   }

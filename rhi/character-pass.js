@@ -1,216 +1,13 @@
 (function () {
-  const VS_WGSL = `
-struct Uniforms {
-  viewProj: mat4x4f,
-  model: mat4x4f,
-  sunDir: vec4f,
-  lighting: vec4f,
-  localLightPos0: vec4f,
-  localLightColor0: vec4f,
-  localLightPos1: vec4f,
-  localLightColor1: vec4f,
-  localLightPos2: vec4f,
-  localLightColor2: vec4f,
-  shadowPlanePoint: vec4f,
-  shadowPlaneNormal: vec4f,
-  shadowDirOpacity: vec4f,
-};
-@group(0) @binding(0) var<uniform> u: Uniforms;
-@group(0) @binding(1) var texSampler: sampler;
-@group(0) @binding(2) var colorMap: texture_2d<f32>;
-@group(0) @binding(3) var normalMap: texture_2d<f32>;
-@group(0) @binding(4) var metallicMap: texture_2d<f32>;
-@group(0) @binding(5) var roughnessMap: texture_2d<f32>;
-@group(0) @binding(6) var sceneColor: texture_2d<f32>;
-@group(0) @binding(7) var sceneSampler: sampler;
-@group(0) @binding(8) var focusMap: texture_2d<f32>;
+  const { surface: VS_WGSL, shadow: SHADOW_WGSL } = window.EngineCharacterShaders;
 
-struct VSIn {
-  @location(0) position: vec3f,
-  @location(1) normal: vec3f,
-  @location(2) uv: vec2f,
-};
-struct VSOut {
-  @builtin(position) position: vec4f,
-  @location(0) normal: vec3f,
-  @location(1) worldPos: vec3f,
-  @location(2) uv: vec2f,
-  @location(3) sceneUv: vec2f,
-  @location(4) cameraDepth: f32,
-};
-
-@vertex
-fn vsMain(input: VSIn) -> VSOut {
-  var result: VSOut;
-  let wp = u.model * vec4f(input.position, 1.0);
-  var clip = u.viewProj * wp;
-  clip.y = clip.y - clip.w * u.lighting.w;
-  result.position = clip;
-  result.normal = normalize((u.model * vec4f(input.normal, 0.0)).xyz);
-  result.worldPos = wp.xyz;
-  result.uv = input.uv;
-  result.sceneUv = vec2f(clip.x / max(clip.w, 1e-4), clip.y / max(clip.w, 1e-4)) * 0.5 + 0.5;
-  result.sceneUv.y = 1.0 - result.sceneUv.y;
-  result.cameraDepth = clip.w;
-  return result;
-}
-
-@fragment
-fn fsMain(input: VSOut) -> @location(0) vec4f {
-  let uv = input.uv;
-  let rawAlbedo = textureSample(colorMap, texSampler, uv).rgb;
-  let nGeom = normalize(input.normal);
-  let rawMapN = textureSample(normalMap, texSampler, uv).rgb * 2.0 - 1.0;
-  let mapN = normalize(vec3f(rawMapN.x * 2.0, rawMapN.y * 2.0, rawMapN.z));
-  let upRef = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(nGeom.y) > 0.92);
-  let t = normalize(cross(upRef, nGeom));
-  let b = cross(nGeom, t);
-  let n = normalize(t * mapN.x + b * mapN.y + nGeom * mapN.z);
-  let roughness = clamp(textureSample(roughnessMap, texSampler, uv).r, 0.04, 1.0);
-  let albedoLuma = dot(rawAlbedo, vec3f(0.299, 0.587, 0.114));
-  let visorMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
-  let relief = clamp(1.0 - rawMapN.z, 0.0, 1.0);
-  let seamShade = clamp((0.66 - roughness) * 0.58 + relief * 0.18, 0.0, 0.22);
-  let suitAlbedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
-  let visorAlbedo = vec3f(0.018, 0.02, 0.024);
-  let albedo = mix(suitAlbedo, visorAlbedo, visorMask);
-  let clampedSceneUV = clamp(input.sceneUv, vec2f(0.0), vec2f(1.0));
-  let sceneDepthLog = textureSampleLevel(focusMap, sceneSampler, clampedSceneUV, 0.0).g;
-  let sceneDepth = exp2(sceneDepthLog) - 1.0;
-  if (sceneDepth > 0.0 && input.cameraDepth > sceneDepth + 0.03) {
-    discard;
+  function packCoverageSampleIndex(raw) {
+    const index = raw == null ? 0 : raw;
+    if (!Number.isInteger(index) || index < 0 || index > 4) {
+      throw new RangeError(`coverageSampleIndex must be an integer in 0..=4, got ${String(raw)}`);
+    }
+    return index;
   }
-
-  let sunDir = normalize(u.sunDir.xyz);
-  let ndl = max(dot(n, sunDir), 0.0);
-  let sunCol = vec3f(1.0, 0.98, 0.94) * ndl * u.sunDir.w * u.lighting.x;
-  let skyAmb = vec3f(0.74, 0.78, 0.84) * u.lighting.y;
-  let diffuse = albedo * (sunCol * 0.85 + skyAmb * 1.15) + albedo * 0.015;
-
-  let suitRoughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
-
-  let viewDir = normalize(-input.worldPos);
-  let halfDir = normalize(sunDir + viewDir);
-  let ndh = max(dot(n, halfDir), 0.0);
-  let specPower = mix(180.0, 28.0, 1.0 - visorMask);
-  let specStrength = mix(0.78, 0.025, 1.0 - visorMask);
-  let spec = pow(ndh, specPower) * specStrength;
-
-  let R = reflect(-viewDir, n);
-  let reflClip = u.viewProj * vec4f(input.worldPos + R * 0.12, 1.0);
-  var sceneUV = reflClip.xy / max(reflClip.w, 1e-4) * 0.5 + 0.5;
-  sceneUV.y = 1.0 - sceneUV.y;
-  let inSceneBounds = sceneUV.x >= 0.0 && sceneUV.x <= 1.0 && sceneUV.y >= 0.0 && sceneUV.y <= 1.0;
-  let clampedReflUV = clamp(sceneUV, vec2f(0.0, 0.0), vec2f(1.0, 1.0));
-  let sceneRefl = textureSample(sceneColor, sceneSampler, clampedReflUV).rgb;
-  let sky = pow(max(R.y * 0.5 + 0.5, 0.0), 1.4);
-  let skyRefl = mix(vec3f(0.55, 0.62, 0.72), vec3f(1.0, 0.97, 0.92), sky) * (0.35 + u.sunDir.w * 0.08);
-  let refl = mix(skyRefl, sceneRefl, select(0.0, 1.0, inSceneBounds));
-
-  let ndv = max(dot(n, viewDir), 0.0);
-  let fresnel = 0.04 + (1.0 - 0.04) * pow(1.0 - ndv, 5.0);
-  let reflWeight = mix(0.02, mix(fresnel, 0.92, 0.85), visorMask) * (1.0 - suitRoughness * 0.12);
-  var color = diffuse + vec3f(spec) * sunCol + refl * reflWeight;
-  let localSpecPow = mix(150.0, 24.0, 1.0 - visorMask);
-  let localSpecScale = mix(0.45, 0.02, 1.0 - visorMask);
-  let localVec0 = u.localLightPos0.xyz - input.worldPos;
-  let localDist0 = length(localVec0);
-  if (u.localLightPos0.w > 0.001 && localDist0 > 0.04) {
-    let lDir = localVec0 / localDist0;
-    let localNdl = max(dot(n, lDir), 0.0);
-    let localHalf = normalize(lDir + viewDir);
-    let localSpec = pow(max(dot(n, localHalf), 0.0), localSpecPow) * localSpecScale;
-    let falloff = u.localLightPos0.w / (1.0 + localDist0 * 0.30 + localDist0 * localDist0 * 0.05);
-    color = color + albedo * u.localLightColor0.rgb * localNdl * falloff;
-    color = color + u.localLightColor0.rgb * localSpec * falloff;
-  }
-  let localVec1 = u.localLightPos1.xyz - input.worldPos;
-  let localDist1 = length(localVec1);
-  if (u.localLightPos1.w > 0.001 && localDist1 > 0.04) {
-    let lDir = localVec1 / localDist1;
-    let localNdl = max(dot(n, lDir), 0.0);
-    let localHalf = normalize(lDir + viewDir);
-    let localSpec = pow(max(dot(n, localHalf), 0.0), localSpecPow) * localSpecScale;
-    let falloff = u.localLightPos1.w / (1.0 + localDist1 * 0.30 + localDist1 * localDist1 * 0.05);
-    color = color + albedo * u.localLightColor1.rgb * localNdl * falloff;
-    color = color + u.localLightColor1.rgb * localSpec * falloff;
-  }
-  let localVec2 = u.localLightPos2.xyz - input.worldPos;
-  let localDist2 = length(localVec2);
-  if (u.localLightPos2.w > 0.001 && localDist2 > 0.04) {
-    let lDir = localVec2 / localDist2;
-    let localNdl = max(dot(n, lDir), 0.0);
-    let localHalf = normalize(lDir + viewDir);
-    let localSpec = pow(max(dot(n, localHalf), 0.0), localSpecPow) * localSpecScale;
-    let falloff = u.localLightPos2.w / (1.0 + localDist2 * 0.30 + localDist2 * localDist2 * 0.05);
-    color = color + albedo * u.localLightColor2.rgb * localNdl * falloff;
-    color = color + u.localLightColor2.rgb * localSpec * falloff;
-  }
-  color = color * u.lighting.z;
-  return vec4f(color, 1.0);
-}`;
-
-  const SHADOW_WGSL = `
-struct Uniforms {
-  viewProj: mat4x4f,
-  model: mat4x4f,
-  sunDir: vec4f,
-  lighting: vec4f,
-  localLightPos0: vec4f,
-  localLightColor0: vec4f,
-  localLightPos1: vec4f,
-  localLightColor1: vec4f,
-  localLightPos2: vec4f,
-  localLightColor2: vec4f,
-  shadowPlanePoint: vec4f,
-  shadowPlaneNormal: vec4f,
-  shadowDirOpacity: vec4f,
-};
-@group(0) @binding(0) var<uniform> u: Uniforms;
-@group(0) @binding(7) var sceneSampler: sampler;
-@group(0) @binding(8) var focusMap: texture_2d<f32>;
-
-struct VSIn {
-  @location(0) position: vec3f,
-};
-struct VSOut {
-  @builtin(position) position: vec4f,
-  @location(0) sceneUv: vec2f,
-  @location(1) cameraDepth: f32,
-};
-
-@vertex
-fn vsMain(input: VSIn) -> VSOut {
-  var result: VSOut;
-  let wp = u.model * vec4f(input.position, 1.0);
-  let planeN = normalize(u.shadowPlaneNormal.xyz);
-  var shadowDir = normalize(u.shadowDirOpacity.xyz);
-  if (dot(planeN, shadowDir) > 0.0) {
-    shadowDir = -shadowDir;
-  }
-  let denom = dot(planeN, shadowDir);
-  if (abs(denom) < 1.0e-4) {
-    result.position = vec4f(2.0, 2.0, 2.0, 1.0);
-    result.sceneUv = vec2f(2.0, 2.0);
-    result.cameraDepth = -1.0;
-    return result;
-  }
-  let t = clamp(dot(planeN, u.shadowPlanePoint.xyz - wp.xyz) / denom, 0.0, 6.0);
-  let projected = wp.xyz + shadowDir * t + planeN * 0.008;
-  var clip = u.viewProj * vec4f(projected, 1.0);
-  clip.y = clip.y - clip.w * u.lighting.w;
-  result.position = clip;
-  result.sceneUv = vec2f(clip.x / max(clip.w, 1e-4), clip.y / max(clip.w, 1e-4)) * 0.5 + 0.5;
-  result.sceneUv.y = 1.0 - result.sceneUv.y;
-  result.cameraDepth = clip.w;
-  return result;
-}
-
-@fragment
-fn fsMain(input: VSOut) -> @location(0) vec4f {
-  let alpha = clamp(u.shadowDirOpacity.w, 0.0, 1.0);
-  return vec4f(vec3f(0.0), alpha);
-}`;
 
   async function loadGPUTexture(device, url, srgb = false, flipY = false) {
     const img = await new Promise((resolve, reject) => {
@@ -235,12 +32,13 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
   }
 
   async function createWebGPUPass(device, format) {
-    const uniformSize = 320;
-    const uniformBuffer = device.createBuffer({
-      size: uniformSize,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
-    });
+    const uniformSize = 512;
     const uniformData = new Float32Array(uniformSize / 4);
+    // Distinct uniform buffers per encoded draw — queue.writeBuffer is not a snapshot.
+    const uniformPool = [];
+    let frameUniformIndex = 0;
+    const VERTEX_STRIDE_FLOATS = 12; // pos3 + nrm3 + uv2 + prevPos3 + pad1
+    const VERTEX_STRIDE_BYTES = VERTEX_STRIDE_FLOATS * 4;
     const texSampler = device.createSampler({
       magFilter: 'linear',
       minFilter: 'linear',
@@ -270,8 +68,8 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
 
     let pipeline = null;
+    let proPipeline = null;
     let shadowPipeline = null;
-    let bindGroup = null;
     let vertexBuffer = null;
     let indexBuffer = null;
     let indexCount = 0;
@@ -299,26 +97,37 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
             console.error(`Character WGSL ${message.lineNum}:${message.linePos}: ${message.message}`);
           }
         }
-        pipeline = await device.createRenderPipelineAsync({
+        const descriptor = {
           layout: pipelineLayout,
           vertex: {
             module,
             entryPoint: 'vsMain',
             buffers: [{
-              arrayStride: 32,
+              arrayStride: VERTEX_STRIDE_BYTES,
               attributes: [
                 { shaderLocation: 0, offset: 0, format: 'float32x3' },
                 { shaderLocation: 1, offset: 12, format: 'float32x3' },
                 { shaderLocation: 2, offset: 24, format: 'float32x2' },
+                { shaderLocation: 3, offset: 32, format: 'float32x3' },
               ],
             }],
           },
           fragment: {
             module,
             entryPoint: 'fsMain',
-            targets: [{ format }],
+            targets: [{ format }, { format: 'rgba16float' }],
           },
+          // Verify against the posed mesh and the actual browser view basis.
           primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
+          depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
+        };
+        pipeline = await device.createRenderPipelineAsync(descriptor);
+        proPipeline = await device.createRenderPipelineAsync({
+          ...descriptor,
+          label: 'character-pro-hdr',
+          fragment: { module, entryPoint: 'fsPro', targets: [
+            { format: 'rgba16float' }, { format: 'rgba32float' }, { format: 'rgba16float' },
+          ] },
         });
       }
       if (!shadowPipeline) {
@@ -335,7 +144,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
             module: shadowModule,
             entryPoint: 'vsMain',
             buffers: [{
-              arrayStride: 32,
+              arrayStride: VERTEX_STRIDE_BYTES,
               attributes: [
                 { shaderLocation: 0, offset: 0, format: 'float32x3' },
               ],
@@ -357,16 +166,27 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
       }
     }
 
-    function rebuildBindGroup() {
+    function nextUniformBuffer() {
+      if (frameUniformIndex >= uniformPool.length) {
+        uniformPool.push(device.createBuffer({
+          size: uniformSize,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+        }));
+      }
+      return uniformPool[frameUniformIndex++];
+    }
+
+    function rebuildBindGroup(uniformBufferOverride = null) {
       const colorView = externalColorView || colorTexture?.createView();
       const normalView = externalNormalView || normalTexture?.createView();
       const metallicView = externalMetallicView || metallicTexture?.createView();
       const roughnessView = externalRoughnessView || roughnessTexture?.createView();
-      if (!colorView || !normalView || !metallicView || !roughnessView || !sceneTextureView || !focusTextureView) return;
-      bindGroup = device.createBindGroup({
+      const ub = uniformBufferOverride || uniformPool[0];
+      if (!colorView || !normalView || !metallicView || !roughnessView || !sceneTextureView || !focusTextureView || !ub) return null;
+      return device.createBindGroup({
         layout: bindGroupLayout,
         entries: [
-          { binding: 0, resource: { buffer: uniformBuffer } },
+          { binding: 0, resource: { buffer: ub } },
           { binding: 1, resource: texSampler },
           { binding: 2, resource: colorView },
           { binding: 3, resource: normalView },
@@ -379,12 +199,12 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
       });
     }
 
-    function interleaveFrame(positions, normals, uvs, remap, compactCount) {
+    function interleaveFrame(positions, normals, uvs, prevPositions, remap, compactCount) {
       const count = remap ? compactCount : sourceVertexCount;
-      const data = new Float32Array(count * 8);
+      const data = new Float32Array(count * VERTEX_STRIDE_FLOATS);
       for (let i = 0; i < count; i++) {
         const src = remap ? remap[i] : i;
-        const o = i * 8;
+        const o = i * VERTEX_STRIDE_FLOATS;
         const p = src * 3;
         const u = src * 2;
         data[o] = positions[p];
@@ -395,18 +215,24 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         data[o + 5] = normals[p + 2];
         data[o + 6] = uvs[u];
         data[o + 7] = uvs[u + 1];
+        const prev = prevPositions || positions;
+        data[o + 8] = prev[p];
+        data[o + 9] = prev[p + 1];
+        data[o + 10] = prev[p + 2];
       }
       return data;
     }
 
     return {
+      beginFrame() {
+        frameUniformIndex = 0;
+      },
       setTextureViews(views) {
         if (!views) return;
         externalColorView = views.color || null;
         externalNormalView = views.normal || null;
         externalMetallicView = views.metallic || null;
         externalRoughnessView = views.roughness || null;
-        rebuildBindGroup();
       },
       async uploadMesh(mesh) {
         await ensurePipeline();
@@ -422,7 +248,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
           if (roughnessTexture) roughnessTexture.destroy();
         }
         vertexBuffer = device.createBuffer({
-          size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * 32,
+          size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * VERTEX_STRIDE_BYTES,
           usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
         });
         indexBuffer = device.createBuffer({
@@ -442,7 +268,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         if (!sceneTextureView) {
           const dummyScene = device.createTexture({
             size: [1, 1],
-            format: 'rgba8unorm',
+            format: 'rgba16float',
             usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
           });
           sceneTextureView = dummyScene.createView();
@@ -456,18 +282,16 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
           focusTextureView = dummyFocus.createView();
         }
         ready = true;
-        rebuildBindGroup();
       },
       setSceneReflectionView(view) {
         sceneTextureView = view;
-        rebuildBindGroup();
       },
       setSceneDepthView(view) {
         focusTextureView = view;
-        rebuildBindGroup();
       },
-      draw(encoder, textureView, drawState, viewport, lighting, shadow) {
-        if (!ready || !indexCount || !pipeline || !lighting || !bindGroup) return;
+      draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView) {
+        if (!ready || !indexCount || !pipeline || !lighting) return;
+        if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
         uniformData.set(drawState.viewProjMatrix, 0);
         uniformData.set(drawState.modelMatrix, 16);
         uniformData[32] = lighting.sunDir.x;
@@ -477,7 +301,9 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         uniformData[36] = lighting.sunShadow ?? 1;
         uniformData[37] = lighting.ambient ?? 0.35;
         uniformData[38] = lighting.exposure ?? 1;
-        uniformData[39] = drawState.screenYBias ?? 0;
+        // lighting.w was the ad-hoc screenYBias; projection now matches Pro rays exactly.
+        uniformData[39] = lighting.materialDebug === 'normal-view' ? 3 : lighting.materialDebug === 'visor-mask' ? 2 : lighting.materialDebug === true ? 1 : 0;
+        uniformData[76] = lighting.sceneExposure ?? lighting.exposure ?? 1;
         const localLights = lighting.localLights || [];
         const l0 = localLights[0] || null;
         const l1 = localLights[1] || null;
@@ -522,7 +348,25 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         uniformData[73] = shadowBase?.dir?.y ?? -1;
         uniformData[74] = shadowBase?.dir?.z ?? 0;
         uniformData[75] = shadowBase?.opacity ?? 0;
-        device.queue.writeBuffer(uniformBuffer, 0, uniformData);
+        const prevView = drawState.prevViewProjMatrix || drawState.viewProjMatrix;
+        const prevModel = drawState.prevModelMatrix || drawState.modelMatrix;
+        uniformData.set(prevView, 80);
+        uniformData.set(prevModel, 96);
+        uniformData[112] = viewport.width;
+        uniformData[113] = viewport.height;
+        uniformData[114] = drawState.motionValid ? 1 : 0;
+        uniformData[115] = lighting.focusDist ?? 0;
+        uniformData[116] = packCoverageSampleIndex(
+          lighting.coverageSampleIndex ?? drawState.coverageSampleIndex,
+        );
+        uniformData[77] = lighting.aperture ?? 0;
+
+        // Snapshot uniforms into a distinct buffer so earlier encoded draws keep their eye.
+        const drawUniformBuffer = nextUniformBuffer();
+        device.queue.writeBuffer(drawUniformBuffer, 0, uniformData);
+        const bindGroup = rebuildBindGroup(drawUniformBuffer);
+        if (!bindGroup) return;
+
         device.queue.writeBuffer(
           vertexBuffer,
           0,
@@ -530,12 +374,13 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
             drawState.positions,
             drawState.normals,
             drawState.uvs,
+            drawState.prevPositions,
             drawState.gpuRemap || gpuRemap,
             drawState.gpuVertexCount || vertexCount,
           ),
         );
 
-        if (shadowPipeline && shadowList.length) {
+        if (!proTargets && shadowPipeline && shadowList.length) {
           for (const shadowEntry of shadowList) {
             uniformData[64] = shadowEntry?.planePoint?.x ?? 0;
             uniformData[65] = shadowEntry?.planePoint?.y ?? 0;
@@ -547,7 +392,10 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
             uniformData[73] = shadowEntry?.dir?.y ?? -1;
             uniformData[74] = shadowEntry?.dir?.z ?? 0;
             uniformData[75] = shadowEntry?.opacity ?? 0;
-            device.queue.writeBuffer(uniformBuffer, 0, uniformData);
+            const shadowUniformBuffer = nextUniformBuffer();
+            device.queue.writeBuffer(shadowUniformBuffer, 0, uniformData);
+            const shadowBindGroup = rebuildBindGroup(shadowUniformBuffer);
+            if (!shadowBindGroup) continue;
             const shadowPass = encoder.beginRenderPass({
               colorAttachments: [{
                 view: textureView,
@@ -556,7 +404,7 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
               }],
             });
             shadowPass.setPipeline(shadowPipeline);
-            shadowPass.setBindGroup(0, bindGroup);
+            shadowPass.setBindGroup(0, shadowBindGroup);
             shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
             shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
             shadowPass.setVertexBuffer(0, vertexBuffer);
@@ -567,13 +415,22 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         }
 
         const pass = encoder.beginRenderPass({
-          colorAttachments: [{
-            view: textureView,
-            loadOp: 'load',
-            storeOp: 'store',
-          }],
+          colorAttachments: proTargets ? [
+            proTargets.fxColorView,
+            proTargets.gbufHit0View,
+            proTargets.gbufHit2View,
+          ].map(view => ({
+            view, loadOp: 'load', storeOp: 'store',
+          })) : [
+            { view: textureView, loadOp: 'load', storeOp: 'store' },
+            { view: focusView, loadOp: 'load', storeOp: 'store' },
+          ],
+          depthStencilAttachment: {
+            view: characterDepthView, depthClearValue: 1,
+            depthLoadOp: 'clear', depthStoreOp: 'discard',
+          },
         });
-        pass.setPipeline(pipeline);
+        pass.setPipeline(proTargets ? proPipeline : pipeline);
         pass.setBindGroup(0, bindGroup);
         pass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
         pass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
@@ -583,7 +440,8 @@ fn fsMain(input: VSOut) -> @location(0) vec4f {
         pass.end();
       },
       dispose() {
-        uniformBuffer.destroy();
+        for (const buffer of uniformPool) buffer.destroy();
+        uniformPool.length = 0;
         if (vertexBuffer) vertexBuffer.destroy();
         if (indexBuffer) indexBuffer.destroy();
         if (colorTexture) colorTexture.destroy();

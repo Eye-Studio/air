@@ -22,6 +22,8 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
   var atmosphereDist = hit1.t;
   if (hit1.t < 0.0) {
     color = getPrimarySkyColor(rd);
+  } else if (hit1.isWater > 0.5) {
+    color = composeWaterColor(camPos, rd, hit1).rgb;
   } else if (hit1.isRing > 0.5) {
     let glass = composeGlassColor(camPos, rd, hit1);
     color = glass.rgb;
@@ -45,19 +47,13 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
           let h2 = traceScene(reflOrigin, reflDir);
           reflColor = reflectionHitColor(reflOrigin, reflDir, h2, u.flags1.z, 0.0);
         }
-        let cosTheta = clamp(dot(-rd, hit1.normal), 0.0, 1.0);
-        var mixFactor: f32;
-        if (u.flags1.x > 0.5) {
-          let f0 = mix(0.04, 1.0, clamp(hit1.reflectivity, 0.0, 1.0));
-          mixFactor = f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
-        } else {
-          mixFactor = clamp(hit1.reflectivity, 0.0, 1.0);
-        }
+        let mixFactor = reflectionMixFactor(hit1, rd);
         color = mix(baseColor, reflColor, mixFactor * 0.9 * reflectionFade);
       }
     }
   }
-  if (hit1.t > 0.0 && u.atmosphereParams.z > 0.5 && hit1.isRing < 0.5) {
+  color = attenuatePrimaryWater(camPos, hit1, color);
+  if (hit1.t > 0.0 && u.atmosphereParams.z > 0.5 && hit1.isRing < 0.5 && !waterContains(camPos)) {
     let atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
     color = color * (1.0 - atmosphereLayer.a) + atmosphereLayer.rgb;
     if (atmosphereDist > 900.0) {
@@ -75,13 +71,12 @@ fn renderRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
   color = color + u.lightColor.xyz * glow;
   color = color + lensFlare(uv, forward, right, up, fovScale);
   color = color + emissiveMinPixelGlow(uv, forward, right, up, fovScale, hit1);
+  // Pre-expose linear radiance; displayTransfer runs once after MB/history.
   color = color * max(u.flags2.y, 0.01);
-  color = color / (color + vec3f(1.0));
-  color = pow(max(color, vec3f(0.0)), vec3f(0.4545));
   if (!(color.x == color.x)) { color.x = 0.0; }
   if (!(color.y == color.y)) { color.y = 0.0; }
   if (!(color.z == color.z)) { color.z = 0.0; }
-  return clamp(color, vec3f(0.0), vec3f(10.0));
+  return max(color, vec3f(0.0));
 }
 `;
   }

@@ -1,6 +1,15 @@
 (function () {
+  function packCoverageSampleIndex(raw) {
+    const index = raw == null ? 0 : raw;
+    if (!Number.isInteger(index) || index < 0 || index > 4) {
+      throw new RangeError(`coverageSampleIndex must be an integer in 0..=4, got ${String(raw)}`);
+    }
+    return index;
+  }
+
   function writeWebGPUUniforms(options) {
     const { device, viewCameraBasis, uniformData, frame, view, buffer, terrainTileUniform } = options;
+    packCoverageSampleIndex(view.coverageSampleIndex);
     uniformData.fill(0);
     uniformData[0] = view.resolutionWidth;
     uniformData[1] = view.resolutionHeight;
@@ -109,8 +118,41 @@
     uniformData[97] = frame.lineLightDrawGeometry ? 1 : 0;
     uniformData[98] = frame.characterCapsuleCount || 0;
     uniformData[99] = frame.characterCapsuleOffset || 0;
+    // Subtract the planetary radius in CPU double precision, before GPU upload.
+    const ringX = view.camPos.x - view.bodyCenter.x;
+    const ringZ = view.camPos.z - view.bodyCenter.z;
+    const ringRho = Math.hypot(ringX, ringZ);
+    uniformData[100] = ringRho > 0 ? ringX / ringRho : 1;
+    uniformData[101] = ringRho > 0 ? ringZ / ringRho : 0;
+    uniformData[102] = ringRho - ((frame.gravityBodyRadius ?? 6371000) + 200000);
+    uniformData[103] = view.camPos.y - view.bodyCenter.y;
+    const ringArc = Math.atan2(ringZ, ringX) * ((frame.gravityBodyRadius ?? 6371000) + 200000);
+    uniformData[104] = ((ringArc % 100) + 100) % 100;
+    uniformData[105] = 24; // Bounded torus root iterations; runtime bound avoids compiler unrolling.
+    uniformData[106] = 3; // Nearby rib indices on either side of the camera.
+    uniformData[107] = view.coverageSampleIndex == null ? 0 : view.coverageSampleIndex;
+    // Coverage orientation is defined on the first frame too, before history exists.
+    uniformData[119] = -1;
+    const prevMotion = view.prevMotion || frame.prevMotion;
+    if (prevMotion) {
+      uniformData[108] = prevMotion.camPos?.x ?? 0;
+      uniformData[109] = prevMotion.camPos?.y ?? 0;
+      uniformData[110] = prevMotion.camPos?.z ?? 0;
+      uniformData[111] = prevMotion.fov ?? frame.fov ?? 60;
+      uniformData[112] = prevMotion.forward?.x ?? 0;
+      uniformData[113] = prevMotion.forward?.y ?? 0;
+      uniformData[114] = prevMotion.forward?.z ?? 1;
+      uniformData[115] = prevMotion.valid ?? 0;
+      uniformData[116] = prevMotion.right?.x ?? 1;
+      uniformData[117] = prevMotion.right?.y ?? 0;
+      uniformData[118] = prevMotion.right?.z ?? 0;
+      uniformData[119] = prevMotion.rayYSign ?? -1;
+      uniformData[120] = prevMotion.up?.x ?? 0;
+      uniformData[121] = prevMotion.up?.y ?? 1;
+      uniformData[122] = prevMotion.up?.z ?? 0;
+    }
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 
-  window.EngineWebGPUUniforms = { writeWebGPUUniforms };
+  window.EngineWebGPUUniforms = { writeWebGPUUniforms, packCoverageSampleIndex };
 })();

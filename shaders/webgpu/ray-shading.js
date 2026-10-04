@@ -44,11 +44,11 @@ fn shadeInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPla
     let pL = u.playerLightPosIntensity.xyz - pos;
     let pDir = pL / max(length(pL), 0.05);
     let pDiff = max(dot(hit.normal, pDir), 0.0);
+    let spot = headlampSpotFactor(pos);
     var pShadow = 1.0;
-    if (allowPlayerShadows > 0.5 && pDiff > 0.0001) {
+    if (allowPlayerShadows > 0.5 && pDiff > 0.0001 && spot > 0.0) {
       pShadow = headlampShadow(pos, hit.normal);
     }
-    let spot = headlampSpotFactor(pos);
     let pLight = pDiff * pShadow * spot * u.playerLightPosIntensity.w * 2.4;
     outCol = outCol + hit.color * u.playerLightColor.xyz * pLight;
   }
@@ -174,17 +174,24 @@ fn secondaryBounceRadiance(ro: vec3f, rd: vec3f, h: Hit) -> vec3f {
   return direct + sky;
 }
 
-fn fixedHemisphereDir(normal: vec3f, basis: mat3x3f, index: i32, frameJitter: f32) -> vec3f {
-  let t = basis[0];
-  let b = basis[1];
-  if (index == 0) {
-    return normal;
-  }
-  let disk = diskSample(index - 1) * 0.82;
-  let ca = cos(frameJitter);
-  let sa = sin(frameJitter);
-  let rotated = vec2f(disk.x * ca - disk.y * sa, disk.x * sa + disk.y * ca);
-  return normalize(normal + t * rotated.x + b * rotated.y);
+fn pathMixBits(value: u32) -> u32 {
+  var x = value;
+  x = (x ^ (x >> 16u)) * 0x7feb352du;
+  x = (x ^ (x >> 15u)) * 0x846ca68bu;
+  return x ^ (x >> 16u);
+}
+
+fn pathCosineSample(pixel: vec2i, tick: u32, index: u32) -> vec3f {
+  let seed = pathMixBits(bitcast<u32>(pixel.x))
+    ^ pathMixBits(bitcast<u32>(pixel.y) + 0x9e3779b9u)
+    ^ pathMixBits(tick + 0x85ebca6bu) ^ pathMixBits(index + 0xc2b2ae35u);
+  let xi = vec2f(f32(pathMixBits(seed) >> 8u),
+                 f32(pathMixBits(seed ^ 0x68bc21ebu) >> 8u)) / 16777216.0;
+  // Four equal-area disk strata, lifted to the full cosine hemisphere.
+  // No always-normal ray: it creates coherent projected objects on receivers.
+  let r2 = (f32(index) + xi.x) * 0.25;
+  let phi = xi.y * 6.28318530718;
+  return vec3f(sqrt(r2) * cos(phi), sqrt(r2) * sin(phi), sqrt(1.0 - r2));
 }
 
 fn pathIndirect(ro: vec3f, rd: vec3f, hit: Hit, uv: vec2f) -> vec3f {
@@ -195,28 +202,22 @@ fn pathIndirect(ro: vec3f, rd: vec3f, hit: Hit, uv: vec2f) -> vec3f {
   let n = hit.normal;
   let diffuseSurface = hit.color * clamp(1.0 - hit.reflectivity * 0.82, 0.12, 1.0);
   let basis = diskBasis(n);
-  let frameJitter = hash(vec2f(floor(uTime() * 60.0), dot(uv, vec2f(17.0, 31.0)))) * 6.2831853;
+  let pixel = vec2i(floor(uv * uResolution().y));
+  let tick = u32(max(floor(uTime() * 60.0), 0.0));
   var indirect = vec3f(0.0);
-  var weightSum = 0.0;
 
   for (var i = 0; i < 4; i = i + 1) {
-    let sampleDir = fixedHemisphereDir(n, basis, i, frameJitter);
-    let w = max(dot(n, sampleDir), 0.0);
-    if (w > 0.001) {
-      let sampleRo = pos + n * 0.045 + sampleDir * 0.015;
-      let h = traceScene(sampleRo, sampleDir);
-      let incoming = secondaryBounceRadiance(sampleRo, sampleDir, h);
-      let distanceFade = select(1.0 / (1.0 + h.t * h.t * 0.00018), 1.0, h.t < 0.0);
-      indirect = indirect + incoming * w * distanceFade;
-      weightSum = weightSum + w;
-    }
+    let sampleDir = basis * pathCosineSample(pixel, tick, u32(i));
+    let sampleRo = pos + n * 0.045 + sampleDir * 0.015;
+    let h = traceScene(sampleRo, sampleDir);
+    // Lambertian cos(theta)/pi cancels the cosine sampling PDF. Radiance
+    // along the secondary ray does not have an extra distance attenuation.
+    indirect = indirect + secondaryBounceRadiance(sampleRo, sampleDir, h);
   }
 
-  if (weightSum <= 0.001) {
-    return vec3f(0.0);
-  }
-  let wideSky = skyDiffuseLight(pos, n) * diffuseSurface * 0.20;
-  return diffuseSurface * indirect / weightSum * 0.32 + wideSky;
+  // Misses already integrate visible sky. Adding the fixed-direction ambient
+  // estimate again both double-counts it and stamps hard window-shaped patches.
+  return diffuseSurface * indirect * (0.25 * 0.32);
 }
 
 fn glassFresnel(rd: vec3f, n: vec3f, R0: f32) -> f32 {
@@ -225,26 +226,8 @@ fn glassFresnel(rd: vec3f, n: vec3f, R0: f32) -> f32 {
 }
 
 fn resolveSceneHit(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
-  var hit = traceSceneEx(ro, rd, skipRing);
-  let tEarth = intersectGravityBodyDirect(ro, rd);
-  if (tEarth > 0.0 && (hit.t < 0.0 || tEarth < hit.t)) {
-    let pos = ro + rd * tEarth;
-    let bodyN = normalize(pos - uBodyCenter());
-    let groundTex = sampleGroundTexture(bodyN);
-    hit.t = tEarth;
-    hit.normal = bodyN;
-    hit.color = groundTex * 0.68;
-    if (length(groundTex) < 0.001) {
-      hit.color = vec3f(0.5);
-    }
-    hit.reflectivity = 0.0;
-    hit.roughness = 0.82;
-    hit.emission = 0.0;
-    hit.isGravityBody = 1.0;
-    hit.isRing = 0.0;
-    hit.isCharacter = 0.0;
-  }
-  return hit;
+  // Canonical tracing already resolves terrain/body and initializes material flags.
+  return traceSceneEx(ro, rd, skipRing);
 }
 
 fn addPathAtmosphere(sceneCol: vec3f, rd: vec3f, pathDist: f32) -> vec3f {
@@ -255,38 +238,106 @@ fn addPathAtmosphere(sceneCol: vec3f, rd: vec3f, pathDist: f32) -> vec3f {
   return sceneCol * (1.0 - atm.a) + atm.rgb;
 }
 
-fn shadeTransmissionScene(ro: vec3f, rd: vec3f, hit: Hit, pathDist: f32) -> vec3f {
-  var col: vec3f;
-  var dist = pathDist;
-  if (hit.t > 0.0) {
-    col = shadeHit(ro, rd, hit);
-  } else {
-    let earth = resolveSceneHit(ro, rd, 1.0);
-    if (earth.t < 0.0) {
-      return getSkyColor(rd);
-    }
-    col = shadeHit(ro, rd, earth);
-    dist = earth.t;
-  }
-  return addPathAtmosphere(col, rd, dist);
+struct GlassTransmissionLeg {
+  exitRo: vec3f,
+  exitDir: vec3f,
+  behind: Hit,
+  pathBehind: f32,
+  transAcc: f32,
+  behindDist: f32,
 }
 
-fn glassTransmissionColor(ro: vec3f, rd: vec3f, firstWall: Hit) -> vec4f {
+// One opaque shadeInternal site for transmission / surface / reflection legs.
+// fullShade maps to shadeHit main=player=1. Else ordinary reflection useShaded flag.
+fn glassOpaqueShade(ro: vec3f, rd: vec3f, hit: Hit, fullShade: f32, useShaded: f32) -> vec3f {
+  if (hit.t < 0.0) {
+    return getSkyColor(rd);
+  }
+  if (!(fullShade > 0.5) && !(useShaded > 0.5)) {
+    return hit.color;
+  }
+  let mainShadows = select(u.flags1.z, 1.0, fullShade > 0.5);
+  let playerShadows = select(u.flags1.z, 1.0, fullShade > 0.5);
+  return shadeInternal(ro, rd, hit, mainShadows, playerShadows);
+}
+
+fn glassShadeLeg(
+  ro: vec3f,
+  rd: vec3f,
+  hit: Hit,
+  pathDist: f32,
+  fullShade: f32,
+  useShaded: f32,
+  reflectPolicy: f32,
+  applyAtm: f32
+) -> vec3f {
+  var resolved = hit;
+  var dist = pathDist;
+  // Transmission miss re-resolve (exact prior shadeTransmissionScene policy).
+  if (reflectPolicy < 0.5 && fullShade > 0.5 && hit.t <= 0.0) {
+    resolved = resolveSceneHit(ro, rd, 1.0);
+    if (resolved.t < 0.0) {
+      return getSkyColor(rd);
+    }
+    dist = resolved.t;
+  }
+
+  var col: vec3f;
+  if (resolved.t < 0.0) {
+    col = getSkyColor(rd);
+  } else if (reflectPolicy > 0.5 && resolved.isWater > 0.5) {
+    // Reflection only: composeWaterColor. Transmission still uses opaque shadeHit on water.
+    col = composeWaterColor(ro, rd, resolved).rgb;
+  } else {
+    col = glassOpaqueShade(ro, rd, resolved, fullShade, useShaded);
+    if (reflectPolicy > 0.5 && resolved.isGravityBody < 0.5) {
+      col = attenuatePrimaryWater(ro, resolved, col);
+    }
+  }
+
+  if (applyAtm > 0.5) {
+    // Reflection skips atmosphere on gravity hits; transmission always applies.
+    if (!(reflectPolicy > 0.5 && resolved.t >= 0.0 && resolved.isGravityBody > 0.5)) {
+      col = addPathAtmosphere(col, rd, dist);
+    }
+  }
+  return col;
+}
+
+fn shadeTransmissionScene(ro: vec3f, rd: vec3f, hit: Hit, pathDist: f32) -> vec3f {
+  // Named policy entry: full shade + atmosphere, no water-compose upgrade.
+  // Live composeGlassColor uses the dynamic loop; this wrapper is for the named API.
+  return glassShadeLeg(ro, rd, hit, pathDist, 1.0, 1.0, 0.0, 1.0);
+}
+
+fn glassTransmissionPrepare(ro: vec3f, rd: vec3f, firstWall: Hit) -> GlassTransmissionLeg {
   let shellStep = 0.08;
   let eta = 1.0 / 1.12;
   let R0 = clamp(firstWall.reflectivity, 0.0, 1.0);
+  let inside = insideOrbitalTube(uCamPos() - uBodyCenter());
   var transAcc = 1.0 - glassFresnel(rd, firstWall.normal, R0);
+  var arcT = firstWall.t + shellStep;
+  var exitRo: vec3f;
+  var exitDir: vec3f;
+  if (inside) {
+    var thinDir = refract(rd, firstWall.normal, 1.0 / 1.035);
+    if (dot(thinDir, thinDir) < 1e-8) {
+      thinDir = rd;
+    } else {
+      thinDir = normalize(thinDir);
+    }
+    exitRo = ro + rd * firstWall.t + thinDir * shellStep;
+    exitDir = thinDir;
+  } else {
   var glassDir = refract(rd, firstWall.normal, eta);
   if (dot(glassDir, glassDir) < 1e-8) {
     glassDir = rd;
   } else {
     glassDir = normalize(glassDir);
   }
-  var arcT = firstWall.t + shellStep;
-
-  var exitRo = ro + rd * firstWall.t + glassDir * shellStep;
+  exitRo = ro + rd * firstWall.t + glassDir * shellStep;
   let wall2 = traceSceneEx(exitRo, glassDir, 0.0);
-  var exitDir = glassDir;
+  exitDir = glassDir;
   if (wall2.isRing > 0.5 && wall2.t > 0.05) {
     transAcc = transAcc * (1.0 - glassFresnel(glassDir, wall2.normal, R0));
     arcT = arcT + wall2.t + shellStep;
@@ -298,31 +349,44 @@ fn glassTransmissionColor(ro: vec3f, rd: vec3f, firstWall: Hit) -> vec4f {
       exitDir = normalize(exitDir);
     }
   }
+  }
 
   let behind = resolveSceneHit(exitRo, exitDir, 1.0);
   var pathBehind = select(0.0, behind.t, behind.t > 0.0);
   var behindDist: f32;
-  if (behind.t < 0.0) {
-    let tEarth = intersectGravityBodyDirect(exitRo, exitDir);
+  if (inside) {
+    behindDist = arcT + pathBehind;
+  } else if (behind.t < 0.0) {
+    let tEarth = intersectGravityBody(exitRo, exitDir);
     pathBehind = max(tEarth, 0.0);
     behindDist = select(arcT, arcT + tEarth, tEarth > 0.0);
   } else {
     behindDist = arcT + behind.t;
   }
+  var prep: GlassTransmissionLeg;
+  prep.exitRo = exitRo;
+  prep.exitDir = exitDir;
+  prep.behind = behind;
+  prep.pathBehind = pathBehind;
+  prep.transAcc = transAcc;
+  prep.behindDist = behindDist;
+  return prep;
+}
 
-  let sceneCol = shadeTransmissionScene(exitRo, exitDir, behind, pathBehind);
-  return vec4f(sceneCol * transAcc, behindDist);
+fn glassTransmissionColor(ro: vec3f, rd: vec3f, firstWall: Hit) -> vec4f {
+  let prep = glassTransmissionPrepare(ro, rd, firstWall);
+  let sceneCol = shadeTransmissionScene(prep.exitRo, prep.exitDir, prep.behind, prep.pathBehind);
+  return vec4f(sceneCol * prep.transAcc, prep.behindDist);
 }
 
 fn glassReflectionColor(ro: vec3f, rd: vec3f, hit: Hit) -> vec3f {
-  let resolved = resolveSceneHit(ro, rd, 1.0);
-  if (resolved.t < 0.0) {
+  // Named policy entry; live composeGlassColor shades via the dynamic leg loop.
+  // Atmosphere remains the caller's responsibility when used standalone.
+  if (hit.t < 0.0) {
     return getSkyColor(rd);
   }
-  if (resolved.isGravityBody > 0.5) {
-    return shadeHit(ro, rd, resolved);
-  }
-  return reflectionHitColor(ro, rd, resolved, u.flags1.z, 0.0);
+  let fullShade = select(0.0, 1.0, hit.isGravityBody > 0.5);
+  return glassShadeLeg(ro, rd, hit, 0.0, fullShade, u.flags1.z, 1.0, 0.0);
 }
 
 fn glassSpecularGlint(rd: vec3f, n: vec3f, roughness: f32) -> vec3f {
@@ -344,52 +408,94 @@ fn glassSpecularGlint(rd: vec3f, n: vec3f, roughness: f32) -> vec3f {
 
 fn composeGlassColor(ro: vec3f, rd: vec3f, hit: Hit) -> vec4f {
   let R0 = clamp(hit.reflectivity, 0.0, 1.0);
-  let fresnel = glassFresnel(rd, hit.normal, R0);
-  let trans = glassTransmissionColor(ro, rd, hit);
-  let surface = shadeHit(ro, rd, hit);
-  var reflColor = vec3f(0.0);
-  if (u.flags0.w > 0.5) {
-    let reflDir = reflect(rd, hit.normal);
-    let reflOrigin = ro + rd * hit.t + hit.normal * 0.02;
-    let h2 = traceSceneEx(reflOrigin, reflDir, 1.0);
-    let resolved = resolveSceneHit(reflOrigin, reflDir, 1.0);
-    reflColor = glassReflectionColor(reflOrigin, reflDir, h2);
-    if (resolved.t < 0.0 || resolved.isGravityBody < 0.5) {
-      var pathDist = select(0.0, resolved.t, resolved.t > 0.0);
-      if (resolved.t < 0.0) {
-        let tEarth = intersectGravityBodyDirect(reflOrigin, reflDir);
-        pathDist = max(tEarth, 0.0);
-      }
-      reflColor = addPathAtmosphere(reflColor, reflDir, pathDist);
-    }
+  let cameraInsideRing = insideOrbitalTube(uCamPos() - uBodyCenter());
+  var fresnel = glassFresnel(rd, hit.normal, R0);
+  if (cameraInsideRing) {
+    fresnel = min(fresnel, 0.20);
   }
-  let surfMix = 0.04 * (1.0 - fresnel);
-  var color = surface * surfMix + trans.rgb + reflColor * fresnel;
+  let prep = glassTransmissionPrepare(ro, rd, hit);
+  var surfMix = 0.04 * (1.0 - fresnel);
+  var transmissionWeight = 1.0;
+  var reflectionWeight = fresnel;
+  if (cameraInsideRing) {
+    surfMix = 0.012 * (1.0 - fresnel);
+    transmissionWeight = 0.78;
+    reflectionWeight = fresnel * 0.42;
+  }
+
+  var reflOrigin = ro;
+  var reflDir = rd;
+  var reflHit = hit;
+  var reflPathDist = 0.0;
+  var legCount = 2;
+  if (u.flags0.w > 0.5) {
+    reflDir = reflect(rd, hit.normal);
+    reflOrigin = ro + rd * hit.t + hit.normal * 0.02;
+    reflHit = resolveSceneHit(reflOrigin, reflDir, 1.0);
+    reflPathDist = select(0.0, reflHit.t, reflHit.t > 0.0);
+    if (reflHit.t < 0.0) {
+      let tEarth = intersectGravityBody(reflOrigin, reflDir);
+      reflPathDist = max(tEarth, 0.0);
+    }
+    legCount = 3;
+  }
+
+  // Transmission, surface, and optional reflection share one glassShadeLeg call site.
+  var color = vec3f(0.0);
+  for (var legIndex = 0; legIndex < legCount; legIndex = legIndex + 1) {
+    var legRo = ro;
+    var legRd = rd;
+    var legHit = hit;
+    var pathDist = 0.0;
+    var fullShade = 1.0;
+    var useShaded = 1.0;
+    var reflectPolicy = 0.0;
+    var applyAtm = 0.0;
+    var weight = surfMix;
+    var scale = 1.0;
+    if (legIndex == 0) {
+      legRo = prep.exitRo;
+      legRd = prep.exitDir;
+      legHit = prep.behind;
+      pathDist = prep.pathBehind;
+      applyAtm = 1.0;
+      weight = transmissionWeight;
+      scale = prep.transAcc;
+    } else if (legIndex == 2) {
+      // Gravity keeps full shadeHit policy; ordinary reflection uses flags1.z; miss is sky.
+      legRo = reflOrigin;
+      legRd = reflDir;
+      legHit = reflHit;
+      pathDist = reflPathDist;
+      fullShade = select(0.0, 1.0, reflHit.isGravityBody > 0.5);
+      useShaded = u.flags1.z;
+      reflectPolicy = 1.0;
+      applyAtm = 1.0;
+      weight = reflectionWeight;
+    }
+    color = color + glassShadeLeg(legRo, legRd, legHit, pathDist, fullShade, useShaded, reflectPolicy, applyAtm) * weight * scale;
+  }
   color = color + glassSpecularGlint(rd, hit.normal, hit.roughness);
   if (uUseLabMaterials() < 0.5) {
     color = color + orbitalTubeHoopGlow(ro + rd * hit.t, ro, hit.normal);
   }
-  return vec4f(color, trans.a);
+  return vec4f(color, prep.behindDist);
 }
 
-fn reflectionHitColor(ro: vec3f, rd: vec3f, hit: Hit, useShaded: f32, useApprox: f32) -> vec3f {
+fn opaqueReflectionHitColor(ro: vec3f, rd: vec3f, hit: Hit, useShaded: f32, useApprox: f32) -> vec3f {
   if (hit.t < 0.0) {
     return getSkyColor(rd);
   }
-  if (hit.isGravityBody > 0.5) {
-    if (useShaded > 0.5) {
-      return shadeHitApprox(ro, rd, hit);
-    }
-    return hit.color;
-  }
-  if (useShaded > 0.5) {
-    if (useApprox > 0.5) {
-      return shadeHitApprox(ro, rd, hit);
-    }
-    let allowPlayerShadows = select(0.0, 1.0, u.playerLightPosIntensity.w < 0.001);
-    return shadeInternal(ro, rd, hit, u.flags1.z, allowPlayerShadows);
-  }
-  return hit.color;
+  if (!(useShaded > 0.5)) { return hit.color; }
+  // Keep all three lighting policies with one expensive shader call site.
+  let mainShadows = select(u.flags1.z, 0.0, hit.isGravityBody > 0.5 || useApprox > 0.5);
+  return shadeInternal(ro, rd, hit, mainShadows, u.flags1.z);
+}
+
+fn reflectionHitColor(ro: vec3f, rd: vec3f, hit: Hit, useShaded: f32, useApprox: f32) -> vec3f {
+  if (hit.isWater > 0.5) { return composeWaterColor(ro, rd, hit).rgb; }
+  let color = opaqueReflectionHitColor(ro, rd, hit, useShaded, useApprox);
+  return attenuatePrimaryWater(ro, hit, color);
 }
 
 fn blurDisk3(index: i32) -> vec2f {
@@ -412,49 +518,59 @@ fn blurredReflection(origin: vec3f, reflDir: vec3f, baseHit: Hit, uv: vec2f) -> 
   }
   var blurAmount = baseHit.roughness * 0.52;
   let maxReflDist = max(u.params0.x, 0.001);
-  let hc = traceScene(origin, reflDir);
-  let centerHitDist = hc.t;
-  let centerIsEmissive = hc.emission > 0.001;
-  let cc = reflectionHitColor(origin, reflDir, hc, u.flags1.z, 0.0);
-  var acc = cc * 1.4;
-  var wsum = 1.4;
-  if (hc.t > 0.0) {
-    let distScale = clamp(hc.t * 0.18, 0.35, 1.0);
-    blurAmount = blurAmount * distScale;
-    let farK = clamp(hc.t / maxReflDist, 0.0, 1.0);
-    blurAmount = blurAmount * (1.0 + 1.2 * farK);
-    if (hc.t > maxReflDist * 0.75) { samples = max(2, samples - 1); }
-    if (hc.t > maxReflDist * 1.10) { samples = 1; }
-  }
-
-  for (var i = 0; i < 5; i = i + 1) {
-    if (i >= samples || blurAmount < 0.001) { break; }
-    var offsetDir: vec3f;
-    if (u.flags1.y < 1.5) {
-      let fi = f32(i);
-      let p = uv * uResolution() + vec2f(fi * 13.1, fi * 7.7);
-      let r1 = hash(p);
-      let r2 = hash(p + vec2f(31.7, 19.3));
-      let angle = r1 * 6.2831853;
-      let radius = sqrt(r2) * blurAmount;
-      offsetDir = normalize(reflDir + (cos(angle) * t + sin(angle) * b) * radius);
+  var centerHitDist = 0.0;
+  var centerIsEmissive = false;
+  var acc = vec3f(0.0);
+  var wsum = 0.0;
+  // Center + up to 5 rough offsets share one trace/shade call site.
+  var rayCount = 1;
+  for (var i = 0; i < rayCount; i = i + 1) {
+    var sampleDir = reflDir;
+    var useApprox = 0.0;
+    var w = 1.4;
+    if (i > 0) {
+      let oi = i - 1;
+      if (u.flags1.y < 1.5) {
+        let fi = f32(oi);
+        let p = uv * uResolution() + vec2f(fi * 13.1, fi * 7.7);
+        let r1 = hash(p);
+        let r2 = hash(p + vec2f(31.7, 19.3));
+        let angle = r1 * 6.2831853;
+        let radius = sqrt(r2) * blurAmount;
+        sampleDir = normalize(reflDir + (cos(angle) * t + sin(angle) * b) * radius);
+      } else {
+        let d = blurDisk3(oi);
+        sampleDir = normalize(reflDir + (d.x * t + d.y * b) * blurAmount);
+      }
+      useApprox = 1.0;
+      w = 0.85;
+      if (u.flags1.y > 1.5) { w = 0.8; }
+    }
+    let h = traceScene(origin, sampleDir);
+    var col = reflectionHitColor(origin, sampleDir, h, u.flags1.z, useApprox);
+    if (i == 0) {
+      centerHitDist = h.t;
+      centerIsEmissive = h.emission > 0.001;
+      if (h.t > 0.0) {
+        let distScale = clamp(h.t * 0.18, 0.35, 1.0);
+        blurAmount = blurAmount * distScale;
+        let farK = clamp(h.t / maxReflDist, 0.0, 1.0);
+        blurAmount = blurAmount * (1.0 + 1.2 * farK);
+        if (h.t > maxReflDist * 0.75) { samples = max(2, samples - 1); }
+        if (h.t > maxReflDist * 1.10) { samples = 1; }
+      }
+      if (blurAmount >= 0.001) { rayCount = 1 + samples; }
     } else {
-      let d = blurDisk3(i);
-      offsetDir = normalize(reflDir + (d.x * t + d.y * b) * blurAmount);
-    }
-    let h = traceScene(origin, offsetDir);
-    var col = reflectionHitColor(origin, offsetDir, h, u.flags1.z, 1.0);
-    if (h.t > 0.0) {
-      let reflFade = 1.0 - smoothstep(maxReflDist * 0.70, maxReflDist * 1.15, h.t);
-      col = col * reflFade;
-    }
-    var w = 0.85;
-    if (u.flags1.y > 1.5) { w = 0.8; }
-    let sampleIsEmissive = h.emission > 0.001;
-    if (centerHitDist > 0.0 && h.t > 0.0 && !centerIsEmissive && !sampleIsEmissive) {
-      let dd = abs(h.t - centerHitDist);
-      let bilateral = 1.0 - smoothstep(centerHitDist * 0.18, centerHitDist * 1.20, dd);
-      w = w * max(0.22, bilateral);
+      if (h.t > 0.0) {
+        let reflFade = 1.0 - smoothstep(maxReflDist * 0.70, maxReflDist * 1.15, h.t);
+        col = col * reflFade;
+      }
+      let sampleIsEmissive = h.emission > 0.001;
+      if (centerHitDist > 0.0 && h.t > 0.0 && !centerIsEmissive && !sampleIsEmissive) {
+        let dd = abs(h.t - centerHitDist);
+        let bilateral = 1.0 - smoothstep(centerHitDist * 0.18, centerHitDist * 1.20, dd);
+        w = w * max(0.22, bilateral);
+      }
     }
     acc = acc + col * w;
     wsum = wsum + w;

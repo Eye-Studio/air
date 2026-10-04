@@ -1,9 +1,78 @@
 (function () {
   const START_LAT_DEG = 23.0;
   const START_LON_DEG = 0.0;
+  const BODY_FIT_EPS = 1e-3;
+  const ANCHOR_LATLON_EPS_DEG = 1e-7;
 
-  function createSurfaceTools({ bodyCenter, bodyRadius, normalize3, spawnLatDeg, spawnLonDeg }) {
+  function near3(a, b, eps) {
+    return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= eps;
+  }
+
+  function validateTerrainPatchFit(terrainPatch, bodyCenter, bodyRadius, spawnLatDeg, spawnLonDeg) {
+    if (!terrainPatch) return null;
+    if (typeof terrainPatch.queryLocal !== 'function' || typeof terrainPatch.localToWorld !== 'function') {
+      throw new Error('EngineScene: terrainPatch missing queryLocal/localToWorld');
+    }
+    if (!terrainPatch.body || !terrainPatch.frame || !terrainPatch.anchor) {
+      throw new Error('EngineScene: terrainPatch missing body/frame/anchor');
+    }
+    const br = terrainPatch.body.radius;
+    if (!(Math.abs(br - bodyRadius) <= BODY_FIT_EPS)) {
+      throw new RangeError('EngineScene: terrainPatch.body.radius does not fit scene body');
+    }
+    if (!near3(terrainPatch.body.center, bodyCenter, BODY_FIT_EPS)) {
+      throw new RangeError('EngineScene: terrainPatch.body.center does not fit scene body');
+    }
+    const lat = spawnLatDeg ?? START_LAT_DEG;
+    const lon = spawnLonDeg ?? START_LON_DEG;
+    const lonDelta = ((terrainPatch.anchor.lon - lon + 540) % 360 + 360) % 360 - 180;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)
+      || Math.abs(terrainPatch.anchor.lat - lat) > ANCHOR_LATLON_EPS_DEG
+      || Math.abs(lonDelta) > ANCHOR_LATLON_EPS_DEG) {
+      throw new RangeError('EngineScene: terrainPatch.anchor does not fit spawn lat/lon');
+    }
+    if (!(Number.isFinite(terrainPatch.anchor.height))) {
+      throw new RangeError('EngineScene: terrainPatch.anchor.height must be finite');
+    }
+    return terrainPatch;
+  }
+
+  function createSurfaceTools({
+    bodyCenter,
+    bodyRadius,
+    normalize3,
+    spawnLatDeg,
+    spawnLonDeg,
+    terrainPatch = null,
+  }) {
+    const patch = validateTerrainPatchFit(
+      terrainPatch,
+      bodyCenter,
+      bodyRadius,
+      spawnLatDeg,
+      spawnLonDeg
+    );
+
     function makeSurfaceFrame(latDeg, lonDeg) {
+      if (patch) {
+        const origin = {
+          x: patch.frame.origin.x,
+          y: patch.frame.origin.y,
+          z: patch.frame.origin.z,
+        };
+        const q0 = patch.queryLocal(0, 0);
+        if (!q0 || !Number.isFinite(q0.height)) {
+          throw new Error('EngineScene: terrainPatch missing sample at anchor (0,0)');
+        }
+        // Frame origin is already height-anchored; keep DEM up/east/north.
+        return {
+          origin,
+          up: { x: patch.frame.up.x, y: patch.frame.up.y, z: patch.frame.up.z },
+          east: { x: patch.frame.east.x, y: patch.frame.east.y, z: patch.frame.east.z },
+          north: { x: patch.frame.north.x, y: patch.frame.north.y, z: patch.frame.north.z },
+          terrainHeight: q0.height,
+        };
+      }
       const lat = latDeg * Math.PI / 180;
       const lon = lonDeg * Math.PI / 180;
       const cosLat = Math.cos(lat);
@@ -24,7 +93,25 @@
     const lat = spawnLatDeg ?? START_LAT_DEG;
     const lon = spawnLonDeg ?? START_LON_DEG;
     const startFrame = makeSurfaceFrame(lat, lon);
+
     function localSurfacePoint(eastMeters, heightMeters, northMeters) {
+      if (patch) {
+        // Patch local axes: x=east, z=south ⇒ z = -north.
+        const localX = eastMeters;
+        const localZ = -northMeters;
+        const sample = patch.queryLocal(localX, localZ);
+        if (!sample || !Number.isFinite(sample.height)) {
+          throw new Error(
+            `EngineScene: terrain sample missing/outside at east=${eastMeters} north=${northMeters}`
+          );
+        }
+        const surface = patch.localToWorld({ x: localX, y: sample.height, z: localZ });
+        return {
+          x: surface.x + startFrame.up.x * heightMeters,
+          y: surface.y + startFrame.up.y * heightMeters,
+          z: surface.z + startFrame.up.z * heightMeters,
+        };
+      }
       const tangent = {
         x: startFrame.origin.x + startFrame.east.x * eastMeters + startFrame.north.x * northMeters,
         y: startFrame.origin.y + startFrame.east.y * eastMeters + startFrame.north.y * northMeters,
@@ -33,7 +120,13 @@
       return window.EngineWorld.placeAboveSurface(tangent, heightMeters, bodyCenter, bodyRadius);
     }
 
-    return { startFrame, localSurfacePoint, bodyCenter, bodyRadius };
+    return {
+      startFrame,
+      localSurfacePoint,
+      bodyCenter,
+      bodyRadius,
+      terrainPatch: patch,
+    };
   }
 
   function createLocalBox(tools, name, eastMeters, heightMeters, northMeters, halfEast, halfUp, halfNorth, color) {
@@ -49,7 +142,9 @@
       center,
       axisX: eastFinal,
       axisY: up,
-      axisZ: north,
+      // A box is symmetric under axis sign changes, but a quaternion cannot
+      // represent the mirrored east/up/north basis. Use east/up/south for Jolt.
+      axisZ: { x: -north.x, y: -north.y, z: -north.z },
       half: { x: halfEast, y: halfUp, z: halfNorth },
       color: color || { r: 0.62, g: 0.56, b: 0.48 },
       reflectivity: 0.0,
@@ -129,6 +224,7 @@
     spawnLonDeg,
     playerCollisionRadius = 0.36,
     playerGroundOffset = 0.89,
+    terrainPatch = null,
   }) {
     const tools = createSurfaceTools({
       bodyCenter,
@@ -136,6 +232,7 @@
       normalize3,
       spawnLatDeg,
       spawnLonDeg,
+      terrainPatch,
     });
     const spheres = [];
     const sceneObjects = [];
@@ -183,7 +280,15 @@
     playerSphere.reflectivity = 0.1;
     playerSphere.roughness = 0;
 
-    return { spheres, sceneObjects, playerSphere, orbitalRing, sceneMode, ...tools };
+    return {
+      spheres,
+      sceneObjects,
+      playerSphere,
+      orbitalRing,
+      sceneMode,
+      terrainPatch: tools.terrainPatch,
+      ...tools,
+    };
   }
 
   window.EngineScene = {

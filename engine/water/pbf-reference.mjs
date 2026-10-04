@@ -1,7 +1,7 @@
 /**
  * Bounded CPU Position Based Fluids density projection reference.
  *
- * Implements Macklin/Mueller PBF (SIGGRAPH preprint) eqs. 1, 2, 11, 12 only:
+ * Implements Macklin/Mueller PBF eqs.1,2,11,12 and opt-in artificial pressure:
  *   ρᵢ = Σⱼ mⱼ W_poly6(pᵢ−pⱼ, h)                         (eq 2)
  *   Cᵢ = max(ρᵢ/ρ₀ − 1, 0)   // compression-only variant of eq 1
  *   λᵢ = −Cᵢ / (Σₖ |∇_{pₖ} Cᵢ|² + ε)                     (eq 11)
@@ -13,7 +13,6 @@
  * iteration). No particle spawn/despawn. Does not mutate inputs.
  *
  * NOT implemented (documented intentionally):
- *   - tensile instability / artificial pressure (paper eq 13–14)
  *   - cohesion / surface tension
  *   - XSPH / viscosity
  *   - vessel / solid boundary collision (coordinator owns vessel-collision.mjs)
@@ -23,6 +22,8 @@
  * Regularization ε (epsilon): added to Σ|∇C|² in eq 11. With dimensionless C
  * and ∇_p C = (m/ρ₀)∇W_spiky, |∇C| has units 1/m, so ε has units 1/m².
  */
+
+import { normalizePressureStrength, pbfArtificialPressure } from './pbf-pressure.mjs';
 
 export const PBF_KERNEL = Object.freeze({
   // Poly6 density kernel constant factor: 315 / (64 π h⁹) applied to (h²−r²)³
@@ -144,6 +145,7 @@ export function projectDensity({
   restDensity,
   smoothingRadius,
   epsilon,
+  pressureStrength = 0,
   iterations = 4,
   densityTolerance = 1e-3,
   maxParticles = PBF_BUDGET_DEFAULTS.maxParticles,
@@ -161,6 +163,7 @@ export function projectDensity({
   assertPositive(restDensity, 'restDensity');
   assertPositive(smoothingRadius, 'smoothingRadius');
   assertNonNegative(epsilon, 'epsilon');
+  pressureStrength = normalizePressureStrength(pressureStrength, smoothingRadius);
   assertPositive(densityTolerance, 'densityTolerance');
   assertPositive(coincidentEpsilonM, 'coincidentEpsilonM');
   assertIntegerInRange(maxParticles, 'maxParticles', 0, 1_000_000);
@@ -324,7 +327,7 @@ export function projectDensity({
     if (budgetExhausted) break;
     // This error belongs to the current positions; do not move an already
     // acceptable population and then stop using the old error estimate.
-    if (maxConstraint <= densityTolerance) {
+    if (maxConstraint <= densityTolerance && pressureStrength === 0) {
       converged = true;
       break;
     }
@@ -363,7 +366,9 @@ export function projectDensity({
               const r2 = dx * dx + dy * dy + dz * dz;
               if (r2 > h2 || r2 === 0) continue;
               const g = spikyGradient(dx, dy, dz, h);
-              const coeff = massOverRest * (li + lambdas[j]);
+              const pressure = pbfArtificialPressure(r2, h2, pressureStrength);
+              const coeff = pressureStrength === 0 ? massOverRest * (li + lambdas[j])
+                : massOverRest * (li + lambdas[j] + pressure);
               dxSum += coeff * g.x;
               dySum += coeff * g.y;
               dzSum += coeff * g.z;

@@ -24,6 +24,41 @@
     algorithm: 'terrarium-decode-v1+(R*256+G+B/256)-32768',
   });
 
+  const EGM2008_VERTICAL_DATUM = Object.freeze({
+    input: 'egm2008-orthometric',
+    inputNote:
+      'EGM2008 / EPSG:3855 orthometric elevations (metre), not GPS ellipsoid height',
+    application: 'authored-sphere-radial-offset',
+    applicationNote:
+      'Heights are applied as radial offsets on the existing spherical body model; geodeticModel stays sphere',
+    algorithm: 'egm2008-orthometric-metres',
+  });
+
+  const SUPPORTED_DATUM_INPUTS = Object.freeze([
+    'terrarium-orthometric-mixed',
+    'egm2008-orthometric',
+  ]);
+
+  function snapshotVerticalDatum(raw) {
+    if (raw == null) return VERTICAL_DATUM;
+    if (typeof raw !== 'object' || Array.isArray(raw)) {
+      throw new RangeError('EngineTerrainHeightGrid: verticalDatum object required');
+    }
+    const input = raw.input;
+    const application = raw.application;
+    if (input !== 'terrarium-orthometric-mixed' && input !== 'egm2008-orthometric') {
+      throw new RangeError('EngineTerrainHeightGrid: unexpected vertical datum input');
+    }
+    if (application !== 'authored-sphere-radial-offset') {
+      throw new RangeError('EngineTerrainHeightGrid: unexpected vertical datum application');
+    }
+    const snap = { input, application };
+    if (raw.inputNote != null) snap.inputNote = String(raw.inputNote);
+    if (raw.applicationNote != null) snap.applicationNote = String(raw.applicationNote);
+    if (raw.algorithm != null) snap.algorithm = String(raw.algorithm);
+    return Object.freeze(snap);
+  }
+
   function finiteNumber(value, label) {
     const n = value;
     if (!Number.isFinite(n)) throw new RangeError(`EngineTerrainHeightGrid: ${label} must be finite`);
@@ -46,15 +81,24 @@
     return world ? world.normalizeLongitude(lon) : ((((+lon) % 360) + 540) % 360) - 180;
   }
 
-  function validateMercatorLat(lat) {
+  function validateGeographicLat(lat) {
     const L = finiteNumber(lat, 'latitude');
     if (Math.abs(L) > 90) throw new RangeError('EngineTerrainHeightGrid: latitude must be within [-90, 90]');
+    return L;
+  }
+
+  function validateMercatorLat(lat) {
+    const L = validateGeographicLat(lat);
     if (Math.abs(L) > MERCATOR_MAX_LAT) {
       throw new RangeError(
         `EngineTerrainHeightGrid: latitude ${L} exceeds Web Mercator limit ±${MERCATOR_MAX_LAT} (no polar extrapolation)`
       );
     }
     return L;
+  }
+
+  function validatePatchLat(lat, allowPoles) {
+    return allowPoles ? validateGeographicLat(lat) : validateMercatorLat(lat);
   }
 
   /** Terrarium: elevation_m = (R*256 + G + B/256) - 32768. Numeric bytes only; no gamma. */
@@ -346,9 +390,11 @@
    * world-origin quantization in the height convergence loop.
    */
   function* geographicPatchSteps(opts) {
+    const verticalDatum = snapshotVerticalDatum(opts && opts.verticalDatum);
+    const allowPoles = verticalDatum.input === 'egm2008-orthometric';
     const world = requireWorld(opts && opts.world);
     const body = defaultSphereBody(opts.body);
-    const lat0 = validateMercatorLat(opts.lat);
+    const lat0 = validatePatchLat(opts.lat, allowPoles);
     const lon0 = normalizeLongitude(opts.lon, world);
     const halfExtent = finiteNumber(opts.halfExtent, 'halfExtent');
     const spacing = finiteNumber(opts.spacing, 'spacing');
@@ -401,7 +447,7 @@
               + north * referenceFrame.north[axis] + y * referenceFrame.up[axis];
           }
           geoApprox = world.worldToGeodetic(point, samplingBody);
-          validateMercatorLat(geoApprox.lat);
+          validatePatchLat(geoApprox.lat, allowPoles);
           demH = yield { lat: geoApprox.lat, lon: geoApprox.lon };
           const r = body.radius + demH;
           if (!(r > 0) || r * r <= horizontal2) throw new RangeError('terrain radial surface does not intersect local vertical');
@@ -551,7 +597,7 @@
         spacing,
         cells,
         anchorHeight,
-        verticalDatum: VERTICAL_DATUM,
+        verticalDatum,
         body,
         ...(lattice ? { lattice } : {}),
       },
@@ -566,7 +612,7 @@
       mesh,
       sampleHeight: sampleHeightLocal,
       sampleMeshHeight,
-      verticalDatum: VERTICAL_DATUM,
+      verticalDatum,
     };
   }
 
@@ -696,6 +742,8 @@
     MAX_VERTICES,
     MAX_LOCAL_METERS,
     VERTICAL_DATUM,
+    EGM2008_VERTICAL_DATUM,
+    SUPPORTED_DATUM_INPUTS,
     decodeTerrariumPixel,
     decodeTerrariumHeights,
     mercatorX,

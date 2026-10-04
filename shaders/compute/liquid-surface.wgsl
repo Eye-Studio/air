@@ -117,7 +117,8 @@ fn surface_grid_max() -> vec3f {
     f32(surface_ny() - 1u),
     f32(surface_nz() - 1u)
   );
-  return surface_grid_min() + surface_step() * n;
+  let span = clamp(surface_step() * n, vec3f(-SURFACE_F32_MAX), vec3f(SURFACE_F32_MAX));
+  return surface_grid_min() + span;
 }
 
 fn surface_field_need() -> u32 {
@@ -295,11 +296,11 @@ fn surface_adjacent_nodes_ok(gmin: vec3f, step: vec3f, dims: vec3u) -> bool {
     var previous = gmin[axis];
     let n = dims[axis];
     for (var index = 1u; index < n; index++) {
-      let coordinate = gmin[axis] + step[axis] * f32(index);
+      let coordinate = surface_endpoint(gmin[axis], step[axis], index + 1u);
       if (coordinate <= previous) { return false; }
       previous = coordinate;
     }
-    let gmaxAxis = gmin[axis] + step[axis] * f32(n - 1u);
+    let gmaxAxis = surface_endpoint(gmin[axis], step[axis], n);
     if (abs(floor(gmin[axis] / h)) > SURFACE_MAX_CELL_ABS
       || abs(floor(gmaxAxis / h)) > SURFACE_MAX_CELL_ABS) {
       return false;
@@ -570,7 +571,8 @@ fn surface_record_visit() -> bool {
 }
 
 fn surface_endpoint(origin: f32, step: f32, n: u32) -> f32 {
-  let span = step * f32(n - 1u);
+  // Bounds must use the same split-f32 lattice as reconstructed nodes.
+  let span = clamp(step * f32(n - 1u), -SURFACE_F32_MAX, SURFACE_F32_MAX);
   return origin + span;
 }
 
@@ -620,7 +622,7 @@ fn surface_grow_axis_valid(origin: f32, size: u32, step: f32, lower: f32, upper:
   }
   var previous = origin;
   for (var index = 1u; index < size; index++) {
-    let coordinate = origin + step * f32(index);
+    let coordinate = surface_endpoint(origin, step, index + 1u);
     if (!(coordinate > previous)) { return false; }
     previous = coordinate;
   }
@@ -718,10 +720,11 @@ fn surfaceFitDomain(@builtin(global_invocation_id) gid: vec3u) {
   var fitted = floor(lo / step) * step;
   for (var k = 0u; k < 3u; k++) {
     if (fitted[k] > lo[k]) { fitted[k] -= step[k]; }
-    let extent = step[k] * f32(surfaceParams.dimensions[k] - 1u);
+    let extent = clamp(step[k] * f32(surfaceParams.dimensions[k] - 1u), -SURFACE_F32_MAX, SURFACE_F32_MAX);
     if (fitted[k] + extent < hi[k]) { fitted[k] = lo[k]; }
   }
-  let gmax = fitted + step * vec3f(surfaceParams.dimensions.xyz - vec3u(1));
+  let span = clamp(step * vec3f(surfaceParams.dimensions.xyz - vec3u(1)), vec3f(-SURFACE_F32_MAX), vec3f(SURFACE_F32_MAX));
+  let gmax = fitted + span;
   if (any(gmax < hi)) { surface_flag_invalid(); return; }
   // Reserved scratch header: no public field or resolution change until publish.
   surfaceCandidate[0] = vec4f(fitted, 0.0);
@@ -899,11 +902,14 @@ fn surfacePublish(@builtin(global_invocation_id) gid: vec3u, @builtin(num_workgr
   // Pose/meta rechecked here without OR'ing status — publish never introduces new failure.
   // Publish dispatches against allocated capacity; active nodes may be smaller in grow mode.
   let lengthOk = surface_publish_length_ok();
-  let failed = arrayLength(&surfaceStatus) < 4u
-    || !surface_capacities_ok()
-    || !surface_pose_meta_ok()
-    || surface_global_invalid()
-    || !lengthOk;
+  // Keep each rejection explicit: the browser witness returned a combined
+  // short-circuit rejection even when all five individual guards were false.
+  var failed = false;
+  if (arrayLength(&surfaceStatus) < 4u) { failed = true; }
+  if (!surface_capacities_ok()) { failed = true; }
+  if (!surface_pose_meta_ok()) { failed = true; }
+  if (surface_global_invalid()) { failed = true; }
+  if (!lengthOk) { failed = true; }
 
   if (failed) {
     // Invalid controls cannot determine the extent of rollback.

@@ -1,6 +1,14 @@
 (function () {
   const {
     buildRayPassWGSL,
+    buildGlassTransportWGSL,
+    buildSpecularTransportWGSL,
+    buildDirectTransportWGSL,
+    buildGlossyTransportWGSL,
+    GLASS_TRANSPORT_STAGES,
+    SPECULAR_TRANSPORT_STAGES,
+    DIRECT_TRANSPORT_STAGES,
+    GLOSSY_TRANSPORT_STAGES,
     PASSES,
     PRO_RENDER_CORE_ORDER,
     PRO_RENDER_REFLECTION_ORDER,
@@ -8,7 +16,9 @@
   } = window.EngineRayPassManifest;
 
   const GBUF_FORMAT = 'rgba16float';
-  const COMPUTE = GPUShaderStage.COMPUTE;
+  const HIT_FORMAT = 'rgba32float';
+  // Layout metadata is loaded before the WebGPU availability check.
+  const COMPUTE = globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const ST = (access, format) => ({ access, format, viewDimension: '2d' });
 
   const PASS_LAYOUT_KEY = {
@@ -26,20 +36,20 @@
 
   const PRO_BUFFER_LAYOUT_ENTRIES = {
     primary: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('write-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     shade: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 4, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     effects: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -47,7 +57,7 @@
       { binding: 5, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     glass: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -55,7 +65,7 @@
       { binding: 8, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     specular: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -64,7 +74,7 @@
       { binding: 9, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     glossy: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -72,7 +82,7 @@
       { binding: 9, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
     ],
     indirect: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -80,7 +90,7 @@
       { binding: 9, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     atmosphere: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
@@ -88,12 +98,12 @@
       { binding: 9, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
     ],
     finish: [
-      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 5, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 6, visibility: COMPUTE, storageTexture: ST('write-only', 'rgba8unorm') },
+      { binding: 6, visibility: COMPUTE, storageTexture: ST('write-only', 'rgba16float') },
       { binding: 7, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
   };
@@ -155,6 +165,8 @@
       { binding: 13, visibility: stage, texture: { sampleType: 'float' } },
       { binding: 14, visibility: stage, texture: { sampleType: 'float' } },
       { binding: 15, visibility: stage, texture: { sampleType: 'float' } },
+      { binding: 16, visibility: stage, buffer: { type: 'read-only-storage' } },
+      { binding: 17, visibility: stage, buffer: { type: 'read-only-storage' } },
     ];
   }
 
@@ -177,6 +189,19 @@
 
     const pipelines = {};
     const compilePromises = {};
+    const transportGraphs = {};
+    const transports = {
+      direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
+      glass: { stages: GLASS_TRANSPORT_STAGES, build: buildGlassTransportWGSL, entry: 'glassMain' },
+      specular: { stages: SPECULAR_TRANSPORT_STAGES, build: buildSpecularTransportWGSL, entry: 'specularMain' },
+      glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
+    };
+    const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
+    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres });
+    const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
+      { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
+      { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
+    ] })]));
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -187,13 +212,17 @@
     };
 
     function layoutForPass(passId) {
-      return proBufferLayouts[PASS_LAYOUT_KEY[passId]];
+      const owner = stageOwner(passId)?.[0];
+      return proBufferLayouts[PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner] || owner];
     }
 
     function ensurePipelineLayout(passId) {
       if (!pipelineLayouts[passId]) {
+        const owner = stageOwner(passId);
+        const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
-          bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId)],
+          bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
+            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : [])],
         });
       }
       return pipelineLayouts[passId];
@@ -208,6 +237,15 @@
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
       if (compilePromises[passId]) return compilePromises[passId];
+      if (transports[passId]) {
+        compilePromises[passId] = (async () => {
+          transportGraph(passId);
+          for (const stage of transports[passId].stages) await compilePass(stage.id, options);
+          pipelines[passId] = pipelines[transports[passId].stages.at(-1).id];
+          return pipelines[passId];
+        })();
+        return compilePromises[passId];
+      }
 
       const report = (label, work) => {
         if (quiet) {
@@ -218,13 +256,17 @@
       };
 
       compilePromises[passId] = (async () => {
-        const code = buildRayPassWGSL(ray, passId, { maxSpheres });
+        const started = performance.now();
+        console.info(`[WebGPU] compiling ${passId}`);
+        const owner = stageOwner(passId);
+        const stage = owner?.[1].stages.find(stage => stage.id === passId);
+        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres });
         const module = await report(passLabel(passId, 'shader'), async () => {
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
-        const entryPoint = PASSES[passId].entryPoints.compute;
+        const entryPoint = stage ? owner[1].entry : PASSES[passId].entryPoints.compute;
         const descriptor = {
           label: `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
@@ -234,6 +276,7 @@
           ? device.createComputePipelineAsync(descriptor)
           : Promise.resolve(device.createComputePipeline(descriptor))));
         pipelines[passId] = pipeline;
+        console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
       })();
 
@@ -244,8 +287,10 @@
       PRO_RENDER_CORE_ORDER.map((passId) => compilePass(passId, { quiet: true })),
     ));
 
-    function compileReflectionPasses() {
-      return Promise.all(PRO_RENDER_REFLECTION_ORDER.map((passId) => compilePass(passId, { quiet: true })));
+    async function compileReflectionPasses() {
+      const result = [];
+      for (const passId of PRO_RENDER_REFLECTION_ORDER) result.push(await compilePass(passId, { quiet: true }));
+      return result;
     }
 
     function createSceneBindGroup(buffer) {
@@ -268,6 +313,8 @@
           { binding: 13, resource: sceneTextures.labFloorView },
           { binding: 14, resource: sceneTextures.labWallView },
           { binding: 15, resource: sceneTextures.labCeilingView },
+          { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
+          { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
         ],
       });
     }
@@ -319,6 +366,29 @@
       },
       createSceneBindGroup,
       createProBufferBindGroups,
+      createDirectTransportResources(targetWidth, targetHeight) {
+        if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
+        return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
+          stages: DIRECT_TRANSPORT_STAGES, label: 'direct',
+          recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
+      },
+      createGlassTransportResources(targetWidth, targetHeight) {
+        if (!transportGraphs.glass || !pipelines.glass) throw new Error('Glass transport pipelines not ready');
+        return window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
+          recordStride: transportGraphs.glass.manifest.bytesPerPixel, targetWidth, targetHeight });
+      },
+      createSpecularTransportResources(targetWidth, targetHeight) {
+        if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');
+        return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
+          stages: SPECULAR_TRANSPORT_STAGES, label: 'specular',
+          recordStride: transportGraphs.specular.manifest.bytesPerPixel, targetWidth, targetHeight });
+      },
+      createGlossyTransportResources(targetWidth, targetHeight) {
+        if (!transportGraphs.glossy || !pipelines.glossy) throw new Error('Glossy transport pipelines not ready');
+        return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
+          stages: GLOSSY_TRANSPORT_STAGES, label: 'glossy',
+          recordStride: transportGraphs.glossy.manifest.bytesPerPixel, targetWidth, targetHeight });
+      },
     };
   }
 

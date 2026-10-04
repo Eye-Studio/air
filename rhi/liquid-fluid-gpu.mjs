@@ -5,6 +5,7 @@
  */
 
 import { validateLiquidFloorPacket } from '../engine/water/floor-packet.mjs';
+import { normalizePressureStrength } from '../engine/water/pbf-pressure.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -291,13 +292,13 @@ function buildStaticParameters(parameters) {
   return staticParams;
 }
 
-function writeDensityParamsBytes(view, count, bucketCount, maxVisits, h, mass, restDensity, epsilon) {
+function writeDensityParamsBytes(view, count, bucketCount, maxVisits, h, mass, restDensity, epsilon, pressureStrength) {
   const u32 = new Uint32Array(view.buffer, view.byteOffset, 8);
   const f32 = new Float32Array(view.buffer, view.byteOffset, 8);
   u32[0] = count >>> 0;
   u32[1] = bucketCount >>> 0;
   u32[2] = maxVisits >>> 0;
-  u32[3] = 0;
+  f32[3] = pressureStrength;
   f32[4] = h;
   f32[5] = mass;
   f32[6] = restDensity;
@@ -483,6 +484,7 @@ class LiquidFluidGpu {
     assertFinitePositive(mass, 'mass');
     assertFinitePositive(restDensity, 'restDensity');
     assertFinitePositive(epsilon, 'epsilon', true);
+    const pressureStrength = normalizePressureStrength(density.pressureStrength ?? 0, h);
     assertPositiveInt(maxVisits, 'maxVisits', 0xffffffff);
     assertPositiveInt(iterations, 'iterations', 4);
     assertPositiveInt(maxWork, 'maxWork', MAX_CAPACITY);
@@ -494,6 +496,7 @@ class LiquidFluidGpu {
       maxVisits,
       iterations,
       maxWork,
+      pressureStrength,
     };
   }
 
@@ -573,6 +576,7 @@ class LiquidFluidGpu {
       iterations,
       maxWork,
     } = densityParams;
+    const pressureStrength = densityParams.pressureStrength;
     const count = this._count;
     const bucketCount = this._bucketCount;
     const usage = this._usage;
@@ -614,6 +618,7 @@ class LiquidFluidGpu {
           mass,
           restDensity,
           epsilon,
+          pressureStrength,
         ),
       ));
 

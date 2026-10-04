@@ -15,68 +15,77 @@ fn fsMain(@builtin(position) coord: vec4f) -> FragmentOutput {
   var col = vec3f(0.0);
   var focusRadiusPx = 0.0;
   var focusDepth = 1.0e6;
+  var cachedHit = makeHit();
+  var haveCachedHit = false;
   for (var i = 0; i < 4; i = i + 1) {
     if (i >= aaSamples) { break; }
     let uv = baseUv + offsets[i] / uResolution().y;
-    if (u.flags1.w > 2.5 && uAperture() > 0.0001) {
+    let dofEnabled = u.flags1.w > 0.5 && uAperture() > 0.0001;
+    let stochasticDof = u.flags1.w > 1.5;
+    var lensDisk = vec2f(0.0);
+    var lensSamples = 1;
+    if (dofEnabled && stochasticDof) {
       let noiseSeed = dofNoiseSeed(uv, vec2f(11.7, 29.3));
       let baseRand = hash(noiseSeed);
       let r2 = hash(noiseSeed + vec2f(43.1, 7.9));
       let lensR = sqrt(baseRand);
       let theta = r2 * 6.2831853;
+      lensDisk = lensR * vec2f(cos(theta), sin(theta));
+    } else if (dofEnabled) {
+      lensSamples = 3;
+    }
+    if (u.flags1.w > 2.5 && dofEnabled) {
       let forward = uCamForward();
       let right = uCamRight();
       let up = uCamUp();
       let fovScale = tan(radians(uFov()) * 0.5);
       let rd = normalize(forward + uv.x * fovScale * right + uv.y * fovScale * up);
       let h = traceScene(uCamPos(), rd);
+      if (!haveCachedHit) {
+        cachedHit = h;
+        haveCachedHit = true;
+      }
       let depth = select(1.0e6, h.t, h.t > 0.0);
       let focusDelta = abs(depth - uFocusDist()) / max(uFocusDist(), 1.0);
       focusRadiusPx = focusRadiusPx + clamp(focusDelta * uAperture() * 3200.0, 0.0, 32.0);
       focusDepth = min(focusDepth, depth);
-      col = col + renderRay(uv, lensR * vec2f(cos(theta), sin(theta)), 1.0);
-    } else if (u.flags1.w > 1.5 && uAperture() > 0.0001) {
-      let noiseSeed = dofNoiseSeed(uv, vec2f(11.7, 29.3));
-      let baseRand = hash(noiseSeed);
-      let r2 = hash(noiseSeed + vec2f(43.1, 7.9));
-      let r = sqrt(baseRand);
-      let theta = r2 * 6.2831853;
-      col = col + renderRay(uv, r * vec2f(cos(theta), sin(theta)), 1.0);
-    } else if (u.flags1.w > 0.5 && uAperture() > 0.0001) {
-      var dofCol = vec3f(0.0);
-      for (var s = 0; s < 3; s = s + 1) {
+    }
+    // Keep the transport call shared: separate DOF branches duplicate a large
+    // call graph when native GPU drivers inline the monolithic shader.
+    var dofCol = vec3f(0.0);
+    for (var s = 0; s < lensSamples; s = s + 1) {
+      if (lensSamples > 1) {
         let fi = f32(s) + 0.5;
         let rr = sqrt(fi / 3.0);
         let aa = fi * 2.39996323;
-        dofCol = dofCol + renderRay(uv, vec2f(cos(aa), sin(aa)) * rr, 1.0);
+        lensDisk = vec2f(cos(aa), sin(aa)) * rr;
       }
-      col = col + dofCol / 3.0;
-    } else {
-      col = col + renderRay(uv, vec2f(0.0), 0.0);
+      dofCol = dofCol + renderRay(uv, lensDisk, select(0.0, 1.0, dofEnabled));
     }
+    col = col + dofCol / f32(lensSamples);
   }
   col = col / f32(aaSamples);
   focusRadiusPx = focusRadiusPx / f32(aaSamples);
-  let eyeFrag = frag;
-  let crossPx = abs(eyeFrag - 0.5 * uResolution());
-  let lineHalfPx = 0.70;
-  let gapPx = 3.0;
-  let lenPx = 7.0;
-  let horizontal = (1.0 - smoothstep(lineHalfPx, lineHalfPx + 0.8, crossPx.y)) *
-    smoothstep(gapPx - 0.8, gapPx, crossPx.x) *
-    (1.0 - smoothstep(lenPx, lenPx + 0.8, crossPx.x));
-  let vertical = (1.0 - smoothstep(lineHalfPx, lineHalfPx + 0.8, crossPx.x)) *
-    smoothstep(gapPx - 0.8, gapPx, crossPx.y) *
-    (1.0 - smoothstep(lenPx, lenPx + 0.8, crossPx.y));
-  let crosshair = max(horizontal, vertical);
-  let bgLuma = dot(col, vec3f(0.299, 0.587, 0.114));
-  let inverted = 1.0 - col;
-  let contrastColor = select(vec3f(0.96), vec3f(0.02), bgLuma > 0.55);
-  let crosshairColor = mix(inverted, contrastColor, 0.65);
-  col = mix(col, crosshairColor, crosshair * 0.78 * u.flags0.x);
+  // Crosshair is a display overlay — applied after linear MB in blit, not here.
   var out: FragmentOutput;
   out.color = vec4f(col, 1.0);
-  out.focus = vec4f(focusRadiusPx, log2(min(focusDepth, 1.0e12) + 1.0), 0.0, 1.0);
+  // One center-sample primary hit drives depth + surface velocity for post MB.
+  // Reuse Smooth-DOF center hit when present; otherwise one dedicated traceScene.
+  var motionHit = cachedHit;
+  if (!haveCachedHit) {
+    let motionUv = (frag - 0.5 * uResolution()) / uResolution().y;
+    var motionBase = motionUv;
+    motionBase.y = -motionBase.y;
+    let motionRd = normalize(uCamForward() + motionBase.x * tan(radians(uFov()) * 0.5) * uCamRight()
+      + motionBase.y * tan(radians(uFov()) * 0.5) * uCamUp());
+    motionHit = traceScene(uCamPos(), motionRd);
+  }
+  let motionDepth = select(0.0, motionHit.t, motionHit.t > 0.0);
+  if (focusDepth > 1.0e5 && motionDepth > 0.0) {
+    focusDepth = motionDepth;
+  }
+  let surfaceVel = surfaceMotionPixels(vec2i(i32(coord.x), i32(coord.y)), motionDepth, vec2f(0.0), false, motionHit.sphereId);
+  out.focus = vec4f(focusRadiusPx, log2(min(focusDepth, 1.0e12) + 1.0), surfaceVel.x, surfaceVel.y);
   return out;
 }
 `;

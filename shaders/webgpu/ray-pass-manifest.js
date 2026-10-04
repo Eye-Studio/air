@@ -8,6 +8,12 @@
   const SHARED = [
     { fn: 'createRayHeaderWGSL', args: ['maxSpheres'] },
     { fn: 'createRayIntersectionsWGSL' },
+    { fn: 'createRayWaterWGSL' },
+  ];
+
+  const SHADING = [
+    { fn: 'createRayShadingWGSL' },
+    { fn: 'createRayWaterTransportWGSL' },
   ];
 
   const PRO_BUFFER_COMMON = [{ fn: 'createRayProGBufferCommonWGSL' }];
@@ -26,8 +32,9 @@
     { fn: 'createRayLineLightShadingWGSL' },
     { fn: 'createRayShadowDirectionalWGSL' },
     { fn: 'createRayAmbientWGSL' },
-    { fn: 'createRayShadingWGSL' },
+    ...SHADING,
     { fn: 'createRayLensWGSL' },
+    { fn: 'createRayMotionWGSL' },
     { fn: 'createRayRenderWGSL' },
     { fn: 'createRayFragmentWGSL' },
   ];
@@ -95,7 +102,7 @@
         { fn: 'createRayBoxMaterialsWGSL' },
         { fn: 'createRaySceneWGSL' },
         { fn: 'createRayAmbientWGSL' },
-        { fn: 'createRayShadingWGSL' },
+        ...SHADING,
         ...SHADOWS,
         { fn: 'createRayShadeEntryWGSL' },
       ],
@@ -126,7 +133,7 @@
         ...TRACE_SCENE,
         ...SKY_STACK,
         { fn: 'createRayAmbientWGSL' },
-        { fn: 'createRayShadingWGSL' },
+        ...SHADING,
         ...SHADOWS,
         { fn: 'createRayGlassEntryWGSL' },
       ],
@@ -144,7 +151,7 @@
         ...TRACE_SCENE,
         ...SKY_STACK,
         { fn: 'createRayAmbientWGSL' },
-        { fn: 'createRayShadingWGSL' },
+        ...SHADING,
         ...SHADOWS,
         { fn: 'createRayProEffectsReflectWGSL' },
         { fn: 'createRaySpecularEntryWGSL' },
@@ -163,7 +170,7 @@
         ...TRACE_SCENE,
         ...SKY_STACK,
         { fn: 'createRayAmbientWGSL' },
-        { fn: 'createRayShadingWGSL' },
+        ...SHADING,
         ...SHADOWS,
         { fn: 'createRayProEffectsReflectWGSL' },
         { fn: 'createRayGlossyEntryWGSL' },
@@ -182,7 +189,7 @@
         ...TRACE_SCENE,
         ...SKY_STACK,
         { fn: 'createRayAmbientWGSL' },
-        { fn: 'createRayShadingWGSL' },
+        ...SHADING,
         ...SHADOWS,
         { fn: 'createRayIndirectEntryWGSL' },
       ],
@@ -214,7 +221,9 @@
         { fn: 'createRayProGBufferLoadWGSL' },
         { fn: 'createRayStarsWGSL' },
         { fn: 'createRayLensWGSL' },
+        { fn: 'createRayMotionWGSL' },
         { fn: 'createRayFinishToneWGSL' },
+        { fn: 'createRayFocusMetadataWGSL' },
         { fn: 'createRayFinishFastEntryWGSL' },
       ],
     },
@@ -230,13 +239,53 @@
         { fn: 'createRayProGBufferLoadWGSL' },
         { fn: 'createRayStarsWGSL' },
         { fn: 'createRayLensWGSL' },
+        { fn: 'createRayMotionWGSL' },
         { fn: 'createRayFinishToneWGSL' },
+        { fn: 'createRayFocusMetadataWGSL' },
         { fn: 'createRayFinishDofWGSL' },
       ],
     },
   };
 
+  PASSES.focusMetadata = {
+    status: 'active', stage: 'compute', label: 'Primary focus metadata',
+    entryPoints: { compute: 'focusMetadataMain' },
+    chunks: [
+      { fn: 'createRayHeaderWGSL', args: ['maxSpheres'] },
+      { fn: 'createRayIntersectionsWGSL' },
+      ...PRO_BUFFER_COMMON,
+      { fn: 'createRayProGBufferFocusWGSL' },
+      { fn: 'createRayProGBufferLoadWGSL' },
+      { fn: 'createRayMotionWGSL' },
+      { fn: 'createRayFocusMetadataWGSL' },
+      { fn: 'createRayFocusMetadataEntryWGSL' },
+    ],
+  };
+  const PRO_RENDER_AUXILIARY_ORDER = ['focusMetadata'];
   const PRO_RENDER_CORE_ORDER = ['trace', 'direct', 'resolve', 'output'];
+  const DIRECT_TRANSPORT_STAGES = Object.freeze([
+    Object.freeze({ id: 'directPrepare', file: 'direct-prepare.wgsl', readonly: false }),
+    Object.freeze({ id: 'directLighting', file: 'direct-lighting.wgsl', readonly: false }),
+    Object.freeze({ id: 'directCompose', file: 'direct-compose.wgsl', readonly: true }),
+  ]);
+  const GLASS_TRANSPORT_STAGES = Object.freeze([
+    Object.freeze({ id: 'glassPrepare', file: 'glass-prepare.wgsl', readonly: false }),
+    Object.freeze({ id: 'glassExpand', file: 'glass-expand.wgsl', readonly: false }),
+    Object.freeze({ id: 'glassLighting', file: 'glass-lighting.wgsl', readonly: false }),
+    Object.freeze({ id: 'glassCompose', file: 'glass-compose.wgsl', readonly: true }),
+  ]);
+  const SPECULAR_TRANSPORT_STAGES = Object.freeze([
+    Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
+    Object.freeze({ id: 'specularExpand', file: 'specular-expand.wgsl', readonly: false }),
+    Object.freeze({ id: 'specularLighting', file: 'specular-lighting.wgsl', readonly: false }),
+    Object.freeze({ id: 'specularCompose', file: 'specular-compose.wgsl', readonly: true }),
+  ]);
+  const GLOSSY_TRANSPORT_STAGES = Object.freeze([
+    Object.freeze({ id: 'glossyPrepare', file: 'glossy-prepare.wgsl', readonly: false, workgroupsZ: 1 }),
+    Object.freeze({ id: 'glossyExpand', file: 'glossy-expand.wgsl', readonly: false, workgroupsZ: 1 }),
+    Object.freeze({ id: 'glossyLighting', file: 'glossy-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
+    Object.freeze({ id: 'glossyCompose', file: 'glossy-compose.wgsl', readonly: true, workgroupsZ: 1 }),
+  ]);
   const PRO_RENDER_REFLECTION_ORDER = ['glass', 'specular', 'glossy', 'indirect', 'atmosphere'];
   const PRO_RENDER_OPTIONAL_ORDER = ['outputDof'];
   const PRO_RENDER_PASS_ORDER = [
@@ -276,14 +325,62 @@
     }));
   }
 
+  function buildGlassTransportWGSL(ray, params) {
+    const builder = window.EngineGlassTransportBuilder;
+    if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
+      throw new Error('Shared glass transport builder missing');
+    }
+    return ray.createTiledGlassTransport(builder.generateGlassContinuations(buildRayPassWGSL(ray, 'glass', params)));
+  }
+
+  function buildSpecularTransportWGSL(ray, params) {
+    const builder = window.EngineSpecularTransportBuilder;
+    if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
+      throw new Error('Shared specular transport builder missing');
+    }
+    return builder.createTiledSpecularTransport(builder.generateSpecularContinuations(buildRayPassWGSL(ray, 'specular', params)));
+  }
+
+  function buildDirectTransportWGSL(ray, params) {
+    const builder = window.EngineDirectTransportBuilder;
+    if (!builder?.generateDirectContinuations || !builder?.createTiledDirectTransport) {
+      throw new Error('Shared direct transport builder missing');
+    }
+    return builder.createTiledDirectTransport(builder.generateDirectContinuations(buildRayPassWGSL(ray, 'direct', params)));
+  }
+
+  function buildGlossyTransportWGSL(ray, params) {
+    const builder = window.EngineGlossyTransportBuilder;
+    if (!builder?.generateGlossyContinuations || !builder?.createTiledGlossyTransport) {
+      throw new Error('Shared glossy transport builder missing');
+    }
+    const transport = builder.createTiledGlossyTransport(builder.generateGlossyContinuations(buildRayPassWGSL(ray, 'glossy', params)));
+    for (const [index, stage] of GLOSSY_TRANSPORT_STAGES.entries()) {
+      const phase = transport.manifest.stageOrder[index];
+      if (transport.manifest.dispatchWorkgroupsZ[phase] !== stage.workgroupsZ) {
+        throw new Error(`Glossy transport dispatch contract mismatch: ${stage.id}`);
+      }
+    }
+    return transport;
+  }
+
   window.EngineRayPassManifest = {
     PASSES,
+    DIRECT_TRANSPORT_STAGES,
+    GLASS_TRANSPORT_STAGES,
+    SPECULAR_TRANSPORT_STAGES,
+    GLOSSY_TRANSPORT_STAGES,
     PRO_RENDER_PASS_ORDER,
+    PRO_RENDER_AUXILIARY_ORDER,
     PRO_RENDER_CORE_ORDER,
     PRO_RENDER_REFLECTION_ORDER,
     PRO_RENDER_OPTIONAL_ORDER,
     SHARED,
     buildRayPassWGSL,
+    buildGlassTransportWGSL,
+    buildSpecularTransportWGSL,
+    buildDirectTransportWGSL,
+    buildGlossyTransportWGSL,
     listRayPasses,
   };
 })();

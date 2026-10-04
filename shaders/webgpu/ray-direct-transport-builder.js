@@ -1,0 +1,311 @@
+/** Pure WGSL direct-light continuation assembly. Diagnostic only; hosts own resources. */
+(function () {
+// Resolve glass helpers at call time so alphabetical ray-* assembly can load this file early.
+function glassHelpers() {
+  const glass = window.EngineGlassTransportBuilder;
+  if (!glass) throw new Error('EngineGlassTransportBuilder required');
+  return glass;
+}
+const functionRange = (...args) => glassHelpers().functionRange(...args);
+const structFields = (...args) => glassHelpers().structFields(...args);
+const layout = (...args) => glassHelpers().layout(...args);
+const declaration = (...args) => glassHelpers().declaration(...args);
+
+function splitOnce(text, marker) {
+  const i = text.indexOf(marker);
+  if (i < 0 || text.indexOf(marker, i + marker.length) >= 0) throw new Error(`Direct continuation policy changed: ${marker}`);
+  return [text.slice(0, i), text.slice(i + marker.length)];
+}
+
+const normalizePolicy = text => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '').replace(/\s+/g, '');
+
+const expectedShadeHit = 'fn shadeHit(ro: vec3f, rd: vec3f, hit: Hit) -> vec3f { return shadeInternal(ro, rd, hit, 1.0, 1.0); }';
+
+const expectedDirectMain = `fn directMain(@builtin(global_invocation_id) gid: vec3u) {
+  let pixel = proPixelCoord(gid);
+  let dims = textureDimensions(gbufHit0);
+  if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }
+  let baseUv = proScreenUv(pixel, dims);
+  let hit = loadPrimaryHit(pixel);
+  let camPos = uCamPos();
+  let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
+  var lit = vec3f(0.0);
+  if (hit.t < 0.0) {
+    lit = getPrimarySkyColor(rd);
+  } else if (hit.isWater > 0.5) {
+    lit = composeWaterColor(camPos, rd, hit).rgb;
+  } else if (hit.isRing > 0.5) {
+    lit = hit.color;
+  } else {
+    lit = shadeHit(camPos, rd, hit);
+  }
+  lit = attenuatePrimaryWater(camPos, hit, lit);
+  textureStore(litColor, pixel, vec4f(lit, 1.0));
+}`;
+
+const expectedWaterLoop = `for (var rayIndex = 0u; rayIndex < rayCount; rayIndex++) {
+    let transmitted = rayIndex == 1u;
+    let direction = select(reflectedDirection, transmittedDirection, transmitted);
+    let inWater = select(exiting, !exiting, transmitted);
+    let weight = select(fresnel, 1.0 - fresnel, transmitted);`;
+
+const expectedWaterTail = '\n  }\n  if (exiting) { color *= waterAttenuation(hit.t); }\n  return vec4f(color, hit.t);\n';
+
+function generateDirectContinuations(source) {
+  if (typeof source !== 'string' || !source) throw new Error('Direct WGSL source is required');
+  if (/@group\(2\)/.test(source) || /DirectContinuation/.test(source)) throw new Error('Stage ABI name/binding collision');
+  if (normalizePolicy(functionRange(source, 'shadeHit').text) !== normalizePolicy(expectedShadeHit)) {
+    throw new Error('Direct shadeHit policy changed');
+  }
+  if (normalizePolicy(functionRange(source, 'directMain').text) !== normalizePolicy(expectedDirectMain)) {
+    throw new Error('Direct entry policy changed');
+  }
+
+  const water = functionRange(source, 'composeWaterColor').text;
+  const waterBody = water.slice(water.indexOf('{') + 1, -1);
+  const [waterPrefix, waterRest] = splitOnce(waterBody, '  var color = vec3f(0.0);');
+  const [waterLoop, waterTail] = splitOnce(waterRest, '    color += weight * waterSecondaryColor(pos, direction, inWater);');
+  if (normalizePolicy(waterLoop) !== normalizePolicy(expectedWaterLoop)) throw new Error('Direct water weighting policy changed');
+  if (waterTail.replace(/\r/g, '') !== expectedWaterTail) throw new Error('Direct water composition changed');
+  glassHelpers().assertWaterSecondaryTransportPolicy(source, 'Direct');
+
+  const entry = functionRange(source, 'directMain');
+  const hitFields = structFields(source, 'Hit');
+  const types = { f32: { size: 4, alignment: 4 }, vec2f: { size: 8, alignment: 8 }, vec3f: { size: 12, alignment: 16 }, vec4f: { size: 16, alignment: 16 } };
+  const hitLayout = layout(hitFields, types);
+  types.Hit = hitLayout;
+
+  const leafFields = [
+    { name: 'ro', type: 'vec3f' }, { name: 'rd', type: 'vec3f' }, { name: 'hit', type: 'Hit' },
+    ...['inWater', 'waterPath', 'status'].map(name => ({ name, type: 'f32' })),
+    { name: 'color', type: 'vec3f' },
+    { name: 'weight', type: 'f32' },
+  ];
+  const parentFields = [
+    ...['exiting', 'fresnel', 'rayCount'].map(name => ({ name, type: 'f32' })),
+    { name: 'leaves', type: 'array<DirectContinuationLeaf, 4>' },
+  ];
+  const baseFields = [
+    ...['modeSky', 'modeRing', 'modeWater', 'modeOrdinary'].map(name => ({ name, type: 'f32' })),
+    { name: 'camPos', type: 'vec3f' }, { name: 'rd', type: 'vec3f' },
+    { name: 'primaryHit', type: 'Hit' }, { name: 'preparedColor', type: 'vec3f' },
+  ];
+  const pixelFields = [
+    { name: 'base', type: 'DirectStageBase' },
+    { name: 'parent', type: 'DirectContinuationParent' },
+  ];
+  const leafLayout = layout(leafFields, types);
+  types['array<DirectContinuationLeaf, 4>'] = { size: leafLayout.stride * 4, alignment: leafLayout.alignment };
+  const parentLayout = layout(parentFields, types);
+  types.DirectContinuationParent = parentLayout;
+  const baseLayout = layout(baseFields, types);
+  types.DirectStageBase = baseLayout;
+  const pixelLayout = layout(pixelFields, types);
+
+  const helpers = `
+fn directPackWaterLeaf(geo: WaterSecondaryLeaf) -> DirectContinuationLeaf {
+  var leaf: DirectContinuationLeaf;
+  leaf.ro = geo.ro;
+  leaf.rd = geo.rd;
+  leaf.hit = geo.hit;
+  leaf.inWater = 0.0;
+  leaf.waterPath = geo.waterPath;
+  leaf.status = f32(geo.status);
+  leaf.weight = geo.weight;
+  return leaf;
+}
+
+fn directStagePrepare(camPos: vec3f, rd: vec3f, hit: Hit) -> DirectContinuationPixel {
+  var pixel: DirectContinuationPixel;
+  pixel.base.camPos = camPos;
+  pixel.base.rd = rd;
+  pixel.base.primaryHit = hit;
+  pixel.base.modeSky = 0.0;
+  pixel.base.modeRing = 0.0;
+  pixel.base.modeWater = 0.0;
+  pixel.base.modeOrdinary = 0.0;
+  pixel.base.preparedColor = vec3f(0.0);
+  pixel.parent.exiting = 0.0;
+  pixel.parent.fresnel = 0.0;
+  pixel.parent.rayCount = 0.0;
+  if (hit.t < 0.0) {
+    pixel.base.modeSky = 1.0;
+    pixel.base.preparedColor = getPrimarySkyColor(rd);
+    return pixel;
+  }
+  if (hit.isWater > 0.5) {
+    pixel.base.modeWater = 1.0;
+    var parent: DirectContinuationParent;
+    let ro = camPos;${waterPrefix}
+    parent.exiting = select(0.0, 1.0, exiting);
+    parent.fresnel = fresnel;
+    parent.rayCount = f32(rayCount);${waterLoop}
+      let expansion = traceWaterSecondaryGeometry(pos, direction, inWater);
+      parent.leaves[rayIndex * 2u + 0u] = directPackWaterLeaf(expansion.leaves[0]);
+      parent.leaves[rayIndex * 2u + 1u] = directPackWaterLeaf(expansion.leaves[1]);
+    }
+    pixel.parent = parent;
+    return pixel;
+  }
+  if (hit.isRing > 0.5) {
+    pixel.base.modeRing = 1.0;
+    pixel.base.preparedColor = hit.color;
+    return pixel;
+  }
+  pixel.base.modeOrdinary = 1.0;
+  var leaf: DirectContinuationLeaf;
+  leaf.ro = camPos;
+  leaf.rd = rd;
+  leaf.hit = hit;
+  leaf.inWater = 0.0;
+  leaf.waterPath = 0.0;
+  leaf.status = f32(WATER_SEC_OPAQUE);
+  leaf.weight = 1.0;
+  pixel.parent.rayCount = 1.0;
+  pixel.parent.leaves[0] = leaf;
+  return pixel;
+}
+
+fn directLightLeaf(leaf: DirectContinuationLeaf, waterMode: bool) -> vec3f {
+  if (waterMode) {
+    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);
+    }
+    if (!(leaf.status == f32(WATER_SEC_OPAQUE))) { return vec3f(0.0); }
+  } else {
+    if (leaf.hit.t < 0.0) { return getSkyColor(leaf.rd); }
+  }
+  var color = shadeInternal(leaf.ro, leaf.rd, leaf.hit, 1.0, 1.0);
+  if (waterMode) { color *= waterAttenuation(leaf.waterPath); }
+  return color;
+}
+
+fn directStageLight(input: DirectContinuationPixel) -> DirectContinuationPixel {
+  var pixel = input;
+  if (pixel.base.modeSky > 0.5 || pixel.base.modeRing > 0.5) { return pixel; }
+  var parent = pixel.parent;
+  let waterMode = pixel.base.modeWater > 0.5;
+  let leafCount = select(1u, u32(parent.rayCount) * 2u, waterMode);
+  for (var leafIndex = 0u; leafIndex < leafCount; leafIndex++) {
+    parent.leaves[leafIndex].color = directLightLeaf(parent.leaves[leafIndex], waterMode);
+  }
+  pixel.parent = parent;
+  return pixel;
+}
+
+fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
+  var color = pixel.base.preparedColor;
+  if (pixel.base.modeWater > 0.5) {
+    color = vec3f(0.0);
+    let parent = pixel.parent;
+    for (var rayIndex = 0u; rayIndex < u32(parent.rayCount); rayIndex++) {
+      let weight = select(parent.fresnel, 1.0 - parent.fresnel, rayIndex == 1u);
+      for (var terminal = 0u; terminal < 2u; terminal++) {
+        let leaf = parent.leaves[rayIndex * 2u + terminal];
+        color += weight * leaf.weight * leaf.color;
+      }
+    }
+    if (parent.exiting > 0.5) { color *= waterAttenuation(pixel.base.primaryHit.t); }
+  } else if (pixel.base.modeOrdinary > 0.5) {
+    color = pixel.parent.leaves[0].color;
+  }
+  return attenuatePrimaryWater(pixel.base.camPos, pixel.base.primaryHit, color);
+}
+`;
+
+  const records = declaration('DirectContinuationLeaf', leafFields)
+    + declaration('DirectContinuationParent', parentFields)
+    + declaration('DirectStageBase', baseFields)
+    + declaration('DirectContinuationPixel', pixelFields);
+
+  const bounds = '  if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }';
+  const recordIndexLine = '  let recordIndex = u32(pixel.y) * dims.x + u32(pixel.x);';
+  const guard = `${recordIndexLine}
+  if (recordIndex >= arrayLength(&directStageRecords)) { return; }`;
+  splitOnce(entry.text, bounds);
+  splitOnce(entry.text, 'textureStore(litColor, pixel, vec4f(lit, 1.0));');
+
+  const entryPrefix = entry.text.slice(0, entry.text.indexOf(bounds) + bounds.length) + '\n' + guard;
+  const sharedLoad = `${entryPrefix}
+  let baseUv = proScreenUv(pixel, dims);
+  let hit = loadPrimaryHit(pixel);
+  let camPos = uCamPos();
+  let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
+`;
+
+  const prepareMain = `${sharedLoad}  directStageRecords[recordIndex] = directStagePrepare(camPos, rd, hit);
+}`;
+
+  const lightMain = `${entryPrefix}
+  let continuation = directStageRecords[recordIndex];
+  if (continuation.base.modeSky > 0.5 || continuation.base.modeRing > 0.5) { return; }
+  directStageRecords[recordIndex] = directStageLight(continuation);
+}`;
+
+  const composeMain = `${entryPrefix}
+  let lit = directStageCompose(directStageRecords[recordIndex]);
+  textureStore(litColor, pixel, vec4f(lit, 1.0));
+}`;
+
+  const prefix = source.slice(0, entry.start);
+  const entryAttributes = '@compute @workgroup_size(8, 8)\n';
+  if (!prefix.endsWith(entryAttributes)) throw new Error('Direct entry attributes changed');
+  const shaderPrefix = prefix.slice(0, -entryAttributes.length);
+  const suffix = source.slice(entry.end);
+  const stage = (access, main) => shaderPrefix
+    + records
+    + `@group(2) @binding(0) var<storage, ${access}> directStageRecords: array<DirectContinuationPixel>;\n`
+    + helpers + entryAttributes + main + suffix;
+
+  const files = {
+    'direct-prepare.wgsl': stage('read_write', prepareMain),
+    'direct-lighting.wgsl': stage('read_write', lightMain),
+    'direct-compose.wgsl': stage('read', composeMain),
+  };
+
+  // Fail closed: prepare must not assign through let-bound color or mutate fn args.
+  for (const [name, wgsl] of Object.entries(files)) {
+    if (/fn\s+\w+\([^)]*\bvar\s+\w+/.test(wgsl)) throw new Error(`Mutable function args in ${name}`);
+    const prepareFn = functionRange(wgsl, 'directStagePrepare').text;
+    if (/let\s+color\s*=/.test(prepareFn) && /color\s*=/.test(prepareFn.replace(/let\s+color\s*=[^;]+;/, ''))) {
+      throw new Error('Assigning through let in prepare');
+    }
+  }
+
+  const manifest = {
+    diagnosticOnly: true,
+    entryPoint: 'directMain',
+    workgroupSize: [8, 8, 1],
+    binding: { group: 2, binding: 0, prepare: 'read_write', lighting: 'read_write', compose: 'read' },
+    stages: Object.keys(files),
+    stageOrder: ['prepare', 'lighting', 'compose'],
+    retainedResourceGroups: [0, 1],
+    layouts: {
+      Hit: hitLayout,
+      DirectContinuationLeaf: leafLayout,
+      DirectContinuationParent: parentLayout,
+      DirectStageBase: baseLayout,
+      DirectContinuationPixel: pixelLayout,
+    },
+    bytesPerPixel: pixelLayout.stride,
+    memoryExamples: [[128, 128], [1920, 1080]].map(([width, height]) => ({
+      width, height, bytes: width * height * pixelLayout.stride, MiB: width * height * pixelLayout.stride / 1048576,
+    })),
+    execution: 'prepare -> lighting -> compose; identical scene/uniform snapshot and proPixelCoord mapping. Capacity guard returns without output on undersized buffers.',
+    limitations: [
+      'Full-frame storage is unsuitable; production requires bounded tiles/worklists.',
+      'No GPU image/equivalence or compile-time acceptance. One shadeInternal site shades ordinary and water leaves with main=player=1.',
+    ],
+  };
+  return { files, manifest, helpersWGSL: helpers };
+}
+
+function createTiledDirectTransport(base) {
+  return window.EngineShaderChunks.webgpuRay.createTiledTransport(base,
+    ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-compose.wgsl'], 'direct');
+}
+
+window.EngineDirectTransportBuilder = Object.freeze({
+  functionRange, layout, declaration, generateDirectContinuations, createTiledDirectTransport,
+});
+})();

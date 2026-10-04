@@ -18,7 +18,7 @@ fn glassMain(@builtin(global_invocation_id) gid: vec3u) {
     color = glass.rgb;
     atmosphereDist = glass.a;
   }
-  textureStore(fxScratch, pixel, vec4f(color, atmosphereDist));
+  textureStore(fxScratch, pixel, vec4f(color, packAtmosphereDistance(atmosphereDist)));
 }
 `;
   }

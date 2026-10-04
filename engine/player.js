@@ -356,8 +356,7 @@
       const characterReady = !!(characterLayer && characterLayer.ready);
       const showCharacterLayer = characterReady
         && cameraMode === 'ball'
-        && thirdPerson
-        && !enableStereo;
+        && thirdPerson;
       return {
         characterReady,
         showCharacterLayer,

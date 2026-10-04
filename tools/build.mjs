@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { createBuildInfo, readBuildRevision } from './build-info.mjs';
+import { assertWebRuntimeInputs } from './web-runtime-inputs.mjs';
+import { assertTerrainReleaseAssets, includeReleaseAsset } from './terrain-release-assets.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -141,10 +143,15 @@ function buildHtml(html, { cssHref, appSrc, characterSrc }) {
   return out.replace(/\n{3,}/g, '\n\n');
 }
 
-async function copyIfExists(from, to) {
-  if (!(await exists(from))) return false;
+async function copyIfExists(from, to, required = false) {
+  if (!(await exists(from))) {
+    if (required) throw new Error(`Required runtime input disappeared during build: ${from}`);
+    return false;
+  }
   await mkdir(dirname(to), { recursive: true });
-  await cp(from, to, { recursive: true });
+  await cp(from, to, { recursive: true,
+    filter: source => includeReleaseAsset(relative(root, source)),
+  });
   return true;
 }
 
@@ -159,6 +166,7 @@ async function main() {
     'Minify CSS',
     'Write production HTML',
     'Copy assets',
+    'Copy shaders/compute',
     'Copy pkg',
     'Copy dzin.mp3',
     'Copy vendor/jolt-physics',
@@ -181,6 +189,9 @@ async function main() {
     throw new Error(`Expected exactly one module script, found ${modules.length}`);
   }
 
+  // Reject incomplete physics packages before deleting the currently served build.
+  await assertWebRuntimeInputs(root);
+  await assertTerrainReleaseAssets(root);
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 
@@ -216,12 +227,13 @@ async function main() {
 
   const copies = [
     ['assets', join(dist, 'assets')],
+    ['shaders/compute', join(dist, 'shaders/compute')],
     ['pkg', join(dist, 'pkg')],
     ['dzin.mp3', join(dist, 'dzin.mp3')],
   ];
   for (const [fromRel, to] of copies) {
     const from = join(root, fromRel);
-    const ok = await copyIfExists(from, to);
+    const ok = await copyIfExists(from, to, fromRel !== 'dzin.mp3');
     report(ok ? `Copy ${fromRel}` : `Skip missing ${fromRel}`);
   }
 
@@ -234,11 +246,12 @@ async function main() {
       'jolt-physics.wasm-compat.d.ts',
     ]) {
       const src = join(joltFrom, name);
-      if (await exists(src)) await cp(src, join(joltTo, name));
+      if (name.endsWith('.js')) await cp(src, join(joltTo, name));
+      else if (await exists(src)) await cp(src, join(joltTo, name));
     }
     report('Copy vendor/jolt-physics');
   } else {
-    report('Skip missing jolt-physics');
+    throw new Error('Required Jolt runtime disappeared during build');
   }
 
   report('Clean pkg extras');

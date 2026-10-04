@@ -1,14 +1,17 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { prepareCharacterModel } from './prepare-model.mjs';
+import { prepareBindSkinData, skinVertices } from './skinning.mjs';
+import { createCharacterShadowBvh } from './shadow-bvh.mjs';
+import materialTextures from './material-textures.json' with { type: 'json' };
 
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
 const MESH_FILE = `${ASSET_BASE}breathing-idle-mesh.fbx`;
-const SUIT_COLOR_MAP = `${TEXTURE_DIR}spacesuit_3d_model_metallic.PNG`;
-const SUIT_NORMAL_MAP = `${TEXTURE_DIR}Normal.png`;
-const SUIT_MATERIAL_MASK = `${TEXTURE_DIR}spacesuit_3d_model_metallic.PNG`;
-const SUIT_ROUGHNESS_MAP = `${TEXTURE_DIR}spacesuit_3d_model_roughness.PNG`;
+const SUIT_COLOR_MAP = `${TEXTURE_DIR}${materialTextures.color}`;
+const SUIT_NORMAL_MAP = `${TEXTURE_DIR}${materialTextures.normal}`;
+const SUIT_MATERIAL_MASK = `${TEXTURE_DIR}${materialTextures.metallic}`;
+const SUIT_ROUGHNESS_MAP = `${TEXTURE_DIR}${materialTextures.roughness}`;
 const ANIM_FILES = {
   idle: MESH_FILE,
   running: `${ASSET_BASE}running.fbx`,
@@ -52,15 +55,19 @@ const SHADOW_CAPSULE_SEGMENTS = [
 ];
 
 const _v = new THREE.Vector3();
-const _n = new THREE.Vector3();
 const _sk = new THREE.Vector3();
-const _sn = new THREE.Vector3();
 const _tb = new THREE.Vector3();
-const _tn = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 const _boneA = new THREE.Vector3();
 const _boneB = new THREE.Vector3();
 
+function applyMat4ToPoint(out, m, x, y, z) {
+  out.x = m[0] * x + m[4] * y + m[8] * z + m[12];
+  out.y = m[1] * x + m[5] * y + m[9] * z + m[13];
+  out.z = m[2] * x + m[6] * y + m[10] * z + m[14];
+}
+
+/** Exact original foot align: runs before bind-skin precomputation. */
 function alignModelFeetToGround(modelRoot, skinnedMesh) {
   modelRoot.updateMatrixWorld(true);
   skinnedMesh.skeleton.update();
@@ -92,18 +99,6 @@ function alignModelFeetToGround(modelRoot, skinnedMesh) {
     modelRoot.position.y -= minY;
     modelRoot.updateMatrixWorld(true);
   }
-}
-
-function applyMat4ToPoint(out, m, x, y, z) {
-  out.x = m[0] * x + m[4] * y + m[8] * z + m[12];
-  out.y = m[1] * x + m[5] * y + m[9] * z + m[13];
-  out.z = m[2] * x + m[6] * y + m[10] * z + m[14];
-}
-
-function applyMat4ToDirection(out, m, x, y, z) {
-  out.x = m[0] * x + m[4] * y + m[8] * z;
-  out.y = m[1] * x + m[5] * y + m[9] * z;
-  out.z = m[2] * x + m[6] * y + m[10] * z;
 }
 
 function pickClip(object, preferredNames = []) {
@@ -161,19 +156,6 @@ function normalize(v) {
   const l = len(v) || 1;
   return { x: v.x / l, y: v.y / l, z: v.z / l };
 }
-function blendDirection(current, target, response, dt) {
-  if (!current) return normalize(target);
-  const mixT = 1.0 - Math.exp(-Math.max(0, response) * Math.max(0, dt));
-  const blended = {
-    x: current.x + (target.x - current.x) * mixT,
-    y: current.y + (target.y - current.y) * mixT,
-    z: current.z + (target.z - current.z) * mixT,
-  };
-  return len(blended) > 1e-6 ? normalize(blended) : normalize(target);
-}
-function cross(a, b) {
-  return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
-}
 function subScaled(v, axis, s) {
   return { x: v.x - axis.x * s, y: v.y - axis.y * s, z: v.z - axis.z * s };
 }
@@ -183,6 +165,7 @@ function projectOnPlane(v, axis) {
 }
 
 function pointRotatedOffset(px, py, pz, right, up, forward) {
+  // Matches model columns [right, up, -forward]: local -Z faces intent forward.
   return {
     x: right.x * px + up.x * py - forward.x * pz,
     y: right.y * px + up.y * py - forward.y * pz,
@@ -226,61 +209,19 @@ function snapModelMatrixFeetUpOnly(modelMatrix, positions, vertexCount, targetFo
   modelMatrix[14] += up.z * delta;
 }
 
-function bakeSkinnedFrame(skinnedMesh, outPos, outNorm) {
-  const geom = skinnedMesh.geometry;
-  const posAttr = geom.attributes.position;
-  const normAttr = geom.attributes.normal;
-  const skinIndex = geom.attributes.skinIndex;
-  const skinWeight = geom.attributes.skinWeight;
-  const boneMatrices = skinnedMesh.skeleton.boneMatrices;
-  const bindMatrix = skinnedMesh.bindMatrix;
-  const bindMatrixInverse = skinnedMesh.bindMatrixInverse;
-
-  skinnedMesh.skeleton.update();
-  skinnedMesh.updateMatrixWorld(true);
-  const mw = skinnedMesh.matrixWorld.elements;
-
-  const count = posAttr.count;
-  for (let i = 0; i < count; i++) {
-    _v.fromBufferAttribute(posAttr, i).applyMatrix4(bindMatrix);
-    _n.fromBufferAttribute(normAttr, i).applyMatrix4(bindMatrix).normalize();
-    _sk.set(0, 0, 0);
-    _sn.set(0, 0, 0);
-
-    for (let j = 0; j < 4; j++) {
-      const idx = skinIndex.getComponent(i, j);
-      const w = skinWeight.getComponent(i, j);
-      if (w < 1e-4) continue;
-      _m.fromArray(boneMatrices, idx * 16);
-      applyMat4ToPoint(_tb, _m.elements, _v.x, _v.y, _v.z);
-      _sk.x += _tb.x * w;
-      _sk.y += _tb.y * w;
-      _sk.z += _tb.z * w;
-      applyMat4ToDirection(_tn, _m.elements, _n.x, _n.y, _n.z);
-      _sn.x += _tn.x * w;
-      _sn.y += _tn.y * w;
-      _sn.z += _tn.z * w;
-    }
-
-    applyMat4ToPoint(_tb, bindMatrixInverse.elements, _sk.x, _sk.y, _sk.z);
-    applyMat4ToDirection(_tn, bindMatrixInverse.elements, _sn.x, _sn.y, _sn.z);
-    _sn.normalize();
-
-    applyMat4ToPoint(_tb, mw, _tb.x, _tb.y, _tb.z);
-    applyMat4ToDirection(_tn, mw, _tn.x, _tn.y, _tn.z);
-    const nLen = Math.hypot(_tn.x, _tn.y, _tn.z) || 1;
-    _tn.x /= nLen;
-    _tn.y /= nLen;
-    _tn.z /= nLen;
-
-    const o = i * 3;
-    outPos[o] = _tb.x;
-    outPos[o + 1] = _tb.y;
-    outPos[o + 2] = _tb.z;
-    outNorm[o] = _tn.x;
-    outNorm[o + 1] = _tn.y;
-    outNorm[o + 2] = _tn.z;
-  }
+/**
+ * Bake posed mesh into world-space buffers.
+ * Caller must already run modelRoot.updateMatrixWorld(true) then skeleton.update().
+ */
+function bakeSkinnedFrame(skinnedMesh, skinData, outPos, outNorm) {
+  skinVertices(
+    skinData,
+    skinnedMesh.skeleton.boneMatrices,
+    skinnedMesh.bindMatrixInverse.elements,
+    skinnedMesh.matrixWorld.elements,
+    outPos,
+    outNorm,
+  );
 }
 
 function measureBoundsY(positions, vertexCount) {
@@ -327,10 +268,11 @@ function measureMeshProfile(positions, vertexCount) {
 
 async function createCharacterSystem() {
   const {
+    createMat4Identity,
     mat4FromBasisTranslation,
-    mat4Perspective,
-    mat4ViewFromBasis,
-    mat4Multiply,
+    mat4ViewProjRayMatch,
+    characterFacingBasis,
+    turnCharacterDirection,
   } = window.EngineCharacterMath;
 
   console.info(`Character build ${CHARACTER_BUILD}`);
@@ -344,24 +286,7 @@ async function createCharacterSystem() {
   });
   const meshObject = await loadFbx(loader, MESH_FILE);
   const modelRoot = meshObject;
-  modelRoot.rotation.y = Math.PI;
-
-  const bbox = new THREE.Box3().setFromObject(modelRoot);
-  const scale = TARGET_HEIGHT / Math.max(bbox.max.y - bbox.min.y, 0.001);
-  modelRoot.scale.setScalar(scale);
-  modelRoot.updateMatrixWorld(true);
-
-  const bboxScaled = new THREE.Box3().setFromObject(modelRoot);
-  modelRoot.position.y -= bboxScaled.min.y;
-  modelRoot.updateMatrixWorld(true);
-
-  let skinnedMesh = null;
-  modelRoot.traverse((node) => {
-    if (node.isSkinnedMesh && !skinnedMesh) skinnedMesh = node;
-  });
-  if (!skinnedMesh) throw new Error('No skinned mesh in character FBX');
-  skinnedMesh.geometry = mergeVertices(skinnedMesh.geometry);
-  skinnedMesh.geometry.computeVertexNormals();
+  const skinnedMesh = prepareCharacterModel(modelRoot, TARGET_HEIGHT);
 
   const texLoader = new THREE.TextureLoader();
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
@@ -371,10 +296,10 @@ async function createCharacterSystem() {
     texLoader.loadAsync(SUIT_ROUGHNESS_MAP),
   ]);
   colorMap.colorSpace = THREE.SRGBColorSpace;
-  colorMap.flipY = true;
+  colorMap.flipY = materialTextures.flipY;
   for (const tex of [normalMap, metallicMap, roughnessMap]) {
     tex.colorSpace = THREE.NoColorSpace;
-    tex.flipY = true;
+    tex.flipY = materialTextures.flipY;
   }
   const materials = Array.isArray(skinnedMesh.material) ? skinnedMesh.material : [skinnedMesh.material];
   for (const mat of materials) {
@@ -387,6 +312,8 @@ async function createCharacterSystem() {
 
   const vertexCount = skinnedMesh.geometry.attributes.position.count;
   const positions = new Float32Array(vertexCount * 3);
+  let shadowBvh = null;
+  const prevPositions = new Float32Array(vertexCount * 3);
   const normals = new Float32Array(vertexCount * 3);
   const uvAttr = skinnedMesh.geometry.attributes.uv;
   const uvs = new Float32Array(vertexCount * 2);
@@ -443,20 +370,26 @@ async function createCharacterSystem() {
 
   if (currentAction) {
     mixer.update(0);
+    modelRoot.updateMatrixWorld(true);
     skinnedMesh.skeleton.update();
   }
 
+  // Foot/root alignment mutates modelRoot; bind prep must follow all of those mutations
+  // and prepareCharacterModel's geometry weld/normal rebuild.
   alignModelFeetToGround(modelRoot, skinnedMesh);
+  const skinData = prepareBindSkinData(skinnedMesh.geometry, skinnedMesh.bindMatrix.elements);
 
   function remeasureProfile() {
     alignModelFeetToGround(modelRoot, skinnedMesh);
     modelRoot.updateMatrixWorld(true);
     skinnedMesh.skeleton.update();
-    bakeSkinnedFrame(skinnedMesh, positions, normals);
+    bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
     physicsProfile = measureMeshProfile(positions, vertexCount);
   }
 
-  bakeSkinnedFrame(skinnedMesh, positions, normals);
+  modelRoot.updateMatrixWorld(true);
+  skinnedMesh.skeleton.update();
+  bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
   let physicsProfile = measureMeshProfile(positions, vertexCount);
   console.info('Character physics profile', physicsProfile);
 
@@ -475,6 +408,12 @@ async function createCharacterSystem() {
 
   syncHitboxRadiusImpl(HITBOX_RADIUS);
 
+  // Select once from the rest pose; do not hop between vertices during animation.
+  let headlampVertex = 0;
+  for (let i = 1; i < vertexCount; i++) {
+    if (positions[i * 3 + 1] >= positions[headlampVertex * 3 + 1]) headlampVertex = i;
+  }
+
   let jumpBoostTimer = 0;
   let airTime = 0;
   let prevMoveSpeed = 0;
@@ -484,9 +423,37 @@ async function createCharacterSystem() {
   let lightingAnchor = { x: 0, y: 0, z: 0 };
 
   const modelMatrix = new Float32Array(16);
-  const viewMatrix = new Float32Array(16);
-  const projMatrix = new Float32Array(16);
+  const prevModelMatrix = new Float32Array(16);
   const viewProjMatrix = new Float32Array(16);
+  const prevViewProjMatrix = new Float32Array(16);
+  createMat4Identity(prevModelMatrix);
+  createMat4Identity(prevViewProjMatrix);
+  prevPositions.set(positions);
+
+  function buildViewProjForView(out, view) {
+    const basis = view.renderBasis || {
+      right: view.camRight || { x: 1, y: 0, z: 0 },
+      up: view.camUp || { x: 0, y: 1, z: 0 },
+      forward: view.camForward || { x: 0, y: 0, z: -1 },
+    };
+    const width = Math.max(1, view.width ?? view.resolutionWidth ?? 1);
+    const height = Math.max(1, view.height ?? view.resolutionHeight ?? 1);
+    const fov = view.fov ?? 60;
+    // Browser primary rays flip screen Y; match that host convention (ySign=+1).
+    mat4ViewProjRayMatch(out, basis.right, basis.up, basis.forward, fov, width / height, 1);
+    return out;
+  }
+
+  // Shared production helper (also covered by motion-view-rendering tests).
+  const viewMotionApi = window.EngineMotionHistory.createCharacterViewMotion({
+    getModelMatrix: () => modelMatrix,
+    getPositions: () => positions,
+    getPrevPositions: () => prevPositions,
+    getNormals: () => normals,
+    getUvs: () => uvs,
+    getIndexCount: () => indices.length,
+    buildViewProj: buildViewProjForView,
+  });
 
   let previewAnimation = null;
 
@@ -522,6 +489,9 @@ async function createCharacterSystem() {
     },
     getPhysicsProfile() {
       return { ...physicsProfile };
+    },
+    getFacingDirection() {
+      return { x: -modelMatrix[8], y: -modelMatrix[9], z: -modelMatrix[10] };
     },
     getHitboxRadius() {
       return physicsProfile.collisionRadius;
@@ -563,11 +533,11 @@ async function createCharacterSystem() {
       prevMoveSpeed = state.moveSpeed ?? 0;
       playState(animState);
 
-      const animDt = Math.max(dt, 1 / 240);
+      const animDt = Number.isFinite(dt) ? Math.max(dt, 0) : 0;
       mixer.update(animDt);
       modelRoot.updateMatrixWorld(true);
       skinnedMesh.skeleton.update();
-      bakeSkinnedFrame(skinnedMesh, positions, normals);
+      bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
 
       const up = normalize(state.isGrounded ? (state.supportNormal || state.playerUp) : state.playerUp);
       let targetForward = normalize(state.facingForward);
@@ -577,12 +547,10 @@ async function createCharacterSystem() {
       const turnResponse = state.isGrounded
         ? (state.hasMoveInput ? 13.0 : 8.5)
         : 6.5;
-      visualForward = blendDirection(visualForward, targetForward, turnResponse, dt);
-      let forward = projectOnPlane(visualForward, up);
-      if (len(forward) < 1e-6) forward = targetForward;
-      forward = normalize(forward);
-      const right = normalize(cross(up, forward));
-      forward = normalize(cross(right, up));
+      visualForward = turnCharacterDirection(visualForward, targetForward, up, turnResponse, dt);
+      const basis = characterFacingBasis(up, visualForward);
+      const right = basis.right;
+      const forward = basis.forward;
       visualForward = forward;
 
       const frameFootAnchor = {
@@ -692,31 +660,61 @@ async function createCharacterSystem() {
       return shadowPlanePoint;
     },
     buildDrawState(view) {
-      mat4ViewFromBasis(viewMatrix, view.renderBasis.right, view.renderBasis.up, view.renderBasis.forward);
-      mat4Perspective(projMatrix, view.fov, view.width / Math.max(view.height, 1), 0.1, 5000);
-      mat4Multiply(viewProjMatrix, projMatrix, viewMatrix);
-
-      const px = modelMatrix[12];
-      const py = modelMatrix[13];
-      const pz = modelMatrix[14];
-      const fwd = view.renderBasis.forward;
-      const upV = view.renderBasis.up;
-      const depth = Math.max(0.05, px * fwd.x + py * fwd.y + pz * fwd.z);
-      const vy = px * upV.x + py * upV.y + pz * upV.z;
-      const fovScale = Math.tan((view.fov * Math.PI) / 360);
-      const ndcStd = -(vy / (depth * fovScale));
-      const ndcRaster = (2 * vy) / (depth * fovScale);
-      const screenYBias = (ndcStd - ndcRaster) * 0.34;
-
+      buildViewProjForView(viewProjMatrix, view);
       return {
         modelMatrix,
         viewProjMatrix,
-        screenYBias,
+        prevModelMatrix,
+        prevViewProjMatrix,
+        motionValid: viewMotionApi.motionPoseValid,
+        screenYBias: 0,
         positions,
+        prevPositions,
         normals,
         uvs,
         indexCount: indices.length,
       };
+    },
+    /**
+     * Per-view raster draw: shared posed vertices, independent eye model/viewProj
+     * snapshots so stereo/compare do not share one previous matrix.
+     */
+    createViewDrawState(view) {
+      const state = viewMotionApi.createViewDrawState(view);
+      viewProjMatrix.set(state.viewProjMatrix);
+      return state;
+    },
+    /** Queue per-view matrix commit; skin/positions advance only in commitPresentedPose. */
+    notePresentedView(drawState) {
+      viewMotionApi.notePresentedView(drawState);
+    },
+    commitPresentedPose() {
+      prevPositions.set(positions);
+      const last = viewMotionApi.commitPresentedViews();
+      if (last) {
+        prevViewProjMatrix.set(last.viewProj);
+        prevModelMatrix.set(last.model);
+      } else {
+        prevModelMatrix.set(modelMatrix);
+        prevViewProjMatrix.set(viewProjMatrix);
+      }
+    },
+    resetMotionCorrespondence() {
+      viewMotionApi.resetMotionCorrespondence();
+      prevPositions.set(positions);
+      prevModelMatrix.set(modelMatrix);
+      prevViewProjMatrix.set(viewProjMatrix);
+    },
+    getHeadlampPosition() {
+      const i = headlampVertex * 3;
+      return transformPointMat4(modelMatrix,
+        positions[i] + normals[i] * 0.07,
+        positions[i + 1] + normals[i + 1] * 0.07,
+        positions[i + 2] + normals[i + 2] * 0.07);
+    },
+    buildShadowBvh() {
+      shadowBvh ??= createCharacterShadowBvh(positions, indices);
+      return shadowBvh.refit(positions, uvs, modelMatrix);
     },
     buildRayMesh({
       screenPx,

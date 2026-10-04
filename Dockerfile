@@ -13,7 +13,7 @@ ENV AIR_BUILD_REVISION=${AIR_BUILD_REVISION}
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --include=dev
 
 COPY index.html styles.css ./
 COPY engine ./engine

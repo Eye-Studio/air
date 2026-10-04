@@ -118,12 +118,18 @@
     if (!datum || typeof datum !== 'object') {
       throw new RangeError('EngineTerrainRuntimePatch: verticalDatum required');
     }
-    if (datum.input !== 'terrarium-orthometric-mixed') {
+    const input = datum.input, application = datum.application;
+    if (input !== 'terrarium-orthometric-mixed' && input !== 'egm2008-orthometric') {
       throw new RangeError('EngineTerrainRuntimePatch: unexpected vertical datum input');
     }
-    if (datum.application !== 'authored-sphere-radial-offset') {
+    if (application !== 'authored-sphere-radial-offset') {
       throw new RangeError('EngineTerrainRuntimePatch: unexpected vertical datum application');
     }
+    const snapshot = { input, application };
+    for (const key of ['inputNote', 'applicationNote', 'algorithm']) {
+      if (datum[key] != null) snapshot[key] = String(datum[key]);
+    }
+    return Object.freeze(snapshot);
   }
 
   function validateBody(body) {
@@ -142,12 +148,13 @@
     return ((n % 360 + 540) % 360) - 180;
   }
 
-  function validateAnchor(anchor) {
+  function validateAnchor(anchor, datum) {
     const lat = finiteNumber(anchor && anchor.lat, 'anchor.lat');
     const lon = finiteNumber(anchor && anchor.lon, 'anchor.lon');
     const height = finiteNumber(anchor && anchor.height, 'anchor.height');
     if (Math.abs(lat) > 90) throw new RangeError('EngineTerrainRuntimePatch: latitude out of range');
-    if (Math.abs(lat) > MERCATOR_MAX_LAT) {
+    const allowPoles = datum && datum.input === 'egm2008-orthometric';
+    if (!allowPoles && Math.abs(lat) > MERCATOR_MAX_LAT) {
       throw new RangeError('EngineTerrainRuntimePatch: latitude exceeds Web Mercator (no polar extrapolation)');
     }
     if (Math.abs(lon) > 180) throw new RangeError('EngineTerrainRuntimePatch: longitude out of range');
@@ -815,9 +822,9 @@
   function load(manifest, binary, opts) {
     validateVersion(manifest);
     validateAxes(manifest.axes);
-    validateDatum(manifest.verticalDatum);
+    const verticalDatum = validateDatum(manifest.verticalDatum);
     const body = validateBody(manifest.body);
-    const anchor = validateAnchor(manifest.anchor);
+    const anchor = validateAnchor(manifest.anchor, verticalDatum);
     const frame = validateFrame(manifest.frame);
     const grid = validateGrid(manifest.grid, manifest.mesh);
     const heightGrid = requireHeightGrid(opts);
@@ -829,7 +836,7 @@
       anchor,
       frame,
       grid,
-      verticalDatum: manifest.verticalDatum,
+      verticalDatum,
       positions: decoded.positions,
       normals: decoded.normals,
       indices: decoded.indices,

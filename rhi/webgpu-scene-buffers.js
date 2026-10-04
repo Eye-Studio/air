@@ -1,23 +1,46 @@
 (function () {
   const MAX_SHADOW_CAPSULES = 24;
   const FLOATS_PER_SHADOW_CAPSULE = 8;
+  const SHADOW_BVH_FLOAT_CAPACITY = (16 * 1024 * 1024) / Float32Array.BYTES_PER_ELEMENT;
 
   function getRayLodConfig() {
     return window.EngineCharacterRayLod || { MAX_TRIS: 4096, FLOATS_PER_TRI: 16 };
   }
 
+  function getTerrainPacketApi() {
+    const api = window.EngineTerrainGpuPacket;
+    if (!api || typeof api.pack !== 'function' || typeof api.createUploadState !== 'function') {
+      throw new Error('EngineWebGPUSceneBuffers: EngineTerrainGpuPacket required');
+    }
+    return api;
+  }
+
+  function getWaterPacketApi() {
+    const api = window.EngineWaterGpuPacket;
+    if (!api || typeof api.pack !== 'function') {
+      throw new Error('EngineWebGPUSceneBuffers: EngineWaterGpuPacket required');
+    }
+    return api;
+  }
+
   function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8 }) {
     const rayLod = getRayLodConfig();
-    const sphereStrideFloats = 12;
+    const terrainApi = getTerrainPacketApi();
+    let terrainUploads = terrainApi.createUploadState();
+    let atlasUploads = terrainApi.createCollectionUploadState?.();
+    let terrainUploadMode = 'single';
+    const waterApi = getWaterPacketApi();
+    const sphereStrideFloats = 16;
     const boxStrideFloats = 24;
     const lineLightStrideFloats = 12;
     const characterTriFloatCapacity = rayLod.MAX_TRIS * rayLod.FLOATS_PER_TRI;
     const characterCapsuleFloatCapacity = MAX_SHADOW_CAPSULES * FLOATS_PER_SHADOW_CAPSULE;
-    const maxCharFloats = characterTriFloatCapacity + characterCapsuleFloatCapacity;
+    const shadowBvhOffset = characterTriFloatCapacity + characterCapsuleFloatCapacity;
+    const maxCharFloats = shadowBvhOffset + SHADOW_BVH_FLOAT_CAPACITY;
     const sphereData = new Float32Array(maxSpheres * sphereStrideFloats);
     const boxData = new Float32Array(maxBoxes * boxStrideFloats);
     const lineLightData = new Float32Array(maxLineLights * lineLightStrideFloats);
-    const characterData = new Float32Array(maxCharFloats);
+    const characterData = new Float32Array(shadowBvhOffset);
     const sphereBuffer = device.createBuffer({
       size: sphereData.byteLength,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -31,9 +54,25 @@
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
     const characterBuffer = device.createBuffer({
-      size: characterData.byteLength,
+      size: maxCharFloats * Float32Array.BYTES_PER_ELEMENT,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
+    // Fixed bounded terrain capacity (~1.1 MiB). Bind-group owns this buffer handle.
+    let terrainBuffer = device.createBuffer({
+      size: terrainApi.CAPACITY_BYTES,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      label: 'terrain-patch',
+    });
+    const disabledTerrain = terrainApi.packDisabled();
+    device.queue.writeBuffer(terrainBuffer, 0, disabledTerrain);
+    // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
+    let waterBuffer = device.createBuffer({
+      size: waterApi.CAPACITY_BYTES,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      label: 'water-surface',
+    });
+    const disabledWater = waterApi.packDisabled();
+    device.queue.writeBuffer(waterBuffer, 0, disabledWater);
 
     function setScene(frame, scene) {
       frame.sphereCount = scene.sphereCount;
@@ -43,6 +82,20 @@
       frame.characterTriCount = Math.min(scene.characterTris?.triCount || 0, charTriCapacity);
       frame.characterCapsuleCount = Math.min(scene.characterShadowCapsules?.count || 0, MAX_SHADOW_CAPSULES);
       frame.characterCapsuleOffset = characterTriFloatCapacity;
+      const shadowBvh = scene.characterShadowBvh;
+      if (shadowBvh) {
+        if (!(shadowBvh.data instanceof Float32Array) ||
+            shadowBvh.triCount <= 0 || !Number.isInteger(shadowBvh.triCount) ||
+            shadowBvh.nodeCount !== shadowBvh.triCount * 2 - 1 ||
+            shadowBvh.triangleOffset !== shadowBvh.nodeCount * 8 ||
+            shadowBvh.data.length !== shadowBvh.triangleOffset + shadowBvh.triCount * 16 ||
+            shadowBvh.data.length > SHADOW_BVH_FLOAT_CAPACITY) {
+          throw new RangeError('Invalid or oversized full character shadow BVH');
+        }
+        // Native ABI uses negative node count and absolute triangle float offset.
+        frame.characterCapsuleCount = -shadowBvh.nodeCount;
+        frame.characterCapsuleOffset = shadowBvhOffset + shadowBvh.triangleOffset;
+      }
       sphereData.fill(0);
       for (let i = 0; i < scene.sphereCount; i++) {
         const base = i * sphereStrideFloats;
@@ -56,6 +109,17 @@
         sphereData[base + 7] = scene.refls[i];
         sphereData[base + 8] = scene.roughs[i];
         sphereData[base + 9] = scene.emissions[i];
+        // Previous PRESENTED centers (not physics substep prevPos), current origin.
+        if (scene.prevCenters) {
+          sphereData[base + 12] = scene.prevCenters[i * 3 + 0];
+          sphereData[base + 13] = scene.prevCenters[i * 3 + 1];
+          sphereData[base + 14] = scene.prevCenters[i * 3 + 2];
+        } else {
+          sphereData[base + 12] = scene.centers[i * 3 + 0];
+          sphereData[base + 13] = scene.centers[i * 3 + 1];
+          sphereData[base + 14] = scene.centers[i * 3 + 2];
+        }
+        sphereData[base + 15] = scene.motionValid ? 1 : 0;
       }
       device.queue.writeBuffer(sphereBuffer, 0, sphereData);
 
@@ -122,6 +186,27 @@
         );
       }
       device.queue.writeBuffer(characterBuffer, 0, characterData);
+      if (shadowBvh) {
+        device.queue.writeBuffer(characterBuffer,
+          shadowBvhOffset * Float32Array.BYTES_PER_ELEMENT, shadowBvh.data);
+      }
+
+      // Explicit renderOrigin only — absence with an enabled patch throws inside pack().
+      if (scene.terrainPatches != null) {
+        if (!atlasUploads) throw new Error('terrain atlas producer unavailable');
+        if (terrainUploadMode !== 'atlas') atlasUploads = terrainApi.createCollectionUploadState();
+        atlasUploads.update(scene.terrainPatches, scene.renderOrigin, scene.terrainRevision ?? 0,
+          (data, offset) => device.queue.writeBuffer(terrainBuffer, offset, data));
+        terrainUploadMode = 'atlas';
+      } else {
+        if (terrainUploadMode !== 'single') terrainUploads = terrainApi.createUploadState();
+        terrainUploads.update(scene.terrainPatch ?? null, scene.renderOrigin,
+          scene.terrainRevision ?? 0,
+          (data) => device.queue.writeBuffer(terrainBuffer, 0, data));
+        terrainUploadMode = 'single';
+      }
+      const waterPacket = waterApi.pack(scene.waterBodies ?? [], scene.renderOrigin);
+      device.queue.writeBuffer(waterBuffer, 0, waterPacket);
     }
 
     return {
@@ -129,12 +214,17 @@
       boxBuffer,
       lineLightBuffer,
       characterBuffer,
+      get terrainBuffer() { return terrainBuffer; },
+      getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
+      get waterBuffer() { return waterBuffer; },
       setScene,
       dispose() {
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();
         characterBuffer.destroy();
+        terrainBuffer.destroy();
+        waterBuffer.destroy();
       },
     };
   }

@@ -13,7 +13,7 @@ fn glossyMain(@builtin(global_invocation_id) gid: vec3u) {
   let staged = textureLoad(fxTemp, pixel);
   var color = staged.rgb;
   var atmosphereDist = staged.a;
-  if (hit.t >= 0.0 && hit.isRing < 0.5) {
+  if (hit.t >= 0.0 && hit.isRing < 0.5 && hit.isWater < 0.5) {
     color = applyGlossyReflection(camPos, rd, baseUv, hit, color);
   }
   textureStore(fxScratch, pixel, vec4f(color, atmosphereDist));

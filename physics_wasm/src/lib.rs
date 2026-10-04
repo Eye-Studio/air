@@ -2,46 +2,131 @@
 //! Shared buffer layout: 32 spheres × 10 floats (px,py,pz,vx,vy,vz,r,mass,restitution,friction),
 //! then 6 floats: impact, player_involved, cx, cy, cz, _pad.
 
+pub mod contacts;
+
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
 const MAX_SPHERES: usize = 32;
 const FLOATS_PER_SPHERE: usize = 10;
 const SPHERE_FLOATS: usize = MAX_SPHERES * FLOATS_PER_SPHERE;
 const COLLISION_FLOATS: usize = 6;
-const BUF_LEN: usize = SPHERE_FLOATS + COLLISION_FLOATS;
+pub const BUF_LEN: usize = SPHERE_FLOATS + COLLISION_FLOATS;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn independent_buffers_and_ground_contact() {
+        let mut a = [0.0; BUF_LEN];
+        a[1] = 2.0; a[6] = 0.36; a[7] = 1.0; a[9] = 0.85;
+        let untouched = a;
+        let b = a;
+        for _ in 0..240 {
+            physics_step_buffer(&mut a, 1.0/120.0, 9.81, 0.0, 0.6, 0.8,
+                0.0, 0.0, false, 0.0, 0.0, 0);
+        }
+        assert_eq!(b, untouched, "stepping a world must not mutate another world");
+        assert!((a[1] - 0.36).abs() < 1e-6);
+        assert_eq!(a[4], 0.0);
+    }
+
+    #[test]
+    fn shared_buffer_address_is_stable_and_reentrant_borrow_is_rejected() {
+        let first = with_physics_buffer(|buffer| {
+            buffer[0] = 7.0;
+            assert_eq!(with_physics_buffer(|_| ()), Err("Physics buffer is already in use"));
+            buffer.as_mut_ptr()
+        }).unwrap();
+        let second = with_physics_buffer(|buffer| {
+            assert_eq!(buffer[0], 7.0);
+            buffer.as_mut_ptr()
+        }).unwrap();
+        assert_eq!(first, second);
+    }
+
+    #[test]
+    fn sphere_contact_preserves_mass_weighted_center() {
+        let mut b = [0.0; BUF_LEN];
+        b[6] = 1.0; b[7] = 1.0;
+        b[10] = 1.5; b[16] = 1.0; b[17] = 3.0;
+        let center = (b[0] + 3.0*b[10])/4.0;
+        collide_spheres(&mut b, 31, 0.8);
+        assert!((b[10]-b[0]-2.0).abs() < 1e-6);
+        assert!(((b[0]+3.0*b[10])/4.0-center).abs() < 1e-6);
+    }
+}
 
 #[repr(C)]
+#[cfg(any(target_arch = "wasm32", test))]
 struct Buf {
     data: [f32; BUF_LEN],
 }
 
-static mut BUF: Buf = Buf {
-    data: [0f32; BUF_LEN],
-};
+#[cfg(any(target_arch = "wasm32", test))]
+thread_local! {
+    // JS accesses this stable address only between synchronous exported steps.
+    static BUF: std::cell::RefCell<Buf> = const {
+        std::cell::RefCell::new(Buf { data: [0f32; BUF_LEN] })
+    };
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn with_physics_buffer<R>(step: impl FnOnce(&mut [f32; BUF_LEN]) -> R) -> Result<R, &'static str> {
+    BUF.with(|buffer| {
+        let mut buffer = buffer.try_borrow_mut().map_err(|_| "Physics buffer is already in use")?;
+        Ok(step(&mut buffer.data))
+    })
+}
 
 #[inline(always)]
 fn sphere_idx(i: usize, field: usize) -> usize {
     i * FLOATS_PER_SPHERE + field
 }
 
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
-pub fn get_physics_buffer_ptr() -> u32 {
-    unsafe { BUF.data.as_ptr() as u32 }
+pub fn get_physics_buffer_ptr() -> Result<u32, JsValue> {
+    with_physics_buffer(|buffer| buffer.as_mut_ptr() as u32).map_err(JsValue::from_str)
 }
 
-#[wasm_bindgen]
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
 pub fn physics_buffer_len() -> u32 {
     BUF_LEN as u32
 }
 
 /// Returns the Wasm instance's WebAssembly.Memory so JS can create a view at get_physics_buffer_ptr().
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn get_physics_memory() -> JsValue {
     wasm_bindgen::memory()
 }
 
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn physics_step_planet_local(
+    dt: f32,
+    g: f32,
+    earth_radius: f32,
+    up_x: f32,
+    up_y: f32,
+    up_z: f32,
+    _floor_bounce: f32,
+    obj_bounce: f32,
+    player_delta_vx: f32,
+    player_delta_vy: f32,
+    player_delta_vz: f32,
+    can_accel: bool,
+    _max_speed: f32,
+    damping: f32,
+    player_index: i32,
+) -> Result<(), JsValue> {
+    with_physics_buffer(|buffer| physics_step_planet_local_buffer(buffer, dt, g, earth_radius, up_x, up_y, up_z, _floor_bounce, obj_bounce, player_delta_vx, player_delta_vy, player_delta_vz, can_accel, _max_speed, damping, player_index))
+        .map_err(JsValue::from_str)
+}
+
+pub fn physics_step_planet_local_buffer(b: &mut [f32; BUF_LEN],
     dt: f32,
     g: f32,
     earth_radius: f32,
@@ -64,10 +149,7 @@ pub fn physics_step_planet_local(
     }
     let dt = if dt > 0.05f32 { 0.05f32 } else if dt < 0f32 { 0f32 } else { dt };
 
-    unsafe {
-        let b = &mut BUF.data[..];
-        let mut player_has_move_input = false;
-
+    {
         if dt > 1e-6 {
             let px = b[sphere_idx(pi, 0)];
             let py = b[sphere_idx(pi, 1)];
@@ -79,7 +161,7 @@ pub fn physics_step_planet_local(
             let dir_len_sq = player_delta_vx * player_delta_vx
                 + player_delta_vy * player_delta_vy
                 + player_delta_vz * player_delta_vz;
-            player_has_move_input = dir_len_sq > 1e-8 && can_accel;
+            let player_has_move_input = dir_len_sq > 1e-8 && can_accel;
             if player_has_move_input {
                 b[sphere_idx(pi, 3)] = vx + player_delta_vx;
                 b[sphere_idx(pi, 4)] = vy + player_delta_vy;
@@ -133,8 +215,26 @@ pub fn physics_step_planet_local(
     }
 }
 
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn physics_step(
+    dt: f32,
+    g: f32,
+    ground_y: f32,
+    floor_bounce: f32,
+    obj_bounce: f32,
+    player_delta_vx: f32,
+    player_delta_vz: f32,
+    can_accel: bool,
+    _max_speed: f32,
+    damping: f32,
+    player_index: i32,
+) -> Result<(), JsValue> {
+    with_physics_buffer(|buffer| physics_step_buffer(buffer, dt, g, ground_y, floor_bounce, obj_bounce, player_delta_vx, player_delta_vz, can_accel, _max_speed, damping, player_index))
+        .map_err(JsValue::from_str)
+}
+
+pub fn physics_step_buffer(b: &mut [f32; BUF_LEN],
     dt: f32,
     g: f32,
     ground_y: f32,
@@ -153,8 +253,7 @@ pub fn physics_step(
     }
     let dt = if dt > 0.05f32 { 0.05f32 } else if dt < 0f32 { 0f32 } else { dt };
 
-    unsafe {
-        let b = &mut BUF.data[..];
+    {
         let mut player_has_move_input = false;
 
         // --- Player input: add velocity delta or apply damping ---

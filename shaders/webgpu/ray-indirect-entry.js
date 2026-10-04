@@ -13,7 +13,7 @@ fn indirectMain(@builtin(global_invocation_id) gid: vec3u) {
   let staged = textureLoad(fxScratch, pixel);
   var color = staged.rgb;
   var atmosphereDist = staged.a;
-  if (hit.t >= 0.0 && hit.isRing < 0.5) {
+  if (hit.t >= 0.0 && hit.isRing < 0.5 && hit.isWater < 0.5) {
     if (uRenderSolverMode() > 0.5 && hit.t < 80.0 && lineLightCount() < 1) {
       color = color + pathIndirect(camPos, rd, hit, baseUv);
     }

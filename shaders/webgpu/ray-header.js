@@ -33,6 +33,13 @@ struct FrameUniforms {
   characterParams: vec4f,
   playerLightBeam: vec4f,
   labMaterialParams: vec4f,
+  orbitalFrame: vec4f, // radial X/Z, camera distance from centerline, camera body Y
+  orbitalDetail: vec4f, // xyz = arc/iterations/ribs; w = integer coverageSampleIndex 0..4
+  // Previous presented camera relative to CURRENT render origin (see docs/motion-vector-contract.md).
+  prevCamPosFov: vec4f,
+  prevCamForward: vec4f, // xyz basis, w = correspondence valid
+  prevCamRight: vec4f,   // xyz basis, w = rayYSign for motion UV (-1 browser, +1 native)
+  prevCamUp: vec4f,
 };
 
 struct LineLightPrim {
@@ -45,6 +52,8 @@ struct Sphere {
   centerRadius: vec4f,
   colorReflectivity: vec4f,
   roughnessEmission: vec4f,
+  // Previous PRESENTED center relative to the CURRENT render origin.
+  prevCenterPad: vec4f,
 };
 
 struct BoxPrim {
@@ -66,7 +75,10 @@ struct Hit {
   isGravityBody: f32,
   isCharacter: f32,
   isRing: f32,
+  isWater: f32,
   uv: vec2f,
+  // Authoritative sphere slot; -1 = non-sphere (never approximate by surface distance).
+  sphereId: f32,
 };
 
 struct FragmentOutput {
@@ -90,7 +102,39 @@ struct FragmentOutput {
 @group(0) @binding(13) var labFloorTexture: texture_2d<f32>;
 @group(0) @binding(14) var labWallTexture: texture_2d<f32>;
 @group(0) @binding(15) var labCeilingTexture: texture_2d<f32>;
+// Terrain heightfield packet (EngineTerrainGpuPacket): header + Y grid. Disabled header => no behavior change.
+@group(0) @binding(16) var<storage, read> terrainPatch: array<f32>;
+// Water-surface packet (EngineWaterGpuPacket): fixed 32-float header. Disabled => no water behavior.
+@group(0) @binding(17) var<storage, read> waterSurface: array<f32>;
 
+// Stable ABI slots — keep in sync with engine/terrain/gpu-packet.js / docs/terrain-gpu-contract.md
+const TERRAIN_GPU_VERSION: f32 = 1.0;
+const TERRAIN_HDR_VERSION: i32 = 0;
+const TERRAIN_HDR_ENABLED: i32 = 1;
+const TERRAIN_HDR_CELLS: i32 = 2;
+const TERRAIN_HDR_SPACING: i32 = 3;
+const TERRAIN_HDR_MIN_X: i32 = 4;
+const TERRAIN_HDR_MAX_X: i32 = 5;
+const TERRAIN_HDR_MIN_Z: i32 = 6;
+const TERRAIN_HDR_MAX_Z: i32 = 7;
+const TERRAIN_HDR_MIN_Y: i32 = 8;
+const TERRAIN_HDR_MAX_Y: i32 = 9;
+const TERRAIN_HDR_ORIGIN_X: i32 = 10;
+const TERRAIN_HDR_ORIGIN_Y: i32 = 11;
+const TERRAIN_HDR_ORIGIN_Z: i32 = 12;
+const TERRAIN_HDR_EAST_X: i32 = 13;
+const TERRAIN_HDR_EAST_Y: i32 = 14;
+const TERRAIN_HDR_EAST_Z: i32 = 15;
+const TERRAIN_HDR_UP_X: i32 = 16;
+const TERRAIN_HDR_UP_Y: i32 = 17;
+const TERRAIN_HDR_UP_Z: i32 = 18;
+const TERRAIN_HDR_SOUTH_X: i32 = 19;
+const TERRAIN_HDR_SOUTH_Y: i32 = 20;
+const TERRAIN_HDR_SOUTH_Z: i32 = 21;
+const TERRAIN_HEADER_FLOATS: i32 = 32;
+const TERRAIN_MAX_CELLS: i32 = 512;
+
+${createCoverageSamplePatternWGSL()}
 fn uUseLabMaterials() -> f32 { return u.labMaterialParams.x; }
 fn uLineLightDrawGeometry() -> f32 { return u.labMaterialParams.y; }
 fn characterCapsuleCount() -> i32 { return i32(u.labMaterialParams.z + 0.5); }
@@ -150,11 +194,53 @@ fn dofNoiseSeed(uv: vec2f, salt: vec2f) -> vec2f {
 }
 
 fn makeHit() -> Hit {
-  return Hit(-1.0, vec3f(0.0), vec3f(0.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, vec2f(0.0));
+  return Hit(-1.0, vec3f(0.0), vec3f(0.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, vec2f(0.0), -1.0);
+}
+
+// Shared by active Standard and Pro. Packed character weight is quantized in Pro.
+fn reflectionMixFactor(hit: Hit, rd: vec3f) -> f32 {
+  let cosTheta = clamp(dot(-rd, hit.normal), 0.0, 1.0);
+  let reflectivity = clamp(hit.reflectivity, 0.0, 1.0);
+  if (hit.isCharacter > 0.5) {
+    let visorW = clamp((reflectivity - 0.03) / 0.01, 0.0, 1.0);
+    if (u.flags1.x > 0.5) {
+      let fresnel = 0.04 + (1.0 - 0.04) * pow(1.0 - cosTheta, 5.0);
+      return mix(0.02, fresnel, visorW);
+    }
+    return mix(0.02, reflectivity, visorW);
+  }
+  if (u.flags1.x > 0.5) {
+    let f0 = mix(0.04, 1.0, reflectivity);
+    return f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
+  }
+  return reflectivity;
+}
+`;
+  }
+
+  function createCoverageSamplePatternWGSL() {
+    return `
+fn coverageSampleFramebufferOffset(encodedIndex: f32) -> vec2f {
+  // Integer index, not a packed vec2: 0 = center, 1..4 = symmetric framebuffer offsets.
+  // Invalid encodings stay at the pixel center and never index the table out of range.
+  let index = i32(round(encodedIndex));
+  if (abs(encodedIndex - f32(index)) > 1.0e-4 || index <= 0 || index > 4) {
+    return vec2f(0.0);
+  }
+  let offsets = array<vec2f, 4>(
+    vec2f(-0.25, -0.25),
+    vec2f(0.25, -0.25),
+    vec2f(-0.25, 0.25),
+    vec2f(0.25, 0.25)
+  );
+  return offsets[index - 1];
 }
 `;
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
-  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayHeaderWGSL });
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+    createRayHeaderWGSL,
+    createCoverageSamplePatternWGSL,
+  });
 })();

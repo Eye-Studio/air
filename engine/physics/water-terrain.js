@@ -177,8 +177,13 @@
 
       body = bodyInterface.CreateBody(bodySettings);
       if (!body) throw new Error('EngineWaterTerrain: CreateBody failed');
-      bodyInterface.AddBody(body.GetID(), Jolt.EActivation_DontActivate);
-      bodyAdded = true;
+      // Optional inactive stage: CreateBody without broadphase membership so a
+      // live terrain can stay owned until an adapter commit swaps worlds.
+      const joinWorld = args.addToWorld !== false;
+      if (joinWorld) {
+        bodyInterface.AddBody(body.GetID(), Jolt.EActivation_DontActivate);
+        bodyAdded = true;
+      }
 
       Jolt.destroy(bodySettings);
       bodySettings = null;
@@ -198,11 +203,22 @@
       return {
         get body() { return body; },
         get bodyId() { return body ? bodyId : null; },
+        get inWorld() { return !!(body && bodyAdded); },
         origin: { x: ox, y: oy, z: oz },
         quaternion: { x: qx / qn, y: qy / qn, z: qz / qn, w: qw / qn },
         groundRole: role,
         bounds: mesh.bounds,
         stats,
+        addToWorld() {
+          if (!body || bodyAdded) return;
+          bodyInterface.AddBody(bodyId, Jolt.EActivation_DontActivate);
+          bodyAdded = true;
+        },
+        removeFromWorld() {
+          if (!body || !bodyAdded) return;
+          bodyInterface.RemoveBody(bodyId);
+          bodyAdded = false;
+        },
         destroy() {
           if (!body) return;
           if (bodyAdded) bodyInterface.RemoveBody(bodyId);

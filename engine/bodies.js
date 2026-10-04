@@ -18,6 +18,7 @@
       gravitySource: !!body.gravitySource,
       textures: body.textures || null,
       atmosphere: body.atmosphere || null,
+      acoustics: body.acoustics || null,
       clouds: body.clouds || null,
       spawn: body.spawn || null,
       getUp(pos) {
@@ -37,6 +38,7 @@
         center: { x: 0, y: -radius, z: 0 },
         radius,
         mass,
+        acoustics: { surfacePressurePa: 101325, scaleHeightM: 8500, topHeightM: 100000 },
         gravitySource: true,
         textures: {
           day: 'assets/earth_bmng_august_16384.jpg',
@@ -80,6 +82,7 @@
       mass: 1,
       gravitySource: false,
       g: 9.81,
+      acoustics: { pressurePa: 101325 },
       getUp() {
         return { x: 0, y: 1, z: 0 };
       },
@@ -129,7 +132,19 @@
     ];
   }
 
+  // Authored isothermal approximation, independent of optical density settings.
+  function getAcousticPressureAt(body, position) {
+    const medium = body.acoustics;
+    if (!medium) return 0;
+    if (medium.pressurePa !== undefined) return medium.pressurePa;
+    const height = Math.hypot(position.x - body.center.x,
+      position.y - body.center.y, position.z - body.center.z) - body.radius;
+    if (height >= medium.topHeightM) return 0;
+    return medium.surfacePressurePa * Math.exp(-Math.max(0, height) / medium.scaleHeightM);
+  }
+
   window.EngineBodies = {
+    getAcousticPressureAt,
     GRAVITATIONAL_CONSTANT,
     surfaceGravity,
     createBodyContext,

@@ -59,6 +59,37 @@ function contactFrame(vessel, motion, fraction, point) {
   return { normal: boundary.normal, surfacePoint: boundary.surfacePoint, boundaryVelocity: bv };
 }
 
+const floorNormal = Object.freeze({ x: 0, y: 1, z: 0 });
+const supportWord = new DataView(new ArrayBuffer(4));
+
+function outwardFloorSupport(support) {
+  const rounded = Math.fround(support);
+  supportWord.setFloat32(0, rounded, true);
+  const bits = supportWord.getUint32(0, true);
+  if (rounded > 0) supportWord.setUint32(0, bits + 1, true);
+  else if (rounded < 0) supportWord.setUint32(0, bits - 1, true);
+  return supportWord.getFloat32(0, true);
+}
+
+function floorClearance(position, floorHeight, radius) {
+  return position.y - floorHeight - radius;
+}
+
+/** World floorY minus origin.y once. Disabled when omitted. */
+function solverLocalFloorHeight(floorY, origin, radius) {
+  if (floorY === undefined) return null;
+  finiteVector(origin, 'origin');
+  if (!Number.isFinite(floorY) || !Number.isFinite(radius) || !(radius > 0)) {
+    throw new RangeError('invalid floor');
+  }
+  const height = floorY - origin.y;
+  if (!Number.isFinite(height) || Math.abs(height) > 4096
+    || !(Math.fround(height + radius) > Math.fround(height))) {
+    throw new RangeError('invalid floor');
+  }
+  return height;
+}
+
 /** Frictionless inelastic remaining-time contact against rotating+translating glass.
  * Motion is the frozen pose interval from createVesselMotion. Particle start is
  * local to origin; returned state stays in that same solver frame. Failures are
@@ -67,7 +98,7 @@ function contactFrame(vessel, motion, fraction, point) {
 export function resolveRotatingVesselContact(vessel, {
   start, velocity, dt, radius,
   origin = zero, tolerance = 1e-7, maxContacts = 32, maxIterations = 256,
-  maxWork = 8192,
+  maxWork = 8192, floorY,
 } = {}) {
   finiteVector(start, 'start');
   finiteVector(velocity, 'velocity');
@@ -79,6 +110,8 @@ export function resolveRotatingVesselContact(vessel, {
     || !Number.isSafeInteger(maxWork) || maxWork < 1) {
     throw new RangeError('invalid contact parameters');
   }
+  const floorHeight = solverLocalFloorHeight(floorY, origin, radius);
+  const floorEnabled = floorHeight !== null;
   createGlassVessel({
     innerRadius: vessel.innerRadius,
     wallThickness: vessel.outerRadius - vessel.innerRadius,
@@ -87,7 +120,7 @@ export function resolveRotatingVesselContact(vessel, {
   });
   // Rejects declared full-spin aliases and >90deg steps before any response.
   const motion = createVesselMotion(vessel, dt, origin);
-  if (!vesselMotionChangesGeometry(vessel, motion, tolerance)) {
+  if (!floorEnabled && !vesselMotionChangesGeometry(vessel, motion, tolerance)) {
     return resolveTranslatingVesselContact({ ...vessel, pose: { ...vessel.pose,
       orientation: vessel.previousPose.orientation }, angularVelocity: zero },
     { start, velocity, dt, radius, origin, tolerance, maxContacts, maxIterations, maxWork });
@@ -109,7 +142,45 @@ export function resolveRotatingVesselContact(vessel, {
     if (!Number.isFinite(clearance) || clearance < -tolerance) {
       return { ok: false, reason: 'final-penetration-unresolved', work };
     }
+    if (floorEnabled) {
+      const floorClear = floorClearance(p, floorHeight, radius);
+      if (!Number.isFinite(floorClear) || floorClear < -tolerance) {
+        return { ok: false, reason: 'final-penetration-unresolved', work };
+      }
+      const active = [];
+      for (const feature of ['wall', 'bottom']) {
+        const boundary = queryVesselBoundary(finalShape, p, feature);
+        if (Math.abs(boundary.distance - radius) <= tolerance * 8) {
+          active.push({ normal: boundary.normal,
+            velocity: motion.boundaryVelocity(boundary.surfacePoint, 1) });
+        }
+      }
+      if (Math.abs(floorClear) <= tolerance * 8) active.push({ normal: floorNormal, velocity: zero });
+      // A floor response can undo an oblique glass constraint: solve the final
+      // active half-spaces together, as the shared WGSL contact finalizer does.
+      for (let projection = 0; projection < 32; projection++) {
+        for (const contact of active) {
+          const inward = dot(sub(v, contact.velocity), contact.normal);
+          if (inward < 0) v = sub(v, scale(contact.normal, inward));
+        }
+      }
+      const velocityTolerance = 8 * 2 ** -23 * Math.max(1, Math.hypot(v.x, v.y, v.z),
+        ...active.map(c => Math.hypot(c.velocity.x, c.velocity.y, c.velocity.z)));
+      if (!keys.every(k => Number.isFinite(v[k]))
+        || active.some(c => !keys.every(k => Number.isFinite(c.velocity[k]))
+          || dot(sub(v, c.velocity), c.normal) < -velocityTolerance)) {
+        return { ok: false, reason: 'contact-velocity-unresolved', work };
+      }
+    }
     const contacts = contactList.map(contact => {
+      if (contact.kind === 'floor') {
+        return {
+          ...contact,
+          finalNormal: { ...floorNormal },
+          finalSurfacePoint: { ...contact.surfacePoint },
+          finalBoundaryVelocity: { x: 0, y: 0, z: 0 },
+        };
+      }
       const atImpact = shapeAt(vessel, motion, contact.fraction);
       const localSurface = toVesselLocal(atImpact, contact.surfacePoint);
       const finalSurfacePoint = fromVesselLocal(finalShape, localSurface);
@@ -122,6 +193,45 @@ export function resolveRotatingVesselContact(vessel, {
   };
 
   const fail = (reason) => ({ ok: false, reason, work });
+
+  const applyFloor = (fraction) => {
+    if (contactList.length >= maxContacts) return false;
+    if (v.y < 0) v = { x: v.x, y: 0, z: v.z };
+    const support = floorHeight + radius;
+    // Like the shared WGSL plane, preserve valid positions; correction uses
+    // outward f32 support, not the glass collider's tolerance-based skin.
+    const y = p.y < support ? outwardFloorSupport(support) : p.y;
+    p = { x: p.x, y, z: p.z };
+    const clearance = floorClearance(p, floorHeight, radius);
+    if (!Number.isFinite(clearance) || clearance < -tolerance
+      || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)
+      || !Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z)) {
+      return false;
+    }
+    contactList.push({
+      kind: 'floor',
+      normal: { ...floorNormal },
+      boundaryVelocity: { x: 0, y: 0, z: 0 },
+      surfacePoint: { x: p.x, y: floorHeight, z: p.z },
+      fraction,
+    });
+    lastProgress = -1;
+    stallCount = 0;
+    return true;
+  };
+
+  const floorAfterGlass = (fraction) => {
+    if (!floorEnabled) return 'ok';
+    const afterGlass = floorClearance(p, floorHeight, radius);
+    if (!Number.isFinite(afterGlass)) return 'non-finite-clearance';
+    if (afterGlass < -tolerance) return 'overlap';
+    if (afterGlass <= tolerance) {
+      if (!applyFloor(fraction)) {
+        return contactList.length >= maxContacts ? 'contact-event-budget' : 'non-finite-clearance';
+      }
+    }
+    return 'ok';
+  };
 
   const applyContact = (fraction, point) => {
     if (contactList.length >= maxContacts) return false;
@@ -140,6 +250,12 @@ export function resolveRotatingVesselContact(vessel, {
     return true;
   };
 
+  if (floorEnabled) {
+    const initialFloor = floorClearance(start, floorHeight, radius);
+    if (!Number.isFinite(initialFloor)) return fail('non-finite-clearance');
+    if (initialFloor < -tolerance) return fail('overlap');
+  }
+
   while (t0 < 1) {
     if (work >= maxWork) return fail('contact-work-budget');
     if (contactList.length >= maxContacts) return fail('contact-event-budget');
@@ -154,7 +270,7 @@ export function resolveRotatingVesselContact(vessel, {
       const shrink = Math.max(1e-4, windowSpan / (2 ** Math.min(stallCount, 6)));
       t1 = t0 + Math.min(windowSpan, shrink);
     }
-    const windowDt = dt * (t1 - t0);
+    let windowDt = dt * (t1 - t0);
     if (!(windowDt > 0)) return fail('temporal-resolution-exhausted');
 
     const startClearance = vesselSignedDistance(shapeAt(vessel, motion, t0), p) - radius;
@@ -162,7 +278,33 @@ export function resolveRotatingVesselContact(vessel, {
     if (startClearance < -tolerance) return fail('overlap');
     if (startClearance <= tolerance) {
       if (!applyContact(t0, p)) return fail('contact-event-budget');
+      const afterSkin = floorAfterGlass(t0);
+      if (afterSkin !== 'ok') return fail(afterSkin);
       // Fall through and re-sweep the same temporal window with released velocity.
+    }
+
+    let floorEvent = false;
+    if (floorEnabled) {
+      const floorClear = floorClearance(p, floorHeight, radius);
+      if (!Number.isFinite(floorClear)) return fail('non-finite-clearance');
+      if (floorClear < -tolerance) return fail('overlap');
+      if (floorClear <= tolerance) {
+        if (!applyFloor(t0)) {
+          return fail(contactList.length >= maxContacts ? 'contact-event-budget' : 'non-finite-clearance');
+        }
+      } else if (v.y < 0) {
+        const toi = floorClear / (-v.y);
+        if (!Number.isFinite(toi) || toi < 0) return fail('non-finite-clearance');
+        if (toi < windowDt) {
+          const frac = toi / windowDt;
+          t1 = t0 + frac * (t1 - t0);
+          windowDt = dt * (t1 - t0);
+          if (!(windowDt > 0)) return fail('temporal-resolution-exhausted');
+          floorEvent = true;
+        } else if (toi === windowDt) {
+          floorEvent = true;
+        }
+      }
     }
 
     const end = add(p, scale(v, windowDt));
@@ -185,6 +327,11 @@ export function resolveRotatingVesselContact(vessel, {
       t0 = t1;
       lastProgress = -1;
       stallCount = 0;
+      if (floorEvent) {
+        if (!applyFloor(t0)) {
+          return fail(contactList.length >= maxContacts ? 'contact-event-budget' : 'non-finite-clearance');
+        }
+      }
       continue;
     }
     if (hit.status === 'overlap') return fail('overlap');
@@ -198,6 +345,11 @@ export function resolveRotatingVesselContact(vessel, {
         const clearance = vesselSignedDistance(shapeAt(vessel, motion, absFraction), hit.position) - radius;
         if (Number.isFinite(clearance) && clearance > tolerance) {
           p = { ...hit.position };
+          if (floorEnabled) {
+            const salvageFloor = floorClearance(p, floorHeight, radius);
+            if (!Number.isFinite(salvageFloor)) return fail('non-finite-clearance');
+            if (salvageFloor < -tolerance) return fail('overlap');
+          }
           if (absFraction <= lastProgress + 1e-15) stallCount += 1;
           else stallCount = Math.max(0, stallCount - 1);
           lastProgress = absFraction;
@@ -218,6 +370,8 @@ export function resolveRotatingVesselContact(vessel, {
 
     const absFraction = t0 + hit.fraction * (t1 - t0);
     if (!applyContact(absFraction, hit.position)) return fail('contact-event-budget');
+    const afterHit = floorAfterGlass(absFraction);
+    if (afterHit !== 'ok') return fail(afterHit);
     t0 = absFraction;
     if (t0 === 1) return finish();
   }

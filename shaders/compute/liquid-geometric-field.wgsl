@@ -82,6 +82,54 @@ fn geoValidRecord(v: vec4f) -> bool {
   return geoFinite4(v) && all(abs(v.xyz) <= vec3f(GEO_LOCAL_ABS_MAX));
 }
 
+struct GeoAccumulator { weight: vec2f, high: vec3f, low: vec3f, valid: bool }
+fn geoAccumulate(query: vec4f, particle: vec4f, support: f32, previous: GeoAccumulator) -> GeoAccumulator {
+  var a = previous;
+  if (!a.valid || !geoValidRecord(query) || !geoValidRecord(particle)) { a.valid = false; return a; }
+  let deltaX = geoTwoSum(particle.x, -query.x);
+  let deltaY = geoTwoSum(particle.y, -query.y);
+  let deltaZ = geoTwoSum(particle.z, -query.z);
+  let displacement = vec3f(deltaX.x, deltaY.x, deltaZ.x);
+  if (!geoFinite3(displacement)) { a.valid = false; return a; }
+  if (geoOutsideComponent(deltaX, support) || geoOutsideComponent(deltaY, support)
+    || geoOutsideComponent(deltaZ, support)) { return a; }
+  let exponent = frexp(support).exp;
+  let scaledSupport = ldexp(support, -exponent);
+  let scaled = ldexp(displacement, vec3i(-exponent));
+  let low = ldexp(vec3f(deltaX.y, deltaY.y, deltaZ.y), vec3i(-exponent));
+  var deficit = geoSquare(scaledSupport);
+  deficit = geoAddPair(deficit, -geoSquarePair(vec2f(scaled.x, low.x)));
+  deficit = geoAddPair(deficit, -geoSquarePair(vec2f(scaled.y, low.y)));
+  deficit = geoAddPair(deficit, -geoSquarePair(vec2f(scaled.z, low.z)));
+  let oneMinusQ2 = (deficit.x + deficit.y) / (scaledSupport * scaledSupport);
+  if (oneMinusQ2 > 0.0) {
+    let weight = oneMinusQ2 * oneMinusQ2 * oneMinusQ2;
+    if (!geoFinite(weight) || !(weight >= GEO_MIN_NORMAL)) { a.valid = false; return a; }
+    a.weight = geoAddPair(a.weight, vec2f(weight, 0.0));
+    for (var axis = 0u; axis < 3u; axis++) {
+      let contribution = geoAddPair(geoProduct(weight, scaled[axis]), geoProduct(weight, low[axis]));
+      let total = geoAddPair(vec2f(a.high[axis], a.low[axis]), contribution);
+      a.high[axis] = total.x; a.low[axis] = total.y;
+    }
+    if (!geoFinite(a.weight.x) || !geoFinite(a.weight.y) || !geoFinite3(a.high) || !geoFinite3(a.low)) { a.valid = false; }
+  }
+  return a;
+}
+// value, valid(0/1). No solver/GPU status writes in the shared numerical core.
+fn geoFinish(a: GeoAccumulator, support: f32, radius: f32) -> vec2f {
+  if (!a.valid) { return vec2f(0.0); }
+  var phi = -support;
+  let weightTotal = a.weight.x + a.weight.y;
+  if (weightTotal > 0.0) {
+    let meanDisplacement = (a.high + a.low) / weightTotal;
+    if (!geoFinite3(meanDisplacement)) { return vec2f(0.0); }
+    let meanLength = ldexp(geoScaledLength(meanDisplacement), frexp(support).exp);
+    if (!geoFinite(meanLength)) { return vec2f(0.0); }
+    phi = radius - meanLength;
+  }
+  return vec2f(phi, select(0.0, 1.0, geoFinite(phi)));
+}
+
 fn geoStatusReady() -> bool {
   return arrayLength(&geoStatus) >= 4u;
 }
@@ -215,94 +263,18 @@ fn reconstructGeometricField(@builtin(global_invocation_id) gid: vec3u) {
     return;
   }
 
-  var sumWeight = vec2f(0.0);
-  var sumDisplacement = vec3f(0.0);
-  var sumDisplacementLow = vec3f(0.0);
-  let supportExponent = frexp(support).exp;
-  let scaledSupport = ldexp(support, -supportExponent);
-  for (var particleIndex = 0u; particleIndex < particleCount; particleIndex = particleIndex + 1u) {
-    if (geoGlobalFailed()) {
-      return;
-    }
+  var accumulation = GeoAccumulator(vec2f(0.0), vec3f(0.0), vec3f(0.0), true);
+  for (var particleIndex = 0u; particleIndex < particleCount; particleIndex++) {
+    if (geoGlobalFailed()) { return; }
     atomicAdd(&geoStatus[2], 1u);
-    if (particleIndex >= arrayLength(&geoParticles)) {
-      geoFailData();
-      return;
-    }
-    let particle = geoParticles[particleIndex];
-    if (!geoValidRecord(particle)) {
-      geoFailData();
-      return;
-    }
-    // Local displacement avoids absolute-coordinate cancellation in the mean.
-    let deltaX = geoTwoSum(particle.x, -query.x);
-    let deltaY = geoTwoSum(particle.y, -query.y);
-    let deltaZ = geoTwoSum(particle.z, -query.z);
-    let displacement = vec3f(deltaX.x, deltaY.x, deltaZ.x);
-    if (!geoFinite3(displacement)) {
-      geoFailData();
-      return;
-    }
-    // Reject outside the enclosing cube before any tiny-metric division.
-    if (geoOutsideComponent(deltaX, support) || geoOutsideComponent(deltaY, support)
-      || geoOutsideComponent(deltaZ, support)) { continue; }
-    // Exact power-of-two scaling prevents squared-distance underflow. Keep
-    // low product/sum words when deciding the compact support boundary.
-    let scaled = ldexp(displacement, vec3i(-supportExponent));
-    let low = ldexp(vec3f(deltaX.y, deltaY.y, deltaZ.y), vec3i(-supportExponent));
-    var deficit = geoSquare(scaledSupport);
-    deficit = geoAddPair(deficit, -geoSquarePair(vec2f(scaled.x, low.x)));
-    deficit = geoAddPair(deficit, -geoSquarePair(vec2f(scaled.y, low.y)));
-    deficit = geoAddPair(deficit, -geoSquarePair(vec2f(scaled.z, low.z)));
-    let oneMinusQ2 = (deficit.x + deficit.y) / (scaledSupport * scaledSupport);
-    if (oneMinusQ2 > 0.0) {
-      let weight = oneMinusQ2 * oneMinusQ2 * oneMinusQ2;
-      if (!geoFinite(weight) || !(weight >= GEO_MIN_NORMAL)) {
-        geoFailData();
-        return;
-      }
-      // No epsilon discard of small weights; accumulate every in-support term.
-      // Compensated accumulation keeps long neighborhoods from drifting.
-      sumWeight = geoAddPair(sumWeight, vec2f(weight, 0.0));
-      for (var axis = 0u; axis < 3u; axis++) {
-        let contribution = geoAddPair(geoProduct(weight, scaled[axis]), geoProduct(weight, low[axis]));
-        let total = geoAddPair(vec2f(sumDisplacement[axis], sumDisplacementLow[axis]), contribution);
-        sumDisplacement[axis] = total.x;
-        sumDisplacementLow[axis] = total.y;
-      }
-      if (!geoFinite(sumWeight.x) || !geoFinite(sumWeight.y)
-        || !geoFinite3(sumDisplacement) || !geoFinite3(sumDisplacementLow)) {
-        geoFailData();
-        return;
-      }
-    }
+    if (particleIndex >= arrayLength(&geoParticles)) { geoFailData(); return; }
+    accumulation = geoAccumulate(query, geoParticles[particleIndex], support, accumulation);
+    if (!accumulation.valid) { geoFailData(); return; }
   }
-
-  if (geoGlobalFailed()) {
-    return;
-  }
-
-  var phi = -support;
-  let weightTotal = sumWeight.x + sumWeight.y;
-  if (weightTotal > 0.0) {
-    let meanDisplacement = (sumDisplacement + sumDisplacementLow) / weightTotal;
-    if (!geoFinite3(meanDisplacement)) {
-      geoFailData();
-      return;
-    }
-    let meanLength = ldexp(geoScaledLength(meanDisplacement), supportExponent);
-    if (!geoFinite(meanLength)) {
-      geoFailData();
-      return;
-    }
-    phi = radius - meanLength;
-  }
-  if (!geoFinite(phi)) {
-    geoFailData();
-    return;
-  }
-
-  geoCandidate[queryIndex] = vec4f(phi, 0.0, 0.0, 0.0);
+  if (geoGlobalFailed()) { return; }
+  let result = geoFinish(accumulation, support, radius);
+  if (result.y != 1.0) { geoFailData(); return; }
+  geoCandidate[queryIndex] = vec4f(result.x, 0.0, 0.0, 0.0);
   atomicAdd(&geoStatus[1], 1u);
 }
 

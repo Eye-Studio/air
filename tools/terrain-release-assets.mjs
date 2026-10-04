@@ -1,0 +1,54 @@
+import { createHash } from 'node:crypto';
+import { readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+
+export const TERRAIN_RELEASE_ROOT = 'assets/world/terrain';
+export const TERRAIN_RELEASE_FILES = Object.freeze([
+  'patches/earth-spawn-z14.json', 'patches/earth-spawn-z14.mesh.bin',
+  'regions/earth-spawn/region.json', 'ATTRIBUTION.txt',
+  ...[8191, 8192, 8193].flatMap(x => [7114, 7115, 7116]
+    .map(y => `regions/earth-spawn/14/${x}/${y}.png`)),
+]);
+
+export function includeReleaseAsset(relativePath) {
+  const path = relativePath.replaceAll('\\', '/');
+  if (path === TERRAIN_RELEASE_ROOT) return true;
+  if (!path.startsWith(`${TERRAIN_RELEASE_ROOT}/`)) return true;
+  const suffix = path.slice(TERRAIN_RELEASE_ROOT.length + 1);
+  return TERRAIN_RELEASE_FILES.some(file => file === suffix || file.startsWith(`${suffix}/`));
+}
+
+export async function assertTerrainReleaseAssets(root) {
+  const base = join(root, TERRAIN_RELEASE_ROOT);
+  const read = async (path, maxBytes) => {
+    const info = await stat(join(base, path));
+    if (!info.isFile() || info.size === 0 || info.size > maxBytes) {
+      throw new Error(`Terrain release asset budget/type: ${path}`);
+    }
+    return readFile(join(base, path));
+  };
+  const verify = (bytes, sha, path) => {
+    if (!/^[0-9a-f]{64}$/.test(sha) || createHash('sha256').update(bytes).digest('hex') !== sha) {
+      throw new Error(`Terrain release asset SHA mismatch: ${path}`);
+    }
+  };
+  const patch = JSON.parse(await read(TERRAIN_RELEASE_FILES[0], 65536));
+  if (patch.version !== 1 || patch.mesh?.file !== 'earth-spawn-z14.mesh.bin') {
+    throw new Error('Unsupported terrain release mesh manifest');
+  }
+  verify(await read(TERRAIN_RELEASE_FILES[1], 1024 * 1024), patch.meshSha256, patch.mesh.file);
+  const region = JSON.parse(await read(TERRAIN_RELEASE_FILES[2], 65536));
+  const tiles = TERRAIN_RELEASE_FILES.filter(path => path.endsWith('.png'));
+  if (region.version !== 1 || region.status !== 'complete' || region.format !== 'terrarium-png'
+    || region.region?.zoom !== 14 || Object.keys(region.tiles || {}).length !== tiles.length) {
+    throw new Error('Unsupported terrain release region manifest');
+  }
+  for (const path of tiles) {
+    const key = path.replace('regions/earth-spawn/', '');
+    const bytes = await read(path, 1024 * 1024);
+    const entry = region.tiles[key];
+    if (entry?.size !== bytes.length) throw new Error(`Terrain release tile size mismatch: ${key}`);
+    verify(bytes, entry.sha256, key);
+  }
+  await read('ATTRIBUTION.txt', 65536);
+}

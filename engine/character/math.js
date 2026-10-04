@@ -20,6 +20,10 @@
     return out;
   }
 
+  /**
+   * Proper rotation for Mixamo rest facing local -Z after prepare-model's Y-π.
+   * Columns are [right, up, -forward] with right = forward × up (det +1).
+   */
   function mat4FromBasisTranslation(out, right, up, forward, tx, ty, tz) {
     out[0] = right.x; out[1] = right.y; out[2] = right.z; out[3] = 0;
     out[4] = up.x; out[5] = up.y; out[6] = up.z; out[7] = 0;
@@ -46,18 +50,90 @@
     return out;
   }
 
-  /** Ray-traced scene UV uses flipped/scaled Y vs GL-style mat4Perspective. */
-  function mat4PerspectiveRayOverlay(out, fovDeg, aspect, near, far) {
-    mat4Perspective(out, fovDeg, aspect, near, far);
-    out[5] = -2 * out[5];
+  /**
+   * Camera-relative viewProj matching Pro rays: (pixel-halfRes)/height, not NDC.
+   * ySign: +1 browser (primary rays flip screen Y), -1 native (unflipped + blit flip).
+   */
+  function mat4ViewProjRayMatch(out, right, up, forward, fovDeg, aspect, ySign, near = 0.1, far = 5000) {
+    const scale = Math.tan((fovDeg * Math.PI) / 360);
+    const rs = [right.x, right.y, right.z];
+    const us = [up.x, up.y, up.z];
+    const fs = [forward.x, forward.y, forward.z];
+    const y = ySign < 0 ? -1 : 1;
+    for (let i = 0; i < 3; i++) {
+      out[i * 4] = (2 * rs[i]) / (scale * aspect);
+      out[i * 4 + 1] = (y * 2 * us[i]) / scale;
+      out[i * 4 + 2] = (fs[i] * far) / (far - near);
+      out[i * 4 + 3] = fs[i];
+    }
+    out[12] = 0;
+    out[13] = 0;
+    out[14] = (-near * far) / (far - near);
+    out[15] = 0;
     return out;
   }
 
-  /** WebGPU framebuffer Y axis vs GL-style projection used by the ray pass. */
-  function mat4PerspectiveWebGPU(out, fovDeg, aspect, near, far) {
-    mat4Perspective(out, fovDeg, aspect, near, far);
-    out[5] = -out[5];
-    return out;
+  /** Exponential angular response on the local tangent plane, including 180-degree turns. */
+  function turnCharacterDirection(current, target, up, response, dt) {
+    const project = (v) => {
+      const d = v.x * up.x + v.y * up.y + v.z * up.z;
+      const p = { x: v.x - up.x * d, y: v.y - up.y * d, z: v.z - up.z * d };
+      const length = Math.hypot(p.x, p.y, p.z);
+      return length > 1e-8 ? { x: p.x / length, y: p.y / length, z: p.z / length } : null;
+    };
+    const to = project(target);
+    const from = current && project(current);
+    if (!to) return from || { ...target };
+    if (!from) return to;
+    if (!Number.isFinite(dt) || dt <= 0 || !Number.isFinite(response) || response <= 0) return from;
+    const cross = {
+      x: from.y * to.z - from.z * to.y,
+      y: from.z * to.x - from.x * to.z,
+      z: from.x * to.y - from.y * to.x,
+    };
+    const sine = cross.x * up.x + cross.y * up.y + cross.z * up.z;
+    const cosine = Math.max(-1, Math.min(1, from.x * to.x + from.y * to.y + from.z * to.z));
+    // An exact reversal has two shortest arcs; choose the positive arc stably.
+    const angle = cosine < 0 && Math.abs(sine) < 1e-8 ? Math.PI : Math.atan2(sine, cosine);
+    const step = angle * (1 - Math.exp(-response * dt));
+    const c = Math.cos(step), s = Math.sin(step);
+    return {
+      x: from.x * c + (up.y * from.z - up.z * from.y) * s,
+      y: from.y * c + (up.z * from.x - up.x * from.z) * s,
+      z: from.z * c + (up.x * from.y - up.y * from.x) * s,
+    };
+  }
+
+  /** Orthonormal intent basis: right = forward × up, det([right,up,-forward]) = +1. */
+  function characterFacingBasis(up, intentForward) {
+    let forward = {
+      x: intentForward.x - up.x * (intentForward.x * up.x + intentForward.y * up.y + intentForward.z * up.z),
+      y: intentForward.y - up.y * (intentForward.x * up.x + intentForward.y * up.y + intentForward.z * up.z),
+      z: intentForward.z - up.z * (intentForward.x * up.x + intentForward.y * up.y + intentForward.z * up.z),
+    };
+    const fl = Math.hypot(forward.x, forward.y, forward.z) || 1;
+    forward = { x: forward.x / fl, y: forward.y / fl, z: forward.z / fl };
+    let right = {
+      x: forward.y * up.z - forward.z * up.y,
+      y: forward.z * up.x - forward.x * up.z,
+      z: forward.x * up.y - forward.y * up.x,
+    };
+    const rl = Math.hypot(right.x, right.y, right.z) || 1;
+    right = { x: right.x / rl, y: right.y / rl, z: right.z / rl };
+    forward = {
+      x: up.y * right.z - up.z * right.y,
+      y: up.z * right.x - up.x * right.z,
+      z: up.x * right.y - up.y * right.x,
+    };
+    const f2 = Math.hypot(forward.x, forward.y, forward.z) || 1;
+    forward = { x: forward.x / f2, y: forward.y / f2, z: forward.z / f2 };
+    return { right, up, forward };
+  }
+
+  function mat3Determinant(right, up, forwardColumn) {
+    return right.x * (up.y * forwardColumn.z - up.z * forwardColumn.y)
+      - right.y * (up.x * forwardColumn.z - up.z * forwardColumn.x)
+      + right.z * (up.x * forwardColumn.y - up.y * forwardColumn.x);
   }
 
   function quatNormalize(q) {
@@ -158,8 +234,10 @@
     mat4FromBasisTranslationScale,
     mat4ViewFromBasis,
     mat4Perspective,
-    mat4PerspectiveWebGPU,
-    mat4PerspectiveRayOverlay,
+    mat4ViewProjRayMatch,
+    characterFacingBasis,
+    turnCharacterDirection,
+    mat3Determinant,
     mat4Translation,
     mat4RotationY,
     mat4Scaling,

@@ -7,12 +7,224 @@
   const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
 
+  const FRAME_GPU_TIMING_SLOTS = 8;
+  const TIMESTAMP_BYTES = 8;
+  const QUERIES_PER_SLOT = 2;
+  // resolveQuerySet destinationOffset must be a multiple of 256.
+  const RESOLVE_SLOT_BYTES = 256;
+
+  function framePerfGpuTimingRequested() {
+    try {
+      return typeof location !== 'undefined'
+        && new URLSearchParams(location.search || '').get('framePerf') === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function timestampsToFrameMs(tBegin, tEnd, timestampPeriod) {
+    const period = +timestampPeriod;
+    if (!Number.isFinite(period) || period <= 0) return NaN;
+    const begin = typeof tBegin === 'bigint' ? tBegin : BigInt(tBegin);
+    const end = typeof tEnd === 'bigint' ? tEnd : BigInt(tEnd);
+    if (end < begin) return NaN;
+    const delta = end - begin;
+    // Number(delta) is safe for frame-scale timestamps (ms range after conversion).
+    const ns = Number(delta) * period;
+    if (!Number.isFinite(ns) || ns < 0) return NaN;
+    return ns / 1e6;
+  }
+
+  function createGpuTimingSlots(slotCount = FRAME_GPU_TIMING_SLOTS) {
+    const count = Math.max(1, slotCount | 0);
+    const busy = new Uint8Array(count);
+    return {
+      capacity: count,
+      acquire() {
+        for (let i = 0; i < count; i++) {
+          if (!busy[i]) {
+            busy[i] = 1;
+            return i;
+          }
+        }
+        return -1;
+      },
+      release(slot) {
+        if (slot >= 0 && slot < count) busy[slot] = 0;
+      },
+      reset() {
+        busy.fill(0);
+      },
+      busyCount() {
+        let n = 0;
+        for (let i = 0; i < count; i++) n += busy[i];
+        return n;
+      },
+    };
+  }
+
+  /**
+   * Opt-in full-encoder GPU timer using pass timestampWrites bookends.
+   * Captures scene/character/post/blit work recorded on the same encoder.
+   * Readback is async after submit; never awaits GPU in the render path.
+   */
+  function createGpuFrameTimer({
+    device,
+    queue,
+    slotCount = FRAME_GPU_TIMING_SLOTS,
+    timestampPeriod = 1,
+    onSample,
+  }) {
+    const slots = createGpuTimingSlots(slotCount);
+    const querySet = device.createQuerySet({
+      label: 'frame-gpu-timing',
+      type: 'timestamp',
+      count: slots.capacity * QUERIES_PER_SLOT,
+    });
+    const resolveBuffer = device.createBuffer({
+      label: 'frame-gpu-timing-resolve',
+      size: slots.capacity * RESOLVE_SLOT_BYTES,
+      usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
+    });
+    const readbacks = Array.from({ length: slots.capacity }, (_, i) => device.createBuffer({
+      label: `frame-gpu-timing-readback-${i}`,
+      size: QUERIES_PER_SLOT * TIMESTAMP_BYTES,
+      usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+    }));
+    let activeSlot = -1;
+    let disposed = false;
+    const period = +timestampPeriod || 1;
+
+    function deliverSample(gpuFrameMs) {
+      if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
+      onSample(Object.freeze({ gpuFrameMs }));
+    }
+
+    return {
+      beginEncoder(encoder) {
+        if (disposed || !encoder || activeSlot >= 0) return;
+        const slot = slots.acquire();
+        if (slot < 0) return;
+        activeSlot = slot;
+        const pass = encoder.beginComputePass({
+          label: 'frame-gpu-time-begin',
+          timestampWrites: {
+            querySet,
+            beginningOfPassWriteIndex: slot * QUERIES_PER_SLOT,
+          },
+        });
+        pass.end();
+      },
+      endEncoder(encoder) {
+        if (disposed || !encoder || activeSlot < 0) return -1;
+        const slot = activeSlot;
+        activeSlot = -1;
+        const pass = encoder.beginComputePass({
+          label: 'frame-gpu-time-end',
+          timestampWrites: {
+            querySet,
+            endOfPassWriteIndex: slot * QUERIES_PER_SLOT + 1,
+          },
+        });
+        pass.end();
+        const resolveOffset = slot * RESOLVE_SLOT_BYTES;
+        encoder.resolveQuerySet(
+          querySet,
+          slot * QUERIES_PER_SLOT,
+          QUERIES_PER_SLOT,
+          resolveBuffer,
+          resolveOffset,
+        );
+        encoder.copyBufferToBuffer(
+          resolveBuffer,
+          resolveOffset,
+          readbacks[slot],
+          0,
+          QUERIES_PER_SLOT * TIMESTAMP_BYTES,
+        );
+        return slot;
+      },
+      afterSubmit(slot) {
+        if (disposed || slot < 0) return;
+        const buf = readbacks[slot];
+        Promise.resolve(buf.mapAsync(GPUMapMode.READ)).then(() => {
+          if (disposed) {
+            try { buf.unmap(); } catch (_) { /* ignore */ }
+            slots.release(slot);
+            return;
+          }
+          try {
+            const copy = buf.getMappedRange(0, QUERIES_PER_SLOT * TIMESTAMP_BYTES).slice(0);
+            const times = new BigUint64Array(copy);
+            deliverSample(timestampsToFrameMs(times[0], times[1], period));
+          } finally {
+            try { buf.unmap(); } catch (_) { /* ignore */ }
+            slots.release(slot);
+          }
+        }).catch(() => {
+          slots.release(slot);
+        });
+      },
+      cancelActive() {
+        if (activeSlot >= 0) {
+          slots.release(activeSlot);
+          activeSlot = -1;
+        }
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        this.cancelActive();
+        slots.reset();
+        try { querySet.destroy?.(); } catch (_) { /* ignore */ }
+        try { resolveBuffer.destroy(); } catch (_) { /* ignore */ }
+        for (const buf of readbacks) {
+          try { buf.destroy(); } catch (_) { /* ignore */ }
+        }
+      },
+      get disposed() {
+        return disposed;
+      },
+      busyCount() {
+        return slots.busyCount();
+      },
+    };
+  }
+
+  function notifyGpuTimingCapability(capability) {
+    const api = window.EngineFramePerf;
+    if (api && typeof api.setGpuTimingCapability === 'function') {
+      api.setGpuTimingCapability(capability);
+    }
+  }
+
+  function notifyGpuSample(sample) {
+    const api = window.EngineFramePerf;
+    if (api && typeof api.noteGpuSample === 'function') {
+      api.noteGpuSample(sample);
+    }
+  }
+
+  window.EngineWebGPUFrameTiming = {
+    FRAME_GPU_TIMING_SLOTS,
+    RESOLVE_SLOT_BYTES,
+    framePerfGpuTimingRequested,
+    timestampsToFrameMs,
+    createGpuTimingSlots,
+    createGpuFrameTimer,
+  };
+
   async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, proRender = true, onStage }) {
     await onStage?.('WebGPU · init');
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) throw new Error('WebGPU adapter not found');
     const adapterLimits = adapter.limits;
+    const wantGpuTiming = framePerfGpuTimingRequested();
+    const canTimestamp = !!(wantGpuTiming && adapter.features?.has?.('timestamp-query'));
+    const requiredFeatures = [];
+    if (canTimestamp) requiredFeatures.push('timestamp-query');
     const device = await adapter.requestDevice({
+      requiredFeatures,
       requiredLimits: {
         maxStorageTexturesPerShaderStage: Math.min(
           8,
@@ -24,24 +236,73 @@
     if (!context) throw new Error('WebGPU context not found');
 
     const format = navigator.gpu.getPreferredCanvasFormat();
-    const sceneFormat = 'rgba8unorm';
+    const sceneFormat = 'rgba16float';
     context.configure({ device, format, alphaMode: 'opaque' });
 
     device.addEventListener('uncapturederror', (event) => {
       console.error('WebGPU uncaptured error:', event.error);
     });
 
-    const uniformBufferSize = 25 * 16;
+    let gpuTimer = null;
+    let gpuTimingReason = null;
+    if (!wantGpuTiming) {
+      gpuTimingReason = null;
+    } else if (!canTimestamp) {
+      gpuTimingReason = 'timestamp-query-unavailable';
+      notifyGpuTimingCapability(Object.freeze({
+        available: false,
+        reason: gpuTimingReason,
+      }));
+    } else {
+      const timestampPeriod = typeof device.queue.getTimestampPeriod === 'function'
+        ? device.queue.getTimestampPeriod()
+        : 1;
+      gpuTimer = createGpuFrameTimer({
+        device,
+        queue: device.queue,
+        slotCount: FRAME_GPU_TIMING_SLOTS,
+        timestampPeriod,
+        onSample: notifyGpuSample,
+      });
+      notifyGpuTimingCapability(Object.freeze({
+        available: true,
+        reason: null,
+      }));
+      device.lost.then(() => {
+        if (gpuTimer) {
+          gpuTimer.dispose();
+          gpuTimer = null;
+        }
+        gpuTimingReason = 'device-lost';
+        notifyGpuTimingCapability(Object.freeze({
+          available: false,
+          reason: gpuTimingReason,
+        }));
+      }).catch(() => { /* ignore */ });
+    }
+
+    const uniformBufferSize = 31 * 16;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     }));
-    const postUniformData = new Float32Array(48);
-    const postUniformBuffer = device.createBuffer({
-      size: 192,
+    // 52 f32: legacy 48 + viewRect (minXY, maxExclusiveXY). Dual snapshot buffers
+    // so stereo/compare can write each view once before submit (no overwrite bug).
+    const POST_UNIFORM_FLOATS = 52;
+    const POST_UNIFORM_BYTES = POST_UNIFORM_FLOATS * 4;
+    const MAX_POST_VIEWS = 2;
+    const postUniformData = new Float32Array(POST_UNIFORM_FLOATS);
+    const postUniformBuffers = Array.from({ length: MAX_POST_VIEWS }, () => device.createBuffer({
+      size: POST_UNIFORM_BYTES,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    }));
+    const blitUniformData = new Float32Array(8);
+    const blitUniformBuffer = device.createBuffer({
+      size: 32,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
+    let overlayViews = [];
     const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
     await onStage?.('Loading textures');
     const sceneTextures = await createWebGPUSceneTextures(device, {
@@ -140,6 +401,9 @@
     const {
       postBindGroupLayout,
       postPipeline,
+      tileBindGroupLayout,
+      tileMaxPipeline,
+      tileNeighborPipeline,
       blitBindGroupLayout,
       blitPipeline,
       blitSampler,
@@ -151,9 +415,11 @@
       canvas,
       sceneFormat,
       postBindGroupLayout,
+      tileBindGroupLayout,
       blitBindGroupLayout,
       blitSampler,
-      postUniformBuffer,
+      postUniformBuffers,
+      blitUniformBuffer,
     });
 
     const characterPass = window.EngineCharacterPass
@@ -174,14 +440,31 @@
     return {
       backend: 'webgpu',
       ensureStandardPipeline,
+      ensureReflectionPasses,
       ensureOutputDofPipeline,
       dispose() {
+        if (gpuTimer) {
+          gpuTimer.dispose();
+          gpuTimer = null;
+        }
         for (const buffer of uniformBuffers) buffer.destroy();
-        postUniformBuffer.destroy();
+        for (const buffer of postUniformBuffers) buffer.destroy();
+        blitUniformBuffer.destroy();
         sceneBuffers.dispose();
         sceneTextures.dispose();
         targets.dispose();
         device.destroy();
+      },
+      /**
+       * Immutable GPU timing capability snapshot for diagnostics.
+       * Does not expose query sets, encoders, or other renderer internals.
+       */
+      getFrameGpuTimingStatus() {
+        return Object.freeze({
+          requested: wantGpuTiming,
+          available: !!gpuTimer && !gpuTimer.disposed,
+          reason: gpuTimer ? null : gpuTimingReason,
+        });
       },
       resize(canvasWidth, canvasHeight, renderWidth, renderHeight) {
         context.configure({ device, format, alphaMode: 'opaque' });
@@ -199,11 +482,23 @@
         frame = nextFrame;
         frame.sphereCount = 0;
         frame.boxCount = 0;
+        frame.proCharacterOutput = null;
+        frame.characterComposed = false;
+        overlayViews = [];
         encoder = device.createCommandEncoder();
+        // Bookend begin: timestamps span scene/character/post/blit on this encoder.
+        gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
+        characterPass?.beginFrame?.();
       },
       drawView(view) {
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
+        overlayViews.push({
+          x: view.x || 0,
+          y: view.y || 0,
+          width: view.width || targets.state.targetWidth,
+          height: view.height || targets.state.targetHeight,
+        });
         writeWebGPUUniforms({
           device,
           viewCameraBasis,
@@ -215,6 +510,8 @@
         });
 
         const useProRender = frame.proRender > 0.5;
+        const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
+        const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);
         if (useProRender) {
           if (!proBufferBindGroups) {
             proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
@@ -234,13 +531,21 @@
               });
             }
           }
+          const proDispatch = {
+            // The preliminary image supplies reflections/depth; optics run after the mesh.
+            outputPassId: frame.rasterCharacterPending ? 'output' : outputPassId,
+            viewWidth,
+            viewHeight,
+          };
           targets.dispatchProRender(
             encoder,
             proPipelines,
             proSceneBindGroups[viewSlot],
             proBufferBindGroups,
-            { outputPassId },
+            proDispatch,
           );
+          // Per-view finish slot — composed immediately after drawCharacter for this view.
+          frame.proCharacterOutput = { viewSlot, outputPassId, viewWidth, viewHeight };
           targets.markViewDrawn();
           return;
         }
@@ -280,14 +585,69 @@
         if (characterPass) return characterPass.uploadMesh(mesh);
         return Promise.resolve();
       },
+      /**
+       * Compose character for the current view immediately (before that view's
+       * Pro finish). Call once per view after drawView — not deferred to endFrame.
+       */
       drawCharacter(drawState, viewport, lighting, shadow = null) {
         if (!frame || !characterPass || frame.characterInRayScene) return;
-        if (!drawState || !lighting) return;
-        frame.characterDraw = { state: drawState, viewport, lighting, shadow };
+        if (!drawState || !lighting || frame.skipSceneRender) return;
+        if (!encoder) return;
+
+        // Mono scene-copy: sample scene/focus copies, never the live attachment.
+        targets.copySceneForCharacter(encoder);
+        if (characterPass.setSceneReflectionView) {
+          characterPass.setSceneReflectionView(targets.state.sceneCopyTextureView);
+        }
+        const proMode = !!frame.proCharacterOutput;
+        if (proMode) {
+          // Pro character writes Hit2.rg motion; samples focus without attaching it.
+          if (characterPass.setSceneDepthView) {
+            characterPass.setSceneDepthView(targets.state.focusTextureView);
+          }
+        } else {
+          // Monolithic: refresh focus COPY per view before writing focus.ba motion.
+          // Once/frame left the right stereo/compare half stale before the second draw.
+          targets.copyFocusForCharacter(encoder);
+          if (characterPass.setSceneDepthView) {
+            characterPass.setSceneDepthView(targets.state.focusCopyTextureView);
+          }
+        }
+        characterPass.draw(
+          encoder,
+          targets.state.sceneTextureView,
+          targets.state.focusTextureView,
+          drawState,
+          viewport,
+          lighting,
+          shadow,
+          proMode ? targets.state : null,
+          targets.state.characterDepthView,
+        );
+
+        if (proMode && frame.proCharacterOutput) {
+          const { viewSlot, outputPassId, viewWidth, viewHeight } = frame.proCharacterOutput;
+          targets.dispatchProRender(
+            encoder,
+            proPipelines,
+            proSceneBindGroups[viewSlot],
+            proBufferBindGroups,
+            { outputPassId, outputOnly: true, viewWidth, viewHeight },
+          );
+          frame.proCharacterOutput = null;
+        }
+        frame.characterComposed = true;
       },
       endFrame() {
-        postUniformData[0] = targets.state.targetWidth;
-        postUniformData[1] = targets.state.targetHeight;
+        const tw = targets.state.targetWidth;
+        const th = targets.state.targetHeight;
+        // Actual drawView rectangles from overlayViews — never guess equal halves.
+        const views = overlayViews.length > 0
+          ? overlayViews.slice(0, MAX_POST_VIEWS)
+          : [{ x: 0, y: 0, width: tw, height: th }];
+
+        postUniformData[0] = tw;
+        postUniformData[1] = th;
         postUniformData[2] = frame.computePostMode;
         postUniformData[3] = frame.computeSharpness;
         postUniformData[4] = frame.frameGenerationMode || 0;
@@ -301,12 +661,15 @@
         postUniformData[12] = frame.motionBlurAmount || 0;
         postUniformData[13] = frame.pathDenoise || 0;
         postUniformData[14] = frame.fov || 60;
-        postUniformData[15] = 0;
+        postUniformData[15] = -1; // Browser primary rays flip screen Y.
+        postUniformData[23] = 0; // Ordinary post until browser spatial scheduling is implemented.
         const cam = frame.postCamera;
+        postUniformData[19] = cam?.previousFov || frame.fov || 60;
         if (cam) {
-          postUniformData[16] = cam.camPos.x;
-          postUniformData[17] = cam.camPos.y;
-          postUniformData[18] = cam.camPos.z;
+          // Subtract in CPU double precision before uploading camera-relative floats.
+          postUniformData[16] = 0;
+          postUniformData[17] = 0;
+          postUniformData[18] = 0;
           postUniformData[20] = cam.camForward.x;
           postUniformData[21] = cam.camForward.y;
           postUniformData[22] = cam.camForward.z;
@@ -316,9 +679,9 @@
           postUniformData[28] = cam.camUp.x;
           postUniformData[29] = cam.camUp.y;
           postUniformData[30] = cam.camUp.z;
-          postUniformData[32] = cam.prevCamPos.x;
-          postUniformData[33] = cam.prevCamPos.y;
-          postUniformData[34] = cam.prevCamPos.z;
+          postUniformData[32] = cam.prevCamPos.x - cam.camPos.x;
+          postUniformData[33] = cam.prevCamPos.y - cam.camPos.y;
+          postUniformData[34] = cam.prevCamPos.z - cam.camPos.z;
           postUniformData[36] = cam.prevForward.x;
           postUniformData[37] = cam.prevForward.y;
           postUniformData[38] = cam.prevForward.z;
@@ -329,31 +692,66 @@
           postUniformData[45] = cam.prevUp.y;
           postUniformData[46] = cam.prevUp.z;
         }
-        device.queue.writeBuffer(postUniformBuffer, 0, postUniformData);
 
-        if (frame.characterDraw && characterPass && !frame.characterInRayScene) {
-          targets.copySceneForCharacter(encoder);
-          if (characterPass.setSceneReflectionView) {
-            characterPass.setSceneReflectionView(targets.state.sceneCopyTextureView);
-          }
-          if (characterPass.setSceneDepthView) {
-            characterPass.setSceneDepthView(targets.state.focusTextureView);
-          }
-          characterPass.draw(
-            encoder,
-            targets.state.sceneTextureView,
-            frame.characterDraw.state,
-            frame.characterDraw.viewport,
-            frame.characterDraw.lighting,
-            frame.characterDraw.shadow,
-          );
+        // Snapshot each view's uniforms into a dedicated buffer before any dispatch.
+        for (let i = 0; i < views.length; i++) {
+          const v = views[i];
+          const vx = v.x || 0;
+          const vy = v.y || 0;
+          const vw = Math.max(1, v.width || tw);
+          const vh = Math.max(1, v.height || th);
+          postUniformData[48] = vx;
+          postUniformData[49] = vy;
+          postUniformData[50] = vx + vw;
+          postUniformData[51] = vy + vh;
+          device.queue.writeBuffer(postUniformBuffers[i], 0, postUniformData);
         }
 
-        const computePass = encoder.beginComputePass();
-        computePass.setPipeline(postPipeline);
-        computePass.setBindGroup(0, targets.state.postBindGroup);
-        computePass.dispatchWorkgroups(Math.ceil(targets.state.targetWidth / 8), Math.ceil(targets.state.targetHeight / 8));
-        computePass.end();
+        // Display overlay after MB, once (uniform write — no pipeline recompile).
+        blitUniformData[0] = frame.showCrosshair || 0;
+        blitUniformData[1] = views.length;
+        blitUniformData[2] = 0;
+        blitUniformData[3] = 0;
+        for (let i = 0; i < 2; i++) {
+          const v = views[i] || views[0];
+          // Browser blit FLIP_UV_Y=false; UV y=0 at top matches viewport y.
+          blitUniformData[4 + i * 2] = (v.x + v.width * 0.5) / tw;
+          blitUniformData[5 + i * 2] = (v.y + v.height * 0.5) / th;
+        }
+        device.queue.writeBuffer(blitUniformBuffer, 0, blitUniformData);
+
+        // Character + Pro finish already ran per-view in drawCharacter.
+        // Per-view: tile-max → neighbor-max → post (consumes tiles before sibling overwrite).
+        // Skip tile compute when MB disabled/reset so stale dual-tile vectors cannot
+        // leak when blur is re-enabled (tiles refresh on the next active frame).
+        const runVelocityTiles = postUniformData[12] > 0.001 && postUniformData[9] < 0.5;
+        const tileX = Math.ceil(targets.state.tileWidth / 8);
+        const tileY = Math.ceil(targets.state.tileHeight / 8);
+        const postX = Math.ceil(tw / 8);
+        const postY = Math.ceil(th / 8);
+        for (let i = 0; i < views.length; i++) {
+          if (runVelocityTiles) {
+            {
+              const tileMaxPass = encoder.beginComputePass({ label: `post-tile-max-${i}` });
+              tileMaxPass.setPipeline(tileMaxPipeline);
+              tileMaxPass.setBindGroup(0, targets.state.tileMaxBindGroups[i]);
+              tileMaxPass.dispatchWorkgroups(tileX, tileY);
+              tileMaxPass.end();
+            }
+            {
+              const tileNPass = encoder.beginComputePass({ label: `post-tile-neighbor-${i}` });
+              tileNPass.setPipeline(tileNeighborPipeline);
+              tileNPass.setBindGroup(0, targets.state.tileNeighborBindGroups[i]);
+              tileNPass.dispatchWorkgroups(tileX, tileY);
+              tileNPass.end();
+            }
+          }
+          const computePass = encoder.beginComputePass({ label: `post-pass-${i}` });
+          computePass.setPipeline(postPipeline);
+          computePass.setBindGroup(0, targets.state.postBindGroups[i]);
+          computePass.dispatchWorkgroups(postX, postY);
+          computePass.end();
+        }
 
         const blitPass = encoder.beginRenderPass({
           colorAttachments: [{
@@ -369,7 +767,12 @@
         blitPass.end();
 
         targets.copyPostToHistory(encoder);
+        // Bookend end after production work; resolve/copy stay on this encoder.
+        const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         device.queue.submit([encoder.finish()]);
+        encoder = null;
+        // Async map only after submit — never await GPU / onSubmittedWorkDone here.
+        if (timingSlot >= 0) gpuTimer.afterSubmit(timingSlot);
       },
     };
   }

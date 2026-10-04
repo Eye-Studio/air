@@ -20,6 +20,8 @@
       materialType: opts.materialType ?? 0,
       restitution: opts.restitution ?? 0.25,
       friction: opts.friction ?? 0.4,
+      // Explicit solver role — never inferred from dimensions.
+      physicsRole: opts.physicsRole ?? 'static-wall',
     };
   }
 
@@ -55,6 +57,9 @@
         reflectivity: 0,
         roughness: 0.04,
         materialType: 0,
+        restitution: 0.25,
+        friction: 0.4,
+        physicsRole: 'static-wall',
       },
       createLineLight(
         name,
@@ -90,31 +95,37 @@
       reflectivity: 0.025,
       roughness: 0.82,
       materialType: 1,
+      physicsRole: 'ground',
     }));
     sceneObjects.push(createWorldBox('lab.ceiling', 0, ROOM_HEIGHT + ht, 0, ROOM_HALF, ht, ROOM_HALF, { r: 0.96, g: 0.97, b: 0.98 }, {
       reflectivity: 0.0,
       roughness: 0.88,
       materialType: 3,
+      physicsRole: 'static-wall',
     }));
     sceneObjects.push(createWorldBox('lab.wall.n', 0, midY, ROOM_HALF + ht, ROOM_HALF, midY, ht, wallColor, {
       reflectivity: 0,
       roughness: 0.96,
       materialType: 2,
+      physicsRole: 'static-wall',
     }));
     sceneObjects.push(createWorldBox('lab.wall.s', 0, midY, -ROOM_HALF - ht, ROOM_HALF, midY, ht, wallColor, {
       reflectivity: 0,
       roughness: 0.96,
       materialType: 2,
+      physicsRole: 'static-wall',
     }));
     sceneObjects.push(createWorldBox('lab.wall.e', ROOM_HALF + ht, midY, 0, ht, midY, ROOM_HALF, wallColor, {
       reflectivity: 0,
       roughness: 0.96,
       materialType: 2,
+      physicsRole: 'static-wall',
     }));
     sceneObjects.push(createWorldBox('lab.wall.w', -ROOM_HALF - ht, midY, 0, ht, midY, ROOM_HALF, wallColor, {
       reflectivity: 0,
       roughness: 0.96,
       materialType: 2,
+      physicsRole: 'static-wall',
     }));
 
     const lampColor = { r: 1.0, g: 0.98, b: 0.9 };

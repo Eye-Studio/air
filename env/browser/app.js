@@ -3,9 +3,23 @@
  * Wires input/settings/RHI presentation to Game + Physics + Render + Audio engines.
  */
 (function () {
-const rawSelectedScene = sessionStorage.getItem('glActiveScene');
+const precisionQAView = new URLSearchParams(location.search).get('qa');
+const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
+const precisionQAFrameTimes = [];
+let precisionQATurnTarget = 1;
+let precisionQATurnAge = 0;
+const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
+  ? window.EngineFramePerf.createFramePerfSession()
+  : null;
+const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const selectedScene = rawSelectedScene === 'planet' ? 'earth' : rawSelectedScene;
-const VALID_SCENES = new Set(['earth', 'orbit', 'lab-room']);
+if (selectedScene === 'glass-liquid') {
+  window.__glBrowserAppBoot = function glassLiquidBoot() {};
+  return;
+}
+const VALID_SCENES = new Set(['earth', 'orbit', 'lab-room', 'lake']);
 
 if (rawSelectedScene === 'planet') {
   sessionStorage.setItem('glActiveScene', selectedScene);
@@ -74,7 +88,7 @@ const labTextureURLs = ACTIVE_SCENE === 'lab-room'
 
 const SUN_ANGULAR_RADIUS = worldConfig.sun.angularRadius;
 
-const audioLayer = window.EngineAudio.createAudioLayer({ collisionUrl: 'dzin.mp3' });
+const audioLayer = window.EngineAudio.createAudioLayer();
 
 const settingsUI = window.EngineSettingsUI.createSettingsUI();
 const { elements: ui, webgpuOnlyControls } = settingsUI;
@@ -83,6 +97,9 @@ const graphicsCompare = window.EngineGraphicsCompare.createGraphicsCompare({
     forceResetAccumulation = true;
     lastRayCamState = null;
     postPrevCamera = null;
+    presentedSphereWorld = null;
+    sphereMotionValid = false;
+    motionHistory?.resetAll();
   },
 });
 graphicsCompare.bind();
@@ -190,6 +207,7 @@ cameraModeToggle.addEventListener('click', () => {
     rollVel = 0;
   }
   lastRayCamState = null;
+  forceResetAccumulation = true;
   updateCameraModeToggle();
 });
 updateCameraModeToggle();
@@ -460,6 +478,9 @@ temporalBlendSlider.addEventListener('input', () => {
   forceResetAccumulation = true;
   lastRayCamState = null;
   postPrevCamera = null;
+  presentedSphereWorld = null;
+  sphereMotionValid = false;
+  motionHistory?.resetAll();
 });
 motionBlurSlider.addEventListener('input', () => {
   motionBlur = parseFloat(motionBlurSlider.value) / 100;
@@ -537,6 +558,7 @@ autoFocusCheckbox.addEventListener('change', () => {
 });
 thirdPersonCheckbox.addEventListener('change', () => {
   thirdPerson = thirdPersonCheckbox.checked;
+  forceResetAccumulation = true;
   characterAnimUI?.syncVisibility?.();
 });
 handheldCheckbox.addEventListener('change', () => {
@@ -553,6 +575,14 @@ stereoSepSlider.addEventListener('input', () => {
   forceResetAccumulation = true;
 });
 physicsBackendSelect.addEventListener('change', () => {
+  if (!physicsEngine) return;
+  if (terrainPatch) {
+    physicsBackendMode = 'jolt';
+    physicsBackendSelect.value = 'jolt';
+    physicsEngine.setBackendMode('jolt');
+    updatePhysicsBackendStatus('DEM requires Jolt', true);
+    return;
+  }
   physicsBackendMode = physicsBackendSelect.value;
   localStorage.setItem('physicsBackendMode', physicsBackendMode);
   physicsEngine.setBackendMode(physicsBackendMode);
@@ -639,7 +669,7 @@ updateWebGPUSettingsVisibility();
     });
     window.addEventListener('keyup', (e) => {
       keys[e.code] = false;
-      if (e.code === 'Space') {
+      if (e.code === 'Space' && cameraMode === 'ball') {
         playerCtrl.tryJump(gravityK);
       }
     });
@@ -692,6 +722,11 @@ let lastRayFramePresentMs = 0;
 let lastRayFrameTimeMs = 0;
 let lastRayCamState = null;
 let postPrevCamera = null;
+let presentedSphereWorld = null;
+let sphereMotionValid = false;
+const motionHistory = window.EngineMotionHistory
+  ? window.EngineMotionHistory.createMotionHistory()
+  : null;
 let lastFrameMotionPixels = { x: 0, y: 0 };
 let lastFrameRadialMotionPixels = 0;
 let pathSampleCount = 0;
@@ -744,106 +779,55 @@ window.addEventListener('mousemove', (e) => {
   }
 });
 
-const {
-  spheres,
-  sceneObjects,
-  playerSphere,
-  startFrame,
-  localSurfacePoint,
-  orbitalRing: sceneOrbitalRing,
-  sceneMode,
-} = ACTIVE_SCENE === 'lab-room'
-  ? window.EngineSceneLabRoom.createLabRoomScene({
-      maxSpheres: MAX_SPHERES,
-      playerIndex: PLAYER_INDEX,
-      playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
-    })
-  : window.EngineScene.createDefaultScene({
-      sceneMode: ACTIVE_SCENE,
-      spawnMode: ACTIVE_SCENE === 'orbit' ? 'ring' : 'surface',
-      maxSpheres: MAX_SPHERES,
-      playerIndex: PLAYER_INDEX,
-      bodyCenter: gravityBody.center,
-      bodyRadius: gravityBody.radius,
-      normalize3,
-      spawnLatDeg: gravityBody.spawn?.latDeg,
-      spawnLonDeg: gravityBody.spawn?.lonDeg,
-      playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
-      playerGroundOffset: window.EnginePlayer.GROUND_OFFSET,
-    });
-const orbitalRing = sceneMode === 'lab-room' ? null : (sceneOrbitalRing || window.EngineRing.createOrbitalRing(gravityBody));
-if (orbitalRing) {
-  orbitalRing.rotation = 0;
+const DEFAULT_EARTH_TERRAIN_MANIFEST = window.EngineTerrainAssetLoader?.DEFAULT_MANIFEST_URL
+  || '/assets/world/terrain/patches/earth-spawn-z14.json';
+
+let spheres;
+let sceneObjects;
+let playerSphere;
+let startFrame;
+let localSurfacePoint;
+let orbitalRing = null;
+let sceneMode = ACTIVE_SCENE;
+let terrainPatch = null;
+let terrainStream = null;
+let terrainHudNextTime = 0;
+let waterBodies = [];
+let authoredWaterBodies = [];
+const waterWeatherApi = window.EngineWaterWeatherControls;
+let waterWeather = waterWeatherApi.createState();
+for (const control of waterWeatherApi.CONTROLS) {
+  const input = document.getElementById(control.id);
+  input.disabled = ACTIVE_SCENE !== 'lake';
+  input.addEventListener('input', () => {
+    const next = waterWeatherApi.createState({ ...waterWeather, [control.field]: Number(input.value) });
+    if (next[control.field] === waterWeather[control.field]) return;
+    waterWeather = next;
+    waterBodies = authoredWaterBodies.map(body => waterWeatherApi.applyToBody(body, waterWeather));
+    forceResetAccumulation = true;
+    motionHistory?.resetAll();
+  });
 }
-
-const playerCtrl = window.EnginePlayer.createPlayerController({
-  playerIndex: PLAYER_INDEX,
-  playerSphere,
-  spheres,
-  world: {
-    gravityBody,
-    getBodyUp,
-    surfaceContactGap: window.EngineWorld.surfaceContactGap,
-    placeAboveSurface: window.EngineWorld.placeAboveSurface,
-  },
-  math: { dot3, projectOnTangent },
-  camera: { getBallCameraBasis },
-});
-window.__glDebug = {
-  playerSphere,
-  playerCtrl,
-  sceneMode,
+let terrainActivation = {
+  active: false,
+  status: 'idle',
+  path: DEFAULT_EARTH_TERRAIN_MANIFEST,
+  error: null,
+  colliderOwnership: 'none',
+  halfExtent: null,
+  coverageNote: 'resident local patch only (≤512 m cells budget); not planet LOD',
 };
-
-const characterAnimUI = window.EngineBrowserHost.bindCharacterAnimUI({
-  elements: ui,
-  playerCtrl,
-  getThirdPerson: () => thirdPerson,
-});
-
-characterAnimSelect.addEventListener('change', () => {
-  playerCtrl.characterLayer?.setPreviewAnimation?.(characterAnimSelect.value || null);
-});
+let playerCtrl = null;
+let characterAnimUI = null;
+let physicsEngine = null;
+let sunVisibilityFromCameraJS = null;
+let sunVisibilityFromSceneJS = null;
+let sourceVisibilityFromSceneJS = null;
 
 const {
   FLOATS_PER_SPHERE,
   snapAllSpheresToBody,
 } = window.EngineBodyPhysics;
-
-window.EngineBodyPhysics.snapAllSpheresToBody({
-  spheres,
-  playerIndex: PLAYER_INDEX,
-  bodyCenter: gravityBody.center,
-  bodyRadius: gravityBody.radius,
-  getBodyUp,
-  getPlayerFeetOffset: () => playerCtrl.getFeetOffset(),
-  skip: sceneMode === 'lab-room' || sceneMode === 'orbit',
-});
-
-const physicsEngine = window.EnginePhysics.createPhysicsEngine({
-  maxSpheres: MAX_SPHERES,
-  floatsPerSphere: FLOATS_PER_SPHERE,
-  useWasmBodyPhysics: USE_WASM_BODY_PHYSICS,
-  surfaceFrameAnchor: {
-    origin: { x: playerSphere.pos.x, y: playerSphere.pos.y, z: playerSphere.pos.z },
-    up: getBodyUp(playerSphere.pos),
-  },
-});
-
-function updatePhysicsBackendStatus(text = null, active = null) {
-  if (!physicsBackendStatus) return;
-  if (text === null) {
-    const status = physicsEngine.getStatus();
-    text = status.text;
-    active = status.active;
-  }
-  physicsBackendStatus.textContent = text;
-  physicsBackendStatus.classList.toggle('active', active);
-}
-updatePhysicsBackendStatus();
-physicsEngine.setBackendMode(physicsBackendMode);
-physicsEngine.bootWasm().then(() => updatePhysicsBackendStatus());
-physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
 
 const groundY = -1.0;
 const {
@@ -853,21 +837,288 @@ const {
   resolveSphereBoxCollisions,
 } = window.EngineCollisions;
 
-const {
-  sunVisibilityFromCameraJS,
-  sunVisibilityFromSceneJS,
-  sourceVisibilityFromSceneJS,
-} = window.EngineVisibility.createVisibility({
-  world: {
-    gravityBody,
-    SUN_ANGULAR_RADIUS,
-    MAX_SPHERES,
-  },
-  scene: { spheres, sceneObjects },
-  math: { dot3, clamp01, smoothstepJS },
-  intersectBoxJS,
-  intersectSphereJS,
+function placeAboveSurfaceForGameplay(nearPoint, heightAboveSurface, center, radius) {
+  if (!terrainPatch) {
+    return window.EngineWorld.placeAboveSurface(nearPoint, heightAboveSurface, center, radius);
+  }
+  const sample = terrainPatch.queryWorld(nearPoint);
+  if (!sample || !Number.isFinite(sample.height)) {
+    throw new Error('DEM placeAboveSurface: sample missing/outside resident patch');
+  }
+  const up = terrainPatch.frame.up;
+  return {
+    x: sample.point.x + up.x * heightAboveSurface,
+    y: sample.point.y + up.y * heightAboveSurface,
+    z: sample.point.z + up.z * heightAboveSurface,
+  };
+}
+
+function updateTerrainDebugHud() {
+  window.__glDebug = {
+    ...(window.__glDebug || {}),
+    playerSphere,
+    playerCtrl,
+    sceneMode,
+    terrainPatch: terrainPatch ? {
+      active: true,
+      halfExtent: (terrainPatch.grid || terrainPatch.patches?.[0]?.grid)?.halfExtent ?? null,
+      spacing: (terrainPatch.grid || terrainPatch.patches?.[0]?.grid)?.spacing ?? null,
+      cells: (terrainPatch.grid || terrainPatch.patches?.[0]?.grid)?.cells ?? null,
+      patchCount: terrainPatch.patches?.length || 1,
+      anchor: terrainPatch.anchor,
+      bodyRadius: terrainPatch.body?.radius ?? null,
+    } : null,
+    terrainActivation,
+    terrainStream: terrainStream?.stats() || null,
+  };
+  const el = document.getElementById('terrainDebugHud');
+  document.getElementById('terrainRetryBtn')?.classList.toggle('hidden',
+    ACTIVE_SCENE !== 'earth' || !(terrainStream?.stats().error || terrainActivation.error));
+  if (el) {
+    el.hidden = ACTIVE_SCENE !== 'earth' && ACTIVE_SCENE !== 'lake';
+    const own = terrainActivation.colliderOwnership;
+    const streamStatus = terrainStream?.stats();
+    el.textContent = terrainActivation.active
+      ? `Terrain DEM: active · collider=${own} · ${terrainActivation.halfExtent ?? '?'}m half-extent${streamStatus ? ` · chunks=${streamStatus.residentCount}/${streamStatus.desiredCount} · waits=${streamStatus.boundaryWaits} · ${streamStatus.error || streamStatus.loadingKey || 'resident'}` : ` · waits=${terrainActivation.boundaryWaits || 0}`}${terrainActivation.error ? ` · ${terrainActivation.error}` : ''}`
+      : `Terrain DEM: ${terrainActivation.status}${terrainActivation.error ? ` · ${terrainActivation.error}` : ''}`;
+  }
+}
+
+document.getElementById('terrainRetryBtn')?.addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    if (terrainStream) terrainStream.retryFailed();
+    else if (ACTIVE_SCENE === 'earth' && terrainPatch) {
+      terrainStream = await window.EngineBrowserTerrainStream.create({
+        apis: window, initialPatch: terrainPatch,
+        body: { center: gravityBody.center, radius: gravityBody.radius },
+        fetch: window.fetch.bind(window), crypto: window.crypto,
+      });
+    }
+    terrainActivation.error = null;
+  } catch (error) {
+    terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
+  } finally { button.disabled = false; updateTerrainDebugHud(); }
 });
+
+function updatePhysicsBackendStatus(text = null, active = null) {
+  if (!physicsBackendStatus) return;
+  if (text === null) {
+    if (!physicsEngine) {
+      text = 'starting...';
+      active = false;
+    } else {
+      const status = physicsEngine.getStatus();
+      text = status.text;
+      active = status.active;
+    }
+  }
+  physicsBackendStatus.textContent = text;
+  physicsBackendStatus.classList.toggle('active', !!active);
+}
+
+async function prepareGameplayScene() {
+  let loadedPatch = null;
+  if (ACTIVE_SCENE === 'earth') {
+    terrainActivation = {
+      ...terrainActivation,
+      status: 'loading',
+      path: DEFAULT_EARTH_TERRAIN_MANIFEST,
+      error: null,
+      active: false,
+      colliderOwnership: 'none',
+    };
+    updateTerrainDebugHud();
+    const loader = window.EngineTerrainAssetLoader;
+    if (!loader?.loadDefaultEarthSpawn) {
+      terrainActivation.status = 'error';
+      terrainActivation.error = 'EngineTerrainAssetLoader missing';
+      console.error('[terrain] asset loader missing; using base Earth sphere floor');
+    } else {
+      try {
+        loadedPatch = await loader.loadDefaultEarthSpawn({
+          manifestUrl: DEFAULT_EARTH_TERRAIN_MANIFEST,
+          fetch: typeof fetch === 'function' ? fetch.bind(globalThis) : undefined,
+          crypto: globalThis.crypto,
+        });
+        terrainActivation.status = 'ready';
+        terrainActivation.halfExtent = loadedPatch.grid?.halfExtent ?? null;
+      } catch (error) {
+        loadedPatch = null;
+        terrainActivation.status = 'error';
+        terrainActivation.error = String(error?.message || error);
+        console.error('[terrain] DEM asset load failed; using existing base Earth (no misplaced DEM props)', error);
+      }
+    }
+  } else {
+    terrainActivation = {
+      ...terrainActivation,
+      status: 'skipped',
+      active: false,
+      error: null,
+      colliderOwnership: 'n/a',
+      path: null,
+    };
+  }
+
+  terrainPatch = loadedPatch;
+
+  const built = ACTIVE_SCENE === 'lab-room'
+    ? window.EngineSceneLabRoom.createLabRoomScene({
+        maxSpheres: MAX_SPHERES,
+        playerIndex: PLAYER_INDEX,
+        playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
+      })
+    : ACTIVE_SCENE === 'lake'
+      ? window.EngineLakeScene.createLakeScene({
+          body: { center: gravityBody.center, radius: gravityBody.radius },
+          anchor: { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0, height: 0 },
+          maxSpheres: MAX_SPHERES,
+          playerIndex: PLAYER_INDEX,
+        })
+      : window.EngineScene.createDefaultScene({
+        sceneMode: ACTIVE_SCENE,
+        spawnMode: ACTIVE_SCENE === 'orbit' ? 'ring' : 'surface',
+        maxSpheres: MAX_SPHERES,
+        playerIndex: PLAYER_INDEX,
+        bodyCenter: gravityBody.center,
+        bodyRadius: gravityBody.radius,
+        normalize3,
+        spawnLatDeg: gravityBody.spawn?.latDeg,
+        spawnLonDeg: gravityBody.spawn?.lonDeg,
+        playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
+        playerGroundOffset: window.EnginePlayer.GROUND_OFFSET,
+        terrainPatch,
+      });
+
+  spheres = built.spheres;
+  sceneObjects = built.sceneObjects;
+  playerSphere = built.playerSphere;
+  if (built.initialView) {
+    camYaw = built.initialView.yawDeg;
+    camPitch = built.initialView.pitchDeg;
+    freeCamRoll = built.initialView.rollDeg;
+  }
+  startFrame = built.startFrame;
+  localSurfacePoint = built.localSurfacePoint;
+  sceneMode = built.sceneMode;
+  terrainPatch = built.terrainPatch || null;
+  authoredWaterBodies = built.waterBodies || [];
+  waterBodies = authoredWaterBodies.map(body => waterWeatherApi.applyToBody(body, waterWeather));
+  orbitalRing = sceneMode === 'lab-room'
+    ? null
+    : (built.orbitalRing || window.EngineRing.createOrbitalRing(gravityBody));
+  if (orbitalRing) orbitalRing.rotation = 0;
+
+  playerCtrl = window.EnginePlayer.createPlayerController({
+    playerIndex: PLAYER_INDEX,
+    playerSphere,
+    spheres,
+    world: {
+      gravityBody,
+      getBodyUp,
+      surfaceContactGap: window.EngineWorld.surfaceContactGap,
+      placeAboveSurface: placeAboveSurfaceForGameplay,
+    },
+    math: { dot3, projectOnTangent },
+    camera: { getBallCameraBasis },
+  });
+
+  characterAnimUI = window.EngineBrowserHost.bindCharacterAnimUI({
+    elements: ui,
+    playerCtrl,
+    getThirdPerson: () => thirdPerson,
+  });
+  characterAnimSelect.addEventListener('change', () => {
+    playerCtrl.characterLayer?.setPreviewAnimation?.(characterAnimSelect.value || null);
+  });
+
+  // Factory already placed spheres/props on DEM — do not snap back to base sphere.
+  if (!terrainPatch) {
+    snapAllSpheresToBody({
+      spheres,
+      playerIndex: PLAYER_INDEX,
+      bodyCenter: gravityBody.center,
+      bodyRadius: gravityBody.radius,
+      getBodyUp,
+      getPlayerFeetOffset: () => playerCtrl.getFeetOffset(),
+      skip: sceneMode === 'lab-room' || sceneMode === 'orbit',
+    });
+  }
+
+  physicsEngine = window.EnginePhysics.createPhysicsEngine({
+    maxSpheres: MAX_SPHERES,
+    floatsPerSphere: FLOATS_PER_SPHERE,
+    useWasmBodyPhysics: USE_WASM_BODY_PHYSICS,
+    surfaceFrameAnchor: {
+      origin: { x: playerSphere.pos.x, y: playerSphere.pos.y, z: playerSphere.pos.z },
+      up: getBodyUp(playerSphere.pos),
+    },
+  });
+
+  if (terrainPatch) {
+    physicsBackendMode = 'jolt';
+    if (physicsBackendSelect) physicsBackendSelect.value = 'jolt';
+    physicsEngine.setBackendMode('jolt');
+    const joltOk = await physicsEngine.loadJolt();
+    const status = physicsEngine.getStatus();
+    if (!joltOk || status.backend !== 'jolt') {
+      const detail = status.text || String(physicsEngine.getStatus?.() || 'Jolt unavailable');
+      terrainActivation.status = 'error';
+      terrainActivation.error = `DEM requires ready Jolt (${detail})`;
+      terrainActivation.active = false;
+      terrainActivation.colliderOwnership = 'failed-jolt';
+      updateTerrainDebugHud();
+      updatePhysicsBackendStatus(terrainActivation.error, false);
+      throw new Error(`Earth DEM requires ready Jolt physics; refusing JS/WASM floor fallback (${detail})`);
+    }
+    terrainActivation.active = true;
+      terrainActivation.colliderOwnership = 'awaiting-first-jolt-step';
+    terrainActivation.halfExtent = terrainPatch.grid?.halfExtent ?? terrainActivation.halfExtent;
+    updatePhysicsBackendStatus('Jolt terrain mesh', true);
+    if (ACTIVE_SCENE === 'earth') {
+      try {
+        terrainStream = await window.EngineBrowserTerrainStream.create({
+          apis: window, initialPatch: terrainPatch,
+          body: { center: gravityBody.center, radius: gravityBody.radius },
+          fetch: window.fetch.bind(window), crypto: window.crypto,
+        });
+      } catch (error) {
+        terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
+        console.error('[terrain] retaining resident DEM; regional streaming unavailable', error);
+      }
+      updateTerrainDebugHud();
+    }
+  } else {
+    physicsEngine.setBackendMode(physicsBackendMode);
+    physicsEngine.bootWasm().then(() => updatePhysicsBackendStatus());
+    physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
+    updatePhysicsBackendStatus();
+    terrainActivation.colliderOwnership = sceneMode === 'earth'
+      ? 'base-sphere-or-tangent (no DEM)'
+      : (sceneMode === 'orbit' ? 'orbital-ring' : 'lab-room');
+  }
+
+  ({
+    sunVisibilityFromCameraJS,
+    sunVisibilityFromSceneJS,
+    sourceVisibilityFromSceneJS,
+  } = window.EngineVisibility.createVisibility({
+    world: {
+      gravityBody,
+      SUN_ANGULAR_RADIUS,
+      MAX_SPHERES,
+    },
+    scene: { spheres, sceneObjects },
+    math: { dot3, clamp01, smoothstepJS },
+    intersectBoxJS,
+    intersectSphereJS,
+  }));
+
+  updateTerrainDebugHud();
+  console.info('[terrain] activation', { ...terrainActivation, sceneMode });
+}
 
 function queueCollisionAudio(position, impact) {
   if (impact <= 0.01) return;
@@ -1006,7 +1257,7 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
   if (dist <= 1e-5) return { x: desired.x, y: desired.y, z: desired.z };
   const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
   const cameraRadius = 0.18;
-  const hitT = raySceneOcclusionDistance(anchor, dir, dist, {
+  let hitT = raySceneOcclusionDistance(anchor, dir, dist, {
     ignoreSphereIndex,
     sphereInflate: cameraRadius,
     boxInflate: cameraRadius,
@@ -1014,6 +1265,10 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
     checkSpheres: false,
     boxFilter: isFollowCameraBlocker,
   });
+  if (terrainPatch) {
+    const terrainHit = terrainPatch.intersectRay(anchor, dir, 0.05, dist);
+    if (terrainHit) hitT = Math.min(hitT, terrainHit.distance);
+  }
   const blocked = hitT < dist - 1e-4;
   const safeT = blocked
     ? Math.max(0.02, Math.min(dist, hitT - cameraRadius * 1.35))
@@ -1023,100 +1278,32 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
     y: anchor.y + dir.y * safeT,
     z: anchor.z + dir.z * safeT,
   };
-  keepAboveBodySurface(resolved, cameraRadius);
+  keepCameraAboveTerrain(resolved, cameraRadius);
   pushCameraOutOfBlockers(resolved, cameraRadius);
-  keepAboveBodySurface(resolved, cameraRadius);
+  keepCameraAboveTerrain(resolved, cameraRadius);
   return resolved;
 }
 
-function appendOrbitalRenderHoops({
-  boxCenters,
-  boxAxes,
-  boxHalves,
-  boxColors,
-  boxMaterials,
-  boxOutIndex,
-  ring,
-  focusPos,
-  renderOrigin,
-}) {
-  if (!ring || boxOutIndex >= MAX_BOXES) return boxOutIndex;
-  const spacing = 100.0;
-  const segments = 10;
-  const hoopRadius = ring.tubeRadius * 0.9;
-  const halfSeg = Math.PI * hoopRadius / segments * 0.9;
-  const thetaRef = Math.atan2(focusPos.z - ring.center.z, focusPos.x - ring.center.x);
-  const playerArc = thetaRef * ring.majorRadius;
-  const centerIndex = Math.round(playerArc / spacing);
-  const hoopIndices = [centerIndex - 1, centerIndex, centerIndex + 1];
-  const emission = 0.028;
-
-  for (const hoopIndex of hoopIndices) {
-    const phi = (hoopIndex * spacing) / ring.majorRadius;
-    const cosPhi = Math.cos(phi);
-    const sinPhi = Math.sin(phi);
-    const hoopRadial = { x: cosPhi, y: 0, z: sinPhi };
-    const torusTangent = { x: -sinPhi, y: 0, z: cosPhi };
-    const centerline = {
-      x: ring.center.x + hoopRadial.x * ring.majorRadius,
-      y: ring.center.y,
-      z: ring.center.z + hoopRadial.z * ring.majorRadius,
-    };
-
-    for (let i = 0; i < segments && boxOutIndex < MAX_BOXES; i++) {
-      const alpha = (i / segments) * Math.PI * 2;
-      const cosA = Math.cos(alpha);
-      const sinA = Math.sin(alpha);
-      const outward = {
-        x: hoopRadial.x * -cosA,
-        y: sinA,
-        z: hoopRadial.z * -cosA,
-      };
-      const outLen = Math.max(1e-6, Math.hypot(outward.x, outward.y, outward.z));
-      outward.x /= outLen;
-      outward.y /= outLen;
-      outward.z /= outLen;
-      const segTangent = {
-        x: hoopRadial.x * sinA,
-        y: cosA,
-        z: hoopRadial.z * sinA,
-      };
-      const segLen = Math.max(1e-6, Math.hypot(segTangent.x, segTangent.y, segTangent.z));
-      segTangent.x /= segLen;
-      segTangent.y /= segLen;
-      segTangent.z /= segLen;
-      const center = {
-        x: centerline.x + outward.x * hoopRadius,
-        y: centerline.y + outward.y * hoopRadius,
-        z: centerline.z + outward.z * hoopRadius,
-      };
-
-      boxCenters[boxOutIndex * 3 + 0] = center.x - renderOrigin.x;
-      boxCenters[boxOutIndex * 3 + 1] = center.y - renderOrigin.y;
-      boxCenters[boxOutIndex * 3 + 2] = center.z - renderOrigin.z;
-      boxAxes[boxOutIndex * 9 + 0] = segTangent.x;
-      boxAxes[boxOutIndex * 9 + 1] = segTangent.y;
-      boxAxes[boxOutIndex * 9 + 2] = segTangent.z;
-      boxAxes[boxOutIndex * 9 + 3] = torusTangent.x;
-      boxAxes[boxOutIndex * 9 + 4] = torusTangent.y;
-      boxAxes[boxOutIndex * 9 + 5] = torusTangent.z;
-      boxAxes[boxOutIndex * 9 + 6] = outward.x;
-      boxAxes[boxOutIndex * 9 + 7] = outward.y;
-      boxAxes[boxOutIndex * 9 + 8] = outward.z;
-      boxHalves[boxOutIndex * 3 + 0] = halfSeg;
-      boxHalves[boxOutIndex * 3 + 1] = 0.12;
-      boxHalves[boxOutIndex * 3 + 2] = 0.12;
-      boxColors[boxOutIndex * 3 + 0] = 0.80;
-      boxColors[boxOutIndex * 3 + 1] = 0.88;
-      boxColors[boxOutIndex * 3 + 2] = 0.96;
-      boxMaterials[boxOutIndex * 3 + 0] = -emission;
-      boxMaterials[boxOutIndex * 3 + 1] = 0.16;
-      boxMaterials[boxOutIndex * 3 + 2] = 0.0;
-      boxOutIndex++;
+function keepCameraAboveTerrain(pos, radius) {
+  const sample = terrainPatch?.queryWorld(pos);
+  if (!sample) return keepAboveBodySurface(pos, radius);
+  const local = terrainPatch.worldToLocal(pos);
+  // Cover adjacent triangle planes too: world/local roundoff can switch the
+  // selected face at grid edges, and a finite camera crosses those edges.
+  let targetY = -Infinity;
+  for (const dx of [-radius, 0, radius]) {
+    for (const dz of [-radius, 0, radius]) {
+      const q = terrainPatch.queryLocal(local.x + dx, local.z + dz);
+      if (!q) continue;
+      const n = q.normal;
+      targetY = Math.max(targetY, q.height + (radius + n.x * dx + n.z * dz) / Math.max(0.01, n.y));
     }
   }
-
-  return boxOutIndex;
+  if (local.y >= targetY) return;
+  const lift = targetY - local.y;
+  pos.x += terrainPatch.frame.up.x * lift;
+  pos.y += terrainPatch.frame.up.y * lift;
+  pos.z += terrainPatch.frame.up.z * lift;
 }
 
 let playerAccelBlockedUntil = 0;
@@ -1133,6 +1320,8 @@ function resize() {
   canvas.style.height = '100vh';
   if (rhi) {
     rhi.resize(canvas.width, canvas.height, renderWidth, renderHeight);
+    // Reallocated histories have no correspondence with the previous target.
+    forceResetAccumulation = true;
   }
 }
 window.addEventListener('resize', resize);
@@ -1348,6 +1537,8 @@ function syncFreeCameraAngles() {
 
 function render(timeMs) {
   requestAnimationFrame(render);
+  const rafNow = framePerf ? performance.now() : 0;
+  if (framePerf) framePerf.noteRaf(rafNow, document);
   if (!rhi) {
     return;
   }
@@ -1355,18 +1546,31 @@ function render(timeMs) {
   if (targetFps > 0) {
     const minInterval = 1000 / targetFps;
     if (lastPresentTimeMs > 0 && (timeMs - lastPresentTimeMs) < minInterval - 0.5) {
+      if (framePerf) framePerf.noteThrottled(rafNow, document);
       return;
     }
   }
 
+  const cpuT0 = framePerf ? performance.now() : 0;
   const g = gravityBody.g * gravityK;
   const player = playerSphere;
 
-  const time = timeMs * 0.001;
+  const time = precisionQA && precisionQAView.startsWith('lake-') ? 12.5 : timeMs * 0.001;
   let dt = 0;
   if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
   lastTimeMs = timeMs;
+  if (precisionQA && dt > 0 && precisionQAFrameTimes.length < 360) {
+    precisionQAFrameTimes.push(dt * 1000);
+    if (precisionQAFrameTimes.length === 360) {
+      const sample = precisionQAFrameTimes.slice(60).sort((a, b) => a - b);
+      const mean = sample.reduce((a, b) => a + b, 0) / sample.length;
+      document.getElementById('precisionQaMetrics').textContent =
+        `300 render-frame intervals: median ${sample[150].toFixed(2)} ms, p95 ${sample[285].toFixed(2)} ms, mean ${(1000 / mean).toFixed(1)} FPS (not GPU timestamps)`;
+    }
+  }
   if (dt > 0.05) dt = 0.05;
+  const characterDt = precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
+  if (precisionQA) dt = 0;
   if (dt > 0) {
     timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
     simulationDate = new Date(simulationDate.getTime() + dt * timeScale * 1000);
@@ -1452,8 +1656,8 @@ function render(timeMs) {
       if (keys['ArrowLeft']) freeRollInput -= 1;
       if (keys['ArrowRight']) freeRollInput += 1;
     } else {
-      if (keys['ArrowLeft']) freeYawInput += 1;
-      if (keys['ArrowRight']) freeYawInput -= 1;
+      if (keys['ArrowLeft']) freeYawInput -= 1;
+      if (keys['ArrowRight']) freeYawInput += 1;
     }
     const freeRotAccel = 320.0;
     const freeRotDamp = 5.0;
@@ -1466,7 +1670,7 @@ function render(timeMs) {
     yawVel = Math.max(-180, Math.min(180, yawVel));
     pitchVel = Math.max(-130, Math.min(130, pitchVel));
     rollVel = Math.max(-180, Math.min(180, rollVel));
-    rotateFreeCamera(yawVel * dt * Math.PI / 180, -pitchVel * dt * Math.PI / 180, rollVel * dt * Math.PI / 180);
+    rotateFreeCamera(yawVel * dt * Math.PI / 180, pitchVel * dt * Math.PI / 180, rollVel * dt * Math.PI / 180);
     if (Math.abs(yawVel) < 0.001) yawVel = 0;
     if (Math.abs(pitchVel) < 0.001) pitchVel = 0;
     if (Math.abs(rollVel) < 0.001) rollVel = 0;
@@ -1494,7 +1698,7 @@ function render(timeMs) {
   } = moveInput;
   const damping = 8.0;
   if (orbitalRing) orbitalRing.rotation = 0;
-  const physicsResult = physicsEngine.stepPlayer({
+  const physicsArgs = {
     dt,
     g,
     time,
@@ -1521,7 +1725,45 @@ function render(timeMs) {
     queueCollisionAudio,
     orbitalRing,
     flatGravity: !!gravityBody.flatGravity,
-  });
+    terrainPatch,
+  };
+  if (terrainStream) {
+    const requiredPoints = window.EngineBrowserTerrainStream.requiredPoints(physicsArgs);
+    terrainStream.request({ focus: player.pos, requiredPoints, occupants: physicsArgs });
+    if (terrainActivation.colliderOwnership === 'jolt-geographic-terrain-mesh') {
+      const replaced = terrainStream.publish({
+        physicsArgs, requiredPoints, renderOrigin: viewCamPos,
+        adapter: physicsEngine.jolt.body,
+        onPublish(patch) { terrainPatch = patch; physicsArgs.terrainPatch = patch; },
+      });
+      if (replaced) {
+        terrainActivation.halfExtent = terrainPatch.grid?.halfExtent ?? terrainPatch.patches?.[0]?.grid.halfExtent;
+        forceResetAccumulation = true;
+        terrainHudNextTime = 0;
+      }
+    }
+    if (timeMs >= terrainHudNextTime) {
+      updateTerrainDebugHud();
+      terrainHudNextTime = timeMs + 250;
+    }
+  }
+  const terrainMotion = ACTIVE_SCENE === 'earth' && terrainPatch
+    ? spheres.map(sphere => ({ ...sphere.pos })) : null;
+  const physicsResult = physicsEngine.stepPlayer(physicsArgs);
+  if (terrainMotion) {
+    if (terrainStream) terrainStream.constrainMotion(spheres, terrainMotion, terrainPatch);
+    else {
+      const blocked = window.EngineBrowserTerrainStream.constrainMotion(window, spheres, terrainMotion, terrainPatch);
+      terrainActivation.boundaryWaits = (terrainActivation.boundaryWaits || 0) + blocked;
+    }
+  }
+  if (terrainPatch && terrainActivation.colliderOwnership !== 'jolt-geographic-terrain-mesh') {
+    if (physicsResult.terrainCollisionOwner !== 'jolt') {
+      throw new Error('DEM collider ownership missing after physics step');
+    }
+    terrainActivation.colliderOwnership = 'jolt-geographic-terrain-mesh';
+    updateTerrainDebugHud();
+  }
   if (physicsResult.contacts.some((c) => c.playerHit)) {
     lastPlayerCollisionTime = time;
   }
@@ -1545,12 +1787,16 @@ function render(timeMs) {
       y: player.pos.y - renderBasis.forward.y * thirdPersonRig.distBack + playerUp.y * thirdPersonRig.heightOffset,
       z: player.pos.z - renderBasis.forward.z * thirdPersonRig.distBack + playerUp.z * thirdPersonRig.heightOffset,
     };
-    const safeCamPos = resolveFollowCameraPosition(
+    let safeCamPos = resolveFollowCameraPosition(
       thirdPersonRig.cameraAnchor,
       desiredCamPos,
       PLAYER_INDEX,
       thirdPersonRig.minCamDist * 0.55,
     );
+    if (orbitalRing?.collisionMode === 'interior') {
+      safeCamPos = window.EngineRing.constrainInteriorCamera(
+        orbitalRing, thirdPersonRig.cameraAnchor, safeCamPos);
+    }
     viewCamPos.x = safeCamPos.x;
     viewCamPos.y = safeCamPos.y;
     viewCamPos.z = safeCamPos.z;
@@ -1570,6 +1816,17 @@ function render(timeMs) {
     forward: renderBasis.forward,
     up: renderBasis.up,
   };
+  const acousticPlayerVelocity = tangentComponent(player.vel, playerUp);
+  framePacket.audio.state = {
+    listener: framePacket.audio.listener,
+    dt,
+    pressurePa: window.EngineBodies.getAcousticPressureAt(gravityBody, viewCamPos),
+    grounded: cameraMode === 'ball' && physicsResult.playerGrounded === true,
+    speedMps: cameraMode === 'ball'
+      ? Math.hypot(acousticPlayerVelocity.x, acousticPlayerVelocity.y, acousticPlayerVelocity.z) : 0,
+    footPosition: playerCtrl.getFeetPosition(player.pos, playerUp),
+    inSuit: cameraMode === 'ball',
+  };
   window.EngineFramePacket.flushAudio(framePacket, audioLayer);
 
   // ==== автофокус из viewCamPos ====
@@ -1580,7 +1837,7 @@ function render(timeMs) {
 
   const maxCount = Math.min(spheres.length, MAX_SPHERES);
   const { showCharacterLayer, hidePlayerSphere } = playerCtrl.getVisibilityFlags({
-    cameraMode,
+    cameraMode: precisionQA ? 'ball' : cameraMode,
     thirdPerson,
     enableStereo,
   });
@@ -1700,6 +1957,45 @@ function render(timeMs) {
     z: Math.cos(sunElevationRad) * Math.cos(sunAzimuthRad),
   };
 
+  const renderOrigin = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
+  const cpuBeforeCharacter = framePerf ? performance.now() : 0;
+  if (showCharacterLayer && characterLayer) {
+    const qaTurn = precisionQA && precisionQAView === 'lab-turn';
+    const turnIntent = qaTurn ? {
+      hasMoveInput: true,
+      dirX: startFrame.north.x * precisionQATurnTarget,
+      dirY: startFrame.north.y * precisionQATurnTarget,
+      dirZ: startFrame.north.z * precisionQATurnTarget, dirLen: 1,
+    } : {};
+    playerCtrl.updateFacing({
+      playerVel: player.vel, playerUp, hasMoveInput: playerHasMoveInput,
+      dirX, dirY, dirZ, dirLen, moveForward, ...turnIntent,
+    });
+    characterLayer.update(characterDt, playerCtrl.buildCharacterUpdateState({
+      dt: characterDt, playerPos: player.pos, playerVel: player.vel, playerUp, renderOrigin,
+      hasMoveInput: playerHasMoveInput, isSprinting: playerIsSprinting, gravityBody,
+      // The turn fixture freezes contact solving; supply its known floor support
+      // so it tests an idle turn, not the falling clip caused by an unsolved frame.
+      playerGrounded: qaTurn ? true : physicsResult.playerGrounded, hitboxRadius: player.radius,
+    }));
+    if (qaTurn) {
+      precisionQATurnAge += characterDt;
+      const facing = characterLayer.getFacingDirection();
+      const intentDot = Math.max(-1, Math.min(1,
+        (facing.x * startFrame.north.x + facing.y * startFrame.north.y
+          + facing.z * startFrame.north.z) * precisionQATurnTarget));
+      document.getElementById('precisionQaTurn').textContent =
+        `Turn target ${precisionQATurnTarget}: model error ${(Math.acos(intentDot) * 180 / Math.PI).toFixed(2)} deg, elapsed ${precisionQATurnAge.toFixed(3)} s`;
+    }
+    const mount = characterLayer.getHeadlampPosition?.();
+    if (mount) headlamp.pos = {
+      x: mount.x + renderOrigin.x,
+      y: mount.y + renderOrigin.y,
+      z: mount.z + renderOrigin.z,
+    };
+  }
+  const cpuAfterSim = framePerf ? performance.now() : 0;
+
   if (!autoISO) {
     virtualFocalMm = cameraFocalMmFromFov(effectiveFov);
     const aperture01 = parseFloat(apertureSlider.value) / 100;
@@ -1745,7 +2041,6 @@ function render(timeMs) {
   const playerLensIntensity = playerLightIntensity > 0.001 && (thirdPerson || cameraMode === 'free')
     ? playerLightIntensity * sourceVisibilityFromSceneJS(viewCamPos, headlamp.pos, window.EnginePlayer.HEADLAMP_RADIUS, PLAYER_INDEX)
     : 0.0;
-  const renderOrigin = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
   const localBodyCenter = {
     x: gravityBody.center.x - renderOrigin.x,
     y: gravityBody.center.y - renderOrigin.y,
@@ -1795,30 +2090,9 @@ function render(timeMs) {
   let characterShadow = null;
   let characterShadowCapsules = null;
   let characterTris = null;
+  let characterShadowBvh = null;
   if (showCharacterLayer && characterLayer) {
-    playerCtrl.updateFacing({
-      playerVel: player.vel,
-      playerUp,
-      hasMoveInput: playerHasMoveInput,
-      dirX,
-      dirY,
-      dirZ,
-      dirLen,
-      moveForward,
-    });
-    characterLayer.update(dt, playerCtrl.buildCharacterUpdateState({
-      dt,
-      playerPos: player.pos,
-      playerVel: player.vel,
-      playerUp,
-      renderOrigin,
-      hasMoveInput: playerHasMoveInput,
-      isSprinting: playerIsSprinting,
-      gravityBody,
-      playerGrounded: physicsResult.playerGrounded,
-      hitboxRadius: player.radius,
-    }));
-
+    characterShadowBvh = characterLayer.buildShadowBvh();
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
     const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
@@ -1880,6 +2154,7 @@ function render(timeMs) {
   }
 
   const centers = new Float32Array(MAX_SPHERES * 3);
+  const prevCenters = new Float32Array(MAX_SPHERES * 3);
   const radii   = new Float32Array(MAX_SPHERES);
   const colors  = new Float32Array(MAX_SPHERES * 3);
   const refls   = new Float32Array(MAX_SPHERES);
@@ -1914,6 +2189,15 @@ function render(timeMs) {
     centers[outIndex*3 + 0] = s.pos.x - renderOrigin.x;
     centers[outIndex*3 + 1] = s.pos.y - renderOrigin.y;
     centers[outIndex*3 + 2] = s.pos.z - renderOrigin.z;
+    if (sphereMotionValid && presentedSphereWorld && presentedSphereWorld.length >= (i + 1) * 3) {
+      prevCenters[outIndex * 3 + 0] = presentedSphereWorld[i * 3 + 0] - renderOrigin.x;
+      prevCenters[outIndex * 3 + 1] = presentedSphereWorld[i * 3 + 1] - renderOrigin.y;
+      prevCenters[outIndex * 3 + 2] = presentedSphereWorld[i * 3 + 2] - renderOrigin.z;
+    } else {
+      prevCenters[outIndex * 3 + 0] = centers[outIndex * 3 + 0];
+      prevCenters[outIndex * 3 + 1] = centers[outIndex * 3 + 1];
+      prevCenters[outIndex * 3 + 2] = centers[outIndex * 3 + 2];
+    }
     radii[outIndex] = s.radius;
     colors[outIndex*3 + 0] = s.color.r;
     colors[outIndex*3 + 1] = s.color.g;
@@ -1928,6 +2212,9 @@ function render(timeMs) {
     centers[outIndex * 3 + 0] = hitboxDebug.center.x - renderOrigin.x;
     centers[outIndex * 3 + 1] = hitboxDebug.center.y - renderOrigin.y;
     centers[outIndex * 3 + 2] = hitboxDebug.center.z - renderOrigin.z;
+    prevCenters[outIndex * 3 + 0] = centers[outIndex * 3 + 0];
+    prevCenters[outIndex * 3 + 1] = centers[outIndex * 3 + 1];
+    prevCenters[outIndex * 3 + 2] = centers[outIndex * 3 + 2];
     radii[outIndex] = hitboxDebug.radius;
     colors[outIndex * 3 + 0] = 0.15;
     colors[outIndex * 3 + 1] = 0.95;
@@ -1971,19 +2258,6 @@ function render(timeMs) {
     boxMaterials[boxOutIndex * 3 + 2] = obj.materialType || 0;
     boxOutIndex++;
   }
-  if (sceneMode === 'orbit' && orbitalRing) {
-    boxOutIndex = appendOrbitalRenderHoops({
-      boxCenters,
-      boxAxes,
-      boxHalves,
-      boxColors,
-      boxMaterials,
-      boxOutIndex,
-      ring: orbitalRing,
-      focusPos: player.pos,
-      renderOrigin,
-    });
-  }
   let lineLightOutIndex = 0;
   for (const obj of sceneObjects) {
     if (obj.type !== 'lineLight' || lineLightOutIndex >= MAX_LINE_LIGHTS) continue;
@@ -2021,12 +2295,6 @@ function render(timeMs) {
         z: player.pos.z - renderOrigin.z,
       };
       const labSunWorld = { x: 0, y: -1, z: 0 };
-      const labSunLen = Math.hypot(labSunWorld.x, labSunWorld.y, labSunWorld.z) || 1;
-      const labSunCam = {
-        x: dot3(labSunWorld, renderBasis.right) / labSunLen,
-        y: dot3(labSunWorld, renderBasis.up) / labSunLen,
-        z: -dot3(labSunWorld, renderBasis.forward) / labSunLen,
-      };
       const localLights = [];
       for (const obj of sceneObjects) {
         if (obj.type !== 'lineLight') continue;
@@ -2062,7 +2330,7 @@ function render(timeMs) {
       }
       localLights.sort((a, b) => a.dist2 - b.dist2);
       lighting = {
-        sunDir: labSunCam,
+        sunDir: labSunWorld,
         sunIntensity: 0.45,
         sunShadow: 1,
         ambient: 0.72,
@@ -2130,16 +2398,12 @@ function render(timeMs) {
         : 0;
       const sunUp = dot3(sunDir, playerUp);
       const ambientSky = 0.05 + Math.max(0, sunUp) * 0.18;
-      const charSunDir = {
-        x: dot3(sunDir, renderBasis.right),
-        y: dot3(sunDir, renderBasis.up),
-        z: -dot3(sunDir, renderBasis.forward),
-      };
-      const charSunLen = Math.hypot(charSunDir.x, charSunDir.y, charSunDir.z) || 1;
+      // Model normals remain world-oriented after camera-relative translation.
+      const charSunLen = Math.hypot(sunDir.x, sunDir.y, sunDir.z) || 1;
       const charSunDirNorm = {
-        x: charSunDir.x / charSunLen,
-        y: charSunDir.y / charSunLen,
-        z: charSunDir.z / charSunLen,
+        x: sunDir.x / charSunLen,
+        y: sunDir.y / charSunLen,
+        z: sunDir.z / charSunLen,
       };
       const orbitAmbient = 0.02 + sunVisibleAtCharacter * 0.08;
       const earthAmbient = 0.06 + ambientSky * 0.22;
@@ -2147,11 +2411,9 @@ function render(timeMs) {
       lighting = {
         sunDir: charSunDirNorm,
         sunIntensity: sunLit,
-        sunShadow,
+        // sunLit already contains local shadow visibility.
+        sunShadow: 1,
         ambient: sceneMode === 'orbit' ? orbitAmbient : earthAmbient,
-        exposure: sceneMode === 'orbit'
-          ? Math.max(0.16, currentExposure * (0.38 + sunVisibleAtCharacter * 0.42))
-          : Math.max(0.28, currentExposure),
         localLights: [],
       };
       const downDir = { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };
@@ -2171,6 +2433,14 @@ function render(timeMs) {
       };
     }
     shadow = null;
+    // Character and ray scene share one display target and exposure transfer.
+    lighting.sceneExposure = sceneMode === 'lab-room' ? Math.min(currentExposure, 0.92) : currentExposure;
+    lighting.exposure = lighting.sceneExposure;
+    lighting.aperture = aperture;
+    lighting.focusDist = currentFocusDist;
+    lighting.materialDebug = precisionQA && precisionQAView === 'lab-albedo';
+    if (precisionQA && precisionQAView === 'lab-visor-mask') lighting.materialDebug = 'visor-mask';
+    if (precisionQA && precisionQAView === 'lab-normal-view') lighting.materialDebug = 'normal-view';
     characterDraw = {
       state: characterLayer.buildDrawState({
         fov: effectiveFov,
@@ -2181,12 +2451,29 @@ function render(timeMs) {
       viewport: { x: 0, y: 0, width: charW, height: charH },
       lighting,
       shadow,
+      createForView(view, frame) {
+        const state = characterLayer.createViewDrawState({
+          ...view,
+          fov: frame.fov ?? effectiveFov,
+          width: view.width ?? view.resolutionWidth ?? charW,
+          height: view.height ?? view.resolutionHeight ?? charH,
+          renderBasis: {
+            right: view.camRight || renderBasis.right,
+            up: view.camUp || renderBasis.up,
+            forward: view.camForward || renderBasis.forward,
+          },
+        });
+        return { state, viewport: state.viewport, lighting, shadow };
+      },
+      notePresentedView: state => characterLayer.notePresentedView(state),
     };
   }
 
   // ==== рендер ====
   const pathTracingActive = rhi.backend === 'webgpu' && renderSolverMode > 0;
   const pathTemporalMotionActive = pathTracingActive && temporalBlend > 0.0001;
+  // A transport accumulation reset during ordinary movement is not a camera cut.
+  const motionCutRequested = forceResetAccumulation;
   if (pathTracingActive && lastRayCamState) {
     const translationMove = Math.hypot(
       viewCamPos.x - lastRayCamState.x,
@@ -2231,13 +2518,19 @@ function render(timeMs) {
   const temporalAccumActive = temporalBlend > 0.0001;
   const velocityMotionBlurActive = rhi.backend === 'webgpu' && motionBlur > 0.0001;
   const motionBlurActive = temporalAccumActive;
-  const resetMotionBlur = resetAccumulation || (temporalAccumActive && !wasTemporalAccumActive);
+  const resetMotionBlur = motionCutRequested || (temporalAccumActive && !wasTemporalAccumActive);
+  if (resetMotionBlur) {
+    characterLayer?.resetMotionCorrespondence?.();
+    if (characterDraw) characterDraw.state.motionValid = false;
+    motionHistory?.resetAll();
+  }
   forceResetAccumulation = false;
   wasTemporalAccumActive = temporalAccumActive;
   const compareActive = graphicsCompare.state.enabled && !enableStereo;
   const frameGenActive = rhi.backend === 'webgpu' && webgpuFrameGen && !enableStereo && !compareActive && !pathTracingActive;
   const rayFrameIntervalMs = 1000 / Math.max(1, webgpuRenderFps);
-  const shouldRenderRayFrame = !frameGenActive ||
+  // History invalidation must reach a real scene render, not a generated frame.
+  const shouldRenderRayFrame = resetAccumulation || resetMotionBlur || !frameGenActive ||
     lastRayFrameTimeMs === 0 ||
     (timeMs - lastRayFrameTimeMs) >= rayFrameIntervalMs;
   const skipSceneRender = frameGenActive && !shouldRenderRayFrame;
@@ -2303,6 +2596,7 @@ function render(timeMs) {
   }
 
   const postCamera = {
+    previousFov: postPrevCamera?.fov ?? effectiveFov,
     camPos: viewCamPos,
     camForward: renderBasis.forward,
     camRight: renderBasis.right,
@@ -2319,6 +2613,20 @@ function render(timeMs) {
     prevUp: postPrevCamera
       ? { x: postPrevCamera.ux, y: postPrevCamera.uy, z: postPrevCamera.uz }
       : renderBasis.up,
+  };
+  const motionCorrespondenceValid = !!(postPrevCamera && sphereMotionValid && !resetMotionBlur);
+  const prevMotion = {
+    camPos: {
+      x: postCamera.prevCamPos.x - viewCamPos.x,
+      y: postCamera.prevCamPos.y - viewCamPos.y,
+      z: postCamera.prevCamPos.z - viewCamPos.z,
+    },
+    fov: postCamera.previousFov,
+    forward: postCamera.prevForward,
+    right: postCamera.prevRight,
+    up: postCamera.prevUp,
+    valid: motionCorrespondenceValid ? 1 : 0,
+    rayYSign: -1,
   };
 
   const baseFrame = {
@@ -2373,6 +2681,7 @@ function render(timeMs) {
     frameGenerationRadialMotion: lastFrameRadialMotionPixels,
     motionBlurAmount: velocityMotionBlurActive ? motionBlur : 0,
     postCamera,
+    prevMotion,
     pathDenoise: 0.0,
     renderWidth,
     renderHeight,
@@ -2391,6 +2700,8 @@ function render(timeMs) {
   framePacket.render.scene = {
     sphereCount: outIndex,
     centers,
+    prevCenters,
+    motionValid: motionCorrespondenceValid,
     radii,
     colors,
     refls,
@@ -2409,7 +2720,12 @@ function render(timeMs) {
     lineLightColors,
     characterShadow,
     characterShadowCapsules,
+    characterShadowBvh,
     characterTris,
+    terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
+    terrainPatches: terrainPatch?.patches,
+    waterBodies,
+    renderOrigin,
   };
   framePacket.render.characterDraw = characterDraw;
   framePacket.render.skipSceneRender = skipSceneRender;
@@ -2526,35 +2842,205 @@ function render(timeMs) {
     backend: rhi.backend,
   });
 
-  window.EnginePresenter.presentFrame(rhi, framePacket, {
+  const presentedViews = framePacket.render.views || [];
+  for (let vi = 0; vi < presentedViews.length; vi++) {
+    const view = presentedViews[vi];
+    const key = presentedViews.length > 1 ? `stereo:${vi}` : 'mono';
+    const previous = motionHistory?.getCamera(key);
+    const origin = view.renderOrigin || renderOrigin;
+    view.prevMotion = {
+      camPos: previous
+        ? { x: previous.x - origin.x, y: previous.y - origin.y, z: previous.z - origin.z }
+        : view.camPos,
+      fov: previous?.fov ?? effectiveFov,
+      forward: previous ? { x: previous.fx, y: previous.fy, z: previous.fz } : view.camForward,
+      right: previous ? { x: previous.rx, y: previous.ry, z: previous.rz } : view.camRight,
+      up: previous ? { x: previous.ux, y: previous.uy, z: previous.uz } : view.camUp,
+      valid: previous && sphereMotionValid && !resetMotionBlur ? 1 : 0,
+      rayYSign: -1,
+    };
+  }
+
+  const cpuAfterPacket = framePerf ? performance.now() : 0;
+  const presentTiming = window.EnginePresenter.presentFrame(rhi, framePacket, {
     graphicsCompare,
     enableStereo,
     renderWidth,
     renderHeight,
+    measureCpu: !!framePerf,
   });
 
-  postPrevCamera = {
-    x: viewCamPos.x,
-    y: viewCamPos.y,
-    z: viewCamPos.z,
-    fx: renderBasis.forward.x,
-    fy: renderBasis.forward.y,
-    fz: renderBasis.forward.z,
-    rx: renderBasis.right.x,
-    ry: renderBasis.right.y,
-    rz: renderBasis.right.z,
-    ux: renderBasis.up.x,
-    uy: renderBasis.up.y,
-    uz: renderBasis.up.z,
-  };
+  if (!skipSceneRender && characterDraw && characterLayer?.commitPresentedPose) {
+    characterLayer.commitPresentedPose();
+  }
+
+  // Commit presented motion state only after an actual scene render submission.
+  // Frame-gen skips must not advance camera/sphere/pose correspondence.
+  if (!skipSceneRender) {
+    const camSnap = {
+      fov: effectiveFov,
+      x: viewCamPos.x,
+      y: viewCamPos.y,
+      z: viewCamPos.z,
+      fx: renderBasis.forward.x,
+      fy: renderBasis.forward.y,
+      fz: renderBasis.forward.z,
+      rx: renderBasis.right.x,
+      ry: renderBasis.right.y,
+      rz: renderBasis.right.z,
+      ux: renderBasis.up.x,
+      uy: renderBasis.up.y,
+      uz: renderBasis.up.z,
+    };
+    postPrevCamera = camSnap;
+    if (!presentedSphereWorld || presentedSphereWorld.length !== spheres.length * 3) {
+      presentedSphereWorld = new Float64Array(spheres.length * 3);
+    }
+    for (let i = 0; i < spheres.length; i++) {
+      presentedSphereWorld[i * 3 + 0] = spheres[i].pos.x;
+      presentedSphereWorld[i * 3 + 1] = spheres[i].pos.y;
+      presentedSphereWorld[i * 3 + 2] = spheres[i].pos.z;
+    }
+    sphereMotionValid = true;
+    // Preserve each eye's actual world position, not the central camera twice.
+    for (let vi = 0; vi < presentedViews.length; vi++) {
+      const view = presentedViews[vi];
+      const origin = view.renderOrigin || renderOrigin;
+      const key = presentedViews.length > 1 ? `stereo:${vi}` : 'mono';
+      motionHistory?.commit(key, {
+        ...camSnap,
+        x: origin.x + view.camPos.x,
+        y: origin.y + view.camPos.y,
+        z: origin.z + view.camPos.z,
+      }, presentedSphereWorld);
+    }
+  }
+  if (framePerf) {
+    const cpuEnd = performance.now();
+    framePerf.noteCpuFrame({
+      totalMs: cpuEnd - cpuT0,
+      simMs: cpuAfterSim - cpuT0,
+      characterMs: cpuAfterSim - cpuBeforeCharacter,
+      packetMs: cpuAfterPacket - cpuAfterSim,
+      presentMs: presentTiming?.encodeSubmitMs,
+      skipSceneRender: !!skipSceneRender,
+    }, cpuEnd, document);
+  }
+}
+
+function setupPrecisionQA() {
+  // A local-only, fixed exterior view. Do not persist these settings to storage.
+  simulationDate = new Date('2026-09-24T09:00:00Z');
+  cameraMode = 'free';
+  freeCamPos = localSurfacePoint(13, 7, 15);
+  const target = localSurfacePoint(2, 1, -4);
+  freeCamForward = normalize3({ x: target.x - freeCamPos.x, y: target.y - freeCamPos.y, z: target.z - freeCamPos.z });
+  freeCamRight = normalize3(cross3(freeCamForward, startFrame.up));
+  freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+  freeCamVel = { x: 0, y: 0, z: 0 };
+  syncFreeCameraAngles();
+  updateCameraModeToggle();
+  if (!precisionQAView.startsWith('lake-')) playerSphere.pos = localSurfacePoint(6, playerCtrl.getFeetOffset(), 0);
+  for (let i = 1; !precisionQAView.startsWith('lab-') && !precisionQAView.startsWith('lake-') && i < spheres.length; i++) {
+    const sphere = spheres[i];
+    sphere.radius = 0.45 + (i % 4) * 0.25;
+    sphere.pos = localSurfacePoint(-8 + (i % 6) * 2, sphere.radius, -4 - Math.floor(i / 6) * 3);
+    sphere.vel = { x: 0, y: 0, z: 0 };
+    sphere.color = { r: 0.35 + (i % 3) * 0.15, g: 0.4, b: 0.6 };
+    sphere.reflectivity = 0.4;
+    sphere.roughness = 0.05;
+  }
+  const light = normalize3({
+    x: startFrame.up.x * 0.7 - startFrame.east.x * 0.55 + startFrame.north.x * 0.45,
+    y: startFrame.up.y * 0.7 - startFrame.east.y * 0.55 + startFrame.north.y * 0.45,
+    z: startFrame.up.z * 0.7 - startFrame.east.z * 0.55 + startFrame.north.z * 0.45,
+  });
+  sunElevation = Math.asin(light.y) * 180 / Math.PI;
+  sunAzimuth = (Math.atan2(light.x, light.z) + skyRotationFromDate(simulationDate)) * 180 / Math.PI;
+  enableHandheld = false;
+  temporalBlend = 0;
+  webgpuFrameGen = false;
+  enableStereo = false;
+  dofMode = 0;
+  autoISO = false;
+  fov = 70;
+  if (precisionQAView.startsWith('lab-')) {
+    playerSphere.pos = localSurfacePoint(0, playerCtrl.getFeetOffset(), 0);
+    playerSphere.vel = { x: 0, y: 0, z: 0 };
+    // Fix actor intent before placing the camera; otherwise the first update
+    // can derive actor facing from that same camera and invalidate front/back QA.
+    const facing = playerCtrl.updateFacing({
+      playerVel: playerSphere.vel, playerUp: startFrame.up,
+      hasMoveInput: true, dirX: startFrame.north.x,
+      dirY: startFrame.north.y, dirZ: startFrame.north.z,
+      dirLen: 1, moveForward: startFrame.north,
+    });
+    const aim = localSurfacePoint(0, 0.95, 0);
+    const viewSide = precisionQAView === 'lab-back' ? -1 : 1;
+    freeCamPos = { x: aim.x + facing.x * 6 * viewSide, y: 1.35, z: aim.z + facing.z * 6 * viewSide };
+    freeCamForward = normalize3({ x: aim.x - freeCamPos.x, y: aim.y - freeCamPos.y, z: aim.z - freeCamPos.z });
+    freeCamRight = normalize3(cross3(freeCamForward, startFrame.up));
+    freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+    syncFreeCameraAngles();
+    fov = 55;
+  } else if (precisionQAView.startsWith('lake-')) {
+    const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
+    freeCamPos = pose.eye;
+    freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
+    freeCamRight = normalize3(cross3(freeCamForward, pose.up));
+    freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+    syncFreeCameraAngles();
+  } else if (precisionQAView !== 'planet-shadows') {
+    const R = gravityBody.radius + 200000;
+    const poses = {
+      'planet-space': [[12000000, 3000000, 0], [0, 0, 0]],
+      'orbit-near': [[R + 65, 38, 50], [R - 4, 0, 2200]],
+      'orbit-far': [[R + 4000, 2600, 50], [R - 400, 0, 12000]],
+      'orbit-inside': [[R - 20, 0, 50], [R - 20, 0, 1050]],
+    };
+    const [eye, aim] = poses[precisionQAView];
+    freeCamPos = { x: gravityBody.center.x + eye[0], y: gravityBody.center.y + eye[1], z: gravityBody.center.z + eye[2] };
+    freeCamForward = normalize3({ x: aim[0] - eye[0], y: aim[1] - eye[1], z: aim[2] - eye[2] });
+    freeCamRight = normalize3(cross3(freeCamForward, { x: 0, y: 1, z: 0 }));
+    freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+    syncFreeCameraAngles();
+    sunElevation = 25;
+    sunAzimuth = 90 + skyRotationFromDate(simulationDate) * 180 / Math.PI;
+  }
+  fovSlider.value = String(fov);
+  const label = document.createElement('a');
+  label.href = '/';
+  label.textContent = 'Precision QA: fixed daylight / camera / objects. Return to game';
+  if (precisionQAView.startsWith('lake-')) {
+    label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;
+  }
+  label.style.cssText = 'position:fixed;top:12px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
+  document.body.append(label);
+  const metrics = document.createElement('div');
+  metrics.id = 'precisionQaMetrics';
+  metrics.textContent = 'Warming up frame-time sample...';
+  metrics.style.cssText = 'position:fixed;top:50px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
+  document.body.append(metrics);
+  if (precisionQAView === 'lab-turn') {
+    const reverse = document.createElement('button');
+    reverse.textContent = 'QA reverse facing';
+    reverse.style.cssText = 'position:fixed;top:90px;left:230px;z-index:9999';
+    reverse.onclick = () => { precisionQATurnTarget *= -1; precisionQATurnAge = 0; };
+    const status = document.createElement('div');
+    status.id = 'precisionQaTurn';
+    status.style.cssText = 'position:fixed;top:125px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
+    status.textContent = 'Waiting for character pose...';
+    document.body.append(reverse, status);
+  }
 }
 
 async function boot() {
   window.EngineBootProgress?.resetBootProgress();
   bootRunStep.reset();
-  bootRunStep.setPlan(window.EngineBootProgress.BOOT_PLAN_WEBGPU);
+  bootRunStep.setPlan(window.EngineBootProgress.BOOT_PLAN_WEBGPU + (precisionQA ? 1 : 0));
   setBootLoaderVisible(true);
   try {
+    await bootRunStep('Boot · terrain/scene', () => prepareGameplayScene());
     await bootRunStep('Boot · starting');
     await initRHI();
     if (window.EngineCharacterReady) {
@@ -2577,13 +3063,19 @@ async function boot() {
         }
       }
     }
+    if (precisionQA) {
+      await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
+      setupPrecisionQA();
+    }
     await bootRunStep('Boot · ready');
     setBootLoaderVisible(false);
     requestAnimationFrame(render);
   } catch (error) {
     window.EngineBootProgress?.setBootProgress(0, 'Boot failed', String(error?.message || error));
     console.error(error);
-    alert('RHI не стартанул. Подробности в консоли.');
+    terrainActivation.status = terrainActivation.status === 'ready' ? 'error' : terrainActivation.status;
+    if (!terrainActivation.error) terrainActivation.error = String(error?.message || error);
+    updateTerrainDebugHud();
   }
 }
 

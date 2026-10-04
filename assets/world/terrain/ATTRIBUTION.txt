@@ -1,0 +1,19 @@
+Air Earth-spawn terrain release pack
+
+Source: Mapzen/Terrarium elevation tiles, served by the public AWS dataset:
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/
+Provider attribution and dataset-specific terms:
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration.
+DOC/NOAA/NESDIS/NCEI: National Centers for Environmental Information,
+NESDIS, NOAA, U.S. Department of Commerce.
+U.S. Government source material is not subject to copyright protection
+within the United States. Not for navigation or surveying.
+
+Air modifications: numeric Terrarium decoding, bilinear geographic sampling,
+and local curved mesh generation. Heights are applied as authored radial
+offsets on Air's spherical Earth, not GPS ellipsoid altitudes. Mesh spacing
+does not establish source survey accuracy. Source tile SHA-256 values and
+mesh checksum are recorded in the accompanying manifests.

@@ -1,0 +1,412 @@
+/** Pure WGSL continuation assembly. Hosts provide canonical glass source and own resources. */
+(function () {
+function functionRange(source, name) {
+  // Comment text is not syntax; masking retains offsets into the original WGSL.
+  const masked = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, s => s.replace(/[^\r\n]/g, ' '));
+  const matches = [...masked.matchAll(new RegExp(`\\bfn ${name}\\s*\\(`, 'g'))];
+  if (matches.length !== 1) throw new Error(`Expected one ${name} function`);
+  const start = matches[0].index;
+  const open = masked.indexOf('{', start);
+  if (open < 0) throw new Error(`Missing body ${name}`);
+  let depth = 1;
+  let end = open + 1;
+  for (; end < source.length && depth; end++) {
+    if (masked[end] === '{') depth++;
+    if (masked[end] === '}') depth--;
+  }
+  if (depth) throw new Error(`Unclosed ${name}`);
+  return { start, end, text: source.slice(start, end) };
+}
+
+function structFields(source, name) {
+  const match = source.match(new RegExp(`struct ${name}\\s*\\{([\\s\\S]*?)\\}`));
+  if (!match) throw new Error(`Missing ${name}`);
+  const body = match[1].replace(/\/\/[^\r\n]*/g, '');
+  const fields = [...body.matchAll(/(\w+)\s*:\s*(f32|vec[234]f)\s*,/g)].map(m => ({ name: m[1], type: m[2] }));
+  if (body.replace(/\w+\s*:\s*(?:f32|vec[234]f)\s*,/g, '').trim()) throw new Error(`Unsupported ${name} ABI`);
+  return fields;
+}
+
+const round = (n, a) => Math.ceil(n / a) * a;
+function layout(fields, types) {
+  let offset = 0;
+  let alignment = 1;
+  const members = fields.map(({ name, type }) => {
+    const t = types[type];
+    if (!t) throw new Error(`Unsupported type ${type}`);
+    alignment = Math.max(alignment, t.alignment);
+    offset = round(offset, t.alignment);
+    const member = { name, type, offset, size: t.size, alignment: t.alignment };
+    offset += t.size;
+    return member;
+  });
+  return { members, alignment, size: round(offset, alignment), stride: round(offset, alignment) };
+}
+
+const policyFields = ['pathDist', 'fullShade', 'useShaded', 'reflectPolicy', 'applyAtm', 'weight', 'scale'];
+const legFields = [{ name: 'ro', type: 'vec3f' }, { name: 'rd', type: 'vec3f' }, { name: 'hit', type: 'Hit' }, ...policyFields.map(name => ({ name, type: 'f32' }))];
+const pixelFields = [{ name: 'isGlass', type: 'f32' }, { name: 'legCount', type: 'f32' }, { name: 'behindDist', type: 'f32' }, { name: 'applyGlow', type: 'f32' }, { name: 'glint', type: 'vec3f' }, { name: 'glow', type: 'vec3f' }, { name: 'legs', type: 'array<GlassStageLeg, 3>' }];
+const declaration = (name, fields) => `struct ${name} {\n${fields.map(f => `  ${f.name}: ${f.type},`).join('\n')}\n}\n`;
+
+function splitOnce(text, marker) {
+  const i = text.indexOf(marker);
+  if (i < 0 || text.indexOf(marker, i + marker.length) >= 0) throw new Error(`Production compose changed: ${marker}`);
+  return [text.slice(0, i), text.slice(i + marker.length)];
+}
+
+function generateGlassStages(source) {
+  if (typeof source !== 'string' || !source) throw new Error('Glass WGSL source is required');
+  if (/@group\(2\)/.test(source) || /GlassStage/.test(source)) throw new Error('Stage ABI name/binding collision');
+  const compose = functionRange(source, 'composeGlassColor');
+  const entry = functionRange(source, 'glassMain');
+  const hitFields = structFields(source, 'Hit');
+  const types = { f32: { size: 4, alignment: 4 }, vec2f: { size: 8, alignment: 8 }, vec3f: { size: 12, alignment: 16 }, vec4f: { size: 16, alignment: 16 } };
+  const hitLayout = layout(hitFields, types);
+  types.Hit = hitLayout;
+  const legLayout = layout(legFields, types);
+  types['array<GlassStageLeg, 3>'] = { size: legLayout.stride * 3, alignment: legLayout.alignment };
+  const pixelLayout = layout(pixelFields, types);
+
+  const body = compose.text.slice(compose.text.indexOf('{') + 1, -1);
+  const [prefix, rest] = splitOnce(body, '  var color = vec3f(0.0);');
+  const shadeLine = '    color = color + glassShadeLeg(legRo, legRd, legHit, pathDist, fullShade, useShaded, reflectPolicy, applyAtm) * weight * scale;';
+  const [loop, tail] = splitOnce(rest, shadeLine);
+  const expectedTail = `\n  }\n  color = color + glassSpecularGlint(rd, hit.normal, hit.roughness);\n  if (uUseLabMaterials() < 0.5) {\n    color = color + orbitalTubeHoopGlow(ro + rd * hit.t, ro, hit.normal);\n  }\n  return vec4f(color, prep.behindDist);\n`;
+  if (tail.replace(/\r/g, '') !== expectedTail) throw new Error('Production additive order changed');
+  const assignments = [['ro', 'legRo'], ['rd', 'legRd'], ['hit', 'legHit'], ...policyFields.map(n => [n, n])];
+  const prepare = `fn glassStagePrepare(ro: vec3f, rd: vec3f, hit: Hit) -> GlassStagePixel {${prefix}
+  var record: GlassStagePixel;
+  record.isGlass = 1.0;
+  record.legCount = f32(legCount);
+  record.behindDist = prep.behindDist;${loop}
+    var leg: GlassStageLeg;
+${assignments.map(([a, b]) => `    leg.${a} = ${b};`).join('\n')}
+    record.legs[u32(legIndex)] = leg;
+  }
+  record.glint = glassSpecularGlint(rd, hit.normal, hit.roughness);
+  record.glow = vec3f(0.0);
+  if (uUseLabMaterials() < 0.5) {
+    record.applyGlow = 1.0;
+    record.glow = orbitalTubeHoopGlow(ro + rd * hit.t, ro, hit.normal);
+  }
+  return record;
+}
+`;
+  const shade = `fn glassStageShade(record: GlassStagePixel) -> vec4f {
+  var color = vec3f(0.0);
+  for (var legIndex = 0; legIndex < i32(record.legCount); legIndex = legIndex + 1) {
+    let leg = record.legs[u32(legIndex)];
+    color = color + glassShadeLeg(leg.ro, leg.rd, leg.hit, leg.pathDist, leg.fullShade, leg.useShaded, leg.reflectPolicy, leg.applyAtm) * leg.weight * leg.scale;
+  }
+  color = color + record.glint;
+  if (record.applyGlow > 0.5) {
+    color = color + record.glow;
+  }
+  return vec4f(color, record.behindDist);
+}
+`;
+  // Nested callers retain the full algorithm, including reflected water and miss re-resolution.
+  const wrapper = `fn composeGlassColor(ro: vec3f, rd: vec3f, hit: Hit) -> vec4f {
+  return glassStageShade(glassStagePrepare(ro, rd, hit));
+}`;
+  const common = source.slice(0, compose.start) + wrapper + source.slice(compose.end);
+  const updatedEntry = functionRange(common, 'glassMain');
+  const guard = `
+  let recordIndex = u32(pixel.y) * dims.x + u32(pixel.x);
+  if (recordIndex >= arrayLength(&glassStageRecords)) { return; }`;
+  const bounds = '  if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }';
+  splitOnce(entry.text, bounds);
+  splitOnce(entry.text, '    let glass = composeGlassColor(camPos, rd, hit);');
+  splitOnce(entry.text, 'if (hit.t >= 0.0 && hit.isRing > 0.5)');
+  const preparationEntry = `fn glassMain(@builtin(global_invocation_id) gid: vec3u) {
+  let pixel = proPixelCoord(gid);
+  let dims = textureDimensions(gbufHit0);
+${bounds}${guard}
+  var record: GlassStagePixel;
+  let hit = loadPrimaryHit(pixel);
+  if (hit.t >= 0.0 && hit.isRing > 0.5) {
+    let baseUv = proScreenUv(pixel, dims);
+    let camPos = uCamPos();
+    let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
+    record = glassStagePrepare(camPos, rd, hit);
+  }
+  glassStageRecords[recordIndex] = record;
+}`;
+  const shadingEntry = entry.text.replace(bounds, bounds + guard)
+    .replace('if (hit.t >= 0.0 && hit.isRing > 0.5)', 'if (glassStageRecords[recordIndex].isGlass > 0.5)')
+    .replace('composeGlassColor(camPos, rd, hit)', 'glassStageShade(glassStageRecords[recordIndex])');
+  const records = declaration('GlassStageLeg', legFields) + declaration('GlassStagePixel', pixelFields);
+  const stage = (access, main) => records + `@group(2) @binding(0) var<storage, ${access}> glassStageRecords: array<GlassStagePixel>;\n` + prepare + shade + common.slice(0, updatedEntry.start) + main + common.slice(updatedEntry.end);
+  const manifest = {
+    diagnosticOnly: true,
+    entryPoint: 'glassMain', workgroupSize: [8, 8, 1], binding: { group: 2, binding: 0, preparation: 'read_write', shading: 'read' },
+    stages: ['glass-prepare.wgsl', 'glass-shade.wgsl'],
+    retainedResourceGroups: [0, 1], layouts: { Hit: hitLayout, GlassStageLeg: legLayout, GlassStagePixel: pixelLayout },
+    bytesPerPixel: pixelLayout.stride,
+    memoryExamples: [ [1920, 1080], [3840, 2160] ].map(([width, height]) => ({ width, height, bytes: width * height * pixelLayout.stride, MiB: width * height * pixelLayout.stride / 1048576 })),
+    execution: 'Preparation then shading, same frame uniforms/resources and proPixelCoord mapping; storage write/read ordering required. Capacity guard returns without output on undersized buffers.',
+    limitations: ['Full-frame allocation includes non-glass pixels and may exceed device storage binding limits; tiling needed later, not a production resource choice.', 'No driver cache or native compile/GPU validation. Miss re-resolve and nested reflected water unchanged; compilation may still fail.'],
+  };
+  return { preparationWGSL: stage('read_write', preparationEntry), shadingWGSL: stage('read', shadingEntry), manifest };
+}
+
+function splitContinuationOnce(text, marker) {
+  const index = text.indexOf(marker);
+  if (index < 0 || text.indexOf(marker, index + marker.length) >= 0) throw new Error(`Continuation policy changed: ${marker}`);
+  return [text.slice(0, index), text.slice(index + marker.length)];
+}
+
+const normalizePolicy = text => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '').replace(/\s+/g, '');
+const expectedGlassLeg = `fn glassShadeLeg(ro: vec3f, rd: vec3f, hit: Hit, pathDist: f32,
+  fullShade: f32, useShaded: f32, reflectPolicy: f32, applyAtm: f32) -> vec3f {
+  var resolved = hit;
+  var dist = pathDist;
+  if (reflectPolicy < 0.5 && fullShade > 0.5 && hit.t <= 0.0) {
+    resolved = resolveSceneHit(ro, rd, 1.0);
+    if (resolved.t < 0.0) { return getSkyColor(rd); }
+    dist = resolved.t;
+  }
+  var col: vec3f;
+  if (resolved.t < 0.0) { col = getSkyColor(rd); }
+  else if (reflectPolicy > 0.5 && resolved.isWater > 0.5) { col = composeWaterColor(ro, rd, resolved).rgb; }
+  else {
+    col = glassOpaqueShade(ro, rd, resolved, fullShade, useShaded);
+    if (reflectPolicy > 0.5 && resolved.isGravityBody < 0.5) { col = attenuatePrimaryWater(ro, resolved, col); }
+  }
+  if (applyAtm > 0.5) {
+    if (!(reflectPolicy > 0.5 && resolved.t >= 0.0 && resolved.isGravityBody > 0.5)) { col = addPathAtmosphere(col, rd, dist); }
+  }
+  return col;
+}`;
+
+const expectedWaterSecondary = `fn waterSecondaryColor(interfacePos: vec3f, rd: vec3f, inWater: bool) -> vec3f {
+  let expansion = traceWaterSecondaryGeometry(interfacePos, rd, inWater);
+  var color = vec3f(0.0);
+  for (var leafIndex = 0u; leafIndex < 2u; leafIndex++) {
+    let leaf = expansion.leaves[leafIndex];
+    var leafColor = vec3f(0.0);
+    if (leaf.status == WATER_SEC_OPAQUE) {
+      leafColor = shadeHit(leaf.ro, leaf.rd, leaf.hit);
+    } else if (leaf.status == WATER_SEC_SKY) {
+      leafColor = getSkyColor(leaf.rd);
+    }
+    leafColor *= waterAttenuation(leaf.waterPath);
+    color += leaf.weight * leafColor;
+  }
+  return color;
+}`;
+
+const expectedWaterLoop = `for (var rayIndex = 0u; rayIndex < rayCount; rayIndex++) {
+    let transmitted = rayIndex == 1u;
+    let direction = select(reflectedDirection, transmittedDirection, transmitted);
+    let inWater = select(exiting, !exiting, transmitted);
+    let weight = select(fresnel, 1.0 - fresnel, transmitted);`;
+
+function assertWaterSecondaryTransportPolicy(source, label) {
+  const factory = window.EngineWaterSecondaryGeometry?.createWaterSecondaryGeometryWGSL;
+  if (typeof factory !== 'function' || !normalizePolicy(source).includes(normalizePolicy(factory()))) {
+    throw new Error(`${label} water secondary geometry policy changed or unavailable`);
+  }
+  if ((source.match(/\bfn traceWaterSecondaryGeometry\s*\(/g) || []).length !== 1) {
+    throw new Error(`${label} water secondary geometry missing or duplicated`);
+  }
+  if ((source.match(/\bfn waterSecondaryDielectric\s*\(/g) || []).length !== 1) {
+    throw new Error(`${label} water secondary dielectric missing or duplicated`);
+  }
+  if (normalizePolicy(functionRange(source, 'waterSecondaryColor').text) !== normalizePolicy(expectedWaterSecondary)) {
+    throw new Error(`${label} water secondary policy changed`);
+  }
+  const secondary = functionRange(source, 'waterSecondaryColor').text;
+  if (/composeWaterColor/.test(secondary)) throw new Error(`${label} water secondary recurses composeWaterColor`);
+  if (/if\s*\(\s*inWater\s*\)\s*\{\s*color\s*\*=\s*waterAttenuation/.test(secondary)) {
+    throw new Error(`${label} water secondary full-leg Beer policy changed`);
+  }
+}
+
+function generateGlassContinuations(source) {
+  if (typeof source !== 'string' || !source) throw new Error('Glass WGSL source is required');
+  if (normalizePolicy(functionRange(source, 'glassShadeLeg').text) !== normalizePolicy(expectedGlassLeg)) throw new Error('Glass leg continuation policy changed');
+  const base = generateGlassStages(source);
+  const leafFields = [
+    { name: 'ro', type: 'vec3f' }, { name: 'rd', type: 'vec3f' }, { name: 'hit', type: 'Hit' },
+    ...['fullShade', 'useShaded', 'inWater', 'waterPath', 'status'].map(name => ({ name, type: 'f32' })),
+    { name: 'color', type: 'vec3f' },
+    { name: 'weight', type: 'f32' },
+  ];
+  const parentFields = [
+    { name: 'resolved', type: 'Hit' },
+    ...['pathDist', 'skipAtm', 'waterMode', 'exiting', 'fresnel', 'rayCount'].map(name => ({ name, type: 'f32' })),
+    { name: 'leaves', type: 'array<GlassContinuationLeaf, 4>' },
+  ];
+  const pixelFields = [{ name: 'base', type: 'GlassStagePixel' }, { name: 'parents', type: 'array<GlassContinuationParent, 3>' }];
+  const types = { f32: { size: 4, alignment: 4 }, vec3f: { size: 12, alignment: 16 }, Hit: base.manifest.layouts.Hit, GlassStagePixel: base.manifest.layouts.GlassStagePixel };
+  const leafLayout = layout(leafFields, types);
+  types['array<GlassContinuationLeaf, 4>'] = { size: leafLayout.stride * 4, alignment: leafLayout.alignment };
+  const parentLayout = layout(parentFields, types);
+  types['array<GlassContinuationParent, 3>'] = { size: parentLayout.stride * 3, alignment: parentLayout.alignment };
+  const pixelLayout = layout(pixelFields, types);
+  const records = declaration('GlassContinuationLeaf', leafFields) + declaration('GlassContinuationParent', parentFields) + declaration('GlassContinuationPixel', pixelFields);
+
+  const water = functionRange(source, 'composeWaterColor').text;
+  const waterBody = water.slice(water.indexOf('{') + 1, -1);
+  const [waterPrefix, waterRest] = splitContinuationOnce(waterBody, '  var color = vec3f(0.0);');
+  const [waterLoop, waterTail] = splitContinuationOnce(waterRest, '    color += weight * waterSecondaryColor(pos, direction, inWater);');
+  if (normalizePolicy(waterLoop) !== normalizePolicy(expectedWaterLoop)) throw new Error('Glass water weighting policy changed');
+  if (waterTail.replace(/\r/g, '') !== '\n  }\n  if (exiting) { color *= waterAttenuation(hit.t); }\n  return vec4f(color, hit.t);\n') throw new Error('Water composition changed');
+  assertWaterSecondaryTransportPolicy(source, 'Glass');
+
+  const helpers = `
+fn continuationPackWaterLeaf(geo: WaterSecondaryLeaf, fullShade: f32, useShaded: f32) -> GlassContinuationLeaf {
+  var leaf: GlassContinuationLeaf;
+  leaf.ro = geo.ro;
+  leaf.rd = geo.rd;
+  leaf.hit = geo.hit;
+  leaf.fullShade = fullShade;
+  leaf.useShaded = useShaded;
+  leaf.inWater = 0.0;
+  leaf.waterPath = geo.waterPath;
+  leaf.status = f32(geo.status);
+  leaf.weight = geo.weight;
+  return leaf;
+}
+
+fn continuationExpand(leg: GlassStageLeg) -> GlassContinuationParent {
+  var parent: GlassContinuationParent;
+  var resolved = leg.hit;
+  var dist = leg.pathDist;
+  if (leg.reflectPolicy < 0.5 && leg.fullShade > 0.5 && leg.hit.t <= 0.0) {
+    resolved = resolveSceneHit(leg.ro, leg.rd, 1.0);
+    if (resolved.t < 0.0) { parent.skipAtm = 1.0; }
+    dist = resolved.t;
+  }
+  parent.resolved = resolved;
+  parent.pathDist = dist;
+  parent.rayCount = 1.0;
+  if (!(resolved.t < 0.0) && leg.reflectPolicy > 0.5 && resolved.isWater > 0.5) {
+    parent.waterMode = 1.0;
+    let ro = leg.ro;
+    let rd = leg.rd;
+    let hit = resolved;${waterPrefix}
+    parent.exiting = select(0.0, 1.0, exiting);
+    parent.fresnel = fresnel;
+    parent.rayCount = f32(rayCount);${waterLoop}
+      let expansion = traceWaterSecondaryGeometry(pos, direction, inWater);
+      parent.leaves[rayIndex * 2u + 0u] = continuationPackWaterLeaf(expansion.leaves[0], 1.0, 1.0);
+      parent.leaves[rayIndex * 2u + 1u] = continuationPackWaterLeaf(expansion.leaves[1], 1.0, 1.0);
+    }
+  } else {
+    var leaf: GlassContinuationLeaf;
+    leaf.ro = leg.ro;
+    leaf.rd = leg.rd;
+    leaf.hit = resolved;
+    leaf.fullShade = leg.fullShade;
+    leaf.useShaded = leg.useShaded;
+    leaf.inWater = 0.0;
+    leaf.waterPath = 0.0;
+    leaf.status = f32(WATER_SEC_OPAQUE);
+    leaf.weight = 1.0;
+    parent.leaves[0] = leaf;
+  }
+  return parent;
+}
+
+fn continuationLight(leaf: GlassContinuationLeaf, waterMode: bool) -> vec3f {
+  if (waterMode) {
+    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);
+    }
+    if (!(leaf.status == f32(WATER_SEC_OPAQUE))) { return vec3f(0.0); }
+  }
+  var color = glassOpaqueShade(leaf.ro, leaf.rd, leaf.hit, leaf.fullShade, leaf.useShaded);
+  if (waterMode) { color *= waterAttenuation(leaf.waterPath); }
+  return color;
+}
+
+fn continuationComposeLeg(leg: GlassStageLeg, parent: GlassContinuationParent) -> vec3f {
+  var color = parent.leaves[0].color;
+  if (parent.waterMode > 0.5) {
+    color = vec3f(0.0);
+    for (var rayIndex = 0u; rayIndex < u32(parent.rayCount); rayIndex++) {
+      let weight = select(parent.fresnel, 1.0 - parent.fresnel, rayIndex == 1u);
+      for (var terminal = 0u; terminal < 2u; terminal++) {
+        let leaf = parent.leaves[rayIndex * 2u + terminal];
+        color += weight * leaf.weight * leaf.color;
+      }
+    }
+    if (parent.exiting > 0.5) { color *= waterAttenuation(parent.resolved.t); }
+  } else if (!(parent.resolved.t < 0.0) && leg.reflectPolicy > 0.5 && parent.resolved.isGravityBody < 0.5) {
+    color = attenuatePrimaryWater(leg.ro, parent.resolved, color);
+  }
+  if (parent.skipAtm < 0.5 && leg.applyAtm > 0.5) {
+    if (!(leg.reflectPolicy > 0.5 && parent.resolved.t >= 0.0 && parent.resolved.isGravityBody > 0.5)) {
+      color = addPathAtmosphere(color, leg.rd, parent.pathDist);
+    }
+  }
+  return color;
+}
+
+fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
+  var color = vec3f(0.0);
+  for (var legIndex = 0u; legIndex < u32(record.base.legCount); legIndex++) {
+    let leg = record.base.legs[legIndex];
+    color = color + continuationComposeLeg(leg, record.parents[legIndex]) * leg.weight * leg.scale;
+  }
+  color = color + record.base.glint;
+  if (record.base.applyGlow > 0.5) { color = color + record.base.glow; }
+  return vec4f(color, record.base.behindDist);
+}
+`;
+  const originalMain = functionRange(base.preparationWGSL, 'glassMain');
+  const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
+  const prepareMain = originalMain.text.replace('  glassStageRecords[recordIndex] = record;', '  var continuation: GlassContinuationPixel;\n  continuation.base = record;\n  glassStageRecords[recordIndex] = continuation;');
+  const expandMain = `${entryPrefix}
+  let base = glassStageRecords[recordIndex].base;
+  if (base.isGlass < 0.5) { return; }
+  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
+    glassStageRecords[recordIndex].parents[legIndex] = continuationExpand(base.legs[legIndex]);
+  }
+}`;
+  const lightMain = `${entryPrefix}
+  let base = glassStageRecords[recordIndex].base;
+  if (base.isGlass < 0.5) { return; }
+  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
+    let waterMode = glassStageRecords[recordIndex].parents[legIndex].waterMode > 0.5;
+    let count = select(1u, u32(glassStageRecords[recordIndex].parents[legIndex].rayCount) * 2u, waterMode);
+    for (var leafIndex = 0u; leafIndex < count; leafIndex++) {
+      let leaf = glassStageRecords[recordIndex].parents[legIndex].leaves[leafIndex];
+      glassStageRecords[recordIndex].parents[legIndex].leaves[leafIndex].color = continuationLight(leaf, waterMode);
+    }
+  }
+}`;
+  const composeMain = functionRange(base.shadingWGSL, 'glassMain').text
+    .replace('glassStageRecords[recordIndex].isGlass', 'glassStageRecords[recordIndex].base.isGlass')
+    .replace('glassStageShade(glassStageRecords[recordIndex])', 'continuationCompose(glassStageRecords[recordIndex])');
+  const prefix = base.preparationWGSL.slice(0, originalMain.start);
+  const suffix = base.preparationWGSL.slice(originalMain.end);
+  const stage = (access, main) => prefix
+    .replace('@group(2) @binding(0) var<storage, read_write> glassStageRecords: array<GlassStagePixel>;', `${records}@group(2) @binding(0) var<storage, ${access}> glassStageRecords: array<GlassContinuationPixel>;`)
+    + main + suffix + helpers;
+  const files = {
+    'glass-prepare.wgsl': stage('read_write', prepareMain),
+    'glass-expand.wgsl': stage('read_write', expandMain),
+    'glass-lighting.wgsl': stage('read_write', lightMain),
+    'glass-compose.wgsl': stage('read', composeMain),
+  };
+  const manifest = {
+    ...base.manifest, stages: Object.keys(files),
+    binding: { group: 2, binding: 0, prepare: 'read_write', expand: 'read_write', lighting: 'read_write', compose: 'read' },
+    layouts: { ...base.manifest.layouts, GlassContinuationLeaf: leafLayout, GlassContinuationParent: parentLayout, GlassContinuationPixel: pixelLayout },
+    bytesPerPixel: pixelLayout.stride,
+    memoryExamples: [[128, 128], [1920, 1080]].map(([width, height]) => ({ width, height, bytes: width * height * pixelLayout.stride, MiB: width * height * pixelLayout.stride / 1048576 })),
+    execution: 'prepare -> expand -> lighting -> compose; identical scene/uniform snapshot, explicit storage dependencies. Compiler diagnostic, no production dispatch.',
+    limitations: ['Full-frame storage is unsuitable; production requires bounded tiles or worklists.', 'No GPU image/equivalence or gameplay frame-time acceptance. Lighting retains all existing shadow and atmosphere algorithms.'],
+  };
+  return { files, manifest, helpersWGSL: helpers };
+}
+
+
+  window.EngineGlassTransportBuilder = Object.freeze({
+    functionRange, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
+    normalizePolicy, assertWaterSecondaryTransportPolicy, expectedWaterSecondary, expectedWaterLoop,
+  });
+})();

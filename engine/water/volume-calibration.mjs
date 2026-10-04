@@ -1,4 +1,5 @@
-import { encloseLiquidVisibleVolume } from './surface-volume.mjs';
+import { encloseLiquidVisibleVolume, validateLiquidVolumeClipPlanes } from './surface-volume.mjs';
+import { validateLiquidGlassDomain } from './glass-volume-domain.mjs';
 
 function nextFloat32(value) {
   if (value === 0) return 2 ** -149;
@@ -26,13 +27,15 @@ function inwardSum(a, b, lower) {
  * Does not mutate particle motion or the caller's field.
  */
 export function calibrateLiquidSurfaceVolume(field, { targetVolumeM3,
-  absoluteToleranceM3, maxIterations = 32, oracle = {} } = {}) {
+  absoluteToleranceM3, maxIterations = 32, oracle = {}, clipPlanes = [], glass = null } = {}) {
   if (!Number.isFinite(targetVolumeM3) || !(targetVolumeM3 > 0)
     || !Number.isFinite(absoluteToleranceM3) || !(absoluteToleranceM3 > 0 && absoluteToleranceM3 < targetVolumeM3)
     || !Number.isFinite(targetVolumeM3 + absoluteToleranceM3) || !(absoluteToleranceM3 * .25 > 0)
     || !Number.isInteger(maxIterations) || maxIterations < 1 || maxIterations > 64) {
     throw new RangeError('invalid surface volume target, tolerance or iteration budget');
   }
+  const fixedPlanes = validateLiquidVolumeClipPlanes(clipPlanes);
+  const fixedGlass = validateLiquidGlassDomain(glass);
   if (!(field instanceof Float32Array) || field.length < 32 || field.length > 32 + 1048576 * 4
     || !field.every(Number.isFinite)) throw new TypeError('bounded finite geometric field required');
   const [nx, ny, nz] = field.slice(2, 5), count = nx * ny * nz;
@@ -52,7 +55,8 @@ export function calibrateLiquidSurfaceVolume(field, { targetVolumeM3,
   const evaluate = isoLevel => {
     copy[5] = isoLevel;
     // Callers may bound work, but cannot replace the requested oracle accuracy.
-    const bounds = encloseLiquidVisibleVolume(copy, { ...oracle, absoluteToleranceM3: absoluteToleranceM3 * .25 });
+    const bounds = encloseLiquidVisibleVolume(copy, { ...oracle, clipPlanes: fixedPlanes, glass:fixedGlass,
+      absoluteToleranceM3: absoluteToleranceM3 * .25 });
     evaluations++;
     last = { isoLevel, ...bounds };
     return last;

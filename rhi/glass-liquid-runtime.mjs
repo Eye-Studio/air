@@ -1,28 +1,89 @@
 import { createLiquidFluidGpu } from './liquid-fluid-gpu.mjs';
 import { createLiquidSurfaceGpu } from './liquid-surface-gpu.mjs';
 import { packLiquidSurfaceParameters } from '../engine/water/surface-field.mjs';
+import { createIndexedSurfaceGpu } from './liquid-indexed-surface-gpu.mjs';
+import { assembleIndexedGeometricWGSL } from '../shaders/compute/assemble-indexed-geometric.mjs';
+import { loadLiquidIsoSources } from './liquid-iso-sources.mjs';
 
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
-  if (!sources?.root || !sources?.surface) throw new TypeError('glass runtime requires root and surface WGSL');
-  const fitDomain = options.fitSurfaceDomain ?? true;
-  packLiquidSurfaceParameters(scene.surface, scene.count, { withVessel: true, fitDomain });
+  const copyArray = value => Array.isArray(value) || value instanceof Float32Array ? value.slice() : value;
+  options = { ...options }; sources = { ...sources };
+  if (options.isoCertification && typeof options.isoCertification === 'object') {
+    const certification = options.isoCertification;
+    options.isoCertification = {sources:{...certification.sources},config:{...certification.config,
+      dimensions:copyArray(certification.config?.dimensions),glassDimensions:copyArray(certification.config?.glassDimensions)}};
+  }
+  scene = { ...scene, origin:scene?.origin ? {...scene.origin} : scene?.origin,
+    // Surface specs are canonical, deeply frozen identities, not structural packets.
+    surface:scene?.surface,
+    dimensions:copyArray(scene?.dimensions),positions:copyArray(scene?.positions),velocities:copyArray(scene?.velocities),
+    initialMotion:copyArray(scene?.initialMotion),initialVessel:copyArray(scene?.initialVessel),density:{...scene?.density},
+  };
+  options.signal?.throwIfAborted();
+  const model = options.surfaceModel ?? 'density';
+  if (model!=='density' && model!=='geometric') throw new RangeError('unknown glass surface model');
+  const geometric = model==='geometric';
+  const authoredCount = scene.count;
+  if (!geometric && options.isoCertification) throw new RangeError('iso certification requires the geometric surface model');
+  if (!sources?.root || (!geometric && !sources?.surface)) throw new TypeError('glass runtime requires root and surface WGSL');
+  const growDomain = options.growDomain ?? false;
+  const fitDomain = options.fitSurfaceDomain ?? !geometric;
+  const nodeCapacity = options.nodeCapacity ?? scene.surface?.nodeCount;
+  let indexedSource;
+  if (geometric) {
+    // Growth is density-only; reject explicitly instead of packing a fixed geometric domain.
+    if (growDomain !== false) throw new RangeError('geometric runtime rejects surface domain growth');
+    if (options.fixedGeometricDomain!==true || options.fitSurfaceDomain===true) {
+      throw new RangeError('geometric runtime requires explicit fixed-domain prototype acceptance');
+    }
+    if (typeof sources.publication!=='string' || !sources.publication.trim()) throw new TypeError('geometric publication WGSL required');
+    indexedSource=assembleIndexedGeometricWGSL(sources.geometricField,sources.geometricIndex,sources.geometricKernel);
+  }
+  // Shared pack invariants gate growth/fit before any fluid or surface GPU allocation.
+  packLiquidSurfaceParameters(scene.surface, scene.count, { withVessel: true, fitDomain, growDomain, nodeCapacity });
   if (scene.coordinateSpace !== 'solver-local' || !scene.dimensions || scene.dimensions.length !== 4) throw new TypeError('glass runtime needs authored local scene data');
   if (!scene.origin || !['x', 'y', 'z'].every(k => Number.isFinite(scene.origin[k]))) throw new TypeError('glass runtime needs finite world origin');
   const origin = Object.freeze({ ...scene.origin }), dimensions = Object.freeze(Array.from(scene.dimensions, Math.fround));
   if (dimensions.some(n => !Number.isFinite(n) || n <= 0) || dimensions[1] <= dimensions[0] || dimensions[3] >= dimensions[2]) throw new RangeError('glass runtime needs valid f32 vessel dimensions');
   if (!(scene.initialMotion instanceof Float32Array) || dimensions.some((n, k) => scene.initialMotion[k + 4] !== n)) throw new RangeError('initial collision/render vessel dimensions differ');
   const density = Object.freeze({ ...scene.density });
-  const fluid = await createLiquidFluidGpu(device, sources, { ...options, capacity: Math.max(1, scene.count), bucketCount: options.bucketCount ?? 4096 });
+  let isoCertification = options.isoCertification;
+  if (isoCertification === true) {
+    const config = {dimensions:scene.surface.dimensions.slice(),glassDimensions:Array.from(dimensions),floorY:scene.floorY,
+      particleCount:authoredCount,particleVolumeM3:scene.surface.particleVolume};
+    isoCertification = {sources:await loadLiquidIsoSources({fetch:options.fetch,signal:options.signal}),config};
+  }
+  options.signal?.throwIfAborted();
+  const fluid = await createLiquidFluidGpu(device, sources, { ...options, capacity: Math.max(1, authoredCount), bucketCount: options.bucketCount ?? 4096 });
   let surface;
   try {
-    surface = await createLiquidSurfaceGpu(device, sources.surface, scene.surface, { ...options, fitDomain });
-    fluid.upload(scene.positions, scene.velocities, scene.initialVessel, scene.count);
+    options.signal?.throwIfAborted();
+    if (geometric) {
+      const indexed = await createIndexedSurfaceGpu(device,{
+        indexedSource,publicationSource:sources.publication,maxParticles:Math.max(1,authoredCount),
+        isoCertification,
+        bucketCount:options.bucketCount ?? 4096,
+        spec:{min:scene.surface.min,step:scene.surface.step,dimensions:scene.surface.dimensions,
+          influenceM:scene.surface.support,particleVolumeM3:scene.surface.particleVolume,isoLevel:options.geometricIsoLevel ?? 0},
+      },options);
+      surface={nodeCount:indexed.nodeCount,reconstruct:(positions,count,vessel) => indexed.update({particles:positions,particleCount:count,vessel}),
+        get isoState() { return indexed.isoState; },
+        dispose:() => indexed.dispose()};
+    } else {
+      surface = await createLiquidSurfaceGpu(device, sources.surface, scene.surface, { ...options, fitDomain, growDomain, nodeCapacity });
+    }
+    options.signal?.throwIfAborted();
+    fluid.upload(scene.positions, scene.velocities, scene.initialVessel, authoredCount);
     const initial = surface.reconstruct(fluid.positions, fluid.count, fluid.vessel);
     let dead = false, disposal = null;
+    const domainMode = growDomain === true ? 'grow' : fitDomain ? 'fit' : 'fixed';
     const renderData = Object.freeze({ field: initial.field, status: initial.status, origin, dimensions, coordinateSpace: 'solver-local',
       // Renderer MUST take pose/clock from field header4..6, not current fluid.vessel.
-      poseHeaderVec4: 4 });
+      poseHeaderVec4: 4,surfaceModel:model,domainMode,
+      isoState: surface.isoState ?? null,
+      feedbackOptions:Object.freeze({expectedModel:geometric ? 2 : 1,
+        geometricNodeCapacity:geometric ? surface.nodeCount : 4096}) });
     return Object.freeze({
       initialized: initial.completion,
       get renderData() { if (dead) throw new Error('glass runtime disposed'); return renderData; },
@@ -35,7 +96,14 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       },
       dispose() {
         dead = true;
-        if (!disposal) disposal = Promise.all([surface.dispose(), fluid.dispose()]).then(() => undefined).catch(error => { disposal = null; throw error; });
+        if (!disposal) disposal = Promise.allSettled([
+          Promise.resolve().then(() => surface.dispose()),
+          Promise.resolve().then(() => fluid.dispose()),
+        ]).then(results => {
+          const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+          if (errors.length === 1) throw errors[0];
+          if (errors.length) throw new AggregateError(errors, `glass runtime disposal: ${errors.map(error => error?.message ?? String(error)).join('; ')}`);
+        }).catch(error => { disposal = null; throw error; });
         return disposal;
       },
     });

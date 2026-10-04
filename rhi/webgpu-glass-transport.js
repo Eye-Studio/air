@@ -1,0 +1,71 @@
+(function () {
+  function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label }) {
+    const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
+    if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
+    const schedule = stages.map(stage => {
+      const depth = stage.workgroupsZ ?? 1;
+      if (!Number.isSafeInteger(depth) || depth < 1 || depth > maxDepth) {
+        throw new Error(`Invalid ${label} stage dispatch depth`);
+      }
+      return Object.freeze({ id: stage.id, readonly: stage.readonly, depth });
+    });
+    const api = window.EngineGlassTransportPlan;
+    const base = api.createPlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits });
+    const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
+    const snapshots = new Map();
+    const retired = [];
+    let disposed = false;
+    function snapshot(slot, width, height) {
+      const previous = snapshots.get(slot);
+      if (previous?.plan.width === width && previous.plan.height === height) return previous;
+      const plan = api.createPlan({ viewWidth: width, viewHeight: height, targetWidth, targetHeight, recordStride, limits: device.limits });
+      if (plan.scratchBytes > base.scratchBytes) throw new Error(`${label} view exceeds scratch capacity`);
+      const parameters = device.createBuffer({ label: `${label}-tile-parameters`, size: plan.parameterBytes, usage: GPUBufferUsage.UNIFORM, mappedAtCreation: true });
+      new Uint8Array(parameters.getMappedRange()).set(api.packParameters(plan));
+      parameters.unmap();
+      const groups = {};
+      try {
+        for (const key of ['write', 'read']) groups[key] = device.createBindGroup({ layout: layouts[key], entries: [
+          { binding: 0, resource: { buffer: scratch } },
+          { binding: 1, resource: { buffer: parameters, size: 16 } },
+        ] });
+      } catch (error) { parameters.destroy(); throw error; }
+      const next = { plan, parameters, groups };
+      snapshots.set(slot, next);
+      // Retain old descriptors until the currently encoded frame has been submitted.
+      if (previous) retired.push(previous.parameters);
+      return next;
+    }
+    return {
+      beginFrame() {
+        if (disposed) throw new Error(`${label} resources disposed`);
+        for (const buffer of retired.splice(0)) buffer.destroy();
+      },
+      encode(encoder, pipelines, scene, effects, width, height, slot) {
+        if (disposed) throw new Error(`${label} resources disposed`);
+        if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        const view = snapshot(slot, width, height);
+        const pass = encoder.beginComputePass({ label: 'tiled-light-transport' });
+        for (const tile of view.plan.tiles) for (const stage of schedule) {
+          pass.setPipeline(pipelines[stage.id]);
+          pass.setBindGroup(0, scene);
+          pass.setBindGroup(1, effects);
+          pass.setBindGroup(2, view.groups[stage.readonly ? 'read' : 'write'], [tile.dynamicOffset]);
+          pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
+        }
+        pass.end();
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true; scratch.destroy();
+        for (const view of snapshots.values()) view.parameters.destroy();
+        for (const buffer of retired) buffer.destroy();
+        snapshots.clear(); retired.length = 0;
+      },
+    };
+  }
+  function createWebGPUGlassTransport(options) {
+    return createWebGPUTransport({ ...options, stages: window.EngineRayPassManifest.GLASS_TRANSPORT_STAGES, label: 'glass' });
+  }
+  window.EngineWebGPUGlassTransport = { createWebGPUGlassTransport, createWebGPUTransport };
+})();

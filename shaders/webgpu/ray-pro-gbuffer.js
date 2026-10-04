@@ -1,23 +1,42 @@
 (function () {
   const GBUF_FORMAT = 'rgba16float';
+  const HIT_FORMAT = 'rgba32float'; // Normal and metric distance must survive reconstruction.
 
   function createRayProGBufferCommonWGSL() {
     return `
 fn packHitFlags(hit: Hit) -> f32 {
-  return hit.isGravityBody + hit.isCharacter * 2.0 + hit.isRing * 4.0;
+  return hit.isGravityBody + hit.isCharacter * 2.0 + hit.isRing * 4.0 + hit.isWater * 8.0;
 }
 
-fn unpackHitFlags(flags: f32) -> vec3f {
+// Effects alpha is half precision: store log-distance, never raw orbital meters.
+// Legacy path metadata only: atmospheric integration must read full-precision hit0.
+fn packAtmosphereDistance(distance: f32) -> f32 {
+  return select(log2(1.0 + max(distance, 0.0)), -1.0, distance < 0.0);
+}
+
+fn unpackAtmosphereDistance(encoded: f32) -> f32 {
+  return select(exp2(max(encoded, 0.0)) - 1.0, -1.0, encoded < 0.0);
+}
+
+fn unpackHitFlags(flags: f32) -> vec4f {
   let f = flags + 0.01;
-  return vec3f(
+  return vec4f(
     select(0.0, 1.0, f32(i32(f) % 2) == 1),
     select(0.0, 1.0, f32(i32(f) / 2) % 2 == 1),
-    select(0.0, 1.0, f32(i32(f) / 4) % 2 == 1)
+    select(0.0, 1.0, f32(i32(f) / 4) % 2 == 1),
+    select(0.0, 1.0, f32(i32(f) / 8) % 2 == 1)
   );
 }
 
 fn proPixelCoord(gid: vec3u) -> vec2i {
-  return vec2i(i32(gid.x), i32(gid.y));
+  // gid is local to the active view rectangle (dispatch sized to view W/H).
+  // Reject partial-workgroup threads; u32(-1) fails existing dims early-outs.
+  let local = vec2i(i32(gid.x), i32(gid.y));
+  if (u32(local.x) >= u32(uResolution().x) || u32(local.y) >= u32(uResolution().y)) {
+    return vec2i(-1, -1);
+  }
+  // Shared-target pixel. Native mono keeps uEyeOffsetX()==0.
+  return local + vec2i(i32(uEyeOffsetX()), 0);
 }
 
 fn proScreenUv(pixel: vec2i, dims: vec2u) -> vec2f {
@@ -25,7 +44,23 @@ fn proScreenUv(pixel: vec2i, dims: vec2u) -> vec2f {
   frag.x = frag.x - uEyeOffsetX();
   var baseUv = (frag - 0.5 * uResolution()) / uResolution().y;
   baseUv.y = -baseUv.y;
+  let coverage = coverageSampleFramebufferOffset(u.orbitalDetail.w);
+  if (u.orbitalDetail.w != 0.0) {
+    let resY = uResolution().y;
+    baseUv.x = baseUv.x + coverage.x / resY;
+    // Native strips the canvas Y flip above; this is framebuffer sample dy.
+    baseUv.y = baseUv.y + coverage.y * u.prevCamRight.w / resY;
+  }
   return baseUv;
+}
+
+fn proOpticsSampleUv(baseUv: vec2f, sampleIndex: i32, sampleCount: i32) -> vec2f {
+  // A single sample owns the pixel center, not the first corner of the AA set.
+  if (sampleCount == 1) { return baseUv; }
+  let offsets = array<vec2f, 4>(
+    vec2f(-0.25, -0.25), vec2f(0.25, -0.25), vec2f(-0.25, 0.25), vec2f(0.25, 0.25)
+  );
+  return baseUv + offsets[sampleIndex] / uResolution().y;
 }
 
 fn proCameraRay(baseUv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
@@ -65,7 +100,8 @@ fn proCameraPos(baseUv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
 fn storePrimaryHit(pixel: vec2i, hit: Hit) {
   textureStore(gbufHit0, pixel, vec4f(hit.normal, hit.t));
   textureStore(gbufHit1, pixel, vec4f(hit.color, hit.reflectivity));
-  textureStore(gbufHit2, pixel, vec4f(hit.roughness, hit.emission, packHitFlags(hit), 0.0));
+  // gbufHit2.a carries authoritative sphereId (-1 non-sphere).
+  textureStore(gbufHit2, pixel, vec4f(hit.roughness, hit.emission, packHitFlags(hit), hit.sphereId));
   textureStore(gbufHit3, pixel, vec4f(hit.uv, 0.0, 0.0));
 }
 `;
@@ -84,12 +120,14 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
     h0.xyz,
     h1.xyz,
     h1.w,
-    h2.r,
-    h2.g,
+    select(h2.r, 1.0, flags.y > 0.5),
+    select(h2.g, 0.0, flags.y > 0.5),
     flags.x,
     flags.y,
     flags.z,
-    h3.xy
+    flags.w,
+    h3.xy,
+    h2.a
   );
 }
 `;
@@ -97,7 +135,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferPrimaryWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, write>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, write>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, write>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, write>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, write>;
@@ -106,7 +144,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferShadeWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -116,7 +154,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferEffectsWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -127,7 +165,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferEffectsReflectWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -138,7 +176,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferEffectsAtmosWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -149,7 +187,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferGlassWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -160,7 +198,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferSpecularWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -172,7 +210,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferGlossyWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -183,7 +221,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferIndirectWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
@@ -194,13 +232,23 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   function createRayProGBufferFinishWGSL() {
     return `
-@group(1) @binding(0) var gbufHit0: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
 @group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
 @group(1) @binding(5) var fxColor: texture_storage_2d<${GBUF_FORMAT}, read>;
-@group(1) @binding(6) var sceneOut: texture_storage_2d<rgba8unorm, write>;
+@group(1) @binding(6) var sceneOut: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(7) var focusOut: texture_storage_2d<rgba16float, write>;
+`;
+  }
+
+  function createRayProGBufferFocusWGSL() {
+    return `
+@group(1) @binding(0) var gbufHit0: texture_storage_2d<${HIT_FORMAT}, read>;
+@group(1) @binding(1) var gbufHit1: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(2) var gbufHit2: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(3) var gbufHit3: texture_storage_2d<${GBUF_FORMAT}, read>;
+@group(1) @binding(7) var focusOut: texture_storage_2d<${GBUF_FORMAT}, write>;
 `;
   }
 
@@ -219,5 +267,6 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
     createRayProGBufferIndirectWGSL,
     createRayProGBufferEffectsAtmosWGSL,
     createRayProGBufferFinishWGSL,
+    createRayProGBufferFocusWGSL,
   });
 })();

@@ -25,7 +25,7 @@
         z: Math.cos(pitch) * Math.cos(yaw),
       });
       const right = normalize3({ x: forward.z, y: 0, z: -forward.x });
-      const up = normalize3(cross3(right, forward));
+      const up = normalize3(cross3(forward, right));
       const cr = Math.cos(roll);
       const sr = Math.sin(roll);
       const rolledRight = normalize3({
@@ -33,7 +33,7 @@
         y: right.y * cr + up.y * sr,
         z: right.z * cr + up.z * sr,
       });
-      const rolledUp = normalize3(cross3(rolledRight, forward));
+      const rolledUp = normalize3(cross3(forward, rolledRight));
       return { forward, right: rolledRight, up: rolledUp };
     }
 
@@ -78,8 +78,8 @@
 
     function orthonormalizeFreeCamera(state) {
       state.forward = normalize3(state.forward);
-      state.right = normalize3(cross3(state.forward, state.up));
-      state.up = normalize3(cross3(state.right, state.forward));
+      state.right = normalize3(cross3(state.up, state.forward));
+      state.up = normalize3(cross3(state.forward, state.right));
     }
 
     function rotateFreeCamera(state, yawRad, pitchRad, rollRad) {
@@ -103,7 +103,7 @@
       const yaw = Math.atan2(f.x, f.z);
       const pitch = Math.asin(Math.max(-1, Math.min(1, f.y)));
       const baseRight = normalize3({ x: f.z, y: 0, z: -f.x });
-      const baseUp = normalize3(cross3(baseRight, f));
+      const baseUp = normalize3(cross3(f, baseRight));
       const roll = Math.atan2(dot3(state.right, baseUp), dot3(state.right, baseRight));
       return {
         yaw: yaw * 180 / Math.PI,

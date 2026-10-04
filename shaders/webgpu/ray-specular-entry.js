@@ -13,14 +13,14 @@ fn specularMain(@builtin(global_invocation_id) gid: vec3u) {
   let lit = textureLoad(litColor, pixel).rgb;
   var color = lit;
   var atmosphereDist = hit.t;
-  if (hit.t >= 0.0 && hit.isRing < 0.5) {
+  if (hit.t >= 0.0 && hit.isRing < 0.5 && hit.isWater < 0.5) {
     color = applySpecularReflection(camPos, rd, baseUv, hit, lit);
     atmosphereDist = hit.t;
   } else if (hit.t >= 0.0) {
     color = textureLoad(fxScratch, pixel).rgb;
-    atmosphereDist = textureLoad(fxScratch, pixel).a;
+    atmosphereDist = unpackAtmosphereDistance(textureLoad(fxScratch, pixel).a);
   }
-  textureStore(fxTemp, pixel, vec4f(color, atmosphereDist));
+  textureStore(fxTemp, pixel, vec4f(color, packAtmosphereDistance(atmosphereDist)));
 }
 `;
   }

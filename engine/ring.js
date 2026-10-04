@@ -74,7 +74,9 @@
   function centerlinePoint(ring, pos) {
     const px = pos.x - ring.center.x;
     const pz = pos.z - ring.center.z;
-    const theta = Math.atan2(pz, px) - (ring.rotation || 0);
+    // The centerline is rotationally invariant; structural rib rotation does
+    // not rotate a world-space query into a different world-space point.
+    const theta = Math.atan2(pz, px);
     const c = Math.cos(theta);
     const s = Math.sin(theta);
     return {
@@ -85,7 +87,8 @@
   }
 
   function spawnInside(ring, playerRadius) {
-    const rot = ring.rotation || 0;
+    // Spawn halfway between the fixed 100 m structural ribs.
+    const rot = (ring.rotation || 0) + 50 / ring.majorRadius;
     const cl = {
       x: ring.center.x + Math.cos(rot) * ring.majorRadius,
       y: ring.center.y,
@@ -198,6 +201,26 @@
     return dist < ring.tubeRadius + margin;
   }
 
+  function constrainInteriorCamera(ring, anchor, desired, clearance = 0.12) {
+    const dx = desired.x - anchor.x, dy = desired.y - anchor.y, dz = desired.z - anchor.z;
+    const length = Math.hypot(dx, dy, dz);
+    if (length < 1e-10) return { ...anchor };
+    let travel = 0;
+    // Distance to the centerline is 1-Lipschitz. Advancing by at most the
+    // remaining interior clearance cannot jump through the tube boundary.
+    for (let i = 0; i < 96; i++) {
+      const t = travel / length;
+      const p = { x: anchor.x + dx*t, y: anchor.y + dy*t, z: anchor.z + dz*t };
+      const rho = Math.hypot(p.x - ring.center.x, p.z - ring.center.z);
+      const gap = ring.tubeRadius - clearance - Math.hypot(rho - ring.majorRadius, p.y - ring.center.y);
+      if (gap <= 1e-5) return p;
+      if (length - travel <= gap) return { ...desired };
+      travel += gap * 0.9;
+    }
+    const t = travel / length;
+    return { x: anchor.x + dx*t, y: anchor.y + dy*t, z: anchor.z + dz*t };
+  }
+
   window.EngineRing = {
     ORBITAL_RING_ALTITUDE,
     TUBE_RADIUS,
@@ -208,6 +231,7 @@
     placeSphereInside,
     collideSphereWithRing,
     isNearRing,
+    constrainInteriorCamera,
     stepRingRotation,
     coRotateBodyY,
   };

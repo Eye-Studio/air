@@ -1,14 +1,7 @@
 (function () {
   function createRayProEffectsReflectWGSL() {
     return `
-fn reflectionMixFactor(hit: Hit, rd: vec3f) -> f32 {
-  let cosTheta = clamp(dot(-rd, hit.normal), 0.0, 1.0);
-  if (u.flags1.x > 0.5) {
-    let f0 = mix(0.04, 1.0, clamp(hit.reflectivity, 0.0, 1.0));
-    return f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
-  }
-  return clamp(hit.reflectivity, 0.0, 1.0);
-}
+// reflectionMixFactor is shared in ray-header.js.
 
 fn applySpecularReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColor: vec3f) -> vec3f {
   if (hit.reflectivity < 0.01 || u.flags0.w < 0.5) {
@@ -25,7 +18,8 @@ fn applySpecularReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseCo
   let reflDir = reflect(rd, hit.normal);
   let reflOrigin = camPos + rd * hit.t + hit.normal * 0.01;
   let h2 = traceScene(reflOrigin, reflDir);
-  let reflColor = reflectionHitColor(reflOrigin, reflDir, h2, u.flags1.z, 0.0);
+  let reflColor = attenuatePrimaryWater(camPos, hit,
+    reflectionHitColor(reflOrigin, reflDir, h2, u.flags1.z, 0.0));
   let mixFactor = reflectionMixFactor(hit, rd);
   return mix(baseColor, reflColor, mixFactor * 0.9 * reflectionFade);
 }
@@ -44,7 +38,8 @@ fn applyGlossyReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColo
   }
   let reflDir = reflect(rd, hit.normal);
   let reflOrigin = camPos + rd * hit.t + hit.normal * 0.01;
-  let reflColor = blurredReflection(reflOrigin, reflDir, hit, uv);
+  let reflColor = attenuatePrimaryWater(camPos, hit,
+    blurredReflection(reflOrigin, reflDir, hit, uv));
   let mixFactor = reflectionMixFactor(hit, rd);
   return mix(baseColor, reflColor, mixFactor * 0.9 * reflectionFade);
 }

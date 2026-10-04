@@ -11,6 +11,37 @@
   const VEL_SYNC_EPS = 1e-4;
   const DEFAULT_CONVEX_RADIUS = 0.05;
   const PACKAGE_VERSION = '1.1.0';
+  /** Body UserData roles — must match native jolt-settings.h / jolt.rs. */
+  const ROLE_PLAYER = 1;
+  const ROLE_DYNAMIC = 2;
+  const ROLE_GROUND = 3;
+  const ROLE_STATIC_WALL = 4;
+  const ROLE_RING = 5;
+  const terrainIds = new WeakMap();
+  let nextTerrainId = 1;
+
+  function terrainGeometryKey(args) {
+    const patch = args.terrainPatch;
+    if (!patch) return '|terrain:none';
+    if (!patch.mesh || !patch.transform || typeof patch.queryWorld !== 'function') {
+      throw new Error('Jolt terrain requires a validated runtime patch');
+    }
+    if (!terrainIds.has(patch)) terrainIds.set(patch, nextTerrainId++);
+    return `|terrain:${terrainIds.get(patch)}:${args.terrainRevision ?? 0}`;
+  }
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  /** Resolve authored static role; never infer from dimensions. */
+  function resolveStaticRole(desc) {
+    const authored = desc?.physicsRole || desc?.physics_role;
+    if (authored === 'ground' || desc?.role === 'planet-tangent') return ROLE_GROUND;
+    if (authored === 'static-wall' || authored === 'staticWall') return ROLE_STATIC_WALL;
+    if (authored === 'ring') return ROLE_RING;
+    return ROLE_STATIC_WALL;
+  }
 
   function isJoltRuntime(Jolt) {
     return !!(Jolt && typeof Jolt.JoltInterface === 'function' && typeof Jolt.SphereShape === 'function');
@@ -72,6 +103,16 @@
     return playerAltitude(args, player) < PLANET_GROUND_ALT_MAX;
   }
 
+  function ringShellApi() {
+    return typeof window !== 'undefined' ? window.EngineRingShell : null;
+  }
+
+  function resolveOrbitalRing(args) {
+    const RS = ringShellApi();
+    if (!RS) return null;
+    return RS.descFromOrbitalRing(args?.orbitalRing || args?.ringShell || null);
+  }
+
   function axesToQuat(Jolt, axisX, axisY, axisZ, own) {
     const mat = new Jolt.Mat44();
     const x = new Jolt.Vec3(axisX.x, axisX.y, axisX.z);
@@ -129,12 +170,20 @@
     flatGravity = false,
     getBodyUp,
     includePlanetGround,
+    orbitalRing = null,
+    ringShell = null,
+    terrainPatch = null,
   }) {
     const colliders = [];
     const player = spheres[playerIndex];
-    const needsPlanetGround = includePlanetGround != null
+    const needsPlanetGround = !terrainPatch && (includePlanetGround != null
       ? !!includePlanetGround
-      : shouldIncludePlanetGround({ flatGravity, bodyRadius, bodyCenter }, player);
+      : shouldIncludePlanetGround({ flatGravity, bodyRadius, bodyCenter }, player));
+    if (terrainPatch) {
+      terrainGeometryKey({ terrainPatch });
+      colliders.push({ type: 'mesh', role: 'geographic-terrain', physicsRole: 'ground',
+        motion: 'static', mesh: terrainPatch.mesh, transform: terrainPatch.transform });
+    }
     if (needsPlanetGround) {
       const sample = player?.pos || { x: 0, y: 0, z: 0 };
       const up = getBodyUp ? getBodyUp(sample) : { x: 0, y: 1, z: 0 };
@@ -147,6 +196,7 @@
       colliders.push({
         type: 'box',
         role: 'planet-tangent',
+        physicsRole: 'ground',
         motion: 'static',
         center: {
           x: surface.x - up.x * GROUND_HALF_THICK,
@@ -165,6 +215,7 @@
         type: 'box',
         role: 'scene',
         name: obj.name || null,
+        physicsRole: obj.physicsRole || obj.physics_role || 'static-wall',
         motion: 'static',
         center: { x: obj.center.x, y: obj.center.y, z: obj.center.z },
         axes: [obj.axisX, obj.axisY, obj.axisZ],
@@ -188,16 +239,19 @@
         friction: s.friction,
       });
     }
+    const ringDesc = resolveOrbitalRing({ orbitalRing, ringShell });
+    const ringOwned = !!(ringDesc && ringShellApi());
     return {
       version: 2,
       flatGravity: !!flatGravity,
       bodyCenter: bodyCenter ? { x: bodyCenter.x, y: bodyCenter.y, z: bodyCenter.z } : null,
       bodyRadius,
       includePlanetGround: needsPlanetGround,
+      orbitalRing: ringDesc,
       colliders,
       limitations: {
-        orbitalRing: 'not-in-jolt',
-        planetCurvature: needsPlanetGround ? 'tangent-plane-bounded' : 'omitted-or-n/a',
+        orbitalRing: ringOwned ? 'jolt-shell' : (ringDesc ? 'missing-ring-shell-helper' : 'n/a'),
+        planetCurvature: terrainPatch ? 'terrain-mesh' : (needsPlanetGround ? 'tangent-plane-bounded' : 'omitted-or-n/a'),
         maxTangentErrorAtRebase: needsPlanetGround
           ? planetTangentError(bodyRadius, REBASE_LIMIT)
           : 0,
@@ -210,15 +264,20 @@
    * Prefer caller revisions; otherwise fingerprint geometry (not dynamic world positions).
    */
   function sceneGeometryKey(args) {
+    const terrainKey = terrainGeometryKey(args);
+    const ring = resolveOrbitalRing(args);
+    const ringKey = ring
+      ? `|ring:${(+ring.majorRadius).toFixed(3)}|t:${(+ring.tubeRadius).toFixed(4)}|c:${quant3(ring.center, 1)}`
+      : '|ring:none';
     if (args.sceneRevision != null || args.colliderRevision != null) {
       const player = args.player || args.spheres?.[args.playerIndex];
-      const planet = shouldIncludePlanetGround(args, player) ? 1 : 0;
-      return `rev:${args.sceneRevision ?? 0}|col:${args.colliderRevision ?? 0}|n:${args.spheres?.length || 0}|pg:${planet}|fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}`;
+      const planet = !args.terrainPatch && shouldIncludePlanetGround(args, player) ? 1 : 0;
+      return `rev:${args.sceneRevision ?? 0}|col:${args.colliderRevision ?? 0}|n:${args.spheres?.length || 0}|pg:${planet}|fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}${ringKey}${terrainKey}`;
     }
     const objs = args.sceneObjects || [];
     const player = args.player || args.spheres?.[args.playerIndex];
-    const planet = shouldIncludePlanetGround(args, player) ? 1 : 0;
-    let key = `fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}|pg:${planet}|boxes:${objs.length}|sph:${args.spheres?.length || 0}`;
+    const planet = !args.terrainPatch && shouldIncludePlanetGround(args, player) ? 1 : 0;
+    let key = `fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}|pg:${planet}|boxes:${objs.length}|sph:${args.spheres?.length || 0}${ringKey}`;
     for (let i = 0; i < objs.length; i++) {
       const o = objs[i];
       if (o?.type !== 'box') continue;
@@ -229,7 +288,7 @@
       const s = spheres[i];
       key += `|s${i}:r${(+s.radius).toFixed(4)},m${(+s.mass).toFixed(4)}`;
     }
-    return key;
+    return key + terrainKey;
   }
 
   function resolveGravity(args) {
@@ -264,6 +323,7 @@
       sphereIds: [],
       staticBodies: [],
       staticIds: [],
+      terrainBody: null,
       sceneFingerprint: null,
       contactScratch: [],
       playerGrounded: false,
@@ -274,13 +334,74 @@
       tmpQuat: null,
       contactListener: null,
       playerBodyIdValue: -1,
+      floorBounce: 0.6,
+      objectBounce: 0.8,
+      contactPolicyError: null,
+      lastCombinedRestitution: 0,
+      lastRestitutionPersisted: false,
+      lastSupportFloor: false,
+      addedRestitutionApplies: 0,
+      persistedRestitutionApplies: 0,
       rebuildCount: 0,
       staticRebuildCount: 0,
       dynamicRebuildCount: 0,
       posSyncCount: 0,
       velSyncCount: 0,
       identityQuat: null,
+      ringDesc: null,
+      ringPatches: [],
+      ringAngle: 0,
+      ringRebuildCount: 0,
+      shellOwned: false,
+      shellError: null,
+      // Shell lifetime counters (native WASM / RefTarget, not JS wrapper counts).
+      shellSettingsDestroyed: 0,
+      shellResultsDestroyed: 0,
+      shellVec3Destroyed: 0,
+      shellCreateFailures: 0,
+      lastShellShapeRefAtHandoff: 0,
+      terrainSwapCount: 0,
+      terrainFatalError: null,
+      terrainTxnGeneration: 0,
+      pendingTerrainTxn: null,
     };
+
+    function bodyIdSnapshot(id) {
+      if (!id || typeof id.GetIndexAndSequenceNumber !== 'function') return null;
+      return id.GetIndexAndSequenceNumber();
+    }
+
+    function stripTerrainGeometryKey(key) {
+      if (!key) return '';
+      return String(key).replace(/\|terrain:[^|]*/g, '');
+    }
+
+    function invalidatePendingTerrainTxn(reason) {
+      const txn = state.pendingTerrainTxn;
+      if (!txn) return;
+      txn._invalidate(reason || 'terrain transaction invalidated');
+      state.pendingTerrainTxn = null;
+    }
+
+    function joltFreeMemory() {
+      if (state.jolt && typeof state.jolt.sGetFreeMemory === 'function') {
+        return state.jolt.sGetFreeMemory();
+      }
+      if (typeof Jolt._emscripten_bind_JoltInterface_sGetFreeMemory_0 === 'function') {
+        return Jolt._emscripten_bind_JoltInterface_sGetFreeMemory_0();
+      }
+      return null;
+    }
+
+    function joltTotalMemory() {
+      if (state.jolt && typeof state.jolt.sGetTotalMemory === 'function') {
+        return state.jolt.sGetTotalMemory();
+      }
+      if (typeof Jolt._emscripten_bind_JoltInterface_sGetTotalMemory_0 === 'function') {
+        return Jolt._emscripten_bind_JoltInterface_sGetTotalMemory_0();
+      }
+      return null;
+    }
 
     function setupFiltering(settings) {
       const objectFilter = new Jolt.ObjectLayerPairFilterTable(2);
@@ -315,8 +436,34 @@
       ids.length = 0;
     }
 
+    function destroyRingPatchBody(patch) {
+      const bi = state.bodyInterface;
+      if (!bi || !patch?.bodyId) return;
+      bi.RemoveBody(patch.bodyId);
+      bi.DestroyBody(patch.bodyId);
+      // Body Release()s its Shape RefTarget. Construction settings / ShapeResult
+      // were already destroyed at handoff in addRingShellCompound.
+      patch.bodyId = null;
+      patch.body = null;
+    }
+
+    function destroyRingPatches() {
+      if (!state.bodyInterface) {
+        state.ringPatches = [];
+        return;
+      }
+      for (const patch of state.ringPatches) {
+        destroyRingPatchBody(patch);
+      }
+      state.ringPatches = [];
+    }
+
     function destroyWorld() {
       if (!state.jolt) return;
+      invalidatePendingTerrainTxn('world destroyed');
+      state.terrainBody?.destroy();
+      state.terrainBody = null;
+      destroyRingPatches();
       destroyBodies(state.sphereBodies, state.sphereIds);
       destroyBodies(state.staticBodies, state.staticIds);
       if (state.contactListener) {
@@ -341,12 +488,18 @@
       state.supportKeys.clear();
       state.sleepSupport = false;
       state.anchor = { x: 0, y: 0, z: 0 };
+      state.ringDesc = null;
+      state.ringAngle = 0;
+      state.shellOwned = false;
+      state.shellError = null;
+      state.terrainTxnGeneration += 1;
+      state.terrainFatalError = null;
       if (own.temps !== 0) {
         console.warn(`Jolt adapter temp leak on destroy: liveTemps=${own.temps}`);
       }
     }
 
-    function createWorld() {
+    function createWorld(args = {}) {
       destroyWorld();
       const settings = new Jolt.JoltSettings();
       settings.mMaxWorkerThreads = 0;
@@ -359,13 +512,31 @@
       state.tmpRVec3 = new Jolt.RVec3(0, 0, 0);
       state.tmpQuat = Jolt.Quat.prototype.sIdentity();
       state.identityQuat = Jolt.Quat.prototype.sIdentity();
+      // Match native contact budget: tessellation + convex + numeric.
+      const RS = ringShellApi();
+      if ((RS || args.terrainPatch) && typeof state.physicsSystem.GetPhysicsSettings === 'function') {
+        const physSettings = state.physicsSystem.GetPhysicsSettings();
+        const slop = Math.min(0.02, Math.max(1e-4, (RS?.CONTACT_ERROR_BUDGET ?? 0.005) * 0.4));
+        physSettings.mPenetrationSlop = slop;
+        physSettings.mLinearCastThreshold = 0.05;
+        physSettings.mLinearCastMaxPenetration = 0.001;
+        state.physicsSystem.SetPhysicsSettings(physSettings);
+        const actual = state.physicsSystem.GetPhysicsSettings();
+        if (Math.abs(actual.mPenetrationSlop - slop) > 1e-6
+            || Math.abs(actual.mLinearCastThreshold - 0.05) > 1e-6
+            || Math.abs(actual.mLinearCastMaxPenetration - 0.001) > 1e-6) {
+          throw new Error('Jolt contact CCD/settings readback mismatch');
+        }
+      }
       state.contactListener = new Jolt.ContactListenerJS();
       state.contactListener.OnContactValidate = () => Jolt.ValidateResult_AcceptAllContactsForThisBodyPair;
-      state.contactListener.OnContactAdded = (body1, body2, manifold, _settings) => {
+      state.contactListener.OnContactAdded = (body1, body2, manifold, settings) => {
         handleContact(body1, body2, manifold, true);
+        applyContactRestitution(body1, body2, manifold, settings, false);
       };
-      state.contactListener.OnContactPersisted = (body1, body2, manifold, _settings) => {
+      state.contactListener.OnContactPersisted = (body1, body2, manifold, settings) => {
         handleContact(body1, body2, manifold, false);
+        applyContactRestitution(body1, body2, manifold, settings, true);
       };
       state.contactListener.OnContactRemoved = (subShapePair) => {
         try {
@@ -384,6 +555,81 @@
         }
       };
       state.physicsSystem.SetContactListener(state.contactListener);
+    }
+
+    function isSupportFloor(roleA, roleB, b1, b2, manifold) {
+      const aDyn = roleA === ROLE_DYNAMIC;
+      const bDyn = roleB === ROLE_DYNAMIC;
+      if (aDyn === bDyn) return false;
+      const man = Jolt.wrapPointer(manifold, Jolt.ContactManifold);
+      const n = man.mWorldSpaceNormal;
+      let nx = n.GetX();
+      let ny = n.GetY();
+      let nz = n.GetZ();
+      // Jolt's manifold normal moves body 2 out of collision.
+      if (aDyn) {
+        nx = -nx;
+        ny = -ny;
+        nz = -nz;
+      }
+      const up = state.up;
+      return nx * up.x + ny * up.y + nz * up.z > GROUND_NORMAL_MIN;
+    }
+
+    function applyContactRestitution(body1, body2, manifold, settingsPtr, persisted) {
+      try {
+        const b1 = Jolt.wrapPointer(body1, Jolt.Body);
+        const b2 = Jolt.wrapPointer(body2, Jolt.Body);
+        const settings = Jolt.wrapPointer(settingsPtr, Jolt.ContactSettings);
+        const roleA = Number(b1.GetUserData());
+        const roleB = Number(b2.GetUserData());
+        const ra = b1.GetRestitution();
+        const rb = b2.GetRestitution();
+        const obj = clamp01(state.objectBounce);
+        const floor = clamp01(state.floorBounce);
+        let combined = 0;
+        let supportFloor = false;
+        if (roleA === ROLE_PLAYER || roleB === ROLE_PLAYER) {
+          combined = 0;
+        } else if (roleA === ROLE_DYNAMIC && roleB === ROLE_DYNAMIC) {
+          // Legacy sphere-sphere average (not max).
+          combined = obj * 0.5 * (ra + rb);
+        } else if (
+          (roleA === ROLE_DYNAMIC && roleB === ROLE_GROUND)
+          || (roleB === ROLE_DYNAMIC && roleA === ROLE_GROUND)
+          || (roleA === ROLE_DYNAMIC && roleB === ROLE_RING)
+          || (roleB === ROLE_DYNAMIC && roleA === ROLE_RING)
+        ) {
+          // Only supporting Ground/Ring faces use floorBounce.
+          if (isSupportFloor(roleA, roleB, b1, b2, manifold)) {
+            const dyn = roleA === ROLE_DYNAMIC ? ra : rb;
+            combined = dyn * obj * floor;
+            supportFloor = true;
+          } else {
+            combined = obj * ra * rb;
+          }
+        } else if (
+          (roleA === ROLE_DYNAMIC && roleB === ROLE_STATIC_WALL)
+          || (roleB === ROLE_DYNAMIC && roleA === ROLE_STATIC_WALL)
+        ) {
+          combined = obj * ra * rb;
+        } else {
+          combined = obj * 0.5 * (ra + rb);
+        }
+        combined = clamp01(combined);
+        settings.mCombinedRestitution = combined;
+        if (persisted) state.persistedRestitutionApplies += 1;
+        else state.addedRestitutionApplies += 1;
+        // Probe snapshot: ignore player pairs so sphere/floor policy stays visible.
+        if (roleA !== ROLE_PLAYER && roleB !== ROLE_PLAYER) {
+          state.lastCombinedRestitution = combined;
+          state.lastRestitutionPersisted = !!persisted;
+          state.lastSupportFloor = supportFloor;
+        }
+      } catch (error) {
+        // Never throw through WASM: report after Step returns instead.
+        state.contactPolicyError ||= `Jolt contact restitution failed: ${error?.message || error}`;
+      }
     }
 
     function handleContact(body1, body2, manifold, isNew) {
@@ -446,6 +692,7 @@
       );
       settings.mFriction = desc.friction ?? 0.4;
       settings.mRestitution = desc.restitution ?? 0.25;
+      settings.mUserData = resolveStaticRole(desc);
       const body = bi.CreateBody(settings);
       bi.AddBody(body.GetID(), Jolt.EActivation_DontActivate);
       Jolt.destroy(settings);
@@ -454,6 +701,258 @@
       state.staticBodies.push(body);
       state.staticIds.push(body.GetID());
       return body;
+    }
+
+    function addRingShellCompound(ringDesc, range, patchId) {
+      const RS = ringShellApi();
+      if (!RS) throw new Error('EngineRingShell helper missing');
+      const bi = state.bodyInterface;
+      const hulls = RS.tessellateRingShellHulls(ringDesc, range, state.anchor);
+      if (!hulls.length) return null;
+
+      // Ownership (jolt-physics / Jolt RefTarget):
+      // - ArrayVec3::push_back copies Vec3 by value → destroy temps after push.
+      // - CompoundShapeSettings::AddShape AddRefs child ShapeSettings; origin is
+      //   copied → destroy origin Vec3; do NOT destroy/Release hull settings
+      //   while the compound settings still hold them.
+      // - ShapeSettings::Create returns ShapeResult holding Ref<Shape>; Get()
+      //   borrows that pointer (no extra Release). BodyCreationSettings AddRefs.
+      // - After CreateBody: destroy BodyCreationSettings, ShapeResult, then
+      //   compound settings (Releases child hull settings + cached shape Ref).
+      //   Body retains the live Shape. Never Jolt.destroy a RefTarget Shape.
+      const compound = new Jolt.StaticCompoundShapeSettings();
+      let compoundAlive = true;
+      let result = null;
+      let bodySettings = null;
+      let pendingHull = null;
+      let body = null;
+      let bodyAdded = false;
+      try {
+        for (let h = 0; h < hulls.length; h++) {
+          const hull = hulls[h];
+          const hullSettings = new Jolt.ConvexHullShapeSettings();
+          pendingHull = hullSettings;
+          hullSettings.mMaxConvexRadius = RS.CONVEX_RADIUS;
+          const pts = hullSettings.mPoints;
+          pts.reserve(hull.points.length);
+          for (let p = 0; p < hull.points.length; p++) {
+            const pt = hull.points[p];
+            const v = new Jolt.Vec3(pt[0], pt[1], pt[2]);
+            try {
+              pts.push_back(v);
+            } finally {
+              Jolt.destroy(v);
+              state.shellVec3Destroyed += 1;
+            }
+          }
+          const origin = new Jolt.Vec3(
+            hull.originLocal.x,
+            hull.originLocal.y,
+            hull.originLocal.z
+          );
+          try {
+            compound.AddShape(origin, state.identityQuat, hullSettings, 0);
+            pendingHull = null;
+          } finally {
+            Jolt.destroy(origin);
+            state.shellVec3Destroyed += 1;
+          }
+          // hullSettings Ref now owned by compound — do not destroy/Release here.
+        }
+
+        result = compound.Create();
+        if (result.HasError()) {
+          state.shellCreateFailures += 1;
+          const err = result.GetError().c_str();
+          throw new Error(`ring shell compound failed: ${err}`);
+        }
+        const shape = result.Get();
+        state.lastShellShapeRefAtHandoff = typeof shape.GetRefCount === 'function'
+          ? shape.GetRefCount()
+          : 0;
+        state.tmpRVec3.Set(0, 0, 0);
+        bodySettings = new Jolt.BodyCreationSettings(
+          shape,
+          state.tmpRVec3,
+          state.identityQuat,
+          Jolt.EMotionType_Static,
+          LAYER_NON_MOVING
+        );
+        bodySettings.mFriction = 0.55;
+        bodySettings.mRestitution = 0.0;
+        bodySettings.mUserData = ROLE_RING;
+        body = bi.CreateBody(bodySettings);
+        if (!body) {
+          state.shellCreateFailures += 1;
+          throw new Error('ring shell CreateBody failed');
+        }
+        bi.AddBody(body.GetID(), Jolt.EActivation_DontActivate);
+        bodyAdded = true;
+        Jolt.destroy(bodySettings);
+        bodySettings = null;
+        // Drop ShapeResult + compound settings; body keeps the Shape RefTarget.
+        Jolt.destroy(result);
+        result = null;
+        state.shellResultsDestroyed += 1;
+        Jolt.destroy(compound);
+        compoundAlive = false;
+        state.shellSettingsDestroyed += 1;
+
+        return {
+          id: patchId,
+          i0: range.i0,
+          i1: range.i1,
+          body,
+          bodyId: body.GetID(),
+        };
+      } catch (error) {
+        if (body) {
+          if (bodyAdded) bi.RemoveBody(body.GetID());
+          bi.DestroyBody(body.GetID());
+        }
+        // Before AddShape succeeds the compound has no Ref to this setting.
+        if (pendingHull) Jolt.destroy(pendingHull);
+        if (bodySettings) {
+          try { Jolt.destroy(bodySettings); } catch (_) { /* best-effort */ }
+          bodySettings = null;
+        }
+        if (result) {
+          try { Jolt.destroy(result); } catch (_) { /* best-effort */ }
+          result = null;
+          state.shellResultsDestroyed += 1;
+        }
+        if (compoundAlive) {
+          // Releases AddRef'd ConvexHullShapeSettings; safe on Create failure too.
+          try { Jolt.destroy(compound); } catch (_) { /* best-effort */ }
+          compoundAlive = false;
+          state.shellSettingsDestroyed += 1;
+        }
+        throw error;
+      }
+    }
+
+    function liveRingBodyArcs(args, dt) {
+      const RS = ringShellApi();
+      const ring = state.ringDesc;
+      if (!RS || !ring || !args?.spheres) return [];
+      const arcs = [];
+      for (let i = 0; i < args.spheres.length; i++) {
+        const s = args.spheres[i];
+        const body = state.sphereBodies[i];
+        let pos = s.pos;
+        let vel = s.vel;
+        if (body) {
+          const p = body.GetPosition();
+          const v = body.GetLinearVelocity();
+          pos = toWorld({ x: p.GetX(), y: p.GetY(), z: p.GetZ() }, state.anchor);
+          vel = { x: v.GetX(), y: v.GetY(), z: v.GetZ() };
+        }
+        const angle = RS.unwrapRingAngle(ring, state.ringAngle, pos);
+        if (i === (args.playerIndex ?? 0)) state.ringAngle = angle;
+        const tangent = { x: -Math.sin(angle), y: 0, z: Math.cos(angle) };
+        const arcSpeed = vel.x * tangent.x + vel.y * tangent.y + vel.z * tangent.z;
+        arcs.push({
+          angle,
+          radius: s.radius,
+          arcSpeed,
+        });
+      }
+      // Keep absolute unwrap reference near any body if player missing.
+      if (arcs.length && (args.playerIndex == null || !args.spheres[args.playerIndex])) {
+        state.ringAngle = arcs[0].angle;
+      }
+      return arcs;
+    }
+
+    function authoredRingBodyArcs(args) {
+      const RS = ringShellApi();
+      const ring = state.ringDesc;
+      if (!RS || !ring || !args?.spheres) return [];
+      const sample = args.player?.pos || args.spheres[args.playerIndex]?.pos || args.spheres[0]?.pos;
+      if (sample) state.ringAngle = RS.ringAngle(ring, sample);
+      return args.spheres.map((s) => ({
+        angle: RS.unwrapRingAngle(ring, state.ringAngle, s.pos),
+        radius: s.radius,
+        arcSpeed: 0,
+      }));
+    }
+
+    function rangesEqual(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].i0 !== b[i].i0 || a[i].i1 !== b[i].i1) return false;
+      }
+      return true;
+    }
+
+    function ensureRingPatches(args, dt, force) {
+      const RS = ringShellApi();
+      const ring = state.ringDesc;
+      if (!RS || !ring) {
+        if (state.ringPatches.length) destroyRingPatches();
+        state.shellOwned = false;
+        return false;
+      }
+      const bodies = force
+        ? authoredRingBodyArcs(args)
+        : liveRingBodyArcs(args, dt);
+      const desired = RS.patchClustersForBodies(ring.majorRadius, bodies, dt);
+      if (!force) {
+        const active = state.ringPatches.map((p) => ({ i0: p.i0, i1: p.i1 }));
+        if (rangesEqual(active, desired)) return false;
+        const activeCovers = active.length > 0
+          && RS.allBodiesCovered(ring.majorRadius, active, bodies, dt);
+        const desiredCovers = RS.allBodiesCovered(ring.majorRadius, desired, bodies, dt);
+        if (activeCovers && !desiredCovers) return false;
+        if (activeCovers && desiredCovers && rangesEqual(active, desired)) return false;
+      }
+
+      const desiredWithIds = desired.map((r) => ({
+        id: RS.patchStableId(r),
+        range: r,
+      }));
+
+      let created = 0;
+      for (const item of desiredWithIds) {
+        const existing = state.ringPatches.find(
+          (p) => p.id === item.id && p.i0 === item.range.i0 && p.i1 === item.range.i1
+        );
+        if (existing) continue;
+        const staleIdx = state.ringPatches.findIndex((p) => p.id === item.id);
+        if (staleIdx >= 0) {
+          const stale = state.ringPatches[staleIdx];
+          destroyRingPatchBody(stale);
+          state.ringPatches.splice(staleIdx, 1);
+        }
+        const patch = addRingShellCompound(ring, item.range, item.id);
+        if (patch) {
+          state.ringPatches.push(patch);
+          created += 1;
+        }
+      }
+
+      const desiredIds = new Set(desiredWithIds.map((d) => d.id));
+      const kept = [];
+      for (const patch of state.ringPatches) {
+        if (desiredIds.has(patch.id)) {
+          kept.push(patch);
+        } else {
+          destroyRingPatchBody(patch);
+        }
+      }
+      kept.sort((a, b) => a.id - b.id);
+      const dedup = [];
+      for (const p of kept) {
+        if (dedup.length && dedup[dedup.length - 1].id === p.id) continue;
+        dedup.push(p);
+      }
+      state.ringPatches = dedup;
+      if (force || created > 0) {
+        state.ringRebuildCount += 1;
+        state.staticRebuildCount += 1;
+      }
+      state.shellOwned = state.ringPatches.length > 0;
+      return created > 0 || force;
     }
 
     function addDynamicSphere(sphere, index, playerIndex) {
@@ -469,11 +968,16 @@
         LAYER_MOVING
       );
       settings.mFriction = sphere.friction ?? 0.4;
+      // Preserve authored restitution; multipliers apply in ContactListener.
       settings.mRestitution = sphere.restitution ?? 0.2;
+      settings.mUserData = index === playerIndex ? ROLE_PLAYER : ROLE_DYNAMIC;
       settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
       settings.mMassPropertiesOverride.mMass = Math.max(1e-3, sphere.mass || 1);
       if (index === playerIndex) {
         settings.mLinearDamping = 0.05;
+      }
+      // Hollow shell walls need CCD for player and props (high-speed ceiling/side).
+      if (index === playerIndex || state.ringDesc) {
         settings.mMotionQuality = Jolt.EMotionQuality_LinearCast;
       }
       const body = bi.CreateBody(settings);
@@ -488,7 +992,12 @@
     }
 
     function rebuildStatics(args) {
+      invalidatePendingTerrainTxn('statics rebuilt');
+      state.terrainTxnGeneration += 1;
+      state.terrainBody?.destroy();
+      state.terrainBody = null;
       destroyBodies(state.staticBodies, state.staticIds);
+      destroyRingPatches();
       const player = args.player || args.spheres[args.playerIndex];
       const desc = describeColliders({
         ...args,
@@ -496,6 +1005,29 @@
       });
       for (const c of desc.colliders) {
         if (c.type === 'box' && c.motion === 'static') addStaticBox(c);
+        if (c.type === 'mesh' && c.role === 'geographic-terrain') {
+          const factory = window.EngineWaterTerrain;
+          if (!factory) throw new Error('EngineWaterTerrain mesh factory required for geographic terrain');
+          if (!ringShellApi() && typeof state.physicsSystem.GetPhysicsSettings === 'function') {
+            const settings = state.physicsSystem.GetPhysicsSettings();
+            settings.mPenetrationSlop = 0.002;
+            settings.mLinearCastThreshold = 0.05;
+            settings.mLinearCastMaxPenetration = 0.001;
+            state.physicsSystem.SetPhysicsSettings(settings);
+          }
+          state.terrainBody = createTerrainBodyFromArgs(args, { addToWorld: true });
+        }
+      }
+      state.ringDesc = resolveOrbitalRing(args);
+      if (state.ringDesc && !ringShellApi()) {
+        state.shellError = 'EngineRingShell helper missing — cannot own orbital shell';
+        state.shellOwned = false;
+      } else if (state.ringDesc) {
+        state.shellError = null;
+        ensureRingPatches(args, 1 / 60, true);
+      } else {
+        state.shellOwned = false;
+        state.shellError = null;
       }
       state.staticRebuildCount += 1;
       return desc;
@@ -519,8 +1051,222 @@
       return { x: player.pos.x, y: player.pos.y, z: player.pos.z };
     }
 
+    function createTerrainBodyFromArgs(args, { addToWorld }) {
+      const factory = typeof window !== 'undefined' ? window.EngineWaterTerrain : null;
+      if (!factory || typeof factory.createStaticTerrainBody !== 'function') {
+        throw new Error('EngineWaterTerrain mesh factory required for geographic terrain');
+      }
+      const patch = args.terrainPatch;
+      if (!patch) {
+        throw new Error('prepareTerrainPatch: terrain null / removal unsupported');
+      }
+      terrainGeometryKey(args);
+      const f = patch.transform;
+      if (!f || !patch.mesh) {
+        throw new Error('Jolt terrain requires a validated runtime patch');
+      }
+      const rot = axesToQuat(Jolt, f.east, f.up, f.south, own);
+      try {
+        return factory.createStaticTerrainBody({
+          Jolt,
+          bodyInterface: state.bodyInterface,
+          mesh: patch.mesh,
+          origin: toLocal(f.origin, state.anchor),
+          quaternion: { x: rot.GetX(), y: rot.GetY(), z: rot.GetZ(), w: rot.GetW() },
+          groundRole: ROLE_GROUND,
+          addToWorld,
+        });
+      } finally {
+        Jolt.destroy(rot);
+        own.temps -= 1;
+      }
+    }
+
+    /**
+     * One-shot terrain-only MeshShape replacement.
+     * Stages an inactive body at the current anchor without rebuilding dynamics
+     * or static boxes. Commit swaps membership between Steps; rollback keeps the
+     * live terrain. Stale after rebase/world/scene rebuild.
+     */
+    function prepareTerrainPatch(args) {
+      if (!state.jolt || !state.bodyInterface || !state.physicsSystem) {
+        throw new Error('prepareTerrainPatch: live world required');
+      }
+      if (!state.terrainBody || !state.terrainBody.bodyId) {
+        throw new Error('prepareTerrainPatch: existing terrain ownership required');
+      }
+      if (!args?.terrainPatch) {
+        throw new Error('prepareTerrainPatch: terrain null / removal unsupported');
+      }
+      if (state.pendingTerrainTxn) {
+        throw new Error('prepareTerrainPatch: pending terrain transaction exists');
+      }
+      if (!state.sceneFingerprint) {
+        throw new Error('prepareTerrainPatch: scene fingerprint required (step once first)');
+      }
+
+      const nextFingerprint = sceneGeometryKey(args);
+      if (stripTerrainGeometryKey(nextFingerprint) !== stripTerrainGeometryKey(state.sceneFingerprint)) {
+        throw new Error('prepareTerrainPatch: non-terrain scene/world changes unsupported');
+      }
+      if (nextFingerprint === state.sceneFingerprint) {
+        throw new Error('prepareTerrainPatch: next terrain fingerprint equals live fingerprint');
+      }
+
+      const generation = state.terrainTxnGeneration;
+      const anchorSnapshot = { x: state.anchor.x, y: state.anchor.y, z: state.anchor.z };
+      const liveTerrain = state.terrainBody;
+      const previousFingerprint = state.sceneFingerprint;
+      const worldToken = state.jolt;
+
+      let staged;
+      try {
+        staged = createTerrainBodyFromArgs(args, { addToWorld: false });
+      } catch (error) {
+        // Staging failure must leave the live terrain membership untouched.
+        throw error;
+      }
+      if (staged.inWorld) {
+        staged.destroy();
+        throw new Error('prepareTerrainPatch: staged terrain must remain inactive until commit');
+      }
+
+      let status = 'staged'; // staged | committed | rolledback | invalidated
+      let invalidateReason = null;
+      let replacedOld = null;
+      let disposed = false;
+
+      function assertOpen(action) {
+        if (status === 'invalidated') {
+          throw new Error(`prepareTerrainPatch.${action}: ${invalidateReason || 'invalidated'}`);
+        }
+        if (disposed) throw new Error(`prepareTerrainPatch.${action}: disposed`);
+        if (status !== 'staged') {
+          throw new Error(`prepareTerrainPatch.${action}: one-shot already ${status}`);
+        }
+        if (state.jolt !== worldToken || !state.bodyInterface) {
+          throw new Error(`prepareTerrainPatch.${action}: world changed`);
+        }
+        if (state.terrainTxnGeneration !== generation) {
+          throw new Error(`prepareTerrainPatch.${action}: stale after rebuild/rebase`);
+        }
+        if (state.anchor.x !== anchorSnapshot.x
+            || state.anchor.y !== anchorSnapshot.y
+            || state.anchor.z !== anchorSnapshot.z) {
+          throw new Error(`prepareTerrainPatch.${action}: anchor changed`);
+        }
+        if (state.terrainBody !== liveTerrain) {
+          throw new Error(`prepareTerrainPatch.${action}: live terrain ownership changed`);
+        }
+      }
+
+      const txn = {
+        get status() { return status; },
+        get stagedInWorld() { return !!(staged && staged.inWorld); },
+        get nextFingerprint() { return nextFingerprint; },
+        _invalidate(reason) {
+          txn.dispose();
+          status = 'invalidated';
+          invalidateReason = reason || 'invalidated';
+        },
+        commit() {
+          assertOpen('commit');
+          // Synchronous membership swap between physics Steps.
+          try {
+            liveTerrain.removeFromWorld();
+            staged.addToWorld();
+            if (!staged.inWorld || liveTerrain.inWorld) throw new Error('terrain membership swap failed');
+            for (const id of state.sphereIds) {
+              if (id) state.bodyInterface.ActivateBody(id);
+            }
+          } catch (error) {
+            try {
+              if (staged.inWorld) staged.removeFromWorld();
+              if (!liveTerrain.inWorld) liveTerrain.addToWorld();
+            } catch (restoreError) {
+              state.terrainFatalError = new AggregateError([error, restoreError], 'terrain swap and restoration failed');
+              throw state.terrainFatalError;
+            }
+            throw error;
+          }
+          replacedOld = liveTerrain;
+          state.terrainBody = staged;
+          state.sceneFingerprint = nextFingerprint;
+          state.terrainSwapCount += 1;
+          // Drop cached support against the replaced mesh and wake dynamics so
+          // they re-acquire contacts on the new inactive-started MeshShape.
+          state.supportKeys.clear();
+          state.sleepSupport = false;
+          status = 'committed';
+          return {
+            terrainOwned: true,
+            fingerprint: state.sceneFingerprint,
+            terrainSwapCount: state.terrainSwapCount,
+          };
+        },
+        rollback() {
+          if (status === 'committed') {
+            if (disposed || state.jolt !== worldToken || state.terrainBody !== staged
+              || state.terrainTxnGeneration !== generation) throw new Error('terrain rollback stale');
+            staged.removeFromWorld();
+            try { liveTerrain.addToWorld(); }
+            catch (error) {
+              try { staged.addToWorld(); }
+              catch (restoreError) {
+                state.terrainFatalError = new AggregateError([error, restoreError], 'terrain rollback and restoration failed');
+                throw state.terrainFatalError;
+              }
+              throw error;
+            }
+            state.terrainBody = liveTerrain;
+            state.sceneFingerprint = previousFingerprint;
+            state.terrainSwapCount -= 1;
+            state.supportKeys.clear();
+            state.sleepSupport = false;
+            replacedOld = null;
+            status = 'staged';
+          }
+          assertOpen('rollback');
+          // Staged body never joined the world; live membership unchanged.
+          status = 'rolledback';
+          staged.destroy();
+          staged = null;
+          if (state.pendingTerrainTxn === txn) state.pendingTerrainTxn = null;
+          return {
+            terrainOwned: !!state.terrainBody,
+            fingerprint: state.sceneFingerprint,
+          };
+        },
+        dispose() {
+          if (disposed) return;
+          disposed = true;
+          if (state.pendingTerrainTxn === txn) state.pendingTerrainTxn = null;
+          if (status === 'committed') {
+            if (replacedOld) {
+              replacedOld.destroy();
+              replacedOld = null;
+            }
+            staged = state.terrainBody === staged ? null : staged;
+            if (staged) {
+              staged.destroy();
+              staged = null;
+            }
+            return;
+          }
+          // staged / rolledback / invalidated: free the unused MeshShape body.
+          if (staged) {
+            staged.destroy();
+            staged = null;
+          }
+          replacedOld = null;
+        },
+      };
+      state.pendingTerrainTxn = txn;
+      return txn;
+    }
+
     function ensureSim(args) {
-      if (!state.jolt) createWorld();
+      if (!state.jolt) createWorld(args);
       const fingerprint = sceneGeometryKey(args);
       const player = args.player || args.spheres[args.playerIndex];
       const dx = player.pos.x - state.anchor.x;
@@ -529,6 +1275,7 @@
       const needRebase = !state.sceneFingerprint
         || Math.hypot(dx, dy, dz) > REBASE_LIMIT;
       const sceneChanged = fingerprint !== state.sceneFingerprint;
+      let ringRefreshed = false;
       if (sceneChanged || needRebase) {
         state.anchor = chooseAnchor(args);
         state.up = args.playerUp || (args.getBodyUp ? args.getBodyUp(player.pos) : { x: 0, y: 1, z: 0 });
@@ -536,8 +1283,11 @@
         rebuildDynamics(args);
         state.sceneFingerprint = fingerprint;
         state.rebuildCount += 1;
+      } else if (state.ringDesc && ringShellApi()) {
+        // Coverage check uses live poses after sync; deferred to stepBody.
+        ringRefreshed = false;
       }
-      return { rebuilt: sceneChanged || needRebase, needRebase, sceneChanged };
+      return { rebuilt: sceneChanged || needRebase, needRebase, sceneChanged, ringRefreshed };
     }
 
     function syncSpheresToJolt(args) {
@@ -633,6 +1383,9 @@
      * without a flat Y snap that would invalidate supported box contacts.
      */
     function correctPlanetPenetration(args) {
+      // A resident DEM may be below the authored sphere (valleys/lake floors).
+      // Never move a solver-supported body back onto that invisible sphere.
+      if (state.terrainBody && args.terrainPatch?.queryWorld((args.player || args.spheres[args.playerIndex]).pos)) return;
       if (args.flatGravity || !(args.bodyRadius > 1) || !args.bodyCenter) return;
       const player = args.player || args.spheres[args.playerIndex];
       if (!player) return;
@@ -668,18 +1421,40 @@
     }
 
     function stepBody(args) {
+      if (state.terrainFatalError) throw new Error('Jolt terrain is unusable; destroy and recreate adapter', { cause: state.terrainFatalError });
+      if (state.contactPolicyError) throw new Error(state.contactPolicyError);
+      if (state.shellError) throw new Error(state.shellError);
       if (!args?.spheres || args.playerIndex == null) {
         return { contacts: [], grounded: false, backend: 'jolt' };
       }
       const ensured = ensureSim(args);
+      // Live bounce multipliers — no world rebuild / velocity reset.
+      state.floorBounce = Number.isFinite(args.floorBounceGlobal)
+        ? clamp01(args.floorBounceGlobal)
+        : state.floorBounce;
+      state.objectBounce = Number.isFinite(args.objBounceGlobal)
+        ? clamp01(args.objBounceGlobal)
+        : state.objectBounce;
       state.contactScratch.length = 0;
       state.playerGrounded = false;
       setGravity(args);
       syncSpheresToJolt(args);
+
       const dt = Math.max(0, Math.min(args.dt || 0, 1 / 20));
+      let ringRefreshed = false;
+      if (state.ringDesc && ringShellApi() && !ensured.rebuilt) {
+        const RS = ringShellApi();
+        const bodies = liveRingBodyArcs(args, dt);
+        const actives = state.ringPatches.map((p) => ({ i0: p.i0, i1: p.i1 }));
+        if (!RS.allBodiesCovered(state.ringDesc.majorRadius, actives, bodies, dt)) {
+          ringRefreshed = ensureRingPatches(args, dt, false);
+        }
+      }
+
       if (dt > 0) {
         const steps = dt > 1 / 55 ? 2 : 1;
         state.jolt.Step(dt, steps);
+        if (state.contactPolicyError) throw new Error(state.contactPolicyError);
       }
       syncSpheresFromJolt(args);
       correctPlanetPenetration(args);
@@ -695,17 +1470,29 @@
       }
 
       const player = args.player || args.spheres[args.playerIndex];
-      const includePlanet = shouldIncludePlanetGround(args, player);
+      const includePlanet = !state.terrainBody && shouldIncludePlanetGround(args, player);
+      const shellActive = !!(state.shellOwned && state.ringDesc && state.ringPatches.length);
+      // Never report jolt ownership without live ROLE_RING patches.
+      if (args.orbitalRing && !shellActive) {
+        throw new Error(
+          state.shellError
+            || 'orbital shell requested but Jolt shell ownership is inactive'
+        );
+      }
       return {
         contacts: state.contactScratch.slice(),
         grounded: state.playerGrounded,
         backend: 'jolt',
         anchor: { ...state.anchor },
-        rebuilt: ensured.rebuilt,
+        rebuilt: ensured.rebuilt || ringRefreshed,
         rebuildCount: state.rebuildCount,
+        ringRebuildCount: state.ringRebuildCount,
+        ringPatchCount: state.ringPatches.length,
+        shellOwned: shellActive,
+        terrainOwned: !!state.terrainBody,
         limitations: {
-          orbitalRing: 'post-step-js',
-          planetCurvature: includePlanet ? 'tangent-plane-bounded' : 'omitted-or-n/a',
+          orbitalRing: shellActive ? 'jolt-shell' : (args.orbitalRing ? 'inactive' : 'n/a'),
+          planetCurvature: state.terrainBody ? 'terrain-mesh' : (includePlanet ? 'tangent-plane-bounded' : 'omitted-or-n/a'),
           maxTangentErrorAtRebase: includePlanet
             ? planetTangentError(args.bodyRadius, REBASE_LIMIT)
             : 0,
@@ -717,10 +1504,17 @@
       ready: true,
       stepBody,
       destroy: destroyWorld,
+      prepareTerrainPatch,
       describeColliders,
       sceneGeometryKey,
       planetTangentError,
       boxConvexRadius,
+      resolveStaticRole,
+      ROLE_PLAYER,
+      ROLE_DYNAMIC,
+      ROLE_GROUND,
+      ROLE_STATIC_WALL,
+      ROLE_RING,
       rebaseLimit: REBASE_LIMIT,
       planetGroundAltMax: PLANET_GROUND_ALT_MAX,
       version: PACKAGE_VERSION,
@@ -728,14 +1522,40 @@
       stub: false,
       getAnchor: () => ({ ...state.anchor }),
       getStats: () => ({
+        contactPolicyError: state.contactPolicyError,
+        shellError: state.shellError,
         rebuildCount: state.rebuildCount,
         staticRebuildCount: state.staticRebuildCount,
         dynamicRebuildCount: state.dynamicRebuildCount,
+        ringRebuildCount: state.ringRebuildCount,
+        ringPatchCount: state.ringPatches.length,
+        shellOwned: state.shellOwned,
+        terrainOwned: !!state.terrainBody,
+        terrainSwapCount: state.terrainSwapCount,
+        terrainFatalError: state.terrainFatalError?.message ?? null,
+        terrainBodyId: bodyIdSnapshot(state.terrainBody?.bodyId),
+        sphereBodyIds: state.sphereIds.map((id) => bodyIdSnapshot(id)),
+        staticBodyIds: state.staticIds.map((id) => bodyIdSnapshot(id)),
+        pendingTerrainTxn: !!(state.pendingTerrainTxn),
         posSyncCount: state.posSyncCount,
         velSyncCount: state.velSyncCount,
         liveTemps: own.temps,
         supportKeys: state.supportKeys.size,
         sleepSupport: state.sleepSupport,
+        lastCombinedRestitution: state.lastCombinedRestitution,
+        lastRestitutionPersisted: state.lastRestitutionPersisted,
+        lastSupportFloor: state.lastSupportFloor,
+        addedRestitutionApplies: state.addedRestitutionApplies,
+        persistedRestitutionApplies: state.persistedRestitutionApplies,
+        floorBounce: state.floorBounce,
+        objectBounce: state.objectBounce,
+        shellSettingsDestroyed: state.shellSettingsDestroyed,
+        shellResultsDestroyed: state.shellResultsDestroyed,
+        shellVec3Destroyed: state.shellVec3Destroyed,
+        shellCreateFailures: state.shellCreateFailures,
+        lastShellShapeRefAtHandoff: state.lastShellShapeRefAtHandoff,
+        joltFreeMemory: joltFreeMemory(),
+        joltTotalMemory: joltTotalMemory(),
       }),
     };
   }
@@ -746,7 +1566,14 @@
     sceneGeometryKey,
     planetTangentError,
     boxConvexRadius,
+    resolveStaticRole,
+    resolveOrbitalRing,
     PACKAGE_VERSION,
     isJoltRuntime,
+    ROLE_PLAYER,
+    ROLE_DYNAMIC,
+    ROLE_GROUND,
+    ROLE_STATIC_WALL,
+    ROLE_RING,
   };
 })();

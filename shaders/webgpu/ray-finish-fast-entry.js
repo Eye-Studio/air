@@ -1,4 +1,35 @@
 (function () {
+  function createRayFocusMetadataWGSL() {
+    return `
+fn proStoreFocus(pixel: vec2i, hit: Hit, radius: f32) {
+  let depth = select(1.0e6, hit.t, hit.t > 0.0);
+  let motionDepth = select(0.0, depth, hit.t > 0.0);
+  let characterMotion = textureLoad(gbufHit2, pixel).xy;
+  let velocity = surfaceMotionPixels(pixel, motionDepth, characterMotion, hit.isCharacter > 0.5, hit.sphereId);
+  textureStore(focusOut, pixel, vec4f(radius, log2(min(depth, 1.0e12) + 1.0), velocity));
+}
+`;
+  }
+
+  function createRayFocusMetadataEntryWGSL() {
+    return `
+@compute @workgroup_size(8, 8)
+fn focusMetadataMain(@builtin(global_invocation_id) gid: vec3u) {
+  let pixel = proPixelCoord(gid);
+  let dims = textureDimensions(gbufHit0);
+  if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }
+  let hit = loadPrimaryHit(pixel);
+  let depth = select(1.0e6, hit.t, hit.t > 0.0);
+  var radius = 0.0;
+  if (u.flags1.w > 2.5 && uAperture() > 0.0001) {
+    let delta = abs(depth - uFocusDist()) / max(uFocusDist(), 0.1);
+    radius = clamp(delta * uAperture() * 3200.0, 0.0, 32.0);
+  }
+  proStoreFocus(pixel, hit, radius);
+}
+`;
+  }
+
   function createRayFinishFastEntryWGSL() {
     return `
 @compute @workgroup_size(8, 8)
@@ -7,13 +38,8 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
   let dims = textureDimensions(gbufHit0);
   if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }
 
-  var frag = vec2f(f32(pixel.x) + 0.5, f32(pixel.y) + 0.5);
-  frag.x = frag.x - uEyeOffsetX();
   let baseUv = proScreenUv(pixel, dims);
 
-  var offsets = array<vec2f, 4>(
-    vec2f(-0.25, -0.25), vec2f(0.25, -0.25), vec2f(-0.25, 0.25), vec2f(0.25, 0.25)
-  );
   var aaSamples = 1;
   if (u.flags2.z > 0.5 && u.flags1.w < 0.5) { aaSamples = 4; }
 
@@ -26,9 +52,9 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
 
   for (var i = 0; i < 4; i = i + 1) {
     if (i >= aaSamples) { break; }
-    let uv = baseUv + offsets[i] / uResolution().y;
-    let fx = textureLoad(fxColor, pixel).rgb;
-    col = col + proFinishTone(fx, uv, forward, right, up, fovScale, hit);
+    let uv = proOpticsSampleUv(baseUv, i, aaSamples);
+    let fx = proOutputRadiance(pixel);
+    col = col + finishOptics(fx, uv, forward, right, up, fovScale, hit);
   }
   col = col / f32(aaSamples);
 
@@ -37,26 +63,10 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
   if (hit.t > 0.0) {
     focusDepth = hit.t;
   }
+  // Crosshair is a display overlay — applied after linear MB in blit, not here.
 
-  let crossPx = abs(frag - 0.5 * uResolution());
-  let lineHalfPx = 0.70;
-  let gapPx = 3.0;
-  let lenPx = 7.0;
-  let horizontal = (1.0 - smoothstep(lineHalfPx, lineHalfPx + 0.8, crossPx.y)) *
-    smoothstep(gapPx - 0.8, gapPx, crossPx.x) *
-    (1.0 - smoothstep(lenPx, lenPx + 0.8, crossPx.x));
-  let vertical = (1.0 - smoothstep(lineHalfPx, lineHalfPx + 0.8, crossPx.x)) *
-    smoothstep(gapPx - 0.8, gapPx, crossPx.y) *
-    (1.0 - smoothstep(lenPx, lenPx + 0.8, crossPx.y));
-  let crosshair = max(horizontal, vertical);
-  let bgLuma = dot(col, vec3f(0.299, 0.587, 0.114));
-  let inverted = 1.0 - col;
-  let contrastColor = select(vec3f(0.96), vec3f(0.02), bgLuma > 0.55);
-  let crosshairColor = mix(inverted, contrastColor, 0.65);
-  col = mix(col, crosshairColor, crosshair * 0.78 * u.flags0.x);
-
-  textureStore(sceneOut, pixel, vec4f(col, 1.0));
-  textureStore(focusOut, pixel, vec4f(focusRadiusPx, log2(min(focusDepth, 1.0e12) + 1.0), 0.0, 1.0));
+  textureStore(sceneOut, pixel, vec4f(col, 1.0 - hit.isCharacter));
+  proStoreFocus(pixel, hit, focusRadiusPx);
 }
 `;
   }
@@ -64,5 +74,7 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
     createRayFinishFastEntryWGSL,
+    createRayFocusMetadataWGSL,
+    createRayFocusMetadataEntryWGSL,
   });
 })();

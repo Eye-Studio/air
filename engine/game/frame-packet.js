@@ -15,6 +15,7 @@
       },
       audio: {
         listener: null,
+        state: null,
         collisionEvents: [],
       },
       gameplay: {
@@ -24,10 +25,10 @@
     };
   }
 
-  function applyAudioFromPhysics(packet, physicsResult, audioLayer) {
-    if (!packet?.audio || !audioLayer) return;
+  function applyAudioFromPhysics(packet, physicsResult) {
+    if (!packet?.audio) return;
     for (const contact of physicsResult?.contacts ?? []) {
-      if (contact.impact <= 0.01) continue;
+      if (!Number.isFinite(contact.impact) || contact.impact <= 0.01) continue;
       packet.audio.collisionEvents.push({
         position: contact.position,
         intensity: Math.max(0, Math.min(1, contact.impact)),
@@ -37,8 +38,8 @@
 
   function flushAudio(packet, audioLayer) {
     if (!packet?.audio || !audioLayer) return;
-    if (packet.audio.listener) {
-      audioLayer.setListener(packet.audio.listener);
+    if (packet.audio.state) {
+      audioLayer.update(packet.audio.state);
     }
     for (const event of packet.audio.collisionEvents.splice(0)) {
       audioLayer.playCollision(event);

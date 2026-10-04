@@ -17,7 +17,7 @@ struct Params {
   count: u32,
   bucketCount: u32,
   maxVisits: u32,
-  pad: u32,
+  pressureStrength: f32, // offset12; optional dimensionless beta, zero is legacy
   h: f32,
   mass: f32,
   restDensity: f32,
@@ -50,28 +50,31 @@ fn global_invalid() -> bool {
 }
 
 fn capacities_ok() -> bool {
+  // Avoid entry-dependent browser codegen of early returns around arrayLength.
+  // All capacity predicates remain mandatory, including length-only bindings.
+  var valid = true;
   if (arrayLength(&status) < 4u) {
-    return false;
+    valid = false;
   }
   if (params.bucketCount == 0u || arrayLength(&heads) < params.bucketCount) {
-    return false;
+    valid = false;
   }
   if (arrayLength(&positions) < params.count) {
-    return false;
+    valid = false;
   }
   if (arrayLength(&next) < params.count) {
-    return false;
+    valid = false;
   }
   if (arrayLength(&constraints) < params.count) {
-    return false;
+    valid = false;
   }
   if (arrayLength(&corrected) < params.count) {
-    return false;
+    valid = false;
   }
   if (arrayLength(&committed) < params.count) {
-    return false;
+    valid = false;
   }
-  return true;
+  return valid;
 }
 
 fn scalars_ok() -> bool {
@@ -97,6 +100,21 @@ fn scalars_ok() -> bool {
   let selfW = POLY6_COEFF * (h2 * h2 * h2) / h9;
   if (!finite_f32(h2) || h2 <= 0.0) {
     return false;
+  }
+  let beta = params.pressureStrength;
+  // Reject subnormal authoring before arithmetic can flush it to legacy zero.
+  let betaBits = bitcast<u32>(params.pressureStrength) & 0x7fffffffu;
+  if (betaBits != 0u && betaBits < 0x00800000u) {
+    return false;
+  }
+  if (!finite_f32(beta) || beta < 0.0 || beta > 0.01) {
+    return false;
+  }
+  if (beta > 0.0) {
+    let betaH2 = beta * h2;
+    if (!finite_f32(betaH2) || !(betaH2 >= 1.17549435e-38)) {
+      return false;
+    }
   }
   if (!finite_f32(h6) || h6 <= 0.0) {
     return false;
@@ -161,6 +179,29 @@ fn poly6_from_r2(r2: f32, h2: f32, h9: f32) -> f32 {
   }
   let diff = h2 - r2;
   return POLY6_COEFF * (diff * diff * diff) / h9;
+}
+
+// PBF eqs13-14 distribution stabilizer, not physical surface tension.
+// sCorr = -beta*h^2*(W(r,h)/W(0.3h,h))^4, sharing lambda's m^2 units.
+fn pressureCorrection(r2: f32, h2: f32) -> f32 {
+  let beta = params.pressureStrength;
+  if (beta == 0.0) { return 0.0; }
+  if (!finite_f32(r2) || !finite_f32(h2) || r2 < 0.0 || h2 <= 0.0) {
+    flag_invalid(); return 0.0;
+  }
+  if (r2 > h2) { return 0.0; }
+  let t = 1.0 - r2 / h2;
+  if (!finite_f32(t)) { flag_invalid(); return 0.0; }
+  if (t < 0.0) { return 0.0; }
+  let u = t / 0.91;
+  let ratio = (u * u) * u;
+  let ratio2 = ratio * ratio;
+  let ratio4 = ratio2 * ratio2;
+  let sCorr = -(beta * h2) * ratio4;
+  if (!finite_f32(u) || !finite_f32(ratio) || !finite_f32(ratio4) || !finite_f32(sCorr)) {
+    flag_invalid(); return 0.0;
+  }
+  return sCorr;
 }
 
 fn spiky_from_delta(delta: vec3f, r2: f32, h: f32, h2: f32, h6: f32) -> vec3f {
@@ -440,7 +481,10 @@ fn projectPositions(@builtin(global_invocation_id) gid: vec3u) {
               } else if (r2 <= h2) {
                 let lj = constraints[idx].z;
                 let gRaw = spiky_from_delta(d, r2, h, h2, h6);
-                let coeff = massOverRest * (li + lj);
+                var coeff = massOverRest * (li + lj);
+                if (params.pressureStrength != 0.0) {
+                  coeff = massOverRest * (li + lj + pressureCorrection(r2, h2));
+                }
                 let add = coeff * gRaw;
                 if (!finite_f32(lj) || !finite_f32(coeff) || !finite_vec3(gRaw) || !finite_vec3(add)) {
                   flag_invalid();

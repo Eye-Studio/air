@@ -10,7 +10,12 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   let hit = loadPrimaryHit(pixel);
   let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
   let staged = textureLoad(fxTemp, pixel);
-  let color = applyProEffectsAtmos(rd, hit, staged.rgb, staged.a);
+  // Integrate only the primary segment. Secondary glass paths are shaded separately.
+  // Half-float log distance can jump tens of kilometres at orbital distances.
+  var color = staged.rgb;
+  if (!waterContains(uCamPos())) {
+    color = applyProEffectsAtmos(rd, hit, color, hit.t);
+  }
   textureStore(fxColor, pixel, vec4f(color, 1.0));
 }
 `;

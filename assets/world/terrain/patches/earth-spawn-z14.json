@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "earth-spawn-z14",
+  "algorithm": "terrarium-decode-v1+(R*256+G+B/256)-32768",
+  "verticalDatum": {
+    "input": "terrarium-orthometric-mixed",
+    "inputNote": "Terrarium PNG heights are orthometric/mixed open DEM composites (metre), not GPS ellipsoid height",
+    "application": "authored-sphere-radial-offset",
+    "applicationNote": "Heights are applied as radial offsets on the existing spherical body model; geodeticModel stays sphere",
+    "algorithm": "terrarium-decode-v1+(R*256+G+B/256)-32768"
+  },
+  "projection": {
+    "name": "web-mercator-source",
+    "mercatorMaxLat": 85.05112878,
+    "note": "Source tiles are Web Mercator; poles are not silently extrapolated"
+  },
+  "axes": {
+    "x": "east",
+    "y": "up",
+    "z": "south"
+  },
+  "frame": {
+    "origin": {
+      "x": 0,
+      "y": -3881518.7436952754,
+      "z": 5864850.307339375
+    },
+    "east": {
+      "x": 1,
+      "y": 0,
+      "z": 0
+    },
+    "north": {
+      "x": 0,
+      "y": 0.9205048534524404,
+      "z": -0.3907311284892737
+    },
+    "up": {
+      "x": 0,
+      "y": 0.3907311284892737,
+      "z": 0.9205048534524404
+    }
+  },
+  "body": {
+    "center": {
+      "x": 0,
+      "y": -6371000,
+      "z": 0
+    },
+    "radius": 6371000,
+    "geodeticModel": "sphere"
+  },
+  "anchor": {
+    "lat": 23,
+    "lon": 0,
+    "height": 340.99330677096214
+  },
+  "bounds": {
+    "min": {
+      "x": -256,
+      "y": -5.758908158166673,
+      "z": -256
+    },
+    "max": {
+      "x": 256,
+      "y": 10.208842700393417,
+      "z": 256
+    }
+  },
+  "grid": {
+    "halfExtent": 256,
+    "spacing": 8,
+    "cells": 64,
+    "count": 65
+  },
+  "mesh": {
+    "file": "earth-spawn-z14.mesh.bin",
+    "endian": "little",
+    "vertexCount": 4225,
+    "triangleCount": 8192,
+    "positions": {
+      "type": "float64",
+      "count": 12675,
+      "byteOffset": 0,
+      "byteLength": 101400
+    },
+    "normals": {
+      "type": "float32",
+      "count": 12675,
+      "byteOffset": 101400,
+      "byteLength": 50700
+    },
+    "indices": {
+      "type": "uint32",
+      "count": 24576,
+      "byteOffset": 152100,
+      "byteLength": 98304
+    },
+    "note": "positions float64 xyz (east,up,south); normals float32; indices uint32. Same positions/indices shape as EngineWaterTerrain mesh factory input."
+  },
+  "source": {
+    "dir": "C:\\Users\\f-sai\\dev\\gl\\assets\\world\\terrain\\regions\\earth-spawn",
+    "zoom": 14,
+    "tiles": {
+      "14/8191/7115": "e4ba8230fc101ec409ab384664df13bf0074d4ef5a7b398675bf40d10942ff83",
+      "14/8192/7115": "d80442e88badaa393c8142c6e24d369f3473f08f0557d696fca06962ad59b195",
+      "14/8191/7116": "d55389cc33bcbe9a783463a0972078cb9c848a1368919a91debb43f114acdbea",
+      "14/8192/7116": "46f5926736f2a7c9b02fbf3bc782c502550cd1ca56e0f624389e6df7ade9a4e4"
+    },
+    "format": "terrarium-png",
+    "attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+  },
+  "meshSha256": "0d9db5094acaae52702243d3c9ca0179c486e703ddab7255ed99a56784bd0431",
+  "limits": {
+    "sourceSpacingNote": "Zoom-14 Web Mercator nominal equatorial spacing is 9.55 m/pixel; local 8 m mesh spacing does not establish source survey resolution",
+    "maxLocalMeters": 4096,
+    "maxCells": 512
+  }
+}

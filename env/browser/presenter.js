@@ -3,15 +3,359 @@
    * Environment presenter — takes FramePacket and drives RHI + audio output.
    * Layer 1: no simulation logic.
    */
+
+  const FRAME_PERF_RING = 120;
+
+  function quantileSorted(sorted, length, q) {
+    if (length <= 0) return NaN;
+    if (length === 1) return sorted[0];
+    const clamped = q <= 0 ? 0 : (q >= 1 ? 1 : q);
+    const pos = (length - 1) * clamped;
+    const lo = pos | 0;
+    const hi = lo + 1 < length ? lo + 1 : lo;
+    if (hi === lo) return sorted[lo];
+    const t = pos - lo;
+    return sorted[lo] * (1 - t) + sorted[hi] * t;
+  }
+
+  function summarizePrefix(scratch, length) {
+    if (length <= 0) {
+      return { count: 0, median: NaN, p95: NaN };
+    }
+    const view = scratch.subarray(0, length);
+    view.sort();
+    return {
+      count: length,
+      median: quantileSorted(view, length, 0.5),
+      p95: quantileSorted(view, length, 0.95),
+    };
+  }
+
+  function createSampleRing(capacity = FRAME_PERF_RING) {
+    const size = Math.max(8, capacity | 0);
+    const values = new Float64Array(size);
+    const scratch = new Float64Array(size);
+    let write = 0;
+    let count = 0;
+    return {
+      capacity: size,
+      push(value) {
+        const v = +value;
+        if (!Number.isFinite(v)) return;
+        values[write] = v;
+        write = (write + 1) % size;
+        if (count < size) count += 1;
+      },
+      get count() {
+        return count;
+      },
+      summarize() {
+        if (count <= 0) return { count: 0, median: NaN, p95: NaN };
+        // All occupied slots are a valid multiset (order does not matter for percentiles).
+        for (let i = 0; i < count; i++) scratch[i] = values[i];
+        return summarizePrefix(scratch, count);
+      },
+    };
+  }
+
+  function formatMsStat(label, stat) {
+    if (!stat || stat.count <= 0 || !Number.isFinite(stat.median)) {
+      return `${label}  n=0`;
+    }
+    return `${label}  med=${stat.median.toFixed(2)} p95=${stat.p95.toFixed(2)} n=${stat.count}`;
+  }
+
+  function formatGpuFrameLine(snapshot) {
+    const cap = snapshot.gpuCapability;
+    if (cap && cap.available === false) {
+      const reason = cap.reason || 'timestamp-query-unavailable';
+      return `GPU frame ms  unavailable (${reason})`;
+    }
+    if (!snapshot.gpuFrame || snapshot.gpuFrame.count <= 0) {
+      if (cap && cap.available === true) {
+        return 'GPU frame ms  n=0 (async pending)';
+      }
+      return 'GPU frame ms  n=0';
+    }
+    return formatMsStat('GPU frame ms', snapshot.gpuFrame);
+  }
+
+  function formatFramePerfPanel(snapshot) {
+    const vis = snapshot.visibilityState || 'unknown';
+    const gpuAvailable = snapshot.gpuCapability?.available === true;
+    const lines = [
+      `framePerf visibility=${vis} focus=${snapshot.documentFocused ?? 'unknown'}`,
+      formatMsStat('RAF interval ms', snapshot.rafInterval),
+      formatMsStat('CPU total ms', snapshot.cpuTotal),
+      formatMsStat('CPU sim/player/char ms', snapshot.cpuSim),
+      formatMsStat('CPU character subset ms', snapshot.cpuCharacter),
+      formatMsStat('CPU packet ms', snapshot.cpuPacket),
+      formatMsStat('CPU present encode-submit ms', snapshot.cpuPresent),
+      formatGpuFrameLine(snapshot),
+      formatMsStat('Scene present interval ms', snapshot.sceneInterval),
+      `counts raf=${snapshot.rafCount|0} cpuFrames=${snapshot.cpuFrameCount|0}`
+        + ` scene=${snapshot.sceneFrameCount|0} fgSkip=${snapshot.fgSkipCount|0}`
+        + ` throttled=${snapshot.throttledCount|0}`,
+      gpuAvailable
+        ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
+        : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
+    ];
+    return lines.join('\n');
+  }
+
+  let activeFramePerfSession = null;
+  let lastGpuCapability = null;
+
+  function freezeGpuCapability(capability) {
+    return Object.freeze({
+      available: !!(capability && capability.available),
+      reason: capability?.reason || null,
+    });
+  }
+
+  function setGpuTimingCapability(capability) {
+    lastGpuCapability = freezeGpuCapability(capability);
+    if (activeFramePerfSession) {
+      activeFramePerfSession.setGpuCapability(lastGpuCapability);
+    }
+  }
+
+  function noteGpuSample(sample) {
+    if (!activeFramePerfSession) return;
+    const ms = sample?.gpuFrameMs;
+    if (!Number.isFinite(ms)) return;
+    activeFramePerfSession.noteGpuSample(Object.freeze({ gpuFrameMs: ms }));
+  }
+
+  function createFramePerfSession(options = {}) {
+    const capacity = options.capacity || FRAME_PERF_RING;
+    const rafInterval = createSampleRing(capacity);
+    const cpuTotal = createSampleRing(capacity);
+    const cpuSim = createSampleRing(capacity);
+    const cpuCharacter = createSampleRing(capacity);
+    const cpuPacket = createSampleRing(capacity);
+    const cpuPresent = createSampleRing(capacity);
+    const gpuFrame = createSampleRing(capacity);
+    const sceneInterval = createSampleRing(capacity);
+    let gpuCapability = lastGpuCapability;
+    let lastRafMs = 0;
+    let lastSceneMs = 0;
+    let rafCount = 0;
+    let cpuFrameCount = 0;
+    let sceneFrameCount = 0;
+    let fgSkipCount = 0;
+    let throttledCount = 0;
+    let panelEl = null;
+    let lastPanelMs = 0;
+    const panelIntervalMs = options.panelIntervalMs ?? 250;
+
+    function ensurePanel(doc) {
+      if (panelEl || !doc?.body) return panelEl;
+      const el = doc.createElement('pre');
+      el.id = 'framePerfPanel';
+      el.setAttribute('aria-live', 'off');
+      el.style.cssText = [
+        'position:fixed',
+        'left:8px',
+        'bottom:8px',
+        'z-index:40',
+        'margin:0',
+        'padding:8px 10px',
+        'max-width:min(42rem,92vw)',
+        'font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',
+        'color:#d7ffe4',
+        'background:rgba(6,14,12,0.82)',
+        'border:1px solid rgba(120,200,160,0.35)',
+        'pointer-events:none',
+        'white-space:pre-wrap',
+      ].join(';');
+      doc.body.appendChild(el);
+      panelEl = el;
+      return el;
+    }
+
+    function visibilityState(doc) {
+      return doc?.visibilityState || (typeof document !== 'undefined' ? document.visibilityState : 'unknown');
+    }
+
+    function snapshot(doc) {
+      const observedDoc = doc || (typeof document !== 'undefined' ? document : null);
+      return {
+        visibilityState: visibilityState(doc),
+        documentFocused: typeof observedDoc?.hasFocus === 'function' ? observedDoc.hasFocus() : null,
+        rafInterval: rafInterval.summarize(),
+        cpuTotal: cpuTotal.summarize(),
+        cpuSim: cpuSim.summarize(),
+        cpuCharacter: cpuCharacter.summarize(),
+        cpuPacket: cpuPacket.summarize(),
+        cpuPresent: cpuPresent.summarize(),
+        gpuFrame: gpuFrame.summarize(),
+        gpuCapability,
+        sceneInterval: sceneInterval.summarize(),
+        rafCount,
+        cpuFrameCount,
+        sceneFrameCount,
+        fgSkipCount,
+        throttledCount,
+      };
+    }
+
+    function maybeUpdatePanel(nowMs, doc) {
+      if (!panelEl) ensurePanel(doc);
+      if (!panelEl) return;
+      if (lastPanelMs > 0 && (nowMs - lastPanelMs) < panelIntervalMs) return;
+      lastPanelMs = nowMs;
+      panelEl.textContent = formatFramePerfPanel(snapshot(doc));
+    }
+
+    const session = {
+      noteRaf(nowMs, doc) {
+        rafCount += 1;
+        if (lastRafMs > 0) {
+          const dt = nowMs - lastRafMs;
+          if (dt > 0) rafInterval.push(dt);
+        }
+        lastRafMs = nowMs;
+        maybeUpdatePanel(nowMs, doc);
+      },
+      noteThrottled(nowMs, doc) {
+        throttledCount += 1;
+        maybeUpdatePanel(nowMs, doc);
+      },
+      noteCpuFrame(sample, nowMs, doc) {
+        cpuFrameCount += 1;
+        if (sample.totalMs != null) cpuTotal.push(sample.totalMs);
+        if (sample.simMs != null) cpuSim.push(sample.simMs);
+        if (sample.characterMs != null) cpuCharacter.push(sample.characterMs);
+        if (sample.packetMs != null) cpuPacket.push(sample.packetMs);
+        if (sample.presentMs != null) cpuPresent.push(sample.presentMs);
+        if (sample.skipSceneRender) {
+          fgSkipCount += 1;
+        } else {
+          sceneFrameCount += 1;
+          if (lastSceneMs > 0) {
+            const dt = nowMs - lastSceneMs;
+            if (dt > 0) sceneInterval.push(dt);
+          }
+          lastSceneMs = nowMs;
+        }
+        maybeUpdatePanel(nowMs, doc);
+      },
+      noteGpuSample(sample) {
+        const ms = sample?.gpuFrameMs;
+        if (!Number.isFinite(ms)) return;
+        gpuFrame.push(ms);
+        const nowMs = typeof performance !== 'undefined' && performance.now
+          ? performance.now()
+          : 0;
+        const doc = typeof document !== 'undefined' ? document : null;
+        maybeUpdatePanel(nowMs, doc);
+      },
+      setGpuCapability(capability) {
+        gpuCapability = freezeGpuCapability(capability);
+        const nowMs = typeof performance !== 'undefined' && performance.now
+          ? performance.now()
+          : 0;
+        const doc = typeof document !== 'undefined' ? document : null;
+        maybeUpdatePanel(nowMs, doc);
+      },
+      snapshot,
+      formatPanel: formatFramePerfPanel,
+    };
+    activeFramePerfSession = session;
+    return session;
+  }
+
+  function sunEnabled(frame) {
+    if (!frame || frame.enableSun == null) return true;
+    return frame.enableSun > 0.5;
+  }
+
+  /** Derive character lighting from the active compare/stereo baseFrame. */
+  function lightingForFrame(baseLighting, frame) {
+    const lighting = { ...(baseLighting || {}) };
+    if (!frame) return lighting;
+    if (frame.exposure != null) {
+      lighting.exposure = frame.exposure;
+      lighting.sceneExposure = frame.exposure;
+    }
+    if (frame.aperture != null) lighting.aperture = frame.aperture;
+    if (frame.focusDist != null) lighting.focusDist = frame.focusDist;
+    if (!sunEnabled(frame)) {
+      lighting.sunIntensity = 0;
+    }
+    return lighting;
+  }
+
+  function shadowForFrame(baseShadow, frame) {
+    if (!baseShadow) return null;
+    if (sunEnabled(frame)) return baseShadow;
+    if (Array.isArray(baseShadow)) {
+      return baseShadow.map((entry) => ({ ...entry, opacity: 0 }));
+    }
+    return { ...baseShadow, opacity: 0 };
+  }
+
+  function resolveViewId(item, compareEnabled) {
+    if (item.view.viewId != null) return item.view.viewId;
+    if (compareEnabled && item.side && item.side !== 'base') {
+      return `compare:${item.side}`;
+    }
+    return 'mono';
+  }
+
+  function resolveCharacterDraw(characterDraw, view, frame) {
+    if (!characterDraw) return null;
+    if (typeof characterDraw.createForView === 'function') {
+      const draw = characterDraw.createForView(view, frame);
+      if (!draw) return null;
+      return {
+        state: draw.state,
+        viewport: draw.viewport,
+        lighting: lightingForFrame(draw.lighting || characterDraw.lighting, frame),
+        shadow: shadowForFrame(draw.shadow !== undefined ? draw.shadow : characterDraw.shadow, frame),
+      };
+    }
+    const width = view.width ?? view.resolutionWidth ?? characterDraw.viewport?.width ?? 1;
+    const height = view.height ?? view.resolutionHeight ?? characterDraw.viewport?.height ?? 1;
+    return {
+      state: characterDraw.state,
+      viewport: {
+        x: view.x || 0,
+        y: view.y || 0,
+        width,
+        height,
+      },
+      lighting: lightingForFrame(characterDraw.lighting, frame),
+      shadow: shadowForFrame(characterDraw.shadow || null, frame),
+    };
+  }
+
+  function composeViewCharacter(rhi, packet, characterDraw, view, frame) {
+    if (!characterDraw || !rhi.drawCharacter || packet.render.characterInRayScene) return;
+    const draw = resolveCharacterDraw(characterDraw, view, frame);
+    if (!draw?.state || !draw.lighting) return;
+    rhi.drawCharacter(draw.state, draw.viewport, draw.lighting, draw.shadow || null);
+    if (typeof characterDraw.notePresentedView === 'function') {
+      characterDraw.notePresentedView(draw.state);
+    }
+  }
+
   function presentFrame(rhi, packet, options = {}) {
-    if (!rhi || !packet?.render?.baseFrame) return;
+    if (!rhi || !packet?.render?.baseFrame) return null;
+
+    const measureCpu = options.measureCpu === true;
+    const t0 = measureCpu ? performance.now() : 0;
 
     const { baseFrame, scene, views, characterDraw, skipSceneRender } = packet.render;
     const graphicsCompare = options.graphicsCompare;
     const enableStereo = options.enableStereo ?? false;
     const renderWidth = options.renderWidth ?? 1;
     const renderHeight = options.renderHeight ?? 1;
+    const rasterCharacter = !!characterDraw && !packet.render.characterInRayScene;
+    const compareEnabled = !!graphicsCompare?.state?.enabled;
 
+    baseFrame.rasterCharacterPending = rasterCharacter;
     rhi.beginFrame(baseFrame);
 
     if (!skipSceneRender && scene) {
@@ -27,34 +371,51 @@
         const compareBaseFrame = { ...baseFrame };
         const compareItems = graphicsCompare?.makeViews
           ? graphicsCompare.makeViews(baseView, renderWidth, renderHeight)
-          : [{ view: baseView }];
+          : [{ view: baseView, side: 'base' }];
         for (const item of compareItems) {
-          if (graphicsCompare?.state?.enabled) {
+          if (compareEnabled) {
             Object.assign(baseFrame, graphicsCompare.apply(compareBaseFrame, item.frameSide));
           }
+          item.view.viewId = resolveViewId(item, compareEnabled);
           rhi.drawView(item.view);
+          // Compose character before this view's finish output.
+          composeViewCharacter(rhi, packet, characterDraw, item.view, baseFrame);
         }
       } else {
-        for (const view of views) {
+        for (let vi = 0; vi < views.length; vi++) {
+          const view = views[vi];
+          if (view.viewId == null) view.viewId = `stereo:${vi}`;
           rhi.drawView(view);
+          composeViewCharacter(rhi, packet, characterDraw, view, baseFrame);
         }
       }
     }
 
-    if (characterDraw && rhi.drawCharacter && !packet.render.characterInRayScene) {
-      rhi.drawCharacter(
-        characterDraw.state,
-        characterDraw.viewport,
-        characterDraw.lighting,
-        characterDraw.shadow || null,
-      );
-    }
-
+    // skipSceneRender must not draw/advance character correspondence.
     rhi.endFrame();
+
+    if (!measureCpu) return null;
+    return { encodeSubmitMs: performance.now() - t0 };
   }
+
+  window.EngineFramePerf = {
+    LAYER: 'environment',
+    FRAME_PERF_RING,
+    quantileSorted,
+    summarizePrefix,
+    createSampleRing,
+    formatMsStat,
+    formatGpuFrameLine,
+    formatFramePerfPanel,
+    createFramePerfSession,
+    setGpuTimingCapability,
+    noteGpuSample,
+  };
 
   window.EnginePresenter = {
     LAYER: 'environment',
     presentFrame,
+    lightingForFrame,
+    shadowForFrame,
   };
 })();

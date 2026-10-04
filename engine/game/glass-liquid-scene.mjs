@@ -23,6 +23,8 @@ export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY =
     dimensions: Object.freeze([vessel.innerRadius, vessel.outerRadius, vessel.height, vessel.bottomThickness]),
     density: Object.freeze({ h: .016, mass: seed.particleMass, restDensity: seed.restDensity, epsilon: 1e-6, maxVisits: 4096, iterations: 4, maxWork: 8192 }),
     radius: seed.radius, tolerance: 1e-5, fixedStep: 1 / 120,
+    // Opt-in fixed-pitch spill-domain growth; host must pass this into the runtime.
+    surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
     camera: Object.freeze({ position: Object.freeze([.18, .16, .22]), target: Object.freeze([0, .05, 0]) }),
   };
 }

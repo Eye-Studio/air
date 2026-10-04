@@ -191,6 +191,10 @@
       const contacts = [];
       const backend = resolveBackend();
       let solverOwnsRing = false;
+      let solverOwnsTerrain = false;
+      if (args.terrainPatch && backend !== 'jolt') {
+        throw new Error('Resident DEM requires active Jolt; refusing base-sphere fallback');
+      }
 
       if (backend === 'jolt') {
         const hit = runJoltBodyStep({
@@ -203,6 +207,7 @@
         });
         if (hit?.contacts) contacts.push(...hit.contacts);
         solverOwnsRing = hit?.shellOwned === true;
+        solverOwnsTerrain = hit?.terrainOwned === true;
         // Solver contacts own sphere/box support; do not apply legacy flat snap
         // or decorative-sphere push that would invalidate supported box contacts.
         playerCtrl.isGrounded = !!(hit?.grounded);
@@ -288,6 +293,7 @@
         contacts,
         playerGrounded: playerCtrl.isGrounded,
         backendUsed: activeBackend,
+        terrainCollisionOwner: args.terrainPatch ? (solverOwnsTerrain ? 'jolt' : 'none') : 'none',
         ringCollisionOwner: orbitalRing ? (solverOwnsRing ? 'jolt' : 'manual') : 'none',
       };
     }

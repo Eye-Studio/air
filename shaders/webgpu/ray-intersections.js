@@ -31,62 +31,464 @@ fn hash(p: vec2f) -> f32 {
 }
 
 fn intersectGravityBodyShellRange(ro: vec3f, rd: vec3f, radius: f32) -> vec2f {
-  let cameraToCenter = uCamPos() - uBodyCenter();
-  let refDist = uGravityBodyRadius() + uCameraHeight();
-  let up = cameraToCenter / refDist;
+  // Keep altitude separate from the planet radius, including for secondary rays.
+  let up = normalize(uCamPos() - uBodyCenter());
   let rel = ro - uCamPos();
-  let oc = up * refDist + rel;
-  let h = uCameraHeight() + (uGravityBodyRadius() - radius);
-  let c = h * (2.0 * radius + h) + 2.0 * refDist * dot(rel, up) + dot(rel, rel);
-  let b = dot(oc, rd);
-  let disc = b * b - c;
+  let radialOffset = dot(rel, up);
+  let tangent = rel - up * radialOffset;
+  let h = (uCameraHeight() + radialOffset) + (uGravityBodyRadius() - radius);
+  let c = h * (2.0 * radius + h) + dot(tangent, tangent);
+  let b = (radius + h) * dot(up, rd) + dot(tangent, rd);
+  let a = dot(rd, rd);
+  let disc = b * b - a * c;
   if (disc < 0.0) {
     return vec2f(-1.0);
   }
-  let s = sqrt(disc);
-  return vec2f(-b - s, -b + s);
+  // The small root c/q avoids subtracting two almost equal million-meter values.
+  let q = -b - select(-sqrt(disc), sqrt(disc), b >= 0.0);
+  if (abs(q) < 1.0e-12) { return vec2f(-b / a); }
+  let t0 = q / a;
+  let t1 = c / q;
+  return vec2f(min(t0, t1), max(t0, t1));
 }
 
-fn intersectGravityBodyDirect(ro: vec3f, rd: vec3f) -> f32 {
-  if (uGravityBodyRadius() < 0.5) { return -1.0; }
-  let oc = ro - uBodyCenter();
-  let rad = uGravityBodyRadius();
-  let b = dot(oc, rd);
-  let hCam = length(oc) - rad;
-  let c = hCam * (2.0 * rad + hCam);
-  if (hCam > 200.0) {
-    let disc = b * b - c;
-    if (disc < 0.0) { return -1.0; }
-    let s = sqrt(disc);
-    var t = -b - s;
-    if (t < 0.05) { t = -b + s; }
-    if (t > 0.05) { return t; }
-    return -1.0;
+// Multipatch atlas ABI (v2 directory at base 0). v1 single-patch layout unchanged.
+const TERRAIN_GPU_VERSION_2: f32 = 2.0;
+const TERRAIN_MAX_PATCHES: i32 = 16;
+const TERRAIN_DIR_PATCH_COUNT: i32 = 2;
+const TERRAIN_DIR_USED_FLOAT_COUNT: i32 = 3;
+const TERRAIN_DIR_OFFSET_BASE: i32 = 8;
+// Fixed binding-16 capacity (== EngineTerrainGpuPacket.CAPACITY_FLOATS).
+const TERRAIN_STORAGE_FLOATS: u32 = 288358u;
+
+// Probe extract start marker (must remain first terrain fn). Forwards to offset-aware helper.
+fn terrainPatchEnabled() -> bool {
+  return terrainPatchEnabledAt(0);
+}
+
+fn terrainIndexInBounds(idx: i32) -> bool {
+  return idx >= 0 && u32(idx) < min(TERRAIN_STORAGE_FLOATS, arrayLength(&terrainPatch));
+}
+
+fn terrainHeaderInBounds(base: i32) -> bool {
+  return terrainIndexInBounds(base + TERRAIN_HEADER_FLOATS - 1);
+}
+
+fn terrainReadAt(base: i32, slot: i32) -> f32 {
+  let idx = base + slot;
+  if (!terrainIndexInBounds(idx)) { return 0.0; }
+  return terrainPatch[idx];
+}
+
+fn terrainPatchEnabledAt(base: i32) -> bool {
+  if (!terrainHeaderInBounds(base)) { return false; }
+  let cells = terrainReadAt(base, TERRAIN_HDR_CELLS);
+  return terrainReadAt(base, TERRAIN_HDR_ENABLED) > 0.5
+    && abs(terrainReadAt(base, TERRAIN_HDR_VERSION) - TERRAIN_GPU_VERSION) < 0.5
+    && cells >= 1.0
+    && cells <= f32(TERRAIN_MAX_CELLS)
+    && cells == floor(cells);
+}
+
+fn terrainPatchPayloadOkAt(base: i32) -> bool {
+  if (!terrainPatchEnabledAt(base)) { return false; }
+  let cells = i32(terrainReadAt(base, TERRAIN_HDR_CELLS) + 0.5);
+  let count = cells + 1;
+  let last = base + TERRAIN_HEADER_FLOATS + count * count - 1;
+  return terrainIndexInBounds(last);
+}
+
+fn terrainPatchOriginAt(base: i32) -> vec3f {
+  return vec3f(
+    terrainReadAt(base, TERRAIN_HDR_ORIGIN_X),
+    terrainReadAt(base, TERRAIN_HDR_ORIGIN_Y),
+    terrainReadAt(base, TERRAIN_HDR_ORIGIN_Z)
+  );
+}
+
+fn terrainPatchEastAt(base: i32) -> vec3f {
+  return vec3f(
+    terrainReadAt(base, TERRAIN_HDR_EAST_X),
+    terrainReadAt(base, TERRAIN_HDR_EAST_Y),
+    terrainReadAt(base, TERRAIN_HDR_EAST_Z)
+  );
+}
+
+fn terrainPatchUpAt(base: i32) -> vec3f {
+  return vec3f(
+    terrainReadAt(base, TERRAIN_HDR_UP_X),
+    terrainReadAt(base, TERRAIN_HDR_UP_Y),
+    terrainReadAt(base, TERRAIN_HDR_UP_Z)
+  );
+}
+
+fn terrainPatchSouthAt(base: i32) -> vec3f {
+  return vec3f(
+    terrainReadAt(base, TERRAIN_HDR_SOUTH_X),
+    terrainReadAt(base, TERRAIN_HDR_SOUTH_Y),
+    terrainReadAt(base, TERRAIN_HDR_SOUTH_Z)
+  );
+}
+
+fn sceneToTerrainLocalAt(base: i32, pos: vec3f) -> vec3f {
+  let d = pos - terrainPatchOriginAt(base);
+  return vec3f(
+    dot(d, terrainPatchEastAt(base)),
+    dot(d, terrainPatchUpAt(base)),
+    dot(d, terrainPatchSouthAt(base))
+  );
+}
+
+fn sceneDirToTerrainLocalAt(base: i32, dir: vec3f) -> vec3f {
+  return vec3f(
+    dot(dir, terrainPatchEastAt(base)),
+    dot(dir, terrainPatchUpAt(base)),
+    dot(dir, terrainPatchSouthAt(base))
+  );
+}
+
+fn terrainLocalDirToSceneAt(base: i32, dir: vec3f) -> vec3f {
+  return dir.x * terrainPatchEastAt(base)
+    + dir.y * terrainPatchUpAt(base)
+    + dir.z * terrainPatchSouthAt(base);
+}
+
+fn terrainInsideFootprintXZAt(base: i32, local: vec3f) -> bool {
+  return local.x >= terrainReadAt(base, TERRAIN_HDR_MIN_X)
+    && local.x <= terrainReadAt(base, TERRAIN_HDR_MAX_X)
+    && local.z >= terrainReadAt(base, TERRAIN_HDR_MIN_Z)
+    && local.z <= terrainReadAt(base, TERRAIN_HDR_MAX_Z);
+}
+
+fn terrainHeightSampleAt(base: i32, i: i32, j: i32, count: i32) -> f32 {
+  let idx = base + TERRAIN_HEADER_FLOATS + j * count + i;
+  if (!terrainIndexInBounds(idx)) { return 0.0; }
+  return terrainPatch[idx];
+}
+
+fn terrainCornerLocalAt(base: i32, i: i32, j: i32, count: i32, minX: f32, minZ: f32, spacing: f32) -> vec3f {
+  return vec3f(minX + f32(i) * spacing, terrainHeightSampleAt(base, i, j, count), minZ + f32(j) * spacing);
+}
+
+fn terrainIntersectTriangle(ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32,
+  ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32, cx: f32, cy: f32, cz: f32) -> f32 {
+  let e1x = bx - ax; let e1y = by - ay; let e1z = bz - az;
+  let e2x = cx - ax; let e2y = cy - ay; let e2z = cz - az;
+  let px = dy * e2z - dz * e2y;
+  let py = dz * e2x - dx * e2z;
+  let pz = dx * e2y - dy * e2x;
+  let det = e1x * px + e1y * py + e1z * pz;
+  if (abs(det) < 1.0e-18) { return -1.0; }
+  let inv = 1.0 / det;
+  // Cell selection and triangle edges can round opposite ways at shared grid
+  // nodes. Bound the barycentric guard by local f32 coordinate resolution,
+  // rather than the previous f64-sized 1e-9 tolerance that created ray holes.
+  let coordinateScale = max(1.0, max(max(max(abs(ax), abs(ay)), abs(az)),
+    max(max(max(abs(bx), abs(by)), abs(bz)), max(max(abs(cx), abs(cy)), abs(cz)))));
+  let edgeScale = max(1.0e-12, min(length(vec3f(e1x, e1y, e1z)), length(vec3f(e2x, e2y, e2z))));
+  let barycentricGuard = 4.0 * 1.1920929e-7 * coordinateScale / edgeScale;
+  let tx = ox - ax; let ty = oy - ay; let tz = oz - az;
+  let u = (tx * px + ty * py + tz * pz) * inv;
+  if (u < -barycentricGuard || u > 1.0 + barycentricGuard) { return -1.0; }
+  let qx = ty * e1z - tz * e1y;
+  let qy = tz * e1x - tx * e1z;
+  let qz = tx * e1y - ty * e1x;
+  let v = (dx * qx + dy * qy + dz * qz) * inv;
+  if (v < -barycentricGuard || u + v > 1.0 + barycentricGuard) { return -1.0; }
+  let t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+  return select(-1.0, t, t == t);
+}
+
+fn terrainTriangleNormalLocal(ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32, cx: f32, cy: f32, cz: f32) -> vec3f {
+  var n = cross(vec3f(bx - ax, by - ay, bz - az), vec3f(cx - ax, cy - ay, cz - az));
+  if (n.y < 0.0) { n = -n; }
+  let len = length(n);
+  return select(vec3f(0.0, 1.0, 0.0), n / len, len > 1.0e-20);
+}
+
+fn clipTerrainRayAabb(ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32,
+  bmin: vec3f, bmax: vec3f, tMin: f32, tMax: f32) -> vec2f {
+  var t0 = tMin;
+  var t1 = tMax;
+  // Rotated f32 origins can land on opposite sides of a shared chunk boundary.
+  let boundsScale = max(1.0, max(max(max(abs(bmin.x), abs(bmin.y)), abs(bmin.z)),
+    max(max(abs(bmax.x), abs(bmax.y)), abs(bmax.z))));
+  let pad = 4.0 * 1.1920929e-7 * boundsScale;
+  for (var axis = 0; axis < 3; axis = axis + 1) {
+    let o = select(select(oz, oy, axis == 1), ox, axis == 0);
+    let d = select(select(dz, dy, axis == 1), dx, axis == 0);
+    let mn = select(select(bmin.z, bmin.y, axis == 1), bmin.x, axis == 0) - pad;
+    let mx = select(select(bmax.z, bmax.y, axis == 1), bmax.x, axis == 0) + pad;
+    if (abs(d) < 1.0e-30) {
+      if (o < mn || o > mx) { return vec2f(1.0, -1.0); }
+    } else {
+      let inv = 1.0 / d;
+      var ta = (mn - o) * inv;
+      var tb = (mx - o) * inv;
+      if (ta > tb) {
+        let tmp = ta; ta = tb; tb = tmp;
+      }
+      t0 = max(t0, ta);
+      t1 = min(t1, tb);
+      if (t0 > t1) { return vec2f(1.0, -1.0); }
+    }
   }
-  return -2.0;
+  return vec2f(t0, t1);
+}
+
+// Exact heightfield triangles via XZ DDA. Bounded steps: 2*cells + margin (no full-mesh loop).
+fn intersectTerrainPatchLocalAt(base: i32, ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32, tMin: f32, tMax: f32) -> vec4f {
+  if (!terrainPatchPayloadOkAt(base)) { return vec4f(-1.0); }
+  let cells = i32(terrainReadAt(base, TERRAIN_HDR_CELLS) + 0.5);
+  let spacing = terrainReadAt(base, TERRAIN_HDR_SPACING);
+  let minX = terrainReadAt(base, TERRAIN_HDR_MIN_X);
+  let maxX = terrainReadAt(base, TERRAIN_HDR_MAX_X);
+  let minZ = terrainReadAt(base, TERRAIN_HDR_MIN_Z);
+  let maxZ = terrainReadAt(base, TERRAIN_HDR_MAX_Z);
+  let minY = terrainReadAt(base, TERRAIN_HDR_MIN_Y);
+  let maxY = terrainReadAt(base, TERRAIN_HDR_MAX_Y);
+  let count = cells + 1;
+  let clip = clipTerrainRayAabb(ox, oy, oz, dx, dy, dz, vec3f(minX, minY, minZ), vec3f(maxX, maxY, maxZ), tMin, tMax);
+  if (clip.x > clip.y) { return vec4f(-1.0); }
+  var bestT = 1.0e30;
+  var bestN = vec3f(0.0, 1.0, 0.0);
+  var found = false;
+  var sx = ox + dx * clip.x;
+  var sz = oz + dz * clip.x;
+  sx = clamp(sx, minX, maxX);
+  sz = clamp(sz, minZ, maxZ);
+  var i = i32(floor((sx - minX) / spacing));
+  var j = i32(floor((sz - minZ) / spacing));
+  i = clamp(i, 0, cells - 1);
+  j = clamp(j, 0, cells - 1);
+  let stepI = select(select(-1, 1, dx > 0.0), 0, abs(dx) < 1.0e-30);
+  let stepJ = select(select(-1, 1, dz > 0.0), 0, abs(dz) < 1.0e-30);
+  let tDeltaI = select(1.0e30, spacing / abs(dx), stepI != 0);
+  let tDeltaJ = select(1.0e30, spacing / abs(dz), stepJ != 0);
+  let nextPlaneI = select(minX + f32(i) * spacing, minX + f32(i + 1) * spacing, stepI > 0);
+  let nextPlaneJ = select(minZ + f32(j) * spacing, minZ + f32(j + 1) * spacing, stepJ > 0);
+  var tNextI = select(1.0e30, (nextPlaneI - ox) / dx, stepI != 0);
+  var tNextJ = select(1.0e30, (nextPlaneJ - oz) / dz, stepJ != 0);
+  let maxSteps = 2 * cells + 8;
+  for (var step = 0; step < maxSteps; step = step + 1) {
+    let a = terrainCornerLocalAt(base, i, j, count, minX, minZ, spacing);
+    let b = terrainCornerLocalAt(base, i + 1, j, count, minX, minZ, spacing);
+    let c = terrainCornerLocalAt(base, i, j + 1, count, minX, minZ, spacing);
+    let d = terrainCornerLocalAt(base, i + 1, j + 1, count, minX, minZ, spacing);
+    // Runtime topology: [a,c,b] then [b,c,d]
+    let t0 = terrainIntersectTriangle(ox, oy, oz, dx, dy, dz, a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+    if (t0 >= tMin && t0 <= tMax && t0 < bestT) {
+      bestT = t0;
+      bestN = terrainTriangleNormalLocal(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+      found = true;
+    }
+    let t1 = terrainIntersectTriangle(ox, oy, oz, dx, dy, dz, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z);
+    if (t1 >= tMin && t1 <= tMax && t1 < bestT) {
+      bestT = t1;
+      bestN = terrainTriangleNormalLocal(b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z);
+      found = true;
+    }
+    let tCross = min(tNextI, tNextJ);
+    if (found && bestT <= tCross) { break; }
+    if (tCross > clip.y + 1.0e-12) { break; }
+    if (tNextI < tNextJ) {
+      i = i + stepI;
+      tNextI = tNextI + tDeltaI;
+    } else if (tNextJ < tNextI) {
+      j = j + stepJ;
+      tNextJ = tNextJ + tDeltaJ;
+    } else {
+      i = i + stepI;
+      j = j + stepJ;
+      tNextI = tNextI + tDeltaI;
+      tNextJ = tNextJ + tDeltaJ;
+    }
+    if (i < 0 || i >= cells || j < 0 || j >= cells) { break; }
+  }
+  if (!found) { return vec4f(-1.0); }
+  return vec4f(bestT, bestN);
+}
+
+fn intersectTerrainPatchAt(base: i32, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> vec4f {
+  if (!terrainPatchEnabledAt(base)) { return vec4f(-1.0); }
+  let lo = sceneToTerrainLocalAt(base, ro);
+  let ld = sceneDirToTerrainLocalAt(base, rd);
+  let hit = intersectTerrainPatchLocalAt(base, lo.x, lo.y, lo.z, ld.x, ld.y, ld.z, tMin, tMax);
+  if (hit.x < 0.0) { return vec4f(-1.0); }
+  let nScene = terrainLocalDirToSceneAt(base, hit.yzw);
+  let nLen = length(nScene);
+  return vec4f(hit.x, select(vec3f(0.0, 1.0, 0.0), nScene / nLen, nLen > 1.0e-20));
+}
+
+// Preserved v1 callables (base 0) for probe / secondary consumers.
+fn terrainPatchOrigin() -> vec3f {
+  return terrainPatchOriginAt(0);
+}
+
+fn terrainPatchEast() -> vec3f {
+  return terrainPatchEastAt(0);
+}
+
+fn terrainPatchUp() -> vec3f {
+  return terrainPatchUpAt(0);
+}
+
+fn terrainPatchSouth() -> vec3f {
+  return terrainPatchSouthAt(0);
+}
+
+fn sceneToTerrainLocal(pos: vec3f) -> vec3f {
+  return sceneToTerrainLocalAt(0, pos);
+}
+
+fn sceneDirToTerrainLocal(dir: vec3f) -> vec3f {
+  return sceneDirToTerrainLocalAt(0, dir);
+}
+
+fn terrainLocalDirToScene(dir: vec3f) -> vec3f {
+  return terrainLocalDirToSceneAt(0, dir);
+}
+
+fn terrainInsideFootprintXZ(local: vec3f) -> bool {
+  return terrainInsideFootprintXZAt(0, local);
+}
+
+fn terrainHeightSample(i: i32, j: i32, count: i32) -> f32 {
+  return terrainHeightSampleAt(0, i, j, count);
+}
+
+fn terrainCornerLocal(i: i32, j: i32, count: i32, minX: f32, minZ: f32, spacing: f32) -> vec3f {
+  return terrainCornerLocalAt(0, i, j, count, minX, minZ, spacing);
+}
+
+fn intersectTerrainPatchLocal(ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32, tMin: f32, tMax: f32) -> vec4f {
+  return intersectTerrainPatchLocalAt(0, ox, oy, oz, dx, dy, dz, tMin, tMax);
+}
+
+fn terrainAtlasActive() -> bool {
+  if (!terrainHeaderInBounds(0)) { return false; }
+  if (abs(terrainPatch[TERRAIN_HDR_VERSION] - TERRAIN_GPU_VERSION_2) >= 0.5) { return false; }
+  if (terrainPatch[TERRAIN_HDR_ENABLED] <= 0.5) { return false; }
+  let countValue = terrainPatch[TERRAIN_DIR_PATCH_COUNT];
+  if (!(countValue >= 1.0 && countValue <= f32(TERRAIN_MAX_PATCHES)) || countValue != floor(countValue)) { return false; }
+  let n = i32(countValue);
+  if (n < 1 || n > TERRAIN_MAX_PATCHES) { return false; }
+  let usedValue = terrainPatch[TERRAIN_DIR_USED_FLOAT_COUNT];
+  if (!(usedValue >= f32(TERRAIN_HEADER_FLOATS) && usedValue <= f32(TERRAIN_STORAGE_FLOATS)) || usedValue != floor(usedValue)) { return false; }
+  let used = i32(usedValue);
+  if (u32(used) > arrayLength(&terrainPatch)) { return false; }
+  return true;
+}
+
+fn terrainAtlasPatchBase(patchIndex: i32) -> i32 {
+  if (patchIndex < 0 || patchIndex >= TERRAIN_MAX_PATCHES) { return -1; }
+  if (!terrainIndexInBounds(TERRAIN_DIR_OFFSET_BASE + patchIndex)) { return -1; }
+  let baseValue = terrainPatch[TERRAIN_DIR_OFFSET_BASE + patchIndex];
+  let used = i32(terrainPatch[TERRAIN_DIR_USED_FLOAT_COUNT]);
+  if (!(baseValue >= f32(TERRAIN_HEADER_FLOATS) && baseValue <= f32(used - TERRAIN_HEADER_FLOATS)) || baseValue != floor(baseValue)) { return -1; }
+  let base = i32(baseValue);
+  if (!terrainPatchPayloadOkAt(base)) { return -1; }
+  let cells = i32(terrainReadAt(base, TERRAIN_HDR_CELLS));
+  if (base + TERRAIN_HEADER_FLOATS + (cells + 1) * (cells + 1) > used) { return -1; }
+  return base;
+}
+
+fn intersectTerrainPatch(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> vec4f {
+  let atlas = terrainAtlasActive();
+  var patchCount = 1;
+  if (atlas) {
+    patchCount = i32(terrainPatch[TERRAIN_DIR_PATCH_COUNT] + 0.5);
+  }
+  var bestT = 1.0e30;
+  var bestN = vec3f(0.0, 1.0, 0.0);
+  var found = false;
+  // The validated storage count bounds this loop; keep one DDA call site for v1/v2.
+  for (var p = 0; p < patchCount; p = p + 1) {
+    var base = 0;
+    if (atlas) { base = terrainAtlasPatchBase(p); }
+    if (base < 0) { continue; }
+    let hit = intersectTerrainPatchAt(base, ro, rd, tMin, tMax);
+    if (hit.x >= tMin && hit.x <= tMax && hit.x < bestT) {
+      bestT = hit.x;
+      bestN = hit.yzw;
+      found = true;
+    }
+  }
+  if (!found) { return vec4f(-1.0); }
+  return vec4f(bestT, bestN);
+}
+
+fn gravityBodySphereRootMasked(ro: vec3f, rd: vec3f, t: f32) -> bool {
+  if (t <= 0.01) { return true; }
+  if (terrainAtlasActive()) {
+    let patchCount = i32(terrainPatch[TERRAIN_DIR_PATCH_COUNT] + 0.5);
+    for (var p = 0; p < patchCount; p = p + 1) {
+      let base = terrainAtlasPatchBase(p);
+      if (base < 0) { continue; }
+      // Mask base sphere iff any covering positive-hemisphere patch owns the hit.
+      if (!terrainPatchEnabledAt(base)) { continue; }
+      let local = sceneToTerrainLocalAt(base, ro + rd * t);
+      let radial = normalize(ro + rd * t - uBodyCenter());
+      if (dot(radial, terrainPatchUpAt(base)) > 0.0 && terrainInsideFootprintXZAt(base, local)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  // A header alone cannot own ground: retain the sphere if its height payload is absent.
+  if (!terrainPatchPayloadOkAt(0)) { return false; }
+  let local = sceneToTerrainLocal(ro + rd * t);
+  // Mask base-sphere hits inside resident patch XZ, including below-base valleys.
+  let radial = normalize(ro + rd * t - uBodyCenter());
+  return dot(radial, terrainPatchUp()) > 0.0 && terrainInsideFootprintXZ(local);
+}
+
+// Precision-aware positive floor for terrain only. Keeps sphere/self-shadow 10mm
+// gates unchanged while allowing water secondary (3mm origin shift) to see
+// shallow shore bottoms around 10mm instead of a combined ~13mm blind zone.
+fn terrainExplicitRayMinT(ro: vec3f) -> f32 {
+  let scale = max(1.0, max(max(abs(ro.x), abs(ro.y)), abs(ro.z)));
+  return max(1.0e-4, scale * 1.0e-6);
+}
+
+struct GravityBodyHit {
+  t: f32,
+  isTerrain: f32,
+  normal: vec3f,
+};
+
+fn intersectGravityBodyHit(ro: vec3f, rd: vec3f) -> GravityBodyHit {
+  var out: GravityBodyHit;
+  out.t = -1.0;
+  out.isTerrain = 0.0;
+  out.normal = vec3f(0.0, 1.0, 0.0);
+  if (uGravityBodyRadius() < 0.5) { return out; }
+  let range = intersectGravityBodyShellRange(ro, rd, uGravityBodyRadius());
+  // Preserve distant uncovered fallback for BOTH sphere roots after footprint masking.
+  var sphereT = -1.0;
+  if (range.x > 0.01 && !gravityBodySphereRootMasked(ro, rd, range.x)) {
+    sphereT = range.x;
+  } else if (range.y > 0.01 && !gravityBodySphereRootMasked(ro, rd, range.y)) {
+    sphereT = range.y;
+  }
+  let terrainMinT = terrainExplicitRayMinT(ro);
+  let terrain = intersectTerrainPatch(ro, rd, terrainMinT, 1.0e12);
+  var bestT = sphereT;
+  var isTerrain = 0.0;
+  var n = vec3f(0.0);
+  if (terrain.x > terrainMinT && (bestT < 0.0 || terrain.x < bestT)) {
+    bestT = terrain.x;
+    isTerrain = 1.0;
+    n = terrain.yzw;
+  }
+  out.t = bestT;
+  out.isTerrain = isTerrain;
+  out.normal = n;
+  return out;
 }
 
 fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {
-  if (uGravityBodyRadius() < 0.5) { return -1.0; }
-  let direct = intersectGravityBodyDirect(ro, rd);
-  if (direct > 0.0) {
-    return direct;
-  }
-  let localUp = normalize(uCamPos() - uBodyCenter());
-  let rel = ro - uCamPos();
-  let roHeight = uCameraHeight() + dot(rel, localUp) + dot(rel, rel) / (2.0 * uGravityBodyRadius());
-  if (roHeight > -0.5 && roHeight < 50.0 && dot(rd, localUp) > 0.0001) {
-    return -1.0;
-  }
-  let range = intersectGravityBodyShellRange(ro, rd, uGravityBodyRadius());
-  var t = range.x;
-  if (t < 0.0) {
-    t = range.y;
-  }
-  if (t > 0.01) {
-    return t;
-  }
-  return -1.0;
+  return intersectGravityBodyHit(ro, rd).t;
 }
 
 fn intersectBoxDistance(ro: vec3f, rd: vec3f, b: BoxPrim) -> f32 {
@@ -125,13 +527,15 @@ fn intersectBoxDistance(ro: vec3f, rd: vec3f, b: BoxPrim) -> f32 {
 
 fn heightAboveGravityBody(pos: vec3f) -> f32 {
   if (uGravityBodyRadius() < 0.5) { return pos.y; }
-  let cameraToCenter = uCamPos() - uBodyCenter();
-  let refDist = uGravityBodyRadius() + uCameraHeight();
-  let up = cameraToCenter / refDist;
+  let up = normalize(uCamPos() - uBodyCenter());
   let rel = pos - uCamPos();
-  let h = uCameraHeight();
-  let c = h * (2.0 * uGravityBodyRadius() + h) + 2.0 * refDist * dot(rel, up) + dot(rel, rel);
-  return c / (2.0 * uGravityBodyRadius());
+  let radialOffset = dot(rel, up);
+  let tangent = rel - up * radialOffset;
+  let h = uCameraHeight() + radialOffset;
+  let radius = uGravityBodyRadius();
+  let c = h * (2.0 * radius + h) + dot(tangent, tangent);
+  let dist = length(vec2f(radius + h, length(tangent)));
+  return c / (dist + radius);
 }
 
 fn intersectPlane(ro: vec3f, rd: vec3f, n: vec3f, d: f32) -> f32 {
@@ -341,7 +745,18 @@ fn sampleCurvedHoopImpostor(rd: vec3f, camPos: vec3f, camTheta: f32) -> f32 {
 }
 
 fn orbitalTubeHoopGlow(hitWorld: vec3f, camPos: vec3f, nor: vec3f) -> vec3f {
-  return vec3f(0.0);
+  let p = orbitalLocalPoint(hitWorld);
+  let arc = u.orbitalDetail.x + atan2(p.z, orbitalRingMajorRadius() + p.x) * orbitalRingMajorRadius();
+  let viewDist = length(hitWorld - camPos);
+  let pixelAngle = tan(radians(uFov()) * 0.5) * 2.0 / max(uResolution().y, 1.0);
+  let sigma = max(ORBITAL_HOOP_WIDTH * 0.18, min(viewDist * pixelAngle * 0.75, 14.0));
+  let arcDist = hoopArcDistance(arc);
+  let rib = exp(-(arcDist * arcDist) / max(sigma * sigma, 1e-5));
+  let grazingCos = clamp(1.0 - abs(dot(normalize(camPos - hitWorld), nor)), 0.0, 1.0);
+  let grazing = 0.55 + 0.45 * grazingCos * grazingCos;
+  // Nearby ribs have real geometry. Use this filtered marking only beyond it.
+  let distant = smoothstep(220.0, 300.0, abs(arc - u.orbitalDetail.x));
+  return vec3f(0.42, 0.55, 0.68) * rib * grazing * 0.34 * distant;
 }
 
 fn orbitalRingSkyGlow(rd: vec3f, camPos: vec3f) -> vec3f {
@@ -367,6 +782,23 @@ fn sdOrbitalTube(posWorld: vec3f) -> f32 {
   let rel = posWorld - uBodyCenter();
   let q = vec2f(length(rel.xz) - orbitalRingMajorRadius(), rel.y);
   return length(q) - orbitalRingTubeRadius();
+}
+
+fn sdOrbitalTubeAtTheta(posWorld: vec3f, thetaRef: f32) -> f32 {
+  let R = orbitalRingMajorRadius();
+  let radial = vec3f(cos(thetaRef), 0.0, sin(thetaRef));
+  let tangent = vec3f(-sin(thetaRef), 0.0, cos(thetaRef));
+  let centerline = uBodyCenter() + radial * R;
+  let delta = posWorld - centerline;
+  let localRadial = dot(delta, radial);
+  let localTangent = dot(delta, tangent);
+  let radialLength = sqrt(
+    (R + localRadial) * (R + localRadial) + localTangent * localTangent
+  );
+  let radialDelta = (
+    2.0 * R * localRadial + localRadial * localRadial + localTangent * localTangent
+  ) / max(radialLength + R, 1.0);
+  return length(vec2f(radialDelta, delta.y)) - orbitalRingTubeRadius();
 }
 
 fn orbitalTorusPos(rel: vec3f) -> vec3f {
@@ -457,14 +889,15 @@ fn torNormal(pos: vec3f, tor: vec2f) -> vec3f {
   return normalize(pos * (dot(pos, pos) - tor.y * tor.y - tor.x * tor.x * vec3f(1.0, 1.0, -1.0)));
 }
 
-fn intersectOrbitalTorus(ro: vec3f, rd: vec3f) -> f32 {
+fn intersectOrbitalTorusAnalytic(ro: vec3f, rd: vec3f) -> f32 {
   let oc = ro - uBodyCenter();
   let TORUS_UNIT = 0.001;
   let roT = orbitalTorusPos(oc) * TORUS_UNIT;
   let rdT = orbitalTorusDir(rd);
   let tor = vec2f(orbitalRingMajorRadius(), orbitalRingTubeRadius()) * TORUS_UNIT;
-  let t = torIntersect(roT, rdT, tor);
-  if (t < 0.05 || t > ORBITAL_TUBE_MAX_RANGE) {
+  let tScaled = torIntersect(roT, rdT, tor);
+  let t = tScaled / TORUS_UNIT;
+  if (tScaled < 0.0 || t < 0.05 || t > ORBITAL_TUBE_MAX_RANGE) {
     return -1.0;
   }
   let sd = abs(sdOrbitalTube(ro + rd * t));
@@ -472,6 +905,135 @@ fn intersectOrbitalTorus(ro: vec3f, rd: vec3f) -> f32 {
     return -1.0;
   }
   return t;
+}
+
+fn intersectOrbitalTorusMarch(ro: vec3f, rd: vec3f, thetaRef: f32) -> f32 {
+  var t = 0.05;
+  for (var i = 0; i < 12; i = i + 1) {
+    let d = sdOrbitalTubeAtTheta(ro + rd * t, thetaRef);
+    if (abs(d) < 0.04) {
+      return t;
+    }
+    t = t + max(abs(d) * 0.92, 0.04);
+    if (t > 50000.0) {
+      return -1.0;
+    }
+  }
+  return -1.0;
+}
+
+fn intersectOrbitalLocalCylinder(ro: vec3f, rd: vec3f, thetaRef: f32) -> f32 {
+  let R = orbitalRingMajorRadius();
+  let radial = vec3f(cos(thetaRef), 0.0, sin(thetaRef));
+  let centerline = uBodyCenter() + radial * R;
+  let delta = ro - centerline;
+  let o = vec2f(dot(delta, radial), delta.y);
+  let d = vec2f(dot(rd, radial), rd.y);
+  let a = dot(d, d);
+  if (a < 1e-6) {
+    return -1.0;
+  }
+  let b = dot(o, d);
+  let c = dot(o, o) - orbitalRingTubeRadius() * orbitalRingTubeRadius();
+  let h = b * b - a * c;
+  if (h < 0.0) {
+    return -1.0;
+  }
+  let root = sqrt(h);
+  let t0 = (-b - root) / a;
+  let t1 = (-b + root) / a;
+  let t = select(t1, t0, t0 > 0.05);
+  return select(-1.0, t, t > 0.05);
+}
+
+fn intersectOrbitalTorus(ro: vec3f, rd: vec3f) -> f32 {
+  let o = orbitalLocalPoint(ro);
+  let d = orbitalLocalDirection(rd);
+  let r = orbitalRingTubeRadius();
+  var limits = vec2f(0.05, ORBITAL_TUBE_MAX_RANGE);
+  if (abs(d.y) < 1e-8) {
+    if (abs(o.y) > r) { return -1.0; }
+  } else {
+    let slab = vec2f((-r - o.y) / d.y, (r - o.y) / d.y);
+    limits = vec2f(max(limits.x, min(slab.x, slab.y)), min(limits.y, max(slab.x, slab.y)));
+  }
+  let outer = orbitalCylinderRange(o, d, r);
+  limits = vec2f(max(limits.x, outer.x), min(limits.y, outer.y));
+  if (limits.x > limits.y) { return -1.0; }
+  // Remove the empty centre of the annulus before solving the tube surface.
+  let inner = orbitalCylinderRange(o, d, -r);
+  if (inner.x <= inner.y && inner.y > limits.x && inner.x < limits.y) {
+    let nearHit = orbitalIntervalHit(o, d, limits.x, min(limits.y, inner.x));
+    if (nearHit > 0.0) { return nearHit; }
+    return orbitalIntervalHit(o, d, max(limits.x, inner.y), limits.y);
+  }
+  return orbitalIntervalHit(o, d, limits.x, limits.y);
+}
+
+fn orbitalLocalDirection(v: vec3f) -> vec3f {
+  let radial = normalize(u.orbitalFrame.xy);
+  return vec3f(dot(v.xz, radial), v.y, dot(v.xz, vec2f(-radial.y, radial.x)));
+}
+
+fn orbitalLocalPoint(p: vec3f) -> vec3f {
+  return orbitalLocalDirection(p - uCamPos()) + vec3f(u.orbitalFrame.z, u.orbitalFrame.w, 0.0);
+}
+
+fn orbitalProfile(p: vec3f) -> vec2f {
+  let R = orbitalRingMajorRadius();
+  let rho = length(vec2f(R + p.x, p.z));
+  let radialDelta = fma(p.x, 2.0 * R + p.x, p.z * p.z) / max(rho + R, 1.0);
+  return vec2f(radialDelta, p.y);
+}
+
+fn orbitalCylinderRange(o: vec3f, d: vec3f, offset: f32) -> vec2f {
+  let R = orbitalRingMajorRadius();
+  let a = dot(d.xz, d.xz);
+  let h = o.x - offset;
+  let c = fma(h, 2.0 * (R + offset) + h, o.z * o.z);
+  if (a < 1e-12) {
+    return select(vec2f(1.0, -1.0), vec2f(-1e20, 1e20), c <= 0.0);
+  }
+  let b = (R + o.x) * d.x + o.z * d.z;
+  let disc = fma(-a, c, b * b);
+  if (disc < 0.0) { return vec2f(1.0, -1.0); }
+  let q = -b - select(-sqrt(disc), sqrt(disc), b >= 0.0);
+  if (abs(q) < 1e-12) { return vec2f(0.0); }
+  let t = vec2f(q / a, c / q);
+  // Conservative bound: final acceptance uses the actual torus, not this cylinder.
+  let pad = max(0.002, max(abs(t.x), abs(t.y)) * 2e-7) * select(1.0, -1.0, offset < 0.0);
+  return vec2f(min(t.x, t.y) - pad, max(t.x, t.y) + pad);
+}
+
+fn orbitalIntervalHit(o: vec3f, d: vec3f, start: f32, end: f32) -> f32 {
+  if (start > end) { return -1.0; }
+  let r = orbitalRingTubeRadius();
+  let iterations = i32(clamp(u.orbitalDetail.y, 1.0, 24.0));
+  var lo = start;
+  var hi = end;
+  let atStart = length(orbitalProfile(fma(d, vec3f(start), o))) - r;
+  if (abs(atStart) < 0.001) { return start; }
+  if (atStart > 0.0) {
+    // Find the closest point in this bounded annulus interval, then bracket entry.
+    for (var i = 0; i < iterations; i++) {
+      let mid = (lo + hi) * 0.5;
+      let p = fma(d, vec3f(mid), o);
+      let cross = orbitalProfile(p);
+      let rho = length(vec2f(orbitalRingMajorRadius() + p.x, p.z));
+      let slope = cross.x * dot(vec2f(orbitalRingMajorRadius() + p.x, p.z), d.xz) / max(rho, 1.0) + p.y * d.y;
+      if (slope < 0.0) { lo = mid; } else { hi = mid; }
+    }
+    hi = (lo + hi) * 0.5;
+    if (length(orbitalProfile(fma(d, vec3f(hi), o))) > r + 0.001) { return -1.0; }
+    lo = start;
+  }
+  for (var i = 0; i < iterations; i++) {
+    let mid = (lo + hi) * 0.5;
+    let outside = length(orbitalProfile(fma(d, vec3f(mid), o))) > r;
+    if (outside == (atStart > 0.0)) { lo = mid; } else { hi = mid; }
+    if (hi - lo < max(0.001, mid * 1e-7)) { break; }
+  }
+  return (lo + hi) * 0.5;
 }
 
 fn intersectOrbitalTubeWalls(ro: vec3f, rd: vec3f) -> vec2f {
@@ -486,15 +1048,97 @@ fn intersectOrbitalTubeWalls(ro: vec3f, rd: vec3f) -> vec2f {
 }
 
 fn orbitalTubeNormalAt(hitWorld: vec3f, rd: vec3f) -> vec3f {
-  let rel = hitWorld - uBodyCenter();
-  let TORUS_UNIT = 0.001;
-  let p = orbitalTorusPos(rel) * TORUS_UNIT;
-  let tor = vec2f(orbitalRingMajorRadius(), orbitalRingTubeRadius()) * TORUS_UNIT;
-  var nor = orbitalTorusToWorld(torNormal(p, tor));
+  let p = orbitalLocalPoint(hitWorld);
+  let profile = orbitalProfile(p);
+  let localRadial = normalize(vec2f(orbitalRingMajorRadius() + p.x, p.z));
+  let radial = normalize(u.orbitalFrame.xy);
+  let worldRadial = radial * localRadial.x + vec2f(-radial.y, radial.x) * localRadial.y;
+  var nor = normalize(vec3f(worldRadial.x * profile.x, profile.y, worldRadial.y * profile.x));
   if (dot(nor, rd) > 0.0) {
     nor = -nor;
   }
   return nor;
+}
+
+fn intersectOrbitalHoops(ro: vec3f, rd: vec3f) -> f32 {
+  let o = orbitalLocalPoint(ro);
+  let d = orbitalLocalDirection(rd);
+  if (abs(length(orbitalProfile(o)) - orbitalRingTubeRadius()) > 300.0) {
+    return -1.0;
+  }
+  let R = orbitalRingMajorRadius();
+  var best = 1e20;
+  let ribCount = i32(clamp(u.orbitalDetail.z, 0.0, 3.0));
+  for (var offset = -ribCount; offset <= ribCount; offset = offset + 1) {
+    let arc = f32(offset) * ORBITAL_HOOP_SPACING - u.orbitalDetail.x;
+    let phi = arc / R;
+    let c = cos(phi);
+    let s = sin(phi);
+    let halfSin = sin(phi * 0.5);
+    let center = vec3f(-2.0 * R * halfSin * halfSin, 0.0, R * s);
+    let delta = o - center;
+    let localO = vec3f(delta.x * c + delta.z * s, delta.y, -delta.x * s + delta.z * c);
+    let localD = vec3f(d.x * c + d.z * s, d.y, -d.x * s + d.z * c);
+    let t = intersectOrbitalRib(localO, localD);
+    if (t > 0.05 && t < best) {
+      best = t;
+    }
+  }
+  return select(best, -1.0, best > 1e19);
+}
+
+fn orbitalHoopNormalAt(hitWorld: vec3f, rd: vec3f) -> vec3f {
+  let p = orbitalLocalPoint(hitWorld);
+  let R = orbitalRingMajorRadius();
+  let arc = u.orbitalDetail.x + atan2(p.z, R + p.x) * R;
+  let phi = (floor(arc / ORBITAL_HOOP_SPACING + 0.5) * ORBITAL_HOOP_SPACING - u.orbitalDetail.x) / R;
+  let axial = -(R + p.x) * sin(phi) + p.z * cos(phi);
+  let basis = normalize(u.orbitalFrame.xy);
+  let radial = basis * cos(phi) + vec2f(-basis.y, basis.x) * sin(phi);
+  var nor = vec3f(-radial.y, 0.0, radial.x);
+  if (abs(axial) < 0.149) {
+    let cross = orbitalProfile(p);
+    nor = normalize(vec3f(radial.x * cross.x, p.y, radial.y * cross.x));
+  }
+  if (dot(nor, rd) > 0.0) {
+    nor = -nor;
+  }
+  return nor;
+}
+
+fn intersectOrbitalRib(o: vec3f, d: vec3f) -> f32 {
+  // A solid annular beam: 0.30 m axial thickness, attached to the tube wall.
+  let inner = orbitalRingTubeRadius() - 0.32;
+  let outer = orbitalRingTubeRadius();
+  var limits = vec2f(0.05001, 1e20);
+  if (abs(d.z) < 1e-7) {
+    if (abs(o.z) > 0.15) { return -1.0; }
+  } else {
+    let slab = vec2f((-0.15 - o.z) / d.z, (0.15 - o.z) / d.z);
+    limits = vec2f(max(limits.x, min(slab.x, slab.y)), max(slab.x, slab.y));
+  }
+  let wall = orbitalRibDiskRange(o.xy, d.xy, outer);
+  limits = vec2f(max(limits.x, wall.x), min(limits.y, wall.y));
+  if (limits.x > limits.y) { return -1.0; }
+  let hole = orbitalRibDiskRange(o.xy, d.xy, inner);
+  if (hole.x <= limits.x && hole.y >= limits.x) { limits.x = hole.y; }
+  if (limits.x > limits.y || limits.x >= 1e19) { return -1.0; }
+  if (length(o.xy) > inner && length(o.xy) < outer && abs(o.z) < 0.15) {
+    return min(limits.y, select(1e20, hole.x, hole.x > 0.05));
+  }
+  return limits.x;
+}
+
+fn orbitalRibDiskRange(o: vec2f, d: vec2f, r: f32) -> vec2f {
+  let a = dot(d, d);
+  let c = dot(o, o) - r * r;
+  if (a < 1e-10) { return select(vec2f(1.0, -1.0), vec2f(-1e20, 1e20), c <= 0.0); }
+  let b = dot(o, d);
+  let disc = b * b - a * c;
+  if (disc < 0.0) { return vec2f(1.0, -1.0); }
+  let q = -b - select(-sqrt(disc), sqrt(disc), b >= 0.0);
+  if (abs(q) < 1e-12) { return vec2f(0.0); }
+  return vec2f(min(q / a, c / q), max(q / a, c / q));
 }
 
 fn intersectOrbitalTube(ro: vec3f, rd: vec3f) -> f32 {

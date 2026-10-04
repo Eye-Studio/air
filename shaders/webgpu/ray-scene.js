@@ -91,7 +91,7 @@ fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
   return hit;
 }
 
-fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
   var hit = makeHit();
 
   for (var i = 0; i < sphereCount(); i = i + 1) {
@@ -111,6 +111,7 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
       hit.isCharacter = 0.0;
       hit.isRing = 0.0;
       hit.uv = vec2f(0.0);
+      hit.sphereId = f32(i);
       if (hit.emission > 0.001) {
         hit.color = vec3f(1.0, 0.64, 0.32);
       }
@@ -144,6 +145,20 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
   }
 
   if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {
+    let tHoop = intersectOrbitalHoops(ro, rd);
+    if (tHoop > 0.0 && (hit.t < 0.0 || tHoop < hit.t)) {
+      hit.t = tHoop;
+      hit.normal = orbitalHoopNormalAt(ro + rd * tHoop, rd);
+      hit.color = vec3f(0.34, 0.46, 0.58);
+      hit.reflectivity = 0.22;
+      hit.roughness = 0.16;
+      hit.emission = 0.035;
+      hit.isGravityBody = 0.0;
+      hit.isCharacter = 0.0;
+      hit.isRing = 0.0;
+      hit.uv = vec2f(0.0);
+      hit.sphereId = -1.0;
+    }
     let tRing = intersectOrbitalTube(ro, rd);
     if (tRing > 0.0 && (hit.t < 0.0 || tRing < hit.t)) {
       hit.t = tRing;
@@ -156,10 +171,12 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
       hit.isCharacter = 0.0;
       hit.isRing = 1.0;
       hit.uv = vec2f(0.0);
+      hit.sphereId = -1.0;
     }
   }
 
-  let tBody = intersectGravityBody(ro, rd);
+  let bodyHit = intersectGravityBodyHit(ro, rd);
+  let tBody = bodyHit.t;
   if (tBody > 0.0 && uGravityBodyRadius() > 1.0 && (hit.t < 0.0 || tBody < hit.t)) {
     let pos = ro + rd * tBody;
     let bodyN = normalize(pos - uBodyCenter());
@@ -185,7 +202,8 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     let filtered = mean + sign * amp;
     let groundTex = sampleGroundTexture(bodyN);
     hit.t = tBody;
-    hit.normal = bodyN;
+    // Terrain triangle normal when terrain owns the hit; else body-radial. Planet material retained.
+    hit.normal = select(bodyN, bodyHit.normal, bodyHit.isTerrain > 0.5);
     hit.color = groundTex * 0.68;
     if (length(groundTex) < 0.001) {
       hit.color = vec3f(filtered);
@@ -197,6 +215,20 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     hit.isCharacter = 0.0;
     hit.isRing = 0.0;
     hit.uv = vec2f(0.0);
+    hit.sphereId = -1.0;
+  }
+  return hit;
+}
+
+fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+  var hit = traceOpaqueSceneEx(ro, rd, skipRing);
+  let water = intersectWaterSurface(ro, rd);
+  if (water.x > 0.0 && (hit.t < 0.0 || water.x < hit.t)) {
+    hit = makeHit();
+    hit.t = water.x;
+    hit.normal = water.yzw;
+    hit.roughness = waterSurface[5];
+    hit.isWater = 1.0;
   }
   return hit;
 }

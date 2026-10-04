@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+  "attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "format": "terrarium-png",
+  "verticalDatum": "source-dependent; geoid conversion not applied",
+  "region": {
+    "lat": 23,
+    "lon": 0,
+    "zoom": 14,
+    "radius": 1
+  },
+  "status": "complete",
+  "tiles": {
+    "14/8191/7114.png": {
+      "size": 76898,
+      "sha256": "1831ee26227b7ad6359949ee71688b1cbdc72988fd8011579caa2aa3699d7efd"
+    },
+    "14/8192/7114.png": {
+      "size": 78373,
+      "sha256": "2dee025dc830ead260363666900e3c0dd9cc766be6e1e0398deb439a5e71027d"
+    },
+    "14/8193/7114.png": {
+      "size": 76482,
+      "sha256": "34e21443022199e53f8de72ae926c7c8a1c5c71ef12c66762bc6f85a6f691d4f"
+    },
+    "14/8191/7115.png": {
+      "size": 77933,
+      "sha256": "e4ba8230fc101ec409ab384664df13bf0074d4ef5a7b398675bf40d10942ff83"
+    },
+    "14/8192/7115.png": {
+      "size": 77434,
+      "sha256": "d80442e88badaa393c8142c6e24d369f3473f08f0557d696fca06962ad59b195"
+    },
+    "14/8193/7115.png": {
+      "size": 73601,
+      "sha256": "effc6e63965b7aef2d48b28940f2099cc0f8915937c3bbcc2f54fc374cb3579c"
+    },
+    "14/8191/7116.png": {
+      "size": 76676,
+      "sha256": "d55389cc33bcbe9a783463a0972078cb9c848a1368919a91debb43f114acdbea"
+    },
+    "14/8192/7116.png": {
+      "size": 77396,
+      "sha256": "46f5926736f2a7c9b02fbf3bc782c502550cd1ca56e0f624389e6df7ade9a4e4"
+    },
+    "14/8193/7116.png": {
+      "size": 75401,
+      "sha256": "ec3e8d948d5e66547388ec5d27e23fba3614933ca3370b03d82b2067f95f453c"
+    }
+  },
+  "planned": 9,
+  "bytes": 690194
+}

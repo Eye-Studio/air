@@ -3,7 +3,9 @@
   function createRayLiquidWGSL() {
     return `
 const LIQUID_HDR_VEC4: u32 = 8u;
-const LIQUID_MAX_AXIS: u32 = 64u;
+const LIQUID_MAX_AXIS: u32 = 1024u;
+const LIQUID_MAX_NODES: u32 = 1048576u;
+const LIQUID_F32_MAX: f32 = 3.4028234663852886e+38;
 const LIQUID_MAX_LOCAL: f32 = 4096.0;
 const LIQUID_DIR_EPS: f32 = 1.0e-30;
 const LIQUID_POLY_EPS: f32 = 1.0e-20;
@@ -54,7 +56,9 @@ fn liquidFinite(v: f32) -> bool {
 }
 
 fn liquidNodeCoord(origin: f32, spacing: f32, index: i32) -> f32 {
-  return f32(origin + f32(spacing * f32(index)));
+  // Match the reconstruction lattice: prevent multiply/add contraction.
+  let span = clamp(spacing * f32(index), -LIQUID_F32_MAX, LIQUID_F32_MAX);
+  return origin + span;
 }
 
 fn liquidNodeIndex(x: u32, y: u32, z: u32, nx: u32, ny: u32) -> u32 {
@@ -90,8 +94,9 @@ fn liquidReadHeader() -> LiquidFieldHeader {
     || !liquidFinite3(h3.xyz) || !liquidFinite(h3.w)) {
     return out;
   }
-  // hdr0.x = version, hdr0.y = enabled. Disabled fields are a valid miss.
-  if (h0.x != 1.0 || (h0.y != 0.0 && h0.y != 1.0)) {
+  // Version1 is dimensionless density; version2 is signed geometry in meters.
+  // Do not silently reinterpret legacy density with a zero/negative iso.
+  if ((h0.x != 1.0 && h0.x != 2.0) || (h0.y != 0.0 && h0.y != 1.0)) {
     return out;
   }
   if (h0.y == 0.0) {
@@ -108,8 +113,16 @@ fn liquidReadHeader() -> LiquidFieldHeader {
   if (nx < 2u || ny < 2u || nz < 2u || nx > LIQUID_MAX_AXIS || ny > LIQUID_MAX_AXIS || nz > LIQUID_MAX_AXIS) {
     return out;
   }
+  // Bounded axes keep this product <=2^30, without unsigned overflow.
+  let nodes = nx * ny * nz;
+  if (nodes > LIQUID_MAX_NODES || len < LIQUID_HDR_VEC4 + nodes) {
+    return out;
+  }
   let iso = h1.y;
-  if (!(iso > 0.0) || !liquidFinite(iso)) {
+  if (!liquidFinite(iso) || (h0.x == 1.0 && !(iso > 0.0))) {
+    return out;
+  }
+  if (h0.x == 2.0 && !(h2.w >= 1.1754943508222875e-38 && h2.w <= 1.0)) {
     return out;
   }
   let step = h3.xyz;
@@ -138,10 +151,6 @@ fn liquidReadHeader() -> LiquidFieldHeader {
       previous = coordinate;
     }
   }
-  let nodes = nx * ny * nz;
-  if (nodes == 0u || len < LIQUID_HDR_VEC4 + nodes) {
-    return out;
-  }
   out.ok = 1u;
   out.nx = nx;
   out.ny = ny;
@@ -150,6 +159,10 @@ fn liquidReadHeader() -> LiquidFieldHeader {
   out.gridMin = gridMin;
   out.step = step;
   out.tol = liquidFieldTol(iso);
+  if (h0.x == 2.0) {
+    // Geometry has meter-valued residuals, not the density's absolute floor.
+    out.tol = max(1.1754943508222875e-38, 1.0e-5 * max(abs(iso), h2.w));
+  }
   return out;
 }
 
@@ -370,7 +383,9 @@ fn liquidCornerDensities(
         }
         let idx = liquidNodeIndex(xi, yi, zi, nx, ny);
         let density = liquidField[idx].x;
-        if (!liquidFinite(density) || density < 0.0) {
+        // The caller validates the header first. Geometry nodes may be negative;
+        // legacy density must retain its nonnegative-node validation.
+        if (!liquidFinite(density) || (density < 0.0 && liquidField[0].x != 2.0)) {
           return false;
         }
         (*outVals)[z * 4u + y * 2u + x] = density;
@@ -490,7 +505,52 @@ fn liquidAdvanceAxisT(ro: f32, rd: f32, plane: f32) -> f32 {
   return (plane - ro) / rd;
 }
 
-fn liquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxCells: u32) -> LiquidFieldHit {
+fn liquidSolveAfterKnownOrigin(c: vec4f) -> f32 {
+  // Known boundary provenance supplies the zero constant. Deflate that root,
+  // not a distance interval: another positive root in this cell stays eligible.
+  if (all(abs(c.yzw) <= vec3f(LIQUID_POLY_EPS))) { return -LIQUID_SENTINEL_T; }
+  if (abs(c.w) > LIQUID_POLY_EPS) {
+    let product = 4.0 * c.w * c.y;
+    let disc = c.z * c.z - product;
+    // A double root is a contact, not a change of optical medium. Nearby
+    // rounded discriminants are ambiguous, never manufactured crossings.
+    if (disc == 0.0) { return LIQUID_SENTINEL_T; }
+    let bound = 32.0 * 1.1920929e-7 * (c.z * c.z + abs(product));
+    if (abs(disc) <= bound) { return -LIQUID_SENTINEL_T; }
+  }
+  let roots = liquidQuadraticRoots(c.w, c.z, c.y);
+  var best = LIQUID_SENTINEL_T;
+  if (roots.x > 0.0 && roots.x <= 1.0) { best = roots.x; }
+  if (roots.y > 0.0 && roots.y <= 1.0) { best = min(best, roots.y); }
+  return best;
+}
+
+fn liquidSideOnIso(p: vec3f, direction: vec3f) -> i32 {
+  let hdr = liquidReadHeader();
+  if (hdr.ok == 0u || hdr.disabled != 0u) { return -1; }
+  let cells = vec3i(i32(hdr.nx)-1, i32(hdr.ny)-1, i32(hdr.nz)-1);
+  var cell = vec3i(liquidCellIndexAt(p.x, hdr.gridMin.x, hdr.step.x, cells.x),
+    liquidCellIndexAt(p.y, hdr.gridMin.y, hdr.step.y, cells.y),
+    liquidCellIndexAt(p.z, hdr.gridMin.z, hdr.step.z, cells.z));
+  for (var k = 0u; k < 3u; k++) {
+    if (direction[k] < 0.0 && p[k] == liquidNodeCoord(hdr.gridMin[k], hdr.step[k], cell[k])) { cell[k] -= 1; }
+    if (direction[k] > 0.0 && p[k] == liquidNodeCoord(hdr.gridMin[k], hdr.step[k], cell[k] + 1)) { cell[k] += 1; }
+  }
+  if (any(cell < vec3i(0)) || any(cell >= cells)) { return 0; }
+  var dens: array<f32, 8>;
+  if (!liquidCornerDensities(cell.x, cell.y, cell.z, hdr.nx, hdr.ny, hdr.nz, &dens)) { return -1; }
+  let c = liquidCellCubic(p, direction * min(hdr.step.x, min(hdr.step.y, hdr.step.z)), cell.x, cell.y, cell.z, hdr, dens);
+  let bound = 32.0 * 1.1920929e-7 * dot(abs(c), vec4f(1.0));
+  for (var k = 1u; k < 4u; k++) {
+    if (c[k] != 0.0) {
+      if (abs(c[k]) <= bound) { return -1; }
+      return select(0, 1, c[k] > 0.0);
+    }
+  }
+  return -1;
+}
+
+fn liquidFieldIntersectAfter(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxCells: u32, knownOrigin: bool) -> LiquidFieldHit {
   if (!liquidFinite3(ro) || !liquidFinite3(rd) || !liquidFinite(tMin) || !liquidFinite(tMax)) {
     return liquidInvalidHit();
   }
@@ -562,7 +622,7 @@ fn liquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxCells: u3
   var initialDens: array<f32, 8>;
   if (!liquidCornerDensities(ix, iy, iz, hdr.nx, hdr.ny, hdr.nz, &initialDens)) { return liquidInvalidHit(); }
   let initialPoly = liquidCellCubic(ro + rd * tEnter, vec3f(0.0), ix, iy, iz, hdr, initialDens);
-  if (initialPoly.x == 0.0) { return liquidMakeHit(ro, rd, tEnter, ix, iy, iz, hdr, initialDens); }
+  if (initialPoly.x == 0.0 && !(knownOrigin && tEnter == 0.0)) { return liquidMakeHit(ro, rd, tEnter, ix, iy, iz, hdr, initialDens); }
   if (stepX != 0 && abs(tMaxX - tEnter) <= LIQUID_FACE_EPS) {
     ix = ix + stepX;
     if (stepX > 0) {
@@ -611,7 +671,12 @@ fn liquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxCells: u3
       // Solve in segment-local [0,1], never in large absolute ray parameters.
       let span = tHi - tLo;
       let poly = liquidCellCubic(ro + rd * tLo, rd * span, ix, iy, iz, hdr, dens);
-      let root = liquidSolveCubicSegment(poly, 0.0, 1.0, hdr.tol);
+      var root = LIQUID_SENTINEL_T;
+      if (knownOrigin && tLo == 0.0 && span > 0.0) {
+        root = liquidSolveAfterKnownOrigin(poly);
+      } else {
+        root = liquidSolveCubicSegment(poly, 0.0, 1.0, hdr.tol);
+      }
       if (root < 0.0) { return liquidInvalidHit(); }
       if (root < LIQUID_SENTINEL_T * 0.5) {
         return liquidMakeHit(ro, rd, tLo + root * span, ix, iy, iz, hdr, dens);
@@ -670,6 +735,10 @@ fn liquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxCells: u3
     return liquidExhaustedHit();
   }
   return liquidMissHit();
+}
+
+fn liquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxCells: u32) -> LiquidFieldHit {
+  return liquidFieldIntersectAfter(ro, rd, tMin, tMax, maxCells, false);
 }
 `;
   }

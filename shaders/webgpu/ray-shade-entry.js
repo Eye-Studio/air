@@ -13,11 +13,14 @@ fn directMain(@builtin(global_invocation_id) gid: vec3u) {
   var lit = vec3f(0.0);
   if (hit.t < 0.0) {
     lit = getPrimarySkyColor(rd);
+  } else if (hit.isWater > 0.5) {
+    lit = composeWaterColor(camPos, rd, hit).rgb;
   } else if (hit.isRing > 0.5) {
     lit = hit.color;
   } else {
     lit = shadeHit(camPos, rd, hit);
   }
+  lit = attenuatePrimaryWater(camPos, hit, lit);
   textureStore(litColor, pixel, vec4f(lit, 1.0));
 }
 `;

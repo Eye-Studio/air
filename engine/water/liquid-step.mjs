@@ -9,7 +9,7 @@
  *
  * NOT implemented (documented intentionally):
  *   - viscosity / XSPH
- *   - cohesion / tensile instability / artificial pressure
+ *   - physical cohesion / tensile instability (optional artificial pressure is not cohesion)
  *   - two-way Jolt coupling (vessel pose is external/frozen)
  *   - GPU shared compute
  *   - free-surface reconstruction or rendered liquid
@@ -23,6 +23,7 @@ import { projectDensity, PBF_BUDGET_DEFAULTS } from './pbf-reference.mjs';
 import { resolveVesselContact } from './contact-response.mjs';
 import { toVesselLocal, vesselSignedDistance, queryVesselBoundary } from './vessel.mjs';
 import { createVesselMotion } from './vessel-motion.mjs';
+import { normalizePressureStrength } from './pbf-pressure.mjs';
 
 export const LIQUID_STEP_BUDGET_DEFAULTS = Object.freeze({
   maxParticles: PBF_BUDGET_DEFAULTS.maxParticles,
@@ -200,6 +201,7 @@ function isSpilledParticle(vessel, origin, position, radius) {
  * @param {number} args.radius collision sphere radius (m)
  * @param {{x:number,y:number,z:number}} args.gravity m/s²
  * @param {number} args.dt positive step (s)
+ * @param {number} [args.floorY] optional static world-space floor height (m)
  * @param {object} args.vessel frozen previous/current poses + boundary velocities
  * @param {number} [args.epsilon=1e-6] PBF λ regularization (1/m²)
  * @param {number} [args.densityIterations=4]
@@ -217,7 +219,9 @@ export function stepLiquid({
   gravity,
   dt,
   vessel,
+  floorY,
   epsilon = 1e-6,
+  pressureStrength = 0,
   densityIterations = 4,
   densityTolerance = 1e-3,
   maxParticles = LIQUID_STEP_BUDGET_DEFAULTS.maxParticles,
@@ -236,7 +240,13 @@ export function stepLiquid({
   assertPositive(particleMass, 'particleMass');
   assertPositive(restDensity, 'restDensity');
   assertPositive(smoothingRadius, 'smoothingRadius');
+  pressureStrength = normalizePressureStrength(pressureStrength, smoothingRadius);
   assertPositive(radius, 'radius');
+  const localFloorY = floorY === undefined ? undefined : floorY - originVec.y;
+  if (floorY !== undefined && (!Number.isFinite(floorY) || !Number.isFinite(localFloorY)
+    || Math.abs(localFloorY) > 4096 || !(Math.fround(localFloorY + radius) > Math.fround(localFloorY)))) {
+    throw new RangeError('floorY must resolve particle radius in solver-local meters');
+  }
   assertPositive(dt, 'dt');
   assertNonNegative(epsilon, 'epsilon');
   assertPositive(densityTolerance, 'densityTolerance');
@@ -331,6 +341,7 @@ export function stepLiquid({
       radius,
       dt,
       origin: originVec,
+      floorY,
       tolerance: collisionTolerance,
       maxIterations: maxCollisionIterations,
       maxWork: remainingWork,
@@ -406,6 +417,7 @@ export function stepLiquid({
         restDensity,
         smoothingRadius,
         epsilon,
+        pressureStrength,
         iterations: 1,
         densityTolerance,
         maxParticles,
@@ -486,6 +498,10 @@ export function stepLiquid({
         clearance,
       });
     }
+    if (localFloorY !== undefined && p.y - localFloorY - radius < -collisionTolerance) {
+      return fail('floor penetration unresolved', true,
+        { collisionWork, neighborVisits, particleIndex: i });
+    }
   }
 
   // 5) Final density diagnostics on returned constrained positions.
@@ -505,6 +521,7 @@ export function stepLiquid({
       restDensity,
       smoothingRadius,
       epsilon,
+      pressureStrength,
       iterations: 0,
       densityTolerance,
       maxParticles,
@@ -549,6 +566,10 @@ export function stepLiquid({
         contacts.push({ normal: boundary.normal,
           boundaryVelocity: motion.boundaryVelocity(boundary.surfacePoint, 1) });
       }
+    }
+    if (localFloorY !== undefined
+      && Math.abs(predicted[o + 1] - localFloorY - radius) <= collisionTolerance * 8) {
+      contacts.push({ normal: { x: 0, y: 1, z: 0 }, boundaryVelocity: ZERO });
     }
     if (contacts.length) {
       contactCount++;

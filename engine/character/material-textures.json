@@ -1,0 +1,7 @@
+{
+  "color": "spacesuit_3d_model_metallic.PNG",
+  "normal": "Normal.png",
+  "metallic": "spacesuit_3d_model_metallic.PNG",
+  "roughness": "spacesuit_3d_model_roughness.PNG",
+  "flipY": true
+}

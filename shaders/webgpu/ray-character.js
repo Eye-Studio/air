@@ -43,7 +43,257 @@ fn characterShadowUpDir() -> vec3f {
   return up / upLen;
 }
 
+// Clip emitter parameter t against h0 + t * dh >= 0.
+fn characterClipEmitter(interval: vec2f, h0: f32, dh: f32) -> vec2f {
+  if (abs(dh) < 1e-20) {
+    return select(vec2f(1.0, 0.0), interval, h0 >= 0.0);
+  }
+  let t = -h0 / dh;
+  if (dh > 0.0) { return vec2f(max(interval.x, t), interval.y); }
+  return vec2f(interval.x, min(interval.y, t));
+}
+
+// Exact blocked interval of a zero-width segment emitter. The three cone
+// planes bound the projected triangle; the fourth rejects emitters before it.
+fn characterTriangleEmitterInterval(ro: vec3f, a: vec3f, b: vec3f,
+    v0: vec3f, v1: vec3f, v2: vec3f) -> vec2f {
+  let q0 = v0 - ro;
+  let q1 = v1 - ro;
+  let q2 = v2 - ro;
+  var face = cross(v1 - v0, v2 - v0);
+  var depth = dot(face, q0);
+  let faceLength = length(face);
+  if (faceLength < 1e-20 || abs(depth) <= faceLength * 0.001) {
+    return vec2f(1.0, 0.0);
+  }
+  let orientation = select(-1.0, 1.0, depth > 0.0);
+  face = face * orientation;
+  depth = depth * orientation;
+  let start = a - ro;
+  let delta = b - a;
+  var interval = vec2f(0.0, 1.0);
+  let n0 = cross(q0, q1) * orientation;
+  let n1 = cross(q1, q2) * orientation;
+  let n2 = cross(q2, q0) * orientation;
+  interval = characterClipEmitter(interval, dot(n0, start), dot(n0, delta));
+  interval = characterClipEmitter(interval, dot(n1, start), dot(n1, delta));
+  interval = characterClipEmitter(interval, dot(n2, start), dot(n2, delta));
+  interval = characterClipEmitter(interval, dot(face, start) - depth, dot(face, delta));
+  return interval;
+}
+
+fn characterEmitterBoundsOverlap(ro: vec3f, a: vec3f, b: vec3f, index: i32) -> bool {
+  let lo = vec3f(characterTris[index], characterTris[index+1], characterTris[index+2]);
+  let hi = vec3f(characterTris[index+4], characterTris[index+5], characterTris[index+6]);
+  if (any(hi < min(ro, min(a, b))) || any(lo > max(ro, max(a, b)))) { return false; }
+  let center = (lo + hi) * 0.5;
+  let extent = (hi - lo) * 0.5 + vec3f(0.00001);
+  let plane = cross(a - ro, b - ro);
+  if (abs(dot(plane, center - ro)) > dot(abs(plane), extent)) { return false; }
+  let edges = array<vec3f, 3>(a-ro, b-a, ro-b);
+  let starts = array<vec3f, 3>(ro, a, b);
+  for (var i = 0; i < 3; i++) {
+    let inward = cross(plane, edges[i]);
+    if (dot(inward, center-starts[i]) + dot(abs(inward), extent) < 0.0) { return false; }
+  }
+  return true;
+}
+
+fn characterNodeEmitterInterval(ro: vec3f, a: vec3f, b: vec3f, tri: i32, base: i32) -> vec2f {
+  let t = base + tri * 16;
+  return characterTriangleEmitterInterval(ro, a, b,
+    vec3f(characterTris[t], characterTris[t+1], characterTris[t+2]),
+    vec3f(characterTris[t+3], characterTris[t+4], characterTris[t+5]),
+    vec3f(characterTris[t+6], characterTris[t+7], characterTris[t+8]));
+}
+
+// Conservative emitter-space projection of an AABB. A branch can be skipped
+// only when this entire range is already covered by actual triangle intervals.
+fn characterProjectEmitterBounds(ro: vec3f, axis: vec3f, perp: vec3f,
+    x0: f32, lineLength: f32, lo: vec3f, hi: vec3f) -> vec2f {
+  let center = (lo+hi)*0.5-ro;
+  let extent = (hi-lo)*0.5+vec3f(0.00001);
+  let depth = dot(center,perp);
+  let radius = dot(extent,abs(perp));
+  let near = depth-radius;
+  let far = depth+radius;
+  let height2 = dot(perp,perp);
+  if (near <= 0.000001 || height2 < 1e-10) { return vec2f(0.0,1.0); }
+  let x = dot(center,axis);
+  let dx = dot(extent,abs(axis));
+  let limits = vec4f((x-dx)/near,(x-dx)/far,(x+dx)/near,(x+dx)/far);
+  let lower = min(min(limits.x,limits.y),min(limits.z,limits.w));
+  let upper = max(max(limits.x,limits.y),max(limits.z,limits.w));
+  return clamp((vec2f(lower,upper)*height2-vec2f(x0))/lineLength + vec2f(-0.000002,0.000002),vec2f(0.0),vec2f(1.0));
+}
+
+fn characterEmitterBoundsInterval(ro: vec3f, axis: vec3f, perp: vec3f,
+    x0: f32, lineLength: f32, index: i32) -> vec2f {
+  let lo = vec3f(characterTris[index], characterTris[index+1], characterTris[index+2]);
+  let hi = vec3f(characterTris[index+4], characterTris[index+5], characterTris[index+6]);
+  return characterProjectEmitterBounds(ro,axis,perp,x0,lineLength,lo,hi);
+}
+
+fn characterEmitterWeight(interval: vec2f, x0: f32, lineLength: f32, distance: f32) -> f32 {
+  return atan((x0 + lineLength * interval.y) / distance) -
+    atan((x0 + lineLength * interval.x) / distance);
+}
+
+// Integrates the blocked part of the existing inverse-square line irradiance.
+// This is a center-line emitter, not a finite-radius cylinder area integral.
+const CHARACTER_LINE_COVERAGE_CULL = true;
+fn characterBvhLineVisibilityFast(ro: vec3f, a: vec3f, b: vec3f,
+    nodes: i32, base: i32, physicalRadius: f32) -> f32 {
+  let delta = b - a;
+  let lineLength = length(delta);
+  if (lineLength < 0.00001) {
+    let d = length(a - ro);
+    if (d <= 0.001) { return 1.0; }
+    return select(1.0, 0.0, characterBvhHit(ro, (a-ro)/d, d, nodes, base) > 0.0);
+  }
+  let axis = delta / lineLength;
+  let ap = a - ro;
+  let x0 = dot(ap, axis);
+  let distance = sqrt(max(dot(ap-axis*x0, ap-axis*x0), max(physicalRadius*physicalRadius, 1e-10)));
+  var intervals: array<vec2f, 16>;
+  var count = 0;
+  var node = 0;
+  loop {
+    if (node >= nodes) { break; }
+    let index = base - nodes * 8 + node * 8;
+    if (!characterEmitterBoundsOverlap(ro, a, b, index)) {
+      node = i32(characterTris[index+3]); continue;
+    }
+    let tri = i32(characterTris[index+7]);
+    if (CHARACTER_LINE_COVERAGE_CULL && count > 0 && tri < 0) {
+      let projected = characterEmitterBoundsInterval(ro,axis,ap-axis*x0,x0,lineLength,index);
+      var covered = false;
+      for (var i = 0; i < count; i++) {
+        covered = covered || (projected.x >= intervals[i].x && projected.y <= intervals[i].y);
+      }
+      if (covered) { node = i32(characterTris[index+3]); continue; }
+    }
+    if (tri >= 0) {
+      var interval = characterNodeEmitterInterval(ro, a, b, tri, base);
+      if (interval.y > interval.x) {
+        var i = 0;
+        loop {
+          if (i >= count) { break; }
+          let other = intervals[i];
+          // Adjacent triangles can disagree by a few f32 ULPs at shared edges.
+          if (interval.x <= other.y + 0.000001 && interval.y + 0.000001 >= other.x) {
+            interval = vec2f(min(interval.x, other.x), max(interval.y, other.y));
+            count--;
+            intervals[i] = intervals[count];
+          } else { i++; }
+        }
+        if (count == 16) {
+          return -1.0;
+        }
+        intervals[count] = interval;
+        count++;
+      }
+    }
+    node++;
+  }
+  var covered = 0.0;
+  for (var i = 0; i < count; i++) {
+    covered += characterEmitterWeight(intervals[i], x0, lineLength, distance);
+  }
+  return clamp(1.0 - covered / max(characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance), 1e-20), 0.0, 1.0);
+}
+
+// Not wired into scene lighting yet: full-mesh probe passes, but per-pixel cost
+// exceeds the real-time budget. See docs/platform-parity-goal.md before enabling.
+fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
+    nodes: i32, base: i32, physicalRadius: f32) -> f32 {
+  let fast = characterBvhLineVisibilityFast(ro, a, b, nodes, base, physicalRadius);
+  if (fast >= 0.0) { return fast; }
+  let lineLength = length(b-a);
+  let axis = (b-a) / lineLength;
+  let ap = a-ro;
+  let x0 = dot(ap, axis);
+  let distance = sqrt(max(dot(ap-axis*x0, ap-axis*x0), max(physicalRadius*physicalRadius, 1e-10)));
+  // Overflow subdivides the emitter, not the mesh. Every interval is retained;
+  // narrower fan bounds also prune geometry that caused the overflow.
+  var pending: array<vec2f, 24>;
+  pending[0] = vec2f(0.5, 1.0);
+  pending[1] = vec2f(0.0, 0.5);
+  var count = 2;
+  var visible = 0.0;
+  loop {
+    if (count == 0) { break; }
+    count--;
+    let interval = pending[count];
+    let start = a + (b-a)*interval.x;
+    let end = a + (b-a)*interval.y;
+    let value = characterBvhLineVisibilityFast(ro,start,end,nodes,base,physicalRadius);
+    if (value >= 0.0) {
+      visible += value * characterEmitterWeight(interval,x0,lineLength,distance);
+    } else if (interval.y-interval.x <= 0.000001) {
+      // At f32 edge tolerance, resolve the tiny remaining measure by its center.
+      // Binary subdivision reaches this after 20 levels, below the stack bound.
+      let toLight = (start+end)*0.5-ro;
+      let d = length(toLight);
+      if (d <= 0.001 || characterBvhHit(ro,toLight/max(d,0.001),d,nodes,base)<0.0) {
+        visible += characterEmitterWeight(interval,x0,lineLength,distance);
+      }
+    } else {
+      let middle = (interval.x+interval.y)*0.5;
+      pending[count] = vec2f(middle,interval.y);
+      pending[count+1] = vec2f(interval.x,middle);
+      count+=2;
+    }
+  }
+  return clamp(visible/max(characterEmitterWeight(vec2f(0.0,1.0),x0,lineLength,distance),1e-20),0.0,1.0);
+}
+
+// Stackless preorder nodes: lo.xyz, escape, hi.xyz, triangle (-1 for internal).
+// Bounds and triangle vertices are in the same camera-relative space as rays.
+fn characterBvhHit(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32) -> f32 {
+  var node = 0;
+  var best = maxDist;
+  var found = false;
+  loop {
+    if (node >= nodes) { break; }
+    let b = triBase - nodes * 8 + node * 8;
+    var near = 0.001;
+    var far = best;
+    var overlap = true;
+    for (var axis = 0; axis < 3; axis = axis + 1) {
+      let lo = characterTris[b + axis];
+      let hi = characterTris[b + 4 + axis];
+      if (abs(rd[axis]) < 1e-20) {
+        overlap = overlap && ro[axis] >= lo && ro[axis] <= hi;
+      } else {
+        let t0 = (lo - ro[axis]) / rd[axis];
+        let t1 = (hi - ro[axis]) / rd[axis];
+        near = max(near, min(t0, t1));
+        far = min(far, max(t0, t1));
+      }
+    }
+    if (!overlap || near > far) {
+      node = i32(characterTris[b + 3]);
+      continue;
+    }
+    let tri = i32(characterTris[b + 7]);
+    if (tri >= 0) {
+      let t = triBase + tri * 16;
+      let a = vec3f(characterTris[t], characterTris[t+1], characterTris[t+2]);
+      let c = vec3f(characterTris[t+3], characterTris[t+4], characterTris[t+5]);
+      let d = vec3f(characterTris[t+6], characterTris[t+7], characterTris[t+8]);
+      let hit = intersectTriangle(ro, rd, a, c, d);
+      if (hit.x > 0.0 && hit.x < best) { best = hit.x; found = true; }
+    }
+    node = node + 1;
+  }
+  return select(-1.0, best, found);
+}
+
 fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
+  if (u.labMaterialParams.z < -0.5) {
+    return characterBvhHit(ro, rd, maxDist, i32(-u.labMaterialParams.z), i32(u.labMaterialParams.w));
+  }
   let capsuleCount = characterCapsuleCount();
   if (capsuleCount > 0) {
     var best = -1.0;
@@ -100,12 +350,33 @@ fn intersectTriangle(ro: vec3f, rd: vec3f, v0: vec3f, v1: vec3f, v2: vec3f) -> v
   return vec4f(t, u, v, 1.0);
 }
 
-fn applyCharacterNormal(n: vec3f, uv: vec2f) -> vec3f {
+fn applyCharacterNormal(n: vec3f, uv: vec2f, p0: vec3f, p1: vec3f, p2: vec3f,
+                        uv0: vec2f, uv1: vec2f, uv2: vec2f) -> vec3f {
   let rawMapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
   let mapN = normalize(vec3f(rawMapN.x * 2.0, rawMapN.y * 2.0, rawMapN.z));
-  let up = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.92);
-  let t = normalize(cross(up, n));
-  let b = cross(n, t);
+  // Derive the authored tangent frame from the posed triangle and its UVs.
+  let px = p1 - p0;
+  let py = p2 - p0;
+  let ux = uv1 - uv0;
+  let uy = uv2 - uv0;
+  let uvScale = max(length(ux), length(uy));
+  let pScale = max(length(px), length(py));
+  if (uvScale < 1e-20 || pScale < 1e-20) { return n; }
+  let dx = ux / uvScale;
+  let dy = uy / uvScale;
+  let det = dx.x * dy.y - dx.y * dy.x;
+  if (abs(det) < 1e-6) { return n; }
+  let tx = px / pScale;
+  let ty = py / pScale;
+  let tangent = (tx * dy.y - ty * dx.y) * sign(det);
+  let bitangent = (ty * dx.x - tx * dy.x) * sign(det);
+  let projected = tangent - n * dot(n, tangent);
+  if (dot(projected, projected) < 1e-12) { return n; }
+  let t = normalize(projected);
+  let crossB = cross(n, t);
+  let handedness = dot(crossB, bitangent);
+  if (abs(handedness) < 1e-8) { return n; }
+  let b = crossB * sign(handedness);
   return normalize(t * mapN.x + b * mapN.y + n * mapN.z);
 }
 
@@ -132,27 +403,29 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
       if (dot(n, rd) > 0.0) {
         n = -n;
       }
-      n = applyCharacterNormal(n, uv);
+      n = applyCharacterNormal(n, uv, v0, v1, v2, uv0, uv1, uv2);
       let rawAlbedo = textureSampleLevel(characterColorMap, groundSampler, uv, 0.0).rgb;
       let roughness = clamp(textureSampleLevel(characterRoughnessMap, groundSampler, uv, 0.0).r, 0.04, 1.0);
       let albedoLuma = dot(rawAlbedo, vec3f(0.299, 0.587, 0.114));
-      let visorMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
+      let darkMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
+      let glassMask = 1.0 - smoothstep(0.08, 0.28, roughness);
+      let visorMask = darkMask * glassMask;
       let rawMapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
       let relief = clamp(1.0 - rawMapN.z, 0.0, 1.0);
       let seamShade = clamp((0.66 - roughness) * 0.58 + relief * 0.18, 0.0, 0.22);
-      let suitAlbedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
-      let visorAlbedo = vec3f(0.018, 0.02, 0.024);
-      let albedo = mix(suitAlbedo, visorAlbedo, visorMask);
+      let albedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
       hit.t = triHit.x;
       hit.normal = n;
       hit.color = albedo;
-      hit.reflectivity = mix(0.03, 0.62, visorMask);
+      // Encode authored visor weight without changing the Hit/buffer layout.
+      hit.reflectivity = mix(0.03, 0.04, visorMask);
       hit.roughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
       hit.emission = 0.0;
       hit.isGravityBody = 0.0;
       hit.isCharacter = 1.0;
       hit.isRing = 0.0;
       hit.uv = uv;
+      hit.sphereId = -1.0;
     }
   }
   return hit;

@@ -15,15 +15,23 @@
       <div class="sceneMenu__grid">
         <button type="button" class="sceneMenu__card" data-scene-id="earth">
           <span class="sceneMenu__title">Земля</span>
-          <span class="sceneMenu__desc">Поверхность у домика и шариков под небом Земли</span>
+          <span class="sceneMenu__desc">Домик, шарики и локальный DEM-рельеф; глобальные фототайлы ещё в работе</span>
         </button>
         <button type="button" class="sceneMenu__card" data-scene-id="orbit">
           <span class="sceneMenu__title">Орбита</span>
           <span class="sceneMenu__desc">Старт внутри стеклянного тора на высоте 200 км</span>
         </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="lake">
+          <span class="sceneMenu__title">Озеро (в разработке)</span>
+          <span class="sceneMenu__desc">Остров, волны и преломление; каустика и шторм ещё в работе</span>
+        </button>
         <button type="button" class="sceneMenu__card" data-scene-id="lab-room">
           <span class="sceneMenu__title">Лабораторный зал</span>
           <span class="sceneMenu__desc">Помещение с паркетом, штукатуркой и потолочными лампами</span>
+        </button>
+        <button type="button" class="sceneMenu__card" data-scene-id="glass-liquid">
+          <span class="sceneMenu__title">Стакан (GPU-прототип)</span>
+          <span class="sceneMenu__desc">Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе</span>
         </button>
       </div>
     </div>
@@ -50,9 +58,11 @@
     <button id="fovPlusBtn">+</button>
     <button id="cameraModeToggle">Шар</button>
     <button id="settingsBtn">Settings</button>
+    <button id="terrainRetryBtn" class="hidden" type="button">Повторить загрузку рельефа</button>
   </div>
   <div id="cameraHud" aria-live="off"></div>
   <div id="fpsHud" aria-live="off"></div>
+  <div id="terrainDebugHud" aria-live="off" style="position:fixed;right:12px;bottom:58px;color:white;background:#222b;padding:6px;pointer-events:none"></div>
   <div id="clockHud" aria-live="off"></div>
   <div id="compareLabels" class="hidden" aria-live="off">
     <span>Left</span>
@@ -178,6 +188,10 @@
         </label>
       </fieldset>
 
+      <fieldset id="waterWeatherControls" data-tab="world">
+        <legend>Water waves (Lake)</legend>
+        <p class="hint">Experimental linear waves. Breaking crests, foam and spray are not implemented yet.</p>
+      </fieldset>
       <fieldset data-tab="world">
         <legend>Map provider</legend>
         <label class="inline">
@@ -197,7 +211,7 @@
           <span id="terrainProviderStatus">off</span>
         </label>
         <img id="terrainProviderPreview" class="terrainPreview hidden" alt="Loaded map tile preview" />
-        <p class="hint">Provider layer: Nextzen/AWS normal + terrarium tiles. Сейчас рисует локальный relief overlay на поверхности и sample высоты; полноценный LOD mesh-рельеф подключается следующим слоем.</p>
+        <p class="hint">Диагностика загрузки Nextzen/AWS normal + terrarium tiles: превью и локальный overlay. Это не фототайлы и не глобальный LOD-рельеф. Локальная DEM-геометрия в сцене «Земля» загружается отдельно и не зависит от этого переключателя.</p>
       </fieldset>
 
       <fieldset data-tab="world">
@@ -527,7 +541,7 @@
           Motion blur
           <input type="range" id="motionBlur" min="0" max="100" value="35" />
         </label>
-        <p class="hint">Motion blur: per-pixel размытие по velocity из depth reprojection (текущая vs прошлая камера).</p>
+        <p class="hint">Motion blur: размытие по экранному смещению камеры, объектов и анимации за выдержку. 100% = затвор 180°, 35% = 63°. Почти неподвижная проекция остаётся резкой независимо от мировой скорости и расстояния.</p>
         <label>
           Glow
           <input type="range" id="glowStrength" min="0" max="100" value="20" />
@@ -588,7 +602,7 @@
   <script src="env/browser/web-host.js" defer></script>
   <script src="engine/world.js" defer></script>
   <script src="engine/bodies.js" defer></script>
-  <script src="engine/ring.js?v=20260709w" defer></script>
+  <script src="engine/ring.js?v=20260801a" defer></script>
   <script src="engine/body-physics.js?v=20260709r" defer></script>
   <script src="engine/scene.js?v=20260709aa" defer></script>
   <script src="engine/scene-lab-room.js" defer></script>
@@ -596,32 +610,55 @@
   <script src="engine/visibility.js" defer></script>
   <script src="engine/camera.js" defer></script>
   <script src="engine/player.js?v=20260709u" defer></script>
+  <script src="engine/physics/ring-shell.js" defer></script>
+  <script src="engine/physics/water-terrain.js" defer></script>
   <script src="engine/physics/jolt-body.js" defer></script>
   <script src="engine/physics/engine.js" defer></script>
   <script src="engine/game/frame-packet.js" defer></script>
+  <script src="engine/game/motion-history.js" defer></script>
   <script src="engine/hud.js" defer></script>
   <script src="engine/audio.js" defer></script>
   <script src="engine/graphics-compare.js" defer></script>
   <script src="engine/google-provider.js" defer></script>
+  <script src="engine/terrain/height-grid.js" defer></script>
+  <script src="engine/terrain/runtime-patch.js" defer></script>
+  <script src="engine/terrain/patch-collection.js" defer></script>
+  <script src="engine/terrain/gpu-packet.js" defer></script>
+  <script src="engine/terrain/numeric-png.js" defer></script>
+  <script src="engine/terrain/tile-residency.js" defer></script>
+  <script src="engine/terrain/terrarium-sampler.js" defer></script>
+  <script src="engine/terrain/regional-stream.js" defer></script>
+  <script src="engine/terrain/lattice-residency.js" defer></script>
+  <script src="env/browser/terrain-tile-port.js" defer></script>
+  <script src="env/browser/terrain-stream.js" defer></script>
+  <script src="engine/water/wave-model.js" defer></script>
+  <script src="engine/water/gpu-packet.js" defer></script>
+  <script src="engine/water/weather-controls.js" defer></script>
+  <script src="engine/water/basin.js" defer></script>
+  <script src="engine/water/planet-basin.js" defer></script>
+  <script src="engine/game/lake-scene.js" defer></script>
+  <script src="engine/terrain/asset-loader.js" defer></script>
   <script src="engine/settings-ui.js" defer></script>
   <script src="shaders/webgpu/post.js" defer></script>
   <script src="shaders/webgpu/blit.js" defer></script>
   <script src="shaders/webgpu/ray-header.js?v=20260709o" defer></script>
-  <script src="shaders/webgpu/ray-intersections.js?v=20260709ad" defer></script>
+  <script src="shaders/webgpu/ray-intersections.js?v=20260801f" defer></script>
+  <script src="shaders/webgpu/ray-water.js" defer></script>
   <script src="shaders/webgpu/ray-liquid.js" defer></script>
+  <script src="shaders/webgpu/glass-liquid-view.js" defer></script>
   <script src="shaders/webgpu/ray-stars.js" defer></script>
   <script src="shaders/webgpu/ray-atmosphere.js" defer></script>
   <script src="shaders/webgpu/ray-clouds.js" defer></script>
   <script src="shaders/webgpu/ray-sky.js" defer></script>
   <script src="shaders/webgpu/ray-line-lights.js?v=20260709ad" defer></script>
   <script src="shaders/webgpu/ray-box-materials.js" defer></script>
-  <script src="shaders/webgpu/ray-scene.js?v=20260709o" defer></script>
+  <script src="shaders/webgpu/ray-scene.js?v=20260801a" defer></script>
   <script src="shaders/webgpu/ray-character.js?v=20260709ad" defer></script>
   <script src="shaders/webgpu/ray-shadow-sampling.js" defer></script>
   <script src="shaders/webgpu/ray-shadow-local.js?v=20260709ac" defer></script>
   <script src="shaders/webgpu/ray-shadow-directional.js?v=20260709ac" defer></script>
   <script src="shaders/webgpu/ray-ambient.js" defer></script>
-  <script src="shaders/webgpu/ray-shading.js?v=20260709ad" defer></script>
+  <script src="shaders/webgpu/ray-shading.js?v=20260801c" defer></script>
   <script src="shaders/webgpu/ray-shading-reflection.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-lens.js" defer></script>
   <script src="shaders/webgpu/ray-render.js" defer></script>
@@ -636,12 +673,18 @@
   <script src="shaders/webgpu/ray-shade-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-resolve-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-glass-entry.js?v=20260709s" defer></script>
+  <script src="shaders/webgpu/ray-glass-transport-builder.js" defer></script>
+  <script src="shaders/webgpu/ray-glass-tile.js" defer></script>
+  <script src="shaders/webgpu/ray-specular-transport-builder.js" defer></script>
+  <script src="shaders/webgpu/ray-direct-transport-builder.js" defer></script>
+  <script src="shaders/webgpu/ray-glossy-transport-builder.js" defer></script>
   <script src="shaders/webgpu/ray-specular-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-glossy-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-indirect-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-effects-atmos-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-finish-fast-entry.js?v=20260709s" defer></script>
   <script src="shaders/webgpu/ray-finish-entry.js?v=20260709u" defer></script>
+  <script src="shaders/webgpu/ray-motion.js" defer></script>
   <script src="shaders/webgpu/ray-pass-manifest.js?v=20260709u" defer></script>
   <script src="shaders/webgpu.js" defer></script>
   <script type="importmap">
@@ -653,14 +696,17 @@
   }
   </script>
   <script src="engine/character/math.js" defer></script>
-  <script type="module" src="engine/character/index.js?v=20260709v"></script>
+  <script type="module" src="env/browser/modules.mjs"></script>
   <script src="rhi/utils.js" defer></script>
   <script src="rhi/character-debug.js?v=20260708c" defer></script>
+  <script src="shaders/webgpu/character.js" defer></script>
   <script src="rhi/character-pass.js?v=20260709ao" defer></script>
   <script src="rhi/webgpu-textures.js" defer></script>
   <script src="rhi/webgpu-scene-buffers.js?v=20260709a" defer></script>
   <script src="rhi/webgpu-pipelines.js?v=20260708g" defer></script>
   <script src="rhi/webgpu-pro-pipelines.js?v=20260709s" defer></script>
+  <script src="rhi/glass-transport-plan.js" defer></script>
+  <script src="rhi/webgpu-glass-transport.js" defer></script>
   <script src="rhi/webgpu-uniforms.js" defer></script>
   <script src="rhi/webgpu-frame-targets.js?v=20260709s" defer></script>
   <script src="env/browser/boot-progress.js" defer></script>
@@ -669,6 +715,6 @@
   <script src="env/browser/presenter.js?v=20260709a" defer></script>
   <script src="env/browser/scene-menu.js" defer></script>
   <script src="engine/character/ray-lod.js?v=20260709ab" defer></script>
-  <script src="env/browser/app.js?v=20260709ab" defer></script>
+  <script src="env/browser/app.js?v=20260801a" defer></script>
 </body>
 </html>
