@@ -3,6 +3,7 @@ import { createSparseGeometricGpu, packSparseGeometricParameters } from './liqui
 import { createIsolatedComponentsGpu } from './liquid-isolated-components-gpu.mjs';
 import { createJointLiquidPublicationGpu } from './liquid-joint-publication-gpu.mjs';
 import { createComponentTagsGpu } from './liquid-component-tags-gpu.mjs';
+import { createComponentCapsGpu,packComponentCapParameters } from './liquid-component-caps-gpu.mjs';
 
 export function createSparseSurfaceParameters(options={}) {
   const parameters=Object.freeze({referenceCapacity:options.referenceCapacity??32768,
@@ -21,6 +22,15 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   const parameters=createSparseSurfaceParameters(options);
   const coupled=options.isolatedComponents===true;
   const exclude=options.excludeIsolatedComponents===true;
+  const analytic=options.analyticCaps===true;
+  if(analytic&&!exclude)throw RangeError('analytic caps require isolated exclusion');
+  const capParameters=analytic?Object.freeze({floorY:options.floorY,
+    volumeM3:parameters.geometry.particleVolumeM3,freeRadiusM:parameters.geometry.radiusM,
+    influenceM:parameters.geometry.influenceM}):undefined;
+  if(analytic){
+    packComponentCapParameters(capParameters,0);
+    if(typeof sources.caps!=='string'||!sources.caps.trim())throw TypeError('component caps WGSL required');
+  }
   if(exclude&&!coupled)throw RangeError('isolated exclusion requires coupled publication');
   if(exclude&&(typeof sources.tags!=='string'||!sources.tags.trim()))throw TypeError('component tags WGSL required');
   if(coupled&&(typeof sources.isolation!=='string'||!sources.isolation.trim()
@@ -28,9 +38,9 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   if(!device?.queue?.submit||!device.queue.onSubmittedWorkDone)throw new TypeError('sparse surface requires a fenced GPU queue');
   if(typeof sources?.topology!=='string'||!sources.topology.trim()
     ||typeof sources?.geometric!=='string'||!sources.geometric.trim())throw new TypeError('assembled sparse surface sources required');
-  let topology,field,isolation,joint,tags,dead=false,disposal=null,revision=0;
+  let topology,field,isolation,joint,tags,caps,dead=false,disposal=null,revision=0;
   const retained=new Set();
-  const destroy=()=>{retained.forEach(b=>b.destroy());retained.clear();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();};
+  const destroy=()=>{retained.forEach(b=>b.destroy());retained.clear();caps?.destroy();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();};
   const fence=()=>{
     try{return Promise.resolve(device.queue.onSubmittedWorkDone());}catch(error){return Promise.reject(error);}
   };
@@ -54,9 +64,11 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
       options.signal?.throwIfAborted();
       isolation=await createIsolatedComponentsGpu(device,sources.isolation,{...parameters,
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
-      joint=await createJointLiquidPublicationGpu(device,sources.joint,{...parameters,
+      joint=await createJointLiquidPublicationGpu(device,sources.joint,{...parameters,capParameters,
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
       if(exclude)tags=await createComponentTagsGpu(device,sources.tags,{signal:options.signal,
+        bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
+      if(analytic)caps=await createComponentCapsGpu(device,sources.caps,{...capParameters,signal:options.signal,
         bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     }
     options.signal?.throwIfAborted();
@@ -83,8 +95,13 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           }
           const publication=field.encode(encoder,{positions:renderPositions,count,vessel,plan:plan.plan,planStatus:plan.status,
             planParameters:topology.parameters});uniforms.push(...publication.uniforms);
+          let renderComponents=isolation?.publication;
+          if(analytic){
+            const cap=caps.encode(encoder,{components:isolation.publication,status:isolation.status,count});
+            uniforms.push(...cap.uniforms);renderComponents=cap.candidate;
+          }
           if(coupled){
-            const accepted=joint.encode(encoder,{field:field.field,components:isolation.publication,
+            const accepted=joint.encode(encoder,{field:field.field,components:renderComponents,
               fieldStatus:field.status,componentStatus:isolation.status,count,revision:revision+1});
             uniforms.push(...accepted.uniforms);
           }

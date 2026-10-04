@@ -30,6 +30,41 @@ const options={pitch:.008,tileCells:8,tileCapacity:128,nodeCapacity:65536,refere
   geometry:createLiquidGeometricSpec({influenceM:.016,particleVolumeM3:.008**3})};
 const sources={topology:'// topology',geometric:'// field'};
 const input=(mock,size)=>mock.device.createBuffer({size,usage:128});
+function analyticRuntimeSources(){
+  const shader=name=>readFileSync(new URL(`../shaders/compute/${name}.wgsl`,import.meta.url),'utf8');
+  const result=Object.fromEntries(['contact','motion','density','frame','root','surface'].map(k=>[k,shader(`liquid-${k==='contact'?'glass-contact':k}`)]));
+  Object.assign(result,{sparseSupport:shader('liquid-sparse-support'),sparseGeometric:shader('liquid-sparse-geometric'),
+    geometricField:shader('liquid-geometric-field'),isolation:shader('liquid-isolated-components'),
+    joint:shader('liquid-joint-publication'),tags:shader('liquid-component-tags'),
+    caps:shader('liquid-mass-cap')+'\n'+shader('liquid-component-caps')});return result;
+}
+const analyticRuntimeOptions={surfaceModel:'sparse-geometric',sparsePrototype:true,sparseSurface:options,
+  isolatedComponents:true,excludeIsolatedComponents:true,analyticCaps:true};
+
+test('analytic runtime snapshots usage across fluid initialization and rejects changed solver floors before submission',async()=>{
+  const mock=mockGpu(),scene=createGlassLiquidScene();let resume,entered;
+  const paused=new Promise(r=>{resume=r;}),started=new Promise(r=>{entered=r;});
+  const original=mock.device.createComputePipelineAsync;let first=true;
+  mock.device.createComputePipelineAsync=async d=>{if(first){first=false;entered();await paused;}return original(d);};
+  const usage={STORAGE:128,UNIFORM:64,COPY_SRC:4,COPY_DST:8};
+  const pending=createGlassLiquidRuntime(mock.device,scene,analyticRuntimeSources(),{...analyticRuntimeOptions,bufferUsage:usage});
+  await started;usage.UNIFORM=512;resume();const runtime=await pending;await runtime.initialized;
+  assert.equal(runtime.renderData.componentModel,'mass-cap');
+  const submissions=mock.submissions.length;
+  for(const change of [p=>p[11]=.1,p=>p[15]=0,p=>p[23]=0]){
+    const packet=scene.initialMotion.slice();change(packet);
+    assert.throws(()=>runtime.submitFrame([packet]),/cap floor/);
+  }
+  assert.equal(mock.submissions.length,submissions);
+  const frame=runtime.submitFrame([scene.initialMotion]);await frame.render.completion;
+  assert.ok(mock.buffers.filter(b=>b.mappedAtCreation).every(b=>b.usage===64));
+  await runtime.dispose();assert.ok(mock.buffers.every(b=>b.destroyed));
+});
+test('analytic runtime rejects mismatched initial cap floor before allocation',async()=>{
+  const mock=mockGpu(),scene=createGlassLiquidScene();scene.initialMotion[11]=.1;
+  await assert.rejects(createGlassLiquidRuntime(mock.device,scene,analyticRuntimeSources(),analyticRuntimeOptions),/cap floor/);
+  assert.equal(mock.buffers.length,0);
+});
 
 const capOptions={floorY:0,volumeM3:.008**3,freeRadiusM:Math.cbrt(3*.008**3/(4*Math.PI)),influenceM:.016};
 test('component cap uniform preserves mass identity and bounded canonical metrics',()=>{
@@ -113,10 +148,41 @@ test('render tags are explicit in packer and exclusion fails before allocation w
 
 test('joint packet bounds revision and maximum dispatch stays within portable GPU limits',()=>{
   const packet=packJointLiquidParameters({...options,nodeCapacity:1048576,tileCapacity:2048},8192,0xffffffff);
-  assert.equal(packet.byteLength,48);assert.equal(packet[8],0xffffffff);
+  assert.equal(packet.byteLength,64);assert.equal(packet[8],0xffffffff);
+  assert.deepEqual([...packet.slice(9)],[0,0,0,0,0,0,0]);
   assert.equal(packet[1],8192);
   assert.ok(Math.ceil(Math.max(packet[0]/4,8194)/64)<=65535);
   for(const revision of [0,-1,1.5,0x100000000])assert.throws(()=>packJointLiquidParameters(options,3,revision),/revision/);
+});
+
+test('joint cap parameters require mass and exact sparse geometry identity',()=>{
+  const parameters={...options,capParameters:capOptions},packet=packJointLiquidParameters(parameters,3,9);
+  assert.equal(packet[9],1);assert.deepEqual([...new Float32Array(packet.buffer).slice(12)],
+    [capOptions.floorY,capOptions.volumeM3,capOptions.freeRadiusM,capOptions.influenceM].map(Math.fround));
+  assert.throws(()=>packJointLiquidParameters({...parameters,capParameters:{...capOptions,influenceM:.02}},3,9),/mismatch/);
+});
+test('analytic publication orders cap candidate before joint gate and retains fenced uniforms',async()=>{
+  const mock=mockGpu(),owner=await createLiquidSparseSurfaceGpu(mock.device,
+    {...sources,isolation:'// isolate',joint:'// joint',tags:'// tags',caps:'// caps'},
+    {...options,isolatedComponents:true,excludeIsolatedComponents:true,analyticCaps:true,floorY:0});
+  const positions=input(mock,48),vessel=input(mock,48),result=owner.reconstruct(positions,3,vessel);await result.completion;
+  const entries=mock.passes.map(p=>p.pipeline.entryPoint),joint=mock.passes.find(p=>p.pipeline.entryPoint==='validateJointLiquidPublication'),
+    cap=mock.passes.find(p=>p.pipeline.entryPoint==='buildComponentCaps');
+  assert.ok(entries.indexOf('publishSparseGeometricField')<entries.indexOf('prepareComponentCaps'));
+  assert.ok(entries.indexOf('finalizeComponentCaps')<entries.indexOf('validateJointLiquidPublication'));
+  assert.equal(joint.group.entries[2].resource.buffer,cap.group.entries[3].resource.buffer);
+  assert.equal(joint.group.entries[4].resource.buffer,cap.group.entries[2].resource.buffer);
+  assert.equal(joint.group.entries[0].resource.size,64);
+  assert.equal(new Uint32Array(joint.group.entries[0].resource.buffer.data)[9],1);
+  assert.equal(mock.submissions.length,1);await owner.dispose();
+  assert.ok(mock.buffers.filter(b=>b!==positions&&b!==vessel).every(b=>b.destroyed));
+});
+test('analytic preflight cannot allocate or exclude water without required geometry sources',async()=>{
+  const mock=mockGpu();
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,sources,{...options,analyticCaps:true}),/exclusion/);
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,sources,{...options,isolatedComponents:true,
+    excludeIsolatedComponents:true,analyticCaps:true,floorY:0}),/caps/);
+  assert.equal(mock.buffers.length,0);
 });
 
 test('coupled sparse publication orders isolation, field and joint acceptance in one submission',async()=>{

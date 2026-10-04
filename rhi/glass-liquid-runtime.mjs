@@ -8,11 +8,12 @@ import { createLiquidSparseSurfaceGpu, createSparseSurfaceParameters } from './l
 import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
 import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
+import { packComponentCapParameters } from './liquid-component-caps-gpu.mjs';
 
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
   const copyArray = value => Array.isArray(value) || value instanceof Float32Array ? value.slice() : value;
-  options = { ...options }; sources = { ...sources };
+  options = { ...options,bufferUsage:options.bufferUsage?Object.freeze({...options.bufferUsage}):undefined }; sources = { ...sources };
   if (options.isoCertification && typeof options.isoCertification === 'object') {
     const certification = options.isoCertification;
     options.isoCertification = {sources:{...certification.sources},config:{...certification.config,
@@ -31,6 +32,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   const sparse = model==='sparse-geometric';
   if(options.isolatedComponents===true&&!sparse)throw RangeError('isolated components require sparse geometry');
   if(options.excludeIsolatedComponents===true&&(!sparse||options.isolatedComponents!==true))throw RangeError('isolated exclusion requires coupled sparse geometry');
+  if(options.analyticCaps===true&&options.excludeIsolatedComponents!==true)throw RangeError('analytic caps require isolated exclusion');
   const authoredCount = scene.count;
   if (!geometric && options.isoCertification) throw new RangeError('iso certification requires the geometric surface model');
   if (!sources?.root || ((!geometric || sparse) && !sources?.surface)) throw new TypeError('glass runtime requires root and surface WGSL');
@@ -50,7 +52,12 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       geometry:createLiquidGeometricSpec({influenceM:scene.surface.support,particleVolumeM3:scene.surface.particleVolume})});
     sparseSources={topology:assembleLiquidSparseSupport(sources.sparseSupport,sources.surface),
       geometric:assembleLiquidSparseGeometric(sources.sparseGeometric,sources.geometricField),
-      isolation:sources.isolation,joint:sources.joint,tags:sources.tags};
+      isolation:sources.isolation,joint:sources.joint,tags:sources.tags,caps:sources.caps};
+    if(options.analyticCaps===true){
+      if(typeof sources.caps!=='string'||!sources.caps.trim())throw TypeError('component caps WGSL required');
+      packComponentCapParameters({floorY:scene.floorY,volumeM3:scene.surface.particleVolume,
+        freeRadiusM:sparseParameters.geometry.radiusM,influenceM:sparseParameters.geometry.influenceM},0);
+    }
   }
   if (geometric) {
     // Growth is density-only; reject explicitly instead of packing a fixed geometric domain.
@@ -68,6 +75,9 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   const origin = Object.freeze({ ...scene.origin }), dimensions = Object.freeze(Array.from(scene.dimensions, Math.fround));
   if (dimensions.some(n => !Number.isFinite(n) || n <= 0) || dimensions[1] <= dimensions[0] || dimensions[3] >= dimensions[2]) throw new RangeError('glass runtime needs valid f32 vessel dimensions');
   if (!(scene.initialMotion instanceof Float32Array) || dimensions.some((n, k) => scene.initialMotion[k + 4] !== n)) throw new RangeError('initial collision/render vessel dimensions differ');
+  const capFloor=options.analyticCaps===true?Math.fround(scene.floorY):null;
+  const capFloorMatches=p=>p[11]===capFloor&&p[15]===1&&p[23]===1;
+  if(options.analyticCaps===true&&!capFloorMatches(scene.initialMotion))throw RangeError('initial collision/render cap floor differs');
   const density = Object.freeze({ ...scene.density });
   let isoCertification = options.isoCertification;
   if (isoCertification === true) {
@@ -86,6 +96,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       surface=await createLiquidSparseSurfaceGpu(device,sparseSources,{...sparseParameters,
         isolatedComponents:options.isolatedComponents,
         excludeIsolatedComponents:options.excludeIsolatedComponents,
+        analyticCaps:options.analyticCaps,floorY:scene.floorY,
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     } else if (geometric) {
       const indexed = await createIndexedSurfaceGpu(device,{
@@ -110,6 +121,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       // Renderer MUST take pose/clock from field header4..6, not current fluid.vessel.
       poseHeaderVec4: 4,surfaceModel:model,domainMode,
       components:sparse?surface.components:null,
+      componentModel:options.analyticCaps===true?'mass-cap':'classification',
       isoState: surface.isoState ?? null,
       feedbackOptions:sparse?sparseParameters:Object.freeze({expectedModel:geometric ? 2 : 1,
         geometricNodeCapacity:geometric ? surface.nodeCount : 4096}) });
@@ -119,6 +131,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       submitFrame(packets) {
         if (dead) throw new Error('glass runtime disposed');
         if (!Array.isArray(packets) || packets.some(p => !(p instanceof Float32Array) || p.length !== 28 || dimensions.some((n, k) => p[k + 4] !== n))) throw new RangeError('frame collision/render vessel dimensions differ');
+        if(options.analyticCaps===true&&!Array.from(packets).every(p=>p&&capFloorMatches(p)))throw RangeError('frame collision/render cap floor differs');
         const simulation = fluid.stepFrame(packets, density);
         const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
         return Object.freeze({ simulation, render: reconstructed, renderData });

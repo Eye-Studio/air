@@ -54,6 +54,58 @@ checks separate from real GPU compilation/execution above.
 
 ## Remaining delivery
 
+### Coherent analytic publication (2026-10-04)
+
+The SAME `liquid-joint-publication.wgsl` and adapter now use64B uniforms:
+control/metric as before, sequence(revision,mode,0,0), capMetric.
+Mode0 retains binary v1 classification and zero capMetric. Mode1 accepts v2
+radius records with exact(floor,volume,rFree,h) identity, positive-radius
+eligible recount and independent clipped-sphere volume check. Both modes now
+require zero inactive component tail. Binding count stays7 storage; invalid
+producer status/header/mass/floor/count leaves the entire previous accepted
+field/components/pose/certificate/revision untouched. Volume oracle is admission
+validation, not a second reconstruction/inversion or general fluid certificate.
+
+`analyticCaps:true` in sparse owner requires coupled isolated exclusion, an
+assembled cap source and explicit floor; runtime derives mass/radius/influence
+from the authored scene. One encoder: original topology/classification, render
+tags, excluded coarse field, cap candidate, joint validation/publication. Error
+from cap generation ORs the SAME classifier certificate before joint reads it.
+Runtime renderData exposes componentModel='mass-cap'; ordinary mode is unchanged.
+This is still opt-in publication, not an optical or public feature switch.
+
+Independent Codex Jason review found floor mutation could diverge solver/caps,
+and nested bufferUsage could change during fluid initialization. Runtime now
+snapshots usage before any await, validates authored floor height/enabled flags
+at initialization and each analytic frame BEFORE fluid submission. Two targeted
+regressions pass; bounded re-review no remaining issue in those fixes, closed.
+Cursor0f4094f6 completed197.364s/one allowed WGSL file/no violations; integrated.
+
+Actual existing-browser `tests/liquid-joint-publication-gpu.html?caps=1`
+passes two updates with independent f64 mass checks, below-floor reconstruction
+failure, each producer failure, bad radius/missing cap/nonzero tail/wrong floor;
+accepted full buffer pair remains byte-identical on all rejections. Errors[].
+Same page without caps passes v1 regression. Evidence
+`.air-agents/liquid-joint-cap-gpu-20261004.json` and
+`.air-agents/liquid-joint-v1-regression-20261004.json`; joint shader
+4ff55d2d1d5c9f6e0b9292e9a975b7b9f927aa222c02f334fc6d6e441e9814e3.
+`tests/glass-sparse-runtime-gpu.html?caps=1` after floor/usage fixes runs the
+authored199frame lift/90degree pour: clock4.975s/revision200/171caps,
+1018tiles/742122nodes/errors[]. Evidence
+`.air-agents/glass-joint-cap-runtime-20261004.json`. Final29.6ms is combined
+update/queue-feedback sample, NOT GPU time or gameplayFPS. Particle dynamics
+and final counts need not be bit-identical between runs; this isn't deterministic
+physics or persistent puddle/merged-volume acceptance. Full1411tests39.805s and
+local production build pass. No native cap runtime or public deployment.
+
+Next: actual dielectric cap consumer, glass/solid clipping, visible persistent
+spill and measured performance. In particular, `massCapRayInterval` rejects
+unresolved starts exactly on a sphere. `glvContinuePath` resumes at the exact
+boundary with no arbitrary origin bias: a cap-ID/normal-authenticated boundary
+continuation is needed, NOT treating valid0 as miss or using shared originWater
+to identify every cap. A bounded Cursor candidate is isolated/unaccepted until
+numerical review and actual GPU interface fixtures pass.
+
 ### Render partition and cap candidate (2026-10-04)
 
 `shaders/compute/liquid-component-tags.wgsl` and
@@ -106,7 +158,7 @@ evidence `.air-agents/component-caps-gpu-20261004.json`.
 Full1406JS tests pass39.641s; production local build passes. Neither check
 establishes native GPU execution, complete optical rendering or a public release.
 
-Open: joint v2 admission/rollback and runtime coupling; actual cap dielectric
+At that checkpoint open (joint v2 closed above): actual cap dielectric
 reader with explicit numerical uncertainty; vessel/solid clipping and no
 duplicated coarse/analytic geometry; merged films, persistent puddles, ordinary
 browser/native scene/image/performance acceptance and clean public release.
