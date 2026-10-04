@@ -5,6 +5,10 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For force-N mass kick and production root-publication evidence read
+`docs/liquid-boundary-mass-kick.md`. Mass comes from pressure authoring, never
+geometry w;18actualGPU cases do not close moving-wall/gameplay/puddle gates.
+
 For current64B static spatial execution, membership, block prefixes and timing read
 `docs/liquid-boundary-static-spatial.md`. Native builder/gameplay coupling
 remain open; cache directory only, all forces stay fresh and failures reject whole.
