@@ -27,7 +27,8 @@ jobs:
           HOP_ACTION: ${{ inputs.hop_action }}
           HOP_PUBLIC_KEY: ${{ inputs.hop_public_key }}
         run: |
-          export HOP_EXPIRY="$(date -u -d '+1 hour' +%Y%m%d%H%M%SZ)"
+          # OpenSSH8.9 expiry-time is server-local time, without a UTC Z suffix.
+          export HOP_EXPIRY="$(date -d '+1 hour' +%Y%m%d%H%M%S)"
           docker run --rm --mount type=bind,source=/root/.ssh,target=/keys \
             -e HOP_ACTION -e HOP_PUBLIC_KEY -e HOP_EXPIRY nginx:1.27-alpine sh -eu -c '
               touch /keys/authorized_keys
