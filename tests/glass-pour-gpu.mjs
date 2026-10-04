@@ -3,6 +3,7 @@ import { prepareGlassControlFrame } from '../engine/game/glass-control-frame.mjs
 import { decodeGlassGpuFeedback, GLASS_FEEDBACK_BYTES } from '../engine/game/glass-gpu-feedback.mjs';
 import { toVesselLocal } from '../engine/water/vessel.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
+import { planLiquidSupportTiles } from '../engine/water/liquid-sparse-support.mjs';
 
 export function pourIntent(time) {
   if (time < .75) return { linearVelocity: { x: 0, y: .12, z: 0 } };
@@ -63,6 +64,15 @@ async function run() {
       owned.push(buffer); return buffer;
     };
     feedbackBuffer = readback(GLASS_FEEDBACK_BYTES);
+    const sparseWitness = particles => {
+      const plan = planLiquidSupportTiles({ positions: particles, count: scene.count,
+        pitch: scene.surface.step[0], supportRadius: scene.surface.support,
+        tileCells: 8, maxTiles: 2048, maxReferences: 32768 });
+      return { tileCount: plan.tileCount, references: plan.referenceCount,
+        nodesIncludingSharedFaces: plan.tileCount * plan.nodesPerTile,
+        pitch: plan.pitch, support: plan.supportRadius,
+        scope: 'CPU diagnostic coverage of actual GPU particles, not reconstructed liquid or visible-volume proof' };
+    };
     async function readFrame(result) {
       const encoder = device.createCommandEncoder();
       encoder.copyBufferToBuffer(runtime.renderData.field, 0, feedbackBuffer, 0, 32);
@@ -106,7 +116,7 @@ async function run() {
       }
       for (let i = 0; i < feedback.nodeCount; i++) if (field[32 + i * 4] >= field[5]) occupiedNodes++;
       report.checkpoints.push({ clock: feedback.clock, nodeCount: feedback.nodeCount, onFloor, inVessel,
-        centersUnderIso, occupiedNodes, pose: scene.vessel.pose });
+        centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles) });
       show();
     }
     for (let frame = 0; frame < 240; frame++) {
@@ -144,6 +154,7 @@ async function run() {
         report.rejectedParticleDomain = { lower, upper, minimumDimensions,
           approximateMinimumNodes: minimumDimensions.reduce((a, b) => a * b, 1),
           nodeCapacity: scene.surfaceRuntime.nodeCapacity };
+        report.rejectedSparseSupport = sparseWitness(particles);
         throw error;
       }
       scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
