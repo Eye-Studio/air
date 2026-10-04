@@ -9,6 +9,9 @@ export async function createGlassOpticalTraceView(device,gpu,source){
       {binding:4,visibility:GPUShaderStage.FRAGMENT,buffer:{type:'storage',minBindingSize:8192}},
     ]});
     const module=device.createShaderModule({code:source,label:'frozen optical single-ray trace'});
+    const info=await module.getCompilationInfo();
+    const compileErrors=info.messages.filter(message=>message.type==='error');
+    if(compileErrors.length)throw Error(compileErrors.map(message=>`${message.lineNum}:${message.linePos} ${message.message}`).join('\n'));
     const pipeline=await device.createRenderPipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[layout]}),
       vertex:{module,entryPoint:'vsMain'},fragment:{module,entryPoint:'fsMain',targets:[{format:'rgba8unorm'}]},primitive:{topology:'triangle-list'}});
     const uniform=device.createBuffer({size:80,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});owned.push(uniform);

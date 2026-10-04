@@ -76,7 +76,9 @@ test('optical trace preserves invalid-hit calls and layout bounds', () => {
   assert.match(wgsl, /min\(glvTraceEventSlot, 63u\)/);
   assert.match(wgsl, /trace\[0\].*select\(0.0,1.0,glvTraceTruncated\)/);
   assert.match(wgsl, /trace\[1\] = vec4f\(f32\(site\), 1\.0, f32\(glvTraceCurrentEvent\), select/);
-  assert.match(wgsl, /if\(site!=\d+u\)\{\s*trace\[2\]=vec4f\(0.0\);trace\[3\]=vec4f\(0.0\)/);
+  assert.match(wgsl, /if\(site!=\d+u && site!=\d+u\)\{\s*trace\[2\]=vec4f\(0.0\);trace\[3\]=vec4f\(0.0\)/);
+  assert.match(wgsl, /trace\[3\]=vec4f\(span,tLo,tHi,tExit\)/);
+  assert.match(wgsl, /trace\[508\]=vec4f\(vec3f\(vec3i\(ix,iy,iz\)\),f32\(tileIndex\)\)/);
   assert.match(wgsl, /if \(root < 0\.0\) \{\s*if \(glvTraceSelected\) \{\s*trace\[2\] = poly;/);
   assert.match(wgsl, /trace\[508\] = vec4f\(lo, 0\.0\);/);
   assert.match(wgsl, /trace\[511\] = vec4f\(dens\[4\], dens\[5\], dens\[6\], dens\[7\]\);/);

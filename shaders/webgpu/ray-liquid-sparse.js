@@ -587,6 +587,32 @@ fn sparseChargeWork(work: ptr<function, u32>, maxWork: u32) -> bool {
   return (*work) <= maxWork;
 }
 
+fn sparseZeroIntervalExcludesIso(ro:vec3f, rd:vec3f, t:f32, lo:vec3f, hi:vec3f, iso:f32, dens:array<f32,8>) -> bool {
+  if(!liquidFinite3(ro)||!liquidFinite3(rd)||!liquidFinite(t)||!liquidFinite(iso)){return false;}
+  let tBits=bitcast<u32>(t)&0x7fffffffu;
+  if(tBits!=0u && tBits<0x00800000u){return false;}
+  let directionBits=bitcast<vec3u>(rd)&vec3u(0x7fffffffu);
+  if(any((directionBits!=vec3u(0u)) & (directionBits<vec3u(0x00800000u)))){return false;}
+  let width=hi-lo;
+  if(any(width<=vec3f(1.0e-20))||!liquidFinite3(width)){return false;}
+  var magnitude=0.0;
+  for(var i=0u;i<8u;i++){
+    if(!liquidFinite(dens[i])){return false;}
+    magnitude=max(magnitude,abs(dens[i]));
+  }
+  if(!(magnitude>1.0e-20)){return false;}
+  let travel=rd*t;
+  let point=ro+travel;
+  let sampled=sparseTrilinear(point,lo,hi,dens);
+  if(sampled.y!=1.0){return false;}
+  // Clamping is nonexpansive; every normalized trilinear derivative is <=2D.
+  // Include ray-point, cell-width and interpolation rounding, not just residual.
+  let eps=1.1920929e-7;
+  let qError=(8.0*eps*(abs(ro)+abs(travel)+abs(lo)+abs(hi))+vec3f(64.0*1.17549435e-38))/width;
+  let bound=64.0*eps*magnitude + 2.0*magnitude*dot(qError,vec3f(1.0)) + 8.0*eps*abs(iso);
+  return liquidFinite(bound)&&abs(sampled.x-iso)>bound;
+}
+
 fn sparseLiquidFieldIntersect(ro: vec3f, rd: vec3f, tMin: f32, tMax: f32, maxWork: u32) -> LiquidFieldHit {
   return sparseLiquidFieldIntersectAfter(ro, rd, tMin, tMax, maxWork, false);
 }
@@ -674,7 +700,6 @@ ${tileValidate}    let xyz = sparseTileXyz(tileIndex);
       let tHi = min(tCellExit, tMax);
       if (tHi >= tLo && !sparseSameSignSkip(dens, hdr.iso)) {
         let span = tHi - tLo;
-        if (!(span > 0.0)) { return liquidInvalidHit(); }
         let lo = vec3f(
           sparseLatticeCoord(hdr.pitch, xyz.x, hdr.tileCells, ix),
           sparseLatticeCoord(hdr.pitch, xyz.y, hdr.tileCells, iy),
@@ -686,21 +711,27 @@ ${tileValidate}    let xyz = sparseTileXyz(tileIndex);
           sparseLatticeCoord(hdr.pitch, xyz.z, hdr.tileCells, iz + 1)
         );
         if (any(hi <= lo) || !liquidFinite3(lo) || !liquidFinite3(hi)) { return liquidInvalidHit(); }
-        let poly = sparseCellCubic(ro + rd * tLo, rd * span, lo, hi, hdr.iso, dens);
-        var root = LIQUID_SENTINEL_T;
-        if (knownOrigin && tLo == 0.0 && span > 0.0) {
-          root = liquidSolveAfterKnownOrigin(poly);
-        } else {
-          root = liquidSolveCubicSegment(poly, 0.0, 1.0, hdr.tol);
-        }
-        if (root < 0.0) { return liquidInvalidHit(); }
-        if (root < LIQUID_SENTINEL_T * 0.5) {
-          let tHit = tLo + root * span;
-          if (liquidFinite(tHit) && tHit < bestT) {
-            let hit = sparseMakeHit(ro, rd, tHit, lo, hi, dens);
-            if (hit.valid == 0u) { return hit; }
-            bestT = tHit;
-            bestHit = hit;
+        // Only a certified nonzero value at a singleton interval may skip solving.
+        let singletonExcluded=bitcast<u32>(tHi)==bitcast<u32>(tLo)
+          && sparseZeroIntervalExcludesIso(ro,rd,tLo,lo,hi,hdr.iso,dens);
+        if(!singletonExcluded){
+          if (!(span > 0.0)) { return liquidInvalidHit(); }
+          let poly = sparseCellCubic(ro + rd * tLo, rd * span, lo, hi, hdr.iso, dens);
+          var root = LIQUID_SENTINEL_T;
+          if (knownOrigin && tLo == 0.0 && span > 0.0) {
+            root = liquidSolveAfterKnownOrigin(poly);
+          } else {
+            root = liquidSolveCubicSegment(poly, 0.0, 1.0, hdr.tol);
+          }
+          if (root < 0.0) { return liquidInvalidHit(); }
+          if (root < LIQUID_SENTINEL_T * 0.5) {
+            let tHit = tLo + root * span;
+            if (liquidFinite(tHit) && tHit < bestT) {
+              let hit = sparseMakeHit(ro, rd, tHit, lo, hi, dens);
+              if (hit.valid == 0u) { return hit; }
+              bestT = tHit;
+              bestHit = hit;
+            }
           }
         }
       }

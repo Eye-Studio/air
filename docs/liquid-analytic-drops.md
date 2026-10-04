@@ -1,5 +1,60 @@
 # Mass-preserving analytic isolated drops
 
+## Certified singleton DDA intervals and pooling diagnosis, 2026-10-04
+
+Snapshot eb56e56f... reproduces four invalid pixels twice with exact image hash
+d518bc72a9d82b195c48bb0d400bdb035ec5417b1072b1e0fbeb1e067ae33d11.
+Actual traced pixel81941 fails the zero-span guard, not the root solver.
+Extended diagnostic payload type2 captures axis-plane times, entry/exit,
+local cell/tile indices and corner values. Pixel96430 has tLo=tHi=tExit
+.13126221299171448 at the opaque glass limit. Captured-source tracing preserves
+both full-image/raw-trace identity. The first extended diagnostic failed WGSL
+integer-vector conversion; fixed and compilation messages now surface directly.
+Evidence .air-agents/glass-eb56-span96430-20261004.json.
+
+Shared ray-liquid-sparse.js now excludes a singleton only for bit-identical
+endpoints and a certified nonzero clamped trilinear value. Each normalized
+derivative is bounded by2D (maximum corner magnitude); allowance includes
+ray-point/cell-coordinate rounding, interpolation and absolute FTZ losses.
+Tiny widths/densities, subnormal endpoint/direction, nonfinite and uncertain
+residuals remain unresolved. Unequal endpoints with collapsed span remain invalid.
+The certificate falls through to original DDA advancement, never continues past
+an unadvanced cell. No ABI, simulation mass, geometry support or units changed.
+Beauvoir's independent review found coordinateFTZ, span-equality and amplified
+directionFTZ risks; all fixed, final scoped source review clear, reviewer closed.
+
+Actual15 GPU exclusion/endpoint controls pass, including observed glass point,
+exact/near interface, huge coordinates, small widths, nonfinite data and FTZ
+counterexamples. Existing sparse GPU reader plus integrated singleton fixture
+passes17 groups/30 rays (not129); original traversal/uncertainty controls retained.
+Evidence .air-agents/liquid-zero-interval-gpu-final-20261004.json and
+liquid-sparse-rays-zero-final-20261004.json. Final frozen eb56 replay passes twice
+with zero diagnostics/errors and identical image hash833d5458...; final view
+33.030144ms is NOTFPS. Screenshot inspected: still scattered fluid, not an
+accepted continuous puddle. Evidence glass-eb56-zero-final-20261004.json/png.
+
+The new199frame384pour still FAILS: at159 coarse80878/cap94893, at198 cap140633;
+errors[], final33.75104ms NOTFPS. It predates final directionFTZ guard/formatting;
+do not call it final-source full-pour acceptance. Failing states saved as
+fe5a1561dd01ff241d86305bf8ee454c4258d1e42126db37c9345d798edde629 (159) and
+05929d951fca13f9417a005b2781b5bf717346f232a4074d8475bf5034e534b7 (198).
+Evidence .air-agents/glass-zero-interval-pour-384-20261004.json.
+Next frozen replays/trace these coarse and cap intervals before ordinary use.
+Full1426JS tests pass39.410s before whitespace-only indentation; assembly/build
+pass. No native sparse execution, gameFPS or public release acceptance.
+
+Cursor read-only pooling worker dc5951f9 completed151.954s/no edits/violations.
+Coordinator checked authored spacing8mm, density support16mm, capillary support
+24mm and isolation distance32mm in source. Isolated particles outside32mm also
+receive zero pair cohesion outside24mm; analytic caps preserve drops, not a film.
+Floor contact lacks solid wetting/contact-angle energy; sparse pitch8mm is too
+coarse for guaranteed isolated mass-ball sampling. These are model gaps, not
+permission to inflate radius/support or fake a planar puddle. Implement and test
+solid-fluid wetting and mass-aware connected film reconstruction; preserve actual
+solver mass, finite-range surface energy and compute/renderer separation. Pour
+splash causation remains a hypothesis, not measured by that review. Pooling,
+volume/conservation, performance, native, ordinary activation/public delivery open.
+
 ## Frozen-ray fixes and remaining full-pour failure, 2026-10-04
 
 Cursor worker liquid-frozen-ray-trace-20261004-v1-0b88baf5 completed in

@@ -85,8 +85,22 @@ function instrumentInvalidSites(fnSource) {
           return glvTraceInvalid(${matches[0][1]}u);
         }`;
   instrumented = instrumented.replace(wrappedRoot, capture);
+  const spanMatches=[...instrumented.matchAll(/if \(!\(span > 0\.0\)\) \{ return glvTraceInvalid\((\d+)u\); \}/g)];
+  if(spanMatches.length!==1)fail('missing or duplicate span guard');
+  const spanSite=Number(spanMatches[0][1]);
+  instrumented=instrumented.replace(spanMatches[0][0],`if (!(span > 0.0)) {
+          if(glvTraceSelected){
+            trace[2]=vec4f(tMaxX,tMaxY,tMaxZ,tEnter);
+            trace[3]=vec4f(span,tLo,tHi,tExit);
+            trace[508]=vec4f(vec3f(vec3i(ix,iy,iz)),f32(tileIndex));
+            trace[509]=vec4f(vec3f(xyz),hdr.pitch);
+            trace[510]=vec4f(dens[0],dens[1],dens[2],dens[3]);
+            trace[511]=vec4f(dens[4],dens[5],dens[6],dens[7]);
+          }
+          return glvTraceInvalid(${spanSite}u);
+        }`);
   if (instrumented.includes(invalid)) fail('unwrapped liquidInvalidHit');
-  return { instrumented, sites: Object.freeze(sites), rootSite:Number(matches[0][1]) };
+  return { instrumented, sites: Object.freeze(sites), rootSite:Number(matches[0][1]),spanSite };
 }
 
 function insertAfter(source, needle, label, text) {
@@ -109,7 +123,7 @@ export function createGlassOpticalTraceSource(source, { pixelIndex, width, heigh
   uniqueIndex(source, 'let linear = glvTrace(', 'glvTrace call');
 
   const sparseSpan = functionSpan(source, 'sparseLiquidFieldIntersectAfter');
-  const { instrumented: sparseFn, sites, rootSite } = instrumentInvalidSites(source.slice(sparseSpan.start, sparseSpan.end));
+  const { instrumented: sparseFn, sites, rootSite,spanSite } = instrumentInvalidSites(source.slice(sparseSpan.start, sparseSpan.end));
   let next = replaceSpan(source, sparseSpan, sparseFn);
 
   const traceSpan = functionSpan(next, 'glvTrace');
@@ -165,8 +179,8 @@ var<private> glvTraceTruncated: bool = false;
 var<private> glvTraceCurrentEvent: u32 = 0u;
 fn glvTraceInvalid(site: u32) -> LiquidFieldHit {
   if (glvTraceSelected) {
-    trace[1] = vec4f(f32(site), 1.0, f32(glvTraceCurrentEvent), select(0.0,1.0,site==${rootSite}u));
-    if(site!=${rootSite}u){
+    trace[1] = vec4f(f32(site), 1.0, f32(glvTraceCurrentEvent), select(select(0.0,1.0,site==${rootSite}u),2.0,site==${spanSite}u));
+    if(site!=${rootSite}u && site!=${spanSite}u){
       trace[2]=vec4f(0.0);trace[3]=vec4f(0.0);
       trace[508]=vec4f(0.0);trace[509]=vec4f(0.0);
       trace[510]=vec4f(0.0);trace[511]=vec4f(0.0);

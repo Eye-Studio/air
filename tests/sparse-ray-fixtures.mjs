@@ -29,6 +29,11 @@ export function createSparseRayFixtures() {
   const ray=(origin,direction,extra={})=>({origin,direction,tMin:0,tMax:10,...extra});
   const tile=(xyz,phi)=>({xyz,phi});
   const specifications=[
+    {name:'singleton-tile-endpoint',pitch:.008,tileCells:8,
+      tiles:[tile([0,0,-1],(_x,y)=>y-.05)],rays:[
+        ray([-.09592899680137634,-.0049087852239608765,.05283999443054199],
+          [.730819582939148,.4553490877151489,-.50848788022995],{tMax:.13126221299171448}),
+      ]},
     {name:'empty',tiles:[],rays:[ray([-1,.25,.25],[1,0,0])]},
     {name:'plane-entry-exit',tiles:[tile([0,0,0],x=>x-.5)],rays:[
       ray([-1,.25,.25],[1,0,0]),ray([1.5,.25,.25],[-1,0,0]),

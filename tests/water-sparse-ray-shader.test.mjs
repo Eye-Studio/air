@@ -109,6 +109,15 @@ test('packed v3 ABI, lattice, bounded DDA and invalid/exhaustion contracts are p
   assert.doesNotMatch(sparse, /normalize\(rd/);
 });
 
+test('singleton exclusion requires identical endpoints and preserves uncertain intervals', () => {
+  const sparse=loadFactories().createRayLiquidSparseWGSL();
+  assert.match(sparse,/bitcast<u32>\(tHi\)==bitcast<u32>\(tLo\)/);
+  assert.match(sparse,/if\(!singletonExcluded\)\{\s*if \(!\(span > 0.0\)\) \{ return liquidInvalidHit\(\); \}/);
+  assert.match(sparse,/tBits!=0u && tBits<0x00800000u/);
+  assert.match(sparse,/64.0\*1.17549435e-38/);
+  assert.match(sparse,/abs\(sampled.x-iso\)>bound/);
+});
+
 test('composed WGSL has no reserved identifiers and resolves dense plus sparse references', () => {
   const ray = loadFactories();
   const sparse = ray.createRayLiquidSparseWGSL();

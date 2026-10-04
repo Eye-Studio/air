@@ -5,8 +5,9 @@ import { intersectSparseLiquidRay } from '../engine/water/sparse-liquid-ray-refe
 
 test('GPU ray fixtures use complete canonical publications and actual f32 rays',()=>{
   const fixtures=createSparseRayFixtures();
-  assert.equal(fixtures.length,12);
-  assert.equal(fixtures.reduce((n,f)=>n+f.rays.length,0),21);
+  assert.equal(fixtures.length,13);
+  assert.equal(fixtures.reduce((n,f)=>n+f.rays.length,0),22);
+  assert.equal(fixtures.find(f=>f.name==='singleton-tile-endpoint').expected[0].hit,false);
   for(const fixture of fixtures)for(const expected of fixture.expected)assert.equal(expected.valid,true,fixture.name);
   assert.equal(fixtures.find(f=>f.name==='plane-entry-exit').expected[0].t,1.5);
   const cubic=fixtures.find(f=>f.name==='cubic-three-roots');
