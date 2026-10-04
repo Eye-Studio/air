@@ -54,6 +54,50 @@ checks separate from real GPU compilation/execution above.
 
 ## Remaining delivery
 
+### Shared analytic cap ray intervals (2026-10-04)
+
+`shaders/compute/liquid-mass-cap-ray.wgsl` is a pure shared library, assembled
+after the mass-cap core. `massCapRayInterval` intersects sphere AND floor half
+space, returns entry/exit, inside-at-tMin and real sphere/floor normals. It handles
+non-unit directions and artificial clipping (zero normals at tMin/tMax), without
+marching, radius inflation or treating the cap scalar as a distance-to-step.
+It is not wired to browser/native dielectric transport yet.
+
+Coordinator reviewed Cursor0ae440e3's candidate, replaced its absolute epsilon
+that erased microdrops with cross-product product/subtraction error bounds, and
+computes normals from closest approach/chord rather than distant rounded hit
+positions. Independent Codex Planck found both false misses and false hits when
+roots collapsed against clips, unreliable startsInside agreement, root test
+tolerance masking7mm errors, and normal-input floor subtraction underflow.
+All concrete counterexamples now have explicit negative GPU controls; clipping
+uncertainty includes discriminant-to-root propagation, start membership has an
+independent local squared bound, roots are checked within4float32 ULPs (minimum
+1e-12m in ray parameter units), and unresolved/subnormal floor subtraction fails
+closed. Final bounded source re-review reports no actionable remaining issue;
+this is not a proof over all possible inputs/backends.
+
+`engine/water/mass-cap-ray-reference.mjs` uses a separate f64 geometric oracle
+on exact packed f32 inputs. `tests/water-mass-cap-rays.test.mjs` has3 tests;
+full1400 JS tests pass39.511s. `tests/liquid-mass-cap-ray-gpu.html` executes129
+real NVIDIA Ampere cases, including1micrometre..0.5m drops, non-unit directions,
+floor enter/exit, inside starts, artificial clips,4km axial/oblique rays,
+translated frames,36 floor-contact cap views and review controls. Errors[].
+Final evidence `.air-agents/mass-cap-rays-gpu-20261004.json` records the composed
+shader hash; all source edits must precede its rerun. Assembly alone is not a
+compile or ray agreement test.
+
+`valid=0` is explicit uncertainty/bad input, not a proven empty ray. A consuming
+renderer must retain an uncertainty/fallback route, not silently treat it as
+transparent space. A microdrop at4km cannot be resolved in f32 ray-parameter
+space and correctly rejects; near-coordinate microdrops remain exercised.
+No actual cap refraction/reflection, visible puddle, native or FPS gate is proven.
+
+Cursor `liquid-component-tags-20261004-v1-af558a96` completed128.22s, one allowed
+file/no violations. Render-only particle tagging candidate remains isolated
+pending adapter, field exclusion and GPU checks. Solver particles must stay
+unchanged; a missing analytic component must never justify deleting physical
+mass. Main/public deployment remains unchanged.
+
 ### Coherent field/component publication (2026-10-04)
 
 `shaders/compute/liquid-joint-publication.wgsl` and
