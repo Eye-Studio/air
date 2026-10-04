@@ -36,6 +36,32 @@ function mock(failure) {
 const inputs = () => ({ parameters: words.slice(), positions: external(64), published: external(64),
   frozen: external(64), offsets: external(12), neighbors: external(16) });
 
+test('weighted entry layouts stay below eight storage buffers and bind separate volumes', async () => {
+  const m = mock(), gpu = await createLiquidBoundaryEnergyGpu(m.device, source, { capacity: 4, weightedVolumes: true });
+  assert.equal(m.layouts.length, 4);
+  for (const layout of m.layouts) assert.ok(layout.entries.filter(e => e.buffer.type !== 'uniform').length <= 8);
+  const a = { ...inputs(), volumes: external(16) };
+  gpu.encode(m.encoder, a);
+  assert.equal(m.groups.length, 4);
+  assert.ok(!m.groups[0].entries.some(e => e.binding === 2 || e.binding === 3));
+  assert.ok(m.groups.slice(0, 3).every(g => g.entries.find(e => e.binding === 9).resource.buffer === a.volumes));
+  assert.ok(!m.groups[3].entries.some(e => e.binding === 9));
+  for (const p of m.passes) assert.equal(p.group, m.groups[m.passes.indexOf(p)]);
+  gpu.destroy();
+});
+
+test('weighted volume admission rejects invalid resources and aliases before commands', async () => {
+  const m = mock(), gpu = await createLiquidBoundaryEnergyGpu(m.device, source, { capacity: 4, weightedVolumes: true });
+  for (const volume of [undefined, external(4), external(20), { size: 16, usage: 0 }]) {
+    const before = [m.buffers.length, m.groups.length, m.passes.length];
+    assert.throws(() => gpu.encode(m.encoder, { ...inputs(), volumes: volume }), /volumes/);
+    assert.deepEqual([m.buffers.length, m.groups.length, m.passes.length], before);
+  }
+  const a = inputs(); a.volumes = a.offsets;
+  assert.throws(() => gpu.encode(m.encoder, a), /aliased/);
+  gpu.destroy();
+});
+
 test('boundary RHI retains shared N force ABI and immutable per-encode parameters, without submitting', async () => {
   const m = mock(), gpu = await createLiquidBoundaryEnergyGpu(m.device, source, { capacity: 4 });
   assert.equal(m.layouts[0].entries.length, 9);

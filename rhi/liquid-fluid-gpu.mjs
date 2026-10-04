@@ -509,6 +509,18 @@ class LiquidFluidGpu {
         throw new RangeError('boundary solid sample aliases solver resources');
       }
       if (Math.fround(mass) < 2 ** -126) throw new RangeError('boundary normal pressure mass');
+      let volumes;
+      if (this._boundaryEnergy.weightedVolumes === true) {
+        volumes = input.volumes;
+        if (!volumes || !Number.isInteger(volumes.size) || volumes.size % 4
+          || volumes.size < Math.max(4, input.count * 4)
+          || volumes.size > Math.max(4, this._boundaryEnergy.boundaryCapacity * 4)
+          || !(volumes.usage & this._usage.STORAGE) || !(volumes.usage & this._usage.COPY_SRC))
+          throw new RangeError('boundary solid volume buffer');
+        if (volumes === positions || this._persistent.includes(volumes)
+          || volumes === this._boundaryCapillary.velocities || volumes === this._boundaryCapillary.forces
+          || volumes === this._boundaryCapillary.status) throw new RangeError('boundary solid volume aliases');
+      } else if (input.volumes != null) throw new RangeError('solid volumes require weightedVolumes');
       if (this._boundaryEnergy.poseFromVessel === true) {
         if (!Number.isInteger(input.bodyCount) || input.bodyCount < 0 || input.bodyCount > input.count) {
           throw new RangeError('boundary body sample count');
@@ -518,7 +530,7 @@ class LiquidFluidGpu {
       }
       // The producer owns this frozen local-frame geometry through submission.
       boundary = Object.freeze({ positions, count: input.count, ...(this._boundaryEnergy.poseFromVessel === true
-        ? { bodyCount: input.bodyCount } : {}) });
+        ? { bodyCount: input.bodyCount } : {}), ...(volumes ? { volumes } : {}) });
     } else if (density.boundary != null) {
       throw new RangeError('boundary energy must be configured for solid samples');
     }

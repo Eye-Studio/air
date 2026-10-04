@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For opt-in volume-weighted shared GPU energy inside fluid root read
+`docs/liquid-weighted-gpu-contract.md`: per-entry layouts, fresh separate weights,
+scaled arithmetic and whole-root rollback;34actualWebGPU cases. Ordinary scene
+authoring, pressure/Jolt/pour/native/cost remain open.
+
 For disjoint thin-glass volume authoring and split-invariant weighted CPU
 energy read `docs/glass-boundary-quadrature.md` and
 `docs/liquid-weighted-boundary-energy.md`. Separate volume weights, not geometry.w;

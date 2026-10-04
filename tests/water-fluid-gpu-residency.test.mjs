@@ -21,6 +21,31 @@ const USAGE = {
   STORAGE: 128,
 };
 
+test('weighted volumes enter the production root and reject aliases or missing authoring before commands', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root',
+    boundaryNeighbors: '// neighbors', boundaryKick: '// kick',
+    boundaryEnergy: readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl', import.meta.url), 'utf8') },
+  { capacity: 4, bucketCount: 8, bufferUsage: USAGE,
+    boundaryEnergy: { boundaryCapacity: 2, spacing: .008, epsilon: .05, weightedVolumes: true,
+      gammaFV: .072, gammaFB: .031, gammaBV: .092, gammaBF: .047, maxEdges: 64 } });
+  const solid = mock.device.createBuffer({ label: 'authored solid', size: 16, usage: USAGE.STORAGE | USAGE.COPY_SRC });
+  const volumes = mock.device.createBuffer({ label: 'authored solid volume', size: 4, usage: USAGE.STORAGE | USAGE.COPY_SRC });
+  gpu.upload(new Float32Array([0, .3, 0, 7]), new Float32Array(4), makeVesselState(), 1);
+  const density = { ...densityParams(), boundary: { positions: solid, count: 1, volumes } };
+  for (const v of [undefined, solid, { size: 4, usage: USAGE.STORAGE }, { size: 12, usage: USAGE.STORAGE | USAGE.COPY_SRC }]) {
+    const before = [mock.buffers.length, mock.copies.length, mock.submits.length];
+    assert.throws(() => gpu.stepFrame([makeValidParameters()], { ...density, boundary: { ...density.boundary, volumes: v } }), /volume/);
+    assert.deepEqual([mock.buffers.length, mock.copies.length, mock.submits.length], before);
+  }
+  gpu.stepFrame([makeValidParameters(), makeValidParameters()], density);
+  assert.equal(mock.copies.filter(c => c.src === volumes).length, 2);
+  assert.equal(mock.submits.length, 1);
+  assert.equal(entryNames(mock).filter(n => n === 'clearFrame').length, 1);
+  await gpu.dispose();
+  assert.equal(solid.destroyed, false); assert.equal(volumes.destroyed, false);
+});
+
 test('fluid admits STORAGE-only authored body samples and uses the frozen vessel for every pose', async () => {
   const mock = makeMockDevice();
   const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root',

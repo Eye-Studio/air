@@ -76,6 +76,26 @@ const settings = (extra = {}) => ({
   fluidCapacity: 4, boundaryCapacity: 2, maxEdges: 100, maxVisits: 64, ...physical, ...extra,
 });
 
+test('weighted composer snapshots F rest volumes then B weights every encode including changed prefixes', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings({ weightedVolumes: true }));
+  const rest = m.buffers.find(b => b.label === 'boundary rest fluid volumes');
+  const combined = m.buffers.find(b => b.label === 'boundary combined volumes');
+  const s = Math.fround(physical.spacing), expected = Math.fround(Math.fround(s * s) * s);
+  assert.deepEqual([...new Float32Array(rest.memory)], [expected, expected, expected, expected]);
+  const a = inputs(1, 2); a.boundary.volumes = external(8);
+  gpu.encode(m.encoder, a);
+  assert.ok(m.copies.some(c => c[0] === rest && c[2] === combined && c[3] === 0 && c[4] === 4));
+  assert.ok(m.copies.some(c => c[0] === a.boundary.volumes && c[2] === combined && c[3] === 4 && c[4] === 8));
+  const before = m.copies.length;
+  a.count = 3; a.boundary.count = 1;
+  gpu.encode(m.encoder, a);
+  assert.ok(m.copies.slice(before).some(c => c[0] === rest && c[2] === combined && c[4] === 12));
+  assert.ok(m.groups.filter(g => g.entries.some(e => e.binding === 9)).every(g => g.entries.find(e => e.binding === 9).resource.buffer === combined));
+  gpu.destroy();
+  assert.equal(rest.destroyed, true); assert.equal(combined.destroyed, true);
+});
+
 test('rigid pose schedules before neighbors and uses private posed B, never authored input copies', async () => {
   const m = mock();
   const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings({ poseFromVessel: true }));
