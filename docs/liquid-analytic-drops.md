@@ -54,6 +54,61 @@ checks separate from real GPU compilation/execution above.
 
 ## Remaining delivery
 
+### Coherent field/component publication (2026-10-04)
+
+`shaders/compute/liquid-joint-publication.wgsl` and
+`rhi/liquid-joint-publication-gpu.mjs` implement an opt-in joint acceptance
+gate. Sparse support, isolation, field reconstruction and joint commit run in
+one encoder in `rhi/liquid-sparse-surface-gpu.mjs`. The runtime enables it only
+with `isolatedComponents:true` plus explicit `isolation`/`joint` shader sources.
+Renderer outputs change only when both trusted same-encoder producers pass,
+with matching count, metrics and complete field certificate. An error leaves
+accepted field (including vessel pose/time), components and certificate intact.
+There is no rendering-particle readback; harness-only diagnostics read metadata.
+
+Status is32bytes: accepted field certificate0..3 (existing sparse view ABI),
+last request error4, accepted revision5, accepted isolated count6, request
+admission7. The submission's CPU revision does not prove GPU acceptance; inspect
+these words and headers. Empty initialization can reject with zero outputs;
+completion promises fence/validation only, not semantic admission. Accepted
+buffers are shared live allocations, requiring queue-ordered consumers.
+Seven storage bindings fit the portable8 limit. Field copy uses four words per
+invocation so maximum authored capacity never exceeds65535 workgroups.
+
+Independent Codex Hubble bounded source review found no actionable issues under
+this trusted-producer/same-encoder contract; no runtime evidence came from that
+review. `tests/liquid-joint-publication-gpu.html` actually executes the real
+support/classification/field/publisher on NVIDIA Ampere: two accepted times1/2,
+invalid particle/time3 rollback, and separate field-only/component-only producer
+errors preserve the whole accepted pair byte-for-byte. No GPU/console errors.
+Joint shader hash b543e10db83e277b43881acc9e9f8b30d0cd14428184e0a4d8d460a76aec6640.
+Evidence `.air-agents/liquid-joint-publication-gpu-20261004.json`.
+
+`tests/glass-sparse-runtime-gpu.html?joint=1` executes the authored lift/90-degree
+turn/full pour:199frames, accepted revision200, committed time4.975000259s,
+1021tiles/744309nodes/183isolated components, errors[]. Final update/queue/feedback
+23.4ms is a single sample, not GPU-only timing, measured speedup or gameplay FPS.
+Evidence `.air-agents/glass-joint-runtime-20261004.json`. Full1397 JS tests and
+web build pass; local bundles app.f6f35b8877.js / character.fe0730d783.js.
+These are unpublished dirty LAN sources, not a main/public release.
+
+The separate `?joint=1&optics=1` run also completes199frames/errors[] through
+the production optical body and accepted32byte certificate. Final961tiles,
+700569nodes,164isolated components, revision200, time4.975000259s;
+GPUview7.798784ms at96x96, update/queue/feedback24ms (single checkpoint, not
+matched performance acceptance). The screenshot was inspected: a convincing
+puddle is still absent. Evidence `.air-agents/glass-joint-optics-20261004.{json,png}`.
+Do not report that run's execution label as visual water acceptance.
+
+The coarse field STILL includes isolated particles and no analytic component
+is shaded. Before wiring cap rays, exclude their coarse contribution without
+removing solver mass; handle below-floor/solid conflicts and immutable volume
+parameters. Otherwise union/summing old coarse support with caps duplicates
+geometry/mass. This gate alone is NOT a visible puddle fix or mass certificate.
+Cursor mass-cap ray candidate0ae440e3 completed334.512s/one allowed file/no scope
+violations, in its isolated checkout only. Actual shader compilation, independent
+intersection fixtures and dielectric integration remain required before use.
+
 ### GPU isolation adapter candidate (2026-10-04)
 
 `rhi/liquid-isolated-components-gpu.mjs` now packs the 48-byte classification

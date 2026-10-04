@@ -8,7 +8,7 @@ import { SPARSE_GLASS_FEEDBACK_BYTES,SPARSE_GLASS_FEEDBACK_OFFSETS as offsets,de
 const output=document.getElementById('results'),canvas=document.getElementById('image');
 const report={phase:'initializing',checkpoints:[],errors:[]};
 const show=()=>{output.textContent=JSON.stringify(report,null,2);};
-let device,runtime,renderer,baselineRenderer,readback,target,pixels;
+let device,runtime,renderer,baselineRenderer,readback,jointReadback,target,pixels;
 try {
   const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
   const profile=adapter.features.has('timestamp-query');
@@ -18,22 +18,42 @@ try {
   const names={contact:'liquid-glass-contact',motion:'liquid-motion',density:'liquid-density',frame:'liquid-frame',root:'liquid-root',
     surface:'liquid-surface',energy:'liquid-surface-energy',kick:'liquid-capillary-kick',
     sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'};
+  const coupled=new URLSearchParams(location.search).get('joint')==='1';
+  if(coupled){names.isolation='liquid-isolated-components';names.joint='liquid-joint-publication';}
   const sources={};for(const [name,file] of Object.entries(names)){
     const r=await fetch(`../shaders/compute/${file}.wgsl`,{cache:'no-store'});if(!r.ok)throw Error(`${file}: HTTP ${r.status}`);
     sources[name]=await r.text();
   }
   const scene=createGlassLiquidScene({surfaceTension:true});
-  runtime=await createGlassLiquidRuntime(device,scene,sources,{surfaceModel:'sparse-geometric',sparsePrototype:true});
+  runtime=await createGlassLiquidRuntime(device,scene,sources,{surfaceModel:'sparse-geometric',sparsePrototype:true,
+    isolatedComponents:coupled});
   await runtime.initialized;
   readback=device.createBuffer({size:SPARSE_GLASS_FEEDBACK_BYTES,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  if(coupled)jointReadback=device.createBuffer({size:80,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
   const feedback=async simulation=>{
     const encoder=device.createCommandEncoder();
     encoder.copyBufferToBuffer(runtime.renderData.field,0,readback,offsets.header,64);
     encoder.copyBufferToBuffer(runtime.renderData.field,64,readback,offsets.pose,48);
     if(simulation)encoder.copyBufferToBuffer(simulation.status,0,readback,offsets.root,4);
     encoder.copyBufferToBuffer(runtime.renderData.status,0,readback,offsets.surface,16);
+    if(coupled){
+      encoder.copyBufferToBuffer(runtime.renderData.status,0,jointReadback,0,32);
+      encoder.copyBufferToBuffer(runtime.renderData.components,0,jointReadback,32,32);
+      encoder.copyBufferToBuffer(runtime.renderData.field,0,jointReadback,64,16);
+    }
     device.queue.submit([encoder.finish()]);await readback.mapAsync(GPUMapMode.READ);
-    try{return decodeSparseGlassGpuFeedback(readback.getMappedRange(),runtime.renderData.feedbackOptions);}finally{readback.unmap();}
+    let decoded;
+    try{decoded=decodeSparseGlassGpuFeedback(readback.getMappedRange(),runtime.renderData.feedbackOptions);}finally{readback.unmap();}
+    if(coupled){
+      await jointReadback.mapAsync(GPUMapMode.READ);
+      try{
+        const words=new Uint32Array(jointReadback.getMappedRange());
+        if(words[4]!==0||words[7]!==1||words[8]!==1||words[9]!==words[19]
+          ||words[10]!==words[6])throw Error('joint runtime rejected or mixed publication');
+        decoded={...decoded,jointRevision:words[5],isolatedCount:words[6]};
+      }finally{jointReadback.unmap();}
+    }
+    return decoded;
   };
   report.checkpoints.push({stage:'initial',...await feedback()});show();
   const optics=new URLSearchParams(location.search).get('optics')==='1';
@@ -106,5 +126,5 @@ finally{
   await renderer?.dispose().catch(e=>{report.errors.push(e.message);});
   await baselineRenderer?.dispose().catch(e=>{report.errors.push(e.message);});
   await runtime?.dispose().catch(e=>{report.errors.push(e.message);});
-  readback?.destroy();target?.destroy();pixels?.destroy();device?.destroy();show();
+  readback?.destroy();jointReadback?.destroy();target?.destroy();pixels?.destroy();device?.destroy();show();
 }

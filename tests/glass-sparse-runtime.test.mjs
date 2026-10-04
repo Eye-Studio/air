@@ -5,6 +5,7 @@ import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createLiquidSparseSurfaceGpu } from '../rhi/liquid-sparse-surface-gpu.mjs';
+import { packJointLiquidParameters } from '../rhi/liquid-joint-publication-gpu.mjs';
 
 function mockGpu() {
   const buffers=[],submissions=[],passes=[];
@@ -26,6 +27,41 @@ const options={pitch:.008,tileCells:8,tileCapacity:128,nodeCapacity:65536,refere
   geometry:createLiquidGeometricSpec({influenceM:.016,particleVolumeM3:.008**3})};
 const sources={topology:'// topology',geometric:'// field'};
 const input=(mock,size)=>mock.device.createBuffer({size,usage:128});
+
+test('joint packet bounds revision and maximum dispatch stays within portable GPU limits',()=>{
+  const packet=packJointLiquidParameters({...options,nodeCapacity:1048576,tileCapacity:2048},8192,0xffffffff);
+  assert.equal(packet.byteLength,48);assert.equal(packet[8],0xffffffff);
+  assert.equal(packet[1],8192);
+  assert.ok(Math.ceil(Math.max(packet[0]/4,8194)/64)<=65535);
+  for(const revision of [0,-1,1.5,0x100000000])assert.throws(()=>packJointLiquidParameters(options,3,revision),/revision/);
+});
+
+test('coupled sparse publication orders isolation, field and joint acceptance in one submission',async()=>{
+  const mock=mockGpu();
+  const owner=await createLiquidSparseSurfaceGpu(mock.device,{...sources,isolation:'// classify',joint:'// accept'},
+    {...options,isolatedComponents:true});
+  const positions=input(mock,48),vessel=input(mock,48);
+  const result=owner.reconstruct(positions,3,vessel);await result.completion;
+  const entries=mock.passes.map(pass=>pass.pipeline.entryPoint);
+  assert.ok(entries.indexOf('publishSparseSupport')<entries.indexOf('clearIsolatedComponents'));
+  assert.ok(entries.indexOf('publishIsolatedComponents')<entries.indexOf('clearSparseGeometricField'));
+  assert.ok(entries.indexOf('publishSparseGeometricField')<entries.indexOf('validateJointLiquidPublication'));
+  assert.equal(entries.at(-1),'publishJointLiquidPublication');
+  assert.equal(mock.submissions.length,1);
+  assert.equal(result.field,owner.field);assert.equal(result.components,owner.components);
+  assert.equal(result.status,owner.status);assert.equal(owner.status.size,32);
+  const groups=mock.passes.at(-1).groups;
+  assert.equal(groups,Math.ceil(Math.max((32+options.tileCapacity*4+options.nodeCapacity*4)/4,8194)/64));
+  assert.ok(groups<=65535);
+  await owner.dispose();
+  assert.ok(mock.buffers.filter(b=>b!==positions&&b!==vessel).every(b=>b.destroyed));
+});
+
+test('coupled source preflight rejects before GPU allocation',async()=>{
+  const mock=mockGpu();
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,sources,{...options,isolatedComponents:true}),/coupled/);
+  assert.equal(mock.buffers.length,0);
+});
 
 test('sparse surface snapshots nested usage and shader sources before pipeline awaits',async()=>{
   const mock=mockGpu();let resume,started;
