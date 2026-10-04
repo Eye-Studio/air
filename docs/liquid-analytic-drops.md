@@ -1,5 +1,60 @@
 # Mass-preserving analytic isolated drops
 
+## Frozen-ray fixes and remaining full-pour failure, 2026-10-04
+
+Cursor worker liquid-frozen-ray-trace-20261004-v1-0b88baf5 completed in
+284.259s, two allowed files, no violations. Integrated diagnostic source
+transformer engine/water/optical-trace-source.mjs and tests. The diagnostic
+adapter binds 8192B trace storage at binding4, records at most63 path events,
+invalid-site provenance, root polynomial and eight cell densities. It does not
+change returned intersection policy. Captured-source replay must match the
+original whole-image hash on both draws and both raw trace hashes. Root payload
+validity, non-root payload clearing and truncation are explicit. Meitner's
+independent review found stale payload/trace-identity issues; both were fixed.
+
+Captured frame79 pixel46369 enters glass while its tracked path is in water;
+rounded boundary classification incorrectly says air. Opt-in glass entry now
+uses authoritative path.medium; glass exit retains outside classification.
+Independent water continuity checks remain. This is not a no-missed-interface
+proof, and default nonanalytic transport is unchanged.
+
+Two actual coarse failures were known-origin deflated quadratics: frame159
+pixel84403 has coefficients [.0009376184898428619,.000036419172829482704,
+3.5364973882678896e-7], all positive, so no positive root. Frame79 pixel64758
+has [-.001498568570241332,.000059930040151812136,-5.991769285174087e-7];
+its near-double roots lie beyond the cell. Shared liquidSolveAfterKnownOrigin
+certifies a miss by common coefficient sign or strict Bernstein range exclusion
+on [0,1], not by widening a tolerance. Mixed-sign coefficients are normalized
+before discriminant arithmetic; lost degree/subnormal products reject explicitly.
+Rounded-zero discriminants also reject: they do not certify double contact.
+Meitner's overflow/FTZ/NaN/rounded-zero findings were fixed; final source review
+has no remaining finding within this scope, reviewer closed.
+
+Actual tests/liquid-known-origin-gpu.html passes23 cases on NVIDIA Ampere,
+including large/small coefficients, real failing witnesses, future crossings,
+rounded-zero rejection and nonfinite input. Evidence
+.air-agents/liquid-known-origin-gpu-final-20261004.json. Original frame79
+trace at64758 reproduces exact whole-image/raw trace twice; evidence
+.air-agents/glass-ray79-coarse-trace-20261004.json. Current-shader frozen
+replays previously pass both79/159 twice with zero diagnostics, but the recorded
+candidate hashes predate final rounded-zero hardening; do not call those final
+source acceptance. The current=1 replay mode rebuilds shared opt-in WGSL from
+captured floor metadata without modifying captured buffers.
+
+FINAL shared source full384x384199frame pour still FAILS: frame159 has four
+coarseInterval pixels; other sampled stages and final198 have zero diagnostics.
+No console/GPU errors, accepted revision200/154caps/974tiles/710046nodes;
+final GPU view31.588352ms and update/queue/feedback29.9ms are NOTgameplayFPS.
+Inspected final image still lacks a convincing persistent pooled film.
+Evidence .air-agents/glass-known-origin-pour-384-20261004.json/png.
+New failing snapshot eb56e56f3edd47d26f8c98e320fd7df98331668cdde4d05366b4be5296b34fbe
+is stored/decoded by the loopback receiver under .air-agents/optical-snapshots.
+Next reproduce that exact state and trace its four rays, not nondeterministic
+pour retries. Volume/conservation, pooling, performance, ordinary game activation,
+native optics and public delivery remain open. Full1425JS tests pass41.528s;
+shader assembly passes; native check --no-default-features passes, while ordinary
+native check fails because CMake is absent from process PATH (not Jolt acceptance).
+
 ## Tracked incident medium and frozen failing frames, 2026-10-04
 
 Hit-kind diagnostics proved the persistent medium pixel belongs to the opaque

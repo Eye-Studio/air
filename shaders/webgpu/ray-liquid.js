@@ -508,17 +508,33 @@ fn liquidAdvanceAxisT(ro: f32, rd: f32, plane: f32) -> f32 {
 fn liquidSolveAfterKnownOrigin(c: vec4f) -> f32 {
   // Known boundary provenance supplies the zero constant. Deflate that root,
   // not a distance interval: another positive root in this cell stays eligible.
+  if(any(c!=c)||any(abs(c)>=vec4f(1.0e30))){return -LIQUID_SENTINEL_T;}
   if (all(abs(c.yzw) <= vec3f(LIQUID_POLY_EPS))) { return -LIQUID_SENTINEL_T; }
-  if (abs(c.w) > LIQUID_POLY_EPS) {
-    let product = 4.0 * c.w * c.y;
-    let disc = c.z * c.z - product;
-    // A double root is a contact, not a change of optical medium. Nearby
-    // rounded discriminants are ambiguous, never manufactured crossings.
-    if (disc == 0.0) { return LIQUID_SENTINEL_T; }
-    let bound = 32.0 * 1.1920929e-7 * (c.z * c.z + abs(product));
+  // For t>0, a nonzero polynomial with coefficients of one sign cannot vanish.
+  // A near-double negative root must not invalidate this forward interval.
+  if(all(c.yzw>=vec3f(0.0))||all(c.yzw<=vec3f(0.0))){return LIQUID_SENTINEL_T;}
+  let scale = max(abs(c.y), max(abs(c.z), abs(c.w)));
+  let q = c.yzw / scale;
+  // Do not silently reduce degree after normalization or flush product terms.
+  if(any((q!=vec3f(0.0)) & (abs(q)<=vec3f(LIQUID_POLY_EPS)))
+    || any((c.yzw!=vec3f(0.0)) & (q==vec3f(0.0)))){return -LIQUID_SENTINEL_T;}
+  // The quadratic's Bernstein coefficients bound its values on [0,1].
+  // Certify only a strict common sign outside normalization/addition error.
+  let bernstein = vec3f(q.x, q.x + 0.5*q.y, q.x + q.y + q.z);
+  let rangeError = 8.0 * 1.1920929e-7 * dot(abs(q),vec3f(1.0));
+  if(all(bernstein>vec3f(rangeError))||all(bernstein<vec3f(-rangeError))){return LIQUID_SENTINEL_T;}
+  if (q.z != 0.0) {
+    let product = 4.0 * q.z * q.x;
+    let square = q.y * q.y;
+    if((q.y!=0.0 && abs(square)<1.17549435e-38)
+      || (q.x!=0.0 && abs(product)<1.17549435e-38)){return -LIQUID_SENTINEL_T;}
+    let disc = square - product;
+    // Even a rounded zero is not an independently certified double contact.
+    // Ambiguous discriminants must not silently hide two close crossings.
+    let bound = 32.0 * 1.1920929e-7 * (square + abs(product));
     if (abs(disc) <= bound) { return -LIQUID_SENTINEL_T; }
   }
-  let roots = liquidQuadraticRoots(c.w, c.z, c.y);
+  let roots = liquidQuadraticRoots(q.z, q.y, q.x);
   var best = LIQUID_SENTINEL_T;
   if (roots.x > 0.0 && roots.x <= 1.0) { best = roots.x; }
   if (roots.y > 0.0 && roots.y <= 1.0) { best = min(best, roots.y); }

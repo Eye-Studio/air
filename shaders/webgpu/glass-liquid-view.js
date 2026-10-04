@@ -806,6 +806,9 @@ ${analyticCaps?`  // Opaque terminals do not have a transmitted medium. The acce
   }
   if (hit.kind == GLV_SURF_GLASS) {
     let entering = dot(path.rd, hit.normal) < 0.0;
+${analyticCaps?`    // The incoming segment already owns its medium. A rounded point on the
+    // shared glass/water boundary is not an independent incident-side oracle.
+    if(entering){return GlvMedia(path.medium,GLV_MED_GLASS,glvBeer(path.medium,hit.t));}`:''}
     let outside = glvOutsideDensityMedium(p, select(path.rd, -path.rd, entering));
     let before = select(GLV_MED_GLASS, outside, entering);
     let after = select(outside, GLV_MED_GLASS, entering);

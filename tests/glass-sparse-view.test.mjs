@@ -19,6 +19,7 @@ test('analytic optical reader carries authenticated origin normals through every
   assert.match(source,/return glvCapBoundaryPoint\(p,hit.feature,hit.normal\)/);
   assert.match(source,/let capSide=massCapPointSide\(c.xyz,floor,c.w,p,rd\)/);
   assert.match(source,/return GlvMedia\(path.medium,path.medium,glvBeer\(path.medium,hit.t\)\)/);
+  assert.match(source,/if\(entering\)\{return GlvMedia\(path.medium,GLV_MED_GLASS,glvBeer\(path.medium,hit.t\)\);\}/);
   assert.match(source,/reflDir, w \* wr, pose, dims,path.medium/);
   assert.match(source,/tranDir, w \* wt, pose, dims,media.after/);
   assert.match(source,/if\(media.before!=path.medium\)\{\s*\*diag=14u/);
