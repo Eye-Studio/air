@@ -45,6 +45,17 @@ jobs:
                 echo "Restricted hop key installed; only NL SSH forwarding; expires in one hour"
               fi
             '
+      - name: Check restricted hop authentication policy
+        if: ${{ inputs.hop_action == 'prepare' }}
+        run: |
+          docker run --rm --mount type=bind,source=/,target=/host,readonly \
+            nginx:1.27-alpine chroot /host /bin/bash -c '
+              /usr/sbin/sshd -T | grep -E "^(permitrootlogin|pubkeyauthentication|authorizedkeysfile|allowusers|denyusers|authenticationmethods|strictmodes) "
+              ls -ld /root /root/.ssh /root/.ssh/authorized_keys
+              grep " air-nl-hop-20261004$" /root/.ssh/authorized_keys
+              grep -E "sshd.*(Authentication refused|bad ownership|Failed publickey|not allowed|bad key options)" /var/log/auth.log | tail -n 4 | sed -E "s/([0-9]{1,3}\.){3}[0-9]{1,3}/REDACTED-IP/g"
+              exit 0
+            '
   diagnose:
     if: ${{ inputs.hop_action == 'none' }}
     runs-on: self-hosted
