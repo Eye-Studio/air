@@ -18,15 +18,18 @@ try {
   const names={contact:'liquid-glass-contact',motion:'liquid-motion',density:'liquid-density',frame:'liquid-frame',root:'liquid-root',
     surface:'liquid-surface',energy:'liquid-surface-energy',kick:'liquid-capillary-kick',
     sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'};
-  const coupled=new URLSearchParams(location.search).get('joint')==='1';
+  const exclude=new URLSearchParams(location.search).get('exclude')==='1';
+  const coupled=new URLSearchParams(location.search).get('joint')==='1'||exclude;
+  if(exclude&&new URLSearchParams(location.search).get('optics')==='1')throw Error('excluded components require an analytic optical consumer; do not render holes');
   if(coupled){names.isolation='liquid-isolated-components';names.joint='liquid-joint-publication';}
+  if(exclude)names.tags='liquid-component-tags';
   const sources={};for(const [name,file] of Object.entries(names)){
     const r=await fetch(`../shaders/compute/${file}.wgsl`,{cache:'no-store'});if(!r.ok)throw Error(`${file}: HTTP ${r.status}`);
     sources[name]=await r.text();
   }
   const scene=createGlassLiquidScene({surfaceTension:true});
   runtime=await createGlassLiquidRuntime(device,scene,sources,{surfaceModel:'sparse-geometric',sparsePrototype:true,
-    isolatedComponents:coupled});
+    isolatedComponents:coupled,excludeIsolatedComponents:exclude});
   await runtime.initialized;
   readback=device.createBuffer({size:SPARSE_GLASS_FEEDBACK_BYTES,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
   if(coupled)jointReadback=device.createBuffer({size:80,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});

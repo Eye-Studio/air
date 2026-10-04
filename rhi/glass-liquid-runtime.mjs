@@ -30,6 +30,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   const geometric = model==='geometric';
   const sparse = model==='sparse-geometric';
   if(options.isolatedComponents===true&&!sparse)throw RangeError('isolated components require sparse geometry');
+  if(options.excludeIsolatedComponents===true&&(!sparse||options.isolatedComponents!==true))throw RangeError('isolated exclusion requires coupled sparse geometry');
   const authoredCount = scene.count;
   if (!geometric && options.isoCertification) throw new RangeError('iso certification requires the geometric surface model');
   if (!sources?.root || ((!geometric || sparse) && !sources?.surface)) throw new TypeError('glass runtime requires root and surface WGSL');
@@ -39,6 +40,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   let indexedSource;
   let sparseSources,sparseParameters;
   if(sparse) {
+    if(options.excludeIsolatedComponents===true&&(typeof sources.tags!=='string'||!sources.tags.trim()))throw TypeError('component tags WGSL required');
     if(options.isolatedComponents===true&&(typeof sources.isolation!=='string'||!sources.isolation.trim()
       ||typeof sources.joint!=='string'||!sources.joint.trim()))throw TypeError('coupled sparse surface sources required');
     if(options.sparsePrototype!==true||growDomain!==false||fitDomain!==false||options.isoCertification) {
@@ -48,7 +50,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       geometry:createLiquidGeometricSpec({influenceM:scene.surface.support,particleVolumeM3:scene.surface.particleVolume})});
     sparseSources={topology:assembleLiquidSparseSupport(sources.sparseSupport,sources.surface),
       geometric:assembleLiquidSparseGeometric(sources.sparseGeometric,sources.geometricField),
-      isolation:sources.isolation,joint:sources.joint};
+      isolation:sources.isolation,joint:sources.joint,tags:sources.tags};
   }
   if (geometric) {
     // Growth is density-only; reject explicitly instead of packing a fixed geometric domain.
@@ -83,6 +85,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     if (sparse) {
       surface=await createLiquidSparseSurfaceGpu(device,sparseSources,{...sparseParameters,
         isolatedComponents:options.isolatedComponents,
+        excludeIsolatedComponents:options.excludeIsolatedComponents,
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     } else if (geometric) {
       const indexed = await createIndexedSurfaceGpu(device,{

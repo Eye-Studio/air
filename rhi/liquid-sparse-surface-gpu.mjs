@@ -2,6 +2,7 @@ import { createLiquidSparseSupportGpu, packLiquidSparseParameters } from './liqu
 import { createSparseGeometricGpu, packSparseGeometricParameters } from './liquid-sparse-geometric-gpu.mjs';
 import { createIsolatedComponentsGpu } from './liquid-isolated-components-gpu.mjs';
 import { createJointLiquidPublicationGpu } from './liquid-joint-publication-gpu.mjs';
+import { createComponentTagsGpu } from './liquid-component-tags-gpu.mjs';
 
 export function createSparseSurfaceParameters(options={}) {
   const parameters=Object.freeze({referenceCapacity:options.referenceCapacity??32768,
@@ -19,14 +20,17 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   sources={...sources};
   const parameters=createSparseSurfaceParameters(options);
   const coupled=options.isolatedComponents===true;
+  const exclude=options.excludeIsolatedComponents===true;
+  if(exclude&&!coupled)throw RangeError('isolated exclusion requires coupled publication');
+  if(exclude&&(typeof sources.tags!=='string'||!sources.tags.trim()))throw TypeError('component tags WGSL required');
   if(coupled&&(typeof sources.isolation!=='string'||!sources.isolation.trim()
     ||typeof sources.joint!=='string'||!sources.joint.trim()))throw TypeError('coupled sparse surface sources required');
   if(!device?.queue?.submit||!device.queue.onSubmittedWorkDone)throw new TypeError('sparse surface requires a fenced GPU queue');
   if(typeof sources?.topology!=='string'||!sources.topology.trim()
     ||typeof sources?.geometric!=='string'||!sources.geometric.trim())throw new TypeError('assembled sparse surface sources required');
-  let topology,field,isolation,joint,dead=false,disposal=null,revision=0;
+  let topology,field,isolation,joint,tags,dead=false,disposal=null,revision=0;
   const retained=new Set();
-  const destroy=()=>{retained.forEach(b=>b.destroy());retained.clear();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();};
+  const destroy=()=>{retained.forEach(b=>b.destroy());retained.clear();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();};
   const fence=()=>{
     try{return Promise.resolve(device.queue.onSubmittedWorkDone());}catch(error){return Promise.reject(error);}
   };
@@ -44,6 +48,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
       supportRadius:parameters.geometry.influenceM,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     options.signal?.throwIfAborted();
     field=await createSparseGeometricGpu(device,sources.geometric,{...parameters,
+      renderTags:exclude,
       bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     if(coupled){
       options.signal?.throwIfAborted();
@@ -51,6 +56,8 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
       joint=await createJointLiquidPublicationGpu(device,sources.joint,{...parameters,
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
+      if(exclude)tags=await createComponentTagsGpu(device,sources.tags,{signal:options.signal,
+        bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     }
     options.signal?.throwIfAborted();
     if(device.lost)void device.lost.then(()=>{dead=true;destroy();});
@@ -69,7 +76,12 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             const classified=isolation.encode(encoder,{positions,count,plan:plan.plan,planStatus:plan.status,
               planParameters:topology.parameters});uniforms.push(...classified.uniforms);
           }
-          const publication=field.encode(encoder,{positions,count,vessel,plan:plan.plan,planStatus:plan.status,
+          let renderPositions=positions;
+          if(exclude){
+            const tagged=tags.encode(encoder,{positions,components:isolation.publication,status:isolation.status,count});
+            uniforms.push(...tagged.uniforms);renderPositions=tagged.positions;
+          }
+          const publication=field.encode(encoder,{positions:renderPositions,count,vessel,plan:plan.plan,planStatus:plan.status,
             planParameters:topology.parameters});uniforms.push(...publication.uniforms);
           if(coupled){
             const accepted=joint.encode(encoder,{field:field.field,components:isolation.publication,

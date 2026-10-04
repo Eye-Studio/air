@@ -18,7 +18,8 @@ export function packSparseGeometricParameters(options, count) {
   const words=new Uint32Array(12),floats=new Float32Array(words.buffer);
   words.set([count,referenceCapacity,tileCapacity,nodeCapacity]);
   floats.set([pitch,geometry.influenceM,geometry.radiusM,tileCells],4);
-  words.set([geometry.maxVisits,maxTotalVisits,32+tileCapacity*4+nodeCapacity*4,0],8);
+  if(options.renderTags!==undefined&&typeof options.renderTags!=='boolean')throw TypeError('renderTags must be boolean');
+  words.set([geometry.maxVisits,maxTotalVisits,32+tileCapacity*4+nodeCapacity*4,Number(options.renderTags===true)],8);
   return words;
 }
 function destroy(buffer){try{buffer?.destroy();}catch{/* partial cleanup */}}
@@ -30,10 +31,11 @@ export async function createSparseGeometricGpu(device,source,options={}) {
   const parameters=Object.freeze({referenceCapacity:options.referenceCapacity??8192,
     tileCapacity:options.tileCapacity??2048,nodeCapacity:options.nodeCapacity??1048576,
     pitch:options.pitch,tileCells:options.tileCells??8,
-    geometry:Object.freeze({...options.geometry}),maxTotalVisits:options.maxTotalVisits??100000000});
+    geometry:Object.freeze({...options.geometry}),maxTotalVisits:options.maxTotalVisits??100000000,
+    renderTags:options.renderTags??false});
   const packet=packSparseGeometricParameters(parameters,0),byteLength=packet[10]*4;
   if(typeof source!=='string'||!source.trim())throw new TypeError('assembled sparse geometric WGSL required');
-  const usage=options.bufferUsage??globalThis.GPUBufferUsage??USAGE;
+  const usage=Object.freeze({...options.bufferUsage??globalThis.GPUBufferUsage??USAGE});
   const compute=options.shaderStageCompute??globalThis.GPUShaderStage?.COMPUTE??4;
   const owned=[];
   const alloc=(label,size)=>{

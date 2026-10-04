@@ -6,6 +6,9 @@ import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createLiquidSparseSurfaceGpu } from '../rhi/liquid-sparse-surface-gpu.mjs';
 import { packJointLiquidParameters } from '../rhi/liquid-joint-publication-gpu.mjs';
+import { createComponentTagsGpu } from '../rhi/liquid-component-tags-gpu.mjs';
+import { createComponentCapsGpu,packComponentCapParameters } from '../rhi/liquid-component-caps-gpu.mjs';
+import { packSparseGeometricParameters,createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs';
 
 function mockGpu() {
   const buffers=[],submissions=[],passes=[];
@@ -27,6 +30,86 @@ const options={pitch:.008,tileCells:8,tileCapacity:128,nodeCapacity:65536,refere
   geometry:createLiquidGeometricSpec({influenceM:.016,particleVolumeM3:.008**3})};
 const sources={topology:'// topology',geometric:'// field'};
 const input=(mock,size)=>mock.device.createBuffer({size,usage:128});
+
+const capOptions={floorY:0,volumeM3:.008**3,freeRadiusM:Math.cbrt(3*.008**3/(4*Math.PI)),influenceM:.016};
+test('component cap uniform preserves mass identity and bounded canonical metrics',()=>{
+  const words=packComponentCapParameters(capOptions,3);
+  assert.equal(words.byteLength,32);assert.deepEqual([...words.slice(0,4)],[3,0,0,0]);
+  assert.equal(new Float32Array(words.buffer)[5],Math.fround(capOptions.volumeM3));
+  for(const value of [0,-1,NaN,Infinity,.6])assert.throws(()=>packComponentCapParameters({...capOptions,volumeM3:value},3),/metrics/);
+  assert.throws(()=>packComponentCapParameters({...capOptions,freeRadiusM:.01},3),/metrics/);
+  assert.throws(()=>packComponentCapParameters(capOptions,8193),/count/);
+});
+test('component cap owner snapshots options and uses separate prepare/build/finalize passes',async()=>{
+  const mock=mockGpu(),usage={STORAGE:128,UNIFORM:64,COPY_SRC:4,COPY_DST:8},mutable={...capOptions,bufferUsage:usage};
+  const pending=createComponentCapsGpu(mock.device,'// caps',mutable);mutable.floorY=100;usage.UNIFORM=512;
+  const owner=await pending,components=input(mock,8194*16),status=input(mock,16);
+  assert.throws(()=>owner.encode(mock.device.createCommandEncoder(),{components,status:components,count:3}),/storage/);
+  assert.throws(()=>owner.encode(mock.device.createCommandEncoder(),{components:owner.candidate,status,count:3}),/storage/);
+  const encoded=owner.encode(mock.device.createCommandEncoder(),{components,status,count:3});
+  assert.deepEqual(mock.passes.map(p=>p.pipeline.entryPoint),['prepareComponentCaps','buildComponentCaps','finalizeComponentCaps']);
+  assert.deepEqual(mock.passes.map(p=>p.groups),[1,129,1]);assert.equal(encoded.uniforms[0].usage,64);
+  assert.equal(new Float32Array(encoded.uniforms[0].data)[4],0);
+  owner.destroy();owner.destroy();assert.equal(encoded.uniforms[0].destroyed,false);
+  assert.equal(components.destroyed,false);assert.equal(status.destroyed,false);
+  encoded.uniforms[0].destroy();assert.throws(()=>owner.candidate,/destroyed/);
+});
+
+test('direct sparse field snapshots mutable buffer usage before pipeline awaits',async()=>{
+  const mock=mockGpu(),usage={STORAGE:128,UNIFORM:64,COPY_SRC:4,COPY_DST:8};
+  const pending=createSparseGeometricGpu(mock.device,'// field',{...options,bufferUsage:usage});
+  usage.STORAGE=256;usage.UNIFORM=512;
+  const owner=await pending;
+  const positions=input(mock,48),vessel=input(mock,48),plan=input(mock,(8+options.tileCapacity*4+options.referenceCapacity)*4),planStatus=input(mock,16);
+  const result=owner.encode(mock.device.createCommandEncoder(),{positions,vessel,plan,planStatus,count:3,
+    planParameters:{...options,supportRadius:options.geometry.influenceM}});
+  assert.equal(result.uniforms[0].usage,64);
+  result.uniforms[0].destroy();owner.destroy();
+});
+
+test('render-only tag owner checks external storage and leaves uniform retirement to caller',async()=>{
+  const mock=mockGpu(),owner=await createComponentTagsGpu(mock.device,'// tags');
+  const positions=input(mock,48),components=input(mock,8194*16),status=input(mock,16);
+  assert.throws(()=>owner.encode(mock.device.createCommandEncoder(),{positions,components,status:components,count:3}),/storage/);
+  assert.throws(()=>owner.encode(mock.device.createCommandEncoder(),{positions,components,status,count:8193}),/count/);
+  const result=owner.encode(mock.device.createCommandEncoder(),{positions,components,status,count:3});
+  assert.notEqual(result.positions,positions);
+  assert.equal(result.positions.size,8192*16);
+  assert.deepEqual(mock.passes.map(p=>p.pipeline.entryPoint),['validateComponentTags','copyComponentTags']);
+  assert.equal(mock.passes.at(-1).groups,128);
+  owner.destroy();owner.destroy();assert.ok(result.positions.destroyed);
+  assert.ok(!result.uniforms[0].destroyed);result.uniforms[0].destroy();
+  assert.ok(!positions.destroyed&&!components.destroyed&&!status.destroyed);
+});
+
+test('exclusion keeps planner and classifier on solver positions, field reads tagged copy',async()=>{
+  const mock=mockGpu();
+  const owner=await createLiquidSparseSurfaceGpu(mock.device,{...sources,isolation:'// classify',joint:'// accept',tags:'// tags'},
+    {...options,isolatedComponents:true,excludeIsolatedComponents:true});
+  const positions=input(mock,48),vessel=input(mock,48);
+  await owner.reconstruct(positions,3,vessel).completion;
+  const pass=name=>mock.passes.find(p=>p.pipeline.entryPoint===name);
+  assert.equal(pass('enumerateSparseSupport').group.entries[1].resource.buffer,positions);
+  assert.equal(pass('classifyIsolatedComponents').group.entries[1].resource.buffer,positions);
+  const field=pass('reconstructSparseGeometricField');
+  assert.notEqual(field.group.entries[1].resource.buffer,positions);
+  assert.equal(field.group.entries[1].resource.buffer.size,8192*16);
+  assert.equal(new Uint32Array(field.group.entries[0].resource.buffer.data)[11],1);
+  const names=mock.passes.map(p=>p.pipeline.entryPoint);
+  assert.ok(names.indexOf('publishIsolatedComponents')<names.indexOf('validateComponentTags'));
+  assert.ok(names.indexOf('copyComponentTags')<names.indexOf('prepareSparseGeometricField'));
+  await owner.dispose();assert.ok(!positions.destroyed);
+});
+
+test('render tags are explicit in packer and exclusion fails before allocation without coupling/source',async()=>{
+  assert.equal(packSparseGeometricParameters(options,3)[11],0);
+  assert.equal(packSparseGeometricParameters({...options,renderTags:true},3)[11],1);
+  assert.throws(()=>packSparseGeometricParameters({...options,renderTags:1},3),/boolean/);
+  const mock=mockGpu();
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,sources,{...options,excludeIsolatedComponents:true}),/coupled/);
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,sources,{...options,isolatedComponents:true,excludeIsolatedComponents:true}),/tags/);
+  assert.equal(mock.buffers.length,0);
+});
 
 test('joint packet bounds revision and maximum dispatch stays within portable GPU limits',()=>{
   const packet=packJointLiquidParameters({...options,nodeCapacity:1048576,tileCapacity:2048},8192,0xffffffff);

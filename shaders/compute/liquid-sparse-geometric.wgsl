@@ -3,7 +3,7 @@
 struct SparseGeoParams {
   control: vec4u, // particle count, reference capacity, tile capacity, node capacity
   metric: vec4f, // pitch, influence, radius, tileCells
-  budget: vec4u, // per-node visits, total visits, output words, reserved
+  budget: vec4u, // per-node visits, total visits, output words, render-tags mode(0/1)
 }
 @group(0) @binding(0) var<uniform> sg: SparseGeoParams;
 @group(0) @binding(1) var<storage, read> sgParticles: array<vec4f>;
@@ -30,7 +30,7 @@ fn sg_params_ok() -> bool {
   if (sg.metric.w < 2.0 || sg.metric.w > 16.0 || floor(sg.metric.w) != sg.metric.w) { return false; }
   if (sg.budget.x < 1u || sg.budget.x > 8192u) { return false; }
   if (sg.budget.y < 1u || sg.budget.y > 1000000000u) { return false; }
-  if (sg.budget.z != 32u + sg.control.z * 4u + sg.control.w * 4u || sg.budget.w != 0u) { return false; }
+  if (sg.budget.z != 32u + sg.control.z * 4u + sg.control.w * 4u || sg.budget.w > 1u) { return false; }
   if (arrayLength(&sgParticles) < sg.control.x) { return false; }
   if (arrayLength(&sgPlan) < 8u + sg.control.z * 4u + sg.control.y) { return false; }
   if (arrayLength(&sgPlanStatus) < 4u || arrayLength(&sgStatus) < 4u) { return false; }
@@ -93,6 +93,7 @@ fn prepareSparseGeometricField(@builtin(global_invocation_id) gid: vec3u) {
   if (refs > 0u && tiles == 0u) { sg_fail(1u); return; }
   for (var p = 0u; p < sg.control.x; p++) {
     if (!geoValidRecord(sgParticles[p])) { sg_fail(2u); return; }
+    if (sg.budget.w == 1u && sgParticles[p].w != 0.0 && sgParticles[p].w != 1.0) { sg_fail(2u); return; }
   }
   var previousTile = vec3i(0);
   let refBase = 8u + sg.control.z * 4u;
@@ -166,6 +167,7 @@ fn reconstructSparseGeometricField(@builtin(global_invocation_id) gid: vec3u) {
   var a = GeoAccumulator(vec2f(0.0), vec3f(0.0), vec3f(0.0), true);
   for (var r = start; r < end; r++) {
     let p = sgPlan[8u + sg.control.z * 4u + r];
+    if (sg.budget.w == 1u && sgParticles[p].w == 0.0) { continue; }
     a = geoAccumulate(query, sgParticles[p], sg.metric.y, a);
     if (!a.valid) { sg_fail(2u); return; }
   }

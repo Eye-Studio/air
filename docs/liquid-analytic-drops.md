@@ -26,7 +26,7 @@ margin. This excludes both foreign kernel contributions in the mass ball and
 phantom weighted-center bridges outside that ball. Validate mass/radius identity
 and preflight all n*(n-1)/2 pairwork before returning any immutable index list.
 No partial classifications on budget exhaustion. GPU spatial classification
-and coherent publication remain to be implemented.
+and coherent publication are implemented below; optical activation is still open.
 
 ## Evidence, 2026-10-04
 
@@ -53,6 +53,64 @@ fixes have explicit regressions and independent re-review. Keep source/CPU/mock
 checks separate from real GPU compilation/execution above.
 
 ## Remaining delivery
+
+### Render partition and cap candidate (2026-10-04)
+
+`shaders/compute/liquid-component-tags.wgsl` and
+`rhi/liquid-component-tags-gpu.mjs` validate the raw v1 classification against
+original solver particles, then copy xyz into a separate render-only buffer.
+Its w is0 for isolated particles and1 for the coarse component. No solver writes.
+`excludeIsolatedComponents:true` in the sparse owner/runtime requires coupled
+publication and a tags source; the field's budget.w=1 skips isolated records
+while retaining the original topology and full reference-count accounting.
+Default rendering is unchanged. Failed tagging ORs only producer status[0];
+joint publication rejects both new field and components, retaining the prior pair.
+Tags are not a publicly renderable complete liquid surface without cap optics.
+
+Actual `tests/liquid-component-partition-gpu.html` passes empty/singleton/mixed/
+connected fixtures: original particles and coarse nodes outside isolated supports
+are bit-identical; isolated positive nodes disappear without deleting mass from
+the solver. A malformed center preserves previous tags and producer counters.
+Evidence `.air-agents/component-partition-gpu-20261004.json`, composed shader
+b60996691e82f308e07528ee899b50ce8e28ed8378a1c9490904266ed6e7bdd2.
+The authored199frame runtime with `?exclude=1` passes/errors[], clock4.975s,
+revision200,154isolated particles,924tiles/673596nodes. Evidence
+`.air-agents/glass-partition-runtime-20261004.json`. Final update+queue-feedback
+sample25.1ms is not GPU time or gameplay FPS. `exclude+optics` deliberately
+rejects until the analytic cap consumer exists; do not show missing water.
+Newton source review found mutable direct-field usage options; snapshot fix
+and explicit regression pass. Reviewer closed.
+
+`shaders/compute/liquid-component-caps.wgsl`, assembled after the SAME mass-cap
+core, and `rhi/liquid-component-caps-gpu.mjs` generate an unaccepted v2 candidate:
+8194vec4 records, header(2,count,eligible,0), metric(floor,volume,rFree,h), body
+xyz unchanged/w reconstructed radius for isolated records or0 for connected.
+Uniform32B,3storage bindings, separate prepare/build/finalize passes1/129/1.
+Caller fences uniform/output resources; this low-level owner does not publish
+a renderer-visible snapshot. Failure ORs isolation status[0], never rewrites
+processed/reference/eligible counters. Partial candidate writes require the
+downstream joint gate; NEVER read a failed candidate as valid geometry.
+Coordinator fixed worker's silent zero-radius fallback: eligible below-floor
+or invalid reconstruction now rejects the whole candidate, not lost eligibility.
+
+Cursor d73c679f completed150.123s/one allowed file/no violations. First attempt
+e4bf35b9 failed during source snapshot before executor launch, not a paid retry.
+Codex Maxwell independent source review found no actionable remaining defect
+under distinct-buffer stable-input three-pass contract; closed, source-only.
+Actual `tests/liquid-component-caps-gpu.html` passes22 fixtures/errors[]:
+four masses at three floors, empty/full8192count and eight negative packets,
+including below-floor and upstream failure. Independent f64 cap volume error
+max3.713744219924209e-7. Raw component buffer and producer counters unchanged.
+Shaderc91b342eee70acad7289b418a496fe8f919da3edf74cfd5008f39a017655f8c6;
+evidence `.air-agents/component-caps-gpu-20261004.json`.
+Full1406JS tests pass39.641s; production local build passes. Neither check
+establishes native GPU execution, complete optical rendering or a public release.
+
+Open: joint v2 admission/rollback and runtime coupling; actual cap dielectric
+reader with explicit numerical uncertainty; vessel/solid clipping and no
+duplicated coarse/analytic geometry; merged films, persistent puddles, ordinary
+browser/native scene/image/performance acceptance and clean public release.
+These candidates are not delivered puddles or a general volume certificate.
 
 ### Shared analytic cap ray intervals (2026-10-04)
 
