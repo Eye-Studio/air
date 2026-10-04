@@ -5,6 +5,10 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For GPU-only spatial CSR, full rollback and measured force-chain cost read
+`docs/liquid-boundary-neighbors-gpu.md`. Native builder/gameplay coupling
+and real-time performance remain open; do not rebuild static floors per step.
+
 For force-N RHI ownership, indexed Vulkan readback and matched GPU timing
 read `docs/liquid-boundary-force-rhi.md`. Native gameplay, GPU-resident
 neighborhoods, mass-aware coupling and wetting remain open.

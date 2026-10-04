@@ -72,7 +72,8 @@ export async function createLiquidBoundaryEnergyGpu(device, source, options = {}
           new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
           const buffers = [uniform, positions, densities, candidate, status, published, frozen, offsets, neighbors];
           const group = device.createBindGroup({ layout,
-            entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })) });
+            entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer,
+              ...(binding === 7 ? { size: Math.min(buffer.size, (count + 1) * 4) } : {}) } })) });
           const lanes = [1, Math.max(1, count), Math.max(1, count), published.size / 16];
           for (let i = 0; i < pipelines.length; i++) {
             const pass = encoder.beginComputePass({ label: ENTRIES[i],

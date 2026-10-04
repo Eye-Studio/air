@@ -1,0 +1,103 @@
+import { BOUNDARY_NEIGHBOR_ENTRIES as ENTRIES, packBoundaryNeighborParameters } from '../engine/water/boundary-neighbor-parameters.mjs';
+
+const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
+const destroy = b => { try { b?.destroy(); } catch { /* partial cleanup */ } };
+
+/** GPU topology only: caller owns submission, frozen positions and retirement fences. */
+export async function createLiquidBoundaryNeighborsGpu(device, source, options = {}) {
+  const { sortCapacity, maxEdges, kernelSupport } = options;
+  const maxVisits = options.maxVisits ?? 2_000_000;
+  const pack = extra => packBoundaryNeighborParameters({ sortCapacity, maxEdges, kernelSupport, maxVisits, ...extra });
+  pack({ count: 0 });
+  if (typeof source !== 'string' || !source.trim()) throw new TypeError('boundary neighbor WGSL required');
+  const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
+  const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
+  const owned = [];
+  let scopeOpen = false;
+  try {
+    device.pushErrorScope('validation'); scopeOpen = true;
+    const layout = device.createBindGroupLayout({ entries: Array.from({ length: 7 }, (_, binding) => ({
+      binding, visibility: compute, buffer: { type: binding === 0 ? 'uniform' : binding === 1 ? 'read-only-storage' : 'storage',
+        minBindingSize: binding === 0 ? 48 : binding <= 2 || binding === 6 ? 16 : 4 },
+    })) });
+    const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
+    const module = device.createShaderModule({ code: source, label: 'shared boundary GPU spatial CSR' });
+    const jobs = ENTRIES.map(entryPoint => {
+      const job = device.createComputePipelineAsync({ layout: pipelineLayout, compute: { module, entryPoint } });
+      job.catch(() => {}); return job;
+    });
+    const allocate = (label, size) => {
+      const b = device.createBuffer({ label, size, usage: usage.STORAGE | usage.COPY_SRC });
+      owned.push(b); return b;
+    };
+    const raw = allocate('boundary sorted cells', sortCapacity * 16);
+    const counts = allocate('boundary neighbor row counts', sortCapacity * 4);
+    const offsets = allocate('boundary private offsets', (sortCapacity + 1) * 4);
+    const neighbors = allocate('boundary private neighbors', maxEdges * 4);
+    const status = allocate('boundary neighbor status', 16);
+    const scope = device.popErrorScope(); scopeOpen = false;
+    const results = await Promise.allSettled([...jobs, scope]);
+    const failed = results.find(r => r.status === 'rejected');
+    if (failed) throw failed.reason;
+    if (results.at(-1).value) throw Error(results.at(-1).value.message);
+    const pipelines = results.slice(0, ENTRIES.length).map(r => r.value);
+    let dead = false;
+    return Object.freeze({
+      sortCapacity, maxEdges,
+      get status() { if (dead) throw Error('boundary neighbors destroyed'); return status; },
+      encode(encoder, { positions, count, timestampWrites, phaseTimestampWrites } = {}) {
+        if (dead) throw Error('boundary neighbors destroyed');
+        const base = pack({ count });
+        if (timestampWrites && phaseTimestampWrites)
+          throw new TypeError('choose enclosing or phase timestamps, not both');
+        if (sortCapacity === 1 && phaseTimestampWrites?.[2])
+          throw new RangeError('sort timestamps require a sort dispatch');
+        if (!positions || !Number.isInteger(positions.size) || positions.size < Math.max(16, count * 16)
+          || positions.size % 16 || !(positions.usage & usage.STORAGE) || owned.includes(positions))
+          throw new RangeError('boundary neighbor external positions');
+        if (!encoder || typeof encoder.beginComputePass !== 'function') throw new TypeError('boundary neighbor encoder');
+        const stages = [[0, base, sortCapacity], [1, base, Math.max(1, count)]];
+        for (let k = 2; k <= sortCapacity; k *= 2) for (let j = k / 2; j >= 1; j /= 2)
+          stages.push([2, pack({ count, sortK: k, sortJ: j }), sortCapacity]);
+        stages.push([3, base, Math.max(1, count)], [4, base, 1], [5, base, Math.max(1, count)], [6, base, 1]);
+        const uniforms = [];
+        try {
+          // Allocation/binding errors occur before changing the caller's command stream.
+          const commands = stages.map(([entry, words, lanes]) => {
+            const uniform = device.createBuffer({ size: 48, usage: usage.UNIFORM, mappedAtCreation: true });
+            uniforms.push(uniform);
+            new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
+            const buffers = [uniform, positions, raw, counts, offsets, neighbors, status];
+            const group = device.createBindGroup({ layout,
+              entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer,
+                size: binding === 1 ? Math.max(16, count * 16) : binding === 4 ? (count + 1) * 4 : buffer.size } })) });
+            return { entry, lanes, group, words };
+          });
+          for (const { entry, lanes, group, words } of commands) {
+            const phaseTiming = phaseTimestampWrites?.[entry];
+            const first = entry !== 2 || (words[8] === 2 && words[9] === 1);
+            const last = entry !== 2 || (words[8] === sortCapacity && words[9] === 1);
+            const timing = phaseTiming && (first || last)
+              ? { querySet: phaseTiming.querySet,
+                ...(first ? { beginningOfPassWriteIndex: phaseTiming.beginningOfPassWriteIndex } : {}),
+                ...(last ? { endOfPassWriteIndex: phaseTiming.endOfPassWriteIndex } : {}) }
+              : timestampWrites && (entry === 0 || entry === 6)
+              ? { querySet: timestampWrites.querySet,
+                ...(entry === 0 ? { beginningOfPassWriteIndex: timestampWrites.beginningOfPassWriteIndex }
+                  : { endOfPassWriteIndex: timestampWrites.endOfPassWriteIndex }) } : undefined;
+            const pass = encoder.beginComputePass({ label: ENTRIES[entry], ...(timing ? { timestampWrites: timing } : {}) });
+            pass.setPipeline(pipelines[entry]); pass.setBindGroup(0, group);
+            pass.dispatchWorkgroups(Math.ceil(lanes / 64)); pass.end();
+          }
+          return Object.freeze({ offsets, neighbors, status, count, offsetBytes: (count + 1) * 4,
+            uniforms: Object.freeze(uniforms), dispatches: commands.length });
+        } catch (error) { uniforms.forEach(destroy); throw error; }
+      },
+      destroy() { if (dead) return; dead = true; owned.forEach(destroy); },
+    });
+  } catch (error) {
+    owned.forEach(destroy);
+    if (scopeOpen) await device.popErrorScope().catch(() => {});
+    throw error;
+  }
+}
