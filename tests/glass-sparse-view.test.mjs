@@ -18,6 +18,10 @@ test('analytic optical reader carries authenticated origin normals through every
   assert.match(source,/massCapRayIntervalFromBoundary\(vec3f\(0.0\),floor-c.y,c.w,local,rd,originNormal\)/);
   assert.match(source,/return glvCapBoundaryPoint\(p,hit.feature,hit.normal\)/);
   assert.match(source,/let capSide=massCapPointSide\(c.xyz,floor,c.w,p,rd\)/);
+  assert.match(source,/return GlvMedia\(path.medium,path.medium,glvBeer\(path.medium,hit.t\)\)/);
+  assert.match(source,/reflDir, w \* wr, pose, dims,path.medium/);
+  assert.match(source,/tranDir, w \* wt, pose, dims,media.after/);
+  assert.match(source,/if\(media.before!=path.medium\)\{\s*\*diag=14u/);
   assert.match(source,/all\(normal==vec3f\(0.0,-1.0,0.0\)\)&&floor>c.y-c.w\)\{continue;\}/);
   assert.throws(()=>ray.createGlassLiquidViewWGSL({analyticCaps:true,capReaderSource}),/require sparse/);
 });

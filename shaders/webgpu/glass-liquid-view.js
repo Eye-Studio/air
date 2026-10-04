@@ -288,7 +288,7 @@ struct GlvPath {
   originFeature: u32,
   rayMin: f32,
   originWater: bool,
-${analyticCaps?'  originNormal: vec3f,':''}
+${analyticCaps?'  originNormal: vec3f,\n  medium: u32,':''}
 }
 
 struct GlvMedia {
@@ -359,7 +359,13 @@ fn glvDiagColor(code: u32) -> vec3f {
 ${analyticCaps?`  if(code==7u){return vec3f(0.1,1.0,0.1);}
   if(code==8u){return vec3f(0.1,0.1,1.0);}
   if(code==9u){return vec3f(1.0,1.0,0.1);}
-  if(code==10u){return vec3f(0.8,0.1,1.0);}`:''}
+  if(code==10u){return vec3f(0.8,0.1,1.0);}
+  if(code==11u){return vec3f(0.35,1.0,0.75);}
+  if(code==12u){return vec3f(0.4,0.3,1.0);}
+  if(code==13u){return vec3f(1.0,0.4,0.7);}
+  if(code==14u){return vec3f(0.7,0.8,0.15);}
+  if(code==15u){return vec3f(0.2,0.55,0.25);}
+  if(code==16u){return vec3f(0.55,0.2,0.25);}`:''}
   if (code == GLV_DIAG_CAM) { return vec3f(1.0, 0.15, 0.55); }
   if (code == GLV_DIAG_FIELD) { return vec3f(1.0, 0.45, 0.05); }
   if (code == GLV_DIAG_POSE) { return vec3f(1.0, 0.85, 0.1); }
@@ -787,6 +793,11 @@ ${analyticCaps?`  if(hit.kind==GLV_SURF_WATER&&hit.feature>=GLV_CAP_FEATURE_BASE
 ${glvOutsideWgsl}
 
 fn glvMediaForHit(path: GlvPath, hit: GlvHit, pose: GlvPose, dims: vec4f) -> GlvMedia {
+${analyticCaps?`  // Opaque terminals do not have a transmitted medium. The accepted path
+  // already owns the incident medium; sampling beyond the floor is meaningless.
+  if(hit.kind==GLV_SURF_FLOOR||hit.kind==GLV_SURF_WALL){
+    return GlvMedia(path.medium,path.medium,glvBeer(path.medium,hit.t));
+  }`:''}
   let p = glvBoundaryPoint(path, hit, pose, dims);
   if (hit.kind == GLV_SURF_WATER) {
     let before = hit.waterBefore;
@@ -815,15 +826,19 @@ fn glvDielectricForHit(rd: vec3f, geometricNormal: vec3f, media: GlvMedia) -> Gl
   return GlvDielectric(fresnel, glvNormalizeSafe(reflect(rd, n)), glvRefract(rd, n, n1, n2));
 }
 
-fn glvContinuePath(path: GlvPath, hit: GlvHit, direction: vec3f, weight: vec3f, pose: GlvPose, dims: vec4f) -> GlvPath {
+fn glvContinuePath(path: GlvPath, hit: GlvHit, direction: vec3f, weight: vec3f, pose: GlvPose, dims: vec4f${analyticCaps?',medium:u32':''}) -> GlvPath {
   let p = glvBoundaryPoint(path, hit, pose, dims);
-  return GlvPath(p, direction, weight, path.depth + 1u, hit.feature, 0.0, hit.kind == GLV_SURF_WATER${analyticCaps?',hit.normal':''});
+  return GlvPath(p, direction, weight, path.depth + 1u, hit.feature, 0.0, hit.kind == GLV_SURF_WATER${analyticCaps?',hit.normal,medium':''});
 }
 
 fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<function, u32>) -> vec3f {
   var stack: array<GlvPath, 32>;
   var sp = 1u;
-  stack[0] = GlvPath(ro0, glvNormalizeSafe(rd0), vec3f(1.0), 0u, 0u, 0.0, false${analyticCaps?',vec3f(0.0)':''});
+${analyticCaps?`  let initialLocal=glvRotateInv(pose.quat,ro0-pose.pos);
+  var initialMedium=GLV_MED_GLASS;
+  if(!glvGlassContainsLocal(initialLocal,dims)){initialMedium=glvOutsideDensityMedium(ro0,rd0);}
+  if(initialMedium>GLV_MED_GLASS){*diag=10u;return vec3f(0.0);}`:''}
+  stack[0] = GlvPath(ro0, glvNormalizeSafe(rd0), vec3f(1.0), 0u, 0u, 0.0, false${analyticCaps?',vec3f(0.0),initialMedium':''});
   var radiance = vec3f(0.0);
   var events = 0u;
 
@@ -870,9 +885,18 @@ fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<functi
     let p = path.ro + path.rd * hit.t;
     let media = glvMediaForHit(path, hit, pose, dims);
     if (media.before > GLV_MED_GLASS || media.after > GLV_MED_GLASS) {
-      *diag = ${analyticCaps?'10u':'GLV_DIAG_LIQUID_INVALID'};
+      *diag = ${analyticCaps?`10u;
+      if(hit.kind==GLV_SURF_FLOOR){*diag=11u;}
+      if(hit.kind==GLV_SURF_WALL){*diag=12u;}
+      if(hit.kind==GLV_SURF_GLASS){*diag=13u;}`:'GLV_DIAG_LIQUID_INVALID;'}
       return vec3f(0.0);
     }
+${analyticCaps?`    if(media.before!=path.medium){
+      *diag=14u;
+      if(hit.kind==GLV_SURF_GLASS){*diag=15u;}
+      if(hit.kind==GLV_SURF_WATER){*diag=16u;}
+      return vec3f(0.0);
+    }`:''}
     let w = path.weight * media.attenuation;
     if (!glvFinite3(w)) {
       continue;
@@ -894,7 +918,7 @@ fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<functi
 
 
     if (wr > 1.0e-5 && sp < GLV_MAX_RAYS) {
-      stack[sp] = glvContinuePath(path, hit, reflDir, w * wr, pose, dims);
+      stack[sp] = glvContinuePath(path, hit, reflDir, w * wr, pose, dims${analyticCaps?',path.medium':''});
       sp = sp + 1u;
     } else if (wr > 1.0e-5) {
       radiance = radiance + w * wr * glvPreviewEnv(reflDir);
@@ -902,7 +926,7 @@ fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<functi
 
     if (hasTransmit && wt > 1.0e-5) {
       if (sp < GLV_MAX_RAYS) {
-        stack[sp] = glvContinuePath(path, hit, tranDir, w * wt, pose, dims);
+        stack[sp] = glvContinuePath(path, hit, tranDir, w * wt, pose, dims${analyticCaps?',media.after':''});
         sp = sp + 1u;
       } else {
         radiance = radiance + w * wt * glvPreviewEnv(tranDir);

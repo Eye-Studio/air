@@ -7,12 +7,13 @@ import { createComponentCapViewSource } from '../engine/water/component-cap-view
 import {countGlassOpticalDiagnostics} from '../engine/water/optical-diagnostics.mjs';
 import {glassInspectionTarget} from '../engine/game/glass-inspection-target.mjs';
 import {createMassCapSideWGSL} from '../engine/water/mass-cap-side-source.mjs';
+import {encodeGlassOpticalSnapshot} from '../engine/water/optical-snapshot.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES,SPARSE_GLASS_FEEDBACK_OFFSETS as offsets,decodeSparseGlassGpuFeedback } from '../engine/game/glass-sparse-feedback.mjs';
 
 const output=document.getElementById('results'),canvas=document.getElementById('image');
 const report={phase:'initializing',checkpoints:[],errors:[]};
 const show=()=>{output.textContent=JSON.stringify(report,null,2);};
-let device,runtime,renderer,baselineRenderer,readback,jointReadback,target,pixels;
+let device,runtime,renderer,baselineRenderer,readback,jointReadback,target,pixels,opticalSource;
 try {
   const dimensions=glassInspectionTarget(new URLSearchParams(location.search).get('size'));
   const resolution=[dimensions.width,dimensions.height];report.resolution=resolution;
@@ -74,6 +75,7 @@ try {
   if(optics){
     const capReaderSource=analytic?sources.massCap+'\n'+sources.capRay+'\n'+createMassCapSideWGSL()+'\n'+createComponentCapViewSource():undefined;
     const source=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({floorY:scene.floorY,surfaceModel:'sparse-geometric',analyticCaps:analytic,capReaderSource});
+    opticalSource=source;
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.replaceAll('\r\n','\n')));
     report.viewShaderHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
     report.phase='optical-pipeline';show();
@@ -106,7 +108,7 @@ try {
   };
   const draw=async()=>{
     if(!renderer)return;
-    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,invalidPixels:result.invalidPixels,exhaustedPixels:result.exhaustedPixels,diagnostics:result.diagnostics,resolution};}
+    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,invalidPixels:result.invalidPixels,exhaustedPixels:result.exhaustedPixels,diagnostics:result.diagnostics,samples:result.samples,resolution};}
     // Same committed field/camera, alternating order; discard two warm-up pairs.
     const baseline=[],pruned=[];let byteDifferences=0,invalidPixels=0,exhaustedPixels=0;const diagnostics={};
     for(let sample=0;sample<9;sample++){
@@ -126,6 +128,40 @@ try {
     return {gpuViewMs:median(pruned),baselineGpuViewMs:median(baseline),baselineSamples:baseline,
       prunedSamples:pruned,byteDifferences,invalidPixels,exhaustedPixels,diagnostics,resolution};
   };
+  // Diagnostic-only, bounded snapshots of the admitted pair, never solver state.
+  // Prefix: little-endian u32 JSON-header byte length, then UTF-8 header + buffers.
+  const snapshotFamilies=new Set();
+  const saveFailureSnapshot=async(frame,optical)=>{
+    if(!analytic||new URLSearchParams(location.search).get('snapshot')!=='1'||!optical?.samples?.length)return;
+    const family=optical.samples[0].family;
+    if(snapshotFamilies.has(family)||snapshotFamilies.size>=2)return;
+    const names=['field','components','status'],parts=[],sizes={};
+    for(const name of names){
+      const buffer=runtime.renderData[name];
+      if(!Number.isSafeInteger(buffer.size)||buffer.size<=0||buffer.size>64*1024*1024)throw Error('snapshot buffer exceeds diagnostic bound');
+      const read=device.createBuffer({size:buffer.size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+      try{
+        const encoder=device.createCommandEncoder();encoder.copyBufferToBuffer(buffer,0,read,0,buffer.size);
+        device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+        parts.push(new Uint8Array(read.getMappedRange()).slice());sizes[name]=buffer.size;read.unmap();
+      }finally{read.destroy();}
+    }
+    const encoded=encodeGlassOpticalSnapshot({frame,resolution,camera:Array.from(packGlassViewCamera(scene,1)),optical,
+      shaderHash:report.viewShaderHash,shader:opticalSource,scope:'accepted render pair; not solver restart state'},
+      Object.fromEntries(names.map((name,i)=>[name,parts[i]])));
+    const link=document.createElement('a');link.download=`glass-optical-${frame}-${family}.bin`;
+    link.href=URL.createObjectURL(new Blob([encoded],{type:'application/octet-stream'}));
+    link.textContent=`Snapshot ${frame} ${family}`;document.body.append(link);
+    snapshotFamilies.add(family);
+    report.snapshots??=[];report.snapshots.push({frame,family,filename:link.download,sizes});
+    if(location.origin==='http://127.0.0.1:4176'){
+      const saved=await fetch('http://127.0.0.1:4177/optical-snapshot',{
+        method:'POST',headers:{'Content-Type':'application/octet-stream'},body:encoded,
+        signal:AbortSignal.timeout(15000)});
+      const receipt=await saved.json();if(!saved.ok)throw Error(`snapshot receiver: ${receipt.error}`);
+      report.snapshots.at(-1).receipt=receipt;
+    }
+  };
   const checkpoints=new Set([0,29,79,119,159,198]);let last;
   for(let frame=0;frame<199;frame++){
     const time=frame*.025;
@@ -136,7 +172,10 @@ try {
     scene.vessel.pose={position:last.position,orientation:last.orientation};scene.vessel.previousPose=structuredClone(scene.vessel.pose);
     if(checkpoints.has(frame)){
       report.phase=`frame-${frame}`;
-      report.checkpoints.push({stage:frame,...last,updateQueueFeedbackMs:performance.now()-started,...await draw()});show();
+      const updateQueueFeedbackMs=performance.now()-started;
+      const optical=await draw();
+      report.checkpoints.push({stage:frame,...last,updateQueueFeedbackMs,...optical});
+      await saveFailureSnapshot(frame,optical);show();
     }
   }
   if(Math.abs(last.clock-4.975)>.00001)throw Error('published time does not match committed controls');

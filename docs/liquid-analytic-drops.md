@@ -1,5 +1,66 @@
 # Mass-preserving analytic isolated drops
 
+## Tracked incident medium and frozen failing frames, 2026-10-04
+
+Hit-kind diagnostics proved the persistent medium pixel belongs to the opaque
+floor (mediumFloor11), not glass. Opt-in GlvPath now carries its incident medium:
+initial glass/directional outside classification, unchanged on reflection,
+media.after on transmission. Opaque terminals use Beer(path.medium,hit.t);
+there is no transmitted medium beyond floor/wall. Dielectric events retain an
+independent incident classification and explicit consistency checks:15glass/
+16water; disagreement rejects, never silently overwrites path ownership.
+Default nonanalytic shader behavior is unchanged, not claimed byte-identical.
+Codex Kepler source review confirms ownership/constructors; OPEN diagnostic
+limit: floor consistency is not independently checked, so correctness still
+requires complete boundary traversal. This is not proof of no missed interface.
+
+Actual384x384 pours remove the floor-invalid family, but TERMINALFAIL on early
+glass/water continuity and coarse interval diagnostics. One repeat also exposed
+generic cap interval failures. Latest full199frame run: rev200/159caps/923tiles/
+672867nodes, finalGPU33.947648ms NOTFPS; no console/WebGPUerrors. Shader
+7f064466ec4143350a489cededef90c80428baecc8d9eb37fe4c25caafe785b3.
+Evidence glass-path-receiver-384-20261004.json. A clean final image alone cannot
+override errors at earlier checkpoints; no ordinary activation or publicdeploy.
+
+Reproducibility: inspection ?caps=1&optics=1&size=384&snapshot=1 captures at most
+two distinct first diagnostic families. Start node tools/optical-snapshot-server.mjs
+for loopback4177 receipts; origin allowlist is loopback4176 only. Receiver validates
+binary envelope and shader SHA, writes content-addressed .air-agents/optical-snapshots/
+files, never caller paths. These are accepted render buffers, NOT solver restart
+states. Buffers are copied before the next simulation submit. Snapshot timing
+is excluded from updateQueueFeedbackMs; downloads are diagnostic-only overhead.
+Blob download automation timed out; local receiver receipts were independently
+decoded from disk. Do not claim those download attempts saved the files.
+
+engine/water/optical-snapshot.mjs owns formatv1: u32 little-endian JSON byte length,
+UTF-8 metadata including exact WGSL/camera/resolution/sizes, then raw field/caps/
+status bytes. Decoder validates bounded metadata/sizes/exact length but does NOT
+authenticate or execute arbitrary WGSL. Receiver also verifies shader hash;
+replay verifies full fixture SHA and shader SHA before pipeline creation.
+Full1423JS tests39.884s/buildapp.7cf8033c6e.js/assembly pass; not nativeGPU proof.
+
+Frozen frame79 SHA3d582c2cf6e2cbbfde05190b7a42db2dd5e226d42926c7182029b6b4ccd6d746
+is17062294bytes. Actual tests/glass-optical-replay-gpu.html?fixture=<SHA> reproduces
+twice: continuityGlass at pixel46369, coarseInterval at64758; identical pixel
+hash121e45cf6c4386f24f907b05680be3884289a6c135105241a5f158587d4793f8,
+24.707072ms per replay. Evidence glass-replay79-20261004.json/png; inspected
+image still has incomplete optical quality. Frozen159 SHA
+691d03371497f96b8bde39363b6fc872d7700d6cf19a8a87d985b8e29a27cdf6 captures
+coarseInterval pixel84403. Reproducing a failure is NOT passing optical acceptance.
+Actual159 replay also reproduces twice/errors[], identical pixelhash
+303d79513d7c7c43410d9a3ac98379dad77bfffecd3d32cc4cc36797d6bd5eb9;
+GPU35.979264/35.782656ms, evidence glass-replay159-20261004.json.
+Replay consumes stored sources, not live shader changes: rebuild/patch a reviewed
+candidate explicitly before claiming a fix. Fixtures remain ignored diagnostic
+assets, not shipped game water. Next localize the exact failing rays/cells in
+these frozen states; retain volume/puddle/acceleration/native/public gates.
+
+Cursor readonly ba873e60 completed165.114s/noedits/violations. Its source hypotheses
+(iso flat cells, lookup/AABB mismatch, cubic rejection) are not proven runtime
+causes. Suggested invalid-to-air shortcuts were NOT integrated; the saved floor
+hit evidence contradicts its primary glass hypothesis. Keep uncertainty explicit.
+
+
 ## Point-side and higher-resolution evidence, 2026-10-04
 
 The previous96x96 acceptance was too weak: the unchanged891f438 shader at
