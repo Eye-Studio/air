@@ -39,6 +39,16 @@ Verified2026-10-04 20:33:45UTC:
 Telegram sendMessage accepted message_id539 after trusted TLS through NL.
 This diagnostic was not a game deployment.
 
+Deployment integration verified in run37232786565: build-start card,
+deploy-start update and deployed update all succeeded without curl errors
+or empty message_id. Public HTTPS manifest/HTML/bundle verification passed
+for dc0b0fd97f5e5d871730e970303d441a091889a5, built20:38:04.487UTC,
+app.2418637940.js. This republishes existing gameplay, not the unintegrated
+water candidates. Temporary hop removal run37232636619 succeeded;
+local ephemeral keys/tunnels were also removed/stopped. Eight targeted
+notification/provenance regression tests pass. Graphics were not changed
+or visually revalidated as part of this network incident.
+
 The temporary air-nl-hop-20261004 root key used for installation permits only
 NL SSH forwarding and expires after one hour. Remove it with hop_action=remove;
 never keep it as the production tunnel key. OpenSSH8.9 expiry-time requires
