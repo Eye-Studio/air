@@ -37,6 +37,8 @@ Inspect current dirty files and existing live jobs before assigning work.
   invariants, limitations and acceptance gates. New threads must not restart
   completed jobs or treat old pending paragraphs as current live state.
 
+For runner Telegram routing read docs/telegram-nl-route.md: only notification
+curl uses the pinned loopback NL tunnel; never globally proxy Docker/Git.
 ## Geo And Water Specialists
 
 User authorization2026-10-02: geography and water may use dedicated subagents

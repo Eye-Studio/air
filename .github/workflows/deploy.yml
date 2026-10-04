@@ -71,13 +71,17 @@ jobs:
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
 
-          response="$(curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+          response="$(curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "parse_mode=HTML" \
             --data-urlencode "text=${text}" \
             -d "disable_web_page_preview=true")"
 
           message_id="$(echo "$response" | sed -n 's/.*"message_id":\([0-9]\+\).*/\1/p' | head -n1)"
+          if [ -z "$message_id" ]; then
+            echo "::warning::Telegram did not acknowledge the deployment card"
+            exit 1
+          fi
           echo "message_id=$message_id" >> "$GITHUB_OUTPUT"
 
       - id: meta
@@ -118,7 +122,7 @@ jobs:
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
 
-          curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
+          curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "message_id=${MESSAGE_ID}" \
             -d "parse_mode=HTML" \
@@ -144,7 +148,7 @@ jobs:
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
 
-          curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
+          curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "message_id=${MESSAGE_ID}" \
             -d "parse_mode=HTML" \
@@ -186,7 +190,7 @@ jobs:
             "<b>Started:</b> ${STARTED_AT}" \
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
-          curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
+          curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "message_id=${MESSAGE_ID}" \
             -d "parse_mode=HTML" \
@@ -271,7 +275,7 @@ jobs:
             "<b>Started:</b> ${STARTED_AT}" \
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
-          curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
+          curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "message_id=${MESSAGE_ID}" \
             -d "parse_mode=HTML" \
@@ -297,7 +301,7 @@ jobs:
             "<b>Started:</b> ${STARTED_AT}" \
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
-          curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
+          curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "message_id=${MESSAGE_ID}" \
             -d "parse_mode=HTML" \
@@ -323,7 +327,7 @@ jobs:
             "<b>Started:</b> ${STARTED_AT}" \
             "<b>Commit:</b> <a href=\"${COMMIT_URL}\">${COMMIT_TEXT}</a>" \
             "<b>Pipeline:</b> <a href=\"${RUN_URL}\">open</a>")"
-          curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
+          curl -sS --connect-timeout 10 --max-time 20 --fail --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/editMessageText" \
             -d "chat_id=${TG_CHAT_ID}" \
             -d "message_id=${MESSAGE_ID}" \
             -d "parse_mode=HTML" \
