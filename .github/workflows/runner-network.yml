@@ -35,7 +35,7 @@ jobs:
                 sed -i "/ air-nl-hop-20261004$/d" /keys/authorized_keys
                 echo "Restricted hop key removed"
               else
-                case "$HOP_PUBLIC_KEY" in "ssh-ed25519 "*" air-nl-hop-20261004") ;; *) exit 1;; esac
+                case "$HOP_PUBLIC_KEY" in "ssh-ed25519 "*" air-nl-hop-20261004"|"ssh-rsa "*" air-nl-hop-20261004") ;; *) exit 1;; esac
                 test "$(printf "%s" "$HOP_PUBLIC_KEY" | wc -l)" -eq 0
                 if printf "%s" "$HOP_PUBLIC_KEY" | grep -q "[[:cntrl:]]"; then exit 1; fi
                 expiry=$HOP_EXPIRY
