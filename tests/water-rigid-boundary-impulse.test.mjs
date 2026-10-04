@@ -23,3 +23,14 @@ test('rejects invalid counts, buffers, local frame, dt and nonfinite body forces
   const bad = forces.slice(); bad[4] = Infinity;
   assert.throws(() => impulse(positions, bad, settings));
 });
+
+test('fixed reference retains a pure couple lost by summing moving-origin moments', () => {
+  const settings = { countF: 0, countB: 1, bodyCount: 1, center: [0, 0, 0], dt: 1 };
+  const a = impulse(new Float64Array([0, 0, 0, 0]), new Float64Array([.001, 0, 0, 0]), settings);
+  const b = impulse(new Float64Array([0, .01, 0, 0]), new Float64Array([-.001, 0, 0, 0]), settings);
+  assert.deepEqual(a.linear.map((v, k) => v + b.linear[k]), [0, 0, 0]);
+  assert.ok(Math.abs(a.angular[2] + b.angular[2] - .00001) < 1e-20);
+  const lost = impulse(new Float64Array([0, .01, 0, 0]), new Float64Array([-.001, 0, 0, 0]),
+    { ...settings, center: [0, .01, 0] });
+  assert.equal(a.angular[2] + lost.angular[2], 0);
+});

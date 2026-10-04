@@ -6,6 +6,7 @@ import { createGlassBoundaryQuadrature } from '../engine/water/glass-boundary-qu
 import { createGlassVessel } from '../engine/water/vessel.mjs';
 import { assembleWeightedBoundaryEnergyCsr } from '../engine/water/boundary-energy-weighted-source.mjs';
 import { rigidBoundaryImpulseReference } from '../engine/water/rigid-boundary-impulse-reference.mjs';
+import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
 
 const report = { phase: 'initializing', cases: [], errors: [] };
 const show = () => { document.getElementById('results').textContent = JSON.stringify(report, null, 2); };
@@ -56,10 +57,10 @@ try {
     'weighted-zero-volume', 'weighted-nan-volume', 'weighted-subnormal-volume', 'weighted-overflow-volume',
     'weighted-second-volume-rejection', 'weighted-sticky-volume-rejection',
     'weighted-small-gamma', 'weighted-large-density-rejection',
-    'reaction-body', 'reaction-floor-mixed', 'reaction-glass-volume', 'reaction-two-substeps', 'reaction-pause',
+    'reaction-body', 'reaction-floor-mixed', 'reaction-glass-volume', 'reaction-two-substeps', 'reaction-moving-pose', 'reaction-pause',
     'reaction-no-body', 'reaction-zero-volume', 'reaction-second-rejection', 'reaction-sticky-pause-rejection']) {
     report.phase = name; show();
-    let owner, boundaryBuffer, volumeBuffer, readback, traceBuffer;
+    let owner, boundaryBuffer, volumeBuffer, readback, traceBuffer, feedbackQueue;
     try {
       const csrFailure = ['second-csr-rejection', 'sticky-csr-third'].includes(name);
       const reacting = name.startsWith('reaction-');
@@ -74,7 +75,7 @@ try {
         : solid.slice();
       if (posed) {
         initialVessel[1] = Math.fround(.24);
-        if (name !== 'posed-two-substeps') initialVessel.set([0, Math.SQRT1_2, 0, Math.SQRT1_2], 4);
+        if (!['posed-two-substeps', 'reaction-moving-pose'].includes(name)) initialVessel.set([0, Math.SQRT1_2, 0, Math.SQRT1_2], 4);
         if (name === 'posed-negative-quaternion') for (let k = 4; k < 8; k++) initialVessel[k] = -initialVessel[k];
         start = poseReference(new Float32Array([.0255, .055, 0, 7, .0175, .055, 0, -7]), initialVessel, 2);
         B = new Float32Array([.0415, .055, 0, -3]);
@@ -169,7 +170,7 @@ try {
         packets.push(packet.slice());
         if (name === 'weighted-sticky-volume-rejection') { const paused = packet.slice(); paused[3] = 0; packets.push(paused); }
       }
-      if (name === 'posed-two-substeps') {
+      if (name === 'posed-two-substeps' || name === 'reaction-moving-pose') {
         packet.set([0, Math.SQRT1_2, 0, Math.SQRT1_2], 24); packet[10] = Math.fround(Math.PI / 2);
         const next = packet.slice(); next.set(packet.slice(24, 28), 16); next[10] = 0;
         packets.push(next);
@@ -225,7 +226,10 @@ try {
         const group = createGroup.call(device, descriptor); groups.set(group, descriptor); return group;
       };
       let result;
-      try { result = owner.stepFrame(packets, density); }
+      if (reacting) feedbackQueue = createLiquidRigidFeedbackQueue(device);
+      try { result = owner.stepFrame(packets, density, reacting ? { captureReaction: {
+        queue: feedbackQueue, ownerGeneration: 7, bodyGeneration: 9,
+      } } : undefined); }
       finally { device.createCommandEncoder = createEncoder; device.createBindGroup = createGroup; }
       readback = device.createBuffer({ size: 752, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
       const encoder = device.createCommandEncoder();
@@ -265,7 +269,8 @@ try {
         if (['weighted-second-volume-rejection','weighted-sticky-volume-rejection'].includes(name))
           passed &&= trace[0].energy[0] === 0 && trace[1].energy[0] !== 0
             && equal(trace[1].force, trace[1].frozenForce) && equal(trace[1].force, trace[0].force);
-      } else if (name === 'reaction-two-substeps') {
+      } else if (name === 'reaction-two-substeps' || name === 'reaction-moving-pose') {
+        if (name === 'reaction-moving-pose') passed &&= !equal(trace[0].vesselPose, trace[1].vesselPose);
         passed &&= status[0] === 0 && trace.length === 2 && trace.every(t => t.root[0] === 0);
       } else if (name === 'posed-two-substeps') {
         passed &&= status[0] === 0 && trace.length === 2 && trace.every(t => t.root[0] === 0)
@@ -298,7 +303,14 @@ try {
       }
       let impulseError = 0, torqueError = 0;
       if (reacting) {
-        passed &&= equal(reaction.metadata, [result.boundaryReaction.frameId, rejection ? 0 : 1, 0, 0])
+        passed &&= result.boundaryReaction.momentReference === 'solver-origin-v1';
+        const snapshot = await result.boundaryReaction.snapshot.read();
+        passed &&= snapshot.frameId === result.boundaryReaction.frameId && snapshot.ownerGeneration === 7
+          && snapshot.bodyGeneration === 9 && snapshot.accepted === !rejection
+          && snapshot.momentReference === 'solver-origin-v1'
+          && equal(snapshot.linear, reaction.impulse.slice(0, 3))
+          && equal(snapshot.angular, reaction.impulse.slice(4, 7));
+        passed &&= equal(reaction.metadata, [result.boundaryReaction.frameId, rejection ? 0 : 1, 1, 0])
           && reaction.impulse[3] === 0 && reaction.impulse[7] === 0;
         if (rejection) passed &&= reaction.impulse.every(v => v === 0);
         else {
@@ -308,7 +320,7 @@ try {
             const b = poseReference(B, trace[i].vesselPose, bodyCount);
             const forces = surfaceEnergyBoundaryReference(f, b, { ...physical, ...parameters, volumesB });
             const impulse = rigidBoundaryImpulseReference(b, new Float64Array([...forces.forceF, ...forces.forceB]),
-              { countF: 2, countB: B.length / 4, bodyCount, center: trace[i].vesselPose.slice(0, 3), dt: packets[i][3] });
+              { countF: 2, countB: B.length / 4, bodyCount, center: [0, 0, 0], dt: packets[i][3] });
             for (let k = 0; k < 3; k++) { expected.linear[k] += impulse.linear[k]; expected.angular[k] += impulse.angular[k]; }
           }
           impulseError = Math.max(...expected.linear.map((v, k) => Math.abs(v - reaction.impulse[k])));
@@ -320,6 +332,7 @@ try {
         positionError, velocityError, impulseError, torqueError, reaction, trace, positions: Array.from(positions), velocities: Array.from(velocities.slice(0, 8)) });
       if (!passed) throw Error(`Failed ${name}`);
     } finally {
+      feedbackQueue?.dispose();
       await device.queue.onSubmittedWorkDone();
       await owner?.dispose(); boundaryBuffer?.destroy(); volumeBuffer?.destroy(); readback?.destroy(); traceBuffer?.destroy();
     }

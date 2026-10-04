@@ -240,6 +240,8 @@ export async function createLiquidRigidReactionGpu(device, source, options = {})
 }
 
 export const LiquidRigidReactionGpuAbi = Object.freeze({
+  FEEDBACK_VERSION: 1,
+  MOMENT_REFERENCE: 'solver-origin-v1',
   ENTRIES,
   ENTRY_BINDINGS,
   UNIFORM_BYTES,

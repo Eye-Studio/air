@@ -22,8 +22,8 @@ before the next frame and consume `frameId` once.
 
 ## Units And Body Prefix
 
-Linear impulse is **N·s**. Angular impulse is **N·m·s** about the **frozen
-vessel center** (`vessel[0].xyz`). Combined forces are fluid then B
+Linear impulse is **N·s**. Version1 angular moment is **N·m·s** about fixed
+solver origin0, not the moving vessel origin. Combined forces are fluid then B
 (`F` then `B`); posed positions are B-only. Sample `i` uses
 `positions[i]` and `forces[countF+i]`. Only the first `bodyCount` B records
 are rigid glass; `[bodyCount, countB)` floor samples are excluded. Padding
@@ -62,7 +62,7 @@ reduce group. Validate flags nonfinite working **before** publication.
 
 Publish always overwrites feedback. Accepted (`root[0]==0`) copies working
 xyz with `w=0`; otherwise a **zero payload**. The last `vec4` is
-`bitcast<vec4u>(frameId, accepted?1:0, 0, 0)`. Failure never retains an old
+`bitcast<vec4u>(frameId, accepted?1:0, 1, 0)`. Failure never retains an old
 impulse. Sample xyz must be local `<=4096`; forces and vessel center finite;
 product/sum overflow rejects.
 

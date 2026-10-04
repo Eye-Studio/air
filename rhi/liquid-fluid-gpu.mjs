@@ -415,7 +415,7 @@ class LiquidFluidGpu {
     this._track(done);
   }
 
-  _observeSubmission(uniforms) {
+  _observeSubmission(uniforms, onFailure) {
     // Submission happened: own resources and revision even if fence querying throws.
     for (const buffer of uniforms) this._tempUniforms.add(buffer);
     this._revision += 1;
@@ -424,6 +424,7 @@ class LiquidFluidGpu {
     catch (error) {
       throw error;
     }
+    if (onFailure) this._track(Promise.resolve(submitted).then(undefined, onFailure));
     for (const buffer of uniforms) this._retireUniform(buffer, submitted);
   }
 
@@ -971,7 +972,7 @@ class LiquidFluidGpu {
   }
 
   /** A bounded list of substeps is one transaction, not adaptive retry logic. */
-  stepFrame(substeps, density) {
+  stepFrame(substeps, density, { captureReaction = null } = {}) {
     this._assertLive('stepFrame');
     if (!this._rootPipelines) throw new Error('root WGSL source required for stepFrame');
     if (!Array.isArray(substeps) || substeps.length < 1 || substeps.length > MAX_FRAME_SUBSTEPS) {
@@ -993,10 +994,18 @@ class LiquidFluidGpu {
     }
     const device = this._device, queue = device.queue, uniforms = [];
     const reactionEnabled = this._boundaryEnergy?.rigidReaction === true;
+    if (captureReaction !== null) {
+      if (!reactionEnabled || captureReaction?.queue?.device !== device
+        || typeof captureReaction.queue.encodeCapture !== 'function')
+        throw new TypeError('rigid reaction capture requires a same-device feedback queue');
+      for (const key of ['ownerGeneration', 'bodyGeneration'])
+        assertPositiveInt(captureReaction[key], `rigid reaction ${key}`, 0xffffffff);
+    }
     const frameId = reactionEnabled ? this._reactionFrameId + 1 : 0;
     if (reactionEnabled && (!Number.isInteger(frameId) || frameId > 0xffffffff))
       throw new RangeError('rigid reaction frame ID exhausted');
     const count = this._count, bytes = count * VEC4_BYTES;
+    let reactionTicket = null;
     try {
       const rootUniform = createMappedUniform(device, this._usage, 'liquid-root-params', 16,
         view => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
@@ -1027,18 +1036,26 @@ class LiquidFluidGpu {
       if (reactionEnabled) uniforms.push(...this._boundaryCapillary.validateReaction(encoder, this._status).uniforms);
       dispatchPass(encoder, this._rootPipelines[1], group, Math.max(1, workgroupsFor(count)), 'liquid-root-publish');
       if (reactionEnabled) uniforms.push(...this._boundaryCapillary.publishReaction(encoder, this._status, frameId).uniforms);
+      if (captureReaction) reactionTicket = captureReaction.queue.encodeCapture(encoder, {
+        buffer: this._boundaryCapillary.reactionFeedback, frameId,
+        ownerGeneration: captureReaction.ownerGeneration, bodyGeneration: captureReaction.bodyGeneration,
+      });
       queue.submit([encoder.finish()]);
+      reactionTicket?.markSubmitted();
       if (reactionEnabled) this._reactionFrameId = frameId;
     } catch (error) {
+      reactionTicket?.cancel();
       this._destroyUniformBatch(uniforms);
       throw error;
     }
-    this._observeSubmission(uniforms);
+    try { this._observeSubmission(uniforms, () => reactionTicket?.cancel()); }
+    catch (error) { reactionTicket?.cancel(); throw error; }
     return { status: this._status, capillaryStatus: this._boundaryCapillary?.status ?? this._capillary?.status ?? null,
       boundaryDiagnostics: this._boundaryCapillary ? Object.freeze({
         candidateForces: this._boundaryCapillary.forces, status: this._boundaryCapillary.status,
       }) : null,
-      boundaryReaction: reactionEnabled ? Object.freeze({ buffer: this._boundaryCapillary.reactionFeedback, frameId }) : null,
+      boundaryReaction: reactionEnabled ? Object.freeze({ buffer: this._boundaryCapillary.reactionFeedback, frameId,
+        momentReference: 'solver-origin-v1', snapshot: reactionTicket }) : null,
       positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
   }

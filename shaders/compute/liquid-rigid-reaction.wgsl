@@ -101,7 +101,9 @@ fn lrrSample(i: u32, fail: ptr<function, u32>) -> LrrImpulse {
   if (lrr.dt == 0.0) { return zero; }
   let lin = f * lrr.dt;
   if (!lrrFinite3(lin)) { *fail = 1u; return zero; }
-  let r = p - c;
+  // Every substep uses the same solver origin; moving vessel origins cannot
+  // be combined into a recoverable frame moment.
+  let r = p;
   if (!lrrFinite3(r)) { *fail = 1u; return zero; }
   let ang = cross(r, lin);
   if (!lrrFinite3(ang)) { *fail = 1u; return zero; }
@@ -225,5 +227,5 @@ fn publishRigidReaction(@builtin(local_invocation_id) local: vec3u) {
   }
   lrrFeedback[0] = vec4f(lin, 0.0);
   lrrFeedback[1] = vec4f(ang, 0.0);
-  lrrFeedback[2] = bitcast<vec4f>(vec4u(lrr.frameId, accepted, 0u, 0u));
+  lrrFeedback[2] = bitcast<vec4f>(vec4u(lrr.frameId, accepted, 1u, 0u));
 }

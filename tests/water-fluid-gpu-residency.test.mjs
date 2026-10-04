@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeFluidFixtures } from '../native/tools/liquid-fluid-fixture.mjs';
+import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
 import {
   createLiquidFluidGpu,
   LiquidFluidGpuAbi,
@@ -49,6 +50,37 @@ test('rigid feedback validates before physical root publication and publishes a 
   const second = gpu.stepFrame([makeValidParameters()], density);
   assert.equal(second.boundaryReaction.frameId, 2);
   assert.equal(first.boundaryReaction.buffer, second.boundaryReaction.buffer, 'persistent latest feedback is not an immutable snapshot');
+  const snapshots = createLiquidRigidFeedbackQueue(mock.device, { capacity: 1, bufferUsage: USAGE });
+  const captureReaction = { queue: snapshots, ownerGeneration: 2, bodyGeneration: 3 };
+  const beforeCapture = mock.buffers.length;
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], density, {
+    captureReaction: { ...captureReaction, ownerGeneration: 0 },
+  }), /ownerGeneration/);
+  assert.equal(mock.buffers.length, beforeCapture);
+  const captured = gpu.stepFrame([makeValidParameters()], density, { captureReaction });
+  assert.equal(captured.boundaryReaction.snapshot.frameId, 3);
+  assert.equal(captured.boundaryReaction.snapshot.ready, null);
+  assert.equal(mock.copies.at(-1).src, captured.boundaryReaction.buffer);
+  assert.equal(mock.copies.at(-1).size, 48);
+  assert.equal(mock.submits.length, 3, 'capture shares the physical submission');
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], density, { captureReaction }), /capacity/);
+  assert.equal(mock.submits.length, 3);
+  captured.boundaryReaction.snapshot.cancel();
+  const submit = mock.device.queue.submit;
+  mock.device.queue.submit = () => { throw Error('snapshot submit failed'); };
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], density, { captureReaction }), /submit failed/);
+  assert.equal(snapshots.pending, 0);
+  mock.device.queue.submit = submit;
+  const retry = gpu.stepFrame([makeValidParameters()], density, { captureReaction });
+  assert.equal(retry.boundaryReaction.snapshot.frameId, 4, 'unsubmitted reservation may be retried');
+  retry.boundaryReaction.snapshot.cancel();
+  const fence = mock.device.queue.onSubmittedWorkDone;
+  mock.device.queue.onSubmittedWorkDone = () => Promise.reject(Error('asynchronous feedback fence failure'));
+  gpu.stepFrame([makeValidParameters()], density, { captureReaction });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(snapshots.pending, 0, 'asynchronous fence failure cancels unread snapshot');
+  mock.device.queue.onSubmittedWorkDone = fence;
+  snapshots.dispose();
   await gpu.dispose();
   assert.equal(solid.destroyed, false); assert.equal(volumes.destroyed, false);
 });
