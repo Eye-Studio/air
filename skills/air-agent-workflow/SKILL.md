@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+For the current public release and scoped shipment method read
+`docs/web-release-current-2026-10-04.md`. A protected alternate Git index can
+publish an accepted source tree without resetting the dirty checkout. Keep
+local HEAD/index preservation explicit; remote main can advance independently.
+Recheck public provenance and actual browser startup after deployment.
+
 User preference applies to new tasks in this repository, not only the original
 chat. Read `docs/agent-workflow.md` and the short `docs/agent-status.md` handoff.
 Inspect current dirty files and existing live jobs before assigning work.

@@ -1,5 +1,15 @@
 # Deployment Provenance
 
+## Current verified release, 2026-10-04
+
+See `docs/web-release-current-2026-10-04.md` for the scoped current-source
+shipment. Public HTTPS serves7e0151644aeec241d9799858ef235a10172a2c97,
+built2026-10-04T16:07:34.114Z. Actions37215564110 succeeded; independent
+trusted HTTPS checks confirm HTML/bundle bytes, and the existing application
+tab ran public Glass beyond83simulation seconds with no observed console errors.
+This closes source staleness, not unfinished liquid quality or platform parity.
+Local dirty HEAD/index were deliberately preserved rather than reset to remote.
+
 GitHub deployment builds only the pushed main revision. Local dirty/untracked
 game, renderer and asset changes do not enter the Docker image. Numerical water
 probe commits do not imply delivery of a water scene. Never report otherwise.

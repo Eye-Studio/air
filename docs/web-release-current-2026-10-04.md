@@ -1,5 +1,22 @@
 # Current web release preparation
 
+## Published artifact
+
+Remote main and release branch now contain
+`7e0151644aeec241d9799858ef235a10172a2c97`. Deploy Actions37215564110 completed
+successfully, including container revision and public HTTPS verification.
+Independent `node tools/verify-web-release.mjs https://airengine.tech/ 7e0151644aeec241d9799858ef235a10172a2c97`
+confirms public build2026-10-04T16:07:34.114Z, app.3b406c84ab.js,
+character.f6e175af79.js, styles.1eb65c50da.css; HTML and all bundle hashes match.
+This replaces the stale4e741e5 public artifact, not the remaining feature gates.
+Local HEAD/index deliberately remain at the prior baseline without file resets.
+Actual public browser startup also passed in the SAME IAB2/tab8: default Glass
+ran beyond83 simulation seconds, no observed console errors, inspected image
+`.air-agents/public-glass-7e01516-20261004.png`. Its default256x144 budget,
+visible aliasing and unfinished liquid quality remain explicit. Short keyboard
+taps did not demonstrate a clearly visible tilt; full manipulation/pour
+acceptance is not claimed. This closes delivered-source staleness, not water.
+
 The prior continuation made progress by verifying the actual LAN/public source
 mismatch. This continuation exports current web sources without touching the
 normal index or including unrelated native work and global offline terrain.
