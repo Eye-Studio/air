@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For sparse CPU ray intersections read `docs/liquid-sparse-rays.md`.
+Share `sparse-publication.mjs` admission with volume; solve segment-local
+trilinear cubics, not SDF steps. Exact dyadic zero checks guard cancelled
+tangent terms. Unrepresentable spans and unresolved roots are not empty air.
+The CPU oracle is not a GPU reader or visible-water/performance delivery.
+
 For the sparse occupied-volume oracle read `docs/liquid-sparse-volume.md`.
 Use one directed global budget, joint floor/glass classification and exact
 f32 integer-lattice conversion. Snapshot cell producers; reject impossible

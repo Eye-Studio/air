@@ -5,6 +5,8 @@
 `engine/water/sparse-surface-volume.mjs` exposes
 `encloseSparseLiquidVisibleVolume(publication, {status, ...options})` for the
 version3 GPU field described in `docs/liquid-sparse-geometric.md`.
+Admission and lattice helpers are shared in `engine/water/sparse-publication.mjs`
+with the CPU ray reference described in `docs/liquid-sparse-rays.md`.
 It rejects failed/incomplete publications, impossible visit counters, invalid
 pose/clock/metrics, noncanonical scalar records, nonzero inactive storage and
 inconsistent shared nodes. Neighbor comparisons cover faces, edges and corners;
