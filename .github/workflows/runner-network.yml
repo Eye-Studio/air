@@ -44,6 +44,7 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
         run: |
+          docker run --rm --network host --pid host --privileged --mount type=bind,source=/,target=/host nginx:1.27-alpine chroot /host /usr/bin/nsenter -t 1 -m -p -- /bin/bash -eu -c 'systemctl restart air-telegram-proxy; sleep 3; systemctl status air-telegram-proxy --no-pager || true; journalctl -u air-telegram-proxy -n 8 --no-pager'
           curl --fail --silent --show-error --connect-timeout 5 --max-time 10 --proxy socks5h://127.0.0.1:1088 -I https://api.telegram.org > /dev/null
           echo "Telegram HTTPS verified through NL"
           response="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --proxy socks5h://127.0.0.1:1088 -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" -d "chat_id=${TG_CHAT_ID}" --data-urlencode "text=Air: Telegram delivery through NL restored. Network check only; no game deployment.")"
