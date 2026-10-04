@@ -1,12 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createBuildInfo, readBuildRevision } from '../tools/build-info.mjs';
 
+const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = {
   revision: 'a'.repeat(40), dirty: true, builtAt: '2026-10-03T12:00:00.000Z',
   app: 'app.0123456789.js', character: 'character.0123456789.js', css: 'styles.0123456789.css',
 };
+
+function deployPathTriggers(workflow) {
+  const text = workflow.replaceAll('\r\n', '\n');
+  const pathBlock = text.split('    paths:\n')[1]?.split('  workflow_dispatch:')[0];
+  assert.ok(pathBlock, 'push must filter production build inputs');
+  const patterns = [...pathBlock.matchAll(/^\s+- '([^']+)'/gm)].map(match => match[1]);
+  const matches = (path, pattern) => pattern.endsWith('/**')
+    ? path === pattern.slice(0, -3) || path.startsWith(pattern.slice(0, -2))
+    : path === pattern;
+  const triggers = path => patterns.reduce((included, pattern) => pattern.startsWith('!')
+    ? (matches(path, pattern.slice(1)) ? false : included)
+    : included || matches(path, pattern), false);
+  return { patterns, triggers };
+}
+
+function localImportSpecs(source) {
+  const specs = [];
+  for (const match of source.matchAll(/(?:import|export)\s+(?:[^'"\n]+?\s+from\s+)?['"](\.[^'"]+)['"]/g)) {
+    specs.push(match[1]);
+  }
+  for (const match of source.matchAll(/import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g)) {
+    specs.push(match[1]);
+  }
+  return specs;
+}
+
+function toolImportClosure(entryPaths) {
+  const files = new Set();
+  const queue = entryPaths.map(path => resolve(root, path));
+  while (queue.length) {
+    const abs = queue.pop();
+    const rel = relative(root, abs).replaceAll('\\', '/');
+    if (files.has(rel) || !rel.startsWith('tools/')) continue;
+    files.add(rel);
+    const source = readFileSync(abs, 'utf8');
+    for (const spec of localImportSpecs(source)) {
+      queue.push(resolve(dirname(abs), spec));
+    }
+  }
+  return files;
+}
 
 test('build manifest distinguishes dirty local builds and immutable bundle identities', () => {
   const info = createBuildInfo(fixture);
@@ -53,26 +97,40 @@ test('public HTTPS bundle verification gates the successful deployment notificat
   assert.ok(workflow.indexOf('npm ci --ignore-scripts') < start);
 });
 
-test('automatic deployment covers every local Docker input, not docs/native-only pushes', () => {
+test('automatic deployment covers production Docker inputs and build-tool closure, not probe/agent tools', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const pathBlock = workflow.split('    paths:\n')[1]?.split('  workflow_dispatch:')[0];
-  assert.ok(pathBlock, 'push must filter production build inputs');
-  const patterns = [...pathBlock.matchAll(/^\s+- '([^']+)'/gm)].map(match => match[1]);
-  const matches = (path, pattern) => pattern.endsWith('/**')
-    ? path === pattern.slice(0, -3) || path.startsWith(pattern.slice(0, -2))
-    : path === pattern;
-  const triggers = path => patterns.reduce((included, pattern) => pattern.startsWith('!')
-    ? (matches(path, pattern.slice(1)) ? false : included)
-    : included || matches(path, pattern), false);
+  assert.match(workflow, /workflow_dispatch:/);
+  const { patterns, triggers } = deployPathTriggers(workflow);
+  assert.equal(patterns.includes('tools/**'), false, 'tools/** would deploy probes/agents');
+
   const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
   for (const line of docker.split(/\r?\n/)) {
     if (!line.startsWith('COPY ') || line.startsWith('COPY --from=')) continue;
     for (const source of line.split(/\s+/).slice(1, -1)) {
+      // Docker COPY tools is build-context convenience; only the import closure is a release input.
+      if (source === 'tools' || source === './tools') continue;
       assert.ok(triggers(source), `Docker input ${source} must trigger deployment`);
     }
   }
+
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const buildEntry = pkg.scripts?.build?.match(/(?:^|\s)node\s+(\S+)/)?.[1];
+  assert.ok(buildEntry?.startsWith('tools/'), 'package.json build must invoke a tools entry');
+  assert.match(workflow, /node tools\/verify-web-release\.mjs/);
+  const closure = toolImportClosure([buildEntry, 'tools/verify-web-release.mjs']);
+  assert.ok(closure.size >= 2, 'expected a non-trivial production tool closure');
+  for (const path of closure) assert.ok(triggers(path), path);
+
+  const toolFiles = readdirSync(join(root, 'tools'), { withFileTypes: true })
+    .flatMap(entry => entry.isFile() ? [`tools/${entry.name}`] : []);
+  const nonReleaseTools = toolFiles.filter(path => !closure.has(path));
+  assert.ok(nonReleaseTools.length > 0, 'expected probe/agent/dev tools outside the closure');
+  for (const path of nonReleaseTools) assert.equal(triggers(path), false, path);
+
   for (const path of ['.dockerignore', 'deploy/nginx.conf', '.github/workflows/deploy.yml',
-    'engine/game/lake-scene.js', 'shaders/compute/liquid-geometric-field.wgsl']) {
+    'engine/game/lake-scene.js', 'env/browser/app.js', 'rhi/webgpu.js',
+    'shaders/compute/liquid-geometric-field.wgsl', 'assets/world/terrain/ATTRIBUTION.txt',
+    'physics_wasm/src/lib.rs']) {
     assert.ok(triggers(path), path);
   }
   for (const path of ['docs/agent-status.md', 'skills/air-water/SKILL.md',
