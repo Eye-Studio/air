@@ -1,0 +1,55 @@
+name: Runner Telegram Network
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: self-hosted
+    timeout-minutes: 3
+    steps:
+      - name: Inspect runner routes and existing proxy listeners
+        shell: bash
+        run: |
+          set -u
+          printf 'Runner host: '; hostname
+          printf 'Effective user: '; id -un
+          printf 'Proxy environment keys (no values):\n'
+          env | cut -d= -f1 | grep -Ei '^(http|https|all|no)_proxy$' || true
+          printf 'Telegram DNS:\n'
+          getent ahostsv4 api.telegram.org | head -n 3 || true
+          printf 'Default routes:\n'
+          ip -4 route show default || true
+          ip -6 route show default || true
+          printf 'TCP listeners (no command-line arguments):\n'
+          ss -ltnp || true
+          printf 'VPN/proxy services:\n'
+          systemctl list-units --type=service --no-pager --no-legend | grep -Ei 'awg|wireguard|amnezia|xray|v2ray|proxy|gost|sing-box|dante' || true
+          printf 'Container names/images (no environment or config):\n'
+          docker ps --format '{{.Names}} {{.Image}} {{.Ports}}' || true
+          printf 'VPN endpoint addresses only:\n'
+          for command in awg wg; do
+            if command -v "$command" >/dev/null; then
+              for interface in $("$command" show interfaces); do
+                printf '%s %s\n' "$command" "$interface"
+                "$command" show "$interface" endpoints | awk '{print $2}'
+              done
+            fi
+          done
+      - name: Check Telegram TLS connectivity without bot token
+        shell: bash
+        run: |
+          set -u
+          printf 'Configured environment route:\n'
+          curl -sS --connect-timeout 8 --max-time 15 -o /dev/null \
+            -w 'http=%{http_code} remote=%{remote_ip} tls=%{ssl_verify_result} duration=%{time_total}\n' https://api.telegram.org/
+          configured=$?
+          printf 'Direct IPv4 route:\n'
+          curl -4 -sS --noproxy '*' --connect-timeout 8 --max-time 15 -o /dev/null \
+            -w 'http=%{http_code} remote=%{remote_ip} tls=%{ssl_verify_result} duration=%{time_total}\n' https://api.telegram.org/
+          direct=$?
+          printf 'curl results configured=%s direct=%s\n' "$configured" "$direct"
+          exit 0
