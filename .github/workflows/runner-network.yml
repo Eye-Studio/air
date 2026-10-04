@@ -25,7 +25,7 @@ jobs:
       - name: Prepare dedicated NL forwarding service
         if: ${{ inputs.hop_action == 'proxy-setup' }}
         run: |
-          docker run --rm --network host --mount type=bind,source=/,target=/host nginx:1.27-alpine chroot /host /bin/bash -eu -c '
+          docker run --rm --network host --pid host --privileged --mount type=bind,source=/,target=/host nginx:1.27-alpine chroot /host /usr/bin/nsenter -t 1 -m -p -- /bin/bash -eu -c '
             install -d -m 700 /etc/air-telegram
             if [ ! -f /etc/air-telegram/id_ed25519 ]; then
               ssh-keygen -q -t ed25519 -N "" -C air-telegram-runner -f /etc/air-telegram/id_ed25519
