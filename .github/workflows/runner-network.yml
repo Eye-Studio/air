@@ -41,7 +41,7 @@ jobs:
                 if printf "%s" "$HOP_PUBLIC_KEY" | grep -q "[[:cntrl:]]"; then exit 1; fi
                 expiry=$HOP_EXPIRY
                 sed -i "/ air-nl-hop-20261004$/d" /keys/authorized_keys
-                printf "restrict,port-forwarding,permitopen=\"nl.freefaint.ru:22\",expiry-time=\"%s\",command=\"/bin/false\" %s\n" "$expiry" "$HOP_PUBLIC_KEY" >> /keys/authorized_keys
+                printf "restrict,port-forwarding,permitopen=\"nl.freefaint.ru:22\",permitopen=\"103.112.68.154:22\",expiry-time=\"%s\",command=\"/bin/false\" %s\n" "$expiry" "$HOP_PUBLIC_KEY" >> /keys/authorized_keys
                 chmod 600 /keys/authorized_keys
                 echo "Restricted hop key installed; only NL SSH forwarding; expires in one hour"
               fi
