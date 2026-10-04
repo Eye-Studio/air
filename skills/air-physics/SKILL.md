@@ -78,3 +78,5 @@ large sphere radii separately: a fractional CCD tolerance is not a universal
 millimeter budget. Record collider construction separately from steady step cost.
 Cover floor/underside/wall/ceiling, body ordering, high speed, seams, translated
 worlds, variable dt, cleanup and feature-off identity.
+
+Capillary feedback consumer: `engine/physics/liquid-rigid-feedback.mjs`, `docs/liquid-jolt-feedback.md`. Require explicit between-step phase and dynamic body, matching owner/body/solver-frame epochs before pointer use. Correct fixed-origin moment at actual COM, reject overflow and poison partial mutation. Isolated GPU-to-Jolt evidence is not ordinary vessel scene wiring.

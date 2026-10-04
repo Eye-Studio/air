@@ -109,7 +109,7 @@ test('delayed map isolates snapshot while newer frame overwrites source', async 
   const r1 = await read1;
   assert.deepEqual(r1.linear, [1, 0, 0]);
   assert.equal(r1.accepted, true);
-  assert.deepEqual(r1.hostGeneration, { ownerGeneration: 9, bodyGeneration: 2 });
+  assert.deepEqual(r1.hostGeneration, { ownerGeneration: 9, bodyGeneration: 2, solverFrameGeneration: 1 });
   assert.equal(queue.pending, 1);
   const snap2 = m.lastSnapshot();
   const gate2 = snap2.gate();
@@ -298,5 +298,17 @@ test('read before explicit submission rejects without mapping or consuming the r
   assert.equal(m.mapCalls(), 0);
   ticket.cancel();
   queue.encodeCapture(m.encoder, capture).cancel();
+  queue.dispose();
+});
+
+test('solver-frame epoch survives copy/decode independently from owner/body generations', async () => {
+  const m = mock(), queue = createLiquidRigidFeedbackQueue(m.device, { bufferUsage: USAGE });
+  const capture = { buffer: m.source(packFeedback({ frameId: 1 })), frameId: 1,
+    ownerGeneration: 1, bodyGeneration: 1, solverFrameGeneration: 7 };
+  assert.throws(() => queue.encodeCapture(m.encoder, { ...capture, solverFrameGeneration: 0 }), /solverFrameGeneration/);
+  assert.equal(m.copies.length, 0);
+  const ticket = queue.encodeCapture(m.encoder, capture);
+  assert.equal(ticket.solverFrameGeneration, 7);
+  assert.equal((await readSubmitted(ticket)).solverFrameGeneration, 7);
   queue.dispose();
 });

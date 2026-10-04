@@ -105,10 +105,11 @@ export function createLiquidRigidFeedbackQueue(device, options = {}) {
     if (disposed) throw new Error('liquid rigid feedback disposed');
     if (!encoder || typeof encoder.copyBufferToBuffer !== 'function')
       throw new TypeError('liquid rigid feedback encoder');
-    const { buffer, frameId, ownerGeneration, bodyGeneration } = capture;
+    const { buffer, frameId, ownerGeneration, bodyGeneration, solverFrameGeneration = 1 } = capture;
     requirePositiveU32(frameId, 'frameId');
     requirePositiveU32(ownerGeneration, 'ownerGeneration');
     requirePositiveU32(bodyGeneration, 'bodyGeneration');
+    requirePositiveU32(solverFrameGeneration, 'solverFrameGeneration');
     if (!buffer || !Number.isInteger(buffer.size) || buffer.size < FEEDBACK_BYTES || buffer.size % 4
       || !(buffer.usage & usage.COPY_SRC))
       throw new RangeError('liquid rigid feedback source buffer');
@@ -157,9 +158,11 @@ export function createLiquidRigidFeedbackQueue(device, options = {}) {
       frameId: frameId >>> 0,
       ownerGeneration: ownerGeneration >>> 0,
       bodyGeneration: bodyGeneration >>> 0,
+      solverFrameGeneration,
       hostGeneration: Object.freeze({
         ownerGeneration: ownerGeneration >>> 0,
         bodyGeneration: bodyGeneration >>> 0,
+        solverFrameGeneration,
       }),
       _snapshot: snapshot,
       _occupies: true,
@@ -213,6 +216,7 @@ export function createLiquidRigidFeedbackQueue(device, options = {}) {
               ...decoded,
               ownerGeneration: this.ownerGeneration,
               bodyGeneration: this.bodyGeneration,
+              solverFrameGeneration: this.solverFrameGeneration,
               hostGeneration: this.hostGeneration,
             });
             return this._result;
@@ -240,6 +244,7 @@ export function createLiquidRigidFeedbackQueue(device, options = {}) {
     return Object.freeze({
       frameId: ticket.frameId, ownerGeneration: ticket.ownerGeneration,
       bodyGeneration: ticket.bodyGeneration, hostGeneration: ticket.hostGeneration,
+      solverFrameGeneration: ticket.solverFrameGeneration,
       get ready() { return ticket.ready; },
       read: () => ticket.read(),
       cancel: () => ticket.cancel(),

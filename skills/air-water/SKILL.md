@@ -233,3 +233,5 @@ even when a render mesh appears submerged. Water itself is not a solid floor.
 For related work read air-light-transport for rays/media, air-physics for Jolt
 lifetime/contact ownership, air-render-architecture for compute ABI and
 air-render-validation before claiming visual/performance acceptance.
+
+For live capillary GPU-to-Jolt application read `docs/liquid-jolt-feedback.md`: fixed-origin moment to actual COM, owner/body/frame epochs, exactly-once and fault poisoning.44GPU cases include10 actual-Jolt applications. Ordinary hollow glass, pressure/CCD, rigid interleaving, pouring/puddle/native/FPS remain open.

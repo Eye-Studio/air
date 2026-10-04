@@ -1000,6 +1000,7 @@ class LiquidFluidGpu {
         throw new TypeError('rigid reaction capture requires a same-device feedback queue');
       for (const key of ['ownerGeneration', 'bodyGeneration'])
         assertPositiveInt(captureReaction[key], `rigid reaction ${key}`, 0xffffffff);
+      assertPositiveInt(captureReaction.solverFrameGeneration ?? 1, 'rigid reaction solverFrameGeneration', 0xffffffff);
     }
     const frameId = reactionEnabled ? this._reactionFrameId + 1 : 0;
     if (reactionEnabled && (!Number.isInteger(frameId) || frameId > 0xffffffff))
@@ -1039,6 +1040,7 @@ class LiquidFluidGpu {
       if (captureReaction) reactionTicket = captureReaction.queue.encodeCapture(encoder, {
         buffer: this._boundaryCapillary.reactionFeedback, frameId,
         ownerGeneration: captureReaction.ownerGeneration, bodyGeneration: captureReaction.bodyGeneration,
+        solverFrameGeneration: captureReaction.solverFrameGeneration ?? 1,
       });
       queue.submit([encoder.finish()]);
       reactionTicket?.markSubmitted();

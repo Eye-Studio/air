@@ -11,6 +11,7 @@ import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-que
 const report = { phase: 'initializing', cases: [], errors: [] };
 const show = () => { document.getElementById('results').textContent = JSON.stringify(report, null, 2); };
 let device;
+let joltFixture;
 const physical = { spacing: .008, epsilon: .05, gammaFV: .072, gammaFB: .031, gammaBV: .092, gammaBF: .047 };
 const initial = new Float32Array([0, .3, 0, 7, .012, .3, 0, -7]);
 const solid = new Float32Array([0, .29, 0, 0]);
@@ -32,6 +33,11 @@ try {
   device = await adapter.requestDevice();
   report.deviceLimits = { maxStorageBuffersPerShaderStage: device.limits.maxStorageBuffersPerShaderStage };
   device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
+  if (new URLSearchParams(location.search).has('jolt')) {
+    const factory = (await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;
+    const { createLiquidJoltAcceptanceFixture } = await import('./liquid-jolt-browser-fixture.mjs');
+    joltFixture = createLiquidJoltAcceptanceFixture(await factory());
+  }
   const files = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density',
     frame: 'liquid-frame', root: 'liquid-root', boundaryNeighbors: 'liquid-boundary-neighbors',
     boundaryEnergy: 'liquid-surface-energy-boundary', boundaryKick: 'liquid-boundary-kick', boundaryPose: 'liquid-boundary-pose',
@@ -228,7 +234,7 @@ try {
       let result;
       if (reacting) feedbackQueue = createLiquidRigidFeedbackQueue(device);
       try { result = owner.stepFrame(packets, density, reacting ? { captureReaction: {
-        queue: feedbackQueue, ownerGeneration: 7, bodyGeneration: 9,
+        queue: feedbackQueue, ownerGeneration: 7, bodyGeneration: 9, solverFrameGeneration: 5,
       } } : undefined); }
       finally { device.createCommandEncoder = createEncoder; device.createBindGroup = createGroup; }
       readback = device.createBuffer({ size: 752, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
@@ -257,6 +263,7 @@ try {
       const vessel = new Float32Array(bytes, 96, 12), status = new Uint32Array(bytes, 144, 4);
       const energyStatus = new Uint32Array(bytes, 672, 4);
       const reaction = reacting ? { impulse: Array.from(new Float32Array(bytes, 704, 8)), metadata: Array.from(new Uint32Array(bytes, 736, 4)) } : null;
+      let joltReaction = null;
       const rejection = /rejection|sticky|overflow|failed-then|invalid-sample|zero-volume|nan-volume|subnormal-volume/.test(name);
       let passed = equal(velocities.slice(8), tail), positionError = 0, velocityError = 0;
       if (rejection || dt === 0) {
@@ -307,9 +314,11 @@ try {
         const snapshot = await result.boundaryReaction.snapshot.read();
         passed &&= snapshot.frameId === result.boundaryReaction.frameId && snapshot.ownerGeneration === 7
           && snapshot.bodyGeneration === 9 && snapshot.accepted === !rejection
+          && snapshot.solverFrameGeneration === 5
           && snapshot.momentReference === 'solver-origin-v1'
           && equal(snapshot.linear, reaction.impulse.slice(0, 3))
           && equal(snapshot.angular, reaction.impulse.slice(4, 7));
+        if (joltFixture) joltReaction = joltFixture.applySnapshot(snapshot);
         passed &&= equal(reaction.metadata, [result.boundaryReaction.frameId, rejection ? 0 : 1, 1, 0])
           && reaction.impulse[3] === 0 && reaction.impulse[7] === 0;
         if (rejection) passed &&= reaction.impulse.every(v => v === 0);
@@ -329,7 +338,7 @@ try {
         }
       }
       report.cases.push({ name, passed, boundaryCount: B.length / 4, status: Array.from(status), energyStatus: Array.from(energyStatus),
-        positionError, velocityError, impulseError, torqueError, reaction, trace, positions: Array.from(positions), velocities: Array.from(velocities.slice(0, 8)) });
+        positionError, velocityError, impulseError, torqueError, reaction, joltReaction, trace, positions: Array.from(positions), velocities: Array.from(velocities.slice(0, 8)) });
       if (!passed) throw Error(`Failed ${name}`);
     } finally {
       feedbackQueue?.dispose();
@@ -339,4 +348,5 @@ try {
   }
   report.phase = report.errors.length ? 'failed' : 'passed';
 } catch (error) { report.phase = 'failed'; report.errors.push(String(error.stack ?? error)); }
+joltFixture?.dispose();
 show();

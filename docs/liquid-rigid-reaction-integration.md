@@ -98,3 +98,14 @@ SHA256 `e283075c53a6853f92f6e39ef3c33c8652926d63e14d26e9526271e4e83bf2df`.
 Angular component error against fixed-origin CPU oracle <=7.12e-14N*m*s.
 The pure-couple CPU regression has zero total J but nonzero1e-5N*m*s moment;
 the discarded moving-origin format loses it. Version0 feedback rejects.
+
+## Superseding Jolt Application Checkpoint
+
+Bounded synchronous live-body application is now implemented in
+`engine/physics/liquid-rigid-feedback.mjs`; read `docs/liquid-jolt-feedback.md`.
+Solver-frame epoch joins owner/body identity; explicit between-step/dynamic
+guards precede COM conversion, exactly-once mutation and fault poisoning.
+Actual44GPU cases include10 real-Jolt applications/errors[]/console[].
+This supersedes the earlier statement that body application is absent, not
+the open ordinary glass dynamics/pressure/CCD/interleaving/pour/puddle/native/FPS
+requirements. Aggregate capillary reaction alone is not full two-way physics.
