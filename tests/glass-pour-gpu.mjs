@@ -6,6 +6,9 @@ import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { planLiquidSupportTiles } from '../engine/water/liquid-sparse-support.mjs';
 import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
 import { createLiquidSparseSupportGpu } from '../rhi/liquid-sparse-support-gpu.mjs';
+import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
+import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
+import { createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
 
 export function pourIntent(time) {
@@ -34,7 +37,7 @@ async function run() {
   const output = document.getElementById('results');
   const report = { kind: 'production-glass-pour-v1', phase: 'initializing', checkpoints: [], errors: [], shaderHashes: {} };
   const show = () => { output.textContent = JSON.stringify(report, null, 2); };
-  let device, runtime, feedbackBuffer, sparseGpu;
+  let device, runtime, feedbackBuffer, sparseGpu, sparseField;
   const owned = [];
   try {
     const adapter = await navigator.gpu?.requestAdapter();
@@ -44,10 +47,12 @@ async function run() {
     device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
     const sources = {};
     const capillary = new URLSearchParams(window.location.search).get('capillary') === '1';
-    const sparseGpuEnabled = new URLSearchParams(window.location.search).get('sparseGpu') === '1';
+    const sparseFieldEnabled = new URLSearchParams(window.location.search).get('sparseField') === '1';
+    const sparseGpuEnabled = sparseFieldEnabled || new URLSearchParams(window.location.search).get('sparseGpu') === '1';
     const names = ['contact', 'motion', 'density', 'frame', 'root', 'surface'];
     if (capillary) names.push('energy', 'kick');
     if (sparseGpuEnabled) names.push('sparse-support');
+    if (sparseFieldEnabled) names.push('sparse-geometric', 'geometric-field');
     for (const name of names) {
       const file = name === 'contact' ? 'liquid-glass-contact' : name === 'energy' ? 'liquid-surface-energy'
         : name === 'kick' ? 'liquid-capillary-kick' : `liquid-${name}`;
@@ -68,6 +73,11 @@ async function run() {
       assembleLiquidSparseSupport(sources['sparse-support'], sources.surface), {
         pitch: scene.surface.step[0], supportRadius: scene.surface.support,
         tileCells: 8, referenceCapacity: 8192, tileCapacity: 2048 });
+    if (sparseFieldEnabled) sparseField = await createSparseGeometricGpu(device,
+      assembleLiquidSparseGeometric(sources['sparse-geometric'], sources['geometric-field']), {
+        ...sparseGpu.parameters, nodeCapacity: 1048576,
+        geometry: createLiquidGeometricSpec({ influenceM: scene.surface.support,
+          particleVolumeM3: scene.surface.particleVolume }) });
     const readback = size => {
       const buffer = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
       owned.push(buffer); return buffer;
@@ -82,14 +92,21 @@ async function run() {
         pitch: plan.pitch, support: plan.supportRadius,
         scope: 'CPU diagnostic coverage of actual GPU particles, not reconstructed liquid or visible-volume proof' };
     };
-    const sparseGpuWitness = async (positions, particles) => {
+    const sparseGpuWitness = async (positions, particles, vessel) => {
       if (!sparseGpu) return null;
       const start = performance.now();
       const encoder = device.createCommandEncoder();
       const result = sparseGpu.encode(encoder, { positions, count: scene.count });
-      const buffer = readback(sparseGpu.byteLength + 16);
+      const geometry = sparseField?.encode(encoder, { positions, plan: result.plan,
+        planStatus: result.status, planParameters: sparseGpu.parameters, vessel, count: scene.count });
+      const fieldOffset = sparseGpu.byteLength + 16;
+      const buffer = readback(fieldOffset + (sparseField ? sparseField.byteLength + 16 : 0));
       encoder.copyBufferToBuffer(sparseGpu.plan, 0, buffer, 0, sparseGpu.byteLength);
       encoder.copyBufferToBuffer(sparseGpu.status, 0, buffer, sparseGpu.byteLength, 16);
+      if (geometry) {
+        encoder.copyBufferToBuffer(geometry.field, 0, buffer, fieldOffset, sparseField.byteLength);
+        encoder.copyBufferToBuffer(geometry.status, 0, buffer, fieldOffset + sparseField.byteLength, 16);
+      }
       device.queue.submit([encoder.finish()]);
       let words;
       try {
@@ -97,6 +114,7 @@ async function run() {
         try { words = new Uint32Array(buffer.getMappedRange().slice(0)); } finally { buffer.unmap(); }
       } finally {
         await device.queue.onSubmittedWorkDone(); result.uniforms.forEach(b => b.destroy());
+        geometry?.uniforms.forEach(b => b.destroy());
       }
       const elapsed = performance.now() - start;
       const cpu = planLiquidSupportTiles({ positions: particles, count: scene.count,
@@ -104,11 +122,34 @@ async function run() {
         tileCells: 8, maxTiles: 2048, maxReferences: 8192 });
       const expected = packSparseOracle(cpu, sparseGpu.parameters);
       const mismatch = expected.findIndex((v, i) => v !== words[i]);
-      const status = Array.from(words.slice(expected.length));
+      const status = Array.from(words.slice(expected.length, expected.length + 4));
       if (status[0] !== 0 || mismatch !== -1) throw new Error(`sparse GPU oracle failed word${mismatch}, status${status}`);
+      let geometricField = null;
+      if (geometry) {
+        const offset = fieldOffset / 4;
+        const fieldWords = words.subarray(offset, offset + sparseField.byteLength / 4);
+        const fieldStatus = Array.from(words.subarray(offset + fieldWords.length));
+        const fieldFloats = new Float32Array(fieldWords.buffer, fieldWords.byteOffset, fieldWords.length);
+        const nodeBase = 32 + sparseField.parameters.tileCapacity * 4;
+        let positiveNodes = 0, finiteNodes = 0;
+        for (let i = 0; i < fieldWords[2]; i++) {
+          const phi = fieldFloats[nodeBase + i * 4];
+          if (Number.isFinite(phi)) finiteNodes++;
+          if (phi > 0) positiveNodes++;
+        }
+        geometricField = { status: fieldStatus, tiles: fieldWords[1], nodes: fieldWords[2],
+          positiveNodes, finiteNodes, clock: Array.from(fieldFloats.subarray(24, 26)),
+          scope: 'Raw sparse geometry from committed fluid handles; not mass conservation or visible liquid' };
+        if (fieldStatus[0] || fieldStatus[1] !== fieldWords[2] || fieldStatus[2] !== fieldWords[1]
+          || fieldStatus[3] !== fieldWords[12] || finiteNodes !== fieldWords[2]) {
+          report.rejectedSparseGeometricField = geometricField;
+          throw new Error(`sparse geometric publication failed: ${fieldStatus}`);
+        }
+      }
       return { status, tileCount: words[1], references: words[2],
         nodesIncludingSharedFaces: words[1] * 729, elapsedEncodeQueueReadbackMs: elapsed,
-        exactCpuMatch: true, scope: 'Actual GPU support plan, not scalar field or gameplay frame time' };
+        exactCpuMatch: true, geometricField,
+        scope: 'Actual GPU support plan and optional raw field, not gameplay frame time' };
     };
     async function readFrame(result) {
       const encoder = device.createCommandEncoder();
@@ -154,7 +195,7 @@ async function run() {
       for (let i = 0; i < feedback.nodeCount; i++) if (field[32 + i * 4] >= field[5]) occupiedNodes++;
       report.checkpoints.push({ clock: feedback.clock, nodeCount: feedback.nodeCount, onFloor, inVessel,
         centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles),
-        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles) });
+        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel) });
       show();
     }
     for (let frame = 0; frame < 240; frame++) {
@@ -193,7 +234,7 @@ async function run() {
           approximateMinimumNodes: minimumDimensions.reduce((a, b) => a * b, 1),
           nodeCapacity: scene.surfaceRuntime.nodeCapacity };
         report.rejectedSparseSupport = sparseWitness(particles);
-        report.rejectedSparseGpuSupport = await sparseGpuWitness(result.simulation.positions, particles);
+        report.rejectedSparseGpuSupport = await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel);
         throw error;
       }
       scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
@@ -209,6 +250,7 @@ async function run() {
       const retired = await Promise.allSettled([runtime?.dispose(), device.queue.onSubmittedWorkDone()]);
       if (retired[1].status === 'rejected') { device.destroy(); await device.lost; }
       sparseGpu?.destroy();
+      sparseField?.destroy();
       owned.forEach(buffer => buffer.destroy()); device.destroy();
       if (retired.some(r => r.status === 'rejected')) report.retirementFailure = true;
     }

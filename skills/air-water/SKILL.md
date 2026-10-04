@@ -5,6 +5,14 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For the raw sparse geometric GPU candidate read `docs/liquid-sparse-geometric.md`.
+The shared compensated core, global lattice and coherent topology/pose publication
+pass13 actual browser GPU cases and real-pour reconstruction. Require matching
+planParameters and allocation OOM handling; serialize/fence caller-owned work.
+This is NOT conserved volume, sparse ray rendering, visible puddles or native
+acceptance. Review the isolated volume worker candidate before integration.
+
+
 For current explicit capillary coupling and GPU sparse planning read
 `docs/liquid-capillary-runtime.md`, `docs/liquid-sparse-support.md` and
 `docs/liquid-sparse-gpu.md`. Sparse `plan` is topology, not a scalar field:
