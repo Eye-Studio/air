@@ -3,7 +3,7 @@
   // Concatenates createRayLiquidWGSL(); callers must load ray-liquid.js first.
   // Not particle-ball shading. Parent owns RHI/native probe + PNG review.
 
-  function createGlassLiquidViewWGSL({ floorY = -.01, surfaceModel, sparseRangePruning = true } = {}) {
+  function createGlassLiquidViewWGSL({ floorY = -.01, surfaceModel, sparseRangePruning = true, analyticCaps = false, capReaderSource } = {}) {
     if (typeof sparseRangePruning !== 'boolean') throw new TypeError('sparseRangePruning must be boolean');
     if (!Number.isFinite(floorY) || Math.abs(floorY) > 4096) throw new RangeError('glass view floor must be solver-local');
     const model = surfaceModel === undefined ? 'density' : surfaceModel;
@@ -11,6 +11,8 @@
       throw new RangeError('glass view surfaceModel must be density or sparse-geometric');
     }
     const sparse = model === 'sparse-geometric';
+    if(typeof analyticCaps!=='boolean')throw new TypeError('analyticCaps must be boolean');
+    if(analyticCaps&&(!sparse||typeof capReaderSource!=='string'||!capReaderSource.trim()))throw new TypeError('analytic caps require sparse model and shared cap reader source');
     const floorLiteral = String(Math.fround(floorY));
     const chunks = window.EngineShaderChunks && window.EngineShaderChunks.webgpuRay;
     const createLiquid = chunks && chunks.createRayLiquidWGSL;
@@ -24,7 +26,7 @@
 
     const hdrRead = sparse ? 'sparseReadHeader' : 'liquidReadHeader';
     const intersectAfter = sparse ? 'sparseLiquidFieldIntersectAfter' : 'liquidFieldIntersectAfter';
-    const sideOnIso = sparse ? 'sparseLiquidSideOnIso' : 'liquidSideOnIso';
+    const sideOnIso = analyticCaps ? 'glvCapUnionSide' : sparse ? 'sparseLiquidSideOnIso' : 'liquidSideOnIso';
     const fieldDisabled = sparse ? 'false' : 'hdr.disabled != 0u';
     const classifyEnabled = sparse ? 'hdr.ok != 0u' : 'hdr.ok != 0u && hdr.disabled == 0u';
 
@@ -66,8 +68,10 @@ fn glvSampleScalar(p: vec3f) -> GlvScalarSample {
   if (sampled.y != 1.0) { return GlvScalarSample(0.0, 0u, 0u); }
   let tileIndex = sparseLookupTile(hdr, p);
   if (tileIndex == -2) { return GlvScalarSample(0.0, 0u, 0u); }
-  if (tileIndex < 0) { return GlvScalarSample(sampled.x, 1u, 0u); }
-  return GlvScalarSample(sampled.x, 1u, 1u);
+${analyticCaps?`  let cap = glvCapSample(p);
+  if (cap.y != 1.0) { return GlvScalarSample(0.0, 0u, 0u); }
+  return GlvScalarSample(max(sampled.x,cap.x),1u,select(0u,1u,tileIndex>=0||cap.z==1.0));`:`  if (tileIndex < 0) { return GlvScalarSample(sampled.x, 1u, 0u); }
+  return GlvScalarSample(sampled.x, 1u, 1u);`}
 }
 ` : `
 fn glvSampleScalar(p: vec3f) -> GlvScalarSample {
@@ -198,7 +202,7 @@ fn glvOutsideDensityMedium(p: vec3f, direction: vec3f) -> u32 {
   if (sample.valid == 0u) { return 3u; }
   if (sample.inDomain == 0u) { return GLV_MED_AIR; }
   if (sample.value == hdr.iso) {
-    let side = sparseLiquidSideOnIso(p, direction);
+    let side = ${sideOnIso}(p, direction);
     if (side < 0) { return 3u; }
     return select(GLV_MED_AIR, GLV_MED_WATER, side == 1);
   }
@@ -284,6 +288,7 @@ struct GlvPath {
   originFeature: u32,
   rayMin: f32,
   originWater: bool,
+${analyticCaps?'  originNormal: vec3f,':''}
 }
 
 struct GlvMedia {
@@ -351,6 +356,10 @@ fn glvDimsOk(d: vec4f) -> bool {
 }
 
 fn glvDiagColor(code: u32) -> vec3f {
+${analyticCaps?`  if(code==7u){return vec3f(0.1,1.0,0.1);}
+  if(code==8u){return vec3f(0.1,0.1,1.0);}
+  if(code==9u){return vec3f(1.0,1.0,0.1);}
+  if(code==10u){return vec3f(0.8,0.1,1.0);}`:''}
   if (code == GLV_DIAG_CAM) { return vec3f(1.0, 0.15, 0.55); }
   if (code == GLV_DIAG_FIELD) { return vec3f(1.0, 0.45, 0.05); }
   if (code == GLV_DIAG_POSE) { return vec3f(1.0, 0.85, 0.1); }
@@ -692,6 +701,7 @@ fn glvNearestScene(
   originFeature: u32,
   rayMin: f32,
   originWater: bool,
+${analyticCaps?'  originNormal: vec3f,':''}
   diag: ptr<function, u32>
 ) -> GlvHit {
   var best: GlvHit;
@@ -716,14 +726,16 @@ fn glvNearestScene(
   }
 
   let tMax = min(best.t, 1.0e4);
+${analyticCaps?`  glvNearestCaps(ro,rd,rayMin,originFeature,originNormal,pose,dims,&best,diag);
+  if (*diag != GLV_DIAG_NONE) { return best; }`:''}
   var waterOrigin = ro;
   var waterOffset = 0.0;
   var waterMin = rayMin;
-  var waterBoundary = originWater;
+  var waterBoundary = originWater${analyticCaps?' && originFeature < GLV_CAP_FEATURE_BASE':''};
   for (var masked = 0u; masked < 32u; masked++) {
     let water = ${intersectAfter}(waterOrigin, rd, waterMin, tMax - waterOffset, ${sparse ? '65536u' : '256u'}, waterBoundary);
     if (water.valid == 0u) {
-      *diag = select(GLV_DIAG_LIQUID_INVALID, GLV_DIAG_LIQUID_EXHAUST, water.exhausted != 0u);
+      *diag = select(${analyticCaps?'9u':'GLV_DIAG_LIQUID_INVALID'}, GLV_DIAG_LIQUID_EXHAUST, water.exhausted != 0u);
       return best;
     }
     let distance = waterOffset + water.t;
@@ -763,6 +775,9 @@ fn glvNearestScene(
 
 fn glvBoundaryPoint(path: GlvPath, hit: GlvHit, pose: GlvPose, dims: vec4f) -> vec3f {
   let p = path.ro + path.rd * hit.t;
+${analyticCaps?`  if(hit.kind==GLV_SURF_WATER&&hit.feature>=GLV_CAP_FEATURE_BASE){
+    return glvCapBoundaryPoint(p,hit.feature,hit.normal);
+  }`:''}
   if (hit.kind != GLV_SURF_GLASS || hit.feature < 3u) { return p; }
   var local = glvRotateInv(pose.quat, p - pose.pos);
   local.y = select(select(0.0, dims.w, hit.feature == 4u), dims.z, hit.feature == 5u);
@@ -802,13 +817,13 @@ fn glvDielectricForHit(rd: vec3f, geometricNormal: vec3f, media: GlvMedia) -> Gl
 
 fn glvContinuePath(path: GlvPath, hit: GlvHit, direction: vec3f, weight: vec3f, pose: GlvPose, dims: vec4f) -> GlvPath {
   let p = glvBoundaryPoint(path, hit, pose, dims);
-  return GlvPath(p, direction, weight, path.depth + 1u, hit.feature, 0.0, hit.kind == GLV_SURF_WATER);
+  return GlvPath(p, direction, weight, path.depth + 1u, hit.feature, 0.0, hit.kind == GLV_SURF_WATER${analyticCaps?',hit.normal':''});
 }
 
 fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<function, u32>) -> vec3f {
   var stack: array<GlvPath, 32>;
   var sp = 1u;
-  stack[0] = GlvPath(ro0, glvNormalizeSafe(rd0), vec3f(1.0), 0u, 0u, 0.0, false);
+  stack[0] = GlvPath(ro0, glvNormalizeSafe(rd0), vec3f(1.0), 0u, 0u, 0.0, false${analyticCaps?',vec3f(0.0)':''});
   var radiance = vec3f(0.0);
   var events = 0u;
 
@@ -841,7 +856,7 @@ fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<functi
     }
 
     var localDiag = GLV_DIAG_NONE;
-    let hit = glvNearestScene(path.ro, path.rd, pose, dims, path.originFeature, path.rayMin, path.originWater, &localDiag);
+    let hit = glvNearestScene(path.ro, path.rd, pose, dims, path.originFeature, path.rayMin, path.originWater, ${analyticCaps?'path.originNormal, ':''}&localDiag);
     if (localDiag != GLV_DIAG_NONE) {
       *diag = localDiag;
       return vec3f(0.0);
@@ -855,7 +870,7 @@ fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<functi
     let p = path.ro + path.rd * hit.t;
     let media = glvMediaForHit(path, hit, pose, dims);
     if (media.before > GLV_MED_GLASS || media.after > GLV_MED_GLASS) {
-      *diag = GLV_DIAG_LIQUID_INVALID;
+      *diag = ${analyticCaps?'10u':'GLV_DIAG_LIQUID_INVALID'};
       return vec3f(0.0);
     }
     let w = path.weight * media.attenuation;
@@ -935,7 +950,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
   }
 
   let hdr = ${hdrRead}();
-  if (${sparse ? '!sparsePublicationAdmitted() || ' : ''}hdr.ok == 0u || ${fieldDisabled}) {
+  if (${analyticCaps?'!glvCapsAdmitted() || ':sparse ? '!sparsePublicationAdmitted() || ' : ''}hdr.ok == 0u || ${fieldDisabled}) {
     return vec4f(glvLinearToSrgb(glvDiagColor(GLV_DIAG_FIELD)), 1.0);
   }
 
@@ -954,7 +969,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
   // Optional debug: forwardOptions.w == 1 => normals, == 2 => medium class at first hit.
   if (debugMode > 0.5 && debugMode < 1.5) {
     var diag = GLV_DIAG_NONE;
-    let hit = glvNearestScene(eye, rd, pose, dims, 0u, 0.0, false, &diag);
+    let hit = glvNearestScene(eye, rd, pose, dims, 0u, 0.0, false, ${analyticCaps?'vec3f(0.0), ':''}&diag);
     if (diag != GLV_DIAG_NONE) {
       return vec4f(glvLinearToSrgb(glvDiagColor(diag)), 1.0);
     }
@@ -966,7 +981,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
   }
   if (debugMode > 1.5 && debugMode < 2.5) {
     var diag2 = GLV_DIAG_NONE;
-    let hit2 = glvNearestScene(eye, rd, pose, dims, 0u, 0.0, false, &diag2);
+    let hit2 = glvNearestScene(eye, rd, pose, dims, 0u, 0.0, false, ${analyticCaps?'vec3f(0.0), ':''}&diag2);
     if (diag2 != GLV_DIAG_NONE) {
       return vec4f(glvLinearToSrgb(glvDiagColor(diag2)), 1.0);
     }
@@ -991,6 +1006,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
 
     return bindings + createLiquid()
       + (sparse ? createSparse({ publicationGuard: true, rangePruning: sparseRangePruning }) : '')
+      + (analyticCaps ? capReaderSource : '')
       + viewBody;
   }
 

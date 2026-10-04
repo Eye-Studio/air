@@ -13,6 +13,13 @@ export async function createGlassLiquidView(device, field, source, format, optio
   }
   const sparse = model === 'sparse-geometric';
   const status = options.status;
+  const analytic=options.analyticCaps===true,components=options.components;
+  if(analytic&&(!sparse||!components||components===field||components===status
+    ||!Number.isInteger(components.size)||components.size<8194*16
+    ||!(components.usage&usage.STORAGE)||!Number.isInteger(status?.size)||status.size<32)){
+    throw TypeError('analytic glass view requires distinct accepted cap STORAGE and joint status');
+  }
+  if(!analytic&&components!=null)throw TypeError('component buffer requires analytic caps mode');
   if (!sparse && status != null) {
     throw new TypeError('glass view status binds only for sparse-geometric');
   }
@@ -43,6 +50,7 @@ export async function createGlassLiquidView(device, field, source, format, optio
         binding: 2, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: 16 },
       });
     }
+    if(analytic)layoutEntries.push({binding:3,visibility:2,buffer:{type:'read-only-storage',minBindingSize:8194*16}});
     const layout = device.createBindGroupLayout({ entries: layoutEntries });
     const module = device.createShaderModule({ code: source, label: 'shared glass liquid view' });
     const pipeline = await device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
@@ -53,6 +61,7 @@ export async function createGlassLiquidView(device, field, source, format, optio
       { binding: 1, resource: { buffer: field } },
     ];
     if (sparse) groupEntries.push({ binding: 2, resource: { buffer: status } });
+    if(analytic)groupEntries.push({binding:3,resource:{buffer:components}});
     const group = device.createBindGroup({ layout, entries: groupEntries });
     if (canProfile) {
       querySet = device.createQuerySet({ type: 'timestamp', count: 2, label: 'glass view timestamps' });

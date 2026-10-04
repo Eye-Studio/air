@@ -1,5 +1,45 @@
 # Mass-preserving analytic isolated drops
 
+## Local optical continuation checkpoint, 2026-10-04
+
+The opt-in cap inspection renderer now fixes two observed transport defects.
+GPU stage diagnostics distinguish cap interval7, own-cap continuation8,
+coarse interval9 and invalid medium10. The failing full pour localized all
+observed errors to own-cap continuation (41 pixels at frame159,27 final),
+not generic rays or coarse intervals. Evidence:
+`.air-agents/glass-cap-origin-diag-20261004.json`.
+
+`engine/water/component-cap-view-source.mjs` reconstructs the authenticated
+cap boundary from its outward normal and radius. The self query passes a local
+anchor, zero center and floor-centerY to the pure boundary helper. The world
+anchor is only for queries against other objects; its rounding does not corrupt
+the self ray. No origin bias, changed radius or invalid-to-miss fallback.
+The cap clipping disk coincides with the opaque authored floor and never emits
+a water-to-air dielectric event. An exact downward sphere normal above an
+unclipped floor remains a real sphere interface. Cursor read-only review
+aa9c1de6 (215.879s, no edits/violations) independently found these defects.
+
+Two actual NVIDIA full199frame/4.975s pours now pass all sampled optical
+checkpoints with zero invalid/exhausted pixels and no console/WebGPU errors.
+The repeat uses the full11-family diagnostic classifier in
+`engine/water/optical-diagnostics.mjs`; both ordinary and baseline-comparison
+paths preserve diagnostic counts. Latest final publication rev200/167caps/
+1028tiles/749412nodes;96x96 GPU optical pass13.565952ms (NOTgameplayFPS).
+Shader hash891f438494e8940f7e8f25eb687096b2ed0258d8438d70f1815783dc87399f72.
+Evidence `.air-agents/glass-cap-local-floor-repeat-20261004.json/png` and first
+run `.air-agents/glass-cap-local-floor-20261004.json/png`; same IAB2/tab5.
+Full1417JS tests pass39.699s; webbuildapp.a60697eb56.js passes, LANcer restored.
+
+This is an opt-in prototype checkpoint, NOT playable-liquid acceptance or a
+public release. The inspected96x96 image has no colored error pixels, but does
+not demonstrate a coherent persistent puddle or adequate full-resolution speed.
+Cap/solid wet-contact starts and directional point-side classification remain
+independent review concerns, not failures proven resolved by this camera.
+Current glvCapUnionSide still uses the boundary interval operator for exact-iso
+point queries; do not silently infer all grazing/wetted-glass cases are correct.
+Coarse liquid visible-volume conservation, scalable cap acceleration, native
+runtime and full-scene delivery remain open. Ordinary scene mode stays unchanged.
+
 ## Authenticated boundary rays, 2026-10-04
 
 `liquid-mass-cap-ray.wgsl` appends `massCapRayIntervalFromBoundary` without

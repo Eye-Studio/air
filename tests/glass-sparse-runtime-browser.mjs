@@ -3,6 +3,8 @@ import { prepareGlassControlFrame } from '../engine/game/glass-control-frame.mjs
 import { packGlassViewCamera } from '../engine/game/glass-view-camera.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
+import { createComponentCapViewSource } from '../engine/water/component-cap-view-source.mjs';
+import {countGlassOpticalDiagnostics} from '../engine/water/optical-diagnostics.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES,SPARSE_GLASS_FEEDBACK_OFFSETS as offsets,decodeSparseGlassGpuFeedback } from '../engine/game/glass-sparse-feedback.mjs';
 
 const output=document.getElementById('results'),canvas=document.getElementById('image');
@@ -21,10 +23,10 @@ try {
   const analytic=new URLSearchParams(location.search).get('caps')==='1';
   const exclude=new URLSearchParams(location.search).get('exclude')==='1'||analytic;
   const coupled=new URLSearchParams(location.search).get('joint')==='1'||exclude;
-  if(exclude&&new URLSearchParams(location.search).get('optics')==='1')throw Error('excluded components require an analytic optical consumer; do not render holes');
+  if(exclude&&!analytic&&new URLSearchParams(location.search).get('optics')==='1')throw Error('excluded components require an analytic optical consumer; do not render holes');
   if(coupled){names.isolation='liquid-isolated-components';names.joint='liquid-joint-publication';}
   if(exclude)names.tags='liquid-component-tags';
-  if(analytic){names.massCap='liquid-mass-cap';names.capCandidate='liquid-component-caps';}
+  if(analytic){names.massCap='liquid-mass-cap';names.capCandidate='liquid-component-caps';names.capRay='liquid-mass-cap-ray';}
   const sources={};for(const [name,file] of Object.entries(names)){
     const r=await fetch(`../shaders/compute/${file}.wgsl`,{cache:'no-store'});if(!r.ok)throw Error(`${file}: HTTP ${r.status}`);
     sources[name]=await r.text();
@@ -65,16 +67,17 @@ try {
   const optics=new URLSearchParams(location.search).get('optics')==='1';
   const compare=new URLSearchParams(location.search).get('compare')==='1';
   if(optics){
-    const source=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({floorY:scene.floorY,surfaceModel:'sparse-geometric'});
+    const capReaderSource=analytic?sources.massCap+'\n'+sources.capRay+'\n'+createComponentCapViewSource():undefined;
+    const source=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({floorY:scene.floorY,surfaceModel:'sparse-geometric',analyticCaps:analytic,capReaderSource});
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.replaceAll('\r\n','\n')));
     report.viewShaderHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
     renderer=await createGlassLiquidView(device,runtime.renderData.field,source,'rgba8unorm',
-      {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile});
+      {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile,analyticCaps:analytic,components:analytic?runtime.renderData.components:undefined});
     if(compare){
       const baselineSource=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({
-        floorY:scene.floorY,surfaceModel:'sparse-geometric',sparseRangePruning:false});
+        floorY:scene.floorY,surfaceModel:'sparse-geometric',sparseRangePruning:false,analyticCaps:analytic,capReaderSource});
       baselineRenderer=await createGlassLiquidView(device,runtime.renderData.field,baselineSource,'rgba8unorm',
-        {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile});
+        {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile,analyticCaps:analytic,components:analytic?runtime.renderData.components:undefined});
     }
     target=device.createTexture({size:[96,96],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
     pixels=device.createBuffer({size:512*96,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
@@ -89,18 +92,22 @@ try {
       const bytes=new Uint8Array(pixels.getMappedRange());const image=new ImageData(96,96);
       for(let y=0;y<96;y++)image.data.set(bytes.subarray(y*512,y*512+384),y*384);
       canvas.getContext('2d').putImageData(image,0,0);
-      return {gpuViewMs:await rendered.measurement,data:new Uint8Array(image.data)};
+      return {gpuViewMs:await rendered.measurement,data:new Uint8Array(image.data),...countGlassOpticalDiagnostics(image.data)};
     }finally{pixels.unmap();}
   };
   const draw=async()=>{
     if(!renderer)return;
-    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,resolution:[96,96]};}
+    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,invalidPixels:result.invalidPixels,exhaustedPixels:result.exhaustedPixels,diagnostics:result.diagnostics,resolution:[96,96]};}
     // Same committed field/camera, alternating order; discard two warm-up pairs.
-    const baseline=[],pruned=[];let byteDifferences=0;
+    const baseline=[],pruned=[];let byteDifferences=0,invalidPixels=0,exhaustedPixels=0;const diagnostics={};
     for(let sample=0;sample<9;sample++){
       let before,after;
       if(sample%2){after=await capture(renderer);before=await capture(baselineRenderer);}
       else{before=await capture(baselineRenderer);after=await capture(renderer);}
+      for(const result of [before,after]){
+        invalidPixels=Math.max(invalidPixels,result.invalidPixels);exhaustedPixels=Math.max(exhaustedPixels,result.exhaustedPixels);
+        for(const [name,count] of Object.entries(result.diagnostics))diagnostics[name]=Math.max(diagnostics[name]??0,count);
+      }
       const differences=after.data.reduce((n,value,i)=>n+(value!==before.data[i]),0);
       byteDifferences=Math.max(byteDifferences,differences);
       if(differences)throw Error(`range-pruned view differs in ${differences} bytes`);
@@ -108,7 +115,7 @@ try {
     }
     const median=values=>values.every(Number.isFinite)?[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)]:null;
     return {gpuViewMs:median(pruned),baselineGpuViewMs:median(baseline),baselineSamples:baseline,
-      prunedSamples:pruned,byteDifferences,resolution:[96,96]};
+      prunedSamples:pruned,byteDifferences,invalidPixels,exhaustedPixels,diagnostics,resolution:[96,96]};
   };
   const checkpoints=new Set([0,29,79,119,159,198]);let last;
   for(let frame=0;frame<199;frame++){
@@ -125,6 +132,9 @@ try {
   }
   if(Math.abs(last.clock-4.975)>.00001)throw Error('published time does not match committed controls');
   report.phase=report.errors.length?'failed':'passed';
+  if(optics&&report.checkpoints.some(c=>c.invalidPixels>0||c.exhaustedPixels>0)){
+    report.phase='failed';report.failure='optical diagnostic pixels present; runtime/pipeline completion is not visual acceptance';
+  }
   report.scope=optics?'Actual authored fluid/sparse runtime and optical render; NOT conserved volume, puddle quality, native or full-scene FPS acceptance':
     'Actual authored fluid -> sparse runtime through full pour; NOT optical/volume/native/FPS acceptance';
 }catch(error){report.phase='failed';report.failure=error.message;}
