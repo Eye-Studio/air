@@ -5,6 +5,7 @@ import { stageFloorBoundarySamples } from '../engine/water/floor-boundary-sample
 import { createGlassBoundaryQuadrature } from '../engine/water/glass-boundary-quadrature.mjs';
 import { createGlassVessel } from '../engine/water/vessel.mjs';
 import { assembleWeightedBoundaryEnergyCsr } from '../engine/water/boundary-energy-weighted-source.mjs';
+import { rigidBoundaryImpulseReference } from '../engine/water/rigid-boundary-impulse-reference.mjs';
 
 const report = { phase: 'initializing', cases: [], errors: [] };
 const show = () => { document.getElementById('results').textContent = JSON.stringify(report, null, 2); };
@@ -32,7 +33,8 @@ try {
   device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
   const files = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density',
     frame: 'liquid-frame', root: 'liquid-root', boundaryNeighbors: 'liquid-boundary-neighbors',
-    boundaryEnergy: 'liquid-surface-energy-boundary', boundaryKick: 'liquid-boundary-kick', boundaryPose: 'liquid-boundary-pose' };
+    boundaryEnergy: 'liquid-surface-energy-boundary', boundaryKick: 'liquid-boundary-kick', boundaryPose: 'liquid-boundary-pose',
+    rigidReaction: 'liquid-rigid-reaction' };
   const sources = {};
   for (const [key, file] of Object.entries(files)) {
     const r = await fetch(`../shaders/compute/${file}.wgsl`, { cache: 'no-store' });
@@ -53,13 +55,16 @@ try {
     'weighted-boundary', 'weighted-posed', 'weighted-glass-volume', 'weighted-updated-boundary', 'weighted-pause',
     'weighted-zero-volume', 'weighted-nan-volume', 'weighted-subnormal-volume', 'weighted-overflow-volume',
     'weighted-second-volume-rejection', 'weighted-sticky-volume-rejection',
-    'weighted-small-gamma', 'weighted-large-density-rejection']) {
+    'weighted-small-gamma', 'weighted-large-density-rejection',
+    'reaction-body', 'reaction-floor-mixed', 'reaction-glass-volume', 'reaction-two-substeps', 'reaction-pause',
+    'reaction-no-body', 'reaction-zero-volume', 'reaction-second-rejection', 'reaction-sticky-pause-rejection']) {
     report.phase = name; show();
     let owner, boundaryBuffer, volumeBuffer, readback, traceBuffer;
     try {
       const csrFailure = ['second-csr-rejection', 'sticky-csr-third'].includes(name);
-      const weighted = name.startsWith('weighted-');
-      const posed = name.startsWith('posed-') || name === 'weighted-posed' || name === 'weighted-glass-volume';
+      const reacting = name.startsWith('reaction-');
+      const weighted = name.startsWith('weighted-') || reacting;
+      const posed = name.startsWith('posed-') || name === 'weighted-posed' || name === 'weighted-glass-volume' || reacting;
       let bodyCount = 1, authoredVolumes;
       const initialVessel = scene.initialVessel.slice();
       let start = initial.slice();
@@ -73,20 +78,22 @@ try {
         if (name === 'posed-negative-quaternion') for (let k = 4; k < 8; k++) initialVessel[k] = -initialVessel[k];
         start = poseReference(new Float32Array([.0255, .055, 0, 7, .0175, .055, 0, -7]), initialVessel, 2);
         B = new Float32Array([.0415, .055, 0, -3]);
-        if (name === 'posed-floor-mixed') B = new Float32Array([...B, 0, .281, -.0255, -7]);
+        if (name === 'posed-floor-mixed' || name === 'reaction-floor-mixed') B = new Float32Array([...B, 0, .281, -.0255, -7]);
+        if (name === 'reaction-no-body') { B = new Float32Array([0, .281, -.0255, -7]); bodyCount = 0; }
         if (name === 'posed-invalid-sample') B[0] = NaN;
-        if (name === 'weighted-glass-volume') {
+        if (name === 'weighted-glass-volume' || name === 'reaction-glass-volume') {
           const geometry = createGlassBoundaryQuadrature(createGlassVessel({ height: .06 }));
           B = geometry.positions; authoredVolumes = geometry.volumes; bodyCount = geometry.sampleCount;
           start = poseReference(new Float32Array([.0255, .035, 0, 7, .0175, .035, 0, -7]), initialVessel, 2);
         }
       }
-      const dt = ['pause','posed-pause','weighted-pause'].includes(name) ? 0 : csrFailure || name === 'successful-prefix' || posed ? Math.fround(.004) : Math.fround(1 / 120);
+      const dt = ['pause','posed-pause','weighted-pause','reaction-pause'].includes(name) ? 0 : csrFailure || name === 'successful-prefix' || posed ? Math.fround(.004) : Math.fround(1 / 120);
       const density = { ...scene.density, mass: scene.density.mass * (name === 'double-pressure-mass' ? 2 : 1) };
       const parameters = { ...physical, boundaryCapacity: Math.max(1, B.length / 4),
-        maxEdges: name === 'edge-budget-rejection' ? 1 : csrFailure ? 5 : ['floor-volume','weighted-glass-volume'].includes(name) ? 100000 : 64 };
+        maxEdges: name === 'edge-budget-rejection' ? 1 : csrFailure ? 5 : ['floor-volume','weighted-glass-volume','reaction-glass-volume'].includes(name) ? 100000 : 64 };
       if (posed) parameters.poseFromVessel = true;
       if (weighted) parameters.weightedVolumes = true;
+      if (reacting) parameters.rigidReaction = true;
       if (name === 'weighted-small-gamma' || name === 'weighted-large-density-rejection')
         Object.assign(parameters, { gammaFV: 0, gammaBV: 0, gammaBF: 0,
           gammaFB: name === 'weighted-small-gamma' ? 1e-36 : .03 });
@@ -110,7 +117,7 @@ try {
       if (weighted) {
         const s = Math.fround(physical.spacing), volume = Math.fround(Math.fround(s * s) * s);
         volumesB = authoredVolumes ?? new Float32Array(B.length / 4).fill(.375 * volume);
-        if (name === 'weighted-zero-volume') volumesB[0] = 0;
+        if (name === 'weighted-zero-volume' || name === 'reaction-zero-volume') volumesB[0] = 0;
         if (name === 'weighted-nan-volume') volumesB[0] = NaN;
         if (name === 'weighted-subnormal-volume') volumesB[0] = 1e-40;
         if (name === 'weighted-overflow-volume') volumesB[0] = 1e38;
@@ -126,7 +133,7 @@ try {
       if (posed) {
         packet.set(initialVessel.slice(0, 3), 12); packet.set(initialVessel.slice(0, 3), 20);
         packet.set(initialVessel.slice(4, 8), 16); packet.set(initialVessel.slice(4, 8), 24);
-        if (name === 'posed-floor-mixed') { packet[11] = .285; packet[15] = packet[23] = 1; }
+        if (['posed-floor-mixed','reaction-floor-mixed','reaction-no-body'].includes(name)) { packet[11] = .285; packet[15] = packet[23] = 1; }
       }
       if (name === 'floor-volume') { packet[11] = .285; packet[15] = packet[23] = 1; }
       if (name === 'updated-boundary' || name === 'weighted-updated-boundary') {
@@ -154,6 +161,10 @@ try {
         device.queue.writeBuffer(owner.velocities, 32, tail);
       }
       const packets = [packet];
+      if (['reaction-two-substeps','reaction-second-rejection','reaction-sticky-pause-rejection'].includes(name)) {
+        packets.push(packet.slice());
+        if (name === 'reaction-sticky-pause-rejection') { const paused = packet.slice(); paused[3] = 0; packets.push(paused); }
+      }
       if (name === 'weighted-second-volume-rejection' || name === 'weighted-sticky-volume-rejection') {
         packets.push(packet.slice());
         if (name === 'weighted-sticky-volume-rejection') { const paused = packet.slice(); paused[3] = 0; packets.push(paused); }
@@ -196,7 +207,7 @@ try {
               const offset = commitIndex++ * traceStride;
               encoder.copyBufferToBuffer(owner.status, 0, traceBuffer, offset + 80, 16);
               encoder.copyBufferToBuffer(owner._workingPositions, 0, traceBuffer, offset + 96, 32);
-              if (commitIndex === 1 && ['weighted-second-volume-rejection','weighted-sticky-volume-rejection'].includes(name))
+              if (commitIndex === 1 && ['weighted-second-volume-rejection','weighted-sticky-volume-rejection','reaction-second-rejection','reaction-sticky-pause-rejection'].includes(name))
                 encoder.clearBuffer(volumeBuffer);
             }
             if (descriptor.label === 'poseBoundarySamples') {
@@ -216,13 +227,14 @@ try {
       let result;
       try { result = owner.stepFrame(packets, density); }
       finally { device.createCommandEncoder = createEncoder; device.createBindGroup = createGroup; }
-      readback = device.createBuffer({ size: 704, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      readback = device.createBuffer({ size: 752, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
       const encoder = device.createCommandEncoder();
       encoder.copyBufferToBuffer(result.positions, 0, readback, 0, 32);
       encoder.copyBufferToBuffer(result.velocities, 0, readback, 32, 64);
       encoder.copyBufferToBuffer(result.vessel, 0, readback, 96, 48);
       encoder.copyBufferToBuffer(result.status, 0, readback, 144, 528);
       encoder.copyBufferToBuffer(result.capillaryStatus, 0, readback, 672, 16);
+      if (reacting) encoder.copyBufferToBuffer(result.boundaryReaction.buffer, 0, readback, 704, 48);
       device.queue.submit([encoder.finish()]);
       await readback.mapAsync(GPUMapMode.READ);
       const bytes = readback.getMappedRange().slice(0); readback.unmap();
@@ -240,6 +252,7 @@ try {
       const positions = new Float32Array(bytes, 0, 8), velocities = new Float32Array(bytes, 32, 16);
       const vessel = new Float32Array(bytes, 96, 12), status = new Uint32Array(bytes, 144, 4);
       const energyStatus = new Uint32Array(bytes, 672, 4);
+      const reaction = reacting ? { impulse: Array.from(new Float32Array(bytes, 704, 8)), metadata: Array.from(new Uint32Array(bytes, 736, 4)) } : null;
       const rejection = /rejection|sticky|overflow|failed-then|invalid-sample|zero-volume|nan-volume|subnormal-volume/.test(name);
       let passed = equal(velocities.slice(8), tail), positionError = 0, velocityError = 0;
       if (rejection || dt === 0) {
@@ -252,6 +265,8 @@ try {
         if (['weighted-second-volume-rejection','weighted-sticky-volume-rejection'].includes(name))
           passed &&= trace[0].energy[0] === 0 && trace[1].energy[0] !== 0
             && equal(trace[1].force, trace[1].frozenForce) && equal(trace[1].force, trace[0].force);
+      } else if (name === 'reaction-two-substeps') {
+        passed &&= status[0] === 0 && trace.length === 2 && trace.every(t => t.root[0] === 0);
       } else if (name === 'posed-two-substeps') {
         passed &&= status[0] === 0 && trace.length === 2 && trace.every(t => t.root[0] === 0)
           && equal(trace[0].vesselPose.slice(4), [0, 0, 0, 1])
@@ -281,8 +296,28 @@ try {
           if (name === 'posed-floor-mixed') passed &&= equal(t.posedSamples.slice(4), Array.from(B.slice(4)));
         }
       }
+      let impulseError = 0, torqueError = 0;
+      if (reacting) {
+        passed &&= equal(reaction.metadata, [result.boundaryReaction.frameId, rejection ? 0 : 1, 0, 0])
+          && reaction.impulse[3] === 0 && reaction.impulse[7] === 0;
+        if (rejection) passed &&= reaction.impulse.every(v => v === 0);
+        else {
+          const expected = { linear: [0, 0, 0], angular: [0, 0, 0] };
+          for (let i = 0; i < packets.length; i++) {
+            const f = i === 0 ? start : new Float32Array(trace[i - 1].positions);
+            const b = poseReference(B, trace[i].vesselPose, bodyCount);
+            const forces = surfaceEnergyBoundaryReference(f, b, { ...physical, ...parameters, volumesB });
+            const impulse = rigidBoundaryImpulseReference(b, new Float64Array([...forces.forceF, ...forces.forceB]),
+              { countF: 2, countB: B.length / 4, bodyCount, center: trace[i].vesselPose.slice(0, 3), dt: packets[i][3] });
+            for (let k = 0; k < 3; k++) { expected.linear[k] += impulse.linear[k]; expected.angular[k] += impulse.angular[k]; }
+          }
+          impulseError = Math.max(...expected.linear.map((v, k) => Math.abs(v - reaction.impulse[k])));
+          torqueError = Math.max(...expected.angular.map((v, k) => Math.abs(v - reaction.impulse[k + 4])));
+          passed &&= impulseError < 1e-9 && torqueError < 1e-11;
+        }
+      }
       report.cases.push({ name, passed, boundaryCount: B.length / 4, status: Array.from(status), energyStatus: Array.from(energyStatus),
-        positionError, velocityError, trace, positions: Array.from(positions), velocities: Array.from(velocities.slice(0, 8)) });
+        positionError, velocityError, impulseError, torqueError, reaction, trace, positions: Array.from(positions), velocities: Array.from(velocities.slice(0, 8)) });
       if (!passed) throw Error(`Failed ${name}`);
     } finally {
       await device.queue.onSubmittedWorkDone();

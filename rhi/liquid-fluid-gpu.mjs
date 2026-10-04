@@ -505,7 +505,8 @@ class LiquidFluidGpu {
         throw new RangeError('boundary solid sample buffer');
       }
       if (this._persistent.includes(positions) || positions === this._boundaryCapillary.velocities
-        || positions === this._boundaryCapillary.forces || positions === this._boundaryCapillary.status) {
+        || positions === this._boundaryCapillary.forces || positions === this._boundaryCapillary.status
+        || positions === this._boundaryCapillary.reactionFeedback) {
         throw new RangeError('boundary solid sample aliases solver resources');
       }
       if (Math.fround(mass) < 2 ** -126) throw new RangeError('boundary normal pressure mass');
@@ -519,7 +520,8 @@ class LiquidFluidGpu {
           throw new RangeError('boundary solid volume buffer');
         if (volumes === positions || this._persistent.includes(volumes)
           || volumes === this._boundaryCapillary.velocities || volumes === this._boundaryCapillary.forces
-          || volumes === this._boundaryCapillary.status) throw new RangeError('boundary solid volume aliases');
+          || volumes === this._boundaryCapillary.status || volumes === this._boundaryCapillary.reactionFeedback)
+          throw new RangeError('boundary solid volume aliases');
       } else if (input.volumes != null) throw new RangeError('solid volumes require weightedVolumes');
       if (this._boundaryEnergy.poseFromVessel === true) {
         if (!Number.isInteger(input.bodyCount) || input.bodyCount < 0 || input.bodyCount > input.count) {
@@ -929,6 +931,7 @@ class LiquidFluidGpu {
 
   step(parameters, density) {
     this._assertLive('step');
+    if (this._boundaryEnergy?.rigidReaction === true) throw new Error('rigid reaction requires stepFrame transaction');
     validatePackedParameters(parameters);
     this._validateDensityParams(density);
 
@@ -989,12 +992,17 @@ class LiquidFluidGpu {
       if (!same && !opposite) throw new RangeError('discontinuous frame vessel orientation');
     }
     const device = this._device, queue = device.queue, uniforms = [];
+    const reactionEnabled = this._boundaryEnergy?.rigidReaction === true;
+    const frameId = reactionEnabled ? this._reactionFrameId + 1 : 0;
+    if (reactionEnabled && (!Number.isInteger(frameId) || frameId > 0xffffffff))
+      throw new RangeError('rigid reaction frame ID exhausted');
     const count = this._count, bytes = count * VEC4_BYTES;
     try {
       const rootUniform = createMappedUniform(device, this._usage, 'liquid-root-params', 16,
         view => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
       uniforms.push(rootUniform);
       const encoder = device.createCommandEncoder({ label: 'liquid-fluid-root-frame' });
+      if (reactionEnabled) uniforms.push(...this._boundaryCapillary.beginReactionFrame(encoder).uniforms);
       if (bytes > 0) {
         encoder.copyBufferToBuffer(this._committedPositions, 0, this._workingPositions, 0, bytes);
         encoder.copyBufferToBuffer(this._committedVelocities, 0, this._workingVelocities, 0, bytes);
@@ -1016,8 +1024,11 @@ class LiquidFluidGpu {
         entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer, offset: 0, size: sizes[binding] } })),
       });
       dispatchPass(encoder, this._rootPipelines[0], group, 1, 'liquid-root-validate');
+      if (reactionEnabled) uniforms.push(...this._boundaryCapillary.validateReaction(encoder, this._status).uniforms);
       dispatchPass(encoder, this._rootPipelines[1], group, Math.max(1, workgroupsFor(count)), 'liquid-root-publish');
+      if (reactionEnabled) uniforms.push(...this._boundaryCapillary.publishReaction(encoder, this._status, frameId).uniforms);
       queue.submit([encoder.finish()]);
+      if (reactionEnabled) this._reactionFrameId = frameId;
     } catch (error) {
       this._destroyUniformBatch(uniforms);
       throw error;
@@ -1027,6 +1038,7 @@ class LiquidFluidGpu {
       boundaryDiagnostics: this._boundaryCapillary ? Object.freeze({
         candidateForces: this._boundaryCapillary.forces, status: this._boundaryCapillary.status,
       }) : null,
+      boundaryReaction: reactionEnabled ? Object.freeze({ buffer: this._boundaryCapillary.reactionFeedback, frameId }) : null,
       positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
   }
@@ -1356,6 +1368,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _capillarity: capillarity,
       _boundaryCapillary: boundaryCapillary,
       _boundaryEnergy: boundaryEnergy,
+      _reactionFrameId: 0,
       _usage: usage,
       _capacity: capacity,
       _bucketCount: bucketCount,

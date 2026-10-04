@@ -3,6 +3,7 @@ import { createLiquidBoundaryEnergyGpu } from './liquid-boundary-energy-gpu.mjs'
 import { createLiquidBoundaryKickGpu, packBoundaryKickParameters } from './liquid-boundary-kick-gpu.mjs';
 import { createLiquidBoundaryNeighborsGpu } from './liquid-boundary-neighbors-gpu.mjs';
 import { createLiquidBoundaryPoseGpu } from './liquid-boundary-pose-gpu.mjs';
+import { createLiquidRigidReactionGpu } from './liquid-rigid-reaction-gpu.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const EMPTY = new Float32Array(0);
@@ -39,6 +40,10 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   if (typeof poseFromVessel !== 'boolean') throw new TypeError('boundary poseFromVessel must be boolean');
   const weightedVolumes = options.weightedVolumes ?? false;
   if (typeof weightedVolumes !== 'boolean') throw new TypeError('boundary weightedVolumes must be boolean');
+  const rigidReaction = options.rigidReaction ?? false;
+  if (typeof rigidReaction !== 'boolean') throw new TypeError('boundary rigidReaction must be boolean');
+  if (rigidReaction && (!poseFromVessel || !weightedVolumes))
+    throw new RangeError('rigid reaction requires posed volume-weighted boundaries');
   if (typeof sources.boundaryNeighbors !== 'string' || !sources.boundaryNeighbors.trim()
     || typeof sources.boundaryEnergy !== 'string' || !sources.boundaryEnergy.trim()
     || typeof sources.boundaryKick !== 'string' || !sources.boundaryKick.trim())
@@ -62,7 +67,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   const storage = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
   const particleBytes = sortCapacity * 16;
   const owned = [];
-  let neighborsGpu, energyGpu, kickGpu, poseGpu;
+  let neighborsGpu, energyGpu, kickGpu, poseGpu, reactionGpu;
   try {
     neighborsGpu = await createLiquidBoundaryNeighborsGpu(device, sources.boundaryNeighbors, {
       sortCapacity, maxEdges, maxVisits, kernelSupport, ...childOptions,
@@ -75,6 +80,8 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
     });
     if (poseFromVessel) poseGpu = await createLiquidBoundaryPoseGpu(device,
       { contact: sources.contact, pose: sources.boundaryPose },
+      { capacity: Math.max(1, boundaryCapacity), ...childOptions });
+    if (rigidReaction) reactionGpu = await createLiquidRigidReactionGpu(device, sources.rigidReaction,
       { capacity: Math.max(1, boundaryCapacity), ...childOptions });
     const allocate = (label) => {
       const b = device.createBuffer({ label, size: particleBytes, usage: storage });
@@ -102,6 +109,10 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
       fluidCapacity,
       boundaryCapacity,
       capacity: sortCapacity,
+      get reactionFeedback() { if (dead) throw Error('boundary capillary destroyed'); return reactionGpu?.feedback ?? null; },
+      beginReactionFrame(encoder) { if (dead) throw Error('boundary capillary destroyed'); return reactionGpu?.beginFrame(encoder) ?? { uniforms: [] }; },
+      validateReaction(encoder, frameStatus) { if (dead) throw Error('boundary capillary destroyed'); return reactionGpu?.encodeValidate(encoder, { frameStatus }) ?? { uniforms: [] }; },
+      publishReaction(encoder, frameStatus, frameId) { if (dead) throw Error('boundary capillary destroyed'); return reactionGpu?.encodePublish(encoder, { frameStatus, frameId }) ?? { uniforms: [] }; },
       get status() { if (dead) throw Error('boundary capillary destroyed'); return energyGpu.status; },
       get forces() { if (dead) throw Error('boundary capillary destroyed'); return published; },
       get velocities() {
@@ -146,6 +157,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         if (boundary?.positions) peers.push(boundary.positions);
         if (poseFromVessel) peers.push(vessel);
         if (weightedVolumes) peers.push(boundary.volumes, combinedVolumes, fluidVolumes);
+        if (reactionGpu) peers.push(reactionGpu.feedback);
         if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary capillary aliased buffers');
 
@@ -178,6 +190,13 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
             ...(weightedVolumes ? { volumes: combinedVolumes } : {}),
           });
           uniforms.push(...energyOut.uniforms);
+          if (reactionGpu) {
+            const reaction = reactionGpu.encodeAccumulate(encoder, {
+              positions: solidPositions, forces: published, vessel, countF, countB,
+              bodyCount: boundary.bodyCount, dt, energyStatus: energyOut.status, frameStatus,
+            });
+            uniforms.push(...reaction.uniforms);
+          }
           const kickOut = kickGpu.encode(encoder, {
             countF, countB, dt, mass, maxEdges,
             positions: combinedPositions, velocities: combinedVelocities,
@@ -206,6 +225,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         energyGpu.destroy();
         kickGpu.destroy();
         poseGpu?.destroy();
+        reactionGpu?.destroy();
       },
     });
   } catch (error) {
@@ -214,6 +234,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
     energyGpu?.destroy();
     kickGpu?.destroy();
     poseGpu?.destroy();
+    reactionGpu?.destroy();
     throw error;
   }
 }

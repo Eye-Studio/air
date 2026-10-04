@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For root-gated capillary rigid impulse read
+`docs/liquid-rigid-reaction-integration.md`: body-prefix reduction, frozen-center
+torque, substep accumulation and fresh48B feedback;43actualWebGPU cases.
+Persistent feedback is not a snapshot. Jolt/pressure/contact/default/pour/native/FPS open.
+
 For opt-in volume-weighted shared GPU energy inside fluid root read
 `docs/liquid-weighted-gpu-contract.md`: per-entry layouts, fresh separate weights,
 scaled arithmetic and whole-root rollback;34actualWebGPU cases. Ordinary scene
