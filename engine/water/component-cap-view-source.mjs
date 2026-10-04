@@ -33,10 +33,8 @@ fn glvCapUnionSide(p:vec3f,rd:vec3f)->i32{
     let phi=massCapSample(c.xyz,floor,c.w,p);
     if(phi>0.0){side=1;}
     if(phi==0.0){
-      var normal=vec3f(0.0,-1.0,0.0);
-      if(p.y!=floor){let delta=p-c.xyz;let l=length(delta);if(!(l>0.0)){return -1;}normal=delta/l;}
-      let known=massCapRayIntervalFromBoundary(c.xyz,floor,c.w,p,rd,normal);
-      if(known.valid!=1u){return -1;}side=max(side,i32(known.startsInside));
+      let capSide=massCapPointSide(c.xyz,floor,c.w,p,rd);
+      if(capSide<0){return -1;}side=max(side,capSide);
     }
   }
   return side;

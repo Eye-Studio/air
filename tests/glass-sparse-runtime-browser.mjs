@@ -5,6 +5,8 @@ import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
 import { createComponentCapViewSource } from '../engine/water/component-cap-view-source.mjs';
 import {countGlassOpticalDiagnostics} from '../engine/water/optical-diagnostics.mjs';
+import {glassInspectionTarget} from '../engine/game/glass-inspection-target.mjs';
+import {createMassCapSideWGSL} from '../engine/water/mass-cap-side-source.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES,SPARSE_GLASS_FEEDBACK_OFFSETS as offsets,decodeSparseGlassGpuFeedback } from '../engine/game/glass-sparse-feedback.mjs';
 
 const output=document.getElementById('results'),canvas=document.getElementById('image');
@@ -12,6 +14,9 @@ const report={phase:'initializing',checkpoints:[],errors:[]};
 const show=()=>{output.textContent=JSON.stringify(report,null,2);};
 let device,runtime,renderer,baselineRenderer,readback,jointReadback,target,pixels;
 try {
+  const dimensions=glassInspectionTarget(new URLSearchParams(location.search).get('size'));
+  const resolution=[dimensions.width,dimensions.height];report.resolution=resolution;
+  canvas.width=dimensions.width;canvas.height=dimensions.height;
   const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
   const profile=adapter.features.has('timestamp-query');
   device=await adapter.requestDevice({requiredFeatures:profile?['timestamp-query']:[]});
@@ -67,10 +72,11 @@ try {
   const optics=new URLSearchParams(location.search).get('optics')==='1';
   const compare=new URLSearchParams(location.search).get('compare')==='1';
   if(optics){
-    const capReaderSource=analytic?sources.massCap+'\n'+sources.capRay+'\n'+createComponentCapViewSource():undefined;
+    const capReaderSource=analytic?sources.massCap+'\n'+sources.capRay+'\n'+createMassCapSideWGSL()+'\n'+createComponentCapViewSource():undefined;
     const source=window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({floorY:scene.floorY,surfaceModel:'sparse-geometric',analyticCaps:analytic,capReaderSource});
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.replaceAll('\r\n','\n')));
     report.viewShaderHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    report.phase='optical-pipeline';show();
     renderer=await createGlassLiquidView(device,runtime.renderData.field,source,'rgba8unorm',
       {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile,analyticCaps:analytic,components:analytic?runtime.renderData.components:undefined});
     if(compare){
@@ -79,25 +85,28 @@ try {
       baselineRenderer=await createGlassLiquidView(device,runtime.renderData.field,baselineSource,'rgba8unorm',
         {surfaceModel:'sparse-geometric',status:runtime.renderData.status,profileGpu:profile,analyticCaps:analytic,components:analytic?runtime.renderData.components:undefined});
     }
-    target=device.createTexture({size:[96,96],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
-    pixels=device.createBuffer({size:512*96,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    target=device.createTexture({size:resolution,format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+    pixels=device.createBuffer({size:dimensions.byteLength,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
   }
   const capture=async(view)=>{
     if(!renderer)return;
     const rendered=view.draw(target.createView(),packGlassViewCamera(scene,1));await rendered.completion;
     const encoder=device.createCommandEncoder();
-    encoder.copyTextureToBuffer({texture:target},{buffer:pixels,bytesPerRow:512},[96,96]);
+    encoder.copyTextureToBuffer({texture:target},{buffer:pixels,bytesPerRow:dimensions.bytesPerRow},resolution);
     device.queue.submit([encoder.finish()]);await pixels.mapAsync(GPUMapMode.READ);
     try{
-      const bytes=new Uint8Array(pixels.getMappedRange());const image=new ImageData(96,96);
-      for(let y=0;y<96;y++)image.data.set(bytes.subarray(y*512,y*512+384),y*384);
+      const bytes=new Uint8Array(pixels.getMappedRange());const image=new ImageData(...resolution);
+      for(let y=0;y<dimensions.height;y++){
+        const offset=y*dimensions.bytesPerRow;const rowBytes=dimensions.width*4;
+        image.data.set(bytes.subarray(offset,offset+rowBytes),y*rowBytes);
+      }
       canvas.getContext('2d').putImageData(image,0,0);
       return {gpuViewMs:await rendered.measurement,data:new Uint8Array(image.data),...countGlassOpticalDiagnostics(image.data)};
     }finally{pixels.unmap();}
   };
   const draw=async()=>{
     if(!renderer)return;
-    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,invalidPixels:result.invalidPixels,exhaustedPixels:result.exhaustedPixels,diagnostics:result.diagnostics,resolution:[96,96]};}
+    if(!baselineRenderer){const result=await capture(renderer);return {gpuViewMs:result.gpuViewMs,invalidPixels:result.invalidPixels,exhaustedPixels:result.exhaustedPixels,diagnostics:result.diagnostics,resolution};}
     // Same committed field/camera, alternating order; discard two warm-up pairs.
     const baseline=[],pruned=[];let byteDifferences=0,invalidPixels=0,exhaustedPixels=0;const diagnostics={};
     for(let sample=0;sample<9;sample++){
@@ -115,7 +124,7 @@ try {
     }
     const median=values=>values.every(Number.isFinite)?[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)]:null;
     return {gpuViewMs:median(pruned),baselineGpuViewMs:median(baseline),baselineSamples:baseline,
-      prunedSamples:pruned,byteDifferences,invalidPixels,exhaustedPixels,diagnostics,resolution:[96,96]};
+      prunedSamples:pruned,byteDifferences,invalidPixels,exhaustedPixels,diagnostics,resolution};
   };
   const checkpoints=new Set([0,29,79,119,159,198]);let last;
   for(let frame=0;frame<199;frame++){

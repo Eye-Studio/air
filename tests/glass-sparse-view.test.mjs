@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
 import { createComponentCapViewSource } from '../engine/water/component-cap-view-source.mjs';
+import {createMassCapSideWGSL} from '../engine/water/mass-cap-side-source.mjs';
 
 test('analytic optical reader carries authenticated origin normals through every scene call',()=>{
   const ray=loadChunks(),capReaderSource=['liquid-mass-cap','liquid-mass-cap-ray']
     .map(name=>readFileSync(new URL(`../shaders/compute/${name}.wgsl`,import.meta.url),'utf8')).join('\n')
-    +'\n'+createComponentCapViewSource();
+    +'\n'+createMassCapSideWGSL()+'\n'+createComponentCapViewSource();
   const source=ray.createGlassLiquidViewWGSL({surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource});
   assert.match(source,/@binding\(3\) var<storage,read> liquidComponents/);
   assert.match(source,/glvNearestCaps\(ro,rd,rayMin,originFeature,originNormal,pose,dims,&best,diag\)/);
@@ -16,6 +17,7 @@ test('analytic optical reader carries authenticated origin normals through every
   assert.match(source,/false, vec3f\(0\.0\), &diag2\)/);
   assert.match(source,/massCapRayIntervalFromBoundary\(vec3f\(0.0\),floor-c.y,c.w,local,rd,originNormal\)/);
   assert.match(source,/return glvCapBoundaryPoint\(p,hit.feature,hit.normal\)/);
+  assert.match(source,/let capSide=massCapPointSide\(c.xyz,floor,c.w,p,rd\)/);
   assert.match(source,/all\(normal==vec3f\(0.0,-1.0,0.0\)\)&&floor>c.y-c.w\)\{continue;\}/);
   assert.throws(()=>ray.createGlassLiquidViewWGSL({analyticCaps:true,capReaderSource}),/require sparse/);
 });

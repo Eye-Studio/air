@@ -1,5 +1,43 @@
 # Mass-preserving analytic isolated drops
 
+## Point-side and higher-resolution evidence, 2026-10-04
+
+The previous96x96 acceptance was too weak: the unchanged891f438 shader at
+384x384 has one invalid-medium pixel at late checkpoints and a37.814272ms
+final optical pass. Evidence glass-cap-optics-384-before-20261004.json/png.
+This supersedes any inference that low-resolution diagnostics prove full optics.
+
+`engine/water/mass-cap-side-source.mjs` supplies a pure directional point-side
+operator, not a ray interval. Exact sphere/tangent decisions require compensated
+product/sum/offset certificates; uncertain arithmetic returns-1, never a miss.
+Tiny unequal offsets and low product residuals need FTZ guards. A rounded zero
+residual alone cannot certify a sphere boundary. The union reader now uses this
+operator rather than treating an interval query as directional membership.
+The independent reference uses BigInt integers in units2^-149 for packed f32:
+f64 sums also lose tiny positive squared residuals and negative dot residuals.
+Codex Popper found both FTZ offset and oracle cancellation defects; corrected
+and bounded re-review found no remaining finding in those two fixes. Compiler
+contraction/reassociation portability is still unproven.
+
+Actual NVIDIA67 point-side fixtures pass/errors[], including the three reviewer
+counterexamples (mathematical sides0,0,1, GPU correctly rejects as uncertain).
+Reproduce tests/liquid-mass-cap-side-gpu.html; evidence
+.air-agents/liquid-cap-side-gpu-20261004.json, shadera0f771de1d66b82ef0b4fc619bb9a18d32839726754b020a238aabb1d73df894.
+Inspection target accepts only96/192/384 and preserves padded readback rows.
+Full1421JS tests pass40.455s. These checks are not full optical acceptance.
+
+The integrated384x384 authored199frame pour TERMINALFAILED with no console/
+WebGPU errors: one medium pixel persists, one coarse-interval pixel occurs at
+119/159; final GPUview33.357824ms, revision200/166caps/918tiles/669222nodes.
+Shaderb3914114d9ea60afeb651cbb0589802cde84614e6d22d88288017b0a27e7cf89.
+Evidence .air-agents/glass-cap-side-optics-384-20261004.json/png; inspected image
+does not demonstrate a coherent persistent puddle. Point-side unit acceptance
+does not resolve these independent medium/coarse/performance failures. Ordinary
+scene remains unchanged; no native certification or public release. Next work
+must localize the medium/coarse failures and accelerate real surface transport,
+not lower resolution or reinterpret diagnostic pixels as acceptable water.
+
+
 ## Local optical continuation checkpoint, 2026-10-04
 
 The opt-in cap inspection renderer now fixes two observed transport defects.
