@@ -82,3 +82,17 @@ jobs:
           direct=$?
           printf 'curl results configured=%s direct=%s\n' "$configured" "$direct"
           exit 0
+      - name: Inspect existing NL proxy using deployment SSH identity
+        continue-on-error: true
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: nl.freefaint.ru
+          username: root
+          key: ${{ secrets.SSH_KEY }}
+          timeout: 10s
+          command_timeout: 20s
+          script: |
+            hostname
+            ss -ltnp | grep -Ev ':22 |:53 '
+            docker ps --format '{{.Names}} {{.Image}} {{.Ports}}'
+            command -v awg
