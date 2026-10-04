@@ -57,6 +57,10 @@ jobs:
               echo "SSH destination NAT:"; iptables -t nat -S PREROUTING | grep -E "dport (22|41820)|DNAT"
               echo "SSH key diagnostic:"; journalctl --directory=/var/log/journal -u ssh --no-pager --since "15 minutes ago" 2>/dev/null | grep -E "bad key options|expired|b/2nSA|Authentication refused" | tail -n 8 | sed -E "s/([0-9]{1,3}\.){3}[0-9]{1,3}/REDACTED-IP/g"
               echo "Live SSH config matches:"; grep -hE "^[[:space:]]*(Match|AuthorizedKeysFile|AuthorizedKeysCommand|PubkeyAuthentication|PermitRootLogin|AuthenticationMethods)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
+              echo "Root account home/shell:"; getent passwd root | cut -d: -f1,6,7
+              echo "Root password status (no hash):"; passwd -S root
+              echo "SSH daemon arguments:"; ps -ww -eo args | grep "[s]shd.*listener" | head -n 2
+              echo "SSH loaded-key fingerprints:"; ssh-keygen -lf /root/.ssh/authorized_keys
               grep -E "sshd.*(Authentication refused|bad ownership|Failed publickey|not allowed|bad key options)" /var/log/auth.log | tail -n 4 | sed -E "s/([0-9]{1,3}\.){3}[0-9]{1,3}/REDACTED-IP/g"
               exit 0
             '
