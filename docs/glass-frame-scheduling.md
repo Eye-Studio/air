@@ -44,7 +44,30 @@ is separate; 512px remains prototype quality, not the final resolution target.
 Cursor glass-view-completion-profile-20261004-8eef98a4 completed96.77s,
 two allowed files/no violations. Codex Ramanujan review found late fence capture
 and mixed-resolution timing; both fixed with regressions.22focused host/view
-tests pass. Full1259tests passed before two added pour-diagnostic tests.
+tests pass. Full1261tests passed after two added pour-diagnostic tests.
 Tests execute actual host scheduling with injected GPU endpoints, not a second
 scheduler. Real GPU timestamp readback above independently establishes execution.
 Pouring, liquid volume, persistent puddles and physical tension remain open.
+
+## Release Candidate And Delivery
+
+Release4e741e5973ff138cd21914e51e22b391cb121e2f contains only two production
+changes above, the focused tests and two evidence documents. Candidatev12 tree
+5d4340894425500b923585240d9ccf1006241b70 was exported with a separate index;
+only those two web inputs differ from the previous release. Independent npmci
+and web build passed, reusing the fresh v11 WASM because its sources did not
+change. Candidate manifest is not a release SHA or clean-deployment proof.
+
+Actual candidate512x288 ran beyond64simulation seconds, dropped0s,
+about47completed renders/s. Rolling120samples: view GPU median5.701632ms,
+p956.356992ms; update+queue+feedback median20.7ms/p9522.3ms. Console errors
+empty. Different viewport from the earlier512x403 benchmark, so do not compare
+these GPU times as a speedup. Image: .air-agents/glass-v12-candidate-20261004.png.
+Actions37180400419 build/deploy SUCCESS; independent trusted HTTPS verifier
+confirms release4e741e5 built2026-10-04T05:37:30.258Z and downloaded bundles
+app.bb8bc1a671.js, character.5d61146ea6.js, styles.1eb65c50da.css.
+Actual public SAMEIAB2/tab2 (old tab1 was absent) ran beyond79simulation seconds,
+512x288/2475nodes, dropped0s/about47completed renders/s, console errors[].
+Evidence: .air-agents/public-glass-4e741e5-20261004.png and
+.air-agents/public-glass-4e741e5-metrics-20261004.json. This establishes the
+published queue fix executing, not full glass/puddle quality or native parity.

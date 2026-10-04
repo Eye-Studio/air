@@ -41,3 +41,8 @@ remain required. Surface-energy numerical prototypes are not enabled gameplay.
 Increasing a dense allocation, lowering iso, coarsening pitch or drawing dots
 does not meet the requested persistent physical puddle requirement.
 Use this failing trajectory as a regression when integrating the actual solution.
+
+Independent Cursor review glass-pour-root-cause-20261004-b845f7ec completed
+70.039s with no edits/violations. It confirms the grow rejection and compression
+clamp paths by static inspection, not GPU acceptance. Enabling artificial
+pressure alone does not supply physical surface tension or visible mass proof.
