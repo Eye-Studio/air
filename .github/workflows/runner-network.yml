@@ -30,7 +30,8 @@ jobs:
             if [ ! -f /etc/air-telegram/id_ed25519 ]; then
               ssh-keygen -q -t ed25519 -N "" -C air-telegram-runner -f /etc/air-telegram/id_ed25519
             fi
-            printf "%s\n" "103.112.68.154 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHqqTYyEyqxoU9WBEPv3d9V5F+glUPKCrwj5UssCaSXhh" > /etc/air-telegram/known_hosts
+            printf "%s\n" "103.112.68.154 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHqqTYyEyqxoU9WBEPv3d9V5F+glUPKCrwj5UssCaSXh" > /etc/air-telegram/known_hosts
+            ssh-keygen -lf /etc/air-telegram/known_hosts
             chmod 600 /etc/air-telegram/id_ed25519 /etc/air-telegram/known_hosts
             printf "%s\n" "[Unit]" "Description=Air Telegram restricted NL SOCKS tunnel" "After=network-online.target" "Wants=network-online.target" "[Service]" "ExecStart=/usr/bin/ssh -NT -D 127.0.0.1:1088 -i /etc/air-telegram/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/air-telegram/known_hosts -o ExitOnForwardFailure=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 root@103.112.68.154" "Restart=always" "RestartSec=10" "NoNewPrivileges=yes" "ProtectSystem=strict" "ProtectHome=yes" "PrivateTmp=yes" "[Install]" "WantedBy=multi-user.target" > /etc/systemd/system/air-telegram-proxy.service
             systemctl daemon-reload
