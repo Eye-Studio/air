@@ -5,6 +5,14 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For analytic isolated subcell geometry read `docs/liquid-analytic-drops.md`.
+Shared CPU/WGSL cap inversion preserves packed particle volume above the floor;
+below-floor centers reject. Component eligibility must separate complete kernel
+supports and contact-adjusted balls; mass/radius identity and pair budget are
+mandatory. Actual93GPUcases/3finite negatives pass, not renderer/merged-film/
+glass-clipping/pour/native acceptance. Do not activate overlapping particle balls
+as the whole fluid or double-count them with the coarse field.
+
 Current sparse runtime/optics: read `docs/liquid-sparse-runtime.md` and
 `docs/liquid-subcell-resolution.md`. Scene hookup is explicit glassSurface=sparse,
 not the default/public mode. Submitted resources require confirmed fences;
