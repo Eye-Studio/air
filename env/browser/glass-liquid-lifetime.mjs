@@ -37,22 +37,25 @@ export function clearGlassPointerActivity(pointers) {
 /** Dispose live owners after map idle; rejected fences still retire the device. */
 export async function disposeGlassHostOwners(owners) {
   const bag = owners ?? {};
+  let rigidFailure = null;
   if (bag.mapIdle) await Promise.resolve(bag.mapIdle).catch(() => {});
   try {
     await Promise.allSettled([
       Promise.resolve().then(() => bag.renderer?.dispose?.()),
       Promise.resolve().then(() => bag.runtime?.dispose?.()),
+      Promise.resolve().then(() => bag.rigid?.dispose?.()).catch(error => { rigidFailure = error; }),
     ]);
   } finally {
     try { bag.context?.unconfigure?.(); } catch { /* owned context only */ }
     try { bag.readback?.destroy?.(); } catch { /* already gone */ }
     try { bag.device?.destroy?.(); } catch { /* already gone */ }
   }
+  if (rigidFailure) throw rigidFailure;
 }
 
 export function createGlassHostLifetime(options = {}) {
   const controller = options.controller ?? new AbortController();
-  const owners = { device: null, runtime: null, renderer: null, readback: null, context: null, mapIdle: Promise.resolve() };
+  const owners = { device: null, runtime: null, renderer: null, rigid: null, readback: null, context: null, mapIdle: Promise.resolve() };
   let stopped = false;
   let initSettled = false;
   let resolveInit;

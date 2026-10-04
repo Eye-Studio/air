@@ -4,6 +4,7 @@ import { createGlassLiquidRuntime } from '../../rhi/glass-liquid-runtime.mjs';
 import { createGlassLiquidView } from '../../rhi/glass-liquid-view.mjs';
 import { mapVesselControls } from '../../engine/water/vessel-controls.mjs';
 import { prepareGlassControlFrame } from '../../engine/game/glass-control-frame.mjs';
+import { createGlassRigidWorld } from '../../engine/game/glass-rigid-world.mjs';
 import { GLASS_FEEDBACK_BYTES, GLASS_FEEDBACK_OFFSETS, decodeGlassGpuFeedback } from '../../engine/game/glass-gpu-feedback.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES, SPARSE_GLASS_FEEDBACK_OFFSETS, decodeSparseGlassGpuFeedback } from '../../engine/game/glass-sparse-feedback.mjs';
 import {
@@ -77,6 +78,15 @@ async function start() {
     }
     // A fence confirms execution, not successful publication. Validate before drawing.
     let publishedNodes = (await life.trackPending(feedback())).nodeCount;
+    let rigid = null;
+    if (new URLSearchParams(window.location.search).get('glassRigid') === '1') {
+      const factory = (await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;
+      const Jolt = await factory();
+      life.throwIfStopped();
+      const { createGlassRigidFramePlanner } = await import('../../engine/game/glass-rigid-frame.mjs');
+      rigid = createGlassRigidWorld({ Jolt, scene, createPlanner: createGlassRigidFramePlanner });
+      life.own({ rigid });
+    }
     life.throwIfStopped();
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: 'opaque' });
@@ -90,6 +100,16 @@ async function start() {
     for (const size of [256, 512, 1024]) { const option = document.createElement('option'); option.value = String(size); option.textContent = `GPU-прототип: максимум ${size}px`; quality.append(option); }
     Object.assign(quality.style, { position: 'fixed', top: '150px', left: '12px', zIndex: 30 });
     document.body.append(quality);
+    const physicsToggle = document.createElement('button');
+    physicsToggle.textContent = rigid ? 'Физика: Jolt-траектория (эксперимент)' : 'Включить Jolt-траекторию (эксперимент)';
+    physicsToggle.title = 'Полый стакан, гравитация и контакт с полом. Обратная реакция давления жидкости ещё не подключена.';
+    Object.assign(physicsToggle.style, { position: 'fixed', top: '180px', left: '12px', zIndex: 30 });
+    physicsToggle.onclick = () => {
+      const url = new URL(window.location.href);
+      if (rigid) url.searchParams.delete('glassRigid'); else url.searchParams.set('glassRigid', '1');
+      window.location.assign(url.href);
+    };
+    document.body.append(physicsToggle);
     const keys = {};
     const pointers = {
       pointerId: null,
@@ -134,10 +154,12 @@ async function start() {
       pending = true;
       const started = performance.now();
       const generation = timingGeneration;
+      let rigidPlan = null;
       try {
         if (life.stopped) return;
         const intent = mapVesselControls({
-          active: true, dt,
+          active: !rigid || Object.entries(keys).some(([key, held]) => key.startsWith('Arrow') && held)
+            || pointers.primary.dragging || pointers.alternate.dragging || pointers.wheel !== 0, dt,
           keys: { ...keys, Shift: keys.ShiftLeft || keys.ShiftRight },
           primaryPointer: { ...pointers.primary },
           alternatePointer: { ...pointers.alternate },
@@ -145,18 +167,32 @@ async function start() {
           orientation: scene.vessel.pose.orientation,
         });
         pointers.primary.dx = pointers.primary.dy = pointers.alternate.dx = pointers.alternate.dy = pointers.wheel = 0;
-        const packets = prepareGlassControlFrame(scene, intent, dt);
+        rigidPlan = rigid?.prepare(intent, dt) ?? null;
+        const packets = rigidPlan?.packets ?? prepareGlassControlFrame(scene, intent, dt);
         const result = runtime.submitFrame(packets);
         await result.render.completion;
         const { position, orientation, clock: publishedClock, nodeCount } = await feedback(result.simulation);
+        life.throwIfStopped();
+        if (rigid) {
+          const advance = packets.reduce((sum, packet) => sum + packet[3], 0);
+          if (Math.abs(publishedClock - clock - advance) > Math.max(1e-7, Math.abs(clock) * 2 ** -40)) {
+            throw Error('rigid glass GPU clock does not match submitted trajectory');
+          }
+        }
+        rigidPlan?.commit({ position, orientation });
+        rigidPlan = null;
+        if (rigid && intent.active) status.dataset.rigidGrab = JSON.stringify({ intent, position, orientation, clock: publishedClock });
         clock = publishedClock;
         publishedNodes = nodeCount;
         // Includes queue wait and feedback; this is not a GPU timestamp.
         if (generation === timingGeneration) {
           updateMs = performance.now() - started; sample(timings.update, updateMs);
         }
-        scene.vessel.pose = { position, orientation }; scene.vessel.previousPose = structuredClone(scene.vessel.pose);
+        if (!rigid) {
+          scene.vessel.pose = { position, orientation }; scene.vessel.previousPose = structuredClone(scene.vessel.pose);
+        }
       } catch (error) {
+        try { rigidPlan?.cancel(); } catch (failure) { fatal = failure.message; }
         if (!life.isExpectedStop(error)) fatal = error.message;
       } finally { pending = false; }
     }
@@ -200,6 +236,8 @@ async function start() {
       if (now - fpsStart > 1000) { fps = frames * 1000 / (now - fpsStart); frames = 0; fpsStart = now; }
       status.dataset.renderMetrics = JSON.stringify({ width: canvas.width, height: canvas.height, clock, dropped,
         render: summary(timings.render), update: summary(timings.update), gpuView: summary(timings.gpuView) });
+      if (rigid && !fatal && !life.stopped) status.dataset.rigidMetrics = JSON.stringify(rigid.getSnapshot());
+      status.dataset.rigidMode = rigid ? 'jolt-trajectory-prototype' : 'authored-trajectory';
       show(fatal || `Стакан · прототип · ${canvas.width}×${canvas.height} · ${fps.toFixed(0)} GPU-completed renders/s · t=${clock.toFixed(2)} · backlog=${elapsed.toFixed(2)}s · dropped=${dropped.toFixed(2)}s\nПоле: ${publishedNodes} узлов · update + queue + feedback: ${updateMs.toFixed(1)} мс · draw + queue: ${renderMs.toFixed(1)} мс${renderer.profile ? ` · view GPU: ${timings.gpuView.at(-1)?.toFixed(1) ?? '…'} мс` : ''}\nСтрелки / ЛКМ: наклон · Shift+↑↓ / колесо: высота · ПКМ: сдвиг · Пробел: пауза · R: сброс\nШторм/океан — отдельная сцена. Оптика и проливание ещё проверяются.`);
       requestAnimationFrame(frame);
     }

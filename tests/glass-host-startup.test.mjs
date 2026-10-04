@@ -51,6 +51,7 @@ function harness(gates = {}) {
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
   };
   const modules = {
+    '../../engine/game/glass-rigid-world.mjs': { createGlassRigidWorld: () => { throw Error('unexpected rigid prototype activation'); } },
     '../../engine/game/glass-liquid-scene.mjs': { createGlassLiquidScene: () => scene },
     '../../engine/game/glass-view-camera.mjs': { packGlassViewCamera: () => new Float32Array(20) },
     '../../rhi/glass-liquid-runtime.mjs': { createGlassLiquidRuntime: async (_device, _scene, _sources, options) => {

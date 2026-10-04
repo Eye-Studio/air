@@ -430,6 +430,7 @@ export function createGlassVesselBody({
 
   return Object.freeze({
     body,
+    ownerBodyInterface: bodyInterface,
     getSnapshot,
     dispose,
     bodyGeneration: generation,
