@@ -6,6 +6,7 @@ Recheck current sources and evidence when resuming a feature.
 
 | Feature | Implementation / Method | Evidence / Boundary |
 | --- | --- | --- |
+| Floor solid quadrature and spatial energy staging | Returned-f64 voxel halo; full grid/CSR without512neighbor cap; independent frozen energy/force fixture | `docs/liquid-floor-boundary.md`; actual483F+51321B, no GPU/runtime wetting/puddle acceptance |
 | Engine layers | Renderer/video settings; gameplay/Jolt; world/geography/bodies; authored game/scenes/assets; separate host/RHI adapters | `docs/engine-layer-contract.md`; target boundaries, migration not complete |
 | Geographic terrain mesh | Numeric Terrarium decode, half-pixel sampling, height-anchored f64 curved local grid and triangle-height queries | `docs/terrain-mesh-foundation.md`; 24 mesh/cooker/regional tests, real offline cook; no game/GPU/native wiring |
 | Terrain runtime consumer | Bounded cooked-grid load, exact height/normal, f64 frame transforms, XZ DDA ray/triangle traversal | `docs/terrain-runtime-patch.md`; seven CPU tests, exhaustive ray reference, actual DEM/Jolt component probes; no live scene/GPU wiring |

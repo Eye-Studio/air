@@ -164,6 +164,11 @@ contact angle, connected films, visible puddles, frame time or public release.
 
 ## Next Acceptance
 
+Floor quadrature, returned-coordinate precision, full spatial CSR and frozen
+captured483-particle energy/reaction checks are now documented separately in
+`docs/liquid-floor-boundary.md`. They remove the staging512combined-count
+obstacle without changing this GPU module's512 limit or proving runtime wetting.
+
 Couple pressure and surface energy, measure capillary timestep/stability,
 droplet volume and curvature response, then run the actual moving-vessel/floor
 pour and reconstruct evolving surfaces. Boundary wetting/contact angle and

@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For volumetric floor quadrature, returned-coordinate precision and complete
+spatial energy CSR read `docs/liquid-floor-boundary.md`. The captured483F+
+51321B CPU force/reaction witness is staging evidence, not GPU wetting or a
+visible puddle. Preserve all particles, full neighbor rows and frozen topology;
+do not upload f64 membership as if it proved f32 shader completeness.
+
 For analytic isolated subcell geometry read `docs/liquid-analytic-drops.md`.
 Shared CPU/WGSL cap inversion preserves packed particle volume above the floor;
 below-floor centers reject. Component eligibility must separate complete kernel
