@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For disjoint thin-glass volume authoring and split-invariant weighted CPU
+energy read `docs/glass-boundary-quadrature.md` and
+`docs/liquid-weighted-boundary-energy.md`. Separate volume weights, not geometry.w;
+23focused CPU tests. Coarse kernel error, weighted GPU/pressure/Jolt/pour/cost open.
+
 For GPU rigid body-local boundary samples from the frozen substep vessel read
 `docs/liquid-boundary-pose.md`: shared contact rotation, stationary floor,
 STORAGE-only authored inputs and sticky root rejection;21actualWebGPU cases.

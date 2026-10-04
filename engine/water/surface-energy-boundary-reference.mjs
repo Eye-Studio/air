@@ -9,6 +9,20 @@ function validatePositions(positions, count) {
     throw new RangeError('surface energy active count');
 }
 
+function volumeRatios(values, count, restVolume) {
+  if (values === undefined) return new Float64Array(count).fill(1);
+  if (!(values instanceof Float32Array || values instanceof Float64Array) || values.length !== count)
+    throw new TypeError('surface energy scalar volume array');
+  const ratios = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    const v = values[i];
+    if (!Number.isFinite(v) || v < 2 ** -126 || !Number.isFinite(v / restVolume))
+      throw new RangeError('surface energy positive normal volume');
+    ratios[i] = v / restVolume;
+  }
+  return ratios;
+}
+
 /**
  * Bounded CPU staging oracle, not a wetting/pressure/contact solver.
  * Probst/Teschner (2024), eq.8-12 and section 5.2: equal V=s^3,
@@ -19,6 +33,10 @@ function validatePositions(positions, count) {
  * countF/countB default to full buffers; maxVisits bounds combined all-pairs.
  * forceF/forceB are vec4 newtons; netForce is the total momentum rate, not a
  * time-integrated momentum. Torque is about the supplied local origin (N m).
+ * Optional volumesF/volumesB are separate scalar m^3 quadrature weights.
+ * Area scales linearly with represented volume, A_i=A*V_i/V, so splitting
+ * coincident quadrature samples preserves energy and total force. This is a
+ * discretization extension, not independently calibrated physical surface area.
  * No GPU ABI, solver integration, macroscopic angle or puddle claim.
  */
 export function surfaceEnergyBoundaryReference(fluidF, boundaryB, options = {}) {
@@ -44,6 +62,9 @@ export function surfaceEnergyBoundaryReference(fluidF, boundaryB, options = {}) 
   const support = 3 * s, volume = s ** 3, area = Math.PI * s ** 2 / 4;
   const coefficient = (8 / Math.PI) / support ** 3;
   const n = countF + countB;
+  const ratios = new Float64Array(n);
+  ratios.set(volumeRatios(options.volumesF, countF, volume));
+  ratios.set(volumeRatios(options.volumesB, countB, volume), countF);
   const positions = new Float64Array(n * 4);
   positions.set(fluidF.subarray(0, countF * 4));
   positions.set(boundaryB.subarray(0, countB * 4), countF * 4);
@@ -58,7 +79,7 @@ export function surfaceEnergyBoundaryReference(fluidF, boundaryB, options = {}) 
       const q = Math.hypot(...difference(i, j)) / support;
       if (q >= 1) continue;
       const shape = q < 0.5 ? 1 - 6 * q * q + 6 * q ** 3 : 2 * (1 - q) ** 3;
-      const value = volume * coefficient * shape;
+      const value = volume * coefficient * shape * ratios[j];
       if (j < countF) sumF += value; else sumB += value;
     }
     if (i < countF) {
@@ -75,7 +96,8 @@ export function surfaceEnergyBoundaryReference(fluidF, boundaryB, options = {}) 
       const c = Math.max(contribution[key][i], 0), length = Math.hypot(c, e);
       weight[key][i] = c / length;
       // Rationalized eq.9, avoiding subtractive cancellation near C=0.
-      energy += gamma[phase] * area * c * c / (length + e);
+      const index = phase < 2 ? i : countF + i;
+      energy += gamma[phase] * area * c * c / (length + e) * ratios[index];
     }
   }
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
@@ -87,7 +109,13 @@ export function surfaceEnergyBoundaryReference(fluidF, boundaryB, options = {}) 
     else pairWeight = gamma[0] * weight.FV[i] + gamma[2] * weight.BV[j - countF]
       - gamma[1] * weight.FB[i] - gamma[3] * weight.BF[j - countF];
     const derivative = q < 0.5 ? -12 * q + 18 * q * q : -6 * (1 - q) ** 2;
-    const scale = area * volume * pairWeight * coefficient * derivative / (support * r);
+    // Cancel q/r only when the distance denominator underflows; do not turn
+    // distinct finite coordinates into a singular 0/0 at the kernel center.
+    const prefactor = area * volume * pairWeight * coefficient;
+    const scale = (support * r === 0 && q < .5
+      ? prefactor * (-12 + 18 * q) / (support * support)
+      : prefactor * derivative / (support * r))
+      * ratios[i] * ratios[j];
     for (let k = 0; k < 3; k++) {
       const value = scale * d[k];
       force[i * 4 + k] += value;
