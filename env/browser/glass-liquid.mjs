@@ -37,6 +37,8 @@ async function start() {
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
+    const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
+    if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
       const response = await fetch(`/shaders/compute/${file}.wgsl`, { signal: life.signal });
@@ -44,7 +46,7 @@ async function start() {
       sources[name] = await response.text();
       life.throwIfStopped();
     }
-    const scene = createGlassLiquidScene();
+    const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
     const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime, signal: life.signal });
     life.own({ runtime });
     life.throwIfStopped();

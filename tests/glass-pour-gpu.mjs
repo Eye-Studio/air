@@ -39,15 +39,20 @@ async function run() {
     report.adapter = { vendor: adapter.info.vendor, architecture: adapter.info.architecture };
     device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
     const sources = {};
-    for (const name of ['contact', 'motion', 'density', 'frame', 'root', 'surface']) {
-      const file = name === 'contact' ? 'liquid-glass-contact' : `liquid-${name}`;
+    const capillary = new URLSearchParams(window.location.search).get('capillary') === '1';
+    const names = ['contact', 'motion', 'density', 'frame', 'root', 'surface'];
+    if (capillary) names.push('energy', 'kick');
+    for (const name of names) {
+      const file = name === 'contact' ? 'liquid-glass-contact' : name === 'energy' ? 'liquid-surface-energy'
+        : name === 'kick' ? 'liquid-capillary-kick' : `liquid-${name}`;
       const response = await fetch(`../shaders/compute/${file}.wgsl`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
       sources[name] = await response.text();
       const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sources[name].replaceAll('\r\n', '\n')));
       report.shaderHashes[name] = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
     }
-    const scene = createGlassLiquidScene();
+    const scene = createGlassLiquidScene({ surfaceTension: capillary });
+    report.capillarity = scene.capillarity;
     report.count = scene.count;
     report.authoredVolumeM3 = scene.count * scene.surface.particleVolume;
     report.dt = .025; report.substeps = 3; report.iterations = scene.density.iterations;
@@ -111,13 +116,23 @@ async function run() {
       let feedback;
       try { feedback = await readFrame(result); }
       catch (error) {
-        const buffer = readback(scene.count * 16);
+        const particleBytes = scene.count * 16;
+        const buffer = readback(particleBytes + 528 + (result.simulation.capillaryStatus ? 16 : 0));
         const encoder = device.createCommandEncoder();
         encoder.copyBufferToBuffer(result.simulation.positions, 0, buffer, 0, scene.count * 16);
+        encoder.copyBufferToBuffer(result.simulation.status, 0, buffer, particleBytes, 528);
+        if (result.simulation.capillaryStatus) encoder.copyBufferToBuffer(result.simulation.capillaryStatus, 0, buffer, particleBytes + 528, 16);
         device.queue.submit([encoder.finish()]);
         await buffer.mapAsync(GPUMapMode.READ);
         let particles;
-        try { particles = new Float32Array(buffer.getMappedRange().slice(0)); }
+        try {
+          const bytes = buffer.getMappedRange().slice(0);
+          particles = new Float32Array(bytes, 0, scene.count * 4);
+          const status = new Uint32Array(bytes, particleBytes, 132);
+          report.rejectedStages = { root: Array.from(status.slice(0, 4)),
+            density: Array.from(status.slice(64, 68)), motion: Array.from(status.slice(128, 132)),
+            capillary: result.simulation.capillaryStatus ? Array.from(new Uint32Array(bytes, particleBytes + 528, 4)) : null };
+        }
         finally { buffer.unmap(); }
         const lower = [Infinity, Infinity, Infinity], upper = [-Infinity, -Infinity, -Infinity];
         for (let i = 0; i < scene.count; i++) for (let k = 0; k < 3; k++) {

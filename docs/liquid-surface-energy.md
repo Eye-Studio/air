@@ -1,7 +1,8 @@
 # Conservative Liquid Surface Energy
 
-2026-10-03 standalone numerical prototype. NOT enabled in the game or a
-replacement for the complete fluid solver. Unlike the earlier CSF prototype,
+2026-10-03 standalone numerical prototype; 2026-10-04 opt-in browser coupling
+now described in docs/liquid-capillary-runtime.md. It is not enabled by default
+or a replacement for the complete fluid solver. Unlike the earlier CSF prototype,
 this force discretization has symmetric central pair interactions, conserving
 linear and angular momentum without subtracting a global mean.
 

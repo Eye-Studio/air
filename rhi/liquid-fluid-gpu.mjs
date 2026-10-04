@@ -6,6 +6,8 @@
 
 import { validateLiquidFloorPacket } from '../engine/water/floor-packet.mjs';
 import { normalizePressureStrength } from '../engine/water/pbf-pressure.mjs';
+import { packSurfaceEnergyParameters } from '../engine/water/surface-energy-reference.mjs';
+import { createLiquidCapillaryGpu } from './liquid-capillary-gpu.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -483,6 +485,9 @@ class LiquidFluidGpu {
     assertFinitePositive(h, 'h');
     assertFinitePositive(mass, 'mass');
     assertFinitePositive(restDensity, 'restDensity');
+    if (this._capillarity && Math.fround(mass) !== Math.fround(this._capillarity.mass)) {
+      throw new RangeError('capillary and density particle mass must agree');
+    }
     assertFinitePositive(epsilon, 'epsilon', true);
     const pressureStrength = normalizePressureStrength(density.pressureStrength ?? 0, h);
     assertPositiveInt(maxVisits, 'maxVisits', 0xffffffff);
@@ -654,7 +659,7 @@ class LiquidFluidGpu {
         entries: [
           { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
           { binding: 1, resource: { buffer: this._frozenPositions, offset: 0, size: particleBinding } },
-          { binding: 2, resource: { buffer: this._frozenVelocities, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._capillary?.velocities ?? this._frozenVelocities, offset: 0, size: particleBinding } },
           { binding: 3, resource: { buffer: this._motionCandPositions, offset: 0, size: particleBinding } },
           { binding: 4, resource: { buffer: this._motionCandVelocities, offset: 0, size: particleBinding } },
           {
@@ -794,6 +799,14 @@ class LiquidFluidGpu {
       ] = this._framePipelines;
 
       if (resolved.clearStatus) dispatchPass(encoder, clearFrame, bridgeFrame, 1, 'liquid-fluid-clearFrame');
+      if (this._capillary) {
+        const kick = this._capillary.encode(encoder, {
+          ...this._capillarity,
+          positions: this._frozenPositions, velocities: this._frozenVelocities,
+          frameStatus: this._status, count, dt: parameters[3],
+        });
+        uniforms.push(...kick.uniforms);
+      }
       dispatchPass(encoder, clearMotion, motionInitial, 1, 'liquid-fluid-clearMotion');
       dispatchPass(encoder, predictLiquid, motionInitial, particleGroups, 'liquid-fluid-predictLiquid');
       dispatchPass(encoder, commitMotion, motionInitial, particleGroups, 'liquid-fluid-commitMotion');
@@ -954,11 +967,13 @@ class LiquidFluidGpu {
       throw error;
     }
     this._observeSubmission(uniforms);
-    return { status: this._status, positions: this._committedPositions, velocities: this._committedVelocities,
+    return { status: this._status, capillaryStatus: this._capillary?.status ?? null,
+      positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
   }
 
   _releaseResources() {
+    this._capillary?.destroy();
     for (const buffer of this._tempUniforms) destroyQuiet(buffer);
     this._tempUniforms.clear();
     for (const buffer of this._persistent) destroyQuiet(buffer);
@@ -1040,12 +1055,19 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   }
 
   const capacity = options.capacity;
+  const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
+  if (capillarity) {
+    packSurfaceEnergyParameters(capacity, capillarity);
+    if (capillarity.maxVisits != null && capillarity.maxVisits < capacity) throw new RangeError('capillary neighbor capacity');
+    if (!sources.energy || !sources.kick) throw new TypeError('capillary energy and kick WGSL required');
+  }
   const bucketCount = options.bucketCount;
   const computeStage = resolveComputeStage(options);
   const usage = resolveBufferUsage(options);
   const persistent = [];
   let created = false;
   let scopeOpen = false;
+  let capillary;
 
   const track = (buffer) => {
     persistent.push(buffer);
@@ -1054,6 +1076,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
 
   const cleanupPartial = () => {
     if (!created) {
+      capillary?.destroy();
       for (const buffer of persistent) destroyQuiet(buffer);
       persistent.length = 0;
     }
@@ -1243,6 +1266,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     const workingPositions = working('liquid-fluid-working-positions', particleBytes);
     const workingVelocities = working('liquid-fluid-working-velocities', particleBytes);
     const workingVessel = working('liquid-fluid-working-vessel', VESSEL_BYTES);
+    if (capillarity) {
+      capillary = await createLiquidCapillaryGpu(device, { energy: sources.energy, kick: sources.kick },
+        { capacity, bufferUsage: usage, shaderStageCompute: computeStage });
+    }
 
     if (scopeOpen) {
       const validationError = await device.popErrorScope();
@@ -1256,6 +1283,8 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     created = true;
     return new LiquidFluidGpu({
       _device: device,
+      _capillary: capillary,
+      _capillarity: capillarity,
       _usage: usage,
       _capacity: capacity,
       _bucketCount: bucketCount,

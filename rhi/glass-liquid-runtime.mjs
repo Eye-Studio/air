@@ -55,7 +55,9 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     isoCertification = {sources:await loadLiquidIsoSources({fetch:options.fetch,signal:options.signal}),config};
   }
   options.signal?.throwIfAborted();
-  const fluid = await createLiquidFluidGpu(device, sources, { ...options, capacity: Math.max(1, authoredCount), bucketCount: options.bucketCount ?? 4096 });
+  const fluid = await createLiquidFluidGpu(device, sources, { ...options,
+    capillarity: options.capillarity ?? scene.capillarity,
+    capacity: Math.max(1, authoredCount), bucketCount: options.bucketCount ?? 4096 });
   let surface;
   try {
     options.signal?.throwIfAborted();
