@@ -1,5 +1,42 @@
 # Mass-preserving analytic isolated drops
 
+## Authenticated boundary rays, 2026-10-04
+
+`liquid-mass-cap-ray.wgsl` appends `massCapRayIntervalFromBoundary` without
+changing the generic ray interval. The continuation must supply the SAME cap
+identity and its outward unit normal. Sphere starts snap radially on that cap;
+floor starts snap onto its disk. Outgoing rays are proven misses, incoming rays
+have an artificial t=0 entry with zero normal and a real exit. Tangency, rims,
+forged/nonunit normals and unresolved arithmetic reject explicitly, never miss.
+
+Independent Codex review found world-coordinate floor rounding and overly lax
+normal authentication; both fixed. Actual GPU then exposed a further one-ULP
+radial normalization error amplified by a near-horizontal floor ray. The floor
+root now retains compensated high/low products, squared length/sqrt residual
+and quotient correction in local coordinates. Exact power-of-two length scaling
+prevents scale-dependent FTZ residual loss. Subnormal radii or abs(rayY)<2^-40
+in that helper reject through a validity lane; no NaN sentinel or relaxed test.
+Review found no remaining actionable counterexample within this bounded scope;
+compiler contraction/reassociation portability is not proven across all backends.
+
+`engine/water/mass-cap-boundary-reference.mjs` uses independent f64 mathematical
+radial projection of packed inputs, not a recorded CPU/GPU-f32 anchor. Actual
+NVIDIA Ampere83 cases (9 negative) pass with four-ULP root checks/errors[], hash
+b809f59d6029e637c3997d6ca99266c17aa218cb36d319f1a1196ef9dc7cf9cb.
+Evidence `.air-agents/liquid-cap-boundary-gpu-20261004.json`; reproduce with
+`tests/liquid-mass-cap-boundary-gpu.html`. Original129 GPU ray cases passed
+after the initial compensation update; this is not native/Metal certification.
+
+The local UNACCEPTED optical prototype is `component-cap-view-source.mjs`,
+the opt-in glass view binding3 and `glass-sparse-runtime-gpu.html?caps=1&optics=1`.
+It carries authenticated normals/cap feature IDs through transport and reads
+only accepted v2 publication. Actual pipelines/full initial pour run compile,
+but inspected96x96 image has red invalid-liquid pixels. The test now counts
+diagnostic colors and fails optical acceptance rather than treating successful
+queue completion as an acceptable image. Coarse/cap/solid medium interactions,
+bounded acceleration, visible persistent puddles and playable performance
+remain open. No ordinary-scene activation or public release from this work.
+
 ## Geometry and scope
 
 `engine/water/mass-cap-drop.mjs` and the pure shared
