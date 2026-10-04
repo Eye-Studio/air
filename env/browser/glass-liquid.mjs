@@ -28,7 +28,9 @@ async function start() {
     const adapter = await navigator.gpu.requestAdapter();
     life.throwIfStopped();
     if (!adapter) throw new Error('WebGPU adapter unavailable');
-    const device = await adapter.requestDevice();
+    const profileGpu = new URLSearchParams(window.location.search).get('glassProfile') === '1';
+    const requiredFeatures = profileGpu && adapter.features?.has('timestamp-query') ? ['timestamp-query'] : [];
+    const device = await adapter.requestDevice({ requiredFeatures });
     life.own({ device });
     life.throwIfStopped();
     let fatal = null, paused = false;
@@ -70,7 +72,7 @@ async function start() {
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: 'opaque' });
     life.own({ context });
-    const renderer = await createGlassLiquidView(device, runtime.renderData.field, window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({ floorY: scene.floorY }), format);
+    const renderer = await createGlassLiquidView(device, runtime.renderData.field, window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({ floorY: scene.floorY }), format, { profileGpu });
     life.own({ renderer });
     life.throwIfStopped();
     const quality = document.createElement('select');
@@ -107,11 +109,20 @@ async function start() {
       e.preventDefault();
       pointers.wheel += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1);
     }, { passive: false });
-    let pending = false, last = performance.now(), frames = 0, fpsStart = last, fps = 0, clock = 0;
-    let elapsed = 0, dropped = 0, updateMs = 0;
+    let pending = false, renderPending = false, last = performance.now(), frames = 0, fpsStart = last, fps = 0, clock = 0;
+    let elapsed = 0, dropped = 0, updateMs = 0, renderMs = 0;
+    const timings = { render: [], update: [], gpuView: [] };
+    let timingGeneration = 0;
+    const sample = (series, value) => { series.push(value); if (series.length > 120) series.shift(); };
+    const summary = series => {
+      const sorted = series.slice().sort((a, b) => a - b);
+      return { n: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? null,
+        p95: sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] ?? null };
+    };
     async function simulate(dt) {
       pending = true;
       const started = performance.now();
+      const generation = timingGeneration;
       try {
         if (life.stopped) return;
         const intent = mapVesselControls({
@@ -130,7 +141,9 @@ async function start() {
         clock = publishedClock;
         publishedNodes = nodeCount;
         // Includes queue wait and feedback; this is not a GPU timestamp.
-        updateMs = performance.now() - started;
+        if (generation === timingGeneration) {
+          updateMs = performance.now() - started; sample(timings.update, updateMs);
+        }
         scene.vessel.pose = { position, orientation }; scene.vessel.previousPose = structuredClone(scene.vessel.pose);
       } catch (error) {
         if (!life.isExpectedStop(error)) fatal = error.message;
@@ -147,15 +160,36 @@ async function start() {
       // and optimized. This is not the game's final quality/performance policy.
       const scale = Math.min(window.devicePixelRatio || 1, Number(quality.value) / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
       const width = Math.max(1, Math.round(canvas.clientWidth * scale)), height = Math.max(1, Math.round(canvas.clientHeight * scale));
-      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+      if (!renderPending && (canvas.width !== width || canvas.height !== height)) {
+        canvas.width = width; canvas.height = height;
+        timingGeneration++; Object.values(timings).forEach(series => { series.length = 0; });
+        renderMs = updateMs = 0; frames = 0; fps = 0; fpsStart = now;
+      }
       if (!pending && !paused && !fatal && elapsed >= scene.fixedStep) {
         const advance = Math.min(.025, elapsed);
         elapsed -= advance;
         life.trackPending(simulate(advance));
       }
-      try { renderer.draw(context.getCurrentTexture().createView(), packGlassViewCamera(scene, width / height)); } catch (error) { fatal = error.message; }
-      frames++; if (now - fpsStart > 1000) { fps = frames * 1000 / (now - fpsStart); frames = 0; fpsStart = now; }
-      show(fatal || `Стакан · прототип · ${width}×${height} · ${fps.toFixed(0)} submit FPS · t=${clock.toFixed(2)} · backlog=${elapsed.toFixed(2)}s · dropped=${dropped.toFixed(2)}s\nПоле: ${publishedNodes} узлов · обновление + очередь + feedback: ${updateMs.toFixed(1)} мс\nСтрелки / ЛКМ: наклон · Shift+↑↓ / колесо: высота · ПКМ: сдвиг · Пробел: пауза · R: сброс\nШторм/океан — отдельная сцена. Оптика и проливание ещё проверяются.`);
+      if (!renderPending && !fatal) {
+        try {
+          const started = performance.now();
+          const draw = renderer.draw(context.getCurrentTexture().createView(), packGlassViewCamera(scene, canvas.width / canvas.height));
+          renderPending = true;
+          // One outstanding draw bounds GPU work; physics keeps its own scheduler.
+          life.trackPending(draw.completion.then(async () => {
+            if (life.stopped) return;
+            frames++;
+            renderMs = performance.now() - started;
+            sample(timings.render, renderMs);
+            const gpuMs = await draw.measurement;
+            if (!life.stopped && Number.isFinite(gpuMs)) sample(timings.gpuView, gpuMs);
+          }).catch(error => { if (!life.stopped) fatal = error.message; }).finally(() => { renderPending = false; }));
+        } catch (error) { fatal = error.message; }
+      }
+      if (now - fpsStart > 1000) { fps = frames * 1000 / (now - fpsStart); frames = 0; fpsStart = now; }
+      status.dataset.renderMetrics = JSON.stringify({ width: canvas.width, height: canvas.height, clock, dropped,
+        render: summary(timings.render), update: summary(timings.update), gpuView: summary(timings.gpuView) });
+      show(fatal || `Стакан · прототип · ${canvas.width}×${canvas.height} · ${fps.toFixed(0)} GPU-completed renders/s · t=${clock.toFixed(2)} · backlog=${elapsed.toFixed(2)}s · dropped=${dropped.toFixed(2)}s\nПоле: ${publishedNodes} узлов · update + queue + feedback: ${updateMs.toFixed(1)} мс · draw + queue: ${renderMs.toFixed(1)} мс${renderer.profile ? ` · view GPU: ${timings.gpuView.at(-1)?.toFixed(1) ?? '…'} мс` : ''}\nСтрелки / ЛКМ: наклон · Shift+↑↓ / колесо: высота · ПКМ: сдвиг · Пробел: пауза · R: сброс\nШторм/океан — отдельная сцена. Оптика и проливание ещё проверяются.`);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

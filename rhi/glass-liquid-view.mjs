@@ -1,10 +1,18 @@
 /** Shared inspection pass adapter; WGSL contains the same optics in either host. */
-export async function createGlassLiquidView(device, field, source, format) {
+export async function createGlassLiquidView(device, field, source, format, options = {}) {
   if (!['rgba8unorm', 'bgra8unorm'].includes(format)) throw new RangeError('glass view expects encoded UNORM output');
-  const usage = globalThis.GPUBufferUsage ?? { UNIFORM: 64, COPY_DST: 8 };
+  const usage = globalThis.GPUBufferUsage ?? {
+    UNIFORM: 64, COPY_DST: 8, COPY_SRC: 4, MAP_READ: 1, QUERY_RESOLVE: 512,
+  };
+  const mapMode = globalThis.GPUMapMode ?? { READ: 1 };
+  const wantProfile = options?.profileGpu === true;
+  const canProfile = !!(wantProfile && device.features?.has?.('timestamp-query'));
   device.pushErrorScope('validation');
   let scopeOpen = true;
   let uniform;
+  let querySet;
+  let resolveBuffer;
+  let readback;
   try {
     const layout = device.createBindGroupLayout({ entries: [
       { binding: 0, visibility: 2, buffer: { type: 'uniform' } },
@@ -15,35 +23,121 @@ export async function createGlassLiquidView(device, field, source, format) {
       vertex: { module, entryPoint: 'vsMain' }, fragment: { module, entryPoint: 'fsMain', targets: [{ format }] }, primitive: { topology: 'triangle-list' } });
     uniform = device.createBuffer({ size: 80, usage: usage.UNIFORM | usage.COPY_DST, label: 'glass camera' });
     const group = device.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: uniform } }, { binding: 1, resource: { buffer: field } }] });
+    if (canProfile) {
+      querySet = device.createQuerySet({ type: 'timestamp', count: 2, label: 'glass view timestamps' });
+      resolveBuffer = device.createBuffer({
+        size: 256, usage: usage.QUERY_RESOLVE | usage.COPY_SRC, label: 'glass view timestamp resolve',
+      });
+      readback = device.createBuffer({
+        size: 16, usage: usage.COPY_DST | usage.MAP_READ, label: 'glass view timestamp readback',
+      });
+    }
     scopeOpen = false;
     const error = await device.popErrorScope();
     if (error) throw new Error(`glass view pipeline: ${error.message}`);
     let dead = false, disposal = null;
     let uniformReleased = false;
+    let profilingReleased = false;
+    let profileBusy = false;
+    let profileJob = Promise.resolve();
+    let samples = 0;
+    let lastGpuMs = null;
+    const timestampPeriod = typeof device.queue.getTimestampPeriod === 'function'
+      ? device.queue.getTimestampPeriod()
+      : 1;
     const releaseUniform = () => {
       if (uniformReleased) return;
       uniformReleased = true;
       uniform.destroy();
     };
+    const releaseProfiling = () => {
+      if (!canProfile || profilingReleased) return;
+      profilingReleased = true;
+      try { querySet?.destroy?.(); } catch { /* ignore */ }
+      try { resolveBuffer?.destroy?.(); } catch { /* ignore */ }
+      try { readback?.destroy?.(); } catch { /* ignore */ }
+    };
+    const releaseOwned = () => { releaseUniform(); releaseProfiling(); };
     // A lost device retires all submitted references, even after a failed fence.
-    if (device.lost) void device.lost.then(() => { dead = true; releaseUniform(); });
+    if (device.lost) void device.lost.then(() => { dead = true; releaseOwned(); });
     return Object.freeze({
       draw(target, parameters) {
         if (dead) throw new Error('glass view disposed');
         if (!(parameters instanceof Float32Array) || parameters.length !== 20 || !parameters.every(Number.isFinite)) throw new TypeError('glass camera requires 80 finite bytes');
         device.queue.writeBuffer(uniform, 0, parameters);
         const encoder = device.createCommandEncoder({ label: 'glass liquid view' });
-        const pass = encoder.beginRenderPass({ colorAttachments: [{ view: target, clearValue: { r: 0, g: 0, b: 0, a: 1 }, loadOp: 'clear', storeOp: 'store' }] });
-        pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end(); device.queue.submit([encoder.finish()]);
+        const measure = canProfile && !profileBusy && !profilingReleased;
+        const passDescriptor = {
+          colorAttachments: [{ view: target, clearValue: { r: 0, g: 0, b: 0, a: 1 }, loadOp: 'clear', storeOp: 'store' }],
+        };
+        if (measure) {
+          passDescriptor.timestampWrites = {
+            querySet,
+            beginningOfPassWriteIndex: 0,
+            endOfPassWriteIndex: 1,
+          };
+        }
+        const pass = encoder.beginRenderPass(passDescriptor);
+        pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+        if (measure) {
+          encoder.resolveQuerySet(querySet, 0, 2, resolveBuffer, 0);
+          encoder.copyBufferToBuffer(resolveBuffer, 0, readback, 0, 16);
+        }
+        device.queue.submit([encoder.finish()]);
+        let completion;
+        try { completion = Promise.resolve(device.queue.onSubmittedWorkDone()); }
+        catch (error) { completion = Promise.reject(error); }
+        if (measure) {
+          profileBusy = true;
+          const job = completion.then(async () => {
+            if (profilingReleased || dead) return null;
+            await readback.mapAsync(mapMode.READ);
+            try {
+              if (profilingReleased || dead) return null;
+              const copy = readback.getMappedRange(0, 16).slice(0);
+              const times = new BigUint64Array(copy);
+              const begin = times[0];
+              const end = times[1];
+              if (end < begin) return null;
+              const period = +timestampPeriod;
+              if (!Number.isFinite(period) || period <= 0) return null;
+              const ns = Number(end - begin) * period;
+              const ms = ns / 1e6;
+              if (!Number.isFinite(ms) || ms < 0) return null;
+              samples += 1;
+              lastGpuMs = ms;
+              return ms;
+            } finally {
+              try { readback.unmap(); } catch { /* ignore */ }
+            }
+          }).catch(() => null).finally(() => {
+            profileBusy = false;
+          });
+          profileJob = job;
+        }
+        return { completion, measurement: measure ? profileJob : null };
+      },
+      get profile() {
+        if (!canProfile) return null;
+        return { samples, lastGpuMs };
       },
       dispose() {
         dead = true;
-        if (!disposal) disposal = Promise.resolve().then(() => device.queue.onSubmittedWorkDone()).then(releaseUniform).catch(error => { disposal = null; throw error; });
+        if (!disposal) {
+          disposal = Promise.resolve()
+            .then(() => profileJob)
+            .then(() => device.queue.onSubmittedWorkDone())
+            .then(releaseOwned)
+            .catch(error => { disposal = null; throw error; });
+        }
         return disposal;
       },
     });
   } catch (error) {
     if (scopeOpen) await device.popErrorScope().catch(() => {});
+    try { querySet?.destroy?.(); } catch { /* ignore */ }
+    try { resolveBuffer?.destroy?.(); } catch { /* ignore */ }
+    try { readback?.destroy?.(); } catch { /* ignore */ }
     uniform?.destroy();
     throw error;
   }
