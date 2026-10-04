@@ -54,6 +54,41 @@ checks separate from real GPU compilation/execution above.
 
 ## Remaining delivery
 
+### GPU isolation adapter candidate (2026-10-04)
+
+`rhi/liquid-isolated-components-gpu.mjs` now packs the 48-byte classification
+contract using the sparse planner's canonical tile-cell default, rather than
+writing NaN when callers omit it. The owner freezes the prior publication before
+five ordered compute passes, checks distinct external storage and planner ABI,
+and leaves submitted uniform retirement to the queue-fencing caller. Partial
+initialization cleanup continues even if one buffer's destruction throws.
+`tests/water-isolated-components-gpu.test.mjs` adds five mock tests for packing,
+ordering, alias/ABI rejection, scoped allocation and synchronous pipeline errors,
+abort preflight and immutable options. With the six CPU isolation tests, 11 pass.
+These tests do not execute WGSL or establish optical/gameplay acceptance.
+
+Cursor job `liquid-isolation-gpu-20261004-v1-59ebc3e0` completed in 259.513s,
+one allowed shader file and no scope violations. Coordinator integrated its
+shader at `shaders/compute/liquid-isolated-components.wgsl`, fixing overlapping
+non-atomic writes in full-output clear/publish (one invocation owns one record).
+Independent Codex Sagan review also found malformed spatial coverage: merely
+seeing every particle index somewhere in CSR did not prove safe spatial pruning.
+Coverage now requires a particle's center inside at least one referencing tile.
+Both findings are fixed; no reviewed claim of complete liquid rendering follows.
+
+`tests/liquid-isolation-gpu.html` runs the actual sparse support planner followed
+by all five isolation passes, on the existing IAB2/tab4 NVIDIA Ampere device.
+Seven fixtures (empty, singleton, inside/outside isolation radius, mixed cluster,
+negative frame and translated near4096m) match the independent CPU oracle.
+Unhealthy planner status and fabricated misplaced CSR both reject and preserve
+the entire prior publication byte-for-byte. Errors are empty. Full1394 JS tests
+pass. Evidence `.air-agents/liquid-isolation-gpu-20261004.json` records the exact
+shader hash and cases; it is not native, optical, fluid mass or performance proof.
+Budget-exhaustion rollback is also exercised by the browser harness; require
+its report's `budgetRollback` flag before accepting that gate.
+The classifier/adapter are not active in gameplay. Main/public remain unchanged;
+these tests do not establish a deployable playable water release.
+
 This is NOT activated in the game or sparse renderer. Do not sum overlapping
 caps or replace the whole fluid with particle-ball shading. Before activating,
 publish exact eligible components with committed pose/particles; exclude glass
