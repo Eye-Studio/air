@@ -500,7 +500,8 @@ class LiquidFluidGpu {
       if (!positions || !Number.isInteger(positions.size) || positions.size % 16
         || positions.size < Math.max(16, input.count * 16)
         || positions.size > Math.max(16, this._boundaryEnergy.boundaryCapacity * 16)
-        || !(positions.usage & this._usage.STORAGE) || !(positions.usage & this._usage.COPY_SRC)) {
+        || !(positions.usage & this._usage.STORAGE)
+        || (this._boundaryEnergy.poseFromVessel !== true && !(positions.usage & this._usage.COPY_SRC))) {
         throw new RangeError('boundary solid sample buffer');
       }
       if (this._persistent.includes(positions) || positions === this._boundaryCapillary.velocities
@@ -508,8 +509,16 @@ class LiquidFluidGpu {
         throw new RangeError('boundary solid sample aliases solver resources');
       }
       if (Math.fround(mass) < 2 ** -126) throw new RangeError('boundary normal pressure mass');
+      if (this._boundaryEnergy.poseFromVessel === true) {
+        if (!Number.isInteger(input.bodyCount) || input.bodyCount < 0 || input.bodyCount > input.count) {
+          throw new RangeError('boundary body sample count');
+        }
+      } else if (input.bodyCount != null) {
+        throw new RangeError('body-local samples require poseFromVessel');
+      }
       // The producer owns this frozen local-frame geometry through submission.
-      boundary = Object.freeze({ positions, count: input.count });
+      boundary = Object.freeze({ positions, count: input.count, ...(this._boundaryEnergy.poseFromVessel === true
+        ? { bodyCount: input.bodyCount } : {}) });
     } else if (density.boundary != null) {
       throw new RangeError('boundary energy must be configured for solid samples');
     }
@@ -838,6 +847,7 @@ class LiquidFluidGpu {
           positions: this._frozenPositions, velocities: this._frozenVelocities,
           count, dt: parameters[3], mass: density.mass, frameStatus: this._status,
           boundary: density.boundary,
+          vessel: this._frozenVessel,
         });
         uniforms.push(...kick.uniforms);
       }
@@ -1293,7 +1303,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     const frozenVessel = track(device.createBuffer({
       label: 'liquid-fluid-frozen-vessel',
       size: VESSEL_BYTES,
-      usage: storageDst,
+      usage: boundaryEnergy?.poseFromVessel === true ? storageCopy : storageDst,
     }));
     const candidateVessel = track(device.createBuffer({
       label: 'liquid-fluid-candidate-vessel',

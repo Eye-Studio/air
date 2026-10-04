@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For GPU rigid body-local boundary samples from the frozen substep vessel read
+`docs/liquid-boundary-pose.md`: shared contact rotation, stationary floor,
+STORAGE-only authored inputs and sticky root rejection;21actualWebGPU cases.
+Thin-wall volume, Jolt reaction, puddle/native/cost remain open.
+
 For indexed boundary energy in the actual fluid root transaction read
 `docs/liquid-boundary-fluid-chain.md`: fresh F/B, pressure mass and whole-frame
 rollback;15actualGPU cases. Diagnostic candidate N is not a Jolt impulse.

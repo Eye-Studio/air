@@ -2,6 +2,7 @@ import { prepareBoundaryEnergyGpuCsr } from '../engine/water/boundary-energy-gpu
 import { createLiquidBoundaryEnergyGpu } from './liquid-boundary-energy-gpu.mjs';
 import { createLiquidBoundaryKickGpu, packBoundaryKickParameters } from './liquid-boundary-kick-gpu.mjs';
 import { createLiquidBoundaryNeighborsGpu } from './liquid-boundary-neighbors-gpu.mjs';
+import { createLiquidBoundaryPoseGpu } from './liquid-boundary-pose-gpu.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const EMPTY = new Float32Array(0);
@@ -34,6 +35,8 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   if (combined > 65536) throw new RangeError('boundary capillary combined capacity');
   const maxEdges = options.maxEdges ?? 8_000_000;
   const maxVisits = options.maxVisits ?? 2_000_000;
+  const poseFromVessel = options.poseFromVessel ?? false;
+  if (typeof poseFromVessel !== 'boolean') throw new TypeError('boundary poseFromVessel must be boolean');
   if (typeof sources.boundaryNeighbors !== 'string' || !sources.boundaryNeighbors.trim()
     || typeof sources.boundaryEnergy !== 'string' || !sources.boundaryEnergy.trim()
     || typeof sources.boundaryKick !== 'string' || !sources.boundaryKick.trim())
@@ -57,7 +60,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   const storage = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
   const particleBytes = sortCapacity * 16;
   const owned = [];
-  let neighborsGpu, energyGpu, kickGpu;
+  let neighborsGpu, energyGpu, kickGpu, poseGpu;
   try {
     neighborsGpu = await createLiquidBoundaryNeighborsGpu(device, sources.boundaryNeighbors, {
       sortCapacity, maxEdges, maxVisits, kernelSupport, ...childOptions,
@@ -68,6 +71,9 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
     kickGpu = await createLiquidBoundaryKickGpu(device, sources.boundaryKick, {
       capacity: sortCapacity, ...childOptions,
     });
+    if (poseFromVessel) poseGpu = await createLiquidBoundaryPoseGpu(device,
+      { contact: sources.contact, pose: sources.boundaryPose },
+      { capacity: Math.max(1, boundaryCapacity), ...childOptions });
     const allocate = (label) => {
       const b = device.createBuffer({ label, size: particleBytes, usage: storage });
       owned.push(b);
@@ -89,7 +95,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         return kickGpu.velocities;
       },
       encode(encoder, {
-        positions, velocities, count, dt, mass, frameStatus, boundary,
+        positions, velocities, count, dt, mass, frameStatus, boundary, vessel,
       } = {}) {
         if (dead) throw Error('boundary capillary destroyed');
         if (!encoder || typeof encoder.copyBufferToBuffer !== 'function'
@@ -109,26 +115,41 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         checkStorage(positions, fluidBytes, fluidBytes, 16, usage, 'fluid positions', true);
         checkStorage(velocities, fluidBytes, fluidBytes, 16, usage, 'fluid velocities', true);
         checkStorage(frameStatus, 16, Infinity, 16, usage, 'frameStatus');
-        if (countB > 0 || boundaryCapacity > 0)
-          checkStorage(boundary.positions, boundaryBytes, Math.max(16, boundaryCapacity * 16), 16, usage, 'boundary positions', true);
+        if (countB > 0 || boundaryCapacity > 0 || poseFromVessel)
+          checkStorage(boundary.positions, boundaryBytes, Math.max(16, boundaryCapacity * 16), 16, usage, 'boundary positions', !poseFromVessel);
+        if (poseFromVessel) {
+          if (!Number.isInteger(boundary.bodyCount) || boundary.bodyCount < 0 || boundary.bodyCount > countB)
+            throw new RangeError('boundary bodyCount');
+          checkStorage(vessel, 48, 48, 16, usage, 'vessel');
+        } else if (boundary?.bodyCount != null) {
+          throw new RangeError('body-local samples require poseFromVessel');
+        }
         const peers = [positions, velocities, frameStatus, combinedPositions, combinedVelocities,
           published, frozen, kickGpu.velocities, energyGpu.status, neighborsGpu.status];
         if (boundary?.positions) peers.push(boundary.positions);
+        if (poseFromVessel) peers.push(vessel);
         if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary capillary aliased buffers');
 
-        encoder.copyBufferToBuffer(published, 0, frozen, 0, particleBytes);
-        if (countF > 0)
-          encoder.copyBufferToBuffer(positions, 0, combinedPositions, 0, countF * 16);
-        if (countB > 0)
-          encoder.copyBufferToBuffer(boundary.positions, 0, combinedPositions, countF * 16, countB * 16);
-        const velocityBytes = countF === fluidCapacity ? fluidBytes : countF * 16;
-        if (velocityBytes > 0)
-          encoder.copyBufferToBuffer(velocities, 0, combinedVelocities, 0, velocityBytes);
-
-        const graph = neighborsGpu.encode(encoder, { positions: combinedPositions, count: n });
-        const uniforms = [...graph.uniforms];
+        const uniforms = [];
         try {
+          let solidPositions = boundary?.positions;
+          if (poseGpu) {
+            const posed = poseGpu.encode(encoder, { positions: solidPositions,
+              vessel, frameStatus, count: countB, bodyCount: boundary.bodyCount });
+            uniforms.push(...posed.uniforms);
+            solidPositions = posed.positions;
+          }
+          encoder.copyBufferToBuffer(published, 0, frozen, 0, particleBytes);
+          if (countF > 0)
+            encoder.copyBufferToBuffer(positions, 0, combinedPositions, 0, countF * 16);
+          if (countB > 0)
+            encoder.copyBufferToBuffer(solidPositions, 0, combinedPositions, countF * 16, countB * 16);
+          const velocityBytes = countF === fluidCapacity ? fluidBytes : countF * 16;
+          if (velocityBytes > 0)
+            encoder.copyBufferToBuffer(velocities, 0, combinedVelocities, 0, velocityBytes);
+          const graph = neighborsGpu.encode(encoder, { positions: combinedPositions, count: n });
+          uniforms.push(...graph.uniforms);
           const energyOut = energyGpu.encode(encoder, {
             parameters, positions: combinedPositions, published, frozen,
             offsets: graph.offsets, neighbors: graph.neighbors,
@@ -161,6 +182,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         neighborsGpu.destroy();
         energyGpu.destroy();
         kickGpu.destroy();
+        poseGpu?.destroy();
       },
     });
   } catch (error) {
@@ -168,6 +190,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
     neighborsGpu?.destroy();
     energyGpu?.destroy();
     kickGpu?.destroy();
+    poseGpu?.destroy();
     throw error;
   }
 }

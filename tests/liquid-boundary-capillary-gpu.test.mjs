@@ -10,6 +10,8 @@ const physical = {
   spacing: .008, epsilon: .05, gammaFV: .0728, gammaFB: .031, gammaBV: .092, gammaBF: .047,
 };
 const sources = {
+  contact: readFileSync(new URL('../shaders/compute/liquid-glass-contact.wgsl', import.meta.url), 'utf8'),
+  boundaryPose: readFileSync(new URL('../shaders/compute/liquid-boundary-pose.wgsl', import.meta.url), 'utf8'),
   boundaryNeighbors: '// neighbors',
   boundaryEnergy: readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl', import.meta.url), 'utf8'),
   boundaryKick: readFileSync(new URL('../shaders/compute/liquid-boundary-kick.wgsl', import.meta.url), 'utf8'),
@@ -72,6 +74,56 @@ function mock(failure) {
 
 const settings = (extra = {}) => ({
   fluidCapacity: 4, boundaryCapacity: 2, maxEdges: 100, maxVisits: 64, ...physical, ...extra,
+});
+
+test('rigid pose schedules before neighbors and uses private posed B, never authored input copies', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings({ poseFromVessel: true }));
+  const a = inputs();
+  a.vessel = external(48, USAGE.STORAGE);
+  a.boundary.bodyCount = 1;
+  a.boundary.positions.usage = USAGE.STORAGE;
+  const out = gpu.encode(m.encoder, a);
+  const posed = m.buffers.find(b => b.label === 'boundary posed samples');
+  assert.equal(m.passes[0].name, 'poseBoundarySamples');
+  assert.equal(m.passes[0].group.entries[2].resource.buffer, a.vessel);
+  assert.equal(m.passes[0].group.entries[4].resource.buffer, a.frameStatus);
+  assert.ok(m.copies.some(c => c[0] === posed && c[3] === 48 && c[4] === 16));
+  assert.ok(!m.copies.some(c => c[0] === a.boundary.positions));
+  assert.deepEqual([...new Uint32Array(out.uniforms[0].memory)], [1, 1, 2, 0]);
+  assert.equal(out.uniforms[0].destroyed, false);
+  gpu.destroy();
+  assert.equal(posed.destroyed, true);
+  assert.equal(out.uniforms[0].destroyed, false, 'caller retires uniforms only after submission fence');
+});
+
+test('pose metadata and aliases reject before commands, including empty-capacity dummy sample', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings({ poseFromVessel: true, boundaryCapacity: 0 }));
+  for (const mutate of [
+    a => { a.boundary.bodyCount = 1; },
+    a => { delete a.boundary.bodyCount; },
+    a => { a.vessel = a.frameStatus; },
+    a => { a.boundary.positions = undefined; },
+  ]) {
+    const a = { ...inputs(0, 0), vessel: external(48), boundary: { count: 0, bodyCount: 0, positions: external(16) } };
+    mutate(a);
+    const before = [m.buffers.length, m.copies.length, m.passes.length];
+    assert.throws(() => gpu.encode(m.encoder, a));
+    assert.deepEqual([m.buffers.length, m.copies.length, m.passes.length], before);
+  }
+  gpu.encode(m.encoder, { ...inputs(0, 0), vessel: external(48), boundary: { count: 0, bodyCount: 0, positions: external(16) } });
+  assert.equal(m.passes[0].n, 1);
+  gpu.destroy();
+});
+
+test('downstream failure retires pose uniforms as well as neighbor uniforms', async () => {
+  const m = mock('kick-group');
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources, settings({ poseFromVessel: true }));
+  const a = inputs(); a.vessel = external(48); a.boundary.bodyCount = 1;
+  assert.throws(() => gpu.encode(m.encoder, a), /kick group failed/);
+  assert.ok(m.buffers.filter(b => b.usage === USAGE.UNIFORM).every(b => b.destroyed));
+  gpu.destroy();
 });
 
 function external(size, usage = USAGE.STORAGE | USAGE.COPY_SRC) {

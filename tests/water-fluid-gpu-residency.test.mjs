@@ -21,6 +21,36 @@ const USAGE = {
   STORAGE: 128,
 };
 
+test('fluid admits STORAGE-only authored body samples and uses the frozen vessel for every pose', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root',
+    boundaryNeighbors: '// neighbors', boundaryKick: '// kick', boundaryPose: '// pose',
+    boundaryEnergy: readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl', import.meta.url), 'utf8') },
+  { capacity: 4, bucketCount: 8, bufferUsage: USAGE,
+    boundaryEnergy: { boundaryCapacity: 2, spacing: .008, epsilon: .05, poseFromVessel: true,
+      gammaFV: .072, gammaFB: .031, gammaBV: .092, gammaBF: .047, maxEdges: 64 } });
+  const solid = mock.device.createBuffer({ label: 'authored body', size: 16, usage: USAGE.STORAGE });
+  gpu.upload(new Float32Array([0, .3, 0, 7]), new Float32Array(4), makeVesselState(), 1);
+  const density = { ...densityParams(), boundary: { positions: solid, count: 1, bodyCount: 1 } };
+  for (const bodyCount of [undefined, -1, 2, .5]) {
+    const before = [mock.buffers.length, mock.copies.length, mock.submits.length];
+    assert.throws(() => gpu.stepFrame([makeValidParameters()], { ...density,
+      boundary: { ...density.boundary, bodyCount } }), /body sample count/);
+    assert.deepEqual([mock.buffers.length, mock.copies.length, mock.submits.length], before);
+  }
+  gpu.stepFrame([makeValidParameters(), makeValidParameters()], density);
+  const poses = mock.passes.filter(p => p.pipeline.entryPoint === 'poseBoundarySamples');
+  assert.equal(poses.length, 2);
+  for (const pose of poses) {
+    assert.equal(pose.bindGroup.entries[1].resource.buffer, solid);
+    assert.equal(pose.bindGroup.entries[2].resource.buffer.label, 'liquid-fluid-frozen-vessel');
+  }
+  assert.ok(!mock.copies.some(c => c.src === solid));
+  assert.equal(mock.submits.length, 1);
+  await gpu.dispose();
+  assert.equal(solid.destroyed, false);
+});
+
 test('boundary energy uses pressure mass and fresh frozen inputs inside root publication', async () => {
   const mock = makeMockDevice();
   const boundarySources = { ...SOURCES, root: '// root', boundaryNeighbors: '// neighbors',
