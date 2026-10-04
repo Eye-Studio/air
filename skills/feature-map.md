@@ -8,6 +8,7 @@ Recheck current sources and evidence when resuming a feature.
 | --- | --- | --- |
 | Floor solid quadrature and spatial energy staging | Returned-f64 voxel halo; full grid/CSR without512neighbor cap; independent frozen energy/force fixture | `docs/liquid-floor-boundary.md`; actual483F+51321B, no GPU/runtime wetting/puddle acceptance |
 | Indexed full-floor force execution | Frozen-f32 CSR, four-pass force-N RHI and same-source Vulkan probe | `docs/liquid-boundary-force-rhi.md`;33WebGPU/32Vulkan cases, GPU-only median1.64ms; no gameplay wetting/puddle/FPS acceptance |
+| Static boundary topology cache | GPU-copied prior graph and bitwise solid snapshot, fresh fluid edges/forces | `docs/liquid-boundary-neighbors-gpu.md`;37GPU cases including movedF/staleB;41-47ms still too slow for gameplay |
 | GPU boundary neighborhoods | Cell sort, complete CSR,27-cell heap merge, guarded force consumption | `docs/liquid-boundary-neighbors-gpu.md`;31actualWebGPU cases/51804capture;58ms chain remains too slow for game substeps |
 | Engine layers | Renderer/video settings; gameplay/Jolt; world/geography/bodies; authored game/scenes/assets; separate host/RHI adapters | `docs/engine-layer-contract.md`; target boundaries, migration not complete |
 | Geographic terrain mesh | Numeric Terrarium decode, half-pixel sampling, height-anchored f64 curved local grid and triangle-height queries | `docs/terrain-mesh-foundation.md`; 24 mesh/cooker/regional tests, real offline cook; no game/GPU/native wiring |

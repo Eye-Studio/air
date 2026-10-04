@@ -1,11 +1,12 @@
 // GPU-resident spatial CSR builder for indexed boundary forces.
-// Private graph only: host frozen CSR is not reused. Failure writes offsets[0]=0xffffffff
-// so indexed force clear rejects the graph and rolls back forces.
+// reuseStatic=0 and sort.zw=0: private graph, host frozen CSR is not reused.
+// reuseStatic=1: caller-owned cached complete topology supplies solid/solid candidates.
+// Failure writes offsets[0]=0xffffffff so indexed force clear rejects the graph.
 // NOT wetting, pressure, CCD, gameplay FPS or visual acceptance.
 struct BoundaryNeighborParams {
   control: vec4u, // count, sortCapacity power2, maxEdges, maxCandidateVisitsPerRow
   metrics: vec4f, // kernelSupport, cellWidth, paddedRadius, 0
-  sort: vec4u, // bitonic k, j, 0, 0
+  sort: vec4u, // bitonic k, j, countF, reuseStatic(0/1)
 }
 @group(0) @binding(0) var<uniform> bp: BoundaryNeighborParams;
 @group(0) @binding(1) var<storage, read> positions: array<vec4f>;
@@ -14,6 +15,8 @@ struct BoundaryNeighborParams {
 @group(0) @binding(4) var<storage, read_write> offsets: array<u32>;
 @group(0) @binding(5) var<storage, read_write> neighbors: array<u32>;
 @group(0) @binding(6) var<storage, read_write> status: array<atomic<u32>>;
+@group(0) @binding(7) var<storage, read> cachedOffsets: array<u32>;
+@group(0) @binding(8) var<storage, read> cachedNeighbors: array<u32>;
 const BN_SENTINEL: i32 = 2147483647;
 const BN_FAIL_OFFSET: u32 = 0xffffffffu;
 const BN_MAX_F32: f32 = 3.4028234663852886e38;
@@ -32,6 +35,13 @@ fn bn_fail() {
   if (arrayLength(&status) >= 4u) { atomicOr(&status[0], 1u); }
 }
 fn bn_power2(v: u32) -> bool { return v >= 1u && (v & (v - 1u)) == 0u; }
+fn bn_reuse() -> bool { return bp.sort.w == 1u; }
+fn bn_cacheLayoutOk(count: u32) -> bool {
+  if (bp.sort.z > count) { return false; }
+  if (arrayLength(&cachedOffsets) != count + 1u + (count - bp.sort.z) * 4u) { return false; }
+  if (cachedOffsets[0] != 0u) { return false; }
+  return cachedOffsets[count] <= arrayLength(&cachedNeighbors);
+}
 fn bn_paramsOk() -> bool {
   let count = bp.control.x;
   let cap = bp.control.y;
@@ -46,7 +56,16 @@ fn bn_paramsOk() -> bool {
   if (!bn_power2(cap) || cap > BN_MAX_COUNT) { return false; }
   if (maxEdges < 1u || maxEdges > BN_MAX_EDGES) { return false; }
   if (maxVisits < 1u || maxVisits > BN_MAX_VISITS) { return false; }
-  if (bp.metrics.w != 0.0 || bp.sort.z != 0u || bp.sort.w != 0u) { return false; }
+  if (bp.metrics.w != 0.0) { return false; }
+  if (bp.sort.w == 0u) {
+    if (bp.sort.z != 0u) { return false; }
+  } else if (bp.sort.w == 1u) {
+    if (bp.sort.x != 0u || bp.sort.y != 0u) { return false; }
+    if (bp.sort.z > count) { return false; }
+    if (!bn_cacheLayoutOk(count)) { return false; }
+  } else {
+    return false;
+  }
   if (!bn_normal(h) || h <= 0.0) { return false; }
   if (!bn_normal(width) || width <= 0.0) { return false; }
   if (!bn_normal(radius) || radius <= 0.0) { return false; }
@@ -125,6 +144,162 @@ fn stencilCell(center: vec3i, s: u32) -> vec3i {
   let z = i32(s / 9u) - 1;
   return center + vec3i(x, y, z);
 }
+fn bn_cachedRow(i: u32, count: u32) -> vec2u {
+  if (i + 1u >= arrayLength(&cachedOffsets) || count >= arrayLength(&cachedOffsets)) {
+    return vec2u(BN_FAIL_OFFSET);
+  }
+  let start = cachedOffsets[i];
+  let end = cachedOffsets[i + 1u];
+  let last = cachedOffsets[count];
+  if (end < start || start > last || end > last) { return vec2u(BN_FAIL_OFFSET); }
+  if (end > arrayLength(&cachedNeighbors)) { return vec2u(BN_FAIL_OFFSET); }
+  return vec2u(start, end);
+}
+fn bn_emit(rowStart: u32, rowEnd: u32, expected: u32, emitted: u32, id: u32) -> bool {
+  if (emitted >= expected) { return false; }
+  let outIndex = rowStart + emitted;
+  if (outIndex >= rowEnd || outIndex >= arrayLength(&neighbors)) { return false; }
+  neighbors[outIndex] = id;
+  return true;
+}
+fn bn_countReuseRow(i: u32) -> bool {
+  let count = bp.control.x;
+  let countF = bp.sort.z;
+  let maxVisits = bp.control.w;
+  let p = positions[i];
+  if (classifyCell(p).x == BN_SENTINEL) { bn_fail(); return false; }
+  var visits = 0u;
+  var accepted = 0u;
+  var sawSelf = false;
+  if (i < countF) {
+    for (var j = 0u; j < count; j++) {
+      if (visits >= maxVisits) { bn_fail(); return false; }
+      visits += 1u;
+      if (j >= arrayLength(&positions)) { bn_fail(); return false; }
+      let q = positions[j];
+      if (!bn_finite4(q)) { bn_fail(); return false; }
+      if (withinPaddedRadius(p.xyz, q.xyz)) {
+        accepted += 1u;
+        sawSelf = sawSelf || j == i;
+      }
+    }
+  } else {
+    for (var j = 0u; j < countF; j++) {
+      if (visits >= maxVisits) { bn_fail(); return false; }
+      visits += 1u;
+      if (j >= arrayLength(&positions)) { bn_fail(); return false; }
+      let q = positions[j];
+      if (!bn_finite4(q)) { bn_fail(); return false; }
+      if (withinPaddedRadius(p.xyz, q.xyz)) { accepted += 1u; }
+    }
+    let row = bn_cachedRow(i, count);
+    if (row.x == BN_FAIL_OFFSET) { bn_fail(); return false; }
+    var prev = BN_FAIL_OFFSET;
+    var sawCachedSelf = false;
+    var idx = row.x;
+    loop {
+      if (idx >= row.y) { break; }
+      if (visits >= maxVisits) { bn_fail(); return false; }
+      visits += 1u;
+      if (idx >= arrayLength(&cachedNeighbors)) { bn_fail(); return false; }
+      let j = cachedNeighbors[idx];
+      if (j >= count) { bn_fail(); return false; }
+      if (prev != BN_FAIL_OFFSET && j <= prev) { bn_fail(); return false; }
+      prev = j;
+      if (j >= arrayLength(&positions)) { bn_fail(); return false; }
+      let q = positions[j];
+      if (!bn_finite4(q)) { bn_fail(); return false; }
+      sawCachedSelf = sawCachedSelf || j == i;
+      if (j >= countF && withinPaddedRadius(p.xyz, q.xyz)) {
+        accepted += 1u;
+        sawSelf = sawSelf || j == i;
+      }
+      idx += 1u;
+    }
+    if (!sawCachedSelf) { bn_fail(); return false; }
+  }
+  if (!sawSelf) { bn_fail(); return false; }
+  counts[i] = accepted;
+  atomicAdd(&status[2], 1u);
+  return true;
+}
+fn bn_fillReuseRow(i: u32) -> bool {
+  let count = bp.control.x;
+  let countF = bp.sort.z;
+  let maxVisits = bp.control.w;
+  let rowStart = offsets[i];
+  let rowEnd = offsets[i + 1u];
+  let expected = counts[i];
+  if (rowEnd < rowStart || (rowEnd - rowStart) != expected) { bn_fail(); return false; }
+  if (rowEnd > bp.control.z || rowEnd > arrayLength(&neighbors)) { bn_fail(); return false; }
+  let p = positions[i];
+  if (classifyCell(p).x == BN_SENTINEL) { bn_fail(); return false; }
+  var visits = 0u;
+  var emitted = 0u;
+  var previous = BN_FAIL_OFFSET;
+  var sawSelf = false;
+  if (i < countF) {
+    for (var j = 0u; j < count; j++) {
+      if (visits >= maxVisits) { bn_fail(); return false; }
+      visits += 1u;
+      if (j >= arrayLength(&positions)) { bn_fail(); return false; }
+      let q = positions[j];
+      if (!bn_finite4(q)) { bn_fail(); return false; }
+      if (withinPaddedRadius(p.xyz, q.xyz)) {
+        if (previous != BN_FAIL_OFFSET && j <= previous) { bn_fail(); return false; }
+        previous = j;
+        if (!bn_emit(rowStart, rowEnd, expected, emitted, j)) { bn_fail(); return false; }
+        emitted += 1u;
+        sawSelf = sawSelf || j == i;
+      }
+    }
+  } else {
+    for (var j = 0u; j < countF; j++) {
+      if (visits >= maxVisits) { bn_fail(); return false; }
+      visits += 1u;
+      if (j >= arrayLength(&positions)) { bn_fail(); return false; }
+      let q = positions[j];
+      if (!bn_finite4(q)) { bn_fail(); return false; }
+      if (withinPaddedRadius(p.xyz, q.xyz)) {
+        if (previous != BN_FAIL_OFFSET && j <= previous) { bn_fail(); return false; }
+        previous = j;
+        if (!bn_emit(rowStart, rowEnd, expected, emitted, j)) { bn_fail(); return false; }
+        emitted += 1u;
+      }
+    }
+    let row = bn_cachedRow(i, count);
+    if (row.x == BN_FAIL_OFFSET) { bn_fail(); return false; }
+    var prev = BN_FAIL_OFFSET;
+    var sawCachedSelf = false;
+    var idx = row.x;
+    loop {
+      if (idx >= row.y) { break; }
+      if (visits >= maxVisits) { bn_fail(); return false; }
+      visits += 1u;
+      if (idx >= arrayLength(&cachedNeighbors)) { bn_fail(); return false; }
+      let j = cachedNeighbors[idx];
+      if (j >= count) { bn_fail(); return false; }
+      if (prev != BN_FAIL_OFFSET && j <= prev) { bn_fail(); return false; }
+      prev = j;
+      if (j >= arrayLength(&positions)) { bn_fail(); return false; }
+      let q = positions[j];
+      if (!bn_finite4(q)) { bn_fail(); return false; }
+      sawCachedSelf = sawCachedSelf || j == i;
+      if (j >= countF && withinPaddedRadius(p.xyz, q.xyz)) {
+        if (previous != BN_FAIL_OFFSET && j <= previous) { bn_fail(); return false; }
+        previous = j;
+        if (!bn_emit(rowStart, rowEnd, expected, emitted, j)) { bn_fail(); return false; }
+        emitted += 1u;
+        sawSelf = sawSelf || j == i;
+      }
+      idx += 1u;
+    }
+    if (!sawCachedSelf) { bn_fail(); return false; }
+  }
+  if (emitted != expected || !sawSelf) { bn_fail(); return false; }
+  atomicAdd(&status[3], 1u);
+  return true;
+}
 
 @compute @workgroup_size(64)
 fn clearBoundaryNeighbors(@builtin(global_invocation_id) gid: vec3u) {
@@ -149,17 +324,27 @@ fn binBoundaryNeighbors(@builtin(global_invocation_id) gid: vec3u) {
   let i = gid.x;
   if (!bn_ready()) { return; }
   if (i >= bp.control.x) { return; }
-  if (i >= arrayLength(&positions) || i >= arrayLength(&raw)) { bn_fail(); return; }
+  if (i >= arrayLength(&positions)) { bn_fail(); return; }
   let p = positions[i];
   let classified = classifyCell(p);
   if (classified.x == BN_SENTINEL) { bn_fail(); return; }
-  raw[i] = vec4i(classified.xyz, i32(i));
+  if (bn_reuse() && i >= bp.sort.z) {
+    let base = bp.control.x + 1u + (i - bp.sort.z) * 4u;
+    let saved = vec4u(cachedOffsets[base], cachedOffsets[base + 1u],
+      cachedOffsets[base + 2u], cachedOffsets[base + 3u]);
+    if (any(bitcast<vec4u>(p) != saved)) { bn_fail(); return; }
+  }
+  if (!bn_reuse()) {
+    if (i >= arrayLength(&raw)) { bn_fail(); return; }
+    raw[i] = vec4i(classified.xyz, i32(i));
+  }
   atomicAdd(&status[1], 1u);
 }
 
 @compute @workgroup_size(64)
 fn sortBoundaryNeighbors(@builtin(global_invocation_id) gid: vec3u) {
   if (!bn_ready()) { return; }
+  if (bn_reuse()) { return; }
   let k = bp.sort.x;
   let j = bp.sort.y;
   let cap = bp.control.y;
@@ -186,6 +371,7 @@ fn countBoundaryNeighbors(@builtin(global_invocation_id) gid: vec3u) {
   if (atomicLoad(&status[1]) != bp.control.x) { bn_fail(); return; }
   if (i >= bp.control.x) { return; }
   if (i >= arrayLength(&positions) || i >= arrayLength(&counts)) { bn_fail(); return; }
+  if (bn_reuse()) { _ = bn_countReuseRow(i); return; }
   let p = positions[i];
   let classified = classifyCell(p);
   if (classified.x == BN_SENTINEL) { bn_fail(); return; }
@@ -247,6 +433,7 @@ fn fillBoundaryNeighbors(@builtin(global_invocation_id) gid: vec3u) {
   if (i + 1u >= arrayLength(&offsets) || i >= arrayLength(&counts) || i >= arrayLength(&positions)) {
     bn_fail(); return;
   }
+  if (bn_reuse()) { _ = bn_fillReuseRow(i); return; }
   let rowStart = offsets[i];
   let rowEnd = offsets[i + 1u];
   let expected = counts[i];

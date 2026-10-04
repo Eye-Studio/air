@@ -1,5 +1,61 @@
 # GPU boundary neighbor construction
 
+## Static Topology Reuse (2026-10-04)
+
+Optional staticCache on the same RHI owner uses sort.z=countF/sort.w=1 in
+the existing48B packet. Bindings7/8 readonly cache bring the layout to nine
+bindings/eight storage. Two4B unused-cache fallback allocations bring owned
+buffers from five to seven; normal graph algorithm remains unchanged.
+Cached offset storage contains n+1u32 offsets, then four bitwise position
+words per solid. Host requires exact size/count/countF, matching f32 support,
+nonempty matching staticRevision, STORAGE usage and buffers disjoint from
+positions/private scratch/each other. Caller owns an admitted complete prior
+graph, frozen cache resources and fence retirement; public raw metadata is not
+a cryptographic completeness proof. Cache graph/positions are GPU-copied.
+
+Bin verifies every solid's four words against its cached snapshot, so a moved
+wall, rebase or reordered solid fails even if the caller forgets to change
+revision. Changed support/count/revision requires a new cache, not relabeling
+old buffers. Do not feed failed topology or alter cache in flight.
+
+Reuse skips bitonic sorting. F rows enumerate all current particles; B rows
+enumerate current F plus cached IDs filtered to B. Sorted old fluid IDs are
+discarded, not reused. Row count/fill use the same padded distance test and
+validate cached bounds/order/self. Final forces/densities/reaction terms are
+always recomputed from current geometry; no physical coefficient is removed.
+This first candidate still has O(F*N) dynamic work, not a realtime spatial
+index. Next use persistent solid-cell directory plus fresh small fluid index
+to replace that scan, without dropping static reactions or required neighbors.
+
+Same IAB2/tab8: ?csr&rhi&neighbors&captured&staticReuse passes37actualGPUcases,
+errors[]/console[]. Full51804capture moved F by11mm while keeping cached B:
+4404816edges/maxdegree124, max force error1.5571e-9N against freshly staged
+independent f64 oracle. Asymmetric moved-F reaction case also passes. Four
+cache controls (solid moved1mm, sentinel, row bounds, duplicate/order) reject
+and restore frozen forces exactly. Existing edge/visit/domain controls pass.
+
+Append &gpuProfile for5warmup+30samples. One static GPU seed/snapshot copy
+before warmup; cold initialization/upload/diagnostic copies/pressure/optics
+are excluded. Reuse median40.763392ms/p95107.544576ms; fresh same-shader
+normal median61.603840ms/p9582.182144ms. Reuse repeat47.18592ms/p95109.248512ms
+shows variability, not a41ms guarantee. The repeat artifact is
+.air-agents/boundary-static-reuse-timing-repeat-20261004.json. Variance and
+differing tails prohibit gameplay FPS or universal improvement claims.
+Both remain too slow.
+Count/fill reuse family medians16.646144/17.301504ms dominate; replacing the
+dynamic all-pairs scan is the next measured action.
+
+Evidence: .air-agents/boundary-static-reuse-gpu-20261004.json and
+boundary-static-reuse-timing-{once,normal,reseeded}-20261004.json. Reseeded
+profile is historical instrumentation, not the once-prepared lifecycle.
+Full1484tests40.204s pass; nine focused owner/oracle tests pass. Cursor7f601a15
+timed out240.753s with one allowed shader/no violations; integrated once and
+added packed solid snapshots/metadata guards, no paid retry. Curie bounded
+source review found no concrete defect under prior-complete-cache/frozen-input
+contract; closed. Review is not GPU/runtime evidence. Native reuse execution,
+force/mass root coupling, moving glass films/puddle and scene FPS stay open.
+No gameplay hook or public deployment was made for this candidate.
+
 ## Ownership And Algorithm
 
 engine/water/boundary-neighbor-parameters.mjs packs the shared48B ABI.

@@ -4,13 +4,16 @@ import {assembleBoundaryEnergyCsr} from '../engine/water/boundary-energy-csr-sou
 import {createLiquidBoundaryEnergyGpu} from '../rhi/liquid-boundary-energy-gpu.mjs';
 import {createLiquidBoundaryNeighborsGpu} from '../rhi/liquid-boundary-neighbors-gpu.mjs';
 import {validateBoundaryGpuNeighbors} from './boundary-neighbor-validation.mjs';
+import {prepareBoundaryEnergyGpuCsr} from '../engine/water/boundary-energy-gpu-csr.mjs';
+import {boundaryEnergyCsrReference} from './boundary-energy-csr-reference.mjs';
 const indexed=new URL(location.href).searchParams.has('csr');
 const rhi=indexed&&new URL(location.href).searchParams.has('rhi');
 const profile=rhi&&new URL(location.href).searchParams.has('gpuProfile');
 const gpuNeighbors=rhi&&new URL(location.href).searchParams.has('neighbors');
+const staticReuse=gpuNeighbors&&new URL(location.href).searchParams.has('staticReuse');
 const report={phase:'initializing',errors:[],cases:[]};
 const show=()=>{document.querySelector('#results').textContent=JSON.stringify(report,null,2);};
-let device,boundaryGpu,stopped=false,intentional=false;
+let device,boundaryGpu,profileStaticCache,stopped=false,intentional=false;
 const buffers=new Set();
 const fail=e=>{if(stopped)return;stopped=true;report.phase='failed';report.failure=e.message;show();device?.destroy();};
 const alive=()=>{if(stopped)throw Error('GPU test stopped');};
@@ -29,6 +32,7 @@ try{
   report.indexed=indexed;
   report.rhi=rhi;
   report.gpuNeighbors=gpuNeighbors;
+  report.staticReuse=staticReuse;
   report.shaderHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))),n=>n.toString(16).padStart(2,'0')).join('');
   device.pushErrorScope('validation');
   const module=device.createShaderModule({code:source});
@@ -68,6 +72,27 @@ try{
         fixtures.push({...base,name,neighborOptions,expectFailure:true,expectTopologyFailure:true,expected:base.frozen.slice()});
       const positions=base.positions.slice();positions[0]=4097;
       fixtures.push({...base,name:'gpu-local-domain-rollback',positions,expectFailure:true,expectTopologyFailure:true,expected:base.frozen.slice()});
+      if(staticReuse)for(const original of [base,fixtures.find(f=>f.snapshotHash)].filter(Boolean)){
+        const moved=original.positions.slice();
+        for(let i=0;i<original.countF;i++)moved[i*4]=Math.fround(moved[i*4]+.011);
+        const p=new Float32Array(original.uniform.buffer);
+        const physical={spacing:p[4],epsilon:p[5],gammaFV:p[8],gammaFB:p[9],gammaBV:p[10],gammaBF:p[11]};
+        const stage=prepareBoundaryEnergyGpuCsr(moved.slice(0,original.countF*4),moved.slice(original.countF*4,original.total*4),physical);
+        const reference=boundaryEnergyCsrReference({...stage,positions:Float64Array.from(stage.positions),support:3*p[4]},physical);
+        const expected=original.initial.slice();expected.set(reference.forces);
+        fixtures.push({...original,name:original.name+'-moved-fluid',positions:moved,cachePositions:original.positions,
+          offsets:stage.offsets,neighbors:stage.neighbors,expected});
+      }
+      if(staticReuse){
+        const changed=base.positions.slice();changed[base.countF*4]=Math.fround(changed[base.countF*4]+.001);
+        fixtures.push({...base,name:'gpu-stale-solid-snapshot-rollback',positions:changed,cachePositions:base.positions,
+          expectFailure:true,expectTopologyFailure:true,expected:base.frozen.slice()});
+        for(const [name,cachePoison] of [
+          ['gpu-cache-sentinel-rollback',{buffer:'offsets',word:0,value:0xffffffff}],
+          ['gpu-cache-row-bounds-rollback',{buffer:'offsets',word:base.countF,value:0xffffffff}],
+          ['gpu-cache-neighbor-order-rollback',{buffer:'neighbors',word:base.offsets[base.countF]+base.countF,value:0}],
+        ])fixtures.push({...base,name,cachePoison,expectFailure:true,expectTopologyFailure:true,expected:base.frozen.slice()});
+      }
     }
   }
   for(const fixture of fixtures){
@@ -84,7 +109,7 @@ try{
       const rw=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC;
       const bindings=[
         buffer(64,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,fixture.uniform),
-        buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,fixture.positions),
+        buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC,fixture.positions),
         buffer(size,rw),buffer(size,rw),buffer(16,rw,new Uint32Array([99,99,99,99])),
         buffer(size,rw,fixture.initial),buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,fixture.frozen),
       ];
@@ -111,8 +136,33 @@ try{
         const sortCapacity=2**Math.ceil(Math.log2(Math.max(1,fixture.total)));
         const maxEdges=Math.min(8_000_000,Math.max(1,fixture.neighbors.length*2));
         neighborGpu=await createLiquidBoundaryNeighborsGpu(device,neighborSource,{sortCapacity,maxEdges,kernelSupport:h,...fixture.neighborOptions});
+        let staticCache;
+        if(staticReuse&&profileStaticCache){staticCache=profileStaticCache;}
+        else if(staticReuse){
+          const seedPositions=fixture.cachePositions?buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC,fixture.cachePositions):bindings[1];
+          const seed=neighborGpu.encode(encoder,{positions:seedPositions,count:fixture.total});
+          for(const uniform of seed.uniforms){owned.push(uniform);buffers.add(uniform);}
+          const solidBytes=fixture.countB*16;
+          const cachedOffsets=buffer(seed.offsetBytes+solidBytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+          const cachedNeighbors=buffer(seed.neighbors.size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+          encoder.copyBufferToBuffer(seed.offsets,0,cachedOffsets,0,seed.offsetBytes);
+          if(solidBytes)encoder.copyBufferToBuffer(seedPositions,fixture.countF*16,cachedOffsets,seed.offsetBytes,solidBytes);
+          encoder.copyBufferToBuffer(seed.neighbors,0,cachedNeighbors,0,seed.neighbors.size);
+          staticCache={offsets:cachedOffsets,neighbors:cachedNeighbors,count:fixture.total,countF:fixture.countF,
+            kernelSupport:h,staticRevision:'frozen-fixture-solids-v1'};
+          if(fixture.cachePoison){
+            const poison=fixture.cachePoison;
+            const word=buffer(4,GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST,Uint32Array.of(poison.value));
+            encoder.copyBufferToBuffer(word,0,staticCache[poison.buffer],poison.word*4,4);
+          }
+          if(profile){
+            profileStaticCache=Object.freeze(staticCache);
+            for(const cached of [cachedOffsets,cachedNeighbors])owned.splice(owned.indexOf(cached),1);
+          }
+        }
         topology=neighborGpu.encode(encoder,{positions:bindings[1],count:fixture.total,
-          phaseTimestampWrites:queries?Array.from({length:7},(_,i)=>({querySet:queries,
+          staticCache,staticRevision:staticCache?.staticRevision,
+          phaseTimestampWrites:queries?Array.from({length:7},(_,i)=>staticReuse&&i===2?undefined:({querySet:queries,
             beginningOfPassWriteIndex:8+i*2,endOfPassWriteIndex:9+i*2})):undefined});
         for(const uniform of topology.uniforms){owned.push(uniform);buffers.add(uniform);}
         bindings[7]=topology.offsets;bindings[8]=topology.neighbors;
@@ -185,6 +235,7 @@ try{
     const totals=report.cases.slice(5).map(c=>c.gpuPhaseMs.reduce((s,v)=>s+v,0)).sort((a,b)=>a-b);
     report.gpuTiming={warmup:5,samples:totals.length,medianMs:totals[Math.floor(totals.length/2)],
       p95Ms:totals[Math.ceil(totals.length*.95)-1],scope:gpuNeighbors?'GPU neighbor construction plus four force phases; excludes uploads, diagnostic copies, pressure, optics and gameplay':'Four GPU force phases only, excludes host CSR/upload/readback and gameplay'};
+    if(staticReuse)report.gpuTiming.staticCache='One GPU seed plus frozen-solid snapshot copied once before warmup; cold initialization excluded';
   }
   report.scope='Actual shared WGSL forces and reaction/rollback fixtures; NOT wetting solver, puddle, contact angle or gameplay FPS acceptance';
   show();

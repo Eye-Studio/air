@@ -58,7 +58,7 @@ test('GPU-only builder encodes immutable bitonic stages and returns private coun
   assert.ok(m.groups.every(g => g.entries[1].resource.size === 80));
   assert.equal(result.status, owner.status); assert.equal(m.depth(), 0);
   owner.destroy(); owner.destroy();
-  assert.ok(m.buffers.slice(0, 5).every(b => b.destroyed));
+  assert.ok(m.buffers.slice(0, 7).every(b => b.destroyed));
   assert.ok(result.uniforms.every(b => !b.destroyed));
   assert.throws(() => owner.encode(m.encoder, { positions, count: 5 }), /destroyed/);
 });
@@ -66,8 +66,26 @@ test('GPU-only builder encodes immutable bitonic stages and returns private coun
 test('binding failures before recording destroy uniforms; failed pipelines destroy all owned scratch', async () => {
   const m = mock('group'), owner = await createLiquidBoundaryNeighborsGpu(m.device, '// source', settings);
   assert.throws(() => owner.encode(m.encoder, { positions: { size: 128, usage: 128 }, count: 5 }), /group failed/);
-  assert.equal(m.passes.length, 0); assert.ok(m.buffers.slice(5).every(b => b.destroyed)); owner.destroy();
+  assert.equal(m.passes.length, 0); assert.ok(m.buffers.slice(7).every(b => b.destroyed)); owner.destroy();
   const failed = mock('pipeline');
   await assert.rejects(createLiquidBoundaryNeighborsGpu(failed.device, '// source', settings), /pipeline failed/);
   assert.equal(failed.depth(), 0); assert.ok(failed.buffers.every(b => b.destroyed));
+});
+
+test('static topology reuse checks explicit epoch and disjoint buffers before encoding', async () => {
+  const m = mock(), owner = await createLiquidBoundaryNeighborsGpu(m.device, '// source', settings);
+  const positions = { size: 128, usage: 128 };
+  const staticCache = { count: 5, countF: 2, kernelSupport: Math.fround(settings.kernelSupport),
+    staticRevision: 'floor-v1', offsets: { size: 72, usage: 128 }, neighbors: { size: 400, usage: 128 } };
+  for (const patch of [{ staticRevision: 'floor-v2' }, { staticRevision: undefined },
+    { staticCache: { ...staticCache, count: 4 } },
+    { staticCache: { ...staticCache, offsets: positions } }])
+    assert.throws(() => owner.encode(m.encoder, { positions, count: 5, staticCache, staticRevision: 'floor-v1', ...patch }));
+  assert.equal(m.passes.length, 0);
+  const result = owner.encode(m.encoder, { positions, count: 5, staticCache, staticRevision: 'floor-v1' });
+  assert.equal(result.dispatches, 6);
+  assert.ok(result.uniforms.every(b => new Uint32Array(b.memory)[10] === 2 && new Uint32Array(b.memory)[11] === 1));
+  assert.ok(m.groups.every(g => g.entries[7].resource.buffer === staticCache.offsets));
+  assert.ok(m.groups.every(g => g.entries[8].resource.buffer === staticCache.neighbors));
+  owner.destroy(); result.uniforms.forEach(b => b.destroy());
 });
