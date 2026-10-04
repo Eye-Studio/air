@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+For sparse GPU intersections read `docs/liquid-sparse-gpu-rays.md`.
+Use tile AABB/DDA and segment-local trilinear cubics, not SDF steps; stop
+ordered later cells after the nearest hit but exclude remaining unordered tiles.
+Validate publication directory before binary samples; exact seam planes matter.
+Invalid/exhausted is not air. Actual16GPUcases include direct reconstructed-buffer
+consumption; scene wiring, mass-aware spills, native and frame-time remain open.
+
 For sparse CPU ray intersections read `docs/liquid-sparse-rays.md`.
 Share `sparse-publication.mjs` admission with volume; solve segment-local
 trilinear cubics, not SDF steps. Exact dyadic zero checks guard cancelled

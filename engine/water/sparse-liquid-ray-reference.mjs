@@ -106,7 +106,7 @@ function exactCellSign(ro, rd, t, cell, iso) {
   }
   return sum[0] === 0n ? 0 : sum[0] > 0n ? 1 : -1;
 }
-function exactPointContact(ro, rd, t, cell) {
+function exactPointContact(ro, rd, t, cell, clippedEndpoint=false) {
   let entering=false, exiting=false;
   const inside=ro.every((v,k)=>{
     const point=addExact(dyadic(v),multiplyExact(dyadic(rd[k]),dyadic(t)));
@@ -118,7 +118,7 @@ function exactPointContact(ro, rd, t, cell) {
     }
     return lower>=0n && upper>=0n;
   });
-  return inside && entering && exiting;
+  return inside && exiting && (entering || clippedEndpoint);
 }
 
 function uniqueSorted(values) {
@@ -211,13 +211,18 @@ function isolateCubicRoots(c, tLo, tHi, budget, exactSign) {
     if (fa === 0) consider(a);
     if (fb === 0) consider(b);
     if (!(fa * fb < 0)) continue;
-    let lo = a, hi = b, flo = fa;
+    let lo = a, hi = b, flo = exactSign(a);
+    if (flo * exactSign(b) >= 0) return { roots, done: true, uncertain: true };
     for (let n = 0; n < 64; n++) {
       budget.count++;
       if (budget.count > budget.max) return { roots, done: false };
-      const mid = 0.5 * (lo + hi), fm = evalPoly(c, mid);
+      const mid = 0.5 * (lo + hi);
+      if (mid === lo || mid === hi) break;
+      // A certified sign-changing bracket does not require its real root to
+      // be representable. Exact original-ray signs retain that bracket even
+      // when rounded cubic evaluation spuriously cancels to zero.
+      const fm = exactSign(mid);
       if (fm === 0) {
-        if (exactSign(mid) !== 0) return { roots, done: true, uncertain: true };
         lo = hi = mid; break;
       }
       if (flo * fm <= 0) hi = mid;
@@ -282,7 +287,8 @@ export function intersectSparseLiquidRay(publicationUint32, {
     // Trilinear interpolation is a convex combination inside the cell.
     if (cell.dens.every(v => v > iso) || cell.dens.every(v => v < iso)) continue;
     if (cell.segment[1] === cell.segment[0]) {
-      if (!exactPointContact(origin,direction,cell.segment[0],cell)) return unresolved();
+      if (!exactPointContact(origin,direction,cell.segment[0],cell,
+        cell.segment[0] === 0)) return unresolved();
       if (exactCellSign(origin,direction,cell.segment[0],cell,iso) !== 0) continue;
     }
     const cubic = cellCubic(origin, direction, cell.lo, cell.hi, cell.dens, iso, cell.segment);

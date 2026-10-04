@@ -23,13 +23,16 @@ Exact dyadic BigInt evaluation of the original ray and published corner values
 checks apparent zero contacts; rounded coefficient cancellation cannot certify
 a tiny lifted tangent. Collapsed cell times require exact entering AND exiting
 face contact before treating them as a point; otherwise they are unresolved.
+An exactly clipped zero-time contact additionally permits a proven exiting
+face with exact containment. A rounded tMax endpoint is not that proof.
 This exact check is CPU-only and not an implementation for GPU shading.
 Results separate valid hit/miss from exhausted and numerically unresolved;
 neither invalid case may be used as transparent air by a renderer.
 
 maxEvaluations bounds traversal/root work, not admission or cell sorting.
 Those have fixed publication-capacity limits; this CPU algorithm is unsuitable
-for per-pixel rendering. A GPU sparse traversal/lookup remains to implement.
+for per-pixel rendering. GPU sparse traversal/lookup now has a separate numerical
+witness; see `liquid-sparse-gpu-rays.md`. Scene wiring remains open.
 Exact binary tangencies are not a proof of general grazing robustness.
 
 ## Evidence
