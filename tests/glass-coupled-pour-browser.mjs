@@ -85,11 +85,16 @@ async function run() {
       frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface',
       contactImpulse: 'liquid-contact-impulse',
     };
-    const mixedEnabled=new URLSearchParams(location.search).get('boundary')==='1';
+    const implicitEnabled=new URLSearchParams(location.search).get('implicit')==='1';
+    const mixedEnabled=!implicitEnabled&&new URLSearchParams(location.search).get('boundary')==='1';
+    const boundaryEnabled=mixedEnabled||implicitEnabled;
     report.mixedBoundary=mixedEnabled;
-    if(mixedEnabled)Object.assign(filenames,{boundaryNeighbors:'liquid-boundary-neighbors',boundaryEnergy:'liquid-surface-energy-boundary',
+    report.implicitBoundary=implicitEnabled;
+    if(boundaryEnabled)Object.assign(filenames,{boundaryEnergy:'liquid-surface-energy-boundary',
       boundaryKick:'liquid-boundary-kick',boundaryPose:'liquid-boundary-pose',rigidReaction:'liquid-rigid-reaction',
-      floorBoundary:'liquid-floor-boundary',boundaryCounts:'liquid-boundary-count'});
+      floorBoundary:'liquid-floor-boundary'});
+    if(mixedEnabled)Object.assign(filenames,{boundaryNeighbors:'liquid-boundary-neighbors',boundaryCounts:'liquid-boundary-count'});
+    if(implicitEnabled)filenames.implicitFloor='liquid-implicit-floor';
     const sources = {};
     report.shaderHashes = {};
     for (const [name, file] of Object.entries(filenames)) {
@@ -119,6 +124,7 @@ async function run() {
       contactImpulse: true,
       densityContactReaction: true,
       mixedBoundary:mixedEnabled,
+      implicitBoundary:implicitEnabled,
     });
     await runtime.initialized;
 
@@ -128,7 +134,7 @@ async function run() {
       Jolt, scene, createPlanner: createGlassRigidFramePlanner, reactionFeedback: true,
     });
     reactionQueue = createLiquidRigidFeedbackQueue(device, { capacity: 1 });
-    if(mixedEnabled)capillaryQueue=createLiquidRigidFeedbackQueue(device,{capacity:1});
+    if(boundaryEnabled)capillaryQueue=createLiquidRigidFeedbackQueue(device,{capacity:1});
 
     feedbackBuffer = device.createBuffer({
       size: GLASS_FEEDBACK_BYTES,
@@ -149,7 +155,13 @@ async function run() {
         try {
           return decodeGlassGpuFeedback(bytes, runtime.renderData.feedbackOptions);
         } catch (error) {
-          if(boundaryDiagnostics){
+          if(boundaryDiagnostics?.mode==='implicit'){
+            const diagnostics=device.createBuffer({size:16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});owned.push(diagnostics);
+            const copy=device.createCommandEncoder();copy.copyBufferToBuffer(boundaryDiagnostics.energyStatus,0,diagnostics,0,16);
+            device.queue.submit([copy.finish()]);await trackMap(diagnostics.mapAsync(GPUMapMode.READ));
+            report.boundaryFailure={mode:'implicit',energy:Array.from(new Uint32Array(diagnostics.getMappedRange().slice(0)))};
+            diagnostics.unmap();
+          }else if(boundaryDiagnostics){
             const diagnostics=device.createBuffer({size:48,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});owned.push(diagnostics);
             const copy=device.createCommandEncoder();copy.copyBufferToBuffer(boundaryDiagnostics.floorStatus,0,diagnostics,0,16);
             copy.copyBufferToBuffer(boundaryDiagnostics.energyStatus,0,diagnostics,16,16);device.queue.submit([copy.finish()]);

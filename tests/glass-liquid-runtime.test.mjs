@@ -6,6 +6,7 @@ import { createLiquidFluidGpu } from '../rhi/liquid-fluid-gpu.mjs';
 import { readFileSync } from 'node:fs';
 import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
 import { createGlassMixedBoundaryRuntime } from '../rhi/glass-mixed-boundary-runtime.mjs';
+import { createGlassFixedBoundaryRuntime } from '../rhi/glass-fixed-boundary-runtime.mjs';
 
 function gpuMock() {
   const buffers = [], passes = [], submits = [], writes = [];
@@ -33,7 +34,7 @@ const sources = Object.fromEntries(['contact', 'motion', 'density', 'frame', 'ro
 function mixedSources(){
   const filenames={boundaryNeighbors:'liquid-boundary-neighbors',boundaryEnergy:'liquid-surface-energy-boundary',
     boundaryKick:'liquid-boundary-kick',boundaryPose:'liquid-boundary-pose',rigidReaction:'liquid-rigid-reaction',
-    floorBoundary:'liquid-floor-boundary',boundaryCounts:'liquid-boundary-count'};
+    floorBoundary:'liquid-floor-boundary',boundaryCounts:'liquid-boundary-count',implicitFloor:'liquid-implicit-floor'};
   return {...sources,...Object.fromEntries(Object.entries(filenames).map(([key,file])=>[key,
     readFileSync(new URL(`../shaders/compute/${file}.wgsl`,import.meta.url),'utf8')]))};
 }
@@ -44,6 +45,57 @@ async function makeBoundaryFixture(){
   const positions=m.device.createBuffer({size:16,usage:128});
   return {...m,owner,positions};
 }
+
+test('implicit ordinary runtime uses fixed glass only and rejects incoherent floor before commands',async()=>{
+  const m=gpuMock(),scene=createGlassLiquidScene();
+  const runtime=await createGlassLiquidRuntime(m.device,scene,mixedSources(),{implicitBoundary:true});
+  await runtime.initialized;
+  const before=m.submits.length,frame=runtime.submitFrame([scene.initialMotion]);
+  const entries=m.submits.slice(before).map(s=>s[0].filter(op=>op.pipeline).map(op=>op.pipeline.entryPoint));
+  assert.equal(entries.length,2,'no separate floor producer submission');
+  assert.ok(entries[0].includes('poseBoundarySamples'));assert.ok(entries[0].includes('forceImplicitFloor'));
+  assert.ok(entries[0].includes('accumulateRigidReaction'));assert.equal(entries[0].at(-1),'publishRigidReaction');
+  assert.equal(frame.boundaryDiagnostics.mode,'implicit');assert.equal(frame.boundaryDiagnostics.floorStatus,undefined);
+  assert.ok(frame.simulation.boundaryReaction);
+  assert.ok(!m.buffers.some(b=>/floor boundary|mixed boundary/i.test(b.label??'')));
+  const invalid=scene.initialMotion.slice();invalid[11]+=.01;
+  const state=[m.buffers.length,m.passes.length,m.submits.length];
+  assert.throws(()=>runtime.submitFrame([invalid]),/floor/);
+  assert.deepEqual([m.buffers.length,m.passes.length,m.submits.length],state);
+  await frame.boundaryCompletion;await frame.render.completion;await runtime.dispose();
+  assert.ok(m.buffers.every(b=>b.destroyed));
+});
+
+test('implicit mode conflicts and initial floor mismatch reject before allocation',async()=>{
+  for(const options of [{implicitBoundary:'1'},{implicitBoundary:true,mixedBoundary:true},
+    {implicitBoundary:true,capillarity:{}},{implicitBoundary:true,boundaryEnergy:{}}]){
+    const m=gpuMock();await assert.rejects(createGlassLiquidRuntime(m.device,createGlassLiquidScene(),mixedSources(),options));
+    assert.equal(m.buffers.length,0);
+  }
+  const m=gpuMock(),scene={...createGlassLiquidScene()};scene.initialMotion=scene.initialMotion.slice();scene.initialMotion[11]+=.01;
+  await assert.rejects(createGlassLiquidRuntime(m.device,scene,mixedSources(),{implicitBoundary:true}),/floor/);
+  assert.equal(m.buffers.length,0);
+});
+
+test('fixed glass buffers are authored once, no producer commands, disposal fences and retries',async()=>{
+  const m=gpuMock(),quad={sampleCount:1,positions:Float32Array.of(0,0,0,1),volumes:Float32Array.of(.008**3)};
+  const owner=await createGlassFixedBoundaryRuntime(m.device,{count:2},quad);
+  const input={size:32,usage:128},boundary=owner.stage(input,2);
+  assert.ok(Object.isFrozen(boundary));assert.equal(boundary.bodyCount,1);assert.equal(m.writes.length,0);
+  assert.ok(m.buffers.every(b=>(b.usage&8)===0),'no COPY_DST after immutable mapped initialization');
+  assert.deepEqual([...new Float32Array(boundary.positions.data)],[...quad.positions]);
+  assert.deepEqual([...new Float32Array(boundary.volumes.data)],[...quad.volumes]);
+  assert.equal(owner.stage(input,0),boundary);assert.equal(m.submits.length,0);
+  assert.throws(()=>owner.stage(input,3));
+  m.device.queue.onSubmittedWorkDone=async()=>{throw Error('fence failed');};
+  await assert.rejects(owner.dispose(),/fence failed/);assert.ok(m.buffers.every(b=>!b.destroyed));
+  assert.throws(()=>owner.stage(input,2),/disposed/);
+  m.device.queue.onSubmittedWorkDone=async()=>{};
+  let fail=true;const buffer=m.buffers[0],destroy=buffer.destroy.bind(buffer);
+  buffer.destroy=()=>{if(fail){fail=false;throw Error('destroy failed');}destroy();};
+  await assert.rejects(owner.dispose(),/retirement/);assert.equal(m.buffers[1].destroyed,true);
+  await owner.dispose();assert.ok(m.buffers.every(b=>b.destroyed));
+});
 test('mixed retirement snapshots cannot free later staging before its own fence',async()=>{
   for(const reverse of [false,true]){
     const m=await makeBoundaryFixture(),gates=[];

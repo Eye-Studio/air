@@ -11,6 +11,7 @@ import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geo
 import { packComponentCapParameters } from './liquid-component-caps-gpu.mjs';
 import { createGlassBoundaryQuadrature } from '../engine/water/glass-boundary-quadrature.mjs';
 import { createGlassMixedBoundaryRuntime } from './glass-mixed-boundary-runtime.mjs';
+import { createGlassFixedBoundaryRuntime } from './glass-fixed-boundary-runtime.mjs';
 
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
@@ -29,15 +30,22 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   };
   options.signal?.throwIfAborted();
   const mixedEnabled=options.mixedBoundary??false;
+  const implicitEnabled=options.implicitBoundary??false;
+  if(typeof implicitEnabled!=='boolean')throw TypeError('implicitBoundary must be boolean');
+  if(implicitEnabled&&mixedEnabled)throw RangeError('implicit and mixed boundaries are mutually exclusive');
+  const boundaryEnabled=mixedEnabled||implicitEnabled;
   if(typeof mixedEnabled!=='boolean')throw TypeError('mixedBoundary must be boolean');
-  if(mixedEnabled&&(options.boundaryEnergy||options.capillarity||scene.capillarity))
+  if(boundaryEnabled&&(options.boundaryEnergy||options.capillarity||scene.capillarity))
     throw RangeError('mixed boundary replaces other capillary models');
   const mixedConfig=scene.mixedBoundary?Object.freeze({...scene.mixedBoundary}):null;
-  const quadrature=mixedEnabled?createGlassBoundaryQuadrature(scene.vessel,{maxStep:mixedConfig?.spacing}):null;
+  const quadrature=boundaryEnabled?createGlassBoundaryQuadrature(scene.vessel,{maxStep:mixedConfig?.spacing}):null;
+  if(implicitEnabled&&!mixedConfig)throw RangeError('authored implicit boundary physical configuration');
   if(mixedEnabled&&(!mixedConfig||!Number.isInteger(mixedConfig.floorCapacity)||mixedConfig.floorCapacity<1))
     throw RangeError('authored mixed boundary floor capacity');
   const boundaryEnergy=mixedEnabled?{...mixedConfig,boundaryCapacity:quadrature.sampleCount+mixedConfig.floorCapacity,
-    weightedVolumes:true,dynamicCounts:true,poseFromVessel:true,rigidReaction:true}:options.boundaryEnergy;
+    weightedVolumes:true,dynamicCounts:true,poseFromVessel:true,rigidReaction:true}:implicitEnabled?
+    {...mixedConfig,boundaryCapacity:quadrature.sampleCount,weightedVolumes:true,dynamicCounts:false,
+      poseFromVessel:true,rigidReaction:true,implicitFloor:{floorY:scene.floorY}}:options.boundaryEnergy;
   const model = options.surfaceModel ?? 'density';
   if (!['density','geometric','sparse-geometric'].includes(model)) throw new RangeError('unknown glass surface model');
   const geometric = model==='geometric';
@@ -89,6 +97,8 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   if (!(scene.initialMotion instanceof Float32Array) || dimensions.some((n, k) => scene.initialMotion[k + 4] !== n)) throw new RangeError('initial collision/render vessel dimensions differ');
   const capFloor=options.analyticCaps===true?Math.fround(scene.floorY):null;
   const capFloorMatches=p=>p[11]===capFloor&&p[15]===1&&p[23]===1;
+  const boundaryFloorMatches=p=>p[11]===Math.fround(scene.floorY)&&p[15]===1&&p[23]===1;
+  if(boundaryEnabled&&!boundaryFloorMatches(scene.initialMotion))throw RangeError('initial collision/boundary floor differs');
   if(options.analyticCaps===true&&!capFloorMatches(scene.initialMotion))throw RangeError('initial collision/render cap floor differs');
   const density = Object.freeze({ ...scene.density });
   let isoCertification = options.isoCertification;
@@ -105,6 +115,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   let surface,mixedRuntime;
   try {
     if(mixedEnabled)mixedRuntime=await createGlassMixedBoundaryRuntime(device,{...scene,mixedBoundary:mixedConfig},quadrature,sources,options);
+    if(implicitEnabled)mixedRuntime=await createGlassFixedBoundaryRuntime(device,scene,quadrature,options);
     options.signal?.throwIfAborted();
     if (sparse) {
       surface=await createLiquidSparseSurfaceGpu(device,sparseSources,{...sparseParameters,
@@ -146,9 +157,9 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
         if (dead) throw new Error('glass runtime disposed');
         if (!Array.isArray(packets) || packets.some(p => !(p instanceof Float32Array) || p.length !== 28 || dimensions.some((n, k) => p[k + 4] !== n))) throw new RangeError('frame collision/render vessel dimensions differ');
         if(options.analyticCaps===true&&!Array.from(packets).every(p=>p&&capFloorMatches(p)))throw RangeError('frame collision/render cap floor differs');
-        if(mixedEnabled&&(packets.length!==1||packets[0][11]!==Math.fround(scene.floorY)
+        if(boundaryEnabled&&(packets.length!==1||packets[0][11]!==Math.fround(scene.floorY)
           ||packets[0][15]!==1||packets[0][23]!==1))throw RangeError('mixed floor requires one local horizontal-floor substep');
-        if(mixedEnabled)packets.forEach(validateLiquidFluidMotionPacket);
+        if(boundaryEnabled)packets.forEach(validateLiquidFluidMotionPacket);
         const boundary=mixedRuntime?.stage(fluid.positions,fluid.count);
         let simulation;
         try{simulation=fluid.stepFrame(packets,boundary?{...density,boundary}:density,captureOptions);}
@@ -158,7 +169,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
         try {
           const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
           return Object.freeze({ simulation, render: reconstructed, renderData, boundaryCompletion,
-            boundaryDiagnostics:boundary?Object.freeze({floorStatus:mixedRuntime.status,energyStatus:simulation.capillaryStatus,
+            boundaryDiagnostics:implicitEnabled?Object.freeze({mode:'implicit',energyStatus:simulation.capillaryStatus}):boundary?Object.freeze({floorStatus:mixedRuntime.status,energyStatus:simulation.capillaryStatus,
               selectionCounter:mixedRuntime.selectionCounter}):null });
         } catch (error) {
           simulation.contactReaction?.impulse?.snapshot?.cancel();

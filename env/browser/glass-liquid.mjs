@@ -15,6 +15,84 @@ import {
   releaseGlassPointerButton,
 } from './glass-liquid-lifetime.mjs';
 
+function resolveGlassLiquidHostMode(search) {
+  const query = search instanceof URLSearchParams ? search : new URLSearchParams(String(search ?? ''));
+  const rigidEnabled = query.get('glassRigid') === '1';
+  const boundaryEnabled = query.get('glassBoundary') === '1';
+  const capillaryEnabled = query.get('glassCapillary') === '1';
+  const implicitBoundary = query.get('glassFloor') === 'implicit';
+  const sparseEnabled = query.get('glassSurface') === 'sparse';
+  if (boundaryEnabled && !rigidEnabled) throw new Error('glassBoundary=1 requires glassRigid=1');
+  if (boundaryEnabled && capillaryEnabled) throw new Error('glassBoundary=1 is mutually exclusive with glassCapillary=1');
+  if (implicitBoundary && (!boundaryEnabled || !rigidEnabled))
+    throw new Error('glassFloor=implicit requires glassBoundary=1 and glassRigid=1');
+  if (implicitBoundary && capillaryEnabled)
+    throw new Error('glassFloor=implicit is mutually exclusive with glassCapillary=1');
+  return Object.freeze({ rigidEnabled, boundaryEnabled, capillaryEnabled, implicitBoundary, sparseEnabled });
+}
+
+function glassLiquidComputeFilenames(mode) {
+  const filenames = {
+    contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density',
+    frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface',
+  };
+  if (mode.rigidEnabled) filenames.contactImpulse = 'liquid-contact-impulse';
+  if (mode.sparseEnabled) Object.assign(filenames, {
+    sparseSupport: 'liquid-sparse-support', sparseGeometric: 'liquid-sparse-geometric',
+    geometricField: 'liquid-geometric-field',
+  });
+  if (mode.capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
+  if (mode.implicitBoundary) Object.assign(filenames, {
+    boundaryEnergy: 'liquid-surface-energy-boundary', boundaryKick: 'liquid-boundary-kick',
+    boundaryPose: 'liquid-boundary-pose', rigidReaction: 'liquid-rigid-reaction',
+    floorBoundary: 'liquid-floor-boundary', implicitFloor: 'liquid-implicit-floor',
+  });
+  else if (mode.boundaryEnabled) Object.assign(filenames, {
+    boundaryNeighbors: 'liquid-boundary-neighbors', boundaryEnergy: 'liquid-surface-energy-boundary',
+    boundaryKick: 'liquid-boundary-kick', boundaryPose: 'liquid-boundary-pose',
+    rigidReaction: 'liquid-rigid-reaction', floorBoundary: 'liquid-floor-boundary',
+    boundaryCounts: 'liquid-boundary-count',
+  });
+  return filenames;
+}
+
+function glassLiquidRuntimeOptions(scene, mode, extra = {}) {
+  return {
+    ...scene?.surfaceRuntime,
+    ...(mode.rigidEnabled ? { contactReaction: true, contactImpulse: true, densityContactReaction: true } : {}),
+    ...(mode.implicitBoundary ? { implicitBoundary: true } : mode.boundaryEnabled ? { mixedBoundary: true } : {}),
+    ...(mode.sparseEnabled ? {
+      surfaceModel: 'sparse-geometric', sparsePrototype: true, fitSurfaceDomain: false, growDomain: false,
+    } : {}),
+    ...extra,
+  };
+}
+
+function applyGlassLiquidQueryTransition(url, action) {
+  const next = url instanceof URL ? new URL(url.href) : new URL(String(url), 'https://air.invalid/');
+  const params = next.searchParams;
+  if (action === 'disable-rigid') {
+    params.delete('glassRigid');
+    params.delete('glassBoundary');
+    params.delete('glassFloor');
+  } else if (action === 'enable-rigid') params.set('glassRigid', '1');
+  else if (action === 'disable-boundary') {
+    params.delete('glassBoundary');
+    params.delete('glassFloor');
+  } else if (action === 'enable-boundary') {
+    params.set('glassBoundary', '1');
+    params.set('glassRigid', '1');
+    params.delete('glassCapillary');
+  } else if (action === 'floor-implicit') {
+    params.set('glassFloor', 'implicit');
+    params.set('glassBoundary', '1');
+    params.set('glassRigid', '1');
+    params.delete('glassCapillary');
+  } else if (action === 'floor-explicit') params.delete('glassFloor');
+  else throw new RangeError('unknown glass host query action');
+  return next;
+}
+
 async function start() {
   if (sessionStorage.getItem('glActiveScene') !== 'glass-liquid') return;
   const status = document.createElement('div'); status.id = 'glassLiquidStatus';
@@ -30,12 +108,7 @@ async function start() {
     life.throwIfStopped();
     const query = new URLSearchParams(window.location.search);
     const profileGpu = query.get('glassProfile') === '1';
-    const rigidEnabled = query.get('glassRigid') === '1';
-    const boundaryEnabled = query.get('glassBoundary') === '1';
-    const capillaryEnabled = query.get('glassCapillary') === '1';
-    const sparseEnabled = query.get('glassSurface') === 'sparse';
-    if (boundaryEnabled && !rigidEnabled) throw new Error('glassBoundary=1 requires glassRigid=1');
-    if (boundaryEnabled && capillaryEnabled) throw new Error('glassBoundary=1 is mutually exclusive with glassCapillary=1');
+    const { rigidEnabled, boundaryEnabled, capillaryEnabled, implicitBoundary, sparseEnabled } = resolveGlassLiquidHostMode(query);
     const adapter = await navigator.gpu.requestAdapter();
     life.throwIfStopped();
     if (!adapter) throw new Error('WebGPU adapter unavailable');
@@ -46,15 +119,8 @@ async function start() {
     let fatal = null, paused = false;
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
-    const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
-    if (rigidEnabled) filenames.contactImpulse = 'liquid-contact-impulse';
-    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
-    if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
-    if (boundaryEnabled) Object.assign(filenames, {
-      boundaryNeighbors: 'liquid-boundary-neighbors', boundaryEnergy: 'liquid-surface-energy-boundary',
-      boundaryKick: 'liquid-boundary-kick', boundaryPose: 'liquid-boundary-pose',
-      rigidReaction: 'liquid-rigid-reaction', floorBoundary: 'liquid-floor-boundary',
-      boundaryCounts: 'liquid-boundary-count',
+    const filenames = glassLiquidComputeFilenames({
+      rigidEnabled, boundaryEnabled, capillaryEnabled, implicitBoundary, sparseEnabled,
     });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
@@ -64,11 +130,9 @@ async function start() {
       life.throwIfStopped();
     }
     const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
-    const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
-      ...(rigidEnabled ? {contactReaction:true,contactImpulse:true,densityContactReaction:true} : {}),
-      ...(boundaryEnabled ? { mixedBoundary: true } : {}),
-      ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
-      signal: life.signal });
+    const runtime = await createGlassLiquidRuntime(device, scene, sources, glassLiquidRuntimeOptions(scene, {
+      rigidEnabled, boundaryEnabled, capillaryEnabled, implicitBoundary, sparseEnabled,
+    }, { signal: life.signal }));
     life.own({ runtime });
     life.throwIfStopped();
     await runtime.initialized;
@@ -128,12 +192,7 @@ async function start() {
     physicsToggle.title = 'Полый стакан, гравитация и контакт с полом. Реакция контактов воды подключена; полноценное давление и скорость ещё проверяются.';
     Object.assign(physicsToggle.style, { position: 'fixed', top: '180px', left: '12px', zIndex: 30 });
     physicsToggle.onclick = () => {
-      const url = new URL(window.location.href);
-      if (rigid) {
-        url.searchParams.delete('glassRigid');
-        url.searchParams.delete('glassBoundary');
-      } else url.searchParams.set('glassRigid', '1');
-      window.location.assign(url.href);
+      window.location.assign(applyGlassLiquidQueryTransition(window.location.href, rigid ? 'disable-rigid' : 'enable-rigid').href);
     };
     document.body.append(physicsToggle);
     const boundaryToggle = document.createElement('button');
@@ -141,16 +200,23 @@ async function start() {
     boundaryToggle.title = 'Смешанная граница стекла и пола. Нужен Jolt; старый capillary-kick несовместим. Не включено по умолчанию.';
     Object.assign(boundaryToggle.style, { position: 'fixed', top: '210px', left: '12px', zIndex: 30 });
     boundaryToggle.onclick = () => {
-      const url = new URL(window.location.href);
-      if (boundaryEnabled) url.searchParams.delete('glassBoundary');
-      else {
-        url.searchParams.set('glassBoundary', '1');
-        url.searchParams.set('glassRigid', '1');
-        url.searchParams.delete('glassCapillary');
-      }
-      window.location.assign(url.href);
+      window.location.assign(applyGlassLiquidQueryTransition(window.location.href, boundaryEnabled ? 'disable-boundary' : 'enable-boundary').href);
     };
     document.body.append(boundaryToggle);
+    const floorToggle = document.createElement('button');
+    floorToggle.textContent = implicitBoundary
+      ? 'Пол: неявный (эксперимент, не релиз)'
+      : 'Пол: явные воксели (обычный эксперимент)';
+    floorToggle.title = implicitBoundary
+      ? 'Неявный пол — отдельный экспериментальный корень. Нужны glassBoundary=1 и glassRigid=1. Не выпуск и не замена явной границы по умолчанию.'
+      : 'Явные воксели пола остаются режимом по умолчанию при glassBoundary=1. Неявный пол — отдельный opt-in, не релиз.';
+    Object.assign(floorToggle.style, { position: 'fixed', top: '240px', left: '12px', zIndex: 30 });
+    floorToggle.onclick = () => {
+      window.location.assign(applyGlassLiquidQueryTransition(
+        window.location.href, implicitBoundary ? 'floor-explicit' : 'floor-implicit',
+      ).href);
+    };
+    document.body.append(floorToggle);
     const keys = {};
     const pointers = {
       pointerId: null,
@@ -327,5 +393,10 @@ async function start() {
   if (life.stopped) await life.shutdown();
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
-else void start();
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else void start();
+}
+
+export { resolveGlassLiquidHostMode, glassLiquidComputeFilenames,
+  glassLiquidRuntimeOptions, applyGlassLiquidQueryTransition };

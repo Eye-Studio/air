@@ -117,6 +117,7 @@ const window = {
     EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
   };
   vm.runInNewContext(host, {
+    module: { exports: {} },
     require: name => { assert.ok(modules[name], name); return modules[name]; },
     window, document: {
       readyState: 'loading', body: { append() {} },
