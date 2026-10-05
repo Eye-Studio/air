@@ -2,11 +2,14 @@ import { createLiquidFluidGpu } from '../rhi/liquid-fluid-gpu.mjs';
 import { createGlassVessel } from '../engine/water/vessel.mjs';
 import { packLiquidMotionParameters } from '../engine/water/motion-packet.mjs';
 import { specializeContactMotion, specializeContactFrame } from '../engine/water/contact-reaction-source.mjs';
+import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
+import { checkContactImpulseReduction } from './liquid-contact-impulse-browser-fixtures.mjs';
 
 const report = { phase: 'initializing', cases: [], errors: [] };
 const show = () => { document.getElementById('results').textContent = JSON.stringify(report, null, 2); };
 const sources = {};
 let device, scopeOpen = false;
+let snapshots, joltFixture;
 const owners = [], buffers = [];
 const density = { h: .02, mass: .001, restDensity: 1000, epsilon: 1e-6,
   maxVisits: 64, maxWork: 8192, iterations: 1 };
@@ -24,8 +27,9 @@ try {
   device = await adapter.requestDevice();
   device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
   device.pushErrorScope('validation'); scopeOpen = true;
-  for (const name of ['contact', 'motion', 'density', 'frame', 'root']) {
-    const response = await fetch(`../shaders/compute/liquid-${name === 'contact' ? 'glass-contact' : name}.wgsl`, { cache: 'no-store' });
+  for (const name of ['contact', 'motion', 'density', 'frame', 'root', 'contactImpulse']) {
+    const file = name === 'contact' ? 'glass-contact' : name === 'contactImpulse' ? 'contact-impulse' : name;
+    const response = await fetch(`../shaders/compute/liquid-${file}.wgsl`, { cache: 'no-store' });
     if (!response.ok) throw Error(`${name} HTTP ${response.status}`);
     sources[name] = await response.text();
   }
@@ -35,7 +39,17 @@ try {
     motion: await hash(`${sources.contact}\n${specializeContactMotion(sources.motion)}`),
     frame: await hash(`${sources.contact}\n${specializeContactFrame(sources.frame)}`),
     density: await hash(sources.density), root: await hash(sources.root),
+    contactImpulse: await hash(sources.contactImpulse),
   };
+  snapshots = createLiquidRigidFeedbackQueue(device, { capacity: 3 });
+  if (new URLSearchParams(location.search).has('jolt')) {
+    const factory = (await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;
+    const { createLiquidJoltAcceptanceFixture } = await import('./liquid-jolt-browser-fixture.mjs');
+    const { createGlassVesselBody } = await import('../engine/physics/glass-vessel-body.mjs');
+    joltFixture = createLiquidJoltAcceptanceFixture(await factory(), {
+      createVesselBody: createGlassVesselBody, vessel: createGlassVessel(),
+    });
+  }
   const cases = [
     { name: 'actual-wall-impulse-and-fixed-origin-moment', p: [.025, .06, 0, 0], v: [1, 0, 0, 0],
       packets: [packet(.02)], expected: [.001, 0, 0, 0, 0, 0, -.00006, 0] },
@@ -63,7 +77,9 @@ try {
     { name: 'overflow-rejects-entire-contact-export', p: [.0355, .06, 0, 0], v: [10000, 0, 0, 0],
       mass: 1e36, packets: [packet(1e-7)], fail: true, expected: Array(8).fill(0) },
   ];
-  const fluid = await createLiquidFluidGpu(device, sources, { capacity: 2, bucketCount: 16, contactReaction: true });
+  const fluid = await createLiquidFluidGpu(device, sources, {
+    capacity: 2, bucketCount: 16, contactReaction: true, contactImpulse: true,
+  });
   owners.push(fluid);
   for (const fixture of cases) {
     const count = fixture.p.length / 4;
@@ -71,7 +87,9 @@ try {
     fluid.upload(new Float32Array(fixture.p), new Float32Array(fixture.v), vessel, count);
     const state = fluid.stepFrame(fixture.packets, { ...density, mass: fixture.mass ?? density.mass,
       restDensity: fixture.restDensity ?? density.restDensity,
-      maxWork: fixture.maxWork ?? density.maxWork });
+      maxWork: fixture.maxWork ?? density.maxWork }, { captureContactReaction: {
+        queue: snapshots, ownerGeneration: 7, bodyGeneration: 9, solverFrameGeneration: 5,
+      } });
     if (state.contactReaction.count !== count) throw Error(`${fixture.name}: stale active reaction count`);
     const bytes = count * 32;
     const particleBytes = count * 16;
@@ -104,8 +122,34 @@ try {
       if (!Number.isFinite(actual[k]) || Math.abs(actual[k] - fixture.expected[k]) > 2e-8)
         throw Error(`${fixture.name}: component${k} ${actual[k]} != ${fixture.expected[k]}`);
     }
-    report.cases.push({ name: fixture.name, passed: true, impulses: Array.from(actual), status }); show();
+    const snapshot = await state.contactReaction.impulse.snapshot.read();
+    if (snapshot.frameId !== state.contactReaction.frameId || snapshot.accepted !== !fixture.fail)
+      throw Error(`${fixture.name}: reduced metadata mismatch`);
+    const expectedJ = [0, 0, 0], expectedK = [0, 0, 0];
+    for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) {
+      expectedJ[k] += actual[i * 8 + k]; expectedK[k] += actual[i * 8 + 4 + k];
+    }
+    for (let k = 0; k < 3; k++) if (Math.abs(snapshot.linear[k] - expectedJ[k]) > 2e-8
+      || Math.abs(snapshot.angular[k] - expectedK[k]) > 2e-8)
+      throw Error(`${fixture.name}: GPU reduction mismatch`);
+    const jolt = joltFixture?.applySnapshot(snapshot);
+    report.cases.push({ name: fixture.name, passed: true, impulses: Array.from(actual), status, snapshot, jolt }); show();
   }
+  const capture = { queue: snapshots, ownerGeneration: 7, bodyGeneration: 9, solverFrameGeneration: 5 };
+  const resetVessel = new Float32Array(12); resetVessel[7] = 1;
+  fluid.upload(new Float32Array([.025, .06, 0, 0]), new Float32Array([1, 0, 0, 0]), resetVessel, 1);
+  const first = fluid.stepFrame([packet(.02)], density, { captureContactReaction: capture });
+  fluid.upload(new Float32Array([.015, .011, 0, 0]), new Float32Array([0, -1, 0, 0]), resetVessel, 1);
+  const second = fluid.stepFrame([packet(.01)], density, { captureContactReaction: capture });
+  const secondSnapshot = await second.contactReaction.impulse.snapshot.read();
+  const firstSnapshot = await first.contactReaction.impulse.snapshot.read();
+  if (Math.abs(firstSnapshot.linear[0] - .001) > 2e-8 || firstSnapshot.linear[1] !== 0
+    || Math.abs(secondSnapshot.linear[1] + .001) > 2e-8 || secondSnapshot.linear[0] !== 0
+    || secondSnapshot.frameId !== firstSnapshot.frameId + 1)
+    throw Error('immutable contact snapshot overwritten by later frame');
+  report.cases.push({ name: 'immutable-snapshot-survives-later-frame-and-reversed-read', passed: true,
+    first: firstSnapshot, second: secondSnapshot });
+  report.cases.push(...await checkContactImpulseReduction(device, sources.contactImpulse));
   report.phase = 'passed';
 } catch (error) {
   report.phase = 'failed'; report.errors.push(String(error.stack ?? error));
@@ -116,6 +160,7 @@ try {
     if (error) report.errors.push(error.message);
   }
   for (const owner of owners) await owner.dispose().catch(e => report.errors.push(String(e)));
+  snapshots?.dispose(); joltFixture?.dispose();
   for (const buffer of buffers) buffer.destroy();
   if (report.errors.length) report.phase = 'failed';
   device?.destroy(); show();

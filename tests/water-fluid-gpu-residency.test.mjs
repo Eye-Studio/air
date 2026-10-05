@@ -25,9 +25,12 @@ const USAGE = {
 test('rigid feedback validates before physical root publication and publishes a new frame ID only after submit', async () => {
   const mock = makeMockDevice();
   const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root', rigidReaction: '// reaction',
+    ...Object.fromEntries(['contact', 'motion', 'frame'].map(name => [name,
+      readFileSync(new URL(`../shaders/compute/liquid-${name === 'contact' ? 'glass-contact' : name}.wgsl`, import.meta.url), 'utf8')])),
+    contactImpulse: '// mock contact impulse',
     boundaryNeighbors: '// neighbors', boundaryKick: '// kick', boundaryPose: '// pose',
     boundaryEnergy: readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl', import.meta.url), 'utf8') },
-  { capacity: 4, bucketCount: 8, bufferUsage: USAGE,
+  { capacity: 4, bucketCount: 8, bufferUsage: USAGE, contactReaction: true, contactImpulse: true,
     boundaryEnergy: { boundaryCapacity: 2, spacing: .008, epsilon: .05,
       weightedVolumes: true, poseFromVessel: true, rigidReaction: true,
       gammaFV: .072, gammaFB: .031, gammaBV: .092, gammaBF: .047, maxEdges: 64 } });
@@ -53,6 +56,13 @@ test('rigid feedback validates before physical root publication and publishes a 
   const snapshots = createLiquidRigidFeedbackQueue(mock.device, { capacity: 1, bufferUsage: USAGE });
   const captureReaction = { queue: snapshots, ownerGeneration: 2, bodyGeneration: 3 };
   const beforeCapture = mock.buffers.length;
+  const beforeCopies = mock.copies.length;
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], density, {
+    captureReaction, captureContactReaction: captureReaction,
+  }), /separate queues/);
+  assert.equal(mock.buffers.length, beforeCapture);
+  assert.equal(mock.copies.length, beforeCopies);
+  assert.equal(snapshots.pending, 0);
   assert.throws(() => gpu.stepFrame([makeValidParameters()], density, {
     captureReaction: { ...captureReaction, ownerGeneration: 0 },
   }), /ownerGeneration/);
@@ -80,6 +90,18 @@ test('rigid feedback validates before physical root publication and publishes a 
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(snapshots.pending, 0, 'asynchronous fence failure cancels unread snapshot');
   mock.device.queue.onSubmittedWorkDone = fence;
+  const contacts = createLiquidRigidFeedbackQueue(mock.device, { capacity: 1, bufferUsage: USAGE });
+  const combined = gpu.stepFrame([makeValidParameters()], density, {
+    captureReaction, captureContactReaction: { ...captureReaction, queue: contacts },
+  });
+  assert.equal(combined.boundaryReaction.snapshot.frameId, combined.contactReaction.impulse.snapshot.frameId);
+  assert.equal(snapshots.pending, 1);
+  assert.equal(contacts.pending, 1);
+  assert.equal(mock.copies.at(-2).src, combined.boundaryReaction.buffer);
+  assert.equal(mock.copies.at(-1).src, combined.contactReaction.impulse.buffer);
+  combined.boundaryReaction.snapshot.cancel();
+  combined.contactReaction.impulse.snapshot.cancel();
+  contacts.dispose();
   snapshots.dispose();
   await gpu.dispose();
   assert.equal(solid.destroyed, false); assert.equal(volumes.destroyed, false);
@@ -587,6 +609,47 @@ test('contact reaction specializes only physical stages and publishes after root
   assert.equal(second.contactReaction.buffer, result.contactReaction.buffer, 'latest output is not an immutable snapshot');
   await gpu.dispose();
   assert.equal(result.contactReaction.buffer.destroyed, true);
+});
+
+test('contact impulse reduces before root and captures immutable48B in the same submission', async () => {
+  const mock = makeMockDevice();
+  const sources = Object.fromEntries(['contact', 'motion', 'density', 'frame', 'root'].map(name =>
+    [name, readFileSync(new URL(`../shaders/compute/liquid-${name === 'contact' ? 'glass-contact' : name}.wgsl`, import.meta.url), 'utf8')]));
+  sources.contactImpulse = '// mock reduction module';
+  await assert.rejects(createLiquidFluidGpu(mock.device, sources, {
+    capacity: 4, bucketCount: 8, contactImpulse: true,
+  }), /requires contact reaction/);
+  const gpu = await createLiquidFluidGpu(mock.device, sources, {
+    capacity: 4, bucketCount: 8, bufferUsage: USAGE, contactReaction: true, contactImpulse: true,
+  });
+  const snapshots = createLiquidRigidFeedbackQueue(mock.device, { capacity: 2, bufferUsage: USAGE });
+  const capture = { queue: snapshots, ownerGeneration: 7, bodyGeneration: 9, solverFrameGeneration: 5 };
+  gpu.upload(new Float32Array([0, .03, 0, 0]), new Float32Array(4), makeVesselState(), 1);
+  const before = mock.buffers.length;
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], densityParams(), {
+    captureContactReaction: { ...capture, ownerGeneration: 0 },
+  }), /ownerGeneration/);
+  assert.equal(mock.buffers.length, before);
+  const state = gpu.stepFrame([makeValidParameters()], densityParams(), { captureContactReaction: capture });
+  const names = entryNames(mock);
+  assert.ok(names.indexOf('sumContactImpulse') < names.indexOf('validateRootPublication'));
+  assert.ok(names.indexOf('publishRoot') < names.indexOf('publishContactImpulse'));
+  assert.equal(state.contactReaction.impulse.snapshot.frameId, 1);
+  assert.equal(mock.copies.at(-1).src, state.contactReaction.impulse.buffer);
+  assert.equal(mock.copies.at(-1).size, 48);
+  assert.equal(mock.submits.length, 1);
+  state.contactReaction.impulse.snapshot.cancel();
+  const submit = mock.device.queue.submit;
+  mock.device.queue.submit = () => { throw Error('contact submit failure'); };
+  assert.throws(() => gpu.stepFrame([makeValidParameters()], densityParams(), {
+    captureContactReaction: capture,
+  }), /contact submit failure/);
+  mock.device.queue.submit = submit;
+  const retry = gpu.stepFrame([makeValidParameters()], densityParams(), { captureContactReaction: capture });
+  assert.equal(retry.contactReaction.impulse.snapshot.frameId, 2);
+  retry.contactReaction.impulse.snapshot.cancel();
+  snapshots.dispose(); await gpu.dispose();
+  assert.equal(state.contactReaction.impulse.buffer.destroyed, true);
 });
 
 function gate() {

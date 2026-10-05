@@ -67,8 +67,9 @@ phases:'initial-ccd-and-terminal-projection',includesPressure:false}`.
 This is latest-only storage, NOT an immutable snapshot. Count0 exposes no
 active records; unused capacity may retain old bytes and must never be consumed.
 Copy accepted data before a subsequent frame if deferred consumption is needed.
-GPU reduction to an immutable48B impulse and actual Jolt substep application
-are next gates, not implemented by this per-particle export.
+GPU reduction and immutable48B capture now exist as separate opt-in stages:
+see `docs/liquid-contact-impulse.md` for actual GPU-to-Jolt evidence.
+Ordinary Jolt substep interleaving remains open.
 
 Reproduce source/host checks:
 `node --test tests/liquid-contact-reaction-source.test.mjs tests/water-fluid-gpu-residency.test.mjs`.

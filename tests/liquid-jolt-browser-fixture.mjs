@@ -109,13 +109,17 @@ export function createLiquidJoltAcceptanceFixture(Jolt, { createVesselBody = nul
         } else expectedAngular = rotate(corrected).map(v => v / (.4 * mass * radius * radius));
         const linearError = Math.max(...actualLinear.map((v, k) => Math.abs(v - expectedLinear[k])));
         const angularError = Math.max(...actualAngular.map((v, k) => Math.abs(v - expectedAngular[k])));
-        if (linearError > 1e-10 || angularError > 1e-8) throw Error(`Jolt impulse mismatch ${linearError}/${angularError}`);
+        // Jolt's f32 SIMD inertia multiply need not round like the JS/f32 oracle.
+        const linearTolerance = 1e-10 + 8 * 2 ** -23 * Math.max(...expectedLinear.map(Math.abs));
+        const angularTolerance = 1e-8 + 8 * 2 ** -23 * Math.max(...expectedAngular.map(Math.abs));
+        if (linearError > linearTolerance || angularError > angularTolerance)
+          throw Error(`Jolt impulse mismatch ${linearError}/${angularError} (limits ${linearTolerance}/${angularTolerance})`);
         consumer.apply(snapshot);
         if (vector(body.GetLinearVelocity()).join() !== actualLinear.join()
           || vector(body.GetAngularVelocity()).join() !== actualAngular.join()) throw Error('Jolt duplicate applied twice');
         world.Step(1 / 120, 1);
         assertFiniteJoltState(body);
-        return { accepted: snapshot.accepted, linearError, angularError, actualLinear, actualAngular,
+        return { accepted: snapshot.accepted, linearError, angularError, linearTolerance, angularTolerance, actualLinear, actualAngular,
           expectedLinear, expectedAngular, duplicateUnchanged: true, actualJoltStep: true,
           bodyGeometry: vesselHandle ? 'hollow-glass-compound' : 'sphere', inverseMass };
       } finally { consumer.dispose(); }

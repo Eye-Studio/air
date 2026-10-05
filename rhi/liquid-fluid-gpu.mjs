@@ -999,7 +999,7 @@ class LiquidFluidGpu {
   }
 
   /** A bounded list of substeps is one transaction, not adaptive retry logic. */
-  stepFrame(substeps, density, { captureReaction = null } = {}) {
+  stepFrame(substeps, density, { captureReaction = null, captureContactReaction = null } = {}) {
     this._assertLive('stepFrame');
     if (!this._rootPipelines) throw new Error('root WGSL source required for stepFrame');
     if (!Array.isArray(substeps) || substeps.length < 1 || substeps.length > MAX_FRAME_SUBSTEPS) {
@@ -1023,6 +1023,19 @@ class LiquidFluidGpu {
     }
     const device = this._device, queue = device.queue, uniforms = [];
     const reactionEnabled = this._boundaryEnergy?.rigidReaction === true;
+    // The two streams share frame/body identity but carry distinct impulses.
+    if (captureReaction && captureContactReaction
+      && captureReaction.queue === captureContactReaction.queue)
+      throw new TypeError('contact and boundary reaction captures require separate queues');
+    if (captureContactReaction !== null) {
+      if (!this._contactImpulseFeedback || captureContactReaction?.queue?.device !== device
+        || typeof captureContactReaction.queue.encodeCapture !== 'function')
+        throw new TypeError('contact impulse capture requires enabled reduction and same-device queue');
+      for (const key of ['ownerGeneration', 'bodyGeneration'])
+        assertPositiveInt(captureContactReaction[key], `contact impulse ${key}`, 0xffffffff);
+      assertPositiveInt(captureContactReaction.solverFrameGeneration ?? 1,
+        'contact impulse solverFrameGeneration', 0xffffffff);
+    }
     if (captureReaction !== null) {
       if (!reactionEnabled || captureReaction?.queue?.device !== device
         || typeof captureReaction.queue.encodeCapture !== 'function')
@@ -1037,6 +1050,7 @@ class LiquidFluidGpu {
       throw new RangeError('rigid reaction frame ID exhausted');
     const count = this._count, bytes = count * VEC4_BYTES;
     let reactionTicket = null;
+    let contactTicket = null;
     try {
       const rootUniform = createMappedUniform(device, this._usage, 'liquid-root-params', 16,
         view => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
@@ -1064,9 +1078,27 @@ class LiquidFluidGpu {
       const group = device.createBindGroup({ label: 'liquid-root-publication', layout: this._rootBindGroupLayout,
         entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer, offset: 0, size: sizes[binding] } })),
       });
+      let impulseGroup = null;
+      if (this._contactImpulseFeedback) {
+        const uniform = createMappedUniform(device, this._usage, 'liquid-contact-impulse-params', 16,
+          view => new Uint32Array(view.buffer, view.byteOffset, 4).set([count, this._capacity, frameId, 0]));
+        uniforms.push(uniform);
+        const buffers = [uniform, this._contactWorking, this._contactImpulsePartials,
+          this._contactImpulseWorking, this._status, this._contactImpulseFeedback];
+        impulseGroup = device.createBindGroup({ label: 'liquid-contact-impulse-group',
+          layout: this._contactImpulseLayout,
+          entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })),
+        });
+        dispatchPass(encoder, this._contactImpulsePipelines[0], impulseGroup,
+          Math.max(1, workgroupsFor(count)), 'liquid-contact-impulse-partials');
+        dispatchPass(encoder, this._contactImpulsePipelines[1], impulseGroup, 1,
+          'liquid-contact-impulse-sum');
+      }
       dispatchPass(encoder, this._rootPipelines[0], group, 1, 'liquid-root-validate');
       if (reactionEnabled) uniforms.push(...this._boundaryCapillary.validateReaction(encoder, this._status).uniforms);
       dispatchPass(encoder, this._rootPipelines[1], group, Math.max(1, workgroupsFor(count)), 'liquid-root-publish');
+      if (impulseGroup) dispatchPass(encoder, this._contactImpulsePipelines[2], impulseGroup, 1,
+        'liquid-contact-impulse-publish');
       if (this._contactWorking) {
         const uniform = createMappedUniform(device, this._usage, 'liquid-contact-publication-params',
           MOTION_PARAMS_BYTES, view => {
@@ -1090,16 +1122,24 @@ class LiquidFluidGpu {
         ownerGeneration: captureReaction.ownerGeneration, bodyGeneration: captureReaction.bodyGeneration,
         solverFrameGeneration: captureReaction.solverFrameGeneration ?? 1,
       });
+      if (captureContactReaction) contactTicket = captureContactReaction.queue.encodeCapture(encoder, {
+        buffer: this._contactImpulseFeedback, frameId,
+        ownerGeneration: captureContactReaction.ownerGeneration,
+        bodyGeneration: captureContactReaction.bodyGeneration,
+        solverFrameGeneration: captureContactReaction.solverFrameGeneration ?? 1,
+      });
       queue.submit([encoder.finish()]);
       reactionTicket?.markSubmitted();
+      contactTicket?.markSubmitted();
       if (anyReaction) this._reactionFrameId = frameId;
     } catch (error) {
       reactionTicket?.cancel();
+      contactTicket?.cancel();
       this._destroyUniformBatch(uniforms);
       throw error;
     }
-    try { this._observeSubmission(uniforms, () => reactionTicket?.cancel()); }
-    catch (error) { reactionTicket?.cancel(); throw error; }
+    try { this._observeSubmission(uniforms, () => { reactionTicket?.cancel(); contactTicket?.cancel(); }); }
+    catch (error) { reactionTicket?.cancel(); contactTicket?.cancel(); throw error; }
     return { status: this._status, capillaryStatus: this._boundaryCapillary?.status ?? this._capillary?.status ?? null,
       boundaryDiagnostics: this._boundaryCapillary ? Object.freeze({
         candidateForces: this._boundaryCapillary.forces, status: this._boundaryCapillary.status,
@@ -1108,6 +1148,8 @@ class LiquidFluidGpu {
         momentReference: 'solver-origin-v1', snapshot: reactionTicket }) : null,
       contactReaction: this._contactWorking ? Object.freeze({ buffer: this._contactPublished,
         count, stride: 32, frameId, momentReference: 'solver-origin-v1',
+        impulse: this._contactImpulseFeedback ? Object.freeze({ buffer: this._contactImpulseFeedback,
+          snapshot: contactTicket }) : null,
         phases: 'initial-ccd-and-terminal-projection', includesPressure: false }) : null,
       positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
@@ -1200,6 +1242,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   const contactReaction = options.contactReaction ?? false;
   if (typeof contactReaction !== 'boolean') throw new TypeError('contactReaction must be boolean');
   if (contactReaction && !sources.root) throw new TypeError('contact reaction requires root publication');
+  const contactImpulse = options.contactImpulse ?? false;
+  if (typeof contactImpulse !== 'boolean') throw new TypeError('contactImpulse must be boolean');
+  if (contactImpulse && (!contactReaction || typeof sources.contactImpulse !== 'string'
+    || !sources.contactImpulse.trim())) throw new TypeError('contact impulse requires contact reaction and shared WGSL');
   const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
   const boundaryEnergy = options.boundaryEnergy == null ? null : Object.freeze({ ...options.boundaryEnergy });
   if (boundaryEnergy && capillarity) throw new RangeError('choose one capillary model, not two force kicks');
@@ -1302,6 +1348,17 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     );
     let contactMotionLayout = null, contactFrameLayout = null;
     let contactMotionPipelines = null, contactReconstruct = null, contactPublish = null;
+    let contactImpulseLayout = null, contactImpulsePipelines = null;
+    if (contactImpulse) {
+      contactImpulseLayout = device.createBindGroupLayout({ label: 'liquid-contact-impulse-bgl',
+        entries: Array.from({ length: 6 }, (_, binding) => ({ binding, visibility: computeStage,
+          buffer: { type: binding === 0 ? 'uniform' : binding === 1 ? 'read-only-storage' : 'storage' } })),
+      });
+      const layout = device.createPipelineLayout({ bindGroupLayouts: [contactImpulseLayout] });
+      const module = device.createShaderModule({ label: 'liquid-contact-impulse-module', code: sources.contactImpulse });
+      contactImpulsePipelines = await createPipelines(device, layout, module,
+        ['reduceContactPartials', 'sumContactImpulse', 'publishContactImpulse'], 'liquid-contact-impulse');
+    }
     if (contactReaction) {
       const layout = (label, readonly) => device.createBindGroupLayout({ label,
         entries: [...storageLayoutEntries(computeStage, readonly),
@@ -1448,6 +1505,11 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       size: capacity * 32, usage: storageOnly | usage.COPY_DST })) : null;
     const contactPublished = contactReaction ? track(device.createBuffer({ label: 'liquid-contact-published',
       size: capacity * 32, usage: storageOnly | usage.COPY_SRC })) : null;
+    const impulseBuffer = (label, size, extra = 0) => contactImpulse
+      ? track(device.createBuffer({ label, size, usage: storageOnly | extra })) : null;
+    const contactImpulsePartials = impulseBuffer('liquid-contact-impulse-partials', Math.ceil(capacity / 64) * 32);
+    const contactImpulseWorking = impulseBuffer('liquid-contact-impulse-working', 32);
+    const contactImpulseFeedback = impulseBuffer('liquid-contact-impulse-feedback', 48, usage.COPY_SRC);
     if (capillarity) {
       capillary = await createLiquidCapillaryGpu(device, { energy: sources.energy, kick: sources.kick },
         { capacity, bufferUsage: usage, shaderStageCompute: computeStage });
@@ -1481,6 +1543,11 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _contactPublish: contactPublish,
       _contactWorking: contactWorking,
       _contactPublished: contactPublished,
+      _contactImpulseLayout: contactImpulseLayout,
+      _contactImpulsePipelines: contactImpulsePipelines,
+      _contactImpulsePartials: contactImpulsePartials,
+      _contactImpulseWorking: contactImpulseWorking,
+      _contactImpulseFeedback: contactImpulseFeedback,
       _usage: usage,
       _capacity: capacity,
       _bucketCount: bucketCount,
