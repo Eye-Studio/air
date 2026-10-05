@@ -1,29 +1,70 @@
 import { createGlassVesselBody } from '../physics/glass-vessel-body.mjs';
+import {
+  createLiquidRigidFeedbackConsumer,
+  LiquidRigidFeedbackConsumerAbi,
+} from '../physics/liquid-rigid-feedback.mjs';
+
+const IDENTITY_AXES = Object.freeze([
+  Object.freeze([1, 0, 0]),
+  Object.freeze([0, 1, 0]),
+  Object.freeze([0, 0, 1]),
+]);
+const SOLVER_ORIGIN = Object.freeze([0, 0, 0]);
+
+function cloneVec3(v) {
+  return { x: v.x, y: v.y, z: v.z };
+}
 
 /** Dedicated glass world: whole-world speculative restore must never rewind other actors. */
-export function createGlassRigidWorld({ Jolt, scene, createPlanner }) {
+export function createGlassRigidWorld({
+  Jolt, scene, createPlanner, reactionFeedback = false,
+} = {}) {
   if (scene?.coordinateSpace !== 'solver-local' || !Number.isFinite(scene.floorY)
     || Math.abs(scene.floorY) > 4095 || typeof createPlanner !== 'function') {
     throw TypeError('rigid glass requires local authored scene and frame planner');
   }
-  let world, body, floorId, planner, settings, staticLayer, movingLayer;
-  let stepping = false, dead = false;
-  let floorAdded = false;
-  const cleanup = () => {
-    const errors = [];
-    for (const action of [() => planner?.dispose(), () => body?.dispose(), () => {
-      if (floorId && world) {
-        const bi = world.GetPhysicsSystem().GetBodyInterface();
-        if (floorAdded) bi.RemoveBody(floorId);
-        bi.DestroyBody(floorId);
-      }
-    }]) { try { action(); } catch (error) { errors.push(error); } }
-    for (const value of [floorId, world, settings, staticLayer, movingLayer]) {
-      if (value) { try { Jolt.destroy(value); } catch (error) { errors.push(error); } }
-    }
-    floorId = world = settings = staticLayer = movingLayer = null;
-    if (errors.length) throw new AggregateError(errors, 'rigid glass world cleanup failed');
+  if (typeof reactionFeedback !== 'boolean') {
+    throw TypeError('rigid glass reactionFeedback must be boolean');
+  }
+  let world, body, floorId, planner, settings, staticLayer, movingLayer, consumer;
+  let stepping = false, dead = false, poisoned = null;
+  let floorAdded = false, floorDestroyed = false;
+  let outstandingPlan = false;
+  let reactionWindow = false;
+  let reactionSatisfied = false;
+  let expectedReactionFrame = 1;
+  const ownerGeneration = 1;
+  const solverFrameGeneration = 1;
+
+  const poisonWorld = (error) => {
+    const fault = error instanceof Error ? error : new Error(String(error));
+    poisoned = new Error(`rigid glass world poisoned: ${fault.message}`);
+    poisoned.cause = fault;
+    return poisoned;
   };
+
+  const assertAlive = (action) => {
+    if (dead) throw Error(`rigid glass ${action}: disposed`);
+    if (poisoned) throw poisoned;
+  };
+
+  const cleanup = () => {
+    // Retire dependants first; a failed body cleanup must keep its world alive.
+    consumer?.dispose(); consumer = null;
+    planner?.dispose(); planner = null;
+    body?.dispose(); body = null;
+    if (floorId && world) {
+      const bi = world.GetPhysicsSystem().GetBodyInterface();
+      if (floorAdded) { bi.RemoveBody(floorId); floorAdded = false; }
+      if (!floorDestroyed) { bi.DestroyBody(floorId); floorDestroyed = true; }
+      Jolt.destroy(floorId); floorId = null;
+    }
+    if (world) { Jolt.destroy(world); world = null; }
+    if (settings) { Jolt.destroy(settings); settings = null; }
+    if (staticLayer) { Jolt.destroy(staticLayer); staticLayer = null; }
+    if (movingLayer) { Jolt.destroy(movingLayer); movingLayer = null; }
+  };
+
   try {
     settings = new Jolt.JoltSettings(); settings.mMaxWorkerThreads = 0;
     const pairs = new Jolt.ObjectLayerPairFilterTable(2); pairs.EnableCollision(0, 1);
@@ -66,15 +107,160 @@ export function createGlassRigidWorld({ Jolt, scene, createPlanner }) {
         if (typeof value !== 'boolean') throw TypeError('invalid rigid step phase');
         stepping = value;
       } });
-    return Object.freeze({
-      prepare(intent, dt) { if (dead) throw Error('rigid glass disposed'); return planner.prepare(intent, dt); },
-      getSnapshot() { if (dead) throw Error('rigid glass disposed'); return body.getSnapshot(); },
+
+    let reactionCapture = null;
+    if (reactionFeedback) {
+      const bodyGeneration = body.bodyGeneration;
+      consumer = createLiquidRigidFeedbackConsumer({
+        Jolt,
+        ownerGeneration,
+        bodyGeneration,
+        solverFrameGeneration,
+        frame: { origin: SOLVER_ORIGIN, axes: IDENTITY_AXES },
+        getBodyContext: () => {
+          if (dead || poisoned) return null;
+          return {
+            body: body.body,
+            bodyInterface,
+            ownerGeneration,
+            bodyGeneration,
+            solverFrameGeneration,
+            isStepping: stepping,
+          };
+        },
+      });
+      reactionCapture = Object.freeze({
+        ownerGeneration,
+        bodyGeneration,
+        solverFrameGeneration,
+        momentReference: LiquidRigidFeedbackConsumerAbi.MOMENT_REFERENCE,
+        origin: SOLVER_ORIGIN,
+        axes: IDENTITY_AXES,
+      });
+    }
+
+    const wrapPlan = (plan) => {
+      outstandingPlan = true;
+      reactionWindow = false;
+      return Object.freeze({
+        packets: plan.packets,
+        finalSnapshot: plan.finalSnapshot,
+        get identity() { return plan.identity; },
+        commit(actualAcceptedFeedback) {
+          assertAlive('commit');
+          const result = plan.commit(actualAcceptedFeedback);
+          outstandingPlan = false;
+          reactionWindow = true;
+          reactionSatisfied = false;
+          return result;
+        },
+        cancel() {
+          assertAlive('cancel');
+          plan.cancel();
+          outstandingPlan = false;
+          reactionWindow = false;
+        },
+      });
+    };
+
+    const prepare = (intent, dt) => {
+      assertAlive('prepare');
+      if (reactionFeedback && reactionWindow && !reactionSatisfied)
+        throw Error('rigid glass prepare requires previous reaction feedback');
+      if (reactionFeedback) {
+        if (!Number.isFinite(dt) || !(dt > 0) || dt > scene.fixedStep) {
+          throw new RangeError(
+            'coupled glass reaction prepare requires a single substep dt <= scene.fixedStep',
+          );
+        }
+      }
+      reactionWindow = false;
+      const plan = planner.prepare(intent, dt);
+      return reactionFeedback ? wrapPlan(plan) : plan;
+    };
+
+    const applyReaction = (decodedSnapshot) => {
+      assertAlive('applyReaction');
+      if (!reactionFeedback || !consumer) {
+        throw Error('rigid glass reactionFeedback disabled');
+      }
+      if (outstandingPlan) {
+        throw Error('rigid glass applyReaction rejected: plan pending between trial and commit');
+      }
+      if (!reactionWindow) {
+        throw Error('rigid glass applyReaction requires a committed plan before next prepare');
+      }
+      if (stepping !== false) {
+        throw Error('rigid glass applyReaction requires between-step phase');
+      }
+      if (!decodedSnapshot || typeof decodedSnapshot !== 'object') {
+        throw TypeError('rigid glass applyReaction snapshot');
+      }
+      if (decodedSnapshot.accepted !== true) {
+        throw RangeError('rigid glass applyReaction requires accepted:true');
+      }
+      const requiredFrame = reactionSatisfied ? expectedReactionFrame - 1 : expectedReactionFrame;
+      if (decodedSnapshot.frameId !== requiredFrame)
+        throw RangeError('rigid glass reaction frame chronology must match committed substep');
+
+      let applied;
+      try {
+        applied = consumer.apply(decodedSnapshot);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (/jolt fault|poisoned/i.test(message)) throw poisonWorld(error);
+        throw error;
+      }
+      if (!reactionSatisfied) { expectedReactionFrame++; reactionSatisfied = true; }
+
+      let snap;
+      try {
+        snap = body.getSnapshot();
+        if (applied === true) {
+          // Pose stays the exact packed GPU-accepted commit; refresh velocities only.
+          scene.vessel.linearVelocity = cloneVec3(snap.linearVelocity);
+          scene.vessel.angularVelocity = cloneVec3(snap.angularVelocity);
+        }
+      } catch (error) {
+        throw poisonWorld(error);
+      }
+
+      return Object.freeze({
+        applied: applied === true,
+        frameId: decodedSnapshot.frameId >>> 0,
+        linear: Object.freeze([
+          decodedSnapshot.linear[0], decodedSnapshot.linear[1], decodedSnapshot.linear[2],
+        ]),
+        angular: Object.freeze([
+          decodedSnapshot.angular[0], decodedSnapshot.angular[1], decodedSnapshot.angular[2],
+        ]),
+        body: Object.freeze({
+          position: Object.freeze(cloneVec3(snap.position)),
+          orientation: Object.freeze({ ...snap.orientation }),
+          centerOfMass: Object.freeze(cloneVec3(snap.centerOfMass)),
+          linearVelocity: Object.freeze(cloneVec3(snap.linearVelocity)),
+          angularVelocity: Object.freeze(cloneVec3(snap.angularVelocity)),
+          bodyGeneration: snap.bodyGeneration,
+        }),
+      });
+    };
+
+    const api = {
+      prepare,
+      getSnapshot() { assertAlive('getSnapshot'); return body.getSnapshot(); },
       dispose() {
-        if (dead) return;
         if (stepping) throw Error('cannot dispose rigid glass during a physics step');
-        dead = true; cleanup();
+        dead = true;
+        outstandingPlan = false;
+        reactionWindow = false;
+        cleanup();
       },
-    });
+    };
+    if (reactionFeedback) {
+      api.applyReaction = applyReaction;
+      api.reactionCapture = reactionCapture;
+    }
+    return Object.freeze(api);
   } catch (error) {
     try { cleanup(); } catch (failure) { throw new AggregateError([error, failure], 'rigid glass initialization failed'); }
     throw error;

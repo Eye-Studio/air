@@ -5,6 +5,7 @@ import { createGlassLiquidView } from '../../rhi/glass-liquid-view.mjs';
 import { mapVesselControls } from '../../engine/water/vessel-controls.mjs';
 import { prepareGlassControlFrame } from '../../engine/game/glass-control-frame.mjs';
 import { createGlassRigidWorld } from '../../engine/game/glass-rigid-world.mjs';
+import { createLiquidRigidFeedbackQueue } from '../../rhi/liquid-rigid-feedback-queue.mjs';
 import { GLASS_FEEDBACK_BYTES, GLASS_FEEDBACK_OFFSETS, decodeGlassGpuFeedback } from '../../engine/game/glass-gpu-feedback.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES, SPARSE_GLASS_FEEDBACK_OFFSETS, decodeSparseGlassGpuFeedback } from '../../engine/game/glass-sparse-feedback.mjs';
 import {
@@ -39,6 +40,8 @@ async function start() {
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
+    const rigidEnabled = new URLSearchParams(window.location.search).get('glassRigid') === '1';
+    if (rigidEnabled) filenames.contactImpulse = 'liquid-contact-impulse';
     const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
     if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
     const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
@@ -52,6 +55,7 @@ async function start() {
     }
     const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
     const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
+      ...(rigidEnabled ? {contactReaction:true,contactImpulse:true,densityContactReaction:true} : {}),
       ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
       signal: life.signal });
     life.own({ runtime });
@@ -79,13 +83,16 @@ async function start() {
     // A fence confirms execution, not successful publication. Validate before drawing.
     let publishedNodes = (await life.trackPending(feedback())).nodeCount;
     let rigid = null;
-    if (new URLSearchParams(window.location.search).get('glassRigid') === '1') {
+    let reactionQueue = null;
+    if (rigidEnabled) {
       const factory = (await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;
       const Jolt = await factory();
       life.throwIfStopped();
       const { createGlassRigidFramePlanner } = await import('../../engine/game/glass-rigid-frame.mjs');
-      rigid = createGlassRigidWorld({ Jolt, scene, createPlanner: createGlassRigidFramePlanner });
+      rigid = createGlassRigidWorld({ Jolt, scene, createPlanner: createGlassRigidFramePlanner, reactionFeedback:true });
       life.own({ rigid });
+      reactionQueue = createLiquidRigidFeedbackQueue(device,{capacity:1});
+      life.own({reactionQueue});
     }
     life.throwIfStopped();
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
@@ -101,8 +108,8 @@ async function start() {
     Object.assign(quality.style, { position: 'fixed', top: '150px', left: '12px', zIndex: 30 });
     document.body.append(quality);
     const physicsToggle = document.createElement('button');
-    physicsToggle.textContent = rigid ? 'Физика: Jolt-траектория (эксперимент)' : 'Включить Jolt-траекторию (эксперимент)';
-    physicsToggle.title = 'Полый стакан, гравитация и контакт с полом. Обратная реакция давления жидкости ещё не подключена.';
+    physicsToggle.textContent = rigid ? 'Физика: Jolt + реакция воды (эксперимент)' : 'Включить Jolt + реакцию воды (эксперимент)';
+    physicsToggle.title = 'Полый стакан, гравитация и контакт с полом. Реакция контактов воды подключена; полноценное давление и скорость ещё проверяются.';
     Object.assign(physicsToggle.style, { position: 'fixed', top: '180px', left: '12px', zIndex: 30 });
     physicsToggle.onclick = () => {
       const url = new URL(window.location.href);
@@ -155,6 +162,7 @@ async function start() {
       const started = performance.now();
       const generation = timingGeneration;
       let rigidPlan = null;
+      let reactionTicket = null;
       try {
         if (life.stopped) return;
         const intent = mapVesselControls({
@@ -169,9 +177,15 @@ async function start() {
         pointers.primary.dx = pointers.primary.dy = pointers.alternate.dx = pointers.alternate.dy = pointers.wheel = 0;
         rigidPlan = rigid?.prepare(intent, dt) ?? null;
         const packets = rigidPlan?.packets ?? prepareGlassControlFrame(scene, intent, dt);
-        const result = runtime.submitFrame(packets);
+        const result = runtime.submitFrame(packets, rigid ? {captureContactReaction:{
+          queue:reactionQueue,...rigid.reactionCapture,
+        }} : {});
+        reactionTicket = result.simulation.contactReaction?.impulse?.snapshot ?? null;
         await result.render.completion;
-        const { position, orientation, clock: publishedClock, nodeCount } = await feedback(result.simulation);
+        const [acceptedFeedback, reaction] = await Promise.all([
+          feedback(result.simulation), reactionTicket ? life.trackMap(reactionTicket.read()) : Promise.resolve(null),
+        ]);
+        const { position, orientation, clock: publishedClock, nodeCount } = acceptedFeedback;
         life.throwIfStopped();
         if (rigid) {
           const advance = packets.reduce((sum, packet) => sum + packet[3], 0);
@@ -179,8 +193,10 @@ async function start() {
             throw Error('rigid glass GPU clock does not match submitted trajectory');
           }
         }
+        if (rigid && (!reaction || !reaction.accepted)) throw Error('rigid glass contact reaction rejected');
         rigidPlan?.commit({ position, orientation });
         rigidPlan = null;
+        if (rigid) status.dataset.rigidReaction = JSON.stringify(rigid.applyReaction(reaction));
         if (rigid && intent.active) status.dataset.rigidGrab = JSON.stringify({ intent, position, orientation, clock: publishedClock });
         clock = publishedClock;
         publishedNodes = nodeCount;
@@ -194,7 +210,7 @@ async function start() {
       } catch (error) {
         try { rigidPlan?.cancel(); } catch (failure) { fatal = failure.message; }
         if (!life.isExpectedStop(error)) fatal = error.message;
-      } finally { pending = false; }
+      } finally { reactionTicket?.cancel(); pending = false; }
     }
     function frame(now) {
       if (life.stopped) return;
@@ -213,7 +229,8 @@ async function start() {
         renderMs = updateMs = 0; frames = 0; fps = 0; fpsStart = now;
       }
       if (!pending && !paused && !fatal && elapsed >= scene.fixedStep) {
-        const advance = Math.min(.025, elapsed);
+        // No next Jolt step before the previous fluid impulse is accepted/applied.
+        const advance = Math.min(rigid ? scene.fixedStep : .025, elapsed);
         elapsed -= advance;
         life.trackPending(simulate(advance));
       }
@@ -237,7 +254,7 @@ async function start() {
       status.dataset.renderMetrics = JSON.stringify({ width: canvas.width, height: canvas.height, clock, dropped,
         render: summary(timings.render), update: summary(timings.update), gpuView: summary(timings.gpuView) });
       if (rigid && !fatal && !life.stopped) status.dataset.rigidMetrics = JSON.stringify(rigid.getSnapshot());
-      status.dataset.rigidMode = rigid ? 'jolt-trajectory-prototype' : 'authored-trajectory';
+      status.dataset.rigidMode = rigid ? 'jolt-fluid-staggered-prototype' : 'authored-trajectory';
       show(fatal || `Стакан · прототип · ${canvas.width}×${canvas.height} · ${fps.toFixed(0)} GPU-completed renders/s · t=${clock.toFixed(2)} · backlog=${elapsed.toFixed(2)}s · dropped=${dropped.toFixed(2)}s\nПоле: ${publishedNodes} узлов · update + queue + feedback: ${updateMs.toFixed(1)} мс · draw + queue: ${renderMs.toFixed(1)} мс${renderer.profile ? ` · view GPU: ${timings.gpuView.at(-1)?.toFixed(1) ?? '…'} мс` : ''}\nСтрелки / ЛКМ: наклон · Shift+↑↓ / колесо: высота · ПКМ: сдвиг · Пробел: пауза · R: сброс\nШторм/океан — отдельная сцена. Оптика и проливание ещё проверяются.`);
       requestAnimationFrame(frame);
     }

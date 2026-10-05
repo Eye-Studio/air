@@ -4,6 +4,7 @@ import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createLiquidFluidGpu } from '../rhi/liquid-fluid-gpu.mjs';
 import { readFileSync } from 'node:fs';
+import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
 
 function gpuMock() {
   const buffers = [], passes = [], submits = [], writes = [];
@@ -27,6 +28,39 @@ function gpuMock() {
   return { device, buffers, passes, submits, writes };
 }
 const sources = Object.fromEntries(['contact', 'motion', 'density', 'frame', 'root', 'surface'].map(k => [k, `// mock ${k}`]));
+
+test('runtime forwards immutable contact capture and cancels it when reconstruction throws', async () => {
+  const mock = gpuMock(), scene = createGlassLiquidScene();
+  const contactSources = { ...sources, contactImpulse: '// mock reduction',
+    ...Object.fromEntries(['contact', 'motion', 'frame'].map(name => [name,
+      readFileSync(new URL(`../shaders/compute/liquid-${name === 'contact' ? 'glass-contact' : name}.wgsl`, import.meta.url), 'utf8')])) };
+  const runtime = await createGlassLiquidRuntime(mock.device, scene, contactSources,
+    { contactReaction: true, contactImpulse: true, densityContactReaction: true });
+  const queue = createLiquidRigidFeedbackQueue(mock.device, { capacity: 1 });
+  const capture = { captureContactReaction: { queue, ownerGeneration: 1,
+    bodyGeneration: 1, solverFrameGeneration: 1 } };
+  try {
+    await runtime.initialized;
+    const result = runtime.submitFrame([scene.initialMotion], capture);
+    assert.equal(queue.pending, 1);
+    assert.equal(result.simulation.contactReaction.impulse.snapshot.frameId, 1);
+    const physicalCommands = mock.submits[1][0];
+    assert.ok(physicalCommands.some(op => op.copy?.[0] === result.simulation.contactReaction.impulse.buffer
+      && op.copy[4] === 48));
+    await result.render.completion;
+    result.simulation.contactReaction.impulse.snapshot.cancel();
+    assert.equal(queue.pending, 0);
+    const bind = mock.device.createBindGroup;
+    mock.device.createBindGroup = descriptor => {
+      if (descriptor.entries[0].resource.buffer.label === 'surface immutable parameters')
+        throw Error('injected reconstruction failure');
+      return bind(descriptor);
+    };
+    assert.throws(() => runtime.submitFrame([scene.initialMotion], capture), /injected reconstruction/);
+    assert.equal(queue.pending, 0, 'submitted fluid snapshot must not leak on downstream failure');
+    assert.equal(mock.submits.length, 4, 'failed surface never submits; fluid already submitted');
+  } finally { queue.dispose(); await runtime.dispose(); }
+});
 
 test('authored glass scene retains millimeter data at astronomical world origins', () => {
   const local = createGlassLiquidScene(), distant = createGlassLiquidScene({ origin: { x: 1e12, y: -1e12, z: 1e12 } });

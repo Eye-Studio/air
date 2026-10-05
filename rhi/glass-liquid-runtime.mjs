@@ -128,13 +128,19 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     return Object.freeze({
       initialized: initial.completion,
       get renderData() { if (dead) throw new Error('glass runtime disposed'); return renderData; },
-      submitFrame(packets) {
+      submitFrame(packets, captureOptions = {}) {
         if (dead) throw new Error('glass runtime disposed');
         if (!Array.isArray(packets) || packets.some(p => !(p instanceof Float32Array) || p.length !== 28 || dimensions.some((n, k) => p[k + 4] !== n))) throw new RangeError('frame collision/render vessel dimensions differ');
         if(options.analyticCaps===true&&!Array.from(packets).every(p=>p&&capFloorMatches(p)))throw RangeError('frame collision/render cap floor differs');
-        const simulation = fluid.stepFrame(packets, density);
-        const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
-        return Object.freeze({ simulation, render: reconstructed, renderData });
+        const simulation = fluid.stepFrame(packets, density, captureOptions);
+        try {
+          const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
+          return Object.freeze({ simulation, render: reconstructed, renderData });
+        } catch (error) {
+          simulation.contactReaction?.impulse?.snapshot?.cancel();
+          simulation.boundaryReaction?.snapshot?.cancel();
+          throw error;
+        }
       },
       dispose() {
         dead = true;

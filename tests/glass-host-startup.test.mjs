@@ -6,6 +6,7 @@ import { transformSync } from 'esbuild';
 import * as lifetime from '../env/browser/glass-liquid-lifetime.mjs';
 import * as feedback from '../engine/game/glass-gpu-feedback.mjs';
 import * as sparseFeedback from '../engine/game/glass-sparse-feedback.mjs';
+import * as rigidFeedbackQueue from '../rhi/liquid-rigid-feedback-queue.mjs';
 
 // Execute the actual host, replacing its GPU endpoints rather than its control flow.
 const host = transformSync(readFileSync(new URL('../env/browser/glass-liquid.mjs', import.meta.url), 'utf8'), { format: 'cjs' }).code;
@@ -51,6 +52,7 @@ function harness(gates = {}) {
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
   };
   const modules = {
+    '../../rhi/liquid-rigid-feedback-queue.mjs': rigidFeedbackQueue,
     '../../engine/game/glass-rigid-world.mjs': { createGlassRigidWorld: () => { throw Error('unexpected rigid prototype activation'); } },
     '../../engine/game/glass-liquid-scene.mjs': { createGlassLiquidScene: () => scene },
     '../../engine/game/glass-view-camera.mjs': { packGlassViewCamera: () => new Float32Array(20) },

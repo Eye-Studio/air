@@ -1,5 +1,6 @@
 
 
+Ordinary Glass opt-in contact coupling: `docs/glass-world-reaction.md`. One Jolt substep -> accepted root/surface and immutable48B contact/density J/K -> actual body reaction -> next step. Per-step chronology and retryable dependency-ordered cleanup; real WASM removal/destruction faults covered. Cursor implementation and independent Codex source review completed. Full1602JS/build pass; actual ordinary WebGPU/Jolt nonzero impulse and mouse grab, no console errors.256x144 about60renders/s but0.5x simulation speed (host update median14.7/p9516.7ms). NEXT scheduling/solver cost preserving reaction order; pressure/capillarybody/pour/puddles/volume/native open. No public game deployment or Telegram diagnostic sends. Full goal active.
 Weighted density-constraint reaction: `docs/liquid-density-contact-reaction.md`. Residual pseudo-time weights, mass/physicalDt, glass-only fixed-origin J/K; production root and11actualGPU cases,1597JS/build pass. Direct encode preallocation coefficient guard reviewed/fixed. DensityConstraint opt-in, not continuum pressure, ordinary Jolt interleaving/pour/puddle/native/FPS remain open. No public game release. Do not repeat Telegram diagnostic sends after confirmed recovery.
 # Agent handoff
 

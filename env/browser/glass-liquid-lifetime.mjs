@@ -48,6 +48,7 @@ export async function disposeGlassHostOwners(owners) {
   } finally {
     try { bag.context?.unconfigure?.(); } catch { /* owned context only */ }
     try { bag.readback?.destroy?.(); } catch { /* already gone */ }
+    try { bag.reactionQueue?.dispose?.(); } catch { /* owned queue only */ }
     try { bag.device?.destroy?.(); } catch { /* already gone */ }
   }
   if (rigidFailure) throw rigidFailure;
