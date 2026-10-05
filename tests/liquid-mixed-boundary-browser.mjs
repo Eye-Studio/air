@@ -5,7 +5,8 @@ import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 import { surfaceEnergyBoundaryReference } from '../engine/water/surface-energy-boundary-reference.mjs';
 import { rigidBoundaryImpulseReference } from '../engine/water/rigid-boundary-impulse-reference.mjs';
 
-const report={kind:'mixed-boundary-root-v1',cases:[],errors:[],passed:false};
+const implicit = new URLSearchParams(location.search).get('implicit') === '1';
+const report={kind:implicit?'implicit-floor-root-v1':'mixed-boundary-root-v1',cases:[],errors:[],passed:false};
 const show=()=>document.querySelector('#results').textContent=JSON.stringify(report,null,2);
 const assert=(ok,message)=>{if(!ok)throw Error(message);};
 async function read(device,source,size){
@@ -29,13 +30,14 @@ async function run(){
     const files={contact:'liquid-glass-contact',motion:'liquid-motion',density:'liquid-density',frame:'liquid-frame',
       root:'liquid-root',boundaryNeighbors:'liquid-boundary-neighbors',boundaryEnergy:'liquid-surface-energy-boundary',
       boundaryKick:'liquid-boundary-kick',boundaryPose:'liquid-boundary-pose',rigidReaction:'liquid-rigid-reaction',
-      floor:'liquid-floor-boundary',counts:'liquid-boundary-count'};
+      floor:'liquid-floor-boundary',counts:'liquid-boundary-count',implicitFloor:'liquid-implicit-floor'};
     const sources={};report.shaderHashes={};for(const [key,file]of Object.entries(files)){
       const response=await fetch(`../shaders/compute/${file}.wgsl`,{cache:'no-store'});assert(response.ok,`HTTP ${file}`);
       sources[key]=await response.text();
       report.shaderHashes[key]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
         new TextEncoder().encode(sources[key].replaceAll('\r\n','\n')))),n=>n.toString(16).padStart(2,'0')).join('');
     }
+    sources.floorBoundary = sources.floor;
     const poison=device.createComputePipeline({layout:'auto',compute:{entryPoint:'poisonTails',module:device.createShaderModule({code:`
 @group(0) @binding(0) var<storage,read_write> positions:array<vec4f>;
 @group(0) @binding(1) var<storage,read_write> volumes:array<f32>;
@@ -53,7 +55,8 @@ async function run(){
     bodyVolumes=device.createBuffer({size:4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
     const volume=Math.fround(.008**3);device.queue.writeBuffer(bodyVolumes,0,new Float32Array([volume]));
     fluid=await createLiquidFluidGpu(device,sources,{capacity:2,bucketCount:64,
-      boundaryEnergy:{...physical,boundaryCapacity:1025,weightedVolumes:true,dynamicCounts:true,
+      boundaryEnergy:{...physical,boundaryCapacity:implicit?1:1025,weightedVolumes:true,dynamicCounts:!implicit,
+        ...(implicit?{implicitFloor:{floorY:.285}}:{}),
         poseFromVessel:true,rigidReaction:true,maxEdges:1000000}});
     const scene=createGlassLiquidScene(), half=Math.SQRT1_2;
     const fixtures=[
@@ -77,6 +80,7 @@ async function run(){
         frozenVessel=new Float32Array(await read(device,fluid.vessel,48));
       }else fluid.upload(initial,zeros,vessel,2);
       device.queue.writeBuffer(bodyPositions,0,new Float32Array([...fixture.body,9]));
+      device.queue.writeBuffer(bodyVolumes,0,new Float32Array([implicit&&fixture.reject?0:volume]));
       const producer=fixture.reject?failedFloor:floor,e=device.createCommandEncoder();
       const staged=producer.encode(e,fluid.positions,2);
       if(fixture.poison){
@@ -85,7 +89,8 @@ async function run(){
         const p=e.beginComputePass();p.setPipeline(poison);p.setBindGroup(0,group);p.dispatchWorkgroups(16);p.end();
       }
       // A rejected producer is smaller than the merged reserve; supply a full-size retained dummy tail.
-      const boundary=mixed.encode(e,{bodyPositions,bodyVolumes,floorPositions:fixture.reject?floor.positions:producer.positions,
+      const boundary=implicit?{positions:bodyPositions,volumes:bodyVolumes,count:1,bodyCount:1,resources:[]}
+        :mixed.encode(e,{bodyPositions,bodyVolumes,floorPositions:fixture.reject?floor.positions:producer.positions,
         floorVolumes:fixture.reject?floor.volumes:producer.volumes,floorStatus:producer.status,countF:2});
       device.queue.submit([e.finish()]);
       const packet=scene.initialMotion.slice();packet.fill(0,0,3);packet[3]=fixture.paused?0:Math.fround(1/120);
@@ -115,19 +120,24 @@ async function run(){
         const volumesB=new Float32Array(countB);volumesB[0]=volume;
         if(countB>1)volumesB.set(new Float32Array(await read(device,producer.volumes,(countB-1)*4)),1);
         const oracle=surfaceEnergyBoundaryReference(initial,B,{...physical,maxVisits:512,volumesB});
-        const force=new Float32Array(await read(device,fluid._boundaryCapillary.forces,(2+countB)*16));
+        const force=new Float32Array(await read(device,fluid._boundaryCapillary.forces,(implicit?3:2+countB)*16));
         const expected=new Float64Array([...oracle.forceF,...oracle.forceB]);
         force.forEach((v,i)=>{forceError=Math.max(forceError,Math.abs(v-expected[i]));
           assert(Math.abs(v-expected[i])<=Math.max(2e-8,Math.abs(expected[i])*1e-4),'mixed force oracle mismatch');});
         const reaction=rigidBoundaryImpulseReference(B,expected,{countF:2,countB,bodyCount:1,center:[0,0,0],dt:packet[3]});
         [...reaction.linear,...reaction.angular].forEach((v,i)=>{const got=feedback[i<3?i:i+1];
           impulseError=Math.max(impulseError,Math.abs(got-v));assert(Math.abs(got-v)<1e-9,'glass reaction oracle mismatch');});
-        assert(energy[1]===2+countB&&energy[3]===2+countB,'inactive merged tails counted');
+        const realCount=implicit?3:2+countB;
+        assert(energy[1]===realCount&&energy[3]===realCount,'inactive merged tails counted');
+        if(implicit)assert(energy[2]===realCount*729,'implicit work proof mismatch');
         if(fixture.far)assert(feedback.slice(0,8).every(v=>v===0),'floor force leaked into glass reaction');
         if(!fixture.far&&!fixture.paused)assert(Math.hypot(...feedback.slice(0,3))>1e-12,'missing glass reaction');
         if(fixture.paused)assert(positions.every((v,i)=>Object.is(v,initial[i]))&&velocities.every((v,i)=>Object.is(v,zeros[i])),'pause changed fluid');
       }
-      report.cases.push({name:fixture.name,countB,status:Array.from(status),energy:Array.from(energy),forceError,impulseError,passed:true});show();
+      const name=implicit?fixture.name.replace('resumed floor with poisoned inactive tails','resumed implicit floor')
+        .replace('failed producer preserves previous healthy publication','zero body volume preserves previous healthy publication'):fixture.name;
+      report.cases.push({name,countB:implicit?1:countB,explicitOracleFloorCount:implicit?Math.max(0,countB-1):undefined,
+        status:Array.from(status),energy:Array.from(energy),forceError,impulseError,passed:true});show();
     }
     report.passed=report.errors.length===0;
   }catch(error){report.errors.push(error.stack??String(error));}

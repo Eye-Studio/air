@@ -4,6 +4,7 @@ import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 import { createGlassBoundaryQuadrature } from '../engine/water/glass-boundary-quadrature.mjs';
 import { buildBoundaryEnergyNeighborhood } from '../engine/water/boundary-energy-neighborhood.mjs';
 import { boundaryEnergyCsrReference } from './boundary-energy-csr-reference.mjs';
+import { createLiquidBoundaryKickGpu } from '../rhi/liquid-boundary-kick-gpu.mjs';
 
 const report = { kind: 'implicit-finite-floor-gpu-v1', cases: [], errors: [], passed: false };
 const show = () => { document.querySelector('#results').textContent = JSON.stringify(report, null, 2); };
@@ -39,14 +40,14 @@ async function explicitFloor(device, source, fluid, p) {
   } finally { await device.queue.onSubmittedWorkDone(); uniforms.forEach(b => b.destroy()); floor.destroy(); positions.destroy(); }
 }
 async function run() {
-  let device, owner;
+  let device, owner, kick;
   const owned = [];
   try {
     const adapter = await navigator.gpu?.requestAdapter(); assert(adapter, 'WebGPU unavailable');
     device = await adapter.requestDevice();
     device.addEventListener('uncapturederror', event => { report.errors.push(event.error.message); show(); });
     const files = { boundaryEnergy: 'liquid-surface-energy-boundary', floorBoundary: 'liquid-floor-boundary',
-      implicitFloor: 'liquid-implicit-floor' };
+      implicitFloor: 'liquid-implicit-floor', boundaryKick: 'liquid-boundary-kick' };
     const sources = {};
     report.shaderHashes = {};
     for (const [key, file] of Object.entries(files)) {
@@ -59,12 +60,14 @@ async function run() {
     const scene = createGlassLiquidScene(), quad = createGlassBoundaryQuadrature(scene.vessel);
     const capacity = scene.count + quad.sampleCount;
     owner = await createLiquidImplicitFloorGpu(device, sources, { capacity });
+    kick = await createLiquidBoundaryKickGpu(device, sources.boundaryKick, { capacity, implicitFloorProof: true });
     const allocate = size => {
       const buffer = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
       owned.push(buffer); return buffer;
     };
     const positions = allocate(capacity * 16), volumes = allocate(capacity * 4);
     const published = allocate(capacity * 16), frozen = allocate(capacity * 16);
+    const velocities = allocate(capacity * 16), frameStatus = allocate(16);
     const scattered = new Float32Array(64 * 4);
     for (let i = 0; i < 64; i++) scattered.set([i * 32 * s, 0, 0, 1], i * 4);
     const fixtures = [
@@ -126,14 +129,37 @@ async function run() {
           }
         }
       }
+      const initialVelocity = new Float32Array(capacity * 4);
+      for (let i = 0; i < capacity; i++) initialVelocity.set([.1, -.2, .3, 0], i * 4);
+      const dt = fixture.name === 'empty preserves publication' ? 0 : 1 / 120;
+      const mass = .000512;
+      device.queue.writeBuffer(velocities, 0, initialVelocity);
+      device.queue.writeBuffer(frameStatus, 0, new Uint32Array(4));
+      const kickEncoder = device.createCommandEncoder();
+      const kicked = kick.encode(kickEncoder, { countF: nF, countB: nB, dt, mass,
+        maxEdges: capacity * 729, positions, velocities, forces: published, status: owner.status, frameStatus });
+      let kickFlags, finalVelocity;
+      try {
+        device.queue.submit([kickEncoder.finish()]);
+        kickFlags = new Uint32Array(await read(device, frameStatus));
+        finalVelocity = new Float32Array(await read(device, kicked.velocities));
+      } finally { await device.queue.onSubmittedWorkDone(); kicked.uniforms.forEach(b => b.destroy()); }
+      assert((kickFlags[0] !== 0) === !!fixture.reject, `${fixture.name}: kick rejection ${[...kickFlags]}`);
+      for (let i = 0; i < finalVelocity.length; i++) {
+        const expected = !fixture.reject && i < nF * 4 && i % 4 !== 3
+          ? initialVelocity[i] + actual[i] / Math.fround(mass) * Math.fround(dt) : initialVelocity[i];
+        assert(Math.abs(finalVelocity[i] - expected) <= 1e-7 + 1e-6 * Math.abs(expected),
+          `${fixture.name}: velocity ${i} ${finalVelocity[i]} != ${expected}`);
+      }
       report.cases.push({ name: fixture.name, countF: nF, countB: nB, floorCount, status: [...status], maxError,
+        kickStatus: [...kickFlags], forceAndKickVerified: true,
         encodeQueueReadbackWallMs: wallMs }); show();
     }
     report.passed = report.errors.length === 0;
   } catch (error) { report.errors.push(error.stack ?? String(error)); }
   finally {
     if (device) await device.queue.onSubmittedWorkDone().catch(() => {});
-    owner?.destroy(); owned.forEach(b => b.destroy()); show();
+    kick?.destroy(); owner?.destroy(); owned.forEach(b => b.destroy()); show();
   }
 }
 run();

@@ -1,10 +1,23 @@
 import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
 import { specializeDynamicBoundaryKick } from '../engine/water/boundary-dynamic-count-source.mjs';
+import { specializeImplicitFloorKick } from '../engine/water/implicit-floor-kick-source.mjs';
+import { IMPLICIT_FLOOR_MAX_REAL } from '../engine/water/implicit-floor-parameters.mjs';
 
 const KICK_ENTRY = 'kickBoundaryForce';
 const PUBLISH_ENTRY = 'publishBoundaryKick';
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const quietDestroy = b => { try { b?.destroy(); } catch { /* partial cleanup */ } };
+
+const DEFAULT_BINDINGS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+const IMPLICIT_BINDINGS = Object.freeze([0, 1, 2, 3, 4, 6, 7, 8]);
+const DEFAULT_TYPES = Object.freeze([
+  'uniform', 'read-only-storage', 'read-only-storage', 'read-only-storage',
+  'read-only-storage', 'read-only-storage', 'storage', 'storage', 'storage',
+]);
+const IMPLICIT_TYPES = Object.freeze([
+  'uniform', 'read-only-storage', 'read-only-storage', 'read-only-storage',
+  'read-only-storage', 'storage', 'storage', 'storage',
+]);
 
 /** Frozen kick32: countF, countB, capacity, maxEdges, dt, mass kg, 0, 0. */
 export function packBoundaryKickParameters(countF, countB, capacity, dt, mass, maxEdges = 16000000) {
@@ -43,18 +56,30 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
     throw new TypeError('boundary kick WGSL required');
   const dynamicCounts = options.dynamicCounts ?? false;
   if (typeof dynamicCounts !== 'boolean') throw new TypeError('boundary kick dynamicCounts must be boolean');
-  const code = dynamicCounts ? specializeDynamicBoundaryKick(source) : source;
+  const implicitFloorProof = options.implicitFloorProof ?? false;
+  if (typeof implicitFloorProof !== 'boolean')
+    throw new TypeError('boundary kick implicitFloorProof must be boolean');
+  if (implicitFloorProof && dynamicCounts)
+    throw new RangeError('boundary kick implicitFloorProof incompatible with dynamicCounts');
+  if (implicitFloorProof && capacity > IMPLICIT_FLOOR_MAX_REAL)
+    throw new RangeError('boundary kick implicitFloorProof capacity');
+  const code = implicitFloorProof ? specializeImplicitFloorKick(source)
+    : dynamicCounts ? specializeDynamicBoundaryKick(source) : source;
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
   const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
+  const bindings = implicitFloorProof ? IMPLICIT_BINDINGS : DEFAULT_BINDINGS;
+  const types = implicitFloorProof ? IMPLICIT_TYPES : DEFAULT_TYPES;
   const owned = [];
   let scopeOpen = false;
   try {
     device.pushErrorScope('validation'); scopeOpen = true;
-    const types = ['uniform', 'read-only-storage', 'read-only-storage', 'read-only-storage',
-      'read-only-storage', 'read-only-storage', 'storage', 'storage', 'storage'];
-    const layout = device.createBindGroupLayout({ entries: types.map((type, binding) => ({
-      binding, visibility: compute, buffer: { type, minBindingSize: binding === 0 ? 32 : binding === 5 ? 4 : 16 },
-    })) });
+    const layout = device.createBindGroupLayout({ entries: types.map((type, i) => {
+      const binding = bindings[i];
+      return {
+        binding, visibility: compute,
+        buffer: { type, minBindingSize: binding === 0 ? 32 : binding === 5 ? 4 : 16 },
+      };
+    }) });
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
     const module = device.createShaderModule({ code, label: 'shared boundary force N kick' });
     const jobs = [KICK_ENTRY, PUBLISH_ENTRY].map(entryPoint => {
@@ -96,9 +121,15 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
         checkBuffer(velocities, particleBytes, particleBytes, 16, 'velocities');
         checkBuffer(forces, particleBytes, particleBytes, 16, 'forces');
         checkBuffer(status, 16, 16, 16, 'status');
-        checkBuffer(offsets, (count + 1) * 4, (capacity + 1) * 4, 4, 'offsets');
+        if (implicitFloorProof) {
+          if (offsets !== undefined) throw new RangeError('boundary kick implicitFloorProof rejects offsets');
+        } else {
+          checkBuffer(offsets, (count + 1) * 4, (capacity + 1) * 4, 4, 'offsets');
+        }
         checkBuffer(frameStatus, 16, Infinity, 16, 'frameStatus');
-        const peers = [positions, velocities, forces, status, offsets, frameStatus, ...owned];
+        const peers = implicitFloorProof
+          ? [positions, velocities, forces, status, frameStatus, ...owned]
+          : [positions, velocities, forces, status, offsets, frameStatus, ...owned];
         if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary kick aliased buffers');
         if (dynamicCounts) {
@@ -112,10 +143,15 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
           usage: dynamicCounts ? usage.UNIFORM | usage.COPY_DST : usage.UNIFORM, mappedAtCreation: true });
         try {
           new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
-          const buffers = [uniform, positions, velocities, forces, status, offsets, kicked, frameStatus, candidate];
+          const buffers = implicitFloorProof
+            ? [uniform, positions, velocities, forces, status, kicked, frameStatus, candidate]
+            : [uniform, positions, velocities, forces, status, offsets, kicked, frameStatus, candidate];
           const group = device.createBindGroup({ layout,
-            entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer,
-              ...(binding === 5 ? { size: (count + 1) * 4 } : {}) } })) });
+            entries: buffers.map((buffer, i) => {
+              const binding = bindings[i];
+              return { binding, resource: { buffer,
+                ...(binding === 5 ? { size: (count + 1) * 4 } : {}) } };
+            }) });
           if (snapshotBuffer) encoder.copyBufferToBuffer(snapshotBuffer, 4, uniform, 4, 4);
           for (const [i, label] of [KICK_ENTRY, PUBLISH_ENTRY].entries()) {
             const pass = encoder.beginComputePass({ label });

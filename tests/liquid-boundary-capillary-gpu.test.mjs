@@ -10,6 +10,8 @@ const physical = {
   spacing: .008, epsilon: .05, gammaFV: .0728, gammaFB: .031, gammaBV: .092, gammaBF: .047,
 };
 const sources = {
+  floorBoundary: readFileSync(new URL('../shaders/compute/liquid-floor-boundary.wgsl', import.meta.url), 'utf8'),
+  implicitFloor: readFileSync(new URL('../shaders/compute/liquid-implicit-floor.wgsl', import.meta.url), 'utf8'),
   contact: readFileSync(new URL('../shaders/compute/liquid-glass-contact.wgsl', import.meta.url), 'utf8'),
   boundaryPose: readFileSync(new URL('../shaders/compute/liquid-boundary-pose.wgsl', import.meta.url), 'utf8'),
   boundaryNeighbors: '// neighbors',
@@ -74,6 +76,77 @@ function mock(failure) {
 
 const settings = (extra = {}) => ({
   fluidCapacity: 4, boundaryCapacity: 2, maxEdges: 100, maxVisits: 64, ...physical, ...extra,
+});
+
+test('implicit composer replaces global CSR with local force proof then unchanged mass kick', async () => {
+  const m = mock(), anchor = [0, 0];
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, { ...sources, boundaryNeighbors: undefined },
+    settings({ weightedVolumes: true, implicitFloor: { floorY: 0, anchorXZ: anchor } }));
+  anchor[0] = 100;
+  assert.equal(gpu.capacity, 6);
+  const a = inputs(2, 1); a.boundary.volumes = external(8);
+  const out = gpu.encode(m.encoder, a);
+  assert.deepEqual(m.passes.map(p => p.name), ['clearImplicitFloor', 'densityImplicitReal',
+    'densityImplicitFloor', 'forceImplicitFloor', 'publishImplicitFloor',
+    'kickBoundaryForce', 'publishBoundaryKick']);
+  assert.equal(out.neighborStatus, null);
+  assert.equal(new Float32Array(out.uniforms[0].memory)[17], 0, 'anchor snapshotted at construction');
+  assert.equal(new Uint32Array(out.uniforms[1].memory)[3], 6 * 729);
+  assert.deepEqual(m.passes.at(-1).group.entries.map(e => e.binding), [0, 1, 2, 3, 4, 6, 7, 8]);
+  assert.ok(!m.buffers.some(b => /neighbor|offset/i.test(b.label ?? '')));
+  gpu.destroy();
+  assert.ok(m.buffers.filter(b => !out.uniforms.includes(b)).every(b => b.destroyed));
+});
+
+test('implicit composer invalid modes and precision reject before GPU allocation', async () => {
+  for (const extra of [
+    { implicitFloor: null },
+    { implicitFloor: { floorY: 0 } },
+    { implicitFloor: { floorY: 0 }, weightedVolumes: true, dynamicCounts: true },
+    { implicitFloor: { floorY: 0 }, weightedVolumes: true, fluidCapacity: 513 },
+    { implicitFloor: { floorY: 4096 }, weightedVolumes: true },
+  ]) {
+    const m = mock();
+    await assert.rejects(createLiquidBoundaryCapillaryGpu(m.device, sources, settings(extra)));
+    assert.equal(m.buffers.length, 0); assert.equal(m.depth(), 0);
+  }
+});
+
+test('implicit scratch destroy failure retains retry and still releases other children', async () => {
+  const m = mock();
+  const gpu = await createLiquidBoundaryCapillaryGpu(m.device, sources,
+    settings({ weightedVolumes: true, implicitFloor: { floorY: 0 } }));
+  const scratch = m.buffers.find(b => b.label === 'implicit floor real densities');
+  const original = scratch.destroy.bind(scratch);
+  let fail = true;
+  scratch.destroy = () => { if (fail) { fail = false; throw Error('transient destroy'); } original(); };
+  assert.throws(() => gpu.destroy(), /retirement/);
+  assert.ok(m.buffers.filter(b => b !== scratch).every(b => b.destroyed));
+  assert.throws(() => gpu.encode(m.encoder, inputs()), /destroyed/);
+  gpu.destroy();
+  assert.ok(m.buffers.every(b => b.destroyed));
+});
+
+test('implicit failed initialization keeps original cause and exposes cleanup retry', async () => {
+  const m = mock('allocation');
+  const allocate = m.device.createBuffer;
+  let fail = true;
+  m.device.createBuffer = d => {
+    const b = allocate(d);
+    if (d.label === 'implicit floor real densities') {
+      const destroy = b.destroy.bind(b);
+      b.destroy = () => { if (fail) { fail = false; throw Error('cleanup failed'); } destroy(); };
+    }
+    return b;
+  };
+  let failure;
+  try { await createLiquidBoundaryCapillaryGpu(m.device, sources,
+    settings({ weightedVolumes: true, implicitFloor: { floorY: 0 } })); }
+  catch (error) { failure = error; }
+  assert.match(failure.message, /allocation failed/);
+  assert.equal(typeof failure.retireResources, 'function');
+  failure.retireResources();
+  assert.ok(m.buffers.every(b => b.destroyed));
 });
 
 test('weighted composer snapshots F rest volumes then B weights every encode including changed prefixes', async () => {

@@ -5,6 +5,9 @@ import { createLiquidBoundaryNeighborsGpu } from './liquid-boundary-neighbors-gp
 import { createLiquidBoundaryPoseGpu } from './liquid-boundary-pose-gpu.mjs';
 import { createLiquidRigidReactionGpu } from './liquid-rigid-reaction-gpu.mjs';
 import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
+import { createLiquidImplicitFloorGpu } from './liquid-implicit-floor-gpu.mjs';
+import { packImplicitFloorParameters, IMPLICIT_FLOOR_SLOTS,
+  IMPLICIT_FLOOR_MAX_REAL, IMPLICIT_FLOOR_MAX_FLUID } from '../engine/water/implicit-floor-parameters.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const EMPTY = new Float32Array(0);
@@ -43,11 +46,19 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   if (typeof weightedVolumes !== 'boolean') throw new TypeError('boundary weightedVolumes must be boolean');
   const rigidReaction = options.rigidReaction ?? false;
   const dynamicCounts = options.dynamicCounts ?? false;
+  const implicitFloor = options.implicitFloor;
+  const implicit = implicitFloor !== undefined;
+  if (implicit && (!implicitFloor || typeof implicitFloor !== 'object' || Array.isArray(implicitFloor)))
+    throw TypeError('boundary implicitFloor configuration');
+  if (implicit && (dynamicCounts || !weightedVolumes))
+    throw RangeError('implicit floor requires fixed counts and weighted volumes');
+  if (implicit && (combined > IMPLICIT_FLOOR_MAX_REAL || fluidCapacity > IMPLICIT_FLOOR_MAX_FLUID))
+    throw RangeError('implicit floor real capacity');
   if (typeof dynamicCounts !== 'boolean') throw TypeError('boundary dynamicCounts must be boolean');
   if (typeof rigidReaction !== 'boolean') throw new TypeError('boundary rigidReaction must be boolean');
   if (rigidReaction && (!poseFromVessel || !weightedVolumes))
     throw new RangeError('rigid reaction requires posed volume-weighted boundaries');
-  if (typeof sources.boundaryNeighbors !== 'string' || !sources.boundaryNeighbors.trim()
+  if ((!implicit && (typeof sources.boundaryNeighbors !== 'string' || !sources.boundaryNeighbors.trim()))
     || typeof sources.boundaryEnergy !== 'string' || !sources.boundaryEnergy.trim()
     || typeof sources.boundaryKick !== 'string' || !sources.boundaryKick.trim())
     throw new TypeError('boundary capillary WGSL sources required');
@@ -56,11 +67,18 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
     gammaFV: options.gammaFV, gammaFB: options.gammaFB,
     gammaBV: options.gammaBV, gammaBF: options.gammaBF,
   };
+  if (implicit) {
+    physical.floorY = implicitFloor.floorY;
+    physical.anchorXZ = Object.freeze([...(implicitFloor.anchorXZ ?? [0, 0])]);
+    packImplicitFloorParameters({ ...physical, countF: 0, countB: 0, capacity: combined });
+  }
+  Object.freeze(physical);
   // Empty staging validates physical scalars only; encode never readbacks particles.
   const staged = prepareBoundaryEnergyGpuCsr(EMPTY, EMPTY, physical, { maxEdges, maxVisits });
   const energyTemplate = staged.uniform;
   const kernelSupport = staged.kernelSupport;
-  const sortCapacity = nextPow2(combined);
+  const sortCapacity = implicit ? combined : nextPow2(combined);
+  const kickWorkBudget = implicit ? sortCapacity * IMPLICIT_FLOOR_SLOTS : maxEdges;
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
   const compute = options.shaderStageCompute;
   const childOptions = {
@@ -71,15 +89,26 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   const particleBytes = sortCapacity * 16;
   const owned = [];
   let neighborsGpu, energyGpu, kickGpu, poseGpu, reactionGpu;
+  const released = new Set();
+  const release = () => {
+    const errors = [];
+    for (const resource of [...owned, neighborsGpu, energyGpu, kickGpu, poseGpu, reactionGpu]) {
+      if (!resource || released.has(resource)) continue;
+      try { resource.destroy(); released.add(resource); } catch (error) { errors.push(error); }
+    }
+    if (errors.length) throw new AggregateError(errors, 'boundary capillary resource retirement');
+  };
   try {
-    neighborsGpu = await createLiquidBoundaryNeighborsGpu(device, sources.boundaryNeighbors, {
+    if (!implicit) neighborsGpu = await createLiquidBoundaryNeighborsGpu(device, sources.boundaryNeighbors, {
       sortCapacity, maxEdges, maxVisits, kernelSupport, ...childOptions,
     });
-    energyGpu = await createLiquidBoundaryEnergyGpu(device, sources.boundaryEnergy, {
+    energyGpu = implicit ? await createLiquidImplicitFloorGpu(device, sources, {
+      capacity: sortCapacity, ...childOptions,
+    }) : await createLiquidBoundaryEnergyGpu(device, sources.boundaryEnergy, {
       capacity: sortCapacity, weightedVolumes, dynamicCounts, ...childOptions,
     });
     kickGpu = await createLiquidBoundaryKickGpu(device, sources.boundaryKick, {
-      capacity: sortCapacity, dynamicCounts, ...childOptions,
+      capacity: sortCapacity, dynamicCounts, implicitFloorProof: implicit, ...childOptions,
     });
     if (poseFromVessel) poseGpu = await createLiquidBoundaryPoseGpu(device,
       { contact: sources.contact, pose: sources.boundaryPose },
@@ -135,7 +164,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         if (!Number.isInteger(countB) || countB < 0 || countB > boundaryCapacity)
           throw new RangeError('boundary capillary countB');
         const n = countF + countB;
-        packBoundaryKickParameters(countF, countB, sortCapacity, dt, mass, maxEdges);
+        packBoundaryKickParameters(countF, countB, sortCapacity, dt, mass, kickWorkBudget);
         const parameters = energyTemplate.slice();
         parameters.set([countF, countB, maxEdges, 0]);
         const fluidBytes = fluidCapacity * 16;
@@ -156,7 +185,8 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
           Math.max(4, boundaryCapacity * 4), 4, usage, 'solid volumes', true);
         else if (boundary?.volumes != null) throw new RangeError('boundary volumes require weightedVolumes');
         const peers = [positions, velocities, frameStatus, combinedPositions, combinedVelocities,
-          published, frozen, kickGpu.velocities, energyGpu.status, neighborsGpu.status];
+          published, frozen, kickGpu.velocities, energyGpu.status];
+        if (neighborsGpu) peers.push(neighborsGpu.status);
         if (boundary?.positions) peers.push(boundary.positions);
         if (poseFromVessel) peers.push(vessel);
         if (weightedVolumes) peers.push(boundary.volumes, combinedVolumes, fluidVolumes);
@@ -195,10 +225,13 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
           const velocityBytes = countF === fluidCapacity ? fluidBytes : countF * 16;
           if (velocityBytes > 0)
             encoder.copyBufferToBuffer(velocities, 0, combinedVelocities, 0, velocityBytes);
-          const graph = neighborsGpu.encode(encoder, { positions: combinedPositions, count: n,
+          const graph = neighborsGpu?.encode(encoder, { positions: combinedPositions, count: n,
             ...(dynamicCounts ? { countSnapshot } : {}) });
-          uniforms.push(...graph.uniforms);
-          const energyOut = energyGpu.encode(encoder, {
+          if (graph) uniforms.push(...graph.uniforms);
+          const energyOut = implicit ? energyGpu.encode(encoder, {
+            physical, countF, countB, positions: combinedPositions,
+            volumes: combinedVolumes, published, frozen,
+          }) : energyGpu.encode(encoder, {
             parameters, positions: combinedPositions, published, frozen,
             offsets: graph.offsets, neighbors: graph.neighbors,
             ...(weightedVolumes ? { volumes: combinedVolumes } : {}),
@@ -214,9 +247,10 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
             uniforms.push(...reaction.uniforms);
           }
           const kickOut = kickGpu.encode(encoder, {
-            countF, countB, dt, mass, maxEdges,
+            countF, countB, dt, mass, maxEdges: kickWorkBudget,
             positions: combinedPositions, velocities: combinedVelocities,
-            forces: published, status: energyOut.status, offsets: graph.offsets, frameStatus,
+            forces: published, status: energyOut.status, frameStatus,
+            ...(!implicit ? { offsets: graph.offsets } : {}),
             ...(dynamicCounts ? { countSnapshot } : {}),
           });
           uniforms.push(...kickOut.uniforms);
@@ -225,7 +259,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
             velocities: kickOut.velocities,
             forces: published,
             status: energyOut.status,
-            neighborStatus: graph.status,
+            neighborStatus: graph?.status ?? null,
             countF,
             countB,
           });
@@ -235,23 +269,26 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         }
       },
       destroy() {
-        if (dead) return;
         dead = true;
-        for (const b of owned) quietDestroy(b);
-        neighborsGpu.destroy();
-        energyGpu.destroy();
-        kickGpu.destroy();
-        poseGpu?.destroy();
-        reactionGpu?.destroy();
+        release();
       },
     });
   } catch (error) {
-    for (const b of owned) quietDestroy(b);
-    neighborsGpu?.destroy();
-    energyGpu?.destroy();
-    kickGpu?.destroy();
-    poseGpu?.destroy();
-    reactionGpu?.destroy();
+    const inheritedRetirement = typeof error?.retireResources === 'function'
+      ? error.retireResources.bind(error) : null;
+    const retireResources = () => {
+      const errors = [];
+      try { release(); } catch (failure) { errors.push(failure); }
+      try { inheritedRetirement?.(); } catch (failure) { errors.push(failure); }
+      if (errors.length) throw new AggregateError(errors, 'boundary capillary initialization retirement');
+    };
+    try { retireResources(); } catch {
+      try { Object.defineProperty(error, 'retireResources', { value: retireResources, configurable: true }); }
+      catch {
+        error = new Error(error?.message ?? String(error), { cause: error });
+        Object.defineProperty(error, 'retireResources', { value: retireResources, configurable: true });
+      }
+    }
     throw error;
   }
 }
