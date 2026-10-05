@@ -73,12 +73,52 @@ test('field assembly preserves one compensated film kernel and nine bindings', (
   assert.ok(source.includes('const FILM_PI'));
   assert.equal((source.match(/@binding\(/g) ?? []).length, 9);
   assert.ok(!body.includes('fn filmWideKernel'));
-  assert.match(body, /let filmCount = sfPlan\[3\]/);
-  assert.match(body, /sfCandidate\[0\] = 4u/);
-  assert.match(body, /sfPlan\[7\] != 2u/);
-  assert.match(body, /sfSupportPlanarRange\(/);
-  assert.match(body, /sf_find_tile\(/);
-  assert.match(body, /foundPairs != refs/);
+  const stages = [
+    ['clearSparseFilmField', 64], ['prepareSparseFilmField', 1], ['validateSparseFilmTiles', 64],
+    ['validateSparseFilmCoverage', 64], ['admitSparseFilmPlan', 1], ['reconstructSparseFilmField', 64],
+    ['validateSparseFilmField', 1], ['publishSparseFilmField', 64],
+  ];
+  const extract = (name) => {
+    const start = body.search(new RegExp(`@compute @workgroup_size\\(\\d+\\)\\s*fn ${name}\\(`));
+    assert.ok(start >= 0, name);
+    const rest = body.slice(start);
+    const next = rest.slice(1).search(/@compute @workgroup_size/);
+    return next < 0 ? rest : rest.slice(0, next + 1);
+  };
+  for (const [name, wg] of stages) {
+    assert.match(extract(name), new RegExp(`@compute @workgroup_size\\(${wg}\\)\\s*fn ${name}\\(`));
+  }
+  const prepare = extract('prepareSparseFilmField');
+  const tiles = extract('validateSparseFilmTiles');
+  const coverage = extract('validateSparseFilmCoverage');
+  const admit = extract('admitSparseFilmPlan');
+  const reconstruct = extract('reconstructSparseFilmField');
+  const validate = extract('validateSparseFilmField');
+  const publish = extract('publishSparseFilmField');
+  assert.match(prepare, /let filmCount = sfPlan\[3\]/);
+  assert.match(prepare, /sfCandidate\[0\] = 4u/);
+  assert.match(prepare, /sfPlan\[7\] != 2u/);
+  assert.match(prepare, /sfVessel/);
+  assert.match(prepare, /sf\.budget\.[xy]/);
+  assert.ok(!/\bfoundPairs\b/.test(prepare));
+  assert.ok(!/sf_find_tile\(/.test(prepare));
+  assert.ok(!/sf_sorted\(/.test(prepare));
+  assert.ok(!/sfSupportPlanarRange\(/.test(prepare));
+  assert.match(tiles, /sf_sorted\(/);
+  assert.match(tiles, /start >= end \|\| end > refs/);
+  assert.match(tiles, /p >= filmCount \|\| \(r > start && p <= previousParticle\)/);
+  assert.match(tiles, /sf_local_ok\(/);
+  assert.match(coverage, /sfSupportPlanarRange\(/);
+  assert.match(coverage, /sf_find_tile\(/);
+  assert.match(coverage, /sf_csr_contains\(/);
+  assert.match(coverage, /atomicAdd\(&sfStatus\[1\]/);
+  assert.match(admit, /atomicLoad\(&sfStatus\[1\]\)/);
+  assert.match(admit, /sfPlan\[2\]/);
+  assert.match(admit, /atomicStore\(&sfStatus\[1\], 0u\)/);
+  assert.match(reconstruct, /atomicAdd\(&sfStatus\[1\], 1u\)/);
+  assert.match(validate, /atomicLoad\(&sfStatus\[1\]\) != sfCandidate\[2\]/);
+  assert.match(publish, /sfPublished\[i\] = sfFrozen\[i\]/);
+  assert.match(publish, /sf\.budget\.z/);
   assert.equal((source.match(/fn sfSupportPlanarRange\(/g) ?? []).length, 1);
   assert.equal((source.match(/fn surface_outward_sum\(/g) ?? []).length, 1);
   assert.ok(!/\bfn enumerateSparseSupport\b/.test(source));
@@ -87,17 +127,18 @@ test('field assembly preserves one compensated film kernel and nine bindings', (
   assert.throws(() => assembleSparseLiquidFilm(body, core), TypeError);
 });
 
-test('raw field encoder snapshots publication and orders all five stages without queue work', async () => {
+test('raw field encoder snapshots publication and orders all eight stages without queue work', async () => {
   const m = mock(), gpu = await createSparseLiquidFilmGpu(m.device, '// source', options());
   const result = gpu.encode(m.encoder, m.input);
   assert.deepEqual(m.ops.slice(1).map(x => x.entry), ['clearSparseFilmField', 'prepareSparseFilmField',
+    'validateSparseFilmTiles', 'validateSparseFilmCoverage', 'admitSparseFilmPlan',
     'reconstructSparseFilmField', 'validateSparseFilmField', 'publishSparseFilmField']);
   assert.equal(m.layouts[0].entries.filter(e => e.buffer.type !== 'uniform').length, 8);
   assert.equal(m.ops[0].copy[0], result.field);
   assert.equal(m.ops[0].copy[4], gpu.byteLength);
   assert.equal(result.uniforms.length, 1);
   assert.equal(result.uniforms[0].size, 48);
-  assert.deepEqual(m.ops.slice(1).map(x => x.groups), [17, 1, 16, 1, 17]);
+  assert.deepEqual(m.ops.slice(1).map(x => x.groups), [17, 1, 1, 1, 1, 16, 1, 17]);
   assert.deepEqual([...new Uint32Array(result.uniforms[0].memory).slice(0, 4)], [8, 16, 8, 1024]);
   result.uniforms.forEach(b => b.destroy()); gpu.destroy(); gpu.destroy();
   assert.ok(m.buffers.every(b => b.destroyed)); assert.throws(() => gpu.field, /destroyed/);

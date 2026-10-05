@@ -135,76 +135,6 @@ fn prepareSparseFilmField(@builtin(global_invocation_id) gid: vec3u) {
   let perTile = sf_nodes_per_tile();
   if (tiles > sf.control.w / perTile || refs > sf.budget.y / perTile) { sf_fail(4u); return; }
   if (tiles == 0u && (refs != 0u || filmCount != 0u)) { sf_fail(1u); return; }
-  let radius = sf.metric.y;
-  for (var p = 0u; p < filmCount; p++) {
-    if (!sf_deposit_ok(sfDeposits[p], radius)) { sf_fail(2u); return; }
-  }
-  var previousTile = vec3i(0);
-  let refBase = 8u + sf.control.z * 4u;
-  for (var t = 0u; t < tiles; t++) {
-    let tile = sf_tile(t);
-    if (tile.y != 0) { sf_fail(1u); return; }
-    if (any(tile < vec3i(-4194304)) || any(tile > vec3i(4194304))) { sf_fail(1u); return; }
-    if (t > 0u && !sf_sorted(previousTile, tile)) { sf_fail(1u); return; }
-    let start = sfPlan[8u + t * 4u + 3u];
-    var end = refs;
-    if (t + 1u < tiles) { end = sfPlan[8u + (t + 1u) * 4u + 3u]; }
-    if (start >= end || end > refs || (t == 0u && start != 0u)) { sf_fail(1u); return; }
-    if (end - start > sf.budget.x) { sf_fail(4u); return; }
-    var previousParticle = 0u;
-    for (var r = start; r < end; r++) {
-      let p = sfPlan[refBase + r];
-      if (p >= filmCount || (r > start && p <= previousParticle)) { sf_fail(1u); return; }
-      previousParticle = p;
-    }
-    for (var axis = 0u; axis < 2u; axis++) {
-      let coord = select(tile.z, tile.x, axis == 0u);
-      let first = coord * i32(sf.metric.w);
-      var previous = sf.metric.x * f32(first);
-      if (!sf_finite(previous) || abs(previous) > SF_LOCAL || !sf_local_ok(
-        select(0.0, previous, axis == 0u), select(previous, 0.0, axis == 0u), radius)) { sf_fail(2u); return; }
-      for (var n = 1; n <= i32(sf.metric.w); n++) {
-        let next = sf.metric.x * f32(first + n);
-        if (!sf_finite(next) || abs(next) > SF_LOCAL || next <= previous) { sf_fail(2u); return; }
-        if (!sf_local_ok(select(0.0, next, axis == 0u), select(next, 0.0, axis == 0u), radius)) { sf_fail(2u); return; }
-        previous = next;
-      }
-    }
-    sfCandidate[32u + t * 4u] = bitcast<u32>(tile.x);
-    sfCandidate[32u + t * 4u + 1u] = 0u;
-    sfCandidate[32u + t * 4u + 2u] = bitcast<u32>(tile.z);
-    sfCandidate[32u + t * 4u + 3u] = t * perTile;
-    previousTile = tile;
-  }
-  var expectedPairs = 0u;
-  for (var p = 0u; p < filmCount; p++) {
-    let range = sfSupportPlanarRange(sfDeposits[p]);
-    if (range.x == SF_SENTINEL || range.y == SF_SENTINEL || range.z == SF_SENTINEL || range.w == SF_SENTINEL) {
-      sf_fail(1u); return;
-    }
-    if (any(abs(range) > vec4i(4194304)) || range.z < range.x || range.w < range.y) { sf_fail(1u); return; }
-    let dx = u32(range.z - range.x + 1);
-    let dz = u32(range.w - range.y + 1);
-    let remaining = sf.control.y - expectedPairs;
-    if (dx > remaining || dz > remaining / dx) { sf_fail(1u); return; }
-    expectedPairs += dx * dz;
-  }
-  var foundPairs = 0u;
-  for (var p = 0u; p < filmCount; p++) {
-    let range = sfSupportPlanarRange(sfDeposits[p]);
-    for (var z = range.y; z <= range.w; z++) {
-      for (var x = range.x; x <= range.z; x++) {
-        let tileIndex = sf_find_tile(x, z, tiles);
-        if (tileIndex >= tiles) { sf_fail(1u); return; }
-        let start = sfPlan[8u + tileIndex * 4u + 3u];
-        var end = refs;
-        if (tileIndex + 1u < tiles) { end = sfPlan[8u + (tileIndex + 1u) * 4u + 3u]; }
-        if (!sf_csr_contains(start, end, p, refBase)) { sf_fail(1u); return; }
-        foundPairs += 1u;
-      }
-    }
-  }
-  if (foundPairs != refs) { sf_fail(1u); return; }
   let position = sfVessel[0];
   let rotation = sfVessel[1];
   let clock = sfVessel[2];
@@ -226,6 +156,92 @@ fn prepareSparseFilmField(@builtin(global_invocation_id) gid: vec3u) {
   }
   for (var p = 28u; p < 32u; p++) { sfCandidate[p] = 0u; }
   atomicStore(&sfStatus[2], tiles);
+}
+
+@compute @workgroup_size(64)
+fn validateSparseFilmTiles(@builtin(global_invocation_id) gid: vec3u) {
+  if (!sf_ready()) { return; }
+  let t = gid.x;
+  let tiles = sfPlan[1];
+  if (t >= tiles) { return; }
+  let refs = sfPlan[2];
+  let filmCount = sfPlan[3];
+  let radius = sf.metric.y;
+  let perTile = sf_nodes_per_tile();
+  let refBase = 8u + sf.control.z * 4u;
+  let tile = sf_tile(t);
+  if (tile.y != 0) { sf_fail(1u); return; }
+  if (any(tile < vec3i(-4194304)) || any(tile > vec3i(4194304))) { sf_fail(1u); return; }
+  if (t > 0u && !sf_sorted(sf_tile(t - 1u), tile)) { sf_fail(1u); return; }
+  let start = sfPlan[8u + t * 4u + 3u];
+  var end = refs;
+  if (t + 1u < tiles) { end = sfPlan[8u + (t + 1u) * 4u + 3u]; }
+  if (start >= end || end > refs || (t == 0u && start != 0u)) { sf_fail(1u); return; }
+  if (end - start > sf.budget.x) { sf_fail(4u); return; }
+  var previousParticle = 0u;
+  for (var r = start; r < end; r++) {
+    let p = sfPlan[refBase + r];
+    if (p >= filmCount || (r > start && p <= previousParticle)) { sf_fail(1u); return; }
+    previousParticle = p;
+  }
+  for (var axis = 0u; axis < 2u; axis++) {
+    let coord = select(tile.z, tile.x, axis == 0u);
+    let first = coord * i32(sf.metric.w);
+    var previous = sf.metric.x * f32(first);
+    if (!sf_finite(previous) || abs(previous) > SF_LOCAL || !sf_local_ok(
+      select(0.0, previous, axis == 0u), select(previous, 0.0, axis == 0u), radius)) { sf_fail(2u); return; }
+    for (var n = 1; n <= i32(sf.metric.w); n++) {
+      let next = sf.metric.x * f32(first + n);
+      if (!sf_finite(next) || abs(next) > SF_LOCAL || next <= previous) { sf_fail(2u); return; }
+      if (!sf_local_ok(select(0.0, next, axis == 0u), select(next, 0.0, axis == 0u), radius)) { sf_fail(2u); return; }
+      previous = next;
+    }
+  }
+  sfCandidate[32u + t * 4u] = bitcast<u32>(tile.x);
+  sfCandidate[32u + t * 4u + 1u] = 0u;
+  sfCandidate[32u + t * 4u + 2u] = bitcast<u32>(tile.z);
+  sfCandidate[32u + t * 4u + 3u] = t * perTile;
+}
+
+@compute @workgroup_size(64)
+fn validateSparseFilmCoverage(@builtin(global_invocation_id) gid: vec3u) {
+  if (!sf_ready()) { return; }
+  let p = gid.x;
+  if (p >= sfPlan[3]) { return; }
+  let tiles = sfPlan[1];
+  let refs = sfPlan[2];
+  let refBase = 8u + sf.control.z * 4u;
+  if (!sf_deposit_ok(sfDeposits[p], sf.metric.y)) { sf_fail(2u); return; }
+  let range = sfSupportPlanarRange(sfDeposits[p]);
+  if (range.x == SF_SENTINEL || range.y == SF_SENTINEL || range.z == SF_SENTINEL || range.w == SF_SENTINEL) {
+    sf_fail(1u); return;
+  }
+  if (any(abs(range) > vec4i(4194304)) || range.z < range.x || range.w < range.y) { sf_fail(1u); return; }
+  let dx = u32(range.z - range.x + 1);
+  let dz = u32(range.w - range.y + 1);
+  let remaining = sf.control.y;
+  if (dx > remaining || dz > remaining / dx) { sf_fail(1u); return; }
+  for (var z = range.y; z <= range.w; z++) {
+    for (var x = range.x; x <= range.z; x++) {
+      let tileIndex = sf_find_tile(x, z, tiles);
+      if (tileIndex >= tiles) { sf_fail(1u); return; }
+      let start = sfPlan[8u + tileIndex * 4u + 3u];
+      var end = refs;
+      if (tileIndex + 1u < tiles) { end = sfPlan[8u + (tileIndex + 1u) * 4u + 3u]; }
+      if (!sf_csr_contains(start, end, p, refBase)) { sf_fail(1u); return; }
+    }
+  }
+  // At most8192 deposits *32768 pairs; the exact sum cannot wrap u32.
+  atomicAdd(&sfStatus[1], dx * dz);
+}
+
+@compute @workgroup_size(1)
+fn admitSparseFilmPlan(@builtin(global_invocation_id) gid: vec3u) {
+  if (gid.x != 0u) { return; }
+  if (!sf_ready()) { return; }
+  if (atomicLoad(&sfStatus[1]) != sfPlan[2]) { sf_fail(1u); return; }
+  // Coverage is complete; the following reconstruction owns the node counter.
+  atomicStore(&sfStatus[1], 0u);
 }
 
 @compute @workgroup_size(64)

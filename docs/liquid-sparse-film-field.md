@@ -2,6 +2,11 @@
 
 Local 2026-10-05 field/coverage candidate. NOT a playable pour fix or public release.
 
+Latest parallel admission supersedes the serial preparation details below:
+`docs/liquid-film-parallel-admission.md`. Eight separately ordered passes,
+per-tile/per-deposit exact validation, temporary pair counter/reset barrier;
+16GPU field and17GPU pair cases pass. Numeric kernel/pitch/rollback unchanged.
+
 ## Latest Coverage Acceptance
 
 Cursor liquid-film-coverage-20261005-v1-8001f3bd completed332.681s, five allowed
@@ -23,7 +28,10 @@ tile, wrong ID and stale spatial range all reject with full field rollback.
 Maximum8192active film deposits/4tiles/32768refs/324nodes/2654208visits passes.
 Evidence `.air-agents/liquid-film-coverage-final-20261005.json`, console[].
 Unchanged bulk/film chain17actualGPU cases at8192 passes after shared planner
-refactoring; evidence liquid-film-coverage-bulk-20261005.json.61focused pass.
+refactoring; evidence liquid-film-coverage-bulk-20261005.json.61focused,
+1811dirty-tree JS42.307s and build pass. Field/source checkpoint
+8c1ca2555d7fdb8b3d0f352181e65c38a98e23b5 pushed and remote verified on
+codex/liquid-capillary-coupling; normal HEAD/index preserved. No public release.
 
 `engine/water/liquid-film-field-metrics.mjs:measureSparseFilmGraph` integrates
 unclipped bilinear cells using actual corrected f32 lattice widths, not nominal

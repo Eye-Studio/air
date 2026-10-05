@@ -2,6 +2,7 @@ import { createLiquidFilmSpec } from '../engine/water/liquid-film.mjs';
 import { packLiquidSparseParameters } from './liquid-sparse-support-gpu.mjs';
 
 const ENTRIES = Object.freeze(['clearSparseFilmField', 'prepareSparseFilmField',
+  'validateSparseFilmTiles', 'validateSparseFilmCoverage', 'admitSparseFilmPlan',
   'reconstructSparseFilmField', 'validateSparseFilmField', 'publishSparseFilmField']);
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const MIN_NORMAL = 2 ** -126;
@@ -154,11 +155,12 @@ export async function createSparseLiquidFilmGpu(device, assembledSource, options
             })),
           });
           encoder.copyBufferToBuffer(published, 0, frozen, 0, byteLength);
-          const lanes = [words[10] / 4, 1, parameters.nodeCapacity, 1, words[10] / 4];
+          const lanes = [words[10] / 4, 1, parameters.tileCapacity, parameters.depositCapacity,
+            1, parameters.nodeCapacity, 1, words[10] / 4];
           ENTRIES.forEach((entry, i) => {
             const pass = encoder.beginComputePass({ label: `sparse-film-${entry}` });
             pass.setPipeline(pipelines[i]); pass.setBindGroup(0, group);
-            pass.dispatchWorkgroups(i === 1 || i === 3 ? 1 : Math.ceil(lanes[i] / 64)); pass.end();
+            pass.dispatchWorkgroups(i === 1 || i === 4 || i === 6 ? 1 : Math.ceil(lanes[i] / 64)); pass.end();
           });
           return Object.freeze({ field: published, status, uniforms: Object.freeze([uniform]) });
         } catch (error) {
