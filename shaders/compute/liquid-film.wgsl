@@ -41,7 +41,12 @@ fn wideAdd(a: vec2f, b: vec2f) -> vec2f {
 }
 fn wideMul(a: vec2f, b: vec2f) -> vec2f {
   let high = a.x * b.x;
-  let low = fma(a.x, b.x, -high) + a.x * b.y + a.y * b.x;
+  // WGSL fma need not retain the product rounding residual on every backend.
+  let ah = bitcast<f32>(bitcast<u32>(a.x) & 0xfffff000u);
+  let bh = bitcast<f32>(bitcast<u32>(b.x) & 0xfffff000u);
+  let al = a.x - ah;
+  let bl = b.x - bh;
+  let low = ((ah * bh - high) + ah * bl + al * bh) + al * bl + a.x * b.y + a.y * b.x;
   return wideAdd(vec2f(high, 0.0), vec2f(low, 0.0));
 }
 fn wideDiv(a: vec2f, b: vec2f) -> vec2f {

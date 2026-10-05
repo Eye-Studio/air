@@ -36,6 +36,8 @@ try{
     {name:'translated frame',q:query(.5,.5),d:Float32Array.of(.5,.5,volume,0)},
     {name:'483 independently assigned deposits',q:Float32Array.of(.018,.018,0,0,.09,.09,0,0),d:distributed},
     {name:'empty volume preserves inactive output',q:query(0,0),d:new Float32Array()},
+    {name:'negative unequal-volume slope cancellation',q:query(-.032,-.042),
+      d:Float32Array.of(-.04,-.03,2e-6,0,-.031,-.034,1e-6,0)},
     {name:'inactive NaN tails ignored',q:query(0,0),d:Float32Array.of(0,0,volume,0),poison:true},
     {name:'active NaN query rollback',q:query(NaN,0),d:Float32Array.of(0,0,volume,0),reject:true},
     {name:'zero assigned volume rollback',q:query(0,0),d:Float32Array.of(0,0,0,0),reject:true},

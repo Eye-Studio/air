@@ -65,6 +65,34 @@ fn sp_lower_index(bound: f32) -> i32 {
   return SP_SENTINEL;
 }
 fn sp_tile(index: i32) -> i32 { return i32(floor(f32(index) / sp.metrics.z)); }
+fn sp_planar_range(point: vec4f) -> vec4i {
+  let sentinel = vec4i(SP_SENTINEL);
+  if (!sp_finite(point.x) || !sp_finite(point.y) || !sp_finite(point.z) || !sp_finite(point.w)) {
+    return sentinel;
+  }
+  let center = vec3f(point.x, 0.0, point.y);
+  var loX = 0;
+  var loZ = 0;
+  var hiX = 0;
+  var hiZ = 0;
+  for (var axis = 0u; axis < 2u; axis++) {
+    let coord = select(center.z, center.x, axis == 0u);
+    let lower = surface_outward_sum(coord, -sp.metrics.y, true);
+    let upper = surface_outward_sum(coord, sp.metrics.y, true);
+    let envelopeUpper = surface_outward_sum(coord, sp.metrics.y, false);
+    if (!sp_finite(lower) || !sp_finite(envelopeUpper) || abs(lower) > 4096.0 || abs(envelopeUpper) > 4096.0) {
+      return sentinel;
+    }
+    let a = sp_lower_index(lower);
+    let b = sp_lower_index(upper);
+    if (a == SP_SENTINEL || b == SP_SENTINEL) { return sentinel; }
+    let lo = sp_tile(a - 1);
+    let hi = sp_tile(b + 1);
+    if (hi < lo) { return sentinel; }
+    if (axis == 0u) { loX = lo; hiX = hi; } else { loZ = lo; hiZ = hi; }
+  }
+  return vec4i(loX, loZ, hiX, hiZ);
+}
 fn sp_tile_valid(t: vec3i) -> bool {
   let cells = i32(sp.metrics.z);
   let planar = sp.metrics.w == 2.0;
@@ -121,27 +149,34 @@ fn enumerateSparseSupport(@builtin(global_invocation_id) gid: vec3u) {
     if (planar && (point.w != 0.0 || point.z < 1.1754943508222875e-38
       || sp.metrics.y < 32.0 * 1.1920928955078125e-7 * abs(point.x)
       || sp.metrics.y < 32.0 * 1.1920928955078125e-7 * abs(point.y))) { sp_fail(); return; }
-    var center = point.xyz;
-    if (planar) { center = vec3f(point.x, 0.0, point.y); }
     var lo = vec3i(0);
     var hi = vec3i(0);
-    for (var axis = 0u; axis < 3u; axis++) {
-      if (planar && axis == 1u) { continue; }
-      // A lattice coordinate is itself f32: comparison with floor(exact sum)
-      // is equivalent to comparison with that exact sum. Do not round high up.
-      let lower = surface_outward_sum(center[axis], -sp.metrics.y, true);
-      let upper = surface_outward_sum(center[axis], sp.metrics.y, true);
-      // Round upper outwards only for the authored local-coordinate envelope.
-      let envelopeUpper = surface_outward_sum(center[axis], sp.metrics.y, false);
-      if (!sp_finite(lower) || !sp_finite(envelopeUpper) || abs(lower) > 4096.0 || abs(envelopeUpper) > 4096.0) {
+    if (planar) {
+      let range = sp_planar_range(point);
+      if (range.x == SP_SENTINEL || range.y == SP_SENTINEL || range.z == SP_SENTINEL || range.w == SP_SENTINEL) {
         sp_fail(); return;
       }
-      let a = sp_lower_index(lower);
-      let b = sp_lower_index(upper);
-      if (a == SP_SENTINEL || b == SP_SENTINEL) { sp_fail(); return; }
-      lo[axis] = sp_tile(a - 1);
-      hi[axis] = sp_tile(b + 1);
-      if (hi[axis] < lo[axis]) { sp_fail(); return; }
+      lo = vec3i(range.x, 0, range.y);
+      hi = vec3i(range.z, 0, range.w);
+    } else {
+      let center = point.xyz;
+      for (var axis = 0u; axis < 3u; axis++) {
+        // A lattice coordinate is itself f32: comparison with floor(exact sum)
+        // is equivalent to comparison with that exact sum. Do not round high up.
+        let lower = surface_outward_sum(center[axis], -sp.metrics.y, true);
+        let upper = surface_outward_sum(center[axis], sp.metrics.y, true);
+        // Round upper outwards only for the authored local-coordinate envelope.
+        let envelopeUpper = surface_outward_sum(center[axis], sp.metrics.y, false);
+        if (!sp_finite(lower) || !sp_finite(envelopeUpper) || abs(lower) > 4096.0 || abs(envelopeUpper) > 4096.0) {
+          sp_fail(); return;
+        }
+        let a = sp_lower_index(lower);
+        let b = sp_lower_index(upper);
+        if (a == SP_SENTINEL || b == SP_SENTINEL) { sp_fail(); return; }
+        lo[axis] = sp_tile(a - 1);
+        hi[axis] = sp_tile(b + 1);
+        if (hi[axis] < lo[axis]) { sp_fail(); return; }
+      }
     }
     let dx = u32(hi.x - lo.x + 1);
     let dy = u32(hi.y - lo.y + 1);
