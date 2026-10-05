@@ -23,6 +23,10 @@ requires model3 and cubic(cells+1)^3 tiles; model4 cannot replace this field.
 
 ## Required Addition
 
+Separate model4 reader is now local and isolated-GPU checked; read
+`docs/liquid-film-ray.md` for API, seam ownership, evidence and open limits.
+This does not change the ordinary chain described above.
+
 Retain model3 bulk. GPU route/materialize supply disjoint compact bulk and film
 groups; use GPU counts, never production particle readbacks. Reconstruct bulk
 and model4 planar film separately. Model4 has header32words, pose/clock16-27,
