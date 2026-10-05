@@ -1,7 +1,7 @@
 // surface_shift_jam / surface_outward_sum are assembled from liquid-surface.wgsl.
 struct SparseParams {
-  control: vec4u, // count, referenceCapacity (power of two), tileCapacity, reserved
-  metrics: vec4f, // pitch, supportRadius, tileCells, reserved
+  control: vec4u, // count, referenceCapacity (power of two), tileCapacity, rejection (host reserved 0)
+  metrics: vec4f, // pitch, supportRadius, tileCells, 0 static 3D / 2 planar film
   sort: vec4u, // bitonic k, j, output words, reserved
 }
 @group(0) @binding(0) var<uniform> sp: SparseParams;
@@ -25,7 +25,8 @@ fn sp_valid() -> bool {
   if (refs < 1u || refs > 32768u) { return false; }
   if ((refs & (refs - 1u)) != 0u) { return false; }
   if (tiles < 1u || tiles > 2048u) { return false; }
-  if (sp.control.w != 0u || sp.metrics.w != 0.0 || sp.sort.w != 0u) { return false; }
+  if (sp.control.w != 0u || sp.sort.w != 0u) { return false; }
+  if (sp.metrics.w != 0.0 && sp.metrics.w != 2.0) { return false; }
   if (!sp_finite(sp.metrics.x) || sp.metrics.x < 1.1754943508222875e-38) { return false; }
   if (!sp_finite(sp.metrics.y) || sp.metrics.y < 1.1754943508222875e-38) { return false; }
   if (!sp_finite(sp.metrics.z) || sp.metrics.z < 2.0 || sp.metrics.z > 16.0) { return false; }
@@ -66,7 +67,10 @@ fn sp_lower_index(bound: f32) -> i32 {
 fn sp_tile(index: i32) -> i32 { return i32(floor(f32(index) / sp.metrics.z)); }
 fn sp_tile_valid(t: vec3i) -> bool {
   let cells = i32(sp.metrics.z);
+  let planar = sp.metrics.w == 2.0;
+  if (planar && t.y != 0) { return false; }
   for (var axis = 0u; axis < 3u; axis++) {
+    if (planar && axis == 1u) { continue; }
     let start = t[axis] * cells;
     var previous = sp_coord(start);
     if (!sp_finite(previous)) { return false; }
@@ -107,20 +111,28 @@ fn enumerateSparseSupport(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x != 0u) { return; }
   if (!sp_ready()) { sp_fail(); return; }
   var total = 0u;
+  let planar = sp.metrics.w == 2.0;
   for (var p = 0u; p < sp.control.x; p++) {
     let point = particles[p];
     if (!sp_finite(point.x) || !sp_finite(point.y) || !sp_finite(point.z) || !sp_finite(point.w)) {
       sp_fail(); return;
     }
+    // Planar film records are [x, z, positive-normal volume, 0]; spatial center is [x, 0, z].
+    if (planar && (point.w != 0.0 || point.z < 1.1754943508222875e-38
+      || sp.metrics.y < 32.0 * 1.1920928955078125e-7 * abs(point.x)
+      || sp.metrics.y < 32.0 * 1.1920928955078125e-7 * abs(point.y))) { sp_fail(); return; }
+    var center = point.xyz;
+    if (planar) { center = vec3f(point.x, 0.0, point.y); }
     var lo = vec3i(0);
     var hi = vec3i(0);
     for (var axis = 0u; axis < 3u; axis++) {
+      if (planar && axis == 1u) { continue; }
       // A lattice coordinate is itself f32: comparison with floor(exact sum)
       // is equivalent to comparison with that exact sum. Do not round high up.
-      let lower = surface_outward_sum(point[axis], -sp.metrics.y, true);
-      let upper = surface_outward_sum(point[axis], sp.metrics.y, true);
+      let lower = surface_outward_sum(center[axis], -sp.metrics.y, true);
+      let upper = surface_outward_sum(center[axis], sp.metrics.y, true);
       // Round upper outwards only for the authored local-coordinate envelope.
-      let envelopeUpper = surface_outward_sum(point[axis], sp.metrics.y, false);
+      let envelopeUpper = surface_outward_sum(center[axis], sp.metrics.y, false);
       if (!sp_finite(lower) || !sp_finite(envelopeUpper) || abs(lower) > 4096.0 || abs(envelopeUpper) > 4096.0) {
         sp_fail(); return;
       }
@@ -201,7 +213,7 @@ fn compactSparseSupport(@builtin(global_invocation_id) gid: vec3u) {
   // Inactive candidate words were cleared in parallel, not by this serial scan.
   candidate[0] = 1u; candidate[1] = tiles; candidate[2] = refs; candidate[3] = sp.control.x;
   candidate[4] = bitcast<u32>(sp.metrics.x); candidate[5] = bitcast<u32>(sp.metrics.y);
-  candidate[6] = u32(sp.metrics.z); candidate[7] = 0u;
+  candidate[6] = u32(sp.metrics.z); candidate[7] = u32(sp.metrics.w);
   atomicStore(&status[1], tiles);
 }
 
@@ -215,7 +227,7 @@ fn validateSparseSupport(@builtin(global_invocation_id) gid: vec3u) {
   if (candidate[2] != atomicLoad(&status[2]) || candidate[2] > sp.control.y) { sp_fail(); return; }
   if (candidate[3] != sp.control.x) { sp_fail(); return; }
   if (candidate[4] != bitcast<u32>(sp.metrics.x) || candidate[5] != bitcast<u32>(sp.metrics.y)) { sp_fail(); return; }
-  if (candidate[6] != u32(sp.metrics.z) || candidate[7] != 0u) { sp_fail(); return; }
+  if (candidate[6] != u32(sp.metrics.z) || candidate[7] != u32(sp.metrics.w)) { sp_fail(); return; }
 }
 
 @compute @workgroup_size(64)

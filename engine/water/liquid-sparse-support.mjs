@@ -21,6 +21,8 @@ const MAX_REFERENCES = 16777216;
  *   including support faces exactly on a tile boundary. lowerIndex(v) is the
  *   greatest i with coord(i) <= v; the halo also covers interpolation cells.
  * - Rejects on invalid/nonfinite/overflow/capacity; never truncates or coarsens.
+ * - planarFilm uses [x,z,volume,0] deposits, ignores volume as a coordinate,
+ *   and fixes tile.y=0. The same halo/coverage applies only on x/z.
  */
 export function planLiquidSupportTiles({
   positions,
@@ -30,6 +32,7 @@ export function planLiquidSupportTiles({
   tileCells = 8,
   maxTiles,
   maxReferences,
+  planarFilm = false,
 } = {}) {
   const step = f32(pitch);
   const support = f32(supportRadius);
@@ -38,7 +41,8 @@ export function planLiquidSupportTiles({
     || !Number.isInteger(tileCells) || tileCells < 2 || tileCells > 16
     || !Number.isInteger(maxTiles) || maxTiles < 0 || maxTiles > MAX_TILES
     || !Number.isInteger(maxReferences) || maxReferences < 0 || maxReferences > MAX_REFERENCES
-    || !Number.isInteger(count) || count < 0 || count > MAX_PARTICLES) {
+    || !Number.isInteger(count) || count < 0 || count > MAX_PARTICLES
+    || typeof planarFilm !== 'boolean') {
     throw new RangeError('invalid liquid support tile metric or capacity');
   }
   if (!(positions instanceof Float32Array) || positions.length % 4
@@ -48,6 +52,15 @@ export function planLiquidSupportTiles({
   for (let i = 0; i < count * 4; i++) {
     if (!Number.isFinite(positions[i])) {
       throw new TypeError('liquid support tiles require finite local vec4 particles');
+    }
+  }
+  if (planarFilm) {
+    for (let i = 0; i < count * 4; i += 4) {
+      if (positions[i + 2] < 2 ** -126 || positions[i + 3] !== 0
+        || support < 32 * 2 ** -23 * Math.abs(positions[i])
+        || support < 32 * 2 ** -23 * Math.abs(positions[i + 1])) {
+        throw new RangeError('planar film requires normal volume, zero padding and resolved footprint');
+      }
     }
   }
 
@@ -94,9 +107,11 @@ export function planLiquidSupportTiles({
     const min = [0, 0, 0];
     const max = [0, 0, 0];
     for (let k = 0; k < 3; k++) {
-      const low = positions[base + k] - support;
-      const high = positions[base + k] + support;
-      const pointUnits = units(positions[base + k]);
+      if (planarFilm && k === 1) continue;
+      const point = positions[base + (planarFilm && k === 2 ? 1 : k)];
+      const low = point - support;
+      const high = point + support;
+      const pointUnits = units(point);
       const lowUnits = pointUnits - supportUnits, highUnits = pointUnits + supportUnits;
       if (lowUnits < -envelope || highUnits > envelope) {
         throw new RangeError('liquid support tiles require rebased local coordinates');
@@ -124,7 +139,7 @@ export function planLiquidSupportTiles({
             if (tiles.size >= maxTiles) {
               throw new RangeError('liquid support tile capacity exceeded');
             }
-            for (const t of [x, y, z]) {
+            for (const t of planarFilm ? [x, z] : [x, y, z]) {
               const start = t * tileCells;
               for (let n = 0; n < tileCells; n++) {
                 const a = coordinate(start + n);
@@ -179,6 +194,7 @@ export function planLiquidSupportTiles({
     pitch: step,
     supportRadius: support,
     tileCells,
+    planarFilm,
     count,
     tileCount,
     referenceCount,
@@ -187,7 +203,7 @@ export function planLiquidSupportTiles({
     maxTiles,
     maxReferences,
     axisNodes: tileCells + 1,
-    nodesPerTile: (tileCells + 1) ** 3,
+    nodesPerTile: (tileCells + 1) ** (planarFilm ? 2 : 3),
     tileCoords,
     offsets,
     indices,

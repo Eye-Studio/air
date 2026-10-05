@@ -1,6 +1,6 @@
 import { packLiquidGeometricParameters } from '../engine/water/geometric-field.mjs';
 import { packLiquidSparseParameters } from './liquid-sparse-support-gpu.mjs';
-import { validateLiquidRenderCounts, snapshotLiquidBulkCount } from './liquid-render-counts.mjs';
+import { validateLiquidRenderCounts, snapshotLiquidRenderCount } from './liquid-render-counts.mjs';
 
 const ENTRIES = Object.freeze(['clearSparseGeometricField', 'prepareSparseGeometricField',
   'reconstructSparseGeometricField', 'validateSparseGeometricField', 'publishSparseGeometricField']);
@@ -72,7 +72,7 @@ export async function createSparseGeometricGpu(device,source,options={}) {
         // CSR references start after the planner's fixed-capacity tile region.
         // Buffer length alone cannot establish that layout or metric identity.
         const topology=packLiquidSparseParameters({...planParameters,count});
-        if(topology[1]!==words[1]||topology[2]!==words[2]||topology[4]!==words[4]
+        if(planParameters?.planarFilm===true||topology[1]!==words[1]||topology[2]!==words[2]||topology[4]!==words[4]
           ||topology[5]!==words[5]||topology[6]!==words[7]){
           throw new RangeError('sparse geometric planner ABI mismatch');
         }
@@ -92,7 +92,7 @@ export async function createSparseGeometricGpu(device,source,options={}) {
           const bindingSizes=[48,sizes[0],sizes[1],16,byteLength,16,byteLength,byteLength,48];
           const group=device.createBindGroup({layout,entries:buffers.map((buffer,binding)=>({
             binding,resource:{buffer,size:bindingSizes[binding]}}))});
-          if(dynamicCount)snapshotLiquidBulkCount(encoder,counts,uniform);
+          if(dynamicCount)snapshotLiquidRenderCount(encoder,counts,uniform);
           encoder.copyBufferToBuffer(published,0,frozen,0,byteLength);
           const lanes=[words[10]/4,1,parameters.nodeCapacity,1,words[10]/4];
           ENTRIES.forEach((entry,i)=>{

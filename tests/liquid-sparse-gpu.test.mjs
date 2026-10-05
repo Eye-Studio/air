@@ -7,10 +7,16 @@ import { createLiquidSparseSupportGpu, packLiquidSparseParameters } from '../rhi
 test('sparse parameter ABI validates before allocation and retains exact f32 metrics', () => {
   const p = { count: 3, referenceCapacity: 4096, tileCapacity: 1024, pitch: .008, supportRadius: .016 };
   const words = packLiquidSparseParameters(p);
+  const floats = new Float32Array(words.buffer);
   assert.equal(words.byteLength, 48);
   assert.deepEqual([...words.slice(0, 4)], [3, 4096, 1024, 0]);
-  assert.equal(new Float32Array(words.buffer)[4], Math.fround(.008));
+  assert.equal(floats[4], Math.fround(.008));
+  assert.equal(floats[7], 0);
   assert.equal(words[10], 8 + 4096 + 4096);
+  const planar = packLiquidSparseParameters({...p, planarFilm: true});
+  assert.equal(new Float32Array(planar.buffer)[7], 2);
+  assert.deepEqual([...planar.slice(0, 4)], [3, 4096, 1024, 0]);
+  assert.throws(() => packLiquidSparseParameters({...p, planarFilm: 1}), TypeError);
   for (const change of [{count:8193}, {referenceCapacity:3}, {tileCapacity:2049},
     {pitch:1e-40}, {supportRadius:Infinity}, {tileCells:1}, {sortK:4,sortJ:3}]) {
     assert.throws(() => packLiquidSparseParameters({...p,...change}), RangeError);
@@ -144,5 +150,50 @@ test('partial descriptor and mid-encode failure release uniforms; caller discard
     assert.ok(m.buffers.slice(storageCount).every(b=>b.destroyed));
     assert.equal(m.ops.length,kind==='descriptor'?0:1);
     gpu.destroy(); assert.ok(m.buffers.every(b=>b.destroyed));
+  }
+});
+
+test('planar film copies filmCount then rejection and freezes planarFilm', async () => {
+  const body = readFileSync(new URL('../shaders/compute/liquid-sparse-support.wgsl', import.meta.url), 'utf8');
+  assert.match(body, /sp\.metrics\.w != 0\.0 && sp\.metrics\.w != 2\.0/);
+  assert.match(body, /candidate\[7\] = u32\(sp\.metrics\.w\)/);
+  assert.match(body, /candidate\[7\] != u32\(sp\.metrics\.w\)/);
+  assert.match(body, /center = vec3f\(point\.x, 0\.0, point\.y\)/);
+  const opts={referenceCapacity:8,tileCapacity:8,pitch:.008,supportRadius:.016,planarFilm:true};
+  const m=mock(),gpu=await createLiquidSparseSupportGpu(m.device,'// source',opts);
+  assert.equal(gpu.parameters.planarFilm, true);
+  assert.ok(Object.isFrozen(gpu.parameters));
+  const counts={size:16,usage:128|4};
+  const result=gpu.encode(m.encoder,{positions:{size:64,usage:128},count:4,counts});
+  assert.equal(m.ops.filter(op=>op.copy?.[0]===counts).length,result.uniforms.length*2);
+  for(let i=0;i<result.uniforms.length;i++){
+    assert.deepEqual(m.ops[i*2].copy,[counts,4,result.uniforms[i],0,4]);
+    assert.deepEqual(m.ops[i*2+1].copy,[counts,12,result.uniforms[i],12,4]);
+    assert.equal(new Float32Array(result.uniforms[i].memory)[7], 2);
+    assert.equal(new Uint32Array(result.uniforms[i].memory)[3], 0);
+    assert.ok(result.uniforms[i].usage&8);
+  }
+  assert.equal(m.ops[result.uniforms.length*2+1].entry,'clearSparseSupport');
+  result.uniforms.forEach(b=>b.destroy());gpu.destroy();
+});
+
+test('planar film malformed or aliased counts fail before commands', async () => {
+  await assert.rejects(createLiquidSparseSupportGpu({pushErrorScope(){},async popErrorScope(){return null;}},
+    '// source', {referenceCapacity:8,tileCapacity:8,pitch:.008,supportRadius:.016,planarFilm:1}), TypeError);
+  const m=mock(),gpu=await createLiquidSparseSupportGpu(m.device,'// source',
+    {referenceCapacity:8,tileCapacity:8,pitch:.008,supportRadius:.016,planarFilm:true});
+  const positions={size:16,usage:128|4},before=m.buffers.length;
+  for(const counts of [null,positions,{size:32,usage:132},{size:16,usage:128},gpu.status]){
+    assert.throws(()=>gpu.encode(m.encoder,{positions,count:1,counts}),/render counts/);
+  }
+  assert.equal(m.ops.length,0);assert.equal(m.buffers.length,before);gpu.destroy();
+});
+
+test('planar mode factory rejects explicit non-boolean values before allocating',async()=>{
+  for(const planarFilm of [null,1,'film']){
+    const m=mock();
+    await assert.rejects(createLiquidSparseSupportGpu(m.device,'// source',
+      {referenceCapacity:8,tileCapacity:8,pitch:.008,supportRadius:.016,planarFilm}),/boolean/);
+    assert.equal(m.buffers.length,0);assert.equal(m.layouts.length,0);
   }
 });

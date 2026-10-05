@@ -12,7 +12,10 @@ export function validateLiquidRenderCounts(counts, usage, forbidden = []) {
  * Topology consumes rejection at its reserved control.w; geometry at budget.w
  * (2 is invalid). Dynamic bulk inputs cannot use legacy render-tags mode.
  */
-export function snapshotLiquidBulkCount(encoder, counts, uniform, topology = false) {
-  encoder.copyBufferToBuffer(counts, 0, uniform, 0, 4);
-  encoder.copyBufferToBuffer(counts, 12, uniform, topology ? 12 : 44, 4);
+export function snapshotLiquidRenderCount(encoder, counts, uniform, {countOffset=0,rejectionOffset=44}={}) {
+  if((countOffset!==0&&countOffset!==4)||(rejectionOffset!==12&&rejectionOffset!==44)) {
+    throw RangeError('liquid render count snapshot offsets');
+  }
+  encoder.copyBufferToBuffer(counts, countOffset, uniform, 0, 4);
+  encoder.copyBufferToBuffer(counts, 12, uniform, rejectionOffset, 4);
 }

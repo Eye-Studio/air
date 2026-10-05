@@ -1,4 +1,4 @@
-import { validateLiquidRenderCounts, snapshotLiquidBulkCount } from './liquid-render-counts.mjs';
+import { validateLiquidRenderCounts, snapshotLiquidRenderCount } from './liquid-render-counts.mjs';
 
 const ENTRIES = Object.freeze(['clearSparseSupport', 'enumerateSparseSupport',
   'sortSparseSupport', 'compactSparseSupport', 'validateSparseSupport', 'publishSparseSupport']);
@@ -6,7 +6,8 @@ const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 12
 const MIN_NORMAL = 2 ** -126;
 
 export function packLiquidSparseParameters({ count, referenceCapacity, tileCapacity,
-  pitch, supportRadius, tileCells = 8, sortK = 0, sortJ = 0 } = {}) {
+  pitch, supportRadius, tileCells = 8, sortK = 0, sortJ = 0, planarFilm = false } = {}) {
+  if (typeof planarFilm !== 'boolean') throw new TypeError('planarFilm requires boolean');
   if (!Number.isInteger(count) || count < 0 || count > 8192
     || !Number.isInteger(referenceCapacity) || referenceCapacity < 1 || referenceCapacity > 32768
     || (referenceCapacity & (referenceCapacity - 1)) !== 0
@@ -27,7 +28,7 @@ export function packLiquidSparseParameters({ count, referenceCapacity, tileCapac
   }
   const words = new Uint32Array(12), floats = new Float32Array(words.buffer);
   words.set([count, referenceCapacity, tileCapacity, 0]);
-  floats.set([pitch, supportRadius, tileCells, 0], 4);
+  floats.set([pitch, supportRadius, tileCells, planarFilm ? 2 : 0], 4);
   words.set([sortK, sortJ, 8 + tileCapacity * 4 + referenceCapacity, 0], 8);
   return words;
 }
@@ -36,9 +37,11 @@ function destroy(buffer) { try { buffer?.destroy(); } catch { /* partial cleanup
 
 /** Caller owns queue ordering, uniform retirement and the final destruction fence. */
 export async function createLiquidSparseSupportGpu(device, source, options = {}) {
+  const planarFilm = options.planarFilm === undefined ? false : options.planarFilm;
+  if (typeof planarFilm !== 'boolean') throw new TypeError('planarFilm requires boolean');
   const parameters = Object.freeze({ referenceCapacity: options.referenceCapacity ?? 4096,
     tileCapacity: options.tileCapacity ?? 1024, pitch: options.pitch,
-    supportRadius: options.supportRadius, tileCells: options.tileCells ?? 8 });
+    supportRadius: options.supportRadius, tileCells: options.tileCells ?? 8, planarFilm });
   const packet = packLiquidSparseParameters({ ...parameters, count: 0 });
   if (typeof source !== 'string' || !source.trim()) throw new TypeError('assembled sparse WGSL required');
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
@@ -115,7 +118,10 @@ export async function createLiquidSparseSupportGpu(device, source, options = {})
             return { entry, group, lanes };
           });
           if (dynamicCount) {
-            for (const uniform of uniforms) snapshotLiquidBulkCount(encoder, counts, uniform, true);
+            for (const uniform of uniforms) {
+              snapshotLiquidRenderCount(encoder, counts, uniform,
+                {countOffset:parameters.planarFilm?4:0,rejectionOffset:12});
+            }
           }
           encoder.copyBufferToBuffer(published, 0, frozen, 0, bytes);
           for (const { entry, group, lanes } of commands) {

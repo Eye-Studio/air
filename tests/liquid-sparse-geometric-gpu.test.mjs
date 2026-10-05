@@ -111,7 +111,7 @@ test('large particle allocation binds only active records',async()=>{
 
 test('mismatched planner capacities and metrics encode no commands',async()=>{
   const m=mock(),gpu=await createSparseGeometricGpu(m.device,'// source',options()),before=m.buffers.length;
-  for(const change of [{tileCapacity:16},{referenceCapacity:32},{pitch:.016},{supportRadius:.032},{tileCells:4}]){
+  for(const change of [{tileCapacity:16},{referenceCapacity:32},{pitch:.016},{supportRadius:.032},{tileCells:4},{planarFilm:true}]){
     assert.throws(()=>gpu.encode(m.encoder,{...m.input,
       plan:{size:4096,usage:128},planParameters:{...m.input.planParameters,...change}}),/ABI mismatch/);
   }
