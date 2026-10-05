@@ -181,9 +181,10 @@ async function start() {
           queue:reactionQueue,...rigid.reactionCapture,
         }} : {});
         reactionTicket = result.simulation.contactReaction?.impulse?.snapshot ?? null;
-        await result.render.completion;
-        const [acceptedFeedback, reaction] = await Promise.all([
-          feedback(result.simulation), reactionTicket ? life.trackMap(reactionTicket.read()) : Promise.resolve(null),
+        // Queue order protects the publication copy; validation still gates commit.
+        const [, acceptedFeedback, reaction] = await Promise.all([
+          result.render.completion, feedback(result.simulation),
+          reactionTicket ? life.trackMap(reactionTicket.read()) : Promise.resolve(null),
         ]);
         const { position, orientation, clock: publishedClock, nodeCount } = acceptedFeedback;
         life.throwIfStopped();
@@ -210,7 +211,18 @@ async function start() {
       } catch (error) {
         try { rigidPlan?.cancel(); } catch (failure) { fatal = failure.message; }
         if (!life.isExpectedStop(error)) fatal = error.message;
-      } finally { reactionTicket?.cancel(); pending = false; }
+      } finally {
+        reactionTicket?.cancel(); pending = false;
+        pumpSimulation();
+      }
+    }
+    function pumpSimulation() {
+      if (life.stopped || pending || paused || fatal || elapsed < scene.fixedStep) return;
+      // Drain admitted wall time after accepted feedback, not only once per RAF.
+      // simulate sets pending synchronously before its first await.
+      const advance = Math.min(rigid ? scene.fixedStep : .025, elapsed);
+      elapsed -= advance;
+      life.trackPending(simulate(advance));
     }
     function frame(now) {
       if (life.stopped) return;
@@ -228,12 +240,7 @@ async function start() {
         timingGeneration++; Object.values(timings).forEach(series => { series.length = 0; });
         renderMs = updateMs = 0; frames = 0; fps = 0; fpsStart = now;
       }
-      if (!pending && !paused && !fatal && elapsed >= scene.fixedStep) {
-        // No next Jolt step before the previous fluid impulse is accepted/applied.
-        const advance = Math.min(rigid ? scene.fixedStep : .025, elapsed);
-        elapsed -= advance;
-        life.trackPending(simulate(advance));
-      }
+      pumpSimulation();
       if (!renderPending && !fatal) {
         try {
           const started = performance.now();

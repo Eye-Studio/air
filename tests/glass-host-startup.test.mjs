@@ -9,25 +9,33 @@ import * as sparseFeedback from '../engine/game/glass-sparse-feedback.mjs';
 import * as rigidFeedbackQueue from '../rhi/liquid-rigid-feedback-queue.mjs';
 
 // Execute the actual host, replacing its GPU endpoints rather than its control flow.
-const host = transformSync(readFileSync(new URL('../env/browser/glass-liquid.mjs', import.meta.url), 'utf8'), { format: 'cjs' }).code;
+const host = transformSync(readFileSync(new URL('../env/browser/glass-liquid.mjs', import.meta.url), 'utf8'), { format: 'cjs' }).code
+  .replace(/import\(("\/vendor\/jolt-physics\/dist\/jolt-physics\.wasm-compat\.js"|"\.\.\/\.\.\/engine\/game\/glass-rigid-frame\.mjs")\)/g, 'Promise.resolve(require($1))');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function deferred() {
-  let resolve;
-  const promise = new Promise(done => { resolve = done; });
-  return { promise, resolve };
+  let resolve, reject;
+  const promise = new Promise((done, fail) => { resolve = done; reject = fail; });
+  return { promise, resolve, reject };
 }
 
 function harness(gates = {}) {
   const count = { deviceRequests: 0, deviceDestroyed: 0, runtimeCreated: 0, draws: 0,
-    runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0 };
+    runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0,
+    simulationSteps: 0 };
   const listeners = {}, documentListeners = {}, raf = [], errors = [], requests = [], elements = {};
-  let mapped = false;
+  let mapped = false, feedbackReads = 0, mapCalls = 0;
+  const order = [];
   const device = {
     lost: new Promise(() => {}), addEventListener() {},
     destroy() { count.deviceDestroyed++; },
     createBuffer() {
       return {
-        mapAsync: async () => { await gates.map?.promise; mapped = true; },
+        mapAsync: async () => {
+          const call = ++mapCalls;
+          await gates.map?.promise;
+          if (call > 1) await gates.frameMap?.promise;
+          mapped = true;
+        },
         getMappedRange: () => new ArrayBuffer(80),
         unmap: () => { mapped = false; },
         destroy() { assert.equal(mapped, false); count.readbackDestroyed++; },
@@ -39,6 +47,14 @@ function harness(gates = {}) {
   const runtime = {
     initialized: Promise.resolve(),
     renderData: { field: {}, status: {}, feedbackOptions: {} },
+    submitFrame() {
+      count.simulationSteps++;
+      const frameId = count.simulationSteps;
+      return { simulation: { status: {}, ...(gates.rigid ? { contactReaction: { impulse: { snapshot: {
+        async read() { await gates.reaction?.promise; return { frameId, accepted: true }; },
+        cancel() {},
+      } } } } : {}) }, render: { completion: gates.simulation?.promise ?? Promise.resolve() } };
+    },
     async dispose() { count.runtimeDisposed++; },
   };
   const renderer = { async dispose() { count.viewDisposed++; }, draw() {
@@ -53,7 +69,19 @@ function harness(gates = {}) {
   };
   const modules = {
     '../../rhi/liquid-rigid-feedback-queue.mjs': rigidFeedbackQueue,
-    '../../engine/game/glass-rigid-world.mjs': { createGlassRigidWorld: () => { throw Error('unexpected rigid prototype activation'); } },
+    '/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js': { default: async () => ({}) },
+    '../../engine/game/glass-rigid-frame.mjs': { createGlassRigidFramePlanner() {} },
+    '../../engine/game/glass-rigid-world.mjs': { createGlassRigidWorld: () => {
+      if (!gates.rigid) throw Error('unexpected rigid prototype activation');
+      return { reactionCapture: {},
+        prepare(_intent, dt) {
+          order.push('prepare');
+          const packet = new Float32Array(28); packet[3] = dt;
+          return { packets: [packet], commit() { order.push('commit'); }, cancel() { order.push('cancel'); } };
+        },
+        applyReaction() { order.push('reaction'); return {}; }, getSnapshot: () => ({}), dispose() {},
+      };
+    } },
     '../../engine/game/glass-liquid-scene.mjs': { createGlassLiquidScene: () => scene },
     '../../engine/game/glass-view-camera.mjs': { packGlassViewCamera: () => new Float32Array(20) },
     '../../rhi/glass-liquid-runtime.mjs': { createGlassLiquidRuntime: async (_device, _scene, _sources, options) => {
@@ -67,15 +95,18 @@ function harness(gates = {}) {
       return runtime;
     } },
     '../../rhi/glass-liquid-view.mjs': { createGlassLiquidView: async () => { await gates.view?.promise; return renderer; } },
-    '../../engine/water/vessel-controls.mjs': { mapVesselControls() {} },
-    '../../engine/game/glass-control-frame.mjs': { prepareGlassControlFrame() {} },
-    '../../engine/game/glass-gpu-feedback.mjs': { ...feedback, decodeGlassGpuFeedback: () => ({ position: {}, orientation: {}, clock: 0 }) },
+    '../../engine/water/vessel-controls.mjs': { mapVesselControls: () => ({ active: false }) },
+    '../../engine/game/glass-control-frame.mjs': { prepareGlassControlFrame: () => [new Float32Array(28)] },
+    '../../engine/game/glass-gpu-feedback.mjs': { ...feedback, decodeGlassGpuFeedback: () => {
+      if (++feedbackReads > 1 && gates.feedbackFailure) throw gates.feedbackFailure;
+      return { position: {}, orientation: {}, clock: gates.rigid ? count.simulationSteps * Math.fround(scene.fixedStep) : 0 };
+    } },
     '../../engine/game/glass-sparse-feedback.mjs': sparseFeedback,
     './glass-liquid-lifetime.mjs': lifetime,
   };
 const window = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
-    removeEventListener() {}, location: { reload() {} },
+    removeEventListener() {}, location: { search: gates.rigid ? '?glassRigid=1' : '', reload() {} },
     EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
   };
   vm.runInNewContext(host, {
@@ -104,8 +135,106 @@ const window = {
     console: { error: error => errors.push(error) }, structuredClone, URLSearchParams,
   });
   const boot = documentListeners.DOMContentLoaded();
-  return { count, requests, errors, raf, boot, elements, hide: () => listeners.pagehide({ persisted: false }) };
+  return { count, requests, errors, raf, boot, elements, order,
+    keydown: event => documentListeners.keydown(event),
+    hide: () => listeners.pagehide({ persisted: false }) };
 }
+
+for (const resolutionOrder of [['surface', 'publication', 'reaction'], ['reaction', 'surface', 'publication'], ['publication', 'reaction', 'surface']]) {
+  test(`coupled host awaits all gates in ${resolutionOrder.join('/')} order`, async () => {
+    const surface = deferred(), publication = deferred(), reaction = deferred();
+    const gates = { surface, publication, reaction };
+    const h = harness({ rigid: true, simulation: surface, frameMap: publication, reaction });
+    await h.boot; h.raf.shift()(20); await tick();
+    assert.deepEqual(h.order, ['prepare']);
+    for (const gate of resolutionOrder.slice(0, 2)) {
+      gates[gate].resolve(); await tick();
+      assert.deepEqual(h.order, ['prepare'], 'no commit or next prepare before all gates');
+    }
+    gates[resolutionOrder[2]].resolve(); await tick(); await tick();
+    assert.deepEqual(h.order, ['prepare', 'commit', 'reaction', 'prepare', 'commit', 'reaction']);
+    h.hide(); await tick();
+  });
+}
+
+test('coupled rejection and pagehide retire both pending feedback reads before destruction', async () => {
+  const surface = deferred(), publication = deferred(), reaction = deferred();
+  const h = harness({ rigid: true, simulation: surface, frameMap: publication, reaction });
+  await h.boot; h.raf.shift()(20); await tick();
+  surface.reject(Error('surface rejected before maps')); await tick();
+  assert.deepEqual(h.order, ['prepare', 'cancel']);
+  h.hide(); await tick();
+  assert.equal(h.count.deviceDestroyed, 0); assert.equal(h.count.readbackDestroyed, 0);
+  publication.resolve(); await tick();
+  assert.equal(h.count.deviceDestroyed, 0);
+  reaction.reject(Error('reaction map rejected')); await tick(); await tick();
+  assert.equal(h.count.deviceDestroyed, 1); assert.equal(h.count.readbackDestroyed, 1);
+  assert.equal(h.count.simulationSteps, 1);
+});
+
+test('paused RAF discards backlog and resume admits only new time after pending coupled feedback', async () => {
+  const surface = deferred(), h = harness({ rigid: true, simulation: surface });
+  await h.boot; h.raf.shift()(50); await tick();
+  h.keydown({ code: 'Space', repeat: false, preventDefault() {} });
+  h.raf.shift()(100); surface.resolve(); await tick();
+  assert.deepEqual(h.order, ['prepare', 'commit', 'reaction']);
+  h.keydown({ code: 'Space', repeat: false, preventDefault() {} });
+  h.raf.shift()(100); await tick();
+  assert.equal(h.count.simulationSteps, 1, 'no pre-pause catchup on resume');
+  h.raf.shift()(110); await tick();
+  assert.equal(h.count.simulationSteps, 2);
+  h.hide(); await tick();
+});
+
+test('host drains admitted simulation backlog after completion without another RAF', async () => {
+  const simulation = deferred(), h = harness({ simulation });
+  await h.boot;
+  h.raf.shift()(50);
+  assert.equal(h.count.simulationSteps, 1);
+  await tick();
+  assert.equal(h.count.submits, 3, 'publication copy queues before surface completion, alongside draw');
+  assert.equal(h.count.simulationSteps, 1, 'never overlap outstanding simulation');
+  simulation.resolve(); await tick(); await tick();
+  assert.equal(h.count.simulationSteps, 2, 'two25ms steps consume admitted50ms without another RAF');
+  h.hide(); await tick();
+  assert.equal(h.count.deviceDestroyed, 1);
+});
+
+for (const stop of ['pause', 'pagehide', 'failure']) {
+  test(`host cannot drain simulation backlog after ${stop}`, async () => {
+    const simulation = deferred(), h = harness({ simulation });
+    await h.boot; h.raf.shift()(50);
+    if (stop === 'pause') h.keydown({ code: 'Space', repeat: false, preventDefault() {} });
+    if (stop === 'pagehide') h.hide();
+    const before = h.count.simulationSteps;
+    if (stop === 'failure') simulation.reject(Error('injected surface completion failure'));
+    else simulation.resolve();
+    await tick(); await tick();
+    assert.equal(h.count.simulationSteps, before);
+    h.hide(); await tick();
+  });
+}
+
+test('eager drain stops on publication feedback rejection without advancing another step', async () => {
+  const h = harness({ feedbackFailure: Error('injected root publication rejection') });
+  await h.boot; h.raf.shift()(50); await tick();
+  assert.equal(h.count.simulationSteps, 1);
+  h.raf.shift()(100); await tick();
+  assert.equal(h.count.simulationSteps, 1);
+  assert.match(h.elements.div.textContent, /root publication rejection/);
+  h.hide(); await tick();
+});
+
+test('eager drain consumes only the bounded backlog after a long presentation gap', async () => {
+  const h = harness();
+  await h.boot; h.raf.shift()(2000); await tick();
+  assert.equal(h.count.simulationSteps, 10, 'max0.25s admitted in25ms authored steps');
+  h.raf.shift()(2000);
+  const metrics = JSON.parse(h.elements.div.dataset.renderMetrics);
+  assert.equal(metrics.dropped, 1.75);
+  assert.equal(h.count.simulationSteps, 10);
+  h.hide(); await tick();
+});
 
 test('actual host stopped during adapter request never requests a device', async () => {
   const adapter = deferred(), h = harness({ adapter });

@@ -65,3 +65,5 @@ validation from a Windows Cargo check, nor FPS improvements without measurements
 
 For coordinate/depth changes, also run `npm test` and the production-WGSL GPU
 regressions at `/tests/planet-precision.html`; see `docs/world-precision.md`.
+
+Latest ordinary Glass scheduling: `docs/glass-world-reaction.md` eager checkpoint supersedes0.5x timing. Pump admitted backlog after accepted reaction, not only RAF; queue publication read alongside surface validation, but all three gates precede commit. Same fixed1/120s/solver/shaders/256x144:58.333s simulation per58.885s wall (0.9906x),88-96renders/s, update median8.4ms vs14.7. Coupled host completion orders, pending-map failure/pagehide, pause/resume and bounded backlog covered;1613JS/build pass. Cursor review terminal timeout/empty/no paid retry; Codex Pasteur source review completed, coverage gaps addressed. Existing tab13 paused, clock stable; errors[]. NEXT controlled pour/spill/puddle and higher-resolution/performance, pressure/capillarybody/native open. No public game deployment/Telegram sends. Full goal active.

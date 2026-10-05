@@ -93,3 +93,39 @@ grab and nonzero applied impulse) is `.air-agents/glass-two-way-scene-20261005.j
 and `.png`. Console had no errors; FBX import warnings from the general game
 loader remain. Cursor consumer worker and independent Codex source review ran;
 the cleanup finding was fixed and covered by two real WASM regressions.
+
+## Eager Scheduling And Pipelined Feedback (2026-10-05)
+
+Supersedes the0.5x performance checkpoint above, without changing fixedStep,
+particle count, fluid algorithms, shaders, pixel budget or reaction semantics.
+`pumpSimulation` runs on RAF and after a successfully accepted simulation, using
+the synchronously set pending flag. It consumes only admitted bounded backlog;
+paused/stopped/fatal hosts do not pump. A paused RAF discards backlog (no catchup
+on resume). Each coupled physical step remains <=1/120s and must apply its own
+reaction before the next prepare.
+
+Publication copy/map starts immediately after the surface submission. GPU queue
+order protects the copied data, while Promise.all of surface validation/fence,
+publication decode and immutable reaction decode still gates commit. No CPU
+roundtrip before enqueuing the copy. All maps are independently lifetime-tracked
+even if another branch rejects early. A rejected publication is fail-stop.
+
+Actual same-browser256x144 run:58.885s wall time ->58.333336s simulation (0.990632x),
+additional dropped0.5477s including mouse tilt; about88-96completed renders/s.
+120-sample host elapsed update median8.4ms/p9510ms and draw median7.9ms/p959.1ms;
+previous update median14.7ms, draw10.9ms and about0.5x simulation. No GPU timestamp
+claim, full-resolution acceptance or broad-device guarantee. Evidence:
+`.air-agents/glass-eager-scene-20261005.json` and `.png`, console errors empty.
+Long-run pauses, transient backlog and higher pixel budgets remain distinct gates.
+
+The22-test actual-host VM suite mocks only endpoints/import loaders and includes
+three independent surface/publication/reaction completion orders, early surface
+rejection while both maps are pending followed by pagehide, pause/resume/RAF
+backlog policy, root rejection, bounded long gap and no overlapping simulations.
+It asserts prepare -> commit -> reaction -> next prepare, not real Jolt dynamics.
+Those remain covered by separate WASM tests and browser evidence. Cursor review
+timed out terminally160.8s with empty output/no edits; no paid retry. Independent
+Codex Pasteur source review found no confirmed race, identified these coverage
+gaps, now covered. Review is not runtime verification. Full goal remains open.
+Final full1613JS tests pass (42.592s), web build passes. Browser pause clock
+remained125.40000654011965 across later observations. No public deployment.
