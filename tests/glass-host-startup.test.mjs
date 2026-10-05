@@ -7,10 +7,11 @@ import * as lifetime from '../env/browser/glass-liquid-lifetime.mjs';
 import * as feedback from '../engine/game/glass-gpu-feedback.mjs';
 import * as sparseFeedback from '../engine/game/glass-sparse-feedback.mjs';
 import * as rigidFeedbackQueue from '../rhi/liquid-rigid-feedback-queue.mjs';
+import * as reactionMerge from '../engine/game/glass-reaction-merge.mjs';
 
 // Execute the actual host, replacing its GPU endpoints rather than its control flow.
 const host = transformSync(readFileSync(new URL('../env/browser/glass-liquid.mjs', import.meta.url), 'utf8'), { format: 'cjs' }).code
-  .replace(/import\(("\/vendor\/jolt-physics\/dist\/jolt-physics\.wasm-compat\.js"|"\.\.\/\.\.\/engine\/game\/glass-rigid-frame\.mjs")\)/g, 'Promise.resolve(require($1))');
+  .replace(/import\(("\/vendor\/jolt-physics\/dist\/jolt-physics\.wasm-compat\.js"|"\.\.\/\.\.\/engine\/game\/glass-rigid-frame\.mjs"|"\.\.\/\.\.\/engine\/game\/glass-reaction-merge\.mjs")\)/g, 'Promise.resolve(require($1))');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function deferred() {
   let resolve, reject;
@@ -50,8 +51,13 @@ function harness(gates = {}) {
     submitFrame() {
       count.simulationSteps++;
       const frameId = count.simulationSteps;
-      return { simulation: { status: {}, ...(gates.rigid ? { contactReaction: { impulse: { snapshot: {
-        async read() { await gates.reaction?.promise; return { frameId, accepted: true }; },
+      const snapshot={frameId,accepted:true,ownerGeneration:1,bodyGeneration:1,solverFrameGeneration:1,
+        momentReference:'solver-origin-v1',linear:[Math.fround(.1),0,0],angular:[0,0,0]};
+      return { boundaryCompletion:gates.boundaryFence?.promise??Promise.resolve(),
+        simulation: { status: {}, ...(gates.boundary?{boundaryReaction:{snapshot:{
+          async read(){await gates.capillary?.promise;return snapshot;},cancel(){},
+        }}}:{}), ...(gates.rigid ? { contactReaction: { impulse: { snapshot: {
+        async read() { await gates.reaction?.promise; return snapshot; },
         cancel() {},
       } } } } : {}) }, render: { completion: gates.simulation?.promise ?? Promise.resolve() } };
     },
@@ -68,6 +74,7 @@ function harness(gates = {}) {
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
   };
   const modules = {
+    '../../engine/game/glass-reaction-merge.mjs':reactionMerge,
     '../../rhi/liquid-rigid-feedback-queue.mjs': rigidFeedbackQueue,
     '/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js': { default: async () => ({}) },
     '../../engine/game/glass-rigid-frame.mjs': { createGlassRigidFramePlanner() {} },
@@ -106,7 +113,7 @@ function harness(gates = {}) {
   };
 const window = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
-    removeEventListener() {}, location: { search: gates.rigid ? '?glassRigid=1' : '', reload() {} },
+    removeEventListener() {}, location: { search:gates.search??(gates.rigid?(gates.boundary?'?glassRigid=1&glassBoundary=1':'?glassRigid=1'):''), reload() {} },
     EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
   };
   vm.runInNewContext(host, {
@@ -139,6 +146,24 @@ const window = {
     keydown: event => documentListeners.keydown(event),
     hide: () => listeners.pagehide({ persisted: false }) };
 }
+test('mixed host requires capillary and boundary retirement before commit; rejected fence cancels plan',async()=>{
+  const capillary=deferred(),boundaryFence=deferred(),h=harness({rigid:true,boundary:true,capillary,boundaryFence});
+  await h.boot;h.raf.shift()(20);await tick();
+  assert.ok(h.order.includes('prepare'));assert.ok(!h.order.includes('commit'));
+  capillary.resolve();await tick();assert.ok(!h.order.includes('commit'));
+  boundaryFence.reject(Error('boundary fence fault'));await tick();await tick();
+  assert.ok(h.order.includes('cancel'));assert.ok(!h.order.includes('commit'));assert.ok(!h.order.includes('reaction'));
+  h.raf.shift()(40);await tick();
+  assert.match(h.elements.div.textContent,/boundary fence fault/);
+  await h.hide();
+});
+test('mixed browser query conflicts reject before any device or shader request',async()=>{
+  for(const search of ['?glassBoundary=1','?glassBoundary=1&glassRigid=1&glassCapillary=1']){
+    const h=harness({search});await h.boot;
+    assert.equal(h.count.deviceRequests,0);assert.equal(h.requests.length,0);
+    assert.match(h.elements.div.textContent,/requires|exclusive/);await h.hide();
+  }
+});
 
 for (const resolutionOrder of [['surface', 'publication', 'reaction'], ['reaction', 'surface', 'publication'], ['publication', 'reaction', 'surface']]) {
   test(`coupled host awaits all gates in ${resolutionOrder.join('/')} order`, async () => {

@@ -53,6 +53,13 @@ test('mixed owner freezes usage contract across both owners',async()=>{
   const result=owner.encode(m.encoder,m.inputs);owner.destroy();
   result.resources.forEach(r=>r.destroy());
 });
+test('mixed persistent destruction retries only resources not successfully destroyed',async()=>{
+  const m=mock(),owner=await createLiquidMixedBoundaryGpu(m.device,'// shader',{bodyCount:2,floorCapacity:4});
+  let attempts=0;owner.positions.destroy=function(){if(++attempts===1)throw Error('destroy once');this.destroyed=true;};
+  assert.throws(()=>owner.destroy(),AggregateError);assert.equal(owner.volumes.destroyed,true);
+  owner.destroy();assert.equal(attempts,2);assert.equal(owner.positions.destroyed,true);
+  owner.destroy();assert.equal(attempts,2);
+});
 test('mixed geometry copy faults and cleanup exceptions preserve primary error and continue cleanup',async()=>{
   for(let failure=1;failure<=4;failure++){
     const m=mock(),owner=await createLiquidMixedBoundaryGpu(m.device,'// shader',{bodyCount:2,floorCapacity:4});

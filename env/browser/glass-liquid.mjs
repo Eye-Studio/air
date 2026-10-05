@@ -28,10 +28,17 @@ async function start() {
   try {
     if (!isSecureContext || !navigator.gpu) throw new Error('Для WebGPU требуется доверенный HTTPS и поддерживающий его браузер');
     life.throwIfStopped();
+    const query = new URLSearchParams(window.location.search);
+    const profileGpu = query.get('glassProfile') === '1';
+    const rigidEnabled = query.get('glassRigid') === '1';
+    const boundaryEnabled = query.get('glassBoundary') === '1';
+    const capillaryEnabled = query.get('glassCapillary') === '1';
+    const sparseEnabled = query.get('glassSurface') === 'sparse';
+    if (boundaryEnabled && !rigidEnabled) throw new Error('glassBoundary=1 requires glassRigid=1');
+    if (boundaryEnabled && capillaryEnabled) throw new Error('glassBoundary=1 is mutually exclusive with glassCapillary=1');
     const adapter = await navigator.gpu.requestAdapter();
     life.throwIfStopped();
     if (!adapter) throw new Error('WebGPU adapter unavailable');
-    const profileGpu = new URLSearchParams(window.location.search).get('glassProfile') === '1';
     const requiredFeatures = profileGpu && adapter.features?.has('timestamp-query') ? ['timestamp-query'] : [];
     const device = await adapter.requestDevice({ requiredFeatures });
     life.own({ device });
@@ -40,12 +47,15 @@ async function start() {
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
-    const rigidEnabled = new URLSearchParams(window.location.search).get('glassRigid') === '1';
     if (rigidEnabled) filenames.contactImpulse = 'liquid-contact-impulse';
-    const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
     if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
-    const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
     if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
+    if (boundaryEnabled) Object.assign(filenames, {
+      boundaryNeighbors: 'liquid-boundary-neighbors', boundaryEnergy: 'liquid-surface-energy-boundary',
+      boundaryKick: 'liquid-boundary-kick', boundaryPose: 'liquid-boundary-pose',
+      rigidReaction: 'liquid-rigid-reaction', floorBoundary: 'liquid-floor-boundary',
+      boundaryCounts: 'liquid-boundary-count',
+    });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
       const response = await fetch(`/shaders/compute/${file}.wgsl`, { signal: life.signal });
@@ -56,6 +66,7 @@ async function start() {
     const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
     const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
       ...(rigidEnabled ? {contactReaction:true,contactImpulse:true,densityContactReaction:true} : {}),
+      ...(boundaryEnabled ? { mixedBoundary: true } : {}),
       ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
       signal: life.signal });
     life.own({ runtime });
@@ -84,6 +95,7 @@ async function start() {
     let publishedNodes = (await life.trackPending(feedback())).nodeCount;
     let rigid = null;
     let reactionQueue = null;
+    let capillaryQueue = null;
     if (rigidEnabled) {
       const factory = (await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;
       const Jolt = await factory();
@@ -93,6 +105,10 @@ async function start() {
       life.own({ rigid });
       reactionQueue = createLiquidRigidFeedbackQueue(device,{capacity:1});
       life.own({reactionQueue});
+      if (boundaryEnabled) {
+        capillaryQueue = createLiquidRigidFeedbackQueue(device,{capacity:1});
+        life.own({capillaryQueue});
+      }
     }
     life.throwIfStopped();
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
@@ -113,10 +129,28 @@ async function start() {
     Object.assign(physicsToggle.style, { position: 'fixed', top: '180px', left: '12px', zIndex: 30 });
     physicsToggle.onclick = () => {
       const url = new URL(window.location.href);
-      if (rigid) url.searchParams.delete('glassRigid'); else url.searchParams.set('glassRigid', '1');
+      if (rigid) {
+        url.searchParams.delete('glassRigid');
+        url.searchParams.delete('glassBoundary');
+      } else url.searchParams.set('glassRigid', '1');
       window.location.assign(url.href);
     };
     document.body.append(physicsToggle);
+    const boundaryToggle = document.createElement('button');
+    boundaryToggle.textContent = boundaryEnabled ? 'Граница: стекло + пол (эксперимент)' : 'Включить границу стекло + пол (эксперимент)';
+    boundaryToggle.title = 'Смешанная граница стекла и пола. Нужен Jolt; старый capillary-kick несовместим. Не включено по умолчанию.';
+    Object.assign(boundaryToggle.style, { position: 'fixed', top: '210px', left: '12px', zIndex: 30 });
+    boundaryToggle.onclick = () => {
+      const url = new URL(window.location.href);
+      if (boundaryEnabled) url.searchParams.delete('glassBoundary');
+      else {
+        url.searchParams.set('glassBoundary', '1');
+        url.searchParams.set('glassRigid', '1');
+        url.searchParams.delete('glassCapillary');
+      }
+      window.location.assign(url.href);
+    };
+    document.body.append(boundaryToggle);
     const keys = {};
     const pointers = {
       pointerId: null,
@@ -163,6 +197,7 @@ async function start() {
       const generation = timingGeneration;
       let rigidPlan = null;
       let reactionTicket = null;
+      let capillaryTicket = null;
       try {
         if (life.stopped) return;
         const intent = mapVesselControls({
@@ -177,14 +212,21 @@ async function start() {
         pointers.primary.dx = pointers.primary.dy = pointers.alternate.dx = pointers.alternate.dy = pointers.wheel = 0;
         rigidPlan = rigid?.prepare(intent, dt) ?? null;
         const packets = rigidPlan?.packets ?? prepareGlassControlFrame(scene, intent, dt);
-        const result = runtime.submitFrame(packets, rigid ? {captureContactReaction:{
+        const capture = rigid ? {captureContactReaction:{
           queue:reactionQueue,...rigid.reactionCapture,
-        }} : {});
+        }} : {};
+        if (rigid && boundaryEnabled) capture.captureReaction = {
+          queue: capillaryQueue, ...rigid.reactionCapture,
+        };
+        const result = runtime.submitFrame(packets, capture);
         reactionTicket = result.simulation.contactReaction?.impulse?.snapshot ?? null;
+        capillaryTicket = result.simulation.boundaryReaction?.snapshot ?? null;
         // Queue order protects the publication copy; validation still gates commit.
-        const [, acceptedFeedback, reaction] = await Promise.all([
+        const [, acceptedFeedback, reaction, capillary] = await Promise.all([
           result.render.completion, feedback(result.simulation),
           reactionTicket ? life.trackMap(reactionTicket.read()) : Promise.resolve(null),
+          capillaryTicket ? life.trackMap(capillaryTicket.read()) : Promise.resolve(null),
+          result.boundaryCompletion,
         ]);
         const { position, orientation, clock: publishedClock, nodeCount } = acceptedFeedback;
         life.throwIfStopped();
@@ -195,9 +237,13 @@ async function start() {
           }
         }
         if (rigid && (!reaction || !reaction.accepted)) throw Error('rigid glass contact reaction rejected');
+        if (boundaryEnabled && (!capillary || !capillary.accepted)) throw Error('rigid glass capillary reaction rejected');
+        const applied = boundaryEnabled
+          ? (await import('../../engine/game/glass-reaction-merge.mjs')).mergeGlassReactions(reaction, capillary)
+          : reaction;
         rigidPlan?.commit({ position, orientation });
         rigidPlan = null;
-        if (rigid) status.dataset.rigidReaction = JSON.stringify(rigid.applyReaction(reaction));
+        if (rigid) status.dataset.rigidReaction = JSON.stringify(rigid.applyReaction(applied));
         if (rigid && intent.active) status.dataset.rigidGrab = JSON.stringify({ intent, position, orientation, clock: publishedClock });
         clock = publishedClock;
         publishedNodes = nodeCount;
@@ -212,7 +258,7 @@ async function start() {
         try { rigidPlan?.cancel(); } catch (failure) { fatal = failure.message; }
         if (!life.isExpectedStop(error)) fatal = error.message;
       } finally {
-        reactionTicket?.cancel(); pending = false;
+        reactionTicket?.cancel(); capillaryTicket?.cancel(); pending = false;
         pumpSimulation();
       }
     }

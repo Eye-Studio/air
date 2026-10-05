@@ -5,6 +5,7 @@ import { GLASS_FEEDBACK_BYTES, GLASS_FEEDBACK_OFFSETS, decodeGlassGpuFeedback } 
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
 import { censusLiquidParticles } from '../engine/water/liquid-particle-census.mjs';
+import { mergeGlassReactions } from '../engine/game/glass-reaction-merge.mjs';
 
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
 const CHECKPOINTS = Object.freeze([0, .75, 2.75, 4, 5]);
@@ -59,7 +60,7 @@ async function run() {
     errors: [],
   };
   const show = () => { output.textContent = JSON.stringify(report, null, 2); };
-  let device, runtime, reactionQueue, rigid, feedbackBuffer, scene, intentionalDestroy = false;
+  let device, runtime, reactionQueue, capillaryQueue, rigid, feedbackBuffer, scene, intentionalDestroy = false;
   const owned = [];
   const pendingMaps = [];
   const trackMap = promise => { pendingMaps.push(promise); return promise; };
@@ -84,6 +85,11 @@ async function run() {
       frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface',
       contactImpulse: 'liquid-contact-impulse',
     };
+    const mixedEnabled=new URLSearchParams(location.search).get('boundary')==='1';
+    report.mixedBoundary=mixedEnabled;
+    if(mixedEnabled)Object.assign(filenames,{boundaryNeighbors:'liquid-boundary-neighbors',boundaryEnergy:'liquid-surface-energy-boundary',
+      boundaryKick:'liquid-boundary-kick',boundaryPose:'liquid-boundary-pose',rigidReaction:'liquid-rigid-reaction',
+      floorBoundary:'liquid-floor-boundary',boundaryCounts:'liquid-boundary-count'});
     const sources = {};
     report.shaderHashes = {};
     for (const [name, file] of Object.entries(filenames)) {
@@ -112,6 +118,7 @@ async function run() {
       contactReaction: true,
       contactImpulse: true,
       densityContactReaction: true,
+      mixedBoundary:mixedEnabled,
     });
     await runtime.initialized;
 
@@ -121,6 +128,7 @@ async function run() {
       Jolt, scene, createPlanner: createGlassRigidFramePlanner, reactionFeedback: true,
     });
     reactionQueue = createLiquidRigidFeedbackQueue(device, { capacity: 1 });
+    if(mixedEnabled)capillaryQueue=createLiquidRigidFeedbackQueue(device,{capacity:1});
 
     feedbackBuffer = device.createBuffer({
       size: GLASS_FEEDBACK_BYTES,
@@ -128,7 +136,7 @@ async function run() {
     });
     owned.push(feedbackBuffer);
 
-    async function readFeedback(simulation) {
+    async function readFeedback(simulation,boundaryDiagnostics=null) {
       const encoder = device.createCommandEncoder({ label: 'coupled-pour-feedback' });
       encoder.copyBufferToBuffer(runtime.renderData.field, 0, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.header, 32);
       encoder.copyBufferToBuffer(runtime.renderData.field, 64, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.pose, 48);
@@ -141,6 +149,17 @@ async function run() {
         try {
           return decodeGlassGpuFeedback(bytes, runtime.renderData.feedbackOptions);
         } catch (error) {
+          if(boundaryDiagnostics){
+            const diagnostics=device.createBuffer({size:48,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});owned.push(diagnostics);
+            const copy=device.createCommandEncoder();copy.copyBufferToBuffer(boundaryDiagnostics.floorStatus,0,diagnostics,0,16);
+            copy.copyBufferToBuffer(boundaryDiagnostics.energyStatus,0,diagnostics,16,16);device.queue.submit([copy.finish()]);
+            const extra=device.createCommandEncoder();extra.copyBufferToBuffer(boundaryDiagnostics.selectionCounter,0,diagnostics,32,4);
+            device.queue.submit([extra.finish()]);
+            await trackMap(diagnostics.mapAsync(GPUMapMode.READ));
+            const words=new Uint32Array(diagnostics.getMappedRange().slice(0));diagnostics.unmap();
+            report.boundaryFailure={floor:Array.from(words.slice(0,4)),energy:Array.from(words.slice(4,8)),
+              uniqueCandidates:words[8],sampleCapacity:scene.mixedBoundary.floorCapacity};
+          }
           report.rejectedFeedback = {
             header: Array.from(new Float32Array(bytes, 0, 8)),
             root: new Uint32Array(bytes, GLASS_FEEDBACK_OFFSETS.root, 1)[0],
@@ -192,6 +211,7 @@ async function run() {
     }
 
     let clock = 0;
+    const runStarted=performance.now();
     report.phase = 'simulating';
     for (let step = 0; step < report.steps; step++) {
       report.step = step;
@@ -199,6 +219,7 @@ async function run() {
       const intent = coupledPourIntent(step * dt);
       let plan = null;
       let reactionTicket = null;
+      let capillaryTicket = null;
       let simulation = null;
       let phase = 'prepare';
       try {
@@ -207,15 +228,20 @@ async function run() {
         phase = 'submit';
         const result = runtime.submitFrame(packets, {
           captureContactReaction: { queue: reactionQueue, ...rigid.reactionCapture },
+          ...(capillaryQueue?{captureReaction:{queue:capillaryQueue,...rigid.reactionCapture}}:{}),
         });
         simulation = result.simulation;
         reactionTicket = simulation.contactReaction?.impulse?.snapshot ?? null;
+        capillaryTicket=simulation.boundaryReaction?.snapshot??null;
         phase = 'validate-publication';
-        const [, feedback, reaction] = await Promise.all([
+        const [, feedback, contact, capillary] = await Promise.all([
           result.render.completion,
-          readFeedback(simulation),
+          readFeedback(simulation,result.boundaryDiagnostics),
           reactionTicket ? trackMap(reactionTicket.read()) : Promise.resolve(null),
+          capillaryTicket?trackMap(capillaryTicket.read()):Promise.resolve(null),
+          result.boundaryCompletion,
         ]);
+        const reaction=capillaryQueue?mergeGlassReactions(contact,capillary):contact;
         const advance = packets.reduce((sum, packet) => sum + packet[3], 0);
         if (Math.abs(feedback.clock - clock - advance) > Math.max(1e-7, Math.abs(clock) * 2 ** -40)) {
           throw new Error(`GPU clock mismatch: published=${feedback.clock} expected=${clock + advance}`);
@@ -230,6 +256,7 @@ async function run() {
         phase = 'reaction';
         const metrics = rigid.applyReaction(reaction);
         clock = feedback.clock;
+        report.wallTimeS=(performance.now()-runStarted)/1000;report.simulationRate=clock/report.wallTimeS;
         const mark = nearCheckpoint(clock, CHECKPOINTS.slice(1), dt);
         if (mark !== undefined) {
           checkpoint(`${mark}s`, feedback, metrics, rigid.getSnapshot());
@@ -265,6 +292,7 @@ async function run() {
         throw error;
       } finally {
         reactionTicket?.cancel();
+        capillaryTicket?.cancel();
       }
     }
 
@@ -301,6 +329,7 @@ async function run() {
     } catch (fenceError) { report.errors.push(String(fenceError)); }
     try { if (runtime) await runtime.dispose(); } catch (e) { report.errors.push(`runtime.dispose: ${e.message}`); }
     try { reactionQueue?.dispose(); } catch (e) { report.errors.push(`queue.dispose: ${e.message}`); }
+    try { capillaryQueue?.dispose(); } catch (e) { report.errors.push(`capillaryQueue.dispose: ${e.message}`); }
     try { rigid?.dispose(); } catch (e) { report.errors.push(`rigid.dispose: ${e.message}`); }
     for (const buffer of owned) {
       try { buffer.destroy(); } catch { /* mapping race */ }

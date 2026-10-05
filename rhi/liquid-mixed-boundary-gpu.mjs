@@ -19,6 +19,7 @@ export async function createLiquidMixedBoundaryGpu(device, source, options = {})
     };
     const positions = allocate('mixed glass-local and floor positions', boundaryCapacity * 16);
     const volumes = allocate('mixed glass and floor rest volumes', boundaryCapacity * 4);
+    const pendingDestroy=new Set(owned);
     let dead = false;
     return Object.freeze({
       bodyCount, floorCapacity, boundaryCapacity, positions, volumes,
@@ -54,10 +55,10 @@ export async function createLiquidMixedBoundaryGpu(device, source, options = {})
         }
       },
       destroy() {
-        if (dead) return; dead = true;
+        dead = true;
         counts.destroy();
         const failures = [];
-        for (const b of owned) { try { b.destroy(); } catch (e) { failures.push(e); } }
+        for (const b of pendingDestroy) { try { b.destroy();pendingDestroy.delete(b); } catch (e) { failures.push(e); } }
         if (failures.length) throw new AggregateError(failures, 'mixed boundary cleanup');
       },
     });

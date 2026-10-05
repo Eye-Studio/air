@@ -5,6 +5,7 @@ import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createLiquidFluidGpu } from '../rhi/liquid-fluid-gpu.mjs';
 import { readFileSync } from 'node:fs';
 import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
+import { createGlassMixedBoundaryRuntime } from '../rhi/glass-mixed-boundary-runtime.mjs';
 
 function gpuMock() {
   const buffers = [], passes = [], submits = [], writes = [];
@@ -28,6 +29,91 @@ function gpuMock() {
   return { device, buffers, passes, submits, writes };
 }
 const sources = Object.fromEntries(['contact', 'motion', 'density', 'frame', 'root', 'surface'].map(k => [k, `// mock ${k}`]));
+
+function mixedSources(){
+  const filenames={boundaryNeighbors:'liquid-boundary-neighbors',boundaryEnergy:'liquid-surface-energy-boundary',
+    boundaryKick:'liquid-boundary-kick',boundaryPose:'liquid-boundary-pose',rigidReaction:'liquid-rigid-reaction',
+    floorBoundary:'liquid-floor-boundary',boundaryCounts:'liquid-boundary-count'};
+  return {...sources,...Object.fromEntries(Object.entries(filenames).map(([key,file])=>[key,
+    readFileSync(new URL(`../shaders/compute/${file}.wgsl`,import.meta.url),'utf8')]))};
+}
+async function makeBoundaryFixture(){
+  const m=gpuMock(),scene={count:1,floorY:-.01,mixedBoundary:{spacing:.008,floorCapacity:16}};
+  const owner=await createGlassMixedBoundaryRuntime(m.device,scene,{sampleCount:1,
+    positions:new Float32Array([0,0,0,1]),volumes:new Float32Array([.008**3])},mixedSources());
+  const positions=m.device.createBuffer({size:16,usage:128});
+  return {...m,owner,positions};
+}
+test('mixed retirement snapshots cannot free later staging before its own fence',async()=>{
+  for(const reverse of [false,true]){
+    const m=await makeBoundaryFixture(),gates=[];
+    m.device.queue.onSubmittedWorkDone=()=>new Promise((resolve,reject)=>gates.push({resolve,reject}));
+    const beforeA=m.buffers.length;m.owner.stage(m.positions,1);const a=m.buffers.slice(beforeA),retireA=m.owner.retire();
+    const beforeB=m.buffers.length;m.owner.stage(m.positions,1);const b=m.buffers.slice(beforeB),retireB=m.owner.retire();
+    if(reverse){gates[1].resolve();await retireB;assert.ok([...a,...b].every(r=>r.destroyed));gates[0].resolve();await retireA;}
+    else{gates[0].resolve();await retireA;assert.ok(a.every(r=>r.destroyed));assert.ok(b.every(r=>!r.destroyed));gates[1].resolve();await retireB;}
+    m.device.queue.onSubmittedWorkDone=async()=>{};await m.owner.dispose();m.positions.destroy();
+    assert.ok(m.buffers.every(b=>b.destroyed));
+  }
+});
+test('mixed failed temporary fence retains resources until a confirmed retry',async()=>{
+  const m=await makeBoundaryFixture(),before=m.buffers.length;m.owner.stage(m.positions,1);
+  m.device.queue.onSubmittedWorkDone=async()=>{throw Error('fence fault');};
+  await assert.rejects(m.owner.retire(),/fence fault/);assert.ok(m.buffers.slice(before).every(b=>!b.destroyed));
+  m.device.queue.onSubmittedWorkDone=async()=>{};await m.owner.retire();assert.ok(m.buffers.slice(before).every(b=>b.destroyed));
+  await m.owner.dispose();m.positions.destroy();
+});
+test('mixed uncertain submit retains temporary resources for fenced disposal',async()=>{
+  const m=await makeBoundaryFixture(),before=m.buffers.length;
+  m.device.queue.submit=()=>{throw Error('submit fault');};
+  assert.throws(()=>m.owner.stage(m.positions,1),/submit fault/);
+  assert.ok(m.buffers.slice(before).every(b=>!b.destroyed));
+  await m.owner.dispose();m.positions.destroy();assert.ok(m.buffers.every(b=>b.destroyed));
+});
+test('ordinary mixed runtime stages authored glass and floor before root and coherent surface',async()=>{
+  const m=gpuMock(),scene=createGlassLiquidScene();
+  const runtime=await createGlassLiquidRuntime(m.device,scene,mixedSources(),{mixedBoundary:true});
+  await runtime.initialized;
+  const frame=runtime.submitFrame([scene.initialMotion]);
+  const entries=m.submits.slice(1).map(s=>s[0].filter(op=>op.pipeline).map(op=>op.pipeline.entryPoint));
+  assert.equal(entries.length,3);
+  assert.equal(entries[0].at(-1),'resolveBoundaryCount');
+  assert.ok(entries[1].includes('poseBoundarySamples'));assert.ok(entries[1].includes('accumulateRigidReaction'));
+  assert.equal(entries[1].at(-1),'publishRigidReaction');assert.equal(entries[2].at(-1),'surfacePublish');
+  assert.ok(frame.simulation.boundaryReaction);
+  await frame.boundaryCompletion;await frame.render.completion;await runtime.dispose();
+  assert.ok(m.buffers.every(b=>b.destroyed));
+});
+test('ordinary mixed runtime rejects changed floor, private multi-steps and invalid packets before staging',async()=>{
+  const m=gpuMock(),scene=createGlassLiquidScene();
+  const runtime=await createGlassLiquidRuntime(m.device,scene,mixedSources(),{mixedBoundary:true});
+  await runtime.initialized;
+  const invalid=scene.initialMotion.slice();invalid[3]=-1;
+  const floor=scene.initialMotion.slice();floor[11]+=.01;
+  for(const packets of [[invalid],[floor],[scene.initialMotion,scene.initialMotion]]){
+    const before=[m.buffers.length,m.passes.length,m.submits.length];
+    assert.throws(()=>runtime.submitFrame(packets));
+    assert.deepEqual([m.buffers.length,m.passes.length,m.submits.length],before);
+  }
+  await runtime.dispose();
+});
+test('ordinary mixed option rejects conflicting capillary models before GPU allocations',async()=>{
+  const m=gpuMock(),scene=createGlassLiquidScene({surfaceTension:true});
+  await assert.rejects(createGlassLiquidRuntime(m.device,scene,mixedSources(),{mixedBoundary:true}),/replaces/);
+  assert.equal(m.buffers.length,0);
+});
+test('outer mixed initialization preserves inherited cleanup on failed fences and retry',async()=>{
+  for(const injected of [new Error('authored upload fault'),Object.freeze(new Error('frozen upload fault')),'primitive upload fault']){
+    const m=gpuMock(),scene=createGlassLiquidScene(),write=m.device.queue.writeBuffer;
+    let failFence=true;
+    m.device.queue.writeBuffer=(buffer,...args)=>{if(buffer.label==='authored glass quadrature positions')throw injected;write(buffer,...args);};
+    m.device.queue.onSubmittedWorkDone=async()=>{if(failFence)throw Error('fence fault');};
+    let failure;try{await createGlassLiquidRuntime(m.device,scene,mixedSources(),{mixedBoundary:true});}catch(e){failure=e;}
+    assert.equal(typeof failure.retireResources,'function');assert.ok(m.buffers.some(b=>!b.destroyed));
+    failFence=false;await failure.retireResources();
+    assert.ok(m.buffers.every(b=>b.destroyed),'inherited mixed/floor resources must be retired');
+  }
+});
 
 test('runtime forwards immutable contact capture and cancels it when reconstruction throws', async () => {
   const mock = gpuMock(), scene = createGlassLiquidScene();

@@ -3,6 +3,11 @@
 2026-10-05. Supersedes the dynamic path's previous prohibition on pose/reaction
 in `docs/liquid-dynamic-boundary-count.md`, not its ordinary-scene delivery gates.
 
+Ordinary scene adoption and measured failures are now recorded in
+`docs/glass-scene-boundary-coupling.md`: it starts, but the full pour exhausts
+adaptive floor reserve and simulation is slow. Do not rerun synthetic tests as
+a substitute for resolving those actual game gates.
+
 ## Sources And Method
 
 `rhi/liquid-mixed-boundary-gpu.mjs` owns borrowed combined position/volume

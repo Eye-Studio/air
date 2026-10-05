@@ -1,4 +1,4 @@
-import { createLiquidFluidGpu } from './liquid-fluid-gpu.mjs';
+import { createLiquidFluidGpu, validateLiquidFluidMotionPacket } from './liquid-fluid-gpu.mjs';
 import { createLiquidSurfaceGpu } from './liquid-surface-gpu.mjs';
 import { packLiquidSurfaceParameters } from '../engine/water/surface-field.mjs';
 import { createIndexedSurfaceGpu } from './liquid-indexed-surface-gpu.mjs';
@@ -9,6 +9,8 @@ import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
 import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
 import { packComponentCapParameters } from './liquid-component-caps-gpu.mjs';
+import { createGlassBoundaryQuadrature } from '../engine/water/glass-boundary-quadrature.mjs';
+import { createGlassMixedBoundaryRuntime } from './glass-mixed-boundary-runtime.mjs';
 
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
@@ -26,6 +28,16 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     initialMotion:copyArray(scene?.initialMotion),initialVessel:copyArray(scene?.initialVessel),density:{...scene?.density},
   };
   options.signal?.throwIfAborted();
+  const mixedEnabled=options.mixedBoundary??false;
+  if(typeof mixedEnabled!=='boolean')throw TypeError('mixedBoundary must be boolean');
+  if(mixedEnabled&&(options.boundaryEnergy||options.capillarity||scene.capillarity))
+    throw RangeError('mixed boundary replaces other capillary models');
+  const mixedConfig=scene.mixedBoundary?Object.freeze({...scene.mixedBoundary}):null;
+  const quadrature=mixedEnabled?createGlassBoundaryQuadrature(scene.vessel,{maxStep:mixedConfig?.spacing}):null;
+  if(mixedEnabled&&(!mixedConfig||!Number.isInteger(mixedConfig.floorCapacity)||mixedConfig.floorCapacity<1))
+    throw RangeError('authored mixed boundary floor capacity');
+  const boundaryEnergy=mixedEnabled?{...mixedConfig,boundaryCapacity:quadrature.sampleCount+mixedConfig.floorCapacity,
+    weightedVolumes:true,dynamicCounts:true,poseFromVessel:true,rigidReaction:true}:options.boundaryEnergy;
   const model = options.surfaceModel ?? 'density';
   if (!['density','geometric','sparse-geometric'].includes(model)) throw new RangeError('unknown glass surface model');
   const geometric = model==='geometric';
@@ -87,10 +99,12 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
   }
   options.signal?.throwIfAborted();
   const fluid = await createLiquidFluidGpu(device, sources, { ...options,
+    boundaryEnergy,
     capillarity: options.capillarity ?? scene.capillarity,
     capacity: Math.max(1, authoredCount), bucketCount: options.bucketCount ?? 4096 });
-  let surface;
+  let surface,mixedRuntime;
   try {
+    if(mixedEnabled)mixedRuntime=await createGlassMixedBoundaryRuntime(device,{...scene,mixedBoundary:mixedConfig},quadrature,sources,options);
     options.signal?.throwIfAborted();
     if (sparse) {
       surface=await createLiquidSparseSurfaceGpu(device,sparseSources,{...sparseParameters,
@@ -132,10 +146,20 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
         if (dead) throw new Error('glass runtime disposed');
         if (!Array.isArray(packets) || packets.some(p => !(p instanceof Float32Array) || p.length !== 28 || dimensions.some((n, k) => p[k + 4] !== n))) throw new RangeError('frame collision/render vessel dimensions differ');
         if(options.analyticCaps===true&&!Array.from(packets).every(p=>p&&capFloorMatches(p)))throw RangeError('frame collision/render cap floor differs');
-        const simulation = fluid.stepFrame(packets, density, captureOptions);
+        if(mixedEnabled&&(packets.length!==1||packets[0][11]!==Math.fround(scene.floorY)
+          ||packets[0][15]!==1||packets[0][23]!==1))throw RangeError('mixed floor requires one local horizontal-floor substep');
+        if(mixedEnabled)packets.forEach(validateLiquidFluidMotionPacket);
+        const boundary=mixedRuntime?.stage(fluid.positions,fluid.count);
+        let simulation;
+        try{simulation=fluid.stepFrame(packets,boundary?{...density,boundary}:density,captureOptions);}
+        catch(error){if(boundary)mixedRuntime.retire().catch(()=>{});throw error;}
+        const boundaryCompletion=boundary?mixedRuntime.retire():Promise.resolve();
+        boundaryCompletion.catch(()=>{});
         try {
           const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
-          return Object.freeze({ simulation, render: reconstructed, renderData });
+          return Object.freeze({ simulation, render: reconstructed, renderData, boundaryCompletion,
+            boundaryDiagnostics:boundary?Object.freeze({floorStatus:mixedRuntime.status,energyStatus:simulation.capillaryStatus,
+              selectionCounter:mixedRuntime.selectionCounter}):null });
         } catch (error) {
           simulation.contactReaction?.impulse?.snapshot?.cancel();
           simulation.boundaryReaction?.snapshot?.cancel();
@@ -147,6 +171,7 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
         if (!disposal) disposal = Promise.allSettled([
           Promise.resolve().then(() => surface.dispose()),
           Promise.resolve().then(() => fluid.dispose()),
+          Promise.resolve().then(() => mixedRuntime?.dispose()),
         ]).then(results => {
           const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
           if (errors.length === 1) throw errors[0];
@@ -156,11 +181,14 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       },
     });
   } catch (error) {
+    const inheritedRetirement=typeof error?.retireResources==='function'?error.retireResources.bind(error):null;
     let retirement = null;
     const retireResources = () => {
       if (!retirement) retirement = Promise.allSettled([
         Promise.resolve().then(() => surface?.dispose()),
         Promise.resolve().then(() => fluid.dispose()),
+        Promise.resolve().then(() => mixedRuntime?.dispose()),
+        Promise.resolve().then(() => inheritedRetirement?.()),
       ]).then(results => {
         const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
         if (errors.length === 1) throw errors[0];

@@ -207,7 +207,7 @@ function validateVesselState(vesselState) {
   assertFiniteNumber(vesselState[11], 'vesselState.reserved.w');
 }
 
-function validatePackedParameters(parameters) {
+export function validateLiquidFluidMotionPacket(parameters) {
   if (!(parameters instanceof Float32Array)) {
     throw new TypeError('parameters must be Float32Array length 28');
   }
@@ -646,7 +646,7 @@ class LiquidFluidGpu {
     if (!encoder || typeof encoder !== 'object') {
       throw new TypeError('command encoder required');
     }
-    validatePackedParameters(parameters);
+    validateLiquidFluidMotionPacket(parameters);
     const densityParams = this._validateDensityParams(density);
     const resolved = this._validateEndpoints(endpoints);
     const densityCoefficient = this._densityContactMotionPipelines
@@ -997,7 +997,7 @@ class LiquidFluidGpu {
     this._assertLive('step');
     if (this._contactWorking) throw new Error('contact reaction requires stepFrame transaction');
     if (this._boundaryEnergy?.rigidReaction === true) throw new Error('rigid reaction requires stepFrame transaction');
-    validatePackedParameters(parameters);
+    validateLiquidFluidMotionPacket(parameters);
     this._validateDensityParams(density);
 
     const count = this._count;
@@ -1043,7 +1043,7 @@ class LiquidFluidGpu {
       throw new RangeError('frame requires 1..16 substeps');
     }
     const packets = substeps.map(parameters => {
-      validatePackedParameters(parameters);
+      validateLiquidFluidMotionPacket(parameters);
       return parameters.slice();
     });
     const settings = this._validateDensityParams(density);

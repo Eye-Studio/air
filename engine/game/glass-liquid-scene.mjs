@@ -23,6 +23,9 @@ export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY =
     positions, velocities, count: seed.particleCount, surface,
     dimensions: Object.freeze([vessel.innerRadius, vessel.outerRadius, vessel.height, vessel.bottomThickness]),
     density: Object.freeze({ h: .016, mass: seed.particleMass, restDensity: seed.restDensity, epsilon: 1e-6, maxVisits: 4096, iterations: 4, maxWork: 8192 }),
+    // Experimental conservative energy coefficients; contact-angle calibration remains open.
+    mixedBoundary: Object.freeze({spacing:.008,epsilon:.05,gammaFV:.072,gammaFB:.031,gammaBV:.092,gammaBF:.047,
+      floorCapacity:16384,maxEdges:8000000,maxVisits:2000000}),
     // Explicit conservative energy coupling remains opt-in until pour/volume acceptance.
     capillarity: surfaceTension ? Object.freeze({ spacing: .008, mass: seed.particleMass,
       sigma: .072, epsilon: .05, maxVisits: 512 }) : null,

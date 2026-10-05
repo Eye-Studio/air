@@ -49,7 +49,7 @@ export async function createLiquidFloorBoundaryGpu(device, source, options) {
     if (results.at(-1).value) throw Error(results.at(-1).value.message);
     const pipelines = results.slice(0, jobs.length).map(r => r.value);
     let dead = false;
-    return Object.freeze({ positions, volumes, status, sampleCapacity,
+    return Object.freeze({ positions, volumes, status, sampleCapacity, selectionCounter:selected,
       encode(encoder, fluidPositions, count, metrics = {}) {
         if (dead) throw Error('floor GPU owner destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function') throw TypeError('floor encoder');
