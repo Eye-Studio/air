@@ -6,6 +6,8 @@ import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
 import { createLiquidRigidFeedbackQueue } from '../rhi/liquid-rigid-feedback-queue.mjs';
 import { censusLiquidParticles } from '../engine/water/liquid-particle-census.mjs';
 import { mergeGlassReactions } from '../engine/game/glass-reaction-merge.mjs';
+import { SPARSE_GLASS_FEEDBACK_BYTES, SPARSE_GLASS_FEEDBACK_OFFSETS,
+  decodeSparseGlassGpuFeedback } from '../engine/game/glass-sparse-feedback.mjs';
 
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
 const CHECKPOINTS = Object.freeze([0, .75, 2.75, 4, 5]);
@@ -86,6 +88,11 @@ async function run() {
       contactImpulse: 'liquid-contact-impulse',
     };
     const implicitEnabled=new URLSearchParams(location.search).get('implicit')==='1';
+    const sparseEnabled=new URLSearchParams(location.search).get('surface')==='sparse';
+    const feedbackBytes=sparseEnabled?SPARSE_GLASS_FEEDBACK_BYTES:GLASS_FEEDBACK_BYTES;
+    const feedbackOffsets=sparseEnabled?SPARSE_GLASS_FEEDBACK_OFFSETS:GLASS_FEEDBACK_OFFSETS;
+    const decodeFeedback=sparseEnabled?decodeSparseGlassGpuFeedback:decodeGlassGpuFeedback;
+    report.surfaceModel=sparseEnabled?'sparse-geometric':'density';
     const mixedEnabled=!implicitEnabled&&new URLSearchParams(location.search).get('boundary')==='1';
     const boundaryEnabled=mixedEnabled||implicitEnabled;
     report.mixedBoundary=mixedEnabled;
@@ -95,6 +102,8 @@ async function run() {
       floorBoundary:'liquid-floor-boundary'});
     if(mixedEnabled)Object.assign(filenames,{boundaryNeighbors:'liquid-boundary-neighbors',boundaryCounts:'liquid-boundary-count'});
     if(implicitEnabled)filenames.implicitFloor='liquid-implicit-floor';
+    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',
+      sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
     const sources = {};
     report.shaderHashes = {};
     for (const [name, file] of Object.entries(filenames)) {
@@ -125,6 +134,8 @@ async function run() {
       densityContactReaction: true,
       mixedBoundary:mixedEnabled,
       implicitBoundary:implicitEnabled,
+      ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,
+        growDomain:false,fitSurfaceDomain:false}:{}),
     });
     await runtime.initialized;
 
@@ -137,23 +148,23 @@ async function run() {
     if(boundaryEnabled)capillaryQueue=createLiquidRigidFeedbackQueue(device,{capacity:1});
 
     feedbackBuffer = device.createBuffer({
-      size: GLASS_FEEDBACK_BYTES,
+      size: feedbackBytes,
       usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
     });
     owned.push(feedbackBuffer);
 
     async function readFeedback(simulation,boundaryDiagnostics=null) {
       const encoder = device.createCommandEncoder({ label: 'coupled-pour-feedback' });
-      encoder.copyBufferToBuffer(runtime.renderData.field, 0, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.header, 32);
-      encoder.copyBufferToBuffer(runtime.renderData.field, 64, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.pose, 48);
-      encoder.copyBufferToBuffer(simulation.status, 0, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.root, 4);
-      encoder.copyBufferToBuffer(runtime.renderData.status, 0, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.surface, 16);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 0, feedbackBuffer, feedbackOffsets.header, sparseEnabled?64:32);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 64, feedbackBuffer, feedbackOffsets.pose, 48);
+      encoder.copyBufferToBuffer(simulation.status, 0, feedbackBuffer, feedbackOffsets.root, 4);
+      encoder.copyBufferToBuffer(runtime.renderData.status, 0, feedbackBuffer, feedbackOffsets.surface, 16);
       device.queue.submit([encoder.finish()]);
       await trackMap(feedbackBuffer.mapAsync(GPUMapMode.READ));
       try {
         const bytes = feedbackBuffer.getMappedRange().slice(0);
         try {
-          return decodeGlassGpuFeedback(bytes, runtime.renderData.feedbackOptions);
+          return decodeFeedback(bytes, runtime.renderData.feedbackOptions);
         } catch (error) {
           if(boundaryDiagnostics?.mode==='implicit'){
             const diagnostics=device.createBuffer({size:16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});owned.push(diagnostics);
@@ -173,9 +184,9 @@ async function run() {
               uniqueCandidates:words[8],sampleCapacity:scene.mixedBoundary.floorCapacity};
           }
           report.rejectedFeedback = {
-            header: Array.from(new Float32Array(bytes, 0, 8)),
-            root: new Uint32Array(bytes, GLASS_FEEDBACK_OFFSETS.root, 1)[0],
-            surface: Array.from(new Uint32Array(bytes, GLASS_FEEDBACK_OFFSETS.surface, 4)),
+            header: Array.from(new Uint32Array(bytes, 0, sparseEnabled?16:8)),
+            root: new Uint32Array(bytes, feedbackOffsets.root, 1)[0],
+            surface: Array.from(new Uint32Array(bytes, feedbackOffsets.surface, 4)),
           };
           throw error;
         }
@@ -187,6 +198,7 @@ async function run() {
         label,
         clock: feedback.clock,
         nodeCount: feedback.nodeCount,
+        tileCount: feedback.tileCount,
         pose: { position: feedback.position, orientation: feedback.orientation },
         reaction: reactionMetrics ? {
           applied: reactionMetrics.applied,
@@ -205,19 +217,19 @@ async function run() {
       show();
     }
 
-    // Initial published field + zeroed root slot so 112B decode is exact.
+    // Initial published field uses the selected producer ABI and a zero root slot.
     {
       const encoder = device.createCommandEncoder();
-      encoder.copyBufferToBuffer(runtime.renderData.field, 0, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.header, 32);
-      encoder.copyBufferToBuffer(runtime.renderData.field, 64, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.pose, 48);
-      encoder.copyBufferToBuffer(runtime.renderData.status, 0, feedbackBuffer, GLASS_FEEDBACK_OFFSETS.surface, 16);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 0, feedbackBuffer, feedbackOffsets.header, sparseEnabled?64:32);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 64, feedbackBuffer, feedbackOffsets.pose, 48);
+      encoder.copyBufferToBuffer(runtime.renderData.status, 0, feedbackBuffer, feedbackOffsets.surface, 16);
       device.queue.submit([encoder.finish()]);
       await trackMap(feedbackBuffer.mapAsync(GPUMapMode.READ));
       let initial;
       try {
         const bytes = feedbackBuffer.getMappedRange().slice(0);
-        new Uint32Array(bytes)[GLASS_FEEDBACK_OFFSETS.root / 4] = 0;
-        initial = decodeGlassGpuFeedback(bytes, runtime.renderData.feedbackOptions);
+        new Uint32Array(bytes)[feedbackOffsets.root / 4] = 0;
+        initial = decodeFeedback(bytes, runtime.renderData.feedbackOptions);
       } finally { feedbackBuffer.unmap(); }
       checkpoint('0s', initial, null, rigid.getSnapshot());
     }

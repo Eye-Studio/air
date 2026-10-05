@@ -30,6 +30,64 @@ const options={pitch:.008,tileCells:8,tileCapacity:128,nodeCapacity:65536,refere
   geometry:createLiquidGeometricSpec({influenceM:.016,particleVolumeM3:.008**3})};
 const sources={topology:'// topology',geometric:'// field'};
 const input=(mock,size)=>mock.device.createBuffer({size,usage:128});
+
+test('sparse uniform destroy failure retains ownership and continues later-frame retirement',async()=>{
+  const m=mockGpu(),owner=await createLiquidSparseSurfaceGpu(m.device,sources,options);
+  const particles=input(m,16),vessel=input(m,48);
+  const first=owner.reconstruct(particles,1,vessel),second=owner.reconstruct(particles,1,vessel);
+  const uniforms=m.buffers.filter(b=>b.mappedAtCreation),failed=uniforms[0];
+  let fail=true;const destroy=failed.destroy.bind(failed);
+  failed.destroy=()=>{if(fail){fail=false;throw Error('destroy fault');}destroy();};
+  await assert.rejects(first.completion,/retirement/);await second.completion;
+  assert.equal(failed.destroyed,false);assert.ok(uniforms.filter(b=>b!==failed).every(b=>b.destroyed));
+  await owner.dispose();assert.equal(failed.destroyed,true);
+});
+
+test('sparse failed unsubmitted encoder retains failed uniform and preserves original error',async()=>{
+  const m=mockGpu(),owner=await createLiquidSparseSurfaceGpu(m.device,sources,options);
+  const particles=input(m,16),vessel=input(m,48),cause=Object.freeze(Error('finish fault'));
+  const create=m.device.createCommandEncoder;
+  m.device.createCommandEncoder=()=>{
+    const encoder=create();encoder.finish=()=>{throw cause;};return encoder;
+  };
+  const allocate=m.device.createBuffer;let failed,fail=true;
+  m.device.createBuffer=d=>{
+    const b=allocate(d);
+    if(d.mappedAtCreation&&!failed){failed=b;const destroy=b.destroy.bind(b);
+      b.destroy=()=>{if(fail){fail=false;throw Error('destroy fault');}destroy();};}
+    return b;
+  };
+  let failure;try{owner.reconstruct(particles,1,vessel);}catch(error){failure=error;}
+  assert.equal(failure.cause,cause);assert.match(failure.message,/finish fault/);
+  assert.equal(m.submissions.length,0);assert.equal(failed.destroyed,false);
+  failure.retireResources();assert.equal(failed.destroyed,true);await owner.dispose();
+});
+
+test('sparse synchronous submit failure fences uncertain uniforms before disposal',async()=>{
+  const m=mockGpu(),owner=await createLiquidSparseSurfaceGpu(m.device,sources,options);
+  const particles=input(m,16),vessel=input(m,48);
+  m.device.queue.submit=()=>{throw Error('submit fault');};
+  assert.throws(()=>owner.reconstruct(particles,1,vessel),/submit fault/);
+  const uniforms=m.buffers.filter(b=>b.mappedAtCreation);assert.ok(uniforms.every(b=>!b.destroyed));
+  m.device.queue.onSubmittedWorkDone=async()=>{throw Error('fence fault');};
+  await assert.rejects(owner.dispose(),/fence fault/);assert.ok(uniforms.every(b=>!b.destroyed));
+  m.device.queue.onSubmittedWorkDone=async()=>{};await owner.dispose();assert.ok(uniforms.every(b=>b.destroyed));
+});
+
+test('sparse initialization retains inherited cleanup and frozen original cause',async()=>{
+  const m=mockGpu();let attempts=0;
+  const cause=Object.freeze(Object.assign(Error('pipeline fault'),{retireResources(){
+    if(++attempts===1)throw Error('inherited cleanup fault');
+  }}));
+  const pipeline=m.device.createComputePipelineAsync;
+  m.device.createComputePipelineAsync=async d=>{
+    if(d.compute.entryPoint==='prepareSparseGeometricField')throw cause;
+    return pipeline(d);
+  };
+  let failure;try{await createLiquidSparseSurfaceGpu(m.device,sources,options);}catch(error){failure=error;}
+  assert.equal(failure.cause,cause);assert.match(failure.message,/pipeline fault/);
+  failure.retireResources();assert.equal(attempts,2);assert.ok(m.buffers.every(b=>b.destroyed));
+});
 function analyticRuntimeSources(){
   const shader=name=>readFileSync(new URL(`../shaders/compute/${name}.wgsl`,import.meta.url),'utf8');
   const result=Object.fromEntries(['contact','motion','density','frame','root','surface'].map(k=>[k,shader(`liquid-${k==='contact'?'glass-contact':k}`)]));

@@ -40,14 +40,31 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
     ||typeof sources?.geometric!=='string'||!sources.geometric.trim())throw new TypeError('assembled sparse surface sources required');
   let topology,field,isolation,joint,tags,caps,dead=false,disposal=null,revision=0;
   const retained=new Set();
-  const destroy=()=>{retained.forEach(b=>b.destroy());retained.clear();caps?.destroy();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();};
+  const released=new Set();
+  const releaseUniforms=uniforms=>{
+    const errors=[];
+    for(const b of uniforms){
+      if(!retained.has(b))continue;
+      try{b.destroy();retained.delete(b);}catch(error){errors.push(error);}
+    }
+    if(errors.length)throw new AggregateError(errors,'sparse uniform retirement');
+  };
+  const destroy=()=>{
+    const errors=[];
+    try{releaseUniforms(Array.from(retained));}catch(error){errors.push(error);}
+    for(const child of [caps,tags,joint,isolation,field,topology]){
+      if(!child||released.has(child))continue;
+      try{child.destroy();released.add(child);}catch(error){errors.push(error);}
+    }
+    if(errors.length)throw new AggregateError(errors,'sparse owner retirement');
+  };
   const fence=()=>{
     try{return Promise.resolve(device.queue.onSubmittedWorkDone());}catch(error){return Promise.reject(error);}
   };
   const retire=uniforms=>{
     uniforms.forEach(b=>retained.add(b));
     const completion=fence().then(()=>{
-      uniforms.forEach(b=>{if(retained.delete(b))b.destroy();});
+      releaseUniforms(uniforms);
     });
     completion.catch(()=>{});
     return completion;
@@ -72,7 +89,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     }
     options.signal?.throwIfAborted();
-    if(device.lost)void device.lost.then(()=>{dead=true;destroy();});
+    if(device.lost)void device.lost.then(()=>{dead=true;try{destroy();}catch{/* dispose retains retry ownership */}});
     return Object.freeze({parameters,nodeCount:parameters.nodeCapacity,
       get field(){if(dead)throw Error('sparse surface disposed');return joint?.field??field.field;},
       get status(){if(dead)throw Error('sparse surface disposed');return joint?.status??field.status;},
@@ -105,7 +122,10 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
               fieldStatus:field.status,componentStatus:isolation.status,count,revision:revision+1});
             uniforms.push(...accepted.uniforms);
           }
-          device.queue.submit([encoder.finish()]);submitted=true;revision++;
+          const commands=encoder.finish();
+          // A synchronous submit failure may leave execution uncertain; fence before cleanup.
+          uniforms.forEach(b=>retained.add(b));submitted=true;
+          device.queue.submit([commands]);revision++;
           const retirement=retire(uniforms);
           scopeOpen=false;
           const validation=device.popErrorScope();
@@ -116,7 +136,16 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           return Object.freeze({field:joint?.field??field.field,status:joint?.status??field.status,
             components:joint?.components??null,revision,completion});
         }catch(error){
-          if(submitted)uniforms.forEach(b=>retained.add(b));else uniforms.forEach(b=>b.destroy());
+          uniforms.forEach(b=>retained.add(b));
+          if(!submitted){
+            try{releaseUniforms(uniforms);}catch{
+              const original=error;
+              const retry=()=>releaseUniforms(uniforms);
+              try{Object.defineProperty(error,'retireResources',{value:retry,configurable:true});}
+              catch{error=new Error(original?.message??String(original),{cause:original});
+                Object.defineProperty(error,'retireResources',{value:retry,configurable:true});}
+            }
+          }
           if(scopeOpen){
             try{Promise.resolve(device.popErrorScope()).catch(()=>{});}catch{}
           }
@@ -132,5 +161,20 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         return disposal;
       },
     });
-  }catch(error){destroy();throw error;}
+  }catch(error){
+    const inherited=typeof error?.retireResources==='function'?error.retireResources.bind(error):null;
+    const retry=()=>{
+      const errors=[];
+      try{destroy();}catch(failure){errors.push(failure);}
+      try{inherited?.();}catch(failure){errors.push(failure);}
+      if(errors.length)throw new AggregateError(errors,'sparse initialization retirement');
+    };
+    try{retry();}catch{
+      const original=error;
+      try{Object.defineProperty(error,'retireResources',{value:retry,configurable:true});}
+      catch{error=new Error(original?.message??String(original),{cause:original});
+        Object.defineProperty(error,'retireResources',{value:retry,configurable:true});}
+    }
+    throw error;
+  }
 }
