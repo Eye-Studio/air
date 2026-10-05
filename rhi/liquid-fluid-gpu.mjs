@@ -10,6 +10,7 @@ import { packSurfaceEnergyParameters } from '../engine/water/surface-energy-refe
 import { createLiquidCapillaryGpu } from './liquid-capillary-gpu.mjs';
 import { createLiquidBoundaryCapillaryGpu } from './liquid-boundary-capillary-gpu.mjs';
 import { specializeContactMotion, specializeContactFrame } from '../engine/water/contact-reaction-source.mjs';
+import { assembleDensityContactReaction } from '../engine/water/density-contact-source.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -281,6 +282,14 @@ function writeMotionParamsBytes(view, parameters, count, maxWork) {
   u32[29] = maxWork >>> 0;
   u32[30] = 0;
   u32[31] = 0;
+}
+
+function densityContactCoefficient(mass, dt) {
+  if (dt === 0) return 0;
+  const coefficient = Math.fround(Math.fround(mass) / dt);
+  if (!(coefficient >= 2 ** -126) || !Number.isFinite(coefficient))
+    throw new RangeError('density contact coefficient outside normal positive f32');
+  return coefficient;
 }
 
 function buildStaticParameters(parameters) {
@@ -622,6 +631,8 @@ class LiquidFluidGpu {
     validatePackedParameters(parameters);
     const densityParams = this._validateDensityParams(density);
     const resolved = this._validateEndpoints(endpoints);
+    const densityCoefficient = this._densityContactMotionPipelines
+      ? densityContactCoefficient(densityParams.mass, parameters[3]) : 0;
 
     const {
       h,
@@ -662,7 +673,12 @@ class LiquidFluidGpu {
         usage,
         'liquid-fluid-static-params',
         MOTION_PARAMS_BYTES,
-        (view) => writeMotionParamsBytes(view, buildStaticParameters(parameters), count, maxWork),
+        (view) => {
+          writeMotionParamsBytes(view, buildStaticParameters(parameters), count, maxWork);
+          if (this._densityContactMotionPipelines && parameters[3] > 0) {
+            new Float32Array(view.buffer, view.byteOffset, 32)[30] = densityCoefficient;
+          }
+        },
       ));
       uniforms.push(createMappedUniform(
         device,
@@ -731,9 +747,10 @@ class LiquidFluidGpu {
         ],
       });
 
+      const densityContactActive = Boolean(this._densityContactMotionPipelines && parameters[3] > 0);
       const motionStatic = device.createBindGroup({
         label: 'liquid-fluid-motion-static',
-        layout: this._motionBindGroupLayout,
+        layout: densityContactActive ? this._contactMotionLayout : this._motionBindGroupLayout,
         entries: [
           { binding: 0, resource: { buffer: staticUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
           { binding: 1, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
@@ -750,6 +767,7 @@ class LiquidFluidGpu {
           },
           { binding: 6, resource: { buffer: this._newTrialPositions, offset: 0, size: particleBinding } },
           { binding: 7, resource: { buffer: this._newTrialVelocities, offset: 0, size: particleBinding } },
+          ...(densityContactActive ? [{ binding: 8, resource: { buffer: this._contactWorking } }] : []),
         ],
       });
 
@@ -916,17 +934,18 @@ class LiquidFluidGpu {
           particleGroups,
           `liquid-fluid-prepareCorrection-${iteration}`,
         );
-        dispatchPass(encoder, clearMotion, motionStatic, 1, `liquid-fluid-static-clear-${iteration}`);
+        const staticPipelines = densityContactActive ? this._densityContactMotionPipelines : this._motionPipelines;
+        dispatchPass(encoder, staticPipelines[0], motionStatic, 1, `liquid-fluid-static-clear-${iteration}`);
         dispatchPass(
           encoder,
-          predictLiquid,
+          staticPipelines[1],
           motionStatic,
           particleGroups,
           `liquid-fluid-static-predict-${iteration}`,
         );
         dispatchPass(
           encoder,
-          commitMotion,
+          staticPipelines[2],
           motionStatic,
           particleGroups,
           `liquid-fluid-static-commit-${iteration}`,
@@ -1010,6 +1029,9 @@ class LiquidFluidGpu {
       return parameters.slice();
     });
     const settings = this._validateDensityParams(density);
+    if (this._densityContactMotionPipelines) for (const packet of packets) {
+      densityContactCoefficient(settings.mass, packet[3]);
+    }
     if (this._contactWorking && Math.fround(settings.mass) < 2 ** -126)
       throw new RangeError('contact reaction requires normal positive f32 particle mass');
     for (let i = 1; i < packets.length; i++) {
@@ -1150,7 +1172,9 @@ class LiquidFluidGpu {
         count, stride: 32, frameId, momentReference: 'solver-origin-v1',
         impulse: this._contactImpulseFeedback ? Object.freeze({ buffer: this._contactImpulseFeedback,
           snapshot: contactTicket }) : null,
-        phases: 'initial-ccd-and-terminal-projection', includesPressure: false }) : null,
+        phases: this._densityContactMotionPipelines ? 'initial-ccd-density-constraint-and-terminal-projection'
+          : 'initial-ccd-and-terminal-projection',
+        includesDensityConstraint: Boolean(this._densityContactMotionPipelines), includesPressure: false }) : null,
       positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
   }
@@ -1242,6 +1266,9 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   const contactReaction = options.contactReaction ?? false;
   if (typeof contactReaction !== 'boolean') throw new TypeError('contactReaction must be boolean');
   if (contactReaction && !sources.root) throw new TypeError('contact reaction requires root publication');
+  const densityContactReaction = options.densityContactReaction ?? false;
+  if (typeof densityContactReaction !== 'boolean') throw new TypeError('densityContactReaction must be boolean');
+  if (densityContactReaction && !contactReaction) throw new TypeError('density contact requires contact reaction');
   const contactImpulse = options.contactImpulse ?? false;
   if (typeof contactImpulse !== 'boolean') throw new TypeError('contactImpulse must be boolean');
   if (contactImpulse && (!contactReaction || typeof sources.contactImpulse !== 'string'
@@ -1348,6 +1375,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     );
     let contactMotionLayout = null, contactFrameLayout = null;
     let contactMotionPipelines = null, contactReconstruct = null, contactPublish = null;
+    let densityContactMotionPipelines = null;
     let contactImpulseLayout = null, contactImpulsePipelines = null;
     if (contactImpulse) {
       contactImpulseLayout = device.createBindGroupLayout({ label: 'liquid-contact-impulse-bgl',
@@ -1376,6 +1404,12 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
         [...MOTION_ENTRIES, 'publishContactReaction'], 'liquid-contact-motion');
       contactMotionPipelines = motionEntries.slice(0, 3);
       contactPublish = motionEntries[3];
+      if (densityContactReaction) {
+        const module = device.createShaderModule({ label: 'liquid-density-contact-module',
+          code: assembleDensityContactReaction(contact, motion) });
+        densityContactMotionPipelines = await createPipelines(device, motionLayout, module,
+          MOTION_ENTRIES, 'liquid-density-contact');
+      }
       [contactReconstruct] = await createPipelines(device, frameLayout, contactFrameModule,
         ['reconstructVelocity'], 'liquid-contact-frame');
     }
@@ -1539,6 +1573,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _contactMotionLayout: contactMotionLayout,
       _contactFrameLayout: contactFrameLayout,
       _contactMotionPipelines: contactMotionPipelines,
+      _densityContactMotionPipelines: densityContactMotionPipelines,
       _contactReconstruct: contactReconstruct,
       _contactPublish: contactPublish,
       _contactWorking: contactWorking,

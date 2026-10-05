@@ -652,6 +652,41 @@ test('contact impulse reduces before root and captures immutable48B in the same 
   assert.equal(state.contactReaction.impulse.buffer.destroyed, true);
 });
 
+test('density contact uses physical dt coefficient only for unpaused static CCD', async () => {
+  const mock = makeMockDevice();
+  const sources = Object.fromEntries(['contact', 'motion', 'density', 'frame', 'root'].map(name =>
+    [name, readFileSync(new URL(`../shaders/compute/liquid-${name === 'contact' ? 'glass-contact' : name}.wgsl`, import.meta.url), 'utf8')]));
+  await assert.rejects(createLiquidFluidGpu(mock.device, sources, { capacity:4, bucketCount:8,
+    densityContactReaction:true }), /requires contact reaction/);
+  const gpu = await createLiquidFluidGpu(mock.device, sources, { capacity:4, bucketCount:8,
+    bufferUsage:USAGE, contactReaction:true, densityContactReaction:true });
+  gpu.upload(new Float32Array([.025,.06,0,0]), new Float32Array(4), makeVesselState(), 1);
+  const state = gpu.stepFrame([makeValidParameters({3:.01})], densityParams({mass:.001}));
+  assert.equal(state.contactReaction.includesDensityConstraint,true);
+  assert.equal(state.contactReaction.includesPressure,false);
+  const uniform = mock.buffers.find(b=>b.label==='liquid-fluid-static-params');
+  assert.equal(new Float32Array(uniform._map)[30],Math.fround(Math.fround(.001) / Math.fround(.01)));
+  const active = mock.bindGroups.find(g=>g.label==='liquid-fluid-motion-static');
+  assert.equal(active.entries.length,9);
+  assert.equal(active.layout.desc.label,'liquid-contact-motion-bgl');
+  const before = mock.buffers.length;
+  assert.throws(()=>gpu.stepFrame([makeValidParameters({3:1e-30})],densityParams({mass:1e20})),/coefficient/);
+  assert.equal(mock.buffers.length,before);
+  assert.throws(()=>gpu._encodeSubstep(mock.device.createCommandEncoder(),
+    makeValidParameters({3:1e-30}),densityParams({mass:1e20}),{
+      inputPositions:gpu.positions,inputVelocities:gpu.velocities,inputVessel:gpu.vessel,
+      outputPositions:gpu.positions,outputVelocities:gpu.velocities,outputVessel:gpu.vessel,
+    }),/coefficient/);
+  assert.equal(mock.buffers.length,before,'direct encode also validates before uniforms');
+  const pausedPacket = makeValidParameters({3:0,10:0});
+  pausedPacket.set(pausedPacket.slice(12,15),20);
+  pausedPacket.set(pausedPacket.slice(16,20),24);
+  gpu.stepFrame([pausedPacket],densityParams({mass:.001}));
+  const paused = mock.bindGroups.filter(g=>g.label==='liquid-fluid-motion-static').at(-1);
+  assert.equal(paused.entries.length,8);
+  await gpu.dispose();
+});
+
 function gate() {
   let release;
   const promise = new Promise((resolve) => { release = resolve; });

@@ -1,3 +1,6 @@
+
+
+Weighted density-constraint reaction: `docs/liquid-density-contact-reaction.md`. Residual pseudo-time weights, mass/physicalDt, glass-only fixed-origin J/K; production root and11actualGPU cases,1597JS/build pass. Direct encode preallocation coefficient guard reviewed/fixed. DensityConstraint opt-in, not continuum pressure, ordinary Jolt interleaving/pour/puddle/native/FPS remain open. No public game release. Do not repeat Telegram diagnostic sends after confirmed recovery.
 # Agent handoff
 
 Updated 2026-10-01. Full engine goal remains active; acceptance gates are in the
