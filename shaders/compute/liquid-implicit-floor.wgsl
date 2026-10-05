@@ -115,6 +115,17 @@ fn floorAdmitted(center: vec3f, radius: f32) -> vec2u {
   }
   return vec2u(0u, 0u);
 }
+fn floorAdmittedKnown(center: vec3f, radius: f32, witness: u32) -> vec2u {
+  // clearImplicitFloor validates every real particle before this pass. A fluid
+  // witness uses the same closed-ball predicate; misses retain exhaustive search.
+  if (witness < params.control.x && witness < params.control.z && witness < arrayLength(&positions)) {
+    if (!localOk(center) || !finite(radius) || !(radius > 0.0)) { return vec2u(1u, 0u); }
+    let pj = positions[witness];
+    if (!validParticle(pj) || !precisionOk(pj.xyz)) { return vec2u(1u, 0u); }
+    if (closedBall(center, pj.xyz, radius)) { return vec2u(0u, 1u); }
+  }
+  return floorAdmitted(center, radius);
+}
 fn volumeRatio(i: u32, v0: f32) -> vec2f {
   if (i >= arrayLength(&volumes) || !finite(v0) || v0 < F32_MIN_NORMAL) {
     return vec2f(0.0, 1.0);
@@ -229,7 +240,7 @@ fn densityImplicitReal(@builtin(global_invocation_id) id: vec3u) {
     if (!finite3(delta) || !finite(r2)) { fail(); return; }
     if (any(delta != vec3f(0.0)) && r2 < F32_MIN_NORMAL) { fail(); return; }
     if (r2 >= h * h) { continue; }
-    let hit = floorAdmitted(c, radius);
+    let hit = floorAdmittedKnown(c, radius, i);
     if (hit.x != 0u) { fail(); return; }
     if (hit.y == 0u) { continue; }
     let term = kernelDelta(delta, h, wScaled, 1.0);
@@ -283,7 +294,7 @@ fn densityImplicitFloor(@builtin(global_invocation_id) id: vec3u) {
     return;
   }
   let radius = 6.0 * s;
-  let selfHit = floorAdmitted(q, radius);
+  let selfHit = floorAdmittedKnown(q, radius, node);
   if (selfHit.x != 0u) { fail(); return; }
   if (selfHit.y == 0u) {
     virtualDensities[index] = vec4f(0.0);
@@ -316,7 +327,7 @@ fn densityImplicitFloor(@builtin(global_invocation_id) id: vec3u) {
     if (!finite3(delta) || !finite(r2)) { fail(); return; }
     if (any(delta != vec3f(0.0)) && r2 < F32_MIN_NORMAL) { fail(); return; }
     if (r2 >= h * h) { continue; }
-    let hit = floorAdmitted(c, radius);
+    let hit = floorAdmittedKnown(c, radius, node);
     if (hit.x != 0u) { fail(); return; }
     if (hit.y == 0u) { continue; }
     let term = kernelDelta(delta, h, wScaled, 1.0);
@@ -393,7 +404,7 @@ fn forceImplicitFloor(@builtin(global_invocation_id) id: vec3u) {
     if (!finite3(delta) || !finite(r2)) { fail(); return; }
     if (any(delta != vec3f(0.0)) && r2 < F32_MIN_NORMAL) { fail(); return; }
     if (r2 >= h * h) { continue; }
-    let hit = floorAdmitted(c, radius);
+    let hit = floorAdmittedKnown(c, radius, i);
     if (hit.x != 0u) { fail(); return; }
     if (hit.y == 0u) { continue; }
     let index = i * QUERY_SLOTS + slot;

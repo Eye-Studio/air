@@ -17,6 +17,16 @@ const boundary = read('../shaders/compute/liquid-surface-energy-boundary.wgsl');
 const floor = read('../shaders/compute/liquid-floor-boundary.wgsl');
 const template = read('../shaders/compute/liquid-implicit-floor.wgsl');
 
+test('fluid witness admission preserves closed-ball and exhaustive fallback under clear-pass validation',()=>{
+  const body=extract(template,'floorAdmittedKnown');
+  assert.match(body,/witness < params\.control\.x.*witness < params\.control\.z.*witness < arrayLength\(&positions\)/);
+  assert.match(body,/validParticle\(pj\).*precisionOk\(pj\.xyz\)/);
+  assert.match(body,/closedBall\(center, pj\.xyz, radius\)/);
+  assert.match(body,/return floorAdmitted\(center, radius\)/);
+  assert.match(extract(template,'clearImplicitFloor'),/for \(var j = 0u; j < n; j\+\+\)/);
+  assert.equal((template.match(/let (?:hit|selfHit) = floorAdmittedKnown\(/g)||[]).length,4);
+});
+
 function extract(source, name) {
   const needle = `fn ${name}(`;
   const start = source.indexOf(needle);
