@@ -1,3 +1,5 @@
+import { validateLiquidRenderCounts, snapshotLiquidBulkCount } from './liquid-render-counts.mjs';
+
 const ENTRIES = Object.freeze(['clearSparseSupport', 'enumerateSparseSupport',
   'sortSparseSupport', 'compactSparseSupport', 'validateSparseSupport', 'publishSparseSupport']);
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
@@ -79,13 +81,14 @@ export async function createLiquidSparseSupportGpu(device, source, options = {})
       parameters, byteLength: bytes,
       get plan() { if (dead) throw new Error('sparse support destroyed'); return published; },
       get status() { if (dead) throw new Error('sparse support destroyed'); return status; },
-      encode(encoder, { positions, count } = {}) {
+      encode(encoder, { positions, count, counts } = {}) {
         if (dead) throw new Error('sparse support destroyed');
         const base = packLiquidSparseParameters({ ...parameters, count });
         if (!positions || !Number.isInteger(positions.size) || positions.size < Math.max(16, count * 16)
           || !(positions.usage & usage.STORAGE) || owned.includes(positions)) {
           throw new RangeError('sparse support requires external particle storage');
         }
+        const dynamicCount = validateLiquidRenderCounts(counts, usage, [positions, ...owned]);
         if (!encoder?.copyBufferToBuffer || !encoder?.beginComputePass) {
           throw new TypeError('sparse support command encoder required');
         }
@@ -103,7 +106,7 @@ export async function createLiquidSparseSupportGpu(device, source, options = {})
           // Build immutable descriptors before mutating the caller's command stream.
           const commands = stages.map(([entry, data, lanes]) => {
             const uniform = device.createBuffer({ label: `sparse ${ENTRIES[entry]} parameters`,
-              size: 48, usage: usage.UNIFORM, mappedAtCreation: true });
+              size: 48, usage: usage.UNIFORM | (dynamicCount ? usage.COPY_DST : 0), mappedAtCreation: true });
             uniforms.push(uniform);
             new Uint32Array(uniform.getMappedRange()).set(data); uniform.unmap();
             const buffers = [uniform, positions, raw, status, candidate, published, frozen];
@@ -111,6 +114,9 @@ export async function createLiquidSparseSupportGpu(device, source, options = {})
               ({ binding, resource: { buffer, size: binding === 1 ? Math.max(16, count * 16) : buffer.size } })) });
             return { entry, group, lanes };
           });
+          if (dynamicCount) {
+            for (const uniform of uniforms) snapshotLiquidBulkCount(encoder, counts, uniform, true);
+          }
           encoder.copyBufferToBuffer(published, 0, frozen, 0, bytes);
           for (const { entry, group, lanes } of commands) {
             const pass = encoder.beginComputePass({ label: `sparse-${ENTRIES[entry]}` });

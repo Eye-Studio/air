@@ -55,6 +55,32 @@ function mock() {
   return {device,encoder,buffers,ops,layouts};
 }
 
+test('GPU bulk counts and rejection are sealed into every stage before any pass', async () => {
+  const m=mock(),gpu=await createLiquidSparseSupportGpu(m.device,'// source',
+    {referenceCapacity:8,tileCapacity:8,pitch:.008,supportRadius:.016});
+  const counts={size:16,usage:128|4};
+  const result=gpu.encode(m.encoder,{positions:{size:64,usage:128},count:4,counts});
+  assert.equal(m.ops.filter(op=>op.copy?.[0]===counts).length,result.uniforms.length*2);
+  for(let i=0;i<result.uniforms.length;i++){
+    assert.deepEqual(m.ops[i*2].copy,[counts,0,result.uniforms[i],0,4]);
+    assert.deepEqual(m.ops[i*2+1].copy,[counts,12,result.uniforms[i],12,4]);
+    assert.ok(result.uniforms[i].usage&8);
+  }
+  assert.equal(m.ops[result.uniforms.length*2+1].entry,'clearSparseSupport');
+  assert.equal(m.layouts[0].entries.length,7);
+  result.uniforms.forEach(b=>b.destroy());gpu.destroy();
+});
+
+test('malformed or aliased dynamic counts fail before commands and allocations', async () => {
+  const m=mock(),gpu=await createLiquidSparseSupportGpu(m.device,'// source',
+    {referenceCapacity:8,tileCapacity:8,pitch:.008,supportRadius:.016});
+  const positions={size:16,usage:128|4},before=m.buffers.length;
+  for(const counts of [null,positions,{size:32,usage:132},{size:16,usage:128},gpu.status]){
+    assert.throws(()=>gpu.encode(m.encoder,{positions,count:1,counts}),/render counts/);
+  }
+  assert.equal(m.ops.length,0);assert.equal(m.buffers.length,before);gpu.destroy();
+});
+
 test('sparse encoder orders snapshot, bitonic stages and publication without queue work', async () => {
   const m = mock();
   const gpu = await createLiquidSparseSupportGpu(m.device, '// compiled by real GPU fixture',

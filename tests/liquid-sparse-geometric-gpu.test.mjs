@@ -41,6 +41,28 @@ test('sparse geometry ABI rejects malformed budgets before allocation',()=>{
   }
 });
 
+test('field snapshots GPU bulk count and rejection without an extra storage binding',async()=>{
+  const m=mock(),gpu=await createSparseGeometricGpu(m.device,'// source',options());
+  const counts={size:16,usage:132};
+  const result=gpu.encode(m.encoder,{...m.input,counts});
+  assert.deepEqual(m.ops[0].copy,[counts,0,result.uniforms[0],0,4]);
+  assert.deepEqual(m.ops[1].copy,[counts,12,result.uniforms[0],44,4]);
+  assert.ok(result.uniforms[0].usage&8);
+  assert.equal(m.ops[3].entry,'clearSparseGeometricField');
+  assert.equal(m.layouts[0].entries.filter(e=>e.buffer.type!=='uniform').length,8);
+  result.uniforms.forEach(b=>b.destroy());gpu.destroy();
+});
+
+test('dynamic field counts reject malformed endpoints and incompatible render-tags mode',async()=>{
+  for(const renderTags of [false,true]){
+    const m=mock(),gpu=await createSparseGeometricGpu(m.device,'// source',{...options(),renderTags});
+    const before=m.buffers.length;
+    const bad=renderTags?[{size:16,usage:132}]:[null,m.input.positions,{size:32,usage:132},{size:16,usage:128},gpu.status];
+    for(const counts of bad)assert.throws(()=>gpu.encode(m.encoder,{...m.input,counts}),/counts/);
+    assert.equal(m.ops.length,0);assert.equal(m.buffers.length,before);gpu.destroy();
+  }
+});
+
 test('sparse field assembly preserves one compensated numerical core and excludes old bindings',()=>{
   const core=readFileSync(new URL('../shaders/compute/liquid-geometric-field.wgsl',import.meta.url),'utf8');
   const body=readFileSync(new URL('../shaders/compute/liquid-sparse-geometric.wgsl',import.meta.url),'utf8');

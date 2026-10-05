@@ -1,5 +1,6 @@
 import { packLiquidGeometricParameters } from '../engine/water/geometric-field.mjs';
 import { packLiquidSparseParameters } from './liquid-sparse-support-gpu.mjs';
+import { validateLiquidRenderCounts, snapshotLiquidBulkCount } from './liquid-render-counts.mjs';
 
 const ENTRIES = Object.freeze(['clearSparseGeometricField', 'prepareSparseGeometricField',
   'reconstructSparseGeometricField', 'validateSparseGeometricField', 'publishSparseGeometricField']);
@@ -65,7 +66,7 @@ export async function createSparseGeometricGpu(device,source,options={}) {
     return Object.freeze({parameters,byteLength,
       get field(){if(dead)throw Error('sparse geometric owner destroyed');return published;},
       get status(){if(dead)throw Error('sparse geometric owner destroyed');return status;},
-      encode(encoder,{positions,plan,planStatus,planParameters,vessel,count}={}) {
+      encode(encoder,{positions,plan,planStatus,planParameters,vessel,count,counts}={}) {
         if(dead)throw Error('sparse geometric owner destroyed');
         const words=packSparseGeometricParameters(parameters,count);
         // CSR references start after the planner's fixed-capacity tile region.
@@ -81,14 +82,17 @@ export async function createSparseGeometricGpu(device,source,options={}) {
           ||b.size<sizes[i]||!(b.usage&usage.STORAGE)||owned.includes(b))) {
           throw new RangeError('sparse geometry requires distinct external particles/plan/status/vessel');
         }
+        const dynamicCount=validateLiquidRenderCounts(counts,usage,[...input,...owned]);
+        if(dynamicCount&&parameters.renderTags)throw RangeError('GPU compact bulk counts cannot use render tags');
         if(!encoder?.copyBufferToBuffer||!encoder?.beginComputePass)throw new TypeError('command encoder required');
-        const uniform=device.createBuffer({size:48,usage:usage.UNIFORM,mappedAtCreation:true,label:'immutable sparse geometry parameters'});
+        const uniform=device.createBuffer({size:48,usage:usage.UNIFORM|(dynamicCount?usage.COPY_DST:0),mappedAtCreation:true,label:'sealed sparse geometry parameters'});
         try {
           new Uint32Array(uniform.getMappedRange()).set(words);uniform.unmap();
           const buffers=[uniform,positions,plan,planStatus,candidate,status,published,frozen,vessel];
           const bindingSizes=[48,sizes[0],sizes[1],16,byteLength,16,byteLength,byteLength,48];
           const group=device.createBindGroup({layout,entries:buffers.map((buffer,binding)=>({
             binding,resource:{buffer,size:bindingSizes[binding]}}))});
+          if(dynamicCount)snapshotLiquidBulkCount(encoder,counts,uniform);
           encoder.copyBufferToBuffer(published,0,frozen,0,byteLength);
           const lanes=[words[10]/4,1,parameters.nodeCapacity,1,words[10]/4];
           ENTRIES.forEach((entry,i)=>{
