@@ -9,6 +9,7 @@ import { normalizePressureStrength } from '../engine/water/pbf-pressure.mjs';
 import { packSurfaceEnergyParameters } from '../engine/water/surface-energy-reference.mjs';
 import { createLiquidCapillaryGpu } from './liquid-capillary-gpu.mjs';
 import { createLiquidBoundaryCapillaryGpu } from './liquid-boundary-capillary-gpu.mjs';
+import { specializeContactMotion, specializeContactFrame } from '../engine/water/contact-reaction-source.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -650,7 +651,11 @@ class LiquidFluidGpu {
         usage,
         'liquid-fluid-motion-params',
         MOTION_PARAMS_BYTES,
-        (view) => writeMotionParamsBytes(view, parameters, count, maxWork),
+        (view) => {
+          writeMotionParamsBytes(view, parameters, count, maxWork);
+          if (this._contactWorking)
+            new Float32Array(view.buffer, view.byteOffset, 32)[30] = Math.fround(mass);
+        },
       ));
       uniforms.push(createMappedUniform(
         device,
@@ -705,7 +710,7 @@ class LiquidFluidGpu {
 
       const motionInitial = device.createBindGroup({
         label: 'liquid-fluid-motion-initial',
-        layout: this._motionBindGroupLayout,
+        layout: this._contactMotionLayout ?? this._motionBindGroupLayout,
         entries: [
           { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
           { binding: 1, resource: { buffer: this._frozenPositions, offset: 0, size: particleBinding } },
@@ -722,6 +727,7 @@ class LiquidFluidGpu {
           },
           { binding: 6, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
           { binding: 7, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          ...(this._contactWorking ? [{ binding: 8, resource: { buffer: this._contactWorking } }] : []),
         ],
       });
 
@@ -800,7 +806,7 @@ class LiquidFluidGpu {
       });
 
       const reconstructGroup = device.createBindGroup({
-        label: 'liquid-fluid-reconstruct-prediction', layout: this._frameBindGroupLayout,
+        label: 'liquid-fluid-reconstruct-prediction', layout: this._contactFrameLayout ?? this._frameBindGroupLayout,
         entries: [
           { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
           { binding: 1, resource: { buffer: this._predictionPositions, offset: 0, size: particleBinding } },
@@ -810,6 +816,7 @@ class LiquidFluidGpu {
           { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
           { binding: 6, resource: { buffer: resolved.outputPositions, offset: 0, size: particleBinding } },
           { binding: 7, resource: { buffer: resolved.outputVelocities, offset: 0, size: particleBinding } },
+          ...(this._contactWorking ? [{ binding: 8, resource: { buffer: this._contactWorking } }] : []),
         ],
       });
 
@@ -880,9 +887,10 @@ class LiquidFluidGpu {
         });
         uniforms.push(...kick.uniforms);
       }
-      dispatchPass(encoder, clearMotion, motionInitial, 1, 'liquid-fluid-clearMotion');
-      dispatchPass(encoder, predictLiquid, motionInitial, particleGroups, 'liquid-fluid-predictLiquid');
-      dispatchPass(encoder, commitMotion, motionInitial, particleGroups, 'liquid-fluid-commitMotion');
+      const initialMotion = this._contactMotionPipelines ?? this._motionPipelines;
+      dispatchPass(encoder, initialMotion[0], motionInitial, 1, 'liquid-fluid-clearMotion');
+      dispatchPass(encoder, initialMotion[1], motionInitial, particleGroups, 'liquid-fluid-predictLiquid');
+      dispatchPass(encoder, initialMotion[2], motionInitial, particleGroups, 'liquid-fluid-commitMotion');
       dispatchPass(encoder, foldMotion, bridgeFrame, 1, 'liquid-fluid-foldMotion-initial');
       if (particleBytes > 0) {
         encoder.copyBufferToBuffer(this._trialPositions, 0, this._predictionPositions, 0, particleBytes);
@@ -935,7 +943,7 @@ class LiquidFluidGpu {
         }
       }
 
-      dispatchPass(encoder, reconstructVelocity, reconstructGroup, particleGroups, 'liquid-fluid-reconstruct');
+      dispatchPass(encoder, this._contactReconstruct ?? reconstructVelocity, reconstructGroup, particleGroups, 'liquid-fluid-reconstruct');
       dispatchPass(encoder, validateVesselCommit, commitVessel, 1, 'liquid-fluid-validateVesselCommit');
       dispatchPass(encoder, prepareVesselFrame, prepareVessel, 1, 'liquid-fluid-prepareVesselFrame');
       dispatchPass(encoder, commitFrame, bridgeFrame, particleGroups, 'liquid-fluid-commitFrame');
@@ -950,6 +958,7 @@ class LiquidFluidGpu {
 
   step(parameters, density) {
     this._assertLive('step');
+    if (this._contactWorking) throw new Error('contact reaction requires stepFrame transaction');
     if (this._boundaryEnergy?.rigidReaction === true) throw new Error('rigid reaction requires stepFrame transaction');
     validatePackedParameters(parameters);
     this._validateDensityParams(density);
@@ -1001,6 +1010,8 @@ class LiquidFluidGpu {
       return parameters.slice();
     });
     const settings = this._validateDensityParams(density);
+    if (this._contactWorking && Math.fround(settings.mass) < 2 ** -126)
+      throw new RangeError('contact reaction requires normal positive f32 particle mass');
     for (let i = 1; i < packets.length; i++) {
       const a = packets[i - 1], b = packets[i];
       if ([0, 1, 2].some(k => a[20 + k] !== b[12 + k])) {
@@ -1020,8 +1031,9 @@ class LiquidFluidGpu {
         assertPositiveInt(captureReaction[key], `rigid reaction ${key}`, 0xffffffff);
       assertPositiveInt(captureReaction.solverFrameGeneration ?? 1, 'rigid reaction solverFrameGeneration', 0xffffffff);
     }
-    const frameId = reactionEnabled ? this._reactionFrameId + 1 : 0;
-    if (reactionEnabled && (!Number.isInteger(frameId) || frameId > 0xffffffff))
+    const anyReaction = reactionEnabled || Boolean(this._contactWorking);
+    const frameId = anyReaction ? this._reactionFrameId + 1 : 0;
+    if (anyReaction && (!Number.isInteger(frameId) || frameId > 0xffffffff))
       throw new RangeError('rigid reaction frame ID exhausted');
     const count = this._count, bytes = count * VEC4_BYTES;
     let reactionTicket = null;
@@ -1030,6 +1042,7 @@ class LiquidFluidGpu {
         view => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
       uniforms.push(rootUniform);
       const encoder = device.createCommandEncoder({ label: 'liquid-fluid-root-frame' });
+      if (this._contactWorking) encoder.clearBuffer(this._contactWorking);
       if (reactionEnabled) uniforms.push(...this._boundaryCapillary.beginReactionFrame(encoder).uniforms);
       if (bytes > 0) {
         encoder.copyBufferToBuffer(this._committedPositions, 0, this._workingPositions, 0, bytes);
@@ -1054,6 +1067,23 @@ class LiquidFluidGpu {
       dispatchPass(encoder, this._rootPipelines[0], group, 1, 'liquid-root-validate');
       if (reactionEnabled) uniforms.push(...this._boundaryCapillary.validateReaction(encoder, this._status).uniforms);
       dispatchPass(encoder, this._rootPipelines[1], group, Math.max(1, workgroupsFor(count)), 'liquid-root-publish');
+      if (this._contactWorking) {
+        const uniform = createMappedUniform(device, this._usage, 'liquid-contact-publication-params',
+          MOTION_PARAMS_BYTES, view => {
+            writeMotionParamsBytes(view, packets.at(-1), count, settings.maxWork);
+            new Float32Array(view.buffer, view.byteOffset, 32)[30] = Math.fround(settings.mass);
+          });
+        uniforms.push(uniform);
+        const contactBuffers = [uniform, this._frozenPositions, this._frozenVelocities,
+          this._motionCandPositions, this._motionCandVelocities, this._status,
+          this._contactPublished, this._newTrialVelocities, this._contactWorking];
+        const contactGroup = device.createBindGroup({ label: 'liquid-contact-root-publication',
+          layout: this._contactMotionLayout,
+          entries: contactBuffers.map((buffer, binding) => ({ binding, resource: { buffer } })),
+        });
+        dispatchPass(encoder, this._contactPublish, contactGroup, Math.max(1, workgroupsFor(count)),
+          'liquid-contact-root-publish');
+      }
       if (reactionEnabled) uniforms.push(...this._boundaryCapillary.publishReaction(encoder, this._status, frameId).uniforms);
       if (captureReaction) reactionTicket = captureReaction.queue.encodeCapture(encoder, {
         buffer: this._boundaryCapillary.reactionFeedback, frameId,
@@ -1062,7 +1092,7 @@ class LiquidFluidGpu {
       });
       queue.submit([encoder.finish()]);
       reactionTicket?.markSubmitted();
-      if (reactionEnabled) this._reactionFrameId = frameId;
+      if (anyReaction) this._reactionFrameId = frameId;
     } catch (error) {
       reactionTicket?.cancel();
       this._destroyUniformBatch(uniforms);
@@ -1076,6 +1106,9 @@ class LiquidFluidGpu {
       }) : null,
       boundaryReaction: reactionEnabled ? Object.freeze({ buffer: this._boundaryCapillary.reactionFeedback, frameId,
         momentReference: 'solver-origin-v1', snapshot: reactionTicket }) : null,
+      contactReaction: this._contactWorking ? Object.freeze({ buffer: this._contactPublished,
+        count, stride: 32, frameId, momentReference: 'solver-origin-v1',
+        phases: 'initial-ccd-and-terminal-projection', includesPressure: false }) : null,
       positions: this._committedPositions, velocities: this._committedVelocities,
       vessel: this._committedVessel, count, revision: this._revision };
   }
@@ -1164,6 +1197,9 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   }
 
   const capacity = options.capacity;
+  const contactReaction = options.contactReaction ?? false;
+  if (typeof contactReaction !== 'boolean') throw new TypeError('contactReaction must be boolean');
+  if (contactReaction && !sources.root) throw new TypeError('contact reaction requires root publication');
   const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
   const boundaryEnergy = options.boundaryEnergy == null ? null : Object.freeze({ ...options.boundaryEnergy });
   if (boundaryEnergy && capillarity) throw new RangeError('choose one capillary model, not two force kicks');
@@ -1264,6 +1300,28 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       FRAME_ENTRIES,
       'liquid-fluid-frame',
     );
+    let contactMotionLayout = null, contactFrameLayout = null;
+    let contactMotionPipelines = null, contactReconstruct = null, contactPublish = null;
+    if (contactReaction) {
+      const layout = (label, readonly) => device.createBindGroupLayout({ label,
+        entries: [...storageLayoutEntries(computeStage, readonly),
+          { binding: 8, visibility: computeStage, buffer: { type: 'storage' } }],
+      });
+      contactMotionLayout = layout('liquid-contact-motion-bgl', [1, 2]);
+      contactFrameLayout = layout('liquid-contact-frame-bgl', [1, 2, 3]);
+      const motionLayout = device.createPipelineLayout({ bindGroupLayouts: [contactMotionLayout] });
+      const frameLayout = device.createPipelineLayout({ bindGroupLayouts: [contactFrameLayout] });
+      const contactMotionModule = device.createShaderModule({ label: 'liquid-contact-motion-module',
+        code: `${contact}\n${specializeContactMotion(motion)}` });
+      const contactFrameModule = device.createShaderModule({ label: 'liquid-contact-frame-module',
+        code: `${contact}\n${specializeContactFrame(frame)}` });
+      const motionEntries = await createPipelines(device, motionLayout, contactMotionModule,
+        [...MOTION_ENTRIES, 'publishContactReaction'], 'liquid-contact-motion');
+      contactMotionPipelines = motionEntries.slice(0, 3);
+      contactPublish = motionEntries[3];
+      [contactReconstruct] = await createPipelines(device, frameLayout, contactFrameModule,
+        ['reconstructVelocity'], 'liquid-contact-frame');
+    }
 
     let rootBindGroupLayout, rootPipelines;
     if (sources.root != null) {
@@ -1386,6 +1444,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     const workingPositions = working('liquid-fluid-working-positions', particleBytes);
     const workingVelocities = working('liquid-fluid-working-velocities', particleBytes);
     const workingVessel = working('liquid-fluid-working-vessel', VESSEL_BYTES);
+    const contactWorking = contactReaction ? track(device.createBuffer({ label: 'liquid-contact-working',
+      size: capacity * 32, usage: storageOnly | usage.COPY_DST })) : null;
+    const contactPublished = contactReaction ? track(device.createBuffer({ label: 'liquid-contact-published',
+      size: capacity * 32, usage: storageOnly | usage.COPY_SRC })) : null;
     if (capillarity) {
       capillary = await createLiquidCapillaryGpu(device, { energy: sources.energy, kick: sources.kick },
         { capacity, bufferUsage: usage, shaderStageCompute: computeStage });
@@ -1412,6 +1474,13 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _boundaryCapillary: boundaryCapillary,
       _boundaryEnergy: boundaryEnergy,
       _reactionFrameId: 0,
+      _contactMotionLayout: contactMotionLayout,
+      _contactFrameLayout: contactFrameLayout,
+      _contactMotionPipelines: contactMotionPipelines,
+      _contactReconstruct: contactReconstruct,
+      _contactPublish: contactPublish,
+      _contactWorking: contactWorking,
+      _contactPublished: contactPublished,
       _usage: usage,
       _capacity: capacity,
       _bucketCount: bucketCount,

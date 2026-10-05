@@ -428,6 +428,7 @@ function makeMockDevice(hooks = {}) {
   const pipelines = [];
   const modules = [];
   const layouts = [];
+  const clears = [];
   let failLabel = hooks.failBufferLabel || null;
   let submitGate = hooks.submitGate || null;
   let scopeDepth = 0;
@@ -492,6 +493,7 @@ function makeMockDevice(hooks = {}) {
     },
     createCommandEncoder() {
       const encoder = {
+        clearBuffer(buffer) { clears.push(buffer); },
         copyBufferToBuffer(src, srcOffset, dst, dstOffset, size) {
           copies.push({ src, srcOffset, dst, dstOffset, size });
         },
@@ -543,11 +545,49 @@ function makeMockDevice(hooks = {}) {
     pipelines,
     modules,
     layouts,
+    clears,
     setFailLabel(label) { failLabel = label; },
     setValidationError(err) { validationError = err; },
     setSubmitGate(gate) { submitGate = gate; },
   };
 }
+
+test('contact reaction specializes only physical stages and publishes after root', async () => {
+  const mock = makeMockDevice();
+  const sources = Object.fromEntries(['contact', 'motion', 'density', 'frame', 'root'].map(name =>
+    [name, readFileSync(new URL(`../shaders/compute/liquid-${name === 'contact' ? 'glass-contact' : name}.wgsl`, import.meta.url), 'utf8')]));
+  const gpu = await createLiquidFluidGpu(mock.device, sources, {
+    capacity: 4, bucketCount: 8, bufferUsage: USAGE, contactReaction: true,
+  });
+  gpu.upload(new Float32Array([0, .03, 0, 0]), new Float32Array(4), makeVesselState(), 1);
+  assert.throws(() => gpu.step(makeValidParameters(), densityParams()), /stepFrame/);
+  const original = makeValidParameters();
+  const result = gpu.stepFrame([original, original], densityParams({ mass: .002 }));
+  assert.equal(result.contactReaction.frameId, 1);
+  assert.equal(result.contactReaction.includesPressure, false);
+  assert.equal(result.contactReaction.stride, 32);
+  assert.equal(mock.clears.length, 1);
+  const names = entryNames(mock);
+  assert.ok(names.indexOf('publishRoot') < names.indexOf('publishContactReaction'));
+  const initial = mock.bindGroups.filter(x => x.label === 'liquid-fluid-motion-initial');
+  assert.equal(initial.length, 2);
+  for (const group of initial) {
+    assert.equal(group.entries.length, 9);
+    const uniform = group.entries[0].resource.buffer;
+    assert.equal(new Float32Array(uniform._map)[30], Math.fround(.002));
+  }
+  for (const group of mock.bindGroups.filter(x => x.label === 'liquid-fluid-motion-static'))
+    assert.equal(group.entries.length, 8, 'pseudo-time density corrections must not export impulses');
+  const staticPredict = mock.passes.filter(x => x.label?.includes('static-predict'));
+  assert.ok(staticPredict.every(x => !x.pipeline.desc.compute.module.code.includes('var<storage, read_write> contactReaction')));
+  assert.equal(original.length, 28, 'caller packet must not acquire private mass word');
+  assert.throws(() => gpu.stepFrame([original], densityParams({ mass: 1e-40 })), /normal positive/);
+  const second = gpu.stepFrame([original], densityParams());
+  assert.equal(second.contactReaction.frameId, 2);
+  assert.equal(second.contactReaction.buffer, result.contactReaction.buffer, 'latest output is not an immutable snapshot');
+  await gpu.dispose();
+  assert.equal(result.contactReaction.buffer.destroyed, true);
+});
 
 function gate() {
   let release;
