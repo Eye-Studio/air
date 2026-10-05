@@ -26,6 +26,17 @@ export function normalizeVesselQuaternion(q) {
   return [q.x / n, q.y / n, q.z / n, q.w / n];
 }
 
+/** Shortest physical arc between already normalized quaternion endpoints. */
+export function shortestVesselQuaternionArc(a, b) {
+  for (const q of [a, b]) {
+    if (!q || q.length !== 4 || !Array.from(q).every(Number.isFinite)
+      || Math.abs(Math.hypot(...q) - 1) > 1e-12)
+      throw RangeError('quaternion arc requires normalized finite endpoints');
+  }
+  const sign = a.reduce((sum, v, k) => sum + v * b[k], 0) < 0 ? -1 : 1;
+  return 4 * Math.asin(Math.min(1, Math.hypot(...Array.from(a, (v, k) => sign * b[k] - v)) / 2));
+}
+
 export function interpolateVesselQuaternion(a, b, angle, t) {
   let wa = 1 - t, wb = t;
   if (angle > 0) {
@@ -52,7 +63,7 @@ export function createVesselMotion(vessel, dt, origin = zero) {
   let b = normalizeVesselQuaternion(vessel.pose.orientation);
   if (a.reduce((s, v, i) => s + v * b[i], 0) < 0) b = b.map(v => -v);
   const difference = b.map((v, i) => v - a[i]);
-  const angle = 4 * Math.asin(Math.min(1, Math.hypot(...difference) * .5));
+  const angle = shortestVesselQuaternionArc(a, b);
   vector(vessel.angularVelocity, 'angular velocity');
   if (angle > Math.PI / 2 + 1e-10 || Math.hypot(...keys.map(k => vessel.angularVelocity[k])) * dt > Math.PI / 2 + 1e-10) {
     throw new RangeError('vessel motion requires rotation substeps of at most 90 degrees');

@@ -165,6 +165,38 @@ async function withPlanner(run, { gravityY = -9.81, floor = true, position = { x
   }
 }
 
+test('grab supports actual body weight while hold/lift remain dynamic and release restores falling', async () => {
+  await withPlanner(({ scene, vesselBody, planner }) => {
+    const hold = { active: true, linearVelocity: { x: 0, y: 0, z: 0 },
+      angularVelocity: { x: 0, y: 0, z: 0 } };
+    const initialY = scene.vessel.pose.position.y;
+    for (let i = 0; i < 60; i++) {
+      const step = planner.prepare(hold, scene.fixedStep);
+      step.commit(feedbackFromPacket(step.packets.at(-1)));
+    }
+    assert.ok(Math.abs(scene.vessel.pose.position.y - initialY) < 1e-5, 'held body must not drift under gravity');
+    const liftY = scene.vessel.pose.position.y;
+    for (let i = 0; i < 90; i++) {
+      const step = planner.prepare({ ...hold, linearVelocity: { x: 0, y: .12, z: 0 } }, scene.fixedStep);
+      step.commit(feedbackFromPacket(step.packets.at(-1)));
+    }
+    assert.ok(Math.abs(scene.vessel.pose.position.y - liftY - .09) < 1e-4, 'requested0.12m/s for0.75s');
+    const release = planner.prepare({ active: false }, scene.fixedStep);
+    release.commit(feedbackFromPacket(release.packets.at(-1)));
+    assert.ok(vesselBody.getSnapshot().linearVelocity.y < .05, 'released body experiences ordinary gravity');
+  }, { floor: false });
+});
+
+test('non-default world gravity is shared by hand support and liquid motion packet', async () => {
+  await withPlanner(({ scene, planner }) => {
+    const step = planner.prepare({ active: true, linearVelocity: { x: 0, y: 0, z: 0 },
+      angularVelocity: { x: 0, y: 0, z: 0 } }, scene.fixedStep);
+    assert.deepEqual(Array.from(step.packets[0].slice(0, 3)), [0, -3, 0]);
+    step.commit(feedbackFromPacket(step.packets[0]));
+    assert.ok(Math.abs(scene.vessel.pose.position.y - .5) < 1e-6);
+  }, { gravityY: -3, floor: false });
+});
+
 test('prepare/cancel leave body and scene unchanged; overlap and dt guards', async () => {
   await withPlanner(({ scene, vesselBody, planner }) => {
     const before = bodyStateKey(vesselBody.getSnapshot());

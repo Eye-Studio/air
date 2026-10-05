@@ -1,9 +1,9 @@
 import { packLiquidMotionParameters } from '../water/motion-packet.mjs';
+import { normalizeVesselQuaternion, shortestVesselQuaternionArc } from '../water/vessel-motion.mjs';
 import { applyGlassVesselControl } from '../physics/glass-vessel-controls.mjs';
 
 const POSE_TOL = 1e-6;
 const MAX_ANGULAR = Math.PI / 2;
-const GRAVITY = Object.freeze({ x: 0, y: -9.81, z: 0 });
 
 function destroyQuiet(Jolt, obj) {
   if (!obj) return;
@@ -47,14 +47,6 @@ function poseError(bodyPose, scenePose) {
   );
   dq = Math.min(dq, antipodal);
   return Math.max(dp, dq);
-}
-
-function quaternionChord(q0, q1) {
-  let b = [q1[0], q1[1], q1[2], q1[3]];
-  if (q0.reduce((s, v, i) => s + v * b[i], 0) < 0) b = b.map(v => -v);
-  return 4 * Math.asin(Math.min(1, Math.hypot(
-    b[0] - q0[0], b[1] - q0[1], b[2] - q0[2], b[3] - q0[3],
-  ) / 2));
 }
 
 function assertExactF32Pose(feedback, packet) {
@@ -155,9 +147,7 @@ export function createGlassRigidFramePlanner({
     if (disposed) throw new Error(`glass rigid frame ${action}: disposed`);
   };
 
-  const controlAdapter = () => ({
-    Jolt, bodyInterface, vesselBody, isStepping,
-  });
+  const controlAdapter = gravity => ({ Jolt, bodyInterface, vesselBody, isStepping, gravity });
 
   function releasePlan(slot) {
     if (!slot) return;
@@ -199,6 +189,8 @@ export function createGlassRigidFramePlanner({
     preparing = true;
 
     try {
+      const liveGravity = system.GetGravity();
+      const gravity = Object.freeze({ x: liveGravity.GetX(), y: liveGravity.GetY(), z: liveGravity.GetZ() });
       const initial = vesselBody.getSnapshot();
       if (poseError(initial, scene.vessel.pose) > POSE_TOL) {
         throw new RangeError('glass rigid frame body/scene pose mismatch; refusing hidden teleport');
@@ -219,7 +211,7 @@ export function createGlassRigidFramePlanner({
         if (isStepping() !== false) {
           throw new Error('glass rigid frame substep requires between-step phase');
         }
-        applyGlassVesselControl(controlAdapter(), intent);
+        applyGlassVesselControl(controlAdapter(gravity), intent);
 
         setStepping(true);
         try {
@@ -246,11 +238,10 @@ export function createGlassRigidFramePlanner({
           committedPreviousQuaternion[0], committedPreviousQuaternion[1],
           committedPreviousQuaternion[2], committedPreviousQuaternion[3],
         ];
-        const q1n = [
-          Math.fround(end.orientation.x), Math.fround(end.orientation.y),
-          Math.fround(end.orientation.z), Math.fround(end.orientation.w),
-        ];
-        const chord = quaternionChord(q0, q1n);
+        // Match the packet's physical normalized arc, not raw f32 norm drift.
+        const chord = shortestVesselQuaternionArc(normalizeVesselQuaternion({
+          x: q0[0], y: q0[1], z: q0[2], w: q0[3],
+        }), normalizeVesselQuaternion(end.orientation));
         if (chord > MAX_ANGULAR + 1e-10) {
           throw new RangeError('glass rigid frame quaternion chord exceeds pi/2 per substep');
         }
@@ -274,7 +265,7 @@ export function createGlassRigidFramePlanner({
         const packet = packLiquidMotionParameters({
           vessel: trialVessel,
           dt: subDt,
-          gravity: GRAVITY,
+          gravity,
           radius: scene.radius,
           tolerance: scene.tolerance,
           authoredAngularPath,

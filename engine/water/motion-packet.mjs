@@ -1,4 +1,4 @@
-import { normalizeVesselQuaternion } from './vessel-motion.mjs';
+import { normalizeVesselQuaternion, shortestVesselQuaternionArc } from './vessel-motion.mjs';
 import { validateLiquidFloorPacket } from './floor-packet.mjs';
 
 const axes = ['x', 'y', 'z'];
@@ -53,7 +53,7 @@ export function packLiquidMotionParameters({ vessel, dt, gravity = zero, radius,
   if (q0.reduce((sum, v, k) => sum + v * q1[k], 0) < 0) {
     for (let k = 0; k < 4; k++) q1[k] = -q1[k];
   }
-  const chord = 4 * Math.asin(Math.min(1, Math.hypot(...q1.map((v, k) => v - q0[k])) / 2));
+  const chord = shortestVesselQuaternionArc(q0, q1);
   if (chord > authoredAngularPath + 1e-10) throw new RangeError('angular path does not bound endpoint motion');
   if (dt === 0 && (authoredAngularPath !== 0 || q0.some((v, k) => v !== q1[k])
     || frames[0].slice(0, 3).some((v, k) => v !== frames[1][k]))) {

@@ -57,3 +57,55 @@ test('grab controls convert bottom-origin velocity to COM and do not force relea
 function safeRetryIntent() {
   return { active: true, linearVelocity: { x: 0, y: 0, z: 0 }, angularVelocity: { x: 0, y: 0, z: 0 } };
 }
+
+function supportedAdapter({ mutationFault = false, destructorFault = false, allocationFault = false } = {}) {
+  const freed = [], calls = [];
+  let allocations = 0;
+  const Jolt = { EActivation_Activate: 1, getPointer: () => 123,
+    Vec3: class {
+      constructor(...values) {
+        this.ordinal = ++allocations; this.values = values;
+        if (allocationFault && this.ordinal === 3) throw Error('support allocation failed');
+      }
+    },
+    destroy(value) {
+      freed.push(value.ordinal);
+      if (destructorFault && value.ordinal === 3) throw Error('support destructor failed');
+    } };
+  return { freed, calls, adapter: { Jolt, gravity: { x: 0, y: -4, z: 0 }, isStepping: () => false,
+    vesselBody: { body: { IsDynamic: () => true, GetID: () => 42,
+      GetMotionProperties: () => ({ GetInverseMass: () => .5, GetGravityFactor: () => .25 }) },
+      getSnapshot: () => ({ position: { x: 0, y: 0, z: 0 }, centerOfMass: { x: 0, y: .05, z: 0 } }) },
+    bodyInterface: { SetLinearVelocity: () => calls.push('linear'), SetAngularVelocity: () => calls.push('angular'),
+      ActivateBody: () => calls.push('activate'), AddForce(_id, force) {
+        calls.push(['support', force.values]);
+        if (mutationFault) throw Error('AddForce failed');
+      } } } };
+}
+
+test('support force uses actual mass and gravity factor, and release allocates no force', () => {
+  const { adapter, freed, calls } = supportedAdapter();
+  assert.equal(applyGlassVesselControl(adapter, { active: false }), false);
+  assert.deepEqual(freed, []); assert.deepEqual(calls, []);
+  applyGlassVesselControl(adapter, safeRetryIntent());
+  assert.deepEqual(calls.at(-1), ['support', [-0, 2, -0]]);
+  assert.deepEqual(freed, [3, 2, 1]);
+});
+
+test('support destructor fault still frees both velocity vectors and retains original mutation cause', () => {
+  const { adapter, freed } = supportedAdapter({ mutationFault: true, destructorFault: true });
+  assert.throws(() => applyGlassVesselControl(adapter, safeRetryIntent()), error => {
+    assert.ok(error instanceof AggregateError);
+    assert.equal(error.cause.message, 'AddForce failed');
+    assert.equal(error.errors[1].message, 'support destructor failed');
+    return true;
+  });
+  assert.deepEqual(freed, [3, 2, 1]);
+  assert.throws(() => applyGlassVesselControl(adapter, safeRetryIntent()), /partial Jolt fault/);
+});
+
+test('third-vector allocation failure occurs before mutation and retires both earlier vectors', () => {
+  const { adapter, freed, calls } = supportedAdapter({ allocationFault: true });
+  assert.throws(() => applyGlassVesselControl(adapter, safeRetryIntent()), /support allocation/);
+  assert.deepEqual(calls, []); assert.deepEqual(freed, [2, 1]);
+});
