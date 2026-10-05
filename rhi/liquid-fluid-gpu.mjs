@@ -11,6 +11,7 @@ import { createLiquidCapillaryGpu } from './liquid-capillary-gpu.mjs';
 import { createLiquidBoundaryCapillaryGpu } from './liquid-boundary-capillary-gpu.mjs';
 import { specializeContactMotion, specializeContactFrame } from '../engine/water/contact-reaction-source.mjs';
 import { assembleDensityContactReaction } from '../engine/water/density-contact-source.mjs';
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -541,9 +542,23 @@ class LiquidFluidGpu {
       } else if (input.bodyCount != null) {
         throw new RangeError('body-local samples require poseFromVessel');
       }
+      let countSnapshot;
+      if ((this._boundaryEnergy.dynamicCounts === true) !== (input.countSnapshot != null))
+        throw RangeError('boundary dynamic count mode');
+      if (input.countSnapshot != null) {
+        const snapshot = input.countSnapshot;
+        if (snapshot.countF !== this._count || snapshot.boundaryCapacity !== input.count)
+          throw RangeError('boundary count snapshot count/limits mismatch');
+        const buffer = validateBoundaryCountSnapshot(snapshot, this._usage,
+          [...this._persistent, positions, volumes, this._boundaryCapillary.velocities,
+            this._boundaryCapillary.forces, this._boundaryCapillary.status,
+            this._boundaryCapillary.reactionFeedback]);
+        countSnapshot = Object.freeze({ buffer, countF: snapshot.countF, boundaryCapacity: snapshot.boundaryCapacity });
+      }
       // The producer owns this frozen local-frame geometry through submission.
       boundary = Object.freeze({ positions, count: input.count, ...(this._boundaryEnergy.poseFromVessel === true
-        ? { bodyCount: input.bodyCount } : {}), ...(volumes ? { volumes } : {}) });
+        ? { bodyCount: input.bodyCount } : {}), ...(volumes ? { volumes } : {}),
+        ...(countSnapshot ? { countSnapshot } : {}) });
     } else if (density.boundary != null) {
       throw new RangeError('boundary energy must be configured for solid samples');
     }
@@ -1029,6 +1044,8 @@ class LiquidFluidGpu {
       return parameters.slice();
     });
     const settings = this._validateDensityParams(density);
+    if (settings.boundary?.countSnapshot && packets.length !== 1)
+      throw RangeError('dynamic boundary residency requires a fresh single-substep transaction');
     if (this._densityContactMotionPipelines) for (const packet of packets) {
       densityContactCoefficient(settings.mass, packet[3]);
     }

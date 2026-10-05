@@ -4,6 +4,7 @@ import { createLiquidBoundaryKickGpu, packBoundaryKickParameters } from './liqui
 import { createLiquidBoundaryNeighborsGpu } from './liquid-boundary-neighbors-gpu.mjs';
 import { createLiquidBoundaryPoseGpu } from './liquid-boundary-pose-gpu.mjs';
 import { createLiquidRigidReactionGpu } from './liquid-rigid-reaction-gpu.mjs';
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const EMPTY = new Float32Array(0);
@@ -41,6 +42,10 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   const weightedVolumes = options.weightedVolumes ?? false;
   if (typeof weightedVolumes !== 'boolean') throw new TypeError('boundary weightedVolumes must be boolean');
   const rigidReaction = options.rigidReaction ?? false;
+  const dynamicCounts = options.dynamicCounts ?? false;
+  if (typeof dynamicCounts !== 'boolean') throw TypeError('boundary dynamicCounts must be boolean');
+  if (dynamicCounts && (poseFromVessel || rigidReaction))
+    throw RangeError('dynamic boundaries require already world-local geometry, not rigid pose/reaction');
   if (typeof rigidReaction !== 'boolean') throw new TypeError('boundary rigidReaction must be boolean');
   if (rigidReaction && (!poseFromVessel || !weightedVolumes))
     throw new RangeError('rigid reaction requires posed volume-weighted boundaries');
@@ -73,10 +78,10 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
       sortCapacity, maxEdges, maxVisits, kernelSupport, ...childOptions,
     });
     energyGpu = await createLiquidBoundaryEnergyGpu(device, sources.boundaryEnergy, {
-      capacity: sortCapacity, weightedVolumes, ...childOptions,
+      capacity: sortCapacity, weightedVolumes, dynamicCounts, ...childOptions,
     });
     kickGpu = await createLiquidBoundaryKickGpu(device, sources.boundaryKick, {
-      capacity: sortCapacity, ...childOptions,
+      capacity: sortCapacity, dynamicCounts, ...childOptions,
     });
     if (poseFromVessel) poseGpu = await createLiquidBoundaryPoseGpu(device,
       { contact: sources.contact, pose: sources.boundaryPose },
@@ -158,6 +163,13 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         if (poseFromVessel) peers.push(vessel);
         if (weightedVolumes) peers.push(boundary.volumes, combinedVolumes, fluidVolumes);
         if (reactionGpu) peers.push(reactionGpu.feedback);
+        const countSnapshot = boundary?.countSnapshot;
+        if (dynamicCounts !== (countSnapshot != null)) throw RangeError('boundary dynamic count mode');
+        if (dynamicCounts) {
+          if (countSnapshot.countF !== countF || countSnapshot.boundaryCapacity !== countB)
+            throw RangeError('boundary count snapshot epoch/count limits');
+          peers.push(validateBoundaryCountSnapshot(countSnapshot, usage, peers));
+        }
         if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary capillary aliased buffers');
 
@@ -182,12 +194,14 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
           const velocityBytes = countF === fluidCapacity ? fluidBytes : countF * 16;
           if (velocityBytes > 0)
             encoder.copyBufferToBuffer(velocities, 0, combinedVelocities, 0, velocityBytes);
-          const graph = neighborsGpu.encode(encoder, { positions: combinedPositions, count: n });
+          const graph = neighborsGpu.encode(encoder, { positions: combinedPositions, count: n,
+            ...(dynamicCounts ? { countSnapshot } : {}) });
           uniforms.push(...graph.uniforms);
           const energyOut = energyGpu.encode(encoder, {
             parameters, positions: combinedPositions, published, frozen,
             offsets: graph.offsets, neighbors: graph.neighbors,
             ...(weightedVolumes ? { volumes: combinedVolumes } : {}),
+            ...(dynamicCounts ? { countSnapshot } : {}),
           });
           uniforms.push(...energyOut.uniforms);
           if (reactionGpu) {
@@ -201,6 +215,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
             countF, countB, dt, mass, maxEdges,
             positions: combinedPositions, velocities: combinedVelocities,
             forces: published, status: energyOut.status, offsets: graph.offsets, frameStatus,
+            ...(dynamicCounts ? { countSnapshot } : {}),
           });
           uniforms.push(...kickOut.uniforms);
           return Object.freeze({

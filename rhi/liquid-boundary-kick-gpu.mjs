@@ -1,3 +1,6 @@
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
+import { specializeDynamicBoundaryKick } from '../engine/water/boundary-dynamic-count-source.mjs';
+
 const KICK_ENTRY = 'kickBoundaryForce';
 const PUBLISH_ENTRY = 'publishBoundaryKick';
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
@@ -38,6 +41,9 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
     throw new RangeError('boundary kick capacity');
   if (typeof source !== 'string' || !source.trim())
     throw new TypeError('boundary kick WGSL required');
+  const dynamicCounts = options.dynamicCounts ?? false;
+  if (typeof dynamicCounts !== 'boolean') throw new TypeError('boundary kick dynamicCounts must be boolean');
+  const code = dynamicCounts ? specializeDynamicBoundaryKick(source) : source;
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
   const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const owned = [];
@@ -50,7 +56,7 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
       binding, visibility: compute, buffer: { type, minBindingSize: binding === 0 ? 32 : binding === 5 ? 4 : 16 },
     })) });
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
-    const module = device.createShaderModule({ code: source, label: 'shared boundary force N kick' });
+    const module = device.createShaderModule({ code, label: 'shared boundary force N kick' });
     const jobs = [KICK_ENTRY, PUBLISH_ENTRY].map(entryPoint => {
       const job = device.createComputePipelineAsync({ layout: pipelineLayout, compute: { module, entryPoint } });
       job.catch(() => {}); return job;
@@ -78,7 +84,8 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
     return Object.freeze({
       capacity,
       get velocities() { if (dead) throw Error('boundary kick destroyed'); return kicked; },
-      encode(encoder, { countF, countB, dt, mass, maxEdges, positions, velocities, forces, status, offsets, frameStatus } = {}) {
+      encode(encoder, { countF, countB, dt, mass, maxEdges, positions, velocities, forces, status, offsets, frameStatus,
+        countSnapshot } = {}) {
         if (dead) throw Error('boundary kick destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function')
           throw new TypeError('boundary kick encoder');
@@ -91,16 +98,25 @@ export async function createLiquidBoundaryKickGpu(device, source, options = {}) 
         checkBuffer(status, 16, 16, 16, 'status');
         checkBuffer(offsets, (count + 1) * 4, (capacity + 1) * 4, 4, 'offsets');
         checkBuffer(frameStatus, 16, Infinity, 16, 'frameStatus');
-        if (new Set([positions, velocities, forces, status, offsets, frameStatus, ...owned]).size
-          !== 6 + owned.length)
+        const peers = [positions, velocities, forces, status, offsets, frameStatus, ...owned];
+        if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary kick aliased buffers');
-        const uniform = device.createBuffer({ size: 32, usage: usage.UNIFORM, mappedAtCreation: true });
+        if (dynamicCounts) {
+          if (countSnapshot === undefined) throw new RangeError('boundary kick dynamicCounts requires countSnapshot');
+          if (typeof encoder.copyBufferToBuffer !== 'function') throw new TypeError('boundary kick encoder');
+        } else if (countSnapshot !== undefined)
+          throw new RangeError('boundary kick countSnapshot requires dynamicCounts');
+        const snapshotBuffer = dynamicCounts
+          ? validateBoundaryCountSnapshot(countSnapshot, usage, peers) : undefined;
+        const uniform = device.createBuffer({ size: 32,
+          usage: dynamicCounts ? usage.UNIFORM | usage.COPY_DST : usage.UNIFORM, mappedAtCreation: true });
         try {
           new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
           const buffers = [uniform, positions, velocities, forces, status, offsets, kicked, frameStatus, candidate];
           const group = device.createBindGroup({ layout,
             entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer,
               ...(binding === 5 ? { size: (count + 1) * 4 } : {}) } })) });
+          if (snapshotBuffer) encoder.copyBufferToBuffer(snapshotBuffer, 4, uniform, 4, 4);
           for (const [i, label] of [KICK_ENTRY, PUBLISH_ENTRY].entries()) {
             const pass = encoder.beginComputePass({ label });
             pass.setPipeline(pipelines[i]); pass.setBindGroup(0, group);

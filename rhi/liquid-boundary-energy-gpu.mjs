@@ -1,5 +1,7 @@
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
 import { assembleBoundaryEnergyCsr } from '../engine/water/boundary-energy-csr-source.mjs';
 import { assembleWeightedBoundaryEnergyCsr, WEIGHTED_BOUNDARY_ENERGY_BINDINGS } from '../engine/water/boundary-energy-weighted-source.mjs';
+import { specializeDynamicBoundaryEnergy } from '../engine/water/boundary-dynamic-count-source.mjs';
 
 const ENTRIES = Object.freeze(['clearSurfaceTension', 'densitySurfaceTension',
   'forceSurfaceTension', 'publishSurfaceTension']);
@@ -13,7 +15,10 @@ export async function createLiquidBoundaryEnergyGpu(device, source, options = {}
     throw new RangeError('boundary energy capacity');
   const weightedVolumes = options.weightedVolumes ?? false;
   if (typeof weightedVolumes !== 'boolean') throw new TypeError('boundary weightedVolumes must be boolean');
-  const code = weightedVolumes ? assembleWeightedBoundaryEnergyCsr(source) : assembleBoundaryEnergyCsr(source);
+  const dynamicCounts = options.dynamicCounts ?? false;
+  if (typeof dynamicCounts !== 'boolean') throw new TypeError('boundary energy dynamicCounts must be boolean');
+  const assembled = weightedVolumes ? assembleWeightedBoundaryEnergyCsr(source) : assembleBoundaryEnergyCsr(source);
+  const code = dynamicCounts ? specializeDynamicBoundaryEnergy(assembled) : assembled;
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
   const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const owned = [];
@@ -53,7 +58,8 @@ export async function createLiquidBoundaryEnergyGpu(device, source, options = {}
     return Object.freeze({
       capacity,
       get status() { if (dead) throw Error('boundary energy destroyed'); return status; },
-      encode(encoder, { parameters, positions, published, frozen, offsets, neighbors, volumes, timestampWrites } = {}) {
+      encode(encoder, { parameters, positions, published, frozen, offsets, neighbors, volumes, timestampWrites,
+        countSnapshot } = {}) {
         if (dead) throw Error('boundary energy destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function') throw new TypeError('boundary energy encoder');
         if (!(parameters instanceof Uint32Array) || parameters.length !== 16)
@@ -74,15 +80,24 @@ export async function createLiquidBoundaryEnergyGpu(device, source, options = {}
         if (weightedVolumes) peers.push(volumes);
         if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary energy aliased buffers');
+        if (dynamicCounts) {
+          if (countSnapshot === undefined) throw new RangeError('boundary energy dynamicCounts requires countSnapshot');
+          if (typeof encoder.copyBufferToBuffer !== 'function') throw new TypeError('boundary energy encoder');
+        } else if (countSnapshot !== undefined)
+          throw new RangeError('boundary energy countSnapshot requires dynamicCounts');
+        const snapshotBuffer = dynamicCounts
+          ? validateBoundaryCountSnapshot(countSnapshot, usage, peers) : undefined;
         if (timestampWrites !== undefined && (!Array.isArray(timestampWrites) || timestampWrites.length !== 4))
           throw new TypeError('boundary energy four timestamp intervals');
-        const uniform = device.createBuffer({ size: 64, usage: usage.UNIFORM, mappedAtCreation: true });
+        const uniform = device.createBuffer({ size: 64,
+          usage: dynamicCounts ? usage.UNIFORM | usage.COPY_DST : usage.UNIFORM, mappedAtCreation: true });
         try {
           new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
           const buffers = [uniform, positions, densities, candidate, status, published, frozen, offsets, neighbors, volumes];
           const groups = bindingLists.map((bindings, i) => device.createBindGroup({ layout: layouts[i],
             entries: bindings.map(binding => ({ binding, resource: { buffer: buffers[binding],
               ...(binding === 7 ? { size: Math.min(buffers[binding].size, (count + 1) * 4) } : {}) } })) }));
+          if (snapshotBuffer) encoder.copyBufferToBuffer(snapshotBuffer, 4, uniform, 4, 4);
           const lanes = [1, Math.max(1, count), Math.max(1, count), published.size / 16];
           for (let i = 0; i < pipelines.length; i++) {
             const pass = encoder.beginComputePass({ label: ENTRIES[i],

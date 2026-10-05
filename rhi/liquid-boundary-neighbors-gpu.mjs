@@ -1,3 +1,4 @@
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
 import { BOUNDARY_NEIGHBOR_ENTRIES as ENTRIES, packBoundaryNeighborParameters } from '../engine/water/boundary-neighbor-parameters.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
@@ -49,7 +50,7 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
       sortCapacity, maxEdges,
       get status() { if (dead) throw Error('boundary neighbors destroyed'); return status; },
       encode(encoder, { positions, count, timestampWrites, phaseTimestampWrites,
-        staticCache, staticRevision } = {}) {
+        staticCache, staticRevision, countSnapshot } = {}) {
         if (dead) throw Error('boundary neighbors destroyed');
         const reuseStatic = staticCache !== undefined;
         const staticIndexed = staticCache?.indexed === true;
@@ -81,6 +82,19 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
               : cachedNeighbors.size > maxEdges * 4))
             throw new RangeError('boundary static cache resources/alias');
         }
+        if (countSnapshot !== undefined && reuseStatic)
+          throw new RangeError('boundary neighbor countSnapshot with staticCache');
+        const peers = [positions, raw, counts, offsets, neighbors, status, cachedOffsets, cachedNeighbors];
+        if (new Set(peers).size !== peers.length)
+          throw new RangeError('boundary neighbor aliased buffers');
+        let snapshotBuffer;
+        if (countSnapshot !== undefined) {
+          if (typeof validateBoundaryCountSnapshot !== 'function')
+            throw new Error('boundary count snapshot validator unavailable');
+          snapshotBuffer = validateBoundaryCountSnapshot(countSnapshot, usage, peers);
+        }
+        if (snapshotBuffer && typeof encoder.copyBufferToBuffer !== 'function')
+          throw new TypeError('boundary neighbor encoder');
         const stages = [[0, base, sortCapacity], [1, base, Math.max(1, count)]];
         if (!reuseStatic || staticIndexed) for (let k = 2; k <= activeSortCapacity; k *= 2) for (let j = k / 2; j >= 1; j /= 2)
           stages.push([2, pack({ ...stageOptions, sortK: k, sortJ: j }), activeSortCapacity]);
@@ -90,7 +104,8 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
         try {
           // Allocation/binding errors occur before changing the caller's command stream.
           const commands = stages.map(([entry, words, lanes]) => {
-            const uniform = device.createBuffer({ size: 64, usage: usage.UNIFORM, mappedAtCreation: true });
+            const uniform = device.createBuffer({ size: 64,
+              usage: snapshotBuffer ? usage.UNIFORM | usage.COPY_DST : usage.UNIFORM, mappedAtCreation: true });
             uniforms.push(uniform);
             new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
             const buffers = [uniform, positions, raw, counts, offsets, neighbors, status, cachedOffsets, cachedNeighbors];
@@ -98,8 +113,10 @@ export async function createLiquidBoundaryNeighborsGpu(device, source, options =
               entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer,
                 size: binding === 1 ? Math.max(16, count * 16) : binding === 4
                   ? (count + 1) * 4 : buffer.size } })) });
-            return { entry, lanes, group, words };
+            return { entry, lanes, group, words, uniform };
           });
+          if (snapshotBuffer) for (const command of commands)
+            encoder.copyBufferToBuffer(snapshotBuffer, 0, command.uniform, 0, 4);
           for (const { entry, lanes, group, words } of commands) {
             const phaseTiming = phaseTimestampWrites?.[entry];
             const first = entry !== 2 || (words[8] === 2 && words[9] === 1);

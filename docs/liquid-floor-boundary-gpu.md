@@ -3,6 +3,12 @@
 2026-10-05: GPU staging for the existing volume-weighted boundary energy.
 This does not enable floor wetting in the ordinary scene or fix the puddle renderer.
 
+Subsequent opt-in production-root integration is recorded in
+`docs/liquid-dynamic-boundary-count.md`: GPU active counts and real weighted
+floor force, eleven actual GPU cases plus 44 legacy cases. The staging-only
+limitations below remain relevant to memory/cost; mixed posed glass, wetting
+and visible puddle delivery are still open.
+
 ## Sources And Contract
 
 `engine/water/floor-boundary-gpu-parameters.mjs` packs an immutable64B ABI.

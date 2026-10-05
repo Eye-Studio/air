@@ -22,6 +22,33 @@ const USAGE = {
   STORAGE: 128,
 };
 
+test('dynamic floor snapshots propagate inside root and reject stale counts/multiple private steps before commands', async()=>{
+  const mock=makeMockDevice();
+  const gpu=await createLiquidFluidGpu(mock.device,{...SOURCES,root:'// root',boundaryNeighbors:'// neighbors',
+    boundaryKick:readFileSync(new URL('../shaders/compute/liquid-boundary-kick.wgsl',import.meta.url),'utf8'),
+    boundaryEnergy:readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl',import.meta.url),'utf8')},
+    {capacity:4,bucketCount:8,bufferUsage:USAGE,boundaryEnergy:{boundaryCapacity:2,spacing:.008,epsilon:.05,
+      weightedVolumes:true,dynamicCounts:true,gammaFV:.072,gammaFB:.031,gammaBV:.092,gammaBF:.047,maxEdges:64}});
+  const positions=mock.device.createBuffer({size:32,usage:132}), volumes=mock.device.createBuffer({size:8,usage:132}),
+    buffer=mock.device.createBuffer({size:16,usage:132});
+  const countSnapshot={buffer,countF:1,boundaryCapacity:2};
+  gpu.upload(new Float32Array([0,.3,0,7]),new Float32Array(4),makeVesselState(),1);
+  const density={...densityParams(),boundary:{positions,volumes,count:2,countSnapshot}};
+  for(const wrong of [{...countSnapshot,countF:2},{...countSnapshot,boundaryCapacity:1},
+    {...countSnapshot,buffer:gpu.positions},undefined]){
+    const before=[mock.buffers.length,mock.copies.length,mock.submits.length];
+    assert.throws(()=>gpu.stepFrame([makeValidParameters()],{...density,boundary:{...density.boundary,countSnapshot:wrong}}));
+    assert.deepEqual([mock.buffers.length,mock.copies.length,mock.submits.length],before);
+  }
+  const before=[mock.buffers.length,mock.copies.length,mock.submits.length];
+  assert.throws(()=>gpu.stepFrame([makeValidParameters(),makeValidParameters()],density),/single-substep/);
+  assert.deepEqual([mock.buffers.length,mock.copies.length,mock.submits.length],before);
+  gpu.stepFrame([makeValidParameters()],density);
+  assert.ok(mock.copies.filter(c=>c.src===buffer).length>=3,'counts feed CSR, energy and kick uniforms');
+  await gpu.dispose();
+  assert.equal(buffer.destroyed,false);assert.equal(positions.destroyed,false);assert.equal(volumes.destroyed,false);
+});
+
 test('rigid feedback validates before physical root publication and publishes a new frame ID only after submit', async () => {
   const mock = makeMockDevice();
   const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root', rigidReaction: '// reaction',
