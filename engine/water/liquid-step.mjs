@@ -350,7 +350,8 @@ export function stepLiquid({
     if (!response.ok) return { budgetFail: budgetFail ?? fail(response.reason,
       response.reason !== 'overlap', { collisionWork, neighborVisits,
         contactStart: { ...start }, contactEnd: { ...end } }) };
-    const hit = { status: response.contacts.length ? 'hit' : 'clear', position: response.position };
+    const hit = { status: response.contacts.length ? 'hit' : 'clear',
+      position: response.position, velocity: response.velocity };
     return { hit, budgetFail };
   };
 
@@ -395,7 +396,11 @@ export function stepLiquid({
         particleIndex: i,
       });
     }
+    writeParticle(workVel, i, hit.velocity);
   }
+
+  const predictionPositions = predicted.slice();
+  const predictionVelocities = workVel.slice();
 
   // 3) Alternate one Jacobi density iteration with static thin-wall glass CCD.
   let densityIterationsPerformed = 0;
@@ -545,7 +550,7 @@ export function stepLiquid({
     });
   }
 
-  // 6) Reconstruct velocities from displacement; remove inward relative wall speed.
+  // Preserve CCD terminal velocity; only density/contact displacement is a new kick.
   const outVel = new Float64Array(count * 3);
   const invDt = 1 / dt;
   let contactCount = 0;
@@ -553,9 +558,9 @@ export function stepLiquid({
   const finalVessel = vesselInLocalFrame(vesselSnap, originVec);
   for (let i = 0; i < count; i++) {
     const o = i * 3;
-    let vx = (predicted[o] - inputPositions[o]) * invDt;
-    let vy = (predicted[o + 1] - inputPositions[o + 1]) * invDt;
-    let vz = (predicted[o + 2] - inputPositions[o + 2]) * invDt;
+    let vx = predictionVelocities[o] + (predicted[o] - predictionPositions[o]) * invDt;
+    let vy = predictionVelocities[o + 1] + (predicted[o + 1] - predictionPositions[o + 1]) * invDt;
+    let vz = predictionVelocities[o + 2] + (predicted[o + 2] - predictionPositions[o + 2]) * invDt;
     // A sliding particle's final contact point differs from the material point
     // first touched. Rotating-wall normal velocity must use the current point.
     // Detached historical material points must not impose stale constraints.

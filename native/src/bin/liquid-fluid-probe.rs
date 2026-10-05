@@ -89,6 +89,7 @@ struct FluidBindGroups<'a> {
     density_failure: &'a wgpu::BindGroup,
     bridge_frame: &'a wgpu::BindGroup,
     bridge_prepare: &'a wgpu::BindGroup,
+    reconstruct: &'a wgpu::BindGroup,
     vessel_prepare: &'a wgpu::BindGroup,
     vessel_commit: &'a wgpu::BindGroup,
 }
@@ -112,6 +113,9 @@ fn encode_combined_substep(
     density_history: &wgpu::Buffer,
     trial_p: &wgpu::Buffer,
     new_trial_p: &wgpu::Buffer,
+    trial_v: &wgpu::Buffer,
+    prediction_p: &wgpu::Buffer,
+    prediction_v: &wgpu::Buffer,
     particle_bytes: u64,
     stage_trace: Option<&wgpu::Buffer>,
     initial_candidates: Option<(&wgpu::Buffer, &wgpu::Buffer, &wgpu::Buffer)>,
@@ -129,6 +133,10 @@ fn encode_combined_substep(
         );
     }
     dispatch(encoder, pipes.fold_motion, groups.bridge_frame, 1);
+    if particle_bytes > 0 {
+        encoder.copy_buffer_to_buffer(trial_p, 0, prediction_p, 0, particle_bytes);
+        encoder.copy_buffer_to_buffer(trial_v, 0, prediction_v, 0, particle_bytes);
+    }
     snapshot_stage(encoder, status, stage_trace, &mut stage_index);
     if let Some((positions, velocities, trace)) = initial_candidates {
         encoder.copy_buffer_to_buffer(positions, 0, trace, 0, particle_bytes);
@@ -181,7 +189,7 @@ fn encode_combined_substep(
     dispatch(
         encoder,
         pipes.reconstruct,
-        groups.bridge_frame,
+        groups.reconstruct,
         particle_groups,
     );
     dispatch(encoder, pipes.validate_vessel, groups.vessel_commit, 1);
@@ -708,6 +716,8 @@ async fn run_root_frames(
         let frozen_vessel = scratch("root frozen vessel", 48);
         let trial_p = scratch("root trial positions", bind_bytes);
         let trial_v = scratch("root trial velocities", bind_bytes);
+        let prediction_p = scratch("root prediction positions", bind_bytes);
+        let prediction_v = scratch("root prediction velocities", bind_bytes);
         let new_trial_p = scratch("root static output positions", bind_bytes);
         let new_trial_v = scratch("root static output velocities", bind_bytes);
         let motion_cand_p = scratch("root motion candidate positions", bind_bytes);
@@ -935,7 +945,12 @@ async fn run_root_frames(
                     entire(&working_v),
                 ],
             ));
-            let g_base = retained_groups.len() - 8;
+            retained_groups.push(bind_group(device, bridge_bgl, [
+                entire(&retained_uniforms[u_base]), entire(&prediction_p), entire(&prediction_v),
+                entire(&trial_p), entire(&trial_v), entire(&status),
+                entire(&working_p), entire(&working_v),
+            ]));
+            let g_base = retained_groups.len() - 9;
             let groups = FluidBindGroups {
                 motion_initial: &retained_groups[g_base],
                 motion_static: &retained_groups[g_base + 1],
@@ -945,6 +960,7 @@ async fn run_root_frames(
                 bridge_prepare: &retained_groups[g_base + 5],
                 vessel_prepare: &retained_groups[g_base + 6],
                 vessel_commit: &retained_groups[g_base + 7],
+                reconstruct: &retained_groups[g_base + 8],
             };
             encode_combined_substep(
                 &mut encoder,
@@ -962,6 +978,9 @@ async fn run_root_frames(
                 &retained_histories[hist_i],
                 &trial_p,
                 &new_trial_p,
+                &trial_v,
+                &prediction_p,
+                &prediction_v,
                 particle_bytes,
                 None,
                 None,
@@ -1407,6 +1426,8 @@ async fn run() {
         let frame_v = persist("frame velocities", bytemuck::cast_slice(&case.velocities));
         let trial_p = scratch("private trial positions", bytes);
         let trial_v = scratch("private trial velocities", bytes);
+        let prediction_p = scratch("prediction positions", bytes);
+        let prediction_v = scratch("prediction velocities", bytes);
         let new_trial_p = scratch("static output positions", bytes);
         let new_trial_v = scratch("static output velocities", bytes);
         let motion_cand_p = scratch("motion candidate positions", bytes);
@@ -1518,6 +1539,11 @@ async fn run() {
             ],
         );
         let stage_count = 4 + case.density.iterations * 2;
+        let reconstruct_group = bind_group(&device, &bridge_bgl, [
+            entire(&original_uniform), entire(&prediction_p), entire(&prediction_v),
+            entire(&trial_p), entire(&trial_v), entire(&status),
+            entire(&public_p), entire(&public_v),
+        ]);
         let trace_bytes = if case.stage_diagnostics { u64::from(stage_count) * 48 } else { 0 };
         let stage_trace = case.stage_diagnostics.then(|| scratch("fluid stage status trace", trace_bytes));
         let candidate_trace = case.stage_diagnostics.then(|| scratch("initial motion candidates", bytes * 2));
@@ -1581,6 +1607,7 @@ async fn run() {
             bridge_prepare: &bridge_prepare,
             vessel_prepare: &vessel_prepare_group,
             vessel_commit: &vessel_commit_group,
+            reconstruct: &reconstruct_group,
         };
         if let Some(step) = &surface_step {
             dispatch(&mut encoder, &clear_frame, &bridge_frame, 1);
@@ -1602,6 +1629,9 @@ async fn run() {
             &density_history,
             &trial_p,
             &new_trial_p,
+            &trial_v,
+            &prediction_p,
+            &prediction_v,
             bytes,
             stage_trace.as_ref(),
             candidate_trace.as_ref().map(|trace| (&motion_cand_p, &motion_cand_v, trace)),

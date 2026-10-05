@@ -799,6 +799,20 @@ class LiquidFluidGpu {
         ],
       });
 
+      const reconstructGroup = device.createBindGroup({
+        label: 'liquid-fluid-reconstruct-prediction', layout: this._frameBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: motionUniform, offset: 0, size: MOTION_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._predictionPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._predictionVelocities, offset: 0, size: particleBinding } },
+          { binding: 3, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
+          { binding: 4, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          { binding: 5, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+          { binding: 6, resource: { buffer: resolved.outputPositions, offset: 0, size: particleBinding } },
+          { binding: 7, resource: { buffer: resolved.outputVelocities, offset: 0, size: particleBinding } },
+        ],
+      });
+
       const prepareVessel = device.createBindGroup({
         label: 'liquid-fluid-prepare-vessel',
         layout: this._frameBindGroupLayout,
@@ -870,6 +884,10 @@ class LiquidFluidGpu {
       dispatchPass(encoder, predictLiquid, motionInitial, particleGroups, 'liquid-fluid-predictLiquid');
       dispatchPass(encoder, commitMotion, motionInitial, particleGroups, 'liquid-fluid-commitMotion');
       dispatchPass(encoder, foldMotion, bridgeFrame, 1, 'liquid-fluid-foldMotion-initial');
+      if (particleBytes > 0) {
+        encoder.copyBufferToBuffer(this._trialPositions, 0, this._predictionPositions, 0, particleBytes);
+        encoder.copyBufferToBuffer(this._trialVelocities, 0, this._predictionVelocities, 0, particleBytes);
+      }
 
       for (let iteration = 0; iteration < iterations; iteration++) {
         for (let i = 0; i < densityPipes.length; i++) {
@@ -917,7 +935,7 @@ class LiquidFluidGpu {
         }
       }
 
-      dispatchPass(encoder, reconstructVelocity, bridgeFrame, particleGroups, 'liquid-fluid-reconstruct');
+      dispatchPass(encoder, reconstructVelocity, reconstructGroup, particleGroups, 'liquid-fluid-reconstruct');
       dispatchPass(encoder, validateVesselCommit, commitVessel, 1, 'liquid-fluid-validateVesselCommit');
       dispatchPass(encoder, prepareVesselFrame, prepareVessel, 1, 'liquid-fluid-prepareVesselFrame');
       dispatchPass(encoder, commitFrame, bridgeFrame, particleGroups, 'liquid-fluid-commitFrame');
@@ -1291,7 +1309,13 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     const trialVelocities = track(device.createBuffer({
       label: 'liquid-fluid-trial-velocities',
       size: particleBytes,
-      usage: storageOnly,
+      usage: storageCopy,
+    }));
+    const predictionPositions = track(device.createBuffer({
+      label: 'liquid-fluid-prediction-positions', size: particleBytes, usage: storageDst,
+    }));
+    const predictionVelocities = track(device.createBuffer({
+      label: 'liquid-fluid-prediction-velocities', size: particleBytes, usage: storageDst,
     }));
     const newTrialPositions = track(device.createBuffer({
       label: 'liquid-fluid-new-trial-positions',
@@ -1408,6 +1432,8 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _frozenVelocities: frozenVelocities,
       _trialPositions: trialPositions,
       _trialVelocities: trialVelocities,
+      _predictionPositions: predictionPositions,
+      _predictionVelocities: predictionVelocities,
       _newTrialPositions: newTrialPositions,
       _newTrialVelocities: newTrialVelocities,
       _motionCandPositions: motionCandPositions,

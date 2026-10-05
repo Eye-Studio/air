@@ -9,6 +9,10 @@ const motion = fs.readFileSync(new URL('../shaders/compute/liquid-motion.wgsl', 
 test('diagnostic artifacts retain original failure returns and record source locations', () => {
   const output = instrumentGlassContact(contact, motion);
   assert(output.reasons.length > 20);
+  const resolveFailures = contact.match(/return glassResolveFail\([^;]+\);/g) ?? [];
+  assert(resolveFailures.length > 40);
+  assert.equal(output.reasons.filter(r => r.statement.startsWith('return glassResolveFail(')).length,
+    resolveFailures.length);
   assert.equal(new Set(output.reasons.map(r => r.code)).size, output.reasons.length);
   for (const reason of output.reasons) {
     const firstLine = reason.statement.split('\n')[0];

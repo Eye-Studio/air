@@ -78,7 +78,9 @@ fn reconstructVelocity(@builtin(global_invocation_id) id: vec3u) {
     trialVelocities[i] = frameVelocities[i]; return;
   }
   if (!(dt > 0.0) || !glassFiniteF32(dt)) { frameFailure(); return; }
-  let velocity = (trialPositions[i].xyz - framePositions[i].xyz) / dt;
+  // This entry binds immutable POST-CCD prediction position/velocity at b1/b2.
+  // Whole-frame displacement would reintroduce a consumed collision impulse.
+  let velocity = frameVelocities[i].xyz + (trialPositions[i].xyz - framePositions[i].xyz) / dt;
   let motion = GlassMotion(frameParameters.previousPosition.xyz,
     frameParameters.previousQuaternion, frameParameters.position.xyz,
     frameParameters.quaternion, frameParameters.dimensions);
