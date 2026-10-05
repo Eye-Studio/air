@@ -56,7 +56,7 @@ export async function createLiquidBoundaryCountGpu(device, source, options = {})
           })) });
           const pass = encoder.beginComputePass({ label: 'immutable boundary counts' });
           pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(1); pass.end();
-          return Object.freeze({ buffer, countF: words[0], boundaryCapacity: words[3],
+          return Object.freeze({ buffer, countF: words[0], staticB: words[1], boundaryCapacity: words[3],
             resources: Object.freeze([uniform, buffer]) });
         } catch (error) {
           const errors = [error];

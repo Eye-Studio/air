@@ -44,8 +44,6 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
   const rigidReaction = options.rigidReaction ?? false;
   const dynamicCounts = options.dynamicCounts ?? false;
   if (typeof dynamicCounts !== 'boolean') throw TypeError('boundary dynamicCounts must be boolean');
-  if (dynamicCounts && (poseFromVessel || rigidReaction))
-    throw RangeError('dynamic boundaries require already world-local geometry, not rigid pose/reaction');
   if (typeof rigidReaction !== 'boolean') throw new TypeError('boundary rigidReaction must be boolean');
   if (rigidReaction && (!poseFromVessel || !weightedVolumes))
     throw new RangeError('rigid reaction requires posed volume-weighted boundaries');
@@ -85,9 +83,9 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
     });
     if (poseFromVessel) poseGpu = await createLiquidBoundaryPoseGpu(device,
       { contact: sources.contact, pose: sources.boundaryPose },
-      { capacity: Math.max(1, boundaryCapacity), ...childOptions });
+      { capacity: Math.max(1, boundaryCapacity), dynamicCounts, ...childOptions });
     if (rigidReaction) reactionGpu = await createLiquidRigidReactionGpu(device, sources.rigidReaction,
-      { capacity: Math.max(1, boundaryCapacity), ...childOptions });
+      { capacity: Math.max(1, boundaryCapacity), dynamicCounts, ...childOptions });
     const allocate = (label) => {
       const b = device.createBuffer({ label, size: particleBytes, usage: storage });
       owned.push(b);
@@ -168,6 +166,8 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
         if (dynamicCounts) {
           if (countSnapshot.countF !== countF || countSnapshot.boundaryCapacity !== countB)
             throw RangeError('boundary count snapshot epoch/count limits');
+          if (poseFromVessel && countSnapshot.staticB !== boundary.bodyCount)
+            throw RangeError('boundary count snapshot glass prefix mismatch');
           peers.push(validateBoundaryCountSnapshot(countSnapshot, usage, peers));
         }
         if (new Set(peers).size !== peers.length)
@@ -178,7 +178,8 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
           let solidPositions = boundary?.positions;
           if (poseGpu) {
             const posed = poseGpu.encode(encoder, { positions: solidPositions,
-              vessel, frameStatus, count: countB, bodyCount: boundary.bodyCount });
+              vessel, frameStatus, count: countB, bodyCount: boundary.bodyCount,
+              ...(dynamicCounts ? { countSnapshot } : {}) });
             uniforms.push(...posed.uniforms);
             solidPositions = posed.positions;
           }
@@ -208,6 +209,7 @@ export async function createLiquidBoundaryCapillaryGpu(device, sources = {}, opt
             const reaction = reactionGpu.encodeAccumulate(encoder, {
               positions: solidPositions, forces: published, vessel, countF, countB,
               bodyCount: boundary.bodyCount, dt, energyStatus: energyOut.status, frameStatus,
+              ...(dynamicCounts ? { countSnapshot } : {}),
             });
             uniforms.push(...reaction.uniforms);
           }

@@ -1,3 +1,5 @@
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
+
 const ENTRIES = Object.freeze([
   'clearRigidReaction',
   'reduceRigidReactionPartials',
@@ -85,6 +87,8 @@ export async function createLiquidRigidReactionGpu(device, source, options = {})
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > MAX_CAPACITY)
     throw new RangeError('rigid reaction capacity');
   requireSource(source);
+  const dynamicCounts = options.dynamicCounts ?? false;
+  if (typeof dynamicCounts !== 'boolean') throw new TypeError('rigid reaction dynamicCounts must be boolean');
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
   const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const owned = [];
@@ -154,16 +158,19 @@ export async function createLiquidRigidReactionGpu(device, source, options = {})
         if (dead) throw Error('rigid reaction destroyed');
         return feedback;
       },
-      beginFrame(encoder) {
+      beginFrame(encoder, { countSnapshot } = {}) {
         if (dead) throw Error('rigid reaction destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function')
           throw new TypeError('rigid reaction encoder');
+        if (countSnapshot !== undefined)
+          throw new RangeError('rigid reaction countSnapshot requires encodeAccumulate');
         const group = bind(0, { 4: working });
         dispatch(encoder, 0, group, 1);
         return Object.freeze({ uniforms: Object.freeze([]) });
       },
       encodeAccumulate(encoder, {
         positions, forces, vessel, countF, countB, bodyCount, dt, energyStatus, frameStatus,
+        countSnapshot,
       } = {}) {
         if (dead) throw Error('rigid reaction destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function')
@@ -178,9 +185,26 @@ export async function createLiquidRigidReactionGpu(device, source, options = {})
         const peers = [positions, forces, vessel, energyStatus, frameStatus, ...owned];
         if (new Set(peers).size !== peers.length)
           throw new RangeError('rigid reaction aliased buffers');
+        if (dynamicCounts) {
+          if (countSnapshot === undefined)
+            throw new RangeError('rigid reaction dynamicCounts requires countSnapshot');
+          if (typeof encoder.copyBufferToBuffer !== 'function') throw new TypeError('rigid reaction encoder');
+        } else if (countSnapshot !== undefined)
+          throw new RangeError('rigid reaction countSnapshot requires dynamicCounts');
+        const snapshotBuffer = dynamicCounts
+          ? validateBoundaryCountSnapshot(countSnapshot, usage, peers) : undefined;
+        if (snapshotBuffer && (countSnapshot.countF !== countF
+          || countSnapshot.boundaryCapacity !== countB))
+          throw new RangeError('rigid reaction countSnapshot counts');
         const groups = partialGroups(bodyCount);
-        const uniform = mapUniform(device, usage, words);
+        const uniform = device.createBuffer({
+          size: UNIFORM_BYTES,
+          usage: dynamicCounts ? usage.UNIFORM | usage.COPY_DST : usage.UNIFORM,
+          mappedAtCreation: true,
+        });
         try {
+          new Uint32Array(uniform.getMappedRange()).set(words);
+          uniform.unmap();
           const buffers = {
             0: uniform, 1: positions, 2: forces, 3: vessel, 4: working,
             5: partials, 6: energyStatus, 7: frameStatus,
@@ -193,15 +217,18 @@ export async function createLiquidRigidReactionGpu(device, source, options = {})
           };
           const reduceGroup = bind(1, buffers, sizes);
           const accumGroup = bind(2, buffers, sizes);
+          if (snapshotBuffer) encoder.copyBufferToBuffer(snapshotBuffer, 4, uniform, 8, 4);
           dispatch(encoder, 1, reduceGroup, groups);
           dispatch(encoder, 2, accumGroup, 1);
           return Object.freeze({ uniforms: Object.freeze([uniform]) });
         } catch (error) { quietDestroy(uniform); throw error; }
       },
-      encodeValidate(encoder, { frameStatus } = {}) {
+      encodeValidate(encoder, { frameStatus, countSnapshot } = {}) {
         if (dead) throw Error('rigid reaction destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function')
           throw new TypeError('rigid reaction encoder');
+        if (countSnapshot !== undefined)
+          throw new RangeError('rigid reaction countSnapshot requires encodeAccumulate');
         checkBuffer(frameStatus, 16, Infinity, 16, 'frameStatus');
         if (new Set([frameStatus, ...owned]).size !== 1 + owned.length)
           throw new RangeError('rigid reaction aliased buffers');
@@ -209,10 +236,12 @@ export async function createLiquidRigidReactionGpu(device, source, options = {})
         dispatch(encoder, 3, group, 1);
         return Object.freeze({ uniforms: Object.freeze([]) });
       },
-      encodePublish(encoder, { frameStatus, frameId } = {}) {
+      encodePublish(encoder, { frameStatus, frameId, countSnapshot } = {}) {
         if (dead) throw Error('rigid reaction destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function')
           throw new TypeError('rigid reaction encoder');
+        if (countSnapshot !== undefined)
+          throw new RangeError('rigid reaction countSnapshot requires encodeAccumulate');
         if (!Number.isInteger(frameId) || frameId < 1 || frameId > 0xffffffff)
           throw new RangeError('rigid reaction frameId');
         checkBuffer(frameStatus, 16, Infinity, 16, 'frameStatus');

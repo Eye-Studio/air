@@ -1,3 +1,5 @@
+import { validateBoundaryCountSnapshot } from './liquid-boundary-count-gpu.mjs';
+
 const ENTRY = 'poseBoundarySamples';
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const WORKGROUP = 64;
@@ -33,6 +35,8 @@ export async function createLiquidBoundaryPoseGpu(device, sources = {}, options 
     throw new RangeError('boundary pose capacity');
   requireSource(sources.contact, 'boundary pose contact');
   requireSource(sources.pose, 'boundary pose');
+  const dynamicCounts = options.dynamicCounts ?? false;
+  if (typeof dynamicCounts !== 'boolean') throw new TypeError('boundary pose dynamicCounts must be boolean');
   const usage = options.bufferUsage ?? globalThis.GPUBufferUsage ?? USAGE;
   const compute = options.shaderStageCompute ?? globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const code = `${sources.contact}\n${sources.pose}`;
@@ -71,7 +75,7 @@ export async function createLiquidBoundaryPoseGpu(device, sources = {}, options 
     return Object.freeze({
       capacity,
       get positions() { if (dead) throw Error('boundary pose destroyed'); return posed; },
-      encode(encoder, { positions, vessel, frameStatus, count, bodyCount } = {}) {
+      encode(encoder, { positions, vessel, frameStatus, count, bodyCount, countSnapshot } = {}) {
         if (dead) throw Error('boundary pose destroyed');
         if (!encoder || typeof encoder.beginComputePass !== 'function')
           throw new TypeError('boundary pose encoder');
@@ -79,10 +83,22 @@ export async function createLiquidBoundaryPoseGpu(device, sources = {}, options 
         checkBuffer(positions, Math.max(16, count * 16), capacity * 16, 16, 'positions');
         checkBuffer(vessel, VESSEL_BYTES, VESSEL_BYTES, 16, 'vessel');
         checkBuffer(frameStatus, 16, Infinity, 16, 'frameStatus');
-        if (new Set([positions, vessel, frameStatus, ...owned]).size !== 3 + owned.length)
+        const peers = [positions, vessel, frameStatus, ...owned];
+        if (new Set(peers).size !== peers.length)
           throw new RangeError('boundary pose aliased buffers');
+        if (dynamicCounts) {
+          if (countSnapshot === undefined) throw new RangeError('boundary pose dynamicCounts requires countSnapshot');
+          if (typeof encoder.copyBufferToBuffer !== 'function') throw new TypeError('boundary pose encoder');
+        } else if (countSnapshot !== undefined)
+          throw new RangeError('boundary pose countSnapshot requires dynamicCounts');
+        const snapshotBuffer = dynamicCounts
+          ? validateBoundaryCountSnapshot(countSnapshot, usage, peers) : undefined;
+        if (snapshotBuffer && countSnapshot.boundaryCapacity !== count)
+          throw new RangeError('boundary pose countSnapshot capacity');
         const uniform = device.createBuffer({
-          size: UNIFORM_BYTES, usage: usage.UNIFORM, mappedAtCreation: true,
+          size: UNIFORM_BYTES,
+          usage: dynamicCounts ? usage.UNIFORM | usage.COPY_DST : usage.UNIFORM,
+          mappedAtCreation: true,
         });
         try {
           new Uint32Array(uniform.getMappedRange()).set(words); uniform.unmap();
@@ -91,6 +107,7 @@ export async function createLiquidBoundaryPoseGpu(device, sources = {}, options 
             entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer,
               ...(binding === 1 ? { size: Math.max(16, count * 16) } : binding === 2 ? { size: VESSEL_BYTES } : {}) },
             })) });
+          if (snapshotBuffer) encoder.copyBufferToBuffer(snapshotBuffer, 4, uniform, 0, 4);
           const pass = encoder.beginComputePass({ label: ENTRY });
           pass.setPipeline(pipeline); pass.setBindGroup(0, group);
           pass.dispatchWorkgroups(Math.max(1, Math.ceil(count / WORKGROUP))); pass.end();

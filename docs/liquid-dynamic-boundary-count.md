@@ -2,6 +2,10 @@
 
 2026-10-05 scoped integration, not an ordinary glass-scene release.
 
+Subsequent mixed posed-glass/floor integration:
+`docs/liquid-mixed-boundary-root.md`. It supersedes the pose/reaction prohibition
+below; single-substep, caller freshness and ordinary-pour delivery limits remain.
+
 ## Implementation
 
 - `shaders/compute/liquid-boundary-count.wgsl` resolves the floor producer's

@@ -49,6 +49,32 @@ test('dynamic floor snapshots propagate inside root and reject stale counts/mult
   assert.equal(buffer.destroyed,false);assert.equal(positions.destroyed,false);assert.equal(volumes.destroyed,false);
 });
 
+test('mixed posed root requires matching fixed glass prefix before commands',async()=>{
+  const mock=makeMockDevice();
+  const gpu=await createLiquidFluidGpu(mock.device,{...SOURCES,root:'// root',rigidReaction:'// reaction',boundaryPose:'// pose',
+    boundaryNeighbors:'// neighbors',boundaryKick:readFileSync(new URL('../shaders/compute/liquid-boundary-kick.wgsl',import.meta.url),'utf8'),
+    boundaryEnergy:readFileSync(new URL('../shaders/compute/liquid-surface-energy-boundary.wgsl',import.meta.url),'utf8')},
+    {capacity:4,bucketCount:8,bufferUsage:USAGE,boundaryEnergy:{boundaryCapacity:2,spacing:.008,epsilon:.05,
+      weightedVolumes:true,dynamicCounts:true,poseFromVessel:true,rigidReaction:true,
+      gammaFV:.072,gammaFB:.031,gammaBV:.092,gammaBF:.047,maxEdges:64}});
+  const positions=mock.device.createBuffer({size:32,usage:132}),volumes=mock.device.createBuffer({size:8,usage:132}),
+    buffer=mock.device.createBuffer({size:16,usage:132});
+  gpu.upload(new Float32Array([0,.3,0,7]),new Float32Array(4),makeVesselState(),1);
+  for(const staticB of [undefined,0,2]){
+    const before=[mock.buffers.length,mock.copies.length,mock.submits.length];
+    assert.throws(()=>gpu.stepFrame([makeValidParameters()],{...densityParams(),boundary:{positions,volumes,count:2,bodyCount:1,
+      countSnapshot:{buffer,countF:1,boundaryCapacity:2,staticB}}}),/glass prefix/);
+    assert.deepEqual([mock.buffers.length,mock.copies.length,mock.submits.length],before);
+  }
+  gpu.stepFrame([makeValidParameters()],{...densityParams(),boundary:{positions,volumes,count:2,bodyCount:1,
+    countSnapshot:{buffer,countF:1,boundaryCapacity:2,staticB:1}}});
+  const copies=mock.copies.filter(c=>c.src===buffer);
+  assert.ok(copies.length>=5,'counts feed pose, CSR, energy, reaction and kick');
+  assert.ok(copies.some(c=>c.srcOffset===4&&c.dstOffset===0&&c.dst.size===16),'actual B reaches pose16');
+  assert.ok(copies.some(c=>c.srcOffset===4&&c.dstOffset===8&&c.dst.size===32),'actual B reaches reaction32');
+  await gpu.dispose();
+});
+
 test('rigid feedback validates before physical root publication and publishes a new frame ID only after submit', async () => {
   const mock = makeMockDevice();
   const gpu = await createLiquidFluidGpu(mock.device, { ...SOURCES, root: '// root', rigidReaction: '// reaction',

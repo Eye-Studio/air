@@ -549,11 +549,14 @@ class LiquidFluidGpu {
         const snapshot = input.countSnapshot;
         if (snapshot.countF !== this._count || snapshot.boundaryCapacity !== input.count)
           throw RangeError('boundary count snapshot count/limits mismatch');
+        if (this._boundaryEnergy.poseFromVessel === true && snapshot.staticB !== input.bodyCount)
+          throw RangeError('boundary count snapshot glass prefix mismatch');
         const buffer = validateBoundaryCountSnapshot(snapshot, this._usage,
           [...this._persistent, positions, volumes, this._boundaryCapillary.velocities,
             this._boundaryCapillary.forces, this._boundaryCapillary.status,
             this._boundaryCapillary.reactionFeedback]);
-        countSnapshot = Object.freeze({ buffer, countF: snapshot.countF, boundaryCapacity: snapshot.boundaryCapacity });
+        countSnapshot = Object.freeze({ buffer, countF: snapshot.countF, staticB: snapshot.staticB,
+          boundaryCapacity: snapshot.boundaryCapacity });
       }
       // The producer owns this frozen local-frame geometry through submission.
       boundary = Object.freeze({ positions, count: input.count, ...(this._boundaryEnergy.poseFromVessel === true
