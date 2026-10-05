@@ -1,5 +1,5 @@
 /** Independent numerical fixture for a complete frozen CSR, not a fluid solver. */
-export function boundaryEnergyCsrReference(graph, physical) {
+export function boundaryEnergyCsrReference(graph, physical, options = {}) {
   const { positions, offsets, neighbors, countF, countB, support } = graph;
   const n = countF + countB;
   if (![countF, countB].every(v => Number.isInteger(v) && v >= 0) || n > 65536
@@ -25,6 +25,20 @@ export function boundaryEnergyCsrReference(graph, physical) {
   if (!(spacing > 0) || !(epsilon > 0) || support !== 3 * spacing)
     throw new RangeError('boundary energy fixture support');
   const area = Math.PI * spacing * spacing / 4;
+  const restVolume = spacing ** 3;
+  const ratios = new Float64Array(n).fill(1);
+  for (const [key, count, offset] of [['volumesF', countF, 0], ['volumesB', countB, countF]]) {
+    const input = options[key];
+    if (input === undefined) continue;
+    if (!(input instanceof Float32Array || input instanceof Float64Array) || input.length !== count)
+      throw new TypeError('boundary energy fixture volumes');
+    for (let i = 0; i < count; i++) {
+      if (!Number.isFinite(input[i]) || input[i] < 2 ** -126
+        || !Number.isFinite(input[i] / restVolume))
+        throw new RangeError('boundary energy fixture positive normal volumes');
+      ratios[offset + i] = input[i] / restVolume;
+    }
+  }
   const kernelVolume = 8 / (27 * Math.PI);
   const gradientAreaVolume = 2 * spacing / 81;
   const vapor = new Float64Array(n), other = new Float64Array(n);
@@ -53,7 +67,7 @@ export function boundaryEnergyCsrReference(graph, physical) {
       const q = distance(i, j) / support;
       if (q >= 1) continue;
       const shape = q < 0.5 ? 1 - 6 * q * q + 6 * q ** 3 : 2 * (1 - q) ** 3;
-      const term = kernelVolume * shape;
+      const term = kernelVolume * shape * ratios[j];
       if (j < countF) sumF += term; else sumB += term;
     }
     if (!self) throw new RangeError('boundary energy fixture missing self');
@@ -66,7 +80,7 @@ export function boundaryEnergyCsrReference(graph, physical) {
   let energy = 0;
   for (let i = 0; i < n; i++) {
     const cv = Math.max(vapor[i], 0), co = Math.max(other[i], 0);
-    energy += area * ((i < countF ? gFV : gBV) * cv * cv / (Math.hypot(cv, epsilon) + epsilon)
+    energy += area * ratios[i] * ((i < countF ? gFV : gBV) * cv * cv / (Math.hypot(cv, epsilon) + epsilon)
       + (i < countF ? gFB : gBF) * co * co / (Math.hypot(co, epsilon) + epsilon));
     for (let edge = offsets[i]; edge < offsets[i + 1]; edge++) {
       const j = neighbors[edge];
@@ -77,7 +91,7 @@ export function boundaryEnergyCsrReference(graph, physical) {
         : i >= countF ? gBV * (weightVapor[i] + weightVapor[j])
           : gFV * weightVapor[i] + gBV * weightVapor[j] - gFB * weightOther[i] - gBF * weightOther[j];
       const derivative = q < 0.5 ? -12 * q + 18 * q * q : -6 * (1 - q) ** 2;
-      const factor = gradientAreaVolume * pair * derivative;
+      const factor = gradientAreaVolume * pair * derivative * ratios[i] * ratios[j];
       for (let k = 0; k < 3; k++) {
         const force = factor * ((positions[i * 4 + k] - positions[j * 4 + k]) / r);
         forces[i * 4 + k] += force;
