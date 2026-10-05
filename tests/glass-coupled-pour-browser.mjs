@@ -28,7 +28,7 @@ function nearCheckpoint(clock, targets, dt) {
   return targets.find(t => Math.abs(clock - t) <= dt * .5 + 1e-12);
 }
 
-async function particleCensus(device, simulation, scene, owned) {
+async function particleCensus(device, simulation, scene, owned, routing = null) {
   const count = scene.count;
   const buffer = device.createBuffer({
     size: count * 32, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
@@ -45,9 +45,10 @@ async function particleCensus(device, simulation, scene, owned) {
     positions = new Float32Array(data, 0, count * 4);
     velocities = new Float32Array(data, count * 16, count * 4);
   } finally { buffer.unmap(); }
-  return censusLiquidParticles({ positions, velocities, count, floorY: scene.floorY,
+  const census = censusLiquidParticles({ positions, velocities, count, floorY: scene.floorY,
     radiusM: scene.radius, toleranceM: scene.tolerance, supportRadiusM: scene.surface.support,
     particleMassKg: scene.density.mass, particleVolumeM3: scene.surface.particleVolume });
+  return routing ? { ...census, renderOwnership: await routing.sample(simulation) } : census;
 }
 
 async function run() {
@@ -62,7 +63,7 @@ async function run() {
     errors: [],
   };
   const show = () => { output.textContent = JSON.stringify(report, null, 2); };
-  let device, runtime, reactionQueue, capillaryQueue, rigid, feedbackBuffer, scene, intentionalDestroy = false;
+  let device, runtime, reactionQueue, capillaryQueue, rigid, feedbackBuffer, scene, routing, intentionalDestroy = false;
   const owned = [];
   const pendingMaps = [];
   const trackMap = promise => { pendingMaps.push(promise); return promise; };
@@ -117,6 +118,12 @@ async function run() {
     }
 
     scene = createGlassLiquidScene();
+    if (new URLSearchParams(location.search).get('routeFilm') === '1') {
+      const source = await fetch('./../shaders/compute/liquid-film-routing.wgsl', { cache: 'no-store' });
+      if (!source.ok) throw Error('film routing shader unavailable');
+      const { createFilmRoutingWitness } = await import('./liquid-film-routing-browser-support.mjs');
+      routing = await createFilmRoutingWitness(device, scene, await source.text());
+    }
     const dt = scene.fixedStep;
     report.dt = dt;
     report.count = scene.count;
@@ -285,7 +292,7 @@ async function run() {
         if (mark !== undefined) {
           checkpoint(`${mark}s`, feedback, metrics, rigid.getSnapshot());
           phase = 'census';
-          report.checkpoints.at(-1).particles = await particleCensus(device, simulation, scene, owned);
+          report.checkpoints.at(-1).particles = await particleCensus(device, simulation, scene, owned, routing);
           show();
         }
       } catch (error) {
@@ -307,7 +314,7 @@ async function run() {
         };
         if (simulation) {
           try {
-            report.particleCensus = await particleCensus(device, simulation, scene, owned);
+            report.particleCensus = await particleCensus(device, simulation, scene, owned, routing);
             report.firstRejection.particleCensus = report.particleCensus;
           } catch (censusError) {
             report.errors.push(`census: ${censusError.message}`);
@@ -351,6 +358,7 @@ async function run() {
       await Promise.allSettled(pendingMaps);
       if (device) await device.queue.onSubmittedWorkDone().catch(e => report.errors.push(String(e)));
     } catch (fenceError) { report.errors.push(String(fenceError)); }
+    try { routing?.destroy(); } catch (e) { report.errors.push(`routing.destroy: ${e.message}`); }
     try { if (runtime) await runtime.dispose(); } catch (e) { report.errors.push(`runtime.dispose: ${e.message}`); }
     try { reactionQueue?.dispose(); } catch (e) { report.errors.push(`queue.dispose: ${e.message}`); }
     try { capillaryQueue?.dispose(); } catch (e) { report.errors.push(`capillaryQueue.dispose: ${e.message}`); }
