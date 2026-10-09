@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Browser character exterior/initial CPU cost: rhi/character-pass.js,
+engine/character/skinning.mjs; docs/character-public-fix-2026-10-10.md.
+795tests plus actual night candidate startup/image; M4/full-scene performance
+remains open. Native winding, UVs, real silhouettes and AA are unchanged.
+
 Repository-relative routing map, updated 2026-10-02. Not a declaration of full
 parity: main contains WIP and isolated candidates require reviewed integration.
 Recheck current sources and evidence when resuming a feature.

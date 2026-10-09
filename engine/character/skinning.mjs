@@ -149,7 +149,11 @@ export function skinVertices(
     const wnx = mw[0] * tnx + mw[4] * tny + mw[8] * tnz;
     const wny = mw[1] * tnx + mw[5] * tny + mw[9] * tnz;
     const wnz = mw[2] * tnx + mw[6] * tny + mw[10] * tnz;
-    const nLen = Math.hypot(wnx, wny, wnz) || 1;
+    // Ordinary normals need no scaled hypot; retain it for under/overflow.
+    const nSquared = wnx * wnx + wny * wny + wnz * wnz;
+    const nLen = nSquared > 0 && Number.isFinite(nSquared)
+      ? Math.sqrt(nSquared)
+      : (Math.hypot(wnx, wny, wnz) || 1);
     outNorm[o] = wnx / nLen;
     outNorm[o + 1] = wny / nLen;
     outNorm[o + 2] = wnz / nLen;

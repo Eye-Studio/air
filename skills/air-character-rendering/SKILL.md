@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Browser exterior and initial CPU fix: docs/character-public-fix-2026-10-10.md.
+Browser +Y projection uses CW exterior; native -Y stays CCW. Reusable raster
+staging rewrites mutable poses, normal sqrt retains hypot extreme fallback.
+795 candidate tests and ordinary night scene acceptance do not certify M4
+performance or bright above/below views. Preserve full geometry/AA/shadows.
+
 Start at `engine/character/index.js`, `tools/bake-character.mjs`,
 `rhi/character-pass.js`, `shaders/webgpu/ray-character.js`,
 `rhi/webgpu.js`, and character/light packing in `env/browser/app.js`.

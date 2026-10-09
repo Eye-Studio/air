@@ -77,6 +77,7 @@
     let vertexCount = 0;
     let sourceVertexCount = 0;
     let gpuRemap = null;
+    let vertexScratch = new Float32Array(0);
     let ready = false;
     let colorTexture = null;
     let normalTexture = null;
@@ -118,7 +119,8 @@
             targets: [{ format }, { format: 'rgba16float' }],
           },
           // Verify against the posed mesh and the actual browser view basis.
-          primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'ccw' },
+          // Browser +Y ray-matched projection makes exterior faces clockwise.
+          primitive: { topology: 'triangle-list', cullMode: 'back', frontFace: 'cw' },
           depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
         };
         pipeline = await device.createRenderPipelineAsync(descriptor);
@@ -201,7 +203,9 @@
 
     function interleaveFrame(positions, normals, uvs, prevPositions, remap, compactCount) {
       const count = remap ? compactCount : sourceVertexCount;
-      const data = new Float32Array(count * VERTEX_STRIDE_FLOATS);
+      const length = count * VERTEX_STRIDE_FLOATS;
+      if (vertexScratch.length !== length) vertexScratch = new Float32Array(length);
+      const data = vertexScratch;
       for (let i = 0; i < count; i++) {
         const src = remap ? remap[i] : i;
         const o = i * VERTEX_STRIDE_FLOATS;
