@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glass inactive preload: docs/glass-preload-guard-2026-10-10.md. Same exact
+<0.5 marker guard now precedes aggregate reads; complete528-byte base stores
+and active entry bodies unchanged. Full914/Naga4, paired diagnostic GPU10.94
+->9.57ms/expand1.51->0.13,781200RGB exact/errors empty/source review passed.
+Private checkpoint; not ordinary/M4/native/public acceptance. Marker-only
+stores remain unimplemented and require separate poison/reuse GPU controls.
+
 Direct prepare ownership: docs/direct-prepare-owned-stores-2026-10-10.md.
 Release50c37194 writes base always, full water parent, ordinary rayCount+leaf0.
 Ordinary rayCount is required by eager select conversion; unused parent fields

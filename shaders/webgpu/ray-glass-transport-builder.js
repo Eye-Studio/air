@@ -630,15 +630,15 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   // owns only base, avoiding full-record clears for opaque pixels.
   const prepareMain = originalMain.text.replace('  glassStageRecords[recordIndex] = record;', '  glassStageRecords[recordIndex].base = record;');
   const expandMain = `${entryPrefix}
+  if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
   let base = glassStageRecords[recordIndex].base;
-  if (base.isGlass < 0.5) { return; }
   for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
     glassStageRecords[recordIndex].parents[legIndex] = continuationExpand(base.legs[legIndex]);
   }
 }`;
   const lightMain = `${entryPrefix}
+  if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
   let base = glassStageRecords[recordIndex].base;
-  if (base.isGlass < 0.5) { return; }
   for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
     let waterMode = glassStageRecords[recordIndex].parents[legIndex].waterMode > 0.5;
     let count = select(1u, u32(glassStageRecords[recordIndex].parents[legIndex].rayCount) * 2u, waterMode);

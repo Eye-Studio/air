@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,10 @@ test('glass preparation writes only complete base; parents keep expand ownership
   assert.doesNotMatch(prepare, /glassStageRecords\[recordIndex\] =|\.parents\[/);
   for (const name of ['glass-expand.wgsl', 'glass-lighting.wgsl']) {
     const body = entry(name);
-    assert.match(body, /if \(base\.isGlass < 0\.5\) \{ return; \}/);
+    const marker = 'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }';
+    const aggregate = 'let base = glassStageRecords[recordIndex].base;';
+    assert.ok(body.indexOf(marker) >= 0);
+    assert.ok(body.indexOf(aggregate) > body.indexOf(marker));
     assert.match(body, /legIndex < u32\(base\.legCount\)/);
   }
   assert.match(entry('glass-expand.wgsl'),
@@ -24,6 +28,26 @@ test('glass preparation writes only complete base; parents keep expand ownership
   assert.match(builder.functionRange(result.helpersWGSL, 'continuationExpand').text,
     /var parent: GlassContinuationParent;/);
   assert.match(entry('glass-compose.wgsl'), /if \(glassStageRecords\[recordIndex\]\.base\.isGlass > 0\.5\)/);
+});
+
+test('inactive preload guard preserves the original predicate and active body', () => {
+  const originalBodies = {
+    'glass-expand.wgsl': 'cc0d560ead5ea50978fd38e64857e5763f387aa729682ed4ee9a4d51d2f82085',
+    'glass-lighting.wgsl': 'a9e9259036ea02a85e412ea9ca4bd708e2c0b531d149deeb40a44d7c4d268e14',
+  };
+  for (const name of ['glass-expand.wgsl', 'glass-lighting.wgsl']) {
+    const body = entry(name);
+    assert.equal(body.split('if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }').length, 2);
+    assert.doesNotMatch(body, /base\.isGlass (?:>=|<=|>)|!\(.*isGlass/);
+    assert.ok(body.indexOf('recordIndex >= arrayLength(&glassStageRecords)')
+      < body.indexOf('glassStageRecords[recordIndex].base.isGlass'));
+    // f377 entry bodies with only their original guard line removed.
+    const active = body.replace('  if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }\n', '')
+      .replace(/\r/g, '');
+    assert.equal(createHash('sha256').update(active).digest('hex'), originalBodies[name]);
+  }
+  // Complete prepare stores remain mandatory; no marker-only experiment here.
+  assert.match(entry('glass-prepare.wgsl'), /glassStageRecords\[recordIndex\]\.base = record;/);
 });
 
 test('record ABI, used-parent bounds and output flow remain intact', () => {

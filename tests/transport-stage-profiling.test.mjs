@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-function run(search, kind = 'direct') {
+function run(search, kind = 'direct', useGlassManifest = false) {
   const context = { window: {}, URLSearchParams, GPUBufferUsage: { STORAGE: 128, UNIFORM: 64 } };
   if (search !== undefined) context.location = { search };
   vm.createContext(context);
@@ -23,7 +23,9 @@ function run(search, kind = 'direct') {
     },
     createBindGroup(descriptor) { return descriptor; },
   };
-  const stages = ['Prepare', 'Lighting', 'Compose'].map(n => ({ id: kind + n, readonly: n === 'Compose', workgroupsZ: n === 'Lighting' ? 4 : 1 }));
+  vm.runInContext(readFileSync(new URL('../shaders/webgpu/ray-pass-manifest.js', import.meta.url), 'utf8'), context);
+  const stages = useGlassManifest ? context.window.EngineRayPassManifest.GLASS_TRANSPORT_STAGES
+    : ['Prepare', 'Lighting', 'Compose'].map(n => ({ id: kind + n, readonly: n === 'Compose', workgroupsZ: n === 'Lighting' ? 4 : 1 }));
   const transport = context.window.EngineWebGPUGlassTransport.createWebGPUTransport({
     device, layouts: { write: 'write', read: 'read' }, recordStride: 816,
     targetWidth: 257, targetHeight: 129, stages, label: kind,
@@ -71,4 +73,23 @@ test('missing, incomplete or different transport flags keep the ordinary single 
     assert.equal(run(query).passes.length, 1);
   }
   assert.equal(run('?framePerf=1&gpuPassPerf=1&gpuStagePerf=direct', 'glass').passes.length, 1);
+});
+
+test('glass diagnostics preserve the actual four-stage manifest and scratch reuse', () => {
+  const ordinary = run('', 'glass', true);
+  const diagnostic = run('?framePerf=1&gpuPassPerf=1&gpuStagePerf=glass', 'glass', true);
+  const names = ['glassPrepare', 'glassExpand', 'glassLighting', 'glassCompose'];
+  assert.equal(ordinary.passes.length, 1);
+  assert.equal(ordinary.passes[0].label, 'glass-tiled-light-transport');
+  assert.equal(diagnostic.passes.length, 24);
+  assert.deepEqual(diagnostic.commands, ordinary.commands);
+  assert.deepEqual(diagnostic.passes.map(p => p.label), Array.from({ length: 24 }, (_, i) =>
+    'glass-stage-' + names[i % 4]));
+  for (let tile = 0; tile < 6; tile++) {
+    const commands = diagnostic.commands.slice(tile * 4, tile * 4 + 4);
+    assert.deepEqual(commands.map(c => c.pipeline), names);
+    assert.ok(commands.every(c => c.offset === commands[0].offset));
+    assert.ok(commands.every(c => c.size[2] === 1));
+    assert.deepEqual(commands.map(c => c.layout), ['write', 'write', 'write', 'read']);
+  }
 });
