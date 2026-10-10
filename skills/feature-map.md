@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Corrected optional GPU character core: docs/character-skinning-probe-2026-10-10.md.
+engine/character/gpu-skinning-packet.mjs + shaders/compute/character-skinning.wgsl:
+ceil-f32 active set/scaled normal/private bounds reject invalid bones/arithmetic.
+Actual Vulkan five tiny + full65,691-vertex idle/run/jump PASS(max7.16e-7), bad
+threshold negative control FAIL;9 focused host tests PASS. Not gameplay enabled,
+not FPS/M4/native parity; full GPU pose consumers/reuse and timing remain open.
+
 Consumed direct-base candidate: docs/direct-base-consumed-stores-2026-10-10.md.
 Private nonwater48 semantic bytes/waterfull160B, ABI816 unchanged. Actual GPU
 ownership/reuse positive+3negatives and paired shaded/status/medium240000RGBpixels

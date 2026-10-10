@@ -12,10 +12,12 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 GPU pose migration consumers: docs/character-gpu-pose-consumers-2026-10-10.md.
 Numerical probe/admission findings: docs/character-skinning-probe-2026-10-10.md.
-Worker kernel NOT integrated: threshold active-set, overflow normal, referenced
-bone-count and finite-arithmetic guards require fixes and actual GPU cases.
-Actual Vulkan tiny identity PASS; threshold/normal-overflow/active-bone FAIL
-against independent production CPU oracle. Do not integrate uncorrected worker.
+Corrected GPU core tracked in selected checkout, NOT connected to gameplay.
+Ceil-f32 thresholds, scaled normals, active-bone and finite-arithmetic preflight:
+actual Vulkan five tiny cases PASS; full65,691-vertex idle/run/jump PASS max7.16e-7
+against production CPU; original bad-threshold negative control still FAILS.
+Packet ownership/preflight is mandatory; no partial pose publication/readback shortcut.
+Host consumers, reuse, browser/M4 and FPS acceptance remain open.
 Keep actor transform separate from baked mesh transform; exact full-mesh foot-min
 snap, headlamp, raster/previous-presented, BVH and ray geometry must share pose.
 Kernel-only output is not host integration or FPS gain; no full recurring readback.

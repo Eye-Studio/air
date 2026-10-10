@@ -5,6 +5,8 @@ use wgpu::util::DeviceExt;
 const POISON: u32 = 0x7fc01234;
 const GUARD_WORDS: usize = 16;
 const MAX_BYTES: usize = 8 * 1024 * 1024;
+// Decimal JSON expands packed words; retain the separate GPU buffer size limit.
+const MAX_FIXTURE_BYTES: usize = 32 * 1024 * 1024;
 
 #[derive(Deserialize)]
 struct Case {
@@ -37,7 +39,7 @@ fn main() {
 async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
     let shader = std::fs::read_to_string(shader_path).map_err(|e| e.to_string())?;
     let bytes = std::fs::read(fixture_path).map_err(|e| e.to_string())?;
-    if shader.is_empty() || shader.len() > MAX_BYTES || bytes.len() > MAX_BYTES {
+    if shader.is_empty() || shader.len() > MAX_BYTES || bytes.len() > MAX_FIXTURE_BYTES {
         return Err("input size limit".into());
     }
     let fixture: Fixture = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
