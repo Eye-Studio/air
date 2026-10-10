@@ -8,7 +8,7 @@ const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostna
   && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
 const precisionQAFrameTimes = [];
 const requestedAtmosphereQA = new URLSearchParams(location.search).get('qaAtmosphere');
-const atmosphereQAProfile = precisionQA && precisionQAView === 'lake-surface'
+let atmosphereQAProfile = precisionQA && precisionQAView === 'lake-surface'
   && ['day-horizon', 'sunset-horizon', 'night-horizon'].includes(requestedAtmosphereQA)
   ? requestedAtmosphereQA : null;
 let precisionQATurnTarget = 1;
@@ -3033,19 +3033,16 @@ function setupPrecisionQA() {
     syncFreeCameraAngles();
     fov = 55;
   } else if (precisionQAView.startsWith('lake-')) {
-    const pose = atmosphereQAProfile
-      ? window.EngineLakeQA.createLakeQaAtmosphereProfile(waterBodies[0], atmosphereQAProfile)
-      : window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
-    if (pose.sunDirection) {
-      sunElevation = Math.asin(pose.sunDirection.y) * 180 / Math.PI;
-      sunAzimuth = (Math.atan2(pose.sunDirection.x, pose.sunDirection.z)
-        + skyRotationFromDate(simulationDate)) * 180 / Math.PI;
+    if (atmosphereQAProfile) {
+      applyLakeAtmosphereQAProfile(atmosphereQAProfile);
+    } else {
+      const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
+      freeCamPos = pose.eye;
+      freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
+      freeCamRight = normalize3(cross3(pose.up, freeCamForward));
+      freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
+      syncFreeCameraAngles();
     }
-    freeCamPos = pose.eye;
-    freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
-    freeCamRight = normalize3(cross3(pose.up, freeCamForward));
-    freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
-    syncFreeCameraAngles();
   } else if (precisionQAView !== 'planet-shadows') {
     const R = gravityBody.radius + 200000;
     const poses = {
@@ -3067,6 +3064,7 @@ function setupPrecisionQA() {
   sunElevationSlider.value = String(sunElevation);
   sunAzimuthSlider.value = String(sunAzimuth);
   const label = document.createElement('a');
+  label.id = 'precisionQaLabel';
   label.href = '/';
   label.textContent = 'Precision QA: fixed daylight / camera / objects. Return to game';
   if (atmosphereQAProfile) label.textContent = `Precision QA: ${atmosphereQAProfile} / fixed camera / objects. Return to game`;
@@ -3094,6 +3092,7 @@ function setupPrecisionQA() {
   }
   setupWaterTransportDiagnostics();
   setupPrecisionQAMaterialDebugSwitcher();
+  setupLakeAtmosphereQAProfileSwitcher();
 }
 function setupWaterTransportDiagnostics() {
   if (!precisionQA || !precisionQAView.startsWith('lake-')) return;
@@ -3159,6 +3158,75 @@ function setupPrecisionQAMaterialDebugSwitcher() {
     button.textContent = label;
     button.onclick = () => {
       precisionQAMaterialDebug = value;
+      sync();
+    };
+    buttons.push([button, value]);
+    panel.append(button);
+  }
+  panel.append(status);
+  document.body.append(panel);
+  sync();
+  return panel;
+}
+
+function lakeAtmosphereQAProfileLabelText(profile) {
+  return `Precision QA: ${profile} / fixed camera / objects. Return to game; camera 2m from mean water plane; waves at 12.5s`;
+}
+
+function applyLakeAtmosphereQAProfile(profile) {
+  const pose = window.EngineLakeQA.createLakeQaAtmosphereProfile(waterBodies[0], profile);
+  cameraMode = 'free';
+  freeCamVel = { x: 0, y: 0, z: 0 };
+  updateCameraModeToggle();
+  atmosphereQAProfile = pose.profile;
+  sunElevation = Math.asin(pose.sunDirection.y) * 180 / Math.PI;
+  sunAzimuth = (Math.atan2(pose.sunDirection.x, pose.sunDirection.z)
+    + skyRotationFromDate(simulationDate)) * 180 / Math.PI;
+  freeCamPos = pose.eye;
+  freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
+  freeCamRight = normalize3(cross3(pose.up, freeCamForward));
+  freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
+  syncFreeCameraAngles();
+  if (sunElevationSlider) sunElevationSlider.value = String(sunElevation);
+  if (sunAzimuthSlider) sunAzimuthSlider.value = String(sunAzimuth);
+  const label = document.getElementById('precisionQaLabel');
+  if (label) label.textContent = lakeAtmosphereQAProfileLabelText(atmosphereQAProfile);
+  // CPU interval samples only; GPU pass histories (if any) are not cleared here.
+  precisionQAFrameTimes.length = 0;
+  const metrics = document.getElementById('precisionQaMetrics');
+  if (metrics) metrics.textContent = 'Warming up frame-time sample...';
+  return pose;
+}
+
+function setupLakeAtmosphereQAProfileSwitcher() {
+  if (!precisionQA || precisionQAView !== 'lake-surface' || !atmosphereQAProfile) return null;
+  const existing = document.getElementById('lakeAtmosphereQaProfiles');
+  if (existing) return existing;
+  const panel = document.createElement('div');
+  panel.id = 'lakeAtmosphereQaProfiles';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Lake atmosphere QA profiles');
+  panel.style.cssText = 'position:fixed;top:90px;left:230px;color:white;background:#222;padding:8px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+  const modes = [
+    ['Day', 'day-horizon'],
+    ['Sunset', 'sunset-horizon'],
+    ['Night', 'night-horizon'],
+  ];
+  const buttons = [];
+  const status = document.createElement('span');
+  status.id = 'lakeAtmosphereQaProfileStatus';
+  const sync = () => {
+    for (const [button, value] of buttons) {
+      button.setAttribute('aria-pressed', value === atmosphereQAProfile ? 'true' : 'false');
+    }
+    status.textContent = `${atmosphereQAProfile}; GPU rolling samples need warmup`;
+  };
+  for (const [label, value] of modes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => {
+      applyLakeAtmosphereQAProfile(value);
       sync();
     };
     buttons.push([button, value]);

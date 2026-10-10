@@ -83,7 +83,7 @@ test('ordinary game and rear/non-lab routes cannot mount the material switcher',
 
 test('switcher state is wired into guarded raster lighting and QA setup', () => {
   assert.match(app, /if \(precisionQA && precisionQAMaterialDebug !== undefined\) lighting\.materialDebug = precisionQAMaterialDebug/);
-  assert.match(app, /setupPrecisionQAMaterialDebugSwitcher\(\);\s*\}/);
+  assert.match(app, /setupPrecisionQAMaterialDebugSwitcher\(\);\s*setupLakeAtmosphereQAProfileSwitcher\(\);\s*\}/);
   assert.match(app, /\['localhost', '127\.0\.0\.1', '\[::1\]'\]\.includes\(location\.hostname\)/);
   const context = {};
   vm.runInNewContext(functions, context);

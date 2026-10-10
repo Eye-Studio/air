@@ -4,8 +4,8 @@
 fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
   let localUp = normalize(uCamPos() - uBodyCenter());
-  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);
-  let skyVisible = select(1.0, 0.0, bodyBlockRay > 0.0);
+  let bodyBlocked = gravityBodyOccludes(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);
+  let skyVisible = select(1.0, 0.0, bodyBlocked);
   let sunMuSigned = dot(rd, sunDir);
   let sunVisible = sunVisibilityFromCamera(sunDir) * sunVisibilityFromScene(sunDir) * skyVisible;
   let cameraSunFade = 1.0 - sunVisible * 0.55;

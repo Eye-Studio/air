@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Exact sky visibility/live atmosphere QA: docs/sky-boolean-visibility-2026-10-10.md.
+Same biased rays/optics, full973/v2 GPU32/native inferred pipeline/source review,
+actual same-device switches/errors empty. Night270000 RGB exact/GPU8.65ms
+UNCHANGED. Not performance/M4/public completion. Next inactive glass bandwidth
+candidate requires new poison/reuse GPU fixtures, not more visibility tweaks.
+
 Deterministic atmosphere horizon QA: docs/atmosphere-horizon-qa-2026-10-10.md.
 Local water-frame camera/solar elevation, four focused/full972/build and
 independent source review PASS. Fixed night startup/errors/GPU8.65ms recorded;

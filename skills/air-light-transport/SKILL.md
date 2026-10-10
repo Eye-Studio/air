@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact sky visibility + live local atmosphere QA:
+docs/sky-boolean-visibility-2026-10-10.md. Same biased camera ray now uses
+the verified body boolean; no optical/sample changes. Full973/v2 GPU32/native
+inferred pipeline/source review PASS. Fixed night image270000 RGB channels
+exact/GPU8.65ms UNCHANGED. Not a speedup or M4/public acceptance. Next real
+bandwidth candidate is inactive glass prepare marker-only stores, requiring
+poison/reuse positive-negative GPU gates; not implemented.
+
 Selected exact body boolean candidate: docs/gravity-boolean-occlusion-2026-10-10.md.
 Unmasked near/far sphere roots can prove solar blockage before nearest terrain;
 masked roots require original full terrain/strict ray-floor query. Distance

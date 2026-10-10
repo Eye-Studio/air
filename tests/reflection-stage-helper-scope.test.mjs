@@ -78,6 +78,8 @@ const occlusionComment = compact(`// Boolean visibility need not find a nearer t
 // already blocks the ray. Keep masked roots and strict terrain threshold exact.`);
 const currentSolarGate = 'if(gravityBodyOccludes(pos+up*SURFACE_RAY_BIAS,sunDir)){';
 const originalSolarGate = 'letblocked=intersectGravityBody(pos+up*SURFACE_RAY_BIAS,sunDir);if(blocked>0.0){';
+const currentSkyGate = 'letbodyBlocked=gravityBodyOccludes(uCamPos()+localUp*SURFACE_RAY_BIAS,rd);letskyVisible=select(1.0,0.0,bodyBlocked);';
+const originalSkyGate = 'letbodyBlockRay=intersectGravityBody(uCamPos()+localUp*SURFACE_RAY_BIAS,rd);letskyVisible=select(1.0,0.0,bodyBlockRay>0.0);';
 for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']) {
   vm.runInNewContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), context);
 }
@@ -103,8 +105,10 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentOcclusionHelper).length, 2, 'exactly one boolean visibility helper');
       assert.equal(normalized.split(currentSolarGate).length, 2, 'only solar occlusion call changes');
+      assert.equal(normalized.split(currentSkyGate).length, 2, 'exactly one sky visibility call changes');
       const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
-        .replace(currentOcclusionHelper, '').replace(occlusionComment, '').replace(currentSolarGate, originalSolarGate);
+        .replace(currentOcclusionHelper, '').replace(occlusionComment, '').replace(currentSolarGate, originalSolarGate)
+        .replace(currentSkyGate, originalSkyGate);
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 
 const context = { window: {} };
-for (const path of ['ray-glass-transport-builder.js','ray-intersections.js','ray-atmosphere.js']) {
+for (const path of ['ray-glass-transport-builder.js','ray-intersections.js','ray-atmosphere.js','ray-sky.js']) {
   vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/' + path, import.meta.url), 'utf8'), context);
 }
 const source = context.window.EngineShaderChunks.webgpuRay.createRayIntersectionsWGSL();
@@ -19,6 +19,9 @@ test('boolean solar visibility preserves nearest terrain and root ownership bodi
   })) assert.equal(createHash('sha256').update(range(name)).digest('hex'), hash, name);
   assert.match(context.window.EngineShaderChunks.webgpuRay.createRayAtmosphereWGSL(),
     /if \(gravityBodyOccludes\(pos \+ up \* SURFACE_RAY_BIAS, sunDir\)\)/);
+  const sky = context.window.EngineShaderChunks.webgpuRay.createRaySkyWGSL();
+  assert.match(sky, /let bodyBlocked = gravityBodyOccludes\(uCamPos\(\) \+ localUp \* SURFACE_RAY_BIAS, rd\);/);
+  assert.match(sky, /let skyVisible = select\(1\.0, 0\.0, bodyBlocked\);/);
 });
 
 test('actual boolean branch body matches nearest-hit policy and skips only proven blocked rays', () => {

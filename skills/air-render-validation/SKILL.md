@@ -11,6 +11,12 @@ feature; never load the entire chronological history for a routine check.
 
 ## Current State
 
+Same-device local atmosphere buttons and exact sky visibility:
+docs/sky-boolean-visibility-2026-10-10.md. Button pressed/label/CPU reset tested
+in actual app functions and browser, GPU histories explicitly NOT reset.
+Night matched270000 RGB exact/GPU8.65ms unchanged; Sunset9.44ms is a different
+lighting case, not improvement. No reload/device recreation on switches.
+
 Fixed local Lake day/sunset/night horizon profiles:
 `docs/atmosphere-horizon-qa-2026-10-10.md`. Source/build972 checks passed;
 fixed night startup passed/errors empty/GPU8.65ms; costly5-8ms reproduction
