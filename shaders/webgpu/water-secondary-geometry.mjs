@@ -1,6 +1,6 @@
 /**
  * Bounded shared geometry-only water secondary expansion.
- * Not wired into production ray-water / staged builders (coordinator owns ABI).
+ * Shared by production staged transport and its diagnostic views.
  * Depends on existing Hit, traceOpaqueSceneEx, intersectWaterSurface,
  * waterLocal / waterLocalDirection, and waterSurface IOR/radius slots.
  */
@@ -16,6 +16,74 @@ export const WATER_SECONDARY_STATUS = Object.freeze({
 });
 
 const S = WATER_SECONDARY_STATUS;
+
+const floatWord = new DataView(new ArrayBuffer(4));
+function nextFloatInDirection(value, direction) {
+  value = Math.fround(value);
+  if (direction === 0 || !Number.isFinite(value)) return value;
+  if (value === 0) {
+    floatWord.setUint32(0, direction > 0 ? 1 : 0x80000001, true);
+  } else {
+    floatWord.setFloat32(0, value, true);
+    const bits = floatWord.getUint32(0, true);
+    floatWord.setUint32(0, bits + ((value > 0) === (direction > 0) ? 1 : -1), true);
+  }
+  return floatWord.getFloat32(0, true);
+}
+
+/** Reference for a verified-side height-field launch; not a root-search replacement. */
+export function waterSecondaryLaunch({ interfacePos, inWater, up = [0, 1, 0],
+  localOf = p => p, heightAt = () => 0, bias = WATER_SECONDARY_BIAS }) {
+  if (!Array.isArray(interfacePos) || interfacePos.length !== 3 || !interfacePos.every(Number.isFinite)
+    || !Array.isArray(up) || up.length !== 3 || !up.every(Number.isFinite)
+    || Math.abs(Math.hypot(...up) - 1) > 1e-4 || typeof inWater !== 'boolean'
+    || typeof localOf !== 'function' || typeof heightAt !== 'function' || !(bias > 0) || !Number.isFinite(bias)) {
+    throw new RangeError('waterSecondaryLaunch requires a finite interface, unit up and surface callbacks');
+  }
+  const side = inWater ? -1 : 1;
+  let point = interfacePos.map(Math.fround);
+  let clearance = bias;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const local = localOf(point).map(Math.fround);
+    const height = Math.fround(heightAt(local[0], local[2]));
+    if (![...local, height].every(Number.isFinite)) return { position: point, valid: false };
+    const residual = Math.fround(local[1] - height);
+    point = point.map((v, i) => Math.fround(v - Math.fround(up[i] * residual)));
+    const direction = up.map(v => side * v);
+    const candidate = point.map((v, i) => nextFloatInDirection(Math.fround(v + Math.fround(direction[i] * clearance)), direction[i]));
+    const sample = localOf(candidate).map(Math.fround);
+    const candidateHeight = Math.fround(heightAt(sample[0], sample[2]));
+    const candidateResidual = Math.fround(sample[1] - candidateHeight);
+    if ([...sample, candidateHeight].every(Number.isFinite) && side * candidateResidual > 0) {
+      return { position: candidate, valid: true };
+    }
+    point = candidate;
+    clearance *= 2;
+  }
+  return { position: point, valid: false };
+}
+
+/** Recover skipped water travel on the launched ray, excluding reprojection. */
+export function waterSecondaryLaunchAdvance({ position, direction, inWater,
+  localOf = p => p, localDirectionOf = p => p,
+  heightAndGradientAt = () => [0, 0, 0] }) {
+  if (!inWater) return { waterAdvanceM: 0, valid: true };
+  const o = localOf(position);
+  const d = localDirectionOf(direction);
+  let t = 0;
+  for (let i = 0; i < 4; i++) {
+    const p = o.map((v, k) => v - d[k] * t);
+    const wave = heightAndGradientAt(p[0], p[2]);
+    const residual = p[1] - wave[0];
+    const derivative = d[1] - wave[1] * d[0] - wave[2] * d[2];
+    if (![...p, ...wave, derivative, t].every(Number.isFinite) || derivative >= -1e-7) break;
+    const correction = residual / derivative;
+    if (t >= 0 && Math.abs(correction) <= 1e-6) return { waterAdvanceM: t, valid: true };
+    t += correction;
+    if (!(t >= 0) || !Number.isFinite(t)) break;
+  }
+  return { waterAdvanceM: 0, valid: false };
+}
 
 function dot3(a, b) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -338,6 +406,43 @@ const WATER_SEC_EXHAUSTED: u32 = 3u;
 const WATER_SEC_UNSUPPORTED: u32 = 4u;
 const WATER_SEC_BIAS: f32 = 1.0e-5;
 
+fn waterSecondaryNextFloat(value: f32, direction: f32) -> f32 {
+  if (direction == 0.0) { return value; }
+  if (value == 0.0) {
+    return bitcast<f32>(select(0x80000001u, 1u, direction > 0.0));
+  }
+  let bits = bitcast<u32>(value);
+  if ((value > 0.0) == (direction > 0.0)) { return bitcast<f32>(bits + 1u); }
+  return bitcast<f32>(bits - 1u);
+}
+
+// Height-field up is the projection direction. Outward rounding makes the
+// displacement representable; the actual field sign, not a guessed epsilon,
+// admits the launch. w=0 is an explicit unsupported launch, never a sky miss.
+fn waterSecondaryLaunch(interfacePos: vec3f, inWater: bool) -> vec4f {
+  let side = select(1.0, -1.0, inWater);
+  let direction = waterUp() * side;
+  var point = interfacePos;
+  var clearance = WATER_SEC_BIAS;
+  for (var attempt = 0u; attempt < 4u; attempt++) {
+    let local = waterLocal(point);
+    let height = waterSurface[3] + waterWaveSample(local.xz).x;
+    let residual = local.y - height;
+    point = point - waterUp() * residual;
+    let shifted = point + direction * clearance;
+    let candidate = vec3f(waterSecondaryNextFloat(shifted.x, direction.x),
+      waterSecondaryNextFloat(shifted.y, direction.y), waterSecondaryNextFloat(shifted.z, direction.z));
+    let check = waterLocal(candidate);
+    let checkHeight = waterSurface[3] + waterWaveSample(check.xz).x;
+    if (all(abs(candidate) < vec3f(3.402823466e38)) && side * (check.y - checkHeight) > 0.0) {
+      return vec4f(candidate, 1.0);
+    }
+    point = candidate;
+    clearance *= 2.0;
+  }
+  return vec4f(point, 0.0);
+}
+
 struct WaterSecondaryLeaf {
   ro: vec3f,
   rd: vec3f,
@@ -426,28 +531,26 @@ fn waterSecondaryOutsideRadius(p: vec3f) -> bool {
   return length(local.xz) >= waterSurface[4];
 }
 
-// Driver algebra can fold (p + bias) - p back to bias, losing the actual f32
-// advance. Adjacent-binade mantissa subtraction retains the rounded endpoints.
-fn waterSecondaryRoundedDelta(a: f32, b: f32) -> f32 {
-  let aa = bitcast<u32>(a);
-  let bb = bitcast<u32>(b);
-  let ea = (aa >> 23u) & 255u;
-  let eb = (bb >> 23u) & 255u;
-  if ((aa & 0x80000000u) == (bb & 0x80000000u)
-      && ea > 0u && eb > 0u && ea < 255u && eb < 255u
-      && max(ea, eb) - min(ea, eb) <= 1u) {
-    let exponent = min(ea, eb);
-    let ma = ((aa & 0x7fffffu) | 0x800000u) << (ea - exponent);
-    let mb = ((bb & 0x7fffffu) | 0x800000u) << (eb - exponent);
-    let delta = ldexp(f32(i32(ma) - i32(mb)), i32(exponent) - 150);
-    return select(delta, -delta, (aa & 0x80000000u) != 0u);
+// Up-directed side admission may shift the ray sideways. Recover its actual
+// backward surface crossing in local meters; dot(displacement, rd) is not travel.
+// A failed/grazing solve is unsupported, not an invented attenuation distance.
+fn waterSecondaryLaunchAdvance(ro: vec3f, rd: vec3f, inWater: bool) -> vec2f {
+  if (!inWater) { return vec2f(0.0, 1.0); }
+  let o = waterLocal(ro);
+  let d = waterLocalDirection(rd);
+  var t = 0.0;
+  for (var i = 0u; i < 4u; i++) {
+    let p = o - d * t;
+    let wave = waterWaveSample(p.xz);
+    let residual = p.y - waterSurface[3] - wave.x;
+    let derivative = d.y - dot(wave.yz, d.xz);
+    if (!(derivative < -1.0e-7) || !(abs(t) < 3.402823466e38)) { break; }
+    let correction = residual / derivative;
+    if (t >= 0.0 && abs(correction) <= 1.0e-6) { return vec2f(t, 1.0); }
+    t += correction;
+    if (!(t >= 0.0)) { break; }
   }
-  return a - b;
-}
-
-fn waterSecondaryAdvance(ro: vec3f, p: vec3f, rd: vec3f) -> f32 {
-  return max(0.0, dot(vec3f(waterSecondaryRoundedDelta(ro.x, p.x),
-    waterSecondaryRoundedDelta(ro.y, p.y), waterSecondaryRoundedDelta(ro.z, p.z)), rd));
+  return vec2f(0.0);
 }
 
 fn waterSecondarySegmentPath(inWater: bool, segmentT: f32, prior: f32, advance: f32) -> f32 {
@@ -477,8 +580,16 @@ fn waterSecondaryDielectric(rd: vec3f, geometricNormal: vec3f, ior: f32, reflect
 }
 
 fn waterSecondaryResolveChild(interfacePos: vec3f, rd: vec3f, inWater: bool, priorWaterPath: f32, weight: f32) -> WaterSecondaryLeaf {
-  let ro = interfacePos + rd * WATER_SEC_BIAS;
-  let advance = waterSecondaryAdvance(ro, interfacePos, rd);
+  let launch = waterSecondaryLaunch(interfacePos, inWater);
+  let ro = launch.xyz;
+  if (launch.w < 0.5) {
+    return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), priorWaterPath, weight, WATER_SEC_UNSUPPORTED);
+  }
+  let pathLaunch = waterSecondaryLaunchAdvance(ro, rd, inWater);
+  if (pathLaunch.y < 0.5) {
+    return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), priorWaterPath, weight, WATER_SEC_UNSUPPORTED);
+  }
+  let advance = pathLaunch.x;
   if (inWater && waterSecondaryOutsideRadius(ro)) {
     return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), priorWaterPath, weight, WATER_SEC_UNSUPPORTED);
   }
@@ -515,8 +626,18 @@ fn traceWaterSecondaryGeometry(interfacePos: vec3f, rd: vec3f, inWater: bool) ->
   var out: WaterSecondaryExpansion;
   out.leaves[0] = waterSecondaryInactiveLeaf();
   out.leaves[1] = waterSecondaryInactiveLeaf();
-  let ro = interfacePos + rd * WATER_SEC_BIAS;
-  let advance = waterSecondaryAdvance(ro, interfacePos, rd);
+  let launch = waterSecondaryLaunch(interfacePos, inWater);
+  let ro = launch.xyz;
+  if (launch.w < 0.5) {
+    out.leaves[0] = waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), 0.0, 1.0, WATER_SEC_UNSUPPORTED);
+    return out;
+  }
+  let pathLaunch = waterSecondaryLaunchAdvance(ro, rd, inWater);
+  if (pathLaunch.y < 0.5) {
+    out.leaves[0] = waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), 0.0, 1.0, WATER_SEC_UNSUPPORTED);
+    return out;
+  }
+  let advance = pathLaunch.x;
   if (inWater && waterSecondaryOutsideRadius(ro)) {
     out.leaves[0] = waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), 0.0, 1.0, WATER_SEC_UNSUPPORTED);
     return out;

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
 
 const context = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8'), context);
@@ -64,6 +65,12 @@ const projectionHashes = {
   'glossy-lighting.wgsl': 'cefbbe7b80fb37d6c0530eeaef840d9b171b6de95ae422ca23743b2f997097b2',
   'glossy-compose.wgsl': 'f0853d7b2478cccb6c14b29878df3e73196658fd56cf59706a9a9f36616b472d',
 };
+// Keep the independent original helper-emission hashes. The intentional shared
+// water-kernel correction has separate launch tests and actual scene gates;
+// substitute only that exact kernel when checking unrelated emitter behavior.
+const compact = source => source.replace(/\s+/g, '');
+const currentWaterKernel = compact(createWaterSecondaryGeometryWGSL());
+const originalWaterKernel = compact(readFileSync(new URL('./fixtures/water-secondary-before-checked-launch.wgsl', import.meta.url), 'utf8'));
 for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
@@ -79,7 +86,10 @@ for (const kind of ['specular', 'glossy']) {
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      assert.equal(createHash('sha256').update(shader.replace(/\s+/g, '')).digest('hex'), projectionHashes[file]);
+      const normalized = compact(shader);
+      assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
+      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel);
+      assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }
 }

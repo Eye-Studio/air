@@ -5,14 +5,19 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
-Production diagnosis: docs/water-production-transport-diagnostics-2026-10-10.md.
-Local QA terminal-status/launch-medium views are candidate-only, not a water fix.
-Bias/root-tolerance and exhausted-search/miss information gaps are source findings;
-actual selected Lake launch view shows widespread wrong-side reflections. Not
-all-noise causality/query-exhaustion classification. Full876hostPASS and actual
-GPU diagnostic roundtrip, corrected-water/M4/native gates open. Public unchanged.
-Correct initial+child medium contract with root uncertainty/f32 representability,
-not blind bias or unknown-intersection sky/black fallback.
+Current selected candidate: docs/water-checked-launch-2026-10-10.md.
+Shared initial/child launches enforce the actual height-field side with outward
+f32 rounding. Optical travel must exclude root reprojection: recover the launched
+ray's backward surface crossing, not dot(up displacement, ray). Bounded Newton
+admission is not unique-root/radiance certification. Full886 tests/all15 Naga
+stages and actual full surface QA passed; primary launch view green, snow reduced,
+GPU10.88ms (not M4/speedup). Underwater/ordinary gates open; public50c unchanged.
+
+Historical diagnosis: docs/water-production-transport-diagnostics-2026-10-10.md.
+Candidate010 added actual local QA status/medium views and confirmed wrong-side
+launches. The checked-launch candidate above supersedes its pending launch fix;
+exhausted-search/miss information loss and bounded transport truncation remain.
+Never simply increase bias or substitute sky/black to conceal these defects.
 
 For the shared authored glass seed and fluid-to-field owner read
 docs/glass-liquid-runtime.md. Renderer pose/clock comes from surface headers4..6,

@@ -36,7 +36,7 @@ test('diagnostic packet rejects invalid or ambiguous modes', () => {
   }
 });
 
-test('known-medium launch witness reproduces a spurious air-side reflection in current geometry', () => {
+test('legacy supplied-hit reference reproduces the original wrong-medium defect', () => {
   // A supplied accepted interface error below the shader's 0.5mm bound.
   // This is a diagnosed current defect, not intended physical behavior.
   const actual = expandWaterSecondaryGeometry({
@@ -65,7 +65,8 @@ test('status visualization uses actual descendant statuses and both physical wei
   assert.match(diagnostics, /weight \* leaf.weight \* directWaterStatusColor\(leaf.status\)/);
   assert.match(diagnostics, /parent.rayCount/);
   const launch = builder.functionRange(composeSource, 'directWaterLaunchWrongMedium').text;
-  assert.match(launch, /pos \+ direction \* WATER_SEC_BIAS/);
+  assert.match(launch, /waterSecondaryLaunch\(pos, inWater\)/);
+  assert.match(launch, /if \(launch.w < 0.5\) \{ return 1.0; \}/);
   assert.match(launch, /waterWaveSample\(local.xz\)/);
   assert.match(launch, /inWater && residual >= 0.0/);
   assert.match(launch, /!inWater && residual <= 0.0/);

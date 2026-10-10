@@ -202,8 +202,9 @@ fn directWaterStatusColor(status: f32) -> vec3f {
 }
 
 fn directWaterLaunchWrongMedium(pos: vec3f, direction: vec3f, inWater: bool) -> f32 {
-  let launch = pos + direction * WATER_SEC_BIAS;
-  let local = waterLocal(launch);
+  let launch = waterSecondaryLaunch(pos, inWater);
+  if (launch.w < 0.5) { return 1.0; }
+  let local = waterLocal(launch.xyz);
   let residual = local.y - waterSurface[3] - waterWaveSample(local.xz).x;
   // Exact sign witness, not a correction to launch geometry or a tolerance gate.
   return select(0.0, 1.0, (inWater && residual >= 0.0) || (!inWater && residual <= 0.0));
