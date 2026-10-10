@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Direct compose gate: docs/direct-compose-gate-2026-10-10.md. Water-first exact
+mode predicate before816B helper, nonwater still primary Beer; active water/
+lighting unchanged. Actual selected216GPUcases/18tiles and ordinary-bypass
+negative verified. Same-tab compose0.46->0.26-0.33ms, GPU12.85->12.71 (small,
+equal p95; not a major FPS fix),54000sampled RGB exact/errors[]. Next measured
+lighting3.74ms, investigate exact BVH any-hit without changing distance consumers.
+
 Glossy compose preload candidate: docs/glossy-compose-gate-2026-10-10.md. Exact
 original <0.5 guard before whole-record load; active math/output/ABI unchanged.
 Actual selected compose144GPUcases and active-bypass negative verified;861host
@@ -14,12 +21,12 @@ QA only; no100Hz/M4/default-grouped/all-scene claim. Next measured direct group.
 
 Glossy owned-store hypothesis: docs/glossy-owned-store-2026-10-10.md. Actual GPU
 144case correctness/negative control passed, but SAME-tab glossy4.52ms unchanged.
-Experimental source REMOVED: do not repeat it as a speedup. Next optional
+Experimental source REMOVED: do not repeat it as a speedup. Historical optional
 gpuStagePerf=glossy plus both timing flags splits only that group's stage passes;
 preserve exact tile order/dependencies and refuse truncated timing aggregates.
 Actual stage profile: compose3.60ms dominates, expand0.20ms; errors[],54000sampled
-rear-suit/floor RGB exact. Next pre-load applyReflection guard, not expand stores.
-Fixture compose is handwritten; transplant production entry before validating it.
+rear-suit/floor RGB exact. Pre-load guard and actual compose transplant completed
+in the newer reference above; do not repeat the old handwritten-fixture advice.
 Default quality unchanged; M4/native/other-scene acceptance remains open.
 
 Specular sparse color writes: docs/specular-color-store-2026-10-10.md. Guard

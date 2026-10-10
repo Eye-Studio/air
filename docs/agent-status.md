@@ -1,5 +1,32 @@
 # Agent handoff
 
+## Direct Stage Profile And Compose Gate (2026-10-10, Latest)
+
+Previous PROGRESS (glossy guard); current PROGRESS (actual direct-stage profile,
+selected compose GPU oracle/negatives, candidate scene A/B). Full goal ACTIVE.
+Work remains C:/Users/f-sai/.codex/worktrees/character-public-fix/gl on
+codex/character-gpu-refit-20261010 after48a605b. Main HEAD/index untouched.
+Read docs/direct-compose-gate-2026-10-10.md. Exact water-first compose gate
+retains primary Beer on all nonwater modes; active math/816ABI/quality unchanged.
+Actual Vulkan216cases/18reusedtiles PASS; ordinary-bypass and black-output
+negatives FAIL as required. Main tools/direct-compose-fixture.mjs transplants
+selected compose and production lighting; main-only diagnostics, not clean
+scoped/native gameplay parity. Cursor b55b89e0 completed160.94s source hypothesis
+review/no changes/violations, no live workers/no retries. Scoped864hostPASS/
+build/assemblyPASS; main4fixture testsPASS.
+SAME IAB17 direct stage profile baseline app53a182a7a3: prepare1.25/lighting3.67/
+compose0.46ms, GPU12.85/p9513.04. Candidate appacfabb2067: prepare1.25/
+lighting3.74/compose0.26 (another0.33), GPU12.71/p9513.04ms, CPU6.50ms.
+120rolling samples; 54000rear-suit/floor RGB exact/errors[]/no truncation.
+Only modest stage improvement, not a major FPS win/100Hz/M4/global quality gate.
+Evidence .air-agents/evidence/direct-stage-profile-20261010/ and direct-compose
+GPU files. IAB17 handoff marked, localhost4187 alive; preserve tab, no new window.
+Next largest measured direct lighting: investigate boolean shadow any-hit
+traversal, preserve nearest distance callers and full triangles/slab thresholds.
+Hypothesis ONLY, no implementation yet. Normal grouped/uninstrumented timing,
+M4/native/all-scenes/front visor/full shadows/water/storm/10ms gates OPEN.
+Cold reflection compile minutes still unresolved. No public deploy/native restart.
+
 ## Glossy Compose Guard Runtime Progress (2026-10-10, Latest)
 
 Previous PROGRESS (stage hotspot); current PROGRESS (guard, actual GPU/scene A/B).

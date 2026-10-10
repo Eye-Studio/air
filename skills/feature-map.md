@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Direct compose gate and actual stage profile: docs/direct-compose-gate-2026-10-10.md.
+Same-tab local compose0.46->0.26-0.33ms/unchanged sampled RGB; full GPU12.71ms,
+not100Hz or M4 acceptance. Largest direct stage is lighting3.74ms, not compose.
+
 Glossy compose pre-load guard: docs/glossy-compose-gate-2026-10-10.md. Actual
 local same-scene GPU16.32->12.85ms with unchanged active math/quality; sampled
 RGB exact. Candidate branch only, not100Hz/M4 or broad scene/backend acceptance.
