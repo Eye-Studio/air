@@ -294,6 +294,58 @@ fn characterBvhQuery(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i3
   return select(-1.0, best, found);
 }
 
+// Closest/any-hit payload for full-mesh surface tracing. Same stackless preorder
+// traversal and strict hit.x < best predicate as characterBvhQuery; miss is -1.
+fn characterBvhQueryDetailed(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32, stopOnHit: bool) -> vec4f {
+  var node = 0;
+  var best = maxDist;
+  var bestU = 0.0;
+  var bestV = 0.0;
+  var bestTri = -1;
+  var found = false;
+  loop {
+    if (node >= nodes) { break; }
+    let b = triBase - nodes * 8 + node * 8;
+    var near = 0.001;
+    var far = best;
+    var overlap = true;
+    for (var axis = 0; axis < 3; axis = axis + 1) {
+      let lo = characterTris[b + axis];
+      let hi = characterTris[b + 4 + axis];
+      if (abs(rd[axis]) < 1e-20) {
+        overlap = overlap && ro[axis] >= lo && ro[axis] <= hi;
+      } else {
+        let t0 = (lo - ro[axis]) / rd[axis];
+        let t1 = (hi - ro[axis]) / rd[axis];
+        near = max(near, min(t0, t1));
+        far = min(far, max(t0, t1));
+      }
+    }
+    if (!overlap || near > far) {
+      node = i32(characterTris[b + 3]);
+      continue;
+    }
+    let tri = i32(characterTris[b + 7]);
+    if (tri >= 0) {
+      let t = triBase + tri * 16;
+      let a = vec3f(characterTris[t], characterTris[t+1], characterTris[t+2]);
+      let c = vec3f(characterTris[t+3], characterTris[t+4], characterTris[t+5]);
+      let d = vec3f(characterTris[t+6], characterTris[t+7], characterTris[t+8]);
+      let hit = intersectTriangle(ro, rd, a, c, d);
+      if (hit.x > 0.0 && hit.x < best) {
+        if (stopOnHit) { return vec4f(hit.x, hit.y, hit.z, f32(tri)); }
+        best = hit.x;
+        bestU = hit.y;
+        bestV = hit.z;
+        bestTri = tri;
+        found = true;
+      }
+    }
+    node = node + 1;
+  }
+  return select(vec4f(-1.0, 0.0, 0.0, -1.0), vec4f(best, bestU, bestV, f32(bestTri)), found);
+}
+
 fn characterBvhHit(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32) -> f32 {
   return characterBvhQuery(ro, rd, maxDist, nodes, triBase, false);
 }
@@ -391,8 +443,64 @@ fn applyCharacterNormal(n: vec3f, uv: vec2f, p0: vec3f, p1: vec3f, p2: vec3f,
   return normalize(t * mapN.x + b * mapN.y + n * mapN.z);
 }
 
+fn characterSurfaceHitFromTriangle(rd: vec3f, t: f32, baryU: f32, baryV: f32,
+    v0: vec3f, v1: vec3f, v2: vec3f, uv0: vec2f, uv1: vec2f, uv2: vec2f) -> Hit {
+  var hit = makeHit();
+  let w = 1.0 - baryU - baryV;
+  let uv = uv0 * w + uv1 * baryU + uv2 * baryV;
+  let e1 = v1 - v0;
+  let e2 = v2 - v0;
+  var n = normalize(cross(e1, e2));
+  if (dot(n, rd) > 0.0) {
+    n = -n;
+  }
+  n = applyCharacterNormal(n, uv, v0, v1, v2, uv0, uv1, uv2);
+  let rawAlbedo = textureSampleLevel(characterColorMap, groundSampler, uv, 0.0).rgb;
+  let roughness = clamp(textureSampleLevel(characterRoughnessMap, groundSampler, uv, 0.0).r, 0.04, 1.0);
+  let albedoLuma = dot(rawAlbedo, vec3f(0.299, 0.587, 0.114));
+  let darkMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
+  let glassMask = 1.0 - smoothstep(0.08, 0.28, roughness);
+  let visorMask = darkMask * glassMask;
+  let rawMapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
+  let relief = clamp(1.0 - rawMapN.z, 0.0, 1.0);
+  let seamShade = clamp((0.66 - roughness) * 0.58 + relief * 0.18, 0.0, 0.22);
+  let albedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
+  hit.t = t;
+  hit.normal = n;
+  hit.color = albedo;
+  // Encode authored visor weight without changing the Hit/buffer layout.
+  hit.reflectivity = mix(0.03, 0.04, visorMask);
+  hit.roughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
+  hit.emission = 0.0;
+  hit.isGravityBody = 0.0;
+  hit.isCharacter = 1.0;
+  hit.isRing = 0.0;
+  hit.uv = uv;
+  hit.sphereId = -1.0;
+  return hit;
+}
+
 fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
   var hit = makeHit();
+  // Opt-in full shadow BVH surface path. Both sentinels required; no default enable.
+  if (u.characterParams.x < -0.5) {
+    if (u.labMaterialParams.z < -0.5) {
+      let q = characterBvhQueryDetailed(ro, rd, 1e30, i32(-u.labMaterialParams.z), i32(u.labMaterialParams.w), false);
+      if (q.x <= 0.0) {
+        return hit;
+      }
+      let tri = i32(q.w);
+      let base = i32(u.labMaterialParams.w) + tri * 16;
+      let v0 = vec3f(characterTris[base], characterTris[base + 1], characterTris[base + 2]);
+      let v1 = vec3f(characterTris[base + 3], characterTris[base + 4], characterTris[base + 5]);
+      let v2 = vec3f(characterTris[base + 6], characterTris[base + 7], characterTris[base + 8]);
+      let uv0 = vec2f(characterTris[base + 9], characterTris[base + 10]);
+      let uv1 = vec2f(characterTris[base + 11], characterTris[base + 12]);
+      let uv2 = vec2f(characterTris[base + 13], characterTris[base + 14]);
+      return characterSurfaceHitFromTriangle(rd, q.x, q.y, q.z, v0, v1, v2, uv0, uv1, uv2);
+    }
+    return hit;
+  }
   let count = characterTriCount();
   if (count <= 0) {
     return hit;
@@ -403,40 +511,10 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
     let v2 = charTriPos(i, 2);
     let triHit = intersectTriangle(ro, rd, v0, v1, v2);
     if (triHit.x > 0.0 && (hit.t < 0.0 || triHit.x < hit.t)) {
-      let w = 1.0 - triHit.y - triHit.z;
       let uv0 = charTriUv(i, 0);
       let uv1 = charTriUv(i, 1);
       let uv2 = charTriUv(i, 2);
-      let uv = uv0 * w + uv1 * triHit.y + uv2 * triHit.z;
-      let e1 = v1 - v0;
-      let e2 = v2 - v0;
-      var n = normalize(cross(e1, e2));
-      if (dot(n, rd) > 0.0) {
-        n = -n;
-      }
-      n = applyCharacterNormal(n, uv, v0, v1, v2, uv0, uv1, uv2);
-      let rawAlbedo = textureSampleLevel(characterColorMap, groundSampler, uv, 0.0).rgb;
-      let roughness = clamp(textureSampleLevel(characterRoughnessMap, groundSampler, uv, 0.0).r, 0.04, 1.0);
-      let albedoLuma = dot(rawAlbedo, vec3f(0.299, 0.587, 0.114));
-      let darkMask = 1.0 - smoothstep(0.12, 0.30, albedoLuma);
-      let glassMask = 1.0 - smoothstep(0.08, 0.28, roughness);
-      let visorMask = darkMask * glassMask;
-      let rawMapN = textureSampleLevel(characterNormalMap, groundSampler, uv, 0.0).rgb * 2.0 - 1.0;
-      let relief = clamp(1.0 - rawMapN.z, 0.0, 1.0);
-      let seamShade = clamp((0.66 - roughness) * 0.58 + relief * 0.18, 0.0, 0.22);
-      let albedo = clamp(rawAlbedo * vec3f(0.985, 0.988, 0.995) * (1.0 - seamShade), vec3f(0.0), vec3f(1.0));
-      hit.t = triHit.x;
-      hit.normal = n;
-      hit.color = albedo;
-      // Encode authored visor weight without changing the Hit/buffer layout.
-      hit.reflectivity = mix(0.03, 0.04, visorMask);
-      hit.roughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
-      hit.emission = 0.0;
-      hit.isGravityBody = 0.0;
-      hit.isCharacter = 1.0;
-      hit.isRing = 0.0;
-      hit.uv = uv;
-      hit.sphereId = -1.0;
+      hit = characterSurfaceHitFromTriangle(rd, triHit.x, triHit.y, triHit.z, v0, v1, v2, uv0, uv1, uv2);
     }
   }
   return hit;

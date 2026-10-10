@@ -1,5 +1,24 @@
 # Agent handoff
 
+## Full Character Surface Query (2026-10-11, Latest)
+
+Continuation PROGRESS; preceding conversational turn NO PROGRESS revalidated.
+Optional shared full BVH material trace + strict scene.characterRayFullBvh
+selector removes sparse reflection geometry requirement; NOT game enabled.
+SAME IAB2/tab19 source4190 nvidia/ampere: three256x256 atlas views inspected,
+384sparse rays vs all94,800triangles exact(31hits)/missingBVH rejects/errors[].
+Old12case GPU geometry/refit shadow gate rerunPASS; owned/live/pending/static0.
+Cursore22ae01b completed75.098s/exit0/twofiles/no violations; reviewed/integrated.
+Host1101PASS/3GPUskip/0FAIL,buildappef3e87be88/char1eb6d21f19 PASS;
+Full mode skips525,056B/frame legacy prefix staging/upload; not FPS evidence.
+proassemblyPASS; default-Jolt cargo check/sharedSPIR-V compilationPASS.
+No new game/native GPU/M4/FPS/deploy claim; primary protected hashes unchanged.
+NEXT actual GPU-producer surface consumer/game graph, coherent headlamp/model
+anchors/exposure/lens/PRESENTED then matched gameplay/performance acceptance.
+Detailed/scalar traversal duplication deliberate pending register/perf review.
+See docs/character-full-surface-2026-10-11.md for source/repro/limits.
+Tab remains4190/qa/character-geometry-refit.html PASS, NOT built game runtime.
+
 ## Full GPU BVH Consumer (2026-10-11, Latest)
 
 Continuation PROGRESS, previous turn PROGRESS cf9166ac pushed. Optional same

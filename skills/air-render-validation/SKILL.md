@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Full surface query QA: docs/character-full-surface-2026-10-11.md.
+Actual authored UV/material views and sparse all-triangle GPU oracle, missing BVH
+reject gate; first QA texture-upload failure retained. Isolated unlit material
+images do not establish gameplay/reflection lighting/FPS/M4 or native runtime.
+
 Full posed GPU BVH acceptance: docs/character-geometry-refit-2026-10-11.md.
 Actual shared queries compare two-emitter masks; missing EACH refit stage must
 reject before ray reads. Point-light QA is not analytic area-light/game/M4 proof.

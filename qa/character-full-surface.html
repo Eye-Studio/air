@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Full character BVH surfaces</title>
+<style>body{background:#252b30;color:#eee;font:15px monospace;padding:20px}canvas{width:384px;height:384px;margin:8px}button{padding:12px}pre{white-space:pre-wrap}</style>
+<h1>Shared full-mesh surface / authored materials</h1>
+<p>Front, low and above: full BVH queries. Sparse rays compare against all triangles, without BVH. Diagnostic, not gameplay FPS.</p>
+<button id="run">Run surface checks</button><br>
+<canvas id="front" width="256" height="256"></canvas>
+<canvas id="low" width="256" height="256"></canvas>
+<canvas id="above" width="256" height="256"></canvas>
+<pre id="result">Not run</pre>
+<script src="../shaders/webgpu/ray-header.js"></script>
+<script src="../shaders/webgpu/ray-character.js"></script>
+<script type="module" src="character-full-surface.mjs"></script>

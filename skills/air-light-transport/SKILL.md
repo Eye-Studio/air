@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Optional full character surface query: docs/character-full-surface-2026-10-11.md.
+Closest t/barycentric/triangle ID from full posed shadow BVH; original material
+helper, no proxy or new Hit ABI. Scalar shadows pinned unchanged. Actual GPU
+full-triangle oracle PASS; real frame graph/transport performance still open.
+
 Actual GPU pose -> full BVH/shared ray witness:
 docs/character-geometry-refit-2026-10-11.md. All94,800triangles/two point emitters,
 not proxies; optional GPU-stage admission verified, not finite-area/game/FPS.

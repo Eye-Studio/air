@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Full character surfaces: docs/character-full-surface-2026-10-11.md.
+ray-character.js detailed BVH closest payload + exact original material helper;
+webgpu-scene-buffers.js explicit boolean full-surface sentinel rejects ambiguity.
+Actual3GPU atlas views/384full-triangle oracle rays exact; host1101PASS/3skip.
+Default game/native GPU/M4/actual GPU producer materials/PRESENTED/FPS OPEN.
+
 GPU geometry -> full BVH: docs/character-geometry-refit-2026-10-11.md.
 Geometry owner prepareRefit authenticates live encoder and copies support model
 into each96B uniform; optional refit shader consumes20N directly, sixth storage

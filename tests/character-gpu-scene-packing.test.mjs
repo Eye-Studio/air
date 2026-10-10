@@ -75,6 +75,41 @@ function planFor(triCount) {
   return Object.freeze({ triCount, nodeCount, triangleOffset: nodeCount * 8 });
 }
 
+test('full surface opt-in uses the existing CPU/GPU BVH and rejects ambiguous producers before uploads', () => {
+  const { sceneBuffers: api, writes, shadowBase } = makeHarness();
+  const scene = { sphereCount: 0, renderOrigin: [0, 0, 0], characterRayFullBvh: true };
+  const frame = {}, plan = planFor(2);
+  api.setScene(frame, scene, plan);
+  assert.equal(frame.characterTriCount, -1);
+  assert.equal(frame.characterCapsuleCount, -plan.nodeCount);
+  assert.equal(frame.characterCapsuleOffset, shadowBase + plan.triangleOffset);
+  const upload = writes.filter(w => w.buffer === api.characterBuffer);
+  assert.equal(upload.length, 0, 'GPU full BVH needs no CPU prefix upload');
+  const cpuPacket = { ...plan, data: new Float32Array(plan.triangleOffset + plan.triCount * 16) };
+  writes.length = 0;
+  api.setScene(frame, { ...scene, characterShadowBvh: cpuPacket });
+  assert.equal(frame.characterTriCount, -1);
+  const cpuUploads = writes.filter(w => w.buffer === api.characterBuffer);
+  assert.equal(cpuUploads.length, 1, 'CPU full BVH uploads only its packet');
+  assert.equal(cpuUploads[0].offset, shadowBase * 4);
+  for (const invalid of [
+    { scene, plan: null },
+    { scene: { ...scene, characterRayFullBvh: 1 }, plan },
+    { scene: { ...scene, characterTris: { triCount: 0 } }, plan },
+    { scene: { ...scene, characterShadowBvh: cpuPacket }, plan },
+    { scene, plan: { ...plan, triangleOffset: 1 } },
+  ]) {
+    writes.length = 0;
+    assert.throws(() => api.setScene(frame, invalid.scene, invalid.plan));
+    assert.equal(writes.length, 0);
+  }
+  api.setScene(frame, { sphereCount: 0, renderOrigin: [0, 0, 0], characterRayFullBvh: false });
+  assert.equal(frame.characterTriCount, 0);
+  assert.equal(frame.characterCapsuleCount, 0);
+  assert.ok(writes.some(w => w.buffer === api.characterBuffer && w.offset === 0),
+    'returning to legacy restores prefix upload');
+});
+
 test('classic scene buffers preserve CPU packing and publish bounded GPU shadow packets without BVH uploads', () => {
   const { sceneBuffers: api, writes, triCapacity, shadowBase, lod } = makeHarness();
   const scene = {

@@ -75,6 +75,16 @@
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
 
     function setScene(frame, scene, gpuPlan = null) {
+      if (scene.characterRayFullBvh != null && typeof scene.characterRayFullBvh !== 'boolean') {
+        throw new TypeError('characterRayFullBvh must be boolean');
+      }
+      const fullCharacterRays = scene.characterRayFullBvh === true;
+      if (fullCharacterRays && (!gpuPlan && !scene.characterShadowBvh)) {
+        throw new Error('Full character rays require a full character BVH producer');
+      }
+      if (fullCharacterRays && scene.characterTris != null) {
+        throw new Error('Full character rays and legacy character triangles are mutually exclusive');
+      }
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;
@@ -107,6 +117,9 @@
         frame.characterCapsuleCount = -shadowBvh.nodeCount;
         frame.characterCapsuleOffset = shadowBvhOffset + shadowBvh.triangleOffset;
       }
+      // Shared WGSL sentinel selects full surfaces in the same posed shadow BVH.
+      // Positive values retain the legacy ray prefix; no buffer ABI is added.
+      if (fullCharacterRays) frame.characterTriCount = -1;
       sphereData.fill(0);
       for (let i = 0; i < scene.sphereCount; i++) {
         const base = i * sphereStrideFloats;
@@ -178,25 +191,28 @@
       }
       device.queue.writeBuffer(lineLightBuffer, 0, lineLightData);
 
-      characterData.fill(0);
-      if (scene.characterTris?.data && frame.characterTriCount > 0) {
-        const floatCount = Math.min(
-          scene.characterTris.data.length,
-          frame.characterTriCount * rayLod.FLOATS_PER_TRI
-        );
-        characterData.set(scene.characterTris.data.subarray(0, floatCount), 0);
+      // Full surfaces and shadows both address the BVH region, not this prefix.
+      if (!fullCharacterRays) {
+        characterData.fill(0);
+        if (scene.characterTris?.data && frame.characterTriCount > 0) {
+          const floatCount = Math.min(
+            scene.characterTris.data.length,
+            frame.characterTriCount * rayLod.FLOATS_PER_TRI
+          );
+          characterData.set(scene.characterTris.data.subarray(0, floatCount), 0);
+        }
+        if (scene.characterShadowCapsules?.data && frame.characterCapsuleCount > 0) {
+          const capsuleFloatCount = Math.min(
+            scene.characterShadowCapsules.data.length,
+            frame.characterCapsuleCount * FLOATS_PER_SHADOW_CAPSULE
+          );
+          characterData.set(
+            scene.characterShadowCapsules.data.subarray(0, capsuleFloatCount),
+            characterTriFloatCapacity
+          );
+        }
+        device.queue.writeBuffer(characterBuffer, 0, characterData);
       }
-      if (scene.characterShadowCapsules?.data && frame.characterCapsuleCount > 0) {
-        const capsuleFloatCount = Math.min(
-          scene.characterShadowCapsules.data.length,
-          frame.characterCapsuleCount * FLOATS_PER_SHADOW_CAPSULE
-        );
-        characterData.set(
-          scene.characterShadowCapsules.data.subarray(0, capsuleFloatCount),
-          characterTriFloatCapacity
-        );
-      }
-      device.queue.writeBuffer(characterBuffer, 0, characterData);
       if (shadowBvh) {
         device.queue.writeBuffer(characterBuffer,
           shadowBvhOffset * Float32Array.BYTES_PER_ELEMENT, shadowBvh.data);

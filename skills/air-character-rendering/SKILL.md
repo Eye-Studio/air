@@ -10,6 +10,11 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Full BVH surface selector/material query: docs/character-full-surface-2026-10-11.md.
+Same full shadow XYZ/UV packet; no sparse/proxy surfaces in opt-in mode. Three
+actual atlas views +384rays vs all triangles exact; not game/GPU producer material
+graph/M4/FPS proof. Negative raw count checked BEFORE legacy rounded conversion.
+
 Optional full GPU BVH consumer: docs/character-geometry-refit-2026-10-11.md.
 Actual full pose/94,800triangles/shared two-emitter ray masks PASS; stage-complete
 GPU admission rejects omissions. Game/reflection-prefix/PRESENTED/M4/FPS open.
