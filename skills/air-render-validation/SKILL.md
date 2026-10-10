@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Pass inventory retirement: docs/gpu-pass-profiling-2026-10-10.md. Complete
+delivered inventories remove inactive rows and restart re-enabled pass rings;
+truncated/frame-only samples cannot prove absence. Host tests/build only for
+this diagnostic change; do not attribute its effect to faster rendering.
+
 Current-release GPU refit evidence: docs/character-refit-release-port-2026-10-10.md.
 Actual same-device three-arm QA/781200 RGB equality and authored Vulkan/mutants
 passed, not ordinary close silhouette/M4/default enable. CPU-arm GPU refit row

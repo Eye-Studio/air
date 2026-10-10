@@ -275,6 +275,12 @@
         if (!Number.isFinite(ms)) return;
         gpuFrame.push(ms);
         gpuPassTruncated = !!sample.gpuPassTruncated;
+        // Only a complete pass inventory proves an old pass stopped executing.
+        if (sample.gpuPassMs && !gpuPassTruncated) {
+          for (const label of gpuPasses.keys()) {
+            if (!Object.hasOwn(sample.gpuPassMs, label)) gpuPasses.delete(label);
+          }
+        }
         for (const [label, duration] of Object.entries(sample.gpuPassMs || {})) {
           if (!Number.isFinite(duration) || duration < 0) continue;
           if (!gpuPasses.has(label)) {

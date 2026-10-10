@@ -117,6 +117,37 @@ test('presenter retains bounded valid pass timings and shows truncation', () => 
   assert.match(api.formatFramePerfPanel(snapshot), /truncated/);
 });
 
+test('complete pass inventories retire stale rows and restart their sample history', () => {
+  const context = { window: {}, performance: { now: () => 0 } };
+  vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8'), context);
+  const session = context.window.EngineFramePerf.createFramePerfSession();
+  session.noteGpuSample({ gpuFrameMs: 5, gpuPassMs: { refit: 0.6, light: 4 } });
+  session.noteGpuSample({ gpuFrameMs: 4, gpuPassMs: { light: 3 } });
+  assert.equal(session.snapshot().gpuPasses.refit, undefined);
+  assert.equal(session.snapshot().gpuPasses.light.median, 3.5);
+  session.noteGpuSample({ gpuFrameMs: 5, gpuPassMs: { refit: 0.8, light: 4 } });
+  assert.equal(session.snapshot().gpuPasses.refit.count, 1);
+  assert.equal(session.snapshot().gpuPasses.refit.median, 0.8);
+  session.noteGpuSample({ gpuFrameMs: 2, gpuPassMs: {} });
+  assert.deepEqual(Object.keys(session.snapshot().gpuPasses), []);
+  assert.equal(session.snapshot().gpuFrame.count, 4);
+});
+
+test('truncated and frame-only samples do not prove a pass became inactive', () => {
+  const context = { window: {}, performance: { now: () => 0 } };
+  vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8'), context);
+  const session = context.window.EngineFramePerf.createFramePerfSession();
+  session.noteGpuSample({ gpuFrameMs: 5, gpuPassMs: { refit: 0.6 } });
+  session.noteGpuSample({ gpuFrameMs: 4, gpuPassMs: { light: 3 }, gpuPassTruncated: true });
+  session.noteGpuSample({ gpuFrameMs: 4 });
+  assert.equal(session.snapshot().gpuPasses.refit.count, 1);
+  assert.equal(session.snapshot().gpuPasses.light.count, 1);
+  session.noteGpuSample({ gpuFrameMs: NaN, gpuPassMs: {} });
+  assert.equal(session.snapshot().gpuPasses.refit.count, 1);
+});
+
 test('readback rejection releases slots and cancellation does not emit a sample', async () => {
   const f = fixture({ passTiming: true });
   const encoder = f.timer.wrapEncoder(f.raw);

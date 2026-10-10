@@ -1,5 +1,18 @@
 # GPU Pass Profiling (2026-10-10)
 
+## Inactive Pass Retirement
+
+`env/browser/presenter.js` now removes a retained per-pass ring when the next
+complete delivered GPU inventory omits its label. Re-enabling that pass starts
+a fresh ring, not a mixture with the prior mode. Frame-total history is unchanged.
+Truncated inventories and frame-only samples do not prove absence and therefore
+retain old rows; invalid frame totals do not mutate the inventory. This is scoped
+diagnostic correctness, not a rendering optimization or a frame-time reduction.
+`node --test tests/gpu-pass-timing.test.mjs tests/character-packet-timing.test.mjs`
+passes16 tests; the full suite passes956 and production build passes. Existing
+browser still runs clean06b/app54db, not this edited diagnostic bundle. Runtime
+toggle verification of the new presenter remains open.
+
 ## Method
 Browser diagnostics: `?framePerf=1&gpuPassPerf=1`. The second flag alone
 does not enable timestamps. Adapter must expose timestamp-query; unavailable
