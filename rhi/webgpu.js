@@ -275,6 +275,7 @@
     const stageParams = new URLSearchParams(window.location.search);
     const wantSpecularStageTiming = wantGpuTiming && stageParams.get('gpuPassPerf') === '1';
     let specularStageProfiling = wantSpecularStageTiming && stageParams.get('gpuStagePerf') === 'specular';
+    let directStageProfiling = wantSpecularStageTiming && stageParams.get('gpuStagePerf') === 'direct';
     const canTimestamp = !!(wantGpuTiming && adapter.features?.has?.('timestamp-query'));
     const requiredFeatures = [];
     if (canTimestamp) requiredFeatures.push('timestamp-query');
@@ -524,6 +525,14 @@
         }
         specularStageProfiling = enabled;
       },
+      get directStageProfilingAvailable() { return wantSpecularStageTiming && canTimestamp && !disposed; },
+      get directStageProfiling() { return directStageProfiling; },
+      setDirectStageProfiling(enabled) {
+        if (!wantSpecularStageTiming || !canTimestamp || disposed || encoder || typeof enabled !== 'boolean') {
+          throw new Error('Stage profiling requires idle diagnostic RHI');
+        }
+        directStageProfiling = enabled;
+      },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       setCharacterGpuRefitEnabled(enabled) {
         if (disposed || encoder || !refitPass || typeof enabled !== 'boolean') throw new Error('Character refit mode requires idle prepared RHI');
@@ -661,6 +670,7 @@
             viewWidth,
             viewHeight,
             specularStageProfiling: wantSpecularStageTiming ? specularStageProfiling : null,
+            directStageProfiling: wantSpecularStageTiming ? directStageProfiling : null,
           };
           targets.dispatchProRender(
             encoder,

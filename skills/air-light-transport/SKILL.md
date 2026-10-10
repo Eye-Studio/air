@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Live direct stage diagnosis: docs/direct-live-stage-audit-2026-10-10.md.
+Same-owner grouped/split mode preserves full tile commands and quality; shared
+UI/idle-only RHI gates pass14focused/full992(oneGPUskip), live same-device
+grouped/split/return9.44/9.18/9.31ms/errors[]. Prepare1.57/light2.49/compose0.39ms;
+not frozen-image/M4 gain, retain grouped default. Source candidate private only.
+Distance-only box shadow extraction remains a hypothesis, not an optimization.
+
 Inactive glass marker-store candidate:
 `docs/glass-marker-stores-2026-10-10.md`. Original active optics and ABI preserved;
 inactive prepare writes only marker, consumers guard before aggregate reads.

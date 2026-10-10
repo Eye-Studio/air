@@ -1423,23 +1423,31 @@ async function initRHI() {
 }
 
 function setupSpecularStageProfileSwitcher() {
-  document.getElementById('specularStageProfileAB')?.remove();
-  if (!framePerf || !rhi?.specularStageProfilingAvailable || !rhi.setSpecularStageProfiling) return;
+  setupTransportStageProfileSwitcher('specular', 'Specular', 54);
+  setupTransportStageProfileSwitcher('direct', 'Direct', 96);
+}
+
+function setupTransportStageProfileSwitcher(kind, title, bottom) {
+  const id = `${kind}StageProfileAB`;
+  const stateKey = `${kind}StageProfiling`;
+  const setterKey = `set${title}StageProfiling`;
+  document.getElementById(id)?.remove();
+  if (!framePerf || !rhi?.[`${stateKey}Available`] || !rhi[setterKey]) return;
   const panel = document.createElement('div');
-  panel.id = 'specularStageProfileAB';
+  panel.id = id;
   panel.setAttribute('role', 'group');
-  panel.setAttribute('aria-label', 'Specular scheduling diagnostics');
-  panel.style.cssText = 'position:fixed;right:12px;bottom:54px;z-index:30;background:#17232a;color:#eee;padding:8px;font:12px monospace';
+  panel.setAttribute('aria-label', `${title} scheduling diagnostics`);
+  panel.style.cssText = `position:fixed;right:12px;bottom:${bottom}px;z-index:30;background:#17232a;color:#eee;padding:8px;font:12px monospace`;
   const status = document.createElement('span');
   const buttons = [];
   const sync = () => {
-    for (const [button, split] of buttons) button.setAttribute('aria-pressed', String(split === rhi.specularStageProfiling));
+    for (const [button, split] of buttons) button.setAttribute('aria-pressed', String(split === rhi[stateKey]));
     status.textContent = ' GPU rolling samples need warmup after switching';
   };
-  for (const [name, split] of [['Specular grouped', false], ['Specular split', true]]) {
+  for (const [name, split] of [[`${title} grouped`, false], [`${title} split`, true]]) {
     const button = document.createElement('button');
     button.type = 'button'; button.textContent = name;
-    button.onclick = () => { rhi.setSpecularStageProfiling(split); sync(); };
+    button.onclick = () => { rhi[setterKey](split); sync(); };
     buttons.push([button, split]); panel.append(button);
   }
   panel.append(status); document.body.append(panel); sync();

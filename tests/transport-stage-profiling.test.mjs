@@ -25,7 +25,7 @@ function run(search, kind = 'direct', useGlassManifest = false, repeatViews = fa
     createBindGroup(descriptor) { return descriptor; },
   };
   vm.runInContext(readFileSync(new URL('../shaders/webgpu/ray-pass-manifest.js', import.meta.url), 'utf8'), context);
-  const stages = useGlassManifest ? context.window.EngineRayPassManifest[kind === 'specular' ? 'SPECULAR_TRANSPORT_STAGES' : 'GLASS_TRANSPORT_STAGES']
+  const stages = useGlassManifest ? context.window.EngineRayPassManifest[`${kind.toUpperCase()}_TRANSPORT_STAGES`]
     : ['Prepare', 'Lighting', 'Compose'].map(n => ({ id: kind + n, readonly: n === 'Compose', workgroupsZ: n === 'Lighting' ? 4 : 1 }));
   const transport = context.window.EngineWebGPUGlassTransport.createWebGPUTransport({
     device, layouts: { write: 'write', read: 'read' }, recordStride: 816,
@@ -92,6 +92,18 @@ test('actual specular manifest preserves four stages during live scheduling swit
     ['specularPrepare', 'specularExpand', 'specularLighting', 'specularCompose']);
 });
 
+test('actual direct manifest preserves all stages, depths and readonly modes', () => {
+  const baseline = run('', 'direct', true);
+  const toggled = run('', 'direct', true, false, [false, true, false]);
+  assert.equal(toggled.bufferCount, baseline.bufferCount);
+  assert.equal(toggled.passes.length, 20);
+  for (let i = 0; i < 3; i++) assert.deepEqual(toggled.commands.slice(i * 18, (i + 1) * 18), baseline.commands);
+  assert.deepEqual(toggled.commands.slice(0, 3).map(c => c.pipeline),
+    ['directPrepare', 'directLighting', 'directCompose']);
+  assert.deepEqual(toggled.commands.slice(0, 3).map(c => c.layout), ['write', 'write', 'read']);
+  assert.ok(toggled.commands.every(c => c.size[2] === 1));
+});
+
 test('actual diagnostic controls expose selected mode and disappear without GPU timing', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   const source = app.slice(app.indexOf('function setupSpecularStageProfileSwitcher()'), app.indexOf('async function syncCharacterMeshToRHI()'));
@@ -124,7 +136,7 @@ test('actual diagnostic controls expose selected mode and disappear without GPU 
 test('actual RHI setter rejects non-diagnostic, disposed and recording states', () => {
   const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
   const methods = source.slice(source.indexOf('get specularStageProfilingAvailable()'), source.indexOf('get characterGpuRefit()'));
-  const context = { wantSpecularStageTiming: true, canTimestamp: true, disposed: false, encoder: null, specularStageProfiling: false };
+  const context = { wantSpecularStageTiming: true, canTimestamp: true, disposed: false, encoder: null, specularStageProfiling: false, directStageProfiling: false };
   vm.createContext(context); vm.runInContext('rhi = ({' + methods + '});', context);
   context.rhi.setSpecularStageProfiling(true);
   assert.equal(context.rhi.specularStageProfiling, true);
@@ -137,6 +149,58 @@ test('actual RHI setter rejects non-diagnostic, disposed and recording states', 
   }
   context.rhi.setSpecularStageProfiling(false);
   assert.equal(context.rhi.specularStageProfiling, false);
+});
+
+test('direct controls are independent and reuse shared diagnostic UI', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const source = app.slice(app.indexOf('function setupSpecularStageProfileSwitcher()'), app.indexOf('async function syncCharacterMeshToRHI()'));
+  const document = new JSDOM('').window.document;
+  const context = { document, framePerf: true, rhi: {
+    specularStageProfiling: false, specularStageProfilingAvailable: true,
+    directStageProfiling: false, directStageProfilingAvailable: true,
+    setSpecularStageProfiling(mode) { this.specularStageProfiling = mode; },
+    setDirectStageProfiling(mode) { this.directStageProfiling = mode; },
+  } };
+  vm.createContext(context); vm.runInContext(source, context);
+  context.setupSpecularStageProfileSwitcher();
+  const direct = document.getElementById('directStageProfileAB');
+  assert.equal(direct.getAttribute('aria-label'), 'Direct scheduling diagnostics');
+  direct.querySelectorAll('button')[1].click();
+  assert.equal(context.rhi.directStageProfiling, true);
+  assert.equal(context.rhi.specularStageProfiling, false);
+  assert.equal(direct.querySelectorAll('button')[1].getAttribute('aria-pressed'), 'true');
+  context.setupSpecularStageProfileSwitcher();
+  assert.equal(document.querySelectorAll('#directStageProfileAB').length, 1);
+  context.rhi.directStageProfilingAvailable = false;
+  context.setupSpecularStageProfileSwitcher();
+  assert.equal(document.getElementById('directStageProfileAB'), null);
+  assert.ok(document.getElementById('specularStageProfileAB'));
+});
+
+test('direct setter preserves state when recording, unavailable, disposed or invalid', () => {
+  const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const methods = source.slice(source.indexOf('get directStageProfilingAvailable()'), source.indexOf('get characterGpuRefit()'));
+  const context = { wantSpecularStageTiming: true, canTimestamp: true, disposed: false, encoder: null, directStageProfiling: false };
+  vm.createContext(context); vm.runInContext('rhi = ({' + methods + '});', context);
+  context.rhi.setDirectStageProfiling(true);
+  for (const mode of [0, 1, 'true', null]) assert.throws(() => context.rhi.setDirectStageProfiling(mode), /idle diagnostic RHI/);
+  for (const [key, value] of [['wantSpecularStageTiming', false], ['canTimestamp', false], ['disposed', true], ['encoder', {}]]) {
+    const previous = context[key]; context[key] = value;
+    assert.throws(() => context.rhi.setDirectStageProfiling(false), /idle diagnostic RHI/);
+    assert.equal(context.rhi.directStageProfiling, true);
+    context[key] = previous;
+  }
+  context.rhi.setDirectStageProfiling(false);
+  assert.equal(context.rhi.directStageProfiling, false);
+});
+
+test('direct live override preserves commands and frame-target forwarding', () => {
+  const ordinary = run('', 'direct');
+  const switched = run('', 'direct', false, false, [false, true, false]);
+  assert.equal(switched.bufferCount, ordinary.bufferCount);
+  for (let i = 0; i < 3; i++) assert.deepEqual(switched.commands.slice(i * 18, (i + 1) * 18), ordinary.commands);
+  const source = readFileSync(new URL('../rhi/webgpu-frame-targets.js', import.meta.url), 'utf8');
+  assert.match(source, /directTransport\.encode\([\s\S]*?currentViewSlot, proPassOptions\.directStageProfiling \?\? null\)/);
 });
 
 test('actual RHI initial selection requires both diagnostic flags', () => {
@@ -153,6 +217,24 @@ test('actual RHI initial selection requires both diagnostic flags', () => {
     vm.createContext(context);
     vm.runInContext(selection + '\nselected = specularStageProfiling;', context);
     assert.equal(context.selected, expected);
+  }
+});
+
+test('direct initial selection requires both flags and does not select specular', () => {
+  const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const selection = source.slice(source.indexOf('const stageParams ='), source.indexOf('const canTimestamp ='));
+  for (const [search, frameTiming, expected] of [
+    ['?gpuStagePerf=direct', false, false],
+    ['?framePerf=1&gpuStagePerf=direct', true, false],
+    ['?gpuPassPerf=1&gpuStagePerf=direct', false, false],
+    ['?framePerf=1&gpuPassPerf=1', true, false],
+    ['?framePerf=1&gpuPassPerf=1&gpuStagePerf=direct', true, true],
+  ]) {
+    const context = { window: { location: { search } }, URLSearchParams, wantGpuTiming: frameTiming };
+    vm.createContext(context);
+    vm.runInContext(selection + '\nselected = directStageProfiling; specular = specularStageProfiling;', context);
+    assert.equal(context.selected, expected);
+    assert.equal(context.specular, false);
   }
 });
 

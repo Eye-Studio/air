@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Live direct-light stage diagnosis: docs/direct-live-stage-audit-2026-10-10.md.
+Shared parameterized UI and idle-only RHI override preserve all commands/quality;
+focused14/full992PASS(oneGPUskip), loaded e5a9/644b, all groups/errors pass.
+Live grouped/split/return9.44/9.18/9.31ms; prepare1.57/light2.49/compose0.39ms.
+Not frozen-image/M4 or quality fix. Box distance-only idea unimplemented.
+
 Retained character pose staging: docs/character-pose-staging-reuse-2026-10-10.md.
 Private f4e7bc13, full987/oneGPUskip; loaded8bada/644b, all groups ready/errors[].
 Ordinary Lake jump/stereo/free-return checked; GPU/CPU/GPU CPU6.30/9.25/6.30ms.
