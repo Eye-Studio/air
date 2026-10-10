@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Glossy compose pre-load guard: docs/glossy-compose-gate-2026-10-10.md. Actual
+local same-scene GPU16.32->12.85ms with unchanged active math/quality; sampled
+RGB exact. Candidate branch only, not100Hz/M4 or broad scene/backend acceptance.
+
 Glossy owned-store performance hypothesis rejected: same4.52ms actual group,
 source removed. Next scoped stage profiler: docs/glossy-owned-store-2026-10-10.md.
 gpuStagePerf=glossy requires both timing flags; default dispatch unchanged.

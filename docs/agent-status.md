@@ -1,5 +1,30 @@
 # Agent handoff
 
+## Glossy Compose Guard Runtime Progress (2026-10-10, Latest)
+
+Previous PROGRESS (stage hotspot); current PROGRESS (guard, actual GPU/scene A/B).
+Full goal ACTIVE/original gates unchanged. No public deploy/native restart.
+Work in C:/Users/f-sai/.codex/worktrees/character-public-fix/gl on
+codex/character-gpu-refit-20261010. Read docs/glossy-compose-gate-2026-10-10.md.
+Compose checks ORIGINAL base.applyReflection<.5 before full-record helper call;
+active math/count/weights/output/ABI unchanged. Selected fixture now transplants
+actual compose entry instead of handwritten duplicate. Vulkan144cases/12tiles
+PASS; executed active-reflection-bypass mutant FAILS as required. Main diagnostic
+tools remain main-only/not portable clean-checkout tools. Codex Newton3rd
+01a1244f-5b40-7eb2-865a-d1cb9e66b21b source review/5tests completed, closed.
+Coordinator refactored loader duplication into shared test helper;861full tests
+PASS/build/assembly PASS. No current live workers; do not restart completed jobs.
+Actual SAME IAB17 fixed QA app4ed->app53a182a7a3/characterc130c3edeb,120samples,
+GPU16.32/16.78->12.85/13.04ms median/p95; compose3.54->0.13ms; errors[], no truncation.
+Output1280x720/render640x360/Pro1/DOFoff/FG0/GPUrefit1.54000sampled rear-suit/floor
+RGB exact, not full framebuffer/front-visor/shadow silhouette. Main evidence
+.air-agents/evidence/glossy-compose-gate-browser-20261010/ and selected/negative
+GPU fixtures. Preserve IAB17, handoff marked; localhost4187 server still live.
+Next normal grouped-pass and direct-stage profile with same scene/settings,
+then realistic quality-preserving dominant-pass fix. Direct~5.64/specular2.75/
+glass2.26ms. Target10ms, M4/native/lake/Earth/orbit/storm/all-eye gates OPEN.
+Do not repeat rejected glossy expand-store hypothesis or declare full goal done.
+
 ## Glossy Hypothesis Rejected; Stage Profile Started (2026-10-10, Latest)
 
 Previous goal turn PROGRESS (game refit A/B); current PROGRESS (executed/rejected

@@ -468,7 +468,11 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
   var color = staged.rgb;
   let atmosphereDist = glossyStageRecords[recordIndex].atmosphereDist;
   if (glossyStageRecords[recordIndex].isGlossy > 0.5) {
-    color = glossyStageMix(glossyStageRecords[recordIndex]);
+    if (glossyStageRecords[recordIndex].base.applyReflection < 0.5) {
+      color = glossyStageRecords[recordIndex].base.baseColor;
+    } else {
+      color = glossyStageMix(glossyStageRecords[recordIndex]);
+    }
   } else if (glossyStageRecords[recordIndex].usePassThrough > 0.5) {
     color = glossyStageRecords[recordIndex].base.baseColor;
   }

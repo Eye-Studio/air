@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glossy compose preload candidate: docs/glossy-compose-gate-2026-10-10.md. Exact
+original <0.5 guard before whole-record load; active math/output/ABI unchanged.
+Actual selected compose144GPUcases and active-bypass negative verified;861host
+PASS. Fixture now transplants actual compose, not handwritten duplicate. SAME-tab
+A/B GPU16.32->12.85ms/compose3.54->0.13,54000sampled RGB exact/errors[]. Local fixed
+QA only; no100Hz/M4/default-grouped/all-scene claim. Next measured direct group.
+
 Glossy owned-store hypothesis: docs/glossy-owned-store-2026-10-10.md. Actual GPU
 144case correctness/negative control passed, but SAME-tab glossy4.52ms unchanged.
 Experimental source REMOVED: do not repeat it as a speedup. Next optional
