@@ -2,11 +2,53 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createCharacterShadowBvh as candidate } from '../engine/character/shadow-bvh.mjs';
+import { createCharacterShadowBvh as candidate, getCharacterShadowTopologySnapshot } from '../engine/character/shadow-bvh.mjs';
 import { createCharacterShadowBvh as original } from '../tools/fixtures/character-shadow-bvh-d4c8d8a.mjs';
 
 const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const bytes = data => Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+
+for (const Type of [Uint16Array, Uint32Array]) {
+  test(`offset ${Type.name} inputs retain owned indices and detached GPU topology`, () => {
+    const positions = new Float32Array([0, -0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    const uvs = new Float32Array([-0, 0, 1, 0, 0, 1, 1, 1]);
+    const storage = new Type([65535, 0, 1, 2, 0, 2, 3, 65535]);
+    const indices = storage.subarray(1, 7);
+    const actual = candidate(positions, indices);
+    const reference = original(positions, indices);
+    actual.refit(positions, uvs, identity()); reference.refit(positions, uvs, identity());
+    const first = getCharacterShadowTopologySnapshot(actual);
+    const expectedIndices = new Uint32Array(first.indices);
+    const expectedNodes = new Float32Array(first.nodes);
+    first.indices.fill(3); first.nodes.fill(NaN); storage.fill(65535);
+    positions[11] += 0.25; uvs[0] = -0.125;
+    actual.refit(positions, uvs, identity()); reference.refit(positions, uvs, identity());
+    assert.deepEqual(bytes(actual.data), bytes(reference.data));
+    const second = getCharacterShadowTopologySnapshot(actual);
+    assert.deepEqual(second.indices, expectedIndices);
+    assert.deepEqual(second.nodes, expectedNodes);
+    const accepted = Buffer.from(bytes(actual.data));
+    const enlarged = new Float32Array(positions.length + 3); enlarged.set(positions);
+    assert.throws(() => actual.refit(enlarged, uvs, identity()), /topology vertex count changed/);
+    assert.deepEqual(bytes(actual.data), accepted);
+  });
+}
+
+test('nonfinite unreferenced vertex and UV reject without packet publication', () => {
+  const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2, 2]);
+  const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 2, 2]);
+  const actual = candidate(positions, new Uint16Array([0, 1, 2]));
+  actual.refit(positions, uvs, identity());
+  const accepted = Buffer.from(bytes(actual.data));
+  for (const array of [positions, uvs]) {
+    const value = array.at(-1); array[array.length - 1] = NaN;
+    assert.throws(() => actual.refit(positions, uvs, identity()), /non-finite/);
+    assert.deepEqual(bytes(actual.data), accepted);
+    array[array.length - 1] = value;
+    actual.refit(positions, uvs, identity());
+    assert.deepEqual(bytes(actual.data), accepted);
+  }
+});
 function mesh(triangles) {
   const positions = new Float32Array((triangles + 2) * 3);
   const uvs = new Float32Array((triangles + 2) * 2);

@@ -10,6 +10,11 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Rejected CPU scratch-rounding experiment and new topology/validation gates:
+`docs/character-cpu-refit-rejected-rounding-2026-10-10.md`. Math.fround locals
+were0.60-1.33% slower in five full-mesh host rounds and reverted. Do not treat
+fewer source reads or old042 vertex-upload reuse as a BVH/FPS improvement.
+
 Raster pose uploads: docs/character-vertex-snapshots-2026-10-10.md. Explicit
 producer tokens invalidate after skinning AND presented-history commit/reset;
 frame-local cache only, never mutable-array identity alone. Distinct encoded
