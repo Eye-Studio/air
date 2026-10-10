@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Latest actual public checkpoint: docs/direct-prepare-owned-stores-2026-10-10.md.
+Release50c full normal Lake groups and front/above/lower exterior opaque suit,
+black visor verified in the existing tab, available errors empty. Public front
+GPU13.11/CPU9.30ms is not a matched speedup or M4/100Hz acceptance. Historical
+release paragraphs below must not be treated as current served provenance.
+
 CPU full-mesh refit: docs/character-cpu-refit-fused-2026-10-10.md. Pack padded
 leaf bounds directly, reduce internal offsets in reverse preorder; preserve
 all triangle/UV/transform bits and owned topology snapshots. Frozen hash-pinned

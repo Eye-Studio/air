@@ -4,8 +4,9 @@ Current public50c371942f0d8388b8bc0a82b85b345235d59d0d adds direct prepare
 owned stores, scoped reflection helper declarations, opt-in stage diagnostics
 and real Lake QA seeding to the guarded full-mesh CPU release361804b. Actions
 38044448795 and independent HTTPS revision/HTML/bundles verified; actual public
-GPU startup remains pending. Local full-group ordinary Lake front/above/lower
-accepted, not100Hz/M4/native/all-scene. Source/contracts/tests/evidence/limits:
+GPU full-group ordinary Lake startup and front/above/lower exterior verified,
+available errors empty. Public front GPU13.11/CPU9.30ms; noisy/banded water
+remains. Not100Hz/M4/native/all-scene. Source/contracts/tests/evidence/limits:
 docs/direct-prepare-owned-stores-2026-10-10.md. No experimental GPU refit or
 physics/native changes; guard-free155ac6e never published.
 

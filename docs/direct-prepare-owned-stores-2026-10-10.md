@@ -149,3 +149,26 @@ direct-prepare-normal-lower.png/.txt;
 direct-prepare-normal-full-logs.json.
 Source audit is clean, full release870PASS. Scoped local release gate passed;
 public publication/provenance and actual public startup must be checked next.
+
+## Published Runtime Check
+
+Public HTTPS50c371942f0d8388b8bc0a82b85b345235d59d0d built10:19:09.463Z;
+app.78c948b2fa.js1371575bytes/character.c320362b97.js747634bytes/styles unchanged.
+Actions38044448795 successful; independent HTTPS revision/HTML/bundle verifier
+passed again in the next continuation. Docs-only successor c37816e does not
+change the deployed runtime. Primary local HEADfa4e4fa and unrelated WIP retained.
+
+Same existing IAB18 loaded the actual public assets. Normal Lake, no QA/stage
+splitter; all direct/glass/specular/glossy groups present n120, available errors
+empty. Original READY timestamp was not retained in the current console log.
+Jolt terrain active/waits0, FOV55 through UI, mono/third-person/automatic
+animation/Pro/analytic shadows/reflections/reflection shadows enabled. Front,
+above and lower views show opaque exterior suit/black visor, not inside-out.
+This does not close all animation/reflected-suit/underwater/native/M4 fidelity.
+
+Steady front GPU13.11/p9513.50ms,CPU9.30/p9510.00,packet4.30/p954.60,
+present14.10/p9514.91. Different time/random scene/view from local QA; NOT a
+matched A/B or100Hz claim. Public water remains visibly noisy and banded.
+Evidence in main .air-agents/evidence/cpu-refit-fused-20261010:
+public-50c-lake-front-full.png/txt,public-50c-lake-above.png,
+public-50c-lake-lower.png,public-50c-lake-errors.json.
