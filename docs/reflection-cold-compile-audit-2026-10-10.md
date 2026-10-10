@@ -22,7 +22,23 @@ no Git dependency in tests. Full release862PASS, focused19PASS before final
 comment repair; assembly check is not GPU validation. Candidate only, not main.
 Sizes specular171311-173188 versus177485-178257chars; glossy171827-175390
 versus181125-182334chars. Source savings are NOT speedups or runtime acceptance.
-NEXT actual same-tab normal Lake pipelines/cold walls/image/full GPU/console.
+Final Codex bounded review no remaining findings/12focusedPASS; agent CLOSED.
+Actual clean26 full local normal Lake reached ALL groups READY09:02:06Z,
+errors[], same IAB18/app970d4145a6/characterc320362b97. FOV55/mono/third-person,
+Pro/reflections/analytic shadows/DOFoff,1280x720output/640x360internal,Jolt
+terrain active/waits0. Front outward opaque suit/black visor; water noisy/banded.
+Rolling120 GPU11.67/p9512.06ms,CPU9.30/p9510.32,packet4.30/p954.90,
+present12.60/p9513.90ms. Different random layout/date/workload from public361,
+so not causal A/B/M4/100Hz or actual reflected visor transport acceptance.
+Host compile walls specularPrepare171/Expand9159/Lighting70778/Compose228ms;
+glossyExpand40089/Lighting69223/Compose292ms. Prior public specularLighting
+76665/glossyExpand40642/glossyLighting76610ms are separate runs; unchanged
+glassLighting varied71723->86724ms. No reproducible speedup claim. The scoped
+helper hypothesis does NOT resolve minute-scale cold compilation. Evidence main
+.air-agents/evidence/cpu-refit-fused-20261010/helper-scope-26-lake-front-full.png/
+txt and helper-scope-26-compile-logs.json. Candidate stays isolated: main builders
+differ, and performance benefit/independent GPU equivalence remain unaccepted.
+NEXT dominant lighting/transport, not repeated helper-size-only experiments.
 
 ## Source Findings
 
