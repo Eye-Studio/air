@@ -1,5 +1,19 @@
 # Agent handoff
 
+## Refit RHI Executed In Browser (2026-10-10, Latest)
+
+PROGRESS, full goal ACTIVE. Read docs/character-refit-rhi-admission.md.
+Actual28 browser JS full mesh refits plus UV-corruption negative control PASS;
+exact authored fixture/source hashes, UV/topology/padding, strict triangle/child
+containment and complete inactive plan-swap regions verified. No console/GPU errors.
+Native scalar admission seven cases/backend Vulkan/DX12 PASS. Main36 host tests;
+this scoped tree19 affected tests, build, assembly and feature-off probe check PASS.
+Cursor fe0318cb timed out; source salvaged, no retry. Codex Sagan/Chandrasekhar
+reviewers closed, concrete findings repaired. Public c0b3934 unchanged.
+Candidate NOT game-enabled; no FPS/native-game/M4/visual acceptance claimed.
+Reuse IAB16 now local4186 full-mesh QA; ordinary local4185 remains available.
+Next: game pose/scene packing/admission integration, then measured ordinary scenes.
+
 ## Full-Mesh GPU Refit Executed (2026-10-10, Latest)
 
 This continuation PROGRESS; previous conversational turn NO PROGRESS was

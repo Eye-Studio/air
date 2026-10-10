@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Refit RHI ownership/admission: docs/character-refit-rhi-admission.md. One pending
+encoder, phase-specific uniforms, finite preflight, private scalar publication,
+fenced disposal and overlapping-region topology reseeding. Actual JS GPU tested;
+not game-enabled. Preserve all-eye/history admission and actual frame-time gates.
+
 Use inside the Air repository, identified by `rhi/webgpu.js`,
 `native/Cargo.toml`, and `shaders/webgpu/ray-pass-manifest.js`.
 Paths below are repository-relative. Reinspect current code; the audit is dated.

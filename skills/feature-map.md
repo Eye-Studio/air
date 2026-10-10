@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Refit RHI candidate: rhi/character-shadow-refit-pass.mjs,
+engine/character/shadow-gpu-input.mjs, engine/render/frame-buffer-admission-source.mjs;
+docs/character-refit-rhi-admission.md. Actual28 browser full authored refits and
+UV-corruption control PASS, seven scalar admission cases each Vulkan/DX12 PASS.
+tests/character-refit-gpu.html plus tools/export-character-refit-browser.mjs
+verify binary/source hashes, strict containment and private status recovery.
+Ordinary gameplay integration, images and M4 frame-time acceptance remain OPEN.
+
 Full character GPU refit candidate: engine/character/shadow-gpu-plan.mjs,
 shaders/webgpu/character-shadow-refit.js, tools/character-refit-fixture.mjs;
 docs/character-shadow-gpu-refit.md. Private topology/dispatch admission helpers,

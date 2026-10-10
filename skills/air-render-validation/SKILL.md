@@ -17,6 +17,11 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+Refit RHI/admission: docs/character-refit-rhi-admission.md. Actual28 browser JS
+refits plus UV-corruption negative control PASS; seven scalar admission cases
+each native Vulkan/DX12 PASS. Check hashes, full authored poses, exact UVs,
+strict containment, inactive swap regions and failure cleanup. Not game/FPS.
+
 Use seeded lab QA for controlled image/performance A/B: sceneSeed0x414952,
 shader time12.5/dt0, same camera/resolution/pixelScale and rolling120 GPU samples.
 Old Math.random lab timings were not fully matched despite fixed camera/clock.

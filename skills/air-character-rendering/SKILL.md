@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+GPU refit host/admission candidate: docs/character-refit-rhi-admission.md.
+Actual28 browser JS refits and UV-corruption negative control PASS. Preserve
+full geometry and track output-region topology ownership independently of cache.
+Private status tokens and shared frame rejection protect temporal history;
+ordinary gameplay integration, image acceptance and M4 speedup remain OPEN.
+
 Full GPU refit candidate: docs/character-shadow-gpu-refit.md. Actual local
 BVH subset4.70ms; CPU packet includes it. Validated topology plan and shared
 compute passed actual Vulkan execution on full idle/run/jump mesh plus five
