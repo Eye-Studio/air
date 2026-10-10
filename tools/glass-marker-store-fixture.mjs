@@ -7,7 +7,8 @@ import vm from 'node:vm';
 const hash = text => createHash('sha256').update(text).digest('hex');
 const normalize = text => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '').replace(/\s+/g, '');
 
-export async function selectedGlassSource(root) {
+export async function selectedTransportSource(root, kind) {
+  if (!['glass', 'direct'].includes(kind)) throw new Error('Unsupported ownership transport');
   const context = { window: {} }, sources = {};
   const load = file => {
     const text = readFileSync(resolve(root, file), 'utf8');
@@ -27,11 +28,14 @@ export async function selectedGlassSource(root) {
   const files = readdirSync(resolve(root, 'shaders/webgpu')).filter(n => n.startsWith('ray-')
     && n.endsWith('.js') && n !== 'ray-pass-manifest.js').sort();
   for (const file of [...files, 'ray-pass-manifest.js']) load(`shaders/webgpu/${file}`);
-  const builder = context.window.EngineGlassTransportBuilder;
+  const title = kind[0].toUpperCase() + kind.slice(1);
+  const builder = context.window[`Engine${title}TransportBuilder`];
   const source = context.window.EngineRayPassManifest.buildRayPassWGSL(
-    context.window.EngineShaderChunks.webgpuRay, 'glass', { maxSpheres: 32 });
-  return { builder, result: builder.generateGlassContinuations(source), sourceSha256: sources };
+    context.window.EngineShaderChunks.webgpuRay, kind, { maxSpheres: 32 });
+  return { builder, result: builder[`generate${title}Continuations`](source), source, sourceSha256: sources };
 }
+
+export const selectedGlassSource = root => selectedTransportSource(root, 'glass');
 
 export function extractOwnership(selected) {
   const { builder, result } = selected;

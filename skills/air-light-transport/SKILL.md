@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Consumed direct-base stores candidate: docs/direct-base-consumed-stores-2026-10-10.md.
+Water full160B base unchanged, nonwater only12 consumed f32 words; full816B ABI.
+Actual Vulkan poisoned reuse plus three missing-field controls pass; no visual/
+FPS acceptance yet. Whole-Hit copies do not justify reads of unowned members.
+
 Live direct stage diagnosis: docs/direct-live-stage-audit-2026-10-10.md.
 Same-owner grouped/split mode preserves full tile commands and quality; shared
 UI/idle-only RHI gates pass14focused/full992(oneGPUskip), live same-device

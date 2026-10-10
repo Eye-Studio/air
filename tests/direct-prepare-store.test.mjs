@@ -6,10 +6,22 @@ const { builder, result: graph } = await loadRayTransport('direct');
 const entry = shader => builder.functionRange(shader, 'directMain').text;
 const prepare = entry(graph.files['direct-prepare.wgsl']);
 
-test('prepare always resets base and writes only consumed descendant ownership', () => {
+test('prepare resets consumed base fields and only owned descendants', () => {
   const suffix = prepare.slice(prepare.indexOf('  let prepared ='));
   const expected = `  let prepared = directStagePrepare(camPos, rd, hit);
-  directStageRecords[recordIndex].base = prepared.base;
+  if (prepared.base.modeWater > 0.5) {
+    directStageRecords[recordIndex].base = prepared.base;
+  } else {
+    directStageRecords[recordIndex].base.modeSky = prepared.base.modeSky;
+    directStageRecords[recordIndex].base.modeRing = prepared.base.modeRing;
+    directStageRecords[recordIndex].base.modeWater = prepared.base.modeWater;
+    directStageRecords[recordIndex].base.modeOrdinary = prepared.base.modeOrdinary;
+    directStageRecords[recordIndex].base.camPos = prepared.base.camPos;
+    directStageRecords[recordIndex].base.preparedColor = prepared.base.preparedColor;
+    // Nonwater composition only reads these Hit fields for primary Beer attenuation.
+    directStageRecords[recordIndex].base.primaryHit.t = prepared.base.primaryHit.t;
+    directStageRecords[recordIndex].base.primaryHit.isWater = prepared.base.primaryHit.isWater;
+  }
   if (prepared.base.modeWater > 0.5) {
     directStageRecords[recordIndex].parent = prepared.parent;
   } else if (prepared.base.modeOrdinary > 0.5) {
