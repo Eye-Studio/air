@@ -233,7 +233,15 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
   let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
 `;
 
-  const prepareMain = `${sharedLoad}  directStageRecords[recordIndex] = directStagePrepare(camPos, rd, hit);
+  const prepareMain = `${sharedLoad}  let prepared = directStagePrepare(camPos, rd, hit);
+  directStageRecords[recordIndex].base = prepared.base;
+  if (prepared.base.modeWater > 0.5) {
+    directStageRecords[recordIndex].parent = prepared.parent;
+  } else if (prepared.base.modeOrdinary > 0.5) {
+    // Lighting evaluates rayCount even in select's unused water operand.
+    directStageRecords[recordIndex].parent.rayCount = prepared.parent.rayCount;
+    directStageRecords[recordIndex].parent.leaves[0] = prepared.parent.leaves[0];
+  }
 }`;
 
   const lightMain = `${entryPrefix}
