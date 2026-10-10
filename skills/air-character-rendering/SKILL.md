@@ -8,8 +8,14 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 Release isolation/normal CPU check: docs/perf-web-release-2026-10-10.md.
 Ship only accepted three shader deltas, not opt-in GPU-refit lifecycle changes.
 Any-hit oracle is now archived/hash-pinned; source archives export the identical
-GPU shader without Git history. Release836/scoped870hostPASS, runtime release
-preview still pending. Public remainsc0b3934; no default/M4/100Hz closure.
+GPU shader without Git history. Release836/scoped870hostPASS; isolated6a88b61
+is pushed/clean-built, independent three-shader source review has no findings.
+Actual normal CPU/grouped preview GPU11.53/CPU9.60ms/errors[], outward BACK;
+clean ordinary Lab full-group front/above/below outward/opaque/errors[] verified.
+Front GPU9.40/CPU10.10ms; different views are not matched causal A/B.
+Ordinary Lake/public release remain pending. Public remainsc0b3934;
+no default-all-scenes/M4/100Hz closure. Rebuilding dist does not replace the
+already loaded browser bundle; record DOM script URLs before acceptance.
 
 Exact any-hit candidate: docs/character-anyhit-2026-10-10.md. Shared traversal
 stops only on existing qualifying triangle for boolean BVH shadow queries;

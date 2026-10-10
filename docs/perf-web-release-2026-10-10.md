@@ -42,6 +42,45 @@ Do not recreate/reload while reflection pipelines warm; last observed88s.
 Cursor release-perf-boundary-20261010-v1-2c5fef27 timed out151.09s/no final
 result/no changes, NOT a passed independent review. No paid retry/live worker.
 
+Independent Codex Hilbert review01a1248a-3c0c-77c0-b31a-437b58f3c331 completed:
+no actionable source finding in the three shader deltas/transitive release inputs.
+18focused tests and11assembly checks PASS; no GPU/image execution by reviewer.
+Coverage limits: host compose predicates/source shape are not WGSL numerical
+equivalence; synthetic any-hit fixtures do not exercise the production shadow
+wrapper. Actual ordinary scene/tiled reuse acceptance remains required.
+Feature checkpoint80ab223a99c05288d6e67faff7dd72372ead3b6c is pushed/remote matched.
+Previous IAB17 no longer exists (inventory verified); replacement IAB18 uses
+the same4188 server54239, not a duplicate live scene. Cold warmup remains live.
+
+Candidate checkpoint6a88b617bc546c4393a5c52dde38b7ffe85ca0e6 committed/pushed;
+remote SHA matched. Source audit now clean/no ignored distributable assets or
+unpublished HTML entries. Rebuilt clean manifest dirty=false, app1e3a15c4a0/
+character6a82b09488 at2026-10-10T06:44:52.795Z. Reused WASM caveat unchanged.
+IAB18 preview remained on already loaded dirty-buildapp895eedb531 through
+warmup; no claim the clean bundle was loaded before subsequent navigation.
+Actual preview warm4850+frames GPU11.53/p9511.93, CPU9.60/p9510.40ms,
+120rolling samples/errors[]. direct4.59-4.85/glass2.29/specular2.75/glossy1.05ms.
+Opaque outward BACK image; not visor/front/full shadow/all-scene acceptance.
+Saved main .air-agents/evidence/perf-release-20261010/release-qa.png/txt.
+Entered ordinary Lab via actual menu, NO qa flag, on the clean-built server;
+ordinary runtime gates pending. Public not published; full goal unchanged.
+
+## Ordinary Lab On Clean Candidate
+SAME IAB18 loaded app1e3a15c4a0/character6a82b09488, verified DOM URLs. Actual
+menu selection, no QA, default CPU refit/grouped profiler. Set camera FOV55
+via visible settings (initial120); third-person enabled, mono, aperture15%,
+autofocus/handheld on. Shadows analytic/reflections/smart/reflected shadows ON.
+All glass/specular/glossy/indirect/atmosphere groups ready by09:53 local.
+Front chest/visor/shoulder/belt, above crown/shoulders and below rim/underside
+visually outward/opaque, errors[]. Main evidence release-lab-{front,above,below}-
+full.png and front/below-full.txt under perf-release-20261010; core captures
+are explicitly earlier incomplete-reflection observations, not full acceptance.
+Front rolling120 GPU9.40/p959.77 CPU10.10/p9511.10ms; viewpoints then change
+GPU to10.49 above and7.96 below. Not matched causal A/B or M4/100Hz proof.
+Clean836full tests rerun PASS, .air-agents/release-clean-tests-20261010.txt.
+Entered ordinary Lake through actual menu on SAME IAB18/4188, boot3/24,
+DEM active/awaiting-first-Jolt-step/waits0. Lake/runtime/public gates still open.
+
 ## Release Gates
 Candidate gameplay/console/image, ordinary Lab/Lake, clean final provenance,
 Docker/public HTTPS manifest/bundle bytes and public browser startup remain open.

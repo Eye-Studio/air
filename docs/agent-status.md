@@ -1,5 +1,38 @@
 # Agent handoff
 
+## Performance Release Review And Preview (2026-10-10, Latest)
+
+Previous turn NO PROGRESS (aspiration reply/status only); current PROGRESS:
+independent source review, clean isolated commit/build, actual preview timing.
+Full goal ACTIVE. Candidate6a88b617bc546c4393a5c52dde38b7ffe85ca0e6 pushed on
+codex/perf-web-release-20261010, remote SHA matched, source audit clean/no asset
+distribution required. Clean build app1e3a15c4a0/character6a82b09488, dirty=false.
+Main HEAD/index untouched; public NOT deployed/last verifiedc0b3934.
+Codex Hilbert01a1248a-3c0c-77c0-b31a-437b58f3c331 independent three-shader
+review completed/no actionable findings,18focused tests/11assembly PASS,
+closed. Source-only limitations preserved in docs/perf-web-release-2026-10-10.md.
+Cursor previous timeout is not review PASS/no retry; no live workers.
+IAB17 gone (actual inventory); restored ONE IAB18 on existing4188/server54239.
+Dirty previewapp895eedb531 actual warm4850+frames GPU11.53/p9511.93,
+CPU9.60/p9510.40, direct4.59-4.85/glass2.29/specular2.75/glossy1.05ms,
+errors[], outward opaque BACK image (lab-front QA label is reversed).
+Evidence main .air-agents/evidence/perf-release-20261010/release-qa.png/txt.
+QA640x360 internal/1280x720 output, Pro1/DOFoff/upscaler1/normal CPU/grouped.
+Not M4/100Hz/front/all-scenes. Clean build now loads ONLY after navigation.
+Existing IAB18 ordinary Lab cleanapp1e3a15c4a0 FULL groups ready09:53local:
+front/above/below outward anatomy/black visor/opaque suit/errors[]. FOV55 set
+through visible settings, mono/third-person/shadows/reflections ON. Front120
+GPU9.40/p959.77 CPU10.10/p9511.10ms, different above10.49/below7.96GPU;
+not matched A/B/M4/100Hz. Main perf-release-20261010/release-lab-*-full evidence.
+Clean836tests rerun PASS. SAME IAB18 now ORDINARY LAKE from actual menu,
+framePerf=1&gpuPassPerf=1, NO qa/GPU-refit/stage flags; boot3/24/DEMactive/
+awaiting-first-Jolt-step/waits0 observed. Marked handoff this turn.
+Keep SAME tab during compilation; previous reflection warmup>244s before ready.
+NEXT actual ordinary Lake images/controls/console/perf on cleanapp1e3a15c4a0,
+then Docker/public HTTPS verification before main push. No native restart.
+Feature branch80ab223a99c05288d6e67faff7dd72372ead3b6c pushed/clean/remote matched,
+not source to wholesale publish. Full original goal/all feature gates remain open.
+
 ## Isolated Performance Release Preparation (2026-10-10, Latest)
 
 Previous PROGRESS (any-hit); current PROGRESS (normal CPU/grouped runtime,
