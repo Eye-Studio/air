@@ -5,9 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional raster consumer owner: docs/character-geometry-raster-2026-10-11.md.
+Device/encoder/private receipt checks, EIGHT storage bindings including prior
+support, model copies64/384 after host uniforms, GPU-gated indirect draw.
+Host lifetime success is not GPU/PRESENTED admission; no game/default/FPS claim.
+
 Optional geometry buffer ABI: docs/character-gpu-geometry-pack-2026-10-11.md;
-actual browser chain: docs/character-geometry-browser-2026-10-11.md. Seven storage
-bindings, modelspace raster48B/refit20N, epoch/status finalize. No partial-output
+actual browser chain: docs/character-geometry-browser-2026-10-11.md. Initial seven
+storage bindings now eight with prior support; raster48B/refit20N unchanged. No partial-output
 consumer allowed; actual game RHI/PRESENTED/native/M4 integration remains open.
 
 Browser optional GPU-pose owner evidence: docs/character-pose-browser-2026-10-11.md.

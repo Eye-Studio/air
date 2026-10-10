@@ -47,8 +47,8 @@ export async function runGeometryQa() {
     }
     owner=await createCharacterPosePass(device,{skinningSource:sources[0],supportSource:sources[1],maxSlots:2});
     device.pushErrorScope('validation');
-    const entries=Array.from({length:8},(_,binding)=>({binding,visibility:GPUShaderStage.COMPUTE,
-      buffer:{type:binding===4?'uniform':binding<4?'read-only-storage':'storage'}}));
+    const entries=Array.from({length:9},(_,binding)=>({binding,visibility:GPUShaderStage.COMPUTE,
+      buffer:{type:binding===4?'uniform':binding<4||binding===8?'read-only-storage':'storage'}}));
     const bgl=device.createBindGroupLayout({entries});
     const layout=device.createPipelineLayout({bindGroupLayouts:[bgl]});
     const module=device.createShaderModule({code:sources[2]});
@@ -84,7 +84,7 @@ export async function runGeometryQa() {
       const guards=Uint32Array.of(0x12345678,0x76543210,0xabcdef01,0x0fedcba9);
       device.queue.writeBuffer(rb,meta.rasterByteLength,guards);device.queue.writeBuffer(fb,meta.refitByteLength,guards);
       device.queue.writeBuffer(ab,16,guards);
-      const resources=[current.poseBuffer,prior.poseBuffer,mb,current.supportBuffer,ub,rb,fb,ab];
+      const resources=[current.poseBuffer,prior.poseBuffer,mb,current.supportBuffer,ub,rb,fb,ab,prior.supportBuffer];
       validateCharacterGpuGeometryDispatch(meta,params,{currentFloatCapacity:current.poseBuffer.size/4,
         previousFloatCapacity:prior.poseBuffer.size/4,supportFloatCapacity:current.supportBuffer.size/4,
         rasterFloatCapacity:rb.size/4,refitFloatCapacity:fb.size/4,admissionWordCapacity:ab.size/4,

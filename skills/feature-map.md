@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+GPU pose to real character raster: docs/character-geometry-raster-2026-10-11.md.
+rhi/character-geometry-pass.mjs + character-pass.js optional adapter authenticates
+same device/encoder/metadata and copies current/prior GPU model into each draw;
+character-geometry-consumers.wgsl gates actual drawIndexedIndirect after admission.
+Prior support checked by NEW binding8 (EIGHTstorage). Actual three65,691vertex
+material views contours exact/depth exact/velocity<=.03125px;3bad draws0pixels.
+Host1079PASS/3skip. Game loop/full BVH/ray prefix/exposure/history/native/M4/FPS open.
+
 Optional GPU geometry consumer packing: docs/character-geometry-browser-2026-10-11.md
 and docs/character-gpu-geometry-pack-2026-10-11.md. Owned metadata/32Buniform and
 shared WGSL produce modelspace raster48B/full refit20N from real pose/support GPU

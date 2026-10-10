@@ -1,5 +1,30 @@
 # Agent handoff
 
+## Actual GPU Raster Consumer (2026-10-11, Latest)
+
+Continuation PROGRESS: optional geometry RHI owner + actual character-pass
+GPU raster/indirect adapter,6host lifecycle tests; EIGHT storage ABI validates
+prior support too. Source4190 same IAB2/tab19 actual65,691vertex/284400index
+canonical atlas front/low/above PASS, contours/depth exact, RGB<=2bytes on26
+components, velocity<=.03125px. Missing pack/final/failed prior support each
+0indirect args AND0pixels. run-localGPUerrors[], owned/live/static/pending0.
+Screenshots inspected; initial QA texture alias/wrong atlas/crop fixed, historical
+console retained. Old11case numerical GPU packing rerunPASS on binding8 ABI.
+Codex Hume4th COMPLETED/CLOSED,2files/8tests; no Cursor/new tab/paidretry this turn.
+Full1079PASS/3GPUskip/0FAIL; build appaf528b6727/char644b PASS. Not game enabled,
+native new kernels/Metal/M4/PRESENTED/FPS remain open. No deploy/full-goal claim.
+NEXT full GPU refit consumer + coherent ray prefix/headlamp/exposure/lens/model
+derived anchors/PRESENTED graph, then ordinary game/RTX/M4 timing and admission.
+See docs/character-geometry-raster-2026-10-11.md for exact API/repro/evidence.
+Tab NOW4188 Lake QA/refit/profilers loaded af528/644b, boot overlay gone;
+actual1280x720 canvas,120samples CPU6.20/p956.50ms,GPU9.24/p959.70ms,
+RAF9.50/p9510.20ms. Active transport timestamps present, no NEW4188 console errors.
+Image inspected, Jolt terrain collider active. Fixed QA fallback smoke only,
+NOT new GPU pose gameplay/FPS speedup/M4 proof. Cold reflection compile observed
+249.8s before readiness; investigate separately, do not repeatedly restart it.
+Primary renderer/index hashes preserved; knowledge selectively mirrored/personal
+skills updated, runtime WIP untouched. Full original goal remains ACTIVE.
+
 ## GPU Geometry Consumer Packing (2026-10-11, Latest)
 
 Continuation PROGRESS: optional selected skin/support -> raster48B/refit20N

@@ -27,6 +27,7 @@ Bindings (group 0):
 5. read_write raster `array<f32>`
 6. read_write refit `array<f32>`
 7. read_write admission `array<atomic<u32>>` (4 words)
+8. read storage previous support `array<vec4f>` (checked when motionValid1)
 
 Uniform words: `fullCount`, `compactCount`, `sourceCapacity`, `supportGroupCount`,
 `currentEpoch`, `previousEpoch`, `motionValid` 0|1, `reserved0`.
@@ -67,3 +68,6 @@ Host tests cover ABI offsets, ownership/alias safety, malformed/overflow/motion/
 epoch refusals, and independent CPU offset oracles. Those tests do not compile WGSL.
 Actual browser execution and exact open gates:
 `docs/character-geometry-browser-2026-10-11.md`.
+Latest ABI/raster owner evidence: docs/character-geometry-raster-2026-10-11.md.
+Previous model epoch/status/finite-affine validation now requires EIGHT storage
+bindings; current output uniform32B and raster/refit payload ABIs are unchanged.

@@ -31,7 +31,7 @@
     return texture;
   }
 
-  async function createWebGPUPass(device, format) {
+  async function createWebGPUPass(device, format, { gpuGeometryPass = null } = {}) {
     const uniformSize = 512;
     const uniformData = new Float32Array(uniformSize / 4);
     // Distinct uniform buffers per encoded draw — queue.writeBuffer is not a snapshot.
@@ -80,6 +80,7 @@
     let vertexCount = 0;
     let sourceVertexCount = 0;
     let gpuRemap = null;
+    let geometryMetadata = null;
     let vertexScratch = new Float32Array(0);
     let ready = false;
     let colorTexture = null;
@@ -273,6 +274,7 @@
       async uploadMesh(mesh) {
         await ensurePipeline();
         gpuRemap = mesh.gpuRemap || null;
+        geometryMetadata = mesh.gpuGeometryMetadata || null;
         sourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
         vertexCount = mesh.vertexCount;
         for (const buffer of vertexPool) buffer.destroy();
@@ -390,7 +392,7 @@
         uniformData.set(prevModel, 96);
         uniformData[112] = viewport.width;
         uniformData[113] = viewport.height;
-        uniformData[114] = drawState.motionValid ? 1 : 0;
+        uniformData[114] = (drawState.gpuGeometry ? drawState.gpuGeometry.motionValid : drawState.motionValid) ? 1 : 0;
         uniformData[115] = lighting.focusDist ?? 0;
         uniformData[116] = packCoverageSampleIndex(
           lighting.coverageSampleIndex ?? drawState.coverageSampleIndex,
@@ -406,7 +408,16 @@
         const bindGroup = rebuildBindGroup(drawUniformBuffer);
         if (!bindGroup) return;
 
-        const drawVertexBuffer = snapshotVertices(drawState);
+        // GPU publication is validated by its owner, not by an arbitrary buffer.
+        // Model copies follow host writes and precede every consumer draw.
+        const prepareGpuRaster = uniformBuffer => {
+          if (!gpuGeometryPass) throw new Error('GPU geometry requires its owning raster adapter');
+          return gpuGeometryPass.prepareRaster(encoder, drawState.gpuGeometry, uniformBuffer, {
+            metadata: geometryMetadata, vertexCount, sourceVertexCount, indexCount,
+          });
+        };
+        const gpuRaster = drawState.gpuGeometry ? prepareGpuRaster(drawUniformBuffer) : null;
+        const drawVertexBuffer = gpuRaster?.rasterBuffer || snapshotVertices(drawState);
 
         if (!proTargets && shadowPipeline && shadowList.length) {
           for (const shadowEntry of shadowList) {
@@ -422,6 +433,7 @@
             uniformData[75] = shadowEntry?.opacity ?? 0;
             const shadowUniformBuffer = nextUniformBuffer();
             device.queue.writeBuffer(shadowUniformBuffer, 0, uniformData);
+            if (gpuRaster) prepareGpuRaster(shadowUniformBuffer);
             const shadowBindGroup = rebuildBindGroup(shadowUniformBuffer);
             if (!shadowBindGroup) continue;
             const shadowPass = encoder.beginRenderPass({
@@ -437,7 +449,8 @@
             shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
             shadowPass.setVertexBuffer(0, drawVertexBuffer);
             shadowPass.setIndexBuffer(indexBuffer, indexFormat);
-            shadowPass.drawIndexed(indexCount);
+            if (gpuRaster) shadowPass.drawIndexedIndirect(gpuRaster.indirectBuffer, 0);
+            else shadowPass.drawIndexed(indexCount);
             shadowPass.end();
           }
         }
@@ -464,7 +477,8 @@
         pass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
         pass.setVertexBuffer(0, drawVertexBuffer);
         pass.setIndexBuffer(indexBuffer, indexFormat);
-        pass.drawIndexed(indexCount);
+        if (gpuRaster) pass.drawIndexedIndirect(gpuRaster.indirectBuffer, 0);
+        else pass.drawIndexed(indexCount);
         pass.end();
       },
       dispose() {

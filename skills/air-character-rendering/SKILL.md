@@ -10,6 +10,10 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Actual GPU pose -> character raster: docs/character-geometry-raster-2026-10-11.md.
+Full albedo/contour/depth/velocity checked front/low/above; GPU-gated draw and
+model copies work in QA. Default game/full ray-BVH/optics/PRESENTED/M4/FPS open.
+
 Actual optional skin/support -> raster48B/refit20N GPU packing:
 docs/character-geometry-browser-2026-10-11.md. Full source UV/reversed remaps,
 idle/run/jump and six failure controls verified; not actual game draw/BVH/FPS.

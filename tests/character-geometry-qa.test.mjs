@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { geometryOracle } from '../qa/character-geometry-owner.mjs';
+import { halfValue } from '../qa/character-geometry-raster.mjs';
+
+test('raster QA decodes actual depth/velocity half floats including signed/subnormal/poison',()=>{
+  assert.equal(halfValue(0x3c00),1);
+  assert.equal(halfValue(0xc000),-2);
+  assert.equal(halfValue(0x0001),2**-24);
+  assert.ok(Object.is(halfValue(0x8000),-0));
+  assert.equal(halfValue(0x7c00),Infinity);
+  assert.ok(Number.isNaN(halfValue(0x7e00)));
+});
 
 test('geometry QA oracle preserves source UV/remap and separate previous positions', () => {
   const current = Float32Array.of(1,2,3,17,0,1,0,0,4,5,6,17,1,0,0,0);

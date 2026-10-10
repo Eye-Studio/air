@@ -1,5 +1,12 @@
 # GPU Character Pose Consumer Gates
 
+Latest: docs/character-geometry-raster-2026-10-11.md. Real optional pose/geometry
+owner now feeds actual character raster/indirect draws and both GPU models;
+source UV/front-low-above/depth/velocity verified in isolated browser QA.
+Default game remains CPU. Full BVH/ray prefix/headlamp/exposure/lens/PRESENTED
+graph, ordinary FPS/M4/native acceptance remain open. Old missing producer/RHI
+gates below are superseded by linked pose/browser evidence, not pending anew.
+
 Measured current fixed Lake character CPU subset2.50ms; this includes more than
 skinning. GPU migration is not a promised2.50ms or total-frame saving. Kernel
 candidate delegated to Cursor31591fb8 independently of coordinator acceptance.
@@ -51,8 +58,9 @@ Actual consumers in index.js:
 
 Optional skinning and support cores now have actual Vulkan numerical evidence:
 docs/character-skinning-probe-2026-10-10.md and character-gpu-support-2026-10-10.md.
-Open: full skin/support GPU chain, RHI resource/lifetime integration, full consumer
-agreement, real M4 performance and native parity. No feature-completion claim.
+Skin/support chain and optional bounded RHI owner now verified independently.
+Open: full consumer agreement/game wiring, real M4 performance and native parity.
+No feature-completion claim.
 
 ## Reviewed Host Seams
 

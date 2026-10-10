@@ -22,6 +22,7 @@ import { createGpuBufferRetirementOwner } from './gpu-buffer-retirement.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const publications = new WeakSet();
+const consumerRecords = new WeakMap();
 const MAX_POSE_EPOCH = 0xffffff;
 
 function fail(reason, Type = Error) {
@@ -341,6 +342,7 @@ export async function createCharacterPosePass(device, {
   function invalidateSlot(slot, publication) {
     if (publication) {
       publications.delete(publication);
+      consumerRecords.delete(publication);
       const record = records.get(publication);
       if (record) record.invalid = true;
     }
@@ -505,13 +507,16 @@ export async function createCharacterPosePass(device, {
         }),
       }));
       publications.add(publication);
-      records.set(publication, {
+      const record = {
         encoder,
+        device,
         slot,
         state: 'encoded',
         released: false,
         invalid: false,
-      });
+      };
+      records.set(publication, record);
+      consumerRecords.set(publication, record);
       slot.publication = publication;
       return publication;
     } catch (error) {
@@ -564,6 +569,7 @@ export async function createCharacterPosePass(device, {
     record.released = true;
     record.invalid = true;
     publications.delete(publication);
+    consumerRecords.delete(publication);
     const { slot } = record;
     if (slot.publication === publication) {
       slot.publication = null;
@@ -625,4 +631,18 @@ export async function createCharacterPosePass(device, {
 
 export function isCharacterPosePublication(value) {
   return publications.has(value);
+}
+
+// Current consumers must share the producer encoder; prior poses must be pinned
+// submitted publications. Neither test establishes GPU success/PRESENTED history.
+export function assertCharacterPoseConsumer(publication, device, encoder, { previous = false } = {}) {
+  const record = consumerRecords.get(publication);
+  if (!publications.has(publication) || !record || record.invalid || record.released) {
+    fail('stale consumer publication');
+  }
+  if (record.device !== device) fail('consumer device mismatch');
+  if (previous ? record.state !== 'submitted' :
+      (record.state !== 'encoded' || record.encoder !== encoder)) {
+    fail('consumer encoder/state mismatch');
+  }
 }

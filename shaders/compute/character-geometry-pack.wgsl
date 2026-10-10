@@ -23,6 +23,7 @@ struct CharacterGeometryParams {
 @group(0) @binding(5) var<storage, read_write> rasterOut: array<f32>;
 @group(0) @binding(6) var<storage, read_write> refitOut: array<f32>;
 @group(0) @binding(7) var<storage, read_write> admission: array<atomic<u32>>;
+@group(0) @binding(8) var<storage, read> previousSupportOut: array<vec4f>;
 
 const GEOM_MAX_VERTICES: u32 = 131072u;
 const GEOM_SUPPORT_FINAL_VEC4S: u32 = 6u;
@@ -54,19 +55,8 @@ fn geomPoseOk(v: CharacterSkinPosedVertex, epoch: u32) -> bool {
   return true;
 }
 
-fn geomSupportOk() -> bool {
-  let fullCount = geom.counts.x;
-  let groupCount = geom.counts.w;
-  let currentEpoch = geom.options.x;
-  if (arrayLength(&supportOut) < groupCount + GEOM_SUPPORT_FINAL_VEC4S) { return false; }
-  if (groupCount != (fullCount + 63u) / 64u) { return false; }
-  let base = groupCount;
-  let c0 = supportOut[base];
-  let c1 = supportOut[base + 1u];
-  let c2 = supportOut[base + 2u];
-  let c3 = supportOut[base + 3u];
-  let lamp = supportOut[base + 4u];
-  let details = supportOut[base + 5u];
+fn geomSupportFinalOk(c0: vec4f, c1: vec4f, c2: vec4f, c3: vec4f,
+    lamp: vec4f, details: vec4f, epoch: u32) -> bool {
   if (!geomFinite3(c0.xyz) || !geomFinite3(c1.xyz) || !geomFinite3(c2.xyz) || !geomFinite3(c3.xyz)) {
     return false;
   }
@@ -74,8 +64,21 @@ fn geomSupportOk() -> bool {
       || bitcast<u32>(c3.w) != 0x3f800000u) { return false; }
   if (!geomFinite3(lamp.xyz) || !geomZeroBits(lamp.w)) { return false; }
   if (!geomFinite(details.x) || !geomFinite(details.y)) { return false; }
-  if (bitcast<u32>(details.z) != bitcast<u32>(f32(currentEpoch))) { return false; }
+  if (bitcast<u32>(details.z) != bitcast<u32>(f32(epoch))) { return false; }
   if (!geomZeroBits(details.w)) { return false; }
+  return true;
+}
+
+fn geomSupportOk() -> bool {
+  let base = geom.counts.w;
+  if (arrayLength(&supportOut) < base + GEOM_SUPPORT_FINAL_VEC4S) { return false; }
+  if (!geomSupportFinalOk(supportOut[base], supportOut[base+1u], supportOut[base+2u],
+      supportOut[base+3u], supportOut[base+4u], supportOut[base+5u], geom.options.x)) { return false; }
+  if (geom.options.z == 1u) {
+    if (arrayLength(&previousSupportOut) < base + GEOM_SUPPORT_FINAL_VEC4S) { return false; }
+    if (!geomSupportFinalOk(previousSupportOut[base], previousSupportOut[base+1u], previousSupportOut[base+2u],
+        previousSupportOut[base+3u], previousSupportOut[base+4u], previousSupportOut[base+5u], geom.options.y)) { return false; }
+  }
   return true;
 }
 

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Air GPU pose raster acceptance</title>
+<style>body{background:#24231f;color:#eae2cf;font:15px monospace;margin:24px}button{padding:12px}pre{white-space:pre-wrap}canvas{width:320px;height:320px;margin:8px;border:1px solid #80735a}</style>
+<h1>GPU Pose To Actual Character Raster</h1>
+<p>Actual shared material/raster pass. Left: GPU pose, right: independent CPU pose. Diagnostic, not gameplay/FPS acceptance.</p>
+<button id="run">Run actual raster checks</button>
+<button id="front" disabled>View idle/front</button>
+<button id="low" disabled>View running/low</button>
+<button id="above" disabled>View jumping/above</button>
+<div><canvas id="gpu" width="320" height="320"></canvas><canvas id="cpu" width="320" height="320"></canvas></div>
+<pre id="result" role="status">Ready</pre>
+<script src="../shaders/webgpu/ray-header.js"></script>
+<script src="../shaders/webgpu/character.js"></script>
+<script src="../engine/character/math.js"></script>
+<script src="../rhi/character-pass.js"></script>
+<script type="module" src="./character-geometry-raster.mjs"></script>
+</html>

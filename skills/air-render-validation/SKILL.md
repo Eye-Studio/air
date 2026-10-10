@@ -17,8 +17,9 @@ Separate diagnostic device/readback, not visible game/complete consumers/FPS pro
 Preserve the historical first test-oracle error; successful runs have no new GPU
 errors, not an empty all-time console. Complete consumer/PRESENTED/M4 gates open.
 
-Optional geometry consumer packing: docs/character-gpu-geometry-pack-2026-10-11.md.
-Actual GPU skin/support -> raster/refit buffers; not game draw/BVH/M4/FPS proof.
+Optional raster acceptance: docs/character-geometry-raster-2026-10-11.md.
+Actual full pose/material/contour/depth/velocity + GPU indirect rejection in QA;
+default game/full BVH/PRESENTED/M4/FPS gates remain open. Inspect images as well.
 Historical conditional routes: docs/specular-stage-audit-2026-10-10.md,
 docs/glass-marker-stores-2026-10-10.md, docs/sky-boolean-visibility-2026-10-10.md,
 docs/atmosphere-horizon-qa-2026-10-10.md and
