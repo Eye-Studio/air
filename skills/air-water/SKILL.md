@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Per-ray wave invariants: docs/water-wave-invariants-2026-10-10.md. Prepare band
+axes/amplitude/time once outside root loop; keep standalone sampler unchanged.
+Actual paired288 Vulkan cases and corrupted-normal control pass. Prepared sample
+absolute1e-7 is not bitwise equivalence; roots/single samples are bitwise checked.
+Full scene4844433d9d compiling in existing tab; no FPS/M4/native acceptance yet.
+
 Selected ordinary cup runtime: docs/glass-pour-runtime-2026-10-10.md. Actual
 tilts reproduce surface rejection AND a distinct root rejection; immutable
 feedback counters/header diagnose without accepting either. Full960/build pass

@@ -27,6 +27,8 @@
   }
   function createRayWaterWGSL() {
     const wgslFloat = value => Number.isInteger(value) ? `${value}.0` : String(value);
+    const bandCount = bands.length;
+    // Keep one-off samples unchanged: drivers can fold these constants differently.
     const terms = bands.map(b => `
   {
     let k = ${model.bandWaveNumber(b)};
@@ -35,6 +37,24 @@
     let omega = ${model.bandOmega(b)};
     let phase = k * dot(axis, xz) - omega * uTime() + ${b.phase};
     let amplitude = ${b.amplitude} * energy;
+    sample += vec3f(amplitude * sin(phase), amplitude * k * cos(phase) * axis);
+  }`).join('');
+    // Per-ray params: wind/energy/axis/amplitude/omega*time once; phase still
+    // evaluates as k*dot(axis,xz) - omegaTime + phase (same left-assoc order).
+    const prepareBands = bands.map((b, i) => `
+  {
+    let direction = windAngle + ${b.angle};
+    params.axis[${i}] = vec2f(cos(direction), sin(direction));
+    params.amplitude[${i}] = ${b.amplitude} * params.energy;
+    params.omegaTime[${i}] = ${model.bandOmega(b)} * uTime();
+  }`).join('');
+    const sampleBands = bands.map((b, i) => `
+  {
+    let k = ${model.bandWaveNumber(b)};
+    let axis = params.axis[${i}];
+    let omegaTime = params.omegaTime[${i}];
+    let phase = k * dot(axis, xz) - omegaTime + ${b.phase};
+    let amplitude = params.amplitude[${i}];
     sample += vec3f(amplitude * sin(phase), amplitude * k * cos(phase) * axis);
   }`).join('');
     return `
@@ -56,7 +76,27 @@ fn waterWaveEnergy() -> f32 {
 fn waterWaveCurvatureBound() -> f32 {
   return ${model.CURVATURE_BOUND_COEFF} * waterWaveEnergy();
 }
+struct WaterWaveParams {
+  energy: f32,
+  axis: array<vec2f, ${bandCount}>,
+  amplitude: array<f32, ${bandCount}>,
+  omegaTime: array<f32, ${bandCount}>,
+}
+fn waterWavePrepareParams() -> WaterWaveParams {
+  var params: WaterWaveParams;
+  params.energy = waterWaveEnergy();
+  if (params.energy == 0.0) { return params; }
+  let windAngle = atan2(waterSurface[29], waterSurface[28]);
+${prepareBands}
+  return params;
+}
 // height and analytical X/Z derivatives, all in the local-meter frame.
+fn waterWaveSamplePrepared(xz: vec2f, params: WaterWaveParams) -> vec3f {
+  if (params.energy == 0.0) { return vec3f(0.0); }
+  var sample = vec3f(0.0);
+${sampleBands}
+  return sample;
+}
 fn waterWaveSample(xz: vec2f) -> vec3f {
   let windAngle = atan2(waterSurface[29], waterSurface[28]);
   let energy = waterWaveEnergy();
@@ -141,15 +181,16 @@ fn intersectWaterSurface(ro: vec3f, rd: vec3f) -> vec4f {
   let curvatureBound = ${model.CURVATURE_BOUND_COEFF}
     * waterWaveEnergy() * dot(d.xz, d.xz);
   let iterationLimit = waterSurfaceIterationLimit();
+  let waveParams = waterWavePrepareParams();
   for (var iteration = 0u; iteration < iterationLimit; iteration++) {
     if (t > end) { break; }
     let p = o + t * d;
-    let wave = waterWaveSample(p.xz);
+    let wave = waterWaveSamplePrepared(p.xz, waveParams);
     let residual = p.y - waterSurface[3] - wave.x;
     let derivative = d.y - dot(wave.yz, d.xz);
     if (abs(derivative) > 1.0e-5 && abs(residual / derivative) < 0.03) {
       let refinedT = t - residual / derivative;
-      let refined = waterWaveSample((o + refinedT * d).xz);
+      let refined = waterWaveSamplePrepared((o + refinedT * d).xz, waveParams);
       let refinedResidual = o.y + refinedT * d.y - waterSurface[3] - refined.x;
       let refinedDerivative = d.y - dot(refined.yz, d.xz);
       // Candidate must stay strictly ahead of the origin (no behind-ray hits).

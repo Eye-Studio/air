@@ -85,6 +85,9 @@ for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']
 }
 const currentCurvatureHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
   context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterWaveCurvatureBound').text);
+// Preserve historical emitter hashes, substituting only this separately tested module.
+const currentWaveModule = compact(context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL());
+const originalWaveModule = compact(readFileSync(new URL('./fixtures/water-before-wave-invariants.wgsl', import.meta.url), 'utf8'));
 for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
@@ -106,7 +109,9 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentOcclusionHelper).length, 2, 'exactly one boolean visibility helper');
       assert.equal(normalized.split(currentSolarGate).length, 2, 'only solar occlusion call changes');
       assert.equal(normalized.split(currentSkyGate).length, 2, 'exactly one sky visibility call changes');
-      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      assert.equal(normalized.split(currentWaveModule).length, 2, 'exactly one complete wave module');
+      const originalProjection = normalized.replace(currentWaveModule, originalWaveModule)
+        .replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentOcclusionHelper, '').replace(occlusionComment, '').replace(currentSolarGate, originalSolarGate)
         .replace(currentSkyGate, originalSkyGate);
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);

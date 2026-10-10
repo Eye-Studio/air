@@ -209,3 +209,9 @@ worker report alone is not maintained project knowledge. Preserve unverified
 findings as candidates, not facts. Recheck stale evidence against current code.
 Feature changes should update the corresponding map row and routed knowledge
 in the same milestone; documentation must not claim completion ahead of tests.
+# Private Wave Invariants Candidate
+
+See docs/water-wave-invariants-2026-10-10.md: ray-water.js prepares per-ray
+band parameters, retains standalone sampler, unchanged root/normal/ABI contracts.
+Paired GPU288 plus corruption control pass; full1001/assembly11/build484 pass.
+Live browser compilation/image/performance and M4/native remain open; no deploy.
