@@ -1,5 +1,30 @@
 # GPU Refit On Current Release Base
 
+## Ordinary Lake Animated Views, Clean06b
+
+Actual same IAB2 replacement tab19 runs clean06b/app54dbb8bcfc and
+character2d1e839b04 at localhost4188 with characterGpuRefit=1 (no QA).
+Old tab18 was authoritatively absent; one replacement was created. Full
+glass/specular/glossy/indirect/atmosphere ready14:47:01.328Z; errors[].
+Pro/analytic shadows/reflections/reflected shadows enabled, mono/third-person;
+Jolt terrain active with waits0. FOV55 Running above shows exterior suit/black
+visor and long posed shadow. FOV90 Running jump wide shows separated moving
+arms/body silhouette including projection onto a sphere; lower view shows
+opaque exterior limbs and character reflection. These are animation previews,
+NOT gameplay movement/jump/collision tests or matched image comparisons.
+Rolling120 saved Running above CPU6.60/GPU9.31 p959.70ms; wide jump
+CPU6.60/GPU11.67 p9512.12; lower CPU6.60/GPU11.86 p9512.26.
+Different views/poses are not causal performance comparisons or M4/100Hz proof.
+Evidence main .air-agents/evidence/cpu-refit-fused-20261010:
+normal-06b-running-above.png/txt, -running-jump-wide.png/txt,
+-running-jump-lower.png/txt, -errors.json and -ready.json.
+Water horizon banding and shader cold-start minutes remain. Default GPU enable,
+actual movement/scene/failure/stereo/native/M4 and complete water gates open.
+New privatebc1 profiler-row correction does not alter geometry; focused16/
+full956/build pass, runtime toggle verification pending. Served dist now
+appd5c08fd390 but live tab still app54db: do not confuse rebuild with reload.
+
+
 ## Scope And Method
 
 Selected perf-web-release base8e33d41, not primary WIP/public b7. Ported the
@@ -72,4 +97,3 @@ Default/ordinary lab/lake/Earth/orbit, front/above/lower character, movement/jum
 long real shadow, frame rejection/recovery and latest native/M4 integration.
 No default enable or public deployment from this evidence alone. Preserve the
 full goal, optics/AA/waves and original public release quality.
-

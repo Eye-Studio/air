@@ -3,6 +3,11 @@ name: air-character-rendering
 description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning, ray/raster character agreement, depth occlusion, and animated shadow silhouettes in Eye-Studio/air."
 ---
 
+Ordinary06b GPU-refit animated views: docs/character-refit-release-port-2026-10-10.md.
+Full optics/no errors, exterior suit/visor above and lower, Running/Running jump
+posed silhouette and sphere reflection inspected. Animation preview is not
+gameplay collision/movement or M4/default-enable acceptance; retain those gates.
+
 # Air Character Rendering
 
 Latest current-release GPU refit port: docs/character-refit-release-port-2026-10-10.md.
