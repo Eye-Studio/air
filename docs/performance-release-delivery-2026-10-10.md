@@ -1,5 +1,21 @@
 # Performance Shader Release Delivery
 
+## Checked Water Public GPU Gate (Current)
+
+Public84879de3720ec751cb260dd03d9dfebf6a2d759e: actual SAME IAB2/tab18
+app613992484b/characterb438 completed all normal groups (n120), atmosphere
+READY12:26:21.863Z. Errors[], Jolt terrain active/waits0. Actual UI FOV55,
+mono/third-person/auto animation/Pro/analytic shadows/reflections and reflection
+shadows ON. Front/above/lower exterior opaque suit/black visor inspected.
+Initial steady front GPU12.45/p9512.85ms, CPU9.30/p9510.00, packet4.30,
+present13.30/p9514.30. Output1280x720. Different live random/date/wave view;
+not paired FPS improvement or M4/100Hz acceptance. Prior core-only ~100FPS
+excluded. Wave bands and minutes-long cold compile remain.
+Evidence public-848-lake-front-full.png/txt, -above.png, -lower.png and
+-errors.json in primary .air-agents/evidence/cpu-refit-fused-20261010.
+Source/test/optics limits remain docs/water-checked-launch-2026-10-10.md.
+No new deployment or Telegram diagnostic for this runtime verification.
+
 ## Latest CPU Release Delivery
 
 Published361804be74c837a89bb59a70a2b65c72d23f28fe via non-force main push.

@@ -325,12 +325,20 @@
     }));
   }
 
+  function finalizeStageGraph(transport, params) {
+    if (params?.pruneStageFunctions === false) return transport;
+    const select = window.EngineGlassTransportBuilder?.selectStageModuleSource;
+    if (typeof select !== 'function') throw new Error('Shared stage module selector missing');
+    return { ...transport, files: Object.fromEntries(Object.entries(transport.files)
+      .map(([file, source]) => [file, select(source, transport.manifest.entryPoint)])) };
+  }
+
   function buildGlassTransportWGSL(ray, params) {
     const builder = window.EngineGlassTransportBuilder;
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
       throw new Error('Shared glass transport builder missing');
     }
-    return ray.createTiledGlassTransport(builder.generateGlassContinuations(buildRayPassWGSL(ray, 'glass', params)));
+    return finalizeStageGraph(ray.createTiledGlassTransport(builder.generateGlassContinuations(buildRayPassWGSL(ray, 'glass', params))), params);
   }
 
   function buildSpecularTransportWGSL(ray, params) {
@@ -338,7 +346,7 @@
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
     }
-    return builder.createTiledSpecularTransport(builder.generateSpecularContinuations(buildRayPassWGSL(ray, 'specular', params)));
+    return finalizeStageGraph(builder.createTiledSpecularTransport(builder.generateSpecularContinuations(buildRayPassWGSL(ray, 'specular', params))), params);
   }
 
   function buildDirectTransportWGSL(ray, params) {
@@ -346,7 +354,7 @@
     if (!builder?.generateDirectContinuations || !builder?.createTiledDirectTransport) {
       throw new Error('Shared direct transport builder missing');
     }
-    return builder.createTiledDirectTransport(builder.generateDirectContinuations(buildRayPassWGSL(ray, 'direct', params)));
+    return finalizeStageGraph(builder.createTiledDirectTransport(builder.generateDirectContinuations(buildRayPassWGSL(ray, 'direct', params))), params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {
@@ -361,7 +369,7 @@
         throw new Error(`Glossy transport dispatch contract mismatch: ${stage.id}`);
       }
     }
-    return transport;
+    return finalizeStageGraph(transport, params);
   }
 
   window.EngineRayPassManifest = {

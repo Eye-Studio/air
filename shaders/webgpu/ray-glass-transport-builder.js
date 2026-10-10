@@ -27,7 +27,7 @@ function structFields(source, name) {
   return fields;
 }
 
-// This selector only scopes the generated function pool, never shared shading.
+// Masking preserves source offsets, including nested WGSL comments.
 function maskStageComments(source) {
   let depth = 0;
   let line = false;
@@ -136,6 +136,163 @@ function selectStageHelperSource(helperSource, entrySource, externalSource) {
     queue.push(...calls(byName.get(name).text));
   }
   return ranges.filter(r => selected.has(r.name)).map(r => r.text).join('\n');
+}
+
+const moduleBuiltins = new Set([...stageBuiltins, ...('return const_assert '
+  + 'vec2 vec3 vec4 mat2x2 mat2x3 mat2x4 mat3x2 mat3x3 mat3x4 mat4x2 mat4x3 mat4x4 '
+  + 'mat2x2f mat2x3f mat2x4f mat3x2f mat3x3f mat3x4f mat4x2f mat4x3f mat4x4f '
+  + 'array atomic radians degrees distance faceForward all any fma ldexp '
+  + 'textureSample textureSampleLevel textureGather textureSampleCompare '
+  + 'dpdx dpdy modf workgroupBarrier storageBarrier textureBarrier').split(' ')]);
+
+function selectStageModuleSource(source, entryPoint) {
+  if (typeof source !== 'string' || !/^[A-Za-z_]\w*$/.test(entryPoint || '')) {
+    throw new Error('Stage module selection requires source and entry point');
+  }
+  const masked = maskStageComments(source);
+  const declarations = new Map();
+  const functions = new Map();
+  const globals = [];
+  let pos = 0;
+  const skip = () => { while (pos < masked.length && /\s/.test(masked[pos])) pos++; };
+  const word = () => {
+    const match = masked.slice(pos).match(/^[A-Za-z_]\w*/);
+    if (!match) throw new Error(`Malformed stage module identifier at ${pos}`);
+    pos += match[0].length;
+    return match[0];
+  };
+  const balanced = () => {
+    const pairs = { '(': ')', '[': ']', '{': '}' };
+    const stack = [pairs[masked[pos++]]];
+    while (pos < masked.length && stack.length) {
+      const c = masked[pos++];
+      if (pairs[c]) stack.push(pairs[c]);
+      else if (')]}'.includes(c) && stack.pop() !== c) throw new Error('Malformed stage module delimiters');
+    }
+    if (stack.length) throw new Error('Unclosed stage module declaration');
+  };
+  const register = (name, kind) => {
+    if (declarations.has(name) || moduleBuiltins.has(name)) throw new Error(`Stage module collision: ${name}`);
+    declarations.set(name, kind);
+  };
+  while (pos < masked.length) {
+    skip();
+    if (pos === masked.length) break;
+    const declarationStart = pos;
+    const attributes = [];
+    while (masked[pos] === '@') {
+      pos++; attributes.push(word()); skip();
+      if (masked[pos] === '(') balanced();
+      skip();
+    }
+    const start = pos;
+    const kind = word();
+    skip();
+    if (kind === 'fn') {
+      if (attributes.some(name => !['compute', 'vertex', 'fragment', 'workgroup_size', 'must_use', 'diagnostic'].includes(name))) {
+        throw new Error('Unsupported stage function attribute');
+      }
+      const name = word(); register(name, kind); skip();
+      if (masked[pos] !== '(') throw new Error(`Malformed stage function signature: ${name}`);
+      balanced(); skip();
+      if (masked.slice(pos, pos + 2) === '->') {
+        pos += 2;
+        const resultStart = pos;
+        while (pos < masked.length && masked[pos] !== '{') {
+          if (/[;}]/.test(masked[pos])) throw new Error(`Malformed stage function result: ${name}`);
+          if (masked[pos] === '(' || masked[pos] === '[') balanced();
+          else pos++;
+        }
+        if (!masked.slice(resultStart, pos).trim()) throw new Error(`Missing stage function result: ${name}`);
+      }
+      skip();
+      if (masked[pos] !== '{') throw new Error(`Missing stage function body: ${name}`);
+      balanced();
+      // Include parsed attributes in removal spans: no orphan @vertex/@compute, etc.
+      const text = masked.slice(start, pos);
+      if (/\bfn\b/.test(text.slice(2))) throw new Error(`Nested stage function declaration: ${name}`);
+      functions.set(name, { start: declarationStart, end: pos, text });
+    } else if (kind === 'struct') {
+      register(word(), kind); skip();
+      if (masked[pos] !== '{') throw new Error('Malformed stage struct');
+      balanced(); skip();
+      if (masked[pos] === ';') pos++;
+      globals.push(masked.slice(declarationStart, pos));
+    } else if (['alias', 'const', 'override', 'var', 'enable', 'requires', 'diagnostic', 'const_assert'].includes(kind)) {
+      if (kind === 'var' && masked[pos] === '<') {
+        const end = masked.indexOf('>', pos);
+        if (end < 0 || /[;{}]/.test(masked.slice(pos, end))) throw new Error('Malformed stage variable qualifier');
+        pos = end + 1; skip();
+      }
+      if (['alias', 'const', 'override', 'var'].includes(kind)) {
+        register(word(), kind); skip();
+        const allowed = kind === 'alias' ? '=' : kind === 'var' ? ':' : ':=';
+        if (!allowed.includes(masked[pos]) || !masked[pos]) throw new Error('Malformed stage global definition');
+      }
+      while (pos < masked.length && masked[pos] !== ';') {
+        if ('{}'.includes(masked[pos])) throw new Error('Malformed stage global declaration');
+        if (masked[pos] === '(' || masked[pos] === '[') balanced();
+        else if (')]'.includes(masked[pos])) throw new Error('Malformed stage global delimiter');
+        else pos++;
+      }
+      if (masked[pos] !== ';') throw new Error('Unclosed stage global declaration');
+      pos++;
+      // Directives have no callable initializers (diagnostic(...) is not a call).
+      if (!['enable', 'requires', 'diagnostic'].includes(kind)) globals.push(masked.slice(declarationStart, pos));
+    } else {
+      throw new Error(`Unexpected stage module declaration: ${kind}`);
+    }
+  }
+  if (!functions.has(entryPoint)) throw new Error(`Missing stage module entry: ${entryPoint}`);
+  const calls = text => {
+    const found = new Set();
+    for (const match of text.matchAll(/\b([A-Za-z_]\w*)/g)) {
+      let before = match.index - 1;
+      while (before >= 0 && /\s/.test(text[before])) before--;
+      if (text[before] === '@') continue;
+      let end = match.index + match[0].length;
+      while (/\s/.test(text[end] || '') && end < text.length) end++;
+      if (text[end] === '<') {
+        // Template arguments can contain nested types and parenthesized expressions.
+        let angle = 1, parens = 0, brackets = 0;
+        for (end++; end < text.length && angle; end++) {
+          const c = text[end];
+          if (';{}'.includes(c)) break;
+          if (c === '(') parens++;
+          else if (c === ')') parens--;
+          else if (c === '[') brackets++;
+          else if (c === ']') brackets--;
+          else if (!parens && !brackets && c === '<') angle++;
+          else if (!parens && !brackets && c === '>') angle--;
+        }
+        if (angle) continue;
+        while (/\s/.test(text[end] || '') && end < text.length) end++;
+      }
+      if (text[end] !== '(') continue;
+      const name = match[1];
+      if (functions.has(name)) found.add(name);
+      else if (!moduleBuiltins.has(name) && !['struct', 'alias'].includes(declarations.get(name))) {
+        throw new Error(`Unknown stage module dependency: ${name}`);
+      }
+    }
+    return found;
+  };
+  const dependencies = new Map([...functions].map(([name, range]) => [name, calls(range.text)]));
+  const queue = [entryPoint, ...calls(globals.join('\n'))];
+  const selected = new Set();
+  while (queue.length) {
+    const name = queue.pop();
+    if (selected.has(name)) continue;
+    selected.add(name);
+    queue.push(...dependencies.get(name));
+  }
+  let output = '', cursor = 0;
+  for (const [name, range] of functions) {
+    if (selected.has(name)) continue;
+    output += source.slice(cursor, range.start);
+    cursor = range.end;
+  }
+  return output + source.slice(cursor);
 }
 
 const round = (n, a) => Math.ceil(n / a) * a;
@@ -519,7 +676,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
 
 
   window.EngineGlassTransportBuilder = Object.freeze({
-    functionRange, removeStageWrappers, selectStageHelperSource, stageHelperRanges, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
+    functionRange, removeStageWrappers, selectStageHelperSource, selectStageModuleSource, stageHelperRanges, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
     normalizePolicy, assertWaterSecondaryTransportPolicy, expectedWaterSecondary, expectedWaterLoop,
   });
 })();

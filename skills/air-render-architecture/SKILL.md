@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Whole-module pruning candidate: docs/stage-module-function-scope-2026-10-10.md.
+Shared tiled finalization preserves exact retained bodies/globals/ABI; nested
+template calls need balanced scanning, including inner calls. Full912/Naga15
+and initial fixed-region GPU RGB equality passed, with unchanged10.94ms cost.
+Not an FPS/cold-start win; final host/remaining scenes pending, not published.
+
 Use inside the Air repository, identified by `rhi/webgpu.js`,
 `native/Cargo.toml`, and `shaders/webgpu/ray-pass-manifest.js`.
 Paths below are repository-relative. Reinspect current code; the audit is dated.
