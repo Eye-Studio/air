@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Published three-shader optimization: docs/performance-release-delivery-2026-10-10.md
+and docs/perf-web-release-2026-10-10.md. Boolean shadow BVH early exit preserves
+nearest callers/triangle predicates; archived oracle is hash-pinned/no Git-history
+dependency. Local Lab/Lake static outer geometry is verified, not native/M4/
+underwater/movement/full reflected-visor quality or100Hz acceptance.
+
 Stereo viewport candidate: docs/character-reflection-viewport.md. Eye-local
 reflection UV must map to full framebuffer with per-draw origin and half-texel
 eye bounds. Initial `target` parameter failed actual WGSL compilation; renamed

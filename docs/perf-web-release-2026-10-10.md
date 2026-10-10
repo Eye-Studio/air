@@ -1,5 +1,8 @@
 # Lossless Shader Performance Release Candidate
 
+Delivered artifact and actual public runtime status supersede preparation
+notes below: docs/performance-release-delivery-2026-10-10.md.
+
 ## Boundary
 Public HTTPS freshly checked: cleanc0b393470ed6d4ccee42e91ca236d5899d9f07c7,
 built2026-10-10T02:57:57.093Z, appb441437fce/character6a82b09488.

@@ -8,6 +8,8 @@ framePerf=1&gpuPassPerf=1 for actual pass-group async timestamps. Keep image,
 console, warmup, adapter and resolution evidence. Transport groups contain
 multiple dispatches; do not call group timings individual-stage timings.
 Normal startup is uninstrumented. Host tests/build are not measured speedups.
+Release/public scope: docs/performance-release-delivery-2026-10-10.md.
+HTTPS bytes and local scene captures do not replace actual public GPU startup.
 
 Base-store runtime evidence: docs/glass-base-store-2026-10-10.md. Compare
 rolling GPU results after warmup, not QA's cumulative300-frame summary.

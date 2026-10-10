@@ -1,5 +1,9 @@
 # Current web release preparation
 
+Current public supersedes the historical checkpoints below: see
+docs/performance-release-delivery-2026-10-10.md and recheck live HTTPS.
+The release method below remains useful; its old SHA is not current provenance.
+
 ## Published artifact
 
 Remote main and release branch now contain

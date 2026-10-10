@@ -1,5 +1,14 @@
 # Deployment Provenance
 
+## Performance Release (2026-10-10, Latest)
+
+Actual public6a88b617bc546c4393a5c52dde38b7ffe85ca0e6, built07:10:05.637Z,
+app5fe20a3638/character6a82b09488/styles1eb65c50da. Actions38033450128 SUCCESS;
+independent trusted HTTPS manifest/HTML/downloaded bundle bytes PASS. No
+Telegram diagnostics. See docs/performance-release-delivery-2026-10-10.md for
+the exact three-shader boundary, cached WASM caveat and browser acceptance.
+Older revisions below are historical; do not describe them as current public.
+
 ## Current verified release, 2026-10-04
 
 See `docs/web-release-current-2026-10-04.md` for the scoped current-source

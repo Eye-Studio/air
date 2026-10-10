@@ -1,5 +1,37 @@
 # Agent handoff
 
+## Performance Release Published (2026-10-10, Latest)
+
+Previous PROGRESS (independent review/clean ordinary Lab+Lake); current PROGRESS
+(scoped main fast-forward, CI release and independent HTTPS byte verification).
+Full goal ACTIVE. Read docs/performance-release-delivery-2026-10-10.md.
+Remote main now6a88b617bc546c4393a5c52dde38b7ffe85ca0e6; main checkout
+HEAD/index untouched. Actions38033450128 completed SUCCESS/build+deploy.
+Public clean6a88b61 built07:10:05.637Z/app5fe20a3638/character6a82b09488;
+independent trusted manifest/HTML/bundle bytes PASS. Docker WASM layer CACHED
+for unchanged physics, npm build actually ran; not fresh WASM compilation.
+No duplicate deploy/Telegram diagnostics. Local Docker attempted hidden launch
+but failed Inference Manager socket startup; no reset/deletion. Normal stop
+failed/CLI cancelled, local health not resolved. Remote CI release succeeded.
+SAME IAB18 now https://airengine.tech/?framePerf=1&gpuPassPerf=1 ordinary Lake
+chosen through actual menu; DOM app5fe20a3638/character6a82b09488/errors[].
+Actual public game/Jolt geographic-terrain-mesh active/waits0; ALL groups ready
+10:17:18local, front outward/opaque/black visor/errors[]. FOV55 via settings,
+mono/third-person/Pro/reflections ON, DOFoff/pixelScale2/upscaler1/1280x720.
+120rolling GPU14.29-14.35/p9514.62-14.88 CPU9.90/p9510.40-10.71,
+present15.30/p9516.30; direct5.64/specular3.74/glass2.23-2.29/glossy1.05ms.
+Random spheres/date differ from local, NOT causal A/B/M4/100Hz/regression claim.
+Main evidence public-performance-release-20261010/lake-front-full.png/txt.
+Water still noisy/banded. SAME IAB18 warm public Lake/front, handoff marked.
+NEXT measured CPU BVH/direct-light/specular/water optimization without lowering
+requested quality. Keep public/local and numerical/image/quality gates distinct.
+No live workers/no paid retries/native restart. Full original gates unchanged.
+
+Worker balance remains roughly1/3 Codex,2/3 Cursor across assignments; no
+unnecessary workers to meet a ratio. Earlier cost/job bullets below are historical.
+
+## Historical Handoff (2026-10-01)
+
 Updated 2026-10-01. Full engine goal remains active; acceptance gates are in the
 first section of platform-parity-goal.md. Read this short handoff and actual
 job state before reading historical logs.

@@ -5,11 +5,16 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
-For the current public release and scoped shipment method read
-`docs/web-release-current-2026-10-04.md`. A protected alternate Git index can
+For current public provenance read docs/performance-release-delivery-2026-10-10.md;
+recheck live HTTPS rather than treating a dated checkpoint as permanent.
+Historical scoped shipment method: docs/web-release-current-2026-10-04.md.
+A protected alternate Git index can
 publish an accepted source tree without resetting the dirty checkout. Keep
 local HEAD/index preservation explicit; remote main can advance independently.
 Recheck public provenance and actual browser startup after deployment.
+Inspect actual CI layer logs: source-keyed cached WASM is not a new compilation
+execution. A local Docker daemon failure does not prove a project build failure;
+preserve Docker data and use the existing gated CI rather than resetting it.
 
 User preference applies to new tasks in this repository, not only the original
 chat. Read `docs/agent-workflow.md` and the short `docs/agent-status.md` handoff.

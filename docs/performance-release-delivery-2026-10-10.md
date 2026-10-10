@@ -1,0 +1,57 @@
+# Performance Shader Release Delivery
+
+## Provenance
+Previous goal turn PROGRESS: clean candidate and full ordinary Lab/Lake checks.
+Current PROGRESS: scoped fast-forward publication and verified public artifacts.
+Full goal remains ACTIVE; this is not completion of native/M4/water/world/audio.
+
+Release6a88b617bc546c4393a5c52dde38b7ffe85ca0e6, based directly on previous
+publicc0b393470ed6d4ccee42e91ca236d5899d9f07c7, pushed to main without force.
+Only three production shader changes plus tests/oracle/reference travel with it;
+see docs/perf-web-release-2026-10-10.md. Main checkout HEAD/index untouched.
+Experimental character GPU refit/RHI/admission/native paths were not published.
+
+Actions38033450128 completed SUCCESS, build-push and deploy SUCCESS. Build job
+114158940770 shows Docker wasm-pack layer17 CACHED for unchanged physics
+inputs; npm build layer28 executed and produced clean release provenance.
+This is a source-keyed cached WASM artifact, NOT a fresh WASM compilation run.
+Container revision check and workflow trusted public HTTPS verifier passed.
+No Telegram diagnostic requests; one actual deployment card handled by CI.
+
+Independent release-worktree command:
+`node tools/verify-web-release.mjs https://airengine.tech/ 6a88b617bc546c4393a5c52dde38b7ffe85ca0e6`
+PASS: build2026-10-10T07:10:05.637Z, app.5fe20a3638.js (1364676bytes),
+character.6a82b09488.js (747525bytes), styles.1eb65c50da.css (7648bytes).
+Trusted HTTPS manifest/HTML references/downloaded bundle bytes, not GPU proof.
+
+## Public Browser
+SAME IAB18 navigated from local4188 to public HTTPS with normal grouped
+framePerf/gpuPassPerf and selected ordinary Lake through actual menu.
+DOM script URLs confirm app.5fe20a3638.js/character.6a82b09488.js; errors[].
+Ordinary game startup and Jolt geographic-terrain-mesh active/waits0 verified.
+FOV55 set through visible settings; mono/third-person/Pro/reflections ON,
+DOFoff/pixelScale2/upscaler1,1280x720output/640x360internal. All transport
+groups ready by10:17:18local. Front opaque/outward anatomy/black visor/errors[].
+Steady rolling120 GPU14.29-14.35/p9514.62-14.88, CPU9.90/p9510.40-10.71,
+present15.30/p9516.30-16.31ms. Direct5.64/specular3.74/glass2.23-2.29/glossy1.05ms.
+Evidence main .air-agents/evidence/public-performance-release-20261010/
+lake-front-full.png/txt. Different random spheres/date from local Lake:
+not matched A/B, not proof of regression/improvement or M4/100Hz capacity.
+Default water still noisy/banded. This verifies delivered game startup/full
+groups/static front, not all optical/water/movement/underwater quality gates.
+Keep SAME IAB18 live for next profiling; handoff marked. No new browser tab.
+
+## Local Docker Limitation
+Installed Docker Desktop initially not running. Coordinator launched it hidden;
+backend failed before project build in Inference Manager dockerInference Unix
+socket initialization (file cannot be accessed/listener path syntax).
+No factory reset, volume deletion, security weakening or build success claim.
+Normal `docker desktop stop --timeout 20` reported failure; waiting CLI cancelled.
+Local Docker health remains unresolved; remote CI completed the actual release.
+
+## Open Goal Gates
+Other public scenes/controls, M4 practical performance/10ms, native feature
+parity, real water breaking/spray/wetness/underwater, accurate reflected visor
+transport, geographic streaming and audible cross-host sound remain open.
+Local steady heavy Lake front GPU13.43/CPU9.80ms; cold compilation takes minutes.
+Water horizon noise/banding remains. Do not call this an ideal/complete engine.
