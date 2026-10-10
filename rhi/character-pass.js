@@ -70,7 +70,10 @@
     let pipeline = null;
     let proPipeline = null;
     let shadowPipeline = null;
-    let vertexBuffer = null;
+    const vertexPool = [];
+    const frameVertexSnapshots = new Map();
+    let frameVertexIndex = 0;
+    let vertexBufferSize = 0;
     let indexBuffer = null;
     let indexCount = 0;
     let indexFormat = 'uint16';
@@ -227,9 +230,38 @@
       return data;
     }
 
+    function snapshotVertices(state) {
+      const token = state.vertexUploadToken;
+      const remap = state.gpuRemap || gpuRemap;
+      const count = state.gpuVertexCount || vertexCount;
+      const reusable = (typeof token === 'object' && token !== null) || typeof token === 'symbol';
+      const old = reusable ? frameVertexSnapshots.get(token) : null;
+      if (old && old.positions === state.positions && old.normals === state.normals
+        && old.uvs === state.uvs && old.prevPositions === state.prevPositions
+        && old.remap === remap && old.count === count) return old.buffer;
+      // Queue writes precede submission, so distinct poses need distinct buffers.
+      if (frameVertexIndex === vertexPool.length) {
+        vertexPool.push(device.createBuffer({
+          size: vertexBufferSize,
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+        }));
+      }
+      const buffer = vertexPool[frameVertexIndex++];
+      device.queue.writeBuffer(buffer, 0, interleaveFrame(
+        state.positions, state.normals, state.uvs, state.prevPositions, remap, count,
+      ));
+      if (reusable) frameVertexSnapshots.set(token, {
+        buffer, positions: state.positions, normals: state.normals, uvs: state.uvs,
+        prevPositions: state.prevPositions, remap, count,
+      });
+      return buffer;
+    }
+
     return {
       beginFrame() {
         frameUniformIndex = 0;
+        frameVertexIndex = 0;
+        frameVertexSnapshots.clear();
       },
       setTextureViews(views) {
         if (!views) return;
@@ -243,7 +275,10 @@
         gpuRemap = mesh.gpuRemap || null;
         sourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
         vertexCount = mesh.vertexCount;
-        if (vertexBuffer) vertexBuffer.destroy();
+        for (const buffer of vertexPool) buffer.destroy();
+        vertexPool.length = 0;
+        frameVertexIndex = 0;
+        frameVertexSnapshots.clear();
         if (indexBuffer) indexBuffer.destroy();
         if (!externalColorView) {
           if (colorTexture) colorTexture.destroy();
@@ -251,10 +286,7 @@
           if (metallicTexture) metallicTexture.destroy();
           if (roughnessTexture) roughnessTexture.destroy();
         }
-        vertexBuffer = device.createBuffer({
-          size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * VERTEX_STRIDE_BYTES,
-          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-        });
+        vertexBufferSize = Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * VERTEX_STRIDE_BYTES;
         indexBuffer = device.createBuffer({
           size: mesh.indices.byteLength,
           usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
@@ -374,18 +406,7 @@
         const bindGroup = rebuildBindGroup(drawUniformBuffer);
         if (!bindGroup) return;
 
-        device.queue.writeBuffer(
-          vertexBuffer,
-          0,
-          interleaveFrame(
-            drawState.positions,
-            drawState.normals,
-            drawState.uvs,
-            drawState.prevPositions,
-            drawState.gpuRemap || gpuRemap,
-            drawState.gpuVertexCount || vertexCount,
-          ),
-        );
+        const drawVertexBuffer = snapshotVertices(drawState);
 
         if (!proTargets && shadowPipeline && shadowList.length) {
           for (const shadowEntry of shadowList) {
@@ -414,7 +435,7 @@
             shadowPass.setBindGroup(0, shadowBindGroup);
             shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
             shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-            shadowPass.setVertexBuffer(0, vertexBuffer);
+            shadowPass.setVertexBuffer(0, drawVertexBuffer);
             shadowPass.setIndexBuffer(indexBuffer, indexFormat);
             shadowPass.drawIndexed(indexCount);
             shadowPass.end();
@@ -441,7 +462,7 @@
         pass.setBindGroup(0, bindGroup);
         pass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
         pass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-        pass.setVertexBuffer(0, vertexBuffer);
+        pass.setVertexBuffer(0, drawVertexBuffer);
         pass.setIndexBuffer(indexBuffer, indexFormat);
         pass.drawIndexed(indexCount);
         pass.end();
@@ -449,7 +470,9 @@
       dispose() {
         for (const buffer of uniformPool) buffer.destroy();
         uniformPool.length = 0;
-        if (vertexBuffer) vertexBuffer.destroy();
+        for (const buffer of vertexPool) buffer.destroy();
+        vertexPool.length = 0;
+        frameVertexSnapshots.clear();
         if (indexBuffer) indexBuffer.destroy();
         if (colorTexture) colorTexture.destroy();
         if (normalTexture) normalTexture.destroy();

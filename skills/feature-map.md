@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Selected character vertex snapshots: docs/character-vertex-snapshots-2026-10-10.md.
+Producer-token invalidation and encoder-local pooled uploads preserve full pose,
+UV/history and independent eye uniforms. Focused2/full961/build/source review
+PASS; actual full Lake/stereo preview/free-return errors[] checked. Dark shore/
+water outlines and matched A/B open; not GPU skinning/FPS/M4 delivery.
+
 Current public50c371942f0d8388b8bc0a82b85b345235d59d0d adds direct prepare
 owned stores, scoped reflection helper declarations, opt-in stage diagnostics
 and real Lake QA seeding to the guarded full-mesh CPU release361804b. Actions

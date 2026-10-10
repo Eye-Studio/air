@@ -431,6 +431,8 @@ async function createCharacterSystem() {
   createMat4Identity(prevModelMatrix);
   createMat4Identity(prevViewProjMatrix);
   prevPositions.set(positions);
+  // New identity whenever any interleaved vertex input changes, not per eye.
+  let vertexUploadToken = {};
 
   function buildViewProjForView(out, view) {
     const basis = view.renderBasis || {
@@ -540,6 +542,7 @@ async function createCharacterSystem() {
       modelRoot.updateMatrixWorld(true);
       skinnedMesh.skeleton.update();
       bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
+      vertexUploadToken = {};
 
       const up = normalize(state.isGrounded ? (state.supportNormal || state.playerUp) : state.playerUp);
       let targetForward = normalize(state.facingForward);
@@ -674,6 +677,7 @@ async function createCharacterSystem() {
         prevPositions,
         normals,
         uvs,
+        vertexUploadToken,
         indexCount: indices.length,
       };
     },
@@ -683,6 +687,7 @@ async function createCharacterSystem() {
      */
     createViewDrawState(view) {
       const state = viewMotionApi.createViewDrawState(view);
+      state.vertexUploadToken = vertexUploadToken;
       viewProjMatrix.set(state.viewProjMatrix);
       return state;
     },
@@ -692,6 +697,7 @@ async function createCharacterSystem() {
     },
     commitPresentedPose() {
       prevPositions.set(positions);
+      vertexUploadToken = {};
       const last = viewMotionApi.commitPresentedViews();
       if (last) {
         prevViewProjMatrix.set(last.viewProj);
@@ -704,6 +710,7 @@ async function createCharacterSystem() {
     resetMotionCorrespondence() {
       viewMotionApi.resetMotionCorrespondence();
       prevPositions.set(positions);
+      vertexUploadToken = {};
       prevModelMatrix.set(modelMatrix);
       prevViewProjMatrix.set(viewProjMatrix);
     },

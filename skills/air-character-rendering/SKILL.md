@@ -10,6 +10,13 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Raster pose uploads: docs/character-vertex-snapshots-2026-10-10.md. Explicit
+producer tokens invalidate after skinning AND presented-history commit/reset;
+frame-local cache only, never mutable-array identity alone. Distinct encoded
+poses need distinct vertex buffers; same token may reuse across eyes while
+uniform snapshots stay independent. Host checks/source review are not FPS or
+full runtime acceptance. Full GPU skinning must preserve foot/headlamp consumers.
+
 Latest current-release GPU refit port: docs/character-refit-release-port-2026-10-10.md.
 Actual same-device GPU/CPU/GPU reduces CPU9.10->6.40ms, increases GPU9.57->10.09ms;
 not an FPS/M4 claim. Default remains CPU; ordinary close silhouette/movement gates

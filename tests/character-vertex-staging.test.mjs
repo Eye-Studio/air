@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 test('character exterior winding and reusable vertex staging preserve changing poses', async () => {
-  const pipelines = [], writes = [], uniformWrites = [];
+  const pipelines = [], writes = [], uniformWrites = [], boundVertices = [], buffers = [];
   let vertexAllocations = 0;
   class TrackedArray extends Float32Array {
     constructor(value) {
@@ -15,12 +15,16 @@ test('character exterior winding and reusable vertex staging preserve changing p
   const device = {
     createSampler: () => ({}), createBindGroupLayout: () => ({}),
     createPipelineLayout: () => ({}), createBindGroup: () => ({}),
-    createBuffer: descriptor => ({ ...descriptor, destroy() {} }),
+    createBuffer: descriptor => {
+      const buffer = { ...descriptor, destroyed: false, destroy() { this.destroyed = true; } };
+      buffers.push(buffer);
+      return buffer;
+    },
     createTexture: () => ({ createView: () => ({}) }),
     createShaderModule: () => ({ getCompilationInfo: async () => ({ messages: [] }) }),
     createRenderPipelineAsync: async descriptor => { pipelines.push(descriptor); return descriptor; },
     queue: { writeBuffer(buffer, offset, data) {
-      if (buffer.usage === 5) writes.push({ staging: data, snapshot: Array.from(data) });
+      if (buffer.usage === 5) writes.push({ buffer, staging: data, snapshot: Array.from(data) });
       if (buffer.usage === 12) uniformWrites.push(Array.from(data));
     } },
   };
@@ -41,7 +45,7 @@ test('character exterior winding and reusable vertex staging preserve changing p
     prevPositions: new Float32Array([10,20,30, 40,50,60, 70,80,90]) };
   const encoder = { beginRenderPass: () => ({
     setPipeline() {}, setBindGroup() {}, setViewport() {}, setScissorRect() {},
-    setVertexBuffer() {}, setIndexBuffer() {}, drawIndexed() {}, end() {},
+    setVertexBuffer(slot, buffer) { boundVertices.push(buffer); }, setIndexBuffer() {}, drawIndexed() {}, end() {},
   }) };
   const draw = (viewport = {x:0,y:0,width:32,height:24}) => pass.draw(encoder, {}, {}, state, viewport,
     {sunDir:{x:0,y:1,z:0}}, null, null, {});
@@ -71,4 +75,58 @@ test('character exterior winding and reusable vertex staging preserve changing p
   assert.deepEqual(uniformWrites.at(-1).slice(117,120), [32,4,0]);
   draw();
   assert.deepEqual(uniformWrites.at(-1).slice(117,120), [0,0,0], 'mono resets the previous eye origin');
+
+  pass.beginFrame();
+  state.vertexUploadToken = {};
+  state.positions[0] = -0;
+  const beforeStereo = writes.length;
+  draw({x:0,y:0,width:16,height:24});
+  draw({x:16,y:0,width:16,height:24});
+  assert.equal(writes.length, beforeStereo + 1, 'one vertex upload for two eyes');
+  assert.equal(boundVertices.at(-1), boundVertices.at(-2));
+  assert.ok(Object.is(writes.at(-1).snapshot[0], -0));
+  assert.deepEqual(uniformWrites.at(-2).slice(117,120), [0,0,0]);
+  assert.deepEqual(uniformWrites.at(-1).slice(117,120), [16,0,0]);
+  state.positions[0] = 42;
+  state.vertexUploadToken = {};
+  draw();
+  assert.notEqual(boundVertices.at(-1), boundVertices.at(-2), 'new pose cannot overwrite encoded eye');
+  assert.ok(Object.is(writes.at(-2).snapshot[0], -0));
+  assert.equal(writes.at(-1).snapshot[0], 42);
+  const beforeFrame = writes.length;
+  pass.beginFrame(); draw();
+  assert.equal(writes.length, beforeFrame + 1, 'new encoder always uploads fresh data');
+  delete state.vertexUploadToken;
+  draw(); draw();
+  assert.notEqual(boundVertices.at(-1), boundVertices.at(-2), 'unstamped callers never share mutable data');
+  const oldVertices = buffers.filter(b => b.usage === 5);
+  await pass.uploadMesh(mesh(4));
+  assert.ok(oldVertices.every(b => b.destroyed), 'mesh replacement retires entire vertex pool');
+  pass.beginFrame(); draw();
+  assert.ok(!boundVertices.at(-1).destroyed);
+  state.vertexUploadToken = {};
+  state.gpuRemap = new Uint16Array([2,0]);
+  state.gpuVertexCount = 2;
+  state.positions.set([1,2,3, 4,5,6, 7,8,9, 10,11,12]);
+  state.uvs.set([0.1,0.2, 0.3,0.4, 0.5,0.6, 0.7,0.8]);
+  delete state.prevPositions;
+  draw(); draw();
+  assert.equal(boundVertices.at(-1), boundVertices.at(-2));
+  assert.deepEqual(writes.at(-1).snapshot.slice(0,3), [7,8,9]);
+  assert.deepEqual(writes.at(-1).snapshot.slice(6,8), Array.from(state.uvs.slice(4,6)));
+  assert.deepEqual(writes.at(-1).snapshot.slice(8,11), [7,8,9]);
+  state.gpuRemap = new Uint16Array([0,2]);
+  draw();
+  assert.notEqual(boundVertices.at(-1), boundVertices.at(-2), 'changed remap cannot reuse a stamped upload');
+  assert.deepEqual(writes.at(-1).snapshot.slice(0,3), [1,2,3]);
+  pass.dispose();
+  assert.ok(buffers.every(b => b.destroyed), 'dispose retires all pooled vertex and uniform resources');
+});
+
+test('producer changes vertex snapshot identity for pose and presented-history mutations', () => {
+  const source = readFileSync(new URL('../engine/character/index.js', import.meta.url), 'utf8');
+  assert.match(source, /bakeSkinnedFrame\(skinnedMesh, skinData, positions, normals\);\s*vertexUploadToken = \{\};/);
+  assert.match(source, /commitPresentedPose\(\) \{\s*prevPositions\.set\(positions\);\s*vertexUploadToken = \{\};/);
+  assert.match(source, /resetMotionCorrespondence\(\) \{\s*viewMotionApi\.resetMotionCorrespondence\(\);\s*prevPositions\.set\(positions\);\s*vertexUploadToken = \{\};/);
+  assert.match(source, /state\.vertexUploadToken = vertexUploadToken;/);
 });
