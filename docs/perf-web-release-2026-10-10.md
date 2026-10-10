@@ -81,6 +81,22 @@ Clean836full tests rerun PASS, .air-agents/release-clean-tests-20261010.txt.
 Entered ordinary Lake through actual menu on SAME IAB18/4188, boot3/24,
 DEM active/awaiting-first-Jolt-step/waits0. Lake/runtime/public gates still open.
 
+## Ordinary Lake On Clean Candidate
+SAME IAB18/app1e3a15c4a0/character6a82b09488, actual menu, no QA flags.
+Jolt geographic-terrain-mesh active/waits0. FOV55 set via visible settings;
+mono/third-person/autofocus/handheld, Pro/shadows/reflections enabled.
+All transport groups ready by10:00:59local. Front/above/below full captures
+show outward opaque anatomy/errors[]; not underwater/movement/stereo acceptance.
+Evidence main perf-release-20261010/release-lake-{front,above,below}-full.png,
+front/below-full.txt. Lower view GPU7.86/p958.13/CPU9.80ms; steady front GPU
+13.43/p9513.89/CPU9.80/p9510.30, present14.30/p9515.30ms/120rolling samples.
+Front direct5.96/glass2.26/specular2.42/glossy0.98ms. These are different views,
+not causal A/B or M4/100Hz proof. Default lake horizon noise/banding remains;
+no claim of realistic water/real wave breaking/spray/underwater acceptance.
+Current IAB18 remains ordinary full Lake/front on4188, marked handoff.
+Next release gate: Docker/public HTTPS provenance and actual public startup;
+do not publish whole experimental branch. Full performance/quality goal open.
+
 ## Release Gates
 Candidate gameplay/console/image, ordinary Lab/Lake, clean final provenance,
 Docker/public HTTPS manifest/bundle bytes and public browser startup remain open.

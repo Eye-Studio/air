@@ -25,11 +25,18 @@ through visible settings, mono/third-person/shadows/reflections ON. Front120
 GPU9.40/p959.77 CPU10.10/p9511.10ms, different above10.49/below7.96GPU;
 not matched A/B/M4/100Hz. Main perf-release-20261010/release-lab-*-full evidence.
 Clean836tests rerun PASS. SAME IAB18 now ORDINARY LAKE from actual menu,
-framePerf=1&gpuPassPerf=1, NO qa/GPU-refit/stage flags; boot3/24/DEMactive/
-awaiting-first-Jolt-step/waits0 observed. Marked handoff this turn.
+framePerf=1&gpuPassPerf=1, NO qa/GPU-refit/stage flags; ALL groups ready
+10:00:59local/DEMactive/Jolt geographic-terrain-mesh/waits0. Front/above/below
+full outward/opaque/errors[], main release-lake-*-full PNG/txt evidence.
+Steady front120 GPU13.43/p9513.89 CPU9.80/p9510.30/present14.30/p9515.30;
+direct5.96/glass2.26/specular2.42/glossy0.98ms. Lower viewGPU7.86 is NOT the
+same workload; no M4/100Hz/causal A/B. Water still noisy/banded near horizon.
+Marked handoff this turn. Current front full image/time saved; do not reload.
 Keep SAME tab during compilation; previous reflection warmup>244s before ready.
-NEXT actual ordinary Lake images/controls/console/perf on cleanapp1e3a15c4a0,
-then Docker/public HTTPS verification before main push. No native restart.
+NEXT Docker/public HTTPS release verification and public browser startup;
+Lake movement/underwater/full-water-quality and CPU BVH/lighting optimization
+remain open. Do not confuse narrow static character gates with whole-scene
+quality/performance acceptance. No native restart/public deployment this turn.
 Feature branch80ab223a99c05288d6e67faff7dd72372ead3b6c pushed/clean/remote matched,
 not source to wholesale publish. Full original goal/all feature gates remain open.
 
