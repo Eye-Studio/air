@@ -17,7 +17,33 @@ fn main() {
         panic!("shader assembly failed");
     }
 
+    validate_generated_modules(manifest);
     compile_ray_wgsl_to_spirv(manifest);
+}
+
+fn validate_generated_modules(manifest: &Path) {
+    let generated = manifest.join("shaders/generated");
+    let list_path = generated.join("validation-modules.txt");
+    let list = std::fs::read_to_string(&list_path).expect("read shader validation module list");
+    assert!(!list.trim().is_empty(), "empty shader validation module list");
+    for name in list.lines() {
+        assert!(
+            !name.contains('/') && !name.contains('\\') && name.ends_with(".wgsl"),
+            "invalid shader module name: {name}"
+        );
+        let path = generated.join(name);
+        println!("cargo:rerun-if-changed={}", path.display());
+        let source = std::fs::read_to_string(&path)
+            .unwrap_or_else(|error| panic!("read {name}: {error}"));
+        let module = naga::front::wgsl::parse_str(&source)
+            .unwrap_or_else(|error| panic!("parse {name}: {}", error.emit_to_string(&source)));
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::default(),
+        )
+        .validate(&module)
+        .unwrap_or_else(|error| panic!("validate {name}: {error:?}"));
+    }
 }
 
 fn compile_ray_wgsl_to_spirv(manifest: &Path) {

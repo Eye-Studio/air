@@ -16,7 +16,11 @@ use crate::gfx::ray_init::{
 use crate::gfx::textures::DecodedSceneTextures;
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
-use crate::gfx::uniforms::{write_post_uniforms, write_uniforms, FrameState, PostCameraState, ViewState};
+use crate::gfx::uniforms::{
+    native_precision_uniforms, write_post_uniforms, write_uniforms, FrameState, PostCameraState,
+    ViewState,
+};
+use crate::math::Vec3;
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
@@ -391,6 +395,23 @@ impl GpuRenderer {
         let basis = camera.basis_for_scene(scene);
         let camera_pos = camera.pos;
 
+        // Orbital residuals from actual f64 camera/body before any f32 body_center_at cast.
+        let (body_center_f64, body_radius_f64) = match scene {
+            ActiveScene::Planet(s) => (s.body_center, s.body_radius),
+            ActiveScene::LabRoom(_) => (Vec3::ZERO, 0.0),
+        };
+        let precision = match native_precision_uniforms(
+            [camera_pos.x, camera_pos.y, camera_pos.z],
+            [body_center_f64.x, body_center_f64.y, body_center_f64.z],
+            body_radius_f64,
+        ) {
+            Ok(p) => p,
+            Err(reason) => {
+                eprintln!("native orbital precision rejected: {reason}");
+                return Ok(());
+            }
+        };
+
         let anchor = scene.render_origin();
         let shift = anchor.sub(camera_pos).as_f32();
         let render_origin = camera_pos.as_f32();
@@ -424,6 +445,7 @@ impl GpuRenderer {
             cam_forward: Some(basis.forward.as_f32()),
             cam_right: Some(basis.right.as_f32()),
             cam_up: Some(basis.up.as_f32()),
+            precision,
         };
 
         let post_cam = PostCameraState {

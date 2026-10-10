@@ -145,6 +145,27 @@ impl FrameState {
     }
 }
 
+/// Double-derived equatorial ring residuals (browser slots 100..106).
+#[derive(Clone, Copy, Debug)]
+pub struct OrbitalPrecisionFrame {
+    pub radial_x: f32,
+    pub radial_z: f32,
+    pub rho_residual: f32,
+    pub body_y: f32,
+    pub arc_phase: f32,
+    pub iterations: f32,
+    pub ribs: f32,
+}
+
+/// Owned native precision/history slots. Computed from f64 camera/body before f32.
+#[derive(Clone, Copy, Debug)]
+pub struct NativePrecisionUniforms {
+    pub orbital: OrbitalPrecisionFrame,
+    pub coverage_sample_index: f32,
+    pub prev_motion_valid: f32,
+    pub ray_y_sign: f32,
+}
+
 pub struct ViewState {
     pub resolution_width: f32,
     pub resolution_height: f32,
@@ -159,6 +180,97 @@ pub struct ViewState {
     pub cam_forward: Option<[f32; 3]>,
     pub cam_right: Option<[f32; 3]>,
     pub cam_up: Option<[f32; 3]>,
+    pub precision: NativePrecisionUniforms,
+}
+
+fn finite3(v: [f64; 3]) -> bool {
+    v[0].is_finite() && v[1].is_finite() && v[2].is_finite()
+}
+
+/// Compute browser-matching orbital precision slots from f64 camera/body before any f32 cast.
+/// Rejects non-finite or overflowing intermediates instead of writing NaNs.
+pub fn compute_orbital_precision_frame(
+    cam_pos: [f64; 3],
+    body_center: [f64; 3],
+    body_radius: f64,
+) -> Result<OrbitalPrecisionFrame, &'static str> {
+    if !finite3(cam_pos) || !finite3(body_center) || !body_radius.is_finite() || body_radius < 0.0 {
+        return Err("non-finite orbital precision inputs");
+    }
+
+    let ring_x = cam_pos[0] - body_center[0];
+    let ring_y = cam_pos[1] - body_center[1];
+    let ring_z = cam_pos[2] - body_center[2];
+    if !ring_x.is_finite() || !ring_y.is_finite() || !ring_z.is_finite() {
+        return Err("orbital residual overflow");
+    }
+
+    let ring_rho = ring_x.hypot(ring_z);
+    if !ring_rho.is_finite() {
+        return Err("orbital rho overflow");
+    }
+
+    let (radial_x, radial_z) = if ring_rho > 0.0 {
+        (ring_x / ring_rho, ring_z / ring_rho)
+    } else {
+        (1.0, 0.0)
+    };
+
+    let major = body_radius + 200_000.0;
+    let rho_residual = ring_rho - major;
+    let ring_arc = ring_z.atan2(ring_x) * major;
+    if !radial_x.is_finite()
+        || !radial_z.is_finite()
+        || !rho_residual.is_finite()
+        || !ring_y.is_finite()
+        || !ring_arc.is_finite()
+        || !major.is_finite()
+    {
+        return Err("orbital precision non-finite");
+    }
+
+    // Positive modulo 100, matching browser `((arc % 100) + 100) % 100`.
+    let arc_phase = {
+        let m = ring_arc % 100.0;
+        let wrapped = (m + 100.0) % 100.0;
+        if !wrapped.is_finite() {
+            return Err("orbital arc phase non-finite");
+        }
+        wrapped
+    };
+
+    let frame = OrbitalPrecisionFrame {
+        radial_x: radial_x as f32,
+        radial_z: radial_z as f32,
+        rho_residual: rho_residual as f32,
+        body_y: ring_y as f32,
+        arc_phase: arc_phase as f32,
+        iterations: 24.0,
+        ribs: 3.0,
+    };
+    if !frame.radial_x.is_finite()
+        || !frame.radial_z.is_finite()
+        || !frame.rho_residual.is_finite()
+        || !frame.body_y.is_finite()
+        || !frame.arc_phase.is_finite()
+    {
+        return Err("orbital precision f32 non-finite");
+    }
+    Ok(frame)
+}
+
+/// Native first-frame defaults: coverage index 0, absent previous motion invalid, rayYSign +1.
+pub fn native_precision_uniforms(
+    cam_pos: [f64; 3],
+    body_center: [f64; 3],
+    body_radius: f64,
+) -> Result<NativePrecisionUniforms, &'static str> {
+    Ok(NativePrecisionUniforms {
+        orbital: compute_orbital_precision_frame(cam_pos, body_center, body_radius)?,
+        coverage_sample_index: 0.0,
+        prev_motion_valid: 0.0,
+        ray_y_sign: 1.0,
+    })
 }
 
 pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewState) {
@@ -271,6 +383,19 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
     uniform_data[95] = frame.player_light_cos_outer;
     uniform_data[96] = frame.use_lab_materials;
     uniform_data[97] = frame.line_light_draw_geometry;
+    // Slots 98..99 reserved (character capsules); keep deterministic zeros from fill.
+    let p = &view.precision;
+    uniform_data[100] = p.orbital.radial_x;
+    uniform_data[101] = p.orbital.radial_z;
+    uniform_data[102] = p.orbital.rho_residual;
+    uniform_data[103] = p.orbital.body_y;
+    uniform_data[104] = p.orbital.arc_phase;
+    uniform_data[105] = p.orbital.iterations;
+    uniform_data[106] = p.orbital.ribs;
+    uniform_data[107] = p.coverage_sample_index;
+    // Previous motion absent: leave 108..114/116..118/120..123 zero; invalid + native Y sign.
+    uniform_data[115] = p.prev_motion_valid;
+    uniform_data[119] = p.ray_y_sign;
 }
 
 #[derive(Clone)]

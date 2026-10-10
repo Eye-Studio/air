@@ -1,7 +1,8 @@
 pub const MAX_SPHERES: usize = 32;
 pub const MAX_BOXES: usize = 32;
 pub const MAX_LINE_LIGHTS: usize = 8;
-pub const UNIFORM_BUFFER_SIZE: usize = 25 * 16;
+/// Shared `FrameUniforms` ABI: 31 vec4 values = 496 bytes (matches browser/WGSL).
+pub const UNIFORM_BUFFER_SIZE: usize = 31 * 16;
 pub const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 pub const FOCUS_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 

@@ -3,7 +3,7 @@
  * Uses the same ray-pass-manifest as the web build.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
@@ -11,7 +11,7 @@ import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secon
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
 const root = join(nativeDir, '..');
-const outDir = join(nativeDir, 'shaders', 'generated');
+const outDir = process.argv[2] ? resolve(process.argv[2]) : join(nativeDir, 'shaders', 'generated');
 const MAX_SPHERES = 32;
 const SCENE_FORMAT = 'rgba8unorm';
 
@@ -104,4 +104,9 @@ for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
 }
 
 console.log(`Wrote shaders to ${outDir}`);
+// Only complete modules used by native pipelines, not standalone helper chunks.
+writeFileSync(join(outDir, 'validation-modules.txt'), [
+  'ray.wgsl', 'post.wgsl', 'blit.wgsl',
+  ...manifest.PRO_RENDER_PASS_ORDER.map((id) => `ray-${id}.wgsl`),
+].join('\n') + '\n');
 console.log('Ray passes:', manifest.listRayPasses().map((p) => `${p.id}(${p.status})`).join(', '));

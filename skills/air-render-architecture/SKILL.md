@@ -5,6 +5,16 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Selected-tree check scope (2026-10-11): inspect native/Cargo.toml and build.rs.
+This tree has optional native-jolt OFF by default; plain cargo check is not
+Jolt acceptance. build.rs validates monolithic ray.wgsl only, not all Pro WGSL.
+Native496B ABI correction: docs/native-orbital-uniform-2026-10-11.md.
+Double-derived orbital residuals/browser-Rust5case agreement, invalid prior
+motion and native first-frame Y sign; native image/temporal parity still OPEN.
+Naga gate now expanded: docs/native-shader-module-validation-2026-10-11.md.
+Assembler-derived list covers13complete modules, real invalid-Pro negative
+rejects. This supersedes monolithic-only validation, not GPU pipeline evidence.
+
 Optional GPU refit20N consumer: docs/character-geometry-refit-2026-10-11.md.
 Same encoder/model copies for every uniform; sixth storage admission binding,
 20B pending/count/error status and final exact-count gate. No default/FPS claim.
