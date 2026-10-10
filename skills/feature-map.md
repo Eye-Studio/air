@@ -2,7 +2,8 @@
 
 Consumed direct-base candidate: docs/direct-base-consumed-stores-2026-10-10.md.
 Private nonwater48 semantic bytes/waterfull160B, ABI816 unchanged. Actual GPU
-ownership/reuse positive and3negative controls pass, browser image/FPS open.
+ownership/reuse positive+3negatives and paired shaded/status/medium240000RGBpixels
+exact. Grouped9.31->9.24ms is tiny/unconfirmed, meaningful FPS/M4/production open.
 
 Live direct-light stage diagnosis: docs/direct-live-stage-audit-2026-10-10.md.
 Shared parameterized UI and idle-only RHI override preserve all commands/quality;

@@ -7,8 +7,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 Consumed direct-base stores candidate: docs/direct-base-consumed-stores-2026-10-10.md.
 Water full160B base unchanged, nonwater only12 consumed f32 words; full816B ABI.
-Actual Vulkan poisoned reuse plus three missing-field controls pass; no visual/
-FPS acceptance yet. Whole-Hit copies do not justify reads of unowned members.
+Actual Vulkan poison/3negative plus sampled shaded/status/medium240000RGBpixels
+pass; grouped9.31->9.24ms is tiny, not reproducible FPS/M4 acceptance. Private;
+do not repeat micro-stores. Whole-Hit copies cannot read unowned members.
 
 Live direct stage diagnosis: docs/direct-live-stage-audit-2026-10-10.md.
 Same-owner grouped/split mode preserves full tile commands and quality; shared
