@@ -29,6 +29,26 @@ test('root rejection and reconstruction failure reject before accepting any pose
   assert.throws(() => decodeGlassGpuFeedback(p.data), /incomplete/);
 });
 
+test('rejected GPU updates retain immutable raw counters and prior header for diagnosis', () => {
+  const p = packet();
+  p.words.set([1, 0, 187868, 3], 21);
+  const before = p.data.slice(0);
+  let failure;
+  assert.throws(() => decodeGlassGpuFeedback(p.data), error => {
+    failure = error;
+    assert.equal(error.rootFlags, 0);
+    assert.deepEqual(error.surfaceStatus, [1, 0, 187868, 3]);
+    assert.deepEqual(error.publishedHeader, Array.from(p.floats.slice(0, 8)));
+    assert.match(error.message, /surfaceStatus=\[1,0,187868,3\]/);
+    assert.ok(Object.isFrozen(error.surfaceStatus));
+    assert.ok(Object.isFrozen(error.publishedHeader));
+    return true;
+  });
+  assert.deepEqual(p.data, before);
+  p.words[24] = 99;
+  assert.equal(failure.surfaceStatus[3], 3);
+});
+
 test('empty initialization rollback cannot be mistaken for valid water', () => {
   assert.throws(() => decodeGlassGpuFeedback(new ArrayBuffer(GLASS_FEEDBACK_BYTES)), /header/);
   for (const [index, value] of [[0, 2], [1, 0], [2, 1025], [3, 2.5], [5, NaN], [5, 0], [6, 0], [7, 1]]) {

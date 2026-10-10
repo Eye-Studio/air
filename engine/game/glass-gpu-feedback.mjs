@@ -13,7 +13,13 @@ export function decodeGlassGpuFeedback(data, { expectedModel = 1, geometricNodeC
   const words = new Uint32Array(data), floats = new Float32Array(data);
   const rootFlags = words[20], surfaceFlags = words[21];
   if (rootFlags || surfaceFlags) {
-    throw new Error(`GPU liquid update rejected (root=${rootFlags}, surface=${surfaceFlags}); coherent view retained`);
+    const surfaceStatus = Object.freeze(Array.from(words.slice(21, 25)));
+    const publishedHeader = Object.freeze(Array.from(floats.slice(0, 8)));
+    const error = new Error(`GPU liquid update rejected (root=${rootFlags}, surface=${surfaceFlags}); coherent view retained; surfaceStatus=[${surfaceStatus.join(',')}], publishedHeader=[${publishedHeader.join(',')}]`);
+    error.rootFlags = rootFlags;
+    error.surfaceStatus = surfaceStatus;
+    error.publishedHeader = publishedHeader;
+    throw error;
   }
   const [version, enabled, nx, ny, nz, iso, poseEnabled, reserved] = floats;
   const geometric = expectedModel === 2;

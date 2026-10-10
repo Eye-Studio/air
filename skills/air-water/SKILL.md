@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Selected ordinary cup runtime: docs/glass-pour-runtime-2026-10-10.md. Actual
+tilts reproduce surface rejection AND a distinct root rejection; immutable
+feedback counters/header diagnose without accepting either. Full960/build pass
+only the diagnostic; pouring/puddles/performance remain open. Cup view is not
+the grouped Pro transport. Review source identity before trusting worker reports.
+
 Current selected candidate: docs/water-checked-launch-2026-10-10.md.
 Initial/child side admission uses actual height-field signs/outward f32 rounding.
 Optical travel excludes reprojection; recover the launched backward crossing,
