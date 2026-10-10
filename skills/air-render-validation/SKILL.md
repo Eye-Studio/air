@@ -11,6 +11,12 @@ feature; never load the entire chronological history for a routine check.
 
 ## Current State
 
+Live specular scheduling candidate: `docs/specular-stage-audit-2026-10-10.md`.
+Grouped/split buttons retain device/pipelines/scratch and expose pressed state;
+both profiling flags and timestamp capability are required. Rolling GPU histories
+are not reset. Do not compare different reload cameras or core-only startup as
+a speedup. Candidate source/build gates are not public or M4 acceptance.
+
 Inactive glass marker-store candidate:
 `docs/glass-marker-stores-2026-10-10.md`. GPU poison/reuse and independent
 omitted-marker negative controls pass. Fixed night matched image and bounded

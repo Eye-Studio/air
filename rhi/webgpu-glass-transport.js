@@ -50,11 +50,13 @@
         if (disposed) throw new Error(`${label} resources disposed`);
         for (const buffer of retired.splice(0)) buffer.destroy();
       },
-      encode(encoder, pipelines, scene, effects, width, height, slot) {
+      encode(encoder, pipelines, scene, effects, width, height, slot, profileOverride = null) {
         if (disposed) throw new Error(`${label} resources disposed`);
+        if (profileOverride !== null && typeof profileOverride !== 'boolean') throw new Error('Invalid stage profiling override');
+        const splitStages = profileOverride ?? profileStages;
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         const view = snapshot(slot, width, height);
-        const groupedPass = profileStages ? null
+        const groupedPass = splitStages ? null
           : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
         // All stages share the explicit scene/effects layout prefix. Bind it once
         // per pass; pipeline changes do not invalidate compatible prefix groups.
@@ -68,18 +70,18 @@
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           pass.setPipeline(pipelines[stage.id]);
-          if (profileStages) {
+          if (splitStages) {
             pass.setBindGroup(0, scene);
             pass.setBindGroup(1, effects);
           }
           const group = view.groups[stage.readonly ? 'read' : 'write'];
-          if (profileStages || group !== previousGroup || tile.dynamicOffset !== previousOffset) {
+          if (splitStages || group !== previousGroup || tile.dynamicOffset !== previousOffset) {
             pass.setBindGroup(2, group, [tile.dynamicOffset]);
             previousGroup = group;
             previousOffset = tile.dynamicOffset;
           }
           pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
-          if (profileStages) pass.end();
+          if (splitStages) pass.end();
         }
         groupedPass?.end();
       },

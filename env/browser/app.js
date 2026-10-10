@@ -1417,8 +1417,32 @@ async function initRHI() {
     label.append(toggle, document.createTextNode(' Character shadow GPU refit (A/B)'));
     document.body.append(label);
   }
+  setupSpecularStageProfileSwitcher();
   resize();
   await syncCharacterMeshToRHI();
+}
+
+function setupSpecularStageProfileSwitcher() {
+  document.getElementById('specularStageProfileAB')?.remove();
+  if (!framePerf || !rhi?.specularStageProfilingAvailable || !rhi.setSpecularStageProfiling) return;
+  const panel = document.createElement('div');
+  panel.id = 'specularStageProfileAB';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Specular scheduling diagnostics');
+  panel.style.cssText = 'position:fixed;right:12px;bottom:54px;z-index:30;background:#17232a;color:#eee;padding:8px;font:12px monospace';
+  const status = document.createElement('span');
+  const buttons = [];
+  const sync = () => {
+    for (const [button, split] of buttons) button.setAttribute('aria-pressed', String(split === rhi.specularStageProfiling));
+    status.textContent = ' GPU rolling samples need warmup after switching';
+  };
+  for (const [name, split] of [['Specular grouped', false], ['Specular split', true]]) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = name;
+    button.onclick = () => { rhi.setSpecularStageProfiling(split); sync(); };
+    buttons.push([button, split]); panel.append(button);
+  }
+  panel.append(status); document.body.append(panel); sync();
 }
 
 async function syncCharacterMeshToRHI() {
