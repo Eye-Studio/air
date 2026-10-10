@@ -1,5 +1,10 @@
 # Glass Continuation Store Optimization (2026-10-10)
 
+Later QA audit: historical lab reloads regenerated Math.random spheres despite
+the fixed camera/clock. Those timing differences are not a fully controlled
+A/B or attributable percentage. Numerical GPU equivalence remains valid.
+Use seeded QA in docs/specular-color-store-2026-10-10.md.
+
 ## Implementation And Invariant
 shaders/webgpu/ray-glass-transport-builder.js generates preparation as
 `glassStageRecords[recordIndex].base = record`, not a whole zeroed

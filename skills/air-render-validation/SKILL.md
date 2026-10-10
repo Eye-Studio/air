@@ -17,6 +17,12 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+Use seeded lab QA for controlled image/performance A/B: sceneSeed0x414952,
+shader time12.5/dt0, same camera/resolution/pixelScale and rolling120 GPU samples.
+Old Math.random lab timings were not fully matched despite fixed camera/clock.
+See docs/specular-color-store-2026-10-10.md. Source tests/assembly are not GPU
+pipeline execution or image acceptance; do not deploy diagnostic baselines.
+
 Direct color-store probe: docs/direct-color-store-2026-10-10.md. Execute the
 selected production entry body, not only its old full-record helper. Poison
 all leaf colors; preserve independent CPU/original WGSL oracles and tiled reuse.

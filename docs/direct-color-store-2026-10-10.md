@@ -1,5 +1,10 @@
 # Direct Lighting Color Stores (2026-10-10)
 
+Later QA audit: fixed camera/clock did not fix Math.random sphere geometry
+and materials. Historical browser timing differences below are raw observations,
+not a fully controlled A/B or attributable percentage. Numerical GPU oracles
+remain valid. Use seeded QA in docs/specular-color-store-2026-10-10.md.
+
 ## Source And Ownership
 Shared shaders/webgpu/ray-direct-transport-builder.js emits direct prepare,
 lighting and compose for browser/native consumers. Lighting formerly loaded

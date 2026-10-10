@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+lab-albedo/lab-visor-mask/lab-normal-view now select the actual front camera,
+not the rear helmet; existing benchmark sides unchanged. Regression is in
+tests/character-material-qa-camera.test.mjs, not rendered material acceptance.
+Active character.js reflection projects a 12cm offset into sceneColor, not
+a reflected-hit trace. Confirm authored albedo/mask/normals; do not darken the
+atlas/F0 to hide transport errors. Full reflection/material parity stays open.
+
 Browser exterior and initial CPU fix: docs/character-public-fix-2026-10-10.md.
 Browser +Y projection uses CW exterior; native -Y stays CCW. Reusable raster
 staging rewrites mutable poses, normal sqrt retains hypot extreme fallback.

@@ -1,10 +1,21 @@
 # Air Feature And Implementation Map
 
+Specular color-only lighting: shaders/webgpu/ray-specular-transport-builder.js,
+tests/specular-color-store.test.mjs, docs/specular-color-store-2026-10-10.md.
+Actual247Vulkan controls/21tiles plus negative control. Lab QA now seeded through
+engine/scene-lab-room.js and fixed shader time in env/browser/app.js; four
+tests/lab-qa-reproducibility.test.mjs tests. Seeded same-tab runtime group4.78
+->2.75ms/GPU17.76->15.73ms,30340sampled RGB values exact/errors[]; earlier
+unseeded glass/direct/specular timing differences are not controlled speedups.
+Front material diagnostics: tests/character-material-qa-camera.test.mjs checks
+front camera selection for albedo/mask/normal; not rendered visor acceptance.
+
 Direct color-only lighting stores: shaders/webgpu/ray-direct-transport-builder.js,
 tests/direct-color-store.test.mjs, docs/direct-color-store-2026-10-10.md.
 Actual216Vulkan controls/18tiles and deliberately broken lighting rejected;
 matched lab GPU20.64->17.89-17.96ms, direct8.06-8.13->5.77ms, same image/settings.
-Public still1effe11 until verified shipment; prepare-clear optimization deferred.
+Published3c71ad2; later audit found random-sphere timing confound (see above).
+Prepare-clear optimization deferred.
 
 Glass base-only scratch stores: shaders/webgpu/ray-glass-transport-builder.js,
 tests/glass-base-store.test.mjs, docs/glass-base-store-2026-10-10.md.

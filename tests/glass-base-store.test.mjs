@@ -1,27 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const context = { window: {} };
-const water = await import(pathToFileURL(resolve(root, 'shaders/webgpu/water-secondary-registration.mjs')));
-water.registerWaterSecondaryGeometry(context.window);
-const wetPath = resolve(root, 'shaders/webgpu/surface-wetness-registration.mjs');
-if (existsSync(wetPath)) (await import(pathToFileURL(wetPath))).registerSurfaceWetness(context.window);
-vm.createContext(context);
-vm.runInContext(readFileSync(resolve(root, 'engine/water/wave-model.js'), 'utf8'), context);
-const directory = resolve(root, 'shaders/webgpu');
-const files = readdirSync(directory).filter(name => name.startsWith('ray-') && name.endsWith('.js')
-  && name !== 'ray-pass-manifest.js').sort();
-files.push('ray-pass-manifest.js');
-for (const file of files) vm.runInContext(readFileSync(resolve(directory, file), 'utf8'), context, { filename: file });
-const builder = context.window.EngineGlassTransportBuilder;
-const source = context.window.EngineRayPassManifest.buildRayPassWGSL(
-  context.window.EngineShaderChunks.webgpuRay, 'glass', { maxSpheres: 32 });
-const result = builder.generateGlassContinuations(source);
+const { builder, result } = await loadRayTransport('glass');
 const entry = name => builder.functionRange(result.files[name], 'glassMain').text;
 
 test('glass preparation writes only complete base; parents keep expand ownership', () => {
@@ -60,4 +45,3 @@ test('native assembly loads shared water/motion dependencies and tracks wave cha
   const build = readFileSync(resolve(root, 'native/build.rs'), 'utf8');
   assert.match(build, /rerun-if-changed=\.\.\/engine\/water(?:\/wave-model\.js)?/);
 });
-

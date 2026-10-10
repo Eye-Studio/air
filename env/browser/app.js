@@ -969,6 +969,7 @@ async function prepareGameplayScene() {
         maxSpheres: MAX_SPHERES,
         playerIndex: PLAYER_INDEX,
         playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
+        sceneSeed: precisionQA ? 0x414952 : undefined,
       })
     : ACTIVE_SCENE === 'lake'
       ? window.EngineLakeScene.createLakeScene({
@@ -1555,7 +1556,7 @@ function render(timeMs) {
   const g = gravityBody.g * gravityK;
   const player = playerSphere;
 
-  const time = precisionQA && precisionQAView.startsWith('lake-') ? 12.5 : timeMs * 0.001;
+  const time = precisionQA ? 12.5 : timeMs * 0.001;
   let dt = 0;
   if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
   lastTimeMs = timeMs;
@@ -2976,7 +2977,8 @@ function setupPrecisionQA() {
       dirLen: 1, moveForward: startFrame.north,
     });
     const aim = localSurfacePoint(0, 0.95, 0);
-    const viewSide = precisionQAView === 'lab-back' ? -1 : 1;
+    // Material diagnostics must show the authored visor, not the rear helmet.
+    const viewSide = ['lab-back', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view'].includes(precisionQAView) ? -1 : 1;
     freeCamPos = { x: aim.x + facing.x * 6 * viewSide, y: 1.35, z: aim.z + facing.z * 6 * viewSide };
     freeCamForward = normalize3({ x: aim.x - freeCamPos.x, y: aim.y - freeCamPos.y, z: aim.z - freeCamPos.z });
     freeCamRight = normalize3(cross3(freeCamForward, startFrame.up));
@@ -3011,6 +3013,7 @@ function setupPrecisionQA() {
   const label = document.createElement('a');
   label.href = '/';
   label.textContent = 'Precision QA: fixed daylight / camera / objects. Return to game';
+  if (precisionQAView.startsWith('lab-')) label.textContent += '; scene seed 0x414952';
   if (precisionQAView.startsWith('lake-')) {
     label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;
   }

@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Specular sparse color writes: docs/specular-color-store-2026-10-10.md. Guard
+before parent access, preserve expand geometry/1024B ABI and tiled ordering.
+Actual247Vulkan cases/21tiles and negative control. Seeded browser A/B: group
+4.78->2.75ms, GPU17.76->15.73ms,30340sampled RGB pixels exact/errors[]. Local
+1280x720/pixelScale2 only, not all-scene/M4/native or full-frame bit equivalence.
+Earlier unseeded lab timings were confounded by random spheres, including
+glass/direct runs. Never infer controlled percentages or M4 parity from them.
+
 Direct color stores: docs/direct-color-store-2026-10-10.md. Lighting
 owns only used leaf colors; prepare still overwrites the complete record.
 Same shader, weights and mode/count bounds. Actual216Vulkan cases/18tiles and

@@ -72,11 +72,11 @@
     ];
   }
 
-  function randColor() {
+  function randColor(random) {
     return {
-      r: 0.15 + Math.random() * 0.85,
-      g: 0.15 + Math.random() * 0.85,
-      b: 0.15 + Math.random() * 0.85,
+      r: 0.15 + random() * 0.85,
+      g: 0.15 + random() * 0.85,
+      b: 0.15 + random() * 0.85,
     };
   }
 
@@ -84,7 +84,16 @@
     maxSpheres,
     playerIndex,
     playerCollisionRadius = 0.36,
+    sceneSeed,
   }) {
+    if (sceneSeed !== undefined && (!Number.isInteger(sceneSeed) || sceneSeed < 0 || sceneSeed > 0xffffffff)) {
+      throw new RangeError('Lab sceneSeed must be an unsigned 32-bit integer');
+    }
+    let randomState = sceneSeed;
+    const random = sceneSeed === undefined ? Math.random : () => {
+      randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+      return randomState / 4294967296;
+    };
     const sceneObjects = [];
     const ht = WALL_T * 0.5;
     const midY = ROOM_HEIGHT * 0.5;
@@ -167,21 +176,21 @@
         continue;
       }
       if (decorative < decorativeTarget) {
-        const radius = 0.22 + Math.random() * 0.42;
+        const radius = 0.22 + random() * 0.42;
         spheres.push({
           pos: {
-            x: (Math.random() - 0.5) * ROOM_HALF * 1.6,
+            x: (random() - 0.5) * ROOM_HALF * 1.6,
             y: radius,
-            z: (Math.random() - 0.5) * ROOM_HALF * 1.6,
+            z: (random() - 0.5) * ROOM_HALF * 1.6,
           },
           vel: { x: 0, y: 0, z: 0 },
           radius,
           mass: radius ** 3 * 2,
-          restitution: 0.15 + Math.random() * 0.65,
+          restitution: 0.15 + random() * 0.65,
           friction: 0.12,
-          color: randColor(),
-          reflectivity: Math.random() * 0.3,
-          roughness: 0.15 + Math.random() * 0.7,
+          color: randColor(random),
+          reflectivity: random() * 0.3,
+          roughness: 0.15 + random() * 0.7,
         });
         decorative++;
       } else {

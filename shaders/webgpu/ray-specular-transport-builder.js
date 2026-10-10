@@ -276,8 +276,12 @@ ${pixelFields.filter(field => field.name !== 'parent').map(field =>
 }`;
 
   const lightMain = `${minimalPrefix}  if (specularStageRecords[recordIndex].isSpecular < 0.5 || specularStageRecords[recordIndex].base.applyReflection < 0.5) { return; }
-  let continuation = specularStageRecords[recordIndex];
-  specularStageRecords[recordIndex] = specularStageLight(continuation);
+  let waterMode = specularStageRecords[recordIndex].parent.waterMode > 0.5;
+  let leafCount = select(1u, u32(specularStageRecords[recordIndex].parent.rayCount) * 2u, waterMode);
+  for (var leafIndex = 0u; leafIndex < leafCount; leafIndex++) {
+    let leaf = specularStageRecords[recordIndex].parent.leaves[leafIndex];
+    specularStageRecords[recordIndex].parent.leaves[leafIndex].color = specularLightLeaf(leaf, waterMode);
+  }
 }`;
 
   const composeMain = functionRange(common, 'specularMain').text

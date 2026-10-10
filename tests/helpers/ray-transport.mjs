@@ -1,0 +1,26 @@
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import vm from 'node:vm';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+export async function loadRayTransport(kind) {
+  if (!['glass', 'direct', 'specular'].includes(kind)) throw new Error('Unsupported transport');
+  const context = { window: {} };
+  (await import(pathToFileURL(resolve(root, 'shaders/webgpu/water-secondary-registration.mjs'))))
+    .registerWaterSecondaryGeometry(context.window);
+  const wet = resolve(root, 'shaders/webgpu/surface-wetness-registration.mjs');
+  if (existsSync(wet)) (await import(pathToFileURL(wet))).registerSurfaceWetness(context.window);
+  vm.createContext(context);
+  vm.runInContext(readFileSync(resolve(root, 'engine/water/wave-model.js'), 'utf8'), context);
+  const directory = resolve(root, 'shaders/webgpu');
+  const files = readdirSync(directory).filter(name => name.startsWith('ray-') && name.endsWith('.js')
+    && name !== 'ray-pass-manifest.js').sort();
+  files.push('ray-pass-manifest.js');
+  for (const file of files) vm.runInContext(readFileSync(resolve(directory, file), 'utf8'), context);
+  const name = kind[0].toUpperCase() + kind.slice(1);
+  const builder = context.window['Engine' + name + 'TransportBuilder'];
+  const source = context.window.EngineRayPassManifest.buildRayPassWGSL(
+    context.window.EngineShaderChunks.webgpuRay, kind, { maxSpheres: 32 });
+  return { builder, source, result: builder['generate' + name + 'Continuations'](source) };
+}
