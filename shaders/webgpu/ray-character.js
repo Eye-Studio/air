@@ -250,7 +250,7 @@ fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
 
 // Stackless preorder nodes: lo.xyz, escape, hi.xyz, triangle (-1 for internal).
 // Bounds and triangle vertices are in the same camera-relative space as rays.
-fn characterBvhHit(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32) -> f32 {
+fn characterBvhQuery(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32, stopOnHit: bool) -> f32 {
   var node = 0;
   var best = maxDist;
   var found = false;
@@ -283,11 +283,19 @@ fn characterBvhHit(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32)
       let c = vec3f(characterTris[t+3], characterTris[t+4], characterTris[t+5]);
       let d = vec3f(characterTris[t+6], characterTris[t+7], characterTris[t+8]);
       let hit = intersectTriangle(ro, rd, a, c, d);
-      if (hit.x > 0.0 && hit.x < best) { best = hit.x; found = true; }
+      if (hit.x > 0.0 && hit.x < best) {
+        if (stopOnHit) { return hit.x; }
+        best = hit.x;
+        found = true;
+      }
     }
     node = node + 1;
   }
   return select(-1.0, best, found);
+}
+
+fn characterBvhHit(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32) -> f32 {
+  return characterBvhQuery(ro, rd, maxDist, nodes, triBase, false);
 }
 
 fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
@@ -321,6 +329,9 @@ fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
 }
 
 fn characterShadowBlocked(ro: vec3f, rd: vec3f, maxDist: f32) -> bool {
+  if (u.labMaterialParams.z < -0.5) {
+    return characterBvhQuery(ro, rd, maxDist, i32(-u.labMaterialParams.z), i32(u.labMaterialParams.w), true) > 0.0;
+  }
   return characterShadowHitDistance(ro, rd, maxDist) > 0.0;
 }
 

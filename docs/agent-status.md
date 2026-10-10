@@ -1,5 +1,34 @@
 # Agent handoff
 
+## Character Any-Hit Runtime Progress (2026-10-10, Latest)
+
+Previous PROGRESS (direct compose); current PROGRESS (exact any-hit query,
+actual GPU274controls/negative, independent fixture audit and scene A/B).
+Full goal ACTIVE/original gates unchanged. Source in
+C:/Users/f-sai/.codex/worktrees/character-public-fix/gl afterdc33e7f on
+codex/character-gpu-refit-20261010; main HEAD/index untouched.
+Read docs/character-anyhit-2026-10-10.md. characterBvhQuery(...stopOnHit) shares
+original traversal, only boolean shadow BVH route passes true; distance/capsule
+paths unchanged. No proxy/quality cut. Actual selected18triangles/274rays Vulkan
+PASS with pinned original+CPU; miss-control FAILScase27. Nearest distance uses
+existing tolerance, not bitwise proof. Synthetic small/identity domain only.
+Codex McClintock3rd01a1246f-cff3-71b1-9ebb-97e82d6ce22b audited fixture, found
+false shared-edge claim; coordinator added paired triangles and reran GPU.
+Closed. Cursor6fa7f07d timedout181s/no result/no paid retry, not source-review PASS.
+No live workers. Exporter now tracked/scoped/shared parser, no main prototype
+dependency; hash identical to GPU-tested fixture after refactor. Existing probe
+external/Git history required; not native gameplay/clean native build parity.
+Scoped869hostPASS/build/11assemblyPASS. SAME IAB17 app11d237c0e5 warm4748frames,
+GPU12.12/p9512.46 vs12.71/13.11ms, lighting3.08/3.47 vs3.77/4.13, CPU6.40ms.
+120rolling samples,54000rear-suit/floor RGB exact/errors[]/no truncation.
+ROI not front visor/full shadow proof. Main evidence character-anyhit-browser-
+20261010/ and character-anyhit-shared-edge GPU JSON/logs.
+IAB17 handoff marked; localhost4187 still alive. No public deploy/native restart.
+NEXT normal grouped/default CPU-refit actual scene verification, then ordinary
+Lab/Lake release gate. Do not repeatedly tweak shadow shape or advertise100Hz.
+Full M4/native/all-scenes/water/storm/front visor/10ms/uninstrumented gates OPEN.
+Cold compile minutes unresolved (glassLighting92s/specularLighting75s observed).
+
 ## Direct Stage Profile And Compose Gate (2026-10-10, Latest)
 
 Previous PROGRESS (glossy guard); current PROGRESS (actual direct-stage profile,

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character exact any-hit BVH candidate: docs/character-anyhit-2026-10-10.md.
+Shared characterBvhQuery, nearest wrapper retained; tracked selected-source
+tools/character-anyhit-fixture.mjs plus pinned original/CPU oracle. Actual local
+lighting3.77->3.08ms/GPU12.71->12.12, sampled RGB exact; default/M4 gates OPEN.
+
 Direct compose gate and actual stage profile: docs/direct-compose-gate-2026-10-10.md.
 Same-tab local compose0.46->0.26-0.33ms/unchanged sampled RGB; full GPU12.71ms,
 not100Hz or M4 acceptance. Largest direct stage is lighting3.74ms, not compose.

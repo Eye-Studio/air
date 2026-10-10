@@ -5,6 +5,14 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Exact any-hit candidate: docs/character-anyhit-2026-10-10.md. Shared traversal
+stops only on existing qualifying triangle for boolean BVH shadow queries;
+nearest-distance and capsule routes unchanged. Actual274synthetic/shared-edge
+GPU rays plus negative verified,869hostPASS; same-tab full-scene lighting3.77->
+3.08ms/GPU12.71->12.12,54000sampled RGB exact/errors[]. Local QA/GPUrefit only,
+not full silhouette/all-scene/default/M4/native/100Hz acceptance. Next normal
+grouped/default CPU-refit scene checks and release gate, not blind shadow tweaks.
+
 Game GPU refit candidate: docs/character-gpu-game-integration.md. Opt-in shared
 full-mesh pose/plan, same-encoder refit before ray consumers, no CPU BVH upload.
 CPU writes invalidate output ownership before GPU reuse. Common admission retains

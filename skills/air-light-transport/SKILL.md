@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Boolean character BVH query: docs/character-anyhit-2026-10-10.md. Any-hit early
+return retains full triangles/slab/threshold tests; distance callers stay nearest.
+Actual local fixed QA GPU12.12ms/lighting3.08ms, not100Hz/M4 acceptance. Preserve
+shared traversal and inspect normal/default scene gates before more experiments.
+
 Direct compose gate: docs/direct-compose-gate-2026-10-10.md. Water-first exact
 mode predicate before816B helper, nonwater still primary Beer; active water/
 lighting unchanged. Actual selected216GPUcases/18tiles and ordinary-bypass
