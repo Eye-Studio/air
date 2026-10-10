@@ -9,6 +9,12 @@ console, warmup, adapter and resolution evidence. Transport groups contain
 multiple dispatches; do not call group timings individual-stage timings.
 Normal startup is uninstrumented. Host tests/build are not measured speedups.
 
+Base-store runtime evidence: docs/glass-base-store-2026-10-10.md. Compare
+rolling GPU results after warmup, not QA's cumulative300-frame summary.
+Poisoned scratch GPU fixtures must use the selected tree's Hit/water helpers;
+main-WIP imports can mismatch release ABI. Native build presently validates
+monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
+
 # Air Render Validation
 
 Use for graphics work in Eye-Studio/air. Paths and commands below are relative

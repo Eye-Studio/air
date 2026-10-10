@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Glass base-only scratch stores: shaders/webgpu/ray-glass-transport-builder.js,
+tests/glass-base-store.test.mjs, docs/glass-base-store-2026-10-10.md.
+Producer ownership and ordered full-parent overwrite invariant; actual Vulkan
+370cases/24tiles plus executed stale-parent negative control. Local lab glass
+6.36->2.29ms and GPU24.31->20.64ms, quality settings unchanged. Overall M4/
+100FPS and glass-over-water scene gates still open.
+
 GPU pass budgets: docs/gpu-pass-profiling-2026-10-10.md; rhi/webgpu.js,
 env/browser/presenter.js, rhi/webgpu-glass-transport.js. Opt-in real-pass
 async timestamps, bounded query/ring capacity, no default instrumentation.

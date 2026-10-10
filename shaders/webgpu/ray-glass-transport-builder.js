@@ -358,7 +358,9 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
 `;
   const originalMain = functionRange(base.preparationWGSL, 'glassMain');
   const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
-  const prepareMain = originalMain.text.replace('  glassStageRecords[recordIndex] = record;', '  var continuation: GlassContinuationPixel;\n  continuation.base = record;\n  glassStageRecords[recordIndex] = continuation;');
+  // Expand overwrites each consumed parent before lighting/compose. Prepare
+  // owns only base, avoiding full-record clears for opaque pixels.
+  const prepareMain = originalMain.text.replace('  glassStageRecords[recordIndex] = record;', '  glassStageRecords[recordIndex].base = record;');
   const expandMain = `${entryPrefix}
   let base = glassStageRecords[recordIndex].base;
   if (base.isGlass < 0.5) { return; }

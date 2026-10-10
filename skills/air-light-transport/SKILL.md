@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glass scratch optimization: docs/glass-base-store-2026-10-10.md. Prepare
+owns base only; expand fully overwrites consumed parents before lighting and
+compose. Keep per-tile stage ordering/guards and test poisoned scratch reuse.
+Actual Vulkan370cases/24tiles and negative control verified; local lab GPU
+24.31->20.64ms. Not M4, native staged parity or full-scene water acceptance.
+
 Paths are relative to the Air repository. Start with
 `shaders/webgpu/ray-pass-manifest.js` to find the active monolithic/pro passes.
 Feature/evidence routing: `skills/feature-map.md`.
