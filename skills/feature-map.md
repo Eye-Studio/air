@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Retained character pose staging: docs/character-pose-staging-reuse-2026-10-10.md.
+Private f4e7bc13, full987/oneGPUskip; loaded8bada/644b, all groups ready/errors[].
+Ordinary Lake jump/stereo/free-return checked; GPU/CPU/GPU CPU6.30/9.25/6.30ms.
+Not a measured cache speedup, M4/native/all-scene or GPU-default acceptance.
+
 Inactive glass marker stores (private candidate):
 `docs/glass-marker-stores-2026-10-10.md`; shared continuation builder preserves
 active full-base optics, inactive writes only isGlass; ABI unchanged. Actual

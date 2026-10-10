@@ -29,7 +29,7 @@ first/second uploaded bytes stay independent, signedzero UVs survive, and caller
 mutation cannot alter queued bytes. New size-change/rejection/recovery test
 checks4->5vertices reallocation, repeat reuse and no writes on invalid UVs.
 Owner lifecycle/admission tests pass17; full987PASS/one explicitGPUskip.
-Production build app8bada23885/character644b5c442d successful, not yet loaded.
+Production build app8bada23885/character644b5c442d loaded in the same IAB2/tab19.
 No native shader change or inferred native/Metal acceptance.
 
 Same IAB2/tab19 loaded prior appbf60ce528a/character76544c8341,
@@ -41,8 +41,8 @@ was excluded; warmed evidence is recorded separately below.
 Lake water/horizon waist artifacts observed; no complete Lake optics claim.
 Ignored primary evidence character-gameplay-refit-20261010/*.png.
 
-Next: load candidate deliberately in same tab and recheck gameplay/snapshots.
-Source/build tests alone do not certify this retained-host staging runtime.
+Candidate ordinary runtime and mode transitions checked below. Source tests
+prove the retained storage/upload contract; runtime does not isolate its speedup.
 
 ## Warmed Ordinary Gameplay And Mode Comparison
 
@@ -62,4 +62,33 @@ sequence proof. Available console errors empty. Front visor/exterior and leg
 shadow projections inspected; complete full-body shadow image remains open.
 Evidence gpu-before/cpu-control/gpu-return.{png,json}, full-space/full-move.png
 under the same ignored primary evidence directory. Water/horizon artifacts
-remain unaccepted. Default GPU enable and candidate runtime gate stay OPEN.
+remain unaccepted. Default GPU enable remains OPEN.
+
+## Retained Staging Runtime Checkpoint
+
+Loaded actual app8bada23885/character644b5c442d; all enabled groups ready
+19:00:25.472Z, available errors empty. Same ordinary Lake, FOV90, Sun elevation85,
+third-person Auto, Jolt DEM active/waits0. GPU/CPU/GPU comparison, n120:
+
+| Mode | CPU median/p95 ms | GPU median/p95 ms | Scene median/p95 ms |
+| --- | --- | --- | --- |
+| GPU before | 6.30/6.81 | 8.98/9.24 | 9.30/10.20 |
+| CPU control | 9.25/9.71 | 8.65/8.85 | 10.20/10.80 |
+| GPU return | 6.30/6.60 | 8.78/8.98 | 9.10/9.90 |
+
+Actual Space input after canvas focus showed height6.05m/7.7kmh and bent raised
+leg, exterior suit/black visor and projected legs. Stereo checked in settings
+and screenshot; warmed GPU9.70/p959.96, CPU6.40/p956.90, n120, errors[].
+Returning mono and disabling third-person removes refit from the complete pass
+inventory; warmed free CPU0.60/p951.01, GPU7.93/p958.19, n120. Returning
+third-person restores refit and character without reload or GPU errors.
+Different cameras/modes are not a performance comparison or cache speedup.
+
+Ignored primary evidence: .air-agents/evidence/character-pose-staging-20261010/
+gpu-before,cpu,gpu-return JSON/PNG, jump.png, stereo-runtime.json, stereo.png,
+free.png and restored.json/PNG. Clock/pose/waves continue; no frozen image claim.
+Cold full startup took about5m46, including63s glossy and75s glass compilation;
+this is a separate unresolved startup defect, not warm throughput.
+Scope accepted: current retained staging in this ordinary Lake and mode reuse.
+M4, native, other scenes, extended collision/underwater, complete body-shadow
+image, failure injection and GPU-default admission remain OPEN. Public unchanged.
