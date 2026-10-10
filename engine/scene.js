@@ -204,11 +204,11 @@
     add('house.roof', centerE, height + wall * 0.5, centerN, width * 0.55, wall * 0.5, depth * 0.55, roofColor);
   }
 
-  function randColor() {
+  function randColor(random) {
     return {
-      r: 0.1 + Math.random() * 0.9,
-      g: 0.1 + Math.random() * 0.9,
-      b: 0.1 + Math.random() * 0.9,
+      r: 0.1 + random() * 0.9,
+      g: 0.1 + random() * 0.9,
+      b: 0.1 + random() * 0.9,
     };
   }
 
@@ -225,7 +225,16 @@
     playerCollisionRadius = 0.36,
     playerGroundOffset = 0.89,
     terrainPatch = null,
+    sceneSeed,
   }) {
+    if (sceneSeed !== undefined && (!Number.isInteger(sceneSeed) || sceneSeed < 0 || sceneSeed > 0xffffffff)) {
+      throw new RangeError('Scene sceneSeed must be an unsigned 32-bit integer');
+    }
+    let randomState = sceneSeed;
+    const random = sceneSeed === undefined ? Math.random : () => {
+      randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+      return randomState / 4294967296;
+    };
     const tools = createSurfaceTools({
       bodyCenter,
       bodyRadius,
@@ -241,20 +250,20 @@
     }
 
     for (let i = 0; i < maxSpheres; i++) {
-      const radius = 0.4 + Math.random() * 0.8;
-      const x = (Math.random() - 0.5) * 6.0;
-      const z = -3.0 + (Math.random() - 0.5) * 4.0;
+      const radius = 0.4 + random() * 0.8;
+      const x = (random() - 0.5) * 6.0;
+      const z = -3.0 + (random() - 0.5) * 4.0;
       const height = radius;
       spheres.push({
         pos: tools.localSurfacePoint(x, height, z),
         vel: { x: 0.0, y: 0.0, z: 0.0 },
         radius,
         mass: radius * radius * radius * 2.0,
-        restitution: 0.1 + Math.random() * 0.8,
+        restitution: 0.1 + random() * 0.8,
         friction: 0.1,
-        color: randColor(),
-        reflectivity: Math.random() * 0.3,
-        roughness: 0.2 + Math.random() * 0.8,
+        color: randColor(random),
+        reflectivity: random() * 0.3,
+        roughness: 0.2 + random() * 0.8,
       });
     }
 

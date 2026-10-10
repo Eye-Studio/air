@@ -978,6 +978,7 @@ async function prepareGameplayScene() {
           anchor: { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0, height: 0 },
           maxSpheres: MAX_SPHERES,
           playerIndex: PLAYER_INDEX,
+          sceneSeed: precisionQA ? 0x414952 : undefined,
         })
       : window.EngineScene.createDefaultScene({
         sceneMode: ACTIVE_SCENE,

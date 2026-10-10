@@ -121,7 +121,7 @@
     );
   }
 
-  function createLakeScene({ body, anchor, basin, maxSpheres = 32, playerIndex = 0 }) {
+  function createLakeScene({ body, anchor, basin, maxSpheres = 32, playerIndex = 0, sceneSeed }) {
     const lake = window.EnginePlanetWaterBasin.createPlanetBasin({ body, anchor, basin });
     const patch = lake.terrainPatch;
     const scene = window.EngineScene.createDefaultScene({
@@ -130,6 +130,7 @@
       spawnLatDeg: patch.anchor.lat, spawnLonDeg: patch.anchor.lon,
       normalize3: window.EngineWorld.normalize3, terrainPatch: patch,
       playerGroundOffset: GROUND_CLEARANCE,
+      sceneSeed,
     });
     const playerRadius = scene.playerSphere.radius;
     const spawn = resolveShoreSpawn({ lake, scene, basin, playerRadius });

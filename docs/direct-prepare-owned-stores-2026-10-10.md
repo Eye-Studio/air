@@ -53,8 +53,34 @@ The fixture dependency closure lives in main WIP, not this clean release tree;
 the GPU probe is not currently reproducible from this branch alone.
 
 This candidate is not public or performance-accepted. fd63504 is the unchanged
-baseline for a same-tab seeded lake-surface comparison: fixed camera, scene
-seed, date and water phase. Opt-in stage profiling alters pass boundaries and
+baseline for a same-tab lake-surface comparison: fixed camera, date and water
+phase. A subsequent image check found Lake did not receive the advertised
+scene seed; only Lab did. Opt-in stage profiling alters pass boundaries and
 includes diagnostic overhead. Full game/default grouped-pass/M4/native scene
 acceptance remains open. Never infer faster gameplay from smaller store bodies,
 host tests, compilation or the narrow GPU ownership fixture alone.
+
+## Actual Browser Run And Reproducibility Defect
+
+SAME IAB18 loaded clean837 app39d80c3ff6; all passes READY09:46:01.737Z,
+errors empty, Jolt geographic terrain active, fixed camera/time/wave phase.
+Baselinefd GPU11.47/p9511.80ms, prepare3.08/p953.41ms.
+Candidate GPU10.94/p9511.34ms, prepare2.62/p953.01ms in the screenshot;
+lighting2.23ms unchanged. These are observed diagnostic numbers, NOT a causal
+speedup: sphere geometry/materials visibly differ between the two captures.
+The initial claim that Lake had the same scene seed was incorrect.
+
+Reproducibility fix: engine/scene.js accepts optional unsigned32 sceneSeed,
+uses a per-call LCG for all nine random sphere draws, and retains Math.random
+when no seed is provided. engine/game/lake-scene.js forwards the seed to that
+shared scene; env/browser/app.js passes0x414952 only for precisionQA. Tests
+verify complete sphere/house data, per-call reset, different seeds, zero/max
+seeds, malformed input, default nine-draw behavior and both source forwards.
+Full suite870PASS. This fix has not been built or runtime-verified at this
+checkpoint. The old unseeded pair cannot become matched evidence retroactively.
+Repeat baseline and candidate using identical corrected scene code.
+
+Captures in main .air-agents/evidence/cpu-refit-fused-20261010:
+direct-prepare-fd-lake-qa.png/txt/-logs.json;
+direct-prepare-837-lake-qa.png/txt/-logs.json.
+Existing noisy shoreline/water artifacts are visible in both, still open.
