@@ -1,10 +1,13 @@
 # Air Feature And Implementation Map
 
-Current public361804b includes guarded full-mesh CPU refit and prior three
-shader optimizations. Trusted HTTPS and actual full-pass ordinary Lake startup
-verified;GPU13.43ms is not100Hz/M4/native acceptance. Current evidence in
-docs/performance-release-delivery-2026-10-10.md, Latest CPU Release Delivery.
-Guard-free155ac6e was never published. No opt-in GPU refit/RHI/physics changes.
+Current public50c371942f0d8388b8bc0a82b85b345235d59d0d adds direct prepare
+owned stores, scoped reflection helper declarations, opt-in stage diagnostics
+and real Lake QA seeding to the guarded full-mesh CPU release361804b. Actions
+38044448795 and independent HTTPS revision/HTML/bundles verified; actual public
+GPU startup remains pending. Local full-group ordinary Lake front/above/lower
+accepted, not100Hz/M4/native/all-scene. Source/contracts/tests/evidence/limits:
+docs/direct-prepare-owned-stores-2026-10-10.md. No experimental GPU refit or
+physics/native changes; guard-free155ac6e never published.
 
 Full-mesh CPU refit: docs/character-cpu-refit-fused-2026-10-10.md. Direct padded
 leaf publication plus internal-only reverse reduction, frozen packet oracle,

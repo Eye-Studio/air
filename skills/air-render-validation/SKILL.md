@@ -13,6 +13,16 @@ framePerf=1&gpuPassPerf=1 for actual pass-group async timestamps. Keep image,
 console, warmup, adapter and resolution evidence. Transport groups contain
 multiple dispatches; do not call group timings individual-stage timings.
 Normal startup is uninstrumented. Host tests/build are not measured speedups.
+Direct stage diagnostics: docs/direct-prepare-owned-stores-2026-10-10.md.
+Release50c supports gpuStagePerf=direct only with both framePerf=1 and
+gpuPassPerf=1. Confirm actual stage labels/no query truncation; splitter changes
+pass overhead. Default retains grouped passes and identical tile-major order.
+Lake QA seed formerly reached ONLY Lab: older fixed-camera Lake pairs differ
+in random spheres. Release50c forwards an optional per-call u32 seed through
+shared scene/Lake factory; include identical seeded scene code in BOTH builds.
+Early core-only game FPS is not full-pass acceptance: reflection pipelines
+compile in background. Wait for glass/specular/glossy/indirect/atmosphere and
+fresh rolling samples after readiness; avoid view-change mixed windows.
 Release/public scope: docs/performance-release-delivery-2026-10-10.md.
 HTTPS bytes and local scene captures do not replace actual public GPU startup.
 

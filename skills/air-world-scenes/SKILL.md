@@ -5,6 +5,14 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Reproducible Lake QA: docs/direct-prepare-owned-stores-2026-10-10.md.
+engine/scene.js accepts optional unsigned32 sceneSeed with per-call LCG reset;
+all nine random draws per sphere use it. Default gameplay still uses Math.random.
+engine/game/lake-scene.js forwards seed; browser passes0x414952 for precisionQA
+only. Lab previously had seed while Lake did not; never claim that older Lake
+images/timings were matched. tests/scene-qa-seed.test.mjs covers complete scene
+data, seeds0/max/different values, reset, malformed seeds/default draws/forwarding.
+
 Repository entry points: `engine/ring.js`, `engine/world.js`, `engine/game/`,
 `engine/physics/`, `env/browser/app.js`, `index.html`,
 `shaders/webgpu/ray-intersections.js`, `ray-scene.js`, `ray-shading.js`, and

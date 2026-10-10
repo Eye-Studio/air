@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Direct prepare ownership: docs/direct-prepare-owned-stores-2026-10-10.md.
+Release50c37194 writes base always, full water parent, ordinary rayCount+leaf0.
+Ordinary rayCount is required by eager select conversion; unused parent fields
+may remain poisoned only behind existing mode guards. Same816B ABI/physical
+math/sample counts.216Vulkan tiled cases and three omission controls verified;
+corrected seeded same-tab GPU11.27->10.88ms/prepare3.01->2.62,102910sampled RGB
+exact. Ordinary Lake front/above/lower/full groups checked, not all-scene/M4/
+native/100Hz acceptance. Earlier unseeded Lake comparisons are not A/B evidence.
+Public HTTPS/build identity is verified; actual public startup remains pending.
+
 Specular sparse color writes: docs/specular-color-store-2026-10-10.md. Guard
 before parent access, preserve expand geometry/1024B ABI and tiled ordering.
 Actual247Vulkan cases/21tiles and negative control. Seeded browser A/B: group
@@ -14,7 +24,8 @@ Earlier unseeded lab timings were confounded by random spheres, including
 glass/direct runs. Never infer controlled percentages or M4 parity from them.
 
 Direct color stores: docs/direct-color-store-2026-10-10.md. Lighting
-owns only used leaf colors; prepare still overwrites the complete record.
+owns only used leaf colors; that historical release still wrote the complete
+prepare record. New prepare ownership is described above.
 Same shader, weights and mode/count bounds. Actual216Vulkan cases/18tiles and
 executed negative control pass; matched lab GPU20.64->17.89-17.96ms, unchanged
 image/settings/errors[]. Local RTX only, not M4/native/all-scene acceptance.
