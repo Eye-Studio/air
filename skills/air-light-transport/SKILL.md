@@ -10,7 +10,10 @@ Glossy owned-store hypothesis: docs/glossy-owned-store-2026-10-10.md. Actual GPU
 Experimental source REMOVED: do not repeat it as a speedup. Next optional
 gpuStagePerf=glossy plus both timing flags splits only that group's stage passes;
 preserve exact tile order/dependencies and refuse truncated timing aggregates.
-Default shaders/quality unchanged; stage runtime/M4 acceptance still pending.
+Actual stage profile: compose3.60ms dominates, expand0.20ms; errors[],54000sampled
+rear-suit/floor RGB exact. Next pre-load applyReflection guard, not expand stores.
+Fixture compose is handwritten; transplant production entry before validating it.
+Default quality unchanged; M4/native/other-scene acceptance remains open.
 
 Specular sparse color writes: docs/specular-color-store-2026-10-10.md. Guard
 before parent access, preserve expand geometry/1024B ABI and tiled ordering.

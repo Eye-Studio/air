@@ -18,13 +18,16 @@ main-only, not portable clean-checkout tools yet. Do not repeat this hypothesis.
 New candidate rhi/webgpu-glass-transport.js opt-in gpuStagePerf=glossy requires
 framePerf=1&gpuPassPerf=1; splits only selected group into stage-labelled passes,
 preserving all tile dispatches/bindings/depth/order, default path unchanged.
-8 timing tests and full scoped856 PASS/build PASS. Not GPU scheduling acceptance.
+8 timing tests and full scoped856 PASS/build PASS. Actual stage game executed.
 IAB17 SAME tab now app4ed32c025c + characterc130c3edeb, URL local4187 fixed QA
-with characterGpuRefit=1&gpuStagePerf=glossy. Confirmed live logs glassExpand ready,
-glassLighting compiling, reflection warmup35.5s/n0. Preserve tab (handoff marked);
-do NOT reload on timeout. Next capture120fresh stage samples, image/settings/errors;
-reject incomplete aggregates if96query-pass capacity truncates. Then optimize the
-actual dominant stage with unchanged quality. Workers terminal; no live workers.
+with characterGpuRefit=1&gpuStagePerf=glossy. Actual scene4139/rolling120/errors[],
+no timing truncation. GPU16.32ms; glossy prepare0.39/expand0.20/light0.26/compose3.60.
+stages.* raw archive same browser folder;54000sampled rear-suit/floor RGB exact
+versus baseline (not full frame/all eyes). Preserve IAB17, handoff marked.
+Next optimize compose pre-load applyReflection guard, keeping original active
+reflection shader math. Native glossy fixture compose is handwritten: transplant
+actual selected entry before testing new compose. No code change for it yet.
+Do NOT reload on observation timeout. Workers terminal; no live workers.
 No100Hz/M4/all-scene/shadow/front-visor/native parity acceptance yet.
 
 ## Game GPU Refit Integration Candidate (2026-10-10, Latest)

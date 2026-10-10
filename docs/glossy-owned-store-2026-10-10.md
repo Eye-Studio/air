@@ -75,8 +75,26 @@ ray count or quality change. Timing instrumentation has overhead, so its frame
 time must not be compared as an optimized game. Existing96pass timing budget
 can truncate larger/stereo scenes: require no truncation before using aggregates.
 tests/transport-stage-timing.test.mjs checks strict route gating and identical
-event sequence for partial tiles; eight timing tests/build PASS. GPU scheduling
-and stage timing runtime acceptance are still pending.
-Same IAB17 now app4ed32c025c and URL adds gpuStagePerf=glossy, compiling. Preserve
-the live handle; next capture rolling120 stage timings/image/errors and select
-the actual dominant stage. Do not restart the candidate on observation timeout.
+event sequence for partial tiles; eight timing tests/full scoped856/build PASS.
+Same IAB17 app4ed32c025c reached actual game; scene4139, rolling120 samples,
+errors[] and NO timing truncation. GPU16.32ms/p9516.71, CPU6.50ms/p957.60.
+Prepare0.39/0.66, expand0.20/0.46, lighting0.26/0.59, compose3.60/3.93ms
+(median/p95). These aggregate each stage across tiles; not single-dispatch time.
+stages.txt/.png/stages-errors.json/stages-metadata.json in browser archive above.
+Sampled rear-suit/floor ROI [520,160,1000,610), step2:54000 RGB pixels exact versus
+baseline, max channel delta0; stages-roi-comparison.json. Not whole-frame/all-eye
+or bright front/visor proof. Normal16.32ms and diagnostic16.32ms happen to match
+here; instrumentation remains nonzero-cost and not an optimization.
+
+## Next Actual Hotspot
+Compose, not expand, dominates. Current composeMain calls glossyStageMix on any
+isGlossy pixel, even when base.applyReflection < .5 and the helper returns base
+color immediately after by-value record load. Test a guard BEFORE whole record
+load, returning stored baseColor unchanged for disabled reflection. Keep original
+mix/blur math and metadata/atmosphere output; never bypass active reflection.
+Compiler memory traffic is not proven merely from source; require actual A/B.
+The current native glossy fixture's compose entry is handwritten: change it to
+transplant the selected production composeMain before using it to validate a new
+compose policy. Expand correctness evidence must not be reused as compose proof.
+Preserve this live tab/seed/settings and next compare full candidate images/errors
+and rolling timings. M4/native/other scenes/all eyes remain open.
