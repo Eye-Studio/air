@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Selected exact body boolean candidate: docs/gravity-boolean-occlusion-2026-10-10.md.
+Unmasked near/far sphere roots can prove solar blockage before nearest terrain;
+masked roots require original full terrain/strict ray-floor query. Distance
+consumers unchanged. Actual75 GPU records/negative control pass, not scene/FPS.
+Fixed Lake A/B GPU10.09ms unchanged,270000 sampled RGB channels exact/errors[];
+atmosphere0.39ms does not reproduce costly night views. Keep private, not a
+measured speedup. Never use this boolean for finite light bounds.
+
 Glass inactive preload: docs/glass-preload-guard-2026-10-10.md. Same exact
 <0.5 marker guard now precedes aggregate reads; complete528-byte base stores
 and active entry bodies unchanged. Full914/Naga4, paired diagnostic GPU10.94

@@ -491,6 +491,18 @@ fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {
   return intersectGravityBodyHit(ro, rd).t;
 }
 
+// Boolean visibility need not find a nearer terrain hit once uncovered body
+// already blocks the ray. Keep masked roots and strict terrain threshold exact.
+fn gravityBodyOccludes(ro: vec3f, rd: vec3f) -> bool {
+  if (uGravityBodyRadius() < 0.5) { return false; }
+  let range = intersectGravityBodyShellRange(ro, rd, uGravityBodyRadius());
+  if (range.x > 0.01 && !gravityBodySphereRootMasked(ro, rd, range.x)) { return true; }
+  if (range.y > 0.01 && !gravityBodySphereRootMasked(ro, rd, range.y)) { return true; }
+  let terrainMinT = terrainExplicitRayMinT(ro);
+  let terrain = intersectTerrainPatch(ro, rd, terrainMinT, 1.0e12);
+  return terrain.x > terrainMinT;
+}
+
 fn intersectBoxDistance(ro: vec3f, rd: vec3f, b: BoxPrim) -> f32 {
   let c = b.centerHalfX.xyz;
   let ax = normalize(b.axisXHalfY.xyz);

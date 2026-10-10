@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Private gravity boolean candidate: docs/gravity-boolean-occlusion-2026-10-10.md.
+Exact root/terrain ownership,75 GPU records/negative/focused7/full968/build,
+native inferred atmosphere pipeline and source review PASS. Fixed daylight Lake
+GPU10.09ms UNCHANGED,270000 RGB channels exact. Not costly night/FPS acceptance.
+
 Selected character vertex snapshots: docs/character-vertex-snapshots-2026-10-10.md.
 Producer-token invalidation and encoder-local pooled uploads preserve full pose,
 UV/history and independent eye uniforms. Focused2/full961/build/source review

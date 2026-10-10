@@ -71,6 +71,13 @@ const projectionHashes = {
 const compact = source => source.replace(/\s+/g, '');
 const currentWaterKernel = compact(createWaterSecondaryGeometryWGSL());
 const originalWaterKernel = compact(readFileSync(new URL('./fixtures/water-secondary-before-checked-launch.wgsl', import.meta.url), 'utf8'));
+vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-intersections.js', import.meta.url), 'utf8'), context);
+const currentOcclusionHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
+  context.window.EngineShaderChunks.webgpuRay.createRayIntersectionsWGSL(), 'gravityBodyOccludes').text);
+const occlusionComment = compact(`// Boolean visibility need not find a nearer terrain hit once uncovered body
+// already blocks the ray. Keep masked roots and strict terrain threshold exact.`);
+const currentSolarGate = 'if(gravityBodyOccludes(pos+up*SURFACE_RAY_BIAS,sunDir)){';
+const originalSolarGate = 'letblocked=intersectGravityBody(pos+up*SURFACE_RAY_BIAS,sunDir);if(blocked>0.0){';
 for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']) {
   vm.runInNewContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), context);
 }
@@ -94,7 +101,10 @@ for (const kind of ['specular', 'glossy']) {
       const normalized = compact(shader);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
-      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '');
+      assert.equal(normalized.split(currentOcclusionHelper).length, 2, 'exactly one boolean visibility helper');
+      assert.equal(normalized.split(currentSolarGate).length, 2, 'only solar occlusion call changes');
+      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+        .replace(currentOcclusionHelper, '').replace(occlusionComment, '').replace(currentSolarGate, originalSolarGate);
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

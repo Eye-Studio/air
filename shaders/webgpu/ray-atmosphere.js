@@ -8,8 +8,7 @@ fn atmosphereDensity(pos: vec3f, scaleHeight: f32) -> f32 {
 
 fn opticalDepthToSun(pos: vec3f, sunDir: vec3f, atmosphereRadius: f32, scaleHeight: f32) -> f32 {
   let up = normalize(pos - uBodyCenter());
-  let blocked = intersectGravityBody(pos + up * SURFACE_RAY_BIAS, sunDir);
-  if (blocked > 0.0) {
+  if (gravityBodyOccludes(pos + up * SURFACE_RAY_BIAS, sunDir)) {
     return -1.0;
   }
   let range = intersectGravityBodyShellRange(pos, sunDir, atmosphereRadius);
