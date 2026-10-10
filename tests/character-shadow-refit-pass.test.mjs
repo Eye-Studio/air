@@ -332,6 +332,21 @@ test('plan swaps and overlapping packet regions reseed cached topology', async (
   await pass.dispose();
 });
 
+test('external CPU packet writes require idle output invalidation and reseed on GPU reuse', async () => {
+  const { m, pass } = await readyPass();
+  const a = planFixture();
+  const output = m.device.createBuffer({ size: a.packetFloats * 4, usage: STORAGE | COPY_DST });
+  const input = { ...a, outputBuffer: output, outputBaseFloats: 0, outputFloatCapacity: a.packetFloats };
+  const first = m.encoder(); pass.encode(first, input);
+  assert.throws(() => pass.invalidateOutput(output), /idle owner/);
+  pass.afterSubmit(first);
+  pass.invalidateOutput(output);
+  const second = m.encoder(); pass.encode(second, input); pass.afterSubmit(second);
+  assert.equal(m.writes.filter(write => write.buffer === output).length, 2);
+  await pass.dispose();
+  assert.throws(() => pass.invalidateOutput(output), /idle owner/);
+});
+
 test('encoder duplicate and reentry reject without extra dispatches', async () => {
   const { m, pass } = await readyPass();
   const { plan, positions, uvs, model, packetFloats } = planFixture();

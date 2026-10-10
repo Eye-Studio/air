@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Game GPU refit candidate: docs/character-gpu-game-integration.md. Opt-in shared
+full-mesh pose/plan, same-encoder refit before ray consumers, no CPU BVH upload.
+CPU writes invalidate output ownership before GPU reuse. Common admission retains
+both histories; current full-optics QA still exceeds10ms on NVIDIA. A/B/newest
+bundle, failure injection, scene/movement/M4/native gates remain separate.
+
 GPU refit host/admission candidate: docs/character-refit-rhi-admission.md.
 Actual28 browser JS refits and UV-corruption negative control PASS. Preserve
 full geometry and track output-region topology ownership independently of cache.

@@ -1393,6 +1393,23 @@ async function initRHI() {
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');
+  const existingRefitToggle = document.getElementById('characterGpuRefitAB');
+  if (existingRefitToggle) {
+    if (framePerf && rhi.characterGpuRefit) existingRefitToggle.checked = true;
+    else existingRefitToggle.closest('label')?.remove();
+  }
+  if (framePerf && rhi.characterGpuRefit && !document.getElementById('characterGpuRefitAB')) {
+    const label = document.createElement('label');
+    label.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:30;background:#17232a;color:#eee;padding:8px;font:12px monospace';
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox'; toggle.id = 'characterGpuRefitAB'; toggle.checked = true;
+    toggle.addEventListener('change', () => {
+      rhi.setCharacterGpuRefitEnabled(toggle.checked);
+      forceResetAccumulation = true;
+    });
+    label.append(toggle, document.createTextNode(' Character shadow GPU refit (A/B)'));
+    document.body.append(label);
+  }
   resize();
   await syncCharacterMeshToRHI();
 }
@@ -2093,10 +2110,12 @@ function render(timeMs) {
   let characterShadowCapsules = null;
   let characterTris = null;
   let characterShadowBvh = null;
+  let characterShadowGpu = null;
   let cpuCharacterBvhMs = null;
   if (showCharacterLayer && characterLayer) {
     const bvhStarted = framePerf ? performance.now() : 0;
-    characterShadowBvh = characterLayer.buildShadowBvh();
+    if (rhi?.characterGpuRefit) characterShadowGpu = characterLayer.getShadowGpuInput();
+    else characterShadowBvh = characterLayer.buildShadowBvh();
     if (framePerf) cpuCharacterBvhMs = performance.now() - bvhStarted;
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
@@ -2730,6 +2749,7 @@ function render(timeMs) {
     characterShadow,
     characterShadowCapsules,
     characterShadowBvh,
+    characterShadowGpu,
     characterTris,
     terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
     terrainPatches: terrainPatch?.patches,

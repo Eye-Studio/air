@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Game refit integration: docs/character-gpu-game-integration.md. Candidate-only
+characterGpuRefit=1 uses shared owner before ALL ray consumers; pending ownership
+exists even before publication. Retire refit/admission before destroying borrowed
+buffers/targets. No-pose frames use immutable zero status; all eyes share rejection
+but separate post uniforms/history. Admission costs16 bytes/render pixel.
+
 Refit RHI ownership/admission: docs/character-refit-rhi-admission.md. One pending
 encoder, phase-specific uniforms, finite preflight, private scalar publication,
 fenced disposal and overlapping-region topology reseeding. Actual JS GPU tested;

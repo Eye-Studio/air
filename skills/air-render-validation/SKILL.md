@@ -17,6 +17,12 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+Game GPU refit: docs/character-gpu-game-integration.md. Same-device A/B checkbox
+requires framePerf=1 and prepared characterGpuRefit=1. Preserve world/camera/view
+and wait rolling120 warm samples, not random-scene comparisons or cumulative300
+summary. First gameplay/QA variants executed; final controls/all-scene/M4 still
+open. Record canvas AND render dimensions: upscaler makes them different.
+
 Refit RHI/admission: docs/character-refit-rhi-admission.md. Actual28 browser JS
 refits plus UV-corruption negative control PASS; seven scalar admission cases
 each native Vulkan/DX12 PASS. Check hashes, full authored poses, exact UVs,

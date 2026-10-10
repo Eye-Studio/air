@@ -3,6 +3,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { prepareCharacterModel } from './prepare-model.mjs';
 import { prepareBindSkinData, skinVertices } from './skinning.mjs';
 import { createCharacterShadowBvh } from './shadow-bvh.mjs';
+import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
 
 const ASSET_BASE = 'assets/character/';
@@ -313,6 +314,7 @@ async function createCharacterSystem() {
   const vertexCount = skinnedMesh.geometry.attributes.position.count;
   const positions = new Float32Array(vertexCount * 3);
   let shadowBvh = null;
+  let shadowGpuPlan = null;
   const prevPositions = new Float32Array(vertexCount * 3);
   const normals = new Float32Array(vertexCount * 3);
   const uvAttr = skinnedMesh.geometry.attributes.uv;
@@ -715,6 +717,12 @@ async function createCharacterSystem() {
     buildShadowBvh() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
       return shadowBvh.refit(positions, uvs, modelMatrix);
+    },
+    getShadowGpuInput() {
+      shadowBvh ??= createCharacterShadowBvh(positions, indices);
+      shadowGpuPlan ??= createCharacterShadowGpuPlan(shadowBvh, indices, positions.length / 3);
+      // The RHI snapshots these mutable animation arrays before GPU writes.
+      return { plan: shadowGpuPlan, positions, uvs, model: modelMatrix };
     },
     buildRayMesh({
       screenPx,

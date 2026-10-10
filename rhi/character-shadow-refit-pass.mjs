@@ -365,6 +365,11 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     inFlight = null; closing = true;
   }
 
+  function invalidateOutput(outputBuffer) {
+    if (closing || busy || inFlight) fail('output invalidation requires submitted idle owner');
+    outputOwners.delete(outputBuffer);
+  }
+
   function dispose() {
     if (busy) fail('reentry');
     if (inFlight) fail('outstanding encoder must submit or abort before disposal');
@@ -385,6 +390,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     reduceStatus,
     afterSubmit,
     abort,
+    invalidateOutput,
     dispose,
     get pipelines() { return pipelines.slice(); },
   });

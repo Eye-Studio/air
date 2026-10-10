@@ -1,5 +1,35 @@
 # Agent handoff
 
+## Game GPU Refit Integration Candidate (2026-10-10, Latest)
+
+Previous turn PROGRESS (actual JS GPU/checkpoint); this turn PROGRESS (game wiring,
+actual ordinary/full-optics QA variants, scene packing/target tests and ownership
+invalidation). Full goal ACTIVE; original scope unchanged. Public c0b3934 unchanged.
+Read docs/character-gpu-game-integration.md. Work on THIS scoped worktree, not main
+RHI (main has unrelated owned-water WIP). Main mirrors only shared character helper/
+refit owner/tests/docs/skills, not the candidate host integration yet.
+Opt-in characterGpuRefit=1; framePerf=1 creates checked same-device A/B control.
+Actual app32 ordinary Lab CPU6.5-6.7/GPU5.3-5.7/refit0.33ms, not controlled A/B.
+Actual app1808 full-optics fixed Lab: render640x360, CPU6.40/GPU16.29/refit0.66ms,
+errors[]. Main evidence .air-agents/evidence/character-game-refit-20261010/.
+GPU budget10ms NOT reached.22 affected host tests/build/assembly PASS.
+Continuation: previous last conversational turn NO PROGRESS; revalidated source
+and browser inventory. IAB16 was absent, not merely timed out. New IAB17 loads
+local4187/?qa=lab-front&framePerf=1&gpuPassPerf=1&characterGpuRefit=1, appfdc272d552
+and characterc130c3edeb. Actual logs progress through specularExpand into
+specularLighting; no errors, no frames yet. Preserve this tab during compilation.
+New source-only retirement fix keeps borrowed resources after either owner fence
+rejects and permits explicit retry. Two executed method regressions PASS; entire
+scoped host suite854 PASS. Latest served appb5cf254c25 differs only in retirement;
+loaded appfdc must not be presented as runtime validation of that teardown fix.
+Server live exec38378 at4187. Previous4186 QA server58956 remains.
+Cursor b6d975f7 TIMED_OUT181.394s/no result/no changes; no retry. Codex Lorentz
+completed packing test/bounded source review, closed. Failure injection/all-eye/
+movement/lake/Earth/orbit/native/M4 and final A/B still OPEN. Next poll same tab,
+once ready capture GPU metrics/image/errors, toggle CPU checkbox, warm120 frames,
+capture then restore GPU/warm/capture. No new tab/device for A/B. Keep frame-generation
+off. Do not present assembly/build/host tests as those runtime gates.
+
 ## Refit RHI Executed In Browser (2026-10-10, Latest)
 
 PROGRESS, full goal ACTIVE. Read docs/character-refit-rhi-admission.md.
