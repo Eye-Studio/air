@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional geometry buffer ABI: docs/character-gpu-geometry-pack-2026-10-11.md;
+actual browser chain: docs/character-geometry-browser-2026-10-11.md. Seven storage
+bindings, modelspace raster48B/refit20N, epoch/status finalize. No partial-output
+consumer allowed; actual game RHI/PRESENTED/native/M4 integration remains open.
+
 Browser optional GPU-pose owner evidence: docs/character-pose-browser-2026-10-11.md.
 Actual small/reuse/failure/full authored GPU cases pass. maxStaticPackets bounds
 resident identities; explicit retireStatic required, GC is not GPU eviction.

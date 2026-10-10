@@ -1,5 +1,25 @@
 # Agent handoff
 
+## GPU Geometry Consumer Packing (2026-10-11, Latest)
+
+Continuation PROGRESS: optional selected skin/support -> raster48B/refit20N
+actual browser chain,5positive/6deliberate rejections PASS, full65,691 real UV
+idle/run/jump maxerror7.153e-7, guards intact, run-localGPUerrors[]. Initial
+reserved WGSL meta compile error fixed locally; retain historical console.
+Cursor0ba75929 COMPLETED143.18s/exit0/4files/no violations; no liveworkers.
+Host1064PASS/3GPUskip/0FAIL; build d6fd41f704/644b PASS; assembly onlyPASS.
+Native execution of NEW geometry kernel unverified. NOT gameplay enabled.
+See docs/character-geometry-browser-2026-10-11.md for repro/contracts/limits.
+NEXT reusable geometry RHI + actual raster/refit/ray-prefix/final-prior-model/
+exposure/lens/PRESENTED graph, then ordinary RTX/M4 matched timing/visuals.
+Full original goal ACTIVE; no deploy/FPS improvement claim. Primary runtime/index
+hashes preserved. Knowledge mirrored separately; do not overwrite primary WIP.
+Same browser2/tab19 NOW4190/qa/character-geometry-owner.html PASS/handoff,
+not loaded game or new game performance proof. No new tab created.
+Earlier4188 Lake eventually ALLgroups READY after long cold compile; loaded
+88918ee349/644b, CPU6.15/GPU9.24ms n120 fixed QA only, not M4/A-B/new build.
+Earlier boot phase18/24 timeout below is superseded, not still waiting.
+
 ## Browser Pose Producer Verified (2026-10-11, Latest)
 
 Continuation PROGRESS: SAME IAB2/tab19 actual JS RHI owner compiled/dispatched.

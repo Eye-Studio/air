@@ -191,7 +191,8 @@ export async function runGpuOwnerQa(authoredFixtures = null) {
   } finally { if (owner) await owner.dispose(); device.destroy(); }
 }
 
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && document.getElementById('run') &&
+    document.getElementById('authored') && document.getElementById('result')) {
   const run = document.getElementById('run'), authored = document.getElementById('authored');
   const result = document.getElementById('result');
   const execute = async full => {

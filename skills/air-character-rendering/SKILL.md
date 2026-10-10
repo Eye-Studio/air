@@ -10,6 +10,11 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Actual optional skin/support -> raster48B/refit20N GPU packing:
+docs/character-geometry-browser-2026-10-11.md. Full source UV/reversed remaps,
+idle/run/jump and six failure controls verified; not actual game draw/BVH/FPS.
+Partial writes require explicit admission; previous pose != PRESENTED history.
+
 Actual browser optional pose owner: docs/character-pose-browser-2026-10-11.md.
 Full65,691-vertex idle/run/jump and stale/missing-final/reuse/eviction checks PASS.
 Only producer gate; complete game consumers, visible raster/transport, PRESENTED

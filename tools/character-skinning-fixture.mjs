@@ -39,7 +39,7 @@ async function authoredPose(mode) {
   const clip = animated.animations[0]; mixer.clipAction(clip).reset().play();
   mixer.setTime(clip.duration * (mode === 'authored-running' ? 0.2 : 0.37));
   root.updateMatrixWorld(true); mesh.skeleton.update();
-  return { data, headlampIndex,
+  return { data, headlampIndex, uvs:Float32Array.from(mesh.geometry.getAttribute('uv').array),
     bones: mesh.skeleton.boneMatrices, inverse: mesh.bindMatrixInverse.elements, world: mesh.matrixWorld.elements };
 }
 
@@ -49,7 +49,7 @@ export async function buildCharacterSkinningFixture(candidateRoot, mode = 'ident
   if (['authored-idle', 'authored-running', 'authored-jumping'].includes(mode)) {
     const { packCharacterGpuSkinStatic, packCharacterGpuSkinFrame, validateCharacterGpuSkinDispatch } = await import(
       pathToFileURL(resolve(candidateRoot, 'engine/character/gpu-skinning-packet.mjs')).href);
-    const { data, bones, inverse, world, headlampIndex } = await authoredPose(mode);
+    const { data, bones, inverse, world, headlampIndex, uvs } = await authoredPose(mode);
     const count = data.vertexCount, boneCount = bones.length / 16;
     const staticPacket = packCharacterGpuSkinStatic(data, { revision: 1, boneCapacity: boneCount });
     const frame = packCharacterGpuSkinFrame({ revision: 1, boneMatrices: bones,
@@ -64,6 +64,7 @@ export async function buildCharacterSkinningFixture(candidateRoot, mode = 'ident
     const words = array => Array.from(new Uint32Array(array.buffer,array.byteOffset,array.byteLength/4));
     return { entry_point: 'characterSkin', absolute_tolerance: 1e-5, relative_tolerance: 1e-6,
       support_headlamp_index: headlampIndex,
+      geometry_uvs: Array.from(uvs),
       cases: [{ name: mode, bindings: [Array.from(staticPacket.words), words(frame.boneMatrices), words(frame.params)],
         expected, dispatch: [Math.ceil(count / 64) + 1, 1, 1] }],
       scope: 'Full authored pose against CPU with original transforms; not reuse, game integration or FPS acceptance.' };

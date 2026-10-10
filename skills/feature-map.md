@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Optional GPU geometry consumer packing: docs/character-geometry-browser-2026-10-11.md
+and docs/character-gpu-geometry-pack-2026-10-11.md. Owned metadata/32Buniform and
+shared WGSL produce modelspace raster48B/full refit20N from real pose/support GPU
+buffers. Actual browser5positive/6rejection cases PASS, full65,691 source UV and
+idle/run/jump verified; strict failed seed/epoch/processed admission required.
+NOT gameplay draw/BVH/history/exposure/native/M4/FPS acceptance; full1064PASS/3skip.
+
 Actual browser GPU pose owner: docs/character-pose-browser-2026-10-11.md.
 qa/character-pose-owner.html/.mjs uses real optional RHI and shared kernels,
 independent CPU full-mesh idle/run/jump oracle, explicit stale/final omission.

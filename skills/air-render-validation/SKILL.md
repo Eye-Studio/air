@@ -17,33 +17,13 @@ Separate diagnostic device/readback, not visible game/complete consumers/FPS pro
 Preserve the historical first test-oracle error; successful runs have no new GPU
 errors, not an empty all-time console. Complete consumer/PRESENTED/M4 gates open.
 
-Live scheduling: `docs/specular-stage-audit-2026-10-10.md`. Both profiling flags
-and timestamps required; grouped/split retain device/scratch, histories NOT reset.
-Same-device comparison found no large win; not public/M4 acceptance.
-
-Inactive glass marker-store candidate:
-`docs/glass-marker-stores-2026-10-10.md`. GPU poison/reuse and independent
-omitted-marker negative controls pass. Fixed night matched image and bounded
-timing improvement alone did not close active glass. Subsequent matched
-orbit-near image270000RGB exact/GPU6.68->6.16ms closes only that scoped
-active-glass regression; broader optics/M4/native gates remain open.
-
-Same-device local atmosphere buttons and exact sky visibility:
-docs/sky-boolean-visibility-2026-10-10.md. Button pressed/label/CPU reset tested
-in actual app functions and browser, GPU histories explicitly NOT reset.
-Night matched270000 RGB exact/GPU8.65ms unchanged; Sunset9.44ms is a different
-lighting case, not improvement. No reload/device recreation on switches.
-
-Fixed local Lake day/sunset/night horizon profiles:
-`docs/atmosphere-horizon-qa-2026-10-10.md`. Source/build972 checks passed;
-fixed night startup passed/errors empty/GPU8.65ms; costly5-8ms reproduction
-and day/sunset comparisons remain open. Planet-local solar elevation avoids global-Y
-confusion. Total atmosphere work also runs in direct/reflection sky shading;
-the explicit atmosphere pass timer alone is not its full cost.
-
-Latest routing/runtime record: `docs/render-validation-routing-2026-10-10.md`.
-bc1 Lab stereo/game-jump/free-return and profiler toggle gates are bounded;
-they do not certify extended collision/fault injection/M4 or default enable.
+Optional geometry consumer packing: docs/character-gpu-geometry-pack-2026-10-11.md.
+Actual GPU skin/support -> raster/refit buffers; not game draw/BVH/M4/FPS proof.
+Historical conditional routes: docs/specular-stage-audit-2026-10-10.md,
+docs/glass-marker-stores-2026-10-10.md, docs/sky-boolean-visibility-2026-10-10.md,
+docs/atmosphere-horizon-qa-2026-10-10.md and
+docs/render-validation-routing-2026-10-10.md. Read only affected evidence.
+Atmosphere cost also occurs in direct/reflection shading, not only its named pass.
 
 Read the TOP of `docs/agent-status.md` and the relevant entry in
 `skills/feature-map.md`; recheck live state. Published, primary dirty,
