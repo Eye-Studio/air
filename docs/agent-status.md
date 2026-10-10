@@ -1,5 +1,28 @@
 # Agent handoff
 
+## GPU Producer Chain And Admission (Latest)
+
+Continuation PROGRESS: native numerical probe skin->support SAME actual GPU buffer,
+3passes/oneencoder/submit;8 positives including full65,691-vertex idle/run/jump PASS
+(maxpose7.16e-7/support4.77e-7),3wrong-lamp/omit-skin/reversed negatives FAIL.
+NEW actual stale-valid HOST-seeded old pose + missing skin unexpectedly PASSes:
+current epoch/failed-status initialization mandatory before reusable admission.
+Normal cases have no CPU pose intermediate upload/readback; stale witness logged
+NOT producer proof. Legacy skin/support reruns PASS, full1023PASS/3GPUskip,
+Cargo probe rebuild/rustfmtPASS. No deployment/game integration/FPS claim.
+Cursoradca677d COMPLETED167.001s/exit0/3allowed/no violations. RHI candidate ONLY
+selected .air-agents/worktrees/character-gpu-pose-pass-20261010-adca677d (snapshot968161ff).
+Coordinator3regressions initially FAIL; local disposal/loss receipt invalidation,
+peak capacities and plain slot bind identity fixes =>10mocks PASS. NOT integrated.
+NEXT locally fix RHI output epoch/liveness and superseded/static GPU buffer
+retirement, then actual browser driver dispatch/reuse; no paid automatic retry.
+Publication lifetime != GPU admission/history. Later migrate complete consumers
+including exposure/lens/reflect-prefix/PRESENTED state per reviewed consumer doc.
+docs/character-pose-chain-2026-10-10.md contains reproducible evidence/open gates.
+No liveworkers. Full goal ACTIVE; no browser actions, last observed tab484 is NOT
+new runtime proof. Primary renderer/index kept unchanged.
+
+
 ## GPU Support Core (Latest)
 
 Continuation PROGRESS: optional full-mesh support reduction/final model/headlamp

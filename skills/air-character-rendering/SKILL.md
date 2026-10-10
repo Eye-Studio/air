@@ -10,6 +10,10 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Actual skin->support SAME GPU buffer chain: docs/character-pose-chain-2026-10-10.md.
+Five tiny/full idle-run-jump PASS; stale-valid omitted-skin control exposes missing
+epoch admission. RHI candidate isolated; no gameplay/default/FPS acceptance.
+
 Optional full-pose foot/headlamp GPU reduction: docs/character-gpu-support-2026-10-10.md.
 Selected-only37actual Vulkan cases PASS/3negative controls FAIL; fixed rest head.
 CPU-input support proof is NOT skin/support GPU chain, host wiring or FPS proof.

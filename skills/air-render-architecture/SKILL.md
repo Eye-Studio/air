@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+GPU skin/support chain and RHI admission: docs/character-pose-chain-2026-10-10.md.
+Actual Vulkan chain passes, but stale finite pose without skin also passes:
+pose epoch + failure initialization required before reuse admission. Isolated
+RHI slots need retirement/browser proof; numeric kernels do not establish host parity.
+
 Grouped transport binding reuse: docs/transport-binding-reuse-2026-10-10.md.
 Pass-local compatible layout prefixes permit scene/effects binding once;
 scratch rebinding still follows group identity and dynamic tile offset.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual GPU pose producer chain: docs/character-pose-chain-2026-10-10.md.
+Native numerical probe directly links skin-output/support-input, one encoder,
+eight positive cases PASS/3negative FAIL; stale-valid seeded pose + missing skin
+unexpectedly PASSes, current-pose epoch admission remains OPEN. RHI worker is
+isolated,10 local mocks PASS after lifecycle/peak-capacity fixes; no host/FPS claim.
+
 Full-mesh GPU support: docs/character-gpu-support-2026-10-10.md (selected only).
 gpu-support-packet128B + character-support.wgsl partial/final workgroup64:
 full projected foot-min/up-only transform and fixed-head7cm normal mount.

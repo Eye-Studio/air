@@ -16,6 +16,21 @@ struct Case {
     dispatch: [u32; 3],
     #[serde(default)]
     stages: Vec<Stage>,
+    #[serde(default)]
+    support: Option<Support>,
+}
+
+#[derive(Deserialize)]
+struct Support {
+    params: Vec<u32>,
+    expected: Vec<f32>,
+    groups: u32,
+    #[serde(default)]
+    before_skin: bool,
+    #[serde(default)]
+    omit_skin: bool,
+    #[serde(default)]
+    seed_pose: Vec<u32>,
 }
 
 #[derive(Deserialize)]
@@ -32,19 +47,49 @@ struct Fixture {
     cases: Vec<Case>,
 }
 
+fn verify_output(
+    name: &str,
+    words: &[u32],
+    expected: &[f32],
+    absolute: f64,
+    relative: f64,
+) -> Result<f64, String> {
+    if words.len() != expected.len() + GUARD_WORDS
+        || words[expected.len()..].iter().any(|&x| x != POISON)
+    {
+        return Err(format!("{name} suffix guard overwritten or size mismatch"));
+    }
+    let mut maximum = 0.0_f64;
+    for (index, &expected) in expected.iter().enumerate() {
+        let actual = f32::from_bits(words[index]);
+        let error = (f64::from(actual) - f64::from(expected)).abs();
+        let tolerance = absolute + relative * f64::from(expected).abs();
+        if !actual.is_finite() || error > tolerance {
+            return Err(format!("{name} word{index}: actual={actual} expected={expected} error={error} tolerance={tolerance}"));
+        }
+        maximum = maximum.max(error);
+    }
+    Ok(maximum)
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().collect();
-    if args.len() != 3 {
-        eprintln!("usage: character-skinning-probe <WGSL> <fixture.json>");
+    if args.len() != 3 && args.len() != 4 {
+        eprintln!("usage: character-skinning-probe <WGSL> <fixture.json> [support.wgsl]");
         std::process::exit(2);
     }
-    if let Err(error) = pollster::block_on(run(&args[1], &args[2])) {
+    if let Err(error) = pollster::block_on(run(&args[1], &args[2], args.get(3).map(String::as_str)))
+    {
         eprintln!("FAIL: character-skinning-probe: {error}");
         std::process::exit(1);
     }
 }
 
-async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
+async fn run(
+    shader_path: &str,
+    fixture_path: &str,
+    support_path: Option<&str>,
+) -> Result<(), String> {
     let shader = std::fs::read_to_string(shader_path).map_err(|e| e.to_string())?;
     let bytes = std::fs::read(fixture_path).map_err(|e| e.to_string())?;
     if shader.is_empty() || shader.len() > MAX_BYTES || bytes.len() > MAX_FIXTURE_BYTES {
@@ -79,6 +124,25 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
             })
         {
             return Err(format!("invalid fixture case {}", case.name));
+        }
+        if let Some(support) = &case.support {
+            if support_path.is_none()
+                || support.params.len() != 32
+                || support.expected.is_empty()
+                || support.expected.len() > MAX_BYTES / 4 - GUARD_WORDS
+                || support.expected.iter().any(|x| !x.is_finite())
+                || support.groups == 0
+                || support.groups > 65535
+                || (!support.seed_pose.is_empty()
+                    && (!support.omit_skin
+                        || support.seed_pose.len() != case.expected.len()
+                        || support
+                            .seed_pose
+                            .iter()
+                            .any(|&w| !f32::from_bits(w).is_finite())))
+            {
+                return Err(format!("invalid support fixture case {}", case.name));
+            }
         }
     }
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
@@ -158,6 +222,30 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
             (entry, pipeline)
         })
         .collect();
+    let support_pipelines = if let Some(path) = support_path {
+        let code = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+        if code.is_empty() || code.len() > MAX_BYTES {
+            return Err("support shader size limit".into());
+        }
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("actual shared support WGSL"),
+            source: wgpu::ShaderSource::Wgsl(code.into()),
+        });
+        Some(
+            ["characterSupportPartial", "characterSupportFinalize"].map(|entry| {
+                device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: Some(entry),
+                    layout: Some(&layout),
+                    module: &module,
+                    entry_point: Some(entry),
+                    compilation_options: Default::default(),
+                    cache: None,
+                })
+            }),
+        )
+    } else {
+        None
+    };
     if let Some(error) = device.pop_error_scope().await {
         return Err(format!("shader/pipeline validation: {error}"));
     }
@@ -180,7 +268,16 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
                 })
             })
             .collect();
-        let poison = vec![POISON; case.expected.len() + GUARD_WORDS];
+        let mut poison = vec![POISON; case.expected.len() + GUARD_WORDS];
+        if let Some(support) = &case.support {
+            if !support.seed_pose.is_empty() {
+                // Explicit adversarial reuse only, never a positive producer witness.
+                eprintln!(
+                    "NEGATIVE CONTROL: host-seeded stale pose, skin omitted; NOT producer proof"
+                );
+                poison[..case.expected.len()].copy_from_slice(&support.seed_pose);
+            }
+        }
         let output = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("poisoned pose plus suffix guard"),
             contents: bytemuck::cast_slice(&poison),
@@ -208,9 +305,49 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
                 },
             ],
         });
+        let support_buffers = case.support.as_ref().map(|support| {
+            let params = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("support frame uniform"),
+                contents: bytemuck::cast_slice(&support.params),
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+            let poison = vec![POISON; support.expected.len() + GUARD_WORDS];
+            let result = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("poisoned support result plus guards"),
+                contents: bytemuck::cast_slice(&poison),
+                usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+            });
+            let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("support consumes actual GPU skin output"),
+                layout: &group_layout,
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: output.as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: inputs[1].as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: params.as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 3,
+                        resource: result.as_entire_binding(),
+                    },
+                ],
+            });
+            (params, result, group)
+        });
+        let support_words = case
+            .support
+            .as_ref()
+            .map_or(0, |s| s.expected.len() + GUARD_WORDS);
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: None,
-            size: (poison.len() * 4) as u64,
+            size: ((poison.len() + support_words) * 4) as u64,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,
         });
@@ -224,13 +361,41 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
                 .collect()
         };
         // Separate passes in one encoder order scratch writes before final reads.
-        for (entry, dispatch) in stages {
-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
-            pass.set_pipeline(&pipelines[entry]);
-            pass.set_bind_group(0, &group, &[]);
-            pass.dispatch_workgroups(dispatch[0], dispatch[1], dispatch[2]);
+        for before in [true, false] {
+            if let (Some(support), Some((_, _, group)), Some(pipelines)) =
+                (&case.support, &support_buffers, &support_pipelines)
+            {
+                // before_skin is an explicit reversed-order negative control.
+                if support.before_skin == before {
+                    for (index, pipeline) in pipelines.iter().enumerate() {
+                        let mut pass =
+                            encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
+                        pass.set_pipeline(pipeline);
+                        pass.set_bind_group(0, group, &[]);
+                        pass.dispatch_workgroups(if index == 0 { support.groups } else { 1 }, 1, 1);
+                    }
+                }
+            }
+            if before && !case.support.as_ref().is_some_and(|s| s.omit_skin) {
+                for (entry, dispatch) in &stages {
+                    let mut pass =
+                        encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
+                    pass.set_pipeline(&pipelines[entry]);
+                    pass.set_bind_group(0, &group, &[]);
+                    pass.dispatch_workgroups(dispatch[0], dispatch[1], dispatch[2]);
+                }
+            }
         }
         encoder.copy_buffer_to_buffer(&output, 0, &readback, 0, (poison.len() * 4) as u64);
+        if let Some((_, result, _)) = &support_buffers {
+            encoder.copy_buffer_to_buffer(
+                result,
+                0,
+                &readback,
+                (poison.len() * 4) as u64,
+                (support_words * 4) as u64,
+            );
+        }
         queue.submit([encoder.finish()]);
         let slice = readback.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
@@ -246,19 +411,27 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
         }
         let mapped = slice.get_mapped_range();
         let words: &[u32] = bytemuck::cast_slice(&mapped);
-        if words[case.expected.len()..].iter().any(|&x| x != POISON) {
-            return Err(format!("{} suffix guard overwritten", case.name));
-        }
-        let mut maximum = 0.0_f64;
-        for (index, &expected) in case.expected.iter().enumerate() {
-            let actual = f32::from_bits(words[index]);
-            let error = (f64::from(actual) - f64::from(expected)).abs();
-            let tolerance =
-                fixture.absolute_tolerance + fixture.relative_tolerance * f64::from(expected).abs();
-            if !actual.is_finite() || error > tolerance {
-                return Err(format!("{} word{index}: actual={actual} expected={expected} error={error} tolerance={tolerance}", case.name));
-            }
-            maximum = maximum.max(error);
+        let maximum = verify_output(
+            &case.name,
+            &words[..poison.len()],
+            &case.expected,
+            fixture.absolute_tolerance,
+            fixture.relative_tolerance,
+        )?;
+        if let Some(support) = &case.support {
+            let support_output = &words[poison.len()..];
+            let maximum_support = verify_output(
+                &format!("{} support", case.name),
+                support_output,
+                &support.expected,
+                fixture.absolute_tolerance,
+                fixture.relative_tolerance,
+            )?;
+            println!(
+                "PASS support={} words={} max_absolute_error={maximum_support}",
+                case.name,
+                support.expected.len()
+            );
         }
         drop(mapped);
         readback.unmap();

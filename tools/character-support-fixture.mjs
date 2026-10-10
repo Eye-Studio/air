@@ -8,7 +8,7 @@ const words = array => Array.from(new Uint32Array(array.buffer, array.byteOffset
 
 // Independent CPU formulas from index.js: project all vertices, snap only upward,
 // then transform the fixed selected headlamp vertex plus its normal offset.
-function supportCase(name, pose, model, up, target, grounded, headlampIndex) {
+export function supportCase(name, pose, model, up, target, grounded, headlampIndex) {
   const vertexCount = pose.length / 8, groupCount = Math.ceil(vertexCount / 64);
   const params = new Float32Array(32), ints = new Uint32Array(params.buffer);
   params.set(model); params.set([...up, Math.fround(target)], 16);
