@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export async function loadRayTransport(kind) {
-  if (!['glass', 'direct', 'specular'].includes(kind)) throw new Error('Unsupported transport');
+  if (!['glass', 'direct', 'specular', 'glossy'].includes(kind)) throw new Error('Unsupported transport');
   const context = { window: {} };
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/water-secondary-registration.mjs'))))
     .registerWaterSecondaryGeometry(context.window);
@@ -22,5 +22,6 @@ export async function loadRayTransport(kind) {
   const builder = context.window['Engine' + name + 'TransportBuilder'];
   const source = context.window.EngineRayPassManifest.buildRayPassWGSL(
     context.window.EngineShaderChunks.webgpuRay, kind, { maxSpheres: 32 });
-  return { builder, source, result: builder['generate' + name + 'Continuations'](source) };
+  return { builder, source, result: builder['generate' + name + 'Continuations'](source),
+    tileWGSL: context.window.EngineShaderChunks.webgpuRay.createRayGlassTileWGSL() };
 }

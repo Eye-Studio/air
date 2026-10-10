@@ -247,7 +247,16 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
 }`;
 
   const composeMain = `${entryPrefix}
-  let lit = directStageCompose(directStageRecords[recordIndex]);
+  var lit = directStageRecords[recordIndex].base.preparedColor;
+  if (directStageRecords[recordIndex].base.modeWater > 0.5) {
+    lit = directStageCompose(directStageRecords[recordIndex]);
+  } else {
+    if (directStageRecords[recordIndex].base.modeOrdinary > 0.5) {
+      lit = directStageRecords[recordIndex].parent.leaves[0].color;
+    }
+    lit = attenuatePrimaryWater(directStageRecords[recordIndex].base.camPos,
+      directStageRecords[recordIndex].base.primaryHit, lit);
+  }
   textureStore(litColor, pixel, vec4f(lit, 1.0));
 }`;
 
