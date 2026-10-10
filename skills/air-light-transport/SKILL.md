@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glossy owned-store hypothesis: docs/glossy-owned-store-2026-10-10.md. Actual GPU
+144case correctness/negative control passed, but SAME-tab glossy4.52ms unchanged.
+Experimental source REMOVED: do not repeat it as a speedup. Next optional
+gpuStagePerf=glossy plus both timing flags splits only that group's stage passes;
+preserve exact tile order/dependencies and refuse truncated timing aggregates.
+Default shaders/quality unchanged; stage runtime/M4 acceptance still pending.
+
 Specular sparse color writes: docs/specular-color-store-2026-10-10.md. Guard
 before parent access, preserve expand geometry/1024B ABI and tiled ordering.
 Actual247Vulkan cases/21tiles and negative control. Seeded browser A/B: group

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Glossy owned-store performance hypothesis rejected: same4.52ms actual group,
+source removed. Next scoped stage profiler: docs/glossy-owned-store-2026-10-10.md.
+gpuStagePerf=glossy requires both timing flags; default dispatch unchanged.
+Do not treat correctness fixtures as a speedup or repeat an archived experiment.
+
 Game GPU character candidate: docs/character-gpu-game-integration.md. Scoped
 worktree wires env/browser/character-shadow-gpu.mjs, app/index pose publication,
 rhi/webgpu.js scene refit/admission and webgpu-scene-buffers/frame-targets.

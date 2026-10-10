@@ -1,5 +1,32 @@
 # Agent handoff
 
+## Glossy Hypothesis Rejected; Stage Profile Started (2026-10-10, Latest)
+
+Previous goal turn PROGRESS (game refit A/B); current PROGRESS (executed/rejected
+owned-store hypothesis, added bounded stage profiler). Full goal ACTIVE, gates
+unchanged; no public deploy/native restart. Scoped tree remains authoritative:
+C:/Users/f-sai/.codex/worktrees/character-public-fix/gl. Read
+docs/glossy-owned-store-2026-10-10.md. Selective glossy expand stores passed actual
+Vulkan144cases/12tiles and executed stale-sample mutant FAIL as required. Cursor
+4ab63170 source review completed71.732s/exit0/no changes. Not a benchmark review.
+Actual SAME IAB17 fixed QA app15354c6015: GPU16.25ms but glossy4.52ms unchanged
+from baseline16.32/4.52. Errors[]/back-view image consistent. NO speedup claim;
+experimental shader and tests REMOVED via patch. Raw main evidence glossy-owned-
+store-20261010*.json/.log and glossy-owned-store-browser-20261010/*.txt/.png;
+archived candidate patch in scoped .air-agents/. Diagnostic fixture tools remain
+main-only, not portable clean-checkout tools yet. Do not repeat this hypothesis.
+New candidate rhi/webgpu-glass-transport.js opt-in gpuStagePerf=glossy requires
+framePerf=1&gpuPassPerf=1; splits only selected group into stage-labelled passes,
+preserving all tile dispatches/bindings/depth/order, default path unchanged.
+8 timing tests and full scoped856 PASS/build PASS. Not GPU scheduling acceptance.
+IAB17 SAME tab now app4ed32c025c + characterc130c3edeb, URL local4187 fixed QA
+with characterGpuRefit=1&gpuStagePerf=glossy. Confirmed live logs glassExpand ready,
+glassLighting compiling, reflection warmup35.5s/n0. Preserve tab (handoff marked);
+do NOT reload on timeout. Next capture120fresh stage samples, image/settings/errors;
+reject incomplete aggregates if96query-pass capacity truncates. Then optimize the
+actual dominant stage with unchanged quality. Workers terminal; no live workers.
+No100Hz/M4/all-scene/shadow/front-visor/native parity acceptance yet.
+
 ## Game GPU Refit Integration Candidate (2026-10-10, Latest)
 
 Previous turn PROGRESS (actual JS GPU/checkpoint); this turn PROGRESS (game wiring,
