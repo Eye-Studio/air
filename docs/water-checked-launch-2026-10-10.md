@@ -33,8 +33,26 @@ steady shading, CPU9.10/p959.70, packet4.30, present11.90/p9512.70. Same fixed
 QA scene; not a repeated controlled performance comparison or M4/100Hz proof.
 Evidence water-guard-surface-shaded/sign/status.png, -logs.json and
 -shaded-return.txt in the primary cpu-refit-fused-20261010 evidence folder.
-Current same tab moved to guarded underwater QA; warming. Guarded underwater
-and ordinary gates still pending. Public50c unchanged; no main promotion.
+Guarded underwater actual all pipelines READY12:06:27.700Z, errors[],
+Joltactive/waits0. Same QA/time/camera and app0f02/characterb438. Initial
+shaded/sign/status/shaded inspection: launch green, terminal cyan, no broad
+refusal region. Actual camera pitch revealed dim green bed and curved blue
+Snell window; no above-ground object-through-water witness in this view.
+Steady initial GPU12.26/p9512.65ms, CPU9.10/p959.80, packet4.30, present
+13.10/p9514.21; not a matched performance gain or M4 measurement.
+Evidence water-guard-underwater-shaded/sign/status/window.png, -shaded.txt
+and -logs.json in the same evidence folder. Same tab now ordinary game warmup.
+Guarded ordinary game all stages READY12:14:30.503Z, errors[], Joltactive/
+waits0. Actual UI FOV55/Pro/analytic shadows/reflections/reflection shadows,
+mono/third-person/auto animation. After all groups reached120 samples, front/
+above/lower show opaque exterior suit and black visor. Front GPU12.45/
+p9512.91ms, CPU9.30/p9511.30, packet4.30, present13.50/p9514.71.
+Different live wave/date/random view: not a paired speedup. Distant wave bands
+remain. Core-only earlier ~100FPS excluded. Evidence water-guard-normal-
+front-full.png/txt, above-full/lower-full.png and -logs.json.
+Public50c unchanged at this gate; promotion/public runtime not yet verified.
+Source7565c972 committed/pushed; loaded dist predates commit with dirty9b
+manifest, not clean7565 build provenance.
 
 Independent follow-up by the same reviewer completed/closed: both exact prior
 witnesses now return zero/invalid; CPU f32 disk witness also refused. Former

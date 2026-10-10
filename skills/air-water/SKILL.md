@@ -13,8 +13,10 @@ images exist, but independent review found disk-edge/later-root defects.
 New local guards check disk endpoints and derivative+global-curvature
 monotonicity; custom JS fields require a supplied global curvature bound.
 Full889/all15 Naga pass; independent follow-up witnesses refused, no new finding
-in that scope. Guarded surface full GPU gate recorded (10.94ms); underwater/
-ordinary still pending. Not f32 interval/radiance proof.
+in that scope. Guarded surface (10.94ms) and underwater (12.26ms) full GPU
+gates recorded; ordinary full-pass front/above/lower also inspected (12.45ms).
+Underwater bed/Snell window inspected,
+not an object-through-water witness or f32 interval/radiance proof.
 Object-through-water/full transport/M4 remain open; public50c unchanged.
 
 Historical diagnosis: docs/water-production-transport-diagnostics-2026-10-10.md.
