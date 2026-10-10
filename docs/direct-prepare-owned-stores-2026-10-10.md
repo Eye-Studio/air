@@ -84,3 +84,43 @@ Captures in main .air-agents/evidence/cpu-refit-fused-20261010:
 direct-prepare-fd-lake-qa.png/txt/-logs.json;
 direct-prepare-837-lake-qa.png/txt/-logs.json.
 Existing noisy shoreline/water artifacts are visible in both, still open.
+
+## Corrected Seeded Comparison
+
+Both builds use de7c4be77acaffc06cd82f3bd066b9b202f7b597 scene code. Baseline
+temporarily substitutes ONLY the original whole-record prepareMain store:
+dirty=true build09:52:31.849Z/app45dd235932. After building, source hunk was
+restored to clean HEAD. Candidate clean build09:59:37.382Z/appd3877b9cda.
+Character bundlec320362b97 and CSS1eb65c50da unchanged. Same IAB18, same URL:
+http://127.0.0.1:4188/?qa=lake-surface&framePerf=1&gpuPassPerf=1&gpuStagePerf=direct.
+Both use seed0x414952, fixed camera/date/waves, FOV70,1280x720 output and the
+unchanged resolution/settings. Full warmups READY09:58:19.780Z and10:05:39.427Z;
+both errors empty, Jolt geographic terrain active, each pass label n120.
+
+Rolling timestamp medians/p95 in milliseconds:
+- GPU frame:11.27/11.67 baseline,10.88/11.21 candidate.
+- directPrepare:3.01/3.41 baseline,2.62/3.01 candidate.
+- directLighting:2.29/2.62 baseline,2.23/2.56 candidate.
+- directCompose:0.33/0.59 baseline,0.33/0.52 candidate.
+- CPU total:9.10/9.90 baseline,9.10/9.70 candidate.
+- Scene present interval:12.20/13.11 baseline,11.80/12.82 candidate.
+
+System.Drawing Bitmap.GetPixel RGB comparison: sample every2pixels in
+x[460,1280),y[130,632), excluding all changing HUDs.102910 pixels, zero differing
+RGB, maximum and mean absolute channel delta0. This samples visible sky, island,
+water, distant astronaut and spheres; it is not whole-frame bit equivalence or
+all character views. The requested water quality is still NOT accepted.
+Artifacts in main .air-agents/evidence/cpu-refit-fused-20261010:
+direct-prepare-seeded-baseline/candidate.png/.txt,
+-logs.json and -build-info.json. Browser adapter identity is not exposed in this
+telemetry; do not inherit the separate native probe's adapter as browser proof.
+
+Cursor direct-prepare-owned-stores-review-20261010-5f43aa2b completed,101.647s,
+exit0, no changes/violations, one valid final result. Selected absolute source
+review found no unsafe consumed fields in this scope, including eager select;
+default RNG unchanged. No worker runtime claim is used as GPU acceptance.
+
+Observed local diagnostic gain is0.39ms/~3.5% GPU and0.39ms/~13% prepare, not
+100Hz, default grouped-pass, M4, native-game or all-scene acceptance. Shader
+physical calculations and sample counts remain unchanged. Next ordinary Lake
+default-grouped runtime/character/console check before public release.
