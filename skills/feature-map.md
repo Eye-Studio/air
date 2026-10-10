@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Direct color-only lighting stores: shaders/webgpu/ray-direct-transport-builder.js,
+tests/direct-color-store.test.mjs, docs/direct-color-store-2026-10-10.md.
+Actual216Vulkan controls/18tiles and deliberately broken lighting rejected;
+matched lab GPU20.64->17.89-17.96ms, direct8.06-8.13->5.77ms, same image/settings.
+Public still1effe11 until verified shipment; prepare-clear optimization deferred.
+
 Glass base-only scratch stores: shaders/webgpu/ray-glass-transport-builder.js,
 tests/glass-base-store.test.mjs, docs/glass-base-store-2026-10-10.md.
 Producer ownership and ordered full-parent overwrite invariant; actual Vulkan

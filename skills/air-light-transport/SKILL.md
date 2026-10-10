@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Direct color stores: docs/direct-color-store-2026-10-10.md. Lighting
+owns only used leaf colors; prepare still overwrites the complete record.
+Same shader, weights and mode/count bounds. Actual216Vulkan cases/18tiles and
+executed negative control pass; matched lab GPU20.64->17.89-17.96ms, unchanged
+image/settings/errors[]. Local RTX only, not M4/native/all-scene acceptance.
+
 Glass scratch optimization: docs/glass-base-store-2026-10-10.md. Prepare
 owns base only; expand fully overwrites consumed parents before lighting and
 compose. Keep per-tile stage ordering/guards and test poisoned scratch reuse.

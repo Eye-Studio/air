@@ -237,9 +237,13 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
 }`;
 
   const lightMain = `${entryPrefix}
-  let continuation = directStageRecords[recordIndex];
-  if (continuation.base.modeSky > 0.5 || continuation.base.modeRing > 0.5) { return; }
-  directStageRecords[recordIndex] = directStageLight(continuation);
+  if (directStageRecords[recordIndex].base.modeSky > 0.5 || directStageRecords[recordIndex].base.modeRing > 0.5) { return; }
+  let waterMode = directStageRecords[recordIndex].base.modeWater > 0.5;
+  let leafCount = select(1u, u32(directStageRecords[recordIndex].parent.rayCount) * 2u, waterMode);
+  for (var leafIndex = 0u; leafIndex < leafCount; leafIndex++) {
+    let leaf = directStageRecords[recordIndex].parent.leaves[leafIndex];
+    directStageRecords[recordIndex].parent.leaves[leafIndex].color = directLightLeaf(leaf, waterMode);
+  }
 }`;
 
   const composeMain = `${entryPrefix}

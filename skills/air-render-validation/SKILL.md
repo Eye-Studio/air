@@ -17,6 +17,11 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+Direct color-store probe: docs/direct-color-store-2026-10-10.md. Execute the
+selected production entry body, not only its old full-record helper. Poison
+all leaf colors; preserve independent CPU/original WGSL oracles and tiled reuse.
+Successful numeric equivalence does not establish scene image or speedup.
+
 Use for graphics work in Eye-Studio/air. Paths and commands below are relative
 to the repository root. This is evidence collection, not permission to change
 the user's graphics preferences or replace their scene.
