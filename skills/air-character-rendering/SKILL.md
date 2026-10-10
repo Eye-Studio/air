@@ -5,6 +5,10 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Opt-in CPU phase diagnostic candidate:
+docs/character-packet-phase-timing-2026-10-10.md. Subset rings must not change
+geometry or double-count packet cost; host tests/build are not measured gains.
+
 Latest actual public checkpoint: docs/direct-prepare-owned-stores-2026-10-10.md.
 Release50c full normal Lake groups and front/above/lower exterior opaque suit,
 black visor verified in the existing tab, available errors empty. Public front
