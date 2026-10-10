@@ -10,6 +10,11 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Retained host pose staging candidate: docs/character-pose-staging-reuse-2026-10-10.md.
+Synchronous queue upload copies allow reuse only behind existing submit/reentry
+guards; GPU bytes and full current animation remain independent. Allocation
+volume reduction is not measured FPS. Candidate ordinary runtime gate open.
+
 Rejected CPU scratch-rounding experiment and new topology/validation gates:
 `docs/character-cpu-refit-rejected-rounding-2026-10-10.md`. Math.fround locals
 were0.60-1.33% slower in five full-mesh host rounds and reverted. Do not treat

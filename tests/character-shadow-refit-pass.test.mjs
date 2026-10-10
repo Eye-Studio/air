@@ -292,6 +292,7 @@ test('repeated pose/UV rewriting reuses plan/output/base resources and reseeds t
   const poseBuffer = m.allocations.find((b) => b.label === 'character-shadow-refit-pose');
   const poseWrites = m.writes.filter((w) => w.buffer === poseBuffer);
   assert.equal(poseWrites.length, 2);
+  assert.equal(poseWrites[0].source, poseWrites[1].source, 'submitted frames reuse host pose staging');
   const firstPose = new Float32Array(poseWrites[0].data.buffer, poseWrites[0].data.byteOffset, plan.vertexCount * 5);
   const secondPose = new Float32Array(poseWrites[1].data.buffer, poseWrites[1].data.byteOffset, plan.vertexCount * 5);
   assert.equal(firstPose[0], 0);
@@ -309,6 +310,39 @@ test('repeated pose/UV rewriting reuses plan/output/base resources and reseeds t
   nextUvs[0] = 99;
   nextModel[12] = 99;
   assert.equal(secondPose[0], 3.5);
+});
+
+test('host pose staging resizes on vertex-count changes and recovers after rejected input', async () => {
+  const { m, pass } = await readyPass();
+  const a = planFixture();
+  const positions = new Float32Array([...a.positions, 2, 2, 2]);
+  const uvs = new Float32Array([...a.uvs, 0.5, -0]);
+  const indices = new Uint32Array([0, 1, 4, 0, 4, 3]);
+  const b = { positions, uvs, model: a.model,
+    plan: createCharacterShadowGpuPlan(createCharacterShadowBvh(positions, indices), indices, 5) };
+  const output = m.device.createBuffer({ size: a.packetFloats * 4, usage: STORAGE | COPY_DST });
+  const encode = fixture => {
+    const encoder = m.encoder();
+    pass.encode(encoder, { ...fixture, outputBuffer: output, outputBaseFloats: 0, outputFloatCapacity: a.packetFloats });
+    pass.afterSubmit(encoder);
+  };
+  encode(a); encode(b); encode(b);
+  const poseWrites = () => m.writes.filter(w => w.buffer.label === 'character-shadow-refit-pose');
+  const writes = poseWrites();
+  assert.notEqual(writes[0].source, writes[1].source);
+  assert.equal(writes[1].source, writes[2].source);
+  assert.equal(writes[0].source.length, 20);
+  assert.equal(writes[1].source.length, 25);
+  const saved = new Uint8Array(writes[2].data);
+  b.uvs[9] = NaN;
+  const before = m.writes.length;
+  assert.throws(() => encode(b), /non-finite/);
+  assert.equal(m.writes.length, before);
+  assert.deepEqual(writes[2].data, saved);
+  b.uvs[9] = -0; encode(b);
+  assert.equal(poseWrites().at(-1).source, writes[2].source);
+  assert.deepEqual(poseWrites().at(-1).data, saved);
+  await pass.dispose();
 });
 
 test('plan swaps and overlapping packet regions reseed cached topology', async () => {

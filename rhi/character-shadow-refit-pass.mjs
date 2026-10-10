@@ -1,6 +1,6 @@
 /**
- * Candidate WebGPU RHI owner for full-mesh character shadow BVH refit.
- * Not wired into index/scenes/global shaders. Encoded status is not frame admission.
+ * WebGPU RHI owner for the opt-in full-mesh character shadow BVH refit.
+ * Encoded status is not frame admission; the RHI reduces it before ray consumers.
  */
 import { validateCharacterShadowGpuDispatch } from '../engine/character/shadow-gpu-plan.mjs';
 import { validateCharacterShadowGpuFiniteTransform } from '../engine/character/shadow-gpu-input.mjs';
@@ -28,14 +28,14 @@ function packUniform(model, shape, phase) {
   return new Uint8Array(bytes);
 }
 
-function packPose(positions, uvs, vertexCount) {
+function packPose(positions, uvs, vertexCount, scratch) {
   if (!(positions instanceof Float32Array) || positions.length !== vertexCount * 3) {
     fail('positions require vertexCount*3 floats', RangeError);
   }
   if (!(uvs instanceof Float32Array) || uvs.length !== vertexCount * 2) {
     fail('uvs require vertexCount*2 floats', RangeError);
   }
-  const pose = new Float32Array(vertexCount * 5);
+  const pose = scratch?.length === vertexCount * 5 ? scratch : new Float32Array(vertexCount * 5);
   pose.set(positions.subarray(0, vertexCount * 3), 0);
   pose.set(uvs.subarray(0, vertexCount * 2), vertexCount * 3);
   return pose;
@@ -148,6 +148,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
   let closing = false;
   let lost = false;
   let disposal = null;
+  let poseScratch = null;
   if (device.lost) Promise.resolve(device.lost).then(() => { lost = true; }, () => {});
 
   function alloc(label, size, flags) {
@@ -256,7 +257,10 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       fail('outputFloatCapacity must match outputBuffer.size/4', RangeError);
     }
 
-    const pose = packPose(positions, uvs, plan?.vertexCount ?? 0);
+    // writeBuffer snapshots these bytes synchronously; prior GPU submits do not
+    // retain this host array. The owner forbids a second encode before submit.
+    const pose = packPose(positions, uvs, plan?.vertexCount ?? 0, poseScratch);
+    poseScratch = pose;
     const modelSnapshot = model instanceof Float32Array ? new Float32Array(model) : null;
     validateCharacterShadowGpuDispatch(plan, {
       pose,
@@ -374,6 +378,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     if (busy) fail('reentry');
     if (inFlight) fail('outstanding encoder must submit or abort before disposal');
     closing = true;
+    poseScratch = null;
     if (!disposal) {
       const attempt = Promise.resolve()
         .then(() => (lost ? undefined : device.queue.onSubmittedWorkDone()))

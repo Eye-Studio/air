@@ -26,6 +26,10 @@ native inferred atmosphere pipeline and source review PASS. Fixed daylight Lake
 GPU10.09ms UNCHANGED,270000 RGB channels exact. Not costly night/FPS acceptance.
 
 Selected character vertex snapshots: docs/character-vertex-snapshots-2026-10-10.md.
+Selected retained host GPU pose staging: docs/character-pose-staging-reuse-2026-10-10.md.
+Pass-owned copy buffer reuse behind submit guards; exact upload snapshot tests,
+no shader/mesh change. Existing GPU refit ordinary local mode comparison passed;
+new staging runtime, all-scene/M4 and default enable remain open.
 Producer-token invalidation and encoder-local pooled uploads preserve full pose,
 UV/history and independent eye uniforms. Focused2/full961/build/source review
 PASS; actual full Lake/stereo preview/free-return errors[] checked. Dark shore/
