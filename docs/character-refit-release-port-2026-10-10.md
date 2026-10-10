@@ -1,5 +1,8 @@
 # GPU Refit On Current Release Base
 
+Latest bc1 Lab stereo/actual Space/W input/free-return and profiler gate:
+docs/render-validation-routing-2026-10-10.md. No fault-injection/M4/default enable.
+
 ## Ordinary Lake Animated Views, Clean06b
 
 Actual same IAB2 replacement tab19 runs clean06b/app54dbb8bcfc and

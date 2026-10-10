@@ -3,121 +3,72 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
-Pass inventory retirement: docs/gpu-pass-profiling-2026-10-10.md. Complete
-delivered inventories remove inactive rows and restart re-enabled pass rings;
-truncated/frame-only samples cannot prove absence. Host tests/build only for
-this diagnostic change; do not attribute its effect to faster rendering.
-
-Current-release GPU refit evidence: docs/character-refit-release-port-2026-10-10.md.
-Actual same-device three-arm QA/781200 RGB equality and authored Vulkan/mutants
-passed, not ordinary close silhouette/M4/default enable. CPU-arm GPU refit row
-retains inactive historical samples; don't count it as current dispatched work.
-
-CPU refit validation: docs/character-cpu-refit-fused-2026-10-10.md. Preserve raw
-packet bits for input/output UV aliasing, including reads of preceding triangle
-writes; guard-free155ac6e failed an executed counterexample and was not published.
-Actual post-guard paired browser4.5->4.0ms is CPU-only, not whole-frame FPS.
-
-GPU profiling: docs/gpu-pass-profiling-2026-10-10.md. Use
-framePerf=1&gpuPassPerf=1 for actual pass-group async timestamps. Keep image,
-console, warmup, adapter and resolution evidence. Transport groups contain
-multiple dispatches; do not call group timings individual-stage timings.
-Normal startup is uninstrumented. Host tests/build are not measured speedups.
-Direct stage diagnostics: docs/direct-prepare-owned-stores-2026-10-10.md.
-Release50c supports gpuStagePerf=direct only with both framePerf=1 and
-gpuPassPerf=1. Confirm actual stage labels/no query truncation; splitter changes
-pass overhead. Default retains grouped passes and identical tile-major order.
-Lake QA seed formerly reached ONLY Lab: older fixed-camera Lake pairs differ
-in random spheres. Release50c forwards an optional per-call u32 seed through
-shared scene/Lake factory; include identical seeded scene code in BOTH builds.
-Early core-only game FPS is not full-pass acceptance: reflection pipelines
-compile in background. Wait for glass/specular/glossy/indirect/atmosphere and
-fresh rolling samples after readiness; avoid view-change mixed windows.
-Release/public scope: docs/performance-release-delivery-2026-10-10.md.
-HTTPS bytes and local scene captures do not replace actual public GPU startup.
-
-Base-store runtime evidence: docs/glass-base-store-2026-10-10.md. Compare
-rolling GPU results after warmup, not QA's cumulative300-frame summary.
-Poisoned scratch GPU fixtures must use the selected tree's Hit/water helpers;
-main-WIP imports can mismatch release ABI. Native build presently validates
-monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
-
 # Air Render Validation
 
-CPU refit A/B: docs/character-cpu-refit-fused-2026-10-10.md. Use frozen independent
-packet bits, alternating warmed original/candidate timings and ordinary full-pass
-image/console checks. CPU-only speedups and different camera views are not FPS
-claims; retain the seven main-suite failures separately from green release tests.
+Use for Air graphics acceptance, not merely shader assembly or source review.
+Paths below are repository-relative. Read only the reference for the affected
+feature; never load the entire chronological history for a routine check.
 
+## Current State
 
-Use seeded lab QA for controlled image/performance A/B: sceneSeed0x414952,
-shader time12.5/dt0, same camera/resolution/pixelScale and rolling120 GPU samples.
-Old Math.random lab timings were not fully matched despite fixed camera/clock.
-See docs/specular-color-store-2026-10-10.md. Source tests/assembly are not GPU
-pipeline execution or image acceptance; do not deploy diagnostic baselines.
+Latest routing/runtime record: `docs/render-validation-routing-2026-10-10.md`.
+bc1 Lab stereo/game-jump/free-return and profiler toggle gates are bounded;
+they do not certify extended collision/fault injection/M4 or default enable.
 
-Direct color-store probe: docs/direct-color-store-2026-10-10.md. Execute the
-selected production entry body, not only its old full-record helper. Poison
-all leaf colors; preserve independent CPU/original WGSL oracles and tiled reuse.
-Successful numeric equivalence does not establish scene image or speedup.
+Read the TOP of `docs/agent-status.md` and the relevant entry in
+`skills/feature-map.md`; recheck live state. Published, primary dirty,
+isolated candidate, built dist and already loaded browser can all differ.
+Historical evidence never establishes current completion.
+For old regressions, search [archived checkpoints](references/validation-history-2026-10-10.md)
+by feature/document name and read only the matched section.
 
-Use for graphics work in Eye-Studio/air. Paths and commands below are relative
-to the repository root. This is evidence collection, not permission to change
-the user's graphics preferences or replace their scene.
-Use `skills/feature-map.md` for evidence routing and `skills/air-physics/SKILL.md`
-for real solver execution gates. Record main-tree versus candidate revision.
+## Required Evidence
 
-## Establish A Baseline
+- Record revision/dirty state and actual browser script URLs, scene, spawn,
+  camera/date, backend/adapter, output and internal resolution, render scale,
+  solver, Pro/monolithic, shadows/reflections, DOF/temporal/frame generation.
+- Reuse the intended existing app tab. Replace it only after authoritative
+  absence; do not reload a live compilation because an observation timed out.
+  Scene menu currently reloads the page: this is not same-device owner reuse.
+- Source checks, assembly, compilation, pipeline execution, visible image and
+  measured performance are distinct gates. A silent disabled effect is not a fix.
+- Wait for ALL enabled reflection/indirect/atmosphere groups and fresh rolling
+  samples. Core-only startup FPS and compilation time are not warm throughput.
+- Inspect console/GPU validation errors and device loss; save images/motion and
+  settings. If unavailable, state the missing runtime gate explicitly.
+- For A/B, match hardware, seeded scene, clock/waves, camera, quality and
+  resolution. Disable frame generation/automatic resolution for the baseline.
+  Report median/p95/sample count, CPU subsets and actual GPU timestamps;
+  subsets are not additional CPU totals. Different views are not speedups.
+- Preserve requested real posed silhouettes, optics, wave volume and AA.
+  No hidden proxy geometry or disabled quality to pass a budget.
+- Document source paths/method, invariants, exact evidence and remaining limits
+  through the Feature Knowledge Contract in `skills/feature-map.md`.
 
-Record revision and dirty changes; scene/spawn/camera/time; adapter/backend;
-viewport/render scale; monolithic/pro; solver; shadows; DOF; temporal and frame
-generation settings. Reuse an already open application tab. If several tabs
-exist, identify the intended URL before interacting; do not create duplicates.
+## Checks And Routing
 
-Use available approved browser tooling and its documented APIs. If no usable
-browser connection exists, say which runtime checks are blocked. Do not turn
-source inspection into a claim about the displayed image.
+- Assembly only: `node native/tools/validate-pro-passes.mjs`.
+- Changed JS/build/assets: `npm run build`; affected tests: `npm test`.
+- Shared/native shader changes: Cargo/Naga plus affected generated entries.
+  Inspect current `native/build.rs` coverage; do not infer all pipelines from
+  one Cargo check. Use the scoped Jolt runner in AGENTS.md when Windows needs it.
+- GPU profiling: `docs/gpu-pass-profiling-2026-10-10.md`.
+  `framePerf=1&gpuPassPerf=1` uses async full-encoder queries, not RAF;
+  grouped transport times are not individual dispatch times. Complete pass
+  inventories retire absent histories; truncated/frame-only ones cannot.
+- Full-pose GPU refit: `docs/character-refit-release-port-2026-10-10.md`.
+  Numerical probes/preview poses do not certify gameplay collisions or M4.
+- Precision/depth: `docs/world-precision.md`, production GPU precision page.
+- Native gates: `docs/native-jolt-integration.md` and
+  `docs/native-compile-watchdog.md`. Use scene-smoke only if present in the
+  current checkout; its detailed controls are routed by the archive. Hidden
+  blocking smoke timings are not gameplay FPS. Never kill the user's normal app.
+- Publication: `docs/performance-release-delivery-2026-10-10.md` and
+  `docs/deployment-provenance.md`. HTTPS manifest/bundle identity is not GPU
+  startup. Commit/push tested milestones; do not publish unaccepted experiments.
 
-## Validation Levels
-
-1. Run `node native/tools/validate-pro-passes.mjs` for shader assembly and
-   unresolved function-name checks. It is regex-based, not a WGSL compiler.
-2. Run `npm run build` when JavaScript/assets/build inputs change. A bundle is
-   not a validated graphics pipeline.
-3. For native/shared shader changes, run
-   `cargo check --offline --manifest-path native/Cargo.toml --bin gl-native`.
-   Its build step validates all active generated WGSL through Naga, including
-   pro shaders. This still does not create/execute their GPU pipelines.
-4. Compile/create affected pipelines on the actual backend and inspect shader
-   diagnostics, validation scopes, uncaptured errors, and device loss. Ensure
-   the updated asset revision was loaded.
-5. Reproduce the reported visual defect at the original view, then test the
-   smallest relevant regression matrix. Compare before/after images or motion
-   sequences. A black screen or silent disabled effect is not a fix.
-6. Measure with the same settings after warm-up. Separate CPU update/submit,
-   actual scene renders, GPU pass times, and presented frames. Report median
-   and tail frame times with sample duration, not just the HUD's best FPS.
-
-## Relevant Regression Matrix
-
-Choose cases affected by the patch rather than testing every option blindly:
-lab/orbit/Earth; monolithic/pro; free/third-person; still/moving camera;
-animated character; one/two lights; near/far glass; resize and scene transition.
-For performance comparisons disable frame generation and automatic resolution
-changes first, then measure their enabled behavior separately.
-
-Inspect resource allocations and uploads in addition to timing. Frame targets
-allocate 116 bytes per render pixel after the full-precision hit-buffer,
-float16 post/history and character depth-attachment changes;
-extra full-screen
-textures can cost more than the shader arithmetic being optimized.
-
-## Completion Record
-
-Report the reproduced cause, code change, tested scenes/modes, console status,
-image evidence, and before/after timing with limitations. Mark each result as
-source-verified, build-verified, or runtime-verified. Do not claim Metal/macOS
-validation from a Windows Cargo check, nor FPS improvements without measurements.
-
-For coordinate/depth changes, also run `npm test` and the production-WGSL GPU
-regressions at `/tests/planet-precision.html`; see `docs/world-precision.md`.
+Choose the affected regression matrix: lab/orbit/Earth/lake, free/third-person,
+mono/stereo, moving/idle/jump, one/two emitters, glass/water/underwater, resize,
+mode transitions and failure/recovery. Check allocations/uploads too; use
+current target descriptors, not a historical bytes-per-pixel constant.
+Do not claim native/Metal/M4 parity from Windows/source-only evidence.
