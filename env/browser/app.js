@@ -1395,6 +1395,24 @@ async function initRHI() {
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');
+  const existingRefitToggle = document.getElementById('characterGpuRefitAB');
+  if (existingRefitToggle) {
+    if (framePerf && rhi.characterGpuRefit) existingRefitToggle.checked = true;
+    else existingRefitToggle.closest('label')?.remove();
+  }
+  if (framePerf && rhi.characterGpuRefit && !document.getElementById('characterGpuRefitAB')) {
+    const label = document.createElement('label');
+    label.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:30;background:#17232a;color:#eee;padding:8px;font:12px monospace';
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox'; toggle.id = 'characterGpuRefitAB'; toggle.checked = true;
+    toggle.addEventListener('change', () => {
+      rhi.setCharacterGpuRefitEnabled(toggle.checked);
+      framePerf.resetCharacterPhases();
+      forceResetAccumulation = true;
+    });
+    label.append(toggle, document.createTextNode(' Character shadow GPU refit (A/B)'));
+    document.body.append(label);
+  }
   resize();
   await syncCharacterMeshToRHI();
 }
@@ -2095,12 +2113,19 @@ function render(timeMs) {
   let characterShadowCapsules = null;
   let characterTris = null;
   let characterShadowBvh = null;
+  let characterShadowGpu = null;
   let cpuShadowBvhMs;
+  let cpuShadowGpuInputMs;
   let cpuRayMeshMs;
   if (showCharacterLayer && characterLayer) {
     const shadowBvhT0 = framePerf ? performance.now() : 0;
-    characterShadowBvh = characterLayer.buildShadowBvh();
-    if (framePerf) cpuShadowBvhMs = performance.now() - shadowBvhT0;
+    if (rhi?.characterGpuRefit) {
+      characterShadowGpu = characterLayer.getShadowGpuInput();
+      if (framePerf) cpuShadowGpuInputMs = performance.now() - shadowBvhT0;
+    } else {
+      characterShadowBvh = characterLayer.buildShadowBvh();
+      if (framePerf) cpuShadowBvhMs = performance.now() - shadowBvhT0;
+    }
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
     const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
@@ -2735,6 +2760,7 @@ function render(timeMs) {
     characterShadow,
     characterShadowCapsules,
     characterShadowBvh,
+    characterShadowGpu,
     characterTris,
     terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
     terrainPatches: terrainPatch?.patches,
@@ -2938,6 +2964,7 @@ function render(timeMs) {
       characterMs: cpuAfterSim - cpuBeforeCharacter,
       packetMs: cpuAfterPacket - cpuAfterSim,
       shadowBvhMs: cpuShadowBvhMs,
+      shadowGpuInputMs: cpuShadowGpuInputMs,
       rayMeshMs: cpuRayMeshMs,
       presentMs: presentTiming?.encodeSubmitMs,
       skipSceneRender: !!skipSceneRender,

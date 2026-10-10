@@ -39,6 +39,10 @@
     let count = 0;
     return {
       capacity: size,
+      clear() {
+        write = 0;
+        count = 0;
+      },
       push(value) {
         const v = +value;
         if (!Number.isFinite(v)) return;
@@ -91,6 +95,7 @@
       formatMsStat('CPU character subset ms', snapshot.cpuCharacter),
       formatMsStat('CPU packet ms', snapshot.cpuPacket),
       ...(snapshot.cpuShadowBvh?.count > 0 ? [formatMsStat('CPU shadow BVH subset ms', snapshot.cpuShadowBvh)] : []),
+      ...(snapshot.cpuShadowGpuInput?.count > 0 ? [formatMsStat('CPU shadow GPU input subset ms', snapshot.cpuShadowGpuInput)] : []),
       ...(snapshot.cpuRayMesh?.count > 0 ? [formatMsStat('CPU ray mesh subset ms', snapshot.cpuRayMesh)] : []),
       formatMsStat('CPU present encode-submit ms', snapshot.cpuPresent),
       formatGpuFrameLine(snapshot),
@@ -141,6 +146,7 @@
     const cpuCharacter = createSampleRing(capacity);
     const cpuPacket = createSampleRing(capacity);
     const cpuShadowBvh = createSampleRing(capacity);
+    const cpuShadowGpuInput = createSampleRing(capacity);
     const cpuRayMesh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
     const gpuFrame = createSampleRing(capacity);
@@ -199,6 +205,7 @@
         cpuCharacter: cpuCharacter.summarize(),
         cpuPacket: cpuPacket.summarize(),
         cpuShadowBvh: cpuShadowBvh.summarize(),
+        cpuShadowGpuInput: cpuShadowGpuInput.summarize(),
         cpuRayMesh: cpuRayMesh.summarize(),
         cpuPresent: cpuPresent.summarize(),
         gpuFrame: gpuFrame.summarize(),
@@ -236,6 +243,11 @@
         throttledCount += 1;
         maybeUpdatePanel(nowMs, doc);
       },
+      resetCharacterPhases() {
+        cpuShadowBvh.clear();
+        cpuShadowGpuInput.clear();
+        cpuRayMesh.clear();
+      },
       noteCpuFrame(sample, nowMs, doc) {
         cpuFrameCount += 1;
         if (sample.totalMs != null) cpuTotal.push(sample.totalMs);
@@ -243,6 +255,7 @@
         if (sample.characterMs != null) cpuCharacter.push(sample.characterMs);
         if (sample.packetMs != null) cpuPacket.push(sample.packetMs);
         if (Number.isFinite(sample.shadowBvhMs) && sample.shadowBvhMs >= 0) cpuShadowBvh.push(sample.shadowBvhMs);
+        if (Number.isFinite(sample.shadowGpuInputMs) && sample.shadowGpuInputMs >= 0) cpuShadowGpuInput.push(sample.shadowGpuInputMs);
         if (Number.isFinite(sample.rayMeshMs) && sample.rayMeshMs >= 0) cpuRayMesh.push(sample.rayMeshMs);
         if (sample.presentMs != null) cpuPresent.push(sample.presentMs);
         if (sample.skipSceneRender) {

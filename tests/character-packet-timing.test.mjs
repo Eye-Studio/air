@@ -7,6 +7,7 @@ const presenterUrl = new URL('../env/browser/presenter.js', import.meta.url);
 const phases = [
   ['shadowBvhMs', 'cpuShadowBvh', 'CPU shadow BVH subset ms'],
   ['rayMeshMs', 'cpuRayMesh', 'CPU ray mesh subset ms'],
+  ['shadowGpuInputMs', 'cpuShadowGpuInput', 'CPU shadow GPU input subset ms'],
 ];
 
 function loadPerf() {
@@ -103,6 +104,19 @@ test('subset costs do not change or invent CPU total and packet samples', () => 
   assertSummary(subsetsOnly.snapshot().cpuPacket, 0);
 });
 
+test('resetting character phases discards stale producer samples without changing totals', () => {
+  const session = loadPerf().createFramePerfSession();
+  session.noteCpuFrame({ totalMs: 9, packetMs: 4, shadowBvhMs: 3,
+    rayMeshMs: 1, shadowGpuInputMs: 0.1 }, 1);
+  session.resetCharacterPhases();
+  for (const [, key] of phases) assertSummary(session.snapshot()[key], 0);
+  assertSummary(session.snapshot().cpuTotal, 1, 9, 9);
+  assertSummary(session.snapshot().cpuPacket, 1, 4, 4);
+  session.noteCpuFrame({ shadowGpuInputMs: 0 }, 2);
+  assertSummary(session.snapshot().cpuShadowGpuInput, 1, 0, 0);
+  assertSummary(session.snapshot().cpuShadowBvh, 0);
+});
+
 test('panel emits only sampled subset labels, including a genuine zero sample', () => {
   const perf = loadPerf();
   for (const [sampleKey, snapshotKey, label] of phases) {
@@ -123,6 +137,7 @@ test('panel emits only sampled subset labels, including a genuine zero sample', 
     const legacy = { ...session.snapshot() };
     delete legacy.cpuShadowBvh;
     delete legacy.cpuRayMesh;
+    delete legacy.cpuShadowGpuInput;
     for (const [, , phaseLabel] of phases) {
       assert.ok(!perf.formatFramePerfPanel(legacy).includes(phaseLabel));
     }
@@ -131,7 +146,7 @@ test('panel emits only sampled subset labels, including a genuine zero sample', 
     assert.ok(elements[0].textContent.includes(`${label}  med=0.00 p95=0.00 n=1`));
     const otherLabel = phases.find(([key]) => key !== sampleKey)[2];
     assert.ok(!elements[0].textContent.includes(otherLabel));
-    session.noteCpuFrame({ shadowBvhMs: 3, rayMeshMs: 7 }, 3, doc);
+    session.noteCpuFrame({ shadowBvhMs: 3, rayMeshMs: 7, shadowGpuInputMs: 0.1 }, 3, doc);
     for (const [, , phaseLabel] of phases) {
       assert.equal(elements[0].textContent.split(phaseLabel).length - 1, 1);
     }

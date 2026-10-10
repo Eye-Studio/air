@@ -5,6 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Current-release GPU refit port: docs/character-refit-release-port-2026-10-10.md.
+Same-encoder pose/refit/admission works in fixed QA, but adds0.52ms GPU cost and
+needs ordinary/all-eye/scene/failure/M4 gates before default enable or deployment.
+
 Whole-module pruning candidate: docs/stage-module-function-scope-2026-10-10.md.
 Shared tiled finalization preserves exact retained bodies/globals/ABI; nested
 template calls need balanced scanning, including inner calls. Full912/Naga15

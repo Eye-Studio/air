@@ -74,7 +74,7 @@
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
 
-    function setScene(frame, scene) {
+    function setScene(frame, scene, gpuPlan = null) {
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;
@@ -83,6 +83,17 @@
       frame.characterCapsuleCount = Math.min(scene.characterShadowCapsules?.count || 0, MAX_SHADOW_CAPSULES);
       frame.characterCapsuleOffset = characterTriFloatCapacity;
       const shadowBvh = scene.characterShadowBvh;
+      if (gpuPlan && shadowBvh) throw new Error('CPU and GPU character shadow packets are mutually exclusive');
+      if (gpuPlan) {
+        if (!Number.isSafeInteger(gpuPlan.triCount) || gpuPlan.triCount <= 0
+          || gpuPlan.nodeCount !== gpuPlan.triCount * 2 - 1
+          || gpuPlan.triangleOffset !== gpuPlan.nodeCount * 8
+          || gpuPlan.triangleOffset + gpuPlan.triCount * 16 > SHADOW_BVH_FLOAT_CAPACITY) {
+          throw new RangeError('GPU character shadow packet exceeds capacity');
+        }
+        frame.characterCapsuleCount = -gpuPlan.nodeCount;
+        frame.characterCapsuleOffset = shadowBvhOffset + gpuPlan.triangleOffset;
+      }
       if (shadowBvh) {
         if (!(shadowBvh.data instanceof Float32Array) ||
             shadowBvh.triCount <= 0 || !Number.isInteger(shadowBvh.triCount) ||
@@ -214,6 +225,10 @@
       boxBuffer,
       lineLightBuffer,
       characterBuffer,
+      getCharacterShadowRefitOutput() {
+        return { outputBuffer: characterBuffer, outputBaseFloats: shadowBvhOffset,
+          outputFloatCapacity: maxCharFloats };
+      },
       get terrainBuffer() { return terrainBuffer; },
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },

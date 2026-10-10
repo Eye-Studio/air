@@ -1,5 +1,9 @@
 # Character Packet Phase Timing
 
+This records the8e33d41 diagnostic checkpoint. The newer opt-in GPU producer,
+separate GPU-input clock and phase reset are documented in
+docs/character-refit-release-port-2026-10-10.md; default CPU diagnostics remain.
+
 ## Method
 
 env/browser/app.js brackets the existing buildShadowBvh and optional

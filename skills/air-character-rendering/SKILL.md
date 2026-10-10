@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Latest current-release GPU refit port: docs/character-refit-release-port-2026-10-10.md.
+Actual same-device GPU/CPU/GPU reduces CPU9.10->6.40ms, increases GPU9.57->10.09ms;
+not an FPS/M4 claim. Default remains CPU; ordinary close silhouette/movement gates
+are open. Private topology maps must coexist with fused CPU refit/alias semantics.
+
 Opt-in CPU phase diagnostic candidate:
 docs/character-packet-phase-timing-2026-10-10.md. Subset rings must not change
 geometry or double-count packet cost; host tests/build are not measured gains.
