@@ -27,10 +27,19 @@ async function authoredPose(mode) {
     dom.window.close();
   }
   const mesh = prepareCharacterModel(root, 1.76), mixer = new AnimationMixer(root);
+  const data = prepareBindSkinData(mesh.geometry, mesh.bindMatrix.elements);
+  root.updateMatrixWorld(true); mesh.skeleton.update();
+  const restPositions = new Float32Array(data.vertexCount * 3);
+  skinVertices(data, mesh.skeleton.boneMatrices, mesh.bindMatrixInverse.elements,
+    mesh.matrixWorld.elements, restPositions, new Float32Array(restPositions.length));
+  let headlampIndex = 0;
+  for (let i = 1; i < data.vertexCount; i++) {
+    if (restPositions[i*3+1] >= restPositions[headlampIndex*3+1]) headlampIndex = i;
+  }
   const clip = animated.animations[0]; mixer.clipAction(clip).reset().play();
   mixer.setTime(clip.duration * (mode === 'authored-running' ? 0.2 : 0.37));
   root.updateMatrixWorld(true); mesh.skeleton.update();
-  return { data: prepareBindSkinData(mesh.geometry, mesh.bindMatrix.elements),
+  return { data, headlampIndex,
     bones: mesh.skeleton.boneMatrices, inverse: mesh.bindMatrixInverse.elements, world: mesh.matrixWorld.elements };
 }
 
@@ -40,7 +49,7 @@ export async function buildCharacterSkinningFixture(candidateRoot, mode = 'ident
   if (['authored-idle', 'authored-running', 'authored-jumping'].includes(mode)) {
     const { packCharacterGpuSkinStatic, packCharacterGpuSkinFrame, validateCharacterGpuSkinDispatch } = await import(
       pathToFileURL(resolve(candidateRoot, 'engine/character/gpu-skinning-packet.mjs')).href);
-    const { data, bones, inverse, world } = await authoredPose(mode);
+    const { data, bones, inverse, world, headlampIndex } = await authoredPose(mode);
     const count = data.vertexCount, boneCount = bones.length / 16;
     const staticPacket = packCharacterGpuSkinStatic(data, { revision: 1, boneCapacity: boneCount });
     const frame = packCharacterGpuSkinFrame({ revision: 1, boneMatrices: bones,
@@ -54,6 +63,7 @@ export async function buildCharacterSkinningFixture(candidateRoot, mode = 'ident
     for (let i = 0; i < count; i++) expected.push(...positions.subarray(i*3,i*3+3),0,...normals.subarray(i*3,i*3+3),0);
     const words = array => Array.from(new Uint32Array(array.buffer,array.byteOffset,array.byteLength/4));
     return { entry_point: 'characterSkin', absolute_tolerance: 1e-5, relative_tolerance: 1e-6,
+      support_headlamp_index: headlampIndex,
       cases: [{ name: mode, bindings: [Array.from(staticPacket.words), words(frame.boneMatrices), words(frame.params)],
         expected, dispatch: [Math.ceil(count / 64) + 1, 1, 1] }],
       scope: 'Full authored pose against CPU with original transforms; not reuse, game integration or FPS acceptance.' };

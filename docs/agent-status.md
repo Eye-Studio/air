@@ -1,5 +1,27 @@
 # Agent handoff
 
+## GPU Support Core (Latest)
+
+Continuation PROGRESS: optional full-mesh support reduction/final model/headlamp
+core tracked in selected perf-web-release checkout, NOT gameplay enabled.
+Cursor0cb80d5e completed229.907s/exit0/4allowedfiles/no violations; initial reserved
+WGSL target failed actual compile. Coordinator fixed locally/no paidretry plus
+unit-up tolerance, full normal/padding poison and pre-multiply lamp overflow bound.
+Codex air_platform James read-only host seams reviewed/recorded, agent CLOSED.
+Actual VulkanRTX3060Ti617.14:30 small arbitrary-up/tail/contact cases PASS max2.39e-7;
+3 full65,691-vertex authored poses fixed REST headlamp PASS4132words EXACT;
+4 invalid poison/overflow cases status1/zero model-lamp PASS;3 independent
+wrong-lamp/missing-final/reversed controls FAIL as intended; suffix guards intact.
+Native probe executes2passes SAME buffers/encoder/submission; input pose is CPU
+oracle here, NOT complete skin->support GPU chain. Full1021PASS/3GPUskip/buildPASS.
+No liveworker/no deploy/browser unchanged484; newly built distda04 NOT runtime
+accepted. Primary renderer/index unchanged. NEXT complete GPU producer/consumer
+graph (same-frame exposure/lens/headlamp, raster remap, BVH/reflection prefix,
+presented history/admission/reuse), then matched ordinary RTX/M4 performance.
+Host offsets in docs/character-gpu-pose-consumers-2026-10-10.md; support evidence
+docs/character-gpu-support-2026-10-10.md. Full goal ACTIVE.
+
+
 ## CPU Release Published (2026-10-10, Latest)
 
 361804be74c837a89bb59a70a2b65c72d23f28fe safely pushed to origin/main.

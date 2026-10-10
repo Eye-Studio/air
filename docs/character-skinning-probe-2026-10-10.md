@@ -46,6 +46,16 @@ normal-overflow, normal-underflow, zero-normal, authored-running, authored-jumpi
 JSON limit32MiB accommodates decimal expansion of full mesh; GPU buffers retain
 their independent8MiB limit. Probe binding2 is a uniform, other three storage.
 
+Sequential support validation uses optional per-case stages (maximum8), each
+with entry_point and dispatch. All stages use identical input/output buffers;
+each stage is a separate compute pass inside one encoder/one submission. Output
+starts poisoned once and is read only after the final pass, so missing/reversed
+stages cannot be hidden by CPU scratch preparation. Legacy single-entry fixtures
+still execute unchanged; full authored-running skinning rerun PASS after the
+probe extension. tools/character-support-fixture.mjs supplies independent CPU
+foot-height/model/headlamp expectations and missing-final/reversed/corrupt-lamp
+negative controls. Fixture generation is not actual support GPU acceptance.
+
 Still open: arbitrary transforms/poses/subnormal flush behavior, reused GPU
 buffers and poison recovery, shared browser/native dispatch, complete foot-min
 and headlamp consumers, previous PRESENTED pose/history, full game image,

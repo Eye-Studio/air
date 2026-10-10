@@ -14,6 +14,14 @@ struct Case {
     bindings: Vec<Vec<u32>>,
     expected: Vec<f32>,
     dispatch: [u32; 3],
+    #[serde(default)]
+    stages: Vec<Stage>,
+}
+
+#[derive(Deserialize)]
+struct Stage {
+    entry_point: String,
+    dispatch: [u32; 3],
 }
 
 #[derive(Deserialize)]
@@ -63,6 +71,12 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
             || case.expected.len() > MAX_BYTES / 4 - GUARD_WORDS
             || case.expected.iter().any(|x| !x.is_finite())
             || case.dispatch.iter().any(|&n| n == 0 || n > 65535)
+            || case.stages.len() > 8
+            || case.stages.iter().any(|s| {
+                s.entry_point.is_empty()
+                    || s.entry_point.len() > 128
+                    || s.dispatch.iter().any(|&n| n == 0 || n > 65535)
+            })
         {
             return Err(format!("invalid fixture case {}", case.name));
         }
@@ -120,14 +134,30 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
         label: Some("actual shared skinning WGSL"),
         source: wgpu::ShaderSource::Wgsl(shader.into()),
     });
-    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("shared skinning"),
-        layout: Some(&layout),
-        module: &module,
-        entry_point: Some(&fixture.entry_point),
-        compilation_options: Default::default(),
-        cache: None,
-    });
+    let mut entry_points = std::collections::BTreeSet::new();
+    for case in &fixture.cases {
+        if case.stages.is_empty() {
+            entry_points.insert(fixture.entry_point.as_str());
+        } else {
+            for stage in &case.stages {
+                entry_points.insert(stage.entry_point.as_str());
+            }
+        }
+    }
+    let pipelines: std::collections::BTreeMap<_, _> = entry_points
+        .into_iter()
+        .map(|entry| {
+            let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                label: Some(entry),
+                layout: Some(&layout),
+                module: &module,
+                entry_point: Some(entry),
+                compilation_options: Default::default(),
+                cache: None,
+            });
+            (entry, pipeline)
+        })
+        .collect();
     if let Some(error) = device.pop_error_scope().await {
         return Err(format!("shader/pipeline validation: {error}"));
     }
@@ -185,11 +215,20 @@ async fn run(shader_path: &str, fixture_path: &str) -> Result<(), String> {
             mapped_at_creation: false,
         });
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        {
+        let stages: Vec<_> = if case.stages.is_empty() {
+            vec![(fixture.entry_point.as_str(), case.dispatch)]
+        } else {
+            case.stages
+                .iter()
+                .map(|s| (s.entry_point.as_str(), s.dispatch))
+                .collect()
+        };
+        // Separate passes in one encoder order scratch writes before final reads.
+        for (entry, dispatch) in stages {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
-            pass.set_pipeline(&pipeline);
+            pass.set_pipeline(&pipelines[entry]);
             pass.set_bind_group(0, &group, &[]);
-            pass.dispatch_workgroups(case.dispatch[0], case.dispatch[1], case.dispatch[2]);
+            pass.dispatch_workgroups(dispatch[0], dispatch[1], dispatch[2]);
         }
         encoder.copy_buffer_to_buffer(&output, 0, &readback, 0, (poison.len() * 4) as u64);
         queue.submit([encoder.finish()]);

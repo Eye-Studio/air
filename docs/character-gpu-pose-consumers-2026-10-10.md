@@ -49,5 +49,35 @@ Actual consumers in index.js:
    enabled; check feet, headlamp, full animated shadows/reflections and blur.
    Only then enable/deploy. Native shares packet/kernel, not a separate algorithm.
 
-Open: kernel GPU numerical proof, RHI resource/lifetime integration, full consumer
+Optional skinning and support cores now have actual Vulkan numerical evidence:
+docs/character-skinning-probe-2026-10-10.md and character-gpu-support-2026-10-10.md.
+Open: full skin/support GPU chain, RHI resource/lifetime integration, full consumer
 agreement, real M4 performance and native parity. No feature-completion claim.
+
+## Reviewed Host Seams
+
+Codex air_platform James completed read-only selected-checkout audit, no runtime
+claim. Source seams verified for integration; details are bytes unless stated:
+- rhi/character-pass.js compact/remapped raster stride48: position0/normal12/UV24/
+  prevPosition32. GPU pose stride32 is NOT bulk-copy compatible; use GPU packing
+  with immutable remap or coordinated storage/layout change.
+- Raster uniform512B model64/previousModel384; previousView320, motionValid456.
+  COPY_DST already present; final/previous GPU-model copies can preserve ABI.
+- rhi/character-shadow-refit-pass.mjs input20Nbytes: XYZ0, UV12N; uniform96B
+  model0/shape64/phase80. Need GPU packing or binding change for padded pose,
+  plus final-model publication into all level uniforms and GPU admission status.
+- env/browser/app.js headlamp mount drives CPU exposure/auto-ISO, lens visibility
+  AND light packing. rhi/webgpu-uniforms.js exposure84/lampXYZ128/intensity140/
+  lensIntensity300/direction368/cone380. Patching only XYZ leaves optics stale.
+- engine/character/ray-lod.js/buildRayMesh still CPU-selected transformed triangle
+  prefix; ray-character.js traceCharacter consumes prefix, NOT full shadow BVH.
+  GPU shadow refit alone therefore does not migrate reflection geometry.
+- Scene character storage prefix0/capsules524288/BVH525056. BVH triangle base
+  525056+32*nodeCount, stride64/XYZ0..32/UV36..56. Partition producer ownership;
+  CPU prefix uploads must not overwrite GPU data.
+- Current model-dependent sphere/capsules/plane follow foot snap in index.js.
+  Player/profile lighting anchor is separate. Coherent migration cannot publish
+  stale model-derived state. Jolt gameplay authority stays CPU/world-owned.
+- rhi/webgpu.js setScene schedules producer before ray/raster; override per-eye
+  uniforms AFTER host writes and BEFORE draw. Presented-history commit only
+  after frame admission; skipped/generated frames cannot advance GPU history.

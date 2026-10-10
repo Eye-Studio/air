@@ -10,6 +10,10 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Optional full-pose foot/headlamp GPU reduction: docs/character-gpu-support-2026-10-10.md.
+Selected-only37actual Vulkan cases PASS/3negative controls FAIL; fixed rest head.
+CPU-input support proof is NOT skin/support GPU chain, host wiring or FPS proof.
+
 GPU pose migration consumers: docs/character-gpu-pose-consumers-2026-10-10.md.
 Numerical probe/admission findings: docs/character-skinning-probe-2026-10-10.md.
 Corrected GPU core tracked in selected checkout, NOT connected to gameplay.

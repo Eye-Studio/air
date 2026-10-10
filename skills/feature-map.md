@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Full-mesh GPU support: docs/character-gpu-support-2026-10-10.md (selected only).
+gpu-support-packet128B + character-support.wgsl partial/final workgroup64:
+full projected foot-min/up-only transform and fixed-head7cm normal mount.
+Actual37GPUcases PASS +3negative FAIL; shader reserved-name/overflow witnesses
+fixed locally. Consumer/exposure/reflection/history ports documented, integration
+and FPS/M4/reuse open. Packer owns params; admission must inspect final status.
+
 Corrected optional GPU character core: docs/character-skinning-probe-2026-10-10.md.
 engine/character/gpu-skinning-packet.mjs + shaders/compute/character-skinning.wgsl:
 ceil-f32 active set/scaled normal/private bounds reject invalid bones/arithmetic.
