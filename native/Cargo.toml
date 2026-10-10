@@ -13,6 +13,7 @@ bytemuck = "1"
 # Optional real Jolt Physics backend (joltc-sys). Off by default so gl-native
 # stays buildable without CMake/libclang. Not the game/settings default yet.
 native-jolt = ["dep:joltc-sys"]
+numerical-probes = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
 bytemuck = { version = "1", features = ["derive"] }
@@ -25,6 +26,8 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 joltc-sys = { version = "=0.3.1", optional = true }
 log = "0.4"
 pollster = "0.4"
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
 wgpu = { version = "24", features = ["spirv"] }
 winit = "0.30"
 
@@ -35,6 +38,13 @@ codegen-units = 1
 [[bin]]
 name = "shader-compile-bench"
 path = "src/bin/shader-compile-bench.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "character-skinning-probe"
+path = "src/bin/character-skinning-probe.rs"
+required-features = ["numerical-probes"]
 test = false
 bench = false
 

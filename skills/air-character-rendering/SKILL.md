@@ -11,6 +11,9 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 # Air Character Rendering
 
 GPU pose migration consumers: docs/character-gpu-pose-consumers-2026-10-10.md.
+Numerical probe/admission findings: docs/character-skinning-probe-2026-10-10.md.
+Worker kernel NOT integrated: threshold active-set, overflow normal, referenced
+bone-count and finite-arithmetic guards require fixes and actual GPU cases.
 Keep actor transform separate from baked mesh transform; exact full-mesh foot-min
 snap, headlamp, raster/previous-presented, BVH and ray geometry must share pose.
 Kernel-only output is not host integration or FPS gain; no full recurring readback.
