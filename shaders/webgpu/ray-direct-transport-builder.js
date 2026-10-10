@@ -193,9 +193,53 @@ fn directStageLight(input: DirectContinuationPixel) -> DirectContinuationPixel {
   return pixel;
 }
 
+fn directWaterStatusColor(status: f32) -> vec3f {
+  if (status == f32(WATER_SEC_OPAQUE)) { return vec3f(0.0, 1.0, 0.0); }
+  if (status == f32(WATER_SEC_SKY)) { return vec3f(0.0, 0.5, 1.0); }
+  if (status == f32(WATER_SEC_EXHAUSTED)) { return vec3f(1.0, 0.25, 0.0); }
+  if (status == f32(WATER_SEC_UNSUPPORTED)) { return vec3f(1.0, 0.0, 1.0); }
+  return vec3f(0.0);
+}
+
+fn directWaterLaunchWrongMedium(pos: vec3f, direction: vec3f, inWater: bool) -> f32 {
+  let launch = pos + direction * WATER_SEC_BIAS;
+  let local = waterLocal(launch);
+  let residual = local.y - waterSurface[3] - waterWaveSample(local.xz).x;
+  // Exact sign witness, not a correction to launch geometry or a tolerance gate.
+  return select(0.0, 1.0, (inWater && residual >= 0.0) || (!inWater && residual <= 0.0));
+}
+
+fn directWaterDiagnostics(pixel: DirectContinuationPixel) -> vec3f {
+  let parent = pixel.parent;
+  if (waterSurface[2] == 1.0) {
+    var color = vec3f(0.0);
+    for (var rayIndex = 0u; rayIndex < u32(parent.rayCount); rayIndex++) {
+      let weight = select(parent.fresnel, 1.0 - parent.fresnel, rayIndex == 1u);
+      for (var terminal = 0u; terminal < 2u; terminal++) {
+        let leaf = parent.leaves[rayIndex * 2u + terminal];
+        color += weight * leaf.weight * directWaterStatusColor(leaf.status);
+      }
+    }
+    return color;
+  }
+  var reflected: vec3f;
+  var transmitted: vec3f;
+  var fresnel: f32;
+  var exiting: bool;
+  let hasTransmission = waterSecondaryDielectric(pixel.base.rd, pixel.base.primaryHit.normal,
+    waterSurface[6], &reflected, &transmitted, &fresnel, &exiting);
+  let pos = pixel.base.camPos + pixel.base.rd * pixel.base.primaryHit.t;
+  let reflectBad = directWaterLaunchWrongMedium(pos, reflected, exiting);
+  var transmitBad = 0.0;
+  if (hasTransmission) { transmitBad = directWaterLaunchWrongMedium(pos, transmitted, !exiting); }
+  // Red = transmission starts on wrong side, blue = reflection, green = both correct.
+  return vec3f(transmitBad, (1.0 - reflectBad) * (1.0 - transmitBad), reflectBad);
+}
+
 fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
   var color = pixel.base.preparedColor;
   if (pixel.base.modeWater > 0.5) {
+    if (waterSurface[2] > 0.5) { return directWaterDiagnostics(pixel); }
     color = vec3f(0.0);
     let parent = pixel.parent;
     for (var rayIndex = 0u; rayIndex < u32(parent.rayCount); rayIndex++) {

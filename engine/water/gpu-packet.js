@@ -248,7 +248,11 @@
     const out = new Float32Array(FLOATS);
     out[HDR_VERSION] = VERSION;
     out[HDR_ENABLED] = 1;
-    out[HDR_RESERVED_2] = 0;
+    const diagnosticMode = body.diagnosticMode ?? 0;
+    if (!Number.isInteger(diagnosticMode) || diagnosticMode < 0 || diagnosticMode > 2) {
+      throw new RangeError('EngineWaterGpuPacket: diagnosticMode must be an integer in [0,2]');
+    }
+    out[HDR_RESERVED_2] = diagnosticMode;
     out[HDR_BASE_LEVEL] = baseLevel;
     out[HDR_RADIUS] = lakeRadius;
     out[HDR_ROUGHNESS] = roughness;

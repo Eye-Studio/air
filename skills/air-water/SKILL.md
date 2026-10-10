@@ -5,6 +5,15 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Production diagnosis: docs/water-production-transport-diagnostics-2026-10-10.md.
+Local QA terminal-status/launch-medium views are candidate-only, not a water fix.
+Bias/root-tolerance and exhausted-search/miss information gaps are source findings;
+actual selected Lake launch view shows widespread wrong-side reflections. Not
+all-noise causality/query-exhaustion classification. Full876hostPASS and actual
+GPU diagnostic roundtrip, corrected-water/M4/native gates open. Public unchanged.
+Correct initial+child medium contract with root uncertainty/f32 representability,
+not blind bias or unknown-intersection sky/black fallback.
+
 For the shared authored glass seed and fluid-to-field owner read
 docs/glass-liquid-runtime.md. Renderer pose/clock comes from surface headers4..6,
 not the latest physics handle; field failure freezes that coherent render pair.

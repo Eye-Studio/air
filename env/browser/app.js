@@ -10,6 +10,7 @@ const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
+let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
@@ -2731,7 +2732,8 @@ function render(timeMs) {
     characterTris,
     terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
     terrainPatches: terrainPatch?.patches,
-    waterBodies,
+    waterBodies: waterDiagnosticMode === 0 ? waterBodies
+      : waterBodies.map(body => ({ ...body, diagnosticMode: waterDiagnosticMode })),
     renderOrigin,
   };
   framePacket.render.characterDraw = characterDraw;
@@ -3041,7 +3043,35 @@ function setupPrecisionQA() {
     status.textContent = 'Waiting for character pose...';
     document.body.append(reverse, status);
   }
+  setupWaterTransportDiagnostics();
   setupPrecisionQAMaterialDebugSwitcher();
+}
+function setupWaterTransportDiagnostics() {
+  if (!precisionQA || !precisionQAView.startsWith('lake-')) return;
+  const panel = document.createElement('div');
+  panel.id = 'waterTransportDiagnostics';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Water transport diagnostics');
+  panel.style.cssText = 'position:fixed;top:140px;left:230px;color:white;background:#222;padding:8px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap';
+  const modes = [['Water shaded', 0], ['Water terminal status', 1], ['Water launch medium', 2]];
+  const buttons = [];
+  const status = document.createElement('span');
+  status.id = 'waterTransportDiagnosticsStatus';
+  const sync = () => {
+    for (const [button, mode] of buttons) button.setAttribute('aria-pressed', String(mode === waterDiagnosticMode));
+    status.textContent = modes.find(([, mode]) => mode === waterDiagnosticMode)[0];
+  };
+  for (const [label, mode] of modes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => { waterDiagnosticMode = mode; sync(); };
+    buttons.push([button, mode]);
+    panel.append(button);
+  }
+  panel.append(status);
+  document.body.append(panel);
+  sync();
 }
 function resolvePrecisionQAMaterialDebug(view) {
   if (view === 'lab-albedo') return true;
