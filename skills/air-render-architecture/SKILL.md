@@ -5,6 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional GPU refit20N consumer: docs/character-geometry-refit-2026-10-11.md.
+Same encoder/model copies for every uniform; sixth storage admission binding,
+20B pending/count/error status and final exact-count gate. No default/FPS claim.
+
 Optional raster consumer owner: docs/character-geometry-raster-2026-10-11.md.
 Device/encoder/private receipt checks, EIGHT storage bindings including prior
 support, model copies64/384 after host uniforms, GPU-gated indirect draw.

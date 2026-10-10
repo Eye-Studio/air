@@ -1,5 +1,26 @@
 # Agent handoff
 
+## Full GPU BVH Consumer (2026-10-11, Latest)
+
+Continuation PROGRESS, previous turn PROGRESS cf9166ac pushed. Optional same
+GPU pose/geometry -> full94,800triangles/189,599nodes BVH now actual browser PASS.
+Same tab19/source4190 nvidia/ampere; idle/run/jump/recovery two-emitter masks exact,
+fullpacketmax7.153e-7,guards intact. All8bad cases (pack/final/support + each5refit
+stage omitted) reject before shared ray reads;12cases/errors[]/geometryowned0.
+20B GPU pending/count/error status admits only final exact processed counts;
+CPU4B shader runtime digest unchanged. No CPU pose staging/upload in GPU refit.
+Cursor9b64e31e COMPLETED76.674s/exit0/twofiles/no violations,reviewed/integrated;
+coordinator strengthened complete stage admission/tests. No liveworker/paidretry.
+Host1094PASS/3GPUskip/0FAIL,build711e964ff8/char1eb6d21f19 PASS; assembly onlyPASS.
+NEW native variant/M4/game loop/ordinary matched timing/PRESENTED still OPEN.
+NEXT reflection ray prefix + coherent GPU model-derived anchors/headlamp AND
+CPU exposure/lens visibility/PRESENTED graph, then full game regression/timing.
+Retained refit per-plan/output cache eviction/count-atomic costs remain OPEN.
+Current SAME IAB2/tab19 /qa/character-geometry-refit.html PASS/handoff, NOT loaded
+new game build. No deployment/default-enable/FPS improvement/full-goal claim.
+See docs/character-geometry-refit-2026-10-11.md for API/repro/evidence/limits.
+Primary runtime/index hashes preserved; selective knowledge mirrored only.
+
 ## Actual GPU Raster Consumer (2026-10-11, Latest)
 
 Continuation PROGRESS: optional geometry RHI owner + actual character-pass

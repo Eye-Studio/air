@@ -10,6 +10,10 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Optional full GPU BVH consumer: docs/character-geometry-refit-2026-10-11.md.
+Actual full pose/94,800triangles/shared two-emitter ray masks PASS; stage-complete
+GPU admission rejects omissions. Game/reflection-prefix/PRESENTED/M4/FPS open.
+
 Actual GPU pose -> character raster: docs/character-geometry-raster-2026-10-11.md.
 Full albedo/contour/depth/velocity checked front/low/above; GPU-gated draw and
 model copies work in QA. Default game/full ray-BVH/optics/PRESENTED/M4/FPS open.

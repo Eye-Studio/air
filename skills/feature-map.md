@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+GPU geometry -> full BVH: docs/character-geometry-refit-2026-10-11.md.
+Geometry owner prepareRefit authenticates live encoder and copies support model
+into each96B uniform; optional refit shader consumes20N directly, sixth storage
+admission,20B pending/count/error plus final exact-count gate.12GPUcases PASS,
+94,800triangles/two shared point-ray masks/3poses/recovery exact;8failures reject.
+Host1094PASS/3skip. Game/ray prefix/exposure/history/M4/FPS/cache eviction OPEN.
+
 GPU pose to real character raster: docs/character-geometry-raster-2026-10-11.md.
 rhi/character-geometry-pass.mjs + character-pass.js optional adapter authenticates
 same device/encoder/metadata and copies current/prior GPU model into each draw;

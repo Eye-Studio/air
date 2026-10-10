@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual GPU pose -> full BVH/shared ray witness:
+docs/character-geometry-refit-2026-10-11.md. All94,800triangles/two point emitters,
+not proxies; optional GPU-stage admission verified, not finite-area/game/FPS.
+
 Consumed direct-base stores candidate: docs/direct-base-consumed-stores-2026-10-10.md.
 Water full160B base unchanged, nonwater only12 consumed f32 words; full816B ABI.
 Actual Vulkan poison/3negative plus sampled shaded/status/medium240000RGBpixels

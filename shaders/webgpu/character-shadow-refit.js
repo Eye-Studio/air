@@ -80,5 +80,91 @@ fn shadowRefitReduce(@builtin(global_invocation_id) gid: vec3u) {
         vec3f(output[right + 4u], output[right + 5u], output[right + 6u])));
 }
 `;
-  window.EngineCharacterShadowRefitShaders = Object.freeze({ source });
+
+  function mustReplace(input, pattern, replacement) {
+    if (!input.includes(pattern)) {
+      throw new Error('character shadow refit geometry source patch missed');
+    }
+    return input.replace(pattern, replacement);
+  }
+
+  // Optional exact-GPU consumer: derived from CPU source; not an independent WGSL copy.
+  function buildGpuGeometrySource(cpuSource) {
+    // Word0 is pending/final admission; word4 is the in-flight error latch.
+    let out = cpuSource.replaceAll('&status', '&status[4]');
+    out = mustReplace(out, 'status: atomic<u32>;', 'status: array<atomic<u32>>;');
+    out = mustReplace(
+      out,
+      'phase: vec4u, // reduction metadata offset/count; zw reserved',
+      'phase: vec4u, // reduction metadata offset/count; z epoch, w=1 exact GPU mode',
+    );
+    out = mustReplace(
+      out,
+      '@group(0) @binding(5) var<storage, read_write> status: array<atomic<u32>>;\n',
+      `@group(0) @binding(5) var<storage, read_write> status: array<atomic<u32>>;
+@group(0) @binding(6) var<storage, read> geometryAdmission: array<u32>;
+
+fn shadowRefitGeometryValid() -> bool {
+  if (arrayLength(&geometryAdmission) < 4u) { return false; }
+  let epoch = params.phase.z;
+  if (epoch < 1u || epoch > 0xffffffu) { return false; }
+  if (params.shape.x < 1u || params.shape.x > 131072u) { return false; }
+  if (params.phase.w != 1u) { return false; }
+  if (geometryAdmission[0] != epoch
+      || geometryAdmission[1] != 0u
+      || geometryAdmission[2] != 0u
+      || geometryAdmission[3] != params.shape.x) { return false; }
+  return true;
+}
+
+`,
+    );
+    out = mustReplace(
+      out,
+      `fn shadowRefitReset() {
+  atomicStore(&status[4], 0u);
+}`,
+      `fn shadowRefitReset() {
+  atomicStore(&status[0], 1u);
+  atomicStore(&status[1], 0u);
+  atomicStore(&status[2], 0u);
+  atomicStore(&status[3], 0u);
+  atomicStore(&status[4], select(1u, 0u, shadowRefitGeometryValid()));
+}`,
+    );
+    out = mustReplace(
+      out,
+      `fn shadowRefitTransform(@builtin(global_invocation_id) gid: vec3u) {
+  let i = gid.x;
+  if (i >= params.shape.x) { return; }
+  let p = i * 3u;`,
+      `fn shadowRefitTransform(@builtin(global_invocation_id) gid: vec3u) {
+  let i = gid.x;
+  if (i >= params.shape.x) { return; }
+  if (atomicLoad(&status[4]) != 0u) { return; }
+  let p = i * 3u;`,
+    );
+    out = mustReplace(out, '  transformed[i] = q;',
+      '  transformed[i] = q;\n  atomicAdd(&status[1], 1u);');
+    out = mustReplace(out, '  output[o + 15u] = 0.0;',
+      '  output[o + 15u] = 0.0;\n  atomicAdd(&status[2], 1u);');
+    out = mustReplace(out, '  let node = metadata[params.phase.x + gid.x];',
+      '  atomicAdd(&status[3], 1u);\n  let node = metadata[params.phase.x + gid.x];');
+    out += `
+@compute @workgroup_size(1)
+fn shadowRefitFinalize() {
+  let valid = shadowRefitGeometryValid() && atomicLoad(&status[4]) == 0u
+    && atomicLoad(&status[1]) == params.shape.x
+    && atomicLoad(&status[2]) == params.shape.y
+    && atomicLoad(&status[3]) == params.shape.z - params.shape.y;
+  atomicStore(&status[0], select(1u, 0u, valid));
+}
+`;
+    return out;
+  }
+
+  window.EngineCharacterShadowRefitShaders = Object.freeze({
+    source,
+    gpuGeometrySource: buildGpuGeometrySource(source),
+  });
 })();

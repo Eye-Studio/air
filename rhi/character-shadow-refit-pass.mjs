@@ -2,7 +2,7 @@
  * WebGPU RHI owner for the opt-in full-mesh character shadow BVH refit.
  * Encoded status is not frame admission; the RHI reduces it before ray consumers.
  */
-import { validateCharacterShadowGpuDispatch } from '../engine/character/shadow-gpu-plan.mjs';
+import { validateCharacterShadowGpuDispatch, validateCharacterShadowGpuOutput } from '../engine/character/shadow-gpu-plan.mjs';
 import { validateCharacterShadowGpuFiniteTransform } from '../engine/character/shadow-gpu-input.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
@@ -52,7 +52,7 @@ function groupsFor(count, maxDim) {
  * @param {GPUDevice} device
  * @param {{ source: string }} options
  */
-export async function createCharacterShadowRefitPass(device, { source } = {}) {
+export async function createCharacterShadowRefitPass(device, { source, gpuGeometrySource = null, gpuGeometryPass = null } = {}) {
   if (!device || typeof device.createBindGroupLayout !== 'function') {
     fail('requires a WebGPU device', TypeError);
   }
@@ -61,6 +61,10 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
   }
   if (typeof device.createComputePipelineAsync !== 'function') {
     fail('requires createComputePipelineAsync', TypeError);
+  }
+  if (gpuGeometryPass && (typeof gpuGeometrySource !== 'string' || !gpuGeometrySource.length
+      || typeof gpuGeometryPass.validateRefit !== 'function' || typeof gpuGeometryPass.prepareRefit !== 'function')) {
+    fail('GPU geometry source/owner required', TypeError);
   }
 
   const usage = Object.freeze({ ...(globalThis.GPUBufferUsage ?? USAGE) });
@@ -72,7 +76,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
   const maxStorageBytes = raw.maxStorageBufferBindingSize ?? 134217728;
   const maxBufferSize = raw.maxBufferSize ?? 268435456;
   const maxDim = raw.maxComputeWorkgroupsPerDimension ?? 65535;
-  if (!Number.isSafeInteger(maxStorage) || maxStorage < 5
+  if (!Number.isSafeInteger(maxStorage) || maxStorage < (gpuGeometryPass ? 6 : 5)
     || !Number.isSafeInteger(maxUniform) || maxUniform < 1
     || !Number.isSafeInteger(maxUniformBytes) || maxUniformBytes < UNIFORM_BYTES
     || !Number.isSafeInteger(maxStorageBytes) || maxStorageBytes < 4
@@ -103,19 +107,19 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
 
   let sharedBGL;
   let pipelines;
+  let gpuBGL;
+  let gpuPipelines;
   try {
     pushScope();
-    sharedBGL = device.createBindGroupLayout({
-      label: 'character-shadow-refit-shared',
-      entries: [
+    const sharedEntries = [
         { binding: 0, visibility: compute, buffer: { type: 'uniform', minBindingSize: UNIFORM_BYTES } },
         { binding: 1, visibility: compute, buffer: { type: 'read-only-storage' } },
         { binding: 2, visibility: compute, buffer: { type: 'storage' } },
         { binding: 3, visibility: compute, buffer: { type: 'read-only-storage' } },
         { binding: 4, visibility: compute, buffer: { type: 'storage' } },
         { binding: 5, visibility: compute, buffer: { type: 'storage', minBindingSize: 4 } },
-      ],
-    });
+    ];
+    sharedBGL = device.createBindGroupLayout({label:'character-shadow-refit-shared',entries:sharedEntries});
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [sharedBGL] });
     const module = device.createShaderModule({ label: 'character-shadow-refit', code: source });
     if (typeof module.getCompilationInfo === 'function') {
@@ -130,6 +134,19 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       layout: pipelineLayout,
       compute: { module, entryPoint },
     })));
+    if (gpuGeometryPass) {
+      gpuBGL = device.createBindGroupLayout({entries:[...sharedEntries,
+        {binding:6,visibility:compute,buffer:{type:'read-only-storage',minBindingSize:16}}].map(e=>e.binding===5?{
+          ...e,buffer:{type:'storage',minBindingSize:20},
+        }:e)});
+      const gpuModule = device.createShaderModule({label:'character-shadow-refit-gpu-geometry',code:gpuGeometrySource});
+      const info = await gpuModule.getCompilationInfo();
+      if (info.messages.some(m=>m.type==='error')) fail(`GPU geometry WGSL: ${info.messages.filter(m=>m.type==='error').map(m=>m.message).join('; ')}`);
+      const layout = device.createPipelineLayout({bindGroupLayouts:[gpuBGL]});
+      gpuPipelines = await Promise.all([...ENTRIES,'shadowRefitFinalize'].map(entryPoint=>device.createComputePipelineAsync({
+        label:`${entryPoint}-gpu-geometry`,layout,compute:{module:gpuModule,entryPoint},
+      })));
+    }
     await popScope();
   } catch (error) {
     while (scopes) {
@@ -162,9 +179,9 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     return buffer;
   }
 
-  function bindGroup(uniform, pose, transformed, metadata, output, status) {
+  function bindGroup(uniform, pose, transformed, metadata, output, status, geometryAdmission = null) {
     return device.createBindGroup({
-      layout: sharedBGL,
+      layout: geometryAdmission ? gpuBGL : sharedBGL,
       entries: [
         { binding: 0, resource: { buffer: uniform } },
         { binding: 1, resource: { buffer: pose } },
@@ -172,11 +189,12 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
         { binding: 3, resource: { buffer: metadata } },
         { binding: 4, resource: { buffer: output } },
         { binding: 5, resource: { buffer: status } },
+        ...(geometryAdmission ? [{binding:6,resource:{buffer:geometryAdmission}}] : []),
       ],
     });
   }
 
-  function resourcesFor(plan, outputBuffer, outputBaseFloats) {
+  function resourcesFor(plan, outputBuffer, outputBaseFloats, gpu = false) {
     let byOutput = planCaches.get(plan);
     if (!byOutput) {
       byOutput = new WeakMap();
@@ -187,7 +205,8 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       byBase = new Map();
       byOutput.set(outputBuffer, byBase);
     }
-    let resources = byBase.get(outputBaseFloats);
+    const cacheKey = `${outputBaseFloats}:${gpu ? 1 : 0}`;
+    let resources = byBase.get(cacheKey);
     if (resources) return resources;
 
     const poseBytes = plan.vertexCount * 5 * 4;
@@ -199,10 +218,10 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       fail('plan metadata/topology shape', RangeError);
     }
 
-    const pose = alloc('character-shadow-refit-pose', poseBytes, usage.STORAGE | usage.COPY_DST);
+    const pose = gpu ? null : alloc('character-shadow-refit-pose', poseBytes, usage.STORAGE | usage.COPY_DST);
     const transformed = alloc('character-shadow-refit-transformed', transformedBytes, usage.STORAGE | usage.COPY_DST);
     const metadataBuffer = alloc('character-shadow-refit-metadata', metadataBytes, usage.STORAGE | usage.COPY_DST);
-    const status = alloc('character-shadow-refit-status', 4, usage.STORAGE | usage.COPY_DST);
+    const status = alloc('character-shadow-refit-status', gpu ? 20 : 4, usage.STORAGE | usage.COPY_DST | usage.COPY_SRC);
     const bodyUniform = alloc('character-shadow-refit-body-uniform', UNIFORM_BYTES, usage.UNIFORM | usage.COPY_DST);
     const levelUniforms = plan.levels.map((_, i) => alloc(
       `character-shadow-refit-level-uniform-${i}`,
@@ -212,8 +231,8 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
 
     device.queue.writeBuffer(metadataBuffer, 0, metadata);
 
-    const bodyGroup = bindGroup(bodyUniform, pose, transformed, metadataBuffer, outputBuffer, status);
-    const levelGroups = levelUniforms.map((uniform) => bindGroup(
+    const bodyGroup = gpu ? null : bindGroup(bodyUniform, pose, transformed, metadataBuffer, outputBuffer, status);
+    const levelGroups = gpu ? [] : levelUniforms.map((uniform) => bindGroup(
       uniform, pose, transformed, metadataBuffer, outputBuffer, status,
     ));
 
@@ -228,7 +247,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
       levelGroups,
       topology,
     };
-    byBase.set(outputBaseFloats, resources);
+    byBase.set(cacheKey, resources);
     return resources;
   }
 
@@ -240,7 +259,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     busy = true;
     try {
     if (!encoder || typeof encoder.beginComputePass !== 'function') fail('encoder', TypeError);
-    const { plan, positions, uvs, model, outputBuffer, outputBaseFloats, outputFloatCapacity } = input;
+    const { plan, outputBuffer, outputBaseFloats, outputFloatCapacity, gpuGeometry = null } = input;
 
     if (!outputBuffer || !Number.isSafeInteger(outputBuffer.size) || outputBuffer.size % 4 !== 0) {
       fail('outputBuffer.size required', RangeError);
@@ -259,26 +278,35 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
 
     // writeBuffer snapshots these bytes synchronously; prior GPU submits do not
     // retain this host array. The owner forbids a second encode before submit.
-    const pose = packPose(positions, uvs, plan?.vertexCount ?? 0, poseScratch);
-    poseScratch = pose;
-    const modelSnapshot = model instanceof Float32Array ? new Float32Array(model) : null;
-    validateCharacterShadowGpuDispatch(plan, {
+    let pose = null, modelSnapshot, gpuBinding;
+    if (gpuGeometry) {
+      if (!gpuGeometryPass) fail('GPU geometry owner not configured');
+      validateCharacterShadowGpuOutput(plan, {outputBaseFloats,outputFloatCapacity:actualCapacity});
+      gpuBinding = gpuGeometryPass.validateRefit(encoder,gpuGeometry,{vertexCount:plan.vertexCount,indexCount:plan.triCount*3});
+      modelSnapshot = new Float32Array(16); // Replaced by GPU final-model copies before dispatch.
+    } else {
+      pose = packPose(input.positions, input.uvs, plan?.vertexCount ?? 0, poseScratch);
+      poseScratch = pose;
+      modelSnapshot = input.model instanceof Float32Array ? new Float32Array(input.model) : null;
+      validateCharacterShadowGpuDispatch(plan, {
       pose,
       model: modelSnapshot,
       outputBaseFloats,
       outputFloatCapacity: actualCapacity,
     });
     validateCharacterShadowGpuFiniteTransform(pose, modelSnapshot, plan.vertexCount);
-    for (const size of [pose.byteLength, plan.vertexCount * 16, (plan.triCount * 5 - 1) * 4]) {
+    }
+    for (const size of [plan.vertexCount * 20, plan.vertexCount * 16, (plan.triCount * 5 - 1) * 4]) {
       if (size > maxBufferSize || size > maxStorageBytes) fail('storage allocation exceeds adapter limits', RangeError);
     }
 
     const shape = [plan.vertexCount, plan.triCount, plan.nodeCount, outputBaseFloats];
-    const bodyBytes = packUniform(modelSnapshot, shape, [0, 0, 0, 0]);
+    const epoch = gpuBinding?.poseEpoch ?? 0, mode = gpuGeometry ? 1 : 0;
+    const bodyBytes = packUniform(modelSnapshot, shape, [0, 0, epoch, mode]);
     const levelBytes = plan.levels.map((level) => packUniform(
       modelSnapshot,
       shape,
-      [level.offset, level.count, 0, 0],
+      [level.offset, level.count, epoch, mode],
     ));
     groupsFor(plan.vertexCount, maxDim);
     groupsFor(plan.triCount, maxDim);
@@ -286,7 +314,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
 
       encodedEncoders.add(encoder);
       inFlight = encoder;
-      const resources = resourcesFor(plan, outputBuffer, outputBaseFloats);
+      const resources = resourcesFor(plan, outputBuffer, outputBaseFloats, !!gpuGeometry);
       let owners = outputOwners.get(outputBuffer);
       if (!owners) { owners = new Map(); outputOwners.set(outputBuffer, owners); }
       const end = outputBaseFloats + plan.triangleOffset + plan.triCount * 16;
@@ -298,30 +326,47 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
         if (base < end && outputBaseFloats < owner.end) owners.delete(base);
       }
       owners.set(outputBaseFloats, { resources, end });
-      device.queue.writeBuffer(resources.pose, 0, pose);
+      if (pose) device.queue.writeBuffer(resources.pose, 0, pose);
       device.queue.writeBuffer(resources.bodyUniform, 0, bodyBytes);
       for (let i = 0; i < resources.levelUniforms.length; i++) {
         device.queue.writeBuffer(resources.levelUniforms[i], 0, levelBytes[i]);
       }
+      let bodyGroup = resources.bodyGroup, levelGroups = resources.levelGroups;
+      if (gpuGeometry) {
+        // Copies follow all host writes; every reduction uniform needs the GPU model.
+        gpuBinding = gpuGeometryPass.prepareRefit(encoder,gpuGeometry,
+          {vertexCount:plan.vertexCount,indexCount:plan.triCount*3},[resources.bodyUniform,...resources.levelUniforms]);
+        device.queue.writeBuffer(resources.status,0,Uint32Array.of(1,0,0,0,1));
+        const makeGroup = uniform => bindGroup(uniform,gpuBinding.poseBuffer,resources.transformed,
+          resources.metadataBuffer,outputBuffer,resources.status,gpuBinding.admissionBuffer);
+        bodyGroup = makeGroup(resources.bodyUniform);
+        levelGroups = resources.levelUniforms.map(makeGroup);
+      }
+      const activePipelines = gpuGeometry ? gpuPipelines : pipelines;
 
       const pass = encoder.beginComputePass({ label: 'character-shadow-refit' });
       try {
-        pass.setPipeline(pipelines[0]);
-        pass.setBindGroup(0, resources.bodyGroup);
+        pass.setPipeline(activePipelines[0]);
+        pass.setBindGroup(0, bodyGroup);
         pass.dispatchWorkgroups(1, 1, 1);
 
-        pass.setPipeline(pipelines[1]);
-        pass.setBindGroup(0, resources.bodyGroup);
+        pass.setPipeline(activePipelines[1]);
+        pass.setBindGroup(0, bodyGroup);
         pass.dispatchWorkgroups(groupsFor(plan.vertexCount, maxDim), 1, 1);
 
-        pass.setPipeline(pipelines[2]);
-        pass.setBindGroup(0, resources.bodyGroup);
+        pass.setPipeline(activePipelines[2]);
+        pass.setBindGroup(0, bodyGroup);
         pass.dispatchWorkgroups(groupsFor(plan.triCount, maxDim), 1, 1);
 
-        pass.setPipeline(pipelines[3]);
+        pass.setPipeline(activePipelines[3]);
         for (let i = 0; i < plan.levels.length; i++) {
-          pass.setBindGroup(0, resources.levelGroups[i]);
+          pass.setBindGroup(0, levelGroups[i]);
           pass.dispatchWorkgroups(groupsFor(plan.levels[i].count, maxDim), 1, 1);
+        }
+        if (gpuGeometry) {
+          pass.setPipeline(activePipelines[4]);
+          pass.setBindGroup(0,bodyGroup);
+          pass.dispatchWorkgroups(1,1,1);
         }
       } finally {
         pass.end();

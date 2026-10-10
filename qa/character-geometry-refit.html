@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GPU character geometry to full BVH</title>
+<style>body{background:#252b30;color:#eee;font:16px monospace;padding:20px}canvas{width:384px;height:384px;image-rendering:pixelated;margin:8px}button{padding:12px}pre{white-space:pre-wrap}</style>
+<h1>Actual GPU geometry / full posed BVH / two emitters</h1>
+<p>Left GPU pose chain; right CPU reference. Blue and amber identify two point emitters. Diagnostic only, not gameplay lighting acceptance.</p>
+<button id="run">Run full BVH checks</button><br>
+<canvas id="gpu" width="128" height="128"></canvas><canvas id="cpu" width="128" height="128"></canvas>
+<pre id="result">Not run</pre>
+<script src="../shaders/webgpu/character-shadow-refit.js"></script>
+<script src="../shaders/webgpu/ray-character.js"></script>
+<script type="module" src="character-geometry-refit.mjs"></script>

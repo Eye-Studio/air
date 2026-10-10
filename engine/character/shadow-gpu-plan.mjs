@@ -218,7 +218,7 @@ export function createCharacterShadowGpuPlan(packet, indices, vertexCount) {
   return plan;
 }
 
-export function validateCharacterShadowGpuDispatch(plan, { pose, model, outputBaseFloats, outputFloatCapacity }) {
+export function validateCharacterShadowGpuOutput(plan, { outputBaseFloats, outputFloatCapacity }) {
   if (!ownedPlans.has(plan)) throw new TypeError('owned GPU plan required');
   const length = plan.triangleOffset + plan.triCount * 16;
   if (!Number.isSafeInteger(outputBaseFloats) || outputBaseFloats < 0
@@ -227,6 +227,11 @@ export function validateCharacterShadowGpuDispatch(plan, { pose, model, outputBa
       || outputBaseFloats + length > outputFloatCapacity) {
     throw new RangeError('output addressing exceeds u32 or buffer capacity');
   }
+  return true;
+}
+
+export function validateCharacterShadowGpuDispatch(plan, { pose, model, outputBaseFloats, outputFloatCapacity }) {
+  validateCharacterShadowGpuOutput(plan, { outputBaseFloats, outputFloatCapacity });
   if (!(pose instanceof Float32Array) || pose.length !== plan.vertexCount * 5) {
     throw new RangeError('packed xyz/uv pose length invalid');
   }

@@ -5,6 +5,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Full posed GPU BVH acceptance: docs/character-geometry-refit-2026-10-11.md.
+Actual shared queries compare two-emitter masks; missing EACH refit stage must
+reject before ray reads. Point-light QA is not analytic area-light/game/M4 proof.
+
 Use for Air graphics acceptance, not merely shader assembly or source review.
 Paths below are repository-relative. Read only the reference for the affected
 feature; never load the entire chronological history for a routine check.

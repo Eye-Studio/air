@@ -139,13 +139,33 @@ export async function createCharacterGeometryPass(device, {
     finally {busy=false;}
   }
 
-  function prepareRaster(encoder,publication,uniformBuffer,mesh) {
+  function consumerRecord(encoder,publication) {
     assertOpen();
     const record=records.get(publication);
     if (!livePublications.has(publication) || !record || record.encoder !== encoder ||
         inFlight !== encoder || record.submitted) fail('raster publication/encoder');
     assertCharacterPoseConsumer(record.current,device,encoder);
     if (publication.motionValid) assertCharacterPoseConsumer(record.previous,device,encoder,{previous:true});
+    return record;
+  }
+
+  function validateRefit(encoder,publication,shape) {
+    consumerRecord(encoder,publication);
+    if (shape?.vertexCount !== publication.sourceVertexCount || shape.indexCount !== publication.indexCount) fail('refit shape/counts');
+    return {poseBuffer:publication.refitBuffer,admissionBuffer:publication.admissionBuffer,poseEpoch:publication.poseEpoch};
+  }
+
+  function prepareRefit(encoder,publication,shape,uniforms) {
+    const binding=validateRefit(encoder,publication,shape),record=consumerRecord(encoder,publication);
+    if (!Array.isArray(uniforms) || !uniforms.length || uniforms.some(b=>!b || b.size<96 || !(b.usage&usage.COPY_DST))) fail('refit uniforms');
+    try {
+      for (const uniform of uniforms) encoder.copyBufferToBuffer(record.current.supportBuffer,record.current.modelByteOffset,uniform,0,64);
+    } catch(error) {closing=true;inFlight=null;invalidate();throw error;}
+    return binding;
+  }
+
+  function prepareRaster(encoder,publication,uniformBuffer,mesh) {
+    const record=consumerRecord(encoder,publication);
     if (mesh?.metadata !== publication.metadata || mesh.indexCount !== publication.indexCount ||
         mesh.vertexCount !== publication.vertexCount || mesh.sourceVertexCount !== publication.sourceVertexCount) fail('raster mesh identity/counts');
     if (!uniformBuffer || uniformBuffer.size < 512 || !(uniformBuffer.usage & usage.COPY_DST)) fail('raster uniform');
@@ -182,7 +202,7 @@ export async function createCharacterGeometryPass(device, {
     if(busy || inFlight)fail('outstanding encoder');closing=true;invalidate();
     return retirement.dispose().then(()=>{resident=0;});
   }
-  return Object.freeze({encode,prepareRaster,afterSubmit,release,abort,retireStatic,dispose,
+  return Object.freeze({encode,prepareRaster,validateRefit,prepareRefit,afterSubmit,release,abort,retireStatic,dispose,
     get resourceState(){return {owned:retirement.ownedBufferCount,live:retirement.liveBufferCount,
       pending:retirement.pendingBatchCount,staticResident:resident,failure:retirement.failure};}});
 }
