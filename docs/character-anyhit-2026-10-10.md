@@ -54,12 +54,12 @@ Reproduce from main working tree with fresh output and explicit selected root:
 node tools/character-anyhit-fixture.mjs <source-root> <fresh.json>
 native/target/debug/glass-continuation-probe.exe <fresh.json>
 ```
-Repeat --miss-control and require exit1. Exporter is now tracked in the scoped
-branch and uses its shared functionRange, selected BVH module and pinned Git
-history, not main-WIP native prototype imports. Exported shader hash identical
-to the actual GPU run after this refactor. Source archives without Git history
-cannot export it; the existing GPU probe executable remains external to this
-branch's exporter and is not a new native gameplay/clean-build claim.
+Repeat --miss-control and require exit1. Exporter is tracked in the scoped
+branch and uses shared functionRange, selected BVH module and hash-pinned
+tools/fixtures/character-bvh-original-dc33e7f.wgsl, not Git or main-WIP imports.
+Source archive without Git exports the identical GPU shader; dedicated host
+test verifies this. Final scoped870PASS after portability change. Existing GPU
+probe executable remains external, not a native gameplay/clean-build claim.
 Finite small coordinates/identity refit only: animation,
 alternate topology, malformed packets, degenerate triangles, large coordinates
 and fine determinant/self-hit threshold sweeps remain unverified. Uniform

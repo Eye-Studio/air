@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { mkdtemp, mkdir, copyFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve, sep } from 'node:path';
 import { buildCharacterAnyHitFixture } from '../tools/character-anyhit-fixture.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -24,4 +27,26 @@ test('miss control changes only selected boolean, preserving original and CPU ex
   assert.deepEqual(negative.inputs,positive.inputs);
   assert.deepEqual(negative.expected,positive.expected);
   assert.equal(negative.shader,positive.shader.replace(/let blocked=characterBvhQuery\([^\n]+\)>0\.0;/,'let blocked=false;'));
+});
+
+test('fixture exports identical GPU shader from a source archive without Git', async () => {
+  const parent=resolve(tmpdir());
+  const archive=await mkdtemp(join(parent,'air-anyhit-'));
+  if(!archive.startsWith(parent+sep)) throw new Error('Temporary archive escaped its parent');
+  try {
+    for(const path of [
+      'shaders/webgpu/ray-character.js',
+      'shaders/webgpu/ray-glass-transport-builder.js',
+      'engine/character/shadow-bvh.mjs',
+      'tools/fixtures/character-bvh-original-dc33e7f.wgsl',
+    ]) {
+      await mkdir(dirname(join(archive,path)),{recursive:true});
+      await copyFile(join(root,path),join(archive,path));
+    }
+    const exported=await buildCharacterAnyHitFixture(archive);
+    assert.equal(exported.shaderSha256,positive.shaderSha256);
+    assert.deepEqual(exported.expected,positive.expected);
+  } finally {
+    await rm(archive,{recursive:true,force:true});
+  }
 });

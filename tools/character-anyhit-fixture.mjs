@@ -1,5 +1,4 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -34,8 +33,10 @@ export async function buildCharacterAnyHitFixture(root, { missControl=false }={}
   vm.runInContext(readFileSync(resolve(root,'shaders/webgpu/ray-glass-transport-builder.js'),'utf8'),helpers);
   const functionRange=(source,name)=>helpers.window.EngineGlassTransportBuilder.functionRange(source,name);
   const selectedText=readFileSync(resolve(root,relative),'utf8');
-  const originalText=execFileSync('git',['show',`${baselineRevision}:${relative}`],{cwd:root,encoding:'utf8'});
-  const selected=chunk(selectedText), original=chunk(originalText);
+  const original=readFileSync(resolve(root,'tools/fixtures/character-bvh-original-dc33e7f.wgsl'),'utf8').replace(/\r\n/g,'\n');
+  const oracleSha256='e31defd04e0f18a302ab0822ed8e0752359390aee50f9a1513909444b4417382';
+  if(createHash('sha256').update(original).digest('hex')!==oracleSha256) throw new Error('Pinned original BVH oracle changed');
+  const selected=chunk(selectedText);
   const query=functionRange(selected,'characterBvhQuery').text;
   const nearest=functionRange(selected,'characterBvhHit').text;
   const originalQuery=functionRange(original,'characterBvhHit').text;

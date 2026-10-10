@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Lossless performance release boundary: docs/perf-web-release-2026-10-10.md.
+Managed perf-web-release tree contains only three production shader changes and
+related checks/oracle. Normal CPU QA GPU11.53/CPU9.70ms; release preview pending,
+not yet public. No opt-in GPU refit/RHI/native/physics/scene/asset additions.
+
 Character exact any-hit BVH candidate: docs/character-anyhit-2026-10-10.md.
 Shared characterBvhQuery, nearest wrapper retained; tracked selected-source
 tools/character-anyhit-fixture.mjs plus pinned original/CPU oracle. Actual local

@@ -1,5 +1,28 @@
 # Agent handoff
 
+## Isolated Performance Release Preparation (2026-10-10, Latest)
+
+Previous PROGRESS (any-hit); current PROGRESS (normal CPU/grouped runtime,
+clean release boundary, no-Git fixture portability and836/870tests).
+Full goal ACTIVE. Read docs/perf-web-release-2026-10-10.md.
+NEW managed release tree C:/Users/f-sai/.codex/worktrees/perf-web-release/gl,
+codex/perf-web-release-20261010 from publicc0b3934. Only3production shaders
+(character any-hit/direct+glossy compose), tests/helper/oracle/exporter. NO
+GPU-refit/RHI/admission/native/physics/scene/asset/package deltas. Not published.
+Fresh npmci/build/836host/11assembly PASS; reused WASM with identical physics
+sources, not fresh WASM compilation (wasm-pack missing PATH). Candidateapp895eedb531/
+character6a82b09488. Source fixture now archived/hash-pinned/no Git dependency;
+archive test matches previously actual GPU shader7a24..., scoped870hostPASS.
+Cursor2c5fef27 timeout151s/no final/no paid retry, not independent review PASS.
+No live workers. SAME IAB17 featureCPU/groups warm7035frames GPU11.53/p9511.93,
+CPU9.70/p9510.60/BVH4.60ms/errors[]. Candidate release now on localhost4188
+qa=lab-front&framePerf=1&gpuPassPerf=1, server54239. KEEP this tab, do not reload
+while warming; last phase18/24 reflection246s. Candidate scene/image/perf pending.
+Need finish preview, ordinary Lab/Lake and release review/provenance before
+push main/public verification; public actualc0b3934/appb441437fce. Main HEAD/
+index untouched. Other tree character-public-fix remains source branchc3bebdf
+with portable fixture changes pending commit. M4/native/all-features gates OPEN.
+
 ## Character Any-Hit Runtime Progress (2026-10-10, Latest)
 
 Previous PROGRESS (direct compose); current PROGRESS (exact any-hit query,

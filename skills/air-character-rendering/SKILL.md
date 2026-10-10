@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Release isolation/normal CPU check: docs/perf-web-release-2026-10-10.md.
+Ship only accepted three shader deltas, not opt-in GPU-refit lifecycle changes.
+Any-hit oracle is now archived/hash-pinned; source archives export the identical
+GPU shader without Git history. Release836/scoped870hostPASS, runtime release
+preview still pending. Public remainsc0b3934; no default/M4/100Hz closure.
+
 Exact any-hit candidate: docs/character-anyhit-2026-10-10.md. Shared traversal
 stops only on existing qualifying triangle for boolean BVH shadow queries;
 nearest-distance and capsule routes unchanged. Actual274synthetic/shared-edge
