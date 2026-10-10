@@ -1,4 +1,12 @@
 (function () {
+  function stageProfilingRequested(label) {
+    try {
+      const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+      return params.get('framePerf') === '1' && params.get('gpuPassPerf') === '1'
+        && params.get('gpuStagePerf') === label;
+    } catch { return false; }
+  }
+
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label }) {
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
@@ -14,6 +22,7 @@
     const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
     const snapshots = new Map();
     const retired = [];
+    const profileStages = stageProfilingRequested(label);
     let disposed = false;
     function snapshot(slot, width, height) {
       const previous = snapshots.get(slot);
@@ -45,15 +54,19 @@
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         const view = snapshot(slot, width, height);
-        const pass = encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
+        const groupedPass = profileStages ? null
+          : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
         for (const tile of view.plan.tiles) for (const stage of schedule) {
+          // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
+          const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           pass.setPipeline(pipelines[stage.id]);
           pass.setBindGroup(0, scene);
           pass.setBindGroup(1, effects);
           pass.setBindGroup(2, view.groups[stage.readonly ? 'read' : 'write'], [tile.dynamicOffset]);
           pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
+          if (profileStages) pass.end();
         }
-        pass.end();
+        groupedPass?.end();
       },
       dispose() {
         if (disposed) return;
