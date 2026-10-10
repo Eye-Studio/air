@@ -211,7 +211,11 @@ Feature changes should update the corresponding map row and routed knowledge
 in the same milestone; documentation must not claim completion ahead of tests.
 # Private Wave Invariants Candidate
 
+Next GPU pose consumer gates: docs/character-gpu-pose-consumers-2026-10-10.md.
+Cursor31591fb8 bounded kernel/packet implementation running, NOT integrated.
+
 See docs/water-wave-invariants-2026-10-10.md: ray-water.js prepares per-ray
 band parameters, retains standalone sampler, unchanged root/normal/ABI contracts.
 Paired GPU288 plus corruption control pass; full1001/assembly11/build484 pass.
-Live browser compilation/image/performance and M4/native remain open; no deploy.
+Browser484 ready/errors empty, sampled80000RGB exact; GPU9.24/direct4.85 unchanged.
+No measured speed benefit: reject performance promotion, no deploy. M4/native open.

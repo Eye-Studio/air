@@ -10,6 +10,11 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+GPU pose migration consumers: docs/character-gpu-pose-consumers-2026-10-10.md.
+Keep actor transform separate from baked mesh transform; exact full-mesh foot-min
+snap, headlamp, raster/previous-presented, BVH and ray geometry must share pose.
+Kernel-only output is not host integration or FPS gain; no full recurring readback.
+
 Retained host pose staging candidate: docs/character-pose-staging-reuse-2026-10-10.md.
 Synchronous queue upload copies allow reuse only behind existing submit/reentry
 guards; GPU bytes and full current animation remain independent. Allocation

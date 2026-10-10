@@ -75,3 +75,28 @@ specularLighting after completed glass stages, errors[], no rendered frames yet.
 Do not restart a live compile.
 Measured speed, complete browser pipeline/image acceptance, M4/native/all-scene
 acceptance remain OPEN. Candidate private, no public deployment.
+
+## Warm Runtime Decision
+
+Subsequent same IAB2/tab19 reached full gameplay after atmosphere ready
+2026-10-10T20:04:44.648Z; actual loaded4844433d9d/character644b5c442d, errors[].
+QA scene/date/camera/waves/resolution/quality unchanged. Reload reset direct
+diagnostic to split; coordinator explicitly restored grouped before comparison.
+Split120: GPU9.24/p959.70, direct prepare2.49/light2.03/compose0.39ms.
+Grouped120: GPU9.24/p959.63, direct4.85/p955.18, CPU6.20/p957.41ms,
+scene interval9.50/p9510.53ms. Saved baselineaae grouped120:
+GPU9.24/p959.57, direct4.85/p955.18, CPU6.20/p956.90,
+scene interval9.45/p9510.30ms. NO measured warm-frame benefit in this scope.
+
+System.Drawing RGB comparison baseline.png/candidate.png at
+x[480,1280),y[180,580),stride2:80000pixels, zero different/maxdelta0/mean0.
+Excludes changing HUD; not HDR/fullframe/underwater/shore optics acceptance.
+Evidence primary ignored water-wave-invariants-20261010: baseline.json/png,
+candidate-split.json,candidate-grouped.json,candidate.png. Current same tab
+holds484 Water shaded/Direct grouped/Specular grouped, no restart needed.
+
+Production decision: DO NOT promote this as a performance fix. Keep private
+candidate/probe evidence; no further invariant-hoisting micro-experiment without
+a different measured bottleneck. Prepared-parameter source alone does not prove
+less GPU work; the driver may already hoist. Move to shared GPU character pose
+production plus complete consumers instead. M4/native/all-scenes remain open.

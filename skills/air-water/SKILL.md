@@ -9,7 +9,9 @@ Per-ray wave invariants: docs/water-wave-invariants-2026-10-10.md. Prepare band
 axes/amplitude/time once outside root loop; keep standalone sampler unchanged.
 Actual paired288 Vulkan cases and corrupted-normal control pass. Prepared sample
 absolute1e-7 is not bitwise equivalence; roots/single samples are bitwise checked.
-Full scene4844433d9d compiling in existing tab; no FPS/M4/native acceptance yet.
+Full scene4844433d9d ready/errors empty: grouped GPU9.24ms/direct4.85ms unchanged,
+80000sampledRGB exact. NO measured speedup; do not promote as performance fix.
+Keep private and move to substantive pose production; M4/native still open.
 
 Selected ordinary cup runtime: docs/glass-pour-runtime-2026-10-10.md. Actual
 tilts reproduce surface rejection AND a distinct root rejection; immutable
