@@ -45,7 +45,24 @@ accepted from that isolated attempt. No paid automatic retry.
 
 ## Remaining Gates
 
-Private checkpoint, not public promotion. Clean final-host, ordinary/default
-grouped, glass-active and underwater scene gates still pending. Browser adapter
-identity not exposed; don't borrow a separate native probe's GPU identity.
-No100Hz/all-scene/M4 claim. Public848 remains unchanged until release acceptance.
+Clean5f04/app4eb7280fcb/characterb438 completed SAME-tab actual local gates:
+ordinary Lake full groups READY13:28:33.299Z/errors[]/Joltactive/waits0;
+FOV55/mono/third-person/auto-animation/Pro/analytic shadows/reflections and
+reflection shadows ON. Front/above/lower opaque outward suit/black visor
+inspected. Front GPU12.45/p9512.72ms, CPU9.50; random ordinary scene is NOT
+a paired speedup. Evidence normal-5f04-lake-front.png/txt, -above.png,
+-lower.png, -errors.json in the primary evidence directory above.
+
+Underwater all groups READY13:37:14.353Z/errors[]/Joltactive. GPU10.81/
+p9511.27ms, CPU9.20. Captures underwater-5f04.png/txt/-errors.json. Slice
+x480:1100/y200:620:781200 RGB channels exact against archived checked-path
+underwater app5906c3d170. This upward Snell-window QA sees blue sky through
+water, NOT shore/bottom visibility or complete water optics.
+
+Active glass orbit-near all groups READY13:46:01.538Z/errors[]. GPU6.19/
+p956.68ms, CPU7.00, glass2.95ms/n120. Actual torus/ribs/Earth limb inspected;
+orbit-5f04-glass.png/txt/-errors.json. No matched orbit-speedup claim or proof
+of perfect torus optics. These gates accept this scoped transport regression,
+not the whole game/engine goal. Browser adapter identity not exposed; never
+borrow a separate native probe's GPU identity. M4/native/all-scene100Hz,
+cold-start latency and full water/torus optics remain open.

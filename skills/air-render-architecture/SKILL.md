@@ -9,7 +9,9 @@ Whole-module pruning candidate: docs/stage-module-function-scope-2026-10-10.md.
 Shared tiled finalization preserves exact retained bodies/globals/ABI; nested
 template calls need balanced scanning, including inner calls. Full912/Naga15
 and initial fixed-region GPU RGB equality passed, with unchanged10.94ms cost.
-Not an FPS/cold-start win; final host/remaining scenes pending, not published.
+Not an FPS/cold-start win by itself. Clean5f04 host normal/underwater/active
+glass gates passed; paired preload optimization evidence is separate in
+docs/glass-preload-guard-2026-10-10.md. Public promotion tracked in delivery doc.
 
 Use inside the Air repository, identified by `rhi/webgpu.js`,
 `native/Cargo.toml`, and `shaders/webgpu/ray-pass-manifest.js`.

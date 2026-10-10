@@ -1,5 +1,22 @@
 # Performance Shader Release Delivery
 
+## Lossless Tiled Transport Checkpoint
+
+Selected clean source5f04e540d13b0751b468bd5d171c03f9aea22719 accepted local
+normal/underwater/active-glass browser gates with app4eb7280fcb/characterb438.
+Delta from848: whole-module reachable function projection (retained bodies/
+globals/ABI exact, no cold-start gain claimed) and inactive glass guard before
+aggregate loads. Full914 tests, assembly11, initial pruning Naga15 plus changed
+glass Naga4; independent reviews and actual browser compilation remain separate.
+Fixed seeded A/B GPU10.94->9.57ms, expand1.51->0.13,781200RGB channels exact;
+local split-pass diagnostic result, not M4/all-scene100Hz or ordinary throughput.
+Normal full groups/front-above-lower errors[]; underwater upward-window RGB
+exact against archived checked-path capture; active glass orbit inspected/errors[].
+Methods/evidence/open limits docs/glass-preload-guard-2026-10-10.md and
+docs/stage-module-function-scope-2026-10-10.md. Source checkpoint is ready for
+non-force main promotion; public848 remains current until deployment verification.
+No native/physics/scene/sample-count/capsule-silhouette changes shipped here.
+
 ## Checked Water Public GPU Gate (Current)
 
 Public84879de3720ec751cb260dd03d9dfebf6a2d759e: actual SAME IAB2/tab18
