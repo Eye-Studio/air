@@ -53,6 +53,9 @@ fn waterLocalDirection(d: vec3f) -> vec3f {
 fn waterWaveEnergy() -> f32 {
   return (${wgslFloat(model.ENERGY.base)} + ${wgslFloat(model.ENERGY.stormScale)} * waterSurface[7]) * min(waterSurface[30] / ${wgslFloat(model.ENERGY.referenceWindSpeed)}, ${wgslFloat(model.ENERGY.maxWindFactor)});
 }
+fn waterWaveCurvatureBound() -> f32 {
+  return ${model.CURVATURE_BOUND_COEFF} * waterWaveEnergy();
+}
 // height and analytical X/Z derivatives, all in the local-meter frame.
 fn waterWaveSample(xz: vec2f) -> vec3f {
   let windAngle = atan2(waterSurface[29], waterSurface[28]);

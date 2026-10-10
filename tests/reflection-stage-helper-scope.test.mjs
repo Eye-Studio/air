@@ -71,6 +71,11 @@ const projectionHashes = {
 const compact = source => source.replace(/\s+/g, '');
 const currentWaterKernel = compact(createWaterSecondaryGeometryWGSL());
 const originalWaterKernel = compact(readFileSync(new URL('./fixtures/water-secondary-before-checked-launch.wgsl', import.meta.url), 'utf8'));
+for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']) {
+  vm.runInNewContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), context);
+}
+const currentCurvatureHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
+  context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterWaveCurvatureBound').text);
 for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
@@ -88,7 +93,8 @@ for (const kind of ['specular', 'glossy']) {
       }
       const normalized = compact(shader);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
-      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel);
+      assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
+      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '');
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

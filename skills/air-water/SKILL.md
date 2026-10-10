@@ -6,12 +6,16 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 # Air Water
 
 Current selected candidate: docs/water-checked-launch-2026-10-10.md.
-Shared initial/child launches enforce the actual height-field side with outward
-f32 rounding. Optical travel must exclude root reprojection: recover the launched
-ray's backward surface crossing, not dot(up displacement, ray). Bounded Newton
-admission is not unique-root/radiance certification. Full886 tests/all15 Naga
-stages and actual full surface QA passed; primary launch view green, snow reduced,
-GPU10.88ms (not M4/speedup). Underwater/ordinary gates open; public50c unchanged.
+Initial/child side admission uses actual height-field signs/outward f32 rounding.
+Optical travel excludes reprojection; recover the launched backward crossing,
+not dot(up displacement, ray). Pre-guard9b actual surface/underwater/ordinary
+images exist, but independent review found disk-edge/later-root defects.
+New local guards check disk endpoints and derivative+global-curvature
+monotonicity; custom JS fields require a supplied global curvature bound.
+Full889/all15 Naga pass; independent follow-up witnesses refused, no new finding
+in that scope. Guarded surface full GPU gate recorded (10.94ms); underwater/
+ordinary still pending. Not f32 interval/radiance proof.
+Object-through-water/full transport/M4 remain open; public50c unchanged.
 
 Historical diagnosis: docs/water-production-transport-diagnostics-2026-10-10.md.
 Candidate010 added actual local QA status/medium views and confirmed wrong-side

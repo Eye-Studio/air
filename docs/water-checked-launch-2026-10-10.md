@@ -1,5 +1,48 @@
 # Checked Water Launch And Travel
 
+## Post-Review Guard Candidate (Current)
+
+Independent Codex Aristotle01a1259f-a95c-7583-b50d-93002d2eafdf reviewed9b180cf8
+and found two P2 cases: flat radius210 edge launch back-crosses outside the disk;
+large f32-origin correction with actual storm spectrum lets the JS Newton solve
+choose a later crossing across an intervening air interval. The latter specific
+witness was refused by CPU f32 emulation, not an executed WGSL failure. Reviewer
+completed/closed; no files edited or GPU/browser access. This prevented promotion.
+
+Post-review guards in the selected checkout add disk membership at both
+launched origin and recovered crossing. A disk is convex, so its endpoints bound
+the straight segment. Admission also requires initialDerivative + curvature *
+(t + 1e-6) < -1e-7; global wave Hessian norm times horizontal direction squared
+keeps the ideal height-field segment monotone and prevents later-root selection.
+ray-water.js emits waterWaveCurvatureBound from the shared wave-model coefficient,
+not a duplicated spectrum. Custom JS fields MUST supply a finite nonnegative
+global curvature bound; only the built-in flat field defaults to zero. No bound
+means refusal. This is not an outward-interval certificate of f32 trig/derivatives.
+
+New regressions cover the exact disk-edge witness, actual max-storm witness,
+missing custom bound and rotated travel. Full889PASS/assembly11/all15 Naga and
+SPIR-V PASS; direct compose81503 words. Build app.0f02f5fa09.js and
+character.b438c2262a.js, CSS unchanged; source9b180cf8 plus local changes.
+Loaded exact bundles in SAME IAB2/tab18 surface QA; real pipelines compiling.
+All runtime figures/images below apply to PRE-GUARD9b, NOT this newer candidate.
+Guarded surface actual all pipelines READY11:58:08.609Z, errors[], Joltactive/
+waits0, all full groups n120. Shaded/sign/status/shaded captured: visible primary
+launch green, weighted status mostly green/cyan with some far orange, no wide
+magenta refusal region. No dense original snow. GPU10.94/p9511.34ms initial
+steady shading, CPU9.10/p959.70, packet4.30, present11.90/p9512.70. Same fixed
+QA scene; not a repeated controlled performance comparison or M4/100Hz proof.
+Evidence water-guard-surface-shaded/sign/status.png, -logs.json and
+-shaded-return.txt in the primary cpu-refit-fused-20261010 evidence folder.
+Current same tab moved to guarded underwater QA; warming. Guarded underwater
+and ordinary gates still pending. Public50c unchanged; no main promotion.
+
+Independent follow-up by the same reviewer completed/closed: both exact prior
+witnesses now return zero/invalid; CPU f32 disk witness also refused. Former
+later-root guard value +4.826559 fails the negative monotonic threshold.
+All13 targeted CPU tests pass, including rotated travel; both shared consumers
+use guards. No concrete remaining regression in this bounded review, not a
+f32/trig interval certificate. Reviewer did not edit files or use GPU/browser.
+
 ## Selected Candidate, Not Public Acceptance
 
 Production source lives in the managed perf-web-release checkout after 01030fe9.
@@ -73,7 +116,27 @@ present11.90/p9512.60ms. Not a controlled speedup or M4/100Hz measurement.
 Evidence water-checked-path-shaded/sign/status.png, -logs.json and
 -shaded-return.txt under the same primary evidence folder. Cold boot/reflection
 compilation still takes minutes and is a separate unresolved startup problem.
-Current same tab moved to lake-underwater QA for the next gate; compiling.
+Underwater full pipeline ready11:31:29.800Z, errors[], active Jolt/waits0.
+Shaded/sign/status/shaded roundtrip executed: initial upward Snell-window view
+is blue sky, launch view green and weighted terminal view cyan (air/SKY).
+This initial view has no above-ground object witness and cannot alone prove
+object visibility through water. Actual mouse pitch down then back showed dim
+green textured lake bed and a curved blue Snell window bounded by green reflected
+bed. Captured underwater-shaded/sign/status/window.png and -logs.json with
+water-checked-path prefix. Fixed initial view GPU12.12-12.58ms; later tilted view
+GPU11.34ms with rolling mixed view window, not a controlled speedup.
+Ordinary Lake full pipeline ready11:40:45.658Z, errors[], Joltactive/waits0,
+no QA/splitter. UI confirmed Pro/analytic shadows/reflections/reflection shadows
+ON, mono/third-person/auto animation, FOV55. Front/above/lower opaque exterior
+suit/black visor captured. Animated surface still has distant wave bands; this
+is not a claim that every alias/noise/breaking-wave requirement is solved.
+Settled returned front GPU11.67/p9512.06ms,CPU9.40/p959.91,packet4.30,
+present12.60/p9513.50; changing live waves/time/view/random props means this is
+not a controlled comparison against earlier release13.11ms or QA10.88ms.
+Evidence water-checked-path-normal-front/above/lower.png, front-settled.png/txt
+and -logs.json. All normal transport groups n120 in the returned view.
+Current same tab remains ordinary Lake, ready, marked handoff.
 Do not restart on observation timeout or count core-only timings as full quality.
-Next: underwater and ordinary views before promotion. No deployment or Telegram
+Next: independent corrected travel source review before promotion; object-through-water witness remains an
+open broader optics gate. No deployment or Telegram
 diagnostic sent. Root-exhaustion classification and deeper transport still open.

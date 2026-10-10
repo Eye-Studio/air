@@ -63,13 +63,24 @@ export function waterSecondaryLaunch({ interfacePos, inWater, up = [0, 1, 0],
   return { position: point, valid: false };
 }
 
+const flatWaterField = () => [0, 0, 0];
+
 /** Recover skipped water travel on the launched ray, excluding reprojection. */
 export function waterSecondaryLaunchAdvance({ position, direction, inWater,
   localOf = p => p, localDirectionOf = p => p,
-  heightAndGradientAt = () => [0, 0, 0] }) {
+  heightAndGradientAt = flatWaterField,
+  heightCurvatureBound = heightAndGradientAt === flatWaterField ? 0 : undefined,
+  lakeRadius = Infinity }) {
   if (!inWater) return { waterAdvanceM: 0, valid: true };
   const o = localOf(position);
   const d = localDirectionOf(direction);
+  const initialWave = heightAndGradientAt(o[0], o[2]);
+  const initialDerivative = d[1] - initialWave[1] * d[0] - initialWave[2] * d[2];
+  const curvature = heightCurvatureBound * (d[0] ** 2 + d[2] ** 2);
+  if (!(heightCurvatureBound >= 0) || !Number.isFinite(curvature)
+    || !(Math.hypot(o[0], o[2]) < lakeRadius) || !(o[1] < initialWave[0])) {
+    return { waterAdvanceM: 0, valid: false };
+  }
   let t = 0;
   for (let i = 0; i < 4; i++) {
     const p = o.map((v, k) => v - d[k] * t);
@@ -78,7 +89,11 @@ export function waterSecondaryLaunchAdvance({ position, direction, inWater,
     const derivative = d[1] - wave[1] * d[0] - wave[2] * d[2];
     if (![...p, ...wave, derivative, t].every(Number.isFinite) || derivative >= -1e-7) break;
     const correction = residual / derivative;
-    if (t >= 0 && Math.abs(correction) <= 1e-6) return { waterAdvanceM: t, valid: true };
+    if (t >= 0 && Math.abs(correction) <= 1e-6) {
+      const admitted = Math.hypot(p[0], p[2]) < lakeRadius
+        && initialDerivative + curvature * (t + 1e-6) < -1e-7;
+      return { waterAdvanceM: admitted ? t : 0, valid: admitted };
+    }
     t += correction;
     if (!(t >= 0) || !Number.isFinite(t)) break;
   }
@@ -538,6 +553,12 @@ fn waterSecondaryLaunchAdvance(ro: vec3f, rd: vec3f, inWater: bool) -> vec2f {
   if (!inWater) { return vec2f(0.0, 1.0); }
   let o = waterLocal(ro);
   let d = waterLocalDirection(rd);
+  let initialWave = waterWaveSample(o.xz);
+  let initialDerivative = d.y - dot(initialWave.yz, d.xz);
+  let curvature = waterWaveCurvatureBound() * dot(d.xz, d.xz);
+  if (!(length(o.xz) < waterSurface[4]) || !(o.y < waterSurface[3] + initialWave.x)) {
+    return vec2f(0.0);
+  }
   var t = 0.0;
   for (var i = 0u; i < 4u; i++) {
     let p = o - d * t;
@@ -546,7 +567,15 @@ fn waterSecondaryLaunchAdvance(ro: vec3f, rd: vec3f, inWater: bool) -> vec2f {
     let derivative = d.y - dot(wave.yz, d.xz);
     if (!(derivative < -1.0e-7) || !(abs(t) < 3.402823466e38)) { break; }
     let correction = residual / derivative;
-    if (t >= 0.0 && abs(correction) <= 1.0e-6) { return vec2f(t, 1.0); }
+    if (t >= 0.0 && abs(correction) <= 1.0e-6) {
+      // Convex disk endpoints contain the segment. The global curvature bound
+      // keeps the backward segment monotone, excluding skipped earlier roots.
+      if (length(p.xz) < waterSurface[4]
+          && initialDerivative + curvature * (t + 1.0e-6) < -1.0e-7) {
+        return vec2f(t, 1.0);
+      }
+      return vec2f(0.0);
+    }
     t += correction;
     if (!(t >= 0.0)) { break; }
   }
