@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Full-mesh CPU refit: docs/character-cpu-refit-fused-2026-10-10.md. Direct padded
+leaf publication plus internal-only reverse reduction, frozen packet oracle,
+full authored idle/run/jump byte identity and actual paired browser CPU timing.
+Preserve owned topology in main; no lower triangle/sample quality or FPS claim.
+
+
 Stereo visor framebuffer isolation: rhi/character-pass.js offsets117/118,
 shaders/webgpu/character.js characterReflectionFramebufferUv,
 tests/character-reflection-viewport.test.mjs and vertex-staging test;

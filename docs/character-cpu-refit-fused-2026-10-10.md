@@ -1,0 +1,76 @@
+# Full-mesh CPU BVH fused leaf publication (2026-10-10)
+
+## Method And Invariants
+
+Production source: engine/character/shadow-bvh.mjs.
+During triangle packing, write the six padded f32 leaf bounds directly to
+triangleLeafOff[t] in the final packet. Cache internal node offsets once,
+then reduce only those offsets in reverse preorder. Children precede parents
+in this reduction; left=b+8 and right=rightOff[b>>3] retain the original tree.
+No mesh decimation, capsule shadows, sample reduction, UV caching or change
+to transform/triangle arithmetic, bound padding, escape links or GPU packet ABI.
+All input/UV/model/overflow validation still completes before published writes.
+
+Frozen independent original: tools/fixtures/character-shadow-bvh-d4c8d8a.mjs;
+normalized-LF SHA256921579c2cbb55fc375b9904f85a9e6b10602fb5f7bace832e91edb1ef8c7e280.
+Tests pin that file rather than depending on local Git history or generating
+an oracle from the candidate. Main preserves its additional ownedTopology
+snapshot/leafTri for the opt-in GPU-plan contract; the release does not acquire
+that unpublished API. The hot refit math is identical in both trees.
+
+Leaf scratch removed:94800*24=2275200bytes. In the release, replacement
+triangle/internal offset maps equal the removed leafTri allocation, so this is
+also net typed-array savings. Main retains owned leafTri: its net saving is
+16*94800+4=1516804bytes. Packet/upload remains12134368bytes, NOT eliminated.
+
+## Reproduction And Evidence
+
+- node --test tests/character-cpu-refit.test.mjs:10PASS. Complete raw packet
+  identity including signed zeros for1/2/3/17/129/257/4097shared-vertex triangles,
+  repeated model/pose/UV mutation, owned index snapshot, collapse/reflection
+  transforms, rejection/recovery and exposed metadata/padding mutation.
+- Main focused CPU/owned GPU-plan checks:24PASS. Main full suite:4438tests,
+  4385PASS/7FAIL/46SKIP.
+  Failures in tests/glass-webgpu-dispatch.test.mjs(6) and
+  tests/lake-qa.test.mjs(1), outside this edit scope; not diagnosed/waived as green.
+- Release final suite846PASS/0FAIL/0SKIP.11shader assembly paths PASS, not GPU
+  compilation evidence by itself.
+- node tools/character-cpu-refit-benchmark.mjs assets/character/baked-v5
+  <authored-pose-fixture.json>:240paired samples after60warmups, alternating
+  original/candidate order. Actual94800triangle/189599node idle, running, jumping,
+  repeated idle and rotated-running poses all match original and independently
+  archived expected packets:15167960raw words checked. Latest Node median
+  4.861->4.327ms, p956.341->5.666ms (10.98%median CPU-only reduction).
+- Browser tools/character-cpu-refit-benchmark.html uses actual65691vertices/
+  94800triangles from assets/character/baked-v5, unchanged bind pose. Same-tab
+  actual240paired samples:4.4->3.9ms, p954.7->4.2ms, complete3033592word
+  packet equality. Earlier paired run4.4->3.8ms; do not quote that as game FPS.
+- Cursor cpu-refit-fused-leaves-20261010-v1-2655b4a2 completed100.004s/exit0,
+  no edits/scope violations; independent three-file review found no actionable
+  defects and ran the then9tests. Added exposed-data test is coordinator-tested.
+  Source review is not broad graphical acceptance.
+
+Actual ordinary local Lake via existing IAB18/4188, not QA/GPU-refit:
+dirty d4c8d8a preview app8192cb5c7d/character06df016d6e, FOV55, mono third-person,
+Pro/analytic shadows/reflections ON, DOFoff, pixelScale2/upscaler1,1280x720/
+640x360. ALL transport groups ready; Jolt geographic terrain active/waits0.
+Front/above/below screenshots show outward opaque anatomy and black visor;
+console errors[]. Full front GPU12.45/p9512.72ms, CPU9.20/p959.81ms,
+packet4.30/p954.50ms, present13.40/p9514.20ms. Lower viewGPU7.93ms is a
+different workload, not a causal improvement. Random/date/view differ from the
+public baseline, so public14.68ms versus this12.45ms is NOT matched A/B.
+
+Coordinator evidence: .air-agents/evidence/cpu-refit-fused-20261010/
+browser-ab.json/png and lake-{front,above,below}-full.png/front-full.txt.
+Release Node report: .air-agents/cpu-refit-authored-paired-20261010.json.
+Main suite log: .air-agents/cpu-refit-main-suite-20261010.txt.
+
+## Delivery And Open Limits
+
+Public remains verified6a88b61 until an actual new deployment is recorded.
+This candidate does not claim a new public release, M4/100Hz capacity, GPU
+transport acceleration, lower upload cost, complete water/underwater/storm
+quality or native parity. Lake water remains noisy/banded. Shared numerical
+packet identity is stronger than a silhouette approximation, but not arbitrary
+geometry proof. Keep quality and full goal gates; next measured bottlenecks
+are direct/specular transport and remaining full-mesh upload/preparation.

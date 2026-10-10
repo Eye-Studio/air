@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+CPU full-mesh refit: docs/character-cpu-refit-fused-2026-10-10.md. Pack padded
+leaf bounds directly, reduce internal offsets in reverse preorder; preserve
+all triangle/UV/transform bits and owned topology snapshots. Frozen hash-pinned
+CPU oracle plus full authored idle/run/jump packets and paired browser A/B show
+11-14%CPU-refit reduction, not game FPS/GPU/native/M4/100Hz acceptance.
+
+
 Published three-shader optimization: docs/performance-release-delivery-2026-10-10.md
 and docs/perf-web-release-2026-10-10.md. Boolean shadow BVH early exit preserves
 nearest callers/triangle predicates; archived oracle is hash-pinned/no Git-history

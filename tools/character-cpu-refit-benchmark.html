@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Air CPU refit A/B</title>
+<style>body { background: #efe5d3; color: #28231d; font: 18px Georgia, serif; margin: 32px; } pre { white-space: pre-wrap; font: 14px monospace; }</style>
+<h1>Full-mesh character CPU refit</h1>
+<p>Same authored geometry, paired original/candidate timings. This is not game FPS.</p>
+<button id="run" disabled>Run paired A/B</button>
+<pre id="result">Loading authored geometry...</pre>
+<script type="module">
+import { benchmarkCharacterCpuRefit } from './character-cpu-refit-benchmark.mjs';
+const button = document.querySelector('#run'), result = document.querySelector('#result');
+try {
+  const load = async (name, Type) => {
+    const response = await fetch('../assets/character/baked-v5/' + name);
+    if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
+    return new Type(await response.arrayBuffer());
+  };
+  const [positions, indices, uvs] = await Promise.all([
+    load('position.bin', Float32Array), load('indices.bin', Uint32Array), load('uv.bin', Float32Array),
+  ]);
+  result.textContent = `Ready: ${positions.length / 3} vertices, ${indices.length / 3} triangles.`;
+  button.disabled = false;
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    result.textContent = 'Running paired full-mesh refits...';
+    setTimeout(() => {
+      try { result.textContent = JSON.stringify(benchmarkCharacterCpuRefit(positions, indices, uvs), null, 2); }
+      catch (error) { result.textContent = 'FAILED: ' + error.stack; }
+      finally { button.disabled = false; }
+    }, 0);
+  });
+} catch (error) { result.textContent = 'FAILED: ' + error.stack; }
+</script>
+</html>

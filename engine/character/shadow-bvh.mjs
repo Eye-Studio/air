@@ -152,20 +152,22 @@ export function createCharacterShadowBvh(positions, indices) {
   const dataLen = triangleOffset + triCount * 16;
   const data = new Float32Array(dataLen);
   const transformed = new Float32Array(positions.length);
-  // Per-triangle leaf AABBs computed during pack; avoids re-reading packed verts.
-  const leafBounds = new Float32Array(triCount * 6);
-
-  const leafTri = new Int32Array(nodeCount);
+  // Pack leaf bounds directly; reduce only internal nodes in reverse preorder.
+  const triangleLeafOff = new Int32Array(triCount);
+  const internalOff = new Int32Array(triCount - 1);
+  let internalCount = 0;
   // Precomputed right-child float offset for internal nodes (unused for leaves).
   const rightOff = new Int32Array(nodeCount);
   for (let i = 0; i < nodeCount; i++) {
     const escape = nodes[i].escape;
     const tri = nodes[i].triangle;
-    leafTri[i] = tri;
     data[i * 8 + 3] = escape;
     data[i * 8 + 7] = tri;
     if (tri < 0) {
+      internalOff[internalCount++] = i * 8;
       rightOff[i] = nodes[i + 1].escape * 8;
+    } else {
+      triangleLeafOff[tri] = i * 8;
     }
   }
 
@@ -253,42 +255,31 @@ export function createCharacterShadowBvh(positions, indices) {
         let maxy = y0 > y1 ? y0 : y1; if (y2 > maxy) maxy = y2;
         let minz = z0 < z1 ? z0 : z1; if (z2 < minz) minz = z2;
         let maxz = z0 > z1 ? z0 : z1; if (z2 > maxz) maxz = z2;
-        const lb = t * 6;
-        leafBounds[lb] = minx - BOUNDS_PAD;
-        leafBounds[lb + 1] = miny - BOUNDS_PAD;
-        leafBounds[lb + 2] = minz - BOUNDS_PAD;
-        leafBounds[lb + 3] = maxx + BOUNDS_PAD;
-        leafBounds[lb + 4] = maxy + BOUNDS_PAD;
-        leafBounds[lb + 5] = maxz + BOUNDS_PAD;
+        const lb = triangleLeafOff[t];
+        data[lb] = minx - BOUNDS_PAD;
+        data[lb + 1] = miny - BOUNDS_PAD;
+        data[lb + 2] = minz - BOUNDS_PAD;
+        data[lb + 4] = maxx + BOUNDS_PAD;
+        data[lb + 5] = maxy + BOUNDS_PAD;
+        data[lb + 6] = maxz + BOUNDS_PAD;
       }
 
-      for (let i = nodeCount - 1; i >= 0; i--) {
-        const b = i << 3;
-        const tri = leafTri[i];
-        if (tri >= 0) {
-          const lb = tri * 6;
-          data[b] = leafBounds[lb];
-          data[b + 1] = leafBounds[lb + 1];
-          data[b + 2] = leafBounds[lb + 2];
-          data[b + 4] = leafBounds[lb + 3];
-          data[b + 5] = leafBounds[lb + 4];
-          data[b + 6] = leafBounds[lb + 5];
-        } else {
-          const left = b + 8;
-          const right = rightOff[i];
-          const lx = data[left], rx = data[right];
-          data[b] = lx < rx ? lx : rx;
-          const ly = data[left + 1], ry = data[right + 1];
-          data[b + 1] = ly < ry ? ly : ry;
-          const lz = data[left + 2], rz = data[right + 2];
-          data[b + 2] = lz < rz ? lz : rz;
-          const hx = data[left + 4], hxr = data[right + 4];
-          data[b + 4] = hx > hxr ? hx : hxr;
-          const hy = data[left + 5], hyr = data[right + 5];
-          data[b + 5] = hy > hyr ? hy : hyr;
-          const hz = data[left + 6], hzr = data[right + 6];
-          data[b + 6] = hz > hzr ? hz : hzr;
-        }
+      for (let k = internalCount - 1; k >= 0; k--) {
+        const b = internalOff[k];
+        const left = b + 8;
+        const right = rightOff[b >> 3];
+        const lx = data[left], rx = data[right];
+        data[b] = lx < rx ? lx : rx;
+        const ly = data[left + 1], ry = data[right + 1];
+        data[b + 1] = ly < ry ? ly : ry;
+        const lz = data[left + 2], rz = data[right + 2];
+        data[b + 2] = lz < rz ? lz : rz;
+        const hx = data[left + 4], hxr = data[right + 4];
+        data[b + 4] = hx > hxr ? hx : hxr;
+        const hy = data[left + 5], hyr = data[right + 5];
+        data[b + 5] = hy > hyr ? hy : hyr;
+        const hz = data[left + 6], hzr = data[right + 6];
+        data[b + 6] = hz > hzr ? hz : hzr;
       }
       return packet;
     },

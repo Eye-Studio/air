@@ -19,6 +19,12 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+CPU refit A/B: docs/character-cpu-refit-fused-2026-10-10.md. Use frozen independent
+packet bits, alternating warmed original/candidate timings and ordinary full-pass
+image/console checks. CPU-only speedups and different camera views are not FPS
+claims; retain the seven main-suite failures separately from green release tests.
+
+
 Use seeded lab QA for controlled image/performance A/B: sceneSeed0x414952,
 shader time12.5/dt0, same camera/resolution/pixelScale and rolling120 GPU samples.
 Old Math.random lab timings were not fully matched despite fixed camera/clock.

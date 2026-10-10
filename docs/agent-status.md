@@ -1,5 +1,33 @@
 # Agent handoff
 
+## Full-Mesh CPU Refit Optimization (2026-10-10, Latest)
+
+Previous goal turn NO PROGRESS (aspiration reply). Current PROGRESS: actual
+lossless CPU-refit implementation/main integration, independent Cursor review,
+authored-pose raw packet oracle, paired Node/browser A/B and full Lake runtime.
+Full goal ACTIVE; details docs/character-cpu-refit-fused-2026-10-10.md.
+Release/main refit writes leaf bounds directly, reduces internals only. Main
+keeps owned topology/leafTri for opt-in GPU plans, no API regression in24tests.
+Release846PASS/0FAIL/0SKIP; main4438tests4385PASS/7FAIL/46SKIP. Seven failures
+in glass-webgpu-dispatch(6)/lake-qa(1), outside this patch; not diagnosed/waived.
+Cursor cpu-refit-fused-leaves-20261010-v1-2655b4a2 completed100.004s/exit0,
+no edits/violations/findings;9then-current testsPASS. No paid retry/live worker.
+Authored94800triangles/5idle-run-jump-rotated poses15167960words EXACT vs frozen
+original AND archived expected packets. Latest paired Node4.861->4.327ms;
+actual paired browser bind4.4->3.9ms. CPU refit only, not game FPS/GPU speedup.
+Removed2.2752MBleaf scratch; netrelease2.2752MB/main1.516804MB;upload unchanged.
+SAME IAB18 on4188 ordinary Lake, no QA/refit flag; previewdirty d4c8d8a/app8192/
+character06df016d6e. ALL groups ready, Jolt terrain active/waits0, FOV55,
+Pro/reflections/analytic shadowsON, DOFoff/mono/640x360internal/1280x720output.
+Front/above/below outward/opaque/black visor/errors[]; evidence in main
+.air-agents/evidence/cpu-refit-fused-20261010/. FullfrontGPU12.45/CPU9.20ms;
+not matched public A/B/M4/100Hz. Water noise/banding and native parity OPEN.
+Public remains6a88b61/app5fe20a3638. Candidate commit/clean-build/publish pending;
+do NOT mistake rebuilt dist for the already loaded preview. SAME tab marked.
+Next clean candidate runtime/release gate, then direct/specular transport and
+remaining upload cost. Full original acceptance scope unchanged.
+
+
 ## Performance Release Published (2026-10-10, Latest)
 
 Previous PROGRESS (independent review/clean ordinary Lab+Lake); current PROGRESS
