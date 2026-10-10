@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Deterministic atmosphere horizon QA: docs/atmosphere-horizon-qa-2026-10-10.md.
+Local water-frame camera/solar elevation, four focused/full972/build and
+independent source review PASS. Fixed night startup/errors/GPU8.65ms recorded;
+costly5-8ms reproduction still open, no speedup claimed.
+Explicit atmosphere timer excludes sky work inside lighting/reflections.
+
 Private gravity boolean candidate: docs/gravity-boolean-occlusion-2026-10-10.md.
 Exact root/terrain ownership,75 GPU records/negative/focused7/full968/build,
 native inferred atmosphere pipeline and source review PASS. Fixed daylight Lake

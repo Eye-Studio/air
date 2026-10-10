@@ -30,4 +30,28 @@ export function createLakeQaCamera(water, underwater = false) {
   };
 }
 
-if (typeof window !== 'undefined') window.EngineLakeQA = { createLakeQaCamera };
+// Planet-local elevations remain meaningful when the lake is not at world +Y.
+export function createLakeQaAtmosphereProfile(water, profile) {
+  const elevations = { 'day-horizon': 45, 'sunset-horizon': -1, 'night-horizon': -18 };
+  if (!Object.hasOwn(elevations, profile)) throw new RangeError('Unknown Lake atmosphere QA profile');
+  const camera = createLakeQaCamera(water);
+  const { east, south, up } = water.transform;
+  const elevation = elevations[profile] * Math.PI / 180;
+  return {
+    ...camera,
+    aim: {
+      x: camera.eye.x + south.x * water.lakeRadius,
+      y: camera.eye.y + south.y * water.lakeRadius,
+      z: camera.eye.z + south.z * water.lakeRadius,
+    },
+    sunDirection: {
+      x: up.x * Math.sin(elevation) + east.x * Math.cos(elevation),
+      y: up.y * Math.sin(elevation) + east.y * Math.cos(elevation),
+      z: up.z * Math.sin(elevation) + east.z * Math.cos(elevation),
+    },
+    localSunElevationDegrees: elevations[profile],
+    profile,
+  };
+}
+
+if (typeof window !== 'undefined') window.EngineLakeQA = { createLakeQaCamera, createLakeQaAtmosphereProfile };

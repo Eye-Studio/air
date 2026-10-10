@@ -7,6 +7,10 @@ const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
 const precisionQAFrameTimes = [];
+const requestedAtmosphereQA = new URLSearchParams(location.search).get('qaAtmosphere');
+const atmosphereQAProfile = precisionQA && precisionQAView === 'lake-surface'
+  && ['day-horizon', 'sunset-horizon', 'night-horizon'].includes(requestedAtmosphereQA)
+  ? requestedAtmosphereQA : null;
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
@@ -3029,7 +3033,14 @@ function setupPrecisionQA() {
     syncFreeCameraAngles();
     fov = 55;
   } else if (precisionQAView.startsWith('lake-')) {
-    const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
+    const pose = atmosphereQAProfile
+      ? window.EngineLakeQA.createLakeQaAtmosphereProfile(waterBodies[0], atmosphereQAProfile)
+      : window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
+    if (pose.sunDirection) {
+      sunElevation = Math.asin(pose.sunDirection.y) * 180 / Math.PI;
+      sunAzimuth = (Math.atan2(pose.sunDirection.x, pose.sunDirection.z)
+        + skyRotationFromDate(simulationDate)) * 180 / Math.PI;
+    }
     freeCamPos = pose.eye;
     freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
     freeCamRight = normalize3(cross3(pose.up, freeCamForward));
@@ -3053,9 +3064,12 @@ function setupPrecisionQA() {
     sunAzimuth = 90 + skyRotationFromDate(simulationDate) * 180 / Math.PI;
   }
   fovSlider.value = String(fov);
+  sunElevationSlider.value = String(sunElevation);
+  sunAzimuthSlider.value = String(sunAzimuth);
   const label = document.createElement('a');
   label.href = '/';
   label.textContent = 'Precision QA: fixed daylight / camera / objects. Return to game';
+  if (atmosphereQAProfile) label.textContent = `Precision QA: ${atmosphereQAProfile} / fixed camera / objects. Return to game`;
   if (precisionQAView.startsWith('lab-')) label.textContent += '; scene seed 0x414952';
   if (precisionQAView.startsWith('lake-')) {
     label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;

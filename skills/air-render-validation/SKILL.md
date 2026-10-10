@@ -11,6 +11,13 @@ feature; never load the entire chronological history for a routine check.
 
 ## Current State
 
+Fixed local Lake day/sunset/night horizon profiles:
+`docs/atmosphere-horizon-qa-2026-10-10.md`. Source/build972 checks passed;
+fixed night startup passed/errors empty/GPU8.65ms; costly5-8ms reproduction
+and day/sunset comparisons remain open. Planet-local solar elevation avoids global-Y
+confusion. Total atmosphere work also runs in direct/reflection sky shading;
+the explicit atmosphere pass timer alone is not its full cost.
+
 Latest routing/runtime record: `docs/render-validation-routing-2026-10-10.md`.
 bc1 Lab stereo/game-jump/free-return and profiler toggle gates are bounded;
 they do not certify extended collision/fault injection/M4 or default enable.
