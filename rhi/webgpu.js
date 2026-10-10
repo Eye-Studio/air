@@ -74,43 +74,93 @@
     slotCount = FRAME_GPU_TIMING_SLOTS,
     timestampPeriod = 1,
     onSample,
+    passTiming = false,
+    maxTimedPasses = 96,
   }) {
     const slots = createGpuTimingSlots(slotCount);
+    const passLimit = passTiming ? Math.max(1, Math.min(96, maxTimedPasses | 0)) : 0;
+    const queriesPerSlot = QUERIES_PER_SLOT + passLimit * 2;
+    const resolveSlotBytes = Math.ceil(queriesPerSlot * TIMESTAMP_BYTES / 256) * 256;
+    const passRecords = Array.from({ length: slots.capacity }, () => []);
+    const passOverflow = new Uint8Array(slots.capacity);
     const querySet = device.createQuerySet({
       label: 'frame-gpu-timing',
       type: 'timestamp',
-      count: slots.capacity * QUERIES_PER_SLOT,
+      count: slots.capacity * queriesPerSlot,
     });
     const resolveBuffer = device.createBuffer({
       label: 'frame-gpu-timing-resolve',
-      size: slots.capacity * RESOLVE_SLOT_BYTES,
+      size: slots.capacity * resolveSlotBytes,
       usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
     });
     const readbacks = Array.from({ length: slots.capacity }, (_, i) => device.createBuffer({
       label: `frame-gpu-timing-readback-${i}`,
-      size: QUERIES_PER_SLOT * TIMESTAMP_BYTES,
+      size: queriesPerSlot * TIMESTAMP_BYTES,
       usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
     }));
     let activeSlot = -1;
     let disposed = false;
     const period = +timestampPeriod || 1;
 
-    function deliverSample(gpuFrameMs) {
+    function deliverSample(gpuFrameMs, times, slot) {
       if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
-      onSample(Object.freeze({ gpuFrameMs }));
+      const gpuPassMs = Object.create(null);
+      for (let i = 0; i < passRecords[slot].length; i++) {
+        const ms = timestampsToFrameMs(times[2 + i * 2], times[3 + i * 2], period);
+        if (!Number.isFinite(ms)) continue;
+        const label = passRecords[slot][i];
+        gpuPassMs[label] = (gpuPassMs[label] || 0) + ms;
+      }
+      onSample(Object.freeze({ gpuFrameMs,
+        ...(passLimit ? { gpuPassMs: Object.freeze(gpuPassMs),
+          gpuPassTruncated: !!passOverflow[slot] } : {}) }));
     }
 
     return {
+      wrapEncoder(rawEncoder) {
+        if (!passLimit) return rawEncoder;
+        const forwarded = new Map();
+        return new Proxy(rawEncoder, {
+          get(target, key) {
+            if (forwarded.has(key)) return forwarded.get(key);
+            const value = Reflect.get(target, key, target);
+            if (typeof value !== 'function') return value;
+            const fn = key === 'beginComputePass' || key === 'beginRenderPass'
+              ? (descriptor = {}) => {
+                // Never steal caller-owned queries or the frame bookend queries.
+                if (disposed || activeSlot < 0 || descriptor.timestampWrites) {
+                  return value.call(target, descriptor);
+                }
+                const records = passRecords[activeSlot];
+                if (records.length >= passLimit) {
+                  passOverflow[activeSlot] = 1;
+                  return value.call(target, descriptor);
+                }
+                const index = activeSlot * queriesPerSlot + 2 + records.length * 2;
+                const pass = value.call(target, { ...descriptor, timestampWrites: {
+                  querySet, beginningOfPassWriteIndex: index, endOfPassWriteIndex: index + 1,
+                } });
+                records.push(String(descriptor.label || key).slice(0, 128));
+                return pass;
+              }
+              : value.bind(target);
+            forwarded.set(key, fn);
+            return fn;
+          },
+        });
+      },
       beginEncoder(encoder) {
         if (disposed || !encoder || activeSlot >= 0) return;
         const slot = slots.acquire();
         if (slot < 0) return;
         activeSlot = slot;
+        passRecords[slot].length = 0;
+        passOverflow[slot] = 0;
         const pass = encoder.beginComputePass({
           label: 'frame-gpu-time-begin',
           timestampWrites: {
             querySet,
-            beginningOfPassWriteIndex: slot * QUERIES_PER_SLOT,
+            beginningOfPassWriteIndex: slot * queriesPerSlot,
           },
         });
         pass.end();
@@ -123,15 +173,16 @@
           label: 'frame-gpu-time-end',
           timestampWrites: {
             querySet,
-            endOfPassWriteIndex: slot * QUERIES_PER_SLOT + 1,
+            endOfPassWriteIndex: slot * queriesPerSlot + 1,
           },
         });
         pass.end();
-        const resolveOffset = slot * RESOLVE_SLOT_BYTES;
+        const resolveOffset = slot * resolveSlotBytes;
+        const queryCount = 2 + passRecords[slot].length * 2;
         encoder.resolveQuerySet(
           querySet,
-          slot * QUERIES_PER_SLOT,
-          QUERIES_PER_SLOT,
+          slot * queriesPerSlot,
+          queryCount,
           resolveBuffer,
           resolveOffset,
         );
@@ -140,7 +191,7 @@
           resolveOffset,
           readbacks[slot],
           0,
-          QUERIES_PER_SLOT * TIMESTAMP_BYTES,
+          queryCount * TIMESTAMP_BYTES,
         );
         return slot;
       },
@@ -154,9 +205,9 @@
             return;
           }
           try {
-            const copy = buf.getMappedRange(0, QUERIES_PER_SLOT * TIMESTAMP_BYTES).slice(0);
+            const copy = buf.getMappedRange(0, (2 + passRecords[slot].length * 2) * TIMESTAMP_BYTES).slice(0);
             const times = new BigUint64Array(copy);
-            deliverSample(timestampsToFrameMs(times[0], times[1], period));
+            deliverSample(timestampsToFrameMs(times[0], times[1], period), times, slot);
           } finally {
             try { buf.unmap(); } catch (_) { /* ignore */ }
             slots.release(slot);
@@ -262,6 +313,7 @@
         queue: device.queue,
         slotCount: FRAME_GPU_TIMING_SLOTS,
         timestampPeriod,
+        passTiming: new URLSearchParams(location.search || '').get('gpuPassPerf') === '1',
         onSample: notifyGpuSample,
       });
       notifyGpuTimingCapability(Object.freeze({
@@ -485,7 +537,8 @@
         frame.proCharacterOutput = null;
         frame.characterComposed = false;
         overlayViews = [];
-        encoder = device.createCommandEncoder();
+        const rawEncoder = device.createCommandEncoder();
+        encoder = gpuTimer ? gpuTimer.wrapEncoder(rawEncoder) : rawEncoder;
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);

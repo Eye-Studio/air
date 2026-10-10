@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+GPU pass budgets: docs/gpu-pass-profiling-2026-10-10.md; rhi/webgpu.js,
+env/browser/presenter.js, rhi/webgpu-glass-transport.js. Opt-in real-pass
+async timestamps, bounded query/ring capacity, no default instrumentation.
+Six focused tests/801 release tests/build pass. Actual lab GPU24.31ms:
+direct8.13/glass6.36/specular4.78/glossy4.52. No errors, real rear suit image.
+Next inspect unnecessary continuation zero stores; not an FPS improvement.
+
 Browser character exterior/initial CPU cost: rhi/character-pass.js,
 engine/character/skinning.mjs; docs/character-public-fix-2026-10-10.md.
 795tests plus actual night candidate startup/image; M4/full-scene performance

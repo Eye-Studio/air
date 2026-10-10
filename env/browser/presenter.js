@@ -100,6 +100,10 @@
         ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
     ];
+    for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
+      lines.push(formatMsStat(`GPU ${label} ms`, stat));
+    }
+    if (snapshot.gpuPassTruncated) lines.push('GPU pass timing truncated (query capacity)');
     return lines.join('\n');
   }
 
@@ -124,7 +128,7 @@
     if (!activeFramePerfSession) return;
     const ms = sample?.gpuFrameMs;
     if (!Number.isFinite(ms)) return;
-    activeFramePerfSession.noteGpuSample(Object.freeze({ gpuFrameMs: ms }));
+    activeFramePerfSession.noteGpuSample(Object.freeze({ ...sample, gpuFrameMs: ms }));
   }
 
   function createFramePerfSession(options = {}) {
@@ -136,6 +140,8 @@
     const cpuPacket = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
     const gpuFrame = createSampleRing(capacity);
+    const gpuPasses = new Map();
+    let gpuPassTruncated = false;
     const sceneInterval = createSampleRing(capacity);
     let gpuCapability = lastGpuCapability;
     let lastRafMs = 0;
@@ -190,6 +196,8 @@
         cpuPacket: cpuPacket.summarize(),
         cpuPresent: cpuPresent.summarize(),
         gpuFrame: gpuFrame.summarize(),
+        gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
+        gpuPassTruncated,
         gpuCapability,
         sceneInterval: sceneInterval.summarize(),
         rafCount,
@@ -245,6 +253,15 @@
         const ms = sample?.gpuFrameMs;
         if (!Number.isFinite(ms)) return;
         gpuFrame.push(ms);
+        gpuPassTruncated = !!sample.gpuPassTruncated;
+        for (const [label, duration] of Object.entries(sample.gpuPassMs || {})) {
+          if (!Number.isFinite(duration) || duration < 0) continue;
+          if (!gpuPasses.has(label)) {
+            if (gpuPasses.size >= 96) { gpuPassTruncated = true; continue; }
+            gpuPasses.set(label, createSampleRing(capacity));
+          }
+          gpuPasses.get(label).push(duration);
+        }
         const nowMs = typeof performance !== 'undefined' && performance.now
           ? performance.now()
           : 0;

@@ -5,11 +5,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..', '..');
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
+registerWaterSecondaryGeometry(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {
@@ -17,7 +19,9 @@ function load(rel) {
 }
 
 const rayFiles = [
+  'engine/water/wave-model.js',
   'shaders/webgpu/ray-header.js',
+  'shaders/webgpu/ray-motion.js',
   'shaders/webgpu/ray-intersections.js',
   'shaders/webgpu/ray-character.js',
   'shaders/webgpu/ray-stars.js',
@@ -27,6 +31,7 @@ const rayFiles = [
   'shaders/webgpu/ray-line-lights.js',
   'shaders/webgpu/ray-box-materials.js',
   'shaders/webgpu/ray-scene.js',
+  'shaders/webgpu/ray-water.js',
   'shaders/webgpu/ray-shadow-sampling.js',
   'shaders/webgpu/ray-shadow-local.js',
   'shaders/webgpu/ray-shadow-directional.js',
@@ -73,9 +78,11 @@ const IGNORE_CALLS = new Set([
   'textureBarrier', 'dpdx', 'dpdy', 'fma', 'inverseSqrt', 'modf', 'saturate',
   'textureSampleLevel', 'textureSample', 'binding', 'builtin', 'group', 'location',
   'workgroup_size', 'OrbitalTubeFrame',
+  'arrayLength', 'exp2', 'ldexp',
 ]);
 
 function findUnresolvedCalls(wgsl) {
+  wgsl = wgsl.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\r\n]*/g, '');
   const defined = new Set();
   for (const match of wgsl.matchAll(/\bfn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) {
     defined.add(match[1]);

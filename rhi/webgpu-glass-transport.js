@@ -45,7 +45,7 @@
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         const view = snapshot(slot, width, height);
-        const pass = encoder.beginComputePass({ label: 'tiled-light-transport' });
+        const pass = encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
         for (const tile of view.plan.tiles) for (const stage of schedule) {
           pass.setPipeline(pipelines[stage.id]);
           pass.setBindGroup(0, scene);
