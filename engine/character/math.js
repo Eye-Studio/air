@@ -227,7 +227,25 @@
     return out;
   }
 
+  // Surface vertices are eye-relative but keep world-oriented axes.
+  function characterLightingForView(lighting, camPos) {
+    if (!lighting?.localLights?.length) return lighting;
+    const eye = camPos || { x: 0, y: 0, z: 0 };
+    return {
+      ...lighting,
+      localLights: lighting.localLights.map(light => light?.pos ? {
+        ...light,
+        pos: {
+          x: light.pos.x - eye.x,
+          y: light.pos.y - eye.y,
+          z: light.pos.z - eye.z,
+        },
+      } : light),
+    };
+  }
+
   window.EngineCharacterMath = {
+    characterLightingForView,
     createMat4Identity,
     mat4Multiply,
     mat4FromBasisTranslation,

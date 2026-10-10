@@ -9,6 +9,7 @@ const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostna
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
+let precisionQAMaterialDebug;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
@@ -2442,6 +2443,7 @@ function render(timeMs) {
     lighting.materialDebug = precisionQA && precisionQAView === 'lab-albedo';
     if (precisionQA && precisionQAView === 'lab-visor-mask') lighting.materialDebug = 'visor-mask';
     if (precisionQA && precisionQAView === 'lab-normal-view') lighting.materialDebug = 'normal-view';
+    if (precisionQA && precisionQAMaterialDebug !== undefined) lighting.materialDebug = precisionQAMaterialDebug;
     characterDraw = {
       state: characterLayer.buildDrawState({
         fov: effectiveFov,
@@ -2464,7 +2466,10 @@ function render(timeMs) {
             forward: view.camForward || renderBasis.forward,
           },
         });
-        return { state, viewport: state.viewport, lighting, shadow };
+        return {
+          state, viewport: state.viewport, shadow,
+          lighting: window.EngineCharacterMath.characterLightingForView(lighting, view.camPos),
+        };
       },
       notePresentedView: state => characterLayer.notePresentedView(state),
     };
@@ -2936,8 +2941,8 @@ function setupPrecisionQA() {
   freeCamPos = localSurfacePoint(13, 7, 15);
   const target = localSurfacePoint(2, 1, -4);
   freeCamForward = normalize3({ x: target.x - freeCamPos.x, y: target.y - freeCamPos.y, z: target.z - freeCamPos.z });
-  freeCamRight = normalize3(cross3(freeCamForward, startFrame.up));
-  freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+  freeCamRight = normalize3(cross3(startFrame.up, freeCamForward));
+  freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
   freeCamVel = { x: 0, y: 0, z: 0 };
   syncFreeCameraAngles();
   updateCameraModeToggle();
@@ -2978,19 +2983,19 @@ function setupPrecisionQA() {
     });
     const aim = localSurfacePoint(0, 0.95, 0);
     // Material diagnostics must show the authored visor, not the rear helmet.
-    const viewSide = ['lab-back', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view'].includes(precisionQAView) ? -1 : 1;
+    const viewSide = ['lab-back', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view'].includes(precisionQAView) ? 1 : -1;
     freeCamPos = { x: aim.x + facing.x * 6 * viewSide, y: 1.35, z: aim.z + facing.z * 6 * viewSide };
     freeCamForward = normalize3({ x: aim.x - freeCamPos.x, y: aim.y - freeCamPos.y, z: aim.z - freeCamPos.z });
-    freeCamRight = normalize3(cross3(freeCamForward, startFrame.up));
-    freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+    freeCamRight = normalize3(cross3(startFrame.up, freeCamForward));
+    freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
     syncFreeCameraAngles();
     fov = 55;
   } else if (precisionQAView.startsWith('lake-')) {
     const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
     freeCamPos = pose.eye;
     freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
-    freeCamRight = normalize3(cross3(freeCamForward, pose.up));
-    freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+    freeCamRight = normalize3(cross3(pose.up, freeCamForward));
+    freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
     syncFreeCameraAngles();
   } else if (precisionQAView !== 'planet-shadows') {
     const R = gravityBody.radius + 200000;
@@ -3003,8 +3008,8 @@ function setupPrecisionQA() {
     const [eye, aim] = poses[precisionQAView];
     freeCamPos = { x: gravityBody.center.x + eye[0], y: gravityBody.center.y + eye[1], z: gravityBody.center.z + eye[2] };
     freeCamForward = normalize3({ x: aim[0] - eye[0], y: aim[1] - eye[1], z: aim[2] - eye[2] });
-    freeCamRight = normalize3(cross3(freeCamForward, { x: 0, y: 1, z: 0 }));
-    freeCamUp = normalize3(cross3(freeCamRight, freeCamForward));
+    freeCamRight = normalize3(cross3({ x: 0, y: 1, z: 0 }, freeCamForward));
+    freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
     syncFreeCameraAngles();
     sunElevation = 25;
     sunAzimuth = 90 + skyRotationFromDate(simulationDate) * 180 / Math.PI;
@@ -3035,6 +3040,54 @@ function setupPrecisionQA() {
     status.textContent = 'Waiting for character pose...';
     document.body.append(reverse, status);
   }
+  setupPrecisionQAMaterialDebugSwitcher();
+}
+function resolvePrecisionQAMaterialDebug(view) {
+  if (view === 'lab-albedo') return true;
+  if (view === 'lab-visor-mask') return 'visor-mask';
+  if (view === 'lab-normal-view') return 'normal-view';
+  return false;
+}
+
+function setupPrecisionQAMaterialDebugSwitcher() {
+  const materialViews = ['lab-back', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view'];
+  if (!precisionQA || !materialViews.includes(precisionQAView)) return null;
+  precisionQAMaterialDebug = resolvePrecisionQAMaterialDebug(precisionQAView);
+  const panel = document.createElement('div');
+  panel.id = 'precisionQaMaterialDebug';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Character material diagnostics');
+  panel.style.cssText = 'position:fixed;top:90px;left:230px;color:white;background:#222;padding:8px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+  const modes = [
+    ['Shaded', false],
+    ['Albedo', true],
+    ['Visor mask', 'visor-mask'],
+    ['Normals', 'normal-view'],
+  ];
+  const buttons = [];
+  const status = document.createElement('span');
+  status.id = 'precisionQaMaterialDebugStatus';
+  const sync = () => {
+    for (const [button, value] of buttons) {
+      button.setAttribute('aria-pressed', value === precisionQAMaterialDebug ? 'true' : 'false');
+    }
+    status.textContent = modes.find(([, value]) => value === precisionQAMaterialDebug)[0];
+  };
+  for (const [label, value] of modes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => {
+      precisionQAMaterialDebug = value;
+      sync();
+    };
+    buttons.push([button, value]);
+    panel.append(button);
+  }
+  panel.append(status);
+  document.body.append(panel);
+  sync();
+  return panel;
 }
 
 async function boot() {

@@ -363,6 +363,9 @@
         uniformData[116] = packCoverageSampleIndex(
           lighting.coverageSampleIndex ?? drawState.coverageSampleIndex,
         );
+        uniformData[117] = viewport.x || 0;
+        uniformData[118] = viewport.y || 0;
+        uniformData[119] = 0;
         uniformData[77] = lighting.aperture ?? 0;
 
         // Snapshot uniforms into a distinct buffer so earlier encoded draws keep their eye.

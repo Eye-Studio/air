@@ -1,5 +1,21 @@
 # Air Feature And Implementation Map
 
+Stereo visor framebuffer isolation: rhi/character-pass.js offsets117/118,
+shaders/webgpu/character.js characterReflectionFramebufferUv,
+tests/character-reflection-viewport.test.mjs and vertex-staging test;
+docs/character-reflection-viewport.md. tools/validate-character-shader.mjs
+checks actual assembled surface with Naga/SPIR-V and a negative control.
+Ordinary Lab full-group stereo no neighboring astronaut; mono low-angle accepted.
+This preserves the existing approximation, not real reflected-hit transport.
+
+Live material panel/QA handedness and per-eye lamps: env/browser/app.js,
+engine/character/math.js, tests/character-material-qa-{camera,panel}.test.mjs,
+tests/character-view-lighting.test.mjs, docs/character-material-live-qa.md.
+Old QA basis mirrored ordinary cameras; camera candidate fixes det+1 and real
+front placement. Do not compare old/new fixture GPU times as speedup. Native
+lamp packing already rebases correctly. Fixed QA front runtime has black visor,
+outward normals/errors[]; ordinary/lake low-angle acceptance remains open.
+
 Specular color-only lighting: shaders/webgpu/ray-specular-transport-builder.js,
 tests/specular-color-store.test.mjs, docs/specular-color-store-2026-10-10.md.
 Actual247Vulkan controls/21tiles plus negative control. Lab QA now seeded through

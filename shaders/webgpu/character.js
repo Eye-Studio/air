@@ -26,6 +26,7 @@ struct Uniforms {
   prevModel: mat4x4f,
   // xy = resolution px, z = motion correspondence valid, w = focusDist
   motionParams: vec4f,
+  // x = coverage sample; yz = eye viewport origin in framebuffer pixels.
   coverageParams: vec4f,
 };
 ${coverageSamplePatternWGSL()}
@@ -125,6 +126,14 @@ fn characterMappedNormal(n: vec3f, mapN: vec3f, px: vec3f, py: vec3f,
   return normalize(t * mapN.x + b * mapN.y + n * mapN.z);
 }
 
+fn characterReflectionFramebufferUv(eyeUv: vec2f, origin: vec2f,
+                                    extent: vec2f, textureSize: vec2f) -> vec2f {
+  // Keep the linear filter footprint within this eye, not the neighboring view.
+  let lo = origin + vec2f(0.5);
+  let hi = origin + max(extent - vec2f(0.5), vec2f(0.5));
+  return clamp(origin + eyeUv * extent, lo, hi) / textureSize;
+}
+
 fn characterRadiance(input: VSOut) -> vec3f {
   let uv = input.uv;
   let rawAlbedo = textureSample(colorMap, texSampler, uv).rgb;
@@ -179,7 +188,8 @@ fn characterRadiance(input: VSOut) -> vec3f {
   var sceneUV = reflClip.xy / max(reflClip.w, 1e-4) * 0.5 + 0.5;
   sceneUV.y = 1.0 - sceneUV.y;
   let inSceneBounds = sceneUV.x >= 0.0 && sceneUV.x <= 1.0 && sceneUV.y >= 0.0 && sceneUV.y <= 1.0;
-  let clampedReflUV = clamp(sceneUV, vec2f(0.0, 0.0), vec2f(1.0, 1.0));
+  let clampedReflUV = characterReflectionFramebufferUv(sceneUV,
+    u.coverageParams.yz, u.motionParams.xy, vec2f(textureDimensions(sceneColor)));
   // Scene copy is linear radiance (pre-displayTransfer). Sample directly.
   let sceneRefl = textureSample(sceneColor, sceneSampler, clampedReflUV).rgb
     / max(u.displayParams.x, 0.01);

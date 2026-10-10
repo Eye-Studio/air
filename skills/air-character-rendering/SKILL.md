@@ -5,6 +5,21 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Stereo viewport candidate: docs/character-reflection-viewport.md. Eye-local
+reflection UV must map to full framebuffer with per-draw origin and half-texel
+eye bounds. Initial `target` parameter failed actual WGSL compilation; renamed
+textureSize passes Naga/SPIR-V with a rejected negative control. Ordinary Lab
+full-group stereo and mono low-angle accepted/errors[]; Lake/M4/native remain
+open. Do not confuse the12cm screen sample with ray transport.
+
+QA camera correction: docs/character-material-live-qa.md. Old look-at QA
+bases were mirrored, unlike ordinary cameras; correct albedo could therefore
+appear on the wrong visible shell. Keep right=up cross forward, det+1, and
+place front material views on positive actor facing. Do not change global
+culling from mirrored QA images. Lamp conversion is for per-eye offsets:
+mono offset is zero, not the world camera. Corrected QA front now has outward
+normals and black lit visor/errors[]; ordinary/lake low-angle remains open.
+
 lab-albedo/lab-visor-mask/lab-normal-view now select the actual front camera,
 not the rear helmet; existing benchmark sides unchanged. Regression is in
 tests/character-material-qa-camera.test.mjs, not rendered material acceptance.

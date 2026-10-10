@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 test('character exterior winding and reusable vertex staging preserve changing poses', async () => {
-  const pipelines = [], writes = [];
+  const pipelines = [], writes = [], uniformWrites = [];
   let vertexAllocations = 0;
   class TrackedArray extends Float32Array {
     constructor(value) {
@@ -21,6 +21,7 @@ test('character exterior winding and reusable vertex staging preserve changing p
     createRenderPipelineAsync: async descriptor => { pipelines.push(descriptor); return descriptor; },
     queue: { writeBuffer(buffer, offset, data) {
       if (buffer.usage === 5) writes.push({ staging: data, snapshot: Array.from(data) });
+      if (buffer.usage === 12) uniformWrites.push(Array.from(data));
     } },
   };
   const window = { EngineCharacterShaders: { surface: '', shadow: '' } };
@@ -42,7 +43,7 @@ test('character exterior winding and reusable vertex staging preserve changing p
     setPipeline() {}, setBindGroup() {}, setViewport() {}, setScissorRect() {},
     setVertexBuffer() {}, setIndexBuffer() {}, drawIndexed() {}, end() {},
   }) };
-  const draw = () => pass.draw(encoder, {}, {}, state, {x:0,y:0,width:32,height:24},
+  const draw = (viewport = {x:0,y:0,width:32,height:24}) => pass.draw(encoder, {}, {}, state, viewport,
     {sunDir:{x:0,y:1,z:0}}, null, null, {});
   pass.beginFrame(); draw();
   state.positions[0] = 12; state.prevPositions[0] = 11;
@@ -64,4 +65,10 @@ test('character exterior winding and reusable vertex staging preserve changing p
     assert.equal(p.primitive.frontFace, 'cw');
     assert.equal(p.depthStencil.depthCompare, 'less');
   }
+  pass.beginFrame();
+  draw({x:32,y:4,width:32,height:20});
+  assert.deepEqual(uniformWrites.at(-1).slice(112,114), [32,20]);
+  assert.deepEqual(uniformWrites.at(-1).slice(117,120), [32,4,0]);
+  draw();
+  assert.deepEqual(uniformWrites.at(-1).slice(117,120), [0,0,0], 'mono resets the previous eye origin');
 });
