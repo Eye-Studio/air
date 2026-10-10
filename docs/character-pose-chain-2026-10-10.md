@@ -5,6 +5,45 @@ primary game. No gameplay/default/public deployment/FPS acceptance claim.
 
 ## Numerical Chain
 
+### Current Epoch And Owner Checkpoint (2026-10-11)
+
+The admission failure and isolated-candidate sections below are historical.
+The selected checkout now includes `rhi/character-pose-pass.mjs` and bounded
+`createGpuBufferRetirementOwner` in `rhi/gpu-buffer-retirement.mjs`. Neither is
+wired to gameplay. Cursor's original owner was reviewed/corrected locally;
+Codex specialist Russell supplied the retirement utility and 13 focused tests.
+No live workers or paid automatic retry.
+
+`engine/character/pose-epoch.mjs` validates exact f32 integer epochs 0..16777215.
+Skin frame float37 and support uniform uint25 carry the same epoch. Skin writes
+position.w=epoch (NOT homogeneous w); partial reduction checks every vertex's
+epoch and writes partial.z=epoch; finalize checks every partial and writes
+details.z=epoch/details.w=status. Normal.w and partial.w remain zero. Existing
+legacy standalone fixtures use epoch0; the owner uses private monotonically
+increasing epochs starting at1 and seeds final epoch/status1 before dispatch.
+Never wrap epochs: recreate the pass and reset consumer histories on exhaustion
+(about46.6 hours at100 encodes/s). Consumers must use xyz and explicit affine w1.
+
+Actual wgpu24/Vulkan RTX3060Ti617.14 rerun at epoch17: all eight tiny/authored
+cases PASS, pose max7.152557373046875e-7/support max4.76837158203125e-7,
+finite outputs and untouched guards. `stale-valid` seeds old epoch16 and omits
+skin: now FAILS at support word0, not at a fabricated pose mismatch. Diagnostic
+`stale-reject` expects status1 and zero model/headlamp: PASS exact. This negative
+host-seeded run is explicitly NOT producer proof. Evidence files are local
+`.air-agents/evidence/water-wave-invariants-20261010/epoch-*.json`.
+
+Retirement releases superseded slot resources only after queued work finishes;
+`retireStatic` evicts assets only with no unsubmitted encoder. Released/aborted
+publications must have no future consumers; an aborted encoder MUST be discarded,
+never submitted later. Submitted publications are lifetime handles, NOT proof of
+valid GPU output or PRESENTED-history admission. Queue fences cannot prove those
+caller conditions. Retired strong ownership is removed after confirmed completion
+or actual device loss; unknown fence failure retains ownership for disposal retry.
+
+Full `npm test`:1051 PASS/3 GPU skips/0 failures (1054 total).
+Actual browser JS-owner compilation/dispatch, complete consumer graph, native
+frontend integration, M4 timing and any gameplay FPS improvement remain OPEN.
+
 native/src/bin/character-skinning-probe.rs now accepts optional fourth CLI
 argument support.wgsl and optional case.support (128B params, expected result,
 partial group count). Skin output binding3 is the SAME GPU buffer as support

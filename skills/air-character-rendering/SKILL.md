@@ -11,8 +11,10 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 # Air Character Rendering
 
 Actual skin->support SAME GPU buffer chain: docs/character-pose-chain-2026-10-10.md.
-Five tiny/full idle-run-jump PASS; stale-valid omitted-skin control exposes missing
-epoch admission. RHI candidate isolated; no gameplay/default/FPS acceptance.
+Five tiny/full idle-run-jump PASS with epoch17; old epoch16 omitted-skin now rejects.
+Selected optional RHI owner has private epochs/failure seeds and fenced retirement.
+Position.w is epoch metadata, never homogeneous w. Browser owner/game consumers,
+PRESENTED admission, M4/default/FPS acceptance remain open.
 
 Optional full-pose foot/headlamp GPU reduction: docs/character-gpu-support-2026-10-10.md.
 Selected-only37actual Vulkan cases PASS/3negative controls FAIL; fixed rest head.

@@ -14,7 +14,7 @@ struct CharacterSupportParams {
   upTarget: vec4f,
   // x=vertexCount y=vertexCapacity z=headlampIndex w=groupCount
   counts: vec4u,
-  // x=grounded 0|1, yzw=0
+  // x=grounded 0|1, y=current pose epoch, zw=0
   options: vec4u,
   // x=normalOffset (0.07), yzw=0
   settings: vec4f,
@@ -54,7 +54,7 @@ fn supportLayoutOk() -> bool {
   if (groupCount != (vertexCount + 63u) / 64u) { return false; }
   if (headlampIndex >= vertexCount) { return false; }
   if (support.options.x > 1u) { return false; }
-  if (support.options.y != 0u || support.options.z != 0u || support.options.w != 0u) { return false; }
+  if (support.options.y > 16777215u || support.options.z != 0u || support.options.w != 0u) { return false; }
   if (!supportZeroBits(support.settings.y) || !supportZeroBits(support.settings.z)
     || !supportZeroBits(support.settings.w)) {
     return false;
@@ -126,7 +126,7 @@ fn supportWriteFailedFinal(base: u32, minHeight: f32) {
   supportOut[base + 3u] = vec4f(0.0);
   supportOut[base + 4u] = vec4f(0.0);
   let mh = select(0.0, minHeight, supportFinite(minHeight));
-  supportOut[base + 5u] = vec4f(mh, 0.0, 0.0, 1.0);
+  supportOut[base + 5u] = vec4f(mh, 0.0, f32(support.options.y), 1.0);
 }
 
 @compute @workgroup_size(64)
@@ -161,7 +161,8 @@ fn characterSupportPartial(
         let p = vertex.position.xyz;
         let proj = supportProjectHeight(p, axes.x, axes.y, axes.z, axes.w);
         if (proj.y != 0.0 || !supportFinite3(vertex.normal.xyz)
-            || !supportZeroBits(vertex.position.w) || !supportZeroBits(vertex.normal.w)) {
+            || bitcast<u32>(vertex.position.w) != bitcast<u32>(f32(support.options.y))
+            || !supportZeroBits(vertex.normal.w)) {
           status = 1u;
         } else {
           minH = proj.x;
@@ -181,9 +182,9 @@ fn characterSupportPartial(
     let outStatus = supportSharedStatus[0];
     let outMin = supportSharedMin[0];
     if (outStatus != 0u || !supportFinite(outMin)) {
-      supportOut[gid] = vec4f(0.0, 1.0, 0.0, 0.0);
+      supportOut[gid] = vec4f(0.0, 1.0, f32(support.options.y), 0.0);
     } else {
-      supportOut[gid] = vec4f(outMin, 0.0, 0.0, 0.0);
+      supportOut[gid] = vec4f(outMin, 0.0, f32(support.options.y), 0.0);
     }
   }
 }
@@ -204,7 +205,8 @@ fn characterSupportFinalize(
   if (layoutOk) {
     for (var i = lane; i < groupCount; i += 64u) {
       let partial = supportOut[i];
-      if (partial.y != 0.0 || !supportFinite(partial.x) || !supportZeroBits(partial.z)
+      if (partial.y != 0.0 || !supportFinite(partial.x)
+        || bitcast<u32>(partial.z) != bitcast<u32>(f32(support.options.y))
         || !supportZeroBits(partial.w)) {
         status = 1u;
       } else {
@@ -294,5 +296,5 @@ fn characterSupportFinalize(
   supportOut[base + 2u] = finalModel[2];
   supportOut[base + 3u] = finalModel[3];
   supportOut[base + 4u] = vec4f(lamp4.xyz, 0.0);
-  supportOut[base + 5u] = vec4f(finalMin, delta, 0.0, 0.0);
+  supportOut[base + 5u] = vec4f(finalMin, delta, f32(support.options.y), 0.0);
 }

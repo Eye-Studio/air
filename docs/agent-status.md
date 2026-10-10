@@ -1,5 +1,22 @@
 # Agent handoff
 
+## Epoch And Retirement Checkpoint (2026-10-11, Latest)
+
+Selected perf-web-release checkout: optional RHI pose owner integrated, NOT game
+enabled. Private epochs/final failure seed + full vertex/partial epoch validation.
+Actual Vulkan8positives PASS, stale16->expected17 support rejection verified,
+diagnostic zero model/lamp/status1 PASS exact. Full1051PASS/3GPUskip/0FAIL.
+Cursoradca677d reviewed/corrected locally; Codex Russell retirement13tests completed
+and CLOSED. No live workers. No browser/deploy/FPS claim this continuation.
+Retired slot/static GPU buffers are bounded and fenced; unknown failure keeps
+ownership for disposal retry. NEVER submit aborted encoders or use released handles.
+Epoch exhaustion requires new owner/history reset (no wrap). See current section
+docs/character-pose-chain-2026-10-10.md and optional pose-pass/retirement documents.
+Next: actual browser JS-owner dispatch/reuse and complete coherent consumer graph
+including exposure/lens/raster remap/BVH/reflect prefix/PRESENTED admission, then
+matched ordinary RTX/M4 timing. Full original goal remains ACTIVE. Earlier producer
+handoff below describes superseded state, not current pending work.
+
 ## GPU Producer Chain And Admission (Latest)
 
 Continuation PROGRESS: native numerical probe skin->support SAME actual GPU buffer,

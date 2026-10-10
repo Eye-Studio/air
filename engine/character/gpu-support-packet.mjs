@@ -4,6 +4,8 @@
  * Host/RHI integration and gameplay enablement are out of scope.
  */
 
+import { requireCharacterPoseEpoch } from './pose-epoch.mjs';
+
 export const CHARACTER_GPU_SUPPORT_UNIFORM_FLOATS = 32;
 export const CHARACTER_GPU_SUPPORT_UNIFORM_BYTES = 128;
 export const CHARACTER_GPU_SUPPORT_WORKGROUP_SIZE = 64;
@@ -108,6 +110,7 @@ export function packCharacterGpuSupportUniform(input) {
     throw new TypeError('support uniform requires explicit revision');
   }
   const revision = requireSafeInteger(input.revision, 'revision');
+  const poseEpoch = requireCharacterPoseEpoch(input.poseEpoch ?? 0);
   const vertexCount = requireSafeInteger(input.vertexCount, 'vertexCount');
   const vertexCapacity = requireSafeInteger(input.vertexCapacity, 'vertexCapacity');
   const headlampIndex = requireSafeInteger(input.headlampIndex, 'headlampIndex');
@@ -158,7 +161,7 @@ export function packCharacterGpuSupportUniform(input) {
   words[22] = headlampIndex;
   words[23] = groupCount;
   words[24] = grounded;
-  words[25] = 0;
+  words[25] = poseEpoch;
   words[26] = 0;
   words[27] = 0;
   floats[28] = normalOffset;
@@ -169,6 +172,7 @@ export function packCharacterGpuSupportUniform(input) {
   const outputVec4Count = groupCount + CHARACTER_GPU_SUPPORT_FINAL_VEC4_COUNT;
   const packet = Object.freeze({
     kind: 'character-gpu-support-uniform',
+    poseEpoch,
     revision,
     vertexCount,
     vertexCapacity,

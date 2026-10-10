@@ -15,7 +15,7 @@ struct CharacterSkinFrameParams {
   matrixWorld: mat4x4f,
   // x=vertexCount y=boneCount z=vertexCapacity w=boneCapacity
   counts: vec4u,
-  // x=CPU threshold rounded upward to f32; no renormalization
+  // x=CPU threshold rounded upward; y=current pose epoch (exact f32 integer)
   misc: vec4f,
 }
 
@@ -51,6 +51,9 @@ fn skinCapacityValid() -> bool {
   let vertexCapacity = frame.counts.z;
   let boneCapacity = frame.counts.w;
   return vertexCount > 0u
+    && (bitcast<u32>(frame.misc.y) & 0x7f800000u) != 0x7f800000u
+    && frame.misc.y >= 0.0 && frame.misc.y <= 16777215.0
+    && floor(frame.misc.y) == frame.misc.y
     && boneCount > 0u
     && vertexCapacity >= vertexCount
     && boneCapacity >= boneCount
@@ -91,5 +94,5 @@ fn characterSkin(@builtin(global_invocation_id) gid: vec3u) {
   let wp = skinApplyPoint(frame.matrixWorld, tb);
   let wn = skinApplyDir(frame.matrixWorld, tn);
   let n = skinNormalize(wn);
-  posedVertices[i] = CharacterSkinPosedVertex(vec4f(wp, 0.0), vec4f(n, 0.0));
+  posedVertices[i] = CharacterSkinPosedVertex(vec4f(wp, frame.misc.y), vec4f(n, 0.0));
 }

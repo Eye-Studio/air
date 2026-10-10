@@ -5,6 +5,7 @@
  */
 
 import { SKIN_WEIGHT_THRESHOLD } from './skinning.mjs';
+import { requireCharacterPoseEpoch } from './pose-epoch.mjs';
 
 function thresholdCeilF32(value) {
   if (!Number.isFinite(value) || value < 0 || value > 3.4028234663852886e38) {
@@ -246,6 +247,7 @@ export function packCharacterGpuSkinFrame(input) {
     throw new TypeError('frame packet requires explicit revision');
   }
   const revision = requireSafeInteger(input.revision, 'revision');
+  const poseEpoch = requireCharacterPoseEpoch(input.poseEpoch ?? 0);
   const vertexCount = requireSafeInteger(input.vertexCount, 'vertexCount');
   const boneCount = requireSafeInteger(input.boneCount, 'boneCount');
   const vertexCapacity = requireSafeInteger(input.vertexCapacity, 'vertexCapacity');
@@ -314,12 +316,13 @@ export function packCharacterGpuSkinFrame(input) {
   frameWords[34] = vertexCapacity;
   frameWords[35] = boneCapacity;
   frame[36] = weightThreshold;
-  frame[37] = 0;
+  frame[37] = poseEpoch;
   frame[38] = 0;
   frame[39] = 0;
 
   const packet = Object.freeze({
     kind: 'character-gpu-skin-frame',
+    poseEpoch,
     revision,
     vertexCount,
     boneCount,
