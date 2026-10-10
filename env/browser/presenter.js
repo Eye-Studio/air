@@ -90,6 +90,7 @@
       formatMsStat('CPU sim/player/char ms', snapshot.cpuSim),
       formatMsStat('CPU character subset ms', snapshot.cpuCharacter),
       formatMsStat('CPU packet ms', snapshot.cpuPacket),
+      formatMsStat('CPU character BVH subset ms', snapshot.cpuCharacterBvh),
       formatMsStat('CPU present encode-submit ms', snapshot.cpuPresent),
       formatGpuFrameLine(snapshot),
       formatMsStat('Scene present interval ms', snapshot.sceneInterval),
@@ -138,6 +139,7 @@
     const cpuSim = createSampleRing(capacity);
     const cpuCharacter = createSampleRing(capacity);
     const cpuPacket = createSampleRing(capacity);
+    const cpuCharacterBvh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
@@ -194,6 +196,7 @@
         cpuSim: cpuSim.summarize(),
         cpuCharacter: cpuCharacter.summarize(),
         cpuPacket: cpuPacket.summarize(),
+        cpuCharacterBvh: cpuCharacterBvh.summarize(),
         cpuPresent: cpuPresent.summarize(),
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
@@ -236,6 +239,7 @@
         if (sample.simMs != null) cpuSim.push(sample.simMs);
         if (sample.characterMs != null) cpuCharacter.push(sample.characterMs);
         if (sample.packetMs != null) cpuPacket.push(sample.packetMs);
+        if (sample.characterBvhMs != null) cpuCharacterBvh.push(sample.characterBvhMs);
         if (sample.presentMs != null) cpuPresent.push(sample.presentMs);
         if (sample.skipSceneRender) {
           fgSkipCount += 1;

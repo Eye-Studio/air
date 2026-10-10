@@ -2093,8 +2093,11 @@ function render(timeMs) {
   let characterShadowCapsules = null;
   let characterTris = null;
   let characterShadowBvh = null;
+  let cpuCharacterBvhMs = null;
   if (showCharacterLayer && characterLayer) {
+    const bvhStarted = framePerf ? performance.now() : 0;
     characterShadowBvh = characterLayer.buildShadowBvh();
+    if (framePerf) cpuCharacterBvhMs = performance.now() - bvhStarted;
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
     const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
@@ -2928,6 +2931,7 @@ function render(timeMs) {
       simMs: cpuAfterSim - cpuT0,
       characterMs: cpuAfterSim - cpuBeforeCharacter,
       packetMs: cpuAfterPacket - cpuAfterSim,
+      characterBvhMs: cpuCharacterBvhMs,
       presentMs: presentTiming?.encodeSubmitMs,
       skipSceneRender: !!skipSceneRender,
     }, cpuEnd, document);

@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Full character GPU refit candidate: engine/character/shadow-gpu-plan.mjs,
+shaders/webgpu/character-shadow-refit.js, tools/character-refit-fixture.mjs;
+docs/character-shadow-gpu-refit.md. Private topology/dispatch admission helpers,
+full real animation fixtures, actual Vulkan seed-once refit and five executed
+mutants; not active RHI or measured speedup.
+
+BVH-only frame cost diagnostics: env/browser/app.js/presenter.js,
+tests/character-bvh-timing.test.mjs, docs/character-bvh-frame-timing.md.
+Packet subset, framePerf-only; local tests/build not runtime measurement.
+
 Stereo visor framebuffer isolation: rhi/character-pass.js offsets117/118,
 shaders/webgpu/character.js characterReflectionFramebufferUv,
 tests/character-reflection-viewport.test.mjs and vertex-staging test;

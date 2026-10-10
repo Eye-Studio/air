@@ -8,6 +8,20 @@
 export const MAX_CHARACTER_SHADOW_TRIS = 131072;
 const BOUNDS_PAD = 1e-4;
 const MAX_F32_INDEX = 1 << 24;
+const ownedTopology = new WeakMap();
+
+export function getCharacterShadowTopologySnapshot(packet) {
+  const owned = ownedTopology.get(packet);
+  if (!owned) return null;
+  const nodeCount = owned.leafTri.length;
+  const nodes = new Float32Array(nodeCount * 8);
+  for (let i = nodeCount - 1; i >= 0; i--) {
+    const triangle = owned.leafTri[i];
+    nodes[i * 8 + 7] = triangle;
+    nodes[i * 8 + 3] = triangle >= 0 ? i + 1 : nodes[owned.rightOff[i] + 3];
+  }
+  return { vertexCount: owned.vertexCount, indices: new Uint32Array(owned.indices), nodes };
+}
 
 function requireIndices(indices) {
   if (!(indices instanceof Uint16Array) && !(indices instanceof Uint32Array)) {
@@ -294,5 +308,6 @@ export function createCharacterShadowBvh(positions, indices) {
     },
   };
 
+  ownedTopology.set(packet, { vertexCount, indices: indexSnapshot, leafTri, rightOff });
   return packet;
 }

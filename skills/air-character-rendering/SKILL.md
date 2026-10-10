@@ -5,6 +5,21 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Full GPU refit candidate: docs/character-shadow-gpu-refit.md. Actual local
+BVH subset4.70ms; CPU packet includes it. Validated topology plan and shared
+compute passed actual Vulkan execution on full idle/run/jump mesh plus five
+executed mutants; not production RHI-enabled or FPS improved. Preserve full
+geometry, separate depth dispatches and require frame admission/status ownership.
+Use tools/validate-character-refit.mjs for hashed fixture/negative-control evidence;
+its numeric tolerance is not arbitrary-transform/raster equivalence proof.
+Fixtures preserve signed-zero UV witnesses across JSON and cover tiled UVs;
+the GPU probe seeds output once per base and tests repeated updates/recovery.
+
+Latest public ordinary Lab/Lake static front/above/below regression:
+docs/public-character-regression-2026-10-10.md. Full Lake groups ready, outward
+anatomy/errors[] in all three; movement/underwater/native/M4 remain open.
+No image here accepts water quality or whole-engine performance.
+
 Stereo viewport candidate: docs/character-reflection-viewport.md. Eye-local
 reflection UV must map to full framebuffer with per-draw origin and half-texel
 eye bounds. Initial `target` parameter failed actual WGSL compilation; renamed

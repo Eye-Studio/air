@@ -1,5 +1,42 @@
 # Agent handoff
 
+## Full-Mesh GPU Refit Executed (2026-10-10, Latest)
+
+This continuation PROGRESS; previous conversational turn NO PROGRESS was
+revalidated before implementation. Full goal stays ACTIVE/original gates intact.
+Public remains c0b3934; no new deployment/FPS cure/native restart this turn.
+SAME IAB16 local4185/app99e447e603 ordinary Lab fully warm/errors[], marked
+handoff: GPU14.88/p9515.34 CPU10.00/p9510.80 BVH4.60/p954.90ms. Not M4.
+
+Shared full-mesh GPU refit ACTUALLY EXECUTED on Vulkan RTX3060Ti driver617.14:
+94800tri/65691vert/189599nodes/17levels real idle/run/jump/repeated idle plus
+rotated local-frame run, and small129tri UV/overflow/recovery fixture.36 successful
+chains, output topology seeded ONCE per base0/192, repeated updates, preserved
+whole prefix/tail, exact UV bits incl tiled/negative/-0, conservative actual GPU
+triangle/child bounds. Max reference delta identity1.4551915e-11, rotated
+3.0517578e-5; tolerance fixture-only, not general/raster equivalence proof.
+Five EXECUTED mutants rejected: UV corruption/clamp/sign loss, missing reset,
+missing reduction. Latest hashed logs/report:
+.air-agents/evidence/character-refit-execution-v2-20261010/report.json.
+Reproduce tools/validate-character-refit.mjs after building standalone
+native/src/bin/character-refit-probe.rs --no-default-features (GPU diagnostic,
+NOT default-Jolt/game parity). Read docs/character-shadow-gpu-refit.md.
+
+Cursor GPUplanfc0b1263 completed130.666s. Execution-probe499df1c9 terminal
+TIMED_OUT241.266s, no final/one allowed file/no violations. Coordinator salvaged,
+reviewed/fixed source, built and ran; no paid retry. Codex Halley3rd CLOSED;
+private mesh provenance/plan copies/address/finite dispatch admission helpers
+addressed five findings. Codex Poincare3rd CLOSED; three fixture/evidence gaps
+fixed and rerun GPU. No live workers remain. Host tests and native build pass.
+
+NEXT: production WebGPU/RHI update before every ray consumer, owned/fenced
+per-frame status/output and no stale-pose admission; matching raster transform,
+native adaptation, full visual shadows/all eyes/history and CPU/GPU/M4 budget.
+Candidate is NOT in index/RHI/game. Do not mark goal complete or replace mesh
+with capsules. Keep generated GPU archives out of release assets.
+
+## Historical Handoffs (Superseded By Latest Above)
+
 Updated 2026-10-01. Full engine goal remains active; acceptance gates are in the
 first section of platform-parity-goal.md. Read this short handoff and actual
 job state before reading historical logs.
