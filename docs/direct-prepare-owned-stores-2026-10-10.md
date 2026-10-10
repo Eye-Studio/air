@@ -124,3 +124,28 @@ Observed local diagnostic gain is0.39ms/~3.5% GPU and0.39ms/~13% prepare, not
 100Hz, default grouped-pass, M4, native-game or all-scene acceptance. Shader
 physical calculations and sample counts remain unchanged. Next ordinary Lake
 default-grouped runtime/character/console check before public release.
+
+## Ordinary Default-Grouped Lake Gate
+
+Same IAB18 loaded appd3877b9cda/characterc320362b97 at ordinary
+http://127.0.0.1:4188/?framePerf=1&gpuPassPerf=1, no QA or stage splitter.
+Real random scene/dynamic game/automatic breathing, Jolt geographic terrain
+active/waits0; FOV55 through visible UI, mono/third-person/Pro/reflections/
+reflection shadows/analytic shadows enabled. Reflections compile in background:
+early core-only FPS/timestamps are NOT full acceptance. All passes ready
+10:15:50.162Z; errors empty. Front, above and lower exterior surfaces/black visor
+inspected, no visible inside-out regression. Suit is opaque; noisy/banded water
+remains. These checks do not close all views/animation/reflected-suit fidelity.
+
+Steady full front GPU12.45/p9512.78ms,CPU9.40/p9510.53,packet4.30/p954.91,
+present13.40/p9514.72; direct group5.57/glass2.29/specular2.23/glossy0.98ms,
+all n120. Above GPU9.11/CPU9.60ms is a different view, not an A/B speedup.
+No M4/all-scene/native/100Hz claim. Only the seeded diagnostic pair above
+supports the small measured store optimization, not the random full front.
+Evidence in main cpu-refit-fused-20261010 folder:
+direct-prepare-normal-front-full.png/.txt;
+direct-prepare-normal-above.png/.txt;
+direct-prepare-normal-lower.png/.txt;
+direct-prepare-normal-full-logs.json.
+Source audit is clean, full release870PASS. Scoped local release gate passed;
+public publication/provenance and actual public startup must be checked next.
