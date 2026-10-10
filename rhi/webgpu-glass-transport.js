@@ -56,13 +56,28 @@
         const view = snapshot(slot, width, height);
         const groupedPass = profileStages ? null
           : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
+        // All stages share the explicit scene/effects layout prefix. Bind it once
+        // per pass; pipeline changes do not invalidate compatible prefix groups.
+        if (groupedPass) {
+          groupedPass.setBindGroup(0, scene);
+          groupedPass.setBindGroup(1, effects);
+        }
+        let previousGroup = null;
+        let previousOffset = -1;
         for (const tile of view.plan.tiles) for (const stage of schedule) {
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           pass.setPipeline(pipelines[stage.id]);
-          pass.setBindGroup(0, scene);
-          pass.setBindGroup(1, effects);
-          pass.setBindGroup(2, view.groups[stage.readonly ? 'read' : 'write'], [tile.dynamicOffset]);
+          if (profileStages) {
+            pass.setBindGroup(0, scene);
+            pass.setBindGroup(1, effects);
+          }
+          const group = view.groups[stage.readonly ? 'read' : 'write'];
+          if (profileStages || group !== previousGroup || tile.dynamicOffset !== previousOffset) {
+            pass.setBindGroup(2, group, [tile.dynamicOffset]);
+            previousGroup = group;
+            previousOffset = tile.dynamicOffset;
+          }
           pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
           if (profileStages) pass.end();
         }

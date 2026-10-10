@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-function run(search, kind = 'direct', useGlassManifest = false) {
+function run(search, kind = 'direct', useGlassManifest = false, repeatViews = false) {
   const context = { window: {}, URLSearchParams, GPUBufferUsage: { STORAGE: 128, UNIFORM: 64 } };
   if (search !== undefined) context.location = { search };
   vm.createContext(context);
@@ -31,14 +31,19 @@ function run(search, kind = 'direct', useGlassManifest = false) {
     targetWidth: 257, targetHeight: 129, stages, label: kind,
   });
   const pipelines = Object.fromEntries(stages.map(s => [s.id, s.id]));
+  let expectedScene = 'scene';
+  let expectedEffects = 'effects';
   const encoder = {
     beginComputePass(descriptor) {
       assert.ok(!passes.length || passes.at(-1).ended);
       const pass = { label: descriptor.label, ended: false, pipeline: null, groups: [],
         setPipeline(p) { this.pipeline = p; },
-        setBindGroup(i, ...args) { this.groups[i] = args; },
+        bindings: [0, 0, 0],
+        setBindGroup(i, ...args) { this.groups[i] = args; this.bindings[i]++; },
         dispatchWorkgroups(...size) {
           const group = this.groups[2];
+          assert.equal(this.groups[0][0], expectedScene);
+          assert.equal(this.groups[1][0], expectedEffects);
           dispatches.push({ pipeline: this.pipeline, size, offset: group[1][0], layout: group[0].layout });
         },
         end() { assert.equal(this.ended, false); this.ended = true; },
@@ -48,6 +53,12 @@ function run(search, kind = 'direct', useGlassManifest = false) {
     },
   };
   transport.encode(encoder, pipelines, 'scene', 'effects', 257, 129, 0);
+  if (repeatViews) {
+    expectedScene = 'other-scene'; expectedEffects = 'other-effects';
+    transport.encode(encoder, pipelines, expectedScene, expectedEffects, 129, 65, 1);
+    expectedScene = 'scene'; expectedEffects = 'effects';
+    transport.encode(encoder, pipelines, expectedScene, expectedEffects, 257, 129, 0);
+  }
   assert.ok(passes.every(p => p.ended));
   assert.equal(buffers.some(b => b.destroyed), false);
   const commands = JSON.parse(JSON.stringify(dispatches));
@@ -82,6 +93,8 @@ test('glass diagnostics preserve the actual four-stage manifest and scratch reus
   assert.equal(ordinary.passes.length, 1);
   assert.equal(ordinary.passes[0].label, 'glass-tiled-light-transport');
   assert.equal(diagnostic.passes.length, 24);
+  assert.deepEqual(ordinary.passes[0].bindings, [1, 1, 12]);
+  assert.ok(diagnostic.passes.every(pass => pass.bindings.every(count => count === 1)));
   assert.deepEqual(diagnostic.commands, ordinary.commands);
   assert.deepEqual(diagnostic.passes.map(p => p.label), Array.from({ length: 24 }, (_, i) =>
     'glass-stage-' + names[i % 4]));
@@ -92,4 +105,19 @@ test('glass diagnostics preserve the actual four-stage manifest and scratch reus
     assert.ok(commands.every(c => c.size[2] === 1));
     assert.deepEqual(commands.map(c => c.layout), ['write', 'write', 'write', 'read']);
   }
+});
+
+test('binding reuse stays pass-local and preserves dynamic offsets on tile changes', () => {
+  const ordinary = run('', 'direct', false, true);
+  assert.deepEqual(ordinary.passes[0].bindings, [1, 1, 12]);
+  assert.deepEqual(ordinary.passes[1].bindings, [1, 1, 4]);
+  assert.deepEqual(ordinary.passes[2].bindings, [1, 1, 12]);
+  assert.equal(ordinary.commands.length, 42);
+  assert.equal(new Set(ordinary.commands.map(command => command.offset)).size, 6);
+  assert.deepEqual(ordinary.commands.slice(0, 18), ordinary.commands.slice(-18));
+  const diagnostic = run('?framePerf=1&gpuPassPerf=1&gpuStagePerf=direct', 'direct', false, true);
+  assert.deepEqual(ordinary.commands, diagnostic.commands);
+  const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
+  assert.match(source, /bindGroupLayouts: \[sceneBindGroupLayout, layoutForPass\(passId\)/);
+  assert.match(source, /PASS_LAYOUT_KEY\[owner\] \|\| owner/);
 });

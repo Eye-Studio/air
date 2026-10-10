@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Grouped transport binding reuse: docs/transport-binding-reuse-2026-10-10.md.
+Pass-local compatible layout prefixes permit scene/effects binding once;
+scratch rebinding still follows group identity and dynamic tile offset.
+Diagnostic split passes require fresh bindings. Command reduction alone is
+not measured FPS or browser/native acceptance; check the linked runtime state.
+
 Current-release GPU refit port: docs/character-refit-release-port-2026-10-10.md.
 Same-encoder pose/refit/admission works in fixed QA, but adds0.52ms GPU cost and
 needs ordinary/all-eye/scene/failure/M4 gates before default enable or deployment.
