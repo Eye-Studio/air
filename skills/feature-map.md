@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Actual browser GPU pose owner: docs/character-pose-browser-2026-10-11.md.
+qa/character-pose-owner.html/.mjs uses real optional RHI and shared kernels,
+independent CPU full-mesh idle/run/jump oracle, explicit stale/final omission.
+All browser cases PASS/no new GPU errors/zero ownership after disposal.
+Static residency bounded and growth fields atomic; host1056PASS/3skip.
+Game consumer/PRESENTED graph and matched performance remain OPEN.
+
 Actual GPU pose producer chain: docs/character-pose-chain-2026-10-10.md.
 Native numerical probe directly links skin-output/support-input, one encoder,
 eight epoch17 positive cases PASS; stale epoch16 seeded pose + missing skin now

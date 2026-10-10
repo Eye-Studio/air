@@ -14,6 +14,37 @@ const STORAGE = 128;
 const COPY_SRC = 4;
 const COPY_DST = 8;
 
+test('static residency bound rejects before claiming the encoder and recovers after eviction', async () => {
+  const { m, pass } = await readyPass(mockDevice(), { maxSlots:1, maxStaticPackets:1 });
+  const input = packets(), first = m.encoder(), pub = pass.encode(first,input);
+  pass.afterSubmit(first); pass.release(pub);
+  const nextInput = packets(), next = m.encoder(), allocations = m.allocations.length;
+  assert.throws(() => pass.encode(next,nextInput), /static residency exhausted/);
+  assert.equal(m.allocations.length,allocations);
+  assert.equal(pass.resourceState.staticResident,1);
+  await pass.retireStatic(input.staticPacket);
+  const recovered = pass.encode(next,nextInput);
+  pass.afterSubmit(next); pass.release(recovered);
+  await pass.dispose();
+  assert.equal(pass.resourceState.staticResident,0);
+});
+
+test('partial growth allocation failure fails closed and disposal releases every allocation', async () => {
+  const { m, pass } = await readyPass(mockDevice(), { maxSlots:1 });
+  const first = m.encoder(), pub = pass.encode(first,packets());
+  pass.afterSubmit(first); pass.release(pub);
+  const allocate = m.device.createBuffer;
+  m.device.createBuffer = desc => {
+    if (desc.label === 'character-pose-support-0') throw Error('injected allocation failure');
+    return allocate(desc);
+  };
+  assert.throws(() => pass.encode(m.encoder(),packets({vertexCount:3})), /injected allocation/);
+  assert.throws(() => pass.encode(m.encoder(),packets()), /disposed/);
+  await pass.dispose();
+  assert.ok(m.allocations.every(buffer=>buffer.destroyed));
+  assert.equal(pass.resourceState.owned,0);
+});
+
 test('private epochs advance on slot reuse and seed failed final status', async () => {
   const { m, pass } = await readyPass(mockDevice(), { maxSlots: 1 });
   const input = packets();

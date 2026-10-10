@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Browser optional GPU-pose owner evidence: docs/character-pose-browser-2026-10-11.md.
+Actual small/reuse/failure/full authored GPU cases pass. maxStaticPackets bounds
+resident identities; explicit retireStatic required, GC is not GPU eviction.
+Post-claim encode failure requires discarding encoder and disposing/recreating
+owner; complete consumers/PRESENTED/native/M4/FPS gates remain open.
+
 GPU skin/support chain and RHI admission: docs/character-pose-chain-2026-10-10.md.
 Actual Vulkan epoch-stamped chain passes and rejects old finite pose without skin.
 Optional selected RHI owner initializes failed final status and uses bounded fenced

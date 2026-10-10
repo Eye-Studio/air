@@ -11,6 +11,12 @@ feature; never load the entire chronological history for a routine check.
 
 ## Current State
 
+Actual browser optional GPU pose producer: docs/character-pose-browser-2026-10-11.md.
+Existing IAB19 small/reuse/omitted-pass/static/growth and full authored poses PASS.
+Separate diagnostic device/readback, not visible game/complete consumers/FPS proof.
+Preserve the historical first test-oracle error; successful runs have no new GPU
+errors, not an empty all-time console. Complete consumer/PRESENTED/M4 gates open.
+
 Live scheduling: `docs/specular-stage-audit-2026-10-10.md`. Both profiling flags
 and timestamps required; grouped/split retain device/scratch, histories NOT reset.
 Same-device comparison found no large win; not public/M4 acceptance.

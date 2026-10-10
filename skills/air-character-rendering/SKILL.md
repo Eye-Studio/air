@@ -10,6 +10,11 @@ gameplay collision/movement or M4/default-enable acceptance; retain those gates.
 
 # Air Character Rendering
 
+Actual browser optional pose owner: docs/character-pose-browser-2026-10-11.md.
+Full65,691-vertex idle/run/jump and stale/missing-final/reuse/eviction checks PASS.
+Only producer gate; complete game consumers, visible raster/transport, PRESENTED
+admission and M4/FPS remain open. Never substitute QA readback into gameplay.
+
 Actual skin->support SAME GPU buffer chain: docs/character-pose-chain-2026-10-10.md.
 Five tiny/full idle-run-jump PASS with epoch17; old epoch16 omitted-skin now rejects.
 Selected optional RHI owner has private epochs/failure seeds and fenced retirement.

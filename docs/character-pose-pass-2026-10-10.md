@@ -14,7 +14,10 @@ Not gameplay-wired. No default enable, FPS, MetalFX, or PRESENTED-history claim.
 
 ## API
 
-`createCharacterPosePass(device, { skinningSource, supportSource, maxSlots=3 })`
+Latest actual browser dispatch and full authored-mesh evidence:
+`docs/character-pose-browser-2026-10-11.md`. Producer only, not game acceptance.
+
+`createCharacterPosePass(device, { skinningSource, supportSource, maxSlots=3, maxStaticPackets=8 })`
 async-compiles modules, reads compiler messages, creates three pipelines via
 `createComputePipelineAsync` under a validation scope. Mocks are not compile proof.
 
@@ -55,6 +58,10 @@ encoder; existing submitted pose publications remain pinned. `resourceState`
 reports live/owned/pending/failure counts. Disposal is retryable after unknown
 fence rejection; actual device loss permits release. See
 `docs/gpu-buffer-retirement-2026-10-10.md` for caller lifetime obligations.
+Static residency is explicitly capped before encoder claim; GC is NOT eviction.
+Keep asset packets stable, use `retireStatic` on unload. Replacement allocation is
+atomic with respect to slot fields. Any post-claim encode failure fails closed;
+discard its encoder and dispose/recreate, never submit or recover that encoder.
 
 ## Validation
 
@@ -65,8 +72,9 @@ node --test tests/character-pose-pass.test.mjs
 Mocks cover binding identity/order, static-once/frame-always uploads, cross-frame
 independent slots/retained prior pose, capacity/arithmetic/limits rejection,
 abort/submit/release/dispose/loss, and no mapAsync/submit. Host/Naga only;
-Selected owner13 mock tests cover private epoch/failure initialization, static
+Selected owner15 mock tests cover private epoch/failure initialization, static
 eviction and fenced slot growth in addition to the original lifecycle cases.
 Actual Vulkan shared-kernel chain passes including stale-epoch rejection, as
 recorded in `docs/character-pose-chain-2026-10-10.md`. Actual browser JS-owner
-dispatch, game wiring, complete consumers and M4/FPS remain OPEN.
+dispatch/full authored poses now PASS per the newer browser checkpoint; game
+wiring, complete consumers and M4/FPS remain OPEN.

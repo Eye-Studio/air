@@ -54,12 +54,13 @@ function groupsFor(count, workgroup, maxDim) {
 
 /**
  * @param {GPUDevice} device
- * @param {{ skinningSource: string, supportSource: string, maxSlots?: number }} options
+ * @param {{ skinningSource: string, supportSource: string, maxSlots?: number, maxStaticPackets?: number }} options
  */
 export async function createCharacterPosePass(device, {
   skinningSource,
   supportSource,
   maxSlots = 3,
+  maxStaticPackets = 8,
 } = {}) {
   if (!device || typeof device.createBindGroupLayout !== 'function') {
     fail('requires a WebGPU device', TypeError);
@@ -71,6 +72,9 @@ export async function createCharacterPosePass(device, {
   requireSource(supportSource, 'supportSource');
   if (!Number.isSafeInteger(maxSlots) || maxSlots < 1 || maxSlots > 16) {
     fail('maxSlots must be a safe integer in 1..16', RangeError);
+  }
+  if (!Number.isSafeInteger(maxStaticPackets) || maxStaticPackets < 1 || maxStaticPackets > 256) {
+    fail('maxStaticPackets must be a safe integer in 1..256', RangeError);
   }
 
   const usage = Object.freeze({ ...(globalThis.GPUBufferUsage ?? USAGE) });
@@ -193,6 +197,7 @@ export async function createCharacterPosePass(device, {
   }
 
   const staticCache = new WeakMap();
+  let residentStaticPackets = 0;
   const slots = Array.from({ length: maxSlots }, (_, index) => ({
     index,
     state: 'free',
@@ -247,6 +252,7 @@ export async function createCharacterPosePass(device, {
     device.queue.writeBuffer(buffer, 0, bytes);
     entry = { buffer, revision: staticPacket.revision };
     staticCache.set(staticPacket, entry);
+    residentStaticPackets++;
     return buffer;
   }
 
@@ -267,27 +273,30 @@ export async function createCharacterPosePass(device, {
         slot.frameUniform, slot.supportUniform].filter(Boolean);
       if (oldBuffers.length) retirement.assertCanRetire();
       const outFlags = usage.STORAGE | usage.COPY_SRC | usage.COPY_DST;
-      slot.poseBuffer = alloc(`character-pose-posed-${slot.index}`, poseBytes, outFlags);
-      slot.supportBuffer = alloc(
+      const poseBuffer = alloc(`character-pose-posed-${slot.index}`, poseBytes, outFlags);
+      const supportBuffer = alloc(
         `character-pose-support-${slot.index}`,
         retainedSupportBytes,
         outFlags,
       );
-      slot.boneBuffer = alloc(
+      const boneBuffer = alloc(
         `character-pose-bones-${slot.index}`,
         boneBytes,
         usage.STORAGE | usage.COPY_DST,
       );
-      slot.frameUniform = alloc(
+      const frameUniform = alloc(
         `character-pose-frame-uniform-${slot.index}`,
         CHARACTER_GPU_SKIN_FRAME_BYTES,
         usage.UNIFORM | usage.COPY_DST,
       );
-      slot.supportUniform = alloc(
+      const supportUniform = alloc(
         `character-pose-support-uniform-${slot.index}`,
         CHARACTER_GPU_SUPPORT_UNIFORM_BYTES,
         usage.UNIFORM | usage.COPY_DST,
       );
+      // Publish a coherent set only after every allocation succeeds. Failed
+      // allocations remain owned for fail-closed disposal, never mixed into a slot.
+      Object.assign(slot, { poseBuffer, supportBuffer, boneBuffer, frameUniform, supportUniform });
       slot.vertexCapacity = retainedVertices;
       slot.boneCapacity = retainedBones;
       slot.skinGroup = null;
@@ -415,6 +424,9 @@ export async function createCharacterPosePass(device, {
         fail('dispatch exceeds adapter workgroup limit', RangeError);
       }
       const supportGroups = supportPacket.groupCount;
+      if (!staticCache.has(staticPacket) && residentStaticPackets >= maxStaticPackets) {
+        fail('static residency exhausted; retire unused static packet before encoding', RangeError);
+      }
 
       const bones = snapshotBytes(framePacket.boneMatrices);
       const frameBytes = snapshotBytes(framePacket.params);
@@ -567,6 +579,7 @@ export async function createCharacterPosePass(device, {
     if (!disposal) {
       const attempt = retirement.dispose();
       disposal = attempt;
+      attempt.then(() => { residentStaticPackets = 0; }, () => {});
       attempt.catch(() => { if (disposal === attempt) disposal = null; });
     }
     return disposal;
@@ -580,6 +593,7 @@ export async function createCharacterPosePass(device, {
     if (!entry || !retirement.isLive(entry.buffer)) fail('static packet not resident');
     retirement.assertCanRetire();
     staticCache.delete(staticPacket);
+    residentStaticPackets--;
     for (const slot of slots) {
       if (slot.staticBuffer === entry.buffer) {
         slot.staticBuffer = null; slot.skinGroup = null;
@@ -599,6 +613,7 @@ export async function createCharacterPosePass(device, {
     dispose,
     get resourceState() {
       return Object.freeze({ owned:retirement.ownedBufferCount, live:retirement.liveBufferCount,
+        staticResident:residentStaticPackets,
         pending:retirement.pendingBatchCount, failure:retirement.failure });
     },
     get pipelines() {

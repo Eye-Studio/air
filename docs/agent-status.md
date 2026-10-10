@@ -1,5 +1,24 @@
 # Agent handoff
 
+## Browser Pose Producer Verified (2026-10-11, Latest)
+
+Continuation PROGRESS: SAME IAB2/tab19 actual JS RHI owner compiled/dispatched.
+Small reuse/stale-skin/missing-final/recovery/static eviction/growth PASS; full
+65,691-vertex idle/run/jump PASS maxpose7.16e-7/support5.21e-7, run-localerrors[],
+disposalowned/live/staticResident/pending0. No game/default/M4/FPS/deploy claim.
+Cursorreview8b578929 COMPLETED140.713s/exit0/no edits/violations; coordinator
+added atomic slot publication, bounded static residency and fault-injection tests.
+Full1056PASS/3GPUskip/0FAIL. No live workers. Browser diagnostic first oracle error
+was upward-only support expectation, corrected test not engine; preserve log.
+See docs/character-pose-browser-2026-10-11.md for source/repro/evidence/limits.
+NEXT complete actual game pose consumers/PRESENTED GPU admission graph, then
+matched ordinary RTX/M4 performance. Full original goal ACTIVE; earlier missing
+browser-owner gate below is superseded, not current pending work.
+Tab returned to4188 Lake QA/refit/direct grouped. Loaded app88918ee349/character644b;
+new build65498f4bc4 is NOT loaded runtime proof. Reflection warmup still phase18/24
+at84s on last observation; no reload/restart on observation timeout. Do not call
+returned game ready or use startup FPS. Public unchanged by this checkpoint.
+
 ## Epoch And Retirement Checkpoint (2026-10-11, Latest)
 
 Selected perf-web-release checkout: optional RHI pose owner integrated, NOT game

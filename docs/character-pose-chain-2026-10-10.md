@@ -3,6 +3,10 @@
 Implementation/evidence is in the selected perf-web-release checkout, not the
 primary game. No gameplay/default/public deployment/FPS acceptance claim.
 
+Latest browser-owner gate is now closed for producer dispatch/reuse/full authored
+poses: `docs/character-pose-browser-2026-10-11.md`. Game consumers remain open;
+older OPEN browser references below are historical.
+
 ## Numerical Chain
 
 ### Current Epoch And Owner Checkpoint (2026-10-11)
