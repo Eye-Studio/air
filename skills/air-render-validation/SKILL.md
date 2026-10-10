@@ -11,6 +11,13 @@ feature; never load the entire chronological history for a routine check.
 
 ## Current State
 
+Inactive glass marker-store candidate:
+`docs/glass-marker-stores-2026-10-10.md`. GPU poison/reuse and independent
+omitted-marker negative controls pass. Fixed night matched image and bounded
+timing improvement alone did not close active glass. Subsequent matched
+orbit-near image270000RGB exact/GPU6.68->6.16ms closes only that scoped
+active-glass regression; broader optics/M4/native gates remain open.
+
 Same-device local atmosphere buttons and exact sky visibility:
 docs/sky-boolean-visibility-2026-10-10.md. Button pressed/label/CPU reset tested
 in actual app functions and browser, GPU histories explicitly NOT reset.

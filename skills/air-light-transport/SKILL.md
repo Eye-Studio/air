@@ -5,13 +5,21 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Inactive glass marker-store candidate:
+`docs/glass-marker-stores-2026-10-10.md`. Original active optics and ABI preserved;
+inactive prepare writes only marker, consumers guard before aggregate reads.
+Poison/reused-record GPU positive/negative controls pass; fixed night GPU
+8.65 -> 7.93-8.03 ms, glass 1.11 -> 0.39 ms, 270000 RGB exact. Paired active
+orbit-near RGB exact/GPU6.68 ->6.16ms; scoped regression accepted. Broader
+optics/M4/native runtime gates remain OPEN; private, not public.
+
 Exact sky visibility + live local atmosphere QA:
 docs/sky-boolean-visibility-2026-10-10.md. Same biased camera ray now uses
 the verified body boolean; no optical/sample changes. Full973/v2 GPU32/native
 inferred pipeline/source review PASS. Fixed night image270000 RGB channels
 exact/GPU8.65ms UNCHANGED. Not a speedup or M4/public acceptance. Next real
 bandwidth candidate is inactive glass prepare marker-only stores, requiring
-poison/reuse positive-negative GPU gates; not implemented.
+poison/reuse positive-negative GPU gates; see the newer candidate above.
 
 Selected exact body boolean candidate: docs/gravity-boolean-occlusion-2026-10-10.md.
 Unmasked near/far sphere roots can prove solar blockage before nearest terrain;
@@ -27,7 +35,7 @@ and active entry bodies unchanged. Full914/Naga4, paired diagnostic GPU10.94
 ->9.57ms/expand1.51->0.13,781200RGB exact/errors empty/source review passed.
 Clean ordinary/underwater/active-glass local gates passed; not M4/native/full
 optics/public acceptance. Marker-only
-stores remain unimplemented and require separate poison/reuse GPU controls.
+stores now have a separate private candidate and poison/reuse GPU controls above.
 
 Direct prepare ownership: docs/direct-prepare-owned-stores-2026-10-10.md.
 Release50c37194 writes base always, full water parent, ordinary rayCount+leaf0.

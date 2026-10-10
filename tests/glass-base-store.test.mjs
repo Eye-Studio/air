@@ -10,10 +10,13 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const { builder, result } = await loadRayTransport('glass');
 const entry = name => builder.functionRange(result.files[name], 'glassMain').text;
 
-test('glass preparation writes only complete base; parents keep expand ownership', () => {
+test('glass preparation writes complete active base or inactive marker; parents keep expand ownership', () => {
   const prepare = entry('glass-prepare.wgsl');
-  assert.match(prepare, /var record: GlassStagePixel;/);
+  assert.match(prepare, /if \(hit\.t >= 0\.0 && hit\.isRing > 0\.5\)/);
+  assert.match(prepare, /let record = glassStagePrepare\(camPos, rd, hit\);/);
   assert.match(prepare, /glassStageRecords\[recordIndex\]\.base = record;/);
+  assert.match(prepare, /\} else \{\s*glassStageRecords\[recordIndex\]\.base\.isGlass = 0\.0;\s*\}/);
+  assert.equal(prepare.split('glassStageRecords[recordIndex].base = record;').length, 2);
   assert.doesNotMatch(prepare, /glassStageRecords\[recordIndex\] =|\.parents\[/);
   for (const name of ['glass-expand.wgsl', 'glass-lighting.wgsl']) {
     const body = entry(name);
@@ -46,7 +49,7 @@ test('inactive preload guard preserves the original predicate and active body', 
       .replace(/\r/g, '');
     assert.equal(createHash('sha256').update(active).digest('hex'), originalBodies[name]);
   }
-  // Complete prepare stores remain mandatory; no marker-only experiment here.
+  // The active producer remains complete; inactive consumers read only marker.
   assert.match(entry('glass-prepare.wgsl'), /glassStageRecords\[recordIndex\]\.base = record;/);
 });
 

@@ -626,9 +626,16 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
 `;
   const originalMain = functionRange(base.preparationWGSL, 'glassMain');
   const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
-  // Expand overwrites each consumed parent before lighting/compose. Prepare
-  // owns only base, avoiding full-record clears for opaque pixels.
-  const prepareMain = originalMain.text.replace('  glassStageRecords[recordIndex] = record;', '  glassStageRecords[recordIndex].base = record;');
+  // Inactive consumers inspect only isGlass. Active prepare still owns the
+  // complete base, and expand overwrites each consumed parent before use.
+  const activePrepare = '    record = glassStagePrepare(camPos, rd, hit);';
+  const inactiveStore = '  }\n  glassStageRecords[recordIndex] = record;';
+  splitContinuationOnce(originalMain.text, activePrepare);
+  splitContinuationOnce(originalMain.text, inactiveStore);
+  const prepareMain = originalMain.text
+    .replace('  var record: GlassStagePixel;\n', '')
+    .replace(activePrepare, '    let record = glassStagePrepare(camPos, rd, hit);\n    glassStageRecords[recordIndex].base = record;')
+    .replace(inactiveStore, '  } else {\n    glassStageRecords[recordIndex].base.isGlass = 0.0;\n  }');
   const expandMain = `${entryPrefix}
   if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
   let base = glassStageRecords[recordIndex].base;

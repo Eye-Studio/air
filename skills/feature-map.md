@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Inactive glass marker stores (private candidate):
+`docs/glass-marker-stores-2026-10-10.md`; shared continuation builder preserves
+active full-base optics, inactive writes only isGlass; ABI unchanged. Actual
+poison/reuse GPU positive and omit-marker negative pass, full978/one GPUskip.
+Fixed night GPU8.65 -> 7.93-8.03ms, glass1.11 ->0.39ms,270000RGB exact.
+Paired active orbit-near270000RGB exact/GPU6.68->6.16ms; that scoped image
+gate accepted, broader optics/M4/native remain open; not deployed.
+
 Exact sky visibility/live atmosphere QA: docs/sky-boolean-visibility-2026-10-10.md.
 Same biased rays/optics, full973/v2 GPU32/native inferred pipeline/source review,
 actual same-device switches/errors empty. Night270000 RGB exact/GPU8.65ms
