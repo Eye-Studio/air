@@ -152,6 +152,7 @@ export function createCharacterShadowBvh(positions, indices) {
   const dataLen = triangleOffset + triCount * 16;
   const data = new Float32Array(dataLen);
   const transformed = new Float32Array(positions.length);
+  let aliasedLeafBounds = null;
   // Pack leaf bounds directly; reduce only internal nodes in reverse preorder.
   const triangleLeafOff = new Int32Array(triCount);
   const internalOff = new Int32Array(triCount - 1);
@@ -226,6 +227,11 @@ export function createCharacterShadowBvh(positions, indices) {
         if (!Number.isFinite(uvs[i])) throw new RangeError('uvs contains non-finite values');
       }
 
+      // Aliased UV reads must observe triangle writes, but not early leaf writes.
+      const boundsOutput = uvs.buffer === data.buffer
+        ? (aliasedLeafBounds ??= new Float32Array(nodeCount * 8))
+        : data;
+
       const base = triangleOffset;
       for (let t = 0; t < triCount; t++) {
         const o = base + t * 16;
@@ -256,12 +262,24 @@ export function createCharacterShadowBvh(positions, indices) {
         let minz = z0 < z1 ? z0 : z1; if (z2 < minz) minz = z2;
         let maxz = z0 > z1 ? z0 : z1; if (z2 > maxz) maxz = z2;
         const lb = triangleLeafOff[t];
-        data[lb] = minx - BOUNDS_PAD;
-        data[lb + 1] = miny - BOUNDS_PAD;
-        data[lb + 2] = minz - BOUNDS_PAD;
-        data[lb + 4] = maxx + BOUNDS_PAD;
-        data[lb + 5] = maxy + BOUNDS_PAD;
-        data[lb + 6] = maxz + BOUNDS_PAD;
+        boundsOutput[lb] = minx - BOUNDS_PAD;
+        boundsOutput[lb + 1] = miny - BOUNDS_PAD;
+        boundsOutput[lb + 2] = minz - BOUNDS_PAD;
+        boundsOutput[lb + 4] = maxx + BOUNDS_PAD;
+        boundsOutput[lb + 5] = maxy + BOUNDS_PAD;
+        boundsOutput[lb + 6] = maxz + BOUNDS_PAD;
+      }
+
+      if (boundsOutput !== data) {
+        for (let t = 0; t < triCount; t++) {
+          const b = triangleLeafOff[t];
+          data[b] = boundsOutput[b];
+          data[b + 1] = boundsOutput[b + 1];
+          data[b + 2] = boundsOutput[b + 2];
+          data[b + 4] = boundsOutput[b + 4];
+          data[b + 5] = boundsOutput[b + 5];
+          data[b + 6] = boundsOutput[b + 6];
+        }
       }
 
       for (let k = internalCount - 1; k >= 0; k--) {

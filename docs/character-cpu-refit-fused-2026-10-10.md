@@ -1,5 +1,40 @@
 # Full-mesh CPU BVH fused leaf publication (2026-10-10)
 
+## Latest Alias Guard
+
+Before publication, coordinator reproduced UV/output aliasing regression in
+155ac6e (first packet mismatch at word355). That candidate was NOT published.
+Current engine/character/shadow-bvh.mjs selects deferred leaf storage once when
+uvs.buffer===data.buffer; triangle stores and sequential UV reads retain their
+original alias semantics. Copy all six bounds per leaf after packing, then
+reduce internal nodes. Separate UV inputs keep direct stores and no extra pass.
+
+Aliased storage is lazy and retained per packet:32*nodeCount bytes (6067168bytes
+on94800triangles; approximately8MiB at maximum). Normal game buffers do not
+allocate it. Net scratch savings quoted below apply before alias use, not a
+memory guarantee for callers deliberately overlapping input/output.
+
+14frozen-oracle host tests PASS, including four alias offsets0/8/16/232,
+repeated alias frames then separate UVs, sparse references into triangle storage.
+Coordinator executed the failing old candidate before repair; no weakened
+tolerance. Independent Codex Jason01a124d7-e246-7083-952c-36987e72db61 found no
+correctness issues,14testsPASS, and reported646offset cases/2584byte-identical
+frames/646paired aliased-NaN rejections; closed/no edits. This is source/host
+review evidence, not GPU execution. Release850PASS/0FAIL/0SKIP; main focused
+CPU/owned GPU-plan28PASS. Earlier counts and clean155runtime below are historical.
+
+Current full authored Node A/B after guard:4.860->4.371ms/p956.656->5.735,
+10.06%CPU-only reduction;15167960words match original AND archived pose packets.
+Actual paired browser bind A/B:4.5->4.0ms/p955.1->4.7 (11.11%);errors[].
+Evidence browser-alias-guard-ab.json/png in the same evidence directory;
+release .air-agents/cpu-refit-alias-guard-paired-20261010.json.
+
+Clean155ac6e was actually loaded/all transport groups ready:front/above/below
+outward/opaque/black visor/errors[], fullfrontGPU13.43/CPU9.30/packet4.20ms.
+Witnesses clean-lake-{front,above,below}-full.png/front-full.txt. This proves
+the earlier normal-game candidate, not the guard's new clean bundle or public
+delivery; reload and verify the newly committed candidate before publication.
+
 ## Method And Invariants
 
 Production source: engine/character/shadow-bvh.mjs.

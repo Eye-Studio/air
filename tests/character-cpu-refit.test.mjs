@@ -85,3 +85,22 @@ test('refit retains exposed metadata and triangle padding, restores all bounds',
   assert.equal(actual.data[3], -7.25);
   assert.equal(actual.data[actual.triangleOffset + 15], -7.25);
 });
+
+for (const offset of [0, 8, 16, 232]) {
+  test(`UV/output alias at float offset ${offset} preserves original read/write order`, () => {
+    // Sparse indices reach UVs in the triangle area, not only the node header.
+    const positions = Float32Array.from({ length: 600 }, (_, i) => (i % 17) / 32);
+    const indices = Uint32Array.from({ length: 51 }, (_, i) => i * 3);
+    const actual = candidate(positions, indices), reference = original(positions, indices);
+    for (let frame = 0; frame < 3; frame++) {
+      for (const packet of [actual, reference]) {
+        packet.refit(positions, packet.data.subarray(offset), identity());
+      }
+      assert.deepEqual(bytes(actual.data), bytes(reference.data));
+      positions[8] += 0.03125;
+    }
+    const uvs = new Float32Array(400);
+    actual.refit(positions, uvs, identity()); reference.refit(positions, uvs, identity());
+    assert.deepEqual(bytes(actual.data), bytes(reference.data));
+  });
+}

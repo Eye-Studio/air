@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+CPU refit validation: docs/character-cpu-refit-fused-2026-10-10.md. Preserve raw
+packet bits for input/output UV aliasing, including reads of preceding triangle
+writes; guard-free155ac6e failed an executed counterexample and was not published.
+Actual post-guard paired browser4.5->4.0ms is CPU-only, not whole-frame FPS.
+
 GPU profiling: docs/gpu-pass-profiling-2026-10-10.md. Use
 framePerf=1&gpuPassPerf=1 for actual pass-group async timestamps. Keep image,
 console, warmup, adapter and resolution evidence. Transport groups contain

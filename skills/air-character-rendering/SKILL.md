@@ -9,7 +9,10 @@ CPU full-mesh refit: docs/character-cpu-refit-fused-2026-10-10.md. Pack padded
 leaf bounds directly, reduce internal offsets in reverse preorder; preserve
 all triangle/UV/transform bits and owned topology snapshots. Frozen hash-pinned
 CPU oracle plus full authored idle/run/jump packets and paired browser A/B show
-11-14%CPU-refit reduction, not game FPS/GPU/native/M4/100Hz acceptance.
+10-11%CPU-refit reduction after alias guard, not game FPS/GPU/native/M4/100Hz.
+When UVs share the output buffer, defer leaf writes until triangle packing
+finishes; snapshotting UVs would incorrectly erase original sequential alias
+semantics. Scratch is lazy/retained only for that case; rerun alias oracles.
 
 
 Published three-shader optimization: docs/performance-release-delivery-2026-10-10.md
