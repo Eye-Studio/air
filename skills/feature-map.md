@@ -213,7 +213,8 @@ in the same milestone; documentation must not claim completion ahead of tests.
 
 Next GPU pose consumer gates: docs/character-gpu-pose-consumers-2026-10-10.md.
 Cursor31591fb8 completed but NOT integrated; source admission defects recorded in
-docs/character-skinning-probe-2026-10-10.md. Probe Cargo check passes, no GPU yet.
+docs/character-skinning-probe-2026-10-10.md. Probe builds; actual Vulkan identity
+PASS, threshold/normal-overflow/active-bone FAIL. Fix candidate before integration.
 
 See docs/water-wave-invariants-2026-10-10.md: ray-water.js prepares per-ray
 band parameters, retains standalone sampler, unchanged root/normal/ABI contracts.

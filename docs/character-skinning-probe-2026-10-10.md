@@ -37,6 +37,18 @@ Coordinator found these required corrections:
 - Packer has no finite-arithmetic budget for accepted large weights/matrices;
   prove or reject dangerous blend/transform bounds before publishing GPU pose.
 
-These are source-review findings, not executed GPU failure reports yet.
+## Actual GPU Witnesses
+
+Probe debug build completed24.70s. tools/character-skinning-fixture.mjs loads the
+isolated candidate packet and computes expectations with production skinVertices,
+NOT the worker's packed-ABI interpreter. Actual VulkanRTX3060Ti/NVIDIA617.14:
+identity passes16words/exact0error with untouched output guards. Threshold fixture
+compiles/pipelineREADY then FAIL word0 actual0.000025 expected0. Subsequent
+normal-overflow FAILword4 actual1e20 expected1; active-bone FAILword8 actual0
+expected-0.5. All four fixtures compile/pipelineREADY; guards pass in identity.
+Reproduce each mode with fixture CLI then probe actual candidate WGSL. Fix before
+integration. Tiny synthetic cases
+are not full authored idle/run/jump or broad precision proof.
+The missing finite-arithmetic guard remains a source-review finding.
 Keep skeleton/feet/headlamp/raster/BVH/history agreement gates from
 docs/character-gpu-pose-consumers-2026-10-10.md. No browser default change.
