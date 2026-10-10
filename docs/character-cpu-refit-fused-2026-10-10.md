@@ -2,6 +2,20 @@
 
 ## Latest Alias Guard
 
+361804be74c837a89bb59a70a2b65c72d23f28fe is now published and verified.
+Clean local normal Lake front/above/lower images accepted with all groups,
+outward opaque character/black visor/errors[]. Safe non-force main push,
+Actions38037985619 SUCCESS and independent trusted HTTPS byte check PASS.
+SAME IAB18 actual public appafe5f1f366/characterc320362b97 ordinary Lake,
+all groups ready08:37:59Z, Jolt terrain active/waits0/errors[]. FOV55,
+1280x720output/640x360internal,Pro/reflections/analytic shadows/DOFoff.
+Public front GPU13.43/p9513.89ms,CPU9.30/p959.80,packet4.30/p954.70,
+present14.40/p9515.21ms. Source/packet reduction is not a causal full-frame
+A/B or M4/100Hz/native acceptance. Water still noisy/banded.
+Witness main .air-agents/evidence/cpu-refit-fused-20261010/
+public-361-lake-front-full.png/txt; fullmain4397PASS/0FAIL/46SKIP.
+Delivery details docs/performance-release-delivery-2026-10-10.md, Latest section.
+
 Before publication, coordinator reproduced UV/output aliasing regression in
 155ac6e (first packet mismatch at word355). That candidate was NOT published.
 Current engine/character/shadow-bvh.mjs selects deferred leaf storage once when

@@ -1,5 +1,20 @@
 # Agent handoff
 
+## CPU Release Published (2026-10-10, Latest)
+
+361804be74c837a89bb59a70a2b65c72d23f28fe safely pushed to origin/main.
+Actions38037985619 SUCCESS; independent trusted HTTPS verifier PASS, build
+08:28:52.155Z/appafe5f1f366/characterc320362b97. SAME IAB18 ordinary public
+Lake all groups ready08:37:59Z/errors[], opaque outward suit/black visor,
+Jolt geographic terrain active/waits0. Fullfront GPU13.43/CPU9.30/packet4.30ms,
+present14.40ms. Not matched causal A/B/M4/100Hz; water still noisy/banded.
+MainHEAD/index fa4 preserved, release850PASS/main4397PASS46SKIP.
+Cursor reflection-stage-helper-scope-20261010-v1-dff135c9 TERMINAL timed_out
+181.147s/exit1; only isolated glass utility changed, no final report or stage
+integration. Coordinator probe confirms unknown helper calls not rejected;
+no integration/retry. Keep full goal ACTIVE; next dominant direct/specular
+runtime/cold compile scope. Earlier handoffs below are historical.
+
 ## Full-Mesh CPU Refit Optimization (2026-10-10, Latest)
 
 Previous goal turn NO PROGRESS (aspiration reply). Current PROGRESS: actual

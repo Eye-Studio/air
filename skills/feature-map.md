@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Current public361804b includes guarded full-mesh CPU refit and prior three
+shader optimizations. Trusted HTTPS and actual full-pass ordinary Lake startup
+verified;GPU13.43ms is not100Hz/M4/native acceptance. Current evidence in
+docs/performance-release-delivery-2026-10-10.md, Latest CPU Release Delivery.
+Guard-free155ac6e was never published. No opt-in GPU refit/RHI/physics changes.
+
 Full-mesh CPU refit: docs/character-cpu-refit-fused-2026-10-10.md. Direct padded
 leaf publication plus internal-only reverse reduction, frozen packet oracle,
 full authored idle/run/jump byte identity and actual paired browser CPU timing.

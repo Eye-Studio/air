@@ -1,5 +1,27 @@
 # Performance Shader Release Delivery
 
+## Latest CPU Release Delivery
+
+Published361804be74c837a89bb59a70a2b65c72d23f28fe via non-force main push.
+New production delta since prior release:engine/character/shadow-bvh.mjs only;
+guarded full-mesh CPU refit, no scene/shader/RHI/native/physics/asset changes.
+Release850PASS/main4397PASS46SKIP; main HEAD/index fa4e4fa preserved.
+Clean local Lake front/above/lower accepted, console errors[], all groups ready.
+Actions38037985619 build-push/deploy/public verifier SUCCESS. Independent
+trusted HTTPS verifier PASS:build2026-10-10T08:28:52.155Z,
+app.afe5f1f366.js1364798bytes/character.c320362b97.js747634bytes/
+styles.1eb65c50da.css7648bytes. No diagnostic Telegram requests/retries.
+SAME IAB18 actual public URLs/ordinary Lake/Jolt geographic terrain active/waits0,
+FOV55/mono/third-person/Pro/reflections/analytic shadows/DOFoff/pixelScale2/
+upscaler1,1280x720output/640x360internal. All groups ready08:37:59Z/errors[].
+Front outward opaque suit/black visor, water remains noisy/banded. GPU13.43/
+p9513.89ms,CPU9.30/p959.80,packet4.30/p954.70,present14.40/p9515.21ms.
+Core-only roughly100FPS during warmup was NOT full-performance acceptance.
+Evidence main .air-agents/evidence/cpu-refit-fused-20261010/
+public-361-lake-front-full.png/txt. Different view/date/random layout from older
+release: no causal whole-frame A/B, no M4/100Hz/native/full water acceptance.
+Earlier6a88 sections below are historical. Full goal ACTIVE.
+
 ## Provenance
 Previous goal turn PROGRESS: clean candidate and full ordinary Lab/Lake checks.
 Current PROGRESS: scoped fast-forward publication and verified public artifacts.
