@@ -62,7 +62,30 @@ source review, closed; no findings in that scope, failure injection still OPEN.
 Cursor b6d975f7 review timed out181.394s/no result; no retry or acceptance claim.
 Complete scoped host suite:854 pass/0 fail. This is not runtime acceptance.
 
-Remaining: final-bundle A/B/eye/scene controls and screenshots, reject/recover full
+### Controlled GPU / CPU / GPU Gameplay
+Same IAB17/device/world/seed/camera, appfdc272d552 + characterc130c3edeb,
+canvas1280x720/render640x360, Pro on/DOF off/FG0. Each arm has120 rolling samples
+and more than120 new rendered frames after switching. All three screenshots
+show the same opaque authored back/folds/belt; no obvious geometry change.
+Near-overhead illumination gives a weak contact shadow, not a distinct long
+silhouette witness. Do not close the full animated-shadow visual gate from this.
+
+| Arm | Scene frame count | CPU median / p95 ms | GPU median / p95 ms |
+| --- | --- | --- | --- |
+| GPU before | 2133 | 6.40 / 7.01 | 16.32 / 16.71 |
+| CPU | 3619 | 9.70 / 10.41 | 15.79 / 16.19 |
+| GPU after | 4774 | 6.30 / 7.20 | 16.32 / 16.71 |
+
+CPU BVH subset4.60ms in CPU arm versus GPU getter0.00ms; packet4.90 versus0.30ms.
+GPU refit0.66ms. CPU arm's refit row remains stale because the profiler retains
+per-label samples when a label stops dispatching; it is NOT current CPU-arm work.
+Actual total GPU increases0.53ms, so this is CPU headroom, not a GPU/FPS speedup.
+Errors[] after complete roundtrip. Main archive ab-gpu-before/ab-cpu/ab-gpu-after
+.txt/.png, ab-metadata.json, ab-errors.json under the evidence folder above.
+Loaded fdc does not validate later b5cf254c25 teardown-only change; that change
+has method failure regressions, not actual GPU shutdown-failure execution.
+
+Remaining: latest teardown GPU lifecycle, eye/scene controls, reject/recover full
 frame injection, movement/jump, ordinary lake/Earth/orbit, native integration,
 M4 measurements and remaining optical pass costs. Do not default-enable/deploy
 this candidate merely from a fast ordinary-Lab HUD.

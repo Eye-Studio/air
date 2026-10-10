@@ -20,8 +20,10 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 Game GPU refit: docs/character-gpu-game-integration.md. Same-device A/B checkbox
 requires framePerf=1 and prepared characterGpuRefit=1. Preserve world/camera/view
 and wait rolling120 warm samples, not random-scene comparisons or cumulative300
-summary. First gameplay/QA variants executed; final controls/all-scene/M4 still
-open. Record canvas AND render dimensions: upscaler makes them different.
+summary. Actual GPU/CPU/GPU roundtrip proves local CPU headroom, NOT GPU/FPS
+speedup. A missing dispatch leaves stale per-label timing rows; use total timing
+and current producer state. All-scene/M4/teardown failure remain open. Record
+canvas AND render dimensions: upscaler makes them different.
 
 Refit RHI/admission: docs/character-refit-rhi-admission.md. Actual28 browser JS
 refits plus UV-corruption negative control PASS; seven scalar admission cases

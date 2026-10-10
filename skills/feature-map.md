@@ -4,7 +4,8 @@ Game GPU character candidate: docs/character-gpu-game-integration.md. Scoped
 worktree wires env/browser/character-shadow-gpu.mjs, app/index pose publication,
 rhi/webgpu.js scene refit/admission and webgpu-scene-buffers/frame-targets.
 CPU/full-mesh path retained for same-device A/B. No public/default activation;
-initial ordinary and full-optics QA ran, final controlled comparison still open.
+actual same-device GPU/CPU/GPU comparison reduces CPU9.70 to6.30-6.40ms but
+increases GPU15.79 to16.32ms. Not100Hz/M4 or full shadow-image acceptance.
 
 Refit RHI candidate: rhi/character-shadow-refit-pass.mjs,
 engine/character/shadow-gpu-input.mjs, engine/render/frame-buffer-admission-source.mjs;

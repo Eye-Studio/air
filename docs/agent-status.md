@@ -13,11 +13,14 @@ Actual app32 ordinary Lab CPU6.5-6.7/GPU5.3-5.7/refit0.33ms, not controlled A/B.
 Actual app1808 full-optics fixed Lab: render640x360, CPU6.40/GPU16.29/refit0.66ms,
 errors[]. Main evidence .air-agents/evidence/character-game-refit-20261010/.
 GPU budget10ms NOT reached.22 affected host tests/build/assembly PASS.
-Continuation: previous last conversational turn NO PROGRESS; revalidated source
-and browser inventory. IAB16 was absent, not merely timed out. New IAB17 loads
+Continuation: previous last conversational turn NO PROGRESS; this continuation
+PROGRESS. IAB16 was confirmed absent; new IAB17 reached actual gameplay with
 local4187/?qa=lab-front&framePerf=1&gpuPassPerf=1&characterGpuRefit=1, appfdc272d552
-and characterc130c3edeb. Actual logs progress through specularExpand into
-specularLighting; no errors, no frames yet. Preserve this tab during compilation.
+and characterc130c3edeb. SAME-device GPU/CPU/GPU A/B complete,120 fresh samples
+each/scene2133,3619,4774; CPU6.40/9.70/6.30ms, GPU16.32/15.79/16.32ms. Errors[].
+Opaque authored back images consistent; overhead shadow weak, not full silhouette
+acceptance. Main archive ab-* in evidence folder above. Checkbox restoredGPU1.
+Checkpoint ded0f66baebcb73cdd8b1b7d6dfa569999b41e47 pushed, not public/default.
 New source-only retirement fix keeps borrowed resources after either owner fence
 rejects and permits explicit retry. Two executed method regressions PASS; entire
 scoped host suite854 PASS. Latest served appb5cf254c25 differs only in retirement;
@@ -25,10 +28,10 @@ loaded appfdc must not be presented as runtime validation of that teardown fix.
 Server live exec38378 at4187. Previous4186 QA server58956 remains.
 Cursor b6d975f7 TIMED_OUT181.394s/no result/no changes; no retry. Codex Lorentz
 completed packing test/bounded source review, closed. Failure injection/all-eye/
-movement/lake/Earth/orbit/native/M4 and final A/B still OPEN. Next poll same tab,
-once ready capture GPU metrics/image/errors, toggle CPU checkbox, warm120 frames,
-capture then restore GPU/warm/capture. No new tab/device for A/B. Keep frame-generation
-off. Do not present assembly/build/host tests as those runtime gates.
+movement/lake/Earth/orbit/native/M4 remain OPEN. Next: preserve IAB17, investigate
+dominant real optical groups (direct5.64/glossy4.52/specular2.75/glass2.23ms) with
+matched images before optimization. CPU headroom is proven locally; GPU speedup
+and100Hz not. Keep frame-generation off; do not reuse stale refit row in CPU arm.
 
 ## Refit RHI Executed In Browser (2026-10-10, Latest)
 
