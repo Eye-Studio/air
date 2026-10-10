@@ -1,5 +1,29 @@
 # Reflection Cold Compile Audit (2026-10-10)
 
+## Current Scoped Implementation Candidate
+
+Coordinator implemented stage-scoped helper selection for specular/glossy only.
+Shared glass-builder utility masks nested block/line comments while retaining
+offsets, parses function-only helper pools, rejects duplicates/global collisions
+and unknown local calls (including unused helpers). Roots are staged entry and
+known pool calls in retained shared prefix; preserve original declaration order
+and exact selected bodies. Explicit builtin subset is intentionally fail-closed;
+new unsupported helper calls need a reviewed dependency contract, not bypass.
+Only staged apply wrapper and unused applyProEffectsReflect caller are removed;
+any retained calls to removed functions reject generation. Original monolithic
+source/common algorithms, records/globals/dispatches and glass outputs retained.
+
+Independent Codex Maxwell01a124ff-0f59-73c0-8086-0dfae2302b15 found two real
+candidate defects before browser: retained applyProEffectsReflect caller and
+non-nesting extraction in functionRange. Both repaired with regressions; final
+review pending. Tests/reflection-stage-helper-scope.test.mjs pins eight hashes
+from independent00765492 generators projected by only allowed function removals;
+no Git dependency in tests. Full release862PASS, focused19PASS before final
+comment repair; assembly check is not GPU validation. Candidate only, not main.
+Sizes specular171311-173188 versus177485-178257chars; glossy171827-175390
+versus181125-182334chars. Source savings are NOT speedups or runtime acceptance.
+NEXT actual same-tab normal Lake pipelines/cold walls/image/full GPU/console.
+
 ## Source Findings
 
 Read-only Cursor reflection-compile-audit-20261010-v1-26a2b2cc completed

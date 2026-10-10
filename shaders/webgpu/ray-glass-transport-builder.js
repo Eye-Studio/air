@@ -2,7 +2,7 @@
 (function () {
 function functionRange(source, name) {
   // Comment text is not syntax; masking retains offsets into the original WGSL.
-  const masked = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, s => s.replace(/[^\r\n]/g, ' '));
+  const masked = maskStageComments(source);
   const matches = [...masked.matchAll(new RegExp(`\\bfn ${name}\\s*\\(`, 'g'))];
   if (matches.length !== 1) throw new Error(`Expected one ${name} function`);
   const start = matches[0].index;
@@ -25,6 +25,117 @@ function structFields(source, name) {
   const fields = [...body.matchAll(/(\w+)\s*:\s*(f32|vec[234]f)\s*,/g)].map(m => ({ name: m[1], type: m[2] }));
   if (body.replace(/\w+\s*:\s*(?:f32|vec[234]f)\s*,/g, '').trim()) throw new Error(`Unsupported ${name} ABI`);
   return fields;
+}
+
+// This selector only scopes the generated function pool, never shared shading.
+function maskStageComments(source) {
+  let depth = 0;
+  let line = false;
+  let out = '';
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i], next = source[i + 1];
+    if (line) {
+      if (c === '\n' || c === '\r') { line = false; out += c; }
+      else out += ' ';
+    } else if (depth) {
+      if (c === '/' && next === '*') { depth++; out += '  '; i++; }
+      else if (c === '*' && next === '/') { depth--; out += '  '; i++; }
+      else out += c === '\n' || c === '\r' ? c : ' ';
+    } else if (c === '/' && next === '/') { line = true; out += '  '; i++; }
+    else if (c === '/' && next === '*') { depth = 1; out += '  '; i++; }
+    else out += c;
+  }
+  if (depth) throw new Error('Unclosed stage helper comment');
+  return out;
+}
+
+function stageHelperRanges(source) {
+  const masked = maskStageComments(source);
+  const ranges = [];
+  const names = new Set();
+  let pos = 0;
+  while (pos < masked.length) {
+    while (/\s/.test(masked[pos] || '') && pos < masked.length) pos++;
+    if (pos === masked.length) break;
+    const header = masked.slice(pos).match(/^fn\s+([A-Za-z_]\w*)\s*\(/);
+    if (!header) throw new Error('Unexpected nonfunction stage helper content');
+    const name = header[1];
+    if (names.has(name)) throw new Error(`Duplicate stage helper: ${name}`);
+    const open = masked.indexOf('{', pos);
+    if (open < 0) throw new Error(`Missing stage helper body: ${name}`);
+    let end = open + 1, depth = 1;
+    for (; end < masked.length && depth; end++) {
+      if (masked[end] === '{') depth++;
+      if (masked[end] === '}') depth--;
+    }
+    if (depth) throw new Error(`Unclosed stage helper: ${name}`);
+    names.add(name);
+    ranges.push({ name, text: source.slice(pos, end) });
+    pos = end;
+  }
+  return ranges;
+}
+
+const stageBuiltins = new Set(('if for while switch f32 i32 u32 bool '
+  + 'vec2f vec3f vec4f vec2u vec3u vec4u vec2i vec3i vec4i '
+  + 'select mix clamp min max abs length normalize dot cross sqrt inverseSqrt '
+  + 'refract reflect pow exp exp2 log log2 sin cos tan atan atan2 acos asin '
+  + 'floor ceil fract round trunc sign smoothstep step saturate '
+  + 'textureLoad textureStore textureDimensions arrayLength bitcast').split(' '));
+
+function removeStageWrappers(source, names) {
+  let output = source;
+  for (const name of names) {
+    const range = functionRange(output, name);
+    output = output.slice(0, range.start) + output.slice(range.end);
+  }
+  const masked = maskStageComments(output);
+  for (const name of names) {
+    if (new RegExp(`\\b${name}\\s*\\(`).test(masked)) {
+      throw new Error(`Retained stage call to removed wrapper: ${name}`);
+    }
+  }
+  return output;
+}
+
+function selectStageHelperSource(helperSource, entrySource, externalSource) {
+  if ([helperSource, entrySource, externalSource].some(s => typeof s !== 'string')) {
+    throw new Error('Stage helper selection requires source strings');
+  }
+  const ranges = stageHelperRanges(helperSource);
+  const byName = new Map(ranges.map(r => [r.name, r]));
+  const external = new Set([...maskStageComments(externalSource)
+    .matchAll(/\b(?:fn|struct|alias)\s+([A-Za-z_]\w*)/g)].map(m => m[1]));
+  for (const name of byName.keys()) {
+    if (external.has(name)) throw new Error(`Stage helper collision: ${name}`);
+  }
+  const calls = text => {
+    const found = new Set();
+    const masked = maskStageComments(text);
+    for (const match of masked.matchAll(/\b([A-Za-z_]\w*)\s*\(/g)) {
+      if (masked[match.index - 1] === '@') continue;
+      const name = match[1];
+      if (byName.has(name)) found.add(name);
+      else if (!external.has(name) && !stageBuiltins.has(name)) {
+        throw new Error(`Unknown stage helper dependency: ${name}`);
+      }
+    }
+    return found;
+  };
+  // Validate even unused helpers: a new unresolved call must not be hidden.
+  for (const range of ranges) calls(range.text);
+  const selected = new Set();
+  const queue = [...calls(entrySource)];
+  for (const match of maskStageComments(externalSource).matchAll(/\b([A-Za-z_]\w*)\s*\(/g)) {
+    if (byName.has(match[1])) queue.push(match[1]);
+  }
+  while (queue.length) {
+    const name = queue.pop();
+    if (selected.has(name)) continue;
+    selected.add(name);
+    queue.push(...calls(byName.get(name).text));
+  }
+  return ranges.filter(r => selected.has(r.name)).map(r => r.text).join('\n');
 }
 
 const round = (n, a) => Math.ceil(n / a) * a;
@@ -408,7 +519,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
 
 
   window.EngineGlassTransportBuilder = Object.freeze({
-    functionRange, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
+    functionRange, removeStageWrappers, selectStageHelperSource, stageHelperRanges, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
     normalizePolicy, assertWaterSecondaryTransportPolicy, expectedWaterSecondary, expectedWaterLoop,
   });
 })();

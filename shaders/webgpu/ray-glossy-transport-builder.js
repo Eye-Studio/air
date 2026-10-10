@@ -1,6 +1,6 @@
 /** Pure WGSL glossy continuation assembly. Diagnostic only; hosts own resources. */
 (function () {
-const { functionRange, structFields, layout, declaration } = window.EngineGlassTransportBuilder;
+const { functionRange, structFields, layout, declaration, selectStageHelperSource, removeStageWrappers } = window.EngineGlassTransportBuilder;
 
 function splitOnce(text, marker) {
   const i = text.indexOf(marker);
@@ -482,12 +482,16 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
   const prefix = common.slice(0, updatedEntry.start);
   const entryAttributes = '@compute @workgroup_size(8, 8)\n';
   if (!prefix.endsWith(entryAttributes)) throw new Error('Glossy entry attributes changed');
-  const shaderPrefix = prefix.slice(0, -entryAttributes.length);
+  const fullPrefix = prefix.slice(0, -entryAttributes.length);
+  const shaderPrefix = removeStageWrappers(fullPrefix, ['applyProEffectsReflect', 'applyGlossyReflection']);
   const suffix = common.slice(updatedEntry.end);
+  if (suffix.trim()) throw new Error('Glossy entry suffix changed');
+  const helperPool = prepareFn + helpers;
+  const externalSource = shaderPrefix + records + '\nfn glossyMain() {}';
   const stage = (access, main) => shaderPrefix
     + records
     + `@group(2) @binding(0) var<storage, ${access}> glossyStageRecords: array<GlossyContinuationPixel>;\n`
-    + prepareFn + helpers + entryAttributes + main + suffix;
+    + selectStageHelperSource(helperPool, main, externalSource) + entryAttributes + main + suffix;
 
   const files = {
     'glossy-prepare.wgsl': stage('read_write', prepareMain),
