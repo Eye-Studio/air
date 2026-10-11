@@ -33,7 +33,10 @@ RTX3060Ti/Vulkan336words exactPASS. Fabricated zero FAILword1;
 legacy temporal phase FAILword112. Not a formal all-ray proof or game FPS.
 
 Same existing IAB2/tab19 now serves this candidate at loopback4192,
-qa=lake-optics-underwater&framePerf=1&gpuPassPerf=1.
+The requested lake-optics-underwater route is unsupported in the public baseline
+and is ignored; actual scene is ORDINARY Lake selected through its real menu.
+Query retains framePerf=1&gpuPassPerf=1. This is NOT underwater evidence.
+Use the supported qa=lake-underwater route AFTER ordinary all-stage acceptance.
 All-stage GPU startup, actual underside image and warm timings PENDING.
 Do not publish or describe complete water acceptance until these gates pass.
 
@@ -48,4 +51,3 @@ Never substitute sky for an unresolved in-water ray as a cosmetic fix.
 Fine ripple, ordinary underwater traversal, shore breaking/foam/spray,
 native/M4/10ms/public delivery remain OPEN. Four linear waves alone do not
 satisfy the requested physical storm. No public deploy for this candidate yet.
-
