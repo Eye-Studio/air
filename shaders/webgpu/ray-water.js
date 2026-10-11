@@ -27,18 +27,22 @@
   }
   function createRayWaterWGSL() {
     const wgslFloat = value => Number.isInteger(value) ? `${value}.0` : String(value);
-    const terms = bands.map(b => `
+    const terms = bands.map((b, i) => `
   {
     let k = ${model.bandWaveNumber(b)};
     let direction = windAngle + ${b.angle};
     let axis = vec2f(cos(direction), sin(direction));
     let omega = ${model.bandOmega(b)};
-    let phase = k * dot(axis, xz) - omega * uTime() + ${b.phase};
+    let phase = k * dot(axis, xz) - waterWaveTemporalPhase(${i}u, omega) + ${b.phase};
     let amplitude = ${b.amplitude} * energy;
     sample += vec3f(amplitude * sin(phase), amplitude * k * cos(phase) * axis);
   }`).join('');
     return `
-fn waterEnabled() -> bool { return waterSurface[0] == 1.0 && waterSurface[1] > 0.5; }
+fn waterEnabled() -> bool { return (waterSurface[0] == 1.0 || waterSurface[0] == 2.0) && waterSurface[1] > 0.5; }
+fn waterWaveTemporalPhase(band: u32, omega: f32) -> f32 {
+  if (waterSurface[0] == 2.0) { return waterSurface[15u + 4u * band]; }
+  return omega * uTime();
+}
 fn waterOrigin() -> vec3f { return vec3f(waterSurface[8], waterSurface[9], waterSurface[10]); }
 fn waterEast() -> vec3f { return vec3f(waterSurface[12], waterSurface[13], waterSurface[14]); }
 fn waterUp() -> vec3f { return vec3f(waterSurface[16], waterSurface[17], waterSurface[18]); }

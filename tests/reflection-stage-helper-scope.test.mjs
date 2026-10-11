@@ -76,6 +76,10 @@ for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']
 }
 const currentCurvatureHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
   context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterWaveCurvatureBound').text);
+const currentTemporalHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
+  context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterWaveTemporalPhase').text);
+const currentEnabledHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
+  context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterEnabled').text);
 for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
@@ -94,7 +98,13 @@ for (const kind of ['specular', 'glossy']) {
       const normalized = compact(shader);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
-      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '');
+      assert.equal(normalized.split(currentTemporalHelper).length, 2, 'one bounded temporal helper');
+      // Restore only reviewed water changes when checking the independently
+      // pinned emitter baseline. Never replace hashes to bless unrelated drift.
+      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel)
+        .replace(currentCurvatureHelper, '').replace(currentTemporalHelper, '')
+        .replace(currentEnabledHelper, 'fnwaterEnabled()->bool{returnwaterSurface[0]==1.0&&waterSurface[1]>0.5;}')
+        .replace(/waterWaveTemporalPhase\([0-3]u,omega\)/g, 'omega*uTime()');
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

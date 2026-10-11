@@ -206,6 +206,7 @@
         terrainUploadMode = 'single';
       }
       const waterPacket = waterApi.pack(scene.waterBodies ?? [], scene.renderOrigin);
+      waterApi.writeTemporalPhases(waterPacket, frame.time);
       device.queue.writeBuffer(waterBuffer, 0, waterPacket);
     }
 

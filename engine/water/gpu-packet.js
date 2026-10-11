@@ -5,6 +5,7 @@
    * No wave simulation, optical transport, or renderer activation.
    */
   const VERSION = 1;
+  const PHASE_VERSION = 2;
   const FLOATS = 32;
   const HEADER_FLOATS = FLOATS;
   const CAPACITY_BYTES = 128;
@@ -158,6 +159,24 @@
     return writeDisabledHeader(new Float32Array(FLOATS));
   }
 
+  /** Keep temporal arguments bounded in host f64 without changing the header size. */
+  function writeTemporalPhases(packet, timeSeconds) {
+    finiteNumber(timeSeconds, 'timeSeconds');
+    if (!(packet instanceof Float32Array) || packet.length < HEADER_FLOATS) {
+      throw new RangeError('EngineWaterGpuPacket: temporal phases require a header');
+    }
+    if (packet[HDR_ENABLED] < 0.5) return packet;
+    const model = window.EngineWaterWaveModel;
+    if (!model || model.BANDS.length !== 4) throw new Error('Water temporal phases require the four-band model');
+    for (let i = 0; i < model.BANDS.length; i++) {
+      const phase = model.bandOmega(model.BANDS[i]) * timeSeconds;
+      if (!Number.isFinite(phase)) throw new RangeError('Water temporal phase overflow');
+      packet[15 + 4 * i] = phase % (2 * Math.PI);
+    }
+    packet[HDR_VERSION] = PHASE_VERSION;
+    return packet;
+  }
+
   /**
    * Pack water body descriptors for GPU storage.
    * @param {Array|null|undefined} waterBodies list of surface-wave descriptors, or empty/null
@@ -292,6 +311,7 @@
 
   const api = {
     VERSION,
+    PHASE_VERSION,
     FLOATS,
     HEADER_FLOATS,
     CAPACITY_BYTES,
@@ -336,6 +356,7 @@
     HDR_WIND_SPEED,
     HDR_SURFACE_ITERATIONS,
     packDisabled,
+    writeTemporalPhases,
     pack,
   };
 

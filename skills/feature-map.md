@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Clean Lake numeric candidate: docs/lake-numeric-release-2026-10-11.md.
+Public ea06-based four-path precision repair, not selected experimental water.
+922hostPASS/1skip,84GPU336wordsPASS/zero+legacyFAIL;all-stage image/public pending.
+
+
 Current public50c371942f0d8388b8bc0a82b85b345235d59d0d adds direct prepare
 owned stores, scoped reflection helper declarations, opt-in stage diagnostics
 and real Lake QA seeding to the guarded full-mesh CPU release361804b. Actions

@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Clean numeric candidate: docs/lake-numeric-release-2026-10-11.md.
+Version2 bounded phases and f32-aware launch uncertainty retain the32-word ABI.
+922hostPASS/1skip,84actualGPU336wordsPASS/zero+legacyFAIL;all-stage runtime
+image/FPS/public delivery pending. Not complete transparency/ripple/storm gates.
+
 Current selected candidate: docs/water-checked-launch-2026-10-10.md.
 Initial/child side admission uses actual height-field signs/outward f32 rounding.
 Optical travel excludes reprojection; recover the launched backward crossing,

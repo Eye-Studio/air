@@ -566,12 +566,18 @@ fn waterSecondaryLaunchAdvance(ro: vec3f, rd: vec3f, inWater: bool) -> vec2f {
     let residual = p.y - waterSurface[3] - wave.x;
     let derivative = d.y - dot(wave.yz, d.xz);
     if (!(derivative < -1.0e-7) || !(abs(t) < 3.402823466e38)) { break; }
-    let correction = residual / derivative;
-    if (t >= 0.0 && abs(correction) <= 1.0e-6) {
+      let correction = residual / derivative;
+      // Express local f32 residual uncertainty as path uncertainty. A fixed
+      // micrometer test rejects converged roots at ordinary lake coordinates.
+      let residualRoundoff = 4.768371582e-7 * (abs(p.y) + abs(waterSurface[3])
+        + abs(wave.x) + dot(abs(p.xz), abs(wave.yz))) + 1.0e-7;
+      let pathRoundoff = max(1.0e-6, residualRoundoff / abs(derivative));
+      if (t >= 0.0 && abs(correction) <= pathRoundoff) {
       // Convex disk endpoints contain the segment. The global curvature bound
       // keeps the backward segment monotone, excluding skipped earlier roots.
-      if (length(p.xz) < waterSurface[4]
-          && initialDerivative + curvature * (t + 1.0e-6) < -1.0e-7) {
+        let radialRoundoff = 4.768371582e-7 * max(1.0, length(p.xz));
+        if (length(p.xz) + length(d.xz) * pathRoundoff + radialRoundoff < waterSurface[4]
+            && initialDerivative + curvature * (t + pathRoundoff) < -1.0e-7) {
         return vec2f(t, 1.0);
       }
       return vec2f(0.0);
