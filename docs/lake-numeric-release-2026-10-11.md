@@ -37,8 +37,13 @@ The requested lake-optics-underwater route is unsupported in the public baseline
 and is ignored; actual scene is ORDINARY Lake selected through its real menu.
 Query retains framePerf=1&gpuPassPerf=1. This is NOT underwater evidence.
 Use the supported qa=lake-underwater route AFTER ordinary all-stage acceptance.
-All-stage GPU startup, actual underside image and warm timings PENDING.
-Do not publish or describe complete water acceptance until these gates pass.
+Ordinary ALL-stage startup PASS at07:05:40.970Z, errors[]. Calm/live/thirdperson,
+Jolt mesh active, FOV120/ISO100; GPU8.32ms/p958.59,CPU9.2ms/p959.61,
+present10.0ms/p9510.8,n120; not a paired speedup or M4/storm acceptance.
+Image lake-numeric-ordinary-all-ready-20261011.png saved in primary evidence.
+Current same tab was then navigated to supported qa=lake-underwater; it is
+still warming directLighting. Actual underside/all-stage image and warm timing
+PENDING. Do not publish or claim complete water acceptance yet.
 
 ## Review And Open Issues
 Cursor lake-optics-visible-bottom-20261011-0fff6a69 completed106.267s,
