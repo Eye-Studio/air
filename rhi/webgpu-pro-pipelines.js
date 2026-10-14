@@ -171,7 +171,10 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true } = options;
+    if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
+    // Without primary water/ring hits, specular never consumes the glass output.
+    const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
@@ -237,6 +240,9 @@
     async function compilePass(passId, options = {}) {
       signal?.throwIfAborted();
       if (compilationStopped) throw new Error('Pro renderer disposed');
+      if (!primaryTransmission && (passId === 'glass' || stageOwner(passId)?.[0] === 'glass')) {
+        throw new Error('Primary transmission is absent from this scene');
+      }
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
       if (compilePromises[passId]) return compilePromises[passId];
@@ -296,7 +302,7 @@
 
     async function compileReflectionPasses() {
       const result = [];
-      for (const passId of PRO_RENDER_REFLECTION_ORDER) result.push(await compilePass(passId, { quiet: true }));
+      for (const passId of reflectionPassOrder) result.push(await compilePass(passId, { quiet: true }));
       return result;
     }
 
@@ -329,6 +335,7 @@
     function createProBufferBindGroups(proViews) {
       const groups = {};
       for (const passId of ALL_PASS_IDS) {
+        if (passId === 'glass' && !primaryTransmission) continue;
         const layoutKey = PASS_LAYOUT_KEY[passId];
         const bindings = PRO_BUFFER_BINDINGS[layoutKey];
         groups[passId] = device.createBindGroup({
@@ -343,16 +350,17 @@
     }
 
     function hasReflectionPasses() {
-      return PRO_RENDER_REFLECTION_ORDER.every((passId) => Boolean(pipelines[passId]));
+      return reflectionPassOrder.every((passId) => Boolean(pipelines[passId]));
     }
 
     function getDispatchOrder(options = {}) {
       const outputPassId = options.outputPassId || 'output';
       if (options.midPassIds) {
+        if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
         return ['trace', 'direct', ...options.midPassIds, outputPassId];
       }
       if (hasReflectionPasses()) {
-        return ['trace', 'direct', ...PRO_RENDER_REFLECTION_ORDER, outputPassId];
+        return ['trace', 'direct', ...reflectionPassOrder, outputPassId];
       }
       return ['trace', 'direct', 'resolve', outputPassId];
     }
@@ -364,7 +372,7 @@
         return Promise.allSettled(Object.values(compilePromises));
       },
       corePassOrder: PRO_RENDER_CORE_ORDER.slice(),
-      reflectionPassOrder: PRO_RENDER_REFLECTION_ORDER.slice(),
+      reflectionPassOrder: reflectionPassOrder.slice(),
       getDispatchOrder,
       compilePass,
       compileReflectionPasses,

@@ -21,6 +21,7 @@ function host() {
     setBootLoaderVisible: value => calls.push(['loader', value]),
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
+    orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   vm.runInNewContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi };`, context);

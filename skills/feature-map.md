@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Scene-demand primary transmission: `docs/scene-primary-transmission.md` routes
+browser capability, RHI topology guard, pipeline filtering and regression tests.
+Actual A/B/A2 readiness/image gates passed; performance release gate remains open.
+
 Current public50c371942f0d8388b8bc0a82b85b345235d59d0d adds direct prepare
 owned stores, scoped reflection helper declarations, opt-in stage diagnostics
 and real Lake QA seeding to the guarded full-mesh CPU release361804b. Actions

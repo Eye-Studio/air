@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
+function host() {
+  const built = [], modules = [], groups = [];
+  const stages = name => (name === 'direct' ? ['Prepare', 'Lighting', 'Compose']
+    : ['Prepare', 'Expand', 'Lighting', 'Compose']).map(suffix => ({
+    id: name + suffix, file: name + suffix + '.wgsl', readonly: suffix === 'Compose',
+  }));
+  const manifest = {
+    PRO_RENDER_CORE_ORDER: ['trace', 'direct', 'resolve', 'output'],
+    PRO_RENDER_REFLECTION_ORDER: ['glass', 'specular', 'glossy', 'indirect', 'atmosphere'],
+    PRO_RENDER_OPTIONAL_ORDER: ['outputDof'],
+    PASSES: Object.fromEntries(['trace', 'resolve', 'output', 'indirect', 'atmosphere', 'outputDof']
+      .map(id => [id, { entryPoints: { compute: id + 'Main' } }])),
+    buildRayPassWGSL: (_, id) => 'fixture:' + id,
+  };
+  for (const name of ['Glass', 'Specular', 'Direct', 'Glossy']) {
+    const id = name.toLowerCase();
+    const list = stages(id);
+    manifest[id.toUpperCase() + '_TRANSPORT_STAGES'] = list;
+    manifest['build' + name + 'TransportWGSL'] = () => {
+      built.push(id);
+      return { files: Object.fromEntries(list.map(stage => [stage.file, 'fixture:' + stage.id])),
+        manifest: { bytesPerPixel: 16 } };
+    };
+  }
+  const device = {
+    createBindGroupLayout: descriptor => descriptor,
+    createPipelineLayout: descriptor => descriptor,
+    createBindGroup: descriptor => { groups.push(descriptor); return descriptor; },
+    createShaderModule: descriptor => {
+      modules.push(descriptor.label);
+      return { getCompilationInfo: async () => ({ messages: [] }) };
+    },
+    createComputePipelineAsync: async descriptor => descriptor,
+  };
+  const context = { performance, console: { info() {} }, GPUShaderStage: { COMPUTE: 4 },
+    window: { EngineRayPassManifest: manifest, EngineShaderChunks: { webgpuRay: {} } } };
+  vm.runInNewContext(source, context);
+  return { built, modules, groups, create: options => context.window.EngineWebGPUProPipelines
+    .createWebGPUProRenderPipelines(device, { maxSpheres: 1, ...options }) };
+}
+
+test('opaque scene never generates/compiles glass, waits only for required reflections and rejects explicit admission', async () => {
+  const state = host(), pipelines = await state.create({ primaryTransmission: false });
+  assert.equal(pipelines.hasReflectionPasses(), false);
+  assert.deepEqual(Array.from(pipelines.getDispatchOrder()), ['trace', 'direct', 'resolve', 'output']);
+  await pipelines.compileReflectionPasses();
+  assert.equal(pipelines.hasReflectionPasses(), true);
+  assert.deepEqual(Array.from(pipelines.reflectionPassOrder), ['specular', 'glossy', 'indirect', 'atmosphere']);
+  assert.deepEqual(Array.from(pipelines.getDispatchOrder()), ['trace', 'direct', 'specular', 'glossy', 'indirect', 'atmosphere', 'output']);
+  assert.equal(state.built.includes('glass'), false);
+  assert.equal(state.modules.some(id => id.startsWith('pro-glass')), false);
+  assert.deepEqual(state.built.sort(), ['direct', 'glossy', 'specular']);
+  assert.throws(() => pipelines.getDispatchOrder({ midPassIds: ['glass'] }), /absent/);
+  await assert.rejects(pipelines.compilePass('glass'), /absent/);
+  await assert.rejects(pipelines.compilePass('glassPrepare'), /absent/);
+  await assert.rejects(pipelines.compilePass('glassExpand'), /absent/);
+  await assert.rejects(pipelines.compilePass('glassLighting'), /absent/);
+  await assert.rejects(pipelines.compilePass('glassCompose'), /absent/);
+  assert.throws(() => pipelines.createGlassTransportResources(8, 8), /not ready/);
+  const views = new Proxy({}, { get: (_, key) => key });
+  const groups = pipelines.createProBufferBindGroups(views);
+  assert.equal(Object.hasOwn(groups, 'glass'), false);
+  assert.equal(Object.hasOwn(groups, 'specular'), true);
+  assert.equal(Object.hasOwn(groups, 'glossy'), true);
+  await pipelines.stopCompilation();
+});
+
+test('default and explicit transmission preserve the entire existing pass family', async () => {
+  for (const options of [{}, { primaryTransmission: true }]) {
+    const state = host(), pipelines = await state.create(options);
+    await pipelines.compileReflectionPasses();
+    assert.equal(pipelines.hasReflectionPasses(), true);
+    assert.deepEqual(Array.from(pipelines.reflectionPassOrder), ['glass', 'specular', 'glossy', 'indirect', 'atmosphere']);
+    assert.equal(state.built.includes('glass'), true);
+    assert.equal(state.modules.filter(id => id.startsWith('pro-glass')).length, 4);
+    await pipelines.stopCompilation();
+  }
+});
+
+test('malformed capability cannot silently prune transmission', async () => {
+  for (const primaryTransmission of [null, 0, 1, 'false', {}, []]) {
+    const state = host();
+    await assert.rejects(state.create({ primaryTransmission }), /must be boolean/);
+    assert.equal(state.modules.length, 0);
+  }
+});
+
+test('opaque capability rejects incompatible later topology before any frame work', () => {
+  const rhi = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const start = rhi.indexOf('      beginFrame(nextFrame) {') + '      beginFrame(nextFrame) {'.length;
+  const end = rhi.indexOf('        frame = nextFrame;', start);
+  assert.ok(start > 0 && end > start);
+  const guard = new Function('nextFrame', 'primaryTransmission', rhi.slice(start, end));
+  guard({ gravityBodyRadius: 0, waterBodies: [] }, false);
+  for (const frame of [{}, { gravityBodyRadius: 6371000 }, { gravityBodyRadius: 0, waterBodies: [{}] }]) {
+    assert.throws(() => guard(frame, false), /recreate the renderer/);
+    guard(frame, true);
+  }
+});
+
+test('browser derives capability from authored geometry and RHI forwards it', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const rhi = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  assert.match(app, /primaryTransmission: Boolean\(orbitalRing\) \|\| waterBodies\.length > 0/);
+  assert.match(rhi, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?primaryTransmission,/);
+});
+
+test('full-chain QA control is local-only and cannot remove required transmission', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const prefix = app.slice(app.indexOf('const precisionQAView ='), app.indexOf('const precisionQAFrameTimes ='));
+  const expression = app.match(/primaryTransmission: ([^\n]+),/)[1];
+  for (const [hostname, search, expectedForce] of [
+    ['localhost', '?qa=lab-front&primaryTransmission=full', true],
+    ['127.0.0.1', '?qa=lab-front&primaryTransmission=full', true],
+    ['airengine.tech', '?qa=lab-front&primaryTransmission=full', false],
+    ['localhost', '?primaryTransmission=full', false],
+    ['localhost', '?qa=lab-front&primaryTransmission=off', false],
+    ['localhost', '?qa=lab-front', false],
+  ]) {
+    const context = { URLSearchParams, location: { hostname, search } };
+    vm.runInNewContext(prefix + '\nthis.forced = forcePrimaryTransmission;', context);
+    assert.equal(context.forced, expectedForce, `${hostname}${search}`);
+    for (const [orbitalRing, waterBodies, required] of [[null, [], false], [{}, [], true], [null, [{}], true]]) {
+      const planned = vm.runInNewContext(expression, { orbitalRing, waterBodies, forcePrimaryTransmission: context.forced });
+      assert.equal(planned, required || expectedForce);
+    }
+  }
+});

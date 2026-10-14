@@ -6,6 +6,8 @@
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
+const forcePrimaryTransmission = precisionQA
+  && new URLSearchParams(location.search).get('primaryTransmission') === 'full';
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
@@ -1401,6 +1403,7 @@ async function initRHI() {
     groundTextureURL,
     nightTextureURL,
     labTextureURLs,
+    primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     onStage: bootRunStep,
     signal: sceneLifetime.signal,
   });
@@ -3040,7 +3043,10 @@ function setupPrecisionQA() {
   const label = document.createElement('a');
   label.href = '/';
   label.textContent = 'Precision QA: fixed daylight / camera / objects. Return to game';
-  if (precisionQAView.startsWith('lab-')) label.textContent += '; scene seed 0x414952';
+  if (precisionQAView.startsWith('lab-')) {
+    label.textContent += '; scene seed 0x414952';
+    label.textContent += forcePrimaryTransmission ? '; primary glass: full control' : '; primary glass: scene demand';
+  }
   if (precisionQAView.startsWith('lake-')) {
     label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;
   }

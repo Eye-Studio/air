@@ -31,7 +31,7 @@ test('closing shader admission prevents pipeline submission after shader validat
   const pending = new Promise(resolve => { validate = resolve; });
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
-    signal: undefined,
+    signal: undefined, primaryTransmission: true,
     performance: { now: () => 0 }, console: { info() {} },
     stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
     reportStage: (_, work) => work(), passLabel: () => 'test',

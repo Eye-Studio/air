@@ -265,7 +265,8 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, onStage: reportStage, signal }) {
+    if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     const checkOpen = () => signal?.throwIfAborted();
     const onStage = async (label, work) => {
       checkOpen();
@@ -393,6 +394,7 @@
       sceneTextures,
       onStage,
       signal,
+      primaryTransmission,
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
     let proBufferBindGroups = null;
@@ -532,6 +534,9 @@
         sceneBuffers.setScene(frame, scene);
       },
       beginFrame(nextFrame) {
+        if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
+          throw new Error('Scene topology requires primary transmission; recreate the renderer with that capability');
+        }
         frame = nextFrame;
         frame.sphereCount = 0;
         frame.boxCount = 0;

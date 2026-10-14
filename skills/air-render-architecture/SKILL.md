@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Scene-demand primary transmission: `docs/scene-primary-transmission.md`.
+Browser capability filters only the four primary glass stages for no-world,
+no-water scenes. Preserve secondary optics and lamp-glow atmosphere. Actual
+A/B/A2 fixed-image equality passed; stable FPS and fast compilation remain open.
+
 Whole-module pruning candidate: docs/stage-module-function-scope-2026-10-10.md.
 Shared tiled finalization preserves exact retained bodies/globals/ABI; nested
 template calls need balanced scanning, including inner calls. Full912/Naga15
