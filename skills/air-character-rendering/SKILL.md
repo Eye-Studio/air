@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Influence-local coefficient loads: docs/character-skin-loads.md.12 bone reads
+instead of21, unchanged arithmetic and exact authored animation output bits.
+Node kernel benchmark9-10% savings is not total game/browser/native/M4 FPS.
+Frozen numerical oracle is test-only; do not ship a second skinning algorithm.
+
 Latest actual public checkpoint: docs/direct-prepare-owned-stores-2026-10-10.md.
 Release50c full normal Lake groups and front/above/lower exterior opaque suit,
 black visor verified in the existing tab, available errors empty. Public front

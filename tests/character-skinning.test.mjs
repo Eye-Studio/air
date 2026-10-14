@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { prepareCharacterModel } from '../engine/character/prepare-model.mjs';
+import { skinVertices as scalarOracle } from '../tools/fixtures/character-skinning-6c125ce.mjs';
 import {
   prepareBindSkinData,
   skinVertices,
@@ -139,6 +140,12 @@ function assertOptimizedMatchesOriginal(label, mesh, skinData, maxPosTol, maxNor
     optPos,
     optNorm,
   );
+  const scalarPos = new Float32Array(n * 3);
+  const scalarNorm = new Float32Array(n * 3);
+  scalarOracle(skinData, mesh.skeleton.boneMatrices, mesh.bindMatrixInverse.elements,
+    mesh.matrixWorld.elements, scalarPos, scalarNorm);
+  assert.deepEqual(new Uint32Array(optPos.buffer), new Uint32Array(scalarPos.buffer), `${label}: position bits`);
+  assert.deepEqual(new Uint32Array(optNorm.buffer), new Uint32Array(scalarNorm.buffer), `${label}: normal bits`);
 
   const { maxPos, maxNorm } = maxSkinError(refPos, refNorm, optPos, optNorm, n);
   assert.ok(maxPos <= maxPosTol, `${label} maxPos=${maxPos} tol=${maxPosTol}`);

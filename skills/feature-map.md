@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+CPU skin coefficient reuse: docs/character-skin-loads.md, engine/character/skinning.mjs,
+tests/character-skin{ning,-loads}.test.mjs, tools/character-skinning-benchmark.mjs.
+Exact animation bits and Node kernel timing pass; platform/game FPS remains open.
+
 Compilation lifecycle and CPU attribution: docs/graphics-session-lifecycle.md;
 env/browser/{app,presenter,scene-menu}.js, rhi/webgpu.js and
 tests/cpu-character-timing.test.mjs. Subset counters are not speedup evidence.

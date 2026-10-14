@@ -122,15 +122,19 @@ export function skinVertices(
       const w = skinWeights[s + j];
       if (w < weightThreshold) continue;
       const base = skinIndices[s + j] * 16;
-      const bx = boneMatrices[base] * px + boneMatrices[base + 4] * py + boneMatrices[base + 8] * pz + boneMatrices[base + 12];
-      const by = boneMatrices[base + 1] * px + boneMatrices[base + 5] * py + boneMatrices[base + 9] * pz + boneMatrices[base + 13];
-      const bz = boneMatrices[base + 2] * px + boneMatrices[base + 6] * py + boneMatrices[base + 10] * pz + boneMatrices[base + 14];
+      // Positions and normals share this influence's matrix loads.
+      const m0 = boneMatrices[base], m1 = boneMatrices[base + 1], m2 = boneMatrices[base + 2];
+      const m4 = boneMatrices[base + 4], m5 = boneMatrices[base + 5], m6 = boneMatrices[base + 6];
+      const m8 = boneMatrices[base + 8], m9 = boneMatrices[base + 9], m10 = boneMatrices[base + 10];
+      const bx = m0 * px + m4 * py + m8 * pz + boneMatrices[base + 12];
+      const by = m1 * px + m5 * py + m9 * pz + boneMatrices[base + 13];
+      const bz = m2 * px + m6 * py + m10 * pz + boneMatrices[base + 14];
       skx += bx * w;
       sky += by * w;
       skz += bz * w;
-      const dx = boneMatrices[base] * nx + boneMatrices[base + 4] * ny + boneMatrices[base + 8] * nz;
-      const dy = boneMatrices[base + 1] * nx + boneMatrices[base + 5] * ny + boneMatrices[base + 9] * nz;
-      const dz = boneMatrices[base + 2] * nx + boneMatrices[base + 6] * ny + boneMatrices[base + 10] * nz;
+      const dx = m0 * nx + m4 * ny + m8 * nz;
+      const dy = m1 * nx + m5 * ny + m9 * nz;
+      const dz = m2 * nx + m6 * ny + m10 * nz;
       snx += dx * w;
       sny += dy * w;
       snz += dz * w;
