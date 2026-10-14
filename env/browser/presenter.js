@@ -100,6 +100,8 @@
         ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
     ];
+    if (snapshot.cpuShadowBvh?.count) lines.push(formatMsStat('CPU shadow BVH subset ms', snapshot.cpuShadowBvh));
+    if (snapshot.cpuRayMesh?.count) lines.push(formatMsStat('CPU ray mesh subset ms', snapshot.cpuRayMesh));
     for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
@@ -138,6 +140,8 @@
     const cpuSim = createSampleRing(capacity);
     const cpuCharacter = createSampleRing(capacity);
     const cpuPacket = createSampleRing(capacity);
+    const cpuShadowBvh = createSampleRing(capacity);
+    const cpuRayMesh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
@@ -162,7 +166,7 @@
       el.setAttribute('aria-live', 'off');
       el.style.cssText = [
         'position:fixed',
-        'left:8px',
+        'right:8px',
         'bottom:8px',
         'z-index:40',
         'margin:0',
@@ -194,6 +198,8 @@
         cpuSim: cpuSim.summarize(),
         cpuCharacter: cpuCharacter.summarize(),
         cpuPacket: cpuPacket.summarize(),
+        cpuShadowBvh: cpuShadowBvh.summarize(),
+        cpuRayMesh: cpuRayMesh.summarize(),
         cpuPresent: cpuPresent.summarize(),
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
@@ -236,6 +242,8 @@
         if (sample.simMs != null) cpuSim.push(sample.simMs);
         if (sample.characterMs != null) cpuCharacter.push(sample.characterMs);
         if (sample.packetMs != null) cpuPacket.push(sample.packetMs);
+        if (sample.shadowBvhMs != null && sample.shadowBvhMs >= 0) cpuShadowBvh.push(sample.shadowBvhMs);
+        if (sample.rayMeshMs != null && sample.rayMeshMs >= 0) cpuRayMesh.push(sample.rayMeshMs);
         if (sample.presentMs != null) cpuPresent.push(sample.presentMs);
         if (sample.skipSceneRender) {
           fgSkipCount += 1;

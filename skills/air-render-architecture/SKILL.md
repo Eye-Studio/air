@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Graphics lifetime: `docs/graphics-session-lifecycle.md`. Ordinary scene picks
+currently navigate and destroy the device; persistent session ownership is NOT
+implemented. Do not remove device.destroy alone or claim serialized WebGPU
+pipeline binaries. Preserve initial-menu zero-GPU and scene cancellation gates.
+
 Scene-demand primary transmission: `docs/scene-primary-transmission.md`.
 Browser capability filters only the four primary glass stages for no-world,
 no-water scenes. Preserve secondary optics and lamp-glow atmosphere. Actual

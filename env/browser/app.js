@@ -2118,8 +2118,12 @@ function render(timeMs) {
   let characterShadowCapsules = null;
   let characterTris = null;
   let characterShadowBvh = null;
+  let cpuShadowBvhMs = 0;
+  let cpuRayMeshMs = 0;
   if (showCharacterLayer && characterLayer) {
+    const cpuBeforeShadowBvh = framePerf ? performance.now() : 0;
     characterShadowBvh = characterLayer.buildShadowBvh();
+    if (framePerf) cpuShadowBvhMs = performance.now() - cpuBeforeShadowBvh;
     characterShadow = characterLayer.getShadowSphere?.() || null;
     characterShadowCapsules = characterLayer.getShadowCapsules?.() || null;
     const shadowProfile = characterLayer.getPhysicsProfile?.() || null;
@@ -2170,6 +2174,7 @@ function render(timeMs) {
     shadowForward = normalize3(cross3(shadowRight, playerUp));
     const rayShadowScreenPx = Math.min(Math.max(160, shadowScreenPx), 240);
     const rayShadowMinTris = shadowScreenPx >= 190 ? 1024 : 512;
+    const cpuBeforeRayMesh = framePerf ? performance.now() : 0;
     characterTris = characterLayer.buildRayMesh?.({
       screenPx: rayShadowScreenPx,
       renderOrigin,
@@ -2178,6 +2183,7 @@ function render(timeMs) {
       forward: shadowForward,
       minTris: rayShadowMinTris,
     }) || null;
+    if (framePerf) cpuRayMeshMs = performance.now() - cpuBeforeRayMesh;
   }
 
   const centers = new Float32Array(MAX_SPHERES * 3);
@@ -2953,6 +2959,8 @@ function render(timeMs) {
       simMs: cpuAfterSim - cpuT0,
       characterMs: cpuAfterSim - cpuBeforeCharacter,
       packetMs: cpuAfterPacket - cpuAfterSim,
+      shadowBvhMs: cpuShadowBvhMs,
+      rayMeshMs: cpuRayMeshMs,
       presentMs: presentTiming?.encodeSubmitMs,
       skipSceneRender: !!skipSceneRender,
     }, cpuEnd, document);

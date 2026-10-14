@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Compilation lifecycle and CPU attribution: docs/graphics-session-lifecycle.md;
+env/browser/{app,presenter,scene-menu}.js, rhi/webgpu.js and
+tests/cpu-character-timing.test.mjs. Subset counters are not speedup evidence.
+
 Scene-demand primary transmission: `docs/scene-primary-transmission.md` routes
 browser capability, RHI topology guard, pipeline filtering and regression tests.
 Actual A/B/A2 readiness/image gates passed; performance release gate remains open.
