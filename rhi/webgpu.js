@@ -2,7 +2,7 @@
   const { limitBitmapForTexture, viewCameraBasis } = window.EngineRHIUtils;
   const { createWebGPUSceneTextures } = window.EngineWebGPUTextures;
   const { createWebGPUSceneBuffers } = window.EngineWebGPUSceneBuffers;
-  const { createWebGPURenderPipeline, createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
+  const { createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
   const { createWebGPUProRenderPipelines } = window.EngineWebGPUProPipelines;
   const { writeWebGPUUniforms } = window.EngineWebGPUUniforms;
   const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
@@ -265,9 +265,19 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, proRender = true, onStage }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, onStage: reportStage, signal }) {
+    const checkOpen = () => signal?.throwIfAborted();
+    const onStage = async (label, work) => {
+      checkOpen();
+      const guardedWork = work ? () => { checkOpen(); return work(); } : undefined;
+      const result = reportStage ? await reportStage(label, guardedWork) : await guardedWork?.();
+      checkOpen();
+      return result;
+    };
+    checkOpen();
     await onStage?.('WebGPU · init');
     const adapter = await navigator.gpu.requestAdapter();
+    checkOpen();
     if (!adapter) throw new Error('WebGPU adapter not found');
     const adapterLimits = adapter.limits;
     const wantGpuTiming = framePerfGpuTimingRequested();
@@ -283,7 +293,11 @@
         ),
       },
     });
-    const context = canvas.getContext('webgpu');
+    let context, sceneBuffers, sceneTextures, proPipelines, targets;
+    let gpuTimer = null;
+    try {
+    checkOpen();
+    context = canvas.getContext('webgpu');
     if (!context) throw new Error('WebGPU context not found');
 
     const format = navigator.gpu.getPreferredCanvasFormat();
@@ -294,7 +308,6 @@
       console.error('WebGPU uncaptured error:', event.error);
     });
 
-    let gpuTimer = null;
     let gpuTimingReason = null;
     if (!wantGpuTiming) {
       gpuTimingReason = null;
@@ -355,9 +368,9 @@
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    const sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
     await onStage?.('Loading textures');
-    const sceneTextures = await createWebGPUSceneTextures(device, {
+    sceneTextures = await createWebGPUSceneTextures(device, {
       groundTextureURL,
       nightTextureURL,
       labTextureURLs,
@@ -372,48 +385,23 @@
     });
 
     await onStage?.('Compiling shaders');
-    let pipeline = null;
-    let bindGroups = null;
-    let standardPipelinePromise = null;
-
-    async function ensureStandardPipeline() {
-      if (pipeline) return { pipeline, bindGroups };
-      if (!standardPipelinePromise) {
-        standardPipelinePromise = (async () => {
-          const renderPipeline = await createWebGPURenderPipeline(device, {
-            maxSpheres,
-            sceneFormat,
-            sceneBuffers,
-            sceneTextures,
-            onStage,
-          });
-          pipeline = renderPipeline.pipeline;
-          bindGroups = uniformBuffers.map(renderPipeline.createSceneBindGroup);
-          return { pipeline, bindGroups };
-        })();
-      }
-      return standardPipelinePromise;
-    }
-
-    if (!proRender) {
-      await ensureStandardPipeline();
-    } else if (typeof onStage === 'function') {
-      await onStage('Standard Render · deferred (Pro Render on)');
-    }
-
+    let disposed = false;
     await onStage?.('Compiling Pro Render passes…');
-    const proPipelines = await createWebGPUProRenderPipelines(device, {
+    proPipelines = await createWebGPUProRenderPipelines(device, {
       maxSpheres,
       sceneBuffers,
       sceneTextures,
       onStage,
+      signal,
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
     let proBufferBindGroups = null;
     let outputDofPromise = null;
     let reflectionCompilePromise = null;
+    let disposePromise = null;
 
     function ensureReflectionPasses() {
+      if (disposed) return Promise.reject(new Error('Renderer disposed'));
       if (proPipelines.hasReflectionPasses()) {
         return Promise.resolve();
       }
@@ -431,6 +419,7 @@
     }
 
     function ensureOutputDofPipeline() {
+      if (disposed) return Promise.reject(new Error('Renderer disposed'));
       if (proPipelines.hasOutputDof()) {
         return Promise.resolve();
       }
@@ -442,8 +431,8 @@
       }
       return outputDofPromise;
     }
-    proPipelines.compileReflectionPasses().catch((error) => {
-      console.error('Pro Render reflection passes compile failed:', error);
+    ensureReflectionPasses().catch((error) => {
+      if (!signal?.aborted && !disposed) console.error('Pro Render reflection passes compile failed:', error);
     });
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
@@ -461,7 +450,7 @@
       blitSampler,
     } = postPipelines;
 
-    const targets = createWebGPUFrameTargets({
+    targets = createWebGPUFrameTargets({
       device,
       context,
       canvas,
@@ -485,27 +474,39 @@
         roughness: sceneTextures.characterRoughnessView,
       });
     }
+    checkOpen();
 
     let frame = null;
     let encoder = null;
 
     return {
       backend: 'webgpu',
-      ensureStandardPipeline,
       ensureReflectionPasses,
       ensureOutputDofPipeline,
       dispose() {
-        if (gpuTimer) {
-          gpuTimer.dispose();
-          gpuTimer = null;
-        }
-        for (const buffer of uniformBuffers) buffer.destroy();
-        for (const buffer of postUniformBuffers) buffer.destroy();
-        blitUniformBuffer.destroy();
-        sceneBuffers.dispose();
-        sceneTextures.dispose();
-        targets.dispose();
-        device.destroy();
+        if (disposePromise) return disposePromise;
+        disposed = true;
+        const compilationStopped = proPipelines.stopCompilation();
+        disposePromise = (async () => {
+          // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
+          // device alive until every already-started compiler promise settles.
+          await Promise.allSettled([reflectionCompilePromise, outputDofPromise, compilationStopped]);
+          if (gpuTimer) {
+            gpuTimer.dispose();
+            gpuTimer = null;
+          }
+          for (const buffer of uniformBuffers) buffer.destroy();
+          for (const buffer of postUniformBuffers) buffer.destroy();
+          blitUniformBuffer.destroy();
+          try { await sceneBuffers.dispose(); }
+          finally {
+            sceneTextures.dispose();
+            targets.dispose();
+            try { context.unconfigure(); }
+            finally { device.destroy(); }
+          }
+        })();
+        return disposePromise;
       },
       /**
        * Immutable GPU timing capability snapshot for diagnostics.
@@ -562,10 +563,9 @@
           terrainTileUniform: sceneTextures.terrainTileUniform,
         });
 
-        const useProRender = frame.proRender > 0.5;
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
         const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);
-        if (useProRender) {
+        {
           if (!proBufferBindGroups) {
             proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
           }
@@ -603,36 +603,6 @@
           return;
         }
 
-        if (!pipeline) {
-          ensureStandardPipeline().catch((error) => {
-            console.error('Standard Render pipeline compile failed:', error);
-          });
-          return;
-        }
-        const shouldClear = targets.state.firstPass;
-        const pass = encoder.beginRenderPass({
-          colorAttachments: [
-            {
-              view: targets.state.sceneTextureView,
-              loadOp: shouldClear ? 'clear' : 'load',
-              storeOp: 'store',
-              clearValue: { r: 0, g: 0, b: 0, a: 1 },
-            },
-            {
-              view: targets.state.focusTextureView,
-              loadOp: shouldClear ? 'clear' : 'load',
-              storeOp: 'store',
-              clearValue: { r: 0, g: 0, b: 0, a: 1 },
-            },
-          ],
-        });
-        pass.setPipeline(pipeline);
-        pass.setBindGroup(0, bindGroups[viewSlot]);
-        pass.setViewport(view.x, view.y, view.width, view.height, 0, 1);
-        pass.setScissorRect(view.x, view.y, view.width, view.height);
-        pass.draw(6, 1, 0, 0);
-        pass.end();
-        targets.markViewDrawn();
       },
       uploadCharacterMesh(mesh) {
         if (characterPass) return characterPass.uploadMesh(mesh);
@@ -828,6 +798,21 @@
         if (timingSlot >= 0) gpuTimer.afterSubmit(timingSlot);
       },
     };
+    } catch (error) {
+      // A rejected constructor still owns its device. Drain siblings before
+      // destroying it; rejection must never leave an orphaned GPU owner.
+      await Promise.allSettled([proPipelines?.stopCompilation()]);
+      try {
+        gpuTimer?.dispose();
+        await sceneBuffers?.dispose();
+        sceneTextures?.dispose();
+        targets?.dispose();
+      } finally {
+        try { context?.unconfigure(); }
+        finally { device.destroy(); }
+      }
+      throw error;
+    }
   }
 
   window.EngineWebGPURHI = { createWebGPURHI };

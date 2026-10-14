@@ -187,78 +187,139 @@ body.menu-mode #bootLoader {
   visibility: hidden;
   pointer-events: none;
 }
+@font-face {
+  font-family: Ground Condensed;
+  src: url('/assets/ui/ground/oswald.ttf') format('truetype');
+  font-weight: 200 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Ground Inter;
+  src: url('/assets/ui/ground/inter.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
 #sceneMenu {
+  --ground-gold: #bc964c;
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(62, 132, 255, 0.18), transparent 70%),
-    rgba(4, 6, 10, 0.94);
+  padding: 6vh 7.5vw;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: linear-gradient(90deg, #0a0d10d9, #0a0d1050 60%, #0a0d1020),
+    url('/assets/ui/ground/ground-background.jpg') center / cover no-repeat;
 }
-.sceneMenu__panel {
-  width: min(720px, 100%);
-  padding: 28px 28px 24px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(12, 14, 18, 0.92);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
-}
+.sceneMenu__panel { width: min(620px, 100%); }
 .sceneMenu__heading {
-  margin: 0 0 6px;
-  font: 600 28px/1.15 system-ui, sans-serif;
-  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+  color: #e9e6dc;
+  font: 600 clamp(50px, 6.5vw, 100px)/1 Ground Condensed, sans-serif;
+  letter-spacing: .065em;
 }
 .sceneMenu__sub {
-  margin: 0 0 22px;
-  color: rgba(255, 255, 255, 0.58);
-  font: 14px/1.45 system-ui, sans-serif;
+  max-width: 330px;
+  margin: 0 0 28px;
+  font: 12px/1.5 Ground Inter, sans-serif;
+  color: #aaa99f;
 }
-.sceneMenu__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-@media (max-width: 640px) {
-  .sceneMenu__grid {
-    grid-template-columns: 1fr;
-  }
-}
+.sceneMenu__grid { display: grid; gap: 8px; }
 .sceneMenu__card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 18px 18px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff;
+  gap: 4px;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 0 8px 30px;
+  border: 0;
+  background: transparent;
+  color: #d6d5cb;
+  font: 400 clamp(18px, 1.8vw, 26px)/1.25 Ground Condensed, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  transition: color .15s;
+}
+.sceneMenu__card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 21px;
+  width: 16px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
 }
 .sceneMenu__card:hover,
-.sceneMenu__card:focus-visible {
-  border-color: rgba(62, 132, 255, 0.65);
-  background: rgba(62, 132, 255, 0.12);
-  transform: translateY(-1px);
-  outline: none;
-}
-.sceneMenu__title {
-  font: 600 17px/1.2 system-ui, sans-serif;
-}
+.sceneMenu__card:focus-visible { color: var(--ground-gold); outline: 1px solid transparent; }
+.sceneMenu__card:hover::before,
+.sceneMenu__card:focus-visible::before { opacity: 1; }
 .sceneMenu__desc {
-  color: rgba(255, 255, 255, 0.62);
-  font: 13px/1.45 system-ui, sans-serif;
+  max-width: 390px;
+  color: #96988f;
+  font: 10px/1.5 Ground Inter, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sceneMenu__actions { display: grid; gap: 8px; margin-top: 20px; }
+.sceneMenu__edition {
+  position: absolute; top: 28px; right: 32px;
+  font: 10px Ground Inter, sans-serif; color: #c7c7bb; letter-spacing: .15em;
+}
+.sceneMenu__tagline {
+  position: absolute; left: 7.5vw; bottom: 22px; margin: 0;
+  font: 12px Ground Inter, sans-serif; color: #d7d6cb;
+}
+body.menu-mode #settingsOverlay { z-index: 130; background: #080a0dcc; }
+body.menu-mode #controls {
+  z-index: 131;
+  color: #d6d5cb;
+  font-family: Ground Inter, sans-serif;
+  width: min(1440px, calc(100vw - 12vw));
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  top: 6vh;
+  bottom: 6vh;
+  max-height: none;
+  transform: translateX(-50%);
+}
+body.menu-mode:has(#controls:not(.hidden)) .sceneMenu__panel { visibility: hidden; }
+body.menu-mode .settingsHeader,
+body.menu-mode .settingsTabs { background: #0a0d10df; border-color: transparent; }
+body.menu-mode .settingsHeader h2 { font-size: 30px; text-transform: uppercase; font-weight: 400; }
+body.menu-mode #controls fieldset { background: #0a0d1080; border: 0; border-radius: 0; }
+body.menu-mode #controls legend { font-size: 18px; }
+body.menu-mode #controls label { text-transform: none; font-size: 14px; }
+body.menu-mode #controls button { border-radius: 0; }
+body.menu-mode #controls select { background: #10151bc0; color: #d6d5cb; border-radius: 0; }
+body.menu-mode #controls .settingsTabs button.active { background: transparent; border-color: #bc964c; color: #bc964c; }
+body.menu-mode #controls input { accent-color: #bc964c; }
+@media (max-width: 640px), (max-height: 650px) {
+  #sceneMenu { align-items: flex-start; padding: 50px 7.5vw 65px; }
+  .sceneMenu__heading { font-size: 48px; margin-bottom: 16px; }
+  .sceneMenu__sub { margin-bottom: 12px; }
+  .sceneMenu__grid { gap: 4px; }
+  .sceneMenu__card { font-size: 18px; padding-top: 6px; padding-bottom: 6px; }
+  .sceneMenu__desc { font-size: 10px; }
+  .sceneMenu__tagline { position: fixed; background: #0a0d10c9; padding: 5px; bottom: 12px; }
+}
+@media (max-width: 640px) {
+  #sceneMenu { background-image: linear-gradient(#0a0d10b8, #0a0d1060), url('/assets/ui/ground/ground-background.jpg'); }
+  .sceneMenu__desc { color: #c2c2b5; }
 }
 #backToMenuBtn {
   border-color: rgba(255, 255, 255, 0.28);
 }
 #controls {
+  font-family: 'Ground Inter', sans-serif;
   position: fixed;
   z-index: 12;
   top: 50%;
@@ -356,9 +417,9 @@ body.menu-mode #bootLoader {
 }
 .hint {
   margin: -4px 0 0;
-  color: rgba(255,255,255,0.52);
-  font-size: 11px;
-  line-height: 1.35;
+  color: rgba(255,255,255,0.76);
+  font-size: 13px;
+  line-height: 1.55;
 }
 .webgpuHidden {
   display: none !important;
@@ -421,6 +482,9 @@ body.menu-mode #bootLoader {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
 }
+.settingState { margin-left: auto; font-size: 11px; color: #aba79e; white-space: nowrap; }
+.settingState[data-enabled="true"] { color: #c6b07c; }
+#settingsLanguage { margin-left: auto; align-self: center; max-width: 120px; }
 #controls select {
   min-width: 88px;
   max-width: 100%;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { verifyWebRelease } from '../tools/verify-web-release.mjs';
+import { UI_ASSET_LIMITS } from '../tools/build-info.mjs';
 
 function fixture() {
   const files = new Map();
@@ -22,6 +23,112 @@ function fixture() {
   };
   return { manifest, names, files, calls, fetcher };
 }
+
+function landingFixture() {
+  const data = fixture();
+  for (const [path, body] of [...data.files]) {
+    if (path !== '/game/') data.files.set(path.replace('/game/', '/'), body);
+  }
+  data.files.set('/ground/', `<base href="/"><script src="${data.names.app}"></script><script type="module" src="${data.names.character}"></script><link href="${data.names.css}" rel="stylesheet">`);
+  const landing = {};
+  for (const [kind, body] of [['script', 'landing script'], ['css', 'landing style']]) {
+    const hash = createHash('sha256').update(body).digest('hex').slice(0, 10);
+    landing[kind] = `landing.${hash}.${kind === 'css' ? 'css' : 'js'}`;
+    data.files.set(`/${landing[kind]}`, body);
+  }
+  data.manifest.landing = landing;
+  data.manifest.entrypoints = { landing: '/', game: '/ground/' };
+  data.manifest.uiAssets = Object.fromEntries(Object.keys(UI_ASSET_LIMITS).map(path => {
+    const body = Buffer.from(`fixture bytes: ${path}`);
+    data.files.set('/' + path, body);
+    return [path, { bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') }];
+  }));
+  data.files.set('/', `<a href="/ground/">GROUND</a><script type="module" src="/${landing.script}"></script><link rel="stylesheet" href="/${landing.css}">`);
+  return data;
+}
+
+test('two-entrypoint release verifies both pages, five bundles and four required UI assets', async () => {
+  const data = landingFixture();
+  const result = await verifyWebRelease('https://stand.example/', 'a'.repeat(40), data);
+  assert.equal(result.bundles.length, 5);
+  assert.equal(result.assets.length, 4);
+  assert.equal(data.calls.length, 12);
+  assert.deepEqual(result.assets.map(asset=>asset.path),Object.keys(UI_ASSET_LIMITS));
+});
+
+test('dual-entrypoint UI manifest rejects missing, extra, unsafe or invalid entries before fetching runtime', async () => {
+  const first = Object.keys(UI_ASSET_LIMITS)[0];
+  for (const mutate of [
+    data => { delete data.manifest.uiAssets; },
+    data => { data.manifest.uiAssets = null; },
+    data => { data.manifest.uiAssets = []; },
+    data => { delete data.manifest.uiAssets[first]; },
+    ...['../private', '/assets/ui/ground/inter.ttf', 'https://evil.example/font.ttf',
+      '//evil.example/font.ttf', 'assets/ui/ground/%2e%2e/inter.ttf',
+      'assets/ui/ground/inter.ttf?x=1', 'assets\\ui\\ground\\inter.ttf'].map(path => data => {
+        data.manifest.uiAssets[path] = data.manifest.uiAssets[first];
+        delete data.manifest.uiAssets[first];
+      }),
+    ...[0,-1,1.5,'100',UI_ASSET_LIMITS[first]+1].map(bytes => data => { data.manifest.uiAssets[first].bytes = bytes; }),
+    ...['bad','a'.repeat(63),['a'.repeat(64)]].map(sha256 => data => { data.manifest.uiAssets[first].sha256 = sha256; }),
+  ]) {
+    const data = landingFixture(); mutate(data);
+    await assert.rejects(verifyWebRelease('https://stand.example/', 'a'.repeat(40), data), /UI asset/);
+    assert.equal(data.calls.length,1,'only manifest fetched; unsafe asset never requested');
+  }
+});
+
+test('required images and fonts fail release verification when missing, tampered or wrong-sized', async () => {
+  for (const path of Object.keys(UI_ASSET_LIMITS)) for (const fault of ['missing','tampered','short','long']) {
+    const data = landingFixture(), url = '/' + path, original = data.files.get(url);
+    if(fault==='missing') data.files.delete(url);
+    if(fault==='tampered') data.files.set(url,Buffer.alloc(original.length,120));
+    if(fault==='short') data.files.set(url,original.subarray(1));
+    if(fault==='long') data.files.set(url,Buffer.concat([original,Buffer.from('!')]));
+    await assert.rejects(verifyWebRelease('https://stand.example/', 'a'.repeat(40), data), /HTTP 404|UI asset content mismatch|response too large/);
+    const request = data.calls.find(call=>call.url.endsWith(url));
+    assert.equal(request.options.redirect,'error');
+    assert.equal(request.options.cache,'no-store');
+  }
+});
+
+test('UI download rejects declared and streamed overflow without allocating real image blobs', async () => {
+  for(const declared of [false,true]) {
+    const data = landingFixture(), first = Object.keys(UI_ASSET_LIMITS)[0];
+    let cancelled = false;
+    const fetcher = async (url, options) => {
+      if(url.pathname !== '/' + first) return data.fetcher(url, options);
+      const size = data.manifest.uiAssets[first].bytes;
+      const body = new ReadableStream({start(controller){controller.enqueue(new Uint8Array(size+1));},cancel(){cancelled=true;}});
+      return new Response(body, {headers:declared?{'content-length':String(size+1)}:{}});
+    };
+    await assert.rejects(verifyWebRelease('https://stand.example/', 'a'.repeat(40), {fetcher}),/response too large/);
+    assert.equal(cancelled,true);
+  }
+});
+
+test('landing release rejects missing game links, wrong routes, renderer mounts and stale game bundles', async () => {
+  for (const mutate of [
+    data => data.files.set('/', data.files.get('/').replace('<a href="/ground/">GROUND</a>', '')),
+    data => data.files.set('/', `<canvas id="glcanvas"></canvas>${data.files.get('/')}`),
+    data => data.files.set('/', `<script src="/${data.names.app}"></script>${data.files.get('/')}`),
+    data => { data.manifest.entrypoints.game = '/invalid/'; },
+    data => data.files.set(`/ground/`, '<script src="old.js"></script>'),
+    data => data.files.set(`/${data.manifest.landing.script}`, 'stale landing'),
+    data => data.files.set(`/${data.names.app}`, 'stale game'),
+  ]) {
+    const data = landingFixture(); mutate(data);
+    await assert.rejects(verifyWebRelease('https://stand.example/', 'a'.repeat(40), data));
+  }
+});
+
+test('GROUND requires a root base even when bundle URLs are absolute', async () => {
+  for (const base of ['', '<base href="/ground/">', '<base href="/"><base href="/">']) {
+    const data = landingFixture();
+    data.files.set('/ground/', base + '<script src="/' + data.names.app + '"></script><script type="module" src="/' + data.names.character + '"></script><link rel="stylesheet" href="/' + data.names.css + '">');
+    await assert.rejects(verifyWebRelease('https://stand.example/', 'a'.repeat(40), data), /root asset base/);
+  }
+});
 
 test('release verifies HTTPS manifest, HTML and exact delivered bundle hashes', async () => {
   const data = fixture();

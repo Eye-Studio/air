@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+const begin = source.indexOf('      dispose() {', source.indexOf("backend: 'webgpu'"));
+const end = source.indexOf('      /**', begin);
+
+test('actual RHI cleanup waits for compilation including rejection and disposes once', async () => {
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const events = [];
+  const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
+  const context = {
+    reflectionCompilePromise: pending,
+    outputDofPromise: Promise.reject(new Error('test compile failure')),
+    gpuTimer: resource('timer'), uniformBuffers: [resource('uniform')],
+    postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
+    sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
+    targets: resource('targets'), device: resource('device'),
+    proPipelines: { stopCompilation: () => events.push('stop') },
+    context: { unconfigure: () => events.push('unconfigure') },
+  };
+  vm.runInNewContext(`let disposed = false, disposePromise = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
+  const first = context.rhi.dispose();
+  assert.equal(context.rhi.dispose(), first);
+  assert.equal(context.isDisposed(), true);
+  await Promise.resolve();
+  assert.deepEqual(events, ['stop']);
+  finish();
+  await first;
+  assert.deepEqual(events, ['stop', 'timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
+  await context.rhi.dispose();
+  assert.equal(events.filter(name => name === 'device').length, 1);
+});
+
+test('startup reflection compilation is tracked by the same promise used for teardown', () => {
+  assert.ok(source.includes("ensureReflectionPasses().catch((error) => {"));
+  assert.doesNotMatch(source, /^    proPipelines\.compileReflectionPasses\(\)\.catch/m);
+  assert.doesNotMatch(source,/ensureStandardPipeline|standardPipelinePromise/);
+  for (const name of ['ensureReflectionPasses', 'ensureOutputDofPipeline']) {
+    assert.match(source, new RegExp(`function ${name}\\(\\) \\{\\s*if \\(disposed\\)`));
+  }
+});

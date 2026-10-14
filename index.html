@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>WebGPU Ray Tracing + DOF + Physics Walk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GROUND | Air Engine</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -10,8 +11,8 @@
   <canvas id="glcanvas" width="900" height="500"></canvas>
   <div id="sceneMenu" class="hidden" role="dialog" aria-modal="true" aria-label="Выбор сцены">
     <div class="sceneMenu__panel">
-      <h1 class="sceneMenu__heading">Выбор сцены</h1>
-      <p class="sceneMenu__sub">Куда отправиться?</p>
+      <h1 class="sceneMenu__heading">GROUND</h1>
+      <p class="sceneMenu__sub">Выберите место, с которого начнётся ваша история</p>
       <div class="sceneMenu__grid">
         <button type="button" class="sceneMenu__card" data-scene-id="earth">
           <span class="sceneMenu__title">Земля</span>
@@ -34,7 +35,14 @@
           <span class="sceneMenu__desc">Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе</span>
         </button>
       </div>
+      <nav class="sceneMenu__actions" aria-label="Меню игры">
+        <button type="button" class="sceneMenu__card" id="menuSettingsBtn">Настройки</button>
+        <a class="sceneMenu__card" id="leaveGroundBtn" href="/">Выйти в Air Engine</a>
+        <p id="sceneExitStatus" class="sceneMenu__desc" role="status" aria-live="polite"></p>
+      </nav>
     </div>
+    <span class="sceneMenu__edition" aria-hidden="true">GROUND / AIR ENGINE</span>
+    <p class="sceneMenu__tagline">Держись за поверхность.</p>
   </div>
   <div id="bootLoader" class="hidden" aria-live="polite">
     <div
@@ -444,10 +452,6 @@
 
       <fieldset data-tab="render">
         <legend>Pro Render</legend>
-        <label class="inline">
-          <input type="checkbox" id="proRender" checked />
-          Pro Render (multi-pass)
-        </label>
         <p class="hint">Pro Render: trace → direct → glass → specular → glossy → indirect → atmosphere → output. Core passes compile at boot; reflection passes compile in the background.</p>
       </fieldset>
 
@@ -638,6 +642,7 @@
   <script src="engine/water/planet-basin.js" defer></script>
   <script src="engine/game/lake-scene.js" defer></script>
   <script src="engine/terrain/asset-loader.js" defer></script>
+  <script src="engine/settings-locale.js" defer></script>
   <script src="engine/settings-ui.js" defer></script>
   <script src="shaders/webgpu/post.js" defer></script>
   <script src="shaders/webgpu/blit.js" defer></script>

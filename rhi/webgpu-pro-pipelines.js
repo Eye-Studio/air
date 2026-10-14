@@ -171,7 +171,7 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal } = options;
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
@@ -188,6 +188,7 @@
     }
 
     const pipelines = {};
+    let compilationStopped = false;
     const compilePromises = {};
     const transportGraphs = {};
     const transports = {
@@ -234,6 +235,8 @@
     }
 
     async function compilePass(passId, options = {}) {
+      signal?.throwIfAborted();
+      if (compilationStopped) throw new Error('Pro renderer disposed');
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
       if (compilePromises[passId]) return compilePromises[passId];
@@ -267,6 +270,8 @@
           return shaderModule;
         });
         const entryPoint = stage ? owner[1].entry : PASSES[passId].entryPoints.compute;
+        signal?.throwIfAborted();
+        if (compilationStopped) throw new Error('Pro renderer disposed');
         const descriptor = {
           label: `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
@@ -283,9 +288,11 @@
       return compilePromises[passId];
     }
 
-    await reportStage('Pro Render · core passes', () => Promise.all(
-      PRO_RENDER_CORE_ORDER.map((passId) => compilePass(passId, { quiet: true })),
-    ));
+    await reportStage('Pro Render · core passes', async () => {
+      const results = await Promise.allSettled(PRO_RENDER_CORE_ORDER.map(passId => compilePass(passId, { quiet: true })));
+      const failure = results.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
+    });
 
     async function compileReflectionPasses() {
       const result = [];
@@ -352,6 +359,10 @@
 
     return {
       pipelines,
+      stopCompilation() {
+        compilationStopped = true;
+        return Promise.allSettled(Object.values(compilePromises));
+      },
       corePassOrder: PRO_RENDER_CORE_ORDER.slice(),
       reflectionPassOrder: PRO_RENDER_REFLECTION_ORDER.slice(),
       getDispatchOrder,

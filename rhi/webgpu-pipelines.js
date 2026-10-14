@@ -7,113 +7,6 @@
     }
   }
 
-  async function createWebGPURenderPipeline(device, options) {
-    const { maxSpheres, sceneFormat, sceneBuffers, sceneTextures, onStage } = options;
-    const shader = await (typeof onStage === 'function'
-      ? onStage('Ray · compile shader', async () => {
-        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createWGSL(maxSpheres), label: 'ray-main' });
-        await assertShaderClean(module);
-        return module;
-      })
-      : (async () => {
-        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createWGSL(maxSpheres), label: 'ray-main' });
-        await assertShaderClean(module);
-        return module;
-      })());
-    const bindGroupLayout = device.createBindGroupLayout({
-      entries: [
-        { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
-        { binding: 1, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
-        { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
-        { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 4, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 5, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 6, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
-        { binding: 7, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
-        { binding: 8, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 9, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 10, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 11, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 12, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
-        { binding: 13, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 14, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 15, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
-        { binding: 16, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
-        { binding: 17, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
-      ],
-    });
-    device.pushErrorScope('validation');
-    const pipeline = await (typeof onStage === 'function'
-      ? onStage('Ray · create pipeline', () => device.createRenderPipelineAsync({
-        layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
-        vertex: { module: shader, entryPoint: 'vsMain' },
-        fragment: {
-          module: shader,
-          entryPoint: 'fsMain',
-          targets: [
-            {
-              format: sceneFormat,
-              blend: {
-                color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-              },
-            },
-            { format: 'rgba16float' },
-          ],
-        },
-        primitive: { topology: 'triangle-list' },
-      }))
-      : device.createRenderPipelineAsync({
-        layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
-        vertex: { module: shader, entryPoint: 'vsMain' },
-        fragment: {
-          module: shader,
-          entryPoint: 'fsMain',
-          targets: [
-            {
-              format: sceneFormat,
-              blend: {
-                color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-              },
-            },
-            { format: 'rgba16float' },
-          ],
-        },
-        primitive: { topology: 'triangle-list' },
-      }));
-    const pipelineError = await device.popErrorScope();
-    if (pipelineError) throw new Error(pipelineError.message);
-
-    function createSceneBindGroup(buffer) {
-      return device.createBindGroup({
-        layout: bindGroupLayout,
-        entries: [
-          { binding: 0, resource: { buffer } },
-          { binding: 1, resource: { buffer: sceneBuffers.sphereBuffer } },
-          { binding: 2, resource: sceneTextures.sampler },
-          { binding: 3, resource: sceneTextures.groundTextureView },
-          { binding: 4, resource: sceneTextures.nightTextureView },
-          { binding: 5, resource: sceneTextures.terrainTextureView },
-          { binding: 6, resource: { buffer: sceneBuffers.boxBuffer } },
-          { binding: 7, resource: { buffer: sceneBuffers.characterBuffer } },
-          { binding: 8, resource: sceneTextures.characterColorView },
-          { binding: 9, resource: sceneTextures.characterNormalView },
-          { binding: 10, resource: sceneTextures.characterMetallicView },
-          { binding: 11, resource: sceneTextures.characterRoughnessView },
-          { binding: 12, resource: { buffer: sceneBuffers.lineLightBuffer } },
-          { binding: 13, resource: sceneTextures.labFloorView },
-          { binding: 14, resource: sceneTextures.labWallView },
-          { binding: 15, resource: sceneTextures.labCeilingView },
-          { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
-          { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
-        ],
-      });
-    }
-
-    return { pipeline, createSceneBindGroup };
-  }
-
   async function createWebGPUPostPipelines(device, { sceneFormat, canvasFormat, onStage }) {
     const postModule = await (typeof onStage === 'function'
       ? onStage('Post · compile shader', async () => {
@@ -251,7 +144,6 @@
   }
 
   window.EngineWebGPUPipelines = {
-    createWebGPURenderPipeline,
     createWebGPUPostPipelines,
   };
 })();

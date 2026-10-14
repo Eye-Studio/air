@@ -4,7 +4,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
-import { createBuildInfo, readBuildRevision } from './build-info.mjs';
+import { createBuildInfo, readBuildRevision, readUIAssetManifest } from './build-info.mjs';
 import { assertWebRuntimeInputs } from './web-runtime-inputs.mjs';
 import { assertTerrainReleaseAssets, includeReleaseAsset } from './terrain-release-assets.mjs';
 
@@ -223,7 +223,20 @@ async function main() {
     appSrc: appName,
     characterSrc: characterName,
   });
-  await writeFile(join(dist, 'index.html'), prodHtml);
+  await mkdir(join(dist, 'ground'), { recursive: true });
+  await writeFile(join(dist, 'ground', 'index.html'), prodHtml.replace('<head>', '<head>\n  <base href="/" />'));
+  const landingCss = await minifyCss(await readFile(join(root, 'website/styles.css'), 'utf8'));
+  const landingJs = await minifyJs(await readFile(join(root, 'website/landing.mjs'), 'utf8'), { format: 'esm' });
+  const landing = {
+    css: `landing.${contentHash(landingCss)}.css`,
+    script: `landing.${contentHash(landingJs)}.js`,
+  };
+  const landingHtml = (await readFile(join(root, 'website/index.html'), 'utf8'))
+    .replace(/href="\.\/?styles\.css"/, `href="/${landing.css}"`)
+    .replace(/src="\.\/?landing\.mjs"/, `src="/${landing.script}"`);
+  await writeFile(join(dist, landing.css), landingCss);
+  await writeFile(join(dist, landing.script), landingJs);
+  await writeFile(join(dist, 'index.html'), landingHtml);
 
   const copies = [
     ['assets', join(dist, 'assets')],
@@ -267,6 +280,8 @@ async function main() {
     app: appName,
     character: characterName,
     css: cssName,
+    landing,
+    uiAssets: await readUIAssetManifest(dist),
   });
   await writeFile(join(dist, 'build-info.json'), `${JSON.stringify(buildInfo, null, 2)}\n`);
   console.log(`[100%] Build complete → ${relative(root, dist)} (${elapsed}s)`);

@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('fresh menu exits app bootstrap without allocating a renderer', () => {
+  const app = read('../env/browser/app.js');
+  const end = app.indexOf('const ACTIVE_SCENE = selectedScene;');
+  let shows = 0;
+  const events = [];
+  const context = {
+    URLSearchParams, Set,
+    location: { search: '', hostname: 'localhost' },
+    sessionStorage: { getItem: () => null },
+    document: { addEventListener: (_, fn) => events.push(fn), body: { classList: { add() {} } } },
+    window: { EngineSceneMenu: { show: () => shows++ }, createRHI: () => assert.fail('menu allocated RHI') },
+  };
+  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n})();`, context);
+  context.window.__glBrowserAppBoot();
+  events.forEach(fn => fn());
+  assert.equal(shows, 1);
+});
+
+test('closing shader admission prevents pipeline submission after shader validation', async () => {
+  const source = read('../rhi/webgpu-pro-pipelines.js');
+  const start = source.indexOf('    async function compilePass(');
+  const end = source.indexOf("    await reportStage('Pro Render", start);
+  let validate;
+  const pending = new Promise(resolve => { validate = resolve; });
+  const context = {
+    compilePromises: {}, pipelines: {}, transports: {},
+    signal: undefined,
+    performance: { now: () => 0 }, console: { info() {} },
+    stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
+    reportStage: (_, work) => work(), passLabel: () => 'test',
+    assertShaderClean: () => pending,
+    device: { createShaderModule: () => ({}), createComputePipelineAsync: () => assert.fail('closed owner submitted pipeline') },
+    PASSES: { trace: { entryPoints: { compute: 'main' } } },
+    ensurePipelineLayout: () => ({}),
+  };
+  vm.runInNewContext(`let compilationStopped = false;\n${source.slice(start, end)}\nthis.compile = compilePass; this.stop = () => { compilationStopped = true; };`, context);
+  const compilation = context.compile('trace');
+  context.stop();
+  validate();
+  await assert.rejects(compilation, /disposed/);
+  await assert.rejects(context.compile('trace'), /disposed/);
+});

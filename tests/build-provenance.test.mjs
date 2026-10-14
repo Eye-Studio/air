@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBuildInfo, readBuildRevision } from '../tools/build-info.mjs';
+import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, writeFile, rm, truncate } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { createBuildInfo, readBuildRevision, UI_ASSET_LIMITS, readUIAssetManifest } from '../tools/build-info.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = {
@@ -60,6 +63,47 @@ test('build manifest distinguishes dirty local builds and immutable bundle ident
   for (const patch of [{ revision: 'unknown' }, { dirty: 'false' }, { builtAt: 'bad' }, { app: 'app.js' }]) {
     assert.throws(() => createBuildInfo({ ...fixture, ...patch }));
   }
+});
+
+test('legacy schema1 stays unchanged; dual-entrypoint build info requires the complete UI manifest', () => {
+  const legacy = createBuildInfo(fixture);
+  assert.equal(legacy.schemaVersion,1);
+  assert.equal(Object.hasOwn(legacy,'uiAssets'),false);
+  const landing = {script:'landing.0123456789.js',css:'landing.0123456789.css'};
+  assert.throws(()=>createBuildInfo({...fixture,landing}),/UI asset/);
+  const uiAssets = Object.fromEntries(Object.keys(UI_ASSET_LIMITS).map(path=>[path,{sha256:'a'.repeat(64),bytes:42}]));
+  const info = createBuildInfo({...fixture,landing,uiAssets});
+  assert.deepEqual(info.uiAssets,uiAssets);
+  assert.deepEqual(info.entrypoints,{landing:'/',game:'/ground/'});
+  uiAssets['assets/ui/ground/inter.ttf'].bytes=43;
+  assert.equal(info.uiAssets['assets/ui/ground/inter.ttf'].bytes,42,'manifest owns copied metadata');
+});
+
+test('packaged UI manifest hashes actual bytes and rejects missing, empty and oversized files', async () => {
+  const directory = await mkdtemp(join(tmpdir(),'air-ui-assets-'));
+  try {
+    await assert.rejects(readUIAssetManifest(directory),/ENOENT/);
+    const expected = {};
+    for(const path of Object.keys(UI_ASSET_LIMITS)) {
+      const file = join(directory,path), bytes = Buffer.from('packaged '+path);
+      await mkdir(dirname(file),{recursive:true});
+      await writeFile(file,bytes);
+      expected[path]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+    }
+    assert.deepEqual(await readUIAssetManifest(directory),expected);
+    const path = Object.keys(UI_ASSET_LIMITS)[0], file = join(directory,path);
+    await writeFile(file,'changed package');
+    const changed = await readUIAssetManifest(directory);
+    assert.notEqual(changed[path].sha256,expected[path].sha256);
+    assert.equal(changed[path].bytes,Buffer.byteLength('changed package'));
+    await truncate(file,0);
+    await assert.rejects(readUIAssetManifest(directory),/packaged UI asset size\/type/);
+    await truncate(file,UI_ASSET_LIMITS[path]+1);
+    await assert.rejects(readUIAssetManifest(directory),/packaged UI asset size\/type/);
+    const build=readFileSync(join(root,'tools/build.mjs'),'utf8');
+    assert.match(build,/uiAssets: await readUIAssetManifest\(dist\)/);
+    assert.ok(build.indexOf('await copyIfExists(from, to')<build.indexOf('uiAssets: await readUIAssetManifest(dist)'));
+  } finally { await rm(directory,{recursive:true,force:true}); }
 });
 
 test('Docker provenance works without a Git checkout', () => {

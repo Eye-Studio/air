@@ -16,6 +16,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 
 COPY index.html styles.css ./
+COPY website ./website
 COPY engine ./engine
 COPY env ./env
 COPY rhi ./rhi

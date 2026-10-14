@@ -72,6 +72,37 @@ const getBodyUp = (pos) => gravityBody.getUp(pos);
 let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
+let rhiCreationPromise = null;
+let sceneClosed = false;
+const sceneLifetime = new AbortController();
+const rendererClosures = new WeakMap();
+function disposeSceneRhi(renderer) {
+  if (!renderer) return Promise.resolve();
+  if (rendererClosures.has(renderer)) return rendererClosures.get(renderer);
+  // Yield before device destruction so the menu can repaint first.
+  const cleanup = new Promise(resolve => setTimeout(resolve, 0)).then(() => renderer.dispose());
+  rendererClosures.set(renderer, cleanup);
+  cleanup.catch(error => console.error('Scene teardown failed:', error));
+  return cleanup;
+}
+window.addEventListener('air:return-to-menu', () => {
+  if (sceneClosed) return;
+  sceneClosed = true;
+  sceneLifetime.abort();
+  document.exitPointerLock?.();
+  document.getElementById('renderStartupStatus')?.remove();
+  setBootLoaderVisible(false);
+  audioLayer.dispose();
+  updateRHIStatus('Inactive: scene closed');
+  const previousRhi = rhi;
+  rhi = null;
+  window.EngineSceneMenu?.trackTeardown(disposeSceneRhi(previousRhi));
+  if (rhiCreationPromise) {
+    window.EngineSceneMenu?.trackTeardown(rhiCreationPromise.then(disposeSceneRhi, error => {
+      if (error?.name !== 'AbortError') throw error;
+    }));
+  }
+});
 let lastRhiTerrainTileKey = '';
 let renderWidth = 1;
 let renderHeight = 1;
@@ -148,7 +179,6 @@ const {
   terrainProviderStatus,
   terrainProviderPreview,
   renderSolverSelect,
-  proRenderCheckbox,
   lightIntensitySlider,
   lightRSlider,
   lightGSlider,
@@ -232,7 +262,6 @@ window.addEventListener('touchend', () => { fovMinusHold = false; fovPlusHold = 
 let computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
 let computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
 let renderSolverMode = renderSolverSelect.value === 'path' ? 1 : 0;
-let proRender = proRenderCheckbox.checked;
 let physicsBackendMode = localStorage.getItem('physicsBackendMode') || 'jolt';
 physicsBackendSelect.value = ['js', 'wasm', 'jolt'].includes(physicsBackendMode) ? physicsBackendMode : 'jolt';
 physicsBackendMode = physicsBackendSelect.value;
@@ -596,24 +625,6 @@ renderSolverSelect.addEventListener('change', () => {
   forceResetAccumulation = true;
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
-});
-proRenderCheckbox.addEventListener('change', async () => {
-  proRender = proRenderCheckbox.checked;
-  forceResetAccumulation = true;
-  lastRayCamState = null;
-  if (!proRender && rhi?.ensureStandardPipeline) {
-    setBootLoaderVisible(true);
-    setBootStage('Compiling Standard Render…', 0, 'Monolithic ray pipeline — may take several minutes on some GPUs');
-    try {
-      await rhi.ensureStandardPipeline();
-    } catch (error) {
-      console.error('Standard Render pipeline compile failed:', error);
-      proRender = true;
-      proRenderCheckbox.checked = true;
-    } finally {
-      setBootLoaderVisible(false);
-    }
-  }
 });
 computePostSelect.addEventListener('change', () => {
   computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
@@ -1381,17 +1392,25 @@ function setBootLoaderVisible(visible) {
 }
 
 async function initRHI() {
+  if (sceneClosed) return;
   updateRHIStatus('starting...');
-  rhi = await window.createRHI(canvas, {
+  rhiCreationPromise = window.createRHI(canvas, {
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
     groundTextureURL,
     nightTextureURL,
     labTextureURLs,
-    proRender,
     onStage: bootRunStep,
+    signal: sceneLifetime.signal,
   });
+  const createdRhi = await rhiCreationPromise;
+  rhiCreationPromise = null;
+  if (sceneClosed) {
+    await disposeSceneRhi(createdRhi);
+    return;
+  }
+  rhi = createdRhi;
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');
@@ -1540,6 +1559,7 @@ function syncFreeCameraAngles() {
 }
 
 function render(timeMs) {
+  if (sceneClosed) return;
   requestAnimationFrame(render);
   const rafNow = framePerf ? performance.now() : 0;
   if (framePerf) framePerf.noteRaf(rafNow, document);
@@ -2653,7 +2673,6 @@ function render(timeMs) {
     dofNoiseResample: dofNoiseResample ? 1.0 : 0.0,
     ambientMethod,
     renderSolverMode: pathTracingActive ? 1.0 : 0.0,
-    proRender: proRender ? 1.0 : 0.0,
     exposure: sceneMode === 'lab-room' ? Math.min(currentExposure, 0.92) : currentExposure,
     enableAA: enableAA ? 1.0 : 0.0,
     frameAlpha,
@@ -3128,10 +3147,13 @@ async function boot() {
   setBootLoaderVisible(true);
   try {
     await bootRunStep('Boot · terrain/scene', () => prepareGameplayScene());
+    if (sceneClosed) return;
     await bootRunStep('Boot · starting');
     await initRHI();
+    if (sceneClosed) return;
     if (window.EngineCharacterReady) {
       const characterLayer = await bootRunStep('Boot · loading character', () => window.EngineCharacterReady);
+      if (sceneClosed) return;
       playerCtrl.setCharacterLayer(characterLayer);
       if (characterLayer) {
         if (characterLayer.getPhysicsProfile) {
@@ -3155,9 +3177,11 @@ async function boot() {
       setupPrecisionQA();
     }
     await bootRunStep('Boot · ready');
+    if (sceneClosed) return;
     setBootLoaderVisible(false);
     requestAnimationFrame(render);
   } catch (error) {
+    if (sceneClosed) return;
     window.EngineBootProgress?.setBootProgress(0, 'Boot failed', String(error?.message || error));
     console.error(error);
     terrainActivation.status = terrainActivation.status === 'ready' ? 'error' : terrainActivation.status;

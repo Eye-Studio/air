@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Air Engine — realtime 3D with path tracing and optical simulation. Ground on Air Engine."
+    />
+    <title>Air Engine</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Перейти к содержимому</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="Air Engine">
+          <span class="brand-air">air</span>
+          <span class="brand-engine">ENGINE</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a class="nav-link" href="#optics" data-i18n="navOptics">Оптика</a>
+          <a class="nav-link" href="#open-engine" data-i18n="navOpen">Открытый движок</a>
+          <a class="nav-link" href="/ground/" data-i18n="navGround">Ground</a>
+          <button
+            type="button"
+            class="lang-toggle"
+            id="lang-toggle"
+            aria-pressed="false"
+            data-i18n-aria="langAria"
+            aria-label="Switch language to English"
+          >
+            <span class="lang-active" data-lang-label>RU</span>
+            <span class="lang-sep" aria-hidden="true"> / </span>
+            <span class="lang-idle" data-lang-alt>EN</span>
+          </button>
+          <span class="nav-badge" data-i18n="navBadge">В разработке</span>
+        </nav>
+        <button
+          type="button"
+          class="nav-menu"
+          id="nav-menu"
+          aria-expanded="false"
+          aria-controls="nav-panel"
+          data-i18n-aria="menuAria"
+          aria-label="Open menu"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="nav-panel shell" id="nav-panel" hidden>
+        <a class="nav-link" href="#optics" data-i18n="navOptics">Оптика</a>
+        <a class="nav-link" href="#open-engine" data-i18n="navOpen">Открытый движок</a>
+        <a class="nav-link" href="/ground/" data-i18n="navGround">Ground</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-media" aria-hidden="true">
+          <img
+            class="hero-photo"
+            src="/assets/ui/ground/optics-study.png"
+            alt=""
+            width="1440"
+            height="810"
+            decoding="async"
+            fetchpriority="high"
+          />
+          <div class="hero-fade"></div>
+          <div class="hero-bottom"></div>
+        </div>
+        <div class="shell hero-copy">
+          <p class="eyebrow" data-i18n="heroEyebrow">AIR ENGINE / REALTIME 3D</p>
+          <h1 id="hero-title" class="hero-title">
+            <span data-i18n="heroLine1">Оптика.</span><br />
+            <span data-i18n="heroLine2">В реальном</span><br />
+            <span class="accent" data-i18n="heroLine3">времени.</span>
+          </h1>
+          <p class="hero-lead">
+            <span data-i18n="heroLead1">Первый в России реалтайм 3D-движок</span><br />
+            <span data-i18n="heroLead2">с трассировкой путей и оптической симуляцией.</span>
+          </p>
+          <p class="hero-support" data-i18n="heroSupport">
+            Меняйте параметры камеры. Меняйте сам кадр.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#optics">
+              <span data-i18n="ctaOptics">Исследовать оптику</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn btn-ghost" href="/ground/">
+              <span data-i18n="ctaGround">Игра Ground</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+        <p class="hero-caption shell" data-i18n="heroCaption">OPTICS STUDY / 001</p>
+      </section>
+
+      <section class="brief shell" aria-label="Highlights">
+        <article class="brief-item">
+          <p class="brief-num">01</p>
+          <div>
+            <h2 class="brief-title" data-i18n="brief1Title">REALTIME</h2>
+            <p class="brief-text" data-i18n="brief1Text">Изменения видны сразу</p>
+          </div>
+        </article>
+        <article class="brief-item">
+          <p class="brief-num">02</p>
+          <div>
+            <h2 class="brief-title" data-i18n="brief2Title">3D ENGINE</h2>
+            <p class="brief-text" data-i18n="brief2Text">От технологии к игровому миру</p>
+          </div>
+        </article>
+        <article class="brief-item">
+          <p class="brief-num">03</p>
+          <div>
+            <h2 class="brief-title" data-i18n="brief3Title">OPEN SOON</h2>
+            <p class="brief-text" data-i18n="brief3Text">Готовим открытый исходный код</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="optics shell" id="optics" aria-labelledby="optics-title">
+        <p class="section-kicker" data-i18n="opticsKicker">01 / ДИНАМИЧЕСКАЯ ОПТИКА</p>
+        <div class="optics-intro">
+          <h2 id="optics-title" class="section-title">
+            <span data-i18n="opticsTitle1">Камера — часть</span><br />
+            <span data-i18n="opticsTitle2">вашего мира.</span>
+          </h2>
+          <p class="optics-aside">
+            <span data-i18n="opticsAside1">Настраивайте оптику в реальном времени:</span><br />
+            <span data-i18n="opticsAside2">фокусное расстояние, диафрагму, фокус</span><br />
+            <span data-i18n="opticsAside3">и выдержку. Ищите характер каждого кадра.</span>
+          </p>
+        </div>
+
+        <div class="camera-lab">
+          <figure class="camera-stage">
+            <figcaption class="camera-label" data-i18n="cameraLabel">
+              ВИЗУАЛЬНЫЙ КОНЦЕПТ / CAMERA LAB
+            </figcaption>
+            <div class="camera-frame">
+              <img
+                id="camera-photo"
+                class="camera-photo"
+                src="/assets/ui/ground/optics-study.png"
+                alt=""
+                width="830"
+                height="490"
+                decoding="async"
+              />
+            </div>
+            <p class="camera-note" data-i18n="cameraNote">
+              Параметры камеры. Один мир. Разные ощущения.
+            </p>
+          </figure>
+
+          <form class="camera-panel" id="camera-panel" aria-labelledby="camera-panel-title">
+            <h3 id="camera-panel-title" class="panel-title" data-i18n="panelTitle">OPTICAL CAMERA</h3>
+
+            <label class="control">
+              <span class="control-row">
+                <span data-i18n="focalLabel">Фокусное расстояние</span>
+                <output id="focal-out" for="focal">35 мм</output>
+              </span>
+              <input
+                id="focal"
+                name="focal"
+                type="range"
+                min="24"
+                max="85"
+                value="35"
+                step="1"
+                data-unit="mm"
+              />
+            </label>
+
+            <label class="control">
+              <span class="control-row">
+                <span data-i18n="apertureLabel">Диафрагма</span>
+                <output id="aperture-out" for="aperture">f / 1.8</output>
+              </span>
+              <input
+                id="aperture"
+                name="aperture"
+                type="range"
+                min="14"
+                max="160"
+                value="18"
+                step="1"
+                data-unit="f"
+              />
+            </label>
+
+            <label class="control">
+              <span class="control-row">
+                <span data-i18n="focusLabel">Дистанция фокуса</span>
+                <output id="focus-out" for="focus">2.4 м</output>
+              </span>
+              <input
+                id="focus"
+                name="focus"
+                type="range"
+                min="5"
+                max="80"
+                value="24"
+                step="1"
+                data-unit="m"
+              />
+            </label>
+
+            <label class="control">
+              <span class="control-row">
+                <span data-i18n="shutterLabel">Выдержка</span>
+                <output id="shutter-out" for="shutter">1 / 120 с</output>
+              </span>
+              <input
+                id="shutter"
+                name="shutter"
+                type="range"
+                min="30"
+                max="500"
+                value="120"
+                step="10"
+                data-unit="shutter"
+              />
+            </label>
+
+            <p class="panel-foot" data-i18n="panelFoot">
+              Настройка оптики в реальном времени
+            </p>
+            <p class="panel-disclaimer" data-i18n="panelDisclaimer">
+              Иллюстративный визуальный концепт на статичном фото — не живой path tracing.
+              Полный движок доступен в Ground.
+            </p>
+          </form>
+        </div>
+
+        <div class="optics-points">
+          <article>
+            <p class="point-num">01</p>
+            <h3 data-i18n="point1Title">Характер кадра</h3>
+            <p>
+              <span data-i18n="point1Text1">Фокусное расстояние задаёт перспективу</span><br />
+              <span data-i18n="point1Text2">и ощущение пространства.</span>
+            </p>
+          </article>
+          <article>
+            <p class="point-num">02</p>
+            <h3 data-i18n="point2Title">Внимание зрителя</h3>
+            <p>
+              <span data-i18n="point2Text1">Диафрагма и фокус выделяют главное</span><br />
+              <span data-i18n="point2Text2">и меняют глубину резкости.</span>
+            </p>
+          </article>
+          <article>
+            <p class="point-num">03</p>
+            <h3 data-i18n="point3Title">Ощущение движения</h3>
+            <p>
+              <span data-i18n="point3Text1">Выдержка помогает найти выразительность</span><br />
+              <span data-i18n="point3Text2">динамики и размытия.</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="open-engine" id="open-engine" aria-labelledby="open-title">
+        <div class="shell open-inner">
+          <p class="section-kicker dark" data-i18n="openKicker">02 / ОТКРЫТЫЙ ДВИЖОК</p>
+          <div class="open-grid">
+            <div>
+              <h2 id="open-title" class="open-title">
+                <span data-i18n="openTitle1">Готовимся</span><br />
+                <span data-i18n="openTitle2">открыть код.</span>
+              </h2>
+              <p class="open-lead">
+                <span data-i18n="openLead1">Air Engine готовится стать открытым движком.</span><br />
+                <span data-i18n="openLead2">Мы строим технологию, которую можно будет</span><br />
+                <span data-i18n="openLead3">изучать, развивать и использовать для своих миров.</span>
+              </p>
+            </div>
+            <ol class="open-list">
+              <li>
+                <span class="open-num">01</span>
+                <div>
+                  <h3 data-i18n="open1Title">Развиваем движок</h3>
+                  <p data-i18n="open1Text">Оптика и рендеринг в реальном времени</p>
+                </div>
+              </li>
+              <li>
+                <span class="open-num">02</span>
+                <div>
+                  <h3 data-i18n="open2Title">Создаём Ground</h3>
+                  <p data-i18n="open2Text">Первая игра на Air Engine</p>
+                </div>
+              </li>
+              <li>
+                <span class="open-num">03</span>
+                <div>
+                  <h3 data-i18n="open3Title">Готовим открытие</h3>
+                  <p data-i18n="open3Text">Исходный код — следующий этап</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="open-meta">
+            <span data-i18n="openMetaLeft">В РАЗРАБОТКЕ</span>
+            <span data-i18n="openMetaRight">OPEN SOURCE / IN PREPARATION</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ground-wrap shell" aria-labelledby="ground-title">
+        <p class="section-kicker" data-i18n="groundKicker">03 / СОЗДАНО НА AIR ENGINE</p>
+        <article class="ground-card">
+          <img
+            class="ground-photo"
+            src="/assets/ui/ground/ground-background.jpg"
+            alt=""
+            width="1280"
+            height="600"
+            decoding="async"
+          />
+          <div class="ground-shade"></div>
+          <div class="ground-copy">
+            <p class="ground-label" data-i18n="groundLabel">НАША ПЕРВАЯ ИГРА</p>
+            <h2 id="ground-title" class="ground-title">GROUND</h2>
+            <p class="ground-tag" data-i18n="groundTag">Держись за поверхность.</p>
+            <p class="ground-text">
+              <span data-i18n="groundText1">Космическая инди-игра о гравитации,</span><br />
+              <span data-i18n="groundText2">опасной орбите и возвращении на Землю.</span>
+            </p>
+            <a class="btn btn-primary" href="/ground/">
+              <span data-i18n="groundCta">Открыть Ground</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <p class="ground-url">airengine.tech/ground</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-top">
+        <a class="brand" href="/" aria-label="Air Engine">
+          <span class="brand-air">air</span>
+          <span class="brand-engine">ENGINE</span>
+        </a>
+        <p class="footer-tag" data-i18n="footerTag">3D. Оптика. Реальное время.</p>
+        <a class="footer-link" href="https://airengine.tech">airengine.tech</a>
+      </div>
+      <div class="shell footer-bottom">
+        <p data-i18n="footerLeft">Разрабатываем в России.</p>
+        <p data-i18n="footerRight">BUILDING IN THE OPEN</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./landing.mjs"></script>
+  </body>
+</html>

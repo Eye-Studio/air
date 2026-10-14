@@ -1,9 +1,11 @@
 (function () {
+  let instance;
   function byId(id) {
     return document.getElementById(id);
   }
 
   function createSettingsUI() {
+    if (instance) return instance;
     const weatherApi = window.EngineWaterWeatherControls;
     const weatherContainer = byId('waterWeatherControls');
     if (!weatherApi || !weatherContainer) throw new Error('Water weather controls contract/container required');
@@ -66,7 +68,6 @@
       terrainProviderStatus: byId('terrainProviderStatus'),
       terrainProviderPreview: byId('terrainProviderPreview'),
       renderSolverSelect: byId('renderSolver'),
-      proRenderCheckbox: byId('proRender'),
       lightIntensitySlider: byId('lightIntensity'),
       lightRSlider: byId('lightR'),
       lightGSlider: byId('lightG'),
@@ -132,15 +133,18 @@
       lightB: '%',
       reflectionMaxDist: 'm',
       pixelScale: 'px',
-      temporalBlend: 'Temporal %',
-      motionBlur: 'MB %',
+      temporalBlend: '%',
+      motionBlur: '%',
       glowStrength: '%',
       stereoSep: '%',
     };
 
     function formatRangeValue(input) {
-      const unit = rangeUnits[input.id] || '';
-      return `${input.min}${unit} / ${input.value}${unit} / ${input.max}${unit}`;
+      const language = window.EngineSettingsLocale.getLanguage();
+      const rawUnit = rangeUnits[input.id] || '';
+      const unit = ({ deg: '°', m: language === 'ru' ? 'м' : 'm', 'm/s': language === 'ru' ? 'м/с' : 'm/s', px: '×', x: '×' })[rawUnit] ?? rawUnit;
+      const value = new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(Number(input.value));
+      return `${value}${unit ? ` ${unit}` : ''}`;
     }
 
     for (const input of Array.from(document.querySelectorAll('#controls input[type="range"]'))) {
@@ -149,6 +153,9 @@
       value.textContent = formatRangeValue(input);
       input.insertAdjacentElement('afterend', value);
       input.addEventListener('input', () => {
+        value.textContent = formatRangeValue(input);
+      });
+      elements.controlsPanel.addEventListener('air:settings-language', () => {
         value.textContent = formatRangeValue(input);
       });
     }
@@ -181,7 +188,9 @@
     const savedSettingsTab = localStorage.getItem('settingsTab') || 'system';
     setSettingsTab(settingsTabButtons.some((button) => button.dataset.settingsTab === savedSettingsTab) ? savedSettingsTab : 'system');
 
-    return { elements, webgpuOnlyControls };
+    window.EngineSettingsLocale.attach(elements.controlsPanel);
+    instance = { elements, webgpuOnlyControls };
+    return instance;
   }
 
   window.EngineSettingsUI = { createSettingsUI };

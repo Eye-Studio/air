@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { setImmediate as tick } from 'node:timers/promises';
+
+const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf("let lastRhiTerrainTileKey = ''"));
+const init = app.slice(app.indexOf('async function initRHI()'), app.indexOf('async function syncCharacterMeshToRHI()'));
+
+function host() {
+  const listeners = new Map(), tasks = [], calls = [], cleanups = [];
+  let resolveRhi;
+  const pending = new Promise(resolve => { resolveRhi = resolve; });
+  const context = {
+    AbortController,
+    window: { EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
+    document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {} }) },
+    audioLayer: { dispose: () => calls.push('audio') },
+    setTimeout: callback => tasks.push(callback), console,
+    setBootLoaderVisible: value => calls.push(['loader', value]),
+    updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
+    groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
+    bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
+  };
+  vm.runInNewContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi };`, context);
+  return { ...context, listeners, tasks, calls, cleanups, resolveRhi };
+}
+
+test('a closed scene cannot start RHI creation after a delayed boot step', async () => {
+  const state = host();
+  state.listeners.get('air:return-to-menu')();
+  await state.api.initRHI();
+  assert.ok(!state.calls.includes('create'));
+  assert.ok(!state.calls.some(call => Array.isArray(call) && call[0] === 'status' && call[1] === 'starting...'));
+});
+
+test('return during pending RHI creation never publishes a renderer or resumes scene boot', async () => {
+  const state = host();
+  const boot = state.api.initRHI();
+  state.listeners.get('air:return-to-menu')();
+  state.listeners.get('air:return-to-menu')();
+  let disposed = 0;
+  state.resolveRhi({ backend: 'WebGPU', dispose: () => disposed++ });
+  await tick();
+  assert.equal(disposed, 0, 'device destruction must yield before touching the GPU');
+  assert.ok(state.tasks.length > 0);
+  state.tasks.splice(0).forEach(callback => callback());
+  await boot;
+  await Promise.all(state.cleanups);
+  assert.equal(disposed, 1);
+  assert.equal(state.api.getRhi(), null);
+  assert.equal(state.calls.filter(call => call === 'audio').length, 1);
+  assert.ok(state.calls.some(call => Array.isArray(call) && call[0] === 'status' && call[1] === 'Inactive: scene closed'));
+  assert.ok(!state.calls.includes('resize') && !state.calls.includes('upload'));
+});
+
+test('return with a live renderer detaches it immediately and disposes exactly once', async () => {
+  const state = host();
+  let disposed = 0;
+  state.resolveRhi({ backend: 'WebGPU', dispose: () => disposed++ });
+  await state.api.initRHI();
+  assert.ok(state.api.getRhi());
+  state.listeners.get('air:return-to-menu')();
+  state.listeners.get('air:return-to-menu')();
+  assert.equal(state.api.getRhi(), null);
+  assert.equal(disposed, 0);
+  state.tasks.splice(0).forEach(callback => callback());
+  await tick();
+  assert.equal(disposed, 1);
+});

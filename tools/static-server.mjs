@@ -23,6 +23,7 @@ const mimeTypes = new Map([
   ['.mp3', 'audio/mpeg'],
   ['.bin', 'application/octet-stream'],
   ['.fbx', 'application/octet-stream'],
+  ['.ttf', 'font/ttf'],
 ]);
 
 function send(res, status, body, type = 'text/plain; charset=utf-8') {
