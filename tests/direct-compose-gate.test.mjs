@@ -5,12 +5,12 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 const { builder, result: graph } = await loadRayTransport('direct');
 const compose = builder.functionRange(graph.files['direct-compose.wgsl'], 'directMain').text;
 
-test('direct compose gates full-record water helper while keeping nonwater Beer', () => {
+test('direct compose gates indexed water helper while keeping nonwater Beer', () => {
   assert.match(compose, /var lit = directStageRecords\[recordIndex\]\.base\.preparedColor;/);
-  assert.match(compose, /if \(directStageRecords\[recordIndex\]\.base\.modeWater > 0\.5\) \{\s*lit = directStageCompose\(directStageRecords\[recordIndex\]\);\s*\} else \{/);
+  assert.match(compose, /if \(directStageRecords\[recordIndex\]\.base\.modeWater > 0\.5\) \{\s*lit = directStageComposeStored\(recordIndex\);\s*\} else \{/);
   assert.match(compose, /if \(directStageRecords\[recordIndex\]\.base\.modeOrdinary > 0\.5\) \{\s*lit = directStageRecords\[recordIndex\]\.parent\.leaves\[0\]\.color;/);
   assert.match(compose, /lit = attenuatePrimaryWater\(directStageRecords\[recordIndex\]\.base\.camPos,\s*directStageRecords\[recordIndex\]\.base\.primaryHit, lit\);/);
-  assert.equal(compose.split('directStageCompose(').length, 2);
+  assert.equal(compose.split('directStageComposeStored(').length, 2);
   assert.match(compose, /textureStore\(litColor, pixel, vec4f\(lit, 1\.0\)\);/);
 });
 

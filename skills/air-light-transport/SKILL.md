@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Indexed direct composition: docs/direct-stored-compose-2026-10-16.md. Keep
+water weights/attenuation/order and the newer selected nonwater fast path.
+Derive indexed reads from the value oracle; diagnostic buffer aliases belong
+in fixtures. Primary GPU success does not validate selected geometry with a
+different Hit/launch ABI; review and selected-water acceptance remain open.
+
 Scalar base loads: docs/glass-base-loads-2026-10-16.md. Read marker/count and
 selected leg rather than snapshotting528Bbase arrays. Keep bounds/eligibility
 before loads and parent/base regions disjoint. Preserve old body goldens via

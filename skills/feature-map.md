@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Indexed direct composition candidate: docs/direct-stored-compose-2026-10-16.md
+routes unchanged value oracle, primary216Vulkan cases, native38.24->34.20ms,
+selected fast-path preservation and OPEN independent-review/selected-water gates.
+
 Glass scalar base loads: docs/glass-base-loads-2026-10-16.md routes removing528B
 consumer snapshots, unchanged value expansion, guard/ownership GPU checks and
 native41.53->38.13ms comparison. Still not10ms/native parity/web acceptance.

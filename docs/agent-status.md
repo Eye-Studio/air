@@ -1,5 +1,28 @@
 # Agent Handoff
 
+## Latest Direct Stored Compose Candidate (2026-10-16)
+- Prior turn was realprogress scalarbase38.237ms. PRIMARY newindexed direct
+  compose readsfields vs816Brecord; originalvaluehelper/oracleunchanged. Actual
+  scene90938 terminalexit0,passedtrue120samples640x360 GPU34.203ms/direct5.641
+  (priorGPU38.237/direct~9.15). Still10msbudgetFAIL, NOTgameplayFPS.
+  PNGonepixel/channel differs1/255; directrecordsexact; HDR213scene256posthalfwords
+  maxrawdistance2/6; unchangedtolerances/no bitdeterminismclaim.
+-216primaryVulkan casesPASS18tiles12240B; omittedlightingnegativeFAILcase18
+  0vs.31002. Newexactreverse-equivalence test; primary12JSPASS/native182PASS
+  5ignored0fail0filtered24.21s. Selected1117PASS1skip0fail/webbuildPASS.
+  Selectednonwaterfastpath PRESERVED; onlywaterhelpercall changed. Primary
+  adoptionofthatnewerfastpath remainsopen, do not overwrite selectedfile.
+- Cursor180cfe8c terminaltimeout121.873s/noedit/nofinalreport, NOreviewapproval/
+  paidretry. Legacyselectedfixtureport attemptsfailed Hit.surfaceId / waterUp
+  dependencies; notacceptedselectedGPUproof orproductionbug. No oraclefabrication.
+  Candidate acceptanceOPEN (independentreview/selectedwater/M4/normalFPS).
+- REPEAT native session2288 LIVEatlaunch, output
+  .air-agents/orbit-direct-stored-repeat-20261016; pollbeforemoreapps.
+  No visiblewindow/Chromechanges. No liveworker/build; nativeunit50889 terminal.
+  CurrentexeFC309A051A2906929CD77DE17348F0EAA94D223FAFECCDF4A5D17B48621E49FF.
+  Docs/direct-stored-compose-2026-10-16.md records methods/evidence/limits.
+  Sourcecandidate publicationpending; primarynative/waterWIP excluded. Goalactive.
+
 ## Latest Scalar Base Reads (2026-10-16)
 - Prior turn rejectedexpandregression andrestored41.525ms. NowPRIMARY+SELECTED
   glass expand/light read isGlass/scalarlegCount/selectedleg, not528Bbasearray.

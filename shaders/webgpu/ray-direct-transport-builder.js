@@ -258,6 +258,12 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
 }
 `;
 
+  const storedCompose = functionRange(helpers, 'directStageCompose').text
+    .replace('fn directStageCompose(pixel: DirectContinuationPixel)', 'fn directStageComposeStored(recordIndex: u32)')
+    .replace('    let parent = pixel.parent;\n', '')
+    .replace(/\b(?:pixel\.)?parent\./g, 'directStageRecords[recordIndex].parent.')
+    .replace(/\bpixel\./g, 'directStageRecords[recordIndex].');
+
   const records = declaration('DirectContinuationLeaf', leafFields)
     + declaration('DirectContinuationParent', parentFields)
     + declaration('DirectStageBase', baseFields)
@@ -302,7 +308,7 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
   const composeMain = `${entryPrefix}
   var lit = directStageRecords[recordIndex].base.preparedColor;
   if (directStageRecords[recordIndex].base.modeWater > 0.5) {
-    lit = directStageCompose(directStageRecords[recordIndex]);
+    lit = directStageComposeStored(recordIndex);
   } else {
     if (directStageRecords[recordIndex].base.modeOrdinary > 0.5) {
       lit = directStageRecords[recordIndex].parent.leaves[0].color;
@@ -321,7 +327,7 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
   const stage = (access, main) => shaderPrefix
     + records
     + `@group(2) @binding(0) var<storage, ${access}> directStageRecords: array<DirectContinuationPixel>;\n`
-    + helpers + entryAttributes + main + suffix;
+    + helpers + '\n' + storedCompose + entryAttributes + main + suffix;
 
   const files = {
     'direct-prepare.wgsl': stage('read_write', prepareMain),
@@ -363,7 +369,7 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
       'No GPU image/equivalence or compile-time acceptance. One shadeInternal site shades ordinary and water leaves with main=player=1.',
     ],
   };
-  return { files, manifest, helpersWGSL: helpers };
+  return { files, manifest, helpersWGSL: helpers, storedComposeWGSL: storedCompose };
 }
 
 function createTiledDirectTransport(base) {
