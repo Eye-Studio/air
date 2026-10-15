@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Rib stepping: docs/orbital-rib-motion-2026-10-15.md. Nearby analytic rib centres
+and normals must use orbitalLocalSin for small angles: native sin absolute
+error multiplied by planetary R moves geometry visibly. Actual128position GPU
+oracle passes DX12/Vulkan; old-sine control fails. Keep CPUdouble modulo phase,
+100m world spacing and stable half-angle sagitta. Scene/M4 acceptance separate.
+
 Orbit radius regression: docs/orbit-radius-alignment-2026-10-15.md. Public25ab
 still rendered25m radius against authored/Jolt125m, placing the astronaut100m
 below the visible floor. Shader generation now requires EngineRing.TUBE_RADIUS;

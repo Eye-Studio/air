@@ -1064,6 +1064,16 @@ fn orbitalTubeNormalAt(hitWorld: vec3f, rd: vec3f) -> vec3f {
   return nor;
 }
 
+fn orbitalLocalSin(angle: f32) -> f32 {
+  // Native sin absolute error becomes metres after multiplication by orbital R.
+  // Nearby ribs need relative accuracy around zero, not hardware range reduction.
+  if (abs(angle) < 0.01) {
+    let a2 = angle * angle;
+    return angle * (1.0 - a2 * (1.0 / 6.0 - a2 / 120.0));
+  }
+  return sin(angle);
+}
+
 fn intersectOrbitalHoops(ro: vec3f, rd: vec3f) -> f32 {
   let o = orbitalLocalPoint(ro);
   let d = orbitalLocalDirection(rd);
@@ -1077,8 +1087,8 @@ fn intersectOrbitalHoops(ro: vec3f, rd: vec3f) -> f32 {
     let arc = f32(offset) * ORBITAL_HOOP_SPACING - u.orbitalDetail.x;
     let phi = arc / R;
     let c = cos(phi);
-    let s = sin(phi);
-    let halfSin = sin(phi * 0.5);
+    let s = orbitalLocalSin(phi);
+    let halfSin = orbitalLocalSin(phi * 0.5);
     let center = vec3f(-2.0 * R * halfSin * halfSin, 0.0, R * s);
     let delta = o - center;
     let localO = vec3f(delta.x * c + delta.z * s, delta.y, -delta.x * s + delta.z * c);
@@ -1096,9 +1106,9 @@ fn orbitalHoopNormalAt(hitWorld: vec3f, rd: vec3f) -> vec3f {
   let R = orbitalRingMajorRadius();
   let arc = u.orbitalDetail.x + atan2(p.z, R + p.x) * R;
   let phi = (floor(arc / ORBITAL_HOOP_SPACING + 0.5) * ORBITAL_HOOP_SPACING - u.orbitalDetail.x) / R;
-  let axial = -(R + p.x) * sin(phi) + p.z * cos(phi);
+  let axial = -(R + p.x) * orbitalLocalSin(phi) + p.z * cos(phi);
   let basis = normalize(u.orbitalFrame.xy);
-  let radial = basis * cos(phi) + vec2f(-basis.y, basis.x) * sin(phi);
+  let radial = basis * cos(phi) + vec2f(-basis.y, basis.x) * orbitalLocalSin(phi);
   var nor = vec3f(-radial.y, 0.0, radial.x);
   if (abs(axial) < 0.149) {
     let cross = orbitalProfile(p);

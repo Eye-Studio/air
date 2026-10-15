@@ -35,3 +35,12 @@ test('rendered tube uses authored radius and encloses the entire spawn collider'
   delete context.window.EngineRing;
   assert.throws(shader, /shared EngineRing dimensions/);
 });
+
+test('native shader assembly tracks the authored ring dependency', () => {
+  const build = readFileSync(new URL('../native/build.rs', import.meta.url), 'utf8');
+  assert.ok(build.includes('cargo:rerun-if-changed=../engine/ring.js'));
+  for (const file of ['native/tools/assemble-shaders.mjs', 'native/tools/validate-pro-passes.mjs']) {
+    const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    assert.ok(source.indexOf("'engine/ring.js'") < source.indexOf("'shaders/webgpu/ray-intersections.js'"));
+  }
+});

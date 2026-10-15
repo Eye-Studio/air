@@ -6,6 +6,7 @@ fn main() {
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");
+    println!("cargo:rerun-if-changed=../engine/ring.js");
 
     let status = Command::new("node")
         .arg("tools/assemble-shaders.mjs")

@@ -136,7 +136,10 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(continuousLineTail).length,2,'one independently tested cutoff removal');
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
-      const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      const stableSin = compact(builder.functionRange(shader, 'orbitalLocalSin').text);
+      assert.equal(normalized.split(stableSin).length, 2);
+      const withoutStableSin = normalized.replace(stableSin, '').replaceAll('orbitalLocalSin(', 'sin(');
+      const originalProjection = undoLabFiltering(withoutStableSin).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
