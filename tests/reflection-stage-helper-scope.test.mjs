@@ -85,6 +85,32 @@ for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']
 }
 const currentCurvatureHelper = compact(context.window.EngineGlassTransportBuilder.functionRange(
   context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterWaveCurvatureBound').text);
+const queryBlock = context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL();
+const currentSurfaceQuery = compact(queryBlock.slice(queryBlock.indexOf('// Checked root query:')).trim());
+const originalSurfaceQuery = compact(readFileSync(new URL('./fixtures/water-surface-before-status.wgsl', import.meta.url),'utf8'));
+const currentFloorScale = compact('// Eight 20cm boards per 1.6m texture tile; shared by browser and native.\nconst LAB_FLOOR_TILE = 0.625;');
+vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-box-materials.js', import.meta.url),'utf8'),context);
+const labKernel = context.window.EngineShaderChunks.webgpuRay.createRayBoxMaterialsWGSL();
+const materialDifferentials = compact(context.window.EngineGlassTransportBuilder.functionRange(labKernel,'labSurfaceDifferentials').text);
+function undoLabFiltering(source) {
+  assert.equal(source.split(materialDifferentials).length,2,'one independently tested material footprint helper');
+  let original = source.replace(materialDifferentials,'');
+  original = original.replace(',worldDx:vec3f,worldDy:vec3f,uvDx:vec2f,uvDy:vec2f','');
+  for(const [texture,scale,dx,dy] of [
+    ['labFloorTexture','LAB_FLOOR_TILE','worldDx.xz','worldDy.xz'],
+    ['labWallTexture','LAB_WALL_TILE','uvDx','uvDy'],
+    ['labCeilingTexture','LAB_CEILING_TILE','uvDx','uvDy'],
+  ]) {
+    const call=`textureSampleGrad(${texture},groundSampler,tuv,${dx}*${scale},${dy}*${scale})`;
+    assert.equal(original.split(call).length,2);
+    original=original.replace(call,`textureSampleLevel(${texture},groundSampler,tuv,0.0)`);
+  }
+  const setup=compact(`let differential = labSurfaceDifferentials(pos, (*hit).normal);
+  let uvDx = boxSurfaceUV(pos + differential[0], c, ax, ay, az, h, (*hit).normal) - (*hit).uv;
+  let uvDy = boxSurfaceUV(pos + differential[1], c, ax, ay, az, h, (*hit).normal) - (*hit).uv;`);
+  assert.equal(original.split(setup).length,2);
+  return original.replace(setup,'').replace(',differential[0],differential[1],uvDx,uvDy','');
+}
 for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
@@ -106,9 +132,12 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
       assert.equal(normalized.split('letenergy=emission;').length,2,'one corrected radiance multiplier');
       assert.equal(normalized.split(continuousLineTail).length,2,'one independently tested cutoff removal');
-      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
+      assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
+      const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
-        .replace(continuousLineTail,oldLineCutoff);
+        .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
+        .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'));
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

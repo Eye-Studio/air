@@ -9,8 +9,8 @@
  * uses xyz arrays, seconds, meters, Pa. Defaults are stationary vacuum, no suit.
  * shoreIntensity (or waveIntensity) is a provided [0,1] wave envelope, not an ocean
  * simulation. Positions use caller-local meter coordinates, not planet-scale GPS.
- * Grounded distance drives steps; airborne/inaudible updates clear the remainder.
- * At most maxTransientVoices steps per update; excess distance is not backlogged.
+ * Grounded speed drives bounded gait cadence; airborne/inaudible updates reset it.
+ * At most one step per update; missed beats are not replayed as a burst.
  * impact({position, intensity, listenerContact:false}) schedules one short filtered-noise
  * collision voice from the shared buffer/voice cap. Returns false when not unlocked,
  * disposed, suspended, or without a successful update policy. Active calls validate
@@ -28,6 +28,7 @@
  * node --test tests/procedural-audio.test.mjs tests/audio-medium-policy.test.mjs
  */
 import { evaluateAudioMedium, finiteRange } from '../../engine/audio/medium-policy.mjs';
+import { footstepRateHz, synthesizeFootstep } from '../../engine/audio/footsteps.mjs';
 
 function vector(value, fallback, name) {
   const result = value ?? fallback;
@@ -52,7 +53,7 @@ export function createProceduralAudioHost({
   finiteRange(maxTransientVoices, 'maxTransientVoices', 1, 32);
   if (!Number.isInteger(maxTransientVoices)) throw new RangeError('maxTransientVoices must be an integer');
   finiteRange(strideMeters, 'strideMeters', 0.1, 10);
-  let context, graph, noise, unlocking, disposed = false, distance = 0, elapsed = 0;
+  let context, graph, noise, footstepBuffer, unlocking, disposed = false, stepPhase = 0, elapsed = 0;
   let lastPolicy = null;
   const voices = new Set();
   const loops = new Map();
@@ -72,11 +73,12 @@ export function createProceduralAudioHost({
     const voice = loops.get(key);
     if (voice) { loops.delete(key); stop(voice); }
   }
-  function source(route, { loop = false, position, cutoff = 1000, amplitude = 1 } = {}) {
+  function source(route, { loop = false, position, cutoff = 1000, amplitude = 1,
+    buffer = noise, duration = 0.12 } = {}) {
     const sample = track(context.createBufferSource());
     const filter = track(context.createBiquadFilter());
     const gain = track(context.createGain());
-    sample.buffer = noise;
+    sample.buffer = buffer;
     sample.loop = loop;
     filter.type = 'lowpass';
     filter.frequency.value = Math.min(cutoff, context.sampleRate / 2);
@@ -98,8 +100,8 @@ export function createProceduralAudioHost({
     sample.start(context.currentTime);
     if (!loop) {
       gain.gain.setValueAtTime(amplitude, context.currentTime);
-      gain.gain.linearRampToValueAtTime(0, context.currentTime + 0.12);
-      sample.stop(context.currentTime + 0.13);
+      gain.gain.linearRampToValueAtTime(0, context.currentTime + duration);
+      sample.stop(context.currentTime + duration + 0.01);
     }
     return voice;
   }
@@ -138,6 +140,9 @@ export function createProceduralAudioHost({
             seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
             data[i] = (seed >>> 0) / 0x80000000 - 1;
           }
+          const footstepSamples = synthesizeFootstep(noiseRate);
+          footstepBuffer = context.createBuffer(1, footstepSamples.length, noiseRate);
+          footstepBuffer.getChannelData(0).set(footstepSamples);
         }
         return true;
       } catch {
@@ -157,7 +162,10 @@ export function createProceduralAudioHost({
     finiteRange(dt, 'dt', 0);
     finiteRange(speedMps, 'speedMps', 0);
     const traveled = dt * speedMps;
-    if (!Number.isFinite(traveled + distance)) throw new RangeError('distance traveled must be finite');
+    const stepAdvance = dt * footstepRateHz(speedMps, strideMeters);
+    if (!Number.isFinite(traveled) || !Number.isFinite(stepAdvance + stepPhase)) {
+      throw new RangeError('distance traveled and gait phase must be finite');
+    }
     const intensity = finiteRange(shoreIntensity ?? waveIntensity, 'shoreIntensity', 0, 1);
     const position = vector(listener.position, [0, 0, 0], 'listener.position');
     const forward = vector(listener.forward, [0, 0, -1], 'listener.forward');
@@ -165,7 +173,7 @@ export function createProceduralAudioHost({
     const foot = vector(footPosition, position, 'footPosition');
     const shore = shoreSource == null ? null : vector(shoreSource, position, 'shoreSource');
     const policy = evaluateAudioMedium({ pressurePa, inSuit, listenerContact, atmosphere }, absorptionFilterProvider);
-    if (!graph || context.state !== 'running') { distance = 0; return false; }
+    if (!graph || context.state !== 'running') { stepPhase = 0; return false; }
     lastPolicy = policy;
     setVector(context.listener, 'position', position, 'setPosition');
     if (context.listener.forwardX) {
@@ -189,13 +197,15 @@ export function createProceduralAudioHost({
       amplitude: intensity * 0.12, cutoff: Math.min(1800, policy.lowpassHz), position: shore,
     });
     const route = policy.externalGain > 0 ? 'air' : policy.solidContactGain > 0 ? 'solid' : null;
-    if (grounded !== true || !route) { distance = 0; return true; }
-    distance += traveled;
-    const steps = Math.min(Math.floor(distance / strideMeters), maxTransientVoices);
-    distance %= strideMeters;
+    if (grounded !== true || !route || speedMps < 0.05) { stepPhase = 0; return true; }
+    stepPhase += stepAdvance;
+    const crossed = Math.floor(stepPhase);
+    const steps = Math.min(crossed, 1);
+    stepPhase = crossed > 1 ? 0 : stepPhase - crossed;
     for (let i = 0; i < steps; i++) {
       if (voices.size >= maxTransientVoices) stop(voices.values().next().value);
-      source(route, { position: foot, cutoff: route === 'solid' ? 300 : Math.min(1200, policy.lowpassHz), amplitude: 0.2 });
+      source(route, { position: foot, cutoff: route === 'solid' ? 300 : Math.min(900, policy.lowpassHz),
+        amplitude: 0.42, buffer: footstepBuffer, duration: 0.24 });
     }
     return true;
   }
@@ -224,7 +234,7 @@ export function createProceduralAudioHost({
     for (const key of [...loops.keys()]) stopLoop(key);
     for (const voice of [...voices]) stop(voice);
     for (const node of nodes) node.disconnect();
-    nodes.clear(); graph = undefined; noise = undefined;
+    nodes.clear(); graph = undefined; noise = undefined; footstepBuffer = undefined;
     try { context?.close()?.catch?.(() => {}); } catch { /* Context may already be closed. */ }
   }
   eventTarget?.addEventListener?.('pagehide', dispose);

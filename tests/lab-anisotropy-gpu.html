@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8"><title>Lab mip and anisotropic GPU contract</title>
+<style>body{background:#171a1c;color:#e0dfd2;font:15px monospace;white-space:pre-wrap}</style>
+<body>Running actual Lab texture factory...</body>
+<script src="/filter-textures.js"></script>
+<script src="/filter-box-materials.js"></script>
+<script type="module">
+try {
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  const device=await adapter.requestDevice(),errors=[];
+  device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+  device.pushErrorScope('validation');
+  const canvas=new OffscreenCanvas(64,64),ctx=canvas.getContext('2d');
+  const pixels=ctx.createImageData(64,64);
+  for(let y=0;y<64;y++)for(let x=0;x<64;x++)pixels.data.set([x%2?255:0,y<32?255:0,0,255],(y*64+x)*4);
+  ctx.putImageData(pixels,0,0);
+  const url=URL.createObjectURL(await canvas.convertToBlob({type:'image/png'}));
+  const textures=await window.EngineWebGPUTextures.createWebGPUSceneTextures(device,{
+    labTextureURLs:{floor:url},limitBitmapForTexture:async bitmap=>bitmap,
+  });
+  URL.revokeObjectURL(url);
+  const materials=window.EngineShaderChunks.webgpuRay.createRayBoxMaterialsWGSL();
+  const footprint=materials.slice(materials.indexOf('fn labSurfaceDifferentials'),materials.indexOf('fn boxSurfaceUV'));
+  const module=device.createShaderModule({code:`
+    fn uCamPos()->vec3f{return vec3f(0.);}
+    fn uFov()->f32{return 90.;}
+    fn uResolution()->vec2f{return vec2f(64.);}
+    fn uCamForward()->vec3f{return vec3f(0.,0.,1.);}
+    fn uCamRight()->vec3f{return vec3f(1.,0.,0.);}
+    fn uCamUp()->vec3f{return vec3f(0.,1.,0.);}
+    ${footprint}
+    @group(0) @binding(0) var s:sampler;
+    @group(0) @binding(1) var t:texture_2d<f32>;
+    @group(0) @binding(2) var<storage,read_write> out:array<vec4f>;
+    @compute @workgroup_size(1) fn main(){
+      out[0]=textureLoad(t,vec2i(0),0);
+      out[1]=textureSampleLevel(t,s,vec2f(.5),6.);
+      let uv=vec2f(.5,31.5/64.);
+      out[2]=textureSampleGrad(t,s,uv,vec2f(8./64.,0.),vec2f(0.,1./64.));
+      out[3]=textureSampleLevel(t,s,uv,3.);
+      out[4]=vec4f(f32(textureNumLevels(t)),0.,0.,1.);
+      let front=labSurfaceDifferentials(vec3f(0.,0.,8.),vec3f(0.,0.,1.));
+      let graze=labSurfaceDifferentials(vec3f(0.,-1.,8.),vec3f(0.,1.,0.));
+      out[5]=vec4f(front[0],0.);out[6]=vec4f(front[1],0.);
+      out[7]=vec4f(graze[0],0.);out[8]=vec4f(graze[1],0.);
+    }`});
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+  const output=device.createBuffer({size:144,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+  const read=device.createBuffer({size:144,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+    {binding:0,resource:textures.sampler},{binding:1,resource:textures.labFloorView},{binding:2,resource:{buffer:output}},
+  ]});
+  const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+  pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(1);pass.end();
+  encoder.copyBufferToBuffer(output,0,read,0,144);device.queue.submit([encoder.finish()]);
+  await read.mapAsync(GPUMapMode.READ);const values=Array.from(new Float32Array(read.getMappedRange()));
+  const [base,mip,anisotropic,isotropic,levels]=Array.from({length:5},(_,i)=>values.slice(i*4,i*4+4));
+  if(levels[0]!==7)throw Error('Missing mip chain: '+levels);
+  if(base[0]>.01||base[1]<.99)throw Error('Incorrect base upload: '+base);
+  if(Math.abs(mip[0]-.5)>.015||Math.abs(mip[1]-.5)>.015)throw Error('Mip averaging failed: '+mip);
+  if(Math.abs(anisotropic[0]-.5)>.05||anisotropic[1]<isotropic[1]+.1)throw Error('Anisotropy did not preserve minor-axis detail: '+anisotropic+' vs '+isotropic);
+  const gradients=values.slice(20),expectedGradients=[.25,0,0,0,0,.25,0,0,.25,0,0,0,0,0,2,0];
+  if(gradients.some((v,i)=>!Number.isFinite(v)||Math.abs(v-expectedGradients[i])>.00001))throw Error('Production surface gradients: '+gradients);
+  read.unmap();read.destroy();output.destroy();textures.dispose();
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  if(errors.length)throw Error(errors.join('\n'));
+  document.body.textContent=JSON.stringify({status:'PASS',base,mip,anisotropic,isotropic,levels:levels[0],gradients,errors},null,2);
+  device.destroy();
+}catch(error){document.body.textContent='FAIL: '+error.stack;}
+</script>

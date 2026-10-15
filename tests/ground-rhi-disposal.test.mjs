@@ -11,6 +11,8 @@ for (const firstJob of ['glossy', 'indirect']) {
 test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) including rejection and disposes once`, async () => {
   let finish;
   const pending = new Promise(resolve => { finish = resolve; });
+  let finishUpscale;
+  const upscalePending = new Promise(resolve => { finishUpscale = resolve; });
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
     promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
@@ -27,6 +29,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
     targets: resource('targets'), device: resource('device'),
     proPipelines: { stopCompilation: () => events.push('stop') },
+    postPipelines: { stopUpscaleCompilation: () => upscalePending },
     context: { unconfigure: () => events.push('unconfigure') },
     refitPass: null, frameAdmission: null, emptyStatus: null,
   };
@@ -45,6 +48,10 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   await Promise.resolve();
   assert.deepEqual(events, ['stop'], 'the other optional job still owns the device');
   finishes[firstJob === 'glossy' ? 'indirect' : 'glossy'](new Error('optional compile failure'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(events, ['stop'], 'upscale compiler must retire before device destruction');
+  finishUpscale();
   await first;
   assert.deepEqual(events, ['stop', 'timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();

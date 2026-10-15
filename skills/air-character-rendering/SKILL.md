@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Opaque visor candidate: `docs/opaque-visor-reflection.md`. No background copy
+on fabric; visor-only depth-tested SSR, not full offscreen ray transport.
+Actual6-case GPU numeric fixture and front Lab inspected/errors[]; native/all
+scenes and matched foreground performance remain open. Preserve opaque targets.
+
 Current full-mesh GPU refit port: docs/character-refit-current-port.md. Explicit
 URL opt-in only; preserve private topology, pose snapshots, CPU invalidation,
 overflow whole-frame/history admission and borrowed-buffer retirement. Actual

@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Presentation AA and real Lab mip/aniso: docs/presentation-aa-and-anisotropy.md.
+Opaque cloth/visor-only depth-tested SSR: docs/opaque-visor-reflection.md.
+Actual GPU fixtures pass; temporal reconstruction/native adapters remain open.
+
+Spatial presentation upscale: docs/spatial-upscale.md, shaders/webgpu/blit.js,
+rhi/webgpu-pipelines.js and rhi/webgpu.js. Demand-created cubic HDR reconstruction,
+stereo-safe taps and drained teardown; actual browser fixture pass, native open.
+
 Native terrain/water host ABI: docs/native-medium-bindings.md,
 native/src/gfx/{scene_buffers,pipelines}.rs and native-medium-bindings-probe.
 Disabled128B headers, actual production-layout Vulkan/DX12 checks; not water parity.

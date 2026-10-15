@@ -26,6 +26,7 @@ function fixture(failingOwner) {
     emptyStatus: resource('status'), device: resource('device'), gpuTimer: null,
     context: { unconfigure() {} },
     proPipelines: { stopCompilation: () => Promise.resolve() },
+    postPipelines: { stopUpscaleCompilation: () => Promise.resolve() },
     reflectionCompilePromise: null, outputDofPromise: null,
     optionalJobs: { glossy: { promise: null, failure: null }, indirect: { promise: null, failure: null } },
   };

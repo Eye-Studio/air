@@ -134,6 +134,53 @@ fn characterReflectionFramebufferUv(eyeUv: vec2f, origin: vec2f,
   return clamp(origin + eyeUv * extent, lo, hi) / textureSize;
 }
 
+fn characterReflectionDepth(point: vec3f) -> vec2f {
+  let clip = u.viewProj * vec4f(point, 1.0);
+  if (clip.w <= 1e-4) { return vec2f(0.0, -1.0); }
+  let eyeUv = clipToFramebufferUv(clip);
+  if (any(eyeUv < vec2f(0.0)) || any(eyeUv > vec2f(1.0))) {
+    return vec2f(0.0, -1.0);
+  }
+  let uv = characterReflectionFramebufferUv(eyeUv,
+    u.coverageParams.yz, u.motionParams.xy, vec2f(textureDimensions(focusMap)));
+  let depth = exp2(textureSampleLevel(focusMap, sceneSampler, uv, 0.0).g) - 1.0;
+  if (depth <= 0.0) { return vec2f(0.0, -1.0); }
+  return vec2f(length(point) - depth, depth);
+}
+
+fn characterReflectedScene(origin: vec3f, direction: vec3f) -> vec4f {
+  var previousT = 0.0;
+  var previous = characterReflectionDepth(origin);
+  var t = 0.03;
+  for (var step = 0; step < 32; step++) {
+    let point = origin + direction * t;
+    let depth = characterReflectionDepth(point);
+    // Accept only an observed front-to-back crossing, never the background
+    // pixel directly behind the visor. No transmission is evaluated here.
+    if (previous.y > 0.0 && depth.y > 0.0 && previous.x < 0.0 && depth.x >= 0.0) {
+      var lo = previousT;
+      var hi = t;
+      for (var refine = 0; refine < 6; refine++) {
+        let mid = (lo + hi) * 0.5;
+        let sample = characterReflectionDepth(origin + direction * mid);
+        if (sample.y <= 0.0) { return vec4f(0.0); }
+        if (sample.x < 0.0) { lo = mid; } else { hi = mid; }
+      }
+      let hit = origin + direction * hi;
+      let error = characterReflectionDepth(hit);
+      if (error.x > 0.03 + error.y * 0.002) { return vec4f(0.0); }
+      let eyeUv = clipToFramebufferUv(u.viewProj * vec4f(hit, 1.0));
+      let uv = characterReflectionFramebufferUv(eyeUv,
+        u.coverageParams.yz, u.motionParams.xy, vec2f(textureDimensions(sceneColor)));
+      return vec4f(textureSampleLevel(sceneColor, sceneSampler, uv, 0.0).rgb, 1.0);
+    }
+    previousT = t;
+    previous = depth;
+    t = t * 1.35 + 0.03;
+  }
+  return vec4f(0.0);
+}
+
 fn characterRadiance(input: VSOut) -> vec3f {
   let uv = input.uv;
   let rawAlbedo = textureSample(colorMap, texSampler, uv).rgb;
@@ -175,8 +222,6 @@ fn characterRadiance(input: VSOut) -> vec3f {
   let skyAmb = vec3f(0.74, 0.78, 0.84) * u.lighting.y;
   let diffuse = albedo * (sunCol * 0.85 + skyAmb * 1.15) + albedo * 0.015;
 
-  let suitRoughness = mix(0.10, clamp(0.70 + roughness * 0.18, 0.70, 0.90), 1.0 - visorMask);
-
   let halfDir = normalize(sunDir + viewDir);
   let ndh = max(dot(n, halfDir), 0.0);
   let specPower = mix(180.0, 28.0, 1.0 - visorMask);
@@ -184,24 +229,18 @@ fn characterRadiance(input: VSOut) -> vec3f {
   let spec = pow(ndh, specPower) * specStrength;
 
   let R = reflect(-viewDir, n);
-  let reflClip = u.viewProj * vec4f(input.worldPos + R * 0.12, 1.0);
-  var sceneUV = reflClip.xy / max(reflClip.w, 1e-4) * 0.5 + 0.5;
-  sceneUV.y = 1.0 - sceneUV.y;
-  let inSceneBounds = sceneUV.x >= 0.0 && sceneUV.x <= 1.0 && sceneUV.y >= 0.0 && sceneUV.y <= 1.0;
-  let clampedReflUV = characterReflectionFramebufferUv(sceneUV,
-    u.coverageParams.yz, u.motionParams.xy, vec2f(textureDimensions(sceneColor)));
-  // Scene copy is linear radiance (pre-displayTransfer). Sample directly.
-  let sceneRefl = textureSample(sceneColor, sceneSampler, clampedReflUV).rgb
-    / max(u.displayParams.x, 0.01);
-  let sky = pow(max(R.y * 0.5 + 0.5, 0.0), 1.4);
-  let skyRefl = mix(vec3f(0.55, 0.62, 0.72), vec3f(1.0, 0.97, 0.92), sky) * (0.35 + u.sunDir.w * 0.08);
-  let refl = mix(skyRefl, sceneRefl, select(0.0, 1.0, inSceneBounds));
-
   let ndv = max(dot(n, viewDir), 0.0);
   let fresnel = 0.04 + (1.0 - 0.04) * pow(1.0 - ndv, 5.0);
-  // Dielectric glass reflects by Fresnel, not a fixed near-metal mirror floor.
-  let reflWeight = mix(0.02, fresnel, visorMask) * (1.0 - suitRoughness * 0.12);
-  var color = diffuse + vec3f(spec) * sunCol + refl * reflWeight;
+  // Opaque fabric never samples the scene behind it. The dark visor has an
+  // absorbing backing, with reflection but no refracted/transmitted lobe.
+  var color = diffuse * (1.0 - visorMask * 0.98) + vec3f(spec) * sunCol;
+  if (visorMask > 0.01) {
+    let reflected = characterReflectedScene(input.worldPos + n * 0.005, R);
+    let ambientReflection = skyAmb * (0.5 + 0.5 * max(R.y, 0.0));
+    let radiance = mix(ambientReflection,
+      reflected.rgb / max(u.displayParams.x, 0.01), reflected.a);
+    color += radiance * fresnel * visorMask;
+  }
   let localSpecPow = mix(150.0, 24.0, 1.0 - visorMask);
   let localSpecScale = mix(0.45, 0.02, 1.0 - visorMask);
   let localVec0 = u.localLightPos0.xyz - input.worldPos;

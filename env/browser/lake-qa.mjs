@@ -1,5 +1,5 @@
 // Diagnostic camera placement uses the authored water frame, not terrain height.
-export function createLakeQaCamera(water, underwater = false) {
+export function createLakeQaCamera(water, underwater = false, lookDown = false) {
   if (!water || !Number.isFinite(water.baseLevel) ||
       !Number.isFinite(water.lakeRadius) || water.lakeRadius <= 0) {
     throw new RangeError('Lake QA requires a finite authored water body');
@@ -23,11 +23,32 @@ export function createLakeQaCamera(water, underwater = false) {
   return {
     eye: point(water.baseLevel + (underwater ? -2 : 2), -water.lakeRadius * 0.35),
     // Underwater must look through the Snell window, not along a TIR horizon.
-    aim: underwater ? point(water.baseLevel + 6, -water.lakeRadius * 0.35 + 3)
+    aim: lookDown ? point(water.baseLevel - 6, -water.lakeRadius * 0.35 + 3)
+      : underwater ? point(water.baseLevel + 6, -water.lakeRadius * 0.35 + 3)
       : point(water.baseLevel + 1.5, 0),
     up: { ...up },
     cameraMeanPlaneHeight: underwater ? -2 : 2,
   };
 }
 
-if (typeof window !== 'undefined') window.EngineLakeQA = { createLakeQaCamera };
+export function createLakeQaWitnesses(water) {
+  createLakeQaCamera(water);
+  const { origin, east, up, south } = water.transform;
+  return [
+    { x: 0, z: 1.3, height: -2.5, radius: 1, color: { r: 0.9, g: 0.9, b: 0.9 } },
+    { x: -1.5, z: 3, height: 0, radius: 0.7, color: { r: 0.9, g: 0.12, b: 0.035 } },
+  ].map(witness => {
+    const height = water.baseLevel + witness.height;
+    const z = -water.lakeRadius * 0.35 + witness.z;
+    return {
+      radius: witness.radius, color: witness.color,
+      pos: {
+        x: origin.x + east.x * witness.x + up.x * height + south.x * z,
+        y: origin.y + east.y * witness.x + up.y * height + south.y * z,
+        z: origin.z + east.z * witness.x + up.z * height + south.z * z,
+      },
+    };
+  });
+}
+
+if (typeof window !== 'undefined') window.EngineLakeQA = { createLakeQaCamera, createLakeQaWitnesses };

@@ -123,7 +123,7 @@ const nightTextureURL = ACTIVE_SCENE === 'lab-room'
   : (gravityBody.textures?.night || 'assets/earth_black_marble_8192.jpg');
 const labTextureURLs = ACTIVE_SCENE === 'lab-room'
   ? {
-      floor: 'assets/lab/floor_parquet.jpg',
+      floor: 'assets/lab/floor_smoked_oak.png',
       wall: 'assets/lab/wall_plaster.jpg',
     }
   : {};
@@ -817,13 +817,17 @@ let terrainHudNextTime = 0;
 let waterBodies = [];
 let authoredWaterBodies = [];
 const waterWeatherApi = window.EngineWaterWeatherControls;
-let waterWeather = waterWeatherApi.createState();
+function readWaterWeatherControls() {
+  return waterWeatherApi.createState(Object.fromEntries(waterWeatherApi.CONTROLS.map(control =>
+    [control.field, Number(document.getElementById(control.id).value)])));
+}
+let waterWeather = readWaterWeatherControls();
 for (const control of waterWeatherApi.CONTROLS) {
   const input = document.getElementById(control.id);
   input.disabled = ACTIVE_SCENE !== 'lake';
   input.addEventListener('input', () => {
-    const next = waterWeatherApi.createState({ ...waterWeather, [control.field]: Number(input.value) });
-    if (next[control.field] === waterWeather[control.field]) return;
+    const next = readWaterWeatherControls();
+    if (waterWeatherApi.CONTROLS.every(item => next[item.field] === waterWeather[item.field])) return;
     waterWeather = next;
     waterBodies = authoredWaterBodies.map(body => waterWeatherApi.applyToBody(body, waterWeather));
     forceResetAccumulation = true;
@@ -1029,6 +1033,8 @@ async function prepareGameplayScene() {
   sceneMode = built.sceneMode;
   terrainPatch = built.terrainPatch || null;
   authoredWaterBodies = built.waterBodies || [];
+  // Scene loading is asynchronous; include form values restored during that wait.
+  waterWeather = readWaterWeatherControls();
   waterBodies = authoredWaterBodies.map(body => waterWeatherApi.applyToBody(body, waterWeather));
   orbitalRing = sceneMode === 'lab-room'
     ? null
@@ -3071,6 +3077,13 @@ function setupPrecisionQA() {
     }
   } else if (precisionQAView.startsWith('lake-')) {
     const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
+    // Frozen local-only objects expose actual refraction and interface occlusion.
+    const witnesses = window.EngineLakeQA.createLakeQaWitnesses(waterBodies[0]);
+    for (let i = 0; i < witnesses.length && i + 1 < spheres.length; i++) {
+      Object.assign(spheres[i + 1], witnesses[i], {
+        vel: { x: 0, y: 0, z: 0 }, reflectivity: 0, roughness: 0.8,
+      });
+    }
     freeCamPos = pose.eye;
     freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
     freeCamRight = normalize3(cross3(pose.up, freeCamForward));
@@ -3149,6 +3162,27 @@ function setupWaterTransportDiagnostics() {
     panel.append(button);
   }
   panel.append(status);
+  // Reuse warmed pipelines for matched above/below-interface checks.
+  let cameraView = precisionQAView === 'lake-underwater' ? 'underwater' : 'surface';
+  const cameraButtons = [];
+  for (const [label, view] of [['Water camera surface', 'surface'], ['Water camera bottom', 'bottom'], ['Water camera underwater', 'underwater']]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed', String(view === cameraView));
+    button.onclick = () => {
+      const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], view === 'underwater', view === 'bottom');
+      freeCamPos = pose.eye;
+      freeCamForward = normalize3({ x: pose.aim.x - pose.eye.x, y: pose.aim.y - pose.eye.y, z: pose.aim.z - pose.eye.z });
+      freeCamRight = normalize3(cross3(pose.up, freeCamForward));
+      freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
+      syncFreeCameraAngles();
+      cameraView = view;
+      for (const [other, otherView] of cameraButtons) other.setAttribute('aria-pressed', String(otherView === cameraView));
+    };
+    cameraButtons.push([button, view]);
+    panel.append(button);
+  }
   document.body.append(panel);
   sync();
 }

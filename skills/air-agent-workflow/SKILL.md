@@ -5,6 +5,10 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+User clarification2026-10-15: approximately30% of worker assignments use Codex,
+remainder Cursor, across all domains; count assignments, not tokens. Do not
+spawn redundant agents just to satisfy a numerical quota.
+
 For current public provenance read docs/performance-release-delivery-2026-10-10.md;
 recheck live HTTPS rather than treating a dated checkpoint as permanent.
 Historical scoped shipment method: docs/web-release-current-2026-10-04.md.

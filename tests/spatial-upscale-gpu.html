@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Spatial upscale GPU contract</title>
+<style>body{background:#171a1c;color:#dfdfd7;font:15px monospace;white-space:pre-wrap}</style>
+<body>Running production upscale shader...</body>
+<script src="/spatial-upscale-blit.js"></script>
+<script type="module">
+const half = value => {
+  if (value === 0) return 0;
+  const exponent = Math.floor(Math.log2(value));
+  return ((exponent + 15) << 10) + Math.round((value / 2 ** exponent - 1) * 1024);
+};
+const float = bits => {
+  const sign = bits & 32768 ? -1 : 1, e = (bits >> 10) & 31, m = bits & 1023;
+  return sign * (e ? 2 ** (e - 15) * (1 + m / 1024) : 2 ** -14 * m / 1024);
+};
+const weights = t => [-.5*t+t*t-.5*t*t*t, 1-2.5*t*t+1.5*t*t*t,
+  .5*t+2*t*t-1.5*t*t*t, -.5*t*t+.5*t*t*t];
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw Error('No WebGPU adapter');
+  const device = await adapter.requestDevice();
+  const errors = [];
+  device.addEventListener('uncapturederror', e => errors.push(e.error.message));
+  device.pushErrorScope('validation');
+  const module = device.createShaderModule({ code: window.EngineShaderChunks.webgpuBlit.createBlitWGSL({ upscale: true }) });
+  const diagnostics = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
+  if (diagnostics.length) throw Error(JSON.stringify(diagnostics));
+  const layout = device.createBindGroupLayout({ entries: [
+    { binding: 0, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
+    { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+    { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
+  ] });
+  const pipeline = await device.createRenderPipelineAsync({
+    layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
+    vertex: { module, entryPoint: 'vsMain' },
+    fragment: { module, entryPoint: 'fsMain', constants: { APPLY_DISPLAY_TRANSFER: false }, targets: [{ format: 'rgba16float' }] },
+    primitive: { topology: 'triangle-list' },
+  });
+  const results = [];
+  for (const kind of ['hdr-gradient', 'odd-stereo-split', 'impulse', 'diagonal-aa', 'stereo-aa']) {
+    const aa = kind.endsWith('-aa');
+    const w = 7, h = 3, ow = 28, oh = 12, split = kind.includes('stereo') ? 3 : 0;
+    const input = new Uint16Array(w*h*4);
+    for (let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const c = kind === 'diagonal-aa' ? [x>=y+2?4:0,x>=y+2?4:0,x>=y+2?4:0] : kind === 'hdr-gradient' ? [x*.5+y, 4, .25]
+        : kind === 'impulse' ? [x===3 && y===1 ? 8 : 0, .5, 1]
+        : x<split ? [4,0,0] : [0,0,8];
+      input.set([...c.map(half),half(1)], (y*w+x)*4);
+    }
+    const texture = device.createTexture({ size:[w,h], format:'rgba16float', usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST });
+    device.queue.writeTexture({texture}, input, {bytesPerRow:w*8}, [w,h]);
+    const target = device.createTexture({size:[ow,oh],format:'rgba16float',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+    const uniform = device.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    device.queue.writeBuffer(uniform,0,new Float32Array([0,split?2:1,split,aa?(split?3:1):0,.5,.5,.75,.5]));
+    const group = device.createBindGroup({layout,entries:[
+      {binding:0,resource:device.createSampler({minFilter:'linear',magFilter:'linear'})},
+      {binding:1,resource:texture.createView()}, {binding:2,resource:{buffer:uniform}},
+    ]});
+    const bytesPerRow = 256, buffer = device.createBuffer({size:bytesPerRow*oh,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginRenderPass({colorAttachments:[{view:target.createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});
+    pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.draw(6);pass.end();
+    encoder.copyTextureToBuffer({texture:target},{buffer,bytesPerRow},[ow,oh]);
+    device.queue.submit([encoder.finish()]);await buffer.mapAsync(GPUMapMode.READ);
+    const actual = new Uint16Array(buffer.getMappedRange());
+    let maxError=0, changedChannels=0;
+    for(let y=0;y<oh;y++)for(let x=0;x<ow;x++) {
+      const px=(x+.5)*w/ow-.5,py=(y+.5)*h/oh-.5,bx=Math.floor(px),by=Math.floor(py);
+      const wx=weights(px-bx),wy=weights(py-by);
+      const left=split && (x+.5)*w/ow>=split?split:0;
+      const right=split && (x+.5)*w/ow<split?split-1:w-1;
+      const sample=(u,v)=>{
+        const sx=Math.max(left,Math.min(right,u*w-.5)),sy=Math.max(0,Math.min(h-1,v*h-.5));
+        const ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy;
+        return [0,1,2].map(c=>{
+          const at=(a,b)=>float(input[(Math.min(h-1,b)*w+Math.min(right,a))*4+c]);
+          return (at(ix,iy)*(1-fx)+at(ix+1,iy)*fx)*(1-fy)+(at(ix,iy+1)*(1-fx)+at(ix+1,iy+1)*fx)*fy;
+        });
+      };
+      const luma=c=>c.reduce((s,v,i)=>s+v/(1+v)*[.299,.587,.114][i],0);
+      const u=(x+.5)/ow,v=(y+.5)/oh;
+      const [nw,ne,sw,se,center]=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([a,b])=>luma(sample(u+a/w,v+b/h)));
+      const low=Math.min(nw,ne,sw,se,center),high=Math.max(nw,ne,sw,se,center);
+      let filtered=null;
+      if(aa&&high-low>=Math.max(.025,high*.125)){
+        let dx=-(nw+ne-sw-se),dy=nw+sw-ne-se;
+        const reduce=Math.max((nw+ne+sw+se)*.03125,.0078125),denom=Math.min(Math.abs(dx),Math.abs(dy))+reduce;
+        dx=Math.max(-8,Math.min(8,dx/denom))/w;dy=Math.max(-8,Math.min(8,dy/denom))/h;
+        const am=sample(u-dx/6,v-dy/6),ap=sample(u+dx/6,v+dy/6),bm=sample(u-dx*.5,v-dy*.5),bp=sample(u+dx*.5,v+dy*.5);
+        const a=am.map((z,i)=>(z+ap[i])*.5),b=a.map((z,i)=>z*.5+(bm[i]+bp[i])*.25);
+        filtered=luma(b)<low||luma(b)>high?a:b;
+      }
+      for(let c=0;c<3;c++) {
+        let sum=0,min=Infinity,max=0;
+        for(let j=0;j<4;j++)for(let i=0;i<4;i++) {
+          const sx=Math.max(left,Math.min(right,bx+i-1)),sy=Math.max(0,Math.min(h-1,by+j-1));
+          const value=float(input[(sy*w+sx)*4+c]);sum+=value*wx[i]*wy[j];
+          if(i>=1&&i<=2&&j>=1&&j<=2){min=Math.min(min,value);max=Math.max(max,value);}
+        }
+        const cubic=Math.max(min,Math.min(max,sum));
+        const expected=filtered?filtered[c]:cubic;
+        if(Math.abs(expected-cubic)>.01)changedChannels++;
+        maxError=Math.max(maxError,Math.abs(float(actual[y*bytesPerRow/2+x*4+c])-expected));
+      }
+    }
+    if(maxError>.008)throw Error(`${kind}: max error ${maxError}`);
+    if(kind==='diagonal-aa'&&changedChannels<10)throw Error('AA did not change diagonal coverage');
+    results.push({kind,pixels:ow*oh,maxError,changedChannels});
+    buffer.unmap();buffer.destroy();uniform.destroy();target.destroy();texture.destroy();
+  }
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  if(errors.length)throw Error(errors.join('\n'));
+  document.body.textContent=JSON.stringify({status:'PASS',results,errors},null,2);
+  device.destroy();
+} catch(error) {document.body.textContent='FAIL: '+error.stack;}
+</script>

@@ -37,7 +37,7 @@ impl DecodedSceneTextures {
                 [0, 0, 0, 255],
             )?,
             lab_floor: decode_image_path(
-                &lab.join("floor_parquet.jpg"),
+                &lab.join("floor_smoked_oak.png"),
                 max_texture_dim,
                 [92, 88, 82, 255],
             )?,
@@ -267,7 +267,7 @@ impl SceneTextures {
         let lab_floor = load_texture_from_path(
             device,
             queue,
-            &lab.join("floor_parquet.jpg"),
+            &lab.join("floor_smoked_oak.png"),
             max_texture_dim,
             [92, 88, 82, 255],
         );

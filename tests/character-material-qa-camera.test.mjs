@@ -19,7 +19,7 @@ test('material QA places the eye on the authored forward side', () => {
 test('all QA look-at camera assignments preserve the ordinary camera handedness', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   const assignments = [...app.matchAll(/freeCamRight = (.*);\r?\n\s*freeCamUp = (.*);/g)];
-  assert.equal(assignments.length, 5, 'initial, lab, lamp radiometry, lake and orbit look-at fixtures');
+  assert.equal(assignments.length, 6, 'initial, lab, lamp radiometry, lake, orbit and warm lake switcher');
   const cross3 = (a, b) => ({
     x: a.y*b.z-a.z*b.y, y: a.z*b.x-a.x*b.z, z: a.x*b.y-a.y*b.x,
   });

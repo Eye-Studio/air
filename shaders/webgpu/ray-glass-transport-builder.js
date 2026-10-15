@@ -142,7 +142,7 @@ const moduleBuiltins = new Set([...stageBuiltins, ...('return const_assert '
   + 'vec2 vec3 vec4 mat2x2 mat2x3 mat2x4 mat3x2 mat3x3 mat3x4 mat4x2 mat4x3 mat4x4 '
   + 'mat2x2f mat2x3f mat2x4f mat3x2f mat3x3f mat3x4f mat4x2f mat4x3f mat4x4f '
   + 'array atomic radians degrees distance faceForward all any fma ldexp '
-  + 'textureSample textureSampleLevel textureGather textureSampleCompare '
+  + 'textureSample textureSampleLevel textureSampleGrad textureGather textureSampleCompare '
   + 'dpdx dpdy modf workgroupBarrier storageBarrier textureBarrier').split(' ')]);
 
 function selectStageModuleSource(source, entryPoint) {

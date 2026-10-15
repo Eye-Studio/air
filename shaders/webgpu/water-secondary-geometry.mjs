@@ -1,11 +1,13 @@
 /**
  * Bounded shared geometry-only water secondary expansion.
  * Shared by production staged transport and its diagnostic views.
- * Depends on existing Hit, traceOpaqueSceneEx, intersectWaterSurface,
+ * Depends on existing Hit, traceOpaqueSceneEx, queryWaterSurface,
  * waterLocal / waterLocalDirection, and waterSurface IOR/radius slots.
  */
 
 export const WATER_SECONDARY_BIAS = 1e-5;
+// Same distance accuracy as the shared geometric surface root, in local meters.
+export const WATER_SECONDARY_PATH_TOLERANCE = 0.0005;
 
 export const WATER_SECONDARY_STATUS = Object.freeze({
   INACTIVE: 0,
@@ -15,7 +17,27 @@ export const WATER_SECONDARY_STATUS = Object.freeze({
   UNSUPPORTED: 4,
 });
 
+/** Injected checked root-query statuses (mirrors WATER_SURFACE_* in ray-water). */
+export const WATER_SURFACE_QUERY_STATUS = Object.freeze({
+  HIT: 1,
+  MISS: 2,
+  EXHAUSTED: 3,
+  INVALID: 4,
+});
+
+/** Pure event kinds from selectWaterSecondarySurfaceEvent. */
+export const WATER_SECONDARY_EVENT = Object.freeze({
+  MISS: 0,
+  OPAQUE: 1,
+  WAVE: 2,
+  RADIAL: 3,
+  EXHAUSTED: 4,
+  INVALID: 5,
+});
+
 const S = WATER_SECONDARY_STATUS;
+const QS = WATER_SURFACE_QUERY_STATUS;
+const E = WATER_SECONDARY_EVENT;
 
 const floatWord = new DataView(new ArrayBuffer(4));
 function nextFloatInDirection(value, direction) {
@@ -89,10 +111,13 @@ export function waterSecondaryLaunchAdvance({ position, direction, inWater,
     const derivative = d[1] - wave[1] * d[0] - wave[2] * d[2];
     if (![...p, ...wave, derivative, t].every(Number.isFinite) || derivative >= -1e-7) break;
     const correction = residual / derivative;
-    if (t >= 0 && Math.abs(correction) <= 1e-6) {
+    const candidateT = t + correction;
+    if (candidateT >= 0 && Math.abs(correction) <= WATER_SECONDARY_PATH_TOLERANCE) {
+      const candidate = o.map((v, k) => v - d[k] * candidateT);
       const admitted = Math.hypot(p[0], p[2]) < lakeRadius
-        && initialDerivative + curvature * (t + 1e-6) < -1e-7;
-      return { waterAdvanceM: admitted ? t : 0, valid: admitted };
+        && Math.hypot(candidate[0], candidate[2]) < lakeRadius
+        && initialDerivative + curvature * (candidateT + WATER_SECONDARY_PATH_TOLERANCE) < -1e-7;
+      return { waterAdvanceM: admitted ? candidateT : 0, valid: admitted };
     }
     t += correction;
     if (!(t >= 0) || !Number.isFinite(t)) break;
@@ -241,6 +266,69 @@ function pickNearest(opaqueT, waveT, radialT) {
     return rank[a.kind] - rank[b.kind];
   });
   return events[0];
+}
+
+/**
+ * Pure checked-status event selection for secondary consumers.
+ * Injected surfaceStatus is independent of expandWaterSecondaryGeometry's legacy API.
+ * EXHAUSTED admits opaque/radial only when strictly before unresolvedLo; else exhausted.
+ * INVALID never collapses to miss/sky. HIT/MISS keep opaque exact-tie precedence.
+ */
+export function selectWaterSecondarySurfaceEvent({
+  surfaceStatus,
+  waveT = -1,
+  unresolvedLo = 0,
+  opaqueT = -1,
+  radialT = -1,
+} = {}) {
+  if (surfaceStatus === QS.INVALID
+    || (surfaceStatus !== QS.HIT && surfaceStatus !== QS.MISS && surfaceStatus !== QS.EXHAUSTED)) {
+    return Object.freeze({ kind: E.INVALID, t: -1 });
+  }
+  if ((surfaceStatus === QS.HIT && (!Number.isFinite(waveT) || !(waveT > 0)))
+    || (surfaceStatus === QS.EXHAUSTED && (!Number.isFinite(unresolvedLo) || unresolvedLo < 0))) {
+    return Object.freeze({ kind: E.INVALID, t: -1 });
+  }
+  const opaqueValid = opaqueT >= 0;
+  const radialValid = radialT > 0;
+  if (surfaceStatus === QS.EXHAUSTED) {
+    let bestKind = E.EXHAUSTED;
+    let bestT = Number.POSITIVE_INFINITY;
+    if (opaqueValid && opaqueT < unresolvedLo) {
+      bestKind = E.OPAQUE;
+      bestT = opaqueT;
+    }
+    if (radialValid && radialT < unresolvedLo && radialT < bestT) {
+      bestKind = E.RADIAL;
+      bestT = radialT;
+    }
+    return Object.freeze({
+      kind: bestKind,
+      t: bestKind === E.EXHAUSTED ? -1 : bestT,
+    });
+  }
+  const waveValid = surfaceStatus === QS.HIT && waveT > 0;
+  let bestKind = E.MISS;
+  let bestT = 1e30;
+  if (opaqueValid) {
+    bestKind = E.OPAQUE;
+    bestT = opaqueT;
+  }
+  if (waveValid && waveT < bestT) {
+    bestKind = E.WAVE;
+    bestT = waveT;
+  }
+  if (waveValid && waveT === bestT && bestKind !== E.OPAQUE) {
+    bestKind = E.WAVE;
+  }
+  if (radialValid && radialT < bestT) {
+    bestKind = E.RADIAL;
+    bestT = radialT;
+  }
+  return Object.freeze({
+    kind: bestKind,
+    t: bestKind === E.MISS ? -1 : bestT,
+  });
 }
 
 /**
@@ -567,12 +655,16 @@ fn waterSecondaryLaunchAdvance(ro: vec3f, rd: vec3f, inWater: bool) -> vec2f {
     let derivative = d.y - dot(wave.yz, d.xz);
     if (!(derivative < -1.0e-7) || !(abs(t) < 3.402823466e38)) { break; }
     let correction = residual / derivative;
-    if (t >= 0.0 && abs(correction) <= 1.0e-6) {
+    let candidateT = t + correction;
+    let pathTolerance = waterRootDistanceTolerance();
+    if (candidateT >= 0.0 && abs(correction) <= pathTolerance) {
+      let candidate = o - d * candidateT;
       // Convex disk endpoints contain the segment. The global curvature bound
       // keeps the backward segment monotone, excluding skipped earlier roots.
       if (length(p.xz) < waterSurface[4]
-          && initialDerivative + curvature * (t + 1.0e-6) < -1.0e-7) {
-        return vec2f(t, 1.0);
+          && length(candidate.xz) < waterSurface[4]
+          && initialDerivative + curvature * (candidateT + pathTolerance) < -1.0e-7) {
+        return vec2f(candidateT, 1.0);
       }
       return vec2f(0.0);
     }
@@ -585,6 +677,34 @@ fn waterSecondaryLaunchAdvance(ro: vec3f, rd: vec3f, inWater: bool) -> vec2f {
 fn waterSecondarySegmentPath(inWater: bool, segmentT: f32, prior: f32, advance: f32) -> f32 {
   if (inWater) { return prior + segmentT + advance; }
   return prior;
+}
+
+// Checked root-status event pick shared by initial and child consumers.
+// 0 miss, 1 opaque, 2 wave, 3 radial, 4 exhausted terminal, 5 invalid.
+// EXHAUSTED: known opaque/radial strictly before unresolved.x may win; else 4.
+// INVALID never collapses to miss/sky. HIT/MISS keep opaque exact-tie precedence.
+fn waterSecondarySelectSurfaceEvent(status: u32, waveT: f32, unresolvedLo: f32, opaqueT: f32, radialT: f32) -> u32 {
+  if (status == WATER_SURFACE_INVALID) { return 5u; }
+  if ((status == WATER_SURFACE_HIT && (!waterSurfaceFinite(waveT) || !(waveT > 0.0)))
+      || (status == WATER_SURFACE_EXHAUSTED && (!waterSurfaceFinite(unresolvedLo) || unresolvedLo < 0.0))) { return 5u; }
+  let opaqueValid = opaqueT >= 0.0;
+  let radialValid = radialT > 0.0;
+  if (status == WATER_SURFACE_EXHAUSTED) {
+    var bestKind = 4u;
+    var bestT = 1.0e30;
+    if (opaqueValid && opaqueT < unresolvedLo) { bestKind = 1u; bestT = opaqueT; }
+    if (radialValid && radialT < unresolvedLo && radialT < bestT) { bestKind = 3u; bestT = radialT; }
+    return bestKind;
+  }
+  if (status != WATER_SURFACE_HIT && status != WATER_SURFACE_MISS) { return 5u; }
+  let waveValid = (status == WATER_SURFACE_HIT) && (waveT > 0.0);
+  var bestKind = 0u;
+  var bestT = 1.0e30;
+  if (opaqueValid) { bestKind = 1u; bestT = opaqueT; }
+  if (waveValid && waveT < bestT) { bestKind = 2u; bestT = waveT; }
+  if (waveValid && waveT == bestT && bestKind != 1u) { bestKind = 2u; }
+  if (radialValid && radialT < bestT) { bestKind = 3u; bestT = radialT; }
+  return bestKind;
 }
 
 fn waterSecondaryDielectric(rd: vec3f, geometricNormal: vec3f, ior: f32, reflectDir: ptr<function, vec3f>, transmitDir: ptr<function, vec3f>, fresnel: ptr<function, f32>, exiting: ptr<function, bool>) -> bool {
@@ -623,24 +743,24 @@ fn waterSecondaryResolveChild(interfacePos: vec3f, rd: vec3f, inWater: bool, pri
     return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), priorWaterPath, weight, WATER_SEC_UNSUPPORTED);
   }
   let opaque = traceOpaqueSceneEx(ro, rd, 0.0);
-  let wave = intersectWaterSurface(ro, rd);
+  let surface = queryWaterSurface(ro, rd);
   var radialT = -1.0;
   if (inWater) { radialT = waterSecondaryRadialExitT(ro, rd); }
-  let opaqueValid = opaque.t >= 0.0;
-  let waveValid = wave.x > 0.0;
-  let radialValid = radialT > 0.0;
-  var bestKind = 0u; // 0 miss, 1 opaque, 2 wave, 3 radial
-  var bestT = 1.0e30;
-  if (opaqueValid) { bestKind = 1u; bestT = opaque.t; }
-  if (waveValid && wave.x < bestT) { bestKind = 2u; bestT = wave.x; }
-  if (waveValid && wave.x == bestT && bestKind != 1u) { bestKind = 2u; }
-  if (radialValid && radialT < bestT) { bestKind = 3u; bestT = radialT; }
+  let bestKind = waterSecondarySelectSurfaceEvent(surface.status, surface.hit.x, surface.unresolved.x, opaque.t, radialT);
+  if (bestKind == 5u) {
+    return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), priorWaterPath, weight, WATER_SEC_UNSUPPORTED);
+  }
+  if (bestKind == 4u) {
+    // Unresolved interval: keep prior path only. Launch advance is real travel to
+    // ro, but fabricating segment attenuation across an unknown root is forbidden.
+    return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), priorWaterPath, weight, WATER_SEC_EXHAUSTED);
+  }
   if (bestKind == 1u) {
     return waterSecondaryMakeLeaf(ro, rd, opaque, waterSecondarySegmentPath(inWater, opaque.t, priorWaterPath, advance), weight, WATER_SEC_OPAQUE);
   }
   if (bestKind == 2u) {
     // Budget: one wave already consumed on the parent secondary ray — never shade through.
-    return waterSecondaryMakeLeaf(ro, rd, waterSecondaryWaveHit(wave.x, wave.yzw), waterSecondarySegmentPath(inWater, wave.x, priorWaterPath, advance), weight, WATER_SEC_EXHAUSTED);
+    return waterSecondaryMakeLeaf(ro, rd, waterSecondaryWaveHit(surface.hit.x, surface.hit.yzw), waterSecondarySegmentPath(inWater, surface.hit.x, priorWaterPath, advance), weight, WATER_SEC_EXHAUSTED);
   }
   if (bestKind == 3u) {
     return waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), waterSecondarySegmentPath(inWater, radialT, priorWaterPath, advance), weight, WATER_SEC_UNSUPPORTED);
@@ -672,19 +792,20 @@ fn traceWaterSecondaryGeometry(interfacePos: vec3f, rd: vec3f, inWater: bool) ->
     return out;
   }
   let opaque = traceOpaqueSceneEx(ro, rd, 0.0);
-  let wave = intersectWaterSurface(ro, rd);
+  let surface = queryWaterSurface(ro, rd);
   var radialT = -1.0;
   if (inWater) { radialT = waterSecondaryRadialExitT(ro, rd); }
-  let opaqueValid = opaque.t >= 0.0;
-  let waveValid = wave.x > 0.0;
-  let radialValid = radialT > 0.0;
-  var bestKind = 0u;
-  var bestT = 1.0e30;
-  if (opaqueValid) { bestKind = 1u; bestT = opaque.t; }
-  if (waveValid && wave.x < bestT) { bestKind = 2u; bestT = wave.x; }
-  if (waveValid && wave.x == bestT && bestKind != 1u) { bestKind = 2u; }
-  if (radialValid && radialT < bestT) { bestKind = 3u; bestT = radialT; }
+  let bestKind = waterSecondarySelectSurfaceEvent(surface.status, surface.hit.x, surface.unresolved.x, opaque.t, radialT);
 
+  if (bestKind == 5u) {
+    out.leaves[0] = waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), 0.0, 1.0, WATER_SEC_UNSUPPORTED);
+    return out;
+  }
+  if (bestKind == 4u) {
+    // Same prior-only policy as the child: no fabricated path across unresolved roots.
+    out.leaves[0] = waterSecondaryMakeLeaf(ro, rd, waterSecondaryEmptyHit(), 0.0, 1.0, WATER_SEC_EXHAUSTED);
+    return out;
+  }
   if (bestKind == 1u) {
     out.leaves[0] = waterSecondaryMakeLeaf(ro, rd, opaque, waterSecondarySegmentPath(inWater, opaque.t, 0.0, advance), 1.0, WATER_SEC_OPAQUE);
     return out;
@@ -702,14 +823,14 @@ fn traceWaterSecondaryGeometry(interfacePos: vec3f, rd: vec3f, inWater: bool) ->
     return out;
   }
 
-  let pos = ro + rd * wave.x;
-  let prior = waterSecondarySegmentPath(inWater, wave.x, 0.0, advance);
+  let pos = ro + rd * surface.hit.x;
+  let prior = waterSecondarySegmentPath(inWater, surface.hit.x, 0.0, advance);
   let ior = waterSurface[6];
   var reflectDir = vec3f(0.0);
   var transmitDir = vec3f(0.0);
   var fresnel = 1.0;
   var exiting = false;
-  let hasTransmit = waterSecondaryDielectric(rd, wave.yzw, ior, &reflectDir, &transmitDir, &fresnel, &exiting);
+  let hasTransmit = waterSecondaryDielectric(rd, surface.hit.yzw, ior, &reflectDir, &transmitDir, &fresnel, &exiting);
   out.leaves[0] = waterSecondaryResolveChild(pos, reflectDir, exiting, prior, fresnel);
   if (hasTransmit) {
     out.leaves[1] = waterSecondaryResolveChild(pos, transmitDir, !exiting, prior, 1.0 - fresnel);

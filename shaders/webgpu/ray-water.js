@@ -99,64 +99,119 @@ fn waterSurfaceIterationLimit() -> u32 {
   // A storage-supplied bound avoids baking a constant trip count into the shader.
   return u32(clamp(waterSurface[31], 128.0, 256.0));
 }
+// Checked root query: HIT/MISS/EXHAUSTED/INVALID. Exhaustion is not a miss.
+fn waterRootDistanceTolerance() -> f32 { return 0.0005; }
+const WATER_SURFACE_HIT: u32 = 1u;
+const WATER_SURFACE_MISS: u32 = 2u;
+const WATER_SURFACE_EXHAUSTED: u32 = 3u;
+const WATER_SURFACE_INVALID: u32 = 4u;
+struct WaterSurfaceQuery {
+  status: u32,
+  hit: vec4f,
+  unresolved: vec2f,
+}
+fn waterSurfaceFinite(v: f32) -> bool {
+  return v == v && abs(v) <= bitcast<f32>(0x7f7fffffu);
+}
+fn waterSurfaceFinite3(v: vec3f) -> bool {
+  return all(v == v) && all(abs(v) <= vec3f(bitcast<f32>(0x7f7fffffu)));
+}
+fn waterSurfaceQueryHit(hit: vec4f) -> WaterSurfaceQuery {
+  return WaterSurfaceQuery(WATER_SURFACE_HIT, hit, vec2f(0.0));
+}
+fn waterSurfaceQueryMiss() -> WaterSurfaceQuery {
+  return WaterSurfaceQuery(WATER_SURFACE_MISS, vec4f(-1.0, 0.0, 0.0, 0.0), vec2f(0.0));
+}
+fn waterSurfaceQueryExhausted(lo: f32, hi: f32) -> WaterSurfaceQuery {
+  return WaterSurfaceQuery(WATER_SURFACE_EXHAUSTED, vec4f(-1.0, 0.0, 0.0, 0.0), vec2f(lo, hi));
+}
+fn waterSurfaceQueryInvalid() -> WaterSurfaceQuery {
+  return WaterSurfaceQuery(WATER_SURFACE_INVALID, vec4f(-1.0, 0.0, 0.0, 0.0), vec2f(0.0));
+}
 // Conservative derivative bound prevents stepping over a surface crossing.
 // Taylor curvature bounds accelerate grazing rays without stepping over a root.
-fn intersectWaterSurface(ro: vec3f, rd: vec3f) -> vec4f {
-  if (!waterEnabled()) { return vec4f(-1.0, 0.0, 0.0, 0.0); }
+fn queryWaterSurface(ro: vec3f, rd: vec3f) -> WaterSurfaceQuery {
+  if (!waterSurfaceFinite3(ro) || !waterSurfaceFinite3(rd)) {
+    return waterSurfaceQueryInvalid();
+  }
+  if (!waterEnabled()) { return waterSurfaceQueryMiss(); }
+  if (!waterSurfaceFinite(waterSurface[7]) || !waterSurfaceFinite(waterSurface[30])
+    || !waterSurfaceFinite(waterSurface[28]) || !waterSurfaceFinite(waterSurface[29])
+    || !waterSurfaceFinite(uTime())) { return waterSurfaceQueryInvalid(); }
   let o = waterLocal(ro);
   let d = waterLocalDirection(rd);
   let radius = waterSurface[4];
+  let base = waterSurface[3];
+  if (!waterSurfaceFinite(radius) || radius <= 0.0 || !waterSurfaceFinite(base)
+    || !waterSurfaceFinite3(o) || !waterSurfaceFinite3(d) || dot(d, d) < 1.0e-12) {
+    return waterSurfaceQueryInvalid();
+  }
   let minT = waterSurfaceRayMinT();
   var radial = vec2f(-1.0e20, 1.0e20);
   let a = dot(d.xz, d.xz);
   let c = dot(o.xz, o.xz) - radius * radius;
+  if (!waterSurfaceFinite(a) || !waterSurfaceFinite(c)) { return waterSurfaceQueryInvalid(); }
   if (a < 1.0e-12) {
-    if (c > 0.0) { return vec4f(-1.0, 0.0, 0.0, 0.0); }
+    if (c > 0.0) { return waterSurfaceQueryMiss(); }
   } else {
     let b = dot(o.xz, d.xz);
     let discriminant = b * b - a * c;
-    if (discriminant < 0.0) { return vec4f(-1.0, 0.0, 0.0, 0.0); }
+    if (!waterSurfaceFinite(discriminant)) { return waterSurfaceQueryInvalid(); }
+    if (discriminant < 0.0) { return waterSurfaceQueryMiss(); }
     let root = sqrt(discriminant);
     let q = -b - select(-root, root, b >= 0.0);
     if (abs(q) < 1.0e-12) { radial = vec2f(-b / a); }
     else { radial = vec2f(min(q / a, c / q), max(q / a, c / q)); }
   }
+  if (!waterSurfaceFinite(radial.x) || !waterSurfaceFinite(radial.y)) {
+    return waterSurfaceQueryInvalid();
+  }
   if (waterWaveEnergy() == 0.0) {
-    if (abs(d.y) < 1.0e-8) { return vec4f(-1.0, 0.0, 0.0, 0.0); }
-    let flatT = (waterSurface[3] - o.y) / d.y;
+    if (abs(d.y) < 1.0e-8) { return waterSurfaceQueryMiss(); }
+    let flatT = (base - o.y) / d.y;
+    if (!waterSurfaceFinite(flatT)) { return waterSurfaceQueryInvalid(); }
     if (flatT > minT && flatT >= radial.x && flatT <= radial.y) {
-      return vec4f(flatT, waterUp());
+      return waterSurfaceQueryHit(vec4f(flatT, waterUp()));
     }
-    return vec4f(-1.0, 0.0, 0.0, 0.0);
+    return waterSurfaceQueryMiss();
   }
   let amplitudeBound = ${model.BAND_AMPLITUDE_SUM} * waterWaveEnergy();
+  if (!waterSurfaceFinite(amplitudeBound) || amplitudeBound < 0.0) { return waterSurfaceQueryInvalid(); }
   let x = waterSlab(o.x, d.x, -radius, radius);
-  let y = waterSlab(o.y, d.y, waterSurface[3] - amplitudeBound - 0.001,
-    waterSurface[3] + amplitudeBound + 0.001);
+  let y = waterSlab(o.y, d.y, base - amplitudeBound - 0.001,
+    base + amplitudeBound + 0.001);
   let z = waterSlab(o.z, d.z, -radius, radius);
   var t = max(minT, max(radial.x, max(x.x, max(y.x, z.x))));
   let end = min(radial.y, min(x.y, min(y.y, z.y)));
+  let unresolvedStart = t;
+  if (!waterSurfaceFinite(t) || !waterSurfaceFinite(end)) {
+    return waterSurfaceQueryInvalid();
+  }
   let slopeBound = ${model.SLOPE_BOUND_COEFF} * waterWaveEnergy();
   let derivativeBound = max(abs(d.y) + slopeBound * length(d.xz), 1.0e-6);
   let curvatureBound = ${model.CURVATURE_BOUND_COEFF}
     * waterWaveEnergy() * dot(d.xz, d.xz);
   let iterationLimit = waterSurfaceIterationLimit();
+  if (!waterSurfaceFinite(derivativeBound) || !waterSurfaceFinite(curvatureBound)
+    || !waterSurfaceFinite(waterSurface[31])) { return waterSurfaceQueryInvalid(); }
+  var pastEnd = false;
   for (var iteration = 0u; iteration < iterationLimit; iteration++) {
-    if (t > end) { break; }
+    if (t > end) { pastEnd = true; break; }
     let p = o + t * d;
     let wave = waterWaveSample(p.xz);
-    let residual = p.y - waterSurface[3] - wave.x;
+    if (!waterSurfaceFinite3(wave)) { return waterSurfaceQueryInvalid(); }
+    let residual = p.y - base - wave.x;
     let derivative = d.y - dot(wave.yz, d.xz);
     if (abs(derivative) > 1.0e-5 && abs(residual / derivative) < 0.03) {
       let refinedT = t - residual / derivative;
       let refined = waterWaveSample((o + refinedT * d).xz);
-      let refinedResidual = o.y + refinedT * d.y - waterSurface[3] - refined.x;
+      let refinedResidual = o.y + refinedT * d.y - base - refined.x;
       let refinedDerivative = d.y - dot(refined.yz, d.xz);
       // Candidate must stay strictly ahead of the origin (no behind-ray hits).
       if (refinedT > minT && refinedT >= t - 0.001 && refinedT <= end
-        && abs(refinedResidual) / max(abs(refinedDerivative), 1.0e-5) < 0.0005) {
+        && abs(refinedResidual) / max(abs(refinedDerivative), 1.0e-5) < waterRootDistanceTolerance()) {
         let n = normalize(waterUp() - refined.y * waterEast() - refined.z * waterSouth());
-        return vec4f(refinedT, n);
+        return waterSurfaceQueryHit(vec4f(refinedT, n));
       }
     }
     let linearStep = abs(residual) / derivativeBound;
@@ -164,6 +219,16 @@ fn intersectWaterSurface(ro: vec3f, rd: vec3f) -> vec4f {
       / max(abs(derivative) + sqrt(derivative * derivative + 2.0 * curvatureBound * abs(residual)), 1.0e-8);
     t += max(0.0001, max(linearStep, taylorStep) * 0.9);
   }
+  if (!waterSurfaceFinite(t)) { return waterSurfaceQueryInvalid(); }
+  if (pastEnd || t > end) { return waterSurfaceQueryMiss(); }
+  // The old minimum step is not a certified empty-interval proof. Retain the
+  // admitted interval rather than advertising unproven prefix progress.
+  return waterSurfaceQueryExhausted(unresolvedStart, end);
+}
+// Compatibility: hit vec4 on HIT, otherwise the historical -1 miss sentinel.
+fn intersectWaterSurface(ro: vec3f, rd: vec3f) -> vec4f {
+  let q = queryWaterSurface(ro, rd);
+  if (q.status == WATER_SURFACE_HIT) { return q.hit; }
   return vec4f(-1.0, 0.0, 0.0, 0.0);
 }
 `;

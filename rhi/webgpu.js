@@ -496,6 +496,7 @@
       tileNeighborPipeline,
       blitBindGroupLayout,
       blitPipeline,
+      requestUpscalePipeline,
       blitSampler,
     } = postPipelines;
 
@@ -567,10 +568,11 @@
         if (refitPending) { refitPass.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
+        const upscaleStopped = postPipelines.stopUpscaleCompilation();
         disposePromise = (async () => {
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped]);
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
           await frameAdmission?.dispose();
@@ -662,6 +664,7 @@
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
         overlayViews.push({
+          edgeAA: frame.enableAA > 0.5,
           x: view.x || 0,
           y: view.y || 0,
           width: view.width || targets.state.targetWidth,
@@ -857,8 +860,9 @@
         // Display overlay after MB, once (uniform write — no pipeline recompile).
         blitUniformData[0] = frame.showCrosshair || 0;
         blitUniformData[1] = views.length;
-        blitUniformData[2] = 0;
-        blitUniformData[3] = 0;
+        blitUniformData[2] = views.length === 2 ? views[0].x + views[0].width : 0;
+        blitUniformData[3] = views.reduce((mask, view, index) =>
+          mask | ((view.edgeAA ?? frame.enableAA > 0.5) ? (1 << index) : 0), 0);
         for (let i = 0; i < 2; i++) {
           const v = views[i] || views[0];
           // Browser blit FLIP_UV_Y=false; UV y=0 at top matches viewport y.
@@ -913,7 +917,8 @@
             clearValue: { r: 0, g: 0, b: 0, a: 1 },
           }],
         });
-        blitPass.setPipeline(blitPipeline);
+        const upscale = canvas.width > tw || canvas.height > th;
+        blitPass.setPipeline((upscale ? requestUpscalePipeline() : null) || blitPipeline);
         blitPass.setBindGroup(0, admittedViews?.blitBindGroup ?? targets.state.blitBindGroup);
         blitPass.draw(6, 1, 0, 0);
         blitPass.end();

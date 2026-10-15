@@ -511,7 +511,7 @@
           <input type="checkbox" id="webgpuUpscaler" checked />
           WebGPU Upscaler
         </label>
-        <p class="hint">Upscaler: canvas остается в полном разрешении, сцена считается ниже и поднимается compute/blit pass.</p>
+        <p class="hint">Upscaler: сцена считается в пониженном разрешении; отдельный проход восстанавливает полный кадр кубическим фильтром. Без временного накопления.</p>
         <label class="inline">
           <input type="checkbox" id="webgpuFrameGen" />
           FG Lite
@@ -578,9 +578,10 @@
           Auto ISO
         </label>
         <label class="inline">
-          <input type="checkbox" id="enableAA" />
+          <input type="checkbox" id="enableAA" checked />
           Post AA
         </label>
+        <p class="hint">Post AA сглаживает контрастные края пространственным фильтром. Работает и при апскейле; не восстанавливает потерянные субпиксельные детали.</p>
         <label class="inline">
           <input type="checkbox" id="crosshair" checked />
           Прицел

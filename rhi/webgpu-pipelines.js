@@ -131,6 +131,35 @@
         ? device.createRenderPipelineAsync(blitDescriptor)
         : Promise.resolve(device.createRenderPipeline(blitDescriptor))));
     const blitSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+    let upscalePipeline = null;
+    let upscalePromise = null;
+    let upscaleStopped = false;
+    function requestUpscalePipeline() {
+      if (upscaleStopped) return null;
+      if (!upscalePromise) {
+        const build = async () => {
+          const module = device.createShaderModule({
+            code: window.EngineShaders.webgpu.createBlitWGSL({ upscale: true }),
+            label: 'spatial-upscale',
+          });
+          await assertShaderClean(module);
+          if (upscaleStopped) return;
+          const descriptor = {
+            ...blitDescriptor,
+            vertex: { ...blitDescriptor.vertex, module },
+            fragment: { ...blitDescriptor.fragment, module },
+          };
+          const pipeline = await (device.createRenderPipelineAsync
+            ? device.createRenderPipelineAsync(descriptor)
+            : device.createRenderPipeline(descriptor));
+          if (!upscaleStopped) upscalePipeline = pipeline;
+        };
+        upscalePromise = (typeof onStage === 'function'
+          ? onStage('Upscale · spatial reconstruction', build) : build())
+          .catch((error) => { console.error('Spatial upscale unavailable; using linear presentation', error); });
+      }
+      return upscalePipeline;
+    }
     return {
       postBindGroupLayout,
       postPipeline,
@@ -139,6 +168,8 @@
       tileNeighborPipeline,
       blitBindGroupLayout,
       blitPipeline,
+      requestUpscalePipeline,
+      stopUpscaleCompilation() { upscaleStopped = true; return upscalePromise; },
       blitSampler,
     };
   }

@@ -73,10 +73,10 @@ const IGNORE_CALLS = new Set([
   'acos', 'asin', 'atan', 'atan2', 'cos', 'sin', 'tan', 'pow', 'exp', 'log', 'log2', 'sqrt',
   'floor', 'ceil', 'fract', 'round', 'trunc', 'sign', 'step', 'smoothstep', 'f32', 'i32', 'u32',
   'vec2f', 'vec3f', 'vec4f', 'vec2i', 'vec3i', 'vec4i', 'vec2u', 'vec3u', 'vec4u', 'mat3x3f',
-  'mat4x4f', 'Hit', 'LineLightPrim', 'radians', 'degrees', 'length', 'distance', 'faceForward',
+  'mat4x4f', 'mat2x3f', 'Hit', 'LineLightPrim', 'radians', 'degrees', 'length', 'distance', 'faceForward',
   'all', 'any', 'bitcast', 'array', 'atomic', 'workgroupBarrier', 'storageBarrier',
   'textureBarrier', 'dpdx', 'dpdy', 'fma', 'inverseSqrt', 'modf', 'saturate',
-  'textureSampleLevel', 'textureSample', 'binding', 'builtin', 'group', 'location',
+  'textureSampleLevel', 'textureSample', 'textureSampleGrad', 'binding', 'builtin', 'group', 'location',
   'workgroup_size', 'OrbitalTubeFrame',
   'arrayLength', 'exp2', 'ldexp',
 ]);
@@ -85,6 +85,9 @@ function findUnresolvedCalls(wgsl) {
   wgsl = wgsl.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\r\n]*/g, '');
   const defined = new Set();
   for (const match of wgsl.matchAll(/\bfn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) {
+    defined.add(match[1]);
+  }
+  for (const match of wgsl.matchAll(/\bstruct\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{/g)) {
     defined.add(match[1]);
   }
   const unresolved = new Set();

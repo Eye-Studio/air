@@ -5,6 +5,25 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Read actual weather controls initially AND after async scene construction;
+browser-restored labels must not disagree with independently defaulted bodies.
+On any input compare/reapply all weather fields. See final investigation section.
+e7d actual maxstorm images removed dense stipple after path-precision fix;
+appcd2b no-input weather-restore acceptance pending. No full water/FPS claim.
+
+Follow-up numeric stipple cause/fix: final section of
+docs/lake-query-and-visual-2026-10-15.md. Share root0.5mm distance accuracy with
+backward travel solve, return actual Newton candidate, preserve disk/curvature
+guards; never replace by zero travel or projected-up displacement. GPU1024-ray
+rotated launch/path PASS Vulkan/DX12; restoring1um fails. Actual image/FPS gates
+still open. Checked secondary consumers preserve unknown, primary wrapper not.
+
+Latest unaccepted investigation: docs/lake-query-and-visual-2026-10-15.md.
+Checked root status GPU witnesses do not fix legacy consumers or optics.
+Actual maxstorm shows geometry, but stippled artifacts remain; no fine ripple
+or breaking. QA-only warmed camera switches allow bottom/underwater comparison
+without recompiling. Do not publish or claim water acceptance from unit tests.
+
 Current selected candidate: docs/water-checked-launch-2026-10-10.md.
 Initial/child side admission uses actual height-field signs/outward f32 rounding.
 Optical travel excludes reprojection; recover the launched backward crossing,

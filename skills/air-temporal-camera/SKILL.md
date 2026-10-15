@@ -5,6 +5,18 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+AA/filter follow-up: `docs/presentation-aa-and-anisotropy.md`. Cubic alone did
+not remove source stair steps. Presentation now has optional spatial directional
+AA, eye-local taps and per-view bitmask. Actual5-case GPU oracle passes; not TAAU
+or recovery of absent thin geometry. Defaults checked, respect persisted choices.
+
+Spatial upscale candidate: `docs/spatial-upscale.md`. Shared blit factory emits
+a separate Catmull-Rom module; browser demand-compiles it at reduced resolution.
+HDR extrema clamp, actual horizontal view split, display transfer once; no new
+history or framebuffer. Drain compilation on disposal. Actual WebGPU synthetic
+HDR/split/impulse checks pass; native integration and matched FPS/quality remain
+open. Do not label this temporal superresolution or geometry antialiasing.
+
 Repository entry points: `shaders/webgpu/ray-lens.js`, `ray-finish-tone.js`,
 `ray-pro-gbuffer.js`, `post.js`; `rhi/webgpu-frame-targets.js`,
 `rhi/webgpu.js`; `env/browser/app.js`; native counterparts in `native/src/gfx/`.

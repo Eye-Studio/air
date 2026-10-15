@@ -67,7 +67,7 @@
     ['Procedural mip filtering', 'Сглаживание дальних узоров', 'Distant pattern filtering'],
     ['Procedural mip filtering: антиалиасинг процедурных шахмат. Mip filtering усредняет дальние клетки, чтобы убрать муар и шум на горизонте.', 'Усредняет мелкие клетки процедурных узоров вдали, уменьшая муар и мерцание.', 'Averages distant procedural pattern details to reduce moire and flickering.'],
     ['WebGPU Upscaler', 'Масштабирование изображения', 'Image upscaling'],
-    ['Upscaler: canvas остается в полном разрешении, сцена считается ниже и поднимается compute/blit pass.', 'Рендерит сцену в меньшем разрешении, затем увеличивает изображение до размера экрана.', 'Renders the scene at reduced resolution, then scales the image to the display size.'],
+    ['Upscaler: сцена считается в пониженном разрешении; отдельный проход восстанавливает полный кадр кубическим фильтром. Без временного накопления.', 'Сцена считается в пониженном разрешении; отдельный проход восстанавливает полный кадр кубическим фильтром. Без временного накопления.', 'Renders at reduced resolution, then reconstructs the full image in a separate cubic-filter pass. No temporal accumulation.'],
     ['FG Lite', 'Промежуточные кадры (эксперимент)', 'Intermediate frames (experimental)'], ['FG Mode', 'Метод промежуточных кадров', 'Intermediate frame method'],
     ['Hold', 'Повтор предыдущего кадра', 'Repeat previous frame'], ['Reproject', 'Перепроекция предыдущего кадра', 'Reproject previous frame'], ['Render FPS', 'Частота полных кадров', 'Full-render frame rate'],
     ['Render FPS: частота полного ray-pass (WebGPU). Между проходами — frame generation.', 'Частота полного расчёта сцены. Между полными кадрами используются промежуточные, если они включены.', 'Frequency of full scene rendering. Intermediate frames are used between full frames when enabled.'],
@@ -81,6 +81,7 @@
     ['Animate noise samples: пересэмпливает шумное боке каждый кадр, чтобы motion/temporal accumulation усреднял шум в гладкое размытие.', 'Обновляет выборки боке каждый кадр. Накопление кадров сглаживает полученный шум.', 'Resamples bokeh each frame. Temporal accumulation smooths the resulting noise.'],
     ['DOF: Depth of Field, размытие вне плоскости фокуса. AA: Anti-Aliasing, сглаживание краев. ISO: автоэкспозиция.', 'Боке размывает объекты вне фокуса. Сглаживание уменьшает ступеньки по краям. Автоэкспозиция подстраивает яркость изображения.', 'Depth of field blurs out-of-focus objects. Anti-aliasing reduces jagged edges. Auto exposure adjusts image brightness.'],
     ['Auto ISO', 'Автоэкспозиция', 'Auto exposure'], ['Post AA', 'Сглаживание краёв', 'Edge anti-aliasing'], ['Прицел', 'Прицел', 'Crosshair'],
+    ['Post AA сглаживает контрастные края пространственным фильтром. Работает и при апскейле; не восстанавливает потерянные субпиксельные детали.', 'Сглаживает контрастные края пространственным фильтром, в том числе при апскейле. Не восстанавливает потерянные субпиксельные детали.', 'Spatial filtering smooths high-contrast edges, including during upscaling. It cannot recover missing subpixel details.'],
     ['Stereo', 'Стереоскопия', 'Stereoscopy'], ['3D', 'Стереоскопическое изображение', 'Stereoscopic image'], ['Дистанция глаз', 'Расстояние между камерами', 'Camera separation'],
   ];
   const catalog = new Map(entries.map(([key, ru, en]) => [key, { ru, en }]));

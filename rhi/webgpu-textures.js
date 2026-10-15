@@ -1,4 +1,44 @@
 (function () {
+  const MIPMAP_WGSL = `
+struct VSOut {
+  @builtin(position) position : vec4f,
+  @location(0) uv : vec2f,
+}
+
+@vertex
+fn vs_main(@builtin(vertex_index) vertexIndex : u32) -> VSOut {
+  var positions = array<vec2f, 3>(
+    vec2f(-1.0, -1.0),
+    vec2f(-1.0, 3.0),
+    vec2f(3.0, -1.0)
+  );
+  let pos = positions[vertexIndex];
+  var out : VSOut;
+  out.position = vec4f(pos, 0.0, 1.0);
+  out.uv = vec2f(pos.x * 0.5 + 0.5, 0.5 - pos.y * 0.5);
+  return out;
+}
+
+@group(0) @binding(0) var srcTexture : texture_2d<f32>;
+@group(0) @binding(1) var srcSampler : sampler;
+
+@fragment
+fn fs_main(input : VSOut) -> @location(0) vec4f {
+  return textureSample(srcTexture, srcSampler, input.uv);
+}
+`;
+
+  function mipLevelCountForSize(width, height) {
+    return Math.floor(Math.log2(Math.max(width, height))) + 1;
+  }
+
+  function mipSizeAtLevel(width, height, level) {
+    return [
+      Math.max(1, Math.floor(width / (2 ** level))),
+      Math.max(1, Math.floor(height / (2 ** level))),
+    ];
+  }
+
   function createTextureFromBitmap(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false) {
     const texture = device.createTexture({
       size: bitmap ? [bitmap.width, bitmap.height] : [1, 1],
@@ -20,6 +60,124 @@
       );
     }
     return texture;
+  }
+
+  function createLabMaterialTexture(device, bitmap, placeholder, format = 'rgba8unorm') {
+    if (!bitmap) {
+      return {
+        texture: createTextureFromBitmap(device, null, placeholder, format),
+        width: 1,
+        height: 1,
+        mipLevelCount: 1,
+      };
+    }
+    const width = bitmap.width;
+    const height = bitmap.height;
+    const mipLevelCount = mipLevelCountForSize(width, height);
+    const texture = device.createTexture({
+      size: [width, height],
+      mipLevelCount,
+      format,
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+    });
+    device.queue.copyExternalImageToTexture(
+      { source: bitmap, flipY: false },
+      { texture, mipLevel: 0 },
+      [width, height]
+    );
+    return { texture, width, height, mipLevelCount };
+  }
+
+  async function ensureMipmapPipeline(device, format) {
+    const module = device.createShaderModule({
+      label: 'lab-mipmap',
+      code: MIPMAP_WGSL,
+    });
+    const bindGroupLayout = device.createBindGroupLayout({
+      label: 'lab-mipmap-bgl',
+      entries: [
+        {
+          binding: 0,
+          visibility: GPUShaderStage.FRAGMENT,
+          texture: { sampleType: 'float', viewDimension: '2d', multisampled: false },
+        },
+        {
+          binding: 1,
+          visibility: GPUShaderStage.FRAGMENT,
+          sampler: { type: 'filtering' },
+        },
+      ],
+    });
+    const pipelineLayout = device.createPipelineLayout({
+      label: 'lab-mipmap-layout',
+      bindGroupLayouts: [bindGroupLayout],
+    });
+    const pipeline = await device.createRenderPipelineAsync({
+      label: 'lab-mipmap-pipeline',
+      layout: pipelineLayout,
+      vertex: { module, entryPoint: 'vs_main' },
+      fragment: {
+        module,
+        entryPoint: 'fs_main',
+        targets: [{ format }],
+      },
+      primitive: { topology: 'triangle-list' },
+    });
+    const sampler = device.createSampler({
+      label: 'lab-mipmap-sampler',
+      addressModeU: 'clamp-to-edge',
+      addressModeV: 'clamp-to-edge',
+      magFilter: 'linear',
+      minFilter: 'linear',
+      mipmapFilter: 'nearest',
+    });
+    return { pipeline, bindGroupLayout, sampler };
+  }
+
+  async function generateLabMipChains(device, labTextures, format) {
+    const needsMips = labTextures.filter((entry) => entry.mipLevelCount > 1);
+    if (!needsMips.length) return;
+
+    const { pipeline, bindGroupLayout, sampler } = await ensureMipmapPipeline(device, format);
+    const encoder = device.createCommandEncoder({ label: 'lab-mipmap-encoder' });
+    for (const entry of needsMips) {
+      for (let level = 1; level < entry.mipLevelCount; level++) {
+        const srcView = entry.texture.createView({
+          baseMipLevel: level - 1,
+          mipLevelCount: 1,
+        });
+        const dstView = entry.texture.createView({
+          baseMipLevel: level,
+          mipLevelCount: 1,
+        });
+        const [dstWidth, dstHeight] = mipSizeAtLevel(entry.width, entry.height, level);
+        const bindGroup = device.createBindGroup({
+          layout: bindGroupLayout,
+          entries: [
+            { binding: 0, resource: srcView },
+            { binding: 1, resource: sampler },
+          ],
+        });
+        const pass = encoder.beginRenderPass({
+          label: `lab-mipmap-level-${level}`,
+          colorAttachments: [{
+            view: dstView,
+            loadOp: 'clear',
+            storeOp: 'store',
+            clearValue: { r: 0, g: 0, b: 0, a: 1 },
+          }],
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.setViewport(0, 0, dstWidth, dstHeight, 0, 1);
+        pass.draw(3);
+        pass.end();
+      }
+    }
+    device.queue.submit([encoder.finish()]);
+    if (typeof device.queue.onSubmittedWorkDone === 'function') {
+      await device.queue.onSubmittedWorkDone();
+    }
   }
 
   async function loadBitmap(device, limitBitmapForTexture, url, label) {
@@ -103,9 +261,13 @@
     onStage?.('Uploading textures');
     const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]));
     const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
-    const labFloorTexture = createTextureFromBitmap(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
-    const labWallTexture = createTextureFromBitmap(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
-    const labCeilingTexture = createTextureFromBitmap(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]));
+    const labFloor = createLabMaterialTexture(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
+    const labWall = createLabMaterialTexture(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
+    const labCeiling = createLabMaterialTexture(device, labCeilingBitmap, new Uint8Array([250, 250, 252, 255]));
+    await generateLabMipChains(device, [labFloor, labWall, labCeiling], 'rgba8unorm');
+    const labFloorTexture = labFloor.texture;
+    const labWallTexture = labWall.texture;
+    const labCeilingTexture = labCeiling.texture;
     const characterColorTexture = createTextureFromBitmap(
       device,
       charColorBitmap,
