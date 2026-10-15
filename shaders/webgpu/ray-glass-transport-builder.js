@@ -624,6 +624,19 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   return vec4f(color, record.base.behindDist);
 }
 `;
+  // Keep the value implementation as the diagnostic oracle. Production reads
+  // indexed fields instead of materializing a 3024-byte record and parent arrays.
+  const storedLeg = functionRange(helpers, 'continuationComposeLeg').text
+    .replace('fn continuationComposeLeg(leg: GlassStageLeg, parent: GlassContinuationParent)',
+      'fn continuationComposeStoredLeg(recordIndex: u32, legIndex: u32, leg: GlassStageLeg)')
+    .replace(/\bparent\b/g, 'glassStageRecords[recordIndex].parents[legIndex]');
+  const storedCompose = functionRange(helpers, 'continuationCompose').text
+    .replace('fn continuationCompose(record: GlassContinuationPixel)',
+      'fn continuationComposeStored(recordIndex: u32)')
+    .replace('continuationComposeLeg(leg, record.parents[legIndex])',
+      'continuationComposeStoredLeg(recordIndex, legIndex, leg)')
+    .replace(/\brecord\./g, 'glassStageRecords[recordIndex].');
+  const composeHelpers = helpers + '\n' + storedLeg + '\n' + storedCompose;
   const originalMain = functionRange(base.preparationWGSL, 'glassMain');
   const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
   // Inactive consumers inspect only isGlass. Active prepare still owns the
@@ -657,12 +670,12 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
 }`;
   const composeMain = functionRange(base.shadingWGSL, 'glassMain').text
     .replace('glassStageRecords[recordIndex].isGlass', 'glassStageRecords[recordIndex].base.isGlass')
-    .replace('glassStageShade(glassStageRecords[recordIndex])', 'continuationCompose(glassStageRecords[recordIndex])');
+    .replace('glassStageShade(glassStageRecords[recordIndex])', 'continuationComposeStored(recordIndex)');
   const prefix = base.preparationWGSL.slice(0, originalMain.start);
   const suffix = base.preparationWGSL.slice(originalMain.end);
   const stage = (access, main) => prefix
     .replace('@group(2) @binding(0) var<storage, read_write> glassStageRecords: array<GlassStagePixel>;', `${records}@group(2) @binding(0) var<storage, ${access}> glassStageRecords: array<GlassContinuationPixel>;`)
-    + main + suffix + helpers;
+    + main + suffix + composeHelpers;
   const files = {
     'glass-prepare.wgsl': stage('read_write', prepareMain),
     'glass-expand.wgsl': stage('read_write', expandMain),
@@ -678,7 +691,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     execution: 'prepare -> expand -> lighting -> compose; identical scene/uniform snapshot, explicit storage dependencies. Compiler diagnostic, no production dispatch.',
     limitations: ['Full-frame storage is unsuitable; production requires bounded tiles or worklists.', 'No GPU image/equivalence or gameplay frame-time acceptance. Lighting retains all existing shadow and atmosphere algorithms.'],
   };
-  return { files, manifest, helpersWGSL: helpers };
+  return { files, manifest, helpersWGSL: composeHelpers };
 }
 
 

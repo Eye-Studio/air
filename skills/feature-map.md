@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Indexed glass composition: docs/glass-stored-compose-2026-10-16.md routes shared
+generator, value oracle, tiled/rich Vulkan fixtures, numerical negatives and
+actual native Orbit72.62->41.70ms comparison. Not100Hz or public/web acceptance.
+
 Native Orbit actual GPU attribution: docs/native-orbit-gpu-profile-2026-10-16.md
 routes whole-family72.47ms/glass54.66ms and bounded opt-in first-tile probe.
 PNG/direct records match; HDR differences and performance acceptance remain open.

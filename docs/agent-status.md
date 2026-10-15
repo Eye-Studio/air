@@ -1,5 +1,33 @@
 # Agent Handoff
 
+## Latest Indexed Glass Compose (2026-10-16)
+- Previous attribution turn was progress. PRIMARY sharedbuilder now derives
+  stored-index composition from unchanged value helper, avoiding3024B value and
+  parentarray copies; ABI/formulas preserved. Actual nativeB smoke session64117
+  terminalexit0, reportpassedtrue120samples640x360: GPU41.700ms vsA2 72.616;
+  glass25.271 vs54.794. StillbudgetFAIL, not normalFPS orweb/M4 acceptance.
+  Directrecords exact; decodedPNG ONE pixel/channel differs1/255. HDR133scene/
+  140posthalfwords differ,maxrawdistance2/6; notbitwisedeterminism claim.
+-370tiledVulkan casesPASS24tiles63504B; omittedlighting negativeFAILnumeric.
+  CodexHubble reviewfoundouterglint/multilegtestgap; fixedreverseequivalence
+  bothhelpers+370rich3parent/4terminal/glint/glowwitnessPASS, omittedglintnegative
+  reallyFAIL .19464429 vs.20464431. Followupno concrete defect, workerCLOSED.
+  Richwitnessuntiled/noatmos/onlyglowparity variation; limitsrecorded.
+- Primary33JSPASS, FULLnative182PASS5ignored0fail0filtered24.37s. SameSMALLpatch
+  ported into SELECTEDground-ui builder, neweroptimizationspreserved. Selected
+  full1114PASS1skip0fail (1115total), assemblyPASS; webbuildsession49321 terminal
+  exit0 app40e7c9c55b (normalHEAD25ab +localchanges, NOTreleaseprovenance).
+  Isolatedsharedcode commit stillpending atthishandoffedit; no publicdeploy.
+- NativeB stageprofiling session79691 terminalexit0, output
+  .air-agents/orbit-stored-compose-stages-20261016. Passedtrue120samples GPU41.548.
+  FIRST TILE compose2.068->0.142ms, prepare0.758/expand1.182/lighting0.099 stable;
+  tail22.870ms. No live app orworker/build sessions.
+  No visible app, Chrome untouched. PreviousA2 session14538 confirmedterminal.
+  Currentexe SHA25672446A6C22382F5D09D4C0609951D86F61CF8E277DCE68A7E3506C92D345A70E.
+  Docs/glass-stored-compose-2026-10-16.md records sourceblobs/methods/evidence.
+- NEXT stagecosts, selectedWebGPUimage/FPS/native normalwindow, remainingdirect/
+  glass optimization; originalgoalincludingnativeparity/water/worldACTIVE.
+
 ## Latest GPU Attribution (2026-10-16)
 - Prior turn was progress: actual native Orbit image exposed5FPS. This turn
   verifiedGPU100percent/1890MHz then closed ONLY ownnativewindow viaComputerUse
