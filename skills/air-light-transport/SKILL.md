@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Indexed glass compose: docs/glass-stored-compose-2026-10-16.md. Generate storage
+access helpers from unchanged value oracles, not full3024B continuation values.
+Keep ABI, arithmetic/branch/addition order and tile-local indices. Test both
+outer and leg helpers; one-leg/zero-glow fixtures miss glint/parent-index bugs.
+Actual Vulkan370tiled +370rich cases and omission negatives pass. Native Orbit
+GPU72.62->41.70ms, still overbudget; web/M4/DX12 delivery remains unverified.
+
 Native source alignment: docs/native-orbital-promotion-2026-10-16.md. Primary
 native reads primary shaders, not the selected browser worktree. Eleven orbital
 functions and three rebased-medium policy calls were promoted without copying

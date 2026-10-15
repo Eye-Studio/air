@@ -17,7 +17,10 @@
   ported into SELECTEDground-ui builder, neweroptimizationspreserved. Selected
   full1114PASS1skip0fail (1115total), assemblyPASS; webbuildsession49321 terminal
   exit0 app40e7c9c55b (normalHEAD25ab +localchanges, NOTreleaseprovenance).
-  Isolatedsharedcode commit stillpending atthishandoffedit; no publicdeploy.
+  Isolatedsharedcode7cad3867+scopefollowup5969f11b, no publicdeploy. Cleanexport
+  .air-agents/releases/glass-stored-compose-clean-20261016 has1103PASS1skip0fail
+  andwebbuildPASS; initialmissingignoredpkgimports repaired using existing
+  optimizedWASM artifact (no source/failure hiding). PrimarynativeWIP excluded.
 - NativeB stageprofiling session79691 terminalexit0, output
   .air-agents/orbit-stored-compose-stages-20261016. Passedtrue120samples GPU41.548.
   FIRST TILE compose2.068->0.142ms, prepare0.758/expand1.182/lighting0.099 stable;

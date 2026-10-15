@@ -91,6 +91,14 @@ Selected web build also passed, app.40e7c9c55b.js; its manifest honestly reports
 local changes on normal HEAD25ab. This is not a public deployment or an exact
 feature-commit release build.
 
+Scoped candidate was additionally exported without unrelated water/native WIP.
+After providing the existing optimized shared WASM `pkg` artifact, clean tests:
+1103pass,1skip,zero fail (1104total),8.77s; clean web build passed. The first
+export run lacked this ignored build artifact and failed module imports, not
+the renderer tests; both logs are retained. Candidate source tree5969f11b;
+subsequent changes are documentation/skill routing only. A scope correction
+keeps primary's unrelated skill WIP out of the candidate net diff.
+
 ## Open Work
 
 Verify browser actual pipelines/image,
