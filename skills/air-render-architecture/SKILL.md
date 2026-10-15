@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native medium bindings: docs/native-medium-bindings.md. Shared WGSL16/17
+require real host entries even for disabled domains; two zero128B headers are
+not active terrain/water parity. Probe imports production factories and passes
+zero/independent-poison/restore GPU readbacks on Vulkan/DX12. Naga alone missed
+the old missing host layout; full native rendering remains a separate gate.
+
 Indirect demand and inverse HDR copy folding: docs/indirect-demand.md.
 Mirror packed-f32 shader eligibility; independent optional failure/retry/dispose
 jobs. Cancel only adjacent inactive glossy/indirect copies, preserve per-view

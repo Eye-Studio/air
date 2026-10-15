@@ -1,11 +1,38 @@
 use crate::constants::{MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 use crate::scene::SceneGpuData;
 
+/// Matches `TERRAIN_HEADER_FLOATS` / `EngineTerrainGpuPacket.HEADER_FLOATS` (disabled header only).
+pub const TERRAIN_HEADER_FLOATS: u64 = 32;
+/// Matches `EngineWaterGpuPacket` fixed 32-float header / ray-header waterSurface packet.
+pub const WATER_SURFACE_HEADER_FLOATS: u64 = 32;
+pub const TERRAIN_HEADER_BYTES: u64 = TERRAIN_HEADER_FLOATS * 4;
+pub const WATER_SURFACE_HEADER_BYTES: u64 = WATER_SURFACE_HEADER_FLOATS * 4;
+
 pub struct SceneBuffers {
     pub sphere_buffer: wgpu::Buffer,
     pub box_buffer: wgpu::Buffer,
     pub line_light_buffer: wgpu::Buffer,
     pub character_buffer: wgpu::Buffer,
+    /// Disabled terrain packet (zero header). Not active geography capacity.
+    pub terrain_buffer: wgpu::Buffer,
+    /// Disabled water-surface packet (zero header). Not water parity.
+    pub water_buffer: wgpu::Buffer,
+}
+
+fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
+    let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;
+    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some(label),
+        size,
+        usage,
+        mapped_at_creation: true,
+    });
+    {
+        let mut view = buffer.slice(..).get_mapped_range_mut();
+        view.fill(0);
+    }
+    buffer.unmap();
+    buffer
 }
 
 impl SceneBuffers {
@@ -41,11 +68,25 @@ impl SceneBuffers {
                 usage,
                 mapped_at_creation: false,
             }),
+            terrain_buffer: create_zeroed_storage(
+                device,
+                "terrain-patch-buffer",
+                TERRAIN_HEADER_BYTES,
+            ),
+            water_buffer: create_zeroed_storage(
+                device,
+                "water-surface-buffer",
+                WATER_SURFACE_HEADER_BYTES,
+            ),
         }
     }
 
     pub fn upload(&self, queue: &wgpu::Queue, scene: &SceneGpuData) {
-        queue.write_buffer(&self.sphere_buffer, 0, bytemuck::cast_slice(&scene.sphere_data));
+        queue.write_buffer(
+            &self.sphere_buffer,
+            0,
+            bytemuck::cast_slice(&scene.sphere_data),
+        );
         queue.write_buffer(&self.box_buffer, 0, bytemuck::cast_slice(&scene.box_data));
         queue.write_buffer(
             &self.line_light_buffer,

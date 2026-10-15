@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native terrain/water host ABI: docs/native-medium-bindings.md,
+native/src/gfx/{scene_buffers,pipelines}.rs and native-medium-bindings-probe.
+Disabled128B headers, actual production-layout Vulkan/DX12 checks; not water parity.
+
 Optional indirect/HDR color ownership: docs/indirect-demand.md,
 engine/render/reflection-demand.js, rhi/webgpu{,-pro-pipelines,-frame-targets}.js.
 Packed scalar policy, independent admission/failure fences and adjacent inverse

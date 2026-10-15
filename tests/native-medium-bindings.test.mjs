@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const read = (rel) => readFileSync(new URL(rel, root), 'utf8');
+
+const rayHeader = read('shaders/webgpu/ray-header.js');
+const browserPipelines = read('rhi/webgpu-pro-pipelines.js');
+const nativePipelines = read('native/src/gfx/pipelines.rs');
+const nativeSceneBuffers = read('native/src/gfx/scene_buffers.rs');
+
+function loadPacket(rel) {
+  const window = {};
+  vm.runInNewContext(read(rel), {
+    window, Math, Float32Array, RangeError, Object, Array, Number, parseInt,
+  });
+  return window;
+}
+
+const terrainApi = loadPacket('engine/terrain/gpu-packet.js').EngineTerrainGpuPacket;
+const waterApi = loadPacket('engine/water/gpu-packet.js').EngineWaterGpuPacket;
+
+test('shared WGSL and browser host declare terrain/water storage at bindings 16/17', () => {
+  assert.match(rayHeader, /@group\(0\) @binding\(16\) var<storage, read> terrainPatch: array<f32>;/);
+  assert.match(rayHeader, /@group\(0\) @binding\(17\) var<storage, read> waterSurface: array<f32>;/);
+  assert.match(rayHeader, /const TERRAIN_HEADER_FLOATS: i32 = 32;/);
+  assert.match(browserPipelines, /binding:\s*16[\s\S]*?read-only-storage/);
+  assert.match(browserPipelines, /binding:\s*17[\s\S]*?read-only-storage/);
+  assert.match(browserPipelines, /binding:\s*16,\s*resource:\s*\{\s*buffer:\s*sceneBuffers\.terrainBuffer\s*\}/);
+  assert.match(browserPipelines, /binding:\s*17,\s*resource:\s*\{\s*buffer:\s*sceneBuffers\.waterBuffer\s*\}/);
+});
+
+test('CPU packets expose 32-float disabled headers matching shader ABI', () => {
+  assert.equal(terrainApi.HEADER_FLOATS, 32);
+  assert.equal(waterApi.HEADER_FLOATS, 32);
+  assert.equal(waterApi.CAPACITY_BYTES, 128);
+  const disabledTerrain = terrainApi.packDisabled();
+  const disabledWater = waterApi.packDisabled();
+  assert.equal(disabledTerrain.length, 32);
+  assert.equal(disabledWater.length, 32);
+  assert.equal(disabledTerrain[1], 0);
+  assert.equal(disabledWater[1], 0);
+});
+
+test('native SceneBuffers owns header-sized zero-init disabled terrain/water storage', () => {
+  assert.match(nativeSceneBuffers, /pub const TERRAIN_HEADER_FLOATS: u64 = 32;/);
+  assert.match(nativeSceneBuffers, /pub const WATER_SURFACE_HEADER_FLOATS: u64 = 32;/);
+  assert.match(nativeSceneBuffers, /pub const TERRAIN_HEADER_BYTES: u64 = TERRAIN_HEADER_FLOATS \* 4;/);
+  assert.match(nativeSceneBuffers, /pub const WATER_SURFACE_HEADER_BYTES: u64 = WATER_SURFACE_HEADER_FLOATS \* 4;/);
+  assert.match(nativeSceneBuffers, /pub terrain_buffer: wgpu::Buffer/);
+  assert.match(nativeSceneBuffers, /pub water_buffer: wgpu::Buffer/);
+  assert.match(nativeSceneBuffers, /mapped_at_creation: true/);
+  assert.match(nativeSceneBuffers, /view\.fill\(0\)/);
+  assert.match(nativeSceneBuffers, /TERRAIN_HEADER_BYTES/);
+  assert.match(nativeSceneBuffers, /WATER_SURFACE_HEADER_BYTES/);
+  // Existing sphere/box/line/character upload path unchanged; no terrain/water uploads.
+  assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.sphere_buffer/);
+  assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.box_buffer/);
+  assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.line_light_buffer/);
+  assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.character_buffer/);
+  assert.equal(nativeSceneBuffers.includes('write_buffer(&self.terrain_buffer'), false);
+  assert.equal(nativeSceneBuffers.includes('write_buffer(&self.water_buffer'), false);
+});
+
+test('native scene layout and bind group include storage entries 16/17 with header min sizes', () => {
+  assert.match(
+    nativePipelines,
+    /storage_binding_min\(\s*16,\s*wgpu::ShaderStages::FRAGMENT,\s*TERRAIN_HEADER_BYTES,?\s*\)/,
+  );
+  assert.match(
+    nativePipelines,
+    /storage_binding_min\(\s*17,\s*wgpu::ShaderStages::FRAGMENT,\s*WATER_SURFACE_HEADER_BYTES,?\s*\)/,
+  );
+  assert.match(
+    nativePipelines,
+    /binding:\s*16,\s*resource:\s*scene_buffers\.terrain_buffer\.as_entire_binding\(\)/,
+  );
+  assert.match(
+    nativePipelines,
+    /binding:\s*17,\s*resource:\s*scene_buffers\.water_buffer\.as_entire_binding\(\)/,
+  );
+  assert.match(nativePipelines, /texture_binding\(15, wgpu::ShaderStages::FRAGMENT\)/);
+});
