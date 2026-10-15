@@ -5,11 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Native live cold-start: docs/native-live-startup-2026-10-16.md. Actual Vulkan
-Orbit waits all22 serial Pro pipelines before first frame; glossyExpand was
-still pending at349s. This is not demand/progressive parity. Do not restart a
-live compiler merely on timeout or mark uncompiled passes ready. Checklist
-timing is now retained in primary source; running binary predates that UI fix.
+Native startup/targets: docs/native-live-startup-2026-10-16.md and
+docs/native-target-readiness-2026-10-16.md. Orbit still waits all22 Pro pipelines
+before first frame. Target allocation now uses the compiler's explicit binding
+descriptors, not compiled pipeline handles; tiny actual RW/RO GPU checks pass
+on Vulkan/DX12 with omitted-offset negatives. This prerequisite is NOT partial
+graph publication or a faster-startup/image/FPS acceptance. Reuse live compiler
+handles; never turn pending entries green or restart merely on timeout.
 
 Native medium bindings: docs/native-medium-bindings.md. Shared WGSL16/17
 require real host entries even for disabled domains; two zero128B headers are

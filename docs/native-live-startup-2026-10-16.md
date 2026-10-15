@@ -54,3 +54,9 @@ in a deliberately rebuilt app without interrupting the current compilation.
 Browser Computer Use still has its separate active-URL blocker. No safety
 bypass, security-setting change, terminal UI input or browser alternate surface
 was used for this independent native-product test. No website deployment.
+
+Subsequent continuation: that window and process are now absent. No completed
+orbital image was observed, no matching recent Windows crash event was found,
+and the user was asked whether they closed it. The earlier live queue is a
+historical observation, not proof the compiler is still running. See
+`native-target-readiness-2026-10-16.md` for the next source/acceptance boundary.
