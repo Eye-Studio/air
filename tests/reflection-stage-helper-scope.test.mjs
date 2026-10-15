@@ -152,7 +152,17 @@ for (const kind of ['specular', 'glossy']) {
         compact('fn insideOrbitalTube(rel: vec3f) -> bool { return distToOrbitalCenterline(rel) < orbitalRingTubeRadius() * 0.92; }'))
         .replaceAll('cameraInsideOrbitalTube()', 'insideOrbitalTube(uCamPos()-uBodyCenter())');
       const withoutStableSin = withoutOrbitalFilter.replace(stableSin, '').replaceAll('orbitalLocalSin(', 'sin(');
-      const originalProjection = undoLabFiltering(withoutStableSin).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      const residual = compact(builder.functionRange(shader, 'orbitalSurfaceResidual').text);
+      const interval = compact(builder.functionRange(shader, 'orbitalIntervalHit').text);
+      assert.equal(withoutStableSin.split(residual).length, 2, 'one independently GPU-tested wall sign helper');
+      assert.equal(withoutStableSin.split(interval).length, 2, 'one corrected wall interval solver');
+      const historicalWall = withoutStableSin.replace(residual, '').replace(interval,
+        compact(readFileSync(new URL('./fixtures/orbital-interval-before-ray-residual.wgsl', import.meta.url), 'utf8')));
+      const torus = compact(builder.functionRange(shader, 'intersectOrbitalTorus').text);
+      assert.equal(historicalWall.split(torus).length, 2, 'one corrected planar torus query');
+      const historicalTorus = historicalWall.replace(torus,
+        compact(readFileSync(new URL('./fixtures/orbital-torus-before-planar-query.wgsl', import.meta.url), 'utf8')));
+      const originalProjection = undoLabFiltering(historicalTorus).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))

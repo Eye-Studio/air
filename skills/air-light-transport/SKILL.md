@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Orbital wall precision: docs/orbital-wall-precision-2026-10-16.md. Test torus
+interior sign from ray-parameter FMA gaps and rationalized section sagitta,
+not rounded profile length. Horizontal sections use stable circle roots with
+rebased/rationalized discriminants; sign residual magnitudes are NOT distances.
+Actual198query cases pass DX12/Vulkan; old-length/no-planar/naive-disc negatives
+fail. Rendered scene/FPS and nonhorizontal near-cap coverage remain separate.
+
 Orbital footprint verification: docs/orbital-footprint-grid-2026-10-16.md.
 Production tangent-plane ray-cone footprint matches independent perturbed-ray
 arc differences in112cases on DX12/Vulkan. No-projection negative fails.

@@ -992,6 +992,39 @@ fn intersectOrbitalTorus(ro: vec3f, rd: vec3f) -> f32 {
   let o = orbitalLocalPoint(ro);
   let d = orbitalLocalDirection(rd);
   let r = orbitalRingTubeRadius();
+  if (d.y == 0.0) {
+    // Horizontal sections are exact circles, including the collapsed cap.
+    // This also retains thin remote sections that cannot bracket an f32 sample.
+    let y = abs(o.y);
+    if (y > r) { return -1.0; }
+    let R = orbitalRingMajorRadius();
+    let section = sqrt((r - y) * (r + y));
+    let a = dot(d.xz, d.xz);
+    let b = (R + o.x) * d.x + o.z * d.z;
+    if (a < 1e-12) { return -1.0; }
+    var best = 1e20;
+    for (var side = -1; side <= 1; side = side + 2) {
+      let offset = f32(side) * section;
+      let c = fma(o.x - offset, 2.0 * R + o.x + offset, o.z * o.z);
+      let norm = sqrt(a);
+      let localDet = fma(o.x, d.z, -o.z * d.x);
+      let det = fma(R, d.z, localDet);
+      let detSign = select(-1.0, 1.0, det >= 0.0);
+      var baseGap = norm + abs(d.z);
+      if (detSign * d.z >= 0.0) {
+        baseGap = d.x * d.x / (norm + abs(d.z));
+      }
+      let gap = fma(R, baseGap, offset * norm - detSign * localDet);
+      let disc = gap * ((R + offset) * norm + abs(det));
+      if (disc < 0.0) { continue; }
+      let q = -b - select(-sqrt(disc), sqrt(disc), b >= 0.0);
+      if (abs(q) < 1e-12) { continue; }
+      let roots = vec2f(q / a, c / q);
+      if (roots.x > 0.05) { best = min(best, roots.x); }
+      if (roots.y > 0.05) { best = min(best, roots.y); }
+    }
+    return select(-1.0, best, best <= ORBITAL_TUBE_MAX_RANGE);
+  }
   var limits = vec2f(0.05, ORBITAL_TUBE_MAX_RANGE);
   if (abs(d.y) < 1e-8) {
     if (abs(o.y) > r) { return -1.0; }
@@ -1047,14 +1080,34 @@ fn orbitalCylinderRange(o: vec3f, d: vec3f, offset: f32) -> vec2f {
   return vec2f(min(t.x, t.y) - pad, max(t.x, t.y) + pad);
 }
 
+fn orbitalSurfaceResidual(o: vec3f, d: vec3f, t: f32) -> f32 {
+  let p = fma(d, vec3f(t), o);
+  let R = orbitalRingMajorRadius();
+  let r = orbitalRingTubeRadius();
+  let y = abs(p.y);
+  let ySign = select(-1.0, 1.0, p.y >= 0.0);
+  let gap = fma(-ySign * d.y, t, r - ySign * o.y);
+  if (gap < 0.0) { return -gap; }
+  let radialNumerator = fma(p.x, 2.0 * R + p.x, p.z * p.z);
+  let side = select(-1.0, 1.0, radialNumerator >= 0.0);
+  let sectionRadius = sqrt(max(0.0, gap * (r + y)));
+  let offset = side * sectionRadius;
+  var h = fma(d.x, t, o.x - offset);
+  if (y < r * 0.5) {
+    // Rationalize r-sqrt(r*r-y*y); do not round away a shallow section sagitta.
+    let correction = y * y / (r + sectionRadius);
+    h = fma(d.x, t, o.x - side * r) + side * correction;
+  }
+  return side * fma(h, 2.0 * R + p.x + offset, p.z * p.z);
+}
+
 fn orbitalIntervalHit(o: vec3f, d: vec3f, start: f32, end: f32) -> f32 {
   if (start > end) { return -1.0; }
-  let r = orbitalRingTubeRadius();
   let iterations = i32(clamp(u.orbitalDetail.y, 1.0, 24.0));
   var lo = start;
   var hi = end;
-  let atStart = length(orbitalProfile(fma(d, vec3f(start), o))) - r;
-  if (abs(atStart) < 0.001) { return start; }
+  let atStart = orbitalSurfaceResidual(o, d, start);
+  if (atStart == 0.0) { return start; }
   if (atStart > 0.0) {
     // Find the closest point in this bounded annulus interval, then bracket entry.
     for (var i = 0; i < iterations; i++) {
@@ -1066,12 +1119,12 @@ fn orbitalIntervalHit(o: vec3f, d: vec3f, start: f32, end: f32) -> f32 {
       if (slope < 0.0) { lo = mid; } else { hi = mid; }
     }
     hi = (lo + hi) * 0.5;
-    if (length(orbitalProfile(fma(d, vec3f(hi), o))) > r + 0.001) { return -1.0; }
+    if (orbitalSurfaceResidual(o, d, hi) > 0.0) { return -1.0; }
     lo = start;
   }
   for (var i = 0; i < iterations; i++) {
     let mid = (lo + hi) * 0.5;
-    let outside = length(orbitalProfile(fma(d, vec3f(mid), o))) > r;
+    let outside = orbitalSurfaceResidual(o, d, mid) > 0.0;
     if (outside == (atStart > 0.0)) { lo = mid; } else { hi = mid; }
     if (hi - lo < max(0.001, mid * 1e-7)) { break; }
   }
