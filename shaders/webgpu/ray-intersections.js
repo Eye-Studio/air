@@ -640,8 +640,8 @@ fn distToOrbitalCenterline(rel: vec3f) -> f32 {
   return length(rel - nearest);
 }
 
-fn insideOrbitalTube(rel: vec3f) -> bool {
-  return distToOrbitalCenterline(rel) < orbitalRingTubeRadius() * 0.92;
+fn cameraInsideOrbitalTube() -> bool {
+  return length(u.orbitalFrame.zw) < orbitalRingTubeRadius();
 }
 
 fn hoopImpostorWeight(viewDist: f32) -> f32 {
@@ -748,14 +748,52 @@ fn sampleCurvedHoopImpostor(rd: vec3f, camPos: vec3f, camTheta: f32) -> f32 {
   return min(glow, 3.5);
 }
 
+fn orbitalLocalArc(p: vec3f) -> f32 {
+  let R = orbitalRingMajorRadius();
+  let radial = R + p.x;
+  if (radial > 0.0 && abs(p.z) < radial * 0.01) {
+    let a = p.z / radial;
+    let a2 = a * a;
+    return R * a * (1.0 - a2 * (1.0 / 3.0 - a2 / 5.0));
+  }
+  return R * atan2(p.z, radial);
+}
+
+fn orbitalRibCoverage(arc: f32, footprint: f32) -> f32 {
+  let period = ORBITAL_HOOP_SPACING;
+  let stripe = 0.30;
+  let width = max(footprint, 0.0001);
+  if (width >= period * 10000.0) { return stripe / period; }
+  let phase = arc - floor(arc / period) * period + stripe * 0.5;
+  let lo = phase - width * 0.5;
+  let hi = phase + width * 0.5;
+  let loPeriod = floor(lo / period);
+  let hiPeriod = floor(hi / period);
+  let area = (hiPeriod - loPeriod) * stripe
+    + clamp(hi - hiPeriod * period, 0.0, stripe)
+    - clamp(lo - loPeriod * period, 0.0, stripe);
+  return clamp(area / width, 0.0, 1.0);
+}
+
+fn orbitalRibArcFootprint(p: vec3f, ray: vec3f, normal: vec3f, distance: f32, pixelAngle: f32) -> f32 {
+  let R = orbitalRingMajorRadius();
+  let radial = R + p.x;
+  let gradient = vec3f(-p.z, 0.0, radial) * (R / max(radial * radial + p.z * p.z, 1.0));
+  let incidence = dot(normal, ray);
+  if (abs(incidence) < 1e-6) { return ORBITAL_HOOP_SPACING * 10000.0; }
+  // Ray-cone differential intersected with the local tangent plane.
+  let projected = gradient - normal * (dot(gradient, ray) / incidence);
+  return distance * pixelAngle * length(projected);
+}
+
 fn orbitalTubeHoopGlow(hitWorld: vec3f, camPos: vec3f, nor: vec3f) -> vec3f {
   let p = orbitalLocalPoint(hitWorld);
-  let arc = u.orbitalDetail.x + atan2(p.z, orbitalRingMajorRadius() + p.x) * orbitalRingMajorRadius();
+  let arc = u.orbitalDetail.x + orbitalLocalArc(p);
   let viewDist = length(hitWorld - camPos);
   let pixelAngle = tan(radians(uFov()) * 0.5) * 2.0 / max(uResolution().y, 1.0);
-  let sigma = max(ORBITAL_HOOP_WIDTH * 0.18, min(viewDist * pixelAngle * 0.75, 14.0));
-  let arcDist = hoopArcDistance(arc);
-  let rib = exp(-(arcDist * arcDist) / max(sigma * sigma, 1e-5));
+  let ray = normalize(hitWorld - camPos);
+  let footprint = orbitalRibArcFootprint(p, orbitalLocalDirection(ray), orbitalLocalDirection(nor), viewDist, pixelAngle);
+  let rib = orbitalRibCoverage(arc, footprint);
   let grazingCos = clamp(1.0 - abs(dot(normalize(camPos - hitWorld), nor)), 0.0, 1.0);
   let grazing = 0.55 + 0.45 * grazingCos * grazingCos;
   // Nearby ribs have real geometry. Use this filtered marking only beyond it.

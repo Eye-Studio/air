@@ -314,7 +314,7 @@ fn glassTransmissionPrepare(ro: vec3f, rd: vec3f, firstWall: Hit) -> GlassTransm
   let shellStep = 0.08;
   let eta = 1.0 / 1.12;
   let R0 = clamp(firstWall.reflectivity, 0.0, 1.0);
-  let inside = insideOrbitalTube(uCamPos() - uBodyCenter());
+  let inside = cameraInsideOrbitalTube();
   var transAcc = 1.0 - glassFresnel(rd, firstWall.normal, R0);
   var arcT = firstWall.t + shellStep;
   var exitRo: vec3f;
@@ -393,7 +393,7 @@ fn glassSpecularGlint(rd: vec3f, n: vec3f, roughness: f32) -> vec3f {
   if (u.atmosphereParams.x < 0.5) {
     return vec3f(0.0);
   }
-  if (insideOrbitalTube(uCamPos() - uBodyCenter())) {
+  if (cameraInsideOrbitalTube()) {
     return vec3f(0.0);
   }
   let sunDir = normalize(u.sunDirIntensity.xyz);
@@ -408,7 +408,7 @@ fn glassSpecularGlint(rd: vec3f, n: vec3f, roughness: f32) -> vec3f {
 
 fn composeGlassColor(ro: vec3f, rd: vec3f, hit: Hit) -> vec4f {
   let R0 = clamp(hit.reflectivity, 0.0, 1.0);
-  let cameraInsideRing = insideOrbitalTube(uCamPos() - uBodyCenter());
+  let cameraInsideRing = cameraInsideOrbitalTube();
   var fresnel = glassFresnel(rd, hit.normal, R0);
   if (cameraInsideRing) {
     fresnel = min(fresnel, 0.20);

@@ -138,7 +138,20 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
       const stableSin = compact(builder.functionRange(shader, 'orbitalLocalSin').text);
       assert.equal(normalized.split(stableSin).length, 2);
-      const withoutStableSin = normalized.replace(stableSin, '').replaceAll('orbitalLocalSin(', 'sin(');
+      let withoutOrbitalFilter = normalized;
+      for (const name of ['orbitalLocalArc', 'orbitalRibCoverage', 'orbitalRibArcFootprint']) {
+        const helper = compact(builder.functionRange(shader, name).text);
+        assert.equal(withoutOrbitalFilter.split(helper).length, 2);
+        withoutOrbitalFilter = withoutOrbitalFilter.replace(helper, '');
+      }
+      withoutOrbitalFilter = withoutOrbitalFilter.replace(
+        compact(builder.functionRange(shader, 'orbitalTubeHoopGlow').text),
+        compact(readFileSync(new URL('./fixtures/orbital-hoop-glow-before-filter.wgsl', import.meta.url), 'utf8')));
+      withoutOrbitalFilter = withoutOrbitalFilter.replace(
+        compact(builder.functionRange(shader, 'cameraInsideOrbitalTube').text),
+        compact('fn insideOrbitalTube(rel: vec3f) -> bool { return distToOrbitalCenterline(rel) < orbitalRingTubeRadius() * 0.92; }'))
+        .replaceAll('cameraInsideOrbitalTube()', 'insideOrbitalTube(uCamPos()-uBodyCenter())');
+      const withoutStableSin = withoutOrbitalFilter.replace(stableSin, '').replaceAll('orbitalLocalSin(', 'sin(');
       const originalProjection = undoLabFiltering(withoutStableSin).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)

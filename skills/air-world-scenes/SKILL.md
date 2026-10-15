@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Distant ribs: docs/orbital-distant-rib-filter.md. Integrate fixed0.30m/100m stripe
+coverage over the ray-cone/tangent-plane arc footprint; never broaden peak-only
+Gaussian or cap footprint14m. Stable local atan avoids amplified phase error.
+Camera medium uses rebased orbitalFrame.zw, no92percent interior exclusion.
+CPU/GPU oracle gates pass, full-scene/browser/M4 gates still open.
+
 Rib stepping: docs/orbital-rib-motion-2026-10-15.md. Nearby analytic rib centres
 and normals must use orbitalLocalSin for small angles: native sin absolute
 error multiplied by planetary R moves geometry visibly. Actual128position GPU
