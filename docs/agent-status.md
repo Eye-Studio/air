@@ -16,12 +16,16 @@
   paidretry. Legacyselectedfixtureport attemptsfailed Hit.surfaceId / waterUp
   dependencies; notacceptedselectedGPUproof orproductionbug. No oraclefabrication.
   Candidate acceptanceOPEN (independentreview/selectedwater/M4/normalFPS).
-- REPEAT native session2288 LIVEatlaunch, output
-  .air-agents/orbit-direct-stored-repeat-20261016; pollbeforemoreapps.
+- REPEAT native reportpassedtrue120samples GPU34.435/direct5.644ms, output
+  .air-agents/orbit-direct-stored-repeat-20261016; session2288 maystillbeGPU
+  teardown, pollbeforemoreapps. Cleanexport349f9e13 has1106PASS1skip0fail and
+  webbuildPASS with existing optimizedWASM pkg (no freshWASMcompilationclaim).
   No visiblewindow/Chromechanges. No liveworker/build; nativeunit50889 terminal.
   CurrentexeFC309A051A2906929CD77DE17348F0EAA94D223FAFECCDF4A5D17B48621E49FF.
   Docs/direct-stored-compose-2026-10-16.md records methods/evidence/limits.
-  Sourcecandidate publicationpending; primarynative/waterWIP excluded. Goalactive.
+  Sourcecandidate349f9e13+evidence; primarynative/waterWIP excluded. Goalactive.
+  NEXT independentreview/selectedwateradapter and native nonwaterfastpath parity;
+  primary legacyfixture interfaces cannot certify selectedgeometry. Mainunchanged.
 
 ## Latest Scalar Base Reads (2026-10-16)
 - Prior turn rejectedexpandregression andrestored41.525ms. NowPRIMARY+SELECTED

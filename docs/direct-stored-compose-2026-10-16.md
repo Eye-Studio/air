@@ -46,7 +46,12 @@ to force a pass. Proper selected-world/water adapter and image checks remain.
 
 Native EXE SHA256FC309A051A2906929CD77DE17348F0EAA94D223FAFECCDF4A5D17B48621E49FF.
 Local logs `direct-stored-compose-{build,gpu,negative,js-tests,native-tests,selected-tests,selected-build}-20261016`.
-Repeat scene run is separately pending at this checkpoint. Feature-branch
+Repeat scene report passed120samples: GPU34.435072ms (p9535.521536),
+direct5.644288ms. Clean scoped source349f9e13 export without primaryWIP passed
+1106tests/1skip/zero fail (1107total) and webbuild. Existing optimized shared
+WASM pkg was provided; this is not a fresh WASM build. Subsequent evidence
+commit does not change renderer code. No independent approval is inferred.
+Feature-branch
 publication is candidate source, NOT deployment/acceptance. Normal native FPS,
 independent review, selected WebGPU/water, M4/DX12 and all original game/world/
 water/platform acceptance gates remain open. No public deploy.
