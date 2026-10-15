@@ -97,6 +97,7 @@ window.addEventListener('air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   sceneLifetime.abort();
+  physicsEngine?.dispose();
   document.exitPointerLock?.();
   document.getElementById('renderStartupStatus')?.remove();
   document.getElementById('characterGpuRefitAB')?.closest('label')?.remove();
@@ -615,7 +616,7 @@ stereoSepSlider.addEventListener('input', () => {
   forceResetAccumulation = true;
 });
 physicsBackendSelect.addEventListener('change', () => {
-  if (!physicsEngine) return;
+  if (!physicsEngine || sceneClosed) return;
   if (terrainPatch) {
     physicsBackendMode = 'jolt';
     physicsBackendSelect.value = 'jolt';
@@ -626,7 +627,9 @@ physicsBackendSelect.addEventListener('change', () => {
   physicsBackendMode = physicsBackendSelect.value;
   localStorage.setItem('physicsBackendMode', physicsBackendMode);
   physicsEngine.setBackendMode(physicsBackendMode);
-  physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
+  const loading = physicsBackendMode === 'jolt' ? physicsEngine.loadJolt()
+    : physicsBackendMode === 'wasm' ? physicsEngine.bootWasm() : null;
+  loading?.then(() => { if (!sceneClosed) updatePhysicsBackendStatus(); });
   updatePhysicsBackendStatus();
 });
 renderSolverSelect.addEventListener('change', () => {
@@ -846,6 +849,7 @@ let terrainActivation = {
 let playerCtrl = null;
 let characterAnimUI = null;
 let physicsEngine = null;
+window.addEventListener('pagehide', () => physicsEngine?.dispose(), { signal: sceneLifetime.signal });
 let sunVisibilityFromCameraJS = null;
 let sunVisibilityFromSceneJS = null;
 let sourceVisibilityFromSceneJS = null;
@@ -1092,6 +1096,7 @@ async function prepareGameplayScene() {
     if (physicsBackendSelect) physicsBackendSelect.value = 'jolt';
     physicsEngine.setBackendMode('jolt');
     const joltOk = await physicsEngine.loadJolt();
+    if (sceneClosed) return;
     const status = physicsEngine.getStatus();
     if (!joltOk || status.backend !== 'jolt') {
       const detail = status.text || String(physicsEngine.getStatus?.() || 'Jolt unavailable');
@@ -1122,8 +1127,15 @@ async function prepareGameplayScene() {
     }
   } else {
     physicsEngine.setBackendMode(physicsBackendMode);
-    physicsEngine.bootWasm().then(() => updatePhysicsBackendStatus());
-    physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
+    const loading = physicsBackendMode === 'jolt' ? physicsEngine.loadJolt()
+      : physicsBackendMode === 'wasm' ? physicsEngine.bootWasm() : null;
+    if (sceneMode === 'orbit' && physicsBackendMode === 'jolt') {
+      const ready = await loading;
+      if (sceneClosed) return;
+      if (!ready) throw new Error('Orbit requires ready Jolt and shared WASM geometry');
+    } else {
+      loading?.then(() => { if (!sceneClosed) updatePhysicsBackendStatus(); });
+    }
     updatePhysicsBackendStatus();
     terrainActivation.colliderOwnership = sceneMode === 'earth'
       ? 'base-sphere-or-tangent (no DEM)'

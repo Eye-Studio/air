@@ -15,7 +15,7 @@ for (const center of [{x:0,y:-6371000,z:0},{x:1.5e11,y:-7e10,z:9e10}]) {
   }
   const api = context.window;
   let meshCalls = 0;
-  api.EngineRingShell.tessellateRingShellMesh = (ring,range,anchor) => {
+  const ringMeshFactory = (ring,range,anchor) => {
     for (const i of [range.i0,range.i1]) assert.ok(Number.isInteger(i) && i>=-2147483648 && i<=2147483647);
     const mesh = new bindings.OrbitalShellMesh(ring.majorRadius,ring.tubeRadius,
       ring.center.x-anchor.x,ring.center.y-anchor.y,ring.center.z-anchor.z,range.i0,range.i1);
@@ -31,7 +31,7 @@ for (const center of [{x:0,y:-6371000,z:0},{x:1.5e11,y:-7e10,z:9e10}]) {
   const args = {player,spheres:[player],playerIndex:0,sceneObjects:[],bodyCenter:center,
     bodyRadius:6371000,flatGravity:false,getBodyUp:up,orbitalRing:ring,dt:1/60,g:9.81,
     locoDelta:{deltaVx:0,deltaVy:0,deltaVz:0}};
-  const adapter=api.EngineJoltBody.createJoltBodyAdapter(Jolt);
+  const adapter=api.EngineJoltBody.createJoltBodyAdapter(Jolt, { ringMeshFactory });
   let maxGap=0,grounded=0;
   try {
     for(let i=0;i<240;i++){args.playerUp=up(player.pos);adapter.stepBody(args);}

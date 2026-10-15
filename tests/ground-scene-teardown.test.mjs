@@ -17,6 +17,7 @@ function host() {
     window: { EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
     document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {}, closest: () => null }) },
     audioLayer: { dispose: () => calls.push('audio') },
+    physicsEngine: { dispose: () => calls.push('physics') },
     setTimeout: callback => tasks.push(callback), console,
     setBootLoaderVisible: value => calls.push(['loader', value]),
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
@@ -55,6 +56,7 @@ test('return during pending RHI creation never publishes a renderer or resumes s
   assert.equal(disposed, 1);
   assert.equal(state.api.getRhi(), null);
   assert.equal(state.calls.filter(call => call === 'audio').length, 1);
+  assert.equal(state.calls.filter(call => call === 'physics').length, 1);
   assert.ok(state.calls.some(call => Array.isArray(call) && call[0] === 'status' && call[1] === 'Inactive: scene closed'));
   assert.ok(!state.calls.includes('resize') && !state.calls.includes('upload'));
 });
@@ -72,4 +74,5 @@ test('return with a live renderer detaches it immediately and disposes exactly o
   state.tasks.splice(0).forEach(callback => callback());
   await tick();
   assert.equal(disposed, 1);
+  assert.equal(state.calls.filter(call => call === 'physics').length, 1);
 });

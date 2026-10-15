@@ -297,7 +297,10 @@
     return g;
   }
 
-  function createJoltBodyAdapter(Jolt) {
+  function createJoltBodyAdapter(Jolt, { ringMeshFactory = null } = {}) {
+    if (ringMeshFactory !== null && typeof ringMeshFactory !== 'function') {
+      throw new TypeError('ringMeshFactory must be a function');
+    }
     if (!isJoltRuntime(Jolt)) {
       return {
         ready: false,
@@ -313,6 +316,7 @@
 
     const own = { temps: 0 };
 
+    let adapterClosed = false;
     const state = {
       jolt: null,
       physicsSystem: null,
@@ -709,7 +713,8 @@
       const RS = ringShellApi();
       if (!RS) throw new Error('EngineRingShell helper missing');
       const bi = state.bodyInterface;
-      const mesh = RS.tessellateRingShellMesh(ringDesc, range, state.anchor);
+      if (!ringMeshFactory) throw new Error('Shared orbital WASM mesh factory required');
+      const mesh = ringMeshFactory(ringDesc, range, state.anchor);
       if (!mesh.indices.length) return null;
 
       // Ownership (jolt-physics / Jolt RefTarget):
@@ -1074,6 +1079,7 @@
      * live terrain. Stale after rebase/world/scene rebuild.
      */
     function prepareTerrainPatch(args) {
+      if (adapterClosed) throw new Error('Jolt adapter disposed');
       if (!state.jolt || !state.bodyInterface || !state.physicsSystem) {
         throw new Error('prepareTerrainPatch: live world required');
       }
@@ -1406,6 +1412,7 @@
     }
 
     function stepBody(args) {
+      if (adapterClosed) throw new Error('Jolt adapter disposed');
       if (state.terrainFatalError) throw new Error('Jolt terrain is unusable; destroy and recreate adapter', { cause: state.terrainFatalError });
       if (state.contactPolicyError) throw new Error(state.contactPolicyError);
       if (state.shellError) throw new Error(state.shellError);
@@ -1486,9 +1493,13 @@
     }
 
     return {
-      ready: true,
+      get ready() { return !adapterClosed; },
       stepBody,
-      destroy: destroyWorld,
+      destroy() {
+        if (adapterClosed) return;
+        adapterClosed = true;
+        destroyWorld();
+      },
       prepareTerrainPatch,
       describeColliders,
       sceneGeometryKey,

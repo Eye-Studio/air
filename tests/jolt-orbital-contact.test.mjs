@@ -12,6 +12,7 @@ function loadApis() {
   for (const file of [
     'engine/ring.js',
     'engine/physics/ring-shell.js',
+    'engine/physics/orbital-mesh.js',
     'engine/physics/jolt-body.js',
     'shaders/webgpu/ray-intersections.js',
   ]) {
@@ -25,7 +26,11 @@ async function runOrbit(t, center, travel) {
   const Jolt = await (await import('jolt-physics')).default();
   const api = loadApis();
   const shell = api.EngineRingShell;
-  const adapter = api.EngineJoltBody.createJoltBodyAdapter(Jolt);
+  const wasm = await import('../pkg/physics_wasm.js');
+  await wasm.default({module_or_path:readFileSync(new URL('../pkg/physics_wasm_bg.wasm', import.meta.url))});
+  const adapter = api.EngineJoltBody.createJoltBodyAdapter(Jolt, {
+    ringMeshFactory: api.EngineOrbitalMeshCore.createMeshFactory(wasm.OrbitalShellMesh),
+  });
   try {
     assert.equal(adapter.ready, true);
     assert.equal(adapter.stub, false);
@@ -141,6 +146,8 @@ async function runOrbit(t, center, travel) {
     assert.ok(maxAbsGap <= CONTACT_M, `floor support exceeds ${CONTACT_M} m budget: ${worstGapState}`);
   } finally {
     adapter.destroy();
+    assert.equal(adapter.ready, false);
+    assert.throws(() => adapter.stepBody({}), /disposed/);
   }
 }
 

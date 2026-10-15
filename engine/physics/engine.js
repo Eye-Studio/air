@@ -11,6 +11,8 @@
     floatsPerSphere,
     useWasmBodyPhysics,
     surfaceFrameAnchor = null,
+    loadWasmModule = () => import('../../pkg/physics_wasm.js'),
+    loadJoltModule = () => import(JOLT_MODULE_URL),
   }) {
     const sphereFloats = maxSpheres * floatsPerSphere;
     const wasm = {
@@ -20,6 +22,7 @@
       stepBodyLocal: null,
       bufferView: null,
       memory: null,
+      module: null,
       error: null,
     };
     const jolt = {
@@ -31,6 +34,26 @@
     };
     let preferredBackend = 'jolt';
     let activeBackend = 'js';
+    let disposed = false;
+    let wasmLoad = null;
+    let joltLoad = null;
+
+    function requireLive() {
+      if (disposed) throw new Error('Physics engine disposed');
+    }
+
+    function refreshWasmView() {
+      requireLive();
+      if (!wasm.module || !wasm.memory) return null;
+      const ptr = wasm.module.get_physics_buffer_ptr();
+      const len = wasm.module.physics_buffer_len();
+      if (!wasm.bufferView || wasm.bufferView.buffer !== wasm.memory.buffer
+          || wasm.bufferView.byteOffset !== ptr || wasm.bufferView.length !== len) {
+        wasm.bufferView = new Float32Array(wasm.memory.buffer, ptr, len);
+      }
+      return wasm.bufferView;
+    }
+    wasm.refreshView = refreshWasmView;
 
     function backendOrder() {
       if (preferredBackend === 'js') return ['js'];
@@ -40,15 +63,19 @@
     }
 
     function canUseJolt() {
+      if (disposed) return false;
       return !!(jolt.body?.ready && typeof jolt.body.stepBody === 'function' && !jolt.body.stub);
     }
 
     function canUseWasm() {
+      if (disposed) return false;
+      if (wasm.loaded) refreshWasmView();
       if (!useWasmBodyPhysics || !wasm.loaded || !wasm.bufferView) return false;
       return Boolean(wasm.stepBodyLocal);
     }
 
     function resolveBackend() {
+      if (disposed) return (activeBackend = 'disposed');
       for (const candidate of backendOrder()) {
         if (candidate === 'jolt' && canUseJolt()) {
           activeBackend = 'jolt';
@@ -68,6 +95,7 @@
     }
 
     function getStatus() {
+      if (disposed) return { text: 'Physics disposed', active: false, backend: 'disposed' };
       resolveBackend();
       if (activeBackend === 'jolt') {
         return { text: 'Jolt body', active: true, backend: 'jolt' };
@@ -87,10 +115,20 @@
       return { text: 'JS (fallback)', active: true, backend: 'js' };
     }
 
-    async function bootWasm() {
+    function bootWasm() {
+      if (disposed) return Promise.resolve(false);
+      if (wasm.loaded) return Promise.resolve(true);
+      if (wasmLoad) return wasmLoad;
+      wasmLoad = initializeWasm().finally(() => { wasmLoad = null; });
+      return wasmLoad;
+    }
+
+    async function initializeWasm() {
       try {
-        const mod = await import('../../pkg/physics_wasm.js');
+        const mod = await loadWasmModule();
+        if (disposed) return false;
         await mod.default();
+        if (disposed) return false;
         const mem = (typeof mod.memory === 'function' ? mod.memory() : mod.memory)
           ?? (typeof mod.get_physics_memory === 'function' ? mod.get_physics_memory() : null);
         if (!mem?.buffer) {
@@ -100,6 +138,7 @@
         const ptr = mod.get_physics_buffer_ptr();
         const len = mod.physics_buffer_len();
         wasm.memory = mem;
+        wasm.module = mod;
         wasm.bufferView = new Float32Array(mem.buffer, ptr, len);
         wasm.step = mod.physics_step;
         wasm.stepBodyLocal = mod.physics_step_planet_local || null;
@@ -108,31 +147,49 @@
         wasm.error = wasm.ready ? null : (wasm.loaded ? null : 'old wasm');
         return wasm.loaded;
       } catch (e) {
+        if (disposed) return false;
         wasm.error = e;
         console.warn('Physics WASM not loaded:', e);
         return false;
       }
     }
 
-    async function loadJolt() {
-      if (jolt.ready || jolt.loading) return jolt.ready;
+    function loadJolt() {
+      if (disposed) return Promise.resolve(false);
+      if (jolt.ready) return Promise.resolve(true);
+      if (joltLoad) return joltLoad;
       jolt.loading = true;
       jolt.error = null;
+      joltLoad = initializeJolt().finally(() => { jolt.loading = false; joltLoad = null; });
+      return joltLoad;
+    }
+
+    async function initializeJolt() {
       try {
-        const mod = await import(JOLT_MODULE_URL);
+        const mod = await loadJoltModule();
+        if (disposed) return false;
         const factory = mod.default;
         if (typeof factory !== 'function') {
           throw new Error('jolt-physics default export is not an async factory');
         }
         const Jolt = await factory();
+        if (disposed) return false;
+        if (!await bootWasm()) {
+          if (disposed) return false;
+          throw new Error('Shared physics WASM unavailable');
+        }
+        if (disposed) return false;
+        const ringMeshFactory = window.EngineOrbitalMeshCore.createMeshFactory(wasm.module.OrbitalShellMesh, () => disposed);
+        const adapter = window.EngineJoltBody?.createJoltBodyAdapter(Jolt, { ringMeshFactory });
+        if (disposed) { adapter?.destroy?.(); return false; }
         jolt.module = Jolt;
-        const adapter = window.EngineJoltBody?.createJoltBodyAdapter(Jolt);
         jolt.body = adapter ?? { ready: false, stepBody: null, stub: true };
         jolt.ready = canUseJolt();
         if (!jolt.ready) {
           jolt.error = jolt.body?.stub ? 'stub adapter' : 'Jolt adapter not ready';
         }
       } catch (e) {
+        if (disposed) return false;
         jolt.error = e;
         jolt.ready = false;
         jolt.body = { ready: false, stepBody: null, stub: true };
@@ -144,14 +201,17 @@
     }
 
     function setBackendMode(mode) {
+      requireLive();
       preferredBackend = mode;
     }
 
     function runJoltBodyStep(args) {
-      return jolt.body.stepBody(args);
+      try { return jolt.body.stepBody(args); }
+      finally { if (wasm.loaded && !disposed) refreshWasmView(); }
     }
 
     function stepPlayer(args) {
+      requireLive();
       const {
         player,
         playerUp,
@@ -298,6 +358,25 @@
       };
     }
 
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      const body = jolt.body;
+      jolt.body = null;
+      jolt.module = null;
+      jolt.ready = false;
+      jolt.loading = false;
+      wasm.ready = false;
+      wasm.loaded = false;
+      wasm.memory = null;
+      wasm.module = null;
+      wasm.bufferView = null;
+      wasm.step = null;
+      wasm.stepBodyLocal = null;
+      activeBackend = 'disposed';
+      body?.destroy?.();
+    }
+
     return {
       wasm,
       jolt,
@@ -312,6 +391,7 @@
       bootWasm,
       loadJolt,
       stepPlayer,
+      dispose,
       joltModuleUrl: JOLT_MODULE_URL,
     };
   }

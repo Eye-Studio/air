@@ -206,7 +206,7 @@
     dot3,
     queueCollisionAudio,
   }) {
-    const bufferView = physicsWasm.bufferView;
+    let bufferView = physicsWasm.refreshView?.() ?? physicsWasm.bufferView;
     if (!physicsWasm.stepBodyLocal) {
       throw new Error('physics_step_planet_local is required for WASM body physics');
     }
@@ -233,6 +233,7 @@
       damping,
       playerIndex
     );
+    bufferView = physicsWasm.refreshView?.() ?? physicsWasm.bufferView;
     readSpheresFromBuffer(bufferView, spheres, playerIndex, player, characterReady, anchor);
 
     applyBodySurfaceContact({
