@@ -310,6 +310,69 @@
     return hulls;
   }
 
+  /**
+   * Welded closed triangle shell per patch (shared verts, φ wrap).
+   * Caps only at the patch's terminal θ ends — not between major-arc cells —
+   * removing artificial hull end edges at convex wedge seams that launched
+   * contacts ~18 mm in real Jolt travel tests. Keep tessellateRingShellHulls
+   * for historical/native probes; this mesh is the contact-facing surface.
+   */
+  function tessellateRingShellMesh(ring, range, anchor) {
+    const tubeN = tubeSegments(ring.tubeRadius);
+    const cell = arcCellLength(ring.majorRadius);
+    const dTheta = cell / Math.max(ring.majorRadius, 1.0);
+    const dPhi = (Math.PI * 2) / tubeN;
+    const rIn = ring.tubeRadius;
+    const rOut = ring.tubeRadius + WALL_THICKNESS;
+    const nTheta = range.i1 - range.i0 + 2;
+    const ringCount = nTheta * tubeN;
+    const positions = [];
+    for (let layer = 0; layer < 2; layer++) {
+      const radius = layer === 0 ? rIn : rOut;
+      for (let t = 0; t < nTheta; t++) {
+        const angle = (range.i0 + t) * dTheta;
+        for (let k = 0; k < tubeN; k++) {
+          const p = shellPointLocal(ring, angle, k * dPhi, radius, anchor);
+          positions.push(p.x, p.y, p.z);
+        }
+      }
+    }
+    const vid = (layer, t, k) => layer * ringCount + t * tubeN + ((k % tubeN) + tubeN) % tubeN;
+    const indices = [];
+    // Inner: θ then φ → cross(dΘ,dΦ) inward. Outer reversed → outward.
+    for (let t = 0; t < nTheta - 1; t++) {
+      for (let k = 0; k < tubeN; k++) {
+        const k1 = k + 1;
+        const a = vid(0, t, k);
+        const b = vid(0, t + 1, k);
+        const c = vid(0, t + 1, k1);
+        const d = vid(0, t, k1);
+        indices.push(a, b, c, a, c, d);
+        const ao = vid(1, t, k);
+        const bo = vid(1, t + 1, k);
+        const co = vid(1, t + 1, k1);
+        const dout = vid(1, t, k1);
+        indices.push(ao, co, bo, ao, dout, co);
+      }
+    }
+    // Start/end caps only (cross(∂r,∂φ)=+tangent): start −tangent, end +tangent.
+    for (let k = 0; k < tubeN; k++) {
+      const k1 = k + 1;
+      const i0 = vid(0, 0, k);
+      const o0 = vid(1, 0, k);
+      const o1 = vid(1, 0, k1);
+      const i1 = vid(0, 0, k1);
+      indices.push(i0, o1, o0, i0, i1, o1);
+      const te = nTheta - 1;
+      const ie0 = vid(0, te, k);
+      const oe0 = vid(1, te, k);
+      const oe1 = vid(1, te, k1);
+      const ie1 = vid(0, te, k1);
+      indices.push(ie0, oe0, oe1, ie0, oe1, ie1);
+    }
+    return { positions, indices };
+  }
+
   function maxInnerMidpointError(ring) {
     return chordError(ring.tubeRadius, tubeSegments(ring.tubeRadius));
   }
@@ -382,6 +445,7 @@
     centerlineAtAngle,
     shellPointLocal,
     tessellateRingShellHulls,
+    tessellateRingShellMesh,
     maxInnerMidpointError,
     descFromOrbitalRing,
     tubeDistance,

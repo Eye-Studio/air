@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Orbital seam contact: docs/orbital-welded-contact.md. Browser uses welded closed
+MeshShapeSettings per patch (no internal major-cell caps), not separate convex
+wedges. Anchor-relative doubles and existing coverage/budgets retained. Actual
+Jolt2400step travel/rebase at ordinary and1.5e11m centers passes5mm support gate;
+native mesh port, scene runtime and long-run memory/performance remain open.
+
 Paths are repository-relative. See `skills/feature-map.md` for related systems.
 Browser adapter: `engine/physics/jolt-body.js`; native:
 `native/src/physics/{mod.rs,gameplay.rs,jolt.rs,jolt-settings.cpp,jolt-settings.h}`.

@@ -358,6 +358,8 @@
       shellSettingsDestroyed: 0,
       shellResultsDestroyed: 0,
       shellVec3Destroyed: 0,
+      shellFloat3Destroyed: 0,
+      shellTrianglesDestroyed: 0,
       shellCreateFailures: 0,
       lastShellShapeRefAtHandoff: 0,
       terrainSwapCount: 0,
@@ -442,7 +444,7 @@
       bi.RemoveBody(patch.bodyId);
       bi.DestroyBody(patch.bodyId);
       // Body Release()s its Shape RefTarget. Construction settings / ShapeResult
-      // were already destroyed at handoff in addRingShellCompound.
+      // were already destroyed at handoff in addRingShellMesh.
       patch.bodyId = null;
       patch.body = null;
     }
@@ -703,68 +705,54 @@
       return body;
     }
 
-    function addRingShellCompound(ringDesc, range, patchId) {
+    function addRingShellMesh(ringDesc, range, patchId) {
       const RS = ringShellApi();
       if (!RS) throw new Error('EngineRingShell helper missing');
       const bi = state.bodyInterface;
-      const hulls = RS.tessellateRingShellHulls(ringDesc, range, state.anchor);
-      if (!hulls.length) return null;
+      const mesh = RS.tessellateRingShellMesh(ringDesc, range, state.anchor);
+      if (!mesh.indices.length) return null;
 
       // Ownership (jolt-physics / Jolt RefTarget):
-      // - ArrayVec3::push_back copies Vec3 by value → destroy temps after push.
-      // - CompoundShapeSettings::AddShape AddRefs child ShapeSettings; origin is
-      //   copied → destroy origin Vec3; do NOT destroy/Release hull settings
-      //   while the compound settings still hold them.
+      // - Mesh settings lists copy Float3 / IndexedTriangle values; destroy temps.
       // - ShapeSettings::Create returns ShapeResult holding Ref<Shape>; Get()
       //   borrows that pointer (no extra Release). BodyCreationSettings AddRefs.
       // - After CreateBody: destroy BodyCreationSettings, ShapeResult, then
-      //   compound settings (Releases child hull settings + cached shape Ref).
+      //   mesh settings (Releases its cached shape Ref).
       //   Body retains the live Shape. Never Jolt.destroy a RefTarget Shape.
-      const compound = new Jolt.StaticCompoundShapeSettings();
-      let compoundAlive = true;
+      const meshSettings = new Jolt.MeshShapeSettings();
+      let meshSettingsAlive = true;
       let result = null;
       let bodySettings = null;
-      let pendingHull = null;
       let body = null;
       let bodyAdded = false;
       try {
-        for (let h = 0; h < hulls.length; h++) {
-          const hull = hulls[h];
-          const hullSettings = new Jolt.ConvexHullShapeSettings();
-          pendingHull = hullSettings;
-          hullSettings.mMaxConvexRadius = RS.CONVEX_RADIUS;
-          const pts = hullSettings.mPoints;
-          pts.reserve(hull.points.length);
-          for (let p = 0; p < hull.points.length; p++) {
-            const pt = hull.points[p];
-            const v = new Jolt.Vec3(pt[0], pt[1], pt[2]);
-            try {
-              pts.push_back(v);
-            } finally {
-              Jolt.destroy(v);
-              state.shellVec3Destroyed += 1;
-            }
-          }
-          const origin = new Jolt.Vec3(
-            hull.originLocal.x,
-            hull.originLocal.y,
-            hull.originLocal.z
-          );
+        const vertices = meshSettings.mTriangleVertices;
+        vertices.reserve(mesh.positions.length / 3);
+        for (let i = 0; i < mesh.positions.length; i += 3) {
+          const point = new Jolt.Float3(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]);
           try {
-            compound.AddShape(origin, state.identityQuat, hullSettings, 0);
-            pendingHull = null;
+            vertices.push_back(point);
           } finally {
-            Jolt.destroy(origin);
-            state.shellVec3Destroyed += 1;
+            Jolt.destroy(point);
+            state.shellFloat3Destroyed += 1;
           }
-          // hullSettings Ref now owned by compound — do not destroy/Release here.
         }
-
-        result = compound.Create();
+        const triangles = meshSettings.mIndexedTriangles;
+        triangles.reserve(mesh.indices.length / 3);
+        for (let i = 0; i < mesh.indices.length; i += 3) {
+          const triangle = new Jolt.IndexedTriangle(mesh.indices[i], mesh.indices[i + 1], mesh.indices[i + 2], 0);
+          try {
+            triangles.push_back(triangle);
+          } finally {
+            Jolt.destroy(triangle);
+            state.shellTrianglesDestroyed += 1;
+          }
+        }
+        result = meshSettings.Create();
         if (result.HasError()) {
           state.shellCreateFailures += 1;
           const err = result.GetError().c_str();
-          throw new Error(`ring shell compound failed: ${err}`);
+          throw new Error(`ring shell mesh failed: ${err}`);
         }
         const shape = result.Get();
         state.lastShellShapeRefAtHandoff = typeof shape.GetRefCount === 'function'
@@ -790,12 +778,12 @@
         bodyAdded = true;
         Jolt.destroy(bodySettings);
         bodySettings = null;
-        // Drop ShapeResult + compound settings; body keeps the Shape RefTarget.
+        // Drop ShapeResult + mesh settings; body keeps the Shape RefTarget.
         Jolt.destroy(result);
         result = null;
         state.shellResultsDestroyed += 1;
-        Jolt.destroy(compound);
-        compoundAlive = false;
+        Jolt.destroy(meshSettings);
+        meshSettingsAlive = false;
         state.shellSettingsDestroyed += 1;
 
         return {
@@ -810,8 +798,6 @@
           if (bodyAdded) bi.RemoveBody(body.GetID());
           bi.DestroyBody(body.GetID());
         }
-        // Before AddShape succeeds the compound has no Ref to this setting.
-        if (pendingHull) Jolt.destroy(pendingHull);
         if (bodySettings) {
           try { Jolt.destroy(bodySettings); } catch (_) { /* best-effort */ }
           bodySettings = null;
@@ -821,10 +807,9 @@
           result = null;
           state.shellResultsDestroyed += 1;
         }
-        if (compoundAlive) {
-          // Releases AddRef'd ConvexHullShapeSettings; safe on Create failure too.
-          try { Jolt.destroy(compound); } catch (_) { /* best-effort */ }
-          compoundAlive = false;
+        if (meshSettingsAlive) {
+          try { Jolt.destroy(meshSettings); } catch (_) { /* best-effort */ }
+          meshSettingsAlive = false;
           state.shellSettingsDestroyed += 1;
         }
         throw error;
@@ -924,7 +909,7 @@
           destroyRingPatchBody(stale);
           state.ringPatches.splice(staleIdx, 1);
         }
-        const patch = addRingShellCompound(ring, item.range, item.id);
+        const patch = addRingShellMesh(ring, item.range, item.id);
         if (patch) {
           state.ringPatches.push(patch);
           created += 1;
@@ -1552,6 +1537,8 @@
         shellSettingsDestroyed: state.shellSettingsDestroyed,
         shellResultsDestroyed: state.shellResultsDestroyed,
         shellVec3Destroyed: state.shellVec3Destroyed,
+        shellFloat3Destroyed: state.shellFloat3Destroyed,
+        shellTrianglesDestroyed: state.shellTrianglesDestroyed,
         shellCreateFailures: state.shellCreateFailures,
         lastShellShapeRefAtHandoff: state.lastShellShapeRefAtHandoff,
         joltFreeMemory: joltFreeMemory(),
