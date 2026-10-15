@@ -50,6 +50,12 @@ Primary native/water/diagnostic WIP is not part of the scoped shared commit.
 Executable SHA256ECD918BC9E85E55E0AC468D5AEE9817EF3EA344C53FDD222EEC78AA9D32CEF15.
 Local evidence `.air-agents/orbit-base-loads-20261016/report.json` and
 `glass-base-loads-{build,js-tests,native-tests,marker-gpu,selected-final-tests,selected-build}-20261016.log`.
-Repeat without first-tile profiling is a separate pending measurement, not
-assumed complete. Web/M4/DX12 image/performance and normal native FPS remain
+Repeat without first-tile profiling completed exit0, passedtrue120samples:
+GPU38.237184ms (p9539.366656), whole glass21.724160ms. This confirms the candidate
+cost without per-tile timing scopes, still not gameplay FPS. Primary39affected
+JS tests passed after test hardening. Scoped source commitb6486cab was exported
+without primary native/water WIP: clean1105PASS1skip0fail (1106total), web build
+PASS. The export used the existing optimized shared WASM pkg artifact; a clean
+source tree is not a fresh WASM compilation. Later commit changes only evidence.
+Web/M4/DX12 image/performance and normal native FPS remain
 open, as do the original game/world/water/platform goals. No public deploy.

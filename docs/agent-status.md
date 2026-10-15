@@ -14,13 +14,17 @@
   Markerfixture adaptedstrictly scalaroraggregate guards; actualVulkanownership/
   omittedmarkernegative suite6PASS. Source/fixture proofnotwholeoptics.
 - Native182PASS5ignored0fail0filtered24.56s; selected1116PASS1skip0fail, webbuild
-  PASS app67809847d3 (dirtyHEAD25ab, NOTreleaseprovenance). Primaryaffectedtests
-  rerunbeforefinal needed aftertesthardening. No liveworkers/builds.
-- REPEAT full-family timing session91261 LIVEatlaunch, output
-  .air-agents/orbit-base-loads-repeat-20261016. Poll beforeanotherapp.
+  PASS app67809847d3 (dirtyHEAD25ab, NOTreleaseprovenance). Primary39affected
+  JSPASSafterhardening. Scopedcodeb6486cab cleanexport1105PASS1skip0fail plus
+  webbuildPASS with existing optimizedWASM pkg, nofreshWASMcompileclaim.
+  No liveworkers/builds.
+- REPEAT full-family timing session91261 terminalexit0, output
+  .air-agents/orbit-base-loads-repeat-20261016. Passedtrue120samples GPU38.237,
+  glass21.724; confirmscostwithoutfirsttilescope. No live app.
   No visiblewindow; Chrome untouched. CurrentexeECD918BC9E85E55E0AC468D5AEE9817EF3EA344C53FDD222EEC78AA9D32CEF15.
   docs/glass-base-loads-2026-10-16.md routesmethod/evidence/limits.
-  Sharedcandidate scopependingcommit; primarynativeWIP excluded. Goalactive.
+  Sharedcandidate b6486cab +laterevidence commit; primarynativeWIP excluded.
+  Goalactive; main/publicunchanged, no website deployment.
 
 ## Latest Rejected Expand Experiment (2026-10-16)
 - Prior turn was realprogress composeGPU72.6->41.55ms. Tried analogous indexed
