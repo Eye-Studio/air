@@ -178,3 +178,8 @@ worker report alone is not maintained project knowledge. Preserve unverified
 findings as candidates, not facts. Recheck stale evidence against current code.
 Feature changes should update the corresponding map row and routed knowledge
 in the same milestone; documentation must not claim completion ahead of tests.
+
+# World shader capability
+
+See docs/world-shader-capability.md for the immutable renderer capability,
+exact header specialization, topology guards and runtime acceptance limits.

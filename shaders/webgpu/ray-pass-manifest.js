@@ -6,7 +6,7 @@
  */
 (function () {
   const SHARED = [
-    { fn: 'createRayHeaderWGSL', args: ['maxSpheres'] },
+    { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
     { fn: 'createRayIntersectionsWGSL' },
     { fn: 'createRayWaterWGSL' },
   ];
@@ -113,7 +113,7 @@
       label: 'Resolve',
       entryPoints: { compute: 'resolveMain' },
       chunks: [
-        { fn: 'createRayHeaderWGSL', args: ['maxSpheres'] },
+        { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
         { fn: 'createRayIntersectionsWGSL' },
         ...PRO_BUFFER_COMMON,
         { fn: 'createRayProGBufferEffectsWGSL' },
@@ -251,7 +251,7 @@
     status: 'active', stage: 'compute', label: 'Primary focus metadata',
     entryPoints: { compute: 'focusMetadataMain' },
     chunks: [
-      { fn: 'createRayHeaderWGSL', args: ['maxSpheres'] },
+      { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
       { fn: 'createRayIntersectionsWGSL' },
       ...PRO_BUFFER_COMMON,
       { fn: 'createRayProGBufferFocusWGSL' },

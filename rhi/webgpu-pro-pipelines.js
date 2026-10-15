@@ -171,8 +171,9 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, worldGeometry = true } = options;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
+    if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     const ray = window.EngineShaderChunks.webgpuRay;
@@ -201,7 +202,7 @@
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
-    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres });
+    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres, worldGeometry });
     const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
@@ -269,7 +270,7 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres });
+        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry });
         const module = await report(passLabel(passId, 'shader'), async () => {
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);

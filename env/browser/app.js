@@ -8,6 +8,8 @@ const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostna
   && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lab-light-radiometry', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
 const forcePrimaryTransmission = precisionQA
   && new URLSearchParams(location.search).get('primaryTransmission') === 'full';
+const forceWorldGeometry = precisionQA
+  && new URLSearchParams(location.search).get('worldGeometry') === 'full';
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
@@ -1405,6 +1407,7 @@ async function initRHI() {
     nightTextureURL,
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
+    worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     onStage: bootRunStep,
     signal: sceneLifetime.signal,
   });

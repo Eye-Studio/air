@@ -265,8 +265,9 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
+    if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     const wantCharacterGpuRefit = new URLSearchParams(location.search || '').get('characterGpuRefit') === '1';
     const checkOpen = () => signal?.throwIfAborted();
     const onStage = async (label, work) => {
@@ -397,6 +398,7 @@
       onStage,
       signal,
       primaryTransmission,
+      worldGeometry,
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
     let proBufferBindGroups = null;
@@ -581,6 +583,9 @@
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
         if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
           throw new Error('Scene topology requires primary transmission; recreate the renderer with that capability');
+        }
+        if (!worldGeometry && nextFrame.gravityBodyRadius !== 0) {
+          throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
         refitPublication = null;

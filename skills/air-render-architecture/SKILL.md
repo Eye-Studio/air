@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+World shader capability: docs/world-shader-capability.md. Immutable no-world
+mode specializes only the radius accessor; fail before frame work on nonzero
+body topology. All plain/staged families share the flag, native defaults true.
+Source specialization alone is not measured compiler dead-code removal or FPS.
+
 GPU refit ownership/current adaptation: docs/character-refit-current-port.md.
 Refit encodes before ray consumers; admission retains previous display/history
 on failure. Drain all sibling pipeline initialization before rejecting; retire

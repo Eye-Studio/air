@@ -1,5 +1,8 @@
 (function () {
-  function createRayHeaderWGSL(maxSpheres) {
+  function createRayHeaderWGSL(maxSpheres, worldGeometry = true) {
+    if (typeof worldGeometry !== 'boolean') {
+      throw new TypeError('worldGeometry must be boolean');
+    }
     return `
 const BODY_ATMOSPHERE_THICKNESS = 100000.0;
 const BODY_ATMOSPHERE_SCALE_HEIGHT = 8500.0;
@@ -160,7 +163,7 @@ fn uTime() -> f32 { return u.resolutionEyeTime.w; }
 fn uCamPos() -> vec3f { return u.camPosFov.xyz; }
 fn uBodyCenter() -> vec3f { return u.bodyCenterRadius.xyz; }
 fn uCameraHeight() -> f32 { return u.bodyCenterRadius.w; }
-fn uGravityBodyRadius() -> f32 { return u.characterParams.y; }
+fn uGravityBodyRadius() -> f32 { ${worldGeometry ? 'return u.characterParams.y;' : 'return 0.0;'} }
 fn uPlayerLightDir() -> vec3f { return normalize(u.playerLightBeam.xyz); }
 fn uPlayerLightCosOuter() -> f32 { return u.playerLightBeam.w; }
 fn uHeadlampRadius() -> f32 { return u.characterParams.w; }
