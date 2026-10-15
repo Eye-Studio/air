@@ -291,7 +291,10 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
     }
   }
 
-  return lampCol * ndotl * integral * visibility;
+  // Projected emitter width and Lambert's 1/pi convert radiance to diffuse
+  // outgoing radiance. The line approximation cannot subtend more than a hemisphere.
+  let viewFactor = min(2.0 * physicalRadius * ndotl * integral / 3.14159265359, 1.0);
+  return lampCol * viewFactor * visibility;
 }
 
 fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f, allowShadows: f32) -> vec3f {
@@ -305,7 +308,7 @@ fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f, allowShadows: f3
     let lampCol = light.colorPad.xyz;
     let irr = lineLightIrradiance(pos, normal, a, b, lampCol, physicalRadius, allowShadows);
     if (dot(irr, irr) < 0.000001) { continue; }
-    let energy = emission * 1.15;
+    let energy = emission;
     sum = sum + surfColor * irr * energy;
   }
   return sum;

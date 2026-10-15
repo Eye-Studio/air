@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
+function scene() {
+  const context={window:{},Math};
+  vm.runInNewContext(read('engine/scene-lab-room.js'),context);
+  return context.window.EngineSceneLabRoom.createLabRoomScene({maxSpheres:32,playerIndex:0,sceneSeed:1});
+}
+const factor=(radius,ndotl,integral)=>Math.min(2*radius*ndotl*integral/Math.PI,1);
+
+test('both shader paths normalize projected width and Lambert reflectance, not arbitrary gain',()=>{
+  for(const file of ['shaders/webgpu/ray-line-lights.js','shaders/webgpu/character-lit.js']) {
+    const source=read(file);
+    assert.match(source,/let viewFactor = min\(2\.0 \* physicalRadius \* ndotl \* integral \/ 3\.14159265359, 1\.0\);/);
+    assert.match(source,/return lampCol \* viewFactor \* visibility;/);
+    assert.doesNotMatch(source,/emission \* 1\.15/);
+  }
+});
+
+test('local-only diagnostic camera includes emitter and floor reflection',()=>{
+  const source=read('env/browser/app.js');
+  assert.match(source,/'lab-light-radiometry'/);
+  assert.match(source,/precisionQAView === 'lab-light-radiometry'[\s\S]*?freeCamPos = \{ x: 4, y: 3, z: -32 \};[\s\S]*?fov = 125;/);
+  // Existing projection uses half-height UVs: test the actual angular framing.
+  const forward=[-4,-2,16];
+  const norm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);};
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const f=norm(forward), right=norm(cross([0,1,0],f)), up=norm(cross(f,right));
+  const halfHeight=0.5*Math.tan(125*Math.PI/360);
+  for(const y of [12.19,-12.19]) {
+    const ray=[-4,y-3,16];
+    const dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+    assert.ok(Math.abs(dot(ray,up)/dot(ray,f))<halfHeight,'physical and virtual emitter fit vertically');
+  }
+});
+
+test('finite emitter diffuse bound cannot exceed source radiance for one lamp',()=>{
+  for(const radius of [0.001,0.025,0.5,2])for(const d0 of [0.001,0.01,0.1,1,10,100]) {
+    const d=Math.max(d0,radius);
+    const integral=2*Math.atan(12/d)/d;
+    for(const cos of [0,0.2,0.5,1]) {
+      const weight=factor(radius,cos,integral);
+      assert.ok(weight>=0 && weight<=1);
+      for(const albedo of [0,0.2,0.96,1])assert.ok(289.026524130261*albedo*weight<=289.026524130261);
+    }
+  }
+  assert.equal(factor(0.025,1,1000),1,'near-field line approximation must remain bounded');
+  assert.equal(factor(0.025,0,1000),0);
+  assert.equal(factor(0,1,10),0);
+  assert.equal(factor(0.05,0.5,1),2*factor(0.025,0.5,1),'far-field projected width scales with diameter');
+});
+
+test('Lab source and fixture agree while old far-field illumination and raster proxy are preserved',()=>{
+  const built=scene();
+  const objects=built.sceneObjects;
+  assert.ok(Array.isArray(objects),'scene exposes authored objects');
+  const lights=objects.filter(o=>o.type==='lineLight');
+  assert.equal(lights.length,2);
+  const native=read('native/src/scene/lab_room.rs');
+  const proxyExpression=read('env/browser/app.js').match(/intensity: (obj\.emission[^,\n]+),/)[1];
+  const actualRasterProxy=new Function('obj',`return ${proxyExpression};`);
+  const nativeRadiance=Number(native.match(/let lamp_emission = ([\d.]+);/)[1]);
+  for(const lamp of lights) {
+    const body=objects.find(o=>o.name===`${lamp.name}.body`);
+    assert.equal(body.emission,lamp.emission);
+    assert.equal(Math.fround(nativeRadiance),Math.fround(lamp.emission));
+    const calibrated=lamp.emission*2*lamp.radius/Math.PI;
+    assert.ok(Math.abs(calibrated-4*1.15)<1e-10);
+    const rasterProxy=actualRasterProxy(lamp);
+    assert.ok(Math.abs(rasterProxy-48)<1e-9);
+    for(const integral of [0.01,0.1,1,5])assert.ok(Math.abs(lamp.emission*factor(lamp.radius,0.5,integral)-4*1.15*0.5*integral)<1e-10);
+  }
+  assert.match(native,/0\.0, 0\.04, -emission\)/,'native fixture publishes emissive material too');
+});

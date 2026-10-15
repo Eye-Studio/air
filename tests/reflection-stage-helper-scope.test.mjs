@@ -69,6 +69,13 @@ const projectionHashes = {
 // water-kernel correction has separate launch tests and actual scene gates;
 // substitute only that exact kernel when checking unrelated emitter behavior.
 const compact = source => source.replace(/\s+/g, '');
+// Intentional radiometry correction is tested independently. Preserve the old
+// projection oracle for every other byte rather than repinning its hashes.
+const currentLineWeight = compact(`// Projected emitter width and Lambert's 1/pi convert radiance to diffuse
+  // outgoing radiance. The line approximation cannot subtend more than a hemisphere.
+  let viewFactor = min(2.0 * physicalRadius * ndotl * integral / 3.14159265359, 1.0);
+  return lampCol * viewFactor * visibility;`);
+const oldLineWeight = compact('return lampCol * ndotl * integral * visibility;');
 const currentWaterKernel = compact(createWaterSecondaryGeometryWGSL());
 const originalWaterKernel = compact(readFileSync(new URL('./fixtures/water-secondary-before-checked-launch.wgsl', import.meta.url), 'utf8'));
 for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']) {
@@ -94,7 +101,10 @@ for (const kind of ['specular', 'glossy']) {
       const normalized = compact(shader);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
-      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '');
+      assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
+      assert.equal(normalized.split('letenergy=emission;').length,2,'one corrected radiance multiplier');
+      const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+        .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;');
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

@@ -1,0 +1,78 @@
+# Line-light source, receiver and reflection radiometry
+
+## Defect and change
+
+User reported a ceiling lamp darker than adjacent light and its floor reflection.
+The old line integral had inverse-length units but was multiplied by source
+emission without projected emitter width or Lambert's1/pi. At radius0.025m its
+near-field receiver could greatly exceed the visible source. This is upstream
+of reflection/tone mapping, not a reason to darken reflections independently.
+
+Shared ray-line-lights.js and fallback character-lit.js now use
+min(2*radius*ndotl*integral/pi,1)*visibility. The finite-line integral is retained
+as a bounded approximation, NOT exact finite-cylinder/rectangle solid angle.
+Lambertian normalization reference:
+https://www.pbr-book.org/4ed/Reflection_Models/Diffuse_Reflection
+The bound applies to one lamp's diffuse contribution with reflectance<=1;
+multiple emitters, ambient/specular terms and artistic character boosts remain
+separate. No shadow sample count, reflection depth or new rendering pass added.
+
+Lab authored scene-linear radiance becomes289.026524130261, calibrated from
+old4*1.15*pi/(2*0.025). Both visible fixture and tube share radiance. Far-field
+diffuse illumination remains unchanged algebraically; neighboring near-field
+approximation is bounded. Native Lab uses f32-identical radiance and publishes
+its fixture's negative-emission box material like the browser. Raster astronaut
+point proxy converts radiance back to previous calibrated line strength, so its
+existing lighting is not accidentally amplified72 times.
+
+## Verification
+
+tests/line-light-radiometry.test.mjs checks actual shader policy, one-lamp bound,
+width scaling, authored fixture/tube/native agreement, far-field preservation
+and evaluates the real app proxy expression. Local-only lab-light-radiometry
+QA frames the closest emitter and its virtual floor reflection at once; normal
+game settings are not persisted by it.
+
+Projection tests originally failed8 pinned hashes because the shared lighting
+body intentionally changed. Preserve those original hashes: tests now reverse
+ONLY the exact new radiometry block/gain while checking unrelated projection
+bytes; separate new tests lock the corrected physical policy.
+
+Full997 tests:996PASS/0FAIL/1SKIP, web build/assembly/diff checks passed.
+Actual cargo check --offline --manifest-path native/Cargo.toml --bin gl-native
+passed including Naga on this branch. Its default features lack native-Jolt:
+not a production Jolt build or native visual acceptance.
+
+Cursor review e468f9b7 finished69.335s/exit0/nochanges/violations, snapshot
+confirmed. Low test gap for the actual raster expression fixed afterward.
+No other line emitters found in current scenes; shadow workload unchanged.
+
+## Actual browser
+
+Old QA2716 was genuinely absent from both inventories, not a compiler timeout.
+Created exactly one replacement2724, leaving the user's public tab untouched.
+Current loaded app968e90167b/character743392b617, trusted4196, recognized local
+qa=lab-light-radiometry&framePerf=1&characterGpuRefit=1. All required stages
+ready2026-10-15T00:30:02.262Z, captured errors empty. Output1280x720/internal
+640x360; fixed time/camera, ray solver, full reflection/shadow chain. AA is off.
+Raw primary .air-agents/line-radiometry-20261015.json/png.
+
+Independent screenshot projection of lamp x=-10/-8/-6 at y12.2,z-16 and virtual
+y=-12.2: visible source RGB peaks255; reflection peaks253-255, not brighter.
+Representative source center255/255/253 vs reflection250/250/248. Display values
+are clipped8-bit, not HDR energy measurement or proof for every angle. Strong
+source/ceiling inversion is addressed; distant thin fixtures still alias at
+this disabled-AA low internal resolution, explicitly not closed by this fix.
+
+Captured rolling120 CPU14.90/packet0.40/GPU10.55ms with substantial scheduler
+tails; not a matched performance comparison or100Hz claim. No added pass or
+sample cost. Native visual, M4, all-angle/AA optical acceptance remains open.
+
+Final browser console remained empty; ordinary Menu exit passed and the
+temporary viewport override was reset. Full suite rerun:997/996PASS/0FAIL/1SKIP.
+
+Earlier ordinary final GPU-refit Lab appa06bfba384 fully ready/errors[] and
+ordinary Menu exitPASS. Actual late warm GPU7.86/p958.39 CPU6.60/p957.20,
+internal640x360; one favorable view is not all-scene/M4/100Hz completion.
+Keyboard-jump verification was unavailable: this browser lacks CUA and canvas
+press timed out. No jump/movement acceptance inferred from that attempt.

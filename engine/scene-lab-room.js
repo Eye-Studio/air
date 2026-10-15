@@ -139,7 +139,9 @@
 
     const lampColor = { r: 1.0, g: 0.98, b: 0.9 };
     const lampHalfLen = 12;
-    const lampEmission = 4.0;
+    // Scene-linear source radiance: old line-strength 4 * 1.15 * pi / (2 * 0.025m).
+    // Keeps distant diffuse illumination while making the visible emitter agree.
+    const lampEmission = 289.026524130261;
     sceneObjects.push(...createLampFixture(
       'lab.lamp.a',
       -ROOM_HALF * 0.32,

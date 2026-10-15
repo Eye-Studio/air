@@ -85,6 +85,13 @@ viewport override reset. QA is idle Menu, no admitted compiler remains.
 
 ## Remaining gates
 
+Update2026-10-15: final appa06bfba384/character743392b617 ordinary Lab fully
+ready00:11:44.823Z, errors empty, exterior suit/visor visible, Menu exit passed.
+Late warmed120 samples GPU7.86/p958.39ms CPU6.60/p957.20ms at internal640x360.
+Not matched all-scene FPS proof. Keyboard-jump attempt unavailable (no CUA;
+canvas press timed out), so movement/jump acceptance remains open. Earlier
+pending final-host paragraph below is historical, not a live compiler to restart.
+
 Final-host refinements need fresh browser execution; ordinary animated
 Lab/Lake/Earth/orbit, movement/jump, failure/recovery and native/M4/default
 activation remain open. Current source does not establish native game GPU

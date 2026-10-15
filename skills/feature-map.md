@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Line source/receiver radiometry: docs/line-light-radiometry.md routes shader
+normalization, Lab browser/native calibration, raster proxy, tests and actual
+lamp/reflection QA. No extra passes; distant disabled-AA fixtures still alias.
+
 Current GPU refit: docs/character-refit-current-port.md routes full shared
 kernel/plan/input, browser/RHI/admission, tests and actual numeric/A-B evidence.
 Opt-in only; final-host refinements and all-scene/native/M4 gates remain open.

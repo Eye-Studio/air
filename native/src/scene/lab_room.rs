@@ -33,7 +33,7 @@ fn lamp_fixture(center_z: f32, half_len: f32, color: [f32; 3], emission: f32) ->
     let emitter_y = lamp_y - lamp_half_y - 0.01;
     let emitter_radius = 0.025;
 
-    let body = world_box(0.0, lamp_y, center_z, half_len, lamp_half_y, lamp_half_z, color, 0.0, 0.04, 0.0);
+    let body = world_box(0.0, lamp_y, center_z, half_len, lamp_half_y, lamp_half_z, color, 0.0, 0.04, -emission);
     let light = LineLightInstance {
         p0: [-half_len, emitter_y, center_z],
         p1: [half_len, emitter_y, center_z],
@@ -62,7 +62,8 @@ impl LabRoomScene {
         ];
 
         let lamp_color = [1.0, 0.98, 0.9];
-        let lamp_emission = 4.0;
+        // Same scene-linear radiance as browser Lab; preserves old far-field illumination.
+        let lamp_emission = 289.02652;
         let lamp_half_len = 12.0;
 
         let mut line_lights = Vec::new();

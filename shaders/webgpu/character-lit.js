@@ -145,7 +145,8 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
   let ndotl = max(dot(normal, toClosest / dist), 0.0);
   if (ndotl <= 0.0) { return vec3f(0.0); }
   let visibility = lineLightSampleVisibility(pos, normal, closest);
-  return lampCol * ndotl * integral * visibility;
+  let viewFactor = min(2.0 * physicalRadius * ndotl * integral / 3.14159265359, 1.0);
+  return lampCol * viewFactor * visibility;
 }
 
 fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f) -> vec3f {
@@ -159,7 +160,7 @@ fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f) -> vec3f {
     let lampCol = light.colorPad.xyz;
     let irr = lineLightIrradiance(pos, normal, a, b, lampCol, physicalRadius);
     if (dot(irr, irr) < 0.000001) { continue; }
-    sum = sum + surfColor * irr * emission * 1.15;
+    sum = sum + surfColor * irr * emission;
   }
   return sum;
 }

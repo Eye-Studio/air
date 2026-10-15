@@ -5,7 +5,7 @@
 (function () {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-  && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
+  && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lab-light-radiometry', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
 const forcePrimaryTransmission = precisionQA
   && new URLSearchParams(location.search).get('primaryTransmission') === 'full';
 const precisionQAFrameTimes = [];
@@ -2379,7 +2379,8 @@ function render(timeMs) {
           dist2,
           pos: { x: px, y: py, z: pz },
           color: obj.color,
-          intensity: obj.emission * 12.0,
+          // This raster proxy consumes line strength, not surface radiance.
+          intensity: obj.emission * (2.0 * obj.radius / Math.PI) * (12.0 / 1.15),
         });
       }
       localLights.sort((a, b) => a.dist2 - b.dist2);
@@ -3046,6 +3047,16 @@ function setupPrecisionQA() {
     freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
     syncFreeCameraAngles();
     fov = 55;
+    if (precisionQAView === 'lab-light-radiometry') {
+      // Both the closest ceiling emitter and its floor reflection fit in view.
+      freeCamPos = { x: 4, y: 3, z: -32 };
+      const lightAim = { x: 0, y: 1, z: -16 };
+      freeCamForward = normalize3({ x: lightAim.x - freeCamPos.x, y: lightAim.y - freeCamPos.y, z: lightAim.z - freeCamPos.z });
+      freeCamRight = normalize3(cross3(startFrame.up, freeCamForward));
+      freeCamUp = normalize3(cross3(freeCamForward, freeCamRight));
+      syncFreeCameraAngles();
+      fov = 125;
+    }
   } else if (precisionQAView.startsWith('lake-')) {
     const pose = window.EngineLakeQA.createLakeQaCamera(waterBodies[0], precisionQAView === 'lake-underwater');
     freeCamPos = pose.eye;

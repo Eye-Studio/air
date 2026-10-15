@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Line radiometry: docs/line-light-radiometry.md. Packed line emission is source
+radiance; diffuse response includes projected2r/Lambert1pi and a one-lamp bound.
+Lab migrated source brightness preserves old far-field illumination; raster
+proxy must convert units too. Current model remains finite-line approximation,
+not exact cylinder solid angle. Thin-fixture AA remains a separate open issue.
+
 Glass inactive preload: docs/glass-preload-guard-2026-10-10.md. Same exact
 <0.5 marker guard now precedes aggregate reads; complete528-byte base stores
 and active entry bodies unchanged. Full914/Naga4, paired diagnostic GPU10.94
