@@ -36,14 +36,31 @@ test('older hosts remain compatible and missing subset samples are not invented'
   assert.doesNotMatch(perf.formatPanel(perf.snapshot()), /BVH subset|ray mesh subset/);
 });
 
+test('mode reset and complete GPU inventories retire stale refit statistics', () => {
+  const perf = session();
+  perf.noteCpuFrame({ shadowBvhMs: 2, shadowGpuInputMs: 1, rayMeshMs: 0.5 },1);
+  perf.noteGpuSample({ gpuFrameMs: 4, gpuPassMs:{'character-shadow-refit':1} });
+  perf.resetCharacterPhases();
+  assert.equal(perf.snapshot().cpuShadowBvh.count,0);
+  assert.equal(perf.snapshot().cpuShadowGpuInput.count,0);
+  assert.equal(perf.snapshot().cpuRayMesh.count,0);
+  assert.equal(perf.snapshot().gpuPasses['character-shadow-refit'],undefined);
+  perf.noteGpuSample({ gpuFrameMs: 4, gpuPassMs:{'character-shadow-refit':1} });
+  perf.noteGpuSample({ gpuFrameMs: 3, gpuPassMs:{post:1},gpuPassTruncated:true });
+  assert.ok(perf.snapshot().gpuPasses['character-shadow-refit']);
+  perf.noteGpuSample({ gpuFrameMs: 3, gpuPassMs:{post:1} });
+  assert.equal(perf.snapshot().gpuPasses['character-shadow-refit'],undefined);
+});
+
 test('app measures actual BVH and ray mesh calls only in opt-in diagnostics', () => {
   const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
-  const start = source.indexOf('let cpuShadowBvhMs = 0;');
+  const start = source.indexOf('let cpuShadowBvhMs;');
   const end = source.indexOf('const centers = new Float32Array', start);
   const block = source.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(block, /const cpuBeforeShadowBvh = framePerf \? performance\.now\(\) : 0;\s+characterShadowBvh = characterLayer\.buildShadowBvh\(\);\s+if \(framePerf\) cpuShadowBvhMs = performance\.now\(\) - cpuBeforeShadowBvh;/);
+  assert.match(block, /const cpuBeforeShadowBvh = framePerf \? performance\.now\(\) : 0;/);
+  assert.match(block, /if \(rhi\?\.characterGpuRefit\) \{\s+characterShadowGpu = characterLayer\.getShadowGpuInput\(\);\s+if \(framePerf\) cpuShadowGpuInputMs = performance\.now\(\) - cpuBeforeShadowBvh;\s+\} else \{\s+characterShadowBvh = characterLayer\.buildShadowBvh\(\);\s+if \(framePerf\) cpuShadowBvhMs = performance\.now\(\) - cpuBeforeShadowBvh;/);
   assert.match(block, /const cpuBeforeRayMesh = framePerf \? performance\.now\(\) : 0;\s+characterTris = characterLayer\.buildRayMesh/);
   assert.match(block, /if \(framePerf\) cpuRayMeshMs = performance\.now\(\) - cpuBeforeRayMesh;/);
-  assert.match(source, /shadowBvhMs: cpuShadowBvhMs,\s+rayMeshMs: cpuRayMeshMs,/);
+  assert.match(source, /shadowBvhMs: cpuShadowBvhMs,\s+shadowGpuInputMs: cpuShadowGpuInputMs,\s+rayMeshMs: cpuRayMeshMs,/);
 });

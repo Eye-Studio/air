@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Current GPU refit: docs/character-refit-current-port.md routes full shared
+kernel/plan/input, browser/RHI/admission, tests and actual numeric/A-B evidence.
+Opt-in only; final-host refinements and all-scene/native/M4 gates remain open.
+
 CPU skin coefficient reuse: docs/character-skin-loads.md, engine/character/skinning.mjs,
 tests/character-skin{ning,-loads}.test.mjs, tools/character-skinning-benchmark.mjs.
 Exact animation bits and Node kernel timing pass; platform/game FPS remains open.

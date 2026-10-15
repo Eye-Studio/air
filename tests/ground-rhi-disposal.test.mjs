@@ -21,8 +21,9 @@ test('actual RHI cleanup waits for compilation including rejection and disposes 
     targets: resource('targets'), device: resource('device'),
     proPipelines: { stopCompilation: () => events.push('stop') },
     context: { unconfigure: () => events.push('unconfigure') },
+    refitPass: null, frameAdmission: null, emptyStatus: null,
   };
-  vm.runInNewContext(`let disposed = false, disposePromise = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
+  vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();
   assert.equal(context.rhi.dispose(), first);
   assert.equal(context.isDisposed(), true);

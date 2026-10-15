@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+function fixture(failingOwner) {
+  const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const start = source.indexOf('      dispose() {', source.indexOf('setCharacterGpuRefitEnabled'));
+  const end = source.indexOf('      /**', start);
+  assert.ok(start >= 0 && end > start);
+  const events = [];
+  let fail = true;
+  const owner = name => ({
+    async dispose() {
+      events.push(name);
+      if (name === failingOwner && fail) throw new Error('fence refused');
+    },
+    abort(encoder) { events.push(['abort', encoder]); },
+  });
+  const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
+  const context = {
+    refitPass: owner('refit'), frameAdmission: owner('admission'),
+    uniformBuffers: [resource('uniform')], postUniformBuffers: [resource('post')],
+    blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),
+    sceneTextures: resource('textures'), targets: resource('targets'),
+    emptyStatus: resource('status'), device: resource('device'), gpuTimer: null,
+    context: { unconfigure() {} },
+    proPipelines: { stopCompilation: () => Promise.resolve() },
+    reflectionCompilePromise: null, outputDofPromise: null,
+  };
+  vm.createContext(context);
+  vm.runInContext(`let disposePromise = null, disposed = false, refitPending = true;
+    let encoder = 'pending', refitPublication = {};
+    globalThis.rhi = ({${source.slice(start, end)}});
+    globalThis.state = () => ({disposed, encoder, refitPending, refitPublication});`, context);
+  return { events, rhi: context.rhi, state: context.state, recover() { fail = false; } };
+}
+
+for (const failed of ['refit', 'admission']) {
+  test(`RHI retains borrowed resources when ${failed} retirement fails and permits retry`, async () => {
+    const f = fixture(failed);
+    const first = f.rhi.dispose();
+    assert.equal(f.rhi.dispose(), first);
+    await assert.rejects(first, /fence refused/);
+    assert.equal(f.state().disposed, true);
+    assert.equal(f.state().encoder, null);
+    assert.equal(f.state().refitPending, false);
+    assert.equal(f.state().refitPublication, null);
+    assert.deepEqual(f.events.filter(e => typeof e === 'string'),
+      failed === 'refit' ? ['refit'] : ['refit', 'admission']);
+    assert.equal(f.events.filter(Array.isArray).length, 1);
+    f.recover();
+    const retry = f.rhi.dispose();
+    assert.notEqual(retry, first);
+    await retry;
+    assert.equal(f.rhi.dispose(), retry);
+    for (const name of ['uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'status', 'device']) {
+      assert.equal(f.events.filter(e => e === name).length, 1, name);
+    }
+    assert.ok(f.events.lastIndexOf('admission') < f.events.indexOf('scene'));
+  });
+}

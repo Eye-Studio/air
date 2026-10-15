@@ -39,6 +39,7 @@
     let count = 0;
     return {
       capacity: size,
+      clear() { write = 0; count = 0; },
       push(value) {
         const v = +value;
         if (!Number.isFinite(v)) return;
@@ -101,6 +102,7 @@
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
     ];
     if (snapshot.cpuShadowBvh?.count) lines.push(formatMsStat('CPU shadow BVH subset ms', snapshot.cpuShadowBvh));
+    if (snapshot.cpuShadowGpuInput?.count) lines.push(formatMsStat('CPU shadow GPU input subset ms', snapshot.cpuShadowGpuInput));
     if (snapshot.cpuRayMesh?.count) lines.push(formatMsStat('CPU ray mesh subset ms', snapshot.cpuRayMesh));
     for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
@@ -141,6 +143,7 @@
     const cpuCharacter = createSampleRing(capacity);
     const cpuPacket = createSampleRing(capacity);
     const cpuShadowBvh = createSampleRing(capacity);
+    const cpuShadowGpuInput = createSampleRing(capacity);
     const cpuRayMesh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
     const gpuFrame = createSampleRing(capacity);
@@ -199,6 +202,7 @@
         cpuCharacter: cpuCharacter.summarize(),
         cpuPacket: cpuPacket.summarize(),
         cpuShadowBvh: cpuShadowBvh.summarize(),
+        cpuShadowGpuInput: cpuShadowGpuInput.summarize(),
         cpuRayMesh: cpuRayMesh.summarize(),
         cpuPresent: cpuPresent.summarize(),
         gpuFrame: gpuFrame.summarize(),
@@ -243,6 +247,7 @@
         if (sample.characterMs != null) cpuCharacter.push(sample.characterMs);
         if (sample.packetMs != null) cpuPacket.push(sample.packetMs);
         if (sample.shadowBvhMs != null && sample.shadowBvhMs >= 0) cpuShadowBvh.push(sample.shadowBvhMs);
+        if (sample.shadowGpuInputMs != null && sample.shadowGpuInputMs >= 0) cpuShadowGpuInput.push(sample.shadowGpuInputMs);
         if (sample.rayMeshMs != null && sample.rayMeshMs >= 0) cpuRayMesh.push(sample.rayMeshMs);
         if (sample.presentMs != null) cpuPresent.push(sample.presentMs);
         if (sample.skipSceneRender) {
@@ -262,6 +267,12 @@
         if (!Number.isFinite(ms)) return;
         gpuFrame.push(ms);
         gpuPassTruncated = !!sample.gpuPassTruncated;
+        // Only a complete inventory proves an old pass stopped executing.
+        if (sample.gpuPassMs && !gpuPassTruncated) {
+          for (const label of gpuPasses.keys()) {
+            if (!Object.hasOwn(sample.gpuPassMs, label)) gpuPasses.delete(label);
+          }
+        }
         for (const [label, duration] of Object.entries(sample.gpuPassMs || {})) {
           if (!Number.isFinite(duration) || duration < 0) continue;
           if (!gpuPasses.has(label)) {
@@ -285,6 +296,10 @@
         maybeUpdatePanel(nowMs, doc);
       },
       snapshot,
+      resetCharacterPhases() {
+        cpuShadowBvh.clear(); cpuShadowGpuInput.clear(); cpuRayMesh.clear();
+        gpuPasses.delete('character-shadow-refit');
+      },
       formatPanel: formatFramePerfPanel,
     };
     activeFramePerfSession = session;

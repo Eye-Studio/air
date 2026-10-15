@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Current full-mesh GPU refit port: docs/character-refit-current-port.md. Explicit
+URL opt-in only; preserve private topology, pose snapshots, CPU invalidation,
+overflow whole-frame/history admission and borrowed-buffer retirement. Actual
+numerical GPU and fixed Lab same-device A/B/A pass; default/all-scene/native/M4
+and final-host refinements still need acceptance. No primitive shadow fallback.
+
 Influence-local coefficient loads: docs/character-skin-loads.md.12 bone reads
 instead of21, unchanged arithmetic and exact authored animation output bits.
 Node kernel benchmark9-10% savings is not total game/browser/native/M4 FPS.

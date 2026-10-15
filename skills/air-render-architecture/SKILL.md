@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+GPU refit ownership/current adaptation: docs/character-refit-current-port.md.
+Refit encodes before ray consumers; admission retains previous display/history
+on failure. Drain all sibling pipeline initialization before rejecting; retire
+refit/admission before borrowed scene resources. Default remains CPU.
+
 Graphics lifetime: `docs/graphics-session-lifecycle.md`. Ordinary scene picks
 currently navigate and destroy the device; persistent session ownership is NOT
 implemented. Do not remove device.destroy alone or claim serialized WebGPU

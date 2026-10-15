@@ -26,6 +26,9 @@
     let postTexture = null;
     let prevPostTexture = null;
     let accumTexture = null;
+    let admittedPostTexture = null;
+    let admittedAccumTexture = null;
+    let admittedBlitBindGroup = null;
     let sceneCopyTexture = null;
     let focusCopyTexture = null;
     let velTileA = null;
@@ -91,6 +94,9 @@
       if (postTexture) postTexture.destroy();
       if (prevPostTexture) prevPostTexture.destroy();
       if (accumTexture) accumTexture.destroy();
+      admittedPostTexture?.destroy(); admittedPostTexture = null;
+      admittedAccumTexture?.destroy(); admittedAccumTexture = null;
+      admittedBlitBindGroup = null;
       if (sceneCopyTexture) sceneCopyTexture.destroy();
       if (focusCopyTexture) {
         focusCopyTexture.destroy();
@@ -306,9 +312,28 @@
           [targetWidth, targetHeight],
         );
       },
-      copyPostToHistory(encoder) {
-        encoder.copyTextureToTexture({ texture: postTexture }, { texture: prevPostTexture }, [targetWidth, targetHeight]);
-        encoder.copyTextureToTexture({ texture: postTexture }, { texture: accumTexture }, [targetWidth, targetHeight]);
+      getWaterAdmissionViews() {
+        if (!admittedPostTexture) {
+          const create = label => device.createTexture({ label, size: [targetWidth, targetHeight], format: 'rgba16float',
+            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
+          let output, history;
+          try {
+            output = create('frame-admitted-post'); history = create('frame-admitted-accum');
+            admittedBlitBindGroup = device.createBindGroup({ layout: blitBindGroupLayout, entries: [
+              { binding: 0, resource: blitSampler }, { binding: 1, resource: output.createView() },
+              { binding: 2, resource: { buffer: blitUniformBuffer } },
+            ] });
+          } catch (error) { output?.destroy(); history?.destroy(); throw error; }
+          admittedPostTexture = output; admittedAccumTexture = history;
+        }
+        return { candidate: state.postTextureView, previous: state.prevPostTextureView,
+          accumulated: state.accumTextureView, output: admittedPostTexture.createView(),
+          history: admittedAccumTexture.createView(), blitBindGroup: admittedBlitBindGroup };
+      },
+      copyPostToHistory(encoder, admitted = false) {
+        if (admitted && (!admittedPostTexture || !admittedAccumTexture)) throw new Error('Frame admission targets required');
+        encoder.copyTextureToTexture({ texture: admitted ? admittedPostTexture : postTexture }, { texture: prevPostTexture }, [targetWidth, targetHeight]);
+        encoder.copyTextureToTexture({ texture: admitted ? admittedAccumTexture : postTexture }, { texture: accumTexture }, [targetWidth, targetHeight]);
       },
       getProBufferViews() {
         return {

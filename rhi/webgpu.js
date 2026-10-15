@@ -267,6 +267,7 @@
 
   async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
+    const wantCharacterGpuRefit = new URLSearchParams(location.search || '').get('characterGpuRefit') === '1';
     const checkOpen = () => signal?.throwIfAborted();
     const onStage = async (label, work) => {
       checkOpen();
@@ -296,6 +297,7 @@
     });
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
+    let refitPass = null, frameAdmission = null, emptyStatus = null;
     try {
     checkOpen();
     context = canvas.getContext('webgpu');
@@ -361,7 +363,7 @@
     const postUniformData = new Float32Array(POST_UNIFORM_FLOATS);
     const postUniformBuffers = Array.from({ length: MAX_POST_VIEWS }, () => device.createBuffer({
       size: POST_UNIFORM_BYTES,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.STORAGE,
     }));
     const blitUniformData = new Float32Array(8);
     const blitUniformBuffer = device.createBuffer({
@@ -480,19 +482,42 @@
 
     let frame = null;
     let encoder = null;
+    let refitPublication = null;
+    let refitPending = false;
+    let refitEnabled = wantCharacterGpuRefit;
+    if (wantCharacterGpuRefit) {
+      const factories = window.EngineCharacterShadowGpu;
+      if (!factories || !window.EngineCharacterShadowRefitShaders) throw new Error('Character GPU refit modules unavailable');
+      await onStage('Character shadow GPU refit', async () => {
+        refitPass = await factories.createRefitPass(device, { source: window.EngineCharacterShadowRefitShaders.source });
+        checkOpen();
+        frameAdmission = await factories.createAdmissionPass(device, { bufferStatus: true });
+        emptyStatus = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE });
+      });
+    }
 
     return {
       backend: 'webgpu',
+      get characterGpuRefit() { return !!refitPass && refitEnabled; },
+      setCharacterGpuRefitEnabled(enabled) {
+        if (disposed || encoder || !refitPass || typeof enabled !== 'boolean') throw new Error('Character refit mode requires idle prepared RHI');
+        refitEnabled = enabled;
+      },
       ensureReflectionPasses,
       ensureOutputDofPipeline,
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
+        if (refitPending) { refitPass.abort(encoder); refitPending = false; refitPublication = null; }
+        encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
         disposePromise = (async () => {
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, outputDofPromise, compilationStopped]);
+          // Borrowed scene buffers stay alive until submitted refit/admission work retires.
+          await refitPass?.dispose();
+          await frameAdmission?.dispose();
           if (gpuTimer) {
             gpuTimer.dispose();
             gpuTimer = null;
@@ -504,10 +529,13 @@
           finally {
             sceneTextures.dispose();
             targets.dispose();
+            emptyStatus?.destroy();
             try { context.unconfigure(); }
             finally { device.destroy(); }
           }
         })();
+        const attempt = disposePromise;
+        attempt.catch(() => { if (disposePromise === attempt) disposePromise = null; });
         return disposePromise;
       },
       /**
@@ -530,14 +558,32 @@
         sceneTextures.updateTerrainTile(sample);
       },
       setScene(scene) {
+        if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');
         if (frame) frame.characterShadow = scene.characterShadow || null;
-        sceneBuffers.setScene(frame, scene);
+        const input = scene.characterShadowGpu;
+        if (input && (!refitPass || !refitEnabled || scene.characterShadowBvh)) throw new Error('Conflicting character shadow producer');
+        if (scene.characterShadowBvh && refitPass) refitPass.invalidateOutput(sceneBuffers.getCharacterShadowRefitOutput().outputBuffer);
+        let gpuPlan = null;
+        if (input) {
+          const snapshot = { ...input, ...sceneBuffers.getCharacterShadowRefitOutput() };
+          refitPending = true;
+          try { refitPublication = refitPass.encode(encoder, snapshot); }
+          catch (error) {
+            try { refitPass.abort(encoder); } catch { /* Preserve original encode failure. */ }
+            refitPending = false;
+            throw error;
+          }
+          gpuPlan = snapshot.plan;
+        }
+        sceneBuffers.setScene(frame, scene, gpuPlan);
       },
       beginFrame(nextFrame) {
+        if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
         if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
           throw new Error('Scene topology requires primary transmission; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        refitPublication = null;
         frame.sphereCount = 0;
         frame.boxCount = 0;
         frame.proCharacterOutput = null;
@@ -667,12 +713,18 @@
         frame.characterComposed = true;
       },
       endFrame() {
+        if (disposed || !encoder) throw new Error('RHI has no active frame');
         const tw = targets.state.targetWidth;
         const th = targets.state.targetHeight;
         // Actual drawView rectangles from overlayViews — never guess equal halves.
         const views = overlayViews.length > 0
           ? overlayViews.slice(0, MAX_POST_VIEWS)
           : [{ x: 0, y: 0, width: tw, height: th }];
+        if (frameAdmission) {
+          frameAdmission.begin(encoder);
+          if (refitPublication) refitPass.reduceStatus(encoder, refitPublication, frameAdmission);
+          else frameAdmission.reduceBuffer(encoder, emptyStatus);
+        }
 
         postUniformData[0] = tw;
         postUniformData[1] = th;
@@ -733,6 +785,7 @@
           postUniformData[50] = vx + vw;
           postUniformData[51] = vy + vh;
           device.queue.writeBuffer(postUniformBuffers[i], 0, postUniformData);
+          if (frameAdmission) frameAdmission.preparePost(encoder, postUniformBuffers[i]);
         }
 
         // Display overlay after MB, once (uniform write — no pipeline recompile).
@@ -781,6 +834,11 @@
           computePass.end();
         }
 
+        let admittedViews = null;
+        if (frameAdmission) {
+          admittedViews = targets.getWaterAdmissionViews();
+          frameAdmission.compose(encoder, admittedViews, tw, th);
+        }
         const blitPass = encoder.beginRenderPass({
           colorAttachments: [{
             view: targets.state.canvasTextureView,
@@ -790,14 +848,17 @@
           }],
         });
         blitPass.setPipeline(blitPipeline);
-        blitPass.setBindGroup(0, targets.state.blitBindGroup);
+        blitPass.setBindGroup(0, admittedViews?.blitBindGroup ?? targets.state.blitBindGroup);
         blitPass.draw(6, 1, 0, 0);
         blitPass.end();
 
-        targets.copyPostToHistory(encoder);
+        targets.copyPostToHistory(encoder, !!admittedViews);
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         device.queue.submit([encoder.finish()]);
+        if (refitPublication) refitPass.afterSubmit(encoder);
+        refitPending = false;
+        refitPublication = null;
         encoder = null;
         // Async map only after submit — never await GPU / onSubmittedWorkDone here.
         if (timingSlot >= 0) gpuTimer.afterSubmit(timingSlot);
@@ -808,6 +869,9 @@
       // destroying it; rejection must never leave an orphaned GPU owner.
       await Promise.allSettled([proPipelines?.stopCompilation()]);
       try {
+        await refitPass?.dispose();
+        await frameAdmission?.dispose();
+        emptyStatus?.destroy();
         gpuTimer?.dispose();
         await sceneBuffers?.dispose();
         sceneTextures?.dispose();

@@ -15,13 +15,14 @@ function host() {
   const context = {
     AbortController,
     window: { EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
-    document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {} }) },
+    document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {}, closest: () => null }) },
     audioLayer: { dispose: () => calls.push('audio') },
     setTimeout: callback => tasks.push(callback), console,
     setBootLoaderVisible: value => calls.push(['loader', value]),
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
     orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
+    framePerf: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   vm.runInNewContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi };`, context);
