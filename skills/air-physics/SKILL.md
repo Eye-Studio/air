@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Native orbital source promotion: docs/native-orbital-promotion-2026-10-16.md.
+Complete default native runner passed actual lab/Earth/orbit probes; all168unit
+tests (5ignored) also pass AFTER shader promotion, zero filtered. Post-port
+GPU/Naga evidence is distinct from image/FPS acceptance. Primary native WIP is
+not shipped in the browser feature branch.
+
 Shared browser physics host: docs/browser-shared-physics-host-2026-10-16.md.
 Production Jolt now uses the shared Rust/WASM orbital mesh, no JS solver
 fallback. Refresh cached views after memory.grow; deduplicate loads and reject

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native source alignment: docs/native-orbital-promotion-2026-10-16.md. Primary
+native reads primary shaders, not the selected browser worktree. Eleven orbital
+functions and three rebased-medium policy calls were promoted without copying
+water/native WIP. Actual primary-source DX12/Vulkan numeric checks pass; no
+native rendered-image/FPS or shipped parity claim. Preserve authored radius
+loader dependencies when eventually replacing primary's existing125m literal.
+
 Orbital wall precision: docs/orbital-wall-precision-2026-10-16.md. Test torus
 interior sign from ray-parameter FMA gaps and rationalized section sagitta,
 not rounded profile length. Horizontal sections use stable circle roots with

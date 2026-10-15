@@ -25,11 +25,12 @@ constants/segment helpers delegate to the crate. Compound/convex factory helpers
 that became unused were removed; old hull geometry is test-only reference.
 Shape AddRef/release and actual body insertion semantics remain unchanged.
 
-The browser GAME HOST still uses its accepted JS mesh helper. Rust WASM export
-and injected real-Jolt integration are tested below, NOT installed by default.
-Migration must preserve disposal/async ownership and refresh cached WASM physics
-views after memory.grow; geometry allocation can detach previously cached views.
-Never silently claim the duplicate JS implementation has already been removed.
+Browser host migration is implemented in candidate e87f57a9 and descendants,
+not in public25ab. See docs/browser-shared-physics-host-2026-10-16.md.
+Production Jolt receives the shared WASM mesh factory; the legacy JS generator
+remains a reference, not a solver fallback. Async/disposal guards and cached
+physics-view refresh handle memory.grow. Actual optimized web WASM plus the
+production facade/Jolt travel probe passes; this is not browser image/FPS proof.
 
 ## Reproducible Evidence
 
@@ -70,5 +71,6 @@ all that native integration. Normal index/HEAD and unrelated work are preserved.
 Cursor orbital-shared-rust-core-20261015-d4e2607f timed out210.738s with one
 allowed file/no violations, no final report. Its partial source was independently
 reviewed/repaired/tested by coordinator. No paid retry; do not count as completed
-independent acceptance. Full scene image, M4/FPS, long-run heap, browser default
-host migration and shipped Windows/browser parity remain OPEN.
+independent acceptance. Full scene image, M4/FPS, long-run heap and shipped
+Windows/browser parity remain OPEN. Browser source migration is described above,
+not an outstanding implementation step or a shipped/public acceptance claim.
