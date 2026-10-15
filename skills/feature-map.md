@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Rejected glass expansion experiment: docs/glass-stored-expand-experiment-2026-10-16.md
+routes measured regression, production reversion, diagnostic-only parent writer,
+poison and wrong-parent GPU negatives. Do not promote as an optimization.
+
 Indexed glass composition: docs/glass-stored-compose-2026-10-16.md routes shared
 generator, value oracle, tiled/rich Vulkan fixtures, numerical negatives and
 actual native Orbit72.62->41.70ms comparison. Not100Hz or public/web acceptance.

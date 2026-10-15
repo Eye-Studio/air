@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rejected indexed expansion: docs/glass-stored-expand-experiment-2026-10-16.md.
+Direct storage writes improved compose, not expand (GPU41.55->43.28ms). Keep
+the writer diagnostic-only; no extra production variant. A write-capable unused
+helper still invalidates a read-only WGSL module. Poison reused parent fields
+and test nonzero destination indices; identical leg inputs miss input swaps.
+
 Indexed glass compose: docs/glass-stored-compose-2026-10-16.md. Generate storage
 access helpers from unchanged value oracles, not full3024B continuation values.
 Keep ABI, arithmetic/branch/addition order and tile-local indices. Test both

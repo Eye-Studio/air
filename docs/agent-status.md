@@ -1,5 +1,28 @@
 # Agent Handoff
 
+## Latest Rejected Expand Experiment (2026-10-16)
+- Prior turn was realprogress composeGPU72.6->41.55ms. Tried analogous indexed
+  expansion PRIMARY ONLY; actual scene candidate81966 terminalexit0 passedtrue,
+  GPU43.277ms vs41.548; firsttileexpand1.292 vs1.182, tail24.595 vs22.870.
+  REJECTED / productionvalueexpansion restored; successfulstoredcompose retained.
+  Selectedbrowser/cleanrelease/feature619bb995 unchanged byrendererexperiment.
+- Storedexpand now DIAGNOSTIC helpersWGSL ONLY, no production stage contains
+  writer, testsassertboundary. InitialunusedwriterNagaReadOnlyfailure fixed;
+  no permanent extra productionvariant. Newprimaryfixture+testWIP notshipped.
+-370tiledPASS/370poisonPASS; omittedclearnegativeFAIL .09939831 vs.21996.
+  VoltaCodex review nonzeroindexcoveragegap fixed:370threeparentPASS; wrongparent
+  negativeFAIL .21995999 vs.65988004. Followupnoimplementationdefect, but all3
+  geometryinputssame meansinput-indexswapcoverageLIMIT; workerCLOSED.
+- Primary37affectedJSPASS; candidateFULLnative182PASS5ignored0fail0filtered24.69s.
+  RestoredappbuildPASS14.75s afteroldprobeEXElockended (firstlinkfailed, didnotkill).
+  Restoredexe409E87A99054CCEB53ED85B5426703978A296CD035763ADCC0F2C6CBA7201A5D.
+- RESTORED control session62318 terminalexit0, output
+  .air-agents/orbit-expand-restored-20261016. Passedtrue120samples: GPU41.525ms,
+  firsttileexpand1.176/compose0.142; acceptedperformance restored. No liveapp.
+  No visible window/browser changes; no workers/builds live aftercompletion.
+  Docs/glass-stored-expand-experiment-2026-10-16.md recordsfailure/evidence/limits.
+  Goalactive/publicunchanged; no experiment deployment.
+
 ## Latest Indexed Glass Compose (2026-10-16)
 - Previous attribution turn was progress. PRIMARY sharedbuilder now derives
   stored-index composition from unchanged value helper, avoiding3024B value and
