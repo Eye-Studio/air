@@ -1,5 +1,27 @@
 # Agent Handoff
 
+## Latest Scalar Base Reads (2026-10-16)
+- Prior turn rejectedexpandregression andrestored41.525ms. NowPRIMARY+SELECTED
+  glass expand/light read isGlass/scalarlegCount/selectedleg, not528Bbasearray.
+  Valueexpansion retained; storedwriteexperiment staysdiagnostic. Actualprobe
+  session20861 terminalexit0,passedtrue120samples640x360 GPU38.132ms (prior41.525),
+  firsttileexpand1.090/lighting0.096/compose0.142, tail19.811. StillbudgetFAIL.
+  PNGonepixel/channel differs1/255; directrecordsexact; HDR84scene96posthalfwords
+  maxrawdistance2/6, no toleranceswidened. NotnormalFPS orM4/webacceptance.
+- Cursorf1d19ada completed63.684s/exit0/noedits/violations; nocorrectnessfinding,
+  testgapsrenamedaggregate+capacityorder fixedbycoordinator mutations/assertions.
+  Selectedoldbodygoldenhashes unchanged via exactload-expression reconstruction.
+  Markerfixture adaptedstrictly scalaroraggregate guards; actualVulkanownership/
+  omittedmarkernegative suite6PASS. Source/fixture proofnotwholeoptics.
+- Native182PASS5ignored0fail0filtered24.56s; selected1116PASS1skip0fail, webbuild
+  PASS app67809847d3 (dirtyHEAD25ab, NOTreleaseprovenance). Primaryaffectedtests
+  rerunbeforefinal needed aftertesthardening. No liveworkers/builds.
+- REPEAT full-family timing session91261 LIVEatlaunch, output
+  .air-agents/orbit-base-loads-repeat-20261016. Poll beforeanotherapp.
+  No visiblewindow; Chrome untouched. CurrentexeECD918BC9E85E55E0AC468D5AEE9817EF3EA344C53FDD222EEC78AA9D32CEF15.
+  docs/glass-base-loads-2026-10-16.md routesmethod/evidence/limits.
+  Sharedcandidate scopependingcommit; primarynativeWIP excluded. Goalactive.
+
 ## Latest Rejected Expand Experiment (2026-10-16)
 - Prior turn was realprogress composeGPU72.6->41.55ms. Tried analogous indexed
   expansion PRIMARY ONLY; actual scene candidate81966 terminalexit0 passedtrue,

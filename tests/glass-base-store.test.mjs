@@ -21,13 +21,13 @@ test('glass preparation writes complete active base or inactive marker; parents 
   for (const name of ['glass-expand.wgsl', 'glass-lighting.wgsl']) {
     const body = entry(name);
     const marker = 'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }';
-    const aggregate = 'let base = glassStageRecords[recordIndex].base;';
+    const count = 'let legCount = u32(glassStageRecords[recordIndex].base.legCount);';
     assert.ok(body.indexOf(marker) >= 0);
-    assert.ok(body.indexOf(aggregate) > body.indexOf(marker));
-    assert.match(body, /legIndex < u32\(base\.legCount\)/);
+    assert.ok(body.indexOf(count) > body.indexOf(marker));
+    assert.match(body, /legIndex < legCount/);
   }
   assert.match(entry('glass-expand.wgsl'),
-    /glassStageRecords\[recordIndex\]\.parents\[legIndex\] = continuationExpand\(base\.legs\[legIndex\]\);/);
+    /glassStageRecords\[recordIndex\]\.parents\[legIndex\] = continuationExpand\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\]\);/);
   assert.match(builder.functionRange(result.helpersWGSL, 'continuationExpand').text,
     /var parent: GlassContinuationParent;/);
   assert.match(entry('glass-compose.wgsl'), /if \(glassStageRecords\[recordIndex\]\.base\.isGlass > 0\.5\)/);
@@ -44,10 +44,14 @@ test('inactive preload guard preserves the original predicate and active body', 
     assert.doesNotMatch(body, /base\.isGlass (?:>=|<=|>)|!\(.*isGlass/);
     assert.ok(body.indexOf('recordIndex >= arrayLength(&glassStageRecords)')
       < body.indexOf('glassStageRecords[recordIndex].base.isGlass'));
-    // f377 entry bodies with only their original guard line removed.
+    // Reconstruct the frozen value-load body without changing its golden hash.
     const active = body.replace('  if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }\n', '')
       .replace(/\r/g, '');
-    assert.equal(createHash('sha256').update(active).digest('hex'), originalBodies[name]);
+    const valueBody = active
+      .replace('let legCount = u32(glassStageRecords[recordIndex].base.legCount);', 'let base = glassStageRecords[recordIndex].base;')
+      .replace('legIndex < legCount', 'legIndex < u32(base.legCount)')
+      .replace('continuationExpand(glassStageRecords[recordIndex].base.legs[legIndex])', 'continuationExpand(base.legs[legIndex])');
+    assert.equal(createHash('sha256').update(valueBody).digest('hex'), originalBodies[name]);
   }
   // The active producer remains complete; inactive consumers read only marker.
   assert.match(entry('glass-prepare.wgsl'), /glassStageRecords\[recordIndex\]\.base = record;/);

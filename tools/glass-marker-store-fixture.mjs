@@ -63,7 +63,12 @@ export function extractOwnership(selected) {
     const body = text.slice(text.indexOf('{') + 1, end);
     const guard = 'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }';
     const beforeGuard = normalize(body.slice(0, body.indexOf(guard)));
-    if (end < 0 || !body.includes(guard) || body.indexOf(guard) > body.indexOf('let base =')
+    const afterGuard = normalize(body.slice(body.indexOf(guard) + guard.length));
+    const validLoad = [
+      'let base = glassStageRecords[recordIndex].base;',
+      'let legCount = u32(glassStageRecords[recordIndex].base.legCount);',
+    ].some(load => normalize(load) === afterGuard);
+    if (end < 0 || !body.includes(guard) || !validLoad
       || beforeGuard.includes('glassStageRecords[')) {
       throw new Error('Unsupported consumer marker-before-aggregate policy');
     }
@@ -140,10 +145,10 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel {
 }
 fn prepare(gid:vec3u) { ${adapt(policy.prefix + tail)} }
 fn expandConsumer(gid:vec3u) { ${adapt(policy.consumers['glass-expand.wgsl'])}
- audit.x += u32(base.legCount);
+ audit.x += ${policy.consumers['glass-expand.wgsl'].includes('let legCount =') ? 'legCount' : 'u32(base.legCount)'};
 }
 fn lightConsumer(gid:vec3u) { ${adapt(policy.consumers['glass-lighting.wgsl'])}
- audit.y += u32(base.legCount);
+ audit.y += ${policy.consumers['glass-lighting.wgsl'].includes('let legCount =') ? 'legCount' : 'u32(base.legCount)'};
 }
 fn composeConsumer(recordIndex:u32) { ${policy.composeGuard}
  audit.z += 1u;

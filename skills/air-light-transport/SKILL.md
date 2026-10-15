@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Scalar base loads: docs/glass-base-loads-2026-10-16.md. Read marker/count and
+selected leg rather than snapshotting528Bbase arrays. Keep bounds/eligibility
+before loads and parent/base regions disjoint. Preserve old body goldens via
+exact load-only reconstruction; fixture prefix extraction must support scalar
+count without assuming an aggregate variable. Native41.53->38.13ms, not10ms.
+
 Rejected indexed expansion: docs/glass-stored-expand-experiment-2026-10-16.md.
 Direct storage writes improved compose, not expand (GPU41.55->43.28ms). Keep
 the writer diagnostic-only; no extra production variant. A write-capable unused

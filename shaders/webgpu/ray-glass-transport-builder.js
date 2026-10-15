@@ -651,15 +651,15 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     .replace(inactiveStore, '  } else {\n    glassStageRecords[recordIndex].base.isGlass = 0.0;\n  }');
   const expandMain = `${entryPrefix}
   if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
-  let base = glassStageRecords[recordIndex].base;
-  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
-    glassStageRecords[recordIndex].parents[legIndex] = continuationExpand(base.legs[legIndex]);
+  let legCount = u32(glassStageRecords[recordIndex].base.legCount);
+  for (var legIndex = 0u; legIndex < legCount; legIndex++) {
+    glassStageRecords[recordIndex].parents[legIndex] = continuationExpand(glassStageRecords[recordIndex].base.legs[legIndex]);
   }
 }`;
   const lightMain = `${entryPrefix}
   if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
-  let base = glassStageRecords[recordIndex].base;
-  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
+  let legCount = u32(glassStageRecords[recordIndex].base.legCount);
+  for (var legIndex = 0u; legIndex < legCount; legIndex++) {
     let waterMode = glassStageRecords[recordIndex].parents[legIndex].waterMode > 0.5;
     let count = select(1u, u32(glassStageRecords[recordIndex].parents[legIndex].rayCount) * 2u, waterMode);
     for (var leafIndex = 0u; leafIndex < count; leafIndex++) {

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Glass scalar base loads: docs/glass-base-loads-2026-10-16.md routes removing528B
+consumer snapshots, unchanged value expansion, guard/ownership GPU checks and
+native41.53->38.13ms comparison. Still not10ms/native parity/web acceptance.
+
 Rejected glass expansion experiment: docs/glass-stored-expand-experiment-2026-10-16.md
 routes measured regression, production reversion, diagnostic-only parent writer,
 poison and wrong-parent GPU negatives. Do not promote as an optimization.
