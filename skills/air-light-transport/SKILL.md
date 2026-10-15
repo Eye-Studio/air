@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Do not cull line irradiance before emission multiplication: tiny geometric
+weights can produce visible HDR radiance and hard iso-irradiance ovals after
+source calibration. Keep the weak tail continuous in ray and raster paths.
+Regression/actual GPU evidence: docs/line-light-radiometry.md, Hard Oval section.
+
 Line radiometry: docs/line-light-radiometry.md. Packed line emission is source
 radiance; diffuse response includes projected2r/Lambert1pi and a one-lamp bound.
 Lab migrated source brightness preserves old far-field illumination; raster

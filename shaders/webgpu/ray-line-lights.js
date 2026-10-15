@@ -307,7 +307,7 @@ fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f, allowShadows: f3
     let emission = light.p1Emission.w;
     let lampCol = light.colorPad.xyz;
     let irr = lineLightIrradiance(pos, normal, a, b, lampCol, physicalRadius, allowShadows);
-    if (dot(irr, irr) < 0.000001) { continue; }
+    // Keep the continuous tail: a pre-emission cutoff becomes a visible contour.
     let energy = emission;
     sum = sum + surfColor * irr * energy;
   }

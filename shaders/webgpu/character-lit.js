@@ -159,7 +159,7 @@ fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f) -> vec3f {
     let emission = light.p1Emission.w;
     let lampCol = light.colorPad.xyz;
     let irr = lineLightIrradiance(pos, normal, a, b, lampCol, physicalRadius);
-    if (dot(irr, irr) < 0.000001) { continue; }
+    // Match ray transport's continuous radiance response, including weak tails.
     sum = sum + surfColor * irr * emission;
   }
   return sum;

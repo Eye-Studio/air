@@ -76,6 +76,8 @@ const currentLineWeight = compact(`// Projected emitter width and Lambert's 1/pi
   let viewFactor = min(2.0 * physicalRadius * ndotl * integral / 3.14159265359, 1.0);
   return lampCol * viewFactor * visibility;`);
 const oldLineWeight = compact('return lampCol * ndotl * integral * visibility;');
+const continuousLineTail = compact('// Keep the continuous tail: a pre-emission cutoff becomes a visible contour.');
+const oldLineCutoff = compact('if (dot(irr, irr) < 0.000001) { continue; }');
 const currentWaterKernel = compact(createWaterSecondaryGeometryWGSL());
 const originalWaterKernel = compact(readFileSync(new URL('./fixtures/water-secondary-before-checked-launch.wgsl', import.meta.url), 'utf8'));
 for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']) {
@@ -103,8 +105,10 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
       assert.equal(normalized.split('letenergy=emission;').length,2,'one corrected radiance multiplier');
+      assert.equal(normalized.split(continuousLineTail).length,2,'one independently tested cutoff removal');
       const originalProjection = normalized.replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
-        .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;');
+        .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
+        .replace(continuousLineTail,oldLineCutoff);
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

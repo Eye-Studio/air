@@ -1,5 +1,32 @@
 # Line-light source, receiver and reflection radiometry
 
+## Hard Oval Regression
+
+The earlier correction left `if (dot(irr, irr) < 0.000001) continue` BEFORE
+emission multiplication in both ray-line-lights.js and character-lit.js.
+After radiance calibration289.0265, a neutral lamp's discarded boundary jumps
+by about0.167 scene-linear per channel. The iso-irradiance contour therefore
+appears as a hard oval on ceiling/floor and in reflected receivers. This was
+visible in earlier wide QA images but incorrectly left unreported during the
+source/reflection brightness check; image equality alone is not correctness.
+
+Remove that cutoff, keeping the weak tail continuous. Visibility and lighting
+were already computed before the discarded multiplication: no extra rays,
+shadow samples, passes, scene objects or emitter-power changes. Shared source
+also feeds native/generated reflection stages. Regression explicitly checks
+both accumulation bodies and a numeric crossing of the old visible threshold.
+Pinned reflection projection hashes remain original; only the exact independently
+tested removed cutoff is reversed when checking unrelated byte identity.
+Full1031 tests:1030PASS/0FAIL/1SKIP; build, assembly, diagnostic Cargo/Naga pass.
+Actual Chrome QA2746 replaces missing2730 (inventory empty). Trusted local4196
+app4c9038e9c5 required stages ready11:32:56.651Z; screenshot shows continuous
+ceiling/floor tails without the hard oval, bright cores/reflections retained,
+available errors empty. User moved the view, so NOT a matched before/after pixel
+oracle. Primary .air-agents/lamp-cutoff-after-20261015.json/png. Full GPU frame
+10.75ms median/11.34ms p95,120samples; RTX3060Ti P0/1905MHz/100%util. Similar
+to earlier foreground11ms, not a measured speedup or all-angle/native/M4 proof.
+Thin bright fixture sampling still aliases at half-resolution with AAOff.
+
 ## Follow-up screenshot recheck, 2026-10-15
 
 The user still reports a darker thin source center at another gameplay angle.

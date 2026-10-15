@@ -11,6 +11,20 @@ function scene() {
 }
 const factor=(radius,ndotl,integral)=>Math.min(2*radius*ndotl*integral/Math.PI,1);
 
+test('line radiance keeps its continuous weak tail instead of a pre-emission cutoff',()=>{
+  for(const file of ['shaders/webgpu/ray-line-lights.js','shaders/webgpu/character-lit.js']) {
+    const source=read(file);
+    const body=source.slice(source.indexOf('fn shadeLineLights('),source.indexOf('return sum;',source.indexOf('fn shadeLineLights(')));
+    assert.doesNotMatch(body,/if\s*\([^]*?continue;/,'all lamp contributions must reach accumulation');
+    assert.match(body,/sum = sum \+ surfColor \* irr \* (energy|emission);/);
+  }
+  const radiance=289.026524130261;
+  const boundary=Math.sqrt(0.000001/3);
+  const below=boundary*(1-1e-6), above=boundary*(1+1e-6);
+  assert.ok(radiance*below>0.16,'the removed threshold discarded a visible linear signal');
+  assert.ok(Math.abs(radiance*above-radiance*below)<1e-6,'no jump across the old threshold');
+});
+
 test('primary and reflected emitter hits return the same scene-linear radiance',()=>{
   const direct=read('shaders/webgpu/ray-shading.js');
   const reflected=read('shaders/webgpu/ray-shading-reflection.js');
