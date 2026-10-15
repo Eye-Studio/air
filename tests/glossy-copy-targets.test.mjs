@@ -72,23 +72,18 @@ function fakeEncoder() {
   };
 }
 
-function fxPair(textures) {
-  const scratch = textures.find((t) => !t.destroyed
-    && t.descriptor.format === 'rgba16float'
-    && t.descriptor.usage === (STORAGE_TEX | USAGE.COPY_DST));
-  const temp = textures.find((t) => !t.destroyed
-    && t.descriptor.format === 'rgba16float'
-    && t.descriptor.usage === (STORAGE_TEX | USAGE.COPY_SRC));
-  return { scratch, temp };
+function fxPair(targets) {
+  const views = targets.getProBufferViews();
+  return { scratch: views.fxScratchView.texture, temp: views.fxTempView.texture };
 }
 
 test('glossyCopy targets: usage, view copy, bounds, resize, outputOnly', () => {
   const { targets, textures } = loadTargets();
   targets.ensurePostTextures(19, 13);
-  const { scratch, temp } = fxPair(textures);
+  const { scratch, temp } = fxPair(targets);
   assert.ok(scratch && temp && scratch !== temp);
-  assert.equal(scratch.descriptor.usage, STORAGE_TEX | USAGE.COPY_DST);
-  assert.equal(temp.descriptor.usage, STORAGE_TEX | USAGE.COPY_SRC);
+  assert.equal(scratch.descriptor.usage, STORAGE_TEX | USAGE.COPY_DST | USAGE.COPY_SRC);
+  assert.equal(temp.descriptor.usage, STORAGE_TEX | USAGE.COPY_SRC | USAGE.COPY_DST);
   assert.equal(scratch.descriptor.format, 'rgba16float');
   assert.equal(temp.descriptor.format, 'rgba16float');
   for (const tex of textures) {
@@ -190,12 +185,12 @@ test('glossyCopy targets: usage, view copy, bounds, resize, outputOnly', () => {
   const oldTemp = temp;
   targets.ensurePostTextures(8, 4);
   assert.ok(oldScratch.destroyed && oldTemp.destroyed);
-  const next = fxPair(textures);
+  const next = fxPair(targets);
   assert.ok(next.scratch && next.temp);
   assert.notEqual(next.scratch, oldScratch);
   assert.notEqual(next.temp, oldTemp);
-  assert.equal(next.scratch.descriptor.usage, STORAGE_TEX | USAGE.COPY_DST);
-  assert.equal(next.temp.descriptor.usage, STORAGE_TEX | USAGE.COPY_SRC);
+  assert.equal(next.scratch.descriptor.usage, STORAGE_TEX | USAGE.COPY_DST | USAGE.COPY_SRC);
+  assert.equal(next.temp.descriptor.usage, STORAGE_TEX | USAGE.COPY_SRC | USAGE.COPY_DST);
   assert.deepEqual(Array.from(next.scratch.descriptor.size), [8, 4]);
   const resized = fakeEncoder();
   targets.dispatchProRender(resized, {
@@ -205,6 +200,21 @@ test('glossyCopy targets: usage, view copy, bounds, resize, outputOnly', () => {
   assert.equal(resized.commands[0].sourceTexture, next.temp);
   assert.equal(resized.commands[0].destTexture, next.scratch);
   assert.deepEqual(resized.commands[0].size, [5, 3]);
+
+  const reversed = fakeEncoder();
+  targets.dispatchProRender(reversed, {
+    ...pipelines, getDispatchOrder: () => ['indirectCopy'],
+  }, null, {}, { viewOffsetX: 1, viewWidth: 5, viewHeight: 3 });
+  assert.equal(reversed.commands[0].sourceTexture, next.scratch);
+  assert.equal(reversed.commands[0].destTexture, next.temp);
+  assert.deepEqual(reversed.commands[0].sourceOrigin, [1, 0, 0]);
+  assert.deepEqual(reversed.commands[0].size, [5, 3]);
+
+  const folded = fakeEncoder();
+  targets.dispatchProRender(folded, {
+    ...pipelines, getDispatchOrder: () => [],
+  }, null, {}, { viewOffsetX: 1, viewWidth: 5, viewHeight: 3 });
+  assert.equal(folded.commands.length, 0);
 
   targets.dispose();
   assert.ok(next.scratch.destroyed && next.temp.destroyed);

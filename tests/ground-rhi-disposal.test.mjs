@@ -7,16 +7,20 @@ const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8'
 const begin = source.indexOf('      dispose() {', source.indexOf("backend: 'webgpu'"));
 const end = source.indexOf('      /**', begin);
 
-test('actual RHI cleanup waits for compilation including rejection and disposes once', async () => {
+for (const firstJob of ['glossy', 'indirect']) {
+test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) including rejection and disposes once`, async () => {
   let finish;
   const pending = new Promise(resolve => { finish = resolve; });
-  let finishGlossy;
-  const pendingGlossy = new Promise(resolve => { finishGlossy = resolve; });
+  const finishes = {};
+  const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
+    promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
+    failure: null,
+  }]));
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
     reflectionCompilePromise: pending,
-    glossyCompilePromise: pendingGlossy,
+    optionalJobs,
     outputDofPromise: Promise.reject(new Error('test compile failure')),
     gpuTimer: resource('timer'), uniformBuffers: [resource('uniform')],
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
@@ -36,12 +40,17 @@ test('actual RHI cleanup waits for compilation including rejection and disposes 
   await Promise.resolve();
   await Promise.resolve();
   assert.deepEqual(events, ['stop'], 'optional admitted work must also drain before resource destruction');
-  finishGlossy();
+  finishes[firstJob]();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(events, ['stop'], 'the other optional job still owns the device');
+  finishes[firstJob === 'glossy' ? 'indirect' : 'glossy'](new Error('optional compile failure'));
   await first;
   assert.deepEqual(events, ['stop', 'timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
   assert.equal(events.filter(name => name === 'device').length, 1);
 });
+}
 
 test('startup reflection compilation is tracked by the same promise used for teardown', () => {
   assert.ok(source.includes('ensureReflectionPasses().catch(reportReflectionFailure)'));

@@ -308,11 +308,12 @@
       if (failure) throw failure.reason;
     });
 
-    async function compileReflectionPasses({ skipGlossy = false } = {}) {
-      if (typeof skipGlossy !== 'boolean') throw new TypeError('skipGlossy must be boolean');
+    async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false } = {}) {
+      if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       const result = [];
       for (const passId of reflectionPassOrder) {
         if (skipGlossy && passId === 'glossy') continue;
+        if (skipIndirect && passId === 'indirect') continue;
         result.push(await compilePass(passId, { quiet: true }));
       }
       return result;
@@ -361,22 +362,23 @@
       return groups;
     }
 
-    function hasReflectionPasses({ skipGlossy = false } = {}) {
-      if (typeof skipGlossy !== 'boolean') throw new TypeError('skipGlossy must be boolean');
-      return reflectionPassOrder.every((passId) => (skipGlossy && passId === 'glossy') || Boolean(pipelines[passId]));
+    function hasReflectionPasses({ skipGlossy = false, skipIndirect = false } = {}) {
+      if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
+      return reflectionPassOrder.every((passId) => (skipGlossy && passId === 'glossy')
+        || (skipIndirect && passId === 'indirect') || Boolean(pipelines[passId]));
     }
 
     function getDispatchOrder(options = {}) {
-      const { skipGlossy = false } = options;
-      if (typeof skipGlossy !== 'boolean') throw new TypeError('skipGlossy must be boolean');
+      const { skipGlossy = false, skipIndirect = false } = options;
+      if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       const outputPassId = options.outputPassId || 'output';
-      const effective = passId => skipGlossy && passId === 'glossy' ? 'glossyCopy' : passId;
+      const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect });
       if (options.midPassIds) {
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
-        return ['trace', 'direct', ...options.midPassIds.map(effective), outputPassId];
+        return ['trace', 'direct', ...effective(options.midPassIds), outputPassId];
       }
-      if (hasReflectionPasses({ skipGlossy })) {
-        return ['trace', 'direct', ...reflectionPassOrder.map(effective), outputPassId];
+      if (hasReflectionPasses({ skipGlossy, skipIndirect })) {
+        return ['trace', 'direct', ...effective(reflectionPassOrder), outputPassId];
       }
       return ['trace', 'direct', 'resolve', outputPassId];
     }
@@ -394,6 +396,7 @@
       compileReflectionPasses,
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
+      hasIndirectPass: () => Boolean(pipelines.indirect),
       ensureOutputDof() {
         return compilePass('outputDof');
       },

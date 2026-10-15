@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Indirect demand and inverse HDR copy folding: docs/indirect-demand.md.
+Mirror packed-f32 shader eligibility; independent optional failure/retry/dispose
+jobs. Cancel only adjacent inactive glossy/indirect copies, preserve per-view
+RGBA and active shader math. Actual fixed Ray Lab pixels match; active Path,
+native/M4 and foreground performance gates are separate.
+
 Optional glossy demand: docs/glossy-demand.md. Base/optional readiness and jobs
 are separate; inactive glossy is an exact per-view RGBA copy, not stale scratch.
 F32 eligibility and both ownership fences matter. Failures latch until explicit

@@ -1,5 +1,19 @@
 # Line-light source, receiver and reflection radiometry
 
+## Follow-up screenshot recheck, 2026-10-15
+
+The user still reports a darker thin source center at another gameplay angle.
+Reused Chrome tab1570322724, loaded existing local app.e4e866cf21 at trusted
+4196 with lab-light-radiometry/framePerf/characterGpuRefit. Source cores are
+visibly white and not darker than their halo in this wide fixed view; console
+errors empty and ordinary Menu exit passed. Evidence in primary workspace:
+.air-agents/lamp-radiometry-recheck-20261015.png. This does NOT reproduce or
+close the user's exact thin/oblique fixture view, or measure HDR radiance/FPS.
+Public HTTPS content verifier confirms8b9ae7e7 includes the earlier correction.
+Added an actual-source regression for equal primary/reflected emissive-hit
+radiance and fixture/tube emission encoding; targeted5/5 PASS. No new shader
+math, brightness boost or performance claim in this follow-up.
+
 ## Defect and change
 
 User reported a ceiling lamp darker than adjacent light and its floor reflection.

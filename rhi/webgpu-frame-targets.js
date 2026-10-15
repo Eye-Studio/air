@@ -201,8 +201,9 @@
         size: [width, height], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT,
       });
       state.characterDepthView = characterDepthTexture.createView();
-      fxScratchTexture = createProStorageTexture(width, height, 'rgba16float', false, GPUTextureUsage.COPY_DST);
-      fxTempTexture = createProStorageTexture(width, height, 'rgba16float', false, GPUTextureUsage.COPY_SRC);
+      const transferUsage = GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST;
+      fxScratchTexture = createProStorageTexture(width, height, 'rgba16float', false, transferUsage);
+      fxTempTexture = createProStorageTexture(width, height, 'rgba16float', false, transferUsage);
       state.sceneTextureView = sceneTexture.createView();
       state.sceneCopyTextureView = sceneCopyTexture.createView();
       state.sceneStorageView = sceneTexture.createView();
@@ -360,7 +361,7 @@
         const viewOffsetX = proPassOptions.viewOffsetX ?? 0;
         const glossyCopyWidth = proPassOptions.viewWidth ?? targetWidth;
         const glossyCopyHeight = proPassOptions.viewHeight ?? targetHeight;
-        if (passOrder.includes('glossyCopy')) {
+        if (passOrder.includes('glossyCopy') || passOrder.includes('indirectCopy')) {
           for (const [name, value] of [
             ['viewOffsetX', viewOffsetX], ['viewWidth', glossyCopyWidth], ['viewHeight', glossyCopyHeight],
           ]) {
@@ -392,10 +393,11 @@
               viewWidth, viewHeight, currentViewSlot);
             continue;
           }
-          if (passId === 'glossyCopy') {
+          if (passId === 'glossyCopy' || passId === 'indirectCopy') {
+            const forward = passId === 'glossyCopy';
             encoder.copyTextureToTexture(
-              { texture: fxTempTexture, origin: [viewOffsetX, 0, 0] },
-              { texture: fxScratchTexture, origin: [viewOffsetX, 0, 0] },
+              { texture: forward ? fxTempTexture : fxScratchTexture, origin: [viewOffsetX, 0, 0] },
+              { texture: forward ? fxScratchTexture : fxTempTexture, origin: [viewOffsetX, 0, 0] },
               [glossyCopyWidth, glossyCopyHeight],
             );
             continue;

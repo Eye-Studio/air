@@ -12,6 +12,8 @@ const forceWorldGeometry = precisionQA
   && new URLSearchParams(location.search).get('worldGeometry') === 'full';
 const forceGlossyPass = precisionQA
   && new URLSearchParams(location.search).get('glossyPass') === 'full';
+const forceIndirectPass = precisionQA
+  && new URLSearchParams(location.search).get('indirectPass') === 'full';
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
@@ -1412,6 +1414,9 @@ async function initRHI() {
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,
+    // GI eligibility also depends on the actual per-frame packed light list.
+    initialIndirect: forceIndirectPass,
+    forceIndirect: forceIndirectPass,
     onStage: bootRunStep,
     signal: sceneLifetime.signal,
   });

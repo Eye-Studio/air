@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Optional indirect/HDR color ownership: docs/indirect-demand.md,
+engine/render/reflection-demand.js, rhi/webgpu{,-pro-pipelines,-frame-targets}.js.
+Packed scalar policy, independent admission/failure fences and adjacent inverse
+copy folding; source/factory/lifecycle tests plus fixed Ray Lab GPU comparison.
+
 Line source/receiver radiometry: docs/line-light-radiometry.md routes shader
 normalization, Lab browser/native calibration, raster proxy, tests and actual
 lamp/reflection QA. No extra passes; distant disabled-AA fixtures still alias.

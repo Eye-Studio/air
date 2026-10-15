@@ -23,7 +23,7 @@ function host() {
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
     orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false,
-    forceGlossyPass: false, enableReflections: true, reflectionBlurMethod: 0,
+    forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
     framePerf: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };

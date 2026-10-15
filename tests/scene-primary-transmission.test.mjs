@@ -48,6 +48,7 @@ function host({ failPipelineOnce = null } = {}) {
   };
   const context = { performance, console: { info() {} }, GPUShaderStage: { COMPUTE: 4 },
     window: { EngineRayPassManifest: manifest, EngineShaderChunks: { webgpuRay: {} } } };
+  vm.runInNewContext(readFileSync(new URL('../engine/render/reflection-demand.js', import.meta.url), 'utf8'), context);
   vm.runInNewContext(source, context);
   return { built, modules, groups, pipelineAttempts, create: options => context.window.EngineWebGPUProPipelines
     .createWebGPUProRenderPipelines(device, { maxSpheres: 1, ...options }) };
@@ -110,6 +111,26 @@ test('base reflections can omit glossy compilation and preserve color flow throu
   await owner.stopCompilation();
 });
 
+test('indirect is demand-compiled and inactive inverse copies fold only when adjacent', async () => {
+  const state = host();
+  const owner = await state.create({ primaryTransmission: false });
+  await owner.compileReflectionPasses({ skipGlossy: true, skipIndirect: true });
+  assert.equal(owner.hasReflectionPasses({skipGlossy:true,skipIndirect:true}), true);
+  assert.equal(owner.hasIndirectPass(), false);
+  assert.equal(state.modules.includes('pro-indirect'), false);
+  assert.deepEqual(Array.from(owner.getDispatchOrder({skipGlossy:true,skipIndirect:true})),
+    ['trace','direct','specular','atmosphere','output']);
+  await owner.compilePass('glossy');
+  assert.deepEqual(Array.from(owner.getDispatchOrder({skipIndirect:true})),
+    ['trace','direct','specular','glossy','indirectCopy','atmosphere','output']);
+  await owner.compilePass('indirect');
+  assert.equal(owner.hasIndirectPass(), true);
+  assert.equal(owner.hasReflectionPasses(), true);
+  assert.deepEqual(Array.from(owner.getDispatchOrder()),
+    ['trace','direct','specular','glossy','indirect','atmosphere','output']);
+  await owner.stopCompilation();
+});
+
 test('malformed optional reflection demand cannot silently disable glossy work', async () => {
   const state = host();
   const owner = await state.create({});
@@ -119,6 +140,11 @@ test('malformed optional reflection demand cannot silently disable glossy work',
     assert.throws(() => owner.getDispatchOrder({ skipGlossy }), /must be boolean/);
   }
   assert.equal(state.built.includes('glossy'), false);
+  for (const skipIndirect of [null, 0, 1, 'false', [], {}]) {
+    await assert.rejects(owner.compileReflectionPasses({ skipIndirect }), /must be boolean/);
+    assert.throws(() => owner.hasReflectionPasses({ skipIndirect }), /must be boolean/);
+    assert.throws(() => owner.getDispatchOrder({ skipIndirect }), /must be boolean/);
+  }
   await owner.stopCompilation();
 });
 

@@ -15,33 +15,39 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-function host({ failOptionalOnce = false, signal } = {}) {
-  const base = deferred(), glossy = deferred(), calls = [], warnings = [];
-  let baseReady = false, glossyReady = false;
+function host({ failOptionalOnce = false, failIndirectOnce = false, signal } = {}) {
+  const base = deferred(), glossy = deferred(), indirect = deferred(), calls = [], warnings = [];
+  const ready = { glossy: false, indirect: false };
+  let baseReady = false;
   const context = { signal, console: { error: (...args) => warnings.push(args) }, proPipelines: {
-    hasGlossyPass: () => glossyReady,
-    hasReflectionPasses: ({ skipGlossy }) => baseReady && (skipGlossy || glossyReady),
+    hasGlossyPass: () => ready.glossy,
+    hasIndirectPass: () => ready.indirect,
+    hasReflectionPasses: ({ skipGlossy, skipIndirect }) => baseReady
+      && (skipGlossy || ready.glossy) && (skipIndirect || ready.indirect),
     compileReflectionPasses: options => {
+      assert.equal(options.skipIndirect, true, 'base compilation must exclude indirect stages');
       calls.push(['base', options.skipGlossy]);
       return base.promise.then(() => { baseReady = true; });
     },
     compilePass: name => {
       calls.push(['optional', name]);
-      if (failOptionalOnce) {
-        failOptionalOnce = false;
+      if ((name === 'glossy' && failOptionalOnce) || (name === 'indirect' && failIndirectOnce)) {
+        if (name === 'glossy') failOptionalOnce = false;
+        else failIndirectOnce = false;
         return Promise.reject(new Error('optional failed'));
       }
-      return glossy.promise.then(() => { glossyReady = true; });
+      return ({ glossy, indirect })[name].promise.then(() => { ready[name] = true; });
     },
   } };
   vm.runInNewContext(`let disposed = false, reflectionCompilePromise = null,
-    glossyCompilePromise = null, glossyRequested = false, reflectionFailure = null,
-    glossyFailure = null, reportedReflectionFailure = null;
+    glossyRequested = false, indirectRequested = false, reflectionFailure = null;
+    const optionalJobs = { glossy: { promise: null, failure: null }, indirect: { promise: null, failure: null } };
+    const reportedReflectionFailures = new WeakSet();
     ${rhi.slice(start, end)}
     this.api = { ensure: ensureReflectionPasses, report: reportReflectionFailure,
       ${rhi.slice(statusStart, statusEnd)}
       close: () => { disposed = true; } };`, context);
-  return { ...context.api, base, glossy, calls, warnings };
+  return { ...context.api, base, glossy, indirect, calls, warnings };
 }
 
 test('base reflection readiness does not await or start optional glossy stages', async () => {
@@ -53,7 +59,75 @@ test('base reflection readiness does not await or start optional glossy stages',
   await promise;
   await state.ensure();
   assert.deepEqual(state.calls, [['base', true]]);
+  assert.equal(state.getReflectionCompilationStatus().indirect, 'idle');
 });
+
+for (const firstJob of ['glossy', 'indirect']) {
+  test(`${firstJob} readiness is independent of the other pending optional job`, async () => {
+    const state = host();
+    const base = state.ensure();
+    const demand = id => ({ skipGlossy: id !== 'glossy', skipIndirect: id !== 'indirect' });
+    const otherJob = firstJob === 'glossy' ? 'indirect' : 'glossy';
+    const first = state.ensure(demand(firstJob));
+    const other = state.ensure(demand(otherJob));
+    assert.equal(state.ensure(demand(firstJob)), first);
+    assert.equal(state.ensure(demand(otherJob)), other);
+    assert.equal(state.getReflectionCompilationStatus().base, 'compiling');
+    assert.equal(state.getReflectionCompilationStatus().glossy, 'compiling');
+    assert.equal(state.getReflectionCompilationStatus().indirect, 'compiling');
+    assert.deepEqual(state.calls, [['base', true]]);
+    state.base.resolve();
+    await base;
+    await tick();
+    assert.deepEqual(state.calls, [['base', true], ['optional', firstJob], ['optional', otherJob]]);
+    state[firstJob].resolve();
+    await first;
+    await state.ensure(demand(firstJob));
+    await state.ensure();
+    assert.equal(state.getReflectionCompilationStatus()[firstJob], 'ready');
+    assert.equal(state.getReflectionCompilationStatus()[otherJob], 'compiling');
+    assert.equal(state.calls.length, 3, 'ready/base consumers must not resubmit optional work');
+    state[otherJob].resolve();
+    await other;
+    await state.ensure({ skipGlossy: false, skipIndirect: false });
+    assert.equal(state.getReflectionCompilationStatus()[otherJob], 'ready');
+    assert.equal(state.calls.length, 3);
+  });
+
+  test(`${firstJob} failure stays isolated and only its explicit retry clears the latch`, async () => {
+    const state = host(firstJob === 'glossy' ? { failOptionalOnce: true } : { failIndirectOnce: true });
+    const demand = id => ({ skipGlossy: id !== 'glossy', skipIndirect: id !== 'indirect' });
+    const otherJob = firstJob === 'glossy' ? 'indirect' : 'glossy';
+    const both = state.ensure({ skipGlossy: false, skipIndirect: false });
+    const rejected = assert.rejects(both, /optional failed/);
+    state.base.resolve();
+    await rejected;
+    assert.equal(state.getReflectionCompilationStatus().base, 'ready');
+    assert.equal(state.getReflectionCompilationStatus()[firstJob], 'error');
+    assert.equal(state.getReflectionCompilationStatus()[`${firstJob}Error`], 'optional failed');
+    assert.equal(state.getReflectionCompilationStatus()[otherJob], 'compiling');
+    assert.equal(state.getReflectionCompilationStatus()[`${otherJob}Error`], null);
+    const other = state.ensure({ ...demand(otherJob), retryFailed: true });
+    state[otherJob].resolve();
+    await other;
+    assert.equal(state.getReflectionCompilationStatus()[firstJob], 'error');
+    await state.ensure();
+    await assert.rejects(state.ensure(demand(firstJob)), /optional failed/);
+    state.report(new Error('optional failed'));
+    state.report(new Error('optional failed'));
+    assert.equal(state.warnings.length, 1);
+    assert.equal(state.calls.length, 3);
+    const retry = state.ensure({ ...demand(firstJob), retryFailed: true });
+    assert.equal(state.ensure({ ...demand(firstJob), retryFailed: true }), retry);
+    await tick();
+    assert.equal(state.calls.filter(([, id]) => id === firstJob).length, 2);
+    assert.equal(state.calls.filter(([, id]) => id === otherJob).length, 1);
+    state[firstJob].resolve();
+    await retry;
+    assert.equal(state.getReflectionCompilationStatus()[firstJob], 'ready');
+    assert.equal(state.getReflectionCompilationStatus()[`${firstJob}Error`], null);
+  });
+}
 
 test('optional failure is sticky until an explicit retry, without automatic pipeline submissions', async () => {
   const state = host({ failOptionalOnce: true });
@@ -85,7 +159,7 @@ test('optional failure is sticky until an explicit retry, without automatic pipe
 test('signal abort before base completion prevents optional admission', async () => {
   const controller = new AbortController();
   const state = host({ signal: controller.signal });
-  const full = state.ensure({ skipGlossy: false });
+  const full = state.ensure({ skipGlossy: false, skipIndirect: false });
   const rejected = assert.rejects(full, { name: 'AbortError' });
   controller.abort();
   state.base.resolve();
@@ -144,7 +218,7 @@ test('full demand during base compilation queues once and does not hold base-onl
 
 test('dispose before base completion blocks optional pipeline admission', async () => {
   const state = host();
-  const full = state.ensure({ skipGlossy: false });
+  const full = state.ensure({ skipGlossy: false, skipIndirect: false });
   const rejected = assert.rejects(full, /disposed/);
   state.close();
   state.base.resolve();
@@ -155,7 +229,7 @@ test('dispose before base completion blocks optional pipeline admission', async 
 
 test('base failure is preserved and cannot admit optional work', async () => {
   const state = host();
-  const full = state.ensure({ skipGlossy: false });
+  const full = state.ensure({ skipGlossy: false, skipIndirect: false });
   const rejected = assert.rejects(full, /base failed/);
   state.base.reject(new Error('base failed'));
   await rejected;
@@ -163,7 +237,7 @@ test('base failure is preserved and cannot admit optional work', async () => {
 });
 
 test('requested mode matches f32 shader eligibility instead of f64 thresholds', () => {
-  const expression = rhi.match(/glossyRequested = (forceGlossy \|\| [\s\S]*?);\r?\n\s*const viewSlot/)[1];
+  const expression = rhi.match(/glossyRequested = (forceGlossy \|\| [\s\S]*?);\r?\n\s*indirectRequested =/)[1];
   const requested = new Function('frame', 'forceGlossy', `return ${expression}`);
   for (const [enable, blur] of [[0, 2], [1, 0], [1, 1], [0.4999999999, 1], [NaN, 1], [1, NaN]]) {
     const expected = !(Math.fround(enable) < 0.5 || Math.fround(blur) < 0.5);

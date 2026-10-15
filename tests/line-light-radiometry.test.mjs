@@ -11,6 +11,18 @@ function scene() {
 }
 const factor=(radius,ndotl,integral)=>Math.min(2*radius*ndotl*integral/Math.PI,1);
 
+test('primary and reflected emitter hits return the same scene-linear radiance',()=>{
+  const direct=read('shaders/webgpu/ray-shading.js');
+  const reflected=read('shaders/webgpu/ray-shading-reflection.js');
+  for(const [source,name] of [[direct,'shadeInternal'],[reflected,'reflectionRadiance']]) {
+    assert.match(source,new RegExp(`fn ${name}\\([^]*?\\) -> vec3f \\{\\s*if \\(hit\\.emission > 0\\.001\\) \\{\\s*return hit\\.color \\* hit\\.emission;\\s*\\}`));
+  }
+  const fixture=read('shaders/webgpu/ray-scene.js');
+  assert.match(fixture,/hit\.emission = select\(0\.0, -refl, refl < 0\.0\);/);
+  const tube=read('shaders/webgpu/ray-line-lights.js');
+  assert.match(tube,/hit\.color = light\.colorPad\.xyz;\s*hit\.emission = emission;/);
+});
+
 test('both shader paths normalize projected width and Lambert reflectance, not arbitrary gain',()=>{
   for(const file of ['shaders/webgpu/ray-line-lights.js','shaders/webgpu/character-lit.js']) {
     const source=read(file);
