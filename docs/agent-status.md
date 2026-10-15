@@ -1,5 +1,13 @@
 # Agent handoff
 
+## Shared Core Candidate (2026-10-15)
+Source6d9c250b on codex/orbital-shared-core-20261015 adds common Rust/WASM
+orbital geometry, exact mesh parity and actual Jolt probes. It includes prior
+browser candidate40c5, NOT a public release. Read docs/orbital-shared-core.md:
+primary native adapter integration is separate dirty WIP, browser default
+host still uses JS and must handle WASM memory.grow/disposal before migration.
+Main/public remain25ab7c99; orbital UI/image/FPS/M4 acceptance still open.
+
 ## CPU Release Published (2026-10-10, Latest)
 
 361804be74c837a89bb59a70a2b65c72d23f28fe safely pushed to origin/main.

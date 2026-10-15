@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Shared orbital geometry: docs/orbital-shared-core.md routes native/WASM APIs,
+actual cross-language mesh and Jolt probes, source boundaries and remaining
+browser-host/native-shipment gates. Source6d9c250b, not main/public.
+
 Presentation AA and real Lab mip/aniso: docs/presentation-aa-and-anisotropy.md.
 Opaque cloth/visor-only depth-tested SSR: docs/opaque-visor-reflection.md.
 Actual GPU fixtures pass; temporal reconstruction/native adapters remain open.

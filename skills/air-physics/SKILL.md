@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Shared orbital Rust/WASM core: docs/orbital-shared-core.md. Native and actual
+WASM geometry match the accepted JS oracle; both Jolt travel probes pass5mm.
+The browser game host is not migrated by this commit. Handle memory.grow view
+refresh and async disposal before retiring the JS generator. Native adapter
+integration is primary WIP, not included with the scoped shared core.
+
 Orbital seam contact: docs/orbital-welded-contact.md. Browser uses welded closed
 MeshShapeSettings per patch (no internal major-cell caps), not separate convex
 wedges. Anchor-relative doubles and existing coverage/budgets retained. Actual
