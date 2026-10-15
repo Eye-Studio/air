@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Transport binding state: docs/transport-bind-state.md. Cache bind state ONLY
+within one pass/encode; lower layouts must share object identity, group2 key
+includes object AND dynamic offset. Split diagnostics always rebind. Fewer API
+commands are not measured FPS; preserve dispatch ordering and owned scratch.
+
 World shader capability: docs/world-shader-capability.md. Immutable no-world
 mode specializes only the radius accessor; fail before frame work on nonzero
 body topology. All plain/staged families share the flag, native defaults true.

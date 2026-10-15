@@ -183,3 +183,8 @@ in the same milestone; documentation must not claim completion ahead of tests.
 
 See docs/world-shader-capability.md for the immutable renderer capability,
 exact header specialization, topology guards and runtime acceptance limits.
+
+## Transport Binding State
+
+See docs/transport-bind-state.md for per-pass binding deduplication, layout
+identity/offset mutation controls, exact GPU image acceptance and FPS limits.

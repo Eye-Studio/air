@@ -34,6 +34,11 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+Public4b53 acceptance: docs/public-release-4b53-20261015.md. Exact HTTPS delivery
+and ordinary full-ready image/console/Menu pass, not FPS acceptance.1Hz RAF can
+coexist with visible/focused DOM and P5 GPU clocks; collect scheduling/clock
+evidence before calling timestamps a matched foreground regression or win.
+
 CPU refit A/B: docs/character-cpu-refit-fused-2026-10-10.md. Use frozen independent
 packet bits, alternating warmed original/candidate timings and ordinary full-pass
 image/console checks. CPU-only speedups and different camera views are not FPS

@@ -45,6 +45,25 @@ function host() {
     .createWebGPUProRenderPipelines(device, { maxSpheres: 1, ...options }) };
 }
 
+test('transport pipelines share lower layouts across write/read continuation transitions', async () => {
+  const state = host();
+  const owner = await state.create({ primaryTransmission: true });
+  await owner.compileReflectionPasses();
+  for (const family of ['direct', 'glass', 'specular', 'glossy']) {
+    const stages = Object.entries(owner.pipelines)
+      .filter(([name]) => name.startsWith(family) && name !== family)
+      .map(([, pipeline]) => pipeline.layout.bindGroupLayouts);
+    assert.ok(stages.length >= 3, family);
+    assert.ok(stages[0][0] && stages[0][1]);
+    for (const layouts of stages) {
+      assert.equal(layouts[0], stages[0][0], `${family} scene layout identity`);
+      assert.equal(layouts[1], stages[0][1], `${family} effects layout identity`);
+    }
+    assert.notEqual(stages[0][2], stages.at(-1)[2], `${family} read/write layout transition`);
+  }
+  await owner.stopCompilation();
+});
+
 test('opaque scene never generates/compiles glass, waits only for required reflections and rejects explicit admission', async () => {
   const state = host(), pipelines = await state.create({ primaryTransmission: false });
   assert.equal(pipelines.hasReflectionPasses(), false);
