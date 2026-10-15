@@ -12,6 +12,7 @@ export async function loadRayTransport(kind) {
   const wet = resolve(root, 'shaders/webgpu/surface-wetness-registration.mjs');
   if (existsSync(wet)) (await import(pathToFileURL(wet))).registerSurfaceWetness(context.window);
   vm.createContext(context);
+  vm.runInContext(readFileSync(resolve(root, 'engine/ring.js'), 'utf8'), context);
   vm.runInContext(readFileSync(resolve(root, 'engine/water/wave-model.js'), 'utf8'), context);
   const directory = resolve(root, 'shaders/webgpu');
   const files = readdirSync(directory).filter(name => name.startsWith('ray-') && name.endsWith('.js')

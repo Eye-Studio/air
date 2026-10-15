@@ -5,6 +5,13 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Orbit radius regression: docs/orbit-radius-alignment-2026-10-15.md. Public25ab
+still rendered25m radius against authored/Jolt125m, placing the astronaut100m
+below the visible floor. Shader generation now requires EngineRing.TUBE_RADIUS;
+native assembly and isolated loaders must load engine/ring.js first. Test the
+actual spawn sphere against generated radius, not only authored dimensions.
+Core-only glass warmup is not full visual acceptance; public delivery separate.
+
 Reproducible Lake QA: docs/direct-prepare-owned-stores-2026-10-10.md.
 engine/scene.js accepts optional unsigned32 sceneSeed with per-call LCG reset;
 all nine random draws per sphere use it. Default gameplay still uses Math.random.

@@ -10,6 +10,7 @@ registerWaterSecondaryGeometry(context.window);
 vm.createContext(context);
 const load = file => vm.runInContext(readFileSync(new URL(file, root), 'utf8'), context, { filename: file });
 load('engine/water/wave-model.js');
+load('engine/ring.js');
 for (const file of readdirSync(new URL('shaders/webgpu/', root)).filter(file =>
   file.startsWith('ray-') && file.endsWith('.js') && file !== 'ray-pass-manifest.js').sort()) {
   load('shaders/webgpu/' + file);

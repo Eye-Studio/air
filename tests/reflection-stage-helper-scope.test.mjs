@@ -127,6 +127,8 @@ for (const kind of ['specular', 'glossy']) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
       const normalized = compact(shader);
+      const currentTubeRadius = compact('fn orbitalRingTubeRadius() -> f32 { return 125.00000000; }');
+      assert.equal(normalized.split(currentTubeRadius).length, 2, 'one shared authored tube radius');
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
@@ -137,7 +139,8 @@ for (const kind of ['specular', 'glossy']) {
       const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
-        .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'));
+        .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
+        .replace(currentTubeRadius,compact('fn orbitalRingTubeRadius() -> f32 { return 25.0; }'));
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }

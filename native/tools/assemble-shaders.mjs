@@ -27,6 +27,7 @@ function load(rel) {
 load('shaders/webgpu/post.js');
 
 const rayFiles = [
+  'engine/ring.js',
   'engine/water/wave-model.js',
   'shaders/webgpu/ray-header.js',
   'shaders/webgpu/ray-motion.js',

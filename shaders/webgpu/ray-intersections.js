@@ -1,5 +1,9 @@
 (function () {
   function createRayIntersectionsWGSL() {
+    const tubeRadius = window.EngineRing?.TUBE_RADIUS;
+    if (!(Number.isFinite(tubeRadius) && tubeRadius > 0)) {
+      throw new Error('Orbital shader requires the shared EngineRing dimensions');
+    }
     return `
 fn intersectSphere(ro: vec3f, rd: vec3f, center: vec3f, radius: f32) -> f32 {
   let oc = ro - center;
@@ -551,7 +555,7 @@ fn orbitalRingMajorRadius() -> f32 {
 }
 
 fn orbitalRingTubeRadius() -> f32 {
-  return 25.0;
+  return ${tubeRadius.toFixed(8)};
 }
 
 const ORBITAL_TUBE_MAX_RANGE: f32 = 50000000.0;

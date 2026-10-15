@@ -23,6 +23,7 @@ export async function selectedGlassSource(root) {
     }
   }
   vm.createContext(context);
+  load('engine/ring.js');
   load('engine/water/wave-model.js');
   const files = readdirSync(resolve(root, 'shaders/webgpu')).filter(n => n.startsWith('ray-')
     && n.endsWith('.js') && n !== 'ray-pass-manifest.js').sort();
