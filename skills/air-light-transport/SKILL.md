@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Orbital footprint verification: docs/orbital-footprint-grid-2026-10-16.md.
+Production tangent-plane ray-cone footprint matches independent perturbed-ray
+arc differences in112cases on DX12/Vulkan. No-projection negative fails.
+This is numeric evidence, not secondary differential propagation or scene/FPS
+acceptance. The bounded Cursor review timed out without a report; no retry.
+
 Do not cull line irradiance before emission multiplication: tiny geometric
 weights can produce visible HDR radiance and hard iso-irradiance ovals after
 source calibration. Keep the weak tail continuous in ray and raster paths.
