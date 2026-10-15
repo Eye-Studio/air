@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native Orbit actual GPU attribution: docs/native-orbit-gpu-profile-2026-10-16.md
+routes whole-family72.47ms/glass54.66ms and bounded opt-in first-tile probe.
+PNG/direct records match; HDR differences and performance acceptance remain open.
+
 Native progressive startup: docs/native-progressive-startup-2026-10-16.md routes
 primary partial-family publication, HDR copies, failure/retry protocol and182
 unit tests. Actual Orbit renders at about5FPS; cold partial-frame, per-owner

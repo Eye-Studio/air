@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native Orbit attribution: docs/native-orbit-gpu-profile-2026-10-16.md. Actual
+640x360 GPU72.47ms, glass54.66ms: performance FAIL. Opt-in first-tile stage
+probe keeps scratch/binding/depth contracts and records the rest separately;
+never extrapolate a first tile to whole-family stage totals. PNG/direct record
+hashes match but HDR differs slightly; numeric preservation is not proven.
+
 Native progressive startup: docs/native-progressive-startup-2026-10-16.md.
 Ordinary gameplay publishes complete base/optional families; diagnostics wait
 for the full graph. Pending families copy HDR attachments without changing

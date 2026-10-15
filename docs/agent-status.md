@@ -1,5 +1,35 @@
 # Agent Handoff
 
+## Latest GPU Attribution (2026-10-16)
+- Prior turn was progress: actual native Orbit image exposed5FPS. This turn
+  verifiedGPU100percent/1890MHz then closed ONLY ownnativewindow viaComputerUse
+  AltF4; process3304 terminal before separate hidden smoke. Chrome untouched.
+- Baseline session50931 terminal exit0, real defaultJolt/Vulkan640x360 smoke:
+  reportpassedtrue,120samples,GPU72.466ms,glass54.657,direct10.247,glossy4.112,
+  specular2.228; CPUupdate0.164/encode6.293. PerformanceFAIL, not playableFPS.
+- PRIMARY opt-in AIR_PROFILE_GLASS_FIRST_TILE profiler implemented inpro.rs/
+  gpu_timer.rs plus explicitscope in scene_smoke.rs report. Only smoke timer;
+  default dispatch unchanged. Fourfirsttile stages + tail boundedqueries.
+  Actual probe session89047 terminalexit0, reportpassedtrue, GPU72.544ms;
+  FIRST TILE prepare0.751/expand1.171/lighting0.099/compose2.068ms, tail50.540.
+  Do not extrapolate. PNG/directrecords exact; HDR55scene/62post changedhalfwords
+  maxrawu16distance2/6, NOTbitwisepreserved or acceptedtolerance.
+- Timer3unitPASS, appbuild16.50s; FINALFULL182PASS5ignored0failed0filtered25.37s
+  log native-orbit-profile-full-unit-20261016. Cursorcostreviewc2f9028c terminaltimeout121.377s,
+  zerochanges/nofinalreport/no retry. No worker live.
+- DEFAULTPATH A2 report ready, passedtrue120samples GPU72.616/glass54.794ms.
+  A1vsA2 baseline itselfdiffers26scene/15posthalfwords maxrawdistance1/6;
+  PNG/directrecords exact. No causalnumericequivalenceclaim. Session14538 may
+  stillbeGPUteardown; re-poll handle beforeanother app, do not duplicate.
+  Output .air-agents/orbit-profile-repeat-20261016.
+  Currentexe includes diagnosticprofiler and previousprogressive startup WIP;
+  older2E210hash no longercurrent. NewSHA256934E66FFFAC9ECB5F08C7C6CFBCE6EB387E8867FB64216DF53943040703B29A3.
+  No visible nativewindow (hiddenprobe only).
+- docs/native-orbit-gpu-profile-2026-10-16.md records methods/evidence/limits.
+  NEXT finishA2 compare, inspect sharedcontinuationComposeLeg/addPathAtmosphere
+  andrecordcosts using measured scopes. Glassoff is NOT a solution. Publicmain
+  25ab unchanged; no deploy. Featurebranch latestdocs003e52d5 beforethischeckpoint.
+
 ## Current Checkpoint (Supersedes Older Startup Entries)
 - Primary native progressive startup IMPLEMENTED, not committed/published:
   pro.rs publishes base/direct, glass and specular complete snapshots; pending
