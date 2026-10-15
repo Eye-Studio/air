@@ -10,6 +10,8 @@ const forcePrimaryTransmission = precisionQA
   && new URLSearchParams(location.search).get('primaryTransmission') === 'full';
 const forceWorldGeometry = precisionQA
   && new URLSearchParams(location.search).get('worldGeometry') === 'full';
+const forceGlossyPass = precisionQA
+  && new URLSearchParams(location.search).get('glossyPass') === 'full';
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
@@ -1408,6 +1410,8 @@ async function initRHI() {
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
+    forceGlossy: forceGlossyPass,
     onStage: bootRunStep,
     signal: sceneLifetime.signal,
   });

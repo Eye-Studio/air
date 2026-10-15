@@ -247,6 +247,13 @@
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
       if (compilePromises[passId]) return compilePromises[passId];
+      const tracked = () => {
+        const attempt = compilePromises[passId];
+        attempt.catch(() => {
+          if (compilePromises[passId] === attempt) delete compilePromises[passId];
+        });
+        return attempt;
+      };
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
           transportGraph(passId);
@@ -254,7 +261,7 @@
           pipelines[passId] = pipelines[transports[passId].stages.at(-1).id];
           return pipelines[passId];
         })();
-        return compilePromises[passId];
+        return tracked();
       }
 
       const report = (label, work) => {
@@ -292,7 +299,7 @@
         return pipeline;
       })();
 
-      return compilePromises[passId];
+      return tracked();
     }
 
     await reportStage('Pro Render · core passes', async () => {
@@ -301,9 +308,13 @@
       if (failure) throw failure.reason;
     });
 
-    async function compileReflectionPasses() {
+    async function compileReflectionPasses({ skipGlossy = false } = {}) {
+      if (typeof skipGlossy !== 'boolean') throw new TypeError('skipGlossy must be boolean');
       const result = [];
-      for (const passId of reflectionPassOrder) result.push(await compilePass(passId, { quiet: true }));
+      for (const passId of reflectionPassOrder) {
+        if (skipGlossy && passId === 'glossy') continue;
+        result.push(await compilePass(passId, { quiet: true }));
+      }
       return result;
     }
 
@@ -350,18 +361,22 @@
       return groups;
     }
 
-    function hasReflectionPasses() {
-      return reflectionPassOrder.every((passId) => Boolean(pipelines[passId]));
+    function hasReflectionPasses({ skipGlossy = false } = {}) {
+      if (typeof skipGlossy !== 'boolean') throw new TypeError('skipGlossy must be boolean');
+      return reflectionPassOrder.every((passId) => (skipGlossy && passId === 'glossy') || Boolean(pipelines[passId]));
     }
 
     function getDispatchOrder(options = {}) {
+      const { skipGlossy = false } = options;
+      if (typeof skipGlossy !== 'boolean') throw new TypeError('skipGlossy must be boolean');
       const outputPassId = options.outputPassId || 'output';
+      const effective = passId => skipGlossy && passId === 'glossy' ? 'glossyCopy' : passId;
       if (options.midPassIds) {
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
-        return ['trace', 'direct', ...options.midPassIds, outputPassId];
+        return ['trace', 'direct', ...options.midPassIds.map(effective), outputPassId];
       }
-      if (hasReflectionPasses()) {
-        return ['trace', 'direct', ...reflectionPassOrder, outputPassId];
+      if (hasReflectionPasses({ skipGlossy })) {
+        return ['trace', 'direct', ...reflectionPassOrder.map(effective), outputPassId];
       }
       return ['trace', 'direct', 'resolve', outputPassId];
     }
@@ -378,6 +393,7 @@
       compilePass,
       compileReflectionPasses,
       hasReflectionPasses,
+      hasGlossyPass: () => Boolean(pipelines.glossy),
       ensureOutputDof() {
         return compilePass('outputDof');
       },

@@ -10,10 +10,13 @@ const end = source.indexOf('      /**', begin);
 test('actual RHI cleanup waits for compilation including rejection and disposes once', async () => {
   let finish;
   const pending = new Promise(resolve => { finish = resolve; });
+  let finishGlossy;
+  const pendingGlossy = new Promise(resolve => { finishGlossy = resolve; });
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
     reflectionCompilePromise: pending,
+    glossyCompilePromise: pendingGlossy,
     outputDofPromise: Promise.reject(new Error('test compile failure')),
     gpuTimer: resource('timer'), uniformBuffers: [resource('uniform')],
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
@@ -30,6 +33,10 @@ test('actual RHI cleanup waits for compilation including rejection and disposes 
   await Promise.resolve();
   assert.deepEqual(events, ['stop']);
   finish();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(events, ['stop'], 'optional admitted work must also drain before resource destruction');
+  finishGlossy();
   await first;
   assert.deepEqual(events, ['stop', 'timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
@@ -37,10 +44,10 @@ test('actual RHI cleanup waits for compilation including rejection and disposes 
 });
 
 test('startup reflection compilation is tracked by the same promise used for teardown', () => {
-  assert.ok(source.includes("ensureReflectionPasses().catch((error) => {"));
+  assert.ok(source.includes('ensureReflectionPasses().catch(reportReflectionFailure)'));
   assert.doesNotMatch(source, /^    proPipelines\.compileReflectionPasses\(\)\.catch/m);
   assert.doesNotMatch(source,/ensureStandardPipeline|standardPipelinePromise/);
   for (const name of ['ensureReflectionPasses', 'ensureOutputDofPipeline']) {
-    assert.match(source, new RegExp(`function ${name}\\(\\) \\{\\s*if \\(disposed\\)`));
+    assert.match(source, new RegExp(`function ${name}\\([^\\n]*\\) \\{\\s*if \\(disposed\\)`));
   }
 });

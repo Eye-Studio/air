@@ -117,12 +117,12 @@
       if (characterDepthTexture) characterDepthTexture.destroy();
     }
 
-    function createProStorageTexture(width, height, format, renderAttachment = false) {
+    function createProStorageTexture(width, height, format, renderAttachment = false, extraUsage = 0) {
       return device.createTexture({
         size: [width, height],
         format,
         usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING
-          | (renderAttachment ? GPUTextureUsage.RENDER_ATTACHMENT : 0),
+          | (renderAttachment ? GPUTextureUsage.RENDER_ATTACHMENT : 0) | extraUsage,
       });
     }
 
@@ -201,8 +201,8 @@
         size: [width, height], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT,
       });
       state.characterDepthView = characterDepthTexture.createView();
-      fxScratchTexture = createProStorageTexture(width, height, 'rgba16float');
-      fxTempTexture = createProStorageTexture(width, height, 'rgba16float');
+      fxScratchTexture = createProStorageTexture(width, height, 'rgba16float', false, GPUTextureUsage.COPY_DST);
+      fxTempTexture = createProStorageTexture(width, height, 'rgba16float', false, GPUTextureUsage.COPY_SRC);
       state.sceneTextureView = sceneTexture.createView();
       state.sceneCopyTextureView = sceneCopyTexture.createView();
       state.sceneStorageView = sceneTexture.createView();
@@ -357,6 +357,20 @@
         // Shader proPixelCoord maps local gid → shared pixel via uEyeOffsetX.
         const viewWidth = Math.max(1, proPassOptions.viewWidth ?? targetWidth);
         const viewHeight = Math.max(1, proPassOptions.viewHeight ?? targetHeight);
+        const viewOffsetX = proPassOptions.viewOffsetX ?? 0;
+        const glossyCopyWidth = proPassOptions.viewWidth ?? targetWidth;
+        const glossyCopyHeight = proPassOptions.viewHeight ?? targetHeight;
+        if (passOrder.includes('glossyCopy')) {
+          for (const [name, value] of [
+            ['viewOffsetX', viewOffsetX], ['viewWidth', glossyCopyWidth], ['viewHeight', glossyCopyHeight],
+          ]) {
+            const minimum = name === 'viewOffsetX' ? 0 : 1;
+            if (!Number.isSafeInteger(value) || value < minimum) throw new RangeError(`glossyCopy: invalid ${name}`);
+          }
+          if (viewOffsetX + glossyCopyWidth > targetWidth || glossyCopyHeight > targetHeight) {
+            throw new RangeError('glossyCopy: view outside target');
+          }
+        }
         const wgX = Math.ceil(viewWidth / 8);
         const wgY = Math.ceil(viewHeight / 8);
         for (const passId of passOrder) {
@@ -376,6 +390,14 @@
             specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
             specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
               viewWidth, viewHeight, currentViewSlot);
+            continue;
+          }
+          if (passId === 'glossyCopy') {
+            encoder.copyTextureToTexture(
+              { texture: fxTempTexture, origin: [viewOffsetX, 0, 0] },
+              { texture: fxScratchTexture, origin: [viewOffsetX, 0, 0] },
+              [glossyCopyWidth, glossyCopyHeight],
+            );
             continue;
           }
           if (passId === 'glossy') {

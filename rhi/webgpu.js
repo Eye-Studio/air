@@ -265,9 +265,10 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, initialGlossy = true, forceGlossy = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     const wantCharacterGpuRefit = new URLSearchParams(location.search || '').get('characterGpuRefit') === '1';
     const checkOpen = () => signal?.throwIfAborted();
     const onStage = async (label, work) => {
@@ -404,20 +405,53 @@
     let proBufferBindGroups = null;
     let outputDofPromise = null;
     let reflectionCompilePromise = null;
+    let glossyCompilePromise = null;
+    let glossyRequested = initialGlossy || forceGlossy;
+    let reflectionFailure = null;
+    let glossyFailure = null;
+    let reportedReflectionFailure = null;
     let disposePromise = null;
 
-    function ensureReflectionPasses() {
+    function ensureReflectionPasses({ skipGlossy = !glossyRequested, retryFailed = false } = {}) {
       if (disposed) return Promise.reject(new Error('Renderer disposed'));
-      if (proPipelines.hasReflectionPasses()) {
+      if (typeof skipGlossy !== 'boolean' || typeof retryFailed !== 'boolean') return Promise.reject(new TypeError('Reflection demand must be boolean'));
+      if (retryFailed) {
+        reflectionFailure = null;
+        if (!skipGlossy) glossyFailure = null;
+      }
+      if (reflectionFailure) return Promise.reject(reflectionFailure.error);
+      if (!skipGlossy && glossyFailure) return Promise.reject(glossyFailure.error);
+      if (proPipelines.hasReflectionPasses({ skipGlossy })) {
         return Promise.resolve();
       }
-      if (!reflectionCompilePromise) {
-        reflectionCompilePromise = proPipelines.compileReflectionPasses().catch((error) => {
-          reflectionCompilePromise = null;
+      if (!proPipelines.hasReflectionPasses({ skipGlossy: true }) && !reflectionCompilePromise) {
+        reflectionCompilePromise = proPipelines.compileReflectionPasses({ skipGlossy: true }).catch(error => {
+          reflectionFailure = { error };
           throw error;
+        }).finally(() => {
+          reflectionCompilePromise = null;
         });
       }
-      return reflectionCompilePromise;
+      if (skipGlossy) return reflectionCompilePromise || Promise.resolve();
+      if (!glossyCompilePromise) {
+        glossyCompilePromise = Promise.resolve(reflectionCompilePromise).then(() => {
+          if (disposed) throw new Error('Renderer disposed');
+          signal?.throwIfAborted();
+          return proPipelines.compilePass('glossy', { quiet: true });
+        }).catch(error => {
+          if (proPipelines.hasReflectionPasses({ skipGlossy: true })) glossyFailure = { error };
+          throw error;
+        }).finally(() => { glossyCompilePromise = null; });
+      }
+      return glossyCompilePromise;
+    }
+
+    function reportReflectionFailure(error) {
+      if (disposed || signal?.aborted) return;
+      const failure = reflectionFailure || glossyFailure;
+      if (failure && reportedReflectionFailure === failure) return;
+      reportedReflectionFailure = failure;
+      console.error('Pro Render reflection passes compile failed:', error);
     }
 
     function needsOutputDof(frame) {
@@ -437,9 +471,7 @@
       }
       return outputDofPromise;
     }
-    ensureReflectionPasses().catch((error) => {
-      if (!signal?.aborted && !disposed) console.error('Pro Render reflection passes compile failed:', error);
-    });
+    ensureReflectionPasses().catch(reportReflectionFailure);
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
       canvasFormat: format,
@@ -506,6 +538,15 @@
         refitEnabled = enabled;
       },
       ensureReflectionPasses,
+      getReflectionCompilationStatus() {
+        const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
+        return Object.freeze({
+          base: state(reflectionFailure, reflectionCompilePromise, proPipelines.hasReflectionPasses({ skipGlossy: true })),
+          glossy: state(glossyFailure, glossyCompilePromise, proPipelines.hasGlossyPass()),
+          baseError: reflectionFailure ? String(reflectionFailure.error?.message ?? reflectionFailure.error) : null,
+          glossyError: glossyFailure ? String(glossyFailure.error?.message ?? glossyFailure.error) : null,
+        });
+      },
       ensureOutputDofPipeline,
       dispose() {
         if (disposePromise) return disposePromise;
@@ -516,7 +557,7 @@
         disposePromise = (async () => {
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, outputDofPromise, compilationStopped]);
+          await Promise.allSettled([reflectionCompilePromise, glossyCompilePromise, outputDofPromise, compilationStopped]);
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
           await frameAdmission?.dispose();
@@ -602,6 +643,9 @@
         characterPass?.beginFrame?.();
       },
       drawView(view) {
+        // Match the f32 uniform comparisons, including conservative NaN behavior.
+        glossyRequested = forceGlossy || !(Math.fround(frame.enableReflections) < 0.5
+          || Math.fround(frame.reflectionBlurMethod) < 0.5);
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
         overlayViews.push({
           x: view.x || 0,
@@ -625,10 +669,9 @@
           if (!proBufferBindGroups) {
             proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
           }
-          if (!proPipelines.hasReflectionPasses()) {
-            ensureReflectionPasses().catch((error) => {
-              console.error('Pro Render reflection passes compile failed:', error);
-            });
+          if (!proPipelines.hasReflectionPasses({ skipGlossy: !glossyRequested })
+            && !reflectionFailure && (!glossyRequested || !glossyFailure)) {
+            ensureReflectionPasses().catch(reportReflectionFailure);
           }
           let outputPassId = 'output';
           if (needsOutputDof(frame)) {
@@ -645,6 +688,8 @@
             outputPassId: frame.rasterCharacterPending ? 'output' : outputPassId,
             viewWidth,
             viewHeight,
+            viewOffsetX: Math.trunc(Math.fround(view.eyeOffsetX)),
+            skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
           };
           targets.dispatchProRender(
             encoder,

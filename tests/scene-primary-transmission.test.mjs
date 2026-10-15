@@ -4,8 +4,9 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-function host() {
+function host({ failPipelineOnce = null } = {}) {
   const built = [], modules = [], groups = [];
+  const pipelineAttempts = [];
   const stages = name => (name === 'direct' ? ['Prepare', 'Lighting', 'Compose']
     : ['Prepare', 'Expand', 'Lighting', 'Compose']).map(suffix => ({
     id: name + suffix, file: name + suffix + '.wgsl', readonly: suffix === 'Compose',
@@ -36,14 +37,37 @@ function host() {
       modules.push(descriptor.label);
       return { getCompilationInfo: async () => ({ messages: [] }) };
     },
-    createComputePipelineAsync: async descriptor => descriptor,
+    createComputePipelineAsync: async descriptor => {
+      pipelineAttempts.push(descriptor.label);
+      if (descriptor.label === failPipelineOnce) {
+        failPipelineOnce = null;
+        throw new Error('transient pipeline failure');
+      }
+      return descriptor;
+    },
   };
   const context = { performance, console: { info() {} }, GPUShaderStage: { COMPUTE: 4 },
     window: { EngineRayPassManifest: manifest, EngineShaderChunks: { webgpuRay: {} } } };
   vm.runInNewContext(source, context);
-  return { built, modules, groups, create: options => context.window.EngineWebGPUProPipelines
+  return { built, modules, groups, pipelineAttempts, create: options => context.window.EngineWebGPUProPipelines
     .createWebGPUProRenderPipelines(device, { maxSpheres: 1, ...options }) };
 }
+
+test('explicit retry evicts failed stage/family promises but keeps successful stage pipelines', async () => {
+  const state = host({ failPipelineOnce: 'pro-glossyLighting-pipeline' });
+  const owner = await state.create({});
+  await owner.compileReflectionPasses({ skipGlossy: true });
+  await assert.rejects(owner.compilePass('glossy'), /transient pipeline failure/);
+  assert.equal(owner.hasGlossyPass(), false);
+  await owner.compilePass('glossy');
+  assert.equal(owner.hasGlossyPass(), true);
+  const count = name => state.pipelineAttempts.filter(label => label === `pro-${name}-pipeline`).length;
+  assert.equal(count('glossyPrepare'), 1);
+  assert.equal(count('glossyExpand'), 1);
+  assert.equal(count('glossyLighting'), 2);
+  assert.equal(count('glossyCompose'), 1);
+  await owner.stopCompilation();
+});
 
 test('transport pipelines share lower layouts across write/read continuation transitions', async () => {
   const state = host();
@@ -61,6 +85,40 @@ test('transport pipelines share lower layouts across write/read continuation tra
     }
     assert.notEqual(stages[0][2], stages.at(-1)[2], `${family} read/write layout transition`);
   }
+  await owner.stopCompilation();
+});
+
+test('base reflections can omit glossy compilation and preserve color flow through a copy node', async () => {
+  const state = host();
+  const owner = await state.create({ primaryTransmission: false });
+  await owner.compileReflectionPasses({ skipGlossy: true });
+  assert.equal(owner.hasReflectionPasses({ skipGlossy: true }), true);
+  assert.equal(owner.hasReflectionPasses(), false);
+  assert.equal(owner.hasGlossyPass(), false);
+  assert.equal(state.built.includes('glossy'), false);
+  assert.equal(state.modules.some(name => name.startsWith('pro-glossy')), false);
+  assert.deepEqual(Array.from(owner.getDispatchOrder({ skipGlossy: true })),
+    ['trace', 'direct', 'specular', 'glossyCopy', 'indirect', 'atmosphere', 'output']);
+  await owner.compileReflectionPasses();
+  assert.equal(owner.hasGlossyPass(), true);
+  assert.equal(owner.hasReflectionPasses(), true);
+  assert.deepEqual(Array.from(owner.getDispatchOrder()),
+    ['trace', 'direct', 'specular', 'glossy', 'indirect', 'atmosphere', 'output']);
+  assert.equal(state.built.filter(name => name === 'glossy').length, 1);
+  await owner.compileReflectionPasses({ skipGlossy: true });
+  assert.equal(state.built.filter(name => name === 'glossy').length, 1);
+  await owner.stopCompilation();
+});
+
+test('malformed optional reflection demand cannot silently disable glossy work', async () => {
+  const state = host();
+  const owner = await state.create({});
+  for (const skipGlossy of [null, 0, 1, 'false', [], {}]) {
+    await assert.rejects(owner.compileReflectionPasses({ skipGlossy }), /must be boolean/);
+    assert.throws(() => owner.hasReflectionPasses({ skipGlossy }), /must be boolean/);
+    assert.throws(() => owner.getDispatchOrder({ skipGlossy }), /must be boolean/);
+  }
+  assert.equal(state.built.includes('glossy'), false);
   await owner.stopCompilation();
 });
 

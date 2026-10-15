@@ -1,0 +1,211 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const USAGE = Object.freeze({
+  STORAGE_BINDING: 8,
+  TEXTURE_BINDING: 4,
+  RENDER_ATTACHMENT: 16,
+  COPY_SRC: 1,
+  COPY_DST: 2,
+});
+const STORAGE_TEX = USAGE.STORAGE_BINDING | USAGE.TEXTURE_BINDING;
+
+function loadTargets() {
+  const textures = [];
+  const window = {};
+  const device = {
+    createTexture(descriptor) {
+      const texture = {
+        descriptor,
+        destroyed: false,
+        createView() { return { texture: this }; },
+        destroy() { this.destroyed = true; },
+      };
+      textures.push(texture);
+      return texture;
+    },
+    createBindGroup: (descriptor) => descriptor,
+  };
+  vm.runInNewContext(readFileSync('rhi/webgpu-frame-targets.js', 'utf8'), {
+    window,
+    GPUTextureUsage: { ...USAGE },
+  });
+  const targets = window.EngineWebGPUFrameTargets.createWebGPUFrameTargets({
+    device,
+    sceneFormat: 'rgba16float',
+    postBindGroupLayout: {},
+    tileBindGroupLayout: {},
+    blitBindGroupLayout: {},
+    blitSampler: {},
+    postUniformBuffers: [{}],
+    blitUniformBuffer: {},
+  });
+  return { targets, textures };
+}
+
+function fakeEncoder() {
+  const commands = [];
+  return {
+    commands,
+    copyTextureToTexture(source, destination, size) {
+      commands.push({
+        type: 'copy',
+        sourceTexture: source.texture,
+        destTexture: destination.texture,
+        sourceOrigin: Array.from(source.origin || [0, 0, 0]),
+        destOrigin: Array.from(destination.origin || [0, 0, 0]),
+        size: Array.from(size),
+      });
+    },
+    beginComputePass({ label }) {
+      const cmd = { type: 'compute', label, pipeline: null };
+      commands.push(cmd);
+      return {
+        setPipeline(pipeline) { cmd.pipeline = pipeline; },
+        setBindGroup() {},
+        dispatchWorkgroups() {},
+        end() {},
+      };
+    },
+  };
+}
+
+function fxPair(textures) {
+  const scratch = textures.find((t) => !t.destroyed
+    && t.descriptor.format === 'rgba16float'
+    && t.descriptor.usage === (STORAGE_TEX | USAGE.COPY_DST));
+  const temp = textures.find((t) => !t.destroyed
+    && t.descriptor.format === 'rgba16float'
+    && t.descriptor.usage === (STORAGE_TEX | USAGE.COPY_SRC));
+  return { scratch, temp };
+}
+
+test('glossyCopy targets: usage, view copy, bounds, resize, outputOnly', () => {
+  const { targets, textures } = loadTargets();
+  targets.ensurePostTextures(19, 13);
+  const { scratch, temp } = fxPair(textures);
+  assert.ok(scratch && temp && scratch !== temp);
+  assert.equal(scratch.descriptor.usage, STORAGE_TEX | USAGE.COPY_DST);
+  assert.equal(temp.descriptor.usage, STORAGE_TEX | USAGE.COPY_SRC);
+  assert.equal(scratch.descriptor.format, 'rgba16float');
+  assert.equal(temp.descriptor.format, 'rgba16float');
+  for (const tex of textures) {
+    if (tex === scratch || tex === temp) continue;
+    const u = tex.descriptor.usage;
+    if (u !== STORAGE_TEX && u !== (STORAGE_TEX | USAGE.RENDER_ATTACHMENT)) continue;
+    assert.equal(u & (USAGE.COPY_SRC | USAGE.COPY_DST), 0);
+  }
+
+  let glossyAlloc = 0;
+  const pipelines = {
+    pipelines: { specular: 'spec', indirect: 'ind', output: 'out' },
+    getDispatchOrder: () => ['specular', 'glossyCopy', 'indirect'],
+    createGlossyTransportResources() { glossyAlloc += 1; return { encode() {}, dispose() {}, beginFrame() {} }; },
+    createSpecularTransportResources() {
+      return {
+        encode(encoder) {
+          encoder.beginComputePass({ label: 'pro-specular-transport' }).end();
+        },
+        dispose() {},
+        beginFrame() {},
+      };
+    },
+  };
+  const encoder = fakeEncoder();
+  targets.nextViewSlot(2);
+  targets.dispatchProRender(encoder, pipelines, null, { specular: {}, indirect: {} }, {
+    viewOffsetX: 7, viewWidth: 9, viewHeight: 11,
+  });
+  assert.equal(glossyAlloc, 0);
+  assert.equal(encoder.commands.length, 3);
+  assert.equal(encoder.commands[0].type, 'compute');
+  assert.equal(encoder.commands[0].label, 'pro-specular-transport');
+  assert.deepEqual(encoder.commands[1], {
+    type: 'copy',
+    sourceTexture: temp,
+    destTexture: scratch,
+    sourceOrigin: [7, 0, 0],
+    destOrigin: [7, 0, 0],
+    size: [9, 11],
+  });
+  assert.equal(encoder.commands[2].type, 'compute');
+  assert.equal(encoder.commands[2].label, 'pro-indirect');
+  assert.equal(encoder.commands[2].pipeline, 'ind');
+
+  // Right-eye / odd width / partial edge; slot must not become pixel offset.
+  const slot = targets.nextViewSlot(2);
+  assert.equal(slot, 1);
+  const right = fakeEncoder();
+  targets.dispatchProRender(right, {
+    ...pipelines,
+    getDispatchOrder: () => ['glossyCopy'],
+  }, null, {}, { viewOffsetX: 10, viewWidth: 9, viewHeight: 13 });
+  assert.deepEqual(right.commands[0].sourceOrigin, [10, 0, 0]);
+  assert.deepEqual(right.commands[0].size, [9, 13]);
+  assert.equal(right.commands[0].sourceTexture, temp);
+
+  // Repeat same view/slot: identity per command, same owned handles.
+  const again = fakeEncoder();
+  targets.dispatchProRender(again, {
+    ...pipelines,
+    getDispatchOrder: () => ['glossyCopy'],
+  }, null, {}, { viewOffsetX: 10, viewWidth: 9, viewHeight: 13 });
+  assert.equal(again.commands[0].sourceTexture, temp);
+  assert.equal(again.commands[0].destTexture, scratch);
+  assert.deepEqual(again.commands[0].sourceOrigin, [10, 0, 0]);
+
+  // Invalid bounds / NaN fail before any encoding.
+  for (const opts of [
+    { viewOffsetX: 0, viewWidth: 0, viewHeight: 4 },
+    { viewOffsetX: 0, viewWidth: 4, viewHeight: 0 },
+    { viewOffsetX: Number.NaN, viewWidth: 4, viewHeight: 4 },
+    { viewOffsetX: 1.5, viewWidth: 4, viewHeight: 4 },
+    { viewOffsetX: -1, viewWidth: 4, viewHeight: 4 },
+    { viewOffsetX: 16, viewWidth: 4, viewHeight: 4 },
+    { viewOffsetX: 0, viewWidth: 20, viewHeight: 4 },
+    { viewOffsetX: 0, viewWidth: 4, viewHeight: 14 },
+  ]) {
+    const bad = fakeEncoder();
+    assert.throws(() => targets.dispatchProRender(bad, {
+      ...pipelines,
+      getDispatchOrder: () => ['specular', 'glossyCopy'],
+    }, null, { specular: {} }, opts), /glossyCopy/);
+    assert.equal(bad.commands.length, 0);
+  }
+
+  // outputOnly never schedules glossyCopy.
+  const outOnly = fakeEncoder();
+  targets.dispatchProRender(outOnly, {
+    ...pipelines,
+    getDispatchOrder() { throw new Error('getDispatchOrder must not run for outputOnly'); },
+  }, null, { output: {} }, { outputOnly: true });
+  assert.equal(outOnly.commands.length, 1);
+  assert.equal(outOnly.commands[0].label, 'pro-output');
+  assert.equal(glossyAlloc, 0);
+
+  // Resize / dispose reallocates distinct handles with same usage contract.
+  const oldScratch = scratch;
+  const oldTemp = temp;
+  targets.ensurePostTextures(8, 4);
+  assert.ok(oldScratch.destroyed && oldTemp.destroyed);
+  const next = fxPair(textures);
+  assert.ok(next.scratch && next.temp);
+  assert.notEqual(next.scratch, oldScratch);
+  assert.notEqual(next.temp, oldTemp);
+  assert.equal(next.scratch.descriptor.usage, STORAGE_TEX | USAGE.COPY_DST);
+  assert.equal(next.temp.descriptor.usage, STORAGE_TEX | USAGE.COPY_SRC);
+  assert.deepEqual(Array.from(next.scratch.descriptor.size), [8, 4]);
+  const resized = fakeEncoder();
+  targets.dispatchProRender(resized, {
+    ...pipelines,
+    getDispatchOrder: () => ['glossyCopy'],
+  }, null, {}, { viewOffsetX: 1, viewWidth: 5, viewHeight: 3 });
+  assert.equal(resized.commands[0].sourceTexture, next.temp);
+  assert.equal(resized.commands[0].destTexture, next.scratch);
+  assert.deepEqual(resized.commands[0].size, [5, 3]);
+
+  targets.dispose();
+  assert.ok(next.scratch.destroyed && next.temp.destroyed);
+});

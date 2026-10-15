@@ -26,7 +26,7 @@ function fixture(failingOwner) {
     emptyStatus: resource('status'), device: resource('device'), gpuTimer: null,
     context: { unconfigure() {} },
     proPipelines: { stopCompilation: () => Promise.resolve() },
-    reflectionCompilePromise: null, outputDofPromise: null,
+    reflectionCompilePromise: null, glossyCompilePromise: null, outputDofPromise: null,
   };
   vm.createContext(context);
   vm.runInContext(`let disposePromise = null, disposed = false, refitPending = true;

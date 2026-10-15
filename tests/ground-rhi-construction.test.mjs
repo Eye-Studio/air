@@ -72,7 +72,7 @@ test('constructor failure drains background compiler before destroying its devic
 test('core compiler rejection waits for siblings, including falsey failures', async () => {
   const code = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
   const start = code.indexOf("    await reportStage('Pro Render · core passes'");
-  const end = code.indexOf('    async function compileReflectionPasses()', start);
+  const end = code.indexOf('    async function compileReflectionPasses(', start);
   const slow = deferred();
   const context = { PRO_RENDER_CORE_ORDER: ['fail', 'slow'],
     reportStage: (_, work) => work(), compilePass: id => id === 'fail' ? Promise.reject(null) : slow.promise };

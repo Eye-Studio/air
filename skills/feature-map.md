@@ -188,3 +188,8 @@ exact header specialization, topology guards and runtime acceptance limits.
 
 See docs/transport-bind-state.md for per-pass binding deduplication, layout
 identity/offset mutation controls, exact GPU image acceptance and FPS limits.
+
+## Optional Reflection Demand
+
+See docs/glossy-demand.md for base-preserving lazy compilation, RGBA transfer,
+view bounds, failure/retry state and actual Off/On/Off GPU acceptance limits.
