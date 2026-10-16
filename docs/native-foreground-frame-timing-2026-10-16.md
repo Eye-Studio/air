@@ -59,12 +59,42 @@ waiting, so this is not proof all86ms are CPU arithmetic. This was a DEBUG
 executable, not shipping release performance. Do not judge optimized native vs
 optimized browser from debug timings. Native character currently performs CPU
 pose/skinning and BVH work in preparation, but sub-attribution remains open.
-Release build76729 started; do not restart it on a polling timeout. Current
-debug window remains open on Orbit, no browser tabs touched.
+Release build76729 completed exit0 in2m07s (default-Jolt, optimized). Own debug
+window was closed/rechecked; new release window723668 entered Orbit normally.
+No browser tabs touched. Release executable SHA
+F7C140D0D09DF1D637305C532E984019BDCFC01DA22AE98B8FF66A017182B9F4.
 
 Debug executable SHA
 6F55323084C12192CF8779D27E718B539D7FEC43016DF1D2CAA8F3B67A60372B.
 Native source remains primary WIP; no main/site or native parity publication.
-Full goal active. Next: validate release build ordinary foreground performance,
-then subdivide preparation if still over budget. CPU sample tests alone do not
-prove integration lifecycle or real GPU speed; observed HUD verifies this entry.
+Full goal active. CPU sample tests alone do not prove integration lifecycle or
+real GPU speed; observed HUD verifies this entry.
+
+## Complete Release Observation
+
+Partial base scene showed120FPS while optional families compiled: explicitly
+NOT accepted as full-quality FPS. After the checklist disappeared and120 complete
+ready frames accumulated, ordinary release Orbit showed Present17FPS at1720x720
+render/3440x1440 surface with the same default settings. Observed p50/p95 ms:
+
+| Scope | p50 | p95 |
+| --- | --- | --- |
+| Preparation |4.54|5.15|
+| Acquire wait |50.12|51.76|
+| Encode+submit |3.57|3.92|
+| Present |0.10|0.15|
+| Interval |59.50|60.23|
+
+GPU was also observed P0/1890MHz/100% during ordinary release rendering.
+Thus optimized CPU preparation is not the dominant remaining scope, while
+acquire waiting plus saturated GPU supports a GPU/backpressure bottleneck.
+Acquire50ms is NOT a precise GPU timestamp and must not be described as shader
+execution time. No matched shader A/B or100Hz acceptance. Debug/release CPU
+difference is not a benefit attributable to the sparse-parent shader candidate.
+
+Source inventory also confirms selected web has stage-module/private pruning
+(`selectStageModuleSource`/`finalizeStageGraph`) absent from primary/native
+assembly. This is a concrete parity/compile-budget investigation target, not yet
+proof of performance cause. Next: reconcile shared stage pruning and measure
+release actual graph costs before further optical changes. Release window stays
+open; no further restart needed just to inspect the current frame.

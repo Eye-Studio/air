@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Complete foreground RELEASE: docs/native-foreground-frame-timing-2026-10-16.md.
+Ready1720x720 Orbit17FPS/P0/100%GPU; CPUprep4.54ms, acquirewait50.12ms is
+backpressure evidence, not GPU execution time. Debug9FPS/86ms prep and partial
+base120FPS cannot establish release/100Hz acceptance.
+
 All-tile glass attribution: docs/glass-all-tile-profile-2026-10-16.md. The
 4096-query opt-in sums stage labels per frame before distributions and rejects
 overflow. Actual Expand15.60ms across15tiles, not first-tile extrapolation.
