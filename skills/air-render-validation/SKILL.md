@@ -1,9 +1,17 @@
+Warning: truncated output (original token count: 12897)
+Total output lines: 798
+
 ---
 name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
 # Air Render Validation
+
+All-tile glass attribution: docs/glass-all-tile-profile-2026-10-16.md. The
+4096-query opt-in sums stage labels per frame before distributions and rejects
+overflow. Actual Expand15.60ms across15tiles, not first-tile extrapolation.
+Separate-pass overhead is included; never call this normal gameplay FPS.
 
 Native Orbit GPU scope: docs/native-orbit-gpu-profile-2026-10-16.md. Hidden
 smoke `passed` does not mean performance accepted: GPU72.47ms at640x360 fails.
@@ -307,182 +315,7 @@ Lifecycle regression: docs/progressive-gpu-lifetime-2026-10-13.md. Include
 throwing disposer, falsey failure, delayed reporter callback, already-submitted
 sibling publication and scene signal after construction. Selected51 tests PASS,
 not new-build browser acceptance. fd495766c8 reached21/38ready; skyRadiance150ms
-does not cover solar/line queries that still take tens or hundreds of seconds.
-
-Secondary sky body: docs/secondary-sky-query-boundary-2026-10-13.md. Check actual
-source origins/flags against CPU plus original/cached RGB and querycounts; require
-missing producer to fail RGB, not only a counter. Entry ownership/reuse and
-browser/native frames remain separate gates from the3 successful Vulkan pipelines.
-Actual entry1224word controlled reuse test passes4 omitted/reset/slot negatives;
-RGB-only negative snapshots avoid mistaking cache-word failure for color proof.
-Selected browser factory integration passes order/stride/checklist tests, but
-runtime4195 served old8f08f9a9bf. Verify actual bundle identity before assigning
-timings. Old preview menu exit left a compiler active and navigation timed out;
-new selected fd495766c8 atHTTPS4197 has no scene acceptance yet.
-
-Radiance boundary evidence: docs/glass-radiance-boundaries-2026-10-13.md.
-Final-lighting Vulkan0.053s does not prove sky/other producer readiness. Test
-every actual new stage, bound compiler memory/time from launch, and preserve
-original-source/CPU RGB checks plus missing-producer and typed-error negatives.
-
-Lighting schedule diagnostic: docs/lighting-leaf-schedule-2026-10-13.md.
-Exact controlled entry/storage checks and missing-lane negatives do not prove
-full shading equivalence or compiler improvement. Module0.073s then pipeline
-timeout120s is a failed readiness gate, not a successfully compiled shader.
-
-Reflection prepare: docs/glass-reflection-prepare-2026-10-13.md. Require exact
-query-only removal, all schedules/ABIs and actualGPU poison/reuse/negative gates.
-Full DX12 pipeline times77.65/49.76s are real diagnostics, NOT production
-binding/image/FPS/Metal acceptance or a speedup against differently built WGSL.
-
-Prefix presentation: docs/reflection-prefix-presentation-2026-10-13.md. Verify
-all ready/gap boundaries, authoritative HDR texture/copy usage, view bounds and
-history transition. Mock encoder proof is not real GPU image acceptance. Native
-249s/full browser537s compilations remain unacceptable even when they succeed.
-
-Shader checklist: docs/shader-checklist-2026-10-13.md. Actual pipeline readiness,
-active/wait/error states, native worker snapshots; no invented percentages.
-Coverage excludes post/raster and early browser factory boot. Build/status tests
-are not proof that the current user's running binary/tab shows the new UI.
-
-Glass stores: docs/glass-primitive-storage-2026-10-13.md. Actual dry/wet2055-word
-stores and marker/reuse GPU gates pass, with numerical omitted-store negatives.
-Naga HLSL writer failure and corrected DX12 pipeline are distinct from browser
-Tint. Live739 glassPrepare took782393ms; full optics/image/FPS remains OPEN.
-
-Progressive startup: docs/progressive-startup-2026-10-12.md. Material preview
-98.5FPS is not completed lighting. Latest staged candidate lacks runtime proof;
-inspect completion of each actual backend pipeline, not only WGSL diagnostics.
-Deferred-host tests cover serial work, rejection/disposal and forced camera views;
-Naga validates nine direct modules separately from browser image/frame gates.
-
-Startup/layer review: docs/shader-layer-review-2026-10-12.md. Distinguish npm
-build, WGSL diagnostics, actual backend pipeline compilation and first frame.
-Cold/warm timing and per-pass compiler memory are separate from game FPS.
-Default staged sky candidate passes host gates, but complete startup is OPEN.
-
-Buffered jobs: docs/line-visibility-jobs-2026-10-12.md. Reusebuffers acrossactual
-pose/frame/light changes withoutclears, comparevisibility ANDalltypedidentity
-words againstinput. Includeobsolete/zeroepoch,inactive andinvalidlight records.
-Require omittedproducer/sharedlampcache/wrongreceiver numeric negatives and pure
-decoderwrongepochnegative. Report4096TOTALmixedjobs, notperlight or gameFPS.
-
-Line supplied-character consumer: docs/line-character-consumer-boundary-2026-10-12.md.
-Use actual returnedshader and controlleddependencies/CPU RGB oracle; absenceof
-characterhelper provesqueryremoval. Test unknownwithzeroothervisibility, disabled
-shadows, NaN mode, bothbody/plainvariants and numericalguard/factornegatives.
-Validate nestedbranchcontainment/thresholddrift, not mere substring presence.
-
-Cooperative line gates: docs/continuous-line-cooperative-cache-2026-10-12.md.
-Test4/8lane posedreceivers, missing-lane numericnegative, cache AND private
-overflow separately (produceroverflow0 forprivate case), later-lane failure
-before fullcoverage viaactualmerge GPUfixture. Verify portableworkgroupstorage,
-unconditionalbarrier, metadata dispatch and invalidexport sentinelpreservation.
-Fullfixture/crossrun speed gains are not multiplelights/M4/framebudget evidence.
-
-Frontier diagnostic: docs/continuous-line-frontier-cache-2026-10-12.md.
-Require numeric internal-escape mutation and forced capacity-one fallback,
-actual capacity allocation assertion, and pre-adapter malformed metadata guards.
-Report old oversized runner allocation separately from new measured capacity.
-128interval performance gains do not prove general receiver/frame acceptance.
-
-Angular-cache diagnostic: docs/continuous-line-angular-cache-2026-10-12.md.
-Require full posed floor/tilted/curved receivers, rotated emitter, axial and
-capacity-one fallback, and numerical wrong-sector/removed-fallback negatives.
-Primitive seam tests cannot replace whole-mesh comparison. Preserve 2e-6 and
-report differing words and slower cases. 32 MiB/light and isolated timestamps
-are not game memory/performance acceptance. Active five-ray path is unchanged.
-
-Coefficient negative gate: docs/continuous-line-coefficients-2026-10-12.md.
-Primitive GPU/assembly success cannot override failing whole-mesh outputs.
-Record first-pose termination; do not invent remaining-pose timings. Preserve
-original2e-6 gate. Metadata stride must reject invalid types before GPU startup,
-bound allocation and retain old stride1 behavior. PipelineC0000005 is terminal
-without numeric evidence; unrolling source is a candidate repair, not FPS proof.
-
-Plane cache diagnostic: docs/continuous-line-plane-cache-2026-10-12.md.
-Time producer+consume with timestamps spanning both actualpasses, including
-ordering; component medians need not sum. Report excluded upload/clear/readback.
-Test real cachedcase AND independent plane/private-overflow paths with numerical
-negative mutations. Lower fallback changes merge/subdivision, so tolerance PASS
-is not bit equality or full optics/FPS acceptance. Retain actual fallback counts.
-
-Negative measured candidate: docs/continuous-line-clip-2026-10-12.md. Preserve
-archived source and numeric correctness tests but remove measured regressions
-from production. Benchmark substitution must reject whitespace-varied duplicate
-calls, not only identical strings. Combined-pair timing is not isolated branch
-cost; bit equality is not speed acceptance. Promote missing isolatedjob knowledge
-to canonicaldocs with historical attribution, never as newly reproduced proof.
-
-Tiny emitter measures: docs/continuous-line-weight-2026-10-12.md. Use relative
-error WITHOUT absolute tolerance floor for actual weight tests, otherwise zero
-passes tiny valid measures. Normalize geometry for independent numerical oracle.
-Fullvisibility reciprocal residues can need separate absolute tolerance; do not
-reuse it for angular weights. Dormant helper correctness is not active shadow fix.
-
-Continuous mesh line fixture: docs/continuous-line-shadow-fan-2026-10-12.md.
-Paired full posed geometry, alternating20 GPU timestamp samples, bitwise12288
-values and numeric negatives are not game FPS. Existing USER tabs can exist
-when agent-owned inventory is empty; claim timeout is not tab disappearance.
-Pin historical source fixtures rather than changing expected snapshot hashes
-after adding unused current helper structs. Current tests must use current code.
-
-Compiler resource guard: docs/glass-line-stage-2026-10-12.md. A real Vulkan
-diagnostic grew23GB and left115MB free; stopped only that identity-verified owner.
-Use selected tools/watch-native-compile.ps1 on already-started owned diagnostics,
-6GiBWS/2GiBfree limits, exact executable and pinned OS process handle.
-Never terminate via fresh PID lookup after checks: PID reuse is a real safety gap.
-Resource termination is not
-shader validation failure. Old browser GPU/tab missing permits recovery, but
-replacement CDP timeout is not terminal: reuse inventory, never duplicate blindly.
-New full line pipeline remains unverified despite52Naga/9controlledGPU cases.
-
-Headlamp cross-platform regression: docs/glass-headlamp-stage-2026-10-12.md.
-Naga WGSL and Vulkan tests missed full DXC array-return mislowering. Require
-actual complete module pipeline after vec4 return repair, not source assembly
-alone. Controlled caller8cases +24Naga modules do not prove grouped-RHI reuse,
-full physical equivalence or game/image/FPS. Preserve backend-negative input.
-Solar/headlamp reuse fixture now1848words with three actual tiled entries and
-six numeric negatives; inactive/clipped/tail caches retain poison/prior values.
-Preserve original1176 solar oracle. Controlled jobs/radiance do not establish
-physical unknown propagation; full cached lightingDXC is a separate live gate.
-
-Full glass compiler provenance: docs/glass-full-pipeline-2026-10-12.md. Export
-actual Atlas flag before host generation; ordinary solar-enabled input is not
-Atlas or ordinary host policy. Shared exporter records complete sources/hashes,
-Atlas5/3216B and ordinary4/3024B. Validate both actual geometry variants with
-Naga; full inferred-layout pipeline benches still do not dispatch or prove FPS.
-Keep live handles/PIDs and backend/compiler attribution, not source-size claims.
-
-Glass solar reuse: docs/glass-solar-boundary-2026-10-12.md. Actual separate tiled
-entries/ABI/callers with controlled radiance need independent payload oracles,
-poison retention, changed tile width, array tail and framebuffer clipping.
-Changing an in-bounds origin alone cannot detect omitted origin addition.
-Require numeric omitted-producer/order/stride/origin negatives; diagnostic
-dispatches are not full physical transport, production grouped-RHI or FPS.
-
-Native camera history: docs/native-camera-history-2026-10-12.md. Require actual
-Rust submeter rebasing, distinct previous basis/FOV and ray/post agreement.
-Lifecycle source ordering is not actual presentation/resize/failure validation.
-Packet-to-motion GPU uses actual Rust writer/shared WGSL, depth10/10000/sky and
-numeric old-origin/FOV/valid negatives; diagnostic storage ABI is not production
-bind-group/presentation proof. Keep real lifecycle and blur image gates open.
-
-Native post gate: docs/native-post-contract-2026-10-12.md. Use production
-factories, actual208B packet and seeded dominant/alternate velocities plus
-odd-edge readback; pipeline success with allzero inputs misses misrouting.
-Require old192B rejection and wrong-extent numerical failure. Source tests must
-assert actual allocation labels/constants and anchored Y conversion, not stale
-labels. Vulkan wgpu scopes are not unavailable Khronos validation-layer coverage.
-
-Translated secondary evidence: docs/planet-secondary-frame-rays-2026-10-12.md.
-Keep a fixed camera admission while querying non-camera origins; use original
-DEM triangle roots and lost-offset numerical mutation. Four inner-core rays
-are not full secondary optics, distant/fade/global, image or FPS acceptance.
-Native Sphere64B evidence: docs/native-selected-reconciliation-2026-10-12.md.
-Decode actual Rust packet with shared WGSL, not only regex/duplicated JS values.
-
-Native all-module gate: docs/native-module-validation-2026-10-12.md. Selected
+does not cover solar/line queries that still take tens or hun…2897 tokens truncated…ion-2026-10-12.md. Selected
 build.rs now validates all13 runnable generated modules, not only ray. Actual
 Rust/Naga negatives must break a later Pro module after a valid ray, and witness
 first-module-only false acceptance. Opt-in Rust probes are distinct from Node

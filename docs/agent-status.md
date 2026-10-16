@@ -1,5 +1,24 @@
 # Agent Handoff
 
+## Latest Whole Glass Stage Profile (2026-10-16)
+- Previous turn made real preparedquery progress. Native diagnostic ONLY now
+  AIR_PROFILE_GLASS_ALL_TILES=1, wgpu24max4096queries (verifiedlocalcrate),
+  preservednormal256/no gameplaytimer. Allocation/encode/decode capacities agree;
+  overflowrejects, modesexclusive, tile-major stages/bindings/depth unchanged.
+- Actual4932TERMINALexit0/smokepassed120samples640x360:wholeGPU33.540ms;
+  all15tiles Prepare4.530/Expand15.605/Lighting2.429/Compose2.445ms.60glassscopes
+  perframe, labelssummedBEFOREdistributions. NotFPS/10ms orsumofmediansclaim.
+  Directrecords exact;HDR604max1/post685max95/PNGdiffers, noidentity/causalclaim.
+- DefaultJolt build12761terminal15.71s;timer51075terminal5PASS; full58198terminal
+  184PASS5ignored0fail0filtered23.77s. Originalcombinedrunnerflagsfailedbefore
+  tests, correctedfilterexecutedactual5. Cursor412f5fe5completedvalidfinalexit0
+  nofindings scopedsourceonly;coordinatorchecked3snapshotfiles SHAexactprimary.
+  Exe7CA0C85AF4B87DB6F2A467C9E707396EDECA5507A1B56F0848A54C9E96D24AFA.
+- No liveapp/build/worker. docs/glass-all-tile-profile-2026-10-16.md hasproof.
+  NativeprofilersourcePRIMARYWIP/notpublishedsharedbranch; public/mainunchanged.
+  FullgoalACTIVE. NEXT measured15.6msExpand: independentleglanes with explicit
+  stage-depth/ownership tests; do NOTblindlyre-promote rejectedstoredwriter.
+
 ## Latest Prepared Glass Query Reuse (2026-10-16)
 - Previous turn made real single-sitecompile progress. Both glassbuilders now
   continuationExpandPrepared(leg,legIndex==0u): skipqueryONLYproducer-certified

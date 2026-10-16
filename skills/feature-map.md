@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Whole glass-stage attribution: docs/glass-all-tile-profile-2026-10-16.md routes
+native opt-in all-tile timer, actual4096query capacity,184unit tests and measured
+Expand15.60ms across15tiles. Diagnostic overhead included; not normal FPS.
+
 Prepared glass query reuse: docs/glass-prepared-resolve-2026-10-16.md routes
 producer-certified leg0 cache, unchanged generic oracle, query/producer/distance
 numeric negatives and signed zero. Single native timing33.61ms is NOT100Hz;

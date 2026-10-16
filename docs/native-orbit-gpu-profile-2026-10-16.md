@@ -1,5 +1,9 @@
 # Native orbit GPU attribution
 
+Later all-tile attribution: `docs/glass-all-tile-profile-2026-10-16.md`.
+The old first-tile timings below are historical and must not be extrapolated;
+current whole-glass Expand measured15.60ms across all15tiles. Still not10ms.
+
 ## Scope
 
 Primary working tree, default-Jolt Debug executable, Vulkan on RTX 3060 Ti.
