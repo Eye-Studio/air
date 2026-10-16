@@ -111,6 +111,21 @@ function undoLabFiltering(source) {
   assert.equal(original.split(setup).length,2);
   return original.replace(setup,'').replace(',differential[0],differential[1],uvDx,uvDy','');
 }
+function undoShadowControls(source) {
+  const gate = 'allowShadows>0.5&&u.flags0.y>=0.5';
+  const current = compact(`visibility = sphereLineLightVisibilityAnalytic(pos, a, b);
+    if (visibility > 0.0) {
+      visibility = visibility * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+    }
+    if (visibility > 0.0) {
+      visibility = visibility * characterLineLightVisibilityAnalytic(pos, normal, a, b);
+    }`);
+  const prior = compact(`visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+    visibility = visibility * characterLineLightVisibilityAnalytic(pos, normal, a, b);`);
+  assert.equal(source.split(gate).length, 2, 'one independently tested global shadow gate');
+  assert.equal(source.split(current).length, 2, 'one exact-zero blocker admission block');
+  return source.replace(gate, 'allowShadows>0.5').replace(current, prior);
+}
 for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
@@ -143,7 +158,7 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(continuousLineTail).length,2,'one independently tested cutoff removal');
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
-      const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      const originalProjection = undoShadowControls(undoLabFiltering(normalized)).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replaceAll('!(u.flags1.y>0.5)||hit.roughness<0.02||hit.roughness>=0.5',
           'u.flags1.y<0.5||hit.roughness<0.02||hit.roughness>=0.5')
         .replaceAll('u.flags1.y>0.5&&hit.roughness>=0.02&&hit.roughness<0.5',
