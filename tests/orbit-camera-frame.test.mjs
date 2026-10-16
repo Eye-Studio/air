@@ -49,6 +49,8 @@ test('arrow orbit position and view use the same current-frame angles',()=>{
     assert.equal(yaw,ctx.camYaw+(ctx.enableHandheld?0.5:0));
     assert.equal(pitch,ctx.camPitch+(ctx.enableHandheld?0.25:0));
     assert.ok(ctx.camPitch>=-89&&ctx.camPitch<=89);
+    if(ctx.camPitch===89)assert.ok(ctx.pitchVel<=0,'upper contact cancels outward velocity');
+    if(ctx.camPitch===-89)assert.ok(ctx.pitchVel>=0,'lower contact cancels outward velocity');
     for(const axis of ['x','y','z']){
       const target=ctx.player.pos[axis]+(axis==='y'?1:0);
       assert.ok(Math.abs(ctx.viewCamPos[axis]+forward[axis]*5-target)<1e-10,

@@ -15,6 +15,50 @@
     };
   }
 
+  function stepOrbitPitch(position, velocity, input, dt) {
+    position = Math.max(-89, Math.min(89, position));
+    if ((position === 89 && velocity > 0) || (position === -89 && velocity < 0)) velocity = 0;
+    if (!(dt > 0)) return { position, velocity };
+    if (input === 0) {
+      const step = stepOrbitAxis(velocity, input, dt);
+      const next = position + step.angle;
+      return { position: Math.max(-89, Math.min(89, next)),
+        velocity: next >= 89 || next <= -89 ? 0 : step.velocity };
+    }
+    const target = Math.sign(input) * 140;
+    let remaining = dt;
+    while (remaining > 0) {
+      if (velocity === 0 && ((position === 89 && input > 0) || (position === -89 && input < 0))) {
+        return { position, velocity: 0 };
+      }
+      const a = velocity === target ? 0 : input * 480;
+      const capTime = a === 0 ? Infinity : (target - velocity) / a;
+      const turnTime = velocity * a < 0 ? -velocity / a : Infinity;
+      const duration = Math.min(remaining, capTime, turnTime);
+      const delta = velocity * duration + 0.5 * a * duration * duration;
+      const next = position + delta;
+      if (next > 89 || next < -89) {
+        const bound = next > 89 ? 89 : -89;
+        const distance = bound - position;
+        // Stable first contact root on this monotonic (pre-turn/pre-cap) segment.
+        const hit = a === 0 ? distance / velocity : 2 * distance /
+          (velocity + Math.sign(distance) * Math.sqrt(velocity * velocity + 2 * a * distance));
+        remaining -= hit;
+        position = bound;
+        velocity = 0;
+      } else {
+        position = next;
+        velocity += a * duration;
+        remaining -= duration;
+        // Snap event velocities so roundoff cannot create a zero-length segment.
+        if (duration === capTime) velocity = target;
+        if (duration === turnTime) velocity = 0;
+      }
+    }
+    if ((position === 89 && velocity > 0) || (position === -89 && velocity < 0)) velocity = 0;
+    return { position, velocity };
+  }
+
   function createCameraTools({ math, world }) {
     const { normalize3, cross3, dot3 } = math;
     const { getBodyUp, gravityBody } = world;
@@ -162,5 +206,5 @@
     };
   }
 
-  window.EngineCamera = { createCameraTools, stepOrbitAxis };
+  window.EngineCamera = { createCameraTools, stepOrbitAxis, stepOrbitPitch };
 })();

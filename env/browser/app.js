@@ -1844,11 +1844,11 @@ function render(timeMs) {
   if (dt > 0) {
     if (cameraMode === 'ball') {
       const yawStep = window.EngineCamera.stepOrbitAxis(yawVel, yawInput, dt, rotAccel, rotDamp, maxRotSpeed);
-      const pitchStep = window.EngineCamera.stepOrbitAxis(pitchVel, pitchInput, dt, rotAccel, rotDamp, maxRotSpeed);
+      const pitchStep = window.EngineCamera.stepOrbitPitch(camPitch, pitchVel, pitchInput, dt);
       yawVel = yawStep.velocity;
       pitchVel = pitchStep.velocity;
       camYaw += yawStep.angle;
-      camPitch += pitchStep.angle;
+      camPitch = pitchStep.position;
     } else {
       yawVel   += yawInput   * rotAccel * dt;
       pitchVel += pitchInput * rotAccel * dt;

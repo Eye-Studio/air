@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Pitch contact: docs/orbit-pitch-contact-2026-10-16.md. Shared browser helper
+stepOrbitPitch handles zero/cap/wall events; final clamp alone misses within-frame
+reversal. Native mirror/parity evidence belongs to primary. Keep89deg bounds,
+480deg/s^2 acceleration and140deg/s cap; yaw/free unaffected. CPU tests do not
+prove live browser smoothness or site deployment.
+
 Arrow camera: docs/orbit-camera-frame-release.md. Integrate angles before
 position/basis; exact stepOrbitAxis splits acceleration/cap and exponentially
 integrates release. Preserve signs/free mode;20..240FPS partition tests are not
