@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Indexed glossy compose candidate: docs/glossy-compose-storage-release.md.
+Storage-indexed read-only helpers preserve the value oracle and scratch ABI;
+boundary gates partition specular/glossy consistently. Source/pipeline and
+controlled numeric evidence are separate from browser/full-water/FPS acceptance.
+
 Presentation AA and real Lab mip/aniso: docs/presentation-aa-and-anisotropy.md.
 Opaque cloth/visor-only depth-tested SSR: docs/opaque-visor-reflection.md.
 Actual GPU fixtures pass; temporal reconstruction/native adapters remain open.

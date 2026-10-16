@@ -15,7 +15,7 @@ const expectedTail = `
     if (glossyStageRecords[recordIndex].base.applyReflection < 0.5) {
       color = glossyStageRecords[recordIndex].base.baseColor;
     } else {
-      color = glossyStageMix(glossyStageRecords[recordIndex]);
+      color = glossyStageMixStored(recordIndex);
     }
   } else if (glossyStageRecords[recordIndex].usePassThrough > 0.5) {
     color = glossyStageRecords[recordIndex].base.baseColor;
@@ -29,9 +29,9 @@ function assertComposeGate(entry) {
   assert.equal(normalize(entry.slice(start)), normalize(expectedTail));
   assert.doesNotMatch(entry.slice(0, start), /=\s*glossyStageRecords\[recordIndex\]\s*;/,
     'no eager whole-record load before the eligibility gate');
-  assert.equal((entry.match(/glossyStageMix\(/g) || []).length, 1);
+  assert.equal((entry.match(/glossyStageMixStored\(/g) || []).length, 1);
   const guard = entry.indexOf('base.applyReflection < 0.5');
-  assert.ok(guard >= 0 && guard < entry.indexOf('glossyStageMix('));
+  assert.ok(guard >= 0 && guard < entry.indexOf('glossyStageMixStored('));
 }
 
 test('generated compose gates the whole-record mix and preserves every output path', () => {

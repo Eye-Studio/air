@@ -7,7 +7,7 @@ fn applySpecularReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseCo
   if (hit.reflectivity < 0.01 || u.flags0.w < 0.5) {
     return baseColor;
   }
-  if (u.flags1.y > 0.5 && hit.roughness > 0.02 && hit.roughness < 0.5) {
+  if (u.flags1.y > 0.5 && hit.roughness >= 0.02 && hit.roughness < 0.5) {
     return baseColor;
   }
   let maxDist = max(u.params0.x, 0.001);
@@ -28,7 +28,7 @@ fn applyGlossyReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColo
   if (hit.reflectivity < 0.01 || u.flags0.w < 0.5) {
     return baseColor;
   }
-  if (u.flags1.y < 0.5 || hit.roughness < 0.02 || hit.roughness >= 0.5) {
+  if (!(u.flags1.y > 0.5) || hit.roughness < 0.02 || hit.roughness >= 0.5) {
     return baseColor;
   }
   let maxDist = max(u.params0.x, 0.001);

@@ -50,7 +50,7 @@ const expected = {
   ],
   glossy: [
     ['glossyStagePrepare'], ['glossyPackWaterLeaf', 'glossyExpandSample', 'glossyStageExpand'],
-    ['glossyLightLeaf'], ['glossySampleReflectionColor', 'glossyStageBlurColor', 'glossyStageMix'],
+    ['glossyLightLeaf'], ['glossySampleReflectionColorStored', 'glossyStageBlurColorStored', 'glossyStageMixStored'],
   ],
 };
 // Pinned from independent 00765492 builders, removing only unused local functions
@@ -115,6 +115,8 @@ for (const kind of ['specular', 'glossy']) {
   const { builder, result: graph } = await loadRayTransport(kind);
   const poolNames = [...graph.helpersWGSL.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]);
   poolNames.push(kind + 'StagePrepare');
+  const composeNames=['glossySampleReflectionColor','glossyStageBlurColor','glossyStageMix'];
+  if(kind==='glossy')poolNames.push(...composeNames.map(name=>name+'Stored'));
   let index = 0;
   for (const [file, shader] of Object.entries(graph.files)) {
     const selected = expected[kind][index++];
@@ -123,10 +125,17 @@ for (const kind of ['specular', 'glossy']) {
       assert.deepEqual(emitted, selected);
       assert.equal(new RegExp('\\bapply' + kind[0].toUpperCase() + kind.slice(1) + 'Reflection\\s*\\(').test(shader), false);
       assert.equal(/\bapplyProEffectsReflect\s*\(/.test(shader), false);
-      for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
+      for (const name of selected.filter(n => !n.endsWith('StagePrepare')&&!n.endsWith('Stored'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      const normalized = compact(shader);
+      let normalized = compact(shader);
+      if(file==='glossy-compose.wgsl'){
+        const stored=compact(composeNames.map(name=>builder.functionRange(shader,name+'Stored').text).join('\n'));
+        const value=compact(composeNames.map(name=>builder.functionRange(graph.helpersWGSL,name).text).join('\n'));
+        assert.equal(normalized.split(stored).length,2,'one complete stored helper block');
+        normalized=normalized.replace(stored,value)
+          .replace('glossyStageMixStored(recordIndex)','glossyStageMix(glossyStageRecords[recordIndex])');
+      }
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
@@ -135,6 +144,10 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
       const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+        .replaceAll('!(u.flags1.y>0.5)||hit.roughness<0.02||hit.roughness>=0.5',
+          'u.flags1.y<0.5||hit.roughness<0.02||hit.roughness>=0.5')
+        .replaceAll('u.flags1.y>0.5&&hit.roughness>=0.02&&hit.roughness<0.5',
+          'u.flags1.y>0.5&&hit.roughness>0.02&&hit.roughness<0.5')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'));

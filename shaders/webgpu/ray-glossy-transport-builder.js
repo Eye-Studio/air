@@ -29,7 +29,7 @@ const expectedApplyGlossy = `fn applyGlossyReflection(camPos: vec3f, rd: vec3f, 
   if (hit.reflectivity < 0.01 || u.flags0.w < 0.5) {
     return baseColor;
   }
-  if (u.flags1.y < 0.5 || hit.roughness < 0.02 || hit.roughness >= 0.5) {
+  if (!(u.flags1.y > 0.5) || hit.roughness < 0.02 || hit.roughness >= 0.5) {
     return baseColor;
   }
   let maxDist = max(u.params0.x, 0.001);
@@ -387,6 +387,27 @@ fn glossyStageMix(pixel: GlossyContinuationPixel) -> vec3f {
 }
 `;
 
+  // Derive read-only indexed composition from the unchanged value oracle.
+  const sampleColorStored = functionRange(helpers, 'glossySampleReflectionColor').text
+    .replace('fn glossySampleReflectionColor(origin: vec3f, sample: GlossyContinuationSample)',
+      'fn glossySampleReflectionColorStored(origin: vec3f, recordIndex: u32, sampleIndex: u32)')
+    .replace(/\bsample\./g, 'glossyStageRecords[recordIndex].samples[sampleIndex].');
+  const blurColorStored = functionRange(helpers, 'glossyStageBlurColor').text
+    .replace('fn glossyStageBlurColor(pixel: GlossyContinuationPixel)',
+      'fn glossyStageBlurColorStored(recordIndex: u32)')
+    .replace('    let sample = pixel.samples[i];\n', '')
+    .replace('glossySampleReflectionColor(base.reflOrigin, sample)',
+      'glossySampleReflectionColorStored(base.reflOrigin, recordIndex, u32(i))')
+    .replace(/\bsample\./g, 'glossyStageRecords[recordIndex].samples[u32(i)].')
+    .replace(/\bpixel\./g, 'glossyStageRecords[recordIndex].');
+  const mixStored = functionRange(helpers, 'glossyStageMix').text
+    .replace('fn glossyStageMix(pixel: GlossyContinuationPixel)',
+      'fn glossyStageMixStored(recordIndex: u32)')
+    .replace('glossyStageBlurColor(pixel)', 'glossyStageBlurColorStored(recordIndex)')
+    .replace(/\bpixel\./g, 'glossyStageRecords[recordIndex].');
+  const storedCompose = sampleColorStored + '\n' + blurColorStored + '\n' + mixStored + '\n';
+  if (/\b(pixel|sample)\b/.test(storedCompose)) throw new Error('Glossy indexed composition has unmapped value');
+
   const wrapper = `fn applyGlossyReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColor: vec3f) -> vec3f {
   var pixel: GlossyContinuationPixel;
   pixel.base = glossyStagePrepare(camPos, rd, uv, hit, baseColor);
@@ -471,7 +492,7 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
     if (glossyStageRecords[recordIndex].base.applyReflection < 0.5) {
       color = glossyStageRecords[recordIndex].base.baseColor;
     } else {
-      color = glossyStageMix(glossyStageRecords[recordIndex]);
+      color = glossyStageMixStored(recordIndex);
     }
   } else if (glossyStageRecords[recordIndex].usePassThrough > 0.5) {
     color = glossyStageRecords[recordIndex].base.baseColor;
@@ -486,7 +507,7 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
   const shaderPrefix = removeStageWrappers(fullPrefix, ['applyProEffectsReflect', 'applyGlossyReflection']);
   const suffix = common.slice(updatedEntry.end);
   if (suffix.trim()) throw new Error('Glossy entry suffix changed');
-  const helperPool = prepareFn + helpers;
+  const helperPool = prepareFn + helpers + storedCompose;
   const externalSource = shaderPrefix + records + '\nfn glossyMain() {}';
   const stage = (access, main) => shaderPrefix
     + records
