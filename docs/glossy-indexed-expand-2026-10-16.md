@@ -73,7 +73,17 @@ candidate run, scene HDR3470halfwords differ(maxraw2), post3947(maxraw173), PNG
 differs. No tolerance or determinism/causal acceptance inferred. For matched
 A2 comparison, ONLY this turn's primary builder edits were temporarily reverted
 to the value implementation; selected remains candidate. Default-Jolt baseline
-rebuilt14.71s. Do not confuse current primary EXE with saved candidate EXE.
+rebuilt14.71s. That baseline EXE is not the saved candidate EXE.
+Baseline A2 then completed exit0/passedtrue120samples: wholeGPU37.443584ms,
+Glossy3.555328ms, Glass28.465152ms. Direct records match candidate repeat; PNG
+differs. Under current conditions baseline is also slower than historical32ms;
+the small A2/B difference does not establish a robust whole-frame improvement.
+Primary indexed source restored after comparison; final default-Jolt candidate
+rebuild passed14.47s, SHA256
+2FC8272C743259464CD2D6578CD21DD559EFC719E597894D9506A49D4FE38E3A.
+That final rebuilt binary was not rerun; measured candidate runs used the saved
+657E executable. Primary22affectedJS tests pass. No public/native parity
+acceptance follows from A2.
 
 Evidence: `.air-agents/glossy-indexed-expand-candidate-20261016/`,
 `glossy-indexed-production-20261016/`, `glossy-indexed-expand-fixture-*20261016*`,

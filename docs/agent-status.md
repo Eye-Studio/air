@@ -17,10 +17,15 @@
 - Selected1125PASS1skip0fail/webbuild, reversecandidate tests bothrootsPASS.
   Repeat9010terminalexit0:GPU36.732/glossy3.453/glass27.553ms,120samplespassed.
   Repeatdirectrecords exact; scene3470halfwordsmax2/post3947max173 andPNGdiffer.
-  A2baseline comparison nowLIVE session56572 after14.71s defaultJolt rebuild:
-  ONLY our primary builder edits temporarily reverted, selectedstillcandidate.
+  A2baseline56572TERMINALexit0/passedtrue120samples:GPU37.444/glossy3.555/
+  glass28.465ms. Directrecords matchrepeat, PNGdiffers. Historical32ms notcurrent
+  comparable baseline; smallA2/BdeltaNOTrobustperformanceacceptance.
+  ONLY our primary builder edits temporarily reverted forA2, nowRESTOREDindexed.
   Saved candidate .air-agents/gl-native-glossy-indexed-20261016.exe hashashabove;
-  currentnativeexeBASELINE. Poll56572beforeanotherapp. No normalFPS/browser/M4/
+  finalnativecandidate rebuild7942TERMINALexit0/14.47s, currentexe
+  2FC8272C743259464CD2D6578CD21DD559EFC719E597894D9506A49D4FE38E3A
+  (notrerun; measuredsaved657E). Primary22affectedJSPASS. No liveapp/build/worker.
+  Candidate1755af2f pushedfeaturebranchONLY. No normalFPS/browser/M4/
   deploy acceptance. FullgoalACTIVE; docs
   glossy-indexed-expand-2026-10-16.md has methods, limits and evidence routes.
 
