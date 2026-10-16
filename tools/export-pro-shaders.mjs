@@ -71,12 +71,13 @@ export async function collectProShaders(sourceRoot, {
   }
   if (!modules.length || modules.length !== descriptors.length) throw new Error('Incomplete shader capture');
   const labels = new Set();
-  const shaders = descriptors.map(({ compute: { module, entryPoint } }) => {
+  const shaders = descriptors.map(({ compute: { module, entryPoint }, layout }) => {
     if (!/^pro-[A-Za-z0-9_-]+$/.test(module.label) || labels.has(module.label)) {
       throw new Error(`Invalid or duplicate shader label: ${module.label}`);
     }
     labels.add(module.label);
-    return { label: module.label, entryPoint, code: module.code, sha256: sha256(module.code) };
+    return { label: module.label, entryPoint, bindGroupLayouts: layout.bindGroupLayouts,
+      code: module.code, sha256: sha256(module.code) };
   });
   return { sourceRoot: root, capabilities: { worldGeometry, primaryTransmission, maxSpheres },
     scope: 'Pro factory module capture only; no GPU, layout, compilation, image or performance validation. Excludes other factories and post/character/liquid pipelines.',

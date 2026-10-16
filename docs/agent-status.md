@@ -1,5 +1,19 @@
 # Agent Handoff
 
+## Latest Actual Selected Vulkan Compile (2026-10-16)
+- Added captured layouts + standalone tools/pro-pipeline-check (pinned wgpu24,
+  locked dependencies), actual one-module pipeline test, no scene dispatch.
+  DirectCompose hash-verified PASS module9.251ms/pipeline136.829ms RTX3060Ti
+  Vulkan617.42. GlossyExpand module54.679ms but pipeline exceeded60s watchdog;
+  owned child stopped, terminal31196exit1, no retry. Observed2.62GB working set.
+- Codex Nash review found SHA/default/dimension translation defects and malformed
+  explicit defaulting, fixed with4Rust testsPASS. Exporter4testsPASS
+  primary+selected, now captures layouts too.
+  docs/pro-factory-validation-2026-10-16.md records scope/input hashes/commands.
+- No app restart/deploy/FPS win. NEXT actual glossyExpand whole-record compiler
+  pressure, preserving exact water/geometry optics; full goal ACTIVE. Do not
+  repeatedly compile the known slow input without a justified source change.
+
 ## Latest Pro Factory Coverage (2026-10-16)
 - Prior goal work made verified Direct progress; intervening window clarification
   made no implementation progress. Current turn adds root-aware actual Pro

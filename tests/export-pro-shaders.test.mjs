@@ -26,6 +26,12 @@ test('captures actual Pro factory modules and explicit entry points, not monolit
     }
   }
   assert.ok(byLabel.has('pro-outputDof'));
+  const compose = byLabel.get('pro-directCompose');
+  assert.equal(compose.bindGroupLayouts.length, 3);
+  const transport = compose.bindGroupLayouts[2].entries;
+  assert.equal(transport[0].buffer.type, 'read-only-storage');
+  assert.equal(transport[1].buffer.hasDynamicOffset, true);
+  assert.equal(transport[1].buffer.minBindingSize, 16);
   assert.equal(capture.sources['rhi/webgpu-pro-pipelines.js'],
     hash(readFileSync(join(root, 'rhi/webgpu-pro-pipelines.js'))));
   assert.match(capture.scope, /no GPU/);

@@ -4,6 +4,8 @@ Actual Pro factory module coverage: docs/pro-factory-validation-2026-10-16.md
 routes source-root capture, capability variants and Naga validation. Selected
 old native assembler does not export staged browser modules. This check excludes
 other factories and does not prove actual GPU pipeline/image/performance gates.
+Standalone layout/SHA-verified Vulkan probe now demonstrates DirectCompose
+pipeline136.829ms versus GlossyExpand60s watchdog stop; no runtime FPS claim.
 
 Current-root Direct proof: docs/direct-current-root-2026-10-16.md routes actual
 selected diagnostic-call compile fix,324/328Vulkan composition cases, full
