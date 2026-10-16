@@ -387,6 +387,13 @@ fn glossyStageMix(pixel: GlossyContinuationPixel) -> vec3f {
 }
 `;
 
+  const valueExpand = functionRange(helpers, 'glossyStageExpand').text;
+  const expandHeader = 'fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel {\n  var pixel = input;';
+  const expandTail = '  return pixel;\n}';
+  if (!valueExpand.startsWith(expandHeader) || !valueExpand.endsWith(expandTail)) throw new Error('Glossy indexed expansion policy changed');
+  const storedExpand = 'fn glossyStageExpandStored(recordIndex: u32) {'
+    + valueExpand.slice(expandHeader.length, -expandTail.length).replace(/\bpixel\b/g, 'glossyStageRecords[recordIndex]') + '}';
+
   const wrapper = `fn applyGlossyReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColor: vec3f) -> vec3f {
   var pixel: GlossyContinuationPixel;
   pixel.base = glossyStagePrepare(camPos, rd, uv, hit, baseColor);
@@ -442,8 +449,7 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
 }`;
 
   const expandMain = `${minimalPrefix}  if (glossyStageRecords[recordIndex].isGlossy < 0.5 || glossyStageRecords[recordIndex].base.applyReflection < 0.5) { return; }
-  let continuation = glossyStageRecords[recordIndex];
-  glossyStageRecords[recordIndex] = glossyStageExpand(continuation);
+  glossyStageExpandStored(recordIndex);
 }`;
 
   // Twelve lanes: sampleIndex = z/2, primary secondary ray = z%2. Eligibility
@@ -486,7 +492,7 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
   const shaderPrefix = removeStageWrappers(fullPrefix, ['applyProEffectsReflect', 'applyGlossyReflection']);
   const suffix = common.slice(updatedEntry.end);
   if (suffix.trim()) throw new Error('Glossy entry suffix changed');
-  const helperPool = prepareFn + helpers;
+  const helperPool = prepareFn + helpers + storedExpand;
   const externalSource = shaderPrefix + records + '\nfn glossyMain() {}';
   const stage = (access, main) => shaderPrefix
     + records

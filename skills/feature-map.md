@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Indexed glossy expansion candidate: docs/glossy-indexed-expand-2026-10-16.md
+routes unchanged value oracle, indexed state, actual selected20.3s compile
+(still slow),144primary controlledGPU cases and full-frame timing NOTaccepted.
+Do not infer browser/native/M4 parity or publish publicly from compile alone.
+
 Actual Pro factory module coverage: docs/pro-factory-validation-2026-10-16.md
 routes source-root capture, capability variants and Naga validation. Selected
 old native assembler does not export staged browser modules. This check excludes

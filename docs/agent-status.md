@@ -1,5 +1,29 @@
 # Agent Handoff
 
+## Latest Indexed Glossy Expansion Candidate (2026-10-16)
+- Previous turn made real progress isolating60s selected glossyExpand compile.
+  Both shared builders now candidate indexed pixel writer, value oracle intact,
+  no optical/pass/ABI changes. Actual selected stage09f1d27a hash is EXACT same
+  as isolated experiment. Vulkan module56.488ms/pipeline20.318s PASS, original
+  timed out60s. Still startup budgetFAIL. All21selectedPro NagaPASS.
+- Primary controlled144GPU casesPASS; missingcenter numericnegativeFAILNaN
+  vs.5196558. Found/fixed CPU oracle exact0.5 quality threshold, not production
+  equation/tolerance. Local fixture depends PRIMARY WIP/unpublished tooling.
+  Source-only Cursor02928ad5 completed validfinal/exit0; guard test hardened.
+- Native defaultJolt built14.82s, hiddenOrbit120samplespassedtrue. WholeGPU
+  36.083 vsprior32.338ms; glossy3.399vs4.420, glass27.129vs22.611. Whole-frame
+  winNOTaccepted. PNG/directrecords exact; each HDRonehalfworddist1. Current
+  exe657E17A9F2FB411087C88650FDA5FE686EA6D5648FEE62590BE1343C8ECA58BE.
+- Selected1125PASS1skip0fail/webbuild, reversecandidate tests bothrootsPASS.
+  Repeat9010terminalexit0:GPU36.732/glossy3.453/glass27.553ms,120samplespassed.
+  Repeatdirectrecords exact; scene3470halfwordsmax2/post3947max173 andPNGdiffer.
+  A2baseline comparison nowLIVE session56572 after14.71s defaultJolt rebuild:
+  ONLY our primary builder edits temporarily reverted, selectedstillcandidate.
+  Saved candidate .air-agents/gl-native-glossy-indexed-20261016.exe hashashabove;
+  currentnativeexeBASELINE. Poll56572beforeanotherapp. No normalFPS/browser/M4/
+  deploy acceptance. FullgoalACTIVE; docs
+  glossy-indexed-expand-2026-10-16.md has methods, limits and evidence routes.
+
 ## Latest Actual Selected Vulkan Compile (2026-10-16)
 - Added captured layouts + standalone tools/pro-pipeline-check (pinned wgpu24,
   locked dependencies), actual one-module pipeline test, no scene dispatch.

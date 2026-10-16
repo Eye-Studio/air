@@ -87,6 +87,10 @@ const currentCurvatureHelper = compact(context.window.EngineGlassTransportBuilde
   context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL(), 'waterWaveCurvatureBound').text);
 const queryBlock = context.window.EngineShaderChunks.webgpuRay.createRayWaterWGSL();
 const currentSurfaceQuery = compact(queryBlock.slice(queryBlock.indexOf('// Checked root query:')).trim());
+const nonlinearWaveSample = compact(context.window.EngineGlassTransportBuilder.functionRange(queryBlock,'waterWaveSample').text);
+const linearWaveSample = compact(readFileSync(new URL('./fixtures/water-wave-linear-before-stokes.wgsl',import.meta.url),'utf8'));
+const nonlinearBounds = ['waterWaveAmplitudeBound','waterWaveSlopeBound'].map(name=>
+  compact(context.window.EngineGlassTransportBuilder.functionRange(queryBlock,name).text));
 const originalSurfaceQuery = compact(readFileSync(new URL('./fixtures/water-surface-before-status.wgsl', import.meta.url),'utf8'));
 const currentFloorScale = compact('// Eight 20cm boards per 1.6m texture tile; shared by browser and native.\nconst LAB_FLOOR_TILE = 0.625;');
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-box-materials.js', import.meta.url),'utf8'),context);
@@ -119,14 +123,26 @@ for (const kind of ['specular', 'glossy']) {
   for (const [file, shader] of Object.entries(graph.files)) {
     const selected = expected[kind][index++];
     test(file + ' retains only reachable local bodies and pinned original projection', () => {
-      const emitted = [...shader.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]).filter(n => poolNames.includes(n));
+      let projection = shader;
+      if (file === 'glossy-expand.wgsl') {
+        const stored = builder.functionRange(shader, 'glossyStageExpandStored').text;
+        const value = builder.functionRange(graph.helpersWGSL, 'glossyStageExpand').text;
+        const reversed = stored.replace('fn glossyStageExpandStored(recordIndex: u32) {',
+          'fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel {\n  var pixel = input;')
+          .replaceAll('glossyStageRecords[recordIndex]', 'pixel').slice(0, -1) + '  return pixel;\n}';
+        assert.equal(reversed, value, 'indexed writer preserves original body exactly');
+        assert.doesNotMatch(shader, /fn glossyStageExpand\(/);
+        projection = shader.replace(stored, value).replace('  glossyStageExpandStored(recordIndex);',
+          '  let continuation = glossyStageRecords[recordIndex];\n  glossyStageRecords[recordIndex] = glossyStageExpand(continuation);');
+      }
+      const emitted = [...projection.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]).filter(n => poolNames.includes(n));
       assert.deepEqual(emitted, selected);
       assert.equal(new RegExp('\\bapply' + kind[0].toUpperCase() + kind.slice(1) + 'Reflection\\s*\\(').test(shader), false);
       assert.equal(/\bapplyProEffectsReflect\s*\(/.test(shader), false);
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
-        assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
+        assert.equal(builder.functionRange(projection, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      const normalized = compact(shader);
+      const normalized = compact(projection);
       const currentTubeRadius = compact('fn orbitalRingTubeRadius() -> f32 { return 125.00000000; }');
       assert.equal(normalized.split(currentTubeRadius).length, 2, 'one shared authored tube radius');
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
@@ -136,9 +152,14 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(continuousLineTail).length,2,'one independently tested cutoff removal');
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
+      let withoutNonlinear = normalized.replace(nonlinearWaveSample,linearWaveSample);
+      for (const helper of nonlinearBounds) {
+        assert.equal(withoutNonlinear.split(helper).length,2,'one independent nonlinear bound helper');
+        withoutNonlinear = withoutNonlinear.replace(helper,'');
+      }
       const stableSin = compact(builder.functionRange(shader, 'orbitalLocalSin').text);
-      assert.equal(normalized.split(stableSin).length, 2);
-      let withoutOrbitalFilter = normalized;
+      assert.equal(withoutNonlinear.split(stableSin).length, 2);
+      let withoutOrbitalFilter = withoutNonlinear;
       for (const name of ['orbitalLocalArc', 'orbitalRibCoverage', 'orbitalRibArcFootprint']) {
         const helper = compact(builder.functionRange(shader, name).text);
         assert.equal(withoutOrbitalFilter.split(helper).length, 2);
