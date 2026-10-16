@@ -52,6 +52,9 @@ pipeline substitute. All THREE full selected Direct modules PASS. Restoring
 the bare-pixel bug in an exported compose module fails with unknown identifier
 `pixel`. Reproduce with `cargo run --offline --manifest-path tools/wgsl-check/Cargo.toml -- <WGSL paths>`;
 keep CARGO_TARGET_DIR under ignored `.air-agents/`. Cargo.lock is committed.
+For generated production modules, first run `node native/tools/assemble-shaders.mjs`
+from the chosen source root; validate its `native/shaders/generated/ray-directPrepare.wgsl`,
+`ray-directLighting.wgsl` and `ray-directCompose.wgsl`, not another checkout's files.
 
 Codex Bohr implemented the fixture/tests; coordinator reviewed and ran GPU/Naga.
 Follow-up source review found no remaining concrete substitution/fixture bug;
@@ -67,3 +70,10 @@ and `direct-selected-naga-negative-20261016.log`.
 Native frontend WIP remains primary-only; selected full scene pipelines/image,
 real water/diagnostic geometry, normal FPS, M4/DX12 and original goal gates stay
 open. Publish scoped shared fix/tests only; not a website deployment.
+
+Scoped fix1cf54ecf clean export (without primary native/water WIP) passed
+1114tests/1skip/zero failures (1115total), webbuild, and actual328case Vulkan
+fixture from that CLEAN root. The committed standalone Naga tool rebuilt with
+`--locked --offline` and validated the three modules. Existing optimized WASM
+pkg was supplied; no fresh WASM compilation is claimed. Later evidence-only
+commit does not change renderer/test sources.

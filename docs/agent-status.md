@@ -23,6 +23,11 @@
   No liveapp/build; agentBohrCLOSED. CurrentexeB44580D1BC993351B20756DAE270D342AA56AB00C47BB4B17E642097BD639D0A.
   Scopeforthispublication sharedbare-tokenfix/fixtures/validator/docs ONLY;
   nativefrontend/unrelatedwaterWIP excluded. Fullgoalactive/mainnotdeployed.
+  Scopedfix1cf54ecf cleanexport1114PASS1skip0fail/webbuildPASS and actual328GPU
+  compositionPASSfromcleanroot. Naga tool rebuiltlockedoffline,3modulesPASS.
+  ExistingoptimizedWASM pkg supplied, nofreshWASMcompile. Sourcefix/evidence
+  pushedfeaturebranch only; NEXT fullbrowserGPUscene/normalnativeFPS, remaining
+  dominantglasscost, nativepublicationboundary and originalwater/worldgates.
 
 ## Latest Direct Stored Compose Candidate (2026-10-16)
 - Prior turn was realprogress scalarbase38.237ms. PRIMARY newindexed direct
