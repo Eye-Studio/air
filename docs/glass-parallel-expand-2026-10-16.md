@@ -1,5 +1,9 @@
 # Independent Glass Expansion Lanes
 
+UPDATE: actual production scene trial was NOT promoted; both trees were
+restored to serial scheduling. See `glass-parallel-scene-rejection-2026-10-16.md`
+for fresh paired timings, image/HDR comparisons and restoration hash evidence.
+
 ## Hypothesis And Source Boundary
 
 All-tile attribution in `glass-all-tile-profile-2026-10-16.md` measured
