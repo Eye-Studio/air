@@ -1,5 +1,18 @@
 # Agent Handoff
 
+## Latest Pro Factory Coverage (2026-10-16)
+- Prior goal work made verified Direct progress; intervening window clarification
+  made no implementation progress. Current turn adds root-aware actual Pro
+  factory capture, not selected's old monolithic native exporter. All four
+  worldGeometry/primaryTransmission combinations pass Naga:21+17+21+17 modules.
+- tools/export-pro-shaders.mjs + tests/export-pro-shaders.test.mjs record exact
+  module hashes/entry points and reject stale directories. Scope excludes other
+  factories/post/character/liquid, GPU pipelines/layouts/image/FPS. Corrected old
+  Direct repro docs; docs/pro-factory-validation-2026-10-16.md has commands/limits.
+- No app restart or website deployment. Full goal remains active; next actual
+  driver/pipeline evidence and remaining dominant glass cost, not more claims
+  that Naga closes runtime acceptance. Preserve existing primary native WIP.
+
 ## Latest Current-Root Direct Fix And Native Alignment (2026-10-16)
 - Prior turn was realprogress indexedcompose34.435ms. Primary nowadoptsEXISTING
   selectedprepare/composefastpaths. All3Directentrybodies byteidentical across

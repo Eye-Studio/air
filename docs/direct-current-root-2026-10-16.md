@@ -52,9 +52,11 @@ pipeline substitute. All THREE full selected Direct modules PASS. Restoring
 the bare-pixel bug in an exported compose module fails with unknown identifier
 `pixel`. Reproduce with `cargo run --offline --manifest-path tools/wgsl-check/Cargo.toml -- <WGSL paths>`;
 keep CARGO_TARGET_DIR under ignored `.air-agents/`. Cargo.lock is committed.
-For generated production modules, first run `node native/tools/assemble-shaders.mjs`
-from the chosen source root; validate its `native/shaders/generated/ray-directPrepare.wgsl`,
-`ray-directLighting.wgsl` and `ray-directCompose.wgsl`, not another checkout's files.
+Correction: the selected root's old native assembler does NOT export these
+staged modules. Do not use it as evidence of active browser module coverage.
+Use `node tools/export-pro-shaders.mjs <source-root> <fresh-directory>` to
+capture actual Pro factory inputs, then pass its WGSL files to the Naga tool.
+See `docs/pro-factory-validation-2026-10-16.md` for scope and reproduction.
 
 Codex Bohr implemented the fixture/tests; coordinator reviewed and ran GPU/Naga.
 Follow-up source review found no remaining concrete substitution/fixture bug;
