@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Single-call-site glossy candidate: docs/glossy-single-site-2026-10-16.md routes
+center-first growing loop, unchanged value oracle/ABI, actual6.53s Vulkan
+compile vs20.32s, controlled144GPU cases and OPEN whole-scene/platform gates.
+
 Indexed glossy expansion candidate: docs/glossy-indexed-expand-2026-10-16.md
 routes unchanged value oracle, indexed state, actual selected20.3s compile
 (still slow),144primary controlledGPU cases and full-frame timing NOTaccepted.

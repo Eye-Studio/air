@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
+import { singleSiteGlossyCandidate } from '../tools/glossy-single-site-candidate.mjs';
 
 const context = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8'), context);
@@ -127,10 +128,12 @@ for (const kind of ['specular', 'glossy']) {
       if (file === 'glossy-expand.wgsl') {
         const stored = builder.functionRange(shader, 'glossyStageExpandStored').text;
         const value = builder.functionRange(graph.helpersWGSL, 'glossyStageExpand').text;
-        const reversed = stored.replace('fn glossyStageExpandStored(recordIndex: u32) {',
-          'fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel {\n  var pixel = input;')
-          .replaceAll('glossyStageRecords[recordIndex]', 'pixel').slice(0, -1) + '  return pixel;\n}';
-        assert.equal(reversed, value, 'indexed writer preserves original body exactly');
+        const header = 'fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel {\n  var pixel = input;';
+        const tail = '  return pixel;\n}';
+        assert.ok(value.startsWith(header) && value.endsWith(tail));
+        const indexed = 'fn glossyStageExpandStored(recordIndex: u32) {'
+          + value.slice(header.length, -tail.length).replace(/\bpixel\b/g, 'glossyStageRecords[recordIndex]') + '}';
+        assert.equal(stored, singleSiteGlossyCandidate(indexed).unified, 'production matches isolated ordered single-site transform');
         assert.doesNotMatch(shader, /fn glossyStageExpand\(/);
         projection = shader.replace(stored, value).replace('  glossyStageExpandStored(recordIndex);',
           '  let continuation = glossyStageRecords[recordIndex];\n  glossyStageRecords[recordIndex] = glossyStageExpand(continuation);');

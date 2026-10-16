@@ -1,5 +1,26 @@
 # Agent Handoff
 
+## Latest Single-Site Glossy Candidate (2026-10-16)
+- Previous turn made real indexedstate/compile progress. New shared builders
+  unify center+rough rays at ONE glossyExpandSample site via ordered growing
+  loop, unchanged originalvalueoracle/geometry/weights/ABI. Actualselected
+  hash5a296ec5 equalsisolatedcandidate. Vulkan module55.224ms/pipeline6.530s
+  PASS vs20.318s indexedtwo-site/original60stimeout. No coldcache/universalclaim.
+- Primary controlled144GPU casesPASS and missingcenterNaNnegativeFAIL with
+  unchangedtolerance. Actualproductionwriter144GPU PASS too. Notrealwater/
+  tailreadback/browser/FPS proof.21selectedPro NagaPASS, selected1125PASS1skip
+  0fail/webbuildPASS, defaultJolt nativebuild76628terminalexit0/14.32s.
+- Cursor0d25c5e7 terminalTIMEDOUT121.271s/no final/edits, no paidretry/approval.
+  Native scene3464terminalexit0/passedtrue120samples640x360:GPU34.558ms,
+  glossy3.137/glass26.461/direct1.693; previousindexed36.732/glossy3.453.
+  PNG/BOTHHDR/directrecords BYTE-EXACT to priorindexedrepeat. Not10ms/normFPS.
+  ExeCE51A0E1230B3D0682DEEC405765BB34EC6DB47421F9150B7590B72515CF89BB.
+  Local/opaque-primary actualselectedglossyExpandVulkan1.572s, app lab defaults
+  worldGeometryfalse. Notfullstartup. Primary25affectedJSPASS, dedicated5tests
+  bothrootsPASS. No liveapp/build/worker. Docs
+  glossy-single-site-2026-10-16.md records methods/limits. No website deploy.
+  FullgoalACTIVE;10ms/parity/water/worldgates stayopen.
+
 ## Latest Indexed Glossy Expansion Candidate (2026-10-16)
 - Previous turn made real progress isolating60s selected glossyExpand compile.
   Both shared builders now candidate indexed pixel writer, value oracle intact,

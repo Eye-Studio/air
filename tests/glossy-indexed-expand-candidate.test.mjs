@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { indexedGlossyExpandCandidate } from '../tools/glossy-indexed-expand-candidate.mjs';
+import { singleSiteGlossyCandidate } from '../tools/glossy-single-site-candidate.mjs';
 import { collectProShaders } from '../tools/export-pro-shaders.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,7 +24,11 @@ test('indexed writer reverses exactly to original expansion equations and branch
     'fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel {\n  var pixel = input;')
     .replaceAll('glossyStageRecords[recordIndex]', 'pixel').slice(0, -1) + '  return pixel;\n}';
   assert.equal(reverse, value);
-  if (productionStored) assert.equal(stored, productionStored, 'production writer must match the verified isolated transform');
+  if (productionStored) {
+    const expected = (productionStored.match(/\bglossyExpandSample\(/g) || []).length === 1
+      ? singleSiteGlossyCandidate(stored).unified : stored;
+    assert.equal(expected, productionStored, 'production writer must match the verified isolated transform');
+  }
   assert.doesNotMatch(code, /let continuation = glossyStageRecords\[recordIndex\];/);
   assert.doesNotMatch(code, /glossyStageRecords\[recordIndex\] = glossyStageExpand/);
   assert.match(code, /glossyStageExpandStored\(recordIndex\);/);

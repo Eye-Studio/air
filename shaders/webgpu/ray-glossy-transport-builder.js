@@ -10,6 +10,30 @@ function splitOnce(text, marker) {
 
 const normalizePolicy = text => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '').replace(/\s+/g, '');
 
+function singleSiteGlossyExpand(stored) {
+  const centerStore = '  glossyStageRecords[recordIndex].samples[0] = glossyExpandSample(base.reflOrigin, base.reflDir, 0.0, 1.4);\n';
+  const loopStart = '  for (var i = 1; i < rayCount; i = i + 1) {\n';
+  const offsetTail = '    glossyStageRecords[recordIndex].samples[i] = glossyExpandSample(base.reflOrigin, sampleDir, 1.0, w);\n  }\n}';
+  const [prefix, rest] = splitOnce(stored, centerStore);
+  const [center, offsets] = splitOnce(rest, loopStart);
+  const [directionBody, suffix] = splitOnce(offsets, offsetTail);
+  if (suffix) throw new Error('Glossy single-site suffix changed');
+  const centerRead = '  let centerHit = glossyStageRecords[recordIndex].samples[0].hit;';
+  splitOnce(center, centerRead);
+  const [beforeCount, afterCount] = splitOnce(center.replace(centerRead, '  let centerHit = sample.hit;'), '  var rayCount = 1;\n');
+  splitOnce(directionBody, '    var sampleDir = base.reflDir;\n');
+  splitOnce(directionBody, '    var w = 0.85;');
+  const direction = directionBody.replace('    var sampleDir = base.reflDir;\n', '').replace('    var w = 0.85;', '    w = 0.85;');
+  // Center extends the loop only after its hit determines blur and sample count.
+  return prefix + '  var rayCount = 1;\n'
+    + '  for (var i = 0; i < rayCount; i = i + 1) {\n'
+    + '    var sampleDir = base.reflDir;\n    var useApprox = 0.0;\n    var w = 1.4;\n'
+    + '    if (i > 0) {\n' + direction + '      useApprox = 1.0;\n    }\n'
+    + '    let sample = glossyExpandSample(base.reflOrigin, sampleDir, useApprox, w);\n'
+    + '    glossyStageRecords[recordIndex].samples[i] = sample;\n'
+    + '    if (i == 0) {\n' + beforeCount + afterCount + '    }\n  }\n}';
+}
+
 const expectedOpaqueReflection = `fn opaqueReflectionHitColor(ro: vec3f, rd: vec3f, hit: Hit, useShaded: f32, useApprox: f32) -> vec3f {
   if (hit.t < 0.0) {
     return getSkyColor(rd);
@@ -391,8 +415,8 @@ fn glossyStageMix(pixel: GlossyContinuationPixel) -> vec3f {
   const expandHeader = 'fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel {\n  var pixel = input;';
   const expandTail = '  return pixel;\n}';
   if (!valueExpand.startsWith(expandHeader) || !valueExpand.endsWith(expandTail)) throw new Error('Glossy indexed expansion policy changed');
-  const storedExpand = 'fn glossyStageExpandStored(recordIndex: u32) {'
-    + valueExpand.slice(expandHeader.length, -expandTail.length).replace(/\bpixel\b/g, 'glossyStageRecords[recordIndex]') + '}';
+  const storedExpand = singleSiteGlossyExpand('fn glossyStageExpandStored(recordIndex: u32) {'
+    + valueExpand.slice(expandHeader.length, -expandTail.length).replace(/\bpixel\b/g, 'glossyStageRecords[recordIndex]') + '}');
 
   const wrapper = `fn applyGlossyReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColor: vec3f) -> vec3f {
   var pixel: GlossyContinuationPixel;
