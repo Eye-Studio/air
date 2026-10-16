@@ -1828,6 +1828,63 @@ function render(timeMs) {
   }
 
   // ==== камера ====
+  // Integrate arrows before deriving both the orbit position and view basis.
+  const rotAccel = 480.0;
+  const rotDamp  = 6.0;
+  const maxRotSpeed = 140.0;
+
+  let yawInput = 0;
+  if (cameraMode === 'ball' && keys['ArrowLeft'])  yawInput += 1;
+  if (cameraMode === 'ball' && keys['ArrowRight']) yawInput -= 1;
+
+  let pitchInput = 0;
+  if (cameraMode === 'ball' && keys['ArrowUp'])    pitchInput += 1;
+  if (cameraMode === 'ball' && keys['ArrowDown'])  pitchInput -= 1;
+
+  if (dt > 0) {
+    yawVel   += yawInput   * rotAccel * dt;
+    pitchVel += pitchInput * rotAccel * dt;
+
+    if (yawInput === 0)   yawVel   *= Math.max(0, 1 - rotDamp * dt);
+    if (pitchInput === 0) pitchVel *= Math.max(0, 1 - rotDamp * dt);
+
+    const yawSpeedMag = Math.abs(yawVel);
+    if (yawSpeedMag > maxRotSpeed) yawVel *= maxRotSpeed / yawSpeedMag;
+    const pitchSpeedMag = Math.abs(pitchVel);
+    if (pitchSpeedMag > maxRotSpeed) pitchVel *= maxRotSpeed / pitchSpeedMag;
+
+    const eps = 0.001;
+    if (Math.abs(yawVel) < eps) yawVel = 0;
+    if (Math.abs(pitchVel) < eps) pitchVel = 0;
+
+    if (cameraMode === 'ball') {
+      camYaw += yawVel * dt;
+      camPitch += pitchVel * dt;
+      yawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
+      pitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
+      rollView = 0;
+    }
+
+    const fovInput = (fovPlusHold ? 1 : 0) - (fovMinusHold ? 1 : 0);
+    const fovAccel = 220.0;
+    const fovDamp = 7.0;
+    const maxFovSpeed = 140.0;
+    fovVel += fovInput * fovAccel * dt;
+    if (fovInput === 0) fovVel *= Math.max(0, 1 - fovDamp * dt);
+    if (Math.abs(fovVel) > maxFovSpeed) fovVel *= maxFovSpeed / Math.abs(fovVel);
+    if (Math.abs(fovVel) < 0.001) fovVel = 0;
+    fov += fovVel * dt;
+    fov = Math.max(25, Math.min(150, fov));
+    fovSlider.value = String(fov);
+  }
+
+  if (camPitch > 89) camPitch = 89;
+  if (camPitch < -89) camPitch = -89;
+  if (cameraMode === 'ball') {
+    yawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
+    pitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
+  }
+
   let renderBasis = cameraMode === 'free'
     ? { forward: freeCamForward, right: freeCamRight, up: freeCamUp }
     : getBallCameraBasis(player.pos, yawView, pitchView, rollView);
@@ -1936,57 +1993,6 @@ function render(timeMs) {
     focusInitialized = true;
   }
 
-  const rotAccel = 480.0;
-  const rotDamp  = 6.0;
-  const maxRotSpeed = 140.0;
-
-  let yawInput = 0;
-  if (cameraMode === 'ball' && keys['ArrowLeft'])  yawInput += 1;
-  if (cameraMode === 'ball' && keys['ArrowRight']) yawInput -= 1;
-
-  let pitchInput = 0;
-  if (cameraMode === 'ball' && keys['ArrowUp'])    pitchInput += 1;
-  if (cameraMode === 'ball' && keys['ArrowDown'])  pitchInput -= 1;
-
-  if (dt > 0) {
-    yawVel   += yawInput   * rotAccel * dt;
-    pitchVel += pitchInput * rotAccel * dt;
-
-    if (yawInput === 0)   yawVel   *= Math.max(0, 1 - rotDamp * dt);
-    if (pitchInput === 0) pitchVel *= Math.max(0, 1 - rotDamp * dt);
-
-    const yawSpeedMag = Math.abs(yawVel);
-    if (yawSpeedMag > maxRotSpeed) yawVel *= maxRotSpeed / yawSpeedMag;
-    const pitchSpeedMag = Math.abs(pitchVel);
-    if (pitchSpeedMag > maxRotSpeed) pitchVel *= maxRotSpeed / pitchSpeedMag;
-
-    const eps = 0.001;
-    if (Math.abs(yawVel) < eps) yawVel = 0;
-    if (Math.abs(pitchVel) < eps) pitchVel = 0;
-
-    if (cameraMode === 'ball') {
-      camYaw += yawVel * dt;
-      camPitch += pitchVel * dt;
-      yawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
-      pitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
-      rollView = 0;
-    }
-
-    const fovInput = (fovPlusHold ? 1 : 0) - (fovMinusHold ? 1 : 0);
-    const fovAccel = 220.0;
-    const fovDamp = 7.0;
-    const maxFovSpeed = 140.0;
-    fovVel += fovInput * fovAccel * dt;
-    if (fovInput === 0) fovVel *= Math.max(0, 1 - fovDamp * dt);
-    if (Math.abs(fovVel) > maxFovSpeed) fovVel *= maxFovSpeed / Math.abs(fovVel);
-    if (Math.abs(fovVel) < 0.001) fovVel = 0;
-    fov += fovVel * dt;
-    fov = Math.max(25, Math.min(150, fov));
-    fovSlider.value = String(fov);
-  }
-
-  if (camPitch > 89) camPitch = 89;
-  if (camPitch < -89) camPitch = -89;
   const tangentPlayerVel = tangentComponent(player.vel, playerUp);
   const ballSpeedForFov = Math.hypot(tangentPlayerVel.x, tangentPlayerVel.y, tangentPlayerVel.z);
   const targetSpeedFovOffset = cameraMode === 'ball'
@@ -1998,14 +2004,6 @@ function render(timeMs) {
     speedFovOffset = targetSpeedFovOffset;
   }
   const effectiveFov = Math.max(25, Math.min(125, fov + speedFovOffset));
-  if (cameraMode === 'ball') {
-    const localYawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
-    const localPitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
-    renderBasis = getBallCameraBasis(player.pos, localYawView, localPitchView, 0);
-    fwd.x = renderBasis.forward.x;
-    fwd.y = renderBasis.forward.y;
-    fwd.z = renderBasis.forward.z;
-  }
 
   const skyRotation = skyRotationFromDate(simulationDate);
   const sunElevationRad = sunElevation * Math.PI / 180;

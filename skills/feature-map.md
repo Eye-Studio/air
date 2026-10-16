@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Arrow orbit frame ordering: docs/orbit-camera-frame-release.md. Integrate and
+clamp angles before follow placement/audio/autofocus. Keep position and basis
+on the same frame; VM checks are separate from live smoothness/FPS acceptance.
+
 Indexed glossy compose candidate: docs/glossy-compose-storage-release.md.
 Storage-indexed read-only helpers preserve the value oracle and scratch ABI;
 boundary gates partition specular/glossy consistently. Source/pipeline and
