@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Candidate-only sphere-loop exit: docs/line-sphere-reduction-candidate-2026-10-16.md.
+Shared production source is NOT changed.4096cases/backend Vulkan+DX12 preserve
+visibility bits while avoiding tests; threshold negative loses partial light.
+Require full-scene performance, finite-intermediate admission and image gates
+before promotion; reduced iteration counts are not a measured FPS gain.
+
 Do not cull line irradiance before emission multiplication: tiny geometric
 weights can produce visible HDR radiance and hard iso-irradiance ovals after
 source calibration. Keep the weak tail continuous in ray and raster paths.

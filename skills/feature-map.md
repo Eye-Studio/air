@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Candidate-only sphere-loop reduction: docs/line-sphere-reduction-candidate-2026-10-16.md.
+Diagnostic generator, pinned actual GPU runner and strict result/call oracles.
+Not production rendering, whole-frame speedup or deployment acceptance.
+
 Arrow orbit frame ordering: docs/orbit-camera-frame-release.md. Integrate and
 clamp angles before follow placement/audio/autofocus. Keep position and basis
 on the same frame; VM checks are separate from live smoothness/FPS acceptance.
