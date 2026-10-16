@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Indexed specular compose: docs/specular-indexed-compose-2026-10-16.md.
+Read-only stored helpers derive from the complete unchanged value oracle;
+keep weights/Beer/mix order and1024B ABI. Clean tests/build +actual247case GPU
+arithmetic positives/negative pass. Primary repeated~1.38->.24ms is not clean
+full-scene/browser/M4/wholeFPS acceptance or site delivery.
+
 Candidate-only sphere-loop exit: docs/line-sphere-reduction-candidate-2026-10-16.md.
 Shared production source is NOT changed.4096cases/backend Vulkan+DX12 preserve
 visibility bits while avoiding tests; threshold negative loses partial light.

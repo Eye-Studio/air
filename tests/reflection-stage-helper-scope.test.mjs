@@ -132,18 +132,28 @@ for (const kind of ['specular', 'glossy']) {
   poolNames.push(kind + 'StagePrepare');
   const composeNames=['glossySampleReflectionColor','glossyStageBlurColor','glossyStageMix'];
   if(kind==='glossy')poolNames.push(...composeNames.map(name=>name+'Stored'));
+  const specularComposeNames=['specularStageReflectionColor','specularStageMix'];
+  if(kind==='specular')poolNames.push(...specularComposeNames.map(name=>name+'Stored'));
   let index = 0;
   for (const [file, shader] of Object.entries(graph.files)) {
     const selected = expected[kind][index++];
     test(file + ' retains only reachable local bodies and pinned original projection', () => {
       const emitted = [...shader.matchAll(/\bfn\s+(\w+)/g)].map(m => m[1]).filter(n => poolNames.includes(n));
-      assert.deepEqual(emitted, selected);
+      const expectedSelected = file==='specular-compose.wgsl' ? selected.map(n=>n+'Stored') : selected;
+      assert.deepEqual(emitted, expectedSelected);
       assert.equal(new RegExp('\\bapply' + kind[0].toUpperCase() + kind.slice(1) + 'Reflection\\s*\\(').test(shader), false);
       assert.equal(/\bapplyProEffectsReflect\s*\(/.test(shader), false);
-      for (const name of selected.filter(n => !n.endsWith('StagePrepare')&&!n.endsWith('Stored'))) {
+      for (const name of expectedSelected.filter(n => !n.endsWith('StagePrepare')&&!n.endsWith('Stored'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
       let normalized = compact(shader);
+      if(file==='specular-compose.wgsl'){
+        const stored=compact(specularComposeNames.map(name=>builder.functionRange(shader,name+'Stored').text).join('\n'));
+        const value=compact(specularComposeNames.map(name=>builder.functionRange(graph.helpersWGSL,name).text).join('\n'));
+        assert.equal(normalized.split(stored).length,2,'one complete indexed specular helper block');
+        normalized=normalized.replace(stored,value)
+          .replace('specularStageMixStored(recordIndex)','specularStageMix(specularStageRecords[recordIndex])');
+      }
       if(file==='glossy-compose.wgsl'){
         const stored=compact(composeNames.map(name=>builder.functionRange(shader,name+'Stored').text).join('\n'));
         const value=compact(composeNames.map(name=>builder.functionRange(graph.helpersWGSL,name).text).join('\n'));

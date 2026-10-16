@@ -222,6 +222,19 @@ fn specularStageMix(pixel: SpecularContinuationPixel) -> vec3f {
 }
 `;
 
+  const storedReflection = functionRange(helpers, 'specularStageReflectionColor').text
+    .replace('specularStageReflectionColor(pixel: SpecularContinuationPixel)', 'specularStageReflectionColorStored(recordIndex: u32)')
+    .replace('let base = pixel.base;', 'let base = specularStageRecords[recordIndex].base;')
+    .replace('  let parent = pixel.parent;\n', '')
+    .replace('        let leaf = parent.leaves[rayIndex * 2u + terminal];\n        color += weight * leaf.weight * leaf.color;',
+      '        color += weight * parent.leaves[rayIndex * 2u + terminal].weight * parent.leaves[rayIndex * 2u + terminal].color;')
+    .replaceAll('parent.', 'specularStageRecords[recordIndex].parent.');
+  const storedMix = functionRange(helpers, 'specularStageMix').text
+    .replace('specularStageMix(pixel: SpecularContinuationPixel)', 'specularStageMixStored(recordIndex: u32)')
+    .replace('let base = pixel.base;', 'let base = specularStageRecords[recordIndex].base;')
+    .replace('specularStageReflectionColor(pixel)', 'specularStageReflectionColorStored(recordIndex)');
+  const storedComposeHelpers = storedReflection + '\n' + storedMix + '\n';
+
   const wrapper = `fn applySpecularReflection(camPos: vec3f, rd: vec3f, uv: vec2f, hit: Hit, baseColor: vec3f) -> vec3f {
   var pixel: SpecularContinuationPixel;
   pixel.base = specularStagePrepare(camPos, rd, hit, baseColor);
@@ -287,7 +300,7 @@ ${pixelFields.filter(field => field.name !== 'parent').map(field =>
   const composeMain = functionRange(common, 'specularMain').text
     .replace(bounds, bounds + guard)
     .replace('if (hit.t >= 0.0 && hit.isRing < 0.5 && hit.isWater < 0.5)', 'if (specularStageRecords[recordIndex].isSpecular > 0.5)')
-    .replace('    color = applySpecularReflection(camPos, rd, baseUv, hit, lit);', '    color = specularStageMix(specularStageRecords[recordIndex]);')
+    .replace('    color = applySpecularReflection(camPos, rd, baseUv, hit, lit);', '    color = specularStageMixStored(recordIndex);')
     .replace('  } else if (hit.t >= 0.0) {', '  } else if (specularStageRecords[recordIndex].usePassThrough > 0.5) {');
 
   const prefix = common.slice(0, updatedEntry.start);
@@ -297,7 +310,7 @@ ${pixelFields.filter(field => field.name !== 'parent').map(field =>
   const shaderPrefix = removeStageWrappers(fullPrefix, ['applyProEffectsReflect', 'applySpecularReflection']);
   const suffix = common.slice(updatedEntry.end);
   if (suffix.trim()) throw new Error('Specular entry suffix changed');
-  const helperPool = prepareFn + helpers;
+  const helperPool = prepareFn + helpers + storedComposeHelpers;
   const externalSource = shaderPrefix + records + '\nfn specularMain() {}';
   const stage = (access, main) => shaderPrefix
     + records
