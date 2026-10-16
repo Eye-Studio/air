@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Current-root Direct proof: docs/direct-current-root-2026-10-16.md routes actual
+selected diagnostic-call compile fix,324/328Vulkan composition cases, full
+selected modules Naga +negative and native fast-path alignment32.34ms. Notwater
+geometry, browser scene, normal FPS or whole native parity acceptance.
+
 Indexed direct composition candidate: docs/direct-stored-compose-2026-10-16.md
 routes unchanged value oracle, primary216Vulkan cases, native38.24->34.20ms,
 selected fast-path preservation and OPEN independent-review/selected-water gates.

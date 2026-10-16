@@ -1,5 +1,29 @@
 # Agent Handoff
 
+## Latest Current-Root Direct Fix And Native Alignment (2026-10-16)
+- Prior turn was realprogress indexedcompose34.435ms. Primary nowadoptsEXISTING
+  selectedprepare/composefastpaths. All3Directentrybodies byteidentical across
+  roots (hashes in docs/direct-current-root-2026-10-16.md). Actualnative14853
+  terminalexit0,passedtrue120samples640x360: GPU32.338/direct2.207ms, prior34.435/
+  5.644. StillbudgetFAIL/notnormalFPS. PNGonepixel/channel1/255. Rawrecordunused
+  parentbytesdiffer; all35712ownedbasewords/1152preparedrecords EXACT.
+- Currentselectedrootfixture foundREAL previouslypushedcandidatecompilebug:
+  diagnosticcallbarepixelarg leftafterparameterremoval. Bothbuilders nowreplace
+  ALLbarepixel tokens, regressionassertsnoghostparam. Whole3selectedDirectmodules
+  NagaPASS; barepixelmodule-negative FAILSunknownidentifierpixel. No site deploy.
+- BohrCodex NEWfixtureimplementation/root-awareABI task (notfailedreviewretry)
+  completed+sourcefollowup;8tests onbothroots. Coordinatorfixednegativecomment
+  swallowedbrace and diagnosticCPUwaterguard. Slotaggregate seed triggered
+  C0000005 GPUcompiler; scalarreadonlyreads avoided it withoutoraclechanges.
+  Primary324/selected328 actualVulkanPASS; exitomissionnegative numericFAIL
+  .08370822vs.05704137. Composition-onlycontrolledports, NOTrealwatergeometry.
+-216tiles/216case prepareGPU PASS; missingordinaryrayCount negative numericFAIL.
+  Standalone tools/wgsl-check pinnedNaga24 +lock providesmodule-onlycheck.
+  Native182PASS5ignored0fail0filtered23.71s, selected1125PASS1skip0fail/webbuild.
+  No liveapp/build; agentBohrCLOSED. CurrentexeB44580D1BC993351B20756DAE270D342AA56AB00C47BB4B17E642097BD639D0A.
+  Scopeforthispublication sharedbare-tokenfix/fixtures/validator/docs ONLY;
+  nativefrontend/unrelatedwaterWIP excluded. Fullgoalactive/mainnotdeployed.
+
 ## Latest Direct Stored Compose Candidate (2026-10-16)
 - Prior turn was realprogress scalarbase38.237ms. PRIMARY newindexed direct
   compose readsfields vs816Brecord; originalvaluehelper/oracleunchanged. Actual

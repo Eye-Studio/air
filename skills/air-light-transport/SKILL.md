@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Current-root Direct checks: docs/direct-current-root-2026-10-16.md. A removed
+record parameter can survive as a BARE diagnostic-call argument, not just field
+accesses. Validate actual selected helper/Hit declarations; native-only proof
+missed this compile error. Root-aware typed composition ports and full-module
+Naga are complementary, neither proves real water geometry or browser FPS.
+
 Indexed direct composition: docs/direct-stored-compose-2026-10-16.md. Keep
 water weights/attenuation/order and the newer selected nonwater fast path.
 Derive indexed reads from the value oracle; diagnostic buffer aliases belong

@@ -262,7 +262,7 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
     .replace('fn directStageCompose(pixel: DirectContinuationPixel)', 'fn directStageComposeStored(recordIndex: u32)')
     .replace('    let parent = pixel.parent;\n', '')
     .replace(/\b(?:pixel\.)?parent\./g, 'directStageRecords[recordIndex].parent.')
-    .replace(/\bpixel\./g, 'directStageRecords[recordIndex].');
+    .replace(/\bpixel\b/g, 'directStageRecords[recordIndex]');
 
   const records = declaration('DirectContinuationLeaf', leafFields)
     + declaration('DirectContinuationParent', parentFields)

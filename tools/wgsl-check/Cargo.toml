@@ -1,0 +1,10 @@
+[package]
+name = "air-wgsl-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+naga = { version = "=24.0.0", features = ["wgsl-in"] }
