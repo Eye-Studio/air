@@ -27,7 +27,7 @@ test('glass preparation writes complete active base or inactive marker; parents 
     assert.match(body, /legIndex < legCount/);
   }
   assert.match(entry('glass-expand.wgsl'),
-    /glassStageRecords\[recordIndex\]\.parents\[legIndex\] = continuationExpandPrepared\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\], legIndex == 0u\);/);
+    /continuationExpandSparse\(recordIndex, legIndex, glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\], legIndex == 0u\);/);
   assert.match(builder.functionRange(result.helpersWGSL, 'continuationExpand').text,
     /var parent: GlassContinuationParent;/);
   assert.match(entry('glass-compose.wgsl'), /if \(glassStageRecords\[recordIndex\]\.base\.isGlass > 0\.5\)/);
@@ -48,6 +48,8 @@ test('inactive preload guard preserves the original predicate and active body', 
     const active = body.replace('  if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }\n', '')
       .replace(/\r/g, '');
     const valueBody = active
+      .replace('continuationExpandSparse(recordIndex, legIndex, glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);',
+        'glassStageRecords[recordIndex].parents[legIndex] = continuationExpandPrepared(glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);')
       .replace('let legCount = u32(glassStageRecords[recordIndex].base.legCount);', 'let base = glassStageRecords[recordIndex].base;')
       .replace('legIndex < legCount', 'legIndex < u32(base.legCount)')
       .replace('continuationExpandPrepared(glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u)', 'continuationExpand(base.legs[legIndex])');

@@ -20,8 +20,8 @@ test('prepared helper preserves entire value algorithm except conditional query 
   assert.match(prepared, /if \(resolved\.t < 0\.0\) \{ parent\.skipAtm = 1\.0; \}/);
   assert.match(prepared, /dist = resolved\.t;/);
   const main = builder.functionRange(result.files['glass-expand.wgsl'], 'glassMain').text;
-  assert.match(main, /continuationExpandPrepared\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\], legIndex == 0u\)/);
-  assert.ok(main.indexOf('base.isGlass') < main.indexOf('continuationExpandPrepared('));
+  assert.match(main, /continuationExpandSparse\(recordIndex, legIndex, glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\], legIndex == 0u\)/);
+  assert.ok(main.indexOf('base.isGlass') < main.indexOf('continuationExpandSparse('));
   assert.equal(result.manifest.bytesPerPixel, 3024);
 });
 

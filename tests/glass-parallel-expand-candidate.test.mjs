@@ -7,7 +7,9 @@ import { parallelGlassExpandCandidate } from '../tools/glass-parallel-expand-can
 const root = process.env.AIR_SHADER_SOURCE_ROOT || fileURLToPath(new URL('../', import.meta.url));
 const { loadRayTransport } = await import(pathToFileURL(resolve(root, 'tests/helpers/ray-transport.mjs')));
 const { builder, result } = await loadRayTransport('glass');
-const source = result.files['glass-expand.wgsl'];
+const source = result.files['glass-expand.wgsl'].replace(
+  'continuationExpandSparse(recordIndex, legIndex, glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);',
+  'glassStageRecords[recordIndex].parents[legIndex] = continuationExpandPrepared(glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);');
 
 test('parallel expansion changes only independent parent scheduling', () => {
   const candidate = parallelGlassExpandCandidate(source);

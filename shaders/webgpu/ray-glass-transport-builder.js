@@ -559,8 +559,8 @@ function assertPreparedTransmission(source) {
 }
 
 function generateGlassContinuations(source) {
-  assertPreparedTransmission(source);
   if (typeof source !== 'string' || !source) throw new Error('Glass WGSL source is required');
+  assertPreparedTransmission(source);
   if (normalizePolicy(functionRange(source, 'glassShadeLeg').text) !== normalizePolicy(expectedGlassLeg)) throw new Error('Glass leg continuation policy changed');
   const base = generateGlassStages(source);
   const leafFields = [
@@ -708,6 +708,14 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     .replace('fn continuationExpand(leg: GlassStageLeg)', 'fn continuationExpandPrepared(leg: GlassStageLeg, alreadyResolved: bool)')
     .replace('    resolved = resolveSceneHit(leg.ro, leg.rd, 1.0);',
       '    if (!alreadyResolved) { resolved = resolveSceneHit(leg.ro, leg.rd, 1.0); }');
+  const parentTarget = 'glassStageRecords[recordIndex].parents[legIndex]';
+  const sparseExpand = preparedExpand
+    .replace('fn continuationExpandPrepared(leg: GlassStageLeg, alreadyResolved: bool) -> GlassContinuationParent',
+      'fn continuationExpandSparse(recordIndex: u32, legIndex: u32, leg: GlassStageLeg, alreadyResolved: bool)')
+    .replace('  var parent: GlassContinuationParent;', ['skipAtm', 'waterMode', 'exiting', 'fresnel']
+      .map(field => `  ${parentTarget}.${field} = 0.0;`).join('\n'))
+    .replace(/\bparent\./g, `${parentTarget}.`)
+    .replace('  return parent;\n}', '}');
   const composeHelpers = helpers + '\n' + storedLeg + '\n' + storedCompose + '\n' + preparedExpand;
   const originalMain = functionRange(base.preparationWGSL, 'glassMain');
   const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
@@ -725,7 +733,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
   let legCount = u32(glassStageRecords[recordIndex].base.legCount);
   for (var legIndex = 0u; legIndex < legCount; legIndex++) {
-    glassStageRecords[recordIndex].parents[legIndex] = continuationExpandPrepared(glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);
+    continuationExpandSparse(recordIndex, legIndex, glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);
   }
 }`;
   const lightMain = `${entryPrefix}
@@ -747,7 +755,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   const suffix = base.preparationWGSL.slice(originalMain.end);
   const stage = (access, main) => prefix
     .replace('@group(2) @binding(0) var<storage, read_write> glassStageRecords: array<GlassStagePixel>;', `${records}@group(2) @binding(0) var<storage, ${access}> glassStageRecords: array<GlassContinuationPixel>;`)
-    + main + suffix + composeHelpers;
+    + main + suffix + composeHelpers + (access === 'read_write' ? '\n' + sparseExpand : '');
   const files = {
     'glass-prepare.wgsl': stage('read_write', prepareMain),
     'glass-expand.wgsl': stage('read_write', expandMain),
@@ -763,7 +771,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     execution: 'prepare -> expand -> lighting -> compose; identical scene/uniform snapshot, explicit storage dependencies. Compiler diagnostic, no production dispatch.',
     limitations: ['Full-frame storage is unsuitable; production requires bounded tiles or worklists.', 'No GPU image/equivalence or gameplay frame-time acceptance. Lighting retains all existing shadow and atmosphere algorithms.'],
   };
-  return { files, manifest, helpersWGSL: composeHelpers };
+  return { files, manifest, helpersWGSL: composeHelpers + '\n' + sparseExpand };
 }
 
 

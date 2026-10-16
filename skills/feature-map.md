@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Sparse consumed-parent candidate: docs/glass-sparse-parent-2026-10-16.md routes
+shared derived writer,1480GPU cases/poison negative, read-only exclusion and
+actual paired/repeat scene timings. No normal-FPS/public/platform acceptance.
+
 Whole glass-stage attribution: docs/glass-all-tile-profile-2026-10-16.md routes
 native opt-in all-tile timer, actual4096query capacity,184unit tests and measured
 Expand15.60ms across15tiles. Diagnostic overhead included; not normal FPS.

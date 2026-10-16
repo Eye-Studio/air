@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sparse consumed-parent candidate: docs/glass-sparse-parent-2026-10-16.md. Keep
+value oracle intact; reset recycled branch tags before sparse writes, exclude
+writers from read-only modules.1480GPU cases and exact PNGs do not prove a
+foreground performance win; clocks varied and public/platform gates remain open.
+
 Current-root Direct checks: docs/direct-current-root-2026-10-16.md. A removed
 record parameter can survive as a BARE diagnostic-call argument, not just field
 accesses. Validate actual selected helper/Hit declarations; native-only proof
