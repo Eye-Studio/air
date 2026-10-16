@@ -27,7 +27,7 @@ test('glass preparation writes complete active base or inactive marker; parents 
     assert.match(body, /legIndex < legCount/);
   }
   assert.match(entry('glass-expand.wgsl'),
-    /glassStageRecords\[recordIndex\]\.parents\[legIndex\] = continuationExpand\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\]\);/);
+    /glassStageRecords\[recordIndex\]\.parents\[legIndex\] = continuationExpandPrepared\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\], legIndex == 0u\);/);
   assert.match(builder.functionRange(result.helpersWGSL, 'continuationExpand').text,
     /var parent: GlassContinuationParent;/);
   assert.match(entry('glass-compose.wgsl'), /if \(glassStageRecords\[recordIndex\]\.base\.isGlass > 0\.5\)/);
@@ -50,7 +50,7 @@ test('inactive preload guard preserves the original predicate and active body', 
     const valueBody = active
       .replace('let legCount = u32(glassStageRecords[recordIndex].base.legCount);', 'let base = glassStageRecords[recordIndex].base;')
       .replace('legIndex < legCount', 'legIndex < u32(base.legCount)')
-      .replace('continuationExpand(glassStageRecords[recordIndex].base.legs[legIndex])', 'continuationExpand(base.legs[legIndex])');
+      .replace('continuationExpandPrepared(glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u)', 'continuationExpand(base.legs[legIndex])');
     assert.equal(createHash('sha256').update(valueBody).digest('hex'), originalBodies[name]);
   }
   // The active producer remains complete; inactive consumers read only marker.

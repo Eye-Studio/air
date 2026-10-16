@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Prepared glass query reuse: docs/glass-prepared-resolve-2026-10-16.md routes
+producer-certified leg0 cache, unchanged generic oracle, query/producer/distance
+numeric negatives and signed zero. Single native timing33.61ms is NOT100Hz;
+image differences, full stage records and cross-platform gates remain open.
+
 Single-call-site glossy candidate: docs/glossy-single-site-2026-10-16.md routes
 center-first growing loop, unchanged value oracle/ABI, actual6.53s Vulkan
 compile vs20.32s, controlled144GPU cases and OPEN whole-scene/platform gates.

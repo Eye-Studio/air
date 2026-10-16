@@ -491,7 +491,75 @@ function assertWaterSecondaryTransportPolicy(source, label) {
   }
 }
 
+function assertPreparedTransmission(source) {
+  const transmission = functionRange(source, 'glassTransmissionPrepare').text;
+  const query = '  let behind = resolveSceneHit(exitRo, exitDir, 1.0);';
+  const [before, after] = splitContinuationOnce(transmission, query);
+  const expected = `
+  var pathBehind = select(0.0, behind.t, behind.t > 0.0);
+  var behindDist: f32;
+  if (inside) {
+    behindDist = arcT + pathBehind;
+  } else if (behind.t < 0.0) {
+    let tEarth = intersectGravityBody(exitRo, exitDir);
+    pathBehind = max(tEarth, 0.0);
+    behindDist = select(arcT, arcT + tEarth, tEarth > 0.0);
+  } else {
+    behindDist = arcT + behind.t;
+  }
+  var prep: GlassTransmissionLeg;
+  prep.exitRo = exitRo;
+  prep.exitDir = exitDir;
+  prep.behind = behind;
+  prep.pathBehind = pathBehind;
+  prep.transAcc = transAcc;
+  prep.behindDist = behindDist;
+  return prep;
+}`;
+  if (!before || normalizePolicy(after) !== normalizePolicy(expected)) throw new Error('Prepared glass hit provenance changed');
+  const compose = functionRange(source, 'composeGlassColor').text;
+  const [, afterColor] = splitContinuationOnce(compose, '  var color = vec3f(0.0);');
+  const [loop] = splitContinuationOnce(afterColor, '    color = color + glassShadeLeg(legRo, legRd, legHit, pathDist, fullShade, useShaded, reflectPolicy, applyAtm) * weight * scale;');
+  const expectedLoop = `
+  for (var legIndex = 0; legIndex < legCount; legIndex = legIndex + 1) {
+    var legRo = ro;
+    var legRd = rd;
+    var legHit = hit;
+    var pathDist = 0.0;
+    var fullShade = 1.0;
+    var useShaded = 1.0;
+    var reflectPolicy = 0.0;
+    var applyAtm = 0.0;
+    var weight = surfMix;
+    var scale = 1.0;
+    if (legIndex == 0) {
+      legRo = prep.exitRo;
+      legRd = prep.exitDir;
+      legHit = prep.behind;
+      pathDist = prep.pathBehind;
+      applyAtm = 1.0;
+      weight = transmissionWeight;
+      scale = prep.transAcc;
+    } else if (legIndex == 2) {
+      legRo = reflOrigin;
+      legRd = reflDir;
+      legHit = reflHit;
+      pathDist = reflPathDist;
+      fullShade = select(0.0, 1.0, reflHit.isGravityBody > 0.5);
+      useShaded = u.flags1.z;
+      reflectPolicy = 1.0;
+      applyAtm = 1.0;
+      weight = reflectionWeight;
+    }
+`;
+  if (normalizePolicy(loop) !== normalizePolicy(expectedLoop)
+      || normalizePolicy(compose).split('letprep=glassTransmissionPrepare(ro,rd,hit);').length !== 2) {
+    throw new Error('Prepared glass leg0 provenance changed');
+  }
+}
+
 function generateGlassContinuations(source) {
+  assertPreparedTransmission(source);
   if (typeof source !== 'string' || !source) throw new Error('Glass WGSL source is required');
   if (normalizePolicy(functionRange(source, 'glassShadeLeg').text) !== normalizePolicy(expectedGlassLeg)) throw new Error('Glass leg continuation policy changed');
   const base = generateGlassStages(source);
@@ -636,7 +704,11 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     .replace('continuationComposeLeg(leg, record.parents[legIndex])',
       'continuationComposeStoredLeg(recordIndex, legIndex, leg)')
     .replace(/\brecord\./g, 'glassStageRecords[recordIndex].');
-  const composeHelpers = helpers + '\n' + storedLeg + '\n' + storedCompose;
+  const preparedExpand = functionRange(helpers, 'continuationExpand').text
+    .replace('fn continuationExpand(leg: GlassStageLeg)', 'fn continuationExpandPrepared(leg: GlassStageLeg, alreadyResolved: bool)')
+    .replace('    resolved = resolveSceneHit(leg.ro, leg.rd, 1.0);',
+      '    if (!alreadyResolved) { resolved = resolveSceneHit(leg.ro, leg.rd, 1.0); }');
+  const composeHelpers = helpers + '\n' + storedLeg + '\n' + storedCompose + '\n' + preparedExpand;
   const originalMain = functionRange(base.preparationWGSL, 'glassMain');
   const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
   // Inactive consumers inspect only isGlass. Active prepare still owns the
@@ -653,7 +725,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
   let legCount = u32(glassStageRecords[recordIndex].base.legCount);
   for (var legIndex = 0u; legIndex < legCount; legIndex++) {
-    glassStageRecords[recordIndex].parents[legIndex] = continuationExpand(glassStageRecords[recordIndex].base.legs[legIndex]);
+    glassStageRecords[recordIndex].parents[legIndex] = continuationExpandPrepared(glassStageRecords[recordIndex].base.legs[legIndex], legIndex == 0u);
   }
 }`;
   const lightMain = `${entryPrefix}

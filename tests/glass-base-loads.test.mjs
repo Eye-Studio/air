@@ -19,10 +19,10 @@ test('glass consumers read eligibility and leg count without materializing the b
     assert.ok(body.indexOf(capacity) >= 0 && body.indexOf(capacity) < body.indexOf(guard));
     assert.ok(body.indexOf(guard) >= 0 && body.indexOf(guard) < body.indexOf(count));
     assert.match(body, /legIndex < legCount/);
-    assert.doesNotMatch(body, /\.base\.[^;\n]*=/);
+    assert.doesNotMatch(body, /\.base\.[^;\n]*(?<![=!<>])=(?!=)/);
   }
   assert.doesNotMatch(entry('glass-lighting.wgsl'), /\.base\.legs\[/);
-  assert.match(entry('glass-expand.wgsl'), /continuationExpand\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\]\)/);
+  assert.match(entry('glass-expand.wgsl'), /continuationExpandPrepared\(glassStageRecords\[recordIndex\]\.base\.legs\[legIndex\], legIndex == 0u\)/);
 });
 
 test('aggregate-load guard rejects renamed record, base and leg-array temporaries', () => {

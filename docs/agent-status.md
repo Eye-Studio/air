@@ -1,5 +1,25 @@
 # Agent Handoff
 
+## Latest Prepared Glass Query Reuse (2026-10-16)
+- Previous turn made real single-sitecompile progress. Both glassbuilders now
+  continuationExpandPrepared(leg,legIndex==0u): skipqueryONLYproducer-certified
+  transmissionleg0; preserve originalpredicate/dist/skipAtm/genericfallback.
+  GaussCodexverifiedsourceprovenance, foundlate-overwrite guardgap; coordinator
+  hardened tocompleteproducerloop +lateoverwrite/pointermutationtests.
+-370primarycontrolledGPU PASS +370negativezeroPASS. Requerycounter, omitted
+  preparedhit and missingdistance negatives genuinely FAIL numerically. Local
+  fixturetool dependsprimaryunpublishednativeWIP, notscopedbranchreproclaim.
+  Dedicated3tests bothrootsPASS/13primaryaffectedPASS;selected1125PASS1skip0fail/
+  webbuild.21Pro NagaPASS; actualselectedglassExpandVulkan6.055s SHA1929ea2f.
+- Native defaultJolt build31642terminal14.34s; scene25529terminalexit0/passedtrue
+  120samples640x360 GPU33.611/glass25.719ms vsprior34.558/26.461. p95GPU57.463
+  grew; NOrobustFPSwin. Directrecords exact; HDR2475max2/post2817max188;PNG60pixels
+  eachoneRGBstep. Noimageidentity/causalclaim. ExeCA3F9F71A9B0E07D146B283D7A639F7C486C1A7234FDC2755A0B9B5FC34DEBC9.
+  Contracthardeningaftercapture changesNOphysicalWGSL, all21hashesexact.
+- GaussCLOSED; noliveapp/build/worker. docs/glass-prepared-resolve-2026-10-16.md
+  routesmethods/limits. FullgoalACTIVE, no main/site deploy,10ms/browser/native/
+  M4/world/water/paritygates remainopen. Next whole-glassstageattribution.
+
 ## Latest Single-Site Glossy Candidate (2026-10-16)
 - Previous turn made real indexedstate/compile progress. New shared builders
   unify center+rough rays at ONE glossyExpandSample site via ordered growing
