@@ -1842,24 +1842,31 @@ function render(timeMs) {
   if (cameraMode === 'ball' && keys['ArrowDown'])  pitchInput -= 1;
 
   if (dt > 0) {
-    yawVel   += yawInput   * rotAccel * dt;
-    pitchVel += pitchInput * rotAccel * dt;
+    if (cameraMode === 'ball') {
+      const yawStep = window.EngineCamera.stepOrbitAxis(yawVel, yawInput, dt, rotAccel, rotDamp, maxRotSpeed);
+      const pitchStep = window.EngineCamera.stepOrbitAxis(pitchVel, pitchInput, dt, rotAccel, rotDamp, maxRotSpeed);
+      yawVel = yawStep.velocity;
+      pitchVel = pitchStep.velocity;
+      camYaw += yawStep.angle;
+      camPitch += pitchStep.angle;
+    } else {
+      yawVel   += yawInput   * rotAccel * dt;
+      pitchVel += pitchInput * rotAccel * dt;
 
-    if (yawInput === 0)   yawVel   *= Math.max(0, 1 - rotDamp * dt);
-    if (pitchInput === 0) pitchVel *= Math.max(0, 1 - rotDamp * dt);
+      if (yawInput === 0)   yawVel   *= Math.max(0, 1 - rotDamp * dt);
+      if (pitchInput === 0) pitchVel *= Math.max(0, 1 - rotDamp * dt);
 
-    const yawSpeedMag = Math.abs(yawVel);
-    if (yawSpeedMag > maxRotSpeed) yawVel *= maxRotSpeed / yawSpeedMag;
-    const pitchSpeedMag = Math.abs(pitchVel);
-    if (pitchSpeedMag > maxRotSpeed) pitchVel *= maxRotSpeed / pitchSpeedMag;
+      const yawSpeedMag = Math.abs(yawVel);
+      if (yawSpeedMag > maxRotSpeed) yawVel *= maxRotSpeed / yawSpeedMag;
+      const pitchSpeedMag = Math.abs(pitchVel);
+      if (pitchSpeedMag > maxRotSpeed) pitchVel *= maxRotSpeed / pitchSpeedMag;
 
-    const eps = 0.001;
-    if (Math.abs(yawVel) < eps) yawVel = 0;
-    if (Math.abs(pitchVel) < eps) pitchVel = 0;
+      const eps = 0.001;
+      if (Math.abs(yawVel) < eps) yawVel = 0;
+      if (Math.abs(pitchVel) < eps) pitchVel = 0;
+    }
 
     if (cameraMode === 'ball') {
-      camYaw += yawVel * dt;
-      camPitch += pitchVel * dt;
       yawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
       pitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
       rollView = 0;

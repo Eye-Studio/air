@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Arrow camera: docs/orbit-camera-frame-release.md. Integrate angles before
+position/basis; exact stepOrbitAxis splits acceleration/cap and exponentially
+integrates release. Preserve signs/free mode;20..240FPS partition tests are not
+live smoothness evidence. Hypatia source review found no actionable issue;
+full1079tests/build pass. Sustained browser/frame-pacing acceptance stays open.
+
 Reproducible Lake QA: docs/direct-prepare-owned-stores-2026-10-10.md.
 engine/scene.js accepts optional unsigned32 sceneSeed with per-call LCG reset;
 all nine random draws per sphere use it. Default gameplay still uses Math.random.

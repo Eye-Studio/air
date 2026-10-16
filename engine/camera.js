@@ -1,4 +1,20 @@
 (function () {
+  function stepOrbitAxis(velocity, input, dt, acceleration = 480, damping = 6, limit = 140) {
+    if (!(dt > 0)) return { velocity, angle: 0 };
+    if (input === 0) {
+      const decay = Math.exp(-damping * dt);
+      return { velocity: velocity * decay, angle: velocity * -Math.expm1(-damping * dt) / damping };
+    }
+    const a = input * acceleration;
+    const target = Math.sign(input) * limit;
+    const ramp = Math.min(dt, Math.max(0, (target - velocity) / a));
+    // Integrate the ramp and capped portion separately, including direction reversals.
+    return {
+      velocity: velocity + a * ramp,
+      angle: velocity * ramp + 0.5 * a * ramp * ramp + target * (dt - ramp),
+    };
+  }
+
   function createCameraTools({ math, world }) {
     const { normalize3, cross3, dot3 } = math;
     const { getBodyUp, gravityBody } = world;
@@ -146,5 +162,5 @@
     };
   }
 
-  window.EngineCamera = { createCameraTools };
+  window.EngineCamera = { createCameraTools, stepOrbitAxis };
 })();
