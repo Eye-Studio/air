@@ -33,6 +33,7 @@ test('closing shader admission prevents pipeline submission after shader validat
     compilePromises: {}, pipelines: {}, transports: {},
     signal: undefined, primaryTransmission: true, worldGeometry: true,
     shaderParams: {maxSpheres: 1, worldGeometry: true, surfaceWater: true, verifiedWaterLaunch: false},
+    bypassGlass: false,
     performance: { now: () => 0 }, console: { info() {} },
     stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
     reportStage: (_, work) => work(), passLabel: () => 'test',

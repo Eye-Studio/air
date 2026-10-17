@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Selected Local glass: docs/selected-local-glass-integration-2026-10-17.md.
+Preserve primaryTransmission:false ZERO passes. Only demanded Local output
+uses canonical bypass when builder supports it; World/older builders keep
+stages. Retain packed distance, cancellation, odd-view dispatch/no scratch.
+Actual browser forced-control bypass/image0errors,56Naga modules; NOT ordinary
+Lab FPS gain, global glass disable, vessel optics or current native acceptance.
+
 Indexed specular compose: docs/specular-indexed-compose-2026-10-16.md.
 Read-only stored helpers derive from the complete unchanged value oracle;
 keep weights/Beer/mix order and1024B ABI. Clean tests/build +actual247case GPU

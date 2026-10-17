@@ -182,6 +182,8 @@
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     const ray = window.EngineShaderChunks.webgpuRay;
+    const bypassGlass = !worldGeometry
+      && typeof window.EngineGlassTransportBuilder?.generateGlassBypass === 'function';
     const computeStage = GPUShaderStage.COMPUTE;
 
     const sceneBindGroupLayout = device.createBindGroupLayout({
@@ -202,7 +204,7 @@
     const transportGraphs = {};
     const transports = {
       direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
-      glass: { stages: GLASS_TRANSPORT_STAGES, build: buildGlassTransportWGSL, entry: 'glassMain' },
+      ...(!bypassGlass ? { glass: { stages: GLASS_TRANSPORT_STAGES, build: buildGlassTransportWGSL, entry: 'glassMain' } } : {}),
       specular: { stages: SPECULAR_TRANSPORT_STAGES, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
@@ -246,8 +248,11 @@
     async function compilePass(passId, options = {}) {
       signal?.throwIfAborted();
       if (compilationStopped) throw new Error('Pro renderer disposed');
-      if (!primaryTransmission && (passId === 'glass' || stageOwner(passId)?.[0] === 'glass')) {
+      if (!primaryTransmission && (passId === 'glass' || GLASS_TRANSPORT_STAGES.some(stage => stage.id === passId))) {
         throw new Error('Primary transmission is absent from this scene');
+      }
+      if (bypassGlass && GLASS_TRANSPORT_STAGES.some(stage => stage.id === passId)) {
+        throw new Error('Local glass bypass has no continuation stages');
       }
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
@@ -282,7 +287,11 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, shaderParams);
+        let code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, shaderParams);
+        if (passId === 'glass' && bypassGlass) {
+          code = window.EngineGlassTransportBuilder.generateGlassBypass(code, {worldGeometry: false});
+          code = window.EngineWaterSecondaryGeometry?.adaptWaterStorageWGSL?.(code) ?? code;
+        }
         const module = await report(passLabel(passId, 'shader'), async () => {
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
@@ -391,6 +400,7 @@
 
     return {
       pipelines,
+      get glassTransportRequired() { return primaryTransmission && !bypassGlass; },
       stopCompilation() {
         compilationStopped = true;
         return Promise.allSettled(Object.values(compilePromises));
@@ -418,6 +428,7 @@
           recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlassTransportResources(targetWidth, targetHeight) {
+        if (bypassGlass) throw new Error('Local glass bypass must not allocate continuation storage');
         if (!transportGraphs.glass || !pipelines.glass) throw new Error('Glass transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
           recordStride: transportGraphs.glass.manifest.bytesPerPixel, targetWidth, targetHeight });

@@ -382,7 +382,7 @@
               viewWidth, viewHeight, currentViewSlot);
             continue;
           }
-          if (passId === 'glass') {
+          if (passId === 'glass' && proPipelines.glassTransportRequired !== false) {
             glassTransport ||= proPipelines.createGlassTransportResources(targetWidth, targetHeight);
             glassTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glass,
               viewWidth, viewHeight, currentViewSlot);
