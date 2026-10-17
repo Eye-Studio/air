@@ -2242,6 +2242,9 @@ function render(timeMs) {
   const refls   = new Float32Array(MAX_SPHERES);
   const roughs  = new Float32Array(MAX_SPHERES);
   const emissions = new Float32Array(MAX_SPHERES);
+  const surfaceIds = [];
+  const boxSurfaceIds = [];
+  const boxMaterialIds = [];
   const boxCenters = new Float32Array(MAX_BOXES * 3);
   const boxAxes = new Float32Array(MAX_BOXES * 9);
   const boxHalves = new Float32Array(MAX_BOXES * 3);
@@ -2287,6 +2290,7 @@ function render(timeMs) {
     refls[outIndex]  = enableReflections ? s.reflectivity : 0.0;
     roughs[outIndex] = s.roughness;
     emissions[outIndex] = 0.0;
+    surfaceIds.push(s.surfaceId ?? 0);
     outIndex++;
   }
   const hitboxDebug = showCharacterLayer ? playerCtrl.getHitboxDebugState?.() : null;
@@ -2304,6 +2308,7 @@ function render(timeMs) {
     refls[outIndex] = 0.05;
     roughs[outIndex] = 0.85;
     emissions[outIndex] = 0.55;
+    surfaceIds.push(0);
     outIndex++;
   }
   let boxOutIndex = 0;
@@ -2338,6 +2343,8 @@ function render(timeMs) {
       : (enableReflections ? obj.reflectivity : 0.0);
     boxMaterials[boxOutIndex * 3 + 1] = obj.roughness;
     boxMaterials[boxOutIndex * 3 + 2] = obj.materialType || 0;
+    boxSurfaceIds.push(obj.surfaceId ?? 0);
+    boxMaterialIds.push(obj.gpuMaterialId ?? 0);
     boxOutIndex++;
   }
   let lineLightOutIndex = 0;
@@ -2785,6 +2792,7 @@ function render(timeMs) {
   framePacket.render.characterInRayScene = characterInRayScene;
   framePacket.render.scene = {
     sphereCount: outIndex,
+    surfaceIds,
     centers,
     prevCenters,
     motionValid: motionCorrespondenceValid,
@@ -2794,6 +2802,8 @@ function render(timeMs) {
     roughs,
     emissions,
     boxCount: boxOutIndex,
+    boxSurfaceIds,
+    boxMaterialIds,
     boxCenters,
     boxAxes,
     boxHalves,

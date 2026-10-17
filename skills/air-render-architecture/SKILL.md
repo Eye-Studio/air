@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared scene identity/disabled wetness ABI:
+docs/shared-scene-identity-checkpoint-2026-10-17.md. Preserve rawu32 material lane23,
+float-limb surface IDs and GPU-refit API. Binding18 requires a real disabled16B
+buffer even before wetness activation. Clean1089PASS/build and22GPU ID cases;
+not active wetness, full browser runtime or broad native integration acceptance.
+
 Native medium bindings: docs/native-medium-bindings.md. Shared WGSL16/17
 require real host entries even for disabled domains; two zero128B headers are
 not active terrain/water parity. Probe imports production factories and passes

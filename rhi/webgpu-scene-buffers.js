@@ -39,6 +39,7 @@
     const maxCharFloats = shadowBvhOffset + SHADOW_BVH_FLOAT_CAPACITY;
     const sphereData = new Float32Array(maxSpheres * sphereStrideFloats);
     const boxData = new Float32Array(maxBoxes * boxStrideFloats);
+    const boxWords = new Uint32Array(boxData.buffer);
     const lineLightData = new Float32Array(maxLineLights * lineLightStrideFloats);
     const characterData = new Float32Array(shadowBvhOffset);
     const sphereBuffer = device.createBuffer({
@@ -73,8 +74,33 @@
     });
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
+    // A zero vec4u is the immutable disabled packet for the shared wetness ABI.
+    // STORAGE-only also prevents accidental uploads while this feature is off.
+    const wetnessBuffer = device.createBuffer({
+      size: 16, usage: GPUBufferUsage.STORAGE, label: 'surface-wetness-disabled',
+    });
 
     function setScene(frame, scene, gpuPlan = null) {
+      function copyIds(ids, count, capacity, kind) {
+        if (!Number.isInteger(count) || count < 0 || count > capacity) {
+          throw new RangeError(`scene ${kind} count exceeds buffer capacity`);
+        }
+        if (ids === undefined) return new Uint32Array(count);
+        if (ids === null || ids.length !== count) throw new RangeError(`scene ${kind} IDs require explicit u32 values`);
+        const copied = new Uint32Array(count);
+        for (let i = 0; i < count; i++) {
+          const id = ids[i];
+          if (!Number.isInteger(id) || id < 0 || id > 0xffffffff) {
+            throw new RangeError(`scene ${kind} IDs require explicit u32 values`);
+          }
+          copied[i] = id;
+        }
+        return copied;
+      }
+      // Validate every identity before changing frame state or uploading any data.
+      const surfaceIds = copyIds(scene.surfaceIds, scene.sphereCount, maxSpheres, 'sphere surface');
+      const boxSurfaceIds = copyIds(scene.boxSurfaceIds, scene.boxCount ?? 0, maxBoxes, 'box surface');
+      const boxMaterialIds = copyIds(scene.boxMaterialIds, scene.boxCount ?? 0, maxBoxes, 'box material');
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;
@@ -120,6 +146,8 @@
         sphereData[base + 7] = scene.refls[i];
         sphereData[base + 8] = scene.roughs[i];
         sphereData[base + 9] = scene.emissions[i];
+        sphereData[base + 10] = surfaceIds[i] & 0xffff;
+        sphereData[base + 11] = surfaceIds[i] >>> 16;
         // Previous PRESENTED centers (not physics substep prevPos), current origin.
         if (scene.prevCenters) {
           sphereData[base + 12] = scene.prevCenters[i * 3 + 0];
@@ -158,6 +186,9 @@
         boxData[base + 18] = scene.boxColors[i * 3 + 2];
         boxData[base + 19] = scene.boxMaterials[i * 3 + 1];
         boxData[base + 20] = scene.boxMaterials[i * 3 + 2];
+        boxData[base + 21] = boxSurfaceIds[i] & 0xffff;
+        boxData[base + 22] = boxSurfaceIds[i] >>> 16;
+        boxWords[base + 23] = boxMaterialIds[i];
       }
       device.queue.writeBuffer(boxBuffer, 0, boxData);
 
@@ -225,6 +256,7 @@
       boxBuffer,
       lineLightBuffer,
       characterBuffer,
+      wetnessBuffer,
       getCharacterShadowRefitOutput() {
         return { outputBuffer: characterBuffer, outputBaseFloats: shadowBvhOffset,
           outputFloatCapacity: maxCharFloats };
@@ -240,6 +272,7 @@
         characterBuffer.destroy();
         terrainBuffer.destroy();
         waterBuffer.destroy();
+        wetnessBuffer.destroy();
       },
     };
   }

@@ -167,6 +167,7 @@
       { binding: 15, visibility: stage, texture: { sampleType: 'float' } },
       { binding: 16, visibility: stage, buffer: { type: 'read-only-storage' } },
       { binding: 17, visibility: stage, buffer: { type: 'read-only-storage' } },
+      { binding: 18, visibility: stage, buffer: { type: 'read-only-storage', minBindingSize: 16 } },
     ];
   }
 
@@ -341,6 +342,7 @@
           { binding: 15, resource: sceneTextures.labCeilingView },
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
+          { binding: 18, resource: { buffer: sceneBuffers.wetnessBuffer } },
         ],
       });
     }
