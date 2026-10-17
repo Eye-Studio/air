@@ -1627,6 +1627,7 @@ function render(timeMs) {
         `300 render-frame intervals: median ${sample[150].toFixed(2)} ms, p95 ${sample[285].toFixed(2)} ms, mean ${(1000 / mean).toFixed(1)} FPS (not GPU timestamps)`;
     }
   }
+  const orbitDt = precisionQA ? 0 : window.EngineCamera.orbitFrameDt(dt);
   if (dt > 0.05) dt = 0.05;
   const characterDt = precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
   if (precisionQA) dt = 0;
@@ -1841,10 +1842,14 @@ function render(timeMs) {
   if (cameraMode === 'ball' && keys['ArrowUp'])    pitchInput += 1;
   if (cameraMode === 'ball' && keys['ArrowDown'])  pitchInput -= 1;
 
+  if (cameraMode === 'ball' && orbitDt === 0) {
+    yawVel = 0;
+    pitchVel = 0;
+  }
   if (dt > 0) {
     if (cameraMode === 'ball') {
-      const yawStep = window.EngineCamera.stepOrbitAxis(yawVel, yawInput, dt, rotAccel, rotDamp, maxRotSpeed);
-      const pitchStep = window.EngineCamera.stepOrbitPitch(camPitch, pitchVel, pitchInput, dt);
+      const yawStep = window.EngineCamera.stepOrbitAxis(yawVel, yawInput, orbitDt, rotAccel, rotDamp, maxRotSpeed);
+      const pitchStep = window.EngineCamera.stepOrbitPitch(camPitch, pitchVel, pitchInput, orbitDt);
       yawVel = yawStep.velocity;
       pitchVel = pitchStep.velocity;
       camYaw += yawStep.angle;

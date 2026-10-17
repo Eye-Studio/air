@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Clean browser/native control integration:
+docs/browser-native-control-checkpoint-2026-10-17.md. Sample orbit clock before
+actor50ms cap; admit finite0..250ms, freeze QA/suspension, retain free/FOV clocks.
+Clean web1084PASS/buildPASS, exact native integration325PASS/21ignored. Not live
+visual smoothness/FPS or acceptance of unrelated native shader candidate changes.
+
 Pitch contact: docs/orbit-pitch-contact-2026-10-16.md. Shared browser helper
 stepOrbitPitch handles zero/cap/wall events; final clamp alone misses within-frame
 reversal. Native mirror/parity evidence belongs to primary. Keep89deg bounds,

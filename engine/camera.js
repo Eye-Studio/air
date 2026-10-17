@@ -1,4 +1,9 @@
 (function () {
+  function orbitFrameDt(elapsed) {
+    // Drop suspended-tab/compiler stalls, but retain ordinary slow-frame time.
+    return Number.isFinite(elapsed) && elapsed > 0 && elapsed <= 0.25 ? elapsed : 0;
+  }
+
   function stepOrbitAxis(velocity, input, dt, acceleration = 480, damping = 6, limit = 140) {
     if (!(dt > 0)) return { velocity, angle: 0 };
     if (input === 0) {
@@ -206,5 +211,5 @@
     };
   }
 
-  window.EngineCamera = { createCameraTools, stepOrbitAxis, stepOrbitPitch };
+  window.EngineCamera = { createCameraTools, stepOrbitAxis, stepOrbitPitch, orbitFrameDt };
 })();

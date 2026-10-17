@@ -39,6 +39,7 @@ test('arrow orbit position and view use the same current-frame angles',()=>{
   }`);
   for(let i=0;i<600;i++){
     ctx.dt=[1/144,1/60,1/30,0.05,0][i%5];
+    ctx.orbitDt=ctx.window.EngineCamera.orbitFrameDt(ctx.dt);
     ctx.keys=i<180?{ArrowLeft:true,ArrowUp:true}
       :i<360?{ArrowRight:true,ArrowDown:true}:{};
     ctx.enableHandheld=i%2===0;
@@ -59,6 +60,7 @@ test('arrow orbit position and view use the same current-frame angles',()=>{
   }
   ctx.thirdPerson=false;
   ctx.dt=1/60;
+  ctx.orbitDt=ctx.dt;
   ctx.keys={ArrowLeft:true};
   frame.runInContext(ctx);
   for(const axis of ['x','y','z'])assert.equal(ctx.viewCamPos[axis],ctx.player.pos[axis]);
