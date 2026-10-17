@@ -14,6 +14,8 @@ const forceGlossyPass = precisionQA
   && new URLSearchParams(location.search).get('glossyPass') === 'full';
 const forceIndirectPass = precisionQA
   && new URLSearchParams(location.search).get('indirectPass') === 'full';
+const verifiedWaterLaunchQA = precisionQA
+  && new URLSearchParams(location.search).get('verifiedWaterLaunch') === '1';
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
@@ -1419,6 +1421,7 @@ async function initRHI() {
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     surfaceWater: waterBodies.length > 0,
+    verifiedWaterLaunch: verifiedWaterLaunchQA,
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,
     // GI eligibility also depends on the actual per-frame packed light list.

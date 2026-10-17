@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Browser launch QA: docs/water-browser-launch-qa-2026-10-17.md. Loopback accepted
+QA + exact verifiedWaterLaunch=1 -> validated RHI bool -> shared capability;
+ordinary/public defaults stay off. Integrated candidate shows reduced stipple,
+not full water/FPS acceptance. A skyward underwater camera cannot establish
+world disappearance; inspect bottom/witness and actual view direction separately.
+
 Flow upload admission: docs/water-flow-upload-admission-2026-10-17.md.
 waterFlow opt-in, fixed1048768B vs default128B; reject undeclared flow rather
 than ignore it. Validate full packet before writes/frame mutations, slot2=0

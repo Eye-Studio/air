@@ -24,6 +24,7 @@ function host() {
     orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false,
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
+    verifiedWaterLaunchQA: false,
     framePerf: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };

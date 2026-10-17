@@ -265,10 +265,11 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, surfaceWater = true, waterFlow = false, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, surfaceWater = true, verifiedWaterLaunch = false, waterFlow = false, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof surfaceWater !== 'boolean') throw new TypeError('surfaceWater must be boolean');
+    if (typeof verifiedWaterLaunch !== 'boolean') throw new TypeError('verifiedWaterLaunch must be boolean');
     if (typeof waterFlow !== 'boolean') throw new TypeError('waterFlow must be boolean');
     if (waterFlow && !surfaceWater) throw new Error('Water flow requires surface water');
     if (waterFlow && !window.EngineShaderChunks?.webgpuRay?.canRenderWaterFlow?.()) {
@@ -408,6 +409,7 @@
       primaryTransmission,
       worldGeometry,
       surfaceWater,
+      verifiedWaterLaunch,
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
     let proBufferBindGroups = null;
