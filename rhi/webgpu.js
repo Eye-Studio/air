@@ -265,9 +265,10 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, surfaceWater = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof surfaceWater !== 'boolean') throw new TypeError('surfaceWater must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     const wantCharacterGpuRefit = new URLSearchParams(location.search || '').get('characterGpuRefit') === '1';
@@ -401,6 +402,7 @@
       signal,
       primaryTransmission,
       worldGeometry,
+      surfaceWater,
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
     let proBufferBindGroups = null;
@@ -639,6 +641,9 @@
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
         if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
           throw new Error('Scene topology requires primary transmission; recreate the renderer with that capability');
+        }
+        if (!surfaceWater && nextFrame.waterBodies?.length) {
+          throw new Error('Surface water is absent from this scene; recreate RHI');
         }
         if (!worldGeometry && nextFrame.gravityBodyRadius !== 0) {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');

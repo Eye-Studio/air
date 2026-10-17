@@ -17,6 +17,7 @@
 
   const GBUF_FORMAT = 'rgba16float';
   const HIT_FORMAT = 'rgba32float';
+  const AUX_FORMAT = window.EngineShaderChunks?.webgpuRay?.proGBufferAuxFormat ?? GBUF_FORMAT;
   // Layout metadata is loaded before the WebGPU availability check.
   const COMPUTE = globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const ST = (access, format) => ({ access, format, viewDimension: '2d' });
@@ -39,20 +40,20 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('write-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('write-only', AUX_FORMAT) },
     ],
     shade: [
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 4, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
     effects: [
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 4, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 5, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
@@ -60,7 +61,7 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 4, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 8, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
@@ -68,7 +69,7 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 4, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 8, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 9, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
@@ -77,7 +78,7 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 8, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
       { binding: 9, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
     ],
@@ -85,7 +86,7 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 8, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 9, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
     ],
@@ -93,7 +94,7 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 5, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
       { binding: 9, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
     ],
@@ -101,7 +102,7 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 1, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
-      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 3, visibility: COMPUTE, storageTexture: ST('read-only', AUX_FORMAT) },
       { binding: 5, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 6, visibility: COMPUTE, storageTexture: ST('write-only', 'rgba16float') },
       { binding: 7, visibility: COMPUTE, storageTexture: ST('write-only', GBUF_FORMAT) },
@@ -172,9 +173,12 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, worldGeometry = true } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, worldGeometry = true, surfaceWater = true, verifiedWaterLaunch = false } = options;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof surfaceWater !== 'boolean') throw new TypeError('surfaceWater must be boolean');
+    if (typeof verifiedWaterLaunch !== 'boolean') throw new TypeError('verifiedWaterLaunch must be boolean');
+    const shaderParams = { maxSpheres, worldGeometry, surfaceWater, verifiedWaterLaunch };
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     const ray = window.EngineShaderChunks.webgpuRay;
@@ -203,7 +207,7 @@
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
-    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres, worldGeometry });
+    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, shaderParams);
     const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
@@ -278,7 +282,7 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry });
+        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, shaderParams);
         const module = await report(passLabel(passId, 'shader'), async () => {
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);

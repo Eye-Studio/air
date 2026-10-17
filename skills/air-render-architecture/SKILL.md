@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Scene admission/G-buffer: docs/scene-capability-integration-2026-10-17.md.
+Authored surfaceWater routes through game/RHI/all builders; added topology
+requires recreation before frame mutation. proGBufferAuxFormat owns matching
+WGSL/layout/target formats. Clean source remains16float; integrated32float
+requires its matching shader source. No source-only GPU/FPS acceptance.
+
 Shared scene identity/disabled wetness ABI:
 docs/shared-scene-identity-checkpoint-2026-10-17.md. Preserve rawu32 material lane23,
 float-limb surface IDs and GPU-refit API. Binding18 requires a real disabled16B

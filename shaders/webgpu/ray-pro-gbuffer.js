@@ -254,6 +254,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+    proGBufferAuxFormat: GBUF_FORMAT,
     createRayProGBufferCommonWGSL,
     createRayProGBufferStoreWGSL,
     createRayProGBufferLoadWGSL,

@@ -1,5 +1,6 @@
 (function () {
   function createWebGPUFrameTargets(options) {
+    const auxFormat = window.EngineShaderChunks?.webgpuRay?.proGBufferAuxFormat ?? 'rgba16float';
     const {
       device,
       context,
@@ -194,7 +195,7 @@
       gbufHit0 = createProStorageTexture(width, height, 'rgba32float', true);
       gbufHit1 = createProStorageTexture(width, height, 'rgba16float');
       gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true);
-      gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
+      gbufHit3 = createProStorageTexture(width, height, auxFormat, true);
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
       fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
       characterDepthTexture = device.createTexture({

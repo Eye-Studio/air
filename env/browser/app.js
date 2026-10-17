@@ -1418,6 +1418,7 @@ async function initRHI() {
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    surfaceWater: waterBodies.length > 0,
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,
     // GI eligibility also depends on the actual per-frame packed light list.
