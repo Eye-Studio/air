@@ -34,6 +34,12 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+WebGPU compile phases: docs/webgpu-compile-phase-profile-2026-10-17.md. Use actual
+compile-timing JSON, not pass-total guesses. Pipeline API wall wait is NOT GPU
+execution or isolated driver CPU. Stage assembly may reuse a prebuilt graph;
+graph-timing measures real builds separately. Integrated Lighting check16-18ms
+vs pipeline50-58s identifies the API boundary, not the internal compiler cause.
+
 Public4b53 acceptance: docs/public-release-4b53-20261015.md. Exact HTTPS delivery
 and ordinary full-ready image/console/Menu pass, not FPS acceptance.1Hz RAF can
 coexist with visible/focused DOM and P5 GPU clocks; collect scheduling/clock

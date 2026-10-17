@@ -209,7 +209,20 @@
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
-    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, shaderParams);
+    const transportGraph = id => {
+      if (transportGraphs[id]) return transportGraphs[id];
+      const started = performance.now();
+      let status = 'failed';
+      try {
+        const graph = transports[id].build(ray, shaderParams);
+        transportGraphs[id] = graph;
+        status = 'ready';
+        return graph;
+      } finally {
+        console.info('[WebGPU] graph-timing ' + JSON.stringify({ passId: id, status,
+          assemblyMs: performance.now() - started }));
+      }
+    };
     const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
@@ -284,33 +297,62 @@
 
       compilePromises[passId] = (async () => {
         const started = performance.now();
-        console.info(`[WebGPU] compiling ${passId}`);
-        const owner = stageOwner(passId);
-        const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        let code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, shaderParams);
-        if (passId === 'glass' && bypassGlass) {
-          code = window.EngineGlassTransportBuilder.generateGlassBypass(code, {worldGeometry: false});
-          code = window.EngineWaterSecondaryGeometry?.adaptWaterStorageWGSL?.(code) ?? code;
-        }
-        const module = await report(passLabel(passId, 'shader'), async () => {
-          const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
-          await assertShaderClean(shaderModule);
-          return shaderModule;
-        });
-        const entryPoint = stage ? owner[1].entry : PASSES[passId].entryPoints.compute;
-        signal?.throwIfAborted();
-        if (compilationStopped) throw new Error('Pro renderer disposed');
-        const descriptor = {
-          label: `pro-${passId}-pipeline`,
-          layout: ensurePipelineLayout(passId),
-          compute: { module, entryPoint },
+        const timing = { passId, status: 'failed', sourceChars: null, assemblyMs: null,
+          moduleCreateMs: null, moduleCheckMs: null, layoutMs: null, pipelineMs: null };
+        const syncPhase = (name, work) => {
+          const start = performance.now();
+          try { return work(); }
+          catch (error) { timing.failedPhase = name; throw error; }
+          finally { timing[name] = performance.now() - start; }
         };
-        const pipeline = await report(passLabel(passId, 'pipeline'), () => (device.createComputePipelineAsync
-          ? device.createComputePipelineAsync(descriptor)
-          : Promise.resolve(device.createComputePipeline(descriptor))));
-        pipelines[passId] = pipeline;
-        console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
-        return pipeline;
+        const asyncPhase = async (name, work) => {
+          const start = performance.now();
+          try { return await work(); }
+          catch (error) { timing.failedPhase = name; throw error; }
+          finally { timing[name] = performance.now() - start; }
+        };
+        try {
+          console.info(`[WebGPU] compiling ${passId}`);
+          const { owner, stage, code } = syncPhase('assemblyMs', () => {
+            const owner = stageOwner(passId);
+            const stage = owner?.[1].stages.find(stage => stage.id === passId);
+            let code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, shaderParams);
+            if (passId === 'glass' && bypassGlass) {
+              code = window.EngineGlassTransportBuilder.generateGlassBypass(code, {worldGeometry: false});
+              code = window.EngineWaterSecondaryGeometry?.adaptWaterStorageWGSL?.(code) ?? code;
+            }
+            return { owner, stage, code };
+          });
+          timing.sourceChars = code.length;
+          const module = await report(passLabel(passId, 'shader'), async () => {
+            const shaderModule = syncPhase('moduleCreateMs', () => device.createShaderModule({ code, label: `pro-${passId}` }));
+            await asyncPhase('moduleCheckMs', () => assertShaderClean(shaderModule));
+            return shaderModule;
+          });
+          const descriptor = syncPhase('layoutMs', () => {
+            signal?.throwIfAborted();
+            if (compilationStopped) throw new Error('Pro renderer disposed');
+            return {
+              label: `pro-${passId}-pipeline`,
+              layout: ensurePipelineLayout(passId),
+              compute: { module, entryPoint: stage ? owner[1].entry : PASSES[passId].entryPoints.compute },
+            };
+          });
+          const pipeline = await report(passLabel(passId, 'pipeline'), () => asyncPhase('pipelineMs', () => (device.createComputePipelineAsync
+            ? device.createComputePipelineAsync(descriptor)
+            : Promise.resolve(device.createComputePipeline(descriptor)))));
+          pipelines[passId] = pipeline;
+          timing.status = 'ready';
+          console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
+          return pipeline;
+        } catch (error) {
+          timing.failedPhase ??= 'report';
+          throw error;
+        } finally {
+          timing.totalMs = performance.now() - started;
+          // Awaited wall time includes driver queues and host scheduling, not GPU execution.
+          console.info('[WebGPU] compile-timing ' + JSON.stringify(timing));
+        }
       })();
 
       return tracked();
