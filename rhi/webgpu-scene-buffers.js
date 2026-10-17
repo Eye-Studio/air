@@ -23,13 +23,22 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8 }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, waterFlow = false }) {
+    if (typeof waterFlow !== 'boolean') throw new TypeError('waterFlow must be boolean');
+    const flowApi = waterFlow ? window.EngineWaterFlowPacket : null;
+    if (waterFlow && (!flowApi || typeof flowApi.append !== 'function'
+      || !Number.isSafeInteger(flowApi.CAPACITY_BYTES) || flowApi.CAPACITY_BYTES < 128
+      || flowApi.CAPACITY_BYTES % 4 !== 0)) throw new Error('Water flow packet API required');
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
     let atlasUploads = terrainApi.createCollectionUploadState?.();
     let terrainUploadMode = 'single';
     const waterApi = getWaterPacketApi();
+    const waterCapacity = flowApi?.CAPACITY_BYTES ?? waterApi.CAPACITY_BYTES;
+    if (device.limits && waterCapacity > device.limits.maxStorageBufferBindingSize) {
+      throw new RangeError('Water flow exceeds storage binding capacity');
+    }
     const sphereStrideFloats = 16;
     const boxStrideFloats = 24;
     const lineLightStrideFloats = 12;
@@ -66,9 +75,9 @@
     });
     const disabledTerrain = terrainApi.packDisabled();
     device.queue.writeBuffer(terrainBuffer, 0, disabledTerrain);
-    // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
+    // Flow capacity is opt-in and fixed for the lifetime of binding 17.
     let waterBuffer = device.createBuffer({
-      size: waterApi.CAPACITY_BYTES,
+      size: waterCapacity,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'water-surface',
     });
@@ -101,6 +110,14 @@
       const surfaceIds = copyIds(scene.surfaceIds, scene.sphereCount, maxSpheres, 'sphere surface');
       const boxSurfaceIds = copyIds(scene.boxSurfaceIds, scene.boxCount ?? 0, maxBoxes, 'box surface');
       const boxMaterialIds = copyIds(scene.boxMaterialIds, scene.boxCount ?? 0, maxBoxes, 'box material');
+      if (scene.waterFlowSurface != null && !flowApi) {
+        throw new Error('Water flow is absent from this renderer; recreate RHI with waterFlow');
+      }
+      const bodyPacket = waterApi.pack(scene.waterBodies ?? [], scene.renderOrigin);
+      const waterPacket = flowApi ? flowApi.append(bodyPacket, scene.waterFlowSurface) : bodyPacket;
+      if (!(waterPacket instanceof Float32Array) || waterPacket.byteLength > waterCapacity) {
+        throw new RangeError('Water packet exceeds buffer capacity');
+      }
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;
@@ -247,7 +264,6 @@
           (data) => device.queue.writeBuffer(terrainBuffer, 0, data));
         terrainUploadMode = 'single';
       }
-      const waterPacket = waterApi.pack(scene.waterBodies ?? [], scene.renderOrigin);
       device.queue.writeBuffer(waterBuffer, 0, waterPacket);
     }
 

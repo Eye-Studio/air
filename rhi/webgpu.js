@@ -265,10 +265,15 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, surfaceWater = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, worldGeometry = true, surfaceWater = true, waterFlow = false, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof surfaceWater !== 'boolean') throw new TypeError('surfaceWater must be boolean');
+    if (typeof waterFlow !== 'boolean') throw new TypeError('waterFlow must be boolean');
+    if (waterFlow && !surfaceWater) throw new Error('Water flow requires surface water');
+    if (waterFlow && !window.EngineShaderChunks?.webgpuRay?.canRenderWaterFlow?.()) {
+      throw new Error('Water flow is not supported by the loaded shader graph');
+    }
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     const wantCharacterGpuRefit = new URLSearchParams(location.search || '').get('characterGpuRefit') === '1';
@@ -375,7 +380,7 @@
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights });
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, waterFlow });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       groundTextureURL,

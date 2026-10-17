@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Flow upload admission: docs/water-flow-upload-admission-2026-10-17.md.
+waterFlow opt-in, fixed1048768B vs default128B; reject undeclared flow rather
+than ignore it. Validate full packet before writes/frame mutations, slot2=0
+revokes tail authority. Require loaded shader canRenderWaterFlow(), not codec
+presence alone. Five actual JS packets pass Rust validator; mock uploads are
+not GPU/visual proof. Ordinary Lake/crest/storm integration is NOT enabled yet.
+
 Read actual weather controls initially AND after async scene construction;
 browser-restored labels must not disagree with independently defaulted bodies.
 On any input compare/reapply all weather fields. See final investigation section.
