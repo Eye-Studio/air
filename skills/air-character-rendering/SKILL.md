@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Owned CPU shadow cache: docs/character-shadow-refit-cache-2026-10-17.md.
+Exact model/vertex/UV bits permit reuse, not array identity or approximate pose.
+Packet data must remain owner-read-only; independent refits invalidate trust.
+Aliased/shared/generic inputs bypass; failure clears cache. Snapshot1.31MB;
+all94800triangles byte-exact. Frozen browser BVH0.50ms is not animated-game/FPS
+acceptance; ordinary animation often misses. GPU uploads/native refit unchanged.
+
 Opaque visor candidate: `docs/opaque-visor-reflection.md`. No background copy
 on fabric; visor-only depth-tested SSR, not full offscreen ray transport.
 Actual6-case GPU numeric fixture and front Lab inspected/errors[]; native/all

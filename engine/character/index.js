@@ -3,6 +3,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { prepareCharacterModel } from './prepare-model.mjs';
 import { prepareBindSkinData, skinVertices } from './skinning.mjs';
 import { createCharacterShadowBvh } from './shadow-bvh.mjs';
+import { createCharacterShadowRefitCache } from './shadow-refit-cache.mjs';
 import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
 
@@ -314,6 +315,7 @@ async function createCharacterSystem() {
   const vertexCount = skinnedMesh.geometry.attributes.position.count;
   const positions = new Float32Array(vertexCount * 3);
   let shadowBvh = null;
+  let shadowRefit = null;
   let shadowGpuPlan = null;
   const prevPositions = new Float32Array(vertexCount * 3);
   const normals = new Float32Array(vertexCount * 3);
@@ -716,7 +718,8 @@ async function createCharacterSystem() {
     },
     buildShadowBvh() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
-      return shadowBvh.refit(positions, uvs, modelMatrix);
+      shadowRefit ??= createCharacterShadowRefitCache(shadowBvh);
+      return shadowRefit(positions, uvs, modelMatrix);
     },
     getShadowGpuInput() {
       shadowBvh ??= createCharacterShadowBvh(positions, indices);
