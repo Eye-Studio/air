@@ -9,7 +9,8 @@ fn headlampSpotFactor(pos: vec3f) -> f32 {
   let cosAngle = dot(beamDir, normalize(toSurface));
   let cosOuter = uPlayerLightCosOuter();
   if (cosAngle < cosOuter) { return 0.0; }
-  let edgeT = (cosAngle - cosOuter) / max(1.0 - cosOuter, 1e-4);
+  // Float32 normalization can put cosAngle above one; keep pow on its real domain.
+  let edgeT = clamp((cosAngle - cosOuter) / max(1.0 - cosOuter, 1e-4), 0.0, 1.0);
   let cone = smoothstep(0.0, 0.10, edgeT);
   let radialT = 1.0 - edgeT;
   let lens = 0.68 + 0.32 * pow(radialT, 1.12);

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Headlamp lens domain: docs/headlamp-domain-guard.md. Normalized float32 vectors
+can dot above1; clamp edgeT[0,1] before fractionalpow, without changing profile
+or thresholds. Standalone source/CPU guard plus actual Vulkan/DX12 development
+evidence; not full radiometric, compiler-speed or platform acceptance.
+
 Do not cull line irradiance before emission multiplication: tiny geometric
 weights can produce visible HDR radiance and hard iso-irradiance ovals after
 source calibration. Keep the weak tail continuous in ray and raster paths.

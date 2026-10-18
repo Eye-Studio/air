@@ -78,6 +78,10 @@ const currentLineWeight = compact(`// Projected emitter width and Lambert's 1/pi
 const oldLineWeight = compact('return lampCol * ndotl * integral * visibility;');
 const continuousLineTail = compact('// Keep the continuous tail: a pre-emission cutoff becomes a visible contour.');
 const oldLineCutoff = compact('if (dot(irr, irr) < 0.000001) { continue; }');
+// Independently tested physical domain correction; keep every historical hash.
+const boundedHeadlampEdge = compact(`// Float32 normalization can put cosAngle above one; keep pow on its real domain.
+  let edgeT = clamp((cosAngle - cosOuter) / max(1.0 - cosOuter, 1e-4), 0.0, 1.0);`);
+const oldHeadlampEdge = compact('let edgeT = (cosAngle - cosOuter) / max(1.0 - cosOuter, 1e-4);');
 const currentWaterKernel = compact(createWaterSecondaryGeometryWGSL());
 const originalWaterKernel = compact(readFileSync(new URL('./fixtures/water-secondary-before-checked-launch.wgsl', import.meta.url), 'utf8'));
 for (const file of ['engine/water/wave-model.js', 'shaders/webgpu/ray-water.js']) {
@@ -134,10 +138,12 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(continuousLineTail).length,2,'one independently tested cutoff removal');
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
+      assert.equal(normalized.split(boundedHeadlampEdge).length,2,'one independently tested headlamp domain guard');
       const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
-        .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'));
+        .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
+        .replace(boundedHeadlampEdge,oldHeadlampEdge);
       assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
     });
   }
