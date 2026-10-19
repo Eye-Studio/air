@@ -40,3 +40,14 @@ stage notification, NOT actual load elapsed time. This hardening makes waits
 bounded and diagnosable, but does not establish that the old public hang was
 caused by fetch or decode; a pre-request stage callback can still be the cause.
 Public runtime acceptance must inspect the exact newly published revision.
+
+## Constructor Integration Regression
+
+The RHI constructor test also runs the actual bitmap loader while five decode
+promises remain pending. Scene abort propagates its exact reason, destroys
+the RHI device once, allocates no material texture, and closes every late CPU
+bitmap after decode resolves. A separate actual-call-seam test checks signal
+identity and falsey cancellation. These use real production JS functions with
+mocked device/network/decode boundaries, NOT actual GPU or network evidence.
+The broader constructor cases retain late-device and sibling-compiler drain
+checks; restoring them in the primary tree must not omit these invariants.

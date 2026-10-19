@@ -10,13 +10,19 @@ const deferred = () => {
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 };
-function host({ devicePromise, reflection = Promise.resolve(), failPost = false } = {}) {
-  const events = [];
+function host({ devicePromise, reflection = Promise.resolve(), failPost = false, realBitmaps=false } = {}) {
+  const events = [],decoders=[],fetchSignals=[];
   const device = { createBuffer: () => ({ destroy() {} }), addEventListener() {},
+    createSampler:()=>({}),createTexture(){throw Error('Cancelled bitmap batch must not allocate GPU textures');},
     destroy: () => events.push('destroy'), queue: {} };
   const canvas = { getContext: () => ({ configure: () => events.push('configure'), unconfigure: () => events.push('unconfigure') }) };
   const context = {
-    URLSearchParams, location: { search: '' }, GPUBufferUsage: { UNIFORM: 1, COPY_DST: 2 },
+    URLSearchParams,AbortController,setTimeout,clearTimeout, location: { search: '' }, GPUBufferUsage: { UNIFORM: 1, COPY_DST: 2 },
+    fetch:async(_,options)=>{fetchSignals.push(options.signal);return {ok:true,blob:async()=>({})};},
+    createImageBitmap:()=>new Promise(resolve=>{
+      const bitmap={closed:0,close(){this.closed++;}};
+      decoders.push({bitmap,release:()=>resolve(bitmap)});
+    }),
     navigator: { gpu: { requestAdapter: async () => ({ limits: { maxStorageTexturesPerShaderStage: 8 },
       requestDevice: () => devicePromise ?? Promise.resolve(device) }), getPreferredCanvasFormat: () => 'bgra8unorm' } },
     window: {
@@ -33,10 +39,11 @@ function host({ devicePromise, reflection = Promise.resolve(), failPost = false 
         compileReflectionPasses: () => reflection,
         stopCompilation: () => { events.push('stop'); return Promise.allSettled([reflection]); },
       }) },
-    }, console: { error() {} },
+    }, console: { error() {},warn(){},info(){} },
   };
+  if(realBitmaps)vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-textures.js',import.meta.url),'utf8'),context);
   vm.runInNewContext(source, context);
-  return { create: options => context.window.EngineWebGPURHI.createWebGPURHI(canvas, { maxSpheres: 1, ...options }), events, device };
+  return { create: options => context.window.EngineWebGPURHI.createWebGPURHI(canvas, { maxSpheres: 1, ...options }), events, device,decoders,fetchSignals };
 }
 
 test('abort before construction does not request a GPU device', async () => {
@@ -55,6 +62,20 @@ test('abort during device acquisition destroys the late device without starting 
   pending.resolve(state.device);
   await assert.rejects(creation, { name: 'AbortError' });
   assert.deepEqual(state.events, ['destroy']);
+});
+
+test('real bitmap decode cancellation closes late CPU images after RHI device cleanup without GPU upload',async()=>{
+  const state=host({realBitmaps:true}),lifetime=new AbortController(),reason=Error('Scene closed during decode');
+  const creation=state.create({signal:lifetime.signal,labTextureURLs:{floor:'floor.png'}});
+  const rejected=assert.rejects(creation,error=>error===reason);
+  await tick();assert.equal(state.decoders.length,5,'floor and all four character maps started');
+  assert.deepEqual(state.events,['configure']);
+  lifetime.abort(reason);await rejected;
+  assert.ok(state.fetchSignals.every(signal=>signal.aborted&&signal.reason===reason));
+  assert.deepEqual(state.events,['configure','buffers','unconfigure','destroy']);
+  for(const decoder of state.decoders)decoder.release();
+  await tick();assert.ok(state.decoders.every(({bitmap})=>bitmap.closed===1));
+  assert.equal(state.events.filter(event=>event==='destroy').length,1);
 });
 
 test('constructor failure drains background compiler before destroying its device', async () => {
