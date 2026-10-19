@@ -134,9 +134,43 @@ fn characterEmitterBoundsInterval(ro: vec3f, axis: vec3f, perp: vec3f,
   return characterProjectEmitterBounds(ro,axis,perp,x0,lineLength,lo,hi);
 }
 
+fn characterEmitterAngle(y: f32, x: f32) -> f32 {
+  let magnitude = max(y, abs(x));
+  if (magnitude == 0.0) { return 0.0; }
+  let ratio = min(y, abs(x)) / magnitude;
+  // Half-angle reduction bounds z by sqrt(2)-1. The alternating series
+  // through z^17 has <6e-9 truncation error, independent of driver atan2.
+  let z = ratio / (1.0 + sqrt(1.0 + ratio * ratio));
+  let q = z * z;
+  let polynomial = 1.0 + q * (-1.0/3.0 + q * (1.0/5.0 + q * (-1.0/7.0
+    + q * (1.0/9.0 + q * (-1.0/11.0 + q * (1.0/13.0
+    + q * (-1.0/15.0 + q * (1.0/17.0))))))));
+  let reduced = 2.0 * z * polynomial;
+  let angle = select(reduced, 1.5707963267948966 - reduced, y > abs(x));
+  return select(angle, 3.141592653589793 - angle, x < 0.0);
+}
+
 fn characterEmitterWeight(interval: vec2f, x0: f32, lineLength: f32, distance: f32) -> f32 {
-  return atan((x0 + lineLength * interval.y) / distance) -
-    atan((x0 + lineLength * interval.x) / distance);
+  if (interval.y <= interval.x) { return 0.0; }
+  // atan(v)-atan(u) loses the entire small angle for distant emitters.
+  // Normalize before products to keep planet-scale coordinates finite.
+  let scale = max(max(abs(x0), abs(lineLength)), distance);
+  let x = x0 / scale;
+  let span = lineLength / scale;
+  let height = distance / scale;
+  let lower = x + span * interval.x;
+  let upper = x + span * interval.y;
+  return characterEmitterAngle(span * (interval.y - interval.x) * height,
+    height * height + lower * upper);
+}
+
+fn characterEmitterWeightFraction(weight: f32, total: f32) -> f32 {
+  // A valid tiny angle is not an epsilon-sized light. Preserve its fraction;
+  // unrepresentable/invalid integrals are unresolved, never silently clear.
+  if (!(total > 0.0 && total <= 4.0 && weight >= 0.0 && weight <= 4.0)) {
+    return -1.0;
+  }
+  return clamp(weight / total, 0.0, 1.0);
 }
 
 // Integrates the blocked part of the existing inverse-square line irradiance.
@@ -200,7 +234,10 @@ fn characterBvhLineVisibilityFast(ro: vec3f, a: vec3f, b: vec3f,
   for (var i = 0; i < count; i++) {
     covered += characterEmitterWeight(intervals[i], x0, lineLength, distance);
   }
-  return clamp(1.0 - covered / max(characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance), 1e-20), 0.0, 1.0);
+  let fraction = characterEmitterWeightFraction(covered,
+    characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance));
+  if (fraction < 0.0) { return -2.0; }
+  return 1.0 - fraction;
 }
 
 // Not wired into scene lighting yet: full-mesh probe passes, but per-pixel cost
@@ -209,11 +246,15 @@ fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
     nodes: i32, base: i32, physicalRadius: f32) -> f32 {
   let fast = characterBvhLineVisibilityFast(ro, a, b, nodes, base, physicalRadius);
   if (fast >= 0.0) { return fast; }
+  // -1 means interval capacity; -2 is numeric failure, not subdividable work.
+  if (fast < -1.5) { return -1.0; }
   let lineLength = length(b-a);
   let axis = (b-a) / lineLength;
   let ap = a-ro;
   let x0 = dot(ap, axis);
   let distance = sqrt(max(dot(ap-axis*x0, ap-axis*x0), max(physicalRadius*physicalRadius, 1e-10)));
+  let totalWeight = characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance);
+  if (characterEmitterWeightFraction(0.0, totalWeight) < 0.0) { return -1.0; }
   // Overflow subdivides the emitter, not the mesh. Every interval is retained;
   // narrower fan bounds also prune geometry that caused the overflow.
   var pending: array<vec2f, 24>;
@@ -230,6 +271,8 @@ fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
     let value = characterBvhLineVisibilityFast(ro,start,end,nodes,base,physicalRadius);
     if (value >= 0.0) {
       visible += value * characterEmitterWeight(interval,x0,lineLength,distance);
+    } else if (value < -1.5) {
+      return -1.0;
     } else if (interval.y-interval.x <= 0.000001) {
       // At f32 edge tolerance, resolve the tiny remaining measure by its center.
       // Binary subdivision reaches this after 20 levels, below the stack bound.
@@ -245,7 +288,7 @@ fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
       count+=2;
     }
   }
-  return clamp(visible/max(characterEmitterWeight(vec2f(0.0,1.0),x0,lineLength,distance),1e-20),0.0,1.0);
+  return characterEmitterWeightFraction(visible, totalWeight);
 }
 
 // Stackless preorder nodes: lo.xyz, escape, hi.xyz, triangle (-1 for internal).

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
+import { extractCharacterEmitterHelpers, legacyWeight } from '../tools/character-emitter-weight-fixture.mjs';
 
 const context = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8'), context);
@@ -69,6 +70,32 @@ const projectionHashes = {
 // water-kernel correction has separate launch tests and actual scene gates;
 // substitute only that exact kernel when checking unrelated emitter behavior.
 const compact = source => source.replace(/\s+/g, '');
+// Preserve every historical hash. Undo only the exact independently GPU-tested
+// emitter correction; all other BVH, triangle, shading and declaration bytes remain.
+const emitter = extractCharacterEmitterHelpers();
+assert.equal(createHash('sha256').update([emitter.angle, emitter.weight, emitter.fraction].join('\n')).digest('hex'),
+  'd17b34ed8e8efb5f5e075bd50e85257f9294ce5c947ca4f85bc4e633564ba470');
+function undoEmitterWeight(source) {
+  const edits = [
+    [emitter.angle, ''], [emitter.weight, legacyWeight], [emitter.fraction, ''],
+    [`let fraction = characterEmitterWeightFraction(covered,
+      characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance));
+      if (fraction < 0.0) { return -2.0; } return 1.0 - fraction;`,
+    'return clamp(1.0 - covered / max(characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance), 1e-20), 0.0, 1.0);'],
+    [`// -1 means interval capacity; -2 is numeric failure, not subdividable work.
+      if (fast < -1.5) { return -1.0; }`, ''],
+    [`let totalWeight = characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance);
+      if (characterEmitterWeightFraction(0.0, totalWeight) < 0.0) { return -1.0; }`, ''],
+    ['else if (value < -1.5) { return -1.0; }', ''],
+    ['return characterEmitterWeightFraction(visible, totalWeight);',
+      'return clamp(visible/max(characterEmitterWeight(vec2f(0.0,1.0),x0,lineLength,distance),1e-20),0.0,1.0);'],
+  ];
+  for (const [current, old] of edits) {
+    assert.equal(source.split(compact(current)).length, 2, 'one exact intentional emitter edit');
+    source = source.replace(compact(current), compact(old));
+  }
+  return source;
+}
 // Intentional radiometry correction is tested independently. Preserve the old
 // projection oracle for every other byte rather than repinning its hashes.
 const currentLineWeight = compact(`// Projected emitter width and Lambert's 1/pi convert radiance to diffuse
@@ -131,6 +158,8 @@ for (const kind of ['specular', 'glossy']) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
       const normalized = compact(shader);
+      assert.throws(() => undoEmitterWeight(normalized.replace('return1.0-fraction;', 'return0.0;')),
+        assert.AssertionError, 'a different visibility correction must not be hidden by projection');
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
@@ -139,7 +168,7 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
       assert.equal(normalized.split(boundedHeadlampEdge).length,2,'one independently tested headlamp domain guard');
-      const originalProjection = undoLabFiltering(normalized).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      const originalProjection = undoEmitterWeight(undoLabFiltering(normalized)).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
