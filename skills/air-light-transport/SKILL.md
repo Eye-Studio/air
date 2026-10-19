@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Compensated profile: docs/orbital-compensated-profile-2026-10-20.md. Integer
+significand recovery avoids backend-dependent FMA/twoSum residuals; normal
+guards forfeit subnormal compensation. Stored-point tests are NOT original-ray
+refinement or permission to lower propagated errors. No default caller.
+
 Bounded glass queue: docs/orbital-glass-worklist-2026-10-20.md. Four emitted
 packets + retained internal ray, original opaque query, once-only batch delivery.
 748rows EACH Vulkan/DX12 PASS; full-capacity and erased-delivery negatives FAIL.

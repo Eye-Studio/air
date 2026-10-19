@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Compensated local torus arithmetic:
+docs/orbital-compensated-profile-2026-10-20.md. Actual Vulkan/DX12 bounded
+profile residual tests, integer low-bit recovery; original-ray refinement open.
+
 Bounded staged glass queue: docs/orbital-glass-worklist-2026-10-20.md.
 Actual storage-backed seed/advance/drain/readback, pending energy and payload
 ownership; explicit uncertainty stops. Tile host/scene consumers still open.
