@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared dielectric + curvedpane: docs/orbital-glass-interface-transport-2026-10-19.md.
+Explicitmedia/geometricnormal/exactFresnel/Snell/TIR/criticalstatus; panecomposes
+nearwall source and returns pendinginternal flux/direction/medium/error, never
+dropit. Actual76interface+60pane rows EACH Vulkan/DX12 pass; two negativesfail.
+Newfixturefluxscope3e-5 isdeclared, energyunscaled/directions3e-6; nohistorical
+tolerancechange. NOTruntimewired. Next firstboundaryidentity/opaqueevents and
+boundedpendingcontinuation; do notactivate a2leg substitute losinginternalrays.
+
 Near-wall torus shell primitive: docs/orbital-shell-boundary-kernel-2026-10-19.md.
 New resource-free module uses originalray/explicitinnerouterfeature/localframe,
 shortmonotone interval + unresolvedstatus/errorestimate. Absolute numerator
