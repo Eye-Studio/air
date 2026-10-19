@@ -227,8 +227,10 @@ fn glassFresnel(rd: vec3f, n: vec3f, R0: f32) -> f32 {
 }
 
 fn resolveSceneHit(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
-  // Canonical tracing already resolves terrain/body and initializes material flags.
-  return traceSceneEx(ro, rd, skipRing);
+  // Glass continuation skips the dielectric, not its opaque supporting ribs.
+  // Direct traceSceneEx callers retain their legacy skip-both policy.
+  let exclusion = select(skipRing, ORBITAL_GLASS_ONLY_SKIP, skipRing == 1.0);
+  return traceSceneEx(ro, rd, exclusion);
 }
 
 fn addPathAtmosphere(sceneCol: vec3f, rd: vec3f, pathDist: f32) -> vec3f {

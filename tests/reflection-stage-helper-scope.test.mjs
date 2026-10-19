@@ -70,6 +70,38 @@ const projectionHashes = {
 // water-kernel correction has separate launch tests and actual scene gates;
 // substitute only that exact kernel when checking unrelated emitter behavior.
 const compact = source => source.replace(/\s+/g, '');
+// Undo only the exact glass-only hoop admission fix for the historical oracle.
+// Live routing/material/nearest-hit contracts have separate positive/negative tests.
+function undoOrbitalHoopAdmission(source) {
+  const edits = [
+    [`// Skip only the glass shell while retaining opaque orbital hoops.
+const ORBITAL_GLASS_ONLY_SKIP: f32 = 2.0;`, ''],
+    ['if ((skipRing < 0.5 || skipRing > 1.5) && uGravityBodyRadius() > 0.5)',
+      'if (skipRing < 0.5 && uGravityBodyRadius() > 0.5)'],
+    [`hit.sphereId = -1.0;
+    }
+  }
+  if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {
+    let tRing = intersectOrbitalTube(ro, rd);`,
+    `hit.sphereId = -1.0;
+    }
+    let tRing = intersectOrbitalTube(ro, rd);`],
+    [`fn resolveSceneHit(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+  // Glass continuation skips the dielectric, not its opaque supporting ribs.
+  // Direct traceSceneEx callers retain their legacy skip-both policy.
+  let exclusion = select(skipRing, ORBITAL_GLASS_ONLY_SKIP, skipRing == 1.0);
+  return traceSceneEx(ro, rd, exclusion);
+}`, `fn resolveSceneHit(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+  // Canonical tracing already resolves terrain/body and initializes material flags.
+  return traceSceneEx(ro, rd, skipRing);
+}`],
+  ];
+  for (const [current, old] of edits) {
+    assert.equal(source.split(compact(current)).length, 2, 'one exact orbital hoop admission edit');
+    source = source.replace(compact(current), compact(old));
+  }
+  return source;
+}
 // Preserve every historical hash. Undo only the exact independently GPU-tested
 // emitter correction; all other BVH, triangle, shading and declaration bytes remain.
 const emitter = extractCharacterEmitterHelpers();
@@ -158,6 +190,8 @@ for (const kind of ['specular', 'glossy']) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
       const normalized = compact(shader);
+      assert.throws(() => undoOrbitalHoopAdmission(normalized.replace('skipRing==1.0', 'skipRing>=1.0')),
+        assert.AssertionError, 'broad glass-mode remapping must not be hidden by projection');
       assert.throws(() => undoEmitterWeight(normalized.replace('return1.0-fraction;', 'return0.0;')),
         assert.AssertionError, 'a different visibility correction must not be hidden by projection');
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
@@ -168,7 +202,7 @@ for (const kind of ['specular', 'glossy']) {
       assert.equal(normalized.split(currentSurfaceQuery).length,2,'one independently tested checked surface query');
       assert.equal(normalized.split(currentFloorScale).length,2,'one independently tested oak material scale');
       assert.equal(normalized.split(boundedHeadlampEdge).length,2,'one independently tested headlamp domain guard');
-      const originalProjection = undoEmitterWeight(undoLabFiltering(normalized)).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
+      const originalProjection = undoOrbitalHoopAdmission(undoEmitterWeight(undoLabFiltering(normalized))).replace(currentWaterKernel, originalWaterKernel).replace(currentCurvatureHelper, '')
         .replace(currentLineWeight,oldLineWeight).replace('letenergy=emission;','letenergy=emission*1.15;')
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))

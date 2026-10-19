@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Opaque hoops through orbital glass: docs/orbit-glass-hoop-preservation-2026-10-19.md.
+Glass-only resolve wrapper maps1->named2, preservinghoops/excludingglass; direct
+traceSceneEx1 stillskipsboth. Nearesthit/material/ABIunchanged. ActualmatchedGPU
+uniform/hit0 identical,4210changedRGBpixels; GPUcostessentiallyunchanged. This is
+NOT hollow-shell/IOR/TIR completion. Never removeopaquehoops toavoidglassrecursion.
+
 Headlamp lens domain: docs/headlamp-domain-guard.md. Normalized float32 vectors
 can dot above1; clamp edgeT[0,1] before fractionalpow, without changing profile
 or thresholds. Standalone source/CPU guard plus actual Vulkan/DX12 development

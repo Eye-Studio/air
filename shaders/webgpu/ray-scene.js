@@ -1,6 +1,9 @@
 (function () {
   function createRaySceneWGSL() {
     return `
+// Skip only the glass shell while retaining opaque orbital hoops.
+const ORBITAL_GLASS_ONLY_SKIP: f32 = 2.0;
+
 fn sampleGroundTexture(normal: vec3f) -> vec3f {
   let uTex = atan2(normal.z, normal.x) / 6.2831853 + 0.5;
   let vTex = 0.5 - asin(clamp(normal.y, -1.0, 1.0)) / 3.14159265;
@@ -144,7 +147,7 @@ fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     }
   }
 
-  if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {
+  if ((skipRing < 0.5 || skipRing > 1.5) && uGravityBodyRadius() > 0.5) {
     let tHoop = intersectOrbitalHoops(ro, rd);
     if (tHoop > 0.0 && (hit.t < 0.0 || tHoop < hit.t)) {
       hit.t = tHoop;
@@ -159,6 +162,8 @@ fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
       hit.uv = vec2f(0.0);
       hit.sphereId = -1.0;
     }
+  }
+  if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {
     let tRing = intersectOrbitalTube(ro, rd);
     if (tRing > 0.0 && (hit.t < 0.0 || tRing < hit.t)) {
       hit.t = tRing;
