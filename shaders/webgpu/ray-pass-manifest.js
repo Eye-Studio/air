@@ -7,7 +7,7 @@
 (function () {
   const SHARED = [
     { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
-    { fn: 'createRayIntersectionsWGSL' },
+    { fn: 'createRayIntersectionsWGSL', args: ['rayIntersectionsOptions'] },
     { fn: 'createRayWaterWGSL' },
   ];
 
@@ -114,7 +114,7 @@
       entryPoints: { compute: 'resolveMain' },
       chunks: [
         { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
-        { fn: 'createRayIntersectionsWGSL' },
+        { fn: 'createRayIntersectionsWGSL', args: ['rayIntersectionsOptions'] },
         ...PRO_BUFFER_COMMON,
         { fn: 'createRayProGBufferEffectsWGSL' },
         { fn: 'createRayResolveEntryWGSL' },
@@ -252,7 +252,7 @@
     entryPoints: { compute: 'focusMetadataMain' },
     chunks: [
       { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
-      { fn: 'createRayIntersectionsWGSL' },
+      { fn: 'createRayIntersectionsWGSL', args: ['rayIntersectionsOptions'] },
       ...PRO_BUFFER_COMMON,
       { fn: 'createRayProGBufferFocusWGSL' },
       { fn: 'createRayProGBufferLoadWGSL' },
@@ -311,7 +311,8 @@
     if (pass.status !== 'active') {
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
-    return pass.chunks.map((chunk) => invokeChunk(ray, chunk, params)).join('\n');
+    const resolvedParams={...params,rayIntersectionsOptions:{worldGeometry:params?.worldGeometry}};
+    return pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
   }
 
   function listRayPasses() {

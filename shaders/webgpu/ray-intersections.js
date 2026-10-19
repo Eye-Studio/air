@@ -1,6 +1,7 @@
 (function () {
-  function createRayIntersectionsWGSL() {
-    return `
+  function createRayIntersectionsWGSL({worldGeometry=true}={}) {
+    if(typeof worldGeometry!=='boolean')throw TypeError('intersection worldGeometry must be boolean');
+    const source=`
 fn intersectSphere(ro: vec3f, rd: vec3f, center: vec3f, radius: f32) -> f32 {
   let oc = ro - center;
   let a = dot(rd, rd);
@@ -1145,6 +1146,21 @@ fn intersectOrbitalTube(ro: vec3f, rd: vec3f) -> f32 {
   return intersectOrbitalTorus(ro, rd);
 }
 `;
+    if(worldGeometry)return source;
+    // Mirror existing constant-radius early returns before dependency pruning.
+    let local=source;
+    for(const [name,next,guard,result] of [
+      ['intersectGravityBodyHit','intersectGravityBody','  if (uGravityBodyRadius() < 0.5) { return out; }','  return out;'],
+      ['heightAboveGravityBody','intersectPlane','  if (uGravityBodyRadius() < 0.5) { return pos.y; }','  return pos.y;'],
+    ]){
+      const start=local.indexOf('fn '+name+'('),at=local.indexOf(guard,start);
+      const footer='\n}\n\nfn '+next+'(',end=local.indexOf(footer,start);
+      if(start<0||at<0||end<0||at>=end||local.indexOf(guard,at+guard.length)>=0
+        ||local.slice(start,end).match(/\bfn\s+/g)?.length!==1)
+        throw Error('Absent-world intersection guard changed: '+name);
+      local=local.slice(0,at)+result+local.slice(end);
+    }
+    return local;
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

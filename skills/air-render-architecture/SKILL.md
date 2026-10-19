@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Absent-world specialization: docs/absent-world-specialization.md. Feed the
+same world flag to header/intersections; retain exact existing no-body returns.
+Strict function boundaries and unchanged world-enabled hash are release guards.
+Smaller dependency closure is not by itself faster compilation or FPS.
+
 Boot progress task scheduling: docs/boot-task-yield.md. Progress yields must
 not require presented frames; scheduler/MessageChannel/timer routes retain
 port cleanup. This is not a GPU/frame fence or a cold-shader/FPS improvement.
