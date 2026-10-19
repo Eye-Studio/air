@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Bounded staged glass queue: docs/orbital-glass-worklist-2026-10-20.md.
+Actual storage-backed seed/advance/drain/readback, pending energy and payload
+ownership; explicit uncertainty stops. Tile host/scene consumers still open.
+
 Pending internal glass event: docs/orbital-internal-continuation-2026-10-20.md.
 Shared wall/opaque order, Beer absorption, explicit pending packets; dual-backend
 numeric checks. Not renderer-wired or scene/FPS acceptance.

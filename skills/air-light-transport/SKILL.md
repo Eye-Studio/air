@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Bounded glass queue: docs/orbital-glass-worklist-2026-10-20.md. Four emitted
+packets + retained internal ray, original opaque query, once-only batch delivery.
+748rows EACH Vulkan/DX12 PASS; full-capacity and erased-delivery negatives FAIL.
+Not renderer-wired; preserve error stalls/residuals, no optical/FPS acceptance.
+
 Pending internal glass event: docs/orbital-internal-continuation-2026-10-20.md.
 Shared next-wall/opaque ordering, Beer distance, explicit outgoing/pending/
 absorbed/opaque flux.210rows EACH Vulkan/DX12 PASS/drop-pending negativeFAIL;

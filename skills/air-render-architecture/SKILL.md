@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Orbital glass worklist/storage contract:
+docs/orbital-glass-worklist-2026-10-20.md. Single-owner352-byte tile records,
+64-byte packet/272-byte batch; actual staged GPU storage/payload tests.
+Not a default host allocation or completed scene/light consumer.
+
 Browser bitmap load ownership: docs/browser-bitmap-load-lifecycle.md. One
 deadline/AbortController spans fetch/body/decode/resize; close late results and
 successful siblings on rejection. Timeout fails explicitly, not silent texture
