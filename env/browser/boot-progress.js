@@ -1,4 +1,24 @@
 (function () {
+  // Boot progress must yield main-thread work, not wait for presented frames.
+  // RAF may be throttled or suspended while the window is occluded.
+  function yieldTask() {
+    if (typeof scheduler !== 'undefined' && typeof scheduler.yield === 'function') {
+      return scheduler.yield();
+    }
+    if (typeof MessageChannel === 'function') {
+      return new Promise((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.onmessage = null;
+          channel.port1.close();
+          channel.port2.close();
+          resolve();
+        };
+        channel.port2.postMessage(null);
+      });
+    }
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
   let pieEl = null;
   let textEl = null;
   let stageEl = null;
@@ -89,7 +109,7 @@
       if (typeof awaitPaint === 'function') {
         await awaitPaint();
       } else {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await yieldTask();
       }
     }
 
@@ -167,6 +187,7 @@
   const BOOT_PLAN_WEBGPU = 24;
 
   window.EngineBootProgress = {
+    yieldTask,
     BOOT_PLAN_WEBGPU,
     setBootProgress,
     resetBootProgress,

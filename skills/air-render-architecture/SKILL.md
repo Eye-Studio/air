@@ -5,6 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Boot progress task scheduling: docs/boot-task-yield.md. Progress yields must
+not require presented frames; scheduler/MessageChannel/timer routes retain
+port cleanup. This is not a GPU/frame fence or a cold-shader/FPS improvement.
+
 Native medium bindings: docs/native-medium-bindings.md. Shared WGSL16/17
 require real host entries even for disabled domains; two zero128B headers are
 not active terrain/water parity. Probe imports production factories and passes

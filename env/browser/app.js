@@ -1379,7 +1379,8 @@ function updateWebGPUSettingsVisibility() {
 }
 
 function nextPaint() {
-  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return window.EngineBootProgress?.yieldTask?.()
+    ?? new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 const bootRunStep = window.EngineBootProgress?.createBootReporter(nextPaint)
