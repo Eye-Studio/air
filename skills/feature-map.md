@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Pending internal glass event: docs/orbital-internal-continuation-2026-10-20.md.
+Shared wall/opaque order, Beer absorption, explicit pending packets; dual-backend
+numeric checks. Not renderer-wired or scene/FPS acceptance.
+
 Presentation AA and real Lab mip/aniso: docs/presentation-aa-and-anisotropy.md.
 Opaque cloth/visor-only depth-tested SSR: docs/opaque-visor-reflection.md.
 Actual GPU fixtures pass; temporal reconstruction/native adapters remain open.

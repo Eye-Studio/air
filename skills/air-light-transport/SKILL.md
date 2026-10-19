@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Pending internal glass event: docs/orbital-internal-continuation-2026-10-20.md.
+Shared next-wall/opaque ordering, Beer distance, explicit outgoing/pending/
+absorbed/opaque flux.210rows EACH Vulkan/DX12 PASS/drop-pending negativeFAIL;
+new raw flux cap1e-4 vs energy2e-7, old tolerances unchanged. Not renderer-wired.
+
 Shared dielectric + curvedpane: docs/orbital-glass-interface-transport-2026-10-19.md.
 Explicitmedia/geometricnormal/exactFresnel/Snell/TIR/criticalstatus; panecomposes
 nearwall source and returns pendinginternal flux/direction/medium/error, never
