@@ -180,21 +180,45 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
     }
   }
 
-  async function loadBitmap(device, limitBitmapForTexture, url, label) {
+  async function loadBitmap(device, limitBitmapForTexture, url, label, {signal,timeoutMs=120000}={}) {
     if (!url) return null;
-    try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      let bitmap = await createImageBitmap(blob);
-      bitmap = await limitBitmapForTexture(
-        bitmap,
-        device.limits.maxTextureDimension2D,
-        label
-      );
+    if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>300000)throw RangeError('Texture load deadline');
+    if(signal?.aborted)throw signal.reason;
+    const controller=new AbortController();let timer,onAbort,stage='fetch';
+    const progress=value=>{stage=value;console.info(`[WebGPU texture] ${label}: ${value}`);};
+    const cancelled=new Promise((_,reject)=>{
+      const stop=error=>{controller.abort(error);reject(error);};
+      onAbort=()=>stop(signal.reason);
+      signal?.addEventListener('abort',onAbort,{once:true});
+      timer=setTimeout(()=>stop(Error(`${label} texture timed out during ${stage} (${timeoutMs}ms)`)),timeoutMs);
+    });
+    const checked=bitmap=>{
+      if(controller.signal.aborted){bitmap?.close?.();throw controller.signal.reason;}
       return bitmap;
+    };
+    try {
+      const work=(async()=>{
+        progress('fetch');
+        const response=await fetch(url,{signal:controller.signal});checked();
+        if(response.ok===false){
+          const error=Error(`${label} texture HTTP ${response.status}`);
+          // Stop an unread/streaming error body before retiring its deadline.
+          controller.abort(error);console.warn(`${label} texture failed to load:`,error);return null;
+        }
+        progress('body');const blob=await response.blob();checked();
+        progress('decode');const bitmap=checked(await createImageBitmap(blob));
+        progress('resize');let resized;
+        try{resized=await limitBitmapForTexture(bitmap,device.limits.maxTextureDimension2D,label);}
+        catch(error){bitmap.close?.();throw error;}
+        checked(resized);progress('ready');return resized;
+      })();
+      return await Promise.race([work,cancelled]);
     } catch (error) {
+      if(controller.signal.aborted)throw error;
       console.warn(`${label} texture failed to load:`, error);
       return null;
+    } finally {
+      clearTimeout(timer);signal?.removeEventListener('abort',onAbort);
     }
   }
 
@@ -228,6 +252,7 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
       characterTextureURLs = {},
       limitBitmapForTexture,
       onStage,
+      signal,
     } = options;
     const sampler = device.createSampler({
       addressModeU: 'repeat',
@@ -237,27 +262,25 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
       mipmapFilter: 'linear',
       maxAnisotropy: 8,
     });
-    const [
-      groundBitmap,
-      nightBitmap,
-      labFloorBitmap,
-      labWallBitmap,
-      labCeilingBitmap,
-      charColorBitmap,
-      charNormalBitmap,
-      charMetallicBitmap,
-      charRoughBitmap,
-    ] = await Promise.all([
-      loadBitmap(device, limitBitmapForTexture, groundTextureURL, 'Ground'),
-      loadBitmap(device, limitBitmapForTexture, nightTextureURL, 'Night'),
-      loadBitmap(device, limitBitmapForTexture, labTextureURLs.floor, 'LabFloor'),
-      loadBitmap(device, limitBitmapForTexture, labTextureURLs.wall, 'LabWall'),
-      loadBitmap(device, limitBitmapForTexture, labTextureURLs.ceiling || labTextureURLs.wall, 'LabCeiling'),
-      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.color, 'CharacterColor'),
-      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.normal, 'CharacterNormal'),
-      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.metallic, 'CharacterMetallic'),
-      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.roughness, 'CharacterRoughness'),
+    const loaded = await Promise.allSettled([
+      loadBitmap(device, limitBitmapForTexture, groundTextureURL, 'Ground',{signal}),
+      loadBitmap(device, limitBitmapForTexture, nightTextureURL, 'Night',{signal}),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.floor, 'LabFloor',{signal}),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.wall, 'LabWall',{signal}),
+      loadBitmap(device, limitBitmapForTexture, labTextureURLs.ceiling || labTextureURLs.wall, 'LabCeiling',{signal}),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.color, 'CharacterColor',{signal}),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.normal, 'CharacterNormal',{signal}),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.metallic, 'CharacterMetallic',{signal}),
+      loadBitmap(device, limitBitmapForTexture, characterTextureURLs.roughness, 'CharacterRoughness',{signal}),
     ]);
+    const failed=loaded.find(result=>result.status==='rejected');
+    if(failed||signal?.aborted){
+      for(const result of loaded)if(result.status==='fulfilled')result.value?.close?.();
+      if(failed)throw failed.reason;
+      throw signal.reason;
+    }
+    const [groundBitmap,nightBitmap,labFloorBitmap,labWallBitmap,labCeilingBitmap,
+      charColorBitmap,charNormalBitmap,charMetallicBitmap,charRoughBitmap]=loaded.map(result=>result.value);
     onStage?.('Uploading textures');
     const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]));
     const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
@@ -342,5 +365,5 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
     };
   }
 
-  window.EngineWebGPUTextures = { createWebGPUSceneTextures };
+  window.EngineWebGPUTextures = { createWebGPUSceneTextures,loadBitmap };
 })();

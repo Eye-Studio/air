@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Browser bitmap load ownership: docs/browser-bitmap-load-lifecycle.md. One
+deadline/AbortController spans fetch/body/decode/resize; close late results and
+successful siblings on rejection. Timeout fails explicitly, not silent texture
+fallback. This is not a shader/GPU fence, mip deadline or proven old-hang fix.
+
 Absent-world specialization: docs/absent-world-specialization.md. Feed the
 same world flag to header/intersections; retain exact existing no-body returns.
 Strict function boundaries and unchanged world-enabled hash are release guards.

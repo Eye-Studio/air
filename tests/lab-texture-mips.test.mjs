@@ -48,6 +48,7 @@ function loadFactory() {
     console,
     Uint8Array,
     Math,
+    AbortController,setTimeout,clearTimeout,
   });
   return window.EngineWebGPUTextures.createWebGPUSceneTextures;
 }

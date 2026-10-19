@@ -388,6 +388,7 @@
       },
       limitBitmapForTexture,
       onStage,
+      signal,
     });
 
     await onStage?.('Compiling shaders');
