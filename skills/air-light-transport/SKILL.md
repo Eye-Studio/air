@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Near-wall torus shell primitive: docs/orbital-shell-boundary-kernel-2026-10-19.md.
+New resource-free module uses originalray/explicitinnerouterfeature/localframe,
+shortmonotone interval + unresolvedstatus/errorestimate. Absolute numerator
+terms MUST own cancellation budget, notsmallprofile; reviewcaughtfalsemiss.
+94rows EACH actualVulkan/DX12 pass; both oldcutoff/budget negatives fail. NOT
+formallycertified/exhaustive/globalintersector or activeproductionglass. Next
+integrate boundary/opaqueevents/medium/energy coherently, neverunknown=>clear.
+
 Opaque hoops through orbital glass: docs/orbit-glass-hoop-preservation-2026-10-19.md.
 Glass-only resolve wrapper maps1->named2, preservinghoops/excludingglass; direct
 traceSceneEx1 stillskipsboth. Nearesthit/material/ABIunchanged. ActualmatchedGPU
