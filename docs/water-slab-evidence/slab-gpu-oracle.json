@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "cases": 8787,
+  "fast": 8289,
+  "fallback": 498,
+  "mutantRejected": 7695,
+  "contained": 8385,
+  "comparison": "reference/candidate bit equality; fast branch coverage; f64 containment",
+  "errors": []
+}

@@ -1,0 +1,150 @@
+{
+  "target": "Primary Direct projection",
+  "comparison": {
+    "exact": true,
+    "width": 844,
+    "height": 610,
+    "textures": [
+      {
+        "key": "hit0",
+        "format": "rgba32float",
+        "changedPixels": 0,
+        "changedBytes": 0,
+        "nonfiniteRadiance": 0,
+        "firstPixels": []
+      },
+      {
+        "key": "hit1",
+        "format": "rgba16float",
+        "changedPixels": 0,
+        "changedBytes": 0,
+        "nonfiniteRadiance": 0,
+        "firstPixels": []
+      },
+      {
+        "key": "hit2",
+        "format": "rgba16float",
+        "changedPixels": 0,
+        "changedBytes": 0,
+        "nonfiniteRadiance": 0,
+        "firstPixels": []
+      },
+      {
+        "key": "hit3",
+        "format": "rgba32float",
+        "changedPixels": 0,
+        "changedBytes": 0,
+        "nonfiniteRadiance": 0,
+        "firstPixels": []
+      },
+      {
+        "key": "dryRadiance",
+        "format": "rgba16float",
+        "changedPixels": 0,
+        "changedBytes": 0,
+        "nonfiniteRadiance": 0,
+        "firstPixels": []
+      },
+      {
+        "key": "waterRadiance",
+        "format": "rgba16float",
+        "changedPixels": 0,
+        "changedBytes": 0,
+        "nonfiniteRadiance": 0,
+        "firstPixels": []
+      }
+    ]
+  },
+  "mutationRejected": true,
+  "frames": [
+    5101,
+    5103
+  ],
+  "fingerprints": [
+    {
+      "width": 844,
+      "height": 610,
+      "images": [
+        {
+          "key": "hit0",
+          "format": "rgba32float",
+          "bytes": 8237440,
+          "sha256": "e1b9909286831d841fef3a8ad9f1a25db49112faa8d62023154c343bea3878b5"
+        },
+        {
+          "key": "hit1",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "ea6fce1580555bca60fe3004f8e7d9e397a78d29fd26858e147c76043ec65a17"
+        },
+        {
+          "key": "hit2",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "0ae557686da7bc075a17fce9d0f175ca0dd71636d3104172450b36b1b7f0071c"
+        },
+        {
+          "key": "hit3",
+          "format": "rgba32float",
+          "bytes": 8237440,
+          "sha256": "79f0a967cca2296f40bb9cb9a63fcb49b24732bc2914c99b92495fc3eb3f8f5b"
+        },
+        {
+          "key": "dryRadiance",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "6143a57b72222c8878dfedec2a50740c56e0749caa4999e2a0e298232217cdce"
+        },
+        {
+          "key": "waterRadiance",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "82380696ca8fd3a80b2df9eb1a8155ebc3b6e401b6f95a94fce9bc2733b3ba72"
+        }
+      ]
+    },
+    {
+      "width": 844,
+      "height": 610,
+      "images": [
+        {
+          "key": "hit0",
+          "format": "rgba32float",
+          "bytes": 8237440,
+          "sha256": "e1b9909286831d841fef3a8ad9f1a25db49112faa8d62023154c343bea3878b5"
+        },
+        {
+          "key": "hit1",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "ea6fce1580555bca60fe3004f8e7d9e397a78d29fd26858e147c76043ec65a17"
+        },
+        {
+          "key": "hit2",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "0ae557686da7bc075a17fce9d0f175ca0dd71636d3104172450b36b1b7f0071c"
+        },
+        {
+          "key": "hit3",
+          "format": "rgba32float",
+          "bytes": 8237440,
+          "sha256": "79f0a967cca2296f40bb9cb9a63fcb49b24732bc2914c99b92495fc3eb3f8f5b"
+        },
+        {
+          "key": "dryRadiance",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "6143a57b72222c8878dfedec2a50740c56e0749caa4999e2a0e298232217cdce"
+        },
+        {
+          "key": "waterRadiance",
+          "format": "rgba16float",
+          "bytes": 4118720,
+          "sha256": "82380696ca8fd3a80b2df9eb1a8155ebc3b6e401b6f95a94fce9bc2733b3ba72"
+        }
+      ]
+    }
+  ],
+  "scope": "Exact complete linear HDR/GBuffer only; not display/post optics or full water acceptance"
+}

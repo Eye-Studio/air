@@ -89,7 +89,7 @@ test('nearest traversal retains the exact function after rejected distance-pruni
   assert.doesNotMatch(nearest,/nodeRange|triangleRange/);
   const box=extractUniqueFunction(triangleLaunchIntervalSource,'triangleIBox');
   assert.match(box,/if\(enter>exit\)\{return false;\}/);
-  assert.match(box,/if\(!occupiedIntervalAdmitted\(lower\)\|\|!occupiedIntervalAdmitted\(upper\)\)\{return true;\}/);
+  assert.match(box,/if\(range.valid==0u\)\{return true;\}/);
 });
 
 test('factory validates bindings and mode, and folded mode is explicit',()=>{

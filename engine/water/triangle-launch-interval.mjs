@@ -1,13 +1,14 @@
 import {createOccupiedIntervalWGSL} from './occupied-interval-source.mjs';
 import {createOccupiedRayClipWGSL} from './occupied-ray-clip-source.mjs';
 import {extractUniqueFunction,extractUniqueStruct} from './wgsl-function-source.mjs';
+import {triangleSlabDivisionSource} from './triangle-slab-division.mjs';
 
 // Reuse the existing outward-rounded normal-or-zero arithmetic. Unsupported
 // overflow/subnormal arithmetic remains INVALID, never a clear segment.
 const clip=createOccupiedRayClipWGSL();
 export const triangleLaunchIntervalSource=extractUniqueStruct(clip,'OccupiedClipInterval')+
   ['occupiedClipNormalOrZeroBits','occupiedClipNormalOrZero','occupiedClipStep','occupiedClipExpand']
-    .map(name=>extractUniqueFunction(clip,name)).join('\n')+createOccupiedIntervalWGSL()+/* wgsl */`
+    .map(name=>extractUniqueFunction(clip,name)).join('\n')+createOccupiedIntervalWGSL()+triangleSlabDivisionSource+/* wgsl */`
 struct TriangleIntervalVector { x:OccupiedClipInterval, y:OccupiedClipInterval, z:OccupiedClipInterval }
 fn triangleINeg(a:OccupiedClipInterval)->OccupiedClipInterval {
   return OccupiedClipInterval(-a.hi,-a.lo,a.valid);
@@ -79,10 +80,9 @@ fn triangleIBox(origin:TriangleIntervalVector,direction:vec3f,lo:vec3f,hi:vec3f,
     var near=triangleISub(occupiedIntervalExact(lo[axis]),o);
     var far=triangleISub(occupiedIntervalExact(hi[axis]),o);
     if(d<0.0){let swap=near;near=triangleINeg(far);far=triangleINeg(swap);}
-    let lower=occupiedIntervalDividePositive(near,occupiedIntervalExact(abs(d)));
-    let upper=occupiedIntervalDividePositive(far,occupiedIntervalExact(abs(d)));
-    if(!occupiedIntervalAdmitted(lower)||!occupiedIntervalAdmitted(upper)){return true;}
-    enter=max(enter,lower.lo);exit=min(exit,upper.hi);
+    let range=triangleSlabDivide(near,far,abs(d));
+    if(range.valid==0u){return true;}
+    enter=max(enter,range.lo);exit=min(exit,range.hi);
     if(enter>exit){return false;}
   }
   return true;
