@@ -55,12 +55,13 @@ export const cascadeReflectionAdmissionPrepareSource=worldRayQueueDeclarations({
 }
 `;
 
-export function createCascadeReflectionAdmissionQuerySource({foldedSurface=false,nearestSurface=false}={}){
+export function createCascadeReflectionAdmissionQuerySource({foldedSurface=false,nearestSurface=false,workDiagnostics=false}={}){
   if(typeof nearestSurface!=='boolean')throw TypeError('cascade nearest reflection mode');
+  if(typeof workDiagnostics!=='boolean'||workDiagnostics&&!nearestSurface)throw TypeError('cascade nearest work diagnostics');
   const canonical=createCascadeLaunchQuerySource({foldedSurface});
   return waterGeneratedSurfaceMeshSource+/* wgsl */`
 @group(0) @binding(4) var<storage,read> generatedIndices:array<u32>;
-`+(nearestSurface?createWaterTriangleNearestSource({group:1,foldedSurface}):createWaterTriangleLaunchSource({group:1,foldedSurface}))+record
+`+(nearestSurface?createWaterTriangleNearestSource({group:1,foldedSurface,workDiagnostics}):createWaterTriangleLaunchSource({group:1,foldedSurface}))+record
     +extractUniqueStruct(canonical,'CascadeSupport')+extractUniqueStruct(canonical,'CascadeLaunchExpected')+/* wgsl */`
 @group(2) @binding(0) var<storage,read_write> admissions:array<CascadeReflectionAdmission>;
 @group(2) @binding(1) var<uniform> launchSupport:CascadeSupport;

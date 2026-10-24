@@ -1,0 +1,40 @@
+diff --git a/env/browser/app.js b/env/browser/app.js
+--- a/env/browser/app.js
++++ b/env/browser/app.js
+@@ -4151,4 +4151,6 @@
+         ...(lakeCascadeRequested?{windRipples:cascadeRipplesRequested,
+           geometryReflections:precisionQA&&new URLSearchParams(location.search).get('lakeGeometryReflections')==='1',
++          workDiagnostics:precisionQA&&new URLSearchParams(location.search).get('lakeGeometryReflections')==='1'
++            &&new URLSearchParams(location.search).get('lakeTraversalStats')==='1',
+           waveContinuation:precisionQA&&new URLSearchParams(location.search).get('lakeGeometryReflections')==='1'
+             &&new URLSearchParams(location.search).get('lakeWaveContinuation')==='1',
+diff --git a/env/browser/lake-cascade-surface.mjs b/env/browser/lake-cascade-surface.mjs
+--- a/env/browser/lake-cascade-surface.mjs
++++ b/env/browser/lake-cascade-surface.mjs
+@@ -7,5 +7,5 @@
+  * The generated surface/optics remain shared with non-browser hosts.
+  */
+-export function createLakeCascadeSurface({rhi,radius,halfExtent,depth=12,signal,sampleBottom,producerTiming=false,windRipples=true,branchDiagnostics=false,readBranchMode=()=>0,geometryReflections=false,waveContinuation=false,skyContinuation=false,
++export function createLakeCascadeSurface({rhi,radius,halfExtent,depth=12,signal,sampleBottom,producerTiming=false,windRipples=true,branchDiagnostics=false,readBranchMode=()=>0,geometryReflections=false,waveContinuation=false,skyContinuation=false,workDiagnostics=false,
+   onStatus=()=>{},createWorker=createWaterSurfaceWorkerClient}={}){
+   if(typeof sampleBottom!=='undefined'&&typeof sampleBottom!=='function')throw TypeError('Lake cascade bottom sampler');
+@@ -16,4 +16,5 @@
+   if(typeof waveContinuation!=='boolean'||waveContinuation&&!geometryReflections)throw TypeError('Lake cascade wave continuation requires geometry reflections');
+   if(typeof skyContinuation!=='boolean'||skyContinuation&&!waveContinuation)throw TypeError('Lake cascade sky continuation requires wave continuation');
++  if(typeof workDiagnostics!=='boolean'||workDiagnostics&&!geometryReflections)throw TypeError('Lake nearest work diagnostics require geometry reflections');
+   // This finite lake uses the canonical 512m support, not an ocean clipmap.
+   // Translating that whole support with the camera drops the opposite shore.
+@@ -55,3 +55,4 @@
+           ...(waveContinuation?{waveContinuation:true}:{}),
+           ...(skyContinuation?{skyContinuation:true}:{}),
++          ...(workDiagnostics?{workDiagnostics:true}:{}),
+           ...(branchDiagnostics?{branchDiagnostics:true}:{}),
+diff --git a/rhi/webgpu.js b/rhi/webgpu.js
+--- a/rhi/webgpu.js
++++ b/rhi/webgpu.js
+@@ -1963,3 +1963,4 @@
+               return {sceneLayout:description.sceneLayout,endpointStages:description.stages,signal,onCompileEvent,
+-                waveContinuation:options?.waveContinuation===true,skyContinuation:options?.skyContinuation===true};
++                waveContinuation:options?.waveContinuation===true,skyContinuation:options?.skyContinuation===true,
++                ...(options?.workDiagnostics===true?{workDiagnostics:true}:{})};
+             })()}:{}),

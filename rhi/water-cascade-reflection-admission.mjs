@@ -11,7 +11,8 @@ const buffers=g=>[g.vertices,g.basePositions,g.indices,g.visibilityNodes,g.visib
 /** Encoder-only accepted-mesh check to the actual opaque endpoint distance.
  * Parent owns the geometry lease and retirement proof. CLEAR is local-mesh
  * clearance only, not global AIR or an exact affine world-frame certificate. */
-export async function createCascadeReflectionAdmission(device,{capacity=32768,foldedSurface=false,onCompileEvent}={}){
+export async function createCascadeReflectionAdmission(device,{capacity=32768,foldedSurface=false,workDiagnostics=false,onCompileEvent}={}){
+  if(typeof workDiagnostics!=='boolean')throw TypeError('cascade nearest work diagnostics');
   if(typeof foldedSurface!=='boolean'||!Number.isSafeInteger(capacity)||capacity<1||capacity>1048576
     ||capacity*STRIDE>(device.limits?.maxStorageBufferBindingSize??134217728)
     ||capacity*STRIDE>(device.limits?.maxBufferSize??268435456)
@@ -36,7 +37,7 @@ export async function createCascadeReflectionAdmission(device,{capacity=32768,fo
   }
   const support=await compile(cascadeSupportBuildSource,'cascadeSupportMain');
   const prepare=await compile(cascadeReflectionAdmissionPrepareSource,'cascadeReflectionPrepareMain');
-  const query=await compile(createCascadeReflectionAdmissionQuerySource({foldedSurface,nearestSurface:true}),'cascadeReflectionAdmissionMain');
+  const query=await compile(createCascadeReflectionAdmissionQuerySource({foldedSurface,nearestSurface:true,workDiagnostics}),'cascadeReflectionAdmissionMain');
   const mesh=canonical();let edges,output,waveHits,meshFrame,ids,supportBuffer,limits;
   device.pushErrorScope('validation');
   try{

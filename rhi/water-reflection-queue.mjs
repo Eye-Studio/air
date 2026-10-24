@@ -5,15 +5,17 @@ import {WORLD_RAY_GPU_REQUEST_BYTES} from '../engine/render/world-ray-endpoint-s
 import {waterReflectionEndpointRequestsSource,waterReflectionEndpointResolveSource,createWaterReflectionEndpointResolveSource} from '../shaders/webgpu/water-reflection-endpoints.mjs';
 import {createCascadeReflectionAdmission} from './water-cascade-reflection-admission.mjs';
 import {createWaterWaveContinuation} from './water-wave-continuation.mjs';
+import {summarizeTriangleTraversal} from '../engine/water/traversal-work-profile.mjs';
 
 let nextOwner=1;
 export async function createWaterReflectionQueue(device,{source,sceneLayout,endpointStages,signal,onCompileEvent,
-  triangleWitness=false,foldedSurface=false,waveContinuation=false,skyContinuation=false,createAdmissionOwner=createCascadeReflectionAdmission,createWaveOwner=createWaterWaveContinuation,
+  triangleWitness=false,foldedSurface=false,waveContinuation=false,skyContinuation=false,workDiagnostics=false,createAdmissionOwner=createCascadeReflectionAdmission,createWaveOwner=createWaterWaveContinuation,
   createEndpointOwner=createWorldRayEndpointPass,capacity=32768,format='rgba16float'}={}){
   if(typeof triangleWitness!=='boolean'||typeof foldedSurface!=='boolean'||triangleWitness&&!endpointStages)
     throw TypeError('triangle reflection witnesses require world endpoints');
   if(typeof waveContinuation!=='boolean'||waveContinuation&&!triangleWitness)throw TypeError('wave continuation requires triangle witnesses');
   if(typeof skyContinuation!=='boolean'||skyContinuation&&!waveContinuation)throw TypeError('sky continuation requires wave continuation');
+  if(typeof workDiagnostics!=='boolean'||workDiagnostics&&!triangleWitness)throw TypeError('nearest work diagnostics require triangle witnesses');
   if(!Number.isSafeInteger(capacity)||capacity<1||capacity>1048576
     ||HEADER+capacity*STRIDE>(device.limits?.maxStorageBufferBindingSize??134217728)
     ||HEADER+capacity*STRIDE>(device.limits?.maxBufferSize??268435456)
@@ -27,7 +29,7 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
     capacity,signal,onCompileEvent,gpuRequests:true}):null;
   let admission,wave;
   try{
-    if(triangleWitness)admission=await createAdmissionOwner(device,{capacity,foldedSurface,onCompileEvent});
+    if(triangleWitness)admission=await createAdmissionOwner(device,{capacity,foldedSurface,onCompileEvent,...(workDiagnostics?{workDiagnostics:true}:{})});
     if(waveContinuation)wave=await createWaveOwner(device,{capacity,foldedSurface,skyContinuation,endpointStages,sceneLayout,signal,onCompileEvent});
   }catch(error){await wave?.dispose();await admission?.dispose();await endpoints?.dispose();throw error;}
   const stopChildren=async()=>{await wave?.dispose();await admission?.dispose();await endpoints?.dispose();};
@@ -246,7 +248,7 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
         await producerDone;
         await staging.mapAsync(1);mapped=true;
         const raw=staging.getMappedRange().slice(0);staging.unmap();mapped=false;
-        const u=new Uint32Array(raw),f=new Float32Array(raw),counts={},records=[],sampledRequests=[],admittedRequests=[],backgroundRequests=[],unresolvedRequests=[],localAdmissionCounts={},waveMaterialCounts={},waveChildCounts={};
+        const u=new Uint32Array(raw),f=new Float32Array(raw),counts={},records=[],sampledRequests=[],admittedRequests=[],backgroundRequests=[],unresolvedRequests=[],localAdmissionCounts={},waveMaterialCounts={},waveChildCounts={},traversalRecords=[];
         if(endpoints&&(u[3]!==new Uint32Array(frameSnapshot.buffer)[42]||u[6]!==new Uint32Array(frameSnapshot.buffer)[43]))
           throw Error('Water reflection inspection frame mismatch');
         const count=Math.min(u[0],u[2],capacity),pixel=[Math.floor(x*u[4]),Math.floor(y*u[5])],flat=pixel[1]*u[4]+pixel[0];
@@ -264,6 +266,8 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
               localAdmission.nearest={state:u[hit+4],triangle:u[hit+5],visits:u[hit+6],tested:u[hit+7],
                 distance:Array.from(f.subarray(hit+8,hit+10)),u:Array.from(f.subarray(hit+10,hit+12)),v:Array.from(f.subarray(hit+12,hit+14)),
                 pointApproximation:Array.from(f.subarray(hit+16,hit+19)),normalApproximation:Array.from(f.subarray(hit+20,hit+23))};
+              if(localAdmission.endpointCandidate)traversalRecords.push({state:u[hit+4],visits:u[hit+6],tested:u[hit+7],
+                visitLimit:u[at+2],triangleLimit:u[at+3],...(workDiagnostics?{nodeBoxTests:f[hit+19],triangleIntersections:f[hit+23]}:{})});
             }
             const key=localAdmission.endpointCandidate?String(localAdmission.status):'no-opaque-endpoint';
             localAdmissionCounts[key]=(localAdmissionCounts[key]??0)+1;
@@ -307,6 +311,7 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
         return {count:u[0],overflow:u[1],capacity:u[2],serial:u[3],width:u[4],height:u[5],owner:u[6],pixel,
           ...(endpoints?{scope:'water-reflection-requests',radianceSource:'world-opaque-direct',sampledRequests,
             ...(admissionSnapshot?{localAdmissionCounts,admittedRequests,unresolvedRequests}:{}),
+            ...(waveSnapshot?{traversalWork:summarizeTriangleTraversal(traversalRecords,{instrumented:workDiagnostics})}:{}),
             ...(materialSnapshot?{waveMaterialCounts,waveChildCounts,backgroundRequests}:{})}
             :{scope:'water-reflection-geometry',counts,selected:records})};
       }finally{

@@ -5,7 +5,7 @@ import {createWaterReflectionQueue} from '../rhi/water-reflection-queue.mjs';
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const identity=()=>Float32Array.of(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1);
 const frame=()=>({normalToRender:identity(),viewProjection:identity(),inverseViewProjection:identity(),originToRender:[10,20,30],eye:[0,2,-73.5],tolerance:.01,width:8,height:4,maxDistance:512});
-function fixture({endpoints=false,endpointRetirement,endpointEncodeError,admission=false,wave:waveMode=false}={}){
+function fixture({endpoints=false,endpointRetirement,endpointEncodeError,admission=false,wave:waveMode=false,diagnostics=false}={}){
   const buffers=[],events=[],pipelines=[],scopes=[];
   const encoder={finish(){return {};},copyBufferToBuffer(a,x,b,y,size){new Uint8Array(b.data,y,size).set(new Uint8Array(a.data,x,size));},
     beginComputePass(d){events.push(d.label);return {setPipeline(){},setBindGroup(i,b){events.push(['compute-group',i,b]);},dispatchWorkgroups(n){events.push(['dispatch',n]);},end(){}};},
@@ -41,9 +41,10 @@ function fixture({endpoints=false,endpointRetirement,endpointEncodeError,admissi
   const admissionOwner={prepare(input){captured=input;return {};},encode(){
     // Injected layout fixture, not an execution of GPU intersection arithmetic.
     const q=new Uint32Array(captured.queueBuffer.data);q[0]=1;
-    const a=new Uint32Array(local.data);a[19]=1;a.set([captured.queueOwner,captured.queueSerial,1,2],20);
+    const a=new Uint32Array(local.data);a[2]=256;a[3]=2048;a[19]=1;a.set([captured.queueOwner,captured.queueSerial,1,2],20);
     const w=new Uint32Array(wave.data);w.set([captured.queueOwner,captured.queueSerial,1,2,2,7,3,6]);
     new Float32Array(wave.data).set([2,2.001,.25,.251,.25,.251],8);
+    if(diagnostics){new Float32Array(wave.data)[19]=2;new Float32Array(wave.data)[23]=1;}
   },getBinding(){return {buffer:local,size:4*96,waveHits:{buffer:wave,size:4*96,stride:96}};},
   abort(){},async retire(t,proof){await proof;},async dispose(){local.destroy();wave.destroy();}};
   return {device,buffers,events,pipelines,encoder,attachments,scopes,endpointEvents,getEndpointRequest:()=>endpointRequest,
@@ -51,7 +52,8 @@ function fixture({endpoints=false,endpointRetirement,endpointEncodeError,admissi
     create:()=>createWaterReflectionQueue(device,{source:'canonical',sceneLayout:{},capacity:4,
       ...(waveMode?{waveContinuation:true,createWaveOwner:async()=>({encode(){throw Error('wave pre-reservation rejection');},
         discardUnsubmitted(){events.push('wave-abort-empty');},async dispose(){events.push('wave-dispose');}})}:{}),
-      ...(admission?{triangleWitness:true,async createAdmissionOwner(){
+      ...(admission?{triangleWitness:true,...(diagnostics?{workDiagnostics:true}:{}),async createAdmissionOwner(d,options){
+        assert.equal(options.workDiagnostics===true,diagnostics);
         local=device.createBuffer({size:4*96,usage:128|4});wave=device.createBuffer({size:4*96,usage:128|4});return admissionOwner;}}:{}),
       ...(endpoints?{endpointStages:{canonical:true},async createEndpointOwner(d,options){
         assert.equal(d,device);assert.equal(options.capacity,4);assert.equal(options.gpuRequests,true);
@@ -80,9 +82,23 @@ test('manual nearest sidecar decode preserves intervals and rejects foreign queu
       assert.equal(hit.state,2);assert.equal(hit.triangle,7);assert.deepEqual([hit.visits,hit.tested],[3,6]);
       assert.equal(hit.distance[0],2);assert.ok(hit.distance[1]>2);
       assert.ok(result.sampledRequests[0].localAdmission.endpointCandidate);
+      assert.equal(result.traversalWork.records,1);assert.equal(result.traversalWork.metrics.visits.total,3);
+      assert.equal(result.traversalWork.metrics.tested.total,6);assert.equal(result.traversalWork.instrumented,false);
     }
     await owner.dispose();
   }
+});
+
+test('manual counter decode is opt-in, stamped and rejects impossible values without clamping',async()=>{
+  const f=fixture({endpoints:true,admission:true,diagnostics:true}),owner=await f.create(),token={};
+  const geometry={vertexCount:3,vertices:{},indices:{},basePositions:{}};
+  owner.beginFrame(token,{...frame(),producer:{getBinding:()=>geometry},geometryToken:{meshCenter:[0,0]}});
+  owner.encodeResolve(token,f.encoder,f.attachments());
+  await owner.retireFrame(token,{validation:Promise.resolve(null),done:Promise.resolve()});
+  const result=await owner.inspect();assert.equal(result.traversalWork.instrumented,true);
+  assert.equal(result.traversalWork.metrics.nodeBoxTests.total,2);assert.equal(result.traversalWork.metrics.triangleIntersections.total,1);
+  new Float32Array(f.wave().data)[23]=7;
+  await assert.rejects(owner.inspect(),/traversal profile counters/);await owner.dispose();
 });
 
 test('actual world-radiance mode consumes GPU requests and binds no primary-screen color/depth',async()=>{

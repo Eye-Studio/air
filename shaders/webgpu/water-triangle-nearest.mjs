@@ -1,6 +1,7 @@
 import {createTriangleVisibilityCommonSource} from './water-triangle-visibility.mjs';
 import {createWaterRasterWitnessSource} from './water-raster-witness.mjs';
 import {triangleLaunchIntervalSource} from '../../engine/water/triangle-launch-interval.mjs';
+import {instrumentTriangleNearestWork} from '../../engine/water/triangle-traversal-diagnostics.mjs';
 
 /** Bounded accepted-mesh query, in mesh-local distance units. All generated and
  * query buffers MUST alias the same immutable producer lease. HIT point/normal
@@ -8,9 +9,10 @@ import {triangleLaunchIntervalSource} from '../../engine/water/triangle-launch-i
  * State: 0 UNKNOWN, 1 CLEAR open segment, 2 uniquely ordered nearest crossing.
  * WaterTriangleNearest has an 80-byte WGSL storage stride (vec3 alignment).
  */
-export function createWaterTriangleNearestSource({group=1,binding=0,foldedSurface=false}={}){
+export function createWaterTriangleNearestSource({group=1,binding=0,foldedSurface=false,workDiagnostics=false}={}){
   if(typeof foldedSurface!=='boolean')throw TypeError('triangle nearest surface mode');
-  return createTriangleVisibilityCommonSource({group,binding,foldedSurface})
+  if(typeof workDiagnostics!=='boolean')throw TypeError('triangle nearest work diagnostics');
+  const source=createTriangleVisibilityCommonSource({group,binding,foldedSurface})
     +createWaterRasterWitnessSource({includeTrianglePrimitive:false,foldedSurface})
     +triangleLaunchIntervalSource+/* wgsl */`
 struct WaterTriangleNearest {
@@ -122,4 +124,5 @@ fn waterTriangleNearest(triangle:u32,bary:vec3f,position:vec3f,direction:vec3f,o
   result.state=1u;return result;
 }
 `;
+  return workDiagnostics?instrumentTriangleNearestWork(source):source;
 }
