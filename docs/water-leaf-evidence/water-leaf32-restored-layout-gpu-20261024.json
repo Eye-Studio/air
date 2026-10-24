@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "clusterSize": 32,
+  "triangleCount": 289024,
+  "nodeCount": 21845,
+  "nodeBytes": 699040,
+  "boundLanes": 131070,
+  "maxError": 0,
+  "oldLeaseUnchanged": true,
+  "evolves": true,
+  "errors": [],
+  "scope": "actual producer tree only; not lake optics or performance",
+  "resourcesRetired": true
+}
