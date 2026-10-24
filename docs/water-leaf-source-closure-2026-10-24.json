@@ -66,6 +66,8 @@
   "tests/water-wavefront-resolve-fixture.test.mjs",
   "tests/water-wavefront-resolve-gpu.mjs",
   "tests/water-wavefront-resolve-gpu.html",
+  "tests/water-wavefront-prefix-gpu.mjs",
+  "tests/water-wavefront-prefix-gpu.html",
   "tests/triangle-traversal-diagnostics.test.mjs",
   "tests/traversal-work-profile.test.mjs",
   "tests/triangle-prepared-box.test.mjs",

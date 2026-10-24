@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Budget prefix GPU oracle: docs/water-wavefront-budget-prefix-2026-10-25.md.
+Actual collector/candidate/resolver vs canonical nearest, both budgets/natural
+completion/earlier UNKNOWN. Direct affine seed bypasses admission auth and CPU
+bounds are shared, not a GPU-refit proof. Keep actual-game oracle separate.
+
 Current counter harness: docs/water-wavefront-stop-counters-2026-10-25.md.
 Test zero UNKNOWN payload/stop counts, published versus unwritten candidates,
 overflow and all-record equality. Distinguish previous16B-link live timings

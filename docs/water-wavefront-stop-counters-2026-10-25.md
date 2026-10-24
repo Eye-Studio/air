@@ -1,5 +1,9 @@
 # Exact Early Stops Without Repeating Traversal
 
+Historical counter checkpoint c712c332. The current budget-prefix continuation,
+including changed handling of budget-ended traversal, is documented in
+`docs/water-wavefront-budget-prefix-2026-10-25.md`.
+
 Experimental staged nearest remains default OFF. This follow-up is based on
 component checkpoint `4031358b`, not the public game. Full lake quality, 10 ms
 frame budget and native/M4/VR acceptance remain open.

@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Budget-prefix route: docs/water-wavefront-budget-prefix-2026-10-25.md. Cursor
+fixture worker completed, two functional files reviewed/integrated; coordinator
+added actual collector GPU harness and malformed-stop control. Codex source
+review no findings/closed; runtime/image/performance remain separate gates.
+
 Current counter change: docs/water-wavefront-stop-counters-2026-10-25.md.
 Cursor lineage review timed out without report; not PASS/no retry. Independent
 Codex source review completed no findings; coordinator owns actual GPU gates.

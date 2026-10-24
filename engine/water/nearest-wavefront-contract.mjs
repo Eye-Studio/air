@@ -12,6 +12,13 @@ struct WavefrontQueue {
   fallbacks:atomic<u32>, pad0:u32, pad1:u32, pad2:u32, records:array<WavefrontLink>,
 }
 struct WavefrontHit { ids:vec4u, hit:WaterTriangleNearest }
+fn wavefrontCollectedContextValid(q:WavefrontQuery)->bool {
+  if(q.ids.w==2u){return all(q.counts.zw==vec2u(0u));}
+  if(q.ids.w!=4u||q.counts.w!=0u){return false;}
+  if(q.counts.z==1u){return q.counts.x==q.spec.z;}
+  if(q.counts.z==2u){return q.counts.y==q.spec.w;}
+  return false;
+}
 `;
 
 export function createNearestWavefrontPlan({queryCapacity,candidateCapacity,maxStorageBufferBindingSize=134217728,

@@ -40,6 +40,7 @@ button.onclick=async()=>{
       {name:'candidate counter mismatch',before:'candidate.hit.visits!=link.visits',after:'false'},
       {name:'unknown precise candidate',before:'hit.hit.visits=visits;hit.hit.tested=tested;',
         after:'hit.hit.visits=0u;hit.hit.tested=0u;',failure:/unknown defined word/},
+      {name:'triangle stop before budget',before:'return q.counts.y==q.spec.w;',after:'return true;'},
     ];
     for(const mutation of mutations){
       require(wavefrontResolveSource.split(mutation.before).length===2,'Mutation seam');

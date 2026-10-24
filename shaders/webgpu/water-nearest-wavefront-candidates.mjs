@@ -44,9 +44,9 @@ export const wavefrontCandidateSource=candidateMath+nearestWavefrontRecords+/* w
   let link=queue.records[i];
   if(link.query>=arrayLength(&queries)||link.query>=limits.y||link.serial!=expected.y){return;}
   let q=queries[link.query];
-  if(any(q.ids.xy!=expected.xy)||q.ids.z!=link.query+1u||q.ids.w!=2u
+  if(any(q.ids.xy!=expected.xy)||q.ids.z!=link.query+1u||!wavefrontCollectedContextValid(q)
     ||q.spec.y!=1u||q.spec.z==0u||q.spec.z>limits.z||q.spec.w==0u||q.spec.w>limits.w
-    ||q.links.w!=0u||any(q.counts.zw!=vec2u(0u))||q.originLo.w!=0.0||q.originHi.w!=0.0
+    ||q.links.w!=0u||q.originLo.w!=0.0||q.originHi.w!=0.0
     ||!all(abs(q.direction.xyz)<=vec3f(1.0))||abs(dot(q.direction.xyz,q.direction.xyz)-1.0)>1e-4
     ||!(q.direction.w>0.0)||q.direction.w>1e6
     ||!triangleVisibilityFinite(q.originLo)||!triangleVisibilityFinite(q.originHi)
@@ -117,9 +117,9 @@ fn wavefrontResolveUnknown(i:u32,visits:u32,tested:u32){
     ||arrayLength(&queries)<limits.y
     ||i>=limits.y
     ||any(q.ids.xy!=expected.xy)||q.ids.z!=i+1u
-    ||q.ids.w==3u||q.ids.w!=2u
+    ||!wavefrontCollectedContextValid(q)
     ||q.spec.y!=1u||q.spec.z==0u||q.spec.z>limits.z||q.spec.w==0u||q.spec.w>limits.w
-    ||q.links.w!=0u||any(q.counts.zw!=vec2u(0u))
+    ||q.links.w!=0u
     ||q.counts.x>q.spec.z||q.counts.y>q.spec.w
     ||q.links.z>limits.w||q.links.z>q.counts.y){
     wavefrontResolveFallback(i);return;
@@ -130,6 +130,7 @@ fn wavefrontResolveUnknown(i:u32,visits:u32,tested:u32){
     if(q.links.x!=${WAVEFRONT_SENTINEL}u||q.links.y!=${WAVEFRONT_SENTINEL}u){
       wavefrontResolveFallback(i);return;
     }
+    if(q.ids.w==4u){wavefrontResolveUnknown(i,q.counts.x,q.counts.y);return;}
     var clearHit:WavefrontHit;
     clearHit.ids=vec4u(expected.xy,i+1u,1u);
     clearHit.hit.visits=q.counts.x;clearHit.hit.tested=q.counts.y;clearHit.hit.state=1u;
@@ -185,6 +186,8 @@ fn wavefrontResolveUnknown(i:u32,visits:u32,tested:u32){
     }
   }
   if(seen!=count){wavefrontResolveFallback(i);return;}
+  // An exhausted prefix cannot prove HIT/CLEAR, even if it contains a hit.
+  if(q.ids.w==4u){wavefrontResolveUnknown(i,q.counts.x,q.counts.y);return;}
   var result:WavefrontHit;
   if(found){
     best.visits=q.counts.x;best.tested=q.counts.y;

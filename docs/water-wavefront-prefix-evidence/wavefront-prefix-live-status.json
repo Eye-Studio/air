@@ -1,0 +1,6 @@
+{
+  "status": [
+    "BOUNDED WAVE CONTINUATION: opaque + escaped background; further water unresolved. Accepted geometry t=265.297s. Producer GPU generation 3045 @265.297s, ms: spectrum=0.066, inverseFFT=0.524, composition=0.000, admission=0.066, visibilityRefit=0.131 (producer only). Spectral lake (development): running; Hs 3.00 m; 3090 accepted frames; SSR off; mesh visibility experimental; underwater boundary experimental"
+  ],
+  "errors": []
+}

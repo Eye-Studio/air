@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Budget prefix reuse: docs/water-wavefront-budget-prefix-2026-10-25.md. Phase4
+certifies only visit/triangle exhaustion with reason/equality. Resolve earlier
+precise UNKNOWN/ties before final zero UNKNOWN/stop counters; never incomplete
+HIT/CLEAR. Natural completion at limits stays phase2. Overflow/invalid data keep
+original fallback. Fixed GPU26.31->24.12ms, still FAIL10ms/full-water/platform.
+
 Current early stops: docs/water-wavefront-stop-counters-2026-10-25.md. Links
 now24B with canonical precise-candidate counters. Published UNKNOWN/tie emits
 zero payload plus stop counters, not partial hit or final traversal counters.

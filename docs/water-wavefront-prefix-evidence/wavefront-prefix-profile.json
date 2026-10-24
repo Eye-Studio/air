@@ -1,0 +1,381 @@
+{
+  "settings": {
+    "scene": "lake",
+    "targetFps": 60,
+    "framePreparation": "serial diagnostic",
+    "canvas": [
+      1689,
+      1221
+    ],
+    "internalResolution": [
+      844,
+      610
+    ],
+    "pixelScale": 2,
+    "aa": true,
+    "reflections": true,
+    "stereo": false,
+    "solver": 0,
+    "characterDeformation": "gpu",
+    "gpuShadowRefit": true,
+    "query": "?qa=lake-surface&lakeSurface=spectral&lakeGeometry=cascades&lakeGeometryReflections=1&lakeWaveContinuation=1&lakeWaveSky=1&lakeTime=12.5&primaryDirect=projected&framePerf=1&gpuPassPerf=1&frameCapacity=1&lakeWavefrontNearest=1",
+    "visibility": "visible",
+    "focused": true
+  },
+  "accepted": 120,
+  "attempts": 131,
+  "elapsedMs": 5107.900000002235,
+  "reason": "complete",
+  "scope": "Serial accepted full frames; not display FPS or a cold-start measurement",
+  "diagnostics": {
+    "visibilityState": "visible",
+    "documentFocused": true,
+    "rafInterval": {
+      "count": 120,
+      "median": 9.699999999982538,
+      "p95": 10.304999999988649
+    },
+    "cpuTotal": {
+      "count": 120,
+      "median": 35.79999999888241,
+      "p95": 48.3600000007078
+    },
+    "cpuSim": {
+      "count": 120,
+      "median": 0.30000000074505806,
+      "p95": 1.9049999985843895
+    },
+    "cpuCharacter": {
+      "count": 120,
+      "median": 0.10000000149011612,
+      "p95": 0.4050000021234152
+    },
+    "cpuPacket": {
+      "count": 120,
+      "median": 0.30000000074505806,
+      "p95": 2.0050000000745056
+    },
+    "cpuCharacterBvh": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuShadowGpuInput": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "admissionWait": {
+      "count": 120,
+      "median": 0,
+      "p95": 0.09999999795109032
+    },
+    "surfaceWait": {
+      "count": 120,
+      "median": 31.299999997019768,
+      "p95": 36.91500000208616
+    },
+    "surfacePrepare": {
+      "count": 120,
+      "median": 0.4000000022351742,
+      "p95": 2.705000002868473
+    },
+    "surfaceRetire": {
+      "count": 120,
+      "median": 30.399999998509884,
+      "p95": 35.7449999993667
+    },
+    "preparationWait": {
+      "count": 120,
+      "median": 29.350000001490116,
+      "p95": 36.405000002123415
+    },
+    "cpuPresent": {
+      "count": 120,
+      "median": 3.400000000372529,
+      "p95": 11.804999997280538
+    },
+    "gpuFrame": {
+      "count": 120,
+      "median": 24.150016,
+      "p95": 25.296896
+    },
+    "gpuPasses": {
+      "character-skin": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "character-support-finish": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "character-vertex-stream": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "character-shadow-refit": {
+        "count": 120,
+        "median": 0.32768,
+        "p95": 0.32768
+      },
+      "pro-trace": {
+        "count": 120,
+        "median": 0.786432,
+        "p95": 1.114112
+      },
+      "primaryDirectOpaque": {
+        "count": 120,
+        "median": 1.441792,
+        "p95": 1.6384
+      },
+      "primaryDirectSky": {
+        "count": 120,
+        "median": 0.720896,
+        "p95": 1.048576
+      },
+      "glass-tiled-light-transport": {
+        "count": 120,
+        "median": 1.376256,
+        "p95": 1.6384
+      },
+      "specular-tiled-light-transport": {
+        "count": 120,
+        "median": 2.29376,
+        "p95": 2.555904
+      },
+      "pro-atmosphere": {
+        "count": 120,
+        "median": 0.917504,
+        "p95": 0.9207807999999998
+      },
+      "beginRenderPass": {
+        "count": 120,
+        "median": 0.262144,
+        "p95": 0.32767999999999997
+      },
+      "opaque-surface-snapshot": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "sky-view-scattering-build": {
+        "count": 120,
+        "median": 0.262144,
+        "p95": 0.262144
+      },
+      "cascade camera medium": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "cascade camera medium merge": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "cascade single-layer optics": {
+        "count": 120,
+        "median": 0.196608,
+        "p95": 0.262144
+      },
+      "cascade witnessed reflection raster": {
+        "count": 120,
+        "median": 0.196608,
+        "p95": 0.196608
+      },
+      "cascade reflection witness raster": {
+        "count": 120,
+        "median": 0.131072,
+        "p95": 0.196608
+      },
+      "water reflection request compaction": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "water unresolved scene geometry": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "world endpoint GPU ingress": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.131072
+      },
+      "world endpoint 0": {
+        "count": 120,
+        "median": 0.32767999999999997,
+        "p95": 0.393216
+      },
+      "world endpoint base": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "world endpoint headlamp": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "world endpoint line": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "world endpoint sun": {
+        "count": 120,
+        "median": 0.131072,
+        "p95": 0.196608
+      },
+      "world endpoint finish": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "reflection cascade support": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "reflection cascade endpoint ranges": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "wavefront FIFO reset": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.003276799999999814
+      },
+      "wavefront launch authentication": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "wavefront box traversal": {
+        "count": 120,
+        "median": 6.750208,
+        "p95": 7.077888
+      },
+      "wavefront precise intersections": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.131072
+      },
+      "wavefront nearest resolution": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.131072
+      },
+      "wavefront exact fallback": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "water wave dielectric children": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "world endpoint background": {
+        "count": 120,
+        "median": 0.131072,
+        "p95": 0.131072
+      },
+      "water wave child interval clearance": {
+        "count": 120,
+        "median": 6.160384,
+        "p95": 6.9566463999999995
+      },
+      "water wave material resolution": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "water reflection HDR correction": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "pro-output": {
+        "count": 120,
+        "median": 0.589824,
+        "p95": 0.65536
+      },
+      "frame-buffer-admission-reduce": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "water-frame-admission-prepare-post": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "post-tile-max-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "post-tile-neighbor-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "post-pass-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "water-frame-admission-compose": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      }
+    },
+    "gpuPartialPasses": {},
+    "gpuPassTruncated": false,
+    "gpuPassComplete": true,
+    "gpuPassCoverage": {
+      "observed": 56,
+      "timed": 56,
+      "omitted": 0,
+      "callerOwned": 0,
+      "invalid": 0,
+      "limit": 96
+    },
+    "gpuCapability": {
+      "available": true,
+      "reason": null
+    },
+    "sceneInterval": {
+      "count": 120,
+      "median": 40.399999998509884,
+      "p95": 58.83999999929219
+    },
+    "rafCount": 9783,
+    "cpuFrameCount": 1867,
+    "sceneFrameCount": 1867,
+    "fgSkipCount": 0,
+    "throttledCount": 1252,
+    "busySkipCount": 6786
+  },
+  "producerGpuTiming": {
+    "generation": 1,
+    "requestedTime": 12.5,
+    "sampleTime": 12.5,
+    "epoch": 12.5,
+    "passesMs": {
+      "scope": "producer-passes-only",
+      "spectrum": 0.917504,
+      "inverseFFT": 5.046272,
+      "composition": 1.179648,
+      "admission": 0.589824,
+      "visibilityRefit": 2.883584
+    }
+  }
+}

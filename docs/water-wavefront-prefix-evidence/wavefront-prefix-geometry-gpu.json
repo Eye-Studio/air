@@ -1,0 +1,490 @@
+{
+  "passed": true,
+  "cases": 36,
+  "visitStops": 12,
+  "triangleStops": 9,
+  "complete": 15,
+  "changedMutantWords": 90,
+  "results": [
+    {
+      "mode": "hit",
+      "comparison": {
+        "exact": true,
+        "records": 12,
+        "comparedWords": 264,
+        "changedRecords": 0,
+        "changedWords": 0,
+        "firstDifferences": []
+      },
+      "states": [
+        {
+          "budget": [
+            1,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 1,
+          "tested": 0
+        },
+        {
+          "budget": [
+            2,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 2,
+          "tested": 0
+        },
+        {
+          "budget": [
+            3,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 3,
+          "tested": 32
+        },
+        {
+          "budget": [
+            4,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 4,
+          "tested": 32
+        },
+        {
+          "budget": [
+            5,
+            256,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 2,
+          "visits": 5,
+          "tested": 64
+        },
+        {
+          "budget": [
+            256,
+            1,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            2,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            16,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 16
+        },
+        {
+          "budget": [
+            256,
+            95,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 2,
+          "visits": 5,
+          "tested": 64
+        },
+        {
+          "budget": [
+            256,
+            96,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 2,
+          "visits": 5,
+          "tested": 64
+        },
+        {
+          "budget": [
+            256,
+            2048,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 2,
+          "visits": 5,
+          "tested": 64
+        },
+        {
+          "budget": [
+            256,
+            2048,
+            1
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 1,
+          "visits": 5,
+          "tested": 32
+        }
+      ],
+      "mutantChangedWords": 69
+    },
+    {
+      "mode": "tie",
+      "comparison": {
+        "exact": true,
+        "records": 12,
+        "comparedWords": 264,
+        "changedRecords": 0,
+        "changedWords": 0,
+        "firstDifferences": []
+      },
+      "states": [
+        {
+          "budget": [
+            1,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 1,
+          "tested": 0
+        },
+        {
+          "budget": [
+            2,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 2,
+          "tested": 0
+        },
+        {
+          "budget": [
+            3,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            4,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            5,
+            256,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            1,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            2,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            16,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            95,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            96,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            2048,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 2
+        },
+        {
+          "budget": [
+            256,
+            2048,
+            1
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 1,
+          "visits": 5,
+          "tested": 32
+        }
+      ],
+      "mutantChangedWords": 17
+    },
+    {
+      "mode": "edge-unknown",
+      "comparison": {
+        "exact": true,
+        "records": 12,
+        "comparedWords": 264,
+        "changedRecords": 0,
+        "changedWords": 0,
+        "firstDifferences": []
+      },
+      "states": [
+        {
+          "budget": [
+            1,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 1,
+          "tested": 0
+        },
+        {
+          "budget": [
+            2,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 2,
+          "tested": 0
+        },
+        {
+          "budget": [
+            3,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            4,
+            256,
+            8
+          ],
+          "phase": 4,
+          "reason": 1,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            5,
+            256,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            1,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            2,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            16,
+            8
+          ],
+          "phase": 4,
+          "reason": 2,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            95,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            96,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            2048,
+            8
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 0,
+          "visits": 3,
+          "tested": 1
+        },
+        {
+          "budget": [
+            256,
+            2048,
+            1
+          ],
+          "phase": 2,
+          "reason": 0,
+          "state": 1,
+          "visits": 5,
+          "tested": 32
+        }
+      ],
+      "mutantChangedWords": 4
+    }
+  ],
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "errors": [],
+  "scope": "Actual collector/candidate/resolver vs canonical nearest on same mesh; exact GPU affine launch seeded without admission authentication; no fallback execution or game-quality claim"
+}

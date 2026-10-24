@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Budget Prefix Reuse (2026-10-25)
+
+Current experimental route: docs/water-wavefront-budget-prefix-2026-10-25.md.
+Phase4 reuses exact budget-ended prefixes, preserving earlier UNKNOWN/ties.
+Fixed full parent GPU26.31->24.15/repeat24.12ms; all-word/full-texture oracle
+and forced overflow verified. Default OFF; not public/full-goal acceptance.
 ## Staged Early Stops (2026-10-25)
 
 Current experimental route: docs/water-wavefront-stop-counters-2026-10-25.md.

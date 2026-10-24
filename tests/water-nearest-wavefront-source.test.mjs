@@ -48,6 +48,11 @@ test('FIFO, original distances, budgets, strict order and exact fallback are ret
   assert.match(collect,/if\(slot>=workQueue.capacity\)\{return;\}/);
   assert.match(collect,/q.ids.w=3u;queries\[i\]=q/);
   assert.match(collect,/q.counts.y>=q.spec.w/);assert.match(collect,/visit<q.spec.z/);
+  assert.match(collect,/if\(q.counts.y>=q.spec.w\)\{q.ids.w=4u;q.counts.z=2u;queries\[i\]=q;return;\}/);
+  assert.match(collect,/if\(pending!=0u\)\{q.ids.w=4u;q.counts.z=1u;queries\[i\]=q;return;\}/);
+  assert.match(wavefrontCandidateSource,/!wavefrontCollectedContextValid\(q\)/);
+  assert.match(wavefrontResolveSource,/!wavefrontCollectedContextValid\(q\)/);
+  assert.equal((wavefrontResolveSource.match(/if\(q.ids.w==4u\)\{wavefrontResolveUnknown\(i,q.counts.x,q.counts.y\);return;\}/g)||[]).length,2);
   assert.match(collect,/WavefrontLink\(i,candidate,0xffffffffu,expected.y,q.counts.x,q.counts.y\)/);
   assert.match(wavefrontCandidateSource,/hit.visits=link.visits;hit.tested=link.tested/);
   assert.match(wavefrontCandidateSource,/0x80000000u\|hit.state/);

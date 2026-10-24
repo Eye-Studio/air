@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Budget prefix reuse: docs/water-wavefront-budget-prefix-2026-10-25.md.
+Shared phase4 certificate/FIFO early-event precedence, original failure fallback;
+actual GPU oracle/full textures, fixed parent26.31->24.12ms. Default OFF; full
+lake/live performance/platform/public gates remain open.
+
 Exact staged early stops: docs/water-wavefront-stop-counters-2026-10-25.md.
 24B links retain canonical counters; explicit publication, zero UNKNOWN/tie
 payload and original fallback. Runtime acceptance is revision-specific, not

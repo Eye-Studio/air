@@ -61,7 +61,7 @@ export const wavefrontInitSource=hitRecord+nearestWavefrontRecords+/* wgsl */`
 }
 `;
 
-/** Box-only phase. Any unfinished traversal is delegated to the exact fallback. */
+/** Box-only phase. Budget stops publish an exact prefix; other failures retry. */
 export function createWavefrontCollectSource({foldedSurface=false}={}){
   const common=createTriangleVisibilityCommonSource({group:0,binding:0,foldedSurface});
   return reduced(common+triangleLaunchIntervalSource+hitRecord+nearestWavefrontRecords+/* wgsl */`
@@ -89,7 +89,8 @@ export function createWavefrontCollectSource({foldedSurface=false}={}){
     let node=triangleNodes[at];if(!triangleIBox(origin,q.direction.xyz,node.lo,node.hi,q.direction.w)){continue;}
     if(shape.y==triangleInfo.leafCapacity){
       for(var candidate=node.first;candidate<node.first+node.kind;candidate++){
-        if(q.counts.y>=q.spec.w){return;}q.counts.y+=1u;if(candidate==q.spec.x){continue;}
+        if(q.counts.y>=q.spec.w){q.ids.w=4u;q.counts.z=2u;queries[i]=q;return;}
+        q.counts.y+=1u;if(candidate==q.spec.x){continue;}
         let ids=vec3u(triangleIndices[candidate*3u],triangleIndices[candidate*3u+1u],triangleIndices[candidate*3u+2u]);
         if(any(ids>=vec3u(triangleInfo.vertexCount))){return;}var points:array<vec3f,3>;
         for(var corner=0u;corner<3u;corner++){
@@ -110,7 +111,8 @@ export function createWavefrontCollectSource({foldedSurface=false}={}){
       for(var child=0u;child<4u;child++){stack[pending+child]=node.first+child;}pending+=4u;
     }
   }
-  if(pending!=0u){return;}q.ids.w=2u;queries[i]=q;
+  if(pending!=0u){q.ids.w=4u;q.counts.z=1u;queries[i]=q;return;}
+  q.ids.w=2u;queries[i]=q;
 }
 `,'wavefrontCollectMain');
 }

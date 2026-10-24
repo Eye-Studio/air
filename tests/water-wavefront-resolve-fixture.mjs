@@ -18,6 +18,13 @@ function base(){
   return {query,queue,candidates};
 }
 
+function phase4Stop(input,{reason=1,visits=7,tested=4}={}){
+  input.query[3]=4;
+  if(reason===1){input.query[6]=visits;input.query[24]=visits;}
+  else{input.query[7]=tested;input.query[25]=tested;}
+  input.query[26]=reason;input.query[27]=0;
+}
+
 export function createResolveCases(){
   const cases=[];
   function add(name,mutate=()=>{},outcome='hit',candidate=0){
@@ -69,12 +76,37 @@ export function createResolveCases(){
   fallback('nonmonotonic tested count',x=>{x.queue[19]=2;x.candidates[31]=2;});
   fallback('zero link visits',x=>{x.queue[12]=0;x.candidates[6]=0;});
   fallback('zero link tested count',x=>{x.queue[13]=0;x.candidates[7]=0;});
+  add('visit-stop',x=>{
+    phase4Stop(x,{reason:1,visits:7});
+    for(const at of [0,24]){x.candidates[at+3]=0x80000001;x.candidates[at+4]=1;}
+  },'stopped',null);
+  add('tested-stop',x=>{
+    phase4Stop(x,{reason:2,visits:7,tested:4});
+    for(const at of [0,24]){x.candidates[at+3]=0x80000001;x.candidates[at+4]=1;}
+  },'stopped',null);
+  add('no-candidate stop',x=>{
+    phase4Stop(x,{reason:1,visits:7});x.queue[0]=0;x.query.set([sentinel,sentinel,0,0],20);
+  },'stopped',null);
+  add('HIT-before-stop',x=>{phase4Stop(x,{reason:1,visits:7});},'stopped',null);
+  add('earlier-UNKNOWN-before-stop',x=>{
+    phase4Stop(x,{reason:1,visits:7});x.candidates[3]=0x80000000;x.candidates[4]=0;
+  },'stopped',0);
+  add('tie-before-stop',x=>{
+    phase4Stop(x,{reason:1,visits:7});x.candidates.set([bits(4.5),bits(6)],32);
+  },'stopped',1);
+  fallback('malformed stop reason',x=>{phase4Stop(x,{reason:1,visits:7});x.query[26]=3;});
+  fallback('malformed stop counter',x=>{phase4Stop(x,{reason:1,visits:7});x.query[24]=6;});
+  fallback('stop reserved word',x=>{phase4Stop(x,{reason:1,visits:7});x.query[27]=1;});
+  fallback('triangle stop before budget',x=>{
+    phase4Stop(x,{reason:2,tested:4});x.query[25]=3;
+    x.query.set([sentinel,sentinel,0,0],20);x.queue[0]=0;
+  });
   return cases;
 }
 
 export function checkResolveResult(input,hits,admissions,queue){
   const fail=message=>{throw Error(`${input.name}: ${message}`);};
-  const state=['fallback','inactive','unknown'].includes(input.outcome)?0:input.outcome==='clear'?1:2;
+  const state=['fallback','inactive','unknown','stopped'].includes(input.outcome)?0:input.outcome==='clear'?1:2;
   const marker=input.outcome==='fallback'?0x80000000:state;
   const stamp=[11,29,1];
   for(let i=0;i<3;i++)if(hits[i]!==stamp[i]||admissions[20+i]!==stamp[i])fail('result lineage');
@@ -86,9 +118,10 @@ export function checkResolveResult(input,hits,admissions,queue){
     for(let i=0;i<24;i++)if(i!==14&&i!==15&&hits[i]!==expected[i])fail(`defined word ${i}`);
   }
   if(input.outcome==='clear'&&(hits[4]!==1||hits[6]!==input.query[24]||hits[7]!==input.query[25]))fail('clear counters');
-  if(input.outcome==='unknown'){
-    const expected=new Uint32Array(24),at=8+input.candidate*6;
-    expected.set([11,29,1,0]);expected[6]=input.queue[at+4];expected[7]=input.queue[at+5];
-    for(let i=0;i<24;i++)if(i!==14&&i!==15&&hits[i]!==expected[i])fail(`unknown defined word ${i}`);
+  if(input.outcome==='unknown'||input.outcome==='stopped'){
+    const expected=new Uint32Array(24);expected.set([11,29,1,0]);
+    if(input.candidate==null){expected[6]=input.query[24];expected[7]=input.query[25];}
+    else{const at=8+input.candidate*6;expected[6]=input.queue[at+4];expected[7]=input.queue[at+5];}
+    for(let i=0;i<24;i++)if(i!==14&&i!==15&&hits[i]!==expected[i])fail(`${input.outcome} defined word ${i}`);
   }
 }
