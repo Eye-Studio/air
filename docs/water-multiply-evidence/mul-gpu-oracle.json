@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "cases": 9451,
+  "fast": 8126,
+  "fallback": 1325,
+  "mutantRejected": 2112,
+  "contained": 8793,
+  "comparison": "canonical endpoint hull vs multiply-fast bit equality; fast coverage; f64 enclosure",
+  "errors": []
+}

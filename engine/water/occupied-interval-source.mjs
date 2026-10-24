@@ -1,3 +1,5 @@
+import {occupiedMultiplyFastSource} from './occupied-multiply-fast-source.mjs';
+
 /** Signed outward intervals. Compose with occupied sampling and clip once. */
 export function createOccupiedIntervalWGSL(){
   return `
@@ -81,10 +83,10 @@ fn occupiedIntervalEndpointHull(a:OccupiedClipInterval,b:OccupiedClipInterval,di
   return OccupiedClipInterval(lo,hi,1u);
 }
 fn occupiedIntervalMultiply(a:OccupiedClipInterval,b:OccupiedClipInterval)->OccupiedClipInterval{
-  return occupiedIntervalEndpointHull(a,b,false);
+  return occupiedIntervalMultiplyFast(a,b);
 }
 fn occupiedIntervalDividePositive(a:OccupiedClipInterval,b:OccupiedClipInterval)->OccupiedClipInterval{
   return occupiedIntervalEndpointHull(a,b,true);
 }
-`;
+`+occupiedMultiplyFastSource;
 }
