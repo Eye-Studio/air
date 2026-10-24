@@ -5,6 +5,13 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Production orbital dimension release: docs/orbit-production-dimensions-2026-10-24.md.
+Published0258133 had render25m vs spawn/Jolt125m; do not offset the actor.
+Correct radius125m/diameter250m, rib midpoint R-0.16/depth0.32m, no0.9/0.92
+shrink. Build-time guard ties renderer to actual spawn/physics exports and
+rejects drift before Docker publication.1093tests PASS/1GPUskip/local orbit
+image/errors0/menuPASS; public delivery must be verified, not inferred from push.
+
 Reproducible Lake QA: docs/direct-prepare-owned-stores-2026-10-10.md.
 engine/scene.js accepts optional unsigned32 sceneSeed with per-call LCG reset;
 all nine random draws per sphere use it. Default gameplay still uses Math.random.

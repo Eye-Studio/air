@@ -552,7 +552,12 @@ fn orbitalRingMajorRadius() -> f32 {
 }
 
 fn orbitalRingTubeRadius() -> f32 {
-  return 25.0;
+  return 125.0;
+}
+
+const ORBITAL_RIB_DEPTH: f32 = 0.32;
+fn orbitalRibCenterRadius() -> f32 {
+  return orbitalRingTubeRadius() - ORBITAL_RIB_DEPTH * 0.5;
 }
 
 const ORBITAL_TUBE_MAX_RANGE: f32 = 50000000.0;
@@ -638,7 +643,7 @@ fn distToOrbitalCenterline(rel: vec3f) -> f32 {
 }
 
 fn insideOrbitalTube(rel: vec3f) -> bool {
-  return distToOrbitalCenterline(rel) < orbitalRingTubeRadius() * 0.92;
+  return distToOrbitalCenterline(rel) < orbitalRingTubeRadius();
 }
 
 fn hoopImpostorWeight(viewDist: f32) -> f32 {
@@ -655,7 +660,7 @@ fn hoopImpostorBoost(viewDist: f32) -> f32 {
 
 fn hoopRingPoint(phi: f32, alpha: f32) -> vec3f {
   let R = orbitalRingMajorRadius();
-  let ra = orbitalRingTubeRadius() * 0.9;
+  let ra = orbitalRibCenterRadius();
   let radial = vec3f(cos(phi), 0.0, sin(phi));
   let cl = uBodyCenter() + radial * R;
   return cl + radial * (-ra * cos(alpha)) + vec3f(0.0, ra * sin(alpha), 0.0);
@@ -674,7 +679,7 @@ fn hoopRibMask3D(posWorld: vec3f, viewDist: f32) -> f32 {
     return 0.0;
   }
   let R = orbitalRingMajorRadius();
-  let ra = orbitalRingTubeRadius() * 0.9;
+  let ra = orbitalRibCenterRadius();
   let phiHoop = nearestHoopArc(arc) / R;
   let hoopRadial = vec3f(cos(phiHoop), 0.0, sin(phiHoop));
   let hoopCenter = uBodyCenter() + hoopRadial * R;
@@ -691,7 +696,7 @@ fn hoopRibMask3D(posWorld: vec3f, viewDist: f32) -> f32 {
 }
 
 fn sampleHoopRingRay(rd: vec3f, camPos: vec3f, phi: f32) -> f32 {
-  let ra = orbitalRingTubeRadius() * 0.9;
+  let ra = orbitalRibCenterRadius();
   var best = 0.0;
   for (var j = 0; j < 16; j = j + 1) {
     let alpha = f32(j) / 16.0 * 6.2831853;
@@ -1109,7 +1114,7 @@ fn orbitalHoopNormalAt(hitWorld: vec3f, rd: vec3f) -> vec3f {
 
 fn intersectOrbitalRib(o: vec3f, d: vec3f) -> f32 {
   // A solid annular beam: 0.30 m axial thickness, attached to the tube wall.
-  let inner = orbitalRingTubeRadius() - 0.32;
+  let inner = orbitalRingTubeRadius() - ORBITAL_RIB_DEPTH;
   let outer = orbitalRingTubeRadius();
   var limits = vec2f(0.05001, 1e20);
   if (abs(d.z) < 1e-7) {

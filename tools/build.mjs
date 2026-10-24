@@ -6,6 +6,7 @@ import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { createBuildInfo, readBuildRevision, readUIAssetManifest } from './build-info.mjs';
 import { assertWebRuntimeInputs } from './web-runtime-inputs.mjs';
+import { assertOrbitalRenderDimensions } from './orbital-render-dimensions.mjs';
 import { assertTerrainReleaseAssets, includeReleaseAsset } from './terrain-release-assets.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -191,6 +192,7 @@ async function main() {
 
   // Reject incomplete physics packages before deleting the currently served build.
   await assertWebRuntimeInputs(root);
+  await assertOrbitalRenderDimensions(root);
   await assertTerrainReleaseAssets(root);
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });

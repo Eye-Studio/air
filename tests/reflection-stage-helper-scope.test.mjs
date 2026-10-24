@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
 
 const context = { window: {} };
@@ -144,7 +145,7 @@ for (const kind of ['specular', 'glossy']) {
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
         .replace(boundedHeadlampEdge,oldHeadlampEdge);
-      assert.equal(createHash('sha256').update(originalProjection).digest('hex'), projectionHashes[file]);
+      assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(originalProjection,true)).digest('hex'), projectionHashes[file]);
     });
   }
 }

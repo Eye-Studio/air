@@ -20,6 +20,7 @@ on:
       - 'rhi/**'
       - 'shaders/**'
       - 'tools/build.mjs'
+      - 'tools/orbital-render-dimensions.mjs'
       - 'tools/build-info.mjs'
       - 'tools/web-runtime-inputs.mjs'
       - 'tools/terrain-release-assets.mjs'
