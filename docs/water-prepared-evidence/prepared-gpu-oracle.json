@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "cases": 8779,
+  "clear": 5263,
+  "overlap": 3516,
+  "independent": 2,
+  "flagsRejected": 1591,
+  "orderRejected": 1,
+  "sourceSha256": "758aca7a61a27e52000a365af62a8f132711be96f729b07895828261fd7086cc",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "comparison": "original/prepared box boolean equality; signed-zero/nonfinite/invalid-axis order controls",
+  "errors": []
+}
