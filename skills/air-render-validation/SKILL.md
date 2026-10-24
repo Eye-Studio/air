@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Staged nearest oracle: docs/water-wavefront-nearest-2026-10-25.md. Compare all22
+defined words of every96B record, ignoring only implicit alignment14/15. Force
+capacity one for exact fallback. Disable oracle execution during timings.
+Fixed-generation equality/18.2%GPUgain is not live/full-lake/platform acceptance.
+
 CPU refit validation: docs/character-cpu-refit-fused-2026-10-10.md. Preserve raw
 packet bits for input/output UV aliasing, including reads of preceding triangle
 writes; guard-free155ac6e failed an executed counterexample and was not published.

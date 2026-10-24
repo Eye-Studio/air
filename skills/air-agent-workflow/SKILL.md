@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Staged-water checkpoint: docs/water-wavefront-nearest-2026-10-25.md. Cursor
+timed out with a partial candidate/resolver; coordinator fixed ABI/generation/
+lineage issues. Do not call it a completed review. Codex comparator completed.
+Actual GPU overflow/equality and fixed32.37->26.41ms do not establish public
+acceptance. Keep checkpoint scope explicit; never overlay dirty host files.
+
 User clarification2026-10-15: approximately30% of worker assignments use Codex,
 remainder Cursor, across all domains; count assignments, not tokens. Do not
 spawn redundant agents just to satisfy a numerical quota.

@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Experimental staged nearest: docs/water-wavefront-nearest-2026-10-25.md.
+Shared ABI/auth/box FIFO/precise candidates/resolve/exact fallback; <=8 storage
+bindings. Real GPU1655records/36410words and six full textures exact, including
+capacity-one overflow. Fixed full-frame32.37->26.41ms, stillFAIL10ms. DefaultOFF.
+Generation words are NOT triangle ranges. Live/full-lake/platform gates open.
+This newer route does not make the historical investigations below accepted.
 Read actual weather controls initially AND after async scene construction;
 browser-restored labels must not disagree with independently defaulted bodies.
 On any input compare/reapply all weather fields. See final investigation section.

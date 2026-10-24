@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Staged nearest experiment: docs/water-wavefront-nearest-2026-10-25.md.
+Shared query/FIFO/result ABI, six bounded stages and exact original fallback.
+Actual GPU oracle/forced overflow/full texture equality; fixed32.37->26.41ms.
+Default off, not live/full-lake/platform/public acceptance.
+
 Presentation AA and real Lab mip/aniso: docs/presentation-aa-and-anisotropy.md.
 Opaque cloth/visor-only depth-tested SSR: docs/opaque-visor-reflection.md.
 Actual GPU fixtures pass; temporal reconstruction/native adapters remain open.

@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Experimental Water Checkpoint (2026-10-25)
+
+Read docs/water-wavefront-nearest-2026-10-25.md first. Default-off staged
+nearest: actual GPU all-record/full-six-texture equality including overflow;
+fixed-frame 32.37 -> 26.41 ms. Not a public game release or full-goal completion.
+Earlier release/liveness notes below are historical, not current acceptance.
 ## CPU Release Published (2026-10-10, Latest)
 
 361804be74c837a89bb59a70a2b65c72d23f28fe safely pushed to origin/main.

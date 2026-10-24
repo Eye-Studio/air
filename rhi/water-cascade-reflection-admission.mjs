@@ -11,8 +11,11 @@ const buffers=g=>[g.vertices,g.basePositions,g.indices,g.visibilityNodes,g.visib
 /** Encoder-only accepted-mesh check to the actual opaque endpoint distance.
  * Parent owns the geometry lease and retirement proof. CLEAR is local-mesh
  * clearance only, not global AIR or an exact affine world-frame certificate. */
-export async function createCascadeReflectionAdmission(device,{capacity=32768,foldedSurface=false,workDiagnostics=false,onCompileEvent}={}){
+export async function createCascadeReflectionAdmission(device,{capacity=32768,foldedSurface=false,workDiagnostics=false,
+  wavefrontNearest=false,wavefrontCandidateCapacity,wavefrontCompare=false,onCompileEvent}={}){
   if(typeof workDiagnostics!=='boolean')throw TypeError('cascade nearest work diagnostics');
+  if(typeof wavefrontNearest!=='boolean'||typeof wavefrontCompare!=='boolean'||wavefrontCompare&&!wavefrontNearest
+    ||wavefrontNearest&&workDiagnostics)throw TypeError('cascade wavefront modes');
   if(typeof foldedSurface!=='boolean'||!Number.isSafeInteger(capacity)||capacity<1||capacity>1048576
     ||capacity*STRIDE>(device.limits?.maxStorageBufferBindingSize??134217728)
     ||capacity*STRIDE>(device.limits?.maxBufferSize??268435456)
@@ -37,7 +40,7 @@ export async function createCascadeReflectionAdmission(device,{capacity=32768,fo
   }
   const support=await compile(cascadeSupportBuildSource,'cascadeSupportMain');
   const prepare=await compile(cascadeReflectionAdmissionPrepareSource,'cascadeReflectionPrepareMain');
-  const query=await compile(createCascadeReflectionAdmissionQuerySource({foldedSurface,nearestSurface:true,workDiagnostics}),'cascadeReflectionAdmissionMain');
+  const query=wavefrontNearest?null:await compile(createCascadeReflectionAdmissionQuerySource({foldedSurface,nearestSurface:true,workDiagnostics}),'cascadeReflectionAdmissionMain');
   const mesh=canonical();let edges,output,waveHits,meshFrame,ids,supportBuffer,limits;
   device.pushErrorScope('validation');
   try{
@@ -51,6 +54,12 @@ export async function createCascadeReflectionAdmission(device,{capacity=32768,fo
     device.queue.writeBuffer(limits,0,Uint32Array.of(256,2048,0,0));
   }catch(error){try{await device.popErrorScope();}finally{destroy();}throw error;}
   try{const error=await device.popErrorScope();if(error)throw error;}catch(error){destroy();throw error;}
+  let wavefront;
+  try{if(wavefrontNearest){
+    const {createWaterNearestWavefront}=await import('./water-nearest-wavefront.mjs');
+    wavefront=await createWaterNearestWavefront(device,{capacity,foldedSurface,candidateCapacity:wavefrontCandidateCapacity,
+      compareReference:wavefrontCompare,onCompileEvent});
+  }}catch(error){destroy();throw error;}
   const record=t=>{const r=records.get(t);if(!r||r!==active)throw Error('foreign cascade reflection admission');return r;};
   const b=(binding,buffer,size=buffer.size)=>({binding,resource:{buffer,size}});
   const group=(p,index,entries)=>device.createBindGroup({layout:p.getBindGroupLayout(index),entries});
@@ -84,21 +93,23 @@ export async function createCascadeReflectionAdmission(device,{capacity=32768,fo
         const supportGroup=group(support,0,[b(0,vertices),b(1,base),b(2,meshFrame),b(3,edges),b(4,ids),b(5,supportBuffer)]);
         const prepGroup=group(prepare,0,[b(0,r.queueBuffer),b(1,r.frameBuffer),b(2,r.endpointBinding.buffer,r.endpointBinding.size),
           {binding:3,resource:r.witness.createView()},b(4,r.endpointExpected),b(5,output),{binding:6,resource:r.directions.createView()},b(7,limits)]);
-        const meshGroup=group(query,0,[b(0,vertices),b(1,base),b(2,meshFrame),b(4,index)]);
-        const treeGroup=group(query,1,[b(0,nodes),b(1,vertices),b(2,index),b(3,info)]);
-        const resultGroup=group(query,2,[b(0,output),b(1,supportBuffer),b(2,ids),b(3,waveHits)]);
+        const meshGroup=query?group(query,0,[b(0,vertices),b(1,base),b(2,meshFrame),b(4,index)]):null;
+        const treeGroup=query?group(query,1,[b(0,nodes),b(1,vertices),b(2,index),b(3,info)]):null;
+        const resultGroup=query?group(query,2,[b(0,output),b(1,supportBuffer),b(2,ids),b(3,waveHits)]):null;
         for(const [label,p,groups,count] of [['reflection cascade support',support,[supportGroup],1],
           ['reflection cascade endpoint ranges',prepare,[prepGroup],Math.ceil(capacity/64)],
-          ['reflection cascade wave admission',query,[meshGroup,treeGroup,resultGroup],Math.ceil(capacity/32)]]){
+          ...(query?[['reflection cascade wave admission',query,[meshGroup,treeGroup,resultGroup],Math.ceil(capacity/32)]]:[])]){
           const pass=encoder.beginComputePass({label});
           try{pass.setPipeline(p);groups.forEach((g,i)=>pass.setBindGroup(i,g));pass.dispatchWorkgroups(count);}finally{pass.end();}
         }
+        wavefront?.encode(encoder,{vertices,base,index,nodes,info,meshFrame,expected:ids,support:supportBuffer,admissions:output,waveHits});
         r.phase='encoded';
       }catch(error){r.phase='failed';throw error;}
     },
     getBinding(encoder,token){const r=record(token);if(r.phase!=='encoded'||r.encoder!==encoder)throw Error('cascade reflection admission requires matching encoder');
       return {buffer:output,size:capacity*STRIDE,count:capacity,queueOwner:token.queueOwner,queueSerial:token.queueSerial,
-        waveHits:{buffer:waveHits,size:capacity*HIT_STRIDE,stride:HIT_STRIDE},
+        waveHits:{buffer:waveHits,size:capacity*HIT_STRIDE,stride:HIT_STRIDE,...(wavefront?{wavefront:{buffer:wavefront.queue,size:32,candidateCapacity:wavefront.plan.candidateCapacity},
+          ...(wavefront.referenceHits?{reference:{buffer:wavefront.referenceHits,size:capacity*HIT_STRIDE}}:{})}:{})},
         support:{buffer:supportBuffer,size:48},expected:{buffer:ids,size:16},mesh:{buffer:meshFrame,size:16}};},
     abort(token,encoder){const r=record(token);if(!['prepared','encoded','failed'].includes(r.phase)||r.encoder&&r.encoder!==encoder)
       throw Error('cascade reflection admission abort requires unsubmitted encoder');r.phase='aborted';active=null;},
@@ -106,6 +117,6 @@ export async function createCascadeReflectionAdmission(device,{capacity=32768,fo
       throw Error('cascade reflection admission retirement proof required');r.phase='retiring';
       try{await proof;r.phase='retired';active=null;}catch(error){r.phase='retirement-failed';throw error;}},
     async dispose(){closed=true;if(disposed)return;if(active)throw Error('retire cascade reflection admission before disposal');
-      await device.queue.onSubmittedWorkDone();destroy();disposed=true;},
+      await device.queue.onSubmittedWorkDone();await wavefront?.dispose();destroy();disposed=true;},
   });
 }
