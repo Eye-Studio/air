@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "cases": 8963,
+  "operations": 26889,
+  "admitted": 20437,
+  "rejected": 6452,
+  "comparison": "original multiply/divide/add vs deduplicated GPU bits",
+  "errors": []
+}

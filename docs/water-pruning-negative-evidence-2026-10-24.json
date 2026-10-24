@@ -1,0 +1,307 @@
+{
+  "passed": true,
+  "rejectedMutationCaught": true,
+  "scope": "strict nearest-query controls, invalid-far is deliberately NOT accepted producer geometry",
+  "reports": [
+    {
+      "mode": "near-first",
+      "original": {
+        "state": 2,
+        "triangle": 96,
+        "visits": 5,
+        "tested": 97,
+        "distance": [
+          1.9999942779541016,
+          2.000007152557373
+        ]
+      },
+      "pruned": {
+        "state": 2,
+        "triangle": 96,
+        "visits": 5,
+        "tested": 33,
+        "distance": [
+          1.9999942779541016,
+          2.000007152557373
+        ]
+      }
+    },
+    {
+      "mode": "closer-later",
+      "original": {
+        "state": 2,
+        "triangle": 64,
+        "visits": 5,
+        "tested": 97,
+        "distance": [
+          1.9999942779541016,
+          2.000007152557373
+        ]
+      },
+      "pruned": {
+        "state": 2,
+        "triangle": 64,
+        "visits": 5,
+        "tested": 65,
+        "distance": [
+          1.9999942779541016,
+          2.000007152557373
+        ]
+      }
+    },
+    {
+      "mode": "tie",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 2,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 2,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "overlap",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 2,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 2,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "short",
+      "original": {
+        "state": 1,
+        "triangle": 0,
+        "visits": 5,
+        "tested": 32,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 1,
+        "triangle": 0,
+        "visits": 5,
+        "tested": 32,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "opaque-tie",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 2,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 2,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "forged",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 0,
+        "tested": 0,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 0,
+        "tested": 0,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "wrong-side",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 0,
+        "tested": 0,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 0,
+        "tested": 0,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "triangle-budget",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 5,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "visit-budget",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 4,
+        "tested": 65,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 4,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "invalid-node",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "invalid-near",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 2,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 2,
+        "tested": 1,
+        "distance": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mode": "invalid-far",
+      "original": {
+        "state": 0,
+        "triangle": 0,
+        "visits": 3,
+        "tested": 2,
+        "distance": [
+          0,
+          0
+        ]
+      },
+      "pruned": {
+        "state": 2,
+        "triangle": 96,
+        "visits": 5,
+        "tested": 33,
+        "distance": [
+          1.9999942779541016,
+          2.000007152557373
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

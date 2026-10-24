@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {endpointPairCases,uniqueEndpointPairs} from './occupied-endpoint-fixture.mjs';
 import {createOccupiedIntervalWGSL} from '../engine/water/occupied-interval-source.mjs';
 import {extractUniqueFunction} from '../engine/water/wgsl-function-source.mjs';
@@ -29,4 +30,12 @@ test('actual hull admits before deduplication and preserves scalar failure and e
   assert.match(body,/select\(b.lo,b.hi,\(k&1u\)!=0u&&!sameB\)/);
   assert.match(body,/if\(r.valid==0u\)\{return bad;\}/);
   assert.match(body,/lo=min\(lo,r.lo\);hi=max\(hi,r.hi\)/);
+});
+
+test('point-interval addition stays unchanged after a measured-no-benefit experiment',()=>{
+  const body=extractUniqueFunction(createOccupiedIntervalWGSL(),'occupiedIntervalAdd');
+  assert.equal(createHash('sha256').update(body).digest('hex'),
+    '468239564cb62a2013f8d267f617f46a5baa84623b4e7e8dc5f778c7d4cdd1d8');
+  assert.match(body,/if\(lower.valid==0u\|\|upper.valid==0u\)\{return bad;\}/);
+  assert.doesNotMatch(body,/return lower;/);
 });
