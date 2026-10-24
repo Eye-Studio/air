@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Child source/split route: docs/water-child-split-experiment-2026-10-25.md.
+No meaningful GPU gain from unused-function pruning or query/RGB split.
+Default original unchanged; all-record/full-texture equality is not performance
+or user-visible delivery. Inspect ordinary lake before another microbenchmark.
+
 Child work: docs/water-child-traversal-work-2026-10-25.md. DefaultOFF separate
 pre-query COPY; original material children unchanged. Actual3016starts have
 403473nodeboxes/382478attempts/8677precise calls; CLEAR2172/BLOCKED817/UNKNOWN27.

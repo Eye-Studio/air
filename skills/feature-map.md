@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Child performance variants: docs/water-child-split-experiment-2026-10-25.md.
+Compact/split preserve fixed image/results but no meaningful speedup; not
+promoted. See note for exact sources, invariants, measurements and limits.
+
 Child clearance work: docs/water-child-traversal-work-2026-10-25.md. DefaultOFF
 independent COPY/twin, actual403473nodeboxes vs8677precise calls, six full
 textures exact. Test compact scalar source before full ANY-hit collection;

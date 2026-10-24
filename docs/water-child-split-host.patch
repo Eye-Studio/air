@@ -1,0 +1,32 @@
+diff --git a/env/browser/app.js b/env/browser/app.js
+--- a/env/browser/app.js
++++ b/env/browser/app.js
+@@ -4158,3 +4158,5 @@
+           childWorkDiagnostics:precisionQA&&new URLSearchParams(location.search).get('lakeWaveContinuation')==='1'
+             &&new URLSearchParams(location.search).get('lakeChildTraversalStats')==='1',
++          childClearanceMode:precisionQA?(new URLSearchParams(location.search).get('lakeChildClearance')??'original'):'original',
++          compareChildClearance:precisionQA&&new URLSearchParams(location.search).get('lakeChildClearanceCompare')==='1',
+           ...(precisionQA&&new URLSearchParams(location.search).has('lakeWavefrontCapacity')
+diff --git a/env/browser/lake-cascade-surface.mjs b/env/browser/lake-cascade-surface.mjs
+--- a/env/browser/lake-cascade-surface.mjs
++++ b/env/browser/lake-cascade-surface.mjs
+@@ -10,1 +10,2 @@
+-  wavefrontNearest=false,wavefrontCompare=false,wavefrontCandidateCapacity,childWorkDiagnostics=false,onStatus=()=>{},createWorker=createWaterSurfaceWorkerClient}={}){
++  wavefrontNearest=false,wavefrontCompare=false,wavefrontCandidateCapacity,childWorkDiagnostics=false,
++  childClearanceMode='original',compareChildClearance=false,onStatus=()=>{},createWorker=createWaterSurfaceWorkerClient}={}){
+@@ -19,2 +20,4 @@
+   if(typeof childWorkDiagnostics!=='boolean'||childWorkDiagnostics&&!waveContinuation)throw TypeError('Lake child work diagnostics require wave continuation');
++  if(!['original','compact','split'].includes(childClearanceMode)||childClearanceMode!=='original'&&!waveContinuation||typeof compareChildClearance!=='boolean'
++    ||compareChildClearance&&(childClearanceMode==='original'||childWorkDiagnostics))throw TypeError('Lake child clearance modes');
+   if(typeof wavefrontNearest!=='boolean'||typeof wavefrontCompare!=='boolean'||wavefrontNearest&&!geometryReflections
+@@ -62,2 +65,3 @@
+           ...(childWorkDiagnostics?{childWorkDiagnostics:true}:{}),
++          ...(childClearanceMode!=='original'?{childClearanceMode,compareChildClearance}:{}),
+           ...(wavefrontNearest?{wavefrontNearest:true,wavefrontCompare,...(wavefrontCandidateCapacity!==undefined?{wavefrontCandidateCapacity}:{})}:{}),
+diff --git a/rhi/webgpu.js b/rhi/webgpu.js
+--- a/rhi/webgpu.js
++++ b/rhi/webgpu.js
+@@ -1966,2 +1966,3 @@
+                 ...(options?.childWorkDiagnostics===true?{childWorkDiagnostics:true}:{}),
++                ...(options?.childClearanceMode&&options.childClearanceMode!=='original'?{childClearanceMode:options.childClearanceMode,compareChildClearance:options?.compareChildClearance===true}:{}),
+                 ...(options?.wavefrontNearest===true?{wavefrontNearest:true,wavefrontCompare:options?.wavefrontCompare===true,

@@ -1,5 +1,10 @@
 # Air Engine Working Guide
 
+Daily commits: on each day of active work preserve reviewed, scoped progress
+with verification and limits. Keep unfinished candidates on checkpoint branches;
+no empty commits or unrelated staging. Publish reasonably stable user-facing
+milestones after acceptance checks; a checkpoint is not a production deployment.
+
 This repository is Eye-Studio/air: a browser WebGPU renderer, a Rust/wgpu
 native frontend, and a game with lab, orbit, and Earth locations.
 

@@ -1,5 +1,11 @@
 # Agent handoff
 
+Child variants2026-10-25: docs/water-child-split-experiment-2026-10-25.md.
+Compact24.61ms/split24.31ms vs original24.44: no meaningful gain, defaultOFF,
+no deployment.3310records/105920words and6fulltextures exact;218primaryPASS.
+Next ordinary-lake delivery audit; source experiment is not playable water.
+Full goal/native/M4/XR/quality/10ms gates remain open.
+
 ## Child Work Diagnostic (2026-10-25)
 
 Current route: docs/water-child-traversal-work-2026-10-25.md. DefaultOFF copy
