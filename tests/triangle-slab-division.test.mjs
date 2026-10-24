@@ -6,9 +6,11 @@ import {triangleSlabDivisionSource} from '../engine/water/triangle-slab-division
 import {extractUniqueFunction} from '../engine/water/wgsl-function-source.mjs';
 import {slabDivisionCases,slabFastDomain} from './triangle-slab-fixture.mjs';
 
-test('box changes only the slab division call, not range, invalid behavior or culling',()=>{
+test('box retains the original traversal with only paired-offset and division call replacements',()=>{
   const box=extractUniqueFunction(triangleLaunchIntervalSource,'triangleIBox');
-  const restored=box.replace(`    let range=triangleSlabDivide(near,far,abs(d));
+  const restored=box.replace(`    let offsets=triangleSlabOffsets(lo[axis],hi[axis],o);
+    var near=offsets.near;var far=offsets.far;`,`    var near=triangleISub(occupiedIntervalExact(lo[axis]),o);
+    var far=triangleISub(occupiedIntervalExact(hi[axis]),o);`).replace(`    let range=triangleSlabDivide(near,far,abs(d));
     if(range.valid==0u){return true;}
     enter=max(enter,range.lo);exit=min(exit,range.hi);`,`    let lower=occupiedIntervalDividePositive(near,occupiedIntervalExact(abs(d)));
     let upper=occupiedIntervalDividePositive(far,occupiedIntervalExact(abs(d)));

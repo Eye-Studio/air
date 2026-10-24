@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "cases": 8944,
+  "fast": 8436,
+  "fallback": 508,
+  "mutantRejected": 5142,
+  "bitAdmissionMutantRejected": 16,
+  "contained": 17310,
+  "identities": 4428,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "description": ""
+  },
+  "comparison": "canonical paired adds vs grouped bits; no-fallback coverage; independent identities/enclosures",
+  "errors": []
+}
