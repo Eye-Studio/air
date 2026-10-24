@@ -51,7 +51,8 @@ export const wavefrontCandidateSource=candidateMath+nearestWavefrontRecords+/* w
     ||!(q.direction.w>0.0)||q.direction.w>1e6
     ||!triangleVisibilityFinite(q.originLo)||!triangleVisibilityFinite(q.originHi)
     ||!triangleVisibilityFinite(q.direction)
-    ||any(q.originLo.xyz>q.originHi.xyz)){return;}
+    ||any(q.originLo.xyz>q.originHi.xyz)||link.visits==0u||link.tested==0u
+    ||link.visits>q.counts.x||link.tested>q.counts.y){return;}
   let triangleCount=arrayLength(&triangleIndices)/3u;
   if(link.triangle>=triangleCount){return;}
   let at=link.triangle*3u;
@@ -70,9 +71,9 @@ export const wavefrontCandidateSource=candidateMath+nearestWavefrontRecords+/* w
     OccupiedClipInterval(q.originLo.z,q.originHi.z,1u));
   if(!triangleIVValid(origin)){return;}
   var hit=waterTriangleNearestCandidate(origin,q.direction.xyz,points[0],points[1],points[2],q.direction.w);
-  hit.triangle=link.triangle;
+  hit.triangle=link.triangle;hit.visits=link.visits;hit.tested=link.tested;
   out.hit=hit;
-  out.ids=vec4u(expected.xy,i+1u,hit.state);
+  out.ids=vec4u(expected.xy,i+1u,0x80000000u|hit.state);
   candidateHits[i]=out;
 }
 `;
@@ -92,6 +93,12 @@ fn wavefrontResolveFallback(i:u32){
   waveHits[i]=hit;
   admissions[i].result=vec4u(expected.xy,i+1u,0x80000000u);
   atomicAdd(&queue.fallbacks,1u);
+}
+fn wavefrontResolveUnknown(i:u32,visits:u32,tested:u32){
+  var hit:WavefrontHit;
+  hit.ids=vec4u(expected.xy,i+1u,0u);hit.hit.visits=visits;hit.hit.tested=tested;
+  waveHits[i]=hit;
+  admissions[i].result=vec4u(expected.xy,i+1u,0u);
 }
 @compute @workgroup_size(64) fn wavefrontResolveMain(@builtin(global_invocation_id) gid:vec3u){
   let i=gid.x;
@@ -135,7 +142,7 @@ fn wavefrontResolveFallback(i:u32){
     wavefrontResolveFallback(i);return;
   }
   var found=false;var best:WaterTriangleNearest;
-  var at=q.links.x;var seen=0u;
+  var at=q.links.x;var seen=0u;var previousVisits=0u;var previousTested=0u;
   for(var step=0u;step<=2048u;step++){
     if(seen==count){
       if(at!=${WAVEFRONT_SENTINEL}u){wavefrontResolveFallback(i);return;}
@@ -150,17 +157,20 @@ fn wavefrontResolveFallback(i:u32){
       ||any(candidate.ids.xyz!=vec3u(expected.xy,at+1u))){
       wavefrontResolveFallback(i);return;
     }
-    let state=candidate.ids.w;
-    if(state!=candidate.hit.state){wavefrontResolveFallback(i);return;}
-    if(state==0u){wavefrontResolveFallback(i);return;}
+    let state=candidate.ids.w&0x7fffffffu;
+    if((candidate.ids.w&0x80000000u)==0u||state!=candidate.hit.state
+      ||candidate.hit.triangle!=link.triangle||candidate.hit.visits!=link.visits||candidate.hit.tested!=link.tested
+      ||link.visits==0u||link.visits<previousVisits||link.visits>q.counts.x
+      ||link.tested<=previousTested||link.tested>q.counts.y){wavefrontResolveFallback(i);return;}
+    previousVisits=link.visits;previousTested=link.tested;
+    if(state==0u){wavefrontResolveUnknown(i,link.visits,link.tested);return;}
     if(state==1u){
       // Proven CLEAR for this triangle: skip.
     }else if(state==2u){
       var hit=candidate.hit;
-      if(hit.triangle!=link.triangle){wavefrontResolveFallback(i);return;}
       if(found){
         if(hit.distance.y<best.distance.x){best=hit;}
-        else if(!(best.distance.y<hit.distance.x)){wavefrontResolveFallback(i);return;}
+        else if(!(best.distance.y<hit.distance.x)){wavefrontResolveUnknown(i,link.visits,link.tested);return;}
       }else{best=hit;found=true;}
     }else{wavefrontResolveFallback(i);return;}
     seen+=1u;

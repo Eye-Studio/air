@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Staged Early Stops (2026-10-25)
+
+Current experimental route: docs/water-wavefront-stop-counters-2026-10-25.md.
+24B links retain exact stop counters; computed UNKNOWN/ties avoid repeated
+traversal. Source/GPU evidence is revision-specific. Default remains OFF;
+full lake quality/performance/platform/public gates are not closed.
 ## Experimental Water Checkpoint (2026-10-25)
 
 Read docs/water-wavefront-nearest-2026-10-25.md first. Default-off staged

@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Current early stops: docs/water-wavefront-stop-counters-2026-10-25.md. Links
+now24B with canonical precise-candidate counters. Published UNKNOWN/tie emits
+zero payload plus stop counters, not partial hit or final traversal counters.
+Unpublished/corrupt/incomplete/overflow work retains exact original fallback.
+Earlier16B/timing notes are dated. Old fold was fixed by coherent folded
+topology; do not repeat the historical root-cause diagnosis as a current bug.
+Full quality/performance/platform/public gates remain open.
 Experimental staged nearest: docs/water-wavefront-nearest-2026-10-25.md.
 Shared ABI/auth/box FIFO/precise candidates/resolve/exact fallback; <=8 storage
 bindings. Real GPU1655records/36410words and six full textures exact, including

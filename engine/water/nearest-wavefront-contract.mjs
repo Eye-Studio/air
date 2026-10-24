@@ -1,12 +1,12 @@
 export const WAVEFRONT_QUERY_BYTES=112;
-export const WAVEFRONT_LINK_BYTES=16;
+export const WAVEFRONT_LINK_BYTES=24;
 export const WAVEFRONT_HIT_BYTES=96;
 export const WAVEFRONT_HEADER_BYTES=32;
 export const WAVEFRONT_FALLBACK=0x80000000;
 
 export const nearestWavefrontRecords=/* wgsl */`
 struct WavefrontQuery { ids:vec4u, spec:vec4u, originLo:vec4f, originHi:vec4f, direction:vec4f, links:vec4u, counts:vec4u }
-struct WavefrontLink { query:u32, triangle:u32, next:u32, serial:u32 }
+struct WavefrontLink { query:u32, triangle:u32, next:u32, serial:u32, visits:u32, tested:u32 }
 struct WavefrontQueue {
   count:atomic<u32>, capacity:u32, owner:u32, serial:u32,
   fallbacks:atomic<u32>, pad0:u32, pad1:u32, pad2:u32, records:array<WavefrontLink>,

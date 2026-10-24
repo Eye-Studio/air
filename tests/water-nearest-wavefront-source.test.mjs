@@ -13,7 +13,7 @@ import {wavefrontCandidateSource,wavefrontResolveSource} from '../shaders/webgpu
 test('bounded plan fits portable buffers and reserves no unlimited per-ray product',()=>{
   const p=createNearestWavefrontPlan({queryCapacity:32768});
   assert.deepEqual(p.uniform,[65536,32768,256,2048]);
-  assert.equal(p.queryBytes,3670016);assert.equal(p.queueBytes,1048608);assert.equal(p.hitBytes,6291456);
+  assert.equal(p.queryBytes,3670016);assert.equal(p.queueBytes,1572896);assert.equal(p.hitBytes,6291456);
   assert.ok(Object.isFrozen(p));assert.ok(Object.isFrozen(p.uniform));
   assert.equal(createNearestWavefrontPlan({queryCapacity:32768,candidateCapacity:1}).candidateCapacity,1);
   for(const value of [0,-1,.5,NaN,Infinity,1048577])assert.throws(()=>createNearestWavefrontPlan({queryCapacity:value}),/capacity/);
@@ -48,6 +48,10 @@ test('FIFO, original distances, budgets, strict order and exact fallback are ret
   assert.match(collect,/if\(slot>=workQueue.capacity\)\{return;\}/);
   assert.match(collect,/q.ids.w=3u;queries\[i\]=q/);
   assert.match(collect,/q.counts.y>=q.spec.w/);assert.match(collect,/visit<q.spec.z/);
+  assert.match(collect,/WavefrontLink\(i,candidate,0xffffffffu,expected.y,q.counts.x,q.counts.y\)/);
+  assert.match(wavefrontCandidateSource,/hit.visits=link.visits;hit.tested=link.tested/);
+  assert.match(wavefrontCandidateSource,/0x80000000u\|hit.state/);
+  assert.match(wavefrontResolveSource,/if\(state==0u\)\{wavefrontResolveUnknown\(i,link.visits,link.tested\);return;\}/);
   assert.doesNotMatch(collect,/fn waterTriangleNearestCandidate\(/);
   assert.match(wavefrontResolveSource,/best.distance.y<hit.distance.x/);
   assert.match(wavefrontResolveSource,/0x80000000u/);assert.match(wavefrontResolveSource,/at>=published/);

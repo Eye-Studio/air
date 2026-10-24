@@ -1,5 +1,9 @@
 # Staged Water Nearest Query
 
+This note records checkpoint4031358b. Current link/counter follow-up and live
+evidence: `docs/water-wavefront-stop-counters-2026-10-25.md`. Do not apply the
+16-byte-link description or old timings below to that newer implementation.
+
 Status: experimental, opt-in. Default traversal is unchanged. This is not a
 production lake release, live-storm acceptance, or platform-parity completion.
 

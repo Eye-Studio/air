@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Current counter change: docs/water-wavefront-stop-counters-2026-10-25.md.
+Cursor lineage review timed out without report; not PASS/no retry. Independent
+Codex source review completed no findings; coordinator owns actual GPU gates.
+Do not promote historical live/frozen measurements to proof of changed code.
+
 Staged-water checkpoint: docs/water-wavefront-nearest-2026-10-25.md. Cursor
 timed out with a partial candidate/resolver; coordinator fixed ABI/generation/
 lineage issues. Do not call it a completed review. Codex comparator completed.

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Exact staged early stops: docs/water-wavefront-stop-counters-2026-10-25.md.
+24B links retain canonical counters; explicit publication, zero UNKNOWN/tie
+payload and original fallback. Runtime acceptance is revision-specific, not
+inferred from the previous checkpoint or synthetic resolver tests.
+
 Staged nearest experiment: docs/water-wavefront-nearest-2026-10-25.md.
 Shared query/FIFO/result ABI, six bounded stages and exact original fallback.
 Actual GPU oracle/forced overflow/full texture equality; fixed32.37->26.41ms.

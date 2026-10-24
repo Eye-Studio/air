@@ -44,7 +44,7 @@ test('real getter-only limits are read explicitly and tiny capacities preserve o
   f.device.limits=limits;
   await assert.rejects(createWaterNearestWavefront(f.device,{capacity:5}),/limits/);assert.equal(f.buffers.length,0);
   const owner=await createWaterNearestWavefront(f.device,{capacity:4,candidateCapacity:1});
-  assert.equal(owner.plan.candidateCapacity,1);assert.equal(owner.plan.queueBytes,48);await owner.dispose();
+  assert.equal(owner.plan.candidateCapacity,1);assert.equal(owner.plan.queueBytes,56);await owner.dispose();
 });
 
 test('compile and allocation failures close scopes and roll back only unsubmitted owned buffers',async()=>{

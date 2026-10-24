@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Current counter harness: docs/water-wavefront-stop-counters-2026-10-25.md.
+Test zero UNKNOWN payload/stop counts, published versus unwritten candidates,
+overflow and all-record equality. Distinguish previous16B-link live timings
+from current24B implementation; resolver-only GPU proof is not full water proof.
+
 Staged nearest oracle: docs/water-wavefront-nearest-2026-10-25.md. Compare all22
 defined words of every96B record, ignoring only implicit alignment14/15. Force
 capacity one for exact fallback. Disable oracle execution during timings.

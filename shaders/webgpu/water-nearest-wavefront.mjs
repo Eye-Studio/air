@@ -101,7 +101,7 @@ export function createWavefrontCollectSource({foldedSurface=false}={}){
         let lo=min(points[0],min(points[1],points[2]));let hi=max(points[0],max(points[1],points[2]));
         if(!triangleIBox(origin,q.direction.xyz,lo,hi,q.direction.w)){continue;}
         let slot=atomicAdd(&workQueue.count,1u);if(slot>=workQueue.capacity){return;}
-        workQueue.records[slot]=WavefrontLink(i,candidate,0xffffffffu,expected.y);
+        workQueue.records[slot]=WavefrontLink(i,candidate,0xffffffffu,expected.y,q.counts.x,q.counts.y);
         if(q.links.z==0u){q.links.x=slot;}else{workQueue.records[q.links.y].next=slot;}
         q.links.y=slot;q.links.z+=1u;
       }
