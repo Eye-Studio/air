@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Child work: docs/water-child-traversal-work-2026-10-25.md. Cursor two-file
+instrumenter completed; coordinator repaired WGSL reserved field and implemented
+COPY/decoder/lifecycle/hash/Naga checks + actual GPU inspection. Worker proof
+is source-only. Work counts guide next experiment, not new FPS acceptance.
+
 Budget-prefix route: docs/water-wavefront-budget-prefix-2026-10-25.md. Cursor
 fixture worker completed, two functional files reviewed/integrated; coordinator
 added actual collector GPU harness and malformed-stop control. Codex source

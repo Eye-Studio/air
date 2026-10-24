@@ -1,0 +1,36 @@
+diff --git a/env/browser/app.js b/env/browser/app.js
+--- a/env/browser/app.js
++++ b/env/browser/app.js
+@@ -4157,4 +4157,6 @@
+           wavefrontCompare:precisionQA&&new URLSearchParams(location.search).get('lakeWavefrontNearest')==='1'
+             &&new URLSearchParams(location.search).get('lakeWavefrontCompare')==='1',
++          childWorkDiagnostics:precisionQA&&new URLSearchParams(location.search).get('lakeWaveContinuation')==='1'
++            &&new URLSearchParams(location.search).get('lakeChildTraversalStats')==='1',
+           ...(precisionQA&&new URLSearchParams(location.search).has('lakeWavefrontCapacity')
+             ?{wavefrontCandidateCapacity:Number(new URLSearchParams(location.search).get('lakeWavefrontCapacity'))}:{}),
+diff --git a/env/browser/lake-cascade-surface.mjs b/env/browser/lake-cascade-surface.mjs
+--- a/env/browser/lake-cascade-surface.mjs
++++ b/env/browser/lake-cascade-surface.mjs
+@@ -9,3 +9,3 @@
+ export function createLakeCascadeSurface({rhi,radius,halfExtent,depth=12,signal,sampleBottom,producerTiming=false,windRipples=true,branchDiagnostics=false,readBranchMode=()=>0,geometryReflections=false,waveContinuation=false,skyContinuation=false,workDiagnostics=false,
+-  wavefrontNearest=false,wavefrontCompare=false,wavefrontCandidateCapacity,onStatus=()=>{},createWorker=createWaterSurfaceWorkerClient}={}){
++  wavefrontNearest=false,wavefrontCompare=false,wavefrontCandidateCapacity,childWorkDiagnostics=false,onStatus=()=>{},createWorker=createWaterSurfaceWorkerClient}={}){
+   if(typeof sampleBottom!=='undefined'&&typeof sampleBottom!=='function')throw TypeError('Lake cascade bottom sampler');
+@@ -18,3 +18,4 @@
+   if(typeof workDiagnostics!=='boolean'||workDiagnostics&&!geometryReflections)throw TypeError('Lake nearest work diagnostics require geometry reflections');
++  if(typeof childWorkDiagnostics!=='boolean'||childWorkDiagnostics&&!waveContinuation)throw TypeError('Lake child work diagnostics require wave continuation');
+   if(typeof wavefrontNearest!=='boolean'||typeof wavefrontCompare!=='boolean'||wavefrontNearest&&!geometryReflections
+     ||wavefrontCompare&&!wavefrontNearest||wavefrontNearest&&workDiagnostics)throw TypeError('Lake wavefront modes');
+@@ -60,3 +61,4 @@
+           ...(workDiagnostics?{workDiagnostics:true}:{}),
++          ...(childWorkDiagnostics?{childWorkDiagnostics:true}:{}),
+           ...(wavefrontNearest?{wavefrontNearest:true,wavefrontCompare,...(wavefrontCandidateCapacity!==undefined?{wavefrontCandidateCapacity}:{})}:{}),
+           ...(branchDiagnostics?{branchDiagnostics:true}:{}),
+diff --git a/rhi/webgpu.js b/rhi/webgpu.js
+--- a/rhi/webgpu.js
++++ b/rhi/webgpu.js
+@@ -1965,3 +1965,4 @@
+                 ...(options?.workDiagnostics===true?{workDiagnostics:true}:{}),
++                ...(options?.childWorkDiagnostics===true?{childWorkDiagnostics:true}:{}),
+                 ...(options?.wavefrontNearest===true?{wavefrontNearest:true,wavefrontCompare:options?.wavefrontCompare===true,
+                   ...(options?.wavefrontCandidateCapacity!==undefined?{wavefrontCandidateCapacity:options.wavefrontCandidateCapacity}:{})}:{})};

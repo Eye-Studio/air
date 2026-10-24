@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Child work: docs/water-child-traversal-work-2026-10-25.md. Query saturates8
+storage slots; diagnostics use separate128B child COPY, not ninth binding or
+strict optical lanes. Copy before real query; material reads only original;
+hold both through lease/fence. Parent staged implementation exists: current
+budget-prefix route supersedes old implementation-status prose.
+
 Browser bitmap load ownership: docs/browser-bitmap-load-lifecycle.md. One
 deadline/AbortController spans fetch/body/decode/resize; close late results and
 successful siblings on rejection. Timeout fails explicitly, not silent texture

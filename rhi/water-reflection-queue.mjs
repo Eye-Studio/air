@@ -7,16 +7,18 @@ import {createCascadeReflectionAdmission} from './water-cascade-reflection-admis
 import {createWaterWaveContinuation} from './water-wave-continuation.mjs';
 import {summarizeTriangleTraversal} from '../engine/water/traversal-work-profile.mjs';
 import {compareWavefrontHits} from '../engine/water/nearest-wavefront-compare.mjs';
+import {summarizeChildTraversalWork} from '../engine/water/child-work-profile.mjs';
 
 let nextOwner=1;
 export async function createWaterReflectionQueue(device,{source,sceneLayout,endpointStages,signal,onCompileEvent,
   triangleWitness=false,foldedSurface=false,waveContinuation=false,skyContinuation=false,workDiagnostics=false,
-  wavefrontNearest=false,wavefrontCompare=false,wavefrontCandidateCapacity,createAdmissionOwner=createCascadeReflectionAdmission,createWaveOwner=createWaterWaveContinuation,
+  wavefrontNearest=false,wavefrontCompare=false,wavefrontCandidateCapacity,childWorkDiagnostics=false,createAdmissionOwner=createCascadeReflectionAdmission,createWaveOwner=createWaterWaveContinuation,
   createEndpointOwner=createWorldRayEndpointPass,capacity=32768,format='rgba16float'}={}){
   if(typeof triangleWitness!=='boolean'||typeof foldedSurface!=='boolean'||triangleWitness&&!endpointStages)
     throw TypeError('triangle reflection witnesses require world endpoints');
   if(typeof waveContinuation!=='boolean'||waveContinuation&&!triangleWitness)throw TypeError('wave continuation requires triangle witnesses');
   if(typeof skyContinuation!=='boolean'||skyContinuation&&!waveContinuation)throw TypeError('sky continuation requires wave continuation');
+  if(typeof childWorkDiagnostics!=='boolean'||childWorkDiagnostics&&!waveContinuation)throw TypeError('child work diagnostics require wave continuation');
   if(typeof workDiagnostics!=='boolean'||workDiagnostics&&!triangleWitness)throw TypeError('nearest work diagnostics require triangle witnesses');
   if(typeof wavefrontNearest!=='boolean'||typeof wavefrontCompare!=='boolean'||wavefrontNearest&&!triangleWitness
     ||wavefrontCompare&&!wavefrontNearest||wavefrontNearest&&workDiagnostics
@@ -36,7 +38,8 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
   try{
     if(triangleWitness)admission=await createAdmissionOwner(device,{capacity,foldedSurface,onCompileEvent,...(workDiagnostics?{workDiagnostics:true}:{}),
       ...(wavefrontNearest?{wavefrontNearest:true,wavefrontCompare,...(wavefrontCandidateCapacity!==undefined?{wavefrontCandidateCapacity}:{})}:{})});
-    if(waveContinuation)wave=await createWaveOwner(device,{capacity,foldedSurface,skyContinuation,endpointStages,sceneLayout,signal,onCompileEvent});
+    if(waveContinuation)wave=await createWaveOwner(device,{capacity,foldedSurface,skyContinuation,endpointStages,sceneLayout,signal,onCompileEvent,
+      ...(childWorkDiagnostics?{workDiagnostics:true}:{})});
   }catch(error){await wave?.dispose();await admission?.dispose();await endpoints?.dispose();throw error;}
   const stopChildren=async()=>{await wave?.dispose();await admission?.dispose();await endpoints?.dispose();};
     let active=null,serial=0,closed=false,lost=false,disposal=null,latestFrame=null,latestAdmission=null,latestWave=null,latestDone=null;
@@ -230,11 +233,12 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
     const waveSnapshot=admissionSnapshot?.waveHits,waveOffset=queueBytes+(admissionSnapshot?.size??0);
     const materialOffset=waveOffset+(waveSnapshot?.size??0),childrenOffset=materialOffset+(materialSnapshot?.size??0);
     const referenceOffset=childrenOffset+(materialSnapshot?.children?.size??0),wavefrontOffset=referenceOffset+(waveSnapshot?.reference?.size??0);
+    const childWork=materialSnapshot?.children?.work,childWorkOffset=wavefrontOffset+(waveSnapshot?.wavefront?.size??0);
     const job=(async()=>{
       let staging,open=false,submitted=false,fence,checked,mapped=false;
       try{
         device.pushErrorScope('validation');open=true;
-        staging=device.createBuffer({label:'water reflection QA readback',size:wavefrontOffset+(waveSnapshot?.wavefront?.size??0),usage:1|8});
+        staging=device.createBuffer({label:'water reflection QA readback',size:childWorkOffset+(childWork?.size??0),usage:1|8});
         pendingReadbacks.add(staging);
         const encoder=device.createCommandEncoder({label:'water reflection QA copy'});
         encoder.copyBufferToBuffer(queue,0,staging,0,queueBytes);
@@ -242,6 +246,7 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
         if(waveSnapshot)encoder.copyBufferToBuffer(waveSnapshot.buffer,0,staging,waveOffset,waveSnapshot.size);
         if(waveSnapshot?.reference)encoder.copyBufferToBuffer(waveSnapshot.reference.buffer,0,staging,referenceOffset,waveSnapshot.reference.size);
         if(waveSnapshot?.wavefront)encoder.copyBufferToBuffer(waveSnapshot.wavefront.buffer,0,staging,wavefrontOffset,waveSnapshot.wavefront.size);
+        if(childWork)encoder.copyBufferToBuffer(childWork.buffer,0,staging,childWorkOffset,childWork.size);
         if(materialSnapshot){
           encoder.copyBufferToBuffer(materialSnapshot.buffer,0,staging,materialOffset,materialSnapshot.size);
           encoder.copyBufferToBuffer(materialSnapshot.children.buffer,0,staging,childrenOffset,materialSnapshot.children.size);
@@ -329,6 +334,8 @@ export async function createWaterReflectionQueue(device,{source,sceneLayout,endp
             {count,owner:u[6],serial:u[3]});
         }
         return {count:u[0],overflow:u[1],capacity:u[2],serial:u[3],width:u[4],height:u[5],owner:u[6],pixel,...(staged?{wavefront:staged}:{}),
+          ...(childWork?{childTraversalWork:summarizeChildTraversalWork(u.subarray(childWorkOffset/4,childWorkOffset/4+childWork.size/4),
+            {count:count*2,owner:u[6],serial:u[3],actualChildren:u.subarray(childrenOffset/4,childrenOffset/4+materialSnapshot.children.size/4)})}:{}),
           ...(endpoints?{scope:'water-reflection-requests',radianceSource:'world-opaque-direct',sampledRequests,
             ...(admissionSnapshot?{localAdmissionCounts,admittedRequests,unresolvedRequests}:{}),
             ...(waveSnapshot?{traversalWork:summarizeTriangleTraversal(traversalRecords,{instrumented:workDiagnostics})}:{}),

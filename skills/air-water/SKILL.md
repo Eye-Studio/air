@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Child work: docs/water-child-traversal-work-2026-10-25.md. DefaultOFF separate
+pre-query COPY; original material children unchanged. Actual3016starts have
+403473nodeboxes/382478attempts/8677precise calls; CLEAR2172/BLOCKED817/UNKNOWN27.
+Normal child state0 count319 includes wrapper exclusions, not query UNKNOWN.
+Six full textures exact; counts are not timings. Next compact scalar-source A/B.
+
 Budget prefix reuse: docs/water-wavefront-budget-prefix-2026-10-25.md. Phase4
 certifies only visit/triangle exhaustion with reason/equality. Resolve earlier
 precise UNKNOWN/ties before final zero UNKNOWN/stop counters; never incomplete

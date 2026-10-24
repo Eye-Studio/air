@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Child clearance work: docs/water-child-traversal-work-2026-10-25.md. DefaultOFF
+independent COPY/twin, actual403473nodeboxes vs8677precise calls, six full
+textures exact. Test compact scalar source before full ANY-hit collection;
+do not discard early termination or count diagnostics as a speedup.
+
 Budget prefix reuse: docs/water-wavefront-budget-prefix-2026-10-25.md.
 Shared phase4 certificate/FIFO early-event precedence, original failure fallback;
 actual GPU oracle/full textures, fixed parent26.31->24.12ms. Default OFF; full

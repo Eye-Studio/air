@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Child Work Diagnostic (2026-10-25)
+
+Current route: docs/water-child-traversal-work-2026-10-25.md. DefaultOFF copy
+instrumentation, actual3016queries/403473nodeboxes/8677precise calls; all6textures
+exact, no new FPS claim. Test compact scalar source before blind full ANY-hit
+collection; preserve first-non-CLEAR semantics and all broad goal gates.
 ## Budget Prefix Reuse (2026-10-25)
 
 Current experimental route: docs/water-wavefront-budget-prefix-2026-10-25.md.

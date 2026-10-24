@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Child work: docs/water-child-traversal-work-2026-10-25.md. Separate wrapper
+exclusions from query UNKNOWN; check COPY input lanes/stamps and actual child
+state outcomes. Report post-CLEAR ambiguity, preserve full image hashes.
+Sparse HUD timings are not controlled A/B performance evidence.
+
 Budget prefix GPU oracle: docs/water-wavefront-budget-prefix-2026-10-25.md.
 Actual collector/candidate/resolver vs canonical nearest, both budgets/natural
 completion/earlier UNKNOWN. Direct affine seed bypasses admission auth and CPU
