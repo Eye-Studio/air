@@ -31,9 +31,14 @@ try {
   check(firing[11]===2000&&firing[13]===1&&firing[14]===0,'vacuum thrust/flame without smoke');
   parent.advance(.5);check(parent.snapshot()[10]<firing[10],'actual fuel consumed by WASM');
   const before=parent.snapshot(),beforeStages=parent.components();
+  check(typeof parent.apply_contact_correction==='function','current contact ABI exists');
+  parent.apply_contact_correction(f64([0,0,0]),f64([0,0,0]));
+  assert.deepEqual(parent.snapshot(),before);assertions++;
   for(const action of [()=>parent.advance(NaN),()=>parent.advance(2),()=>parent.set_throttle(-1),
     ()=>parent.set_direction(0,0,0),()=>parent.set_ignited(10.5,1),()=>parent.set_ignited(10,2),
-    ()=>parent.separate(10.5,f64([0,0,0]),f64([0,0,0]))]){
+    ()=>parent.separate(10.5,f64([0,0,0]),f64([0,0,0])),
+    ()=>parent.apply_contact_correction(f64([NaN,0,0]),f64([0,0,0])),
+    ()=>parent.apply_contact_correction(f64([-before[1],-before[2],-before[3]]),f64([0,0,0]))]){
     assert.throws(action);assert.deepEqual(parent.snapshot(),before);assert.deepEqual(parent.components(),beforeStages);assertions+=3;
   }
   const child=parent.separate(10,f64([3,0,0]),f64([0,0,0]));owned.add(child);
@@ -52,6 +57,10 @@ try {
   inAir.set_throttle(0);check(inAir.snapshot()[13]===0&&inAir.snapshot()[14]===0,'cutoff stops both effect sources');
   const radial=create(body,[body[0]+200000,0,0,2000,0,0,1,0,0,10,0],[]);
   check(radial.snapshot()[19]===0,'atmosphere crossing without orbital velocity is not an orbit');
+  const contactBefore=radial.snapshot();
+  radial.apply_contact_correction(f64([0,.125,0]),f64([0,2,0]));
+  const corrected=radial.snapshot();
+  check(corrected[2]===contactBefore[2]+.125&&corrected[5]===contactBefore[5]+2,'contact displacement/impulse apply to final state');
   assert.throws(()=>create(body,state,[...stages.slice(0,6),...stages.slice(0,6)]));assertions++;
   console.log(JSON.stringify({status:'PASS',assertions,scope:'Actual generated WASM API in Node; not browser scene/render/contact acceptance'}));
 }finally{

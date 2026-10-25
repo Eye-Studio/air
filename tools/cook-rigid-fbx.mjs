@@ -91,7 +91,15 @@ export function cookRigidFbx(input, options) {
   const bytes = readFileSync(source);
   const root = withOfflineTextures(() => new FBXLoader().parse(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), `${dirname(source)}/`));
-  return cookRigidScene(root, options);
+  const packet=cookRigidScene(root, options);
+  // Runtime manifests bind packaged images, never machine-local importer paths.
+  for(const material of packet.materials)for(const texture of Object.values(material.textures)){
+    if(texture.source){
+      const uri=texture.source.uri;
+      texture.source={...texture.source,loaderPath:'',uri:typeof uri==='string'&&!uri.startsWith('data:')?uri.split(/[\\/]/).at(-1):uri};
+    }
+  }
+  return packet;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

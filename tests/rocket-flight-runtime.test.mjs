@@ -11,6 +11,7 @@ function setup(){
     set_direction(x,y,z){this.s.set([x,y,z],7);}
     set_throttle(v){this.throttle=v;}
     advance(dt){if(this.fail)throw Error('solver failure');this.s[1]+=dt;}
+    apply_contact_correction(dp,dv){for(let i=0;i<3;i++){this.s[1+i]+=dp[i];this.s[4+i]+=dv[i];}}
     set_ignited(id,v){this.ignition=v;}
     separate(id){if(id!==1)throw Error('unknown');return new FakeFlight([],this.s.slice(1,10),this.c);}
     free(){this.frees++;}
@@ -46,4 +47,28 @@ test('a partial multi-body solver failure poisons publication rather than showin
 test('invalid initial orientation frees the just-created shared owner',()=>{
   const f=setup();assert.throws(()=>createRocketFlightRuntime({...f.config,state:[0,0,0,0,0,0,1,0,0,10,0]}),/mismatch/);
   assert.equal(f.owners[0].frees,1);
+});
+
+test('contacts correct propagated state for main and debris without replacing orbital velocity',()=>{
+  const f=setup(),calls=[];let disposals=0;
+  const contacts={resolve(packet){calls.push(packet);return {displacement:[0,2,0],deltaVelocity:[0,3,0]};},dispose(){disposals++;}};
+  const runtime=createRocketFlightRuntime({...f.config,contacts});
+  runtime.separate(1,[0,0,0],[0,0,0]);
+  const out=runtime.advance(1/120,{pitch:0,yaw:0,throttle:0});
+  assert.deepEqual(calls.map(p=>p.id),['vehicle',1]);
+  assert.equal(calls[0].predicted[1]-calls[0].before[1],1/120);
+  for(const item of [out.vehicle,...out.detached]){
+    assert.equal(item.snapshot[1],1/120);assert.equal(item.snapshot[2],2);assert.equal(item.snapshot[5],3);
+  }
+  runtime.dispose();runtime.dispose();assert.equal(disposals,1);
+});
+
+test('no contact preserves exact flight state; invalid correction poisons publication and still frees owners',()=>{
+  const f=setup();let fail=false,disposals=0;
+  const contacts={resolve(){return fail?{displacement:[0,NaN,0],deltaVelocity:[0,0,0]}:null;},dispose(){disposals++;}};
+  const runtime=createRocketFlightRuntime({...f.config,contacts});
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).vehicle.snapshot[1],1/120);
+  fail=true;assert.throws(()=>runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}),/finite vector3/);
+  assert.throws(()=>runtime.snapshot(),/faulted/);runtime.dispose();
+  assert.equal(f.owners[0].frees,1);assert.equal(disposals,1);
 });

@@ -2,7 +2,10 @@ import {stepRocketControls} from './rocket-flight-controls.mjs';
 
 /** Owns shared-WASM bodies and game control scheduling; never integrates an orbit in JS. */
 export function createRocketFlightRuntime({RocketFlight,body,state,components,aerodynamics,orientation,
-  maxAngularSpeed=.25}) {
+  maxAngularSpeed=.25,contacts=null}) {
+  if(contacts!==null && (typeof contacts.resolve!=='function'||typeof contacts.dispose!=='function')){
+    throw TypeError('Rocket contacts require resolve and dispose');
+  }
   const step=1/120,options={maxAngularSpeed};
   let attitude=stepRocketControls(orientation,{pitch:0,yaw:0,throttle:state[10]},0,options);
   let main=new RocketFlight(new Float64Array(body),new Float64Array(state),
@@ -22,6 +25,25 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
   let accepted;
   try {accepted=frame();}
   catch(error){main.free();throw error;}
+  if(contacts && typeof main.apply_contact_correction!=='function'){
+    main.free();throw Error('Rocket WASM lacks contact correction; rebuild bindings');
+  }
+  function propagate(flight,id,next){
+    const before=contacts?flight.snapshot():null;
+    flight.advance(step);
+    if(!contacts)return;
+    const correction=contacts.resolve({id,dt:step,before,
+      predicted:flight.snapshot(),attitude:structuredClone(next)});
+    if(correction===null)return;
+    for(const name of ['displacement','deltaVelocity']){
+      const values=correction?.[name];
+      if(!values || values.length!==3 || !Array.from(values).every(Number.isFinite)){
+        throw TypeError(`Rocket contact ${name} requires finite vector3`);
+      }
+    }
+    flight.apply_contact_correction(new Float64Array(correction.displacement),
+      new Float64Array(correction.deltaVelocity));
+  }
   function cloneFrame(){return structuredClone(accepted);}
   function publish(){try{accepted=frame();return cloneFrame();}catch(error){fault=error;throw error;}}
   return {
@@ -36,8 +58,8 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
         for(let i=0;i<count;i++){
           const next=stepRocketControls(attitude,controls,step,options);
           main.set_direction(next.direction.x,next.direction.y,next.direction.z);
-          main.set_throttle(next.throttle);main.advance(step);
-          for(const child of children.values())child.flight.advance(step);
+          main.set_throttle(next.throttle);propagate(main,'vehicle',next);
+          for(const [id,child] of children)propagate(child.flight,id,child.attitude);
           attitude=next;ticks++;
         }
         accumulator=Math.max(0,accumulator+seconds-count*step);
@@ -58,7 +80,11 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
     },
     dispose(){
       if(disposed)return;disposed=true;
-      for(const child of children.values())child.flight.free();children.clear();main.free();main=null;
+      const failures=[];
+      for(const child of children.values())try{child.flight.free();}catch(error){failures.push(error);}
+      children.clear();try{main.free();}catch(error){failures.push(error);}main=null;
+      try{contacts?.dispose();}catch(error){failures.push(error);}
+      if(failures.length)throw new AggregateError(failures,'Rocket runtime disposal failed');
     },
   };
 }

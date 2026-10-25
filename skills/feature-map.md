@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Rocket pad contacts: docs/rocket-pad-contacts-2026-10-25.md. Shared Rust/WASM
+contact correction + Jolt pad; imported source envelope and f64 chart. Actual
+settling/lift/tilt and bitwise orbital bypass; mission/native/public remain open.
+
 Rocket flight/effects: docs/rocket-flight-lab-2026-10-25.md. Shared WASM120Hz
 runtime, bounded effect state and small premultiplied plume pass. Actual lift,
 cutoff/smoke retirement checked; not ordinary launch/native/public acceptance.

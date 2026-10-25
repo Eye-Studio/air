@@ -4,6 +4,11 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 ---
 
 # Air Physics
+
+Rocket pad contacts: docs/rocket-pad-contacts-2026-10-25.md. Native/WASM shared
+contact displacement/impulse after propagation; Jolt zero gravity and authored
+origin/COM velocity conversion. Actual imported-mesh support/lift/tilt and bitwise
+orbital bypass pass. Finite pad/controlled attitude are not global DEM/free tumble.
 Rocket fixed-step runtime: docs/rocket-flight-lab-2026-10-25.md. JS only schedules
 owned Rust/WASM bodies at120Hz with bounded catch-up and retained remainder.
 Poison publication after mixed-time solver failure. Actual lift/fuel/coast/cutoff

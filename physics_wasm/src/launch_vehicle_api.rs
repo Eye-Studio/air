@@ -119,6 +119,26 @@ impl RocketFlight {
         Ok(())
     }
 
+    /// Apply only the contact solver's displacement and impulse after propagation.
+    /// Gravity, thrust, fuel and the final kick remain owned by the shared kernel.
+    pub fn apply_contact_correction(
+        &mut self,
+        displacement: &[f64],
+        delta_velocity: &[f64],
+    ) -> Result<(), String> {
+        if displacement.len() != 3 || delta_velocity.len() != 3
+            || displacement.iter().chain(delta_velocity).any(|v| !v.is_finite())
+        {
+            return Err("contact correction requires finite displacement3 and delta_velocity3".into());
+        }
+        let mut candidate = self.vehicle.clone();
+        candidate.pos = candidate.pos.add(Vec3::new(displacement[0], displacement[1], displacement[2]));
+        candidate.vel = candidate.vel.add(Vec3::new(delta_velocity[0], delta_velocity[1], delta_velocity[2]));
+        self.validate_state(&candidate)?;
+        self.vehicle = candidate;
+        Ok(())
+    }
+
     pub fn set_direction(&mut self, x: f64, y: f64, z: f64) -> Result<(), String> {
         let direction = Vec3::new(x, y, z)
             .normalized()
@@ -299,6 +319,35 @@ mod tests {
         assert!(v.set_aerodynamics(&[2.0, 0.0, 0.0]).is_err());
         assert_eq!(v.snapshot().unwrap(), before);
         assert_eq!(v.components(), stages);
+    }
+    #[test]
+    fn contact_correction_preserves_propulsion_and_rejects_invalid_results_atomically() {
+        let mut v = vehicle();
+        v.set_throttle(1.0).unwrap();
+        v.advance(1.0 / 120.0).unwrap();
+        let before = v.snapshot().unwrap();
+        let stages = v.components();
+        v.apply_contact_correction(&[0.0; 3], &[0.0; 3]).unwrap();
+        assert_eq!(v.snapshot().unwrap(), before);
+        v.apply_contact_correction(&[0.01, -0.02, 0.03], &[1.0, 2.0, 3.0]).unwrap();
+        let after = v.snapshot().unwrap();
+        for i in 0..3 {
+            assert_eq!(after[1 + i], before[1 + i] + [0.01, -0.02, 0.03][i]);
+            assert_eq!(after[4 + i], before[4 + i] + [1.0, 2.0, 3.0][i]);
+        }
+        assert_eq!(v.components(), stages);
+        assert_eq!(&after[7..15], &before[7..15]);
+        for (p, dv) in [
+            (vec![0.0; 2], vec![0.0; 3]),
+            (vec![0.0; 3], vec![f64::NAN; 3]),
+            (vec![f64::INFINITY; 3], vec![0.0; 3]),
+            (vec![-after[1], -after[2], -after[3]], vec![0.0; 3]),
+            (vec![0.0; 3], vec![1e200; 3]),
+        ] {
+            assert!(v.apply_contact_correction(&p, &dv).is_err());
+            assert_eq!(v.snapshot().unwrap(), after);
+            assert_eq!(v.components(), stages);
+        }
     }
     #[test]
     fn separation_returns_independent_coasting_owner_and_keeps_stable_ids() {
