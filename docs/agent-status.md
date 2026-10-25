@@ -9,6 +9,10 @@ GlassLighting still long/pending; full foreground FPS/public/native gates OPEN.
 Cursor review completed on primary-root snapshot, not clean candidate; use only
 rechecked shared findings. Codex Peirce clean review completed/closed, weakened
 validation test fixed. No live workers. Full goal ACTIVE, not complete.
+Final observed GlassLighting93.109s; SpecularExpand15.281s, then Lighting pending.
+Menu exit/errors[] passed; return navigation4173 observation timed out. Next
+target heavy lighting dependency/algorithm split, not another shader-quality
+reduction. Source commit1b71e905 pushed to feature branch only, no public deploy.
 
 Current clean Rocket menu candidate: docs/rocket-menu-release-port-2026-10-25.md.
 Managed rocket-world-release/gl based on c6b4ea61, primary dirty tree preserved.

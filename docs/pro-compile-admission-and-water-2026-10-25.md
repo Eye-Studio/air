@@ -50,6 +50,11 @@ DirectLighting89ms, DirectCompose3ms. Earlier non-specialized prepare23.496s
 and later warmed2.712s demonstrate cache/timing variability: NOT a controlled
 compile speedup. Default/cold startup and total foreground FPS remain unmet.
 GlassPrepare10.437s/Expand12.620s, then GlassLighting still pending at observation.
+Later GlassLighting completed93.109s; SpecularPrepare74ms/Expand15.281s, then
+SpecularLighting pending. Menu exit responded with errors[]. The following
+navigation back to the stable4173 menu timed out on observation; no restart or
+device-destruction shortcut was used. These heavy lighting stages, not water-free
+prepare alone, are the next evidenced compiler decomposition target.
 HUD remained around1Hz; no100FPS claim. The serial-only early-exit run recovered
 and entered the requested Lab after a long pending DirectLighting; no subsequent
 DirectCompose for the cancelled scene was logged. Narrow unit cancellation
