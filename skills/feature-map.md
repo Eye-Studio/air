@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Browser Orbit attribution: docs/browser-orbit-attribution-2026-10-26.md.
+Bounded opt-in CPU present phases; actual foreground full-scene GPU/CPU evidence
+points to views encoding and Glass Expand, not queue submit or scene upload.
+Larger bounded tiles remain an experiment, not an implemented speedup.
+
 Dry Glass compaction: docs/glass-dry-compact-2026-10-25.md. Shared explicit-false
 1392B records, unchanged full3024B path. Canonical-derived resolve/preserved
 optical legs, actual GPU exactness and native19.58->12.62->19.51ms reverse control.

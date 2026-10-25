@@ -2,6 +2,20 @@
 
 ## Current Worktree
 
+NEWEST: docs/browser-orbit-attribution-2026-10-26.md. ddddc1d4 dryGlass is PUBLIC
+VERIFIED exactrevision/clean/actualbundles/UIassets; cleanLAN rebuilt. Previous
+camera request merely retested existing implementation (no new feature).
+New opt-in presenter CPUphases plus tests: actual fullOrbit GPU54.53/Glass43.84ms,
+CPUviews31.45/upload2.20/finish-submit0.10ms, visible/focustrue, errors[]. Glass
+stage Expand16.35ms dominates. Next test larger bounded transport tiles with
+same math and ABI; DO NOT assume full3024B fits256x256 in128MiB or that fewer
+commands guarantee GPU benefit. Candidate appa2ba3db17c image/runtime accepted;
+missing-phase retirement refined afterward/unitchecked, no shader change.
+Cursor42ce562f review125.903s/exit0/noedits/violations consumed, no liveworker.
+Full goal ACTIVE; browser FPS remains unacceptable, native/water/rocket/XR
+and original scope unshrunk. Preserve user's Rocket4372 and native MENU5524.
+Final tests1363PASS15skip/0fail; targeted15PASS; QA4445 returnedMENU actualAX.
+
 NEWEST: docs/glass-dry-compact-2026-10-25.md. Previous8147231c layering was
 PROGRESS/pushed cleanLAN. Current integrates/refines completed Cursor68e0a66b
 candidate: explicitprimaryWater=false only1392B vs3024B, canonical-derived resolve

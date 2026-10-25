@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Browser attribution2026-10-26: docs/browser-orbit-attribution-2026-10-26.md.
+Opt-in CPU phases and actual full Orbit observations isolate views encoding
+(31.45ms) vs upload2.20/finish-submit0.10ms; GPU Glass43.84ms remains dominant.
+This is diagnostic progress, not performance acceptance. ddddc1d4 public release
+bytes verified. Larger bounded tiles/fidelity/runtime tests remain next work.
+
 Water-free Glass milestone2026-10-25: docs/glass-dry-compact-2026-10-25.md.
 Explicit immutable false capability selects1392B record, full/default3024B shader
 path unchanged. Actual Vulkan168channels exact/six omitted-stage controls, native

@@ -3078,6 +3078,7 @@ function render(timeMs) {
       shadowGpuInputMs: cpuShadowGpuInputMs,
       rayMeshMs: cpuRayMeshMs,
       presentMs: presentTiming?.encodeSubmitMs,
+      presentPhases: presentTiming?.phases,
       skipSceneRender: !!skipSceneRender,
     }, cpuEnd, document);
   }

@@ -104,6 +104,9 @@
     if (snapshot.cpuShadowBvh?.count) lines.push(formatMsStat('CPU shadow BVH subset ms', snapshot.cpuShadowBvh));
     if (snapshot.cpuShadowGpuInput?.count) lines.push(formatMsStat('CPU shadow GPU input subset ms', snapshot.cpuShadowGpuInput));
     if (snapshot.cpuRayMesh?.count) lines.push(formatMsStat('CPU ray mesh subset ms', snapshot.cpuRayMesh));
+    for (const [label, stat] of Object.entries(snapshot.cpuPresentPhases || {})) {
+      lines.push(formatMsStat(`CPU present ${label} ms`, stat));
+    }
     for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
@@ -146,6 +149,7 @@
     const cpuShadowGpuInput = createSampleRing(capacity);
     const cpuRayMesh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
+    const cpuPresentPhases = new Map();
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
     let gpuPassTruncated = false;
@@ -205,6 +209,7 @@
         cpuShadowGpuInput: cpuShadowGpuInput.summarize(),
         cpuRayMesh: cpuRayMesh.summarize(),
         cpuPresent: cpuPresent.summarize(),
+        cpuPresentPhases: Object.fromEntries(Array.from(cpuPresentPhases, ([label, ring]) => [label, ring.summarize()])),
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
         gpuPassTruncated,
@@ -250,6 +255,17 @@
         if (sample.shadowGpuInputMs != null && sample.shadowGpuInputMs >= 0) cpuShadowGpuInput.push(sample.shadowGpuInputMs);
         if (sample.rayMeshMs != null && sample.rayMeshMs >= 0) cpuRayMesh.push(sample.rayMeshMs);
         if (sample.presentMs != null) cpuPresent.push(sample.presentMs);
+        if (sample.presentPhases) {
+          for (const label of cpuPresentPhases.keys()) {
+            if (!Object.hasOwn(sample.presentPhases, label)) cpuPresentPhases.delete(label);
+          }
+        }
+        for (const label of ['begin', 'scene-upload', 'views', 'finish-submit']) {
+          const value = sample.presentPhases?.[label];
+          if (!Number.isFinite(value) || value < 0) continue;
+          if (!cpuPresentPhases.has(label)) cpuPresentPhases.set(label, createSampleRing(capacity));
+          cpuPresentPhases.get(label).push(value);
+        }
         if (sample.skipSceneRender) {
           fgSkipCount += 1;
         } else {
@@ -398,6 +414,13 @@
 
     const measureCpu = options.measureCpu === true;
     const t0 = measureCpu ? performance.now() : 0;
+    const phases = measureCpu ? {} : null;
+    let phaseStart = t0;
+    const finishPhase = measureCpu ? label => {
+      const now = performance.now();
+      phases[label] = now - phaseStart;
+      phaseStart = now;
+    } : null;
 
     const { baseFrame, scene, views, characterDraw, skipSceneRender } = packet.render;
     const graphicsCompare = options.graphicsCompare;
@@ -410,9 +433,11 @@
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
     rhi.beginFrame(baseFrame);
+    finishPhase?.('begin');
 
     if (!skipSceneRender && scene) {
       rhi.setScene(scene);
+      finishPhase?.('scene-upload');
 
       if (!enableStereo) {
         const baseView = views[0] ?? {
@@ -447,12 +472,14 @@
         }
       }
     }
+    finishPhase?.('views');
 
     // skipSceneRender must not draw/advance character correspondence.
     rhi.endFrame();
+    finishPhase?.('finish-submit');
 
     if (!measureCpu) return null;
-    return { encodeSubmitMs: performance.now() - t0 };
+    return { encodeSubmitMs: phaseStart - t0, phases };
   }
 
   window.EngineFramePerf = {

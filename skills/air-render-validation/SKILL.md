@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Browser CPU boundaries: docs/browser-orbit-attribution-2026-10-26.md.
+Opt-in presenter partitions begin/upload/views/finish-submit without GPU waits.
+Actual full Orbit views31.45ms vs upload2.20/finish0.10 identifies the next CPU
+boundary; Glass43.84ms remains GPU dominant. Do not infer command count alone
+or publish a speedup from diagnostic instrumentation. Preserve optical fidelity.
+
 Compact Glass GPU gate: docs/glass-dry-compact-2026-10-25.md. Explicit fixture
 layout avoids unused-global/auto-layout mismatch. Pop validation errors BEFORE
 accepting output; invalid commands can yield matching zeros. Poison scratch
