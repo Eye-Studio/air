@@ -96,7 +96,7 @@
       formatMsStat('Scene present interval ms', snapshot.sceneInterval),
       `counts raf=${snapshot.rafCount|0} cpuFrames=${snapshot.cpuFrameCount|0}`
         + ` scene=${snapshot.sceneFrameCount|0} fgSkip=${snapshot.fgSkipCount|0}`
-        + ` throttled=${snapshot.throttledCount|0}`,
+        + ` throttled=${snapshot.throttledCount|0} backgroundSkip=${snapshot.backgroundSkipCount|0}`,
       gpuAvailable
         ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
@@ -166,6 +166,7 @@
     let sceneFrameCount = 0;
     let fgSkipCount = 0;
     let throttledCount = 0;
+    let backgroundSkipCount = 0;
     let panelEl = null;
     let lastPanelMs = 0;
     const panelIntervalMs = options.panelIntervalMs ?? 250;
@@ -225,6 +226,7 @@
         sceneFrameCount,
         fgSkipCount,
         throttledCount,
+        backgroundSkipCount,
       };
     }
 
@@ -248,6 +250,10 @@
       },
       noteThrottled(nowMs, doc) {
         throttledCount += 1;
+        maybeUpdatePanel(nowMs, doc);
+      },
+      noteBackgroundSkip(nowMs, doc) {
+        backgroundSkipCount += 1;
         maybeUpdatePanel(nowMs, doc);
       },
       noteCpuFrame(sample, nowMs, doc) {

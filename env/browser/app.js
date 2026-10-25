@@ -2157,6 +2157,15 @@ function render(timeMs) {
   });
   renderClockHud(clockHud, simulationDate, timeScale);
 
+  // Background windows do not need full-rate rendering. Keep simulation/audio
+  // live above, and leave all presented-pose/camera history untouched below.
+  if (!window.EngineFrameDemand.shouldPresent({now: timeMs, lastPresented: lastPresentTimeMs,
+    visible: document.visibilityState !== 'hidden', focused: document.hasFocus(),
+    immersive: enableStereo, qa: precisionQA})) {
+    framePerf?.noteBackgroundSkip(performance.now(), document);
+    return;
+  }
+
   // ==== подготовка данных для шейдера ====
   const playerLightIntensity = headlamp.enabled ? headlamp.intensity : 0.0;
   const playerLensIntensity = playerLightIntensity > 0.001 && (thirdPerson || cameraMode === 'free')
@@ -2969,7 +2978,6 @@ function render(timeMs) {
         : 1000 / frameMs;
     }
   }
-  lastPresentTimeMs = timeMs;
   const hudRayFps = smoothedRayFps > 0 ? smoothedRayFps : (rhi.backend === 'webgpu' ? webgpuRenderFps : 0);
   const hudFps = rhi.backend === 'webgpu' && webgpuFrameGen && smoothedRayFps > 0
     ? smoothedRayFps
@@ -3010,7 +3018,7 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });framePacket.render.rigidDraw?.commit();}
+  });lastPresentTimeMs = timeMs;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {

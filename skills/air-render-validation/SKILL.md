@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+GPU contention checkpoint: docs/background-frame-demand-2026-10-26.md. Chrome
+GPU remained100% after QAMENU; second preserved Rocket had changing~70FPS HUD
+while missioninactive. Focus=true does NOT prove exclusive GPU ownership.
+Approval pending before resetting user's flight. Host background5/1FPS policy
+has executable tests/foreground image, not measured isolated-device acceptance.
+
 Character CPU subsets: docs/character-present-attribution-2026-10-26.md. Real
 browser queue-write latency dominates, but batch candidate merely migrated
 delay and was reverted. Nested subset medians are not additive. Investigate

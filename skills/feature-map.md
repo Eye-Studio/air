@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Background presentation demand: docs/background-frame-demand-2026-10-26.md.
+Pure5/1FPS mono policy with live sim/audio and no hidden history commits;
+foreground/stereo/QA unchanged. Cross-renderer GPU contention discovered;
+completion-budget prototype rejected, no claimed whole-game performance fix.
+
 Character CPU presentation: docs/character-present-attribution-2026-10-26.md.
 Opt-in per-eye preparation/encode/history and nested RHI copy/surface/upload
 timings; actual queue-write latency and rejected-batch evidence. No accepted

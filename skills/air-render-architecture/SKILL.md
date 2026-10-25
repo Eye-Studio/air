@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Background demand: docs/background-frame-demand-2026-10-26.md. Pure browser
+5/1FPS unfocused/hidden mono policy after sim/audio/HUD, before uploads/history;
+foreground/stereo/precisionQA bypass. Do not ship rejected completionbudget or
+empty-submit flush as a fix. Native scheduling unchanged; isolate other GPU owners.
+
 Bounded tiles: docs/transport-tile-policy-2026-10-26.md. Browser compact<=512B
 records prefer256 (<=32MiB); larger records retain128. Freeze owner tile shape
 for all views, validate128 before resource-only256 fallback. Global256 regressed

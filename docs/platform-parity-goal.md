@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Background demand2026-10-26: docs/background-frame-demand-2026-10-26.md.
+Pure host policy5/1FPS background mono; foreground/stereo/QA unchanged and
+simulation/history separated. Unit/host coverage and foreground runtime pass;
+actual background/isolation FPS remains unaccepted. GPU100% persists at QAMENU,
+another public Rocket updates~70FPS while missioninactive; approval to stop it
+pending. Completion-budget prototype rejected/removed. Preserve full scope.
+
 Character CPU attribution2026-10-26:
 docs/character-present-attribution-2026-10-26.md. Real nested timing isolates
 queue-write wall time; merged-upload candidate reduced local writes but worsened

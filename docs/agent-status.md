@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/background-frame-demand-2026-10-26.md. Previouse794ca5e PROGRESS.
+New pure background mono presentation policy: focused unchanged, unfocused5FPS,
+hidden1FPS, stereo/precisionQA bypass. Gate AFTER simulation/audio/pose/HUD but
+BEFORE packing/uploads/rigidcapture/history; lastPresenttimestamp AFTER success.
+6executable policy/host tests/full1386PASS15skip0fail. ActiveOrbit image/fullready
+checked; actualOSbackground focus branch not reliably exercised (tool reads
+stillfocus=true), no exclusive-device FPSwin claimed. Helper/RHI completionbudget
+max1 FAILED realruntime0.1..0.4FPS under contention; flushvariantfailedtoo.
+ALL prototypecode/query/tests removed; do not promote its lowCPU4ms as speedup.
+CRITICAL: after QAMENU GPUstill100%/160W, ChromePID24832 3D88%. Preserved public
+Rocket4372 HUD70.6->75.7 and clock20:54:26->20:59:24 while missionpaused130.02s:
+likely competing renderer. Approval ASKED to exitthatflight, stillpending;
+DO NOT reset it until user responds. Need isolatedload before more timingclaims.
+Cursor b2c1564d164.58s/completed1testfile/no violations consumed; testsintegrated
+and fixed before rejectedprototype; no liveworker/retry. StaleQA4432 Notfound
+closed; userbusiness tabs/native5524MENU/server15260 preserved. FullgoalACTIVE.
+
 NEWEST: docs/character-present-attribution-2026-10-26.md. Previousdfbb9f41 was
 PROGRESS and nowPUBLIC VERIFIED exactcleanrev/bundles/UIassets. New nested
 opt-in CPUtiming: prepare/history~0, surface/queuevertexwrites dominate; source
