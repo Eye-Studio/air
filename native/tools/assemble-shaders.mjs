@@ -140,6 +140,8 @@ const rayFiles = [
   'shaders/webgpu/ray-effects-atmos-entry.js',
 ];
 for (const file of rayFiles) load(file);
+// Surface factory needs ray-header coverageSamplePatternWGSL; load after header.
+load('shaders/webgpu/character.js');
 
 // Shared continuation / tile / lighting builders (browser load order).
 const transportModules = [
@@ -186,6 +188,12 @@ const mipmapWgsl = ctx.window.EngineShaderChunks.webgpuMipmap.createMipmapWGSL()
 
 writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
+const characterSurface = ctx.window.EngineCharacterShaders?.surface;
+if (typeof characterSurface !== 'string' || !characterSurface) {
+  throw new Error('Failed to load shared character surface WGSL from character.js');
+}
+// Exact shared surface factory bytes; no native Y rewrite or shader fork.
+writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
@@ -386,6 +394,7 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
   + '\n];\n');
 
 console.log(`Wrote shaders to ${outDir}`);
+console.log(`Wrote character.wgsl (${characterSurface.length} chars) from shared surface factory`);
 console.log(`Wrote staged transports to ${stagedDir}`);
 console.log(`Wrote native profiles to ${join(outDir, PROFILE_SUBDIR)}`);
 console.log(`Wrote Full atomic lookup to ${join(outDir, 'ray-atomic-manifest.json')}`);

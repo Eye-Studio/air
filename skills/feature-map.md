@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native character surface: docs/native-character-surface-2026-10-25.md. Cooked-v5
+CPU pose/mixer matches Three, exact shared fsPro pipeline executes real full mesh,
+canonical material flip/sRGB and strict decode, per-view/previous-pose witnesses
+on Vulkan/DX12-DXC. Ordinary native actor graph/player/shadows and FXC stay open.
+
 Shared Lab material mipmaps: docs/shared-material-mipmaps-2026-10-25.md. Exact
 single browser/native shader source, native actual mip chains/checked publication,
 single texture loader and Vulkan/DX12 production-upload tests. Character color,

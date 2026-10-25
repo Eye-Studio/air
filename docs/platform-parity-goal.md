@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native actor surface prerequisite2026-10-25:
+docs/native-character-surface-2026-10-25.md. Reused cooked CPU animation matches
+Three, shared fsPro renders full authored mesh on Vulkan/DX12-DXC, production
+atlas/flip/sRGB corrected, depth/MRT/two-view motion controls pass. Ordinary
+native graph/player/shadow/settings integration and default DX12 FXC remain OPEN.
+
 Shared material mipmaps2026-10-25: docs/shared-material-mipmaps-2026-10-25.md.
 Native Lab now receives real full mip chains from exact browser shader source;
 Vulkan/DX12 per-level and ordinary upload fixtures plus window startup pass.

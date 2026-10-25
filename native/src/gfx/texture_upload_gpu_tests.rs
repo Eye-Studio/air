@@ -245,17 +245,45 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                 (image.width, image.height),
                 "slot {slot}"
             );
-            assert_eq!(texture.format(), wgpu::TextureFormat::Rgba8Unorm);
+            assert_eq!(
+                texture.format(),
+                if slot == 5 {
+                    wgpu::TextureFormat::Rgba8UnormSrgb
+                } else {
+                    wgpu::TextureFormat::Rgba8Unorm
+                }
+            );
             assert_eq!(
                 texture.mip_level_count(),
                 levels,
                 "slot {slot}, enabled={enabled}"
             );
             let base = read_level(&device, &queue, &observer, texture, 0);
-            assert_eq!(
-                base, image.pixels,
-                "slot {slot}, enabled={enabled}: mip0 changed"
-            );
+            if slot == 5 {
+                // textureLoad from sRGB performs the same linearization as sampling.
+                for (channel, (&actual, &encoded)) in base.iter().zip(&image.pixels).enumerate() {
+                    let x = f32::from(encoded) / 255.;
+                    let expected = if channel % 4 == 3 {
+                        encoded
+                    } else {
+                        ((if x <= 0.04045 {
+                            x / 12.92
+                        } else {
+                            ((x + 0.055) / 1.055).powf(2.4)
+                        }) * 255.)
+                            .round() as u8
+                    };
+                    assert!(
+                        actual.abs_diff(expected) <= 1,
+                        "sRGB channel {channel}: {actual}!={expected}"
+                    );
+                }
+            } else {
+                assert_eq!(
+                    base, image.pixels,
+                    "slot {slot}, enabled={enabled}: mip0 changed"
+                );
+            }
             channels += base.len();
             if levels > 1 {
                 let actual = read_level(&device, &queue, &observer, texture, levels - 1);

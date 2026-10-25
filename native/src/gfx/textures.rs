@@ -42,7 +42,8 @@ impl DecodedSceneTextures {
     ) -> Result<Self, String> {
         let assets = project_root.join("assets");
         let lab = assets.join("lab");
-        let char_dir = assets.join("character").join("textures");
+        let [char_color, char_normal, char_metallic, char_roughness] =
+            load_character_images(project_root, max_texture_dim)?;
         Ok(Self {
             ground: if world {
                 decode_image_path(
@@ -89,26 +90,10 @@ impl DecodedSceneTextures {
             } else {
                 solid_image([0, 0, 0, 255])
             },
-            char_color: decode_image_path(
-                &char_dir.join("Color.png"),
-                max_texture_dim,
-                [140, 140, 140, 255],
-            )?,
-            char_normal: decode_image_path(
-                &char_dir.join("Normal.png"),
-                max_texture_dim,
-                [128, 128, 255, 255],
-            )?,
-            char_metallic: decode_image_path(
-                &char_dir.join("spacesuit_3d_model_metallic.PNG"),
-                max_texture_dim,
-                [0, 0, 0, 255],
-            )?,
-            char_roughness: decode_image_path(
-                &char_dir.join("spacesuit_3d_model_roughness.PNG"),
-                max_texture_dim,
-                [200, 200, 200, 255],
-            )?,
+            char_color,
+            char_normal,
+            char_metallic,
+            char_roughness,
         })
     }
 
@@ -165,7 +150,15 @@ impl DecodedSceneTextures {
             }
             queue.submit([encoder.finish()]);
         }
-        let char_color = upload_decoded(device, queue, &self.char_color);
+        let char_color = upload_rgba_format(
+            device,
+            queue,
+            &self.char_color.pixels,
+            self.char_color.width,
+            self.char_color.height,
+            1,
+            wgpu::TextureFormat::Rgba8UnormSrgb,
+        );
         let char_normal = upload_decoded(device, queue, &self.char_normal);
         let char_metallic = upload_decoded(device, queue, &self.char_metallic);
         let char_roughness = upload_decoded(device, queue, &self.char_roughness);
@@ -222,6 +215,15 @@ fn solid_image(color: [u8; 4]) -> DecodedImage {
 }
 
 fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<DecodedImage, String> {
+    decode_image_path_impl(path, max_dim, fallback, true)
+}
+
+fn decode_image_path_impl(
+    path: &Path,
+    max_dim: u32,
+    fallback: [u8; 4],
+    allow_fallback: bool,
+) -> Result<DecodedImage, String> {
     let start = std::time::Instant::now();
     match image::open(path) {
         Ok(img) => {
@@ -255,6 +257,9 @@ fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<Dec
             })
         }
         Err(err) => {
+            if !allow_fallback {
+                return Err(format!("Character material {}: {err}", path.display()));
+            }
             log::warn!("texture {:?} failed: {err}", path);
             Ok(DecodedImage {
                 width: 1,
@@ -263,6 +268,40 @@ fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<Dec
             })
         }
     }
+}
+
+fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedImage; 4], String> {
+    let material: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../engine/character/material-textures.json"
+    ))
+    .map_err(|e| e.to_string())?;
+    let directory = project_root.join("assets/character/textures");
+    let mut images = Vec::with_capacity(4);
+    let flip_y = material["flipY"]
+        .as_bool()
+        .ok_or("Character material flipY must be boolean")?;
+    for key in ["color", "normal", "metallic", "roughness"] {
+        let name = material[key]
+            .as_str()
+            .ok_or("Missing character material path")?;
+        let path = directory.join(name);
+        if !path.is_file() {
+            return Err(format!("Missing character material: {}", path.display()));
+        }
+        let mut image = decode_image_path_impl(&path, max_dim, [0, 0, 0, 255], false)?;
+        if flip_y {
+            let stride = image.width as usize * 4;
+            for y in 0..image.height as usize / 2 {
+                let opposite = image.height as usize - 1 - y;
+                let (top, bottom) = image.pixels.split_at_mut(opposite * stride);
+                top[y * stride..(y + 1) * stride].swap_with_slice(&mut bottom[..stride]);
+            }
+        }
+        images.push(image);
+    }
+    images
+        .try_into()
+        .map_err(|_| "Character requires four material images".into())
 }
 
 fn upload_decoded(
@@ -362,6 +401,26 @@ fn upload_rgba_levels(
     height: u32,
     levels: u32,
 ) -> wgpu::Texture {
+    upload_rgba_format(
+        device,
+        queue,
+        rgba,
+        width,
+        height,
+        levels,
+        wgpu::TextureFormat::Rgba8Unorm,
+    )
+}
+
+fn upload_rgba_format(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    levels: u32,
+    format: wgpu::TextureFormat,
+) -> wgpu::Texture {
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("scene-texture"),
         size: wgpu::Extent3d {
@@ -372,7 +431,7 @@ fn upload_rgba_levels(
         mip_level_count: levels,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rgba8Unorm,
+        format,
         usage: wgpu::TextureUsages::TEXTURE_BINDING
             | wgpu::TextureUsages::COPY_DST
             | wgpu::TextureUsages::RENDER_ATTACHMENT,
@@ -402,4 +461,56 @@ fn upload_rgba_levels(
 
 pub fn project_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+#[cfg(test)]
+mod character_material_tests {
+    use super::*;
+    #[test]
+    fn corrupt_character_image_rejects_instead_of_placeholder() {
+        let path =
+            std::env::temp_dir().join(format!("air-corrupt-character-{}.png", std::process::id()));
+        std::fs::write(&path, b"not a PNG").unwrap();
+        let result = decode_image_path_impl(&path, 64, [0, 0, 0, 255], false);
+        std::fs::remove_file(path).unwrap();
+        assert!(
+            result.is_err(),
+            "Corrupt authored material must not become a black success"
+        );
+    }
+    #[test]
+    fn canonical_character_materials_match_browser_atlas_and_flip() {
+        let root = project_root();
+        let spec: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../engine/character/material-textures.json"
+        ))
+        .unwrap();
+        let baked: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("assets/character/baked-v5/manifest.json")).unwrap(),
+        )
+        .unwrap();
+        let images = load_character_images(&root, 64).unwrap();
+        for (slot, key) in ["color", "normal", "metallic", "roughness"]
+            .into_iter()
+            .enumerate()
+        {
+            let name = spec[key].as_str().unwrap();
+            assert!(baked["textures"][key].as_str().unwrap().ends_with(name));
+            let original = image::open(root.join("assets/character/textures").join(name)).unwrap();
+            let scale = (64.0 / original.width().max(original.height()) as f32).min(1.0);
+            let w = ((original.width() as f32 * scale) as u32).max(1);
+            let h = ((original.height() as f32 * scale) as u32).max(1);
+            let mut expected = original
+                .resize_exact(w, h, image::imageops::FilterType::Triangle)
+                .to_rgba8();
+            image::imageops::flip_vertical_in_place(&mut expected);
+            assert_eq!((images[slot].width, images[slot].height), (w, h));
+            assert_eq!(
+                images[slot].pixels,
+                expected.as_raw().as_slice(),
+                "{key} atlas/UV mismatch"
+            );
+        }
+        assert_eq!(baked["textures"]["flipY"], spec["flipY"]);
+    }
 }

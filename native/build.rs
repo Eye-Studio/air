@@ -24,8 +24,72 @@ fn main() {
     validate_profile_wgsl(manifest);
     validate_atomic_wgsl(manifest);
     validate_mipmap_wgsl(manifest);
+    validate_character_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
+}
+
+fn struct_location_count(module: &naga::Module, name: &str) -> (u32, Vec<u32>) {
+    let (_, ty) = module
+        .types
+        .iter()
+        .find(|(_, t)| t.name.as_deref() == Some(name))
+        .unwrap_or_else(|| panic!("missing shared character type {name}"));
+    let naga::TypeInner::Struct { members, span } = &ty.inner else {
+        panic!("{name} is not a struct");
+    };
+    let locations = members
+        .iter()
+        .filter_map(|member| match member.binding.as_ref()? {
+            naga::Binding::Location { location, .. } => Some(*location),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    (*span, locations)
+}
+
+fn validate_character_wgsl(manifest: &Path) {
+    let source = std::fs::read_to_string(manifest.join("shaders/generated/character.wgsl"))
+        .expect("shared character surface source");
+    let module = naga::front::wgsl::parse_str(&source).expect("parse shared character");
+    naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::default(),
+    )
+    .validate(&module)
+    .expect("validate shared character");
+    for (name, stage) in [
+        ("vsMain", naga::ShaderStage::Vertex),
+        ("fsMain", naga::ShaderStage::Fragment),
+        ("fsPro", naga::ShaderStage::Fragment),
+    ] {
+        assert!(
+            module
+                .entry_points
+                .iter()
+                .any(|entry| entry.name == name && entry.stage == stage),
+            "missing character entry {name}"
+        );
+    }
+    let (uniform_span, _) = struct_location_count(&module, "Uniforms");
+    // Host character-pass allocates a 512B uniform buffer; WGSL Uniforms must fit.
+    assert!(
+        uniform_span > 0 && uniform_span <= 512 && uniform_span % 16 == 0,
+        "character Uniforms span {uniform_span} must fit the 512B host contract"
+    );
+    let (_, vs_locations) = struct_location_count(&module, "VSIn");
+    assert_eq!(
+        vs_locations,
+        vec![0, 1, 2, 3],
+        "character surface expects four vertex streams at locations 0-3"
+    );
+    let (_, fs_main_mrt) = struct_location_count(&module, "FragmentOutput");
+    assert_eq!(fs_main_mrt, vec![0, 1], "fsMain dual-target MRT contract");
+    let (_, fs_pro_mrt) = struct_location_count(&module, "ProCharacterOut");
+    assert_eq!(fs_pro_mrt, vec![0, 1, 2], "fsPro three-target MRT contract");
+    println!(
+        "cargo:warning=Validated shared character WGSL entries/512B uniform/4 streams/MRT (no GPU execution)"
+    );
 }
 
 fn validate_mipmap_wgsl(manifest: &Path) {

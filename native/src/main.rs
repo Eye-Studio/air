@@ -1,4 +1,5 @@
 mod camera;
+mod character;
 mod constants;
 mod gfx;
 mod input;

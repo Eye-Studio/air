@@ -1,4 +1,5 @@
 mod frame_targets;
+mod character_pass;
 mod pipelines;
 mod ray_init;
 mod renderer;

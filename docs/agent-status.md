@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+LATEST continuation: docs/native-character-surface-2026-10-25.md. Progress, full
+goal ACTIVE. CPU port worker7e902976 and shader export29d78e09 completed/integrated,
+Codex McClintock review integrated. Full authored mesh now executes shared fsPro
+in offscreen Vulkan/DX12-DXC (6898pixels, depth/flags/finite radiance/two captured
+views with previous-vertex motion witnesses). Production character atlas/flip/
+sRGB fixed from canonical JSON; corrupt material rejects, independent CPU pixels
+and Vulkan/defaultDX12 upload525276channels pass. CPU Three poses/mixer pass;
+Node1360/1347PASS13SKIP, web build and all-native-bin check pass. Default DX12 FXC
+fails shared visor loop X3511: explicit OPEN gate, no shader workaround applied.
+Ordinary native actor NOT wired yet. Next integrate Pro Atmosphere->actor->Output
+with immutable color/LOG focus snapshots, dedicated Depth32, correct MRT usage,
+dynamic real BVH buffer then player/free/actor controls. Do not port obsolete
+primary GPU pass wholesale. Offscreen image inspected, not foreground FPS proof.
+No new UI/GPU hosts; existing native window was not restarted. Public runtime
+still639c0520; native/export-only checkpoint does not need identical web deploy.
+
 Use C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl,
 branch codex/rocket-world-release-20261025. Primary dev/gl is dirty and preserved.
 Previous goal turn is PROGRESS. Full goal remains ACTIVE and incomplete:

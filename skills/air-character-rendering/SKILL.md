@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Native actor surface prerequisite: docs/native-character-surface-2026-10-25.md.
+Portable cooked-v5 CPU pose/mixer + EXACT shared fsPro surface execute full mesh
+on Vulkan/DX12-DXC. Four streams/CW/Depth32, per-view immutable UBO, log focus.g,
+real production material JSON/flip/sRGB; corrupt images reject. Two-view previous-
+pose motion witnesses pass. NOT ordinary native actor/controls/shadow integration.
+Default DX12 FXC X3511 reflection-loop failure remains open; do not suppress it.
+
 Shared BVH vector slabs: docs/character-bvh-vector-slabs-2026-10-25.md.
 Keep exact division, parallel<1e-20 closed containment, near0.001/farbest,
 escape/triangle predicates and any-hit/nearest policies. Pinned scalar GPU
