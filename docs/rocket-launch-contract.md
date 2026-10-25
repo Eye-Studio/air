@@ -1,5 +1,10 @@
 # Rocket Launch Scene Contract
 
+Follow-camera addition2026-10-25: docs/rocket-follow-camera-2026-10-25.md.
+Ordinary web Rocket now has a selectable active-vehicle follow view with mouse
+orbit and40..2000m distance. Local actual climb checked; native/staging/mission
+gates below remain open.
+
 User2026-10-25: use the new rocket archive, add a scene with controllable thrust,
 flame, smoke only in atmosphere, limited-rate arrow steering, stage-separation
 buttons, and the Soyuz payload coasting in orbit after a successful launch.

@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Rocket follow view: docs/rocket-follow-camera-2026-10-25.md. Pure ABI1 active-
+vehicle f64 target/eye; use requested free-camera basis to orbit, not a lagging
+velocity chase. Publish eye before audio/autofocus/view packing. No hidden free
+velocity while following; retain eye on exit and reset temporal history on mode
+switch. Ordinary web host tested; native rocket/staging/VR remain open.
+
 Native orbital packing: docs/native-scene-profiles-2026-10-25.md. Zero orbital
 basis caused false foreground ring hits in an actual world GPU fixture. Supply
 radial basis/major-radius difference/axial/rib phase from f64 camera/body data

@@ -229,10 +229,16 @@ const {
 
 let cameraMode = 'ball';
 function updateCameraModeToggle() {
-  cameraModeToggle.textContent = cameraMode === 'free' ? 'Free view' : 'Шар';
+  cameraModeToggle.textContent = cameraMode === 'free'
+    ? (rocketWorld?.isFollowing() ? 'За ракетой' : 'Free view') : 'Шар';
   cameraModeToggle.classList.toggle('active', cameraMode === 'free');
 }
 cameraModeToggle.addEventListener('click', () => {
+  if (rocketWorld && cameraMode === 'free' && !rocketWorld.isFollowing()) {
+    rocketWorld.setFollowing(true);
+    return;
+  }
+  if (rocketWorld?.isFollowing()) rocketWorld.setFollowing(false);
   if (cameraMode === 'ball') {
     cameraMode = 'free';
     freeCamPos.x = viewCamPos.x;
@@ -1733,7 +1739,7 @@ function render(timeMs) {
     const minFreeAccel = 0.65;
     const growthPerSecond = 1.85;
     for (const input of freeInputs) {
-      if (!input.pressed) continue;
+      if (!input.pressed || rocketWorld?.isFollowing()) continue;
       anyFreeMove = true;
       const axisSpeed = dot3(freeCamVel, input.dir);
       const axisAccel = Math.max(minFreeAccel, Math.abs(axisSpeed) * growthPerSecond);
@@ -1913,6 +1919,11 @@ function render(timeMs) {
   }
   if (cameraMode === 'ball') {
     renderBasis = getBallCameraBasis(player.pos, yawView, pitchView, rollView);
+  }
+  const rocketFollowView = cameraMode === 'free' ? rocketWorld?.followView(renderBasis) : null;
+  if (rocketFollowView) {
+    Object.assign(viewCamPos, rocketFollowView.position);
+    Object.assign(freeCamPos, rocketFollowView.position);
   }
   const headlamp = playerCtrl.getHeadlampState(player.pos, playerUp, renderBasis, playerLightEnabled);
 
@@ -3301,7 +3312,11 @@ async function createRocketMission(){
   const anchor=localSurfacePoint(0,25,-40),up=getBodyUp(anchor);
   const right=normalize3(projectOnTangent(startFrame.east,up));
   const created=await window.EngineRocketWorld.create({rhi,body:gravityBody,anchor,right,up,
-    math:window.EngineCharacterMath,signal:sceneLifetime.signal,document,Jolt:physicsEngine.jolt.module});
+    math:window.EngineCharacterMath,signal:sceneLifetime.signal,document,Jolt:physicsEngine.jolt.module,
+    onCameraChange(following){
+      if(following){cameraMode='free';freeCamVel={x:0,y:0,z:0};yawVel=0;pitchVel=0;rollVel=0;}
+      forceResetAccumulation=true;lastRayCamState=null;updateCameraModeToggle();
+    }});
   if(sceneClosed){created.dispose();return;}
   rocketWorld=created;
   cameraMode='free';freeCamPos=localSurfacePoint(110,65,100);

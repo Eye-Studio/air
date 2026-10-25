@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Native texture CPU preparation: docs/native-texture-load-2026-10-25.md.
+Measured decoder/resampler debug bottleneck, selective dependency optimization,
+exact same-toolchain RGBA fingerprint; not release GPU speed or cooked assets.
+
+Rocket follow camera: docs/rocket-follow-camera-2026-10-25.md. Shared pure f64
+camera math, ordinary web toggle/orbit/distance and frame-order integration;
+actual10s climb stays centered. No native rocket or staging acceptance implied.
+
 Ordinary native progressive Pro graph: docs/native-progressive-frame-2026-10-25.md.
 Shared four graph/atomic export, serialized core/optional publication, resource
 admission, HDR16F/shared presentation and scrollable retained-time checklist.

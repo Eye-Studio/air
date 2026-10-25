@@ -4,8 +4,10 @@ import {createRocketRigidLayer} from '../../engine/game/rocket-rigid-layer.mjs';
 import {createRocketPadContacts,rocketContactCloud} from '../../engine/physics/rocket-pad-contacts.mjs';
 import {createRocketFlightSession} from '../../engine/game/rocket-flight-session.mjs';
 import {createRocketPlumeState} from '../../engine/effects/rocket-plume-state.mjs';
-export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,document,Jolt}){
+import {rocketFollowCameraView} from '../../engine/game/rocket-follow-camera.mjs';
+export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,document,Jolt,onCameraChange=()=>{}}){
   let runtime=null,session=null,layer=null,panel=null,contacts=null,disposed=false;
+  let following=false;
   const lifetime=new AbortController(),events={signal:lifetime.signal},host=document.defaultView;
   const keys=new Set(),controlKeys=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
   const plume=createRocketPlumeState({nominalThrustN:5500000,
@@ -50,6 +52,18 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     const cutoff=document.createElement('button');cutoff.textContent='Отсечка тяги';
     const step=document.createElement('button');step.textContent='+1 с тяги';
     const coast=document.createElement('button');coast.textContent='+1 с без тяги';
+    const follow=document.createElement('button');follow.type='button';follow.id='rocketFollowCamera';
+    const distanceLabel=document.createElement('label');distanceLabel.textContent='Дистанция камеры, м ';
+    const distance=document.createElement('input');distance.type='range';distance.min='40';distance.max='2000';distance.step='10';distance.value='160';distance.id='rocketCameraDistance';
+    const distanceValue=document.createElement('output');distanceValue.textContent='160';
+    distanceLabel.append(distance,distanceValue);
+    const setFollowing=value=>{if(typeof value!=='boolean')throw TypeError('Follow mode must be boolean');
+      following=value;follow.textContent=value?'Следить за ракетой: включено':'Следить за ракетой';
+      follow.setAttribute('aria-pressed',String(value));distance.disabled=!value;onCameraChange(value);};
+    follow.textContent='Следить за ракетой';follow.setAttribute('aria-pressed','false');distance.disabled=true;
+    follow.style.display='block';distanceLabel.style.display='block';
+    follow.addEventListener('click',()=>setFollowing(!following),events);
+    distance.addEventListener('input',()=>{distanceValue.textContent=distance.value;},events);
     const throttleLabel=document.createElement('label');throttleLabel.textContent='Тяга, % ';
     const throttle=document.createElement('input');throttle.type='range';throttle.min='0';throttle.max='100';throttle.step='1';throttle.value='0';throttle.id='rocketThrottle';
     throttleLabel.append(throttle);
@@ -79,8 +93,10 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     const inactive=()=>{keys.clear();throttle.value='0';session.deactivate();update();};
     host.addEventListener('blur',inactive,events);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive();},events);
-    panel.append(label,run,cutoff,throttleLabel,steeringLabel,step,coast,output);document.body.append(panel);update();
-    return {capturesInput,captureFrame:()=>layer.captureFrame(),advance(nowMs){
+    panel.append(label,run,cutoff,throttleLabel,steeringLabel,follow,distanceLabel,step,coast,output);document.body.append(panel);update();
+    return {capturesInput,isFollowing:()=>following,setFollowing,
+      followView:basis=>following?rocketFollowCameraView(session.snapshot().frame.vehicle.snapshot,body.center,basis,Number(distance.value)):null,
+      captureFrame:()=>layer.captureFrame(),advance(nowMs){
       if(disposed)throw Error('Rocket world disposed');applyControls();
       session.tick(nowMs,{active:!document.hidden&&document.hasFocus()});update();},dispose};
   }catch(error){try{dispose();}catch(cleanup){throw new AggregateError([error,cleanup],'Rocket world initialization failed');}throw error;}
