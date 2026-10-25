@@ -1,4 +1,4 @@
-import { ROCKET_PLUME_WGSL } from '../shaders/webgpu/rocket-plume.mjs';
+import { createRocketPlumeWGSL } from '../shaders/webgpu/rocket-plume.mjs';
 
 export const MAX_ROCKET_PLUME_PARTICLES = 512;
 export const MAX_ROCKET_PLUME_VIEWS = 16;
@@ -16,12 +16,13 @@ function vector(value, min, max, label) {
 }
 
 /** Encoder-only browser WebGPU pass, not yet a native/scene integration.
- * Call beginFrame() before the first encode and ONLY after ALL previous uses have
- * completed caller-owned submission fences (or their encoders were discarded).
- * It is a caller assertion, not a GPU completion check. At most 16 nonempty views
+ * Call beginFrame() only after previous encoders were submitted or discarded.
+ * Queue writes are ordered after prior submissions; no per-frame GPU wait.
+ * Disposal still requires caller-owned retirement. At most 16 nonempty views
  * per frame; each gets distinct 96B camera + 512*48B instance buffers. Pool size
  * reaches a bounded high-water mark; no per-frame GPU allocations after warmup.
- * One nonempty encode per encoder, including across beginFrame calls. No submit,
+ * By default one nonempty encode per encoder; explicit multi-view mode uses
+ * distinct slots for stereo in the same encoder. No submit,
  * queue fence, GPU wait, error scope, attachment ownership, or postprocessing here.
  * Caller validates submission and fences before dispose(), including encode errors.
  *
@@ -38,7 +39,9 @@ function vector(value, min, max, label) {
  */
 export async function createRocketPlumePass(device, {
   format = 'rgba16float', depthFormat = 'depth32float',
+  metricDepth=false,allowMultipleViewsPerEncoder=false,
 } = {}) {
+  if(typeof metricDepth!=='boolean'||typeof allowMultipleViewsPerEncoder!=='boolean')throw TypeError('Rocket plume options');
   if (!['rgba16float', 'rgba8unorm', 'bgra8unorm'].includes(format)
     || !['depth32float', 'depth24plus'].includes(depthFormat))
     throw new RangeError('Rocket plume attachment formats');
@@ -47,14 +50,18 @@ export async function createRocketPlumePass(device, {
   if ((device.limits?.maxBufferSize ?? 268435456) < MAX_ROCKET_PLUME_PARTICLES * STRIDE
     || (device.limits?.maxUniformBufferBindingSize ?? 65536) < UNIFORM_BYTES)
     throw new RangeError('Rocket plume device buffer limits');
-  const module = device.createShaderModule({ label: 'rocket-plume', code: ROCKET_PLUME_WGSL });
+  const module = device.createShaderModule({ label: 'rocket-plume', code: createRocketPlumeWGSL({metricDepth}) });
   if (module.getCompilationInfo) {
     const errors = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
     if (errors.length) throw new Error(`Rocket plume WGSL: ${errors.map(m => m.message).join('; ')}`);
   }
   const blend = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' };
+  const layout=metricDepth?device.createPipelineLayout({bindGroupLayouts:[device.createBindGroupLayout({entries:[
+    {binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:UNIFORM_BYTES}},
+    {binding:1,visibility:2,texture:{sampleType:'unfilterable-float'}},
+  ]})]}):'auto';
   const pipeline = await device.createRenderPipelineAsync({
-    label: 'rocket-plume', layout: 'auto',
+    label: 'rocket-plume', layout,
     vertex: { module, entryPoint: 'plumeVertex', buffers: [{
       arrayStride: STRIDE, stepMode: 'instance', attributes: [
         { shaderLocation: 0, offset: 0, format: 'float32x4' },
@@ -62,7 +69,8 @@ export async function createRocketPlumePass(device, {
         { shaderLocation: 2, offset: 32, format: 'float32' },
       ],
     }] },
-    fragment: { module, entryPoint: 'plumeFragment', targets: [{ format, blend: { color: blend, alpha: blend } }] },
+    fragment: { module, entryPoint: 'plumeFragment', targets: [{ format, blend: { color: blend,
+      alpha: metricDepth?{srcFactor:'zero',dstFactor:'one',operation:'add'}:blend } }] },
     primitive: { topology: 'triangle-list', cullMode: 'none' },
     depthStencil: { format: depthFormat, depthWriteEnabled: false, depthCompare: 'less-equal' },
     multisample: { count: 1 },
@@ -86,7 +94,7 @@ export async function createRocketPlumePass(device, {
     try {
       const uniform = make(UNIFORM_BYTES, 64 | 8);
       const vertices = make(MAX_ROCKET_PLUME_PARTICLES * STRIDE, 32 | 8);
-      const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+      const group = metricDepth?null:device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
         entries: [{ binding: 0, resource: { buffer: uniform, size: UNIFORM_BYTES } }] });
       return { uniform, vertices, group };
     } catch (e) {
@@ -97,15 +105,18 @@ export async function createRocketPlumePass(device, {
     }
   }
   function beginFrame() { live(); next = 0; started = true; }
-  function encode(encoder, { colorView, depthView, viewProjection, cameraRight, cameraUp, particles } = {}) {
+  function encode(encoder, { colorView, depthView, viewProjection, cameraRight, cameraUp, particles,sceneHitView,viewport } = {}) {
     live();
     if (!Array.isArray(particles) || particles.length > MAX_ROCKET_PLUME_PARTICLES)
       throw new RangeError('Rocket plume particles must be an array of at most 512');
     if (!particles.length) return;
     if (!started) throw new Error('Rocket plume beginFrame required after caller retirement');
-    if (!encoder || typeof encoder.beginRenderPass !== 'function' || encoders.has(encoder))
+    if (!encoder || typeof encoder.beginRenderPass !== 'function' || !allowMultipleViewsPerEncoder&&encoders.has(encoder))
       throw new Error('Rocket plume invalid or duplicate encoder');
     if (!colorView || !depthView || colorView === depthView) throw new TypeError('Rocket plume attachments');
+    if(metricDepth&&!sceneHitView)throw TypeError('Rocket plume metric depth requires sceneHitView');
+    if(viewport&&(![viewport.x,viewport.y,viewport.width,viewport.height].every(Number.isSafeInteger)
+      ||viewport.x<0||viewport.y<0||viewport.width<1||viewport.height<1))throw RangeError('Rocket plume viewport');
     if (!(viewProjection instanceof Float32Array) || viewProjection.length !== 16)
       throw new TypeError('Rocket plume viewProjection must be Float32Array(16)');
     const vp = Array.from(viewProjection, v => bounded(v, -1e10, 1e10, 'viewProjection'));
@@ -133,6 +144,11 @@ export async function createRocketPlumePass(device, {
       data.set([...p.position, p.radius, ...p.color, p.opacity, p.kind], offset);
     });
     const slot = slots[next] ?? (slots[next] = allocate());
+    if(metricDepth&&slot.sceneHitView!==sceneHitView){
+      slot.group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+        {binding:0,resource:{buffer:slot.uniform,size:UNIFORM_BYTES}},{binding:1,resource:sceneHitView}]});
+      slot.sceneHitView=sceneHitView;
+    }
     next++; encoders.add(encoder); // Quarantine even partial writes/encoding until caller retirement.
     device.queue.writeBuffer(slot.uniform, 0, camera);
     device.queue.writeBuffer(slot.vertices, 0, data);
@@ -142,6 +158,8 @@ export async function createRocketPlumePass(device, {
     });
     try {
       pass.setPipeline(pipeline); pass.setBindGroup(0, slot.group);
+      if(viewport){pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
+        pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);}
       pass.setVertexBuffer(0, slot.vertices); pass.draw(6, rows.length, 0, 0);
     } finally { pass.end(); }
   }

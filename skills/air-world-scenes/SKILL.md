@@ -5,6 +5,10 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Rocket live session: docs/rocket-live-world-2026-10-25.md. Game owns clock/pause,
+host owns abortable controls, captured particles use accepted state and eye-local
+f64 rebasing. Primary world image exists; mission/native/public/FPS remain open.
+
 Production orbital dimension release: docs/orbit-production-dimensions-2026-10-24.md.
 Published0258133 had render25m vs spawn/Jolt125m; do not offset the actor.
 Correct radius125m/diameter250m, rib midpoint R-0.16/depth0.32m, no0.9/0.92

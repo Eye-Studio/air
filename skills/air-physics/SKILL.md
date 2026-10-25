@@ -5,6 +5,10 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Rocket session: docs/rocket-live-world-2026-10-25.md. Strict monotonic clock,
+explicit inactive/stall pause and actual fixed-step effect time. Zero-time
+controls publish paused engine cutoff without burning fuel or moving the body.
+
 Rocket pad contacts: docs/rocket-pad-contacts-2026-10-25.md. Native/WASM shared
 contact displacement/impulse after propagation; Jolt zero gravity and authored
 origin/COM velocity conversion. Actual imported-mesh support/lift/tilt and bitwise

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Rocket live world: docs/rocket-live-world-2026-10-25.md. Owned session, browser
+controls and bounded metric-depth plume with stereo rebasing. Actual primary
+world flame/coast/cutoff; normal mission/native/public remain open.
+
 Rocket pad contacts: docs/rocket-pad-contacts-2026-10-25.md. Shared Rust/WASM
 contact correction + Jolt pad; imported source envelope and f64 chart. Actual
 settling/lift/tilt and bitwise orbital bypass; mission/native/public remain open.

@@ -1,16 +1,20 @@
 // Linear, premultiplied billboard radiance/coverage; no textures or pixel loops.
-export const ROCKET_PLUME_WGSL = /* wgsl */ `
+export function createRocketPlumeWGSL({metricDepth=false}={}) {
+  if(typeof metricDepth!=='boolean')throw TypeError('Rocket plume metricDepth');
+  return /* wgsl */ `
 struct Camera {
   viewProjection: mat4x4f,
   right: vec4f,
   up: vec4f,
 }
 @group(0) @binding(0) var<uniform> camera: Camera;
+${metricDepth?'@group(0) @binding(1) var sceneHit: texture_2d<f32>;':''}
 struct Billboard {
   @builtin(position) position: vec4f,
   @location(0) uv: vec2f,
   @location(1) colorOpacity: vec4f,
   @location(2) @interpolate(flat) kind: f32,
+  ${metricDepth?'@location(3) eyePosition: vec3f,':''}
 }
 @vertex fn plumeVertex(@builtin(vertex_index) vertex: u32,
   @location(0) positionRadius: vec4f,
@@ -26,9 +30,12 @@ struct Billboard {
   out.uv = uv;
   out.colorOpacity = colorOpacity;
   out.kind = kind;
+  ${metricDepth?'out.eyePosition = world;':''}
   return out;
 }
 @fragment fn plumeFragment(in: Billboard) -> @location(0) vec4f {
+  ${metricDepth?`let depth = textureLoad(sceneHit, vec2i(in.position.xy), 0).w;
+  if(depth > 0.0 && length(in.eyePosition) > depth + 0.003){discard;}`:''}
   let r2 = dot(in.uv, in.uv);
   let edge = 1.0 - smoothstep(0.55, 1.0, r2);
   let lobes = 0.82 + 0.18 * sin(in.uv.x * 9.0 + sin(in.uv.y * 7.0));
@@ -39,3 +46,5 @@ struct Billboard {
   return vec4f(in.colorOpacity.rgb * coverage, coverage);
 }
 `;
+}
+export const ROCKET_PLUME_WGSL = createRocketPlumeWGSL();

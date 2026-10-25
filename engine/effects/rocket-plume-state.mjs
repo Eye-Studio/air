@@ -67,6 +67,7 @@ export function createRocketPlumeState({nozzles,maxSmoke=192,smokePerSecond=30,l
       }
       return particles;
     },
+    counts(){return {smoke:smoke.length,flame:last?.active?nozzles.length*16:0};},
     clear(){smoke=[];last=null;carry=0;time=0;serial=0;},
   };
 }

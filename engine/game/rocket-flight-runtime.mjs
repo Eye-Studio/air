@@ -51,10 +51,14 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
     advance(seconds,controls){
       alive();if(!Number.isFinite(seconds)||seconds<0||seconds>.25)throw RangeError('Rocket frame requires0..0.25 seconds');
       // Validate all controls before mutating any physics owner.
-      stepRocketControls(attitude,controls,0,options);
+      const command=stepRocketControls(attitude,controls,0,options);
       const count=Math.floor((accumulator+seconds+1e-12)/step);
       if(count>30)throw RangeError('Rocket catch-up budget exceeded');
       try {
+        if(count===0){
+          main.set_direction(command.direction.x,command.direction.y,command.direction.z);
+          main.set_throttle(command.throttle);attitude=command;
+        }
         for(let i=0;i<count;i++){
           const next=stepRocketControls(attitude,controls,step,options);
           main.set_direction(next.direction.x,next.direction.y,next.direction.z);

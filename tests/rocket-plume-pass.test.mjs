@@ -4,18 +4,20 @@ import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRocketPlumePass, MAX_ROCKET_PLUME_PARTICLES, MAX_ROCKET_PLUME_VIEWS } from '../rhi/rocket-plume-pass.mjs';
-import { ROCKET_PLUME_WGSL } from '../shaders/webgpu/rocket-plume.mjs';
+import { ROCKET_PLUME_WGSL,createRocketPlumeWGSL } from '../shaders/webgpu/rocket-plume.mjs';
 
 function mock(fail = {}) {
   const buffers = [], writes = [], pipelines = [], passes = [], groups = [];
   const device = {
+    createBindGroupLayout:descriptor=>descriptor,
+    createPipelineLayout:descriptor=>descriptor,
     limits: {},
     queue: { writeBuffer(buffer, offset, data) {
       writes.push({ buffer, offset, data: data.slice() });
       if (fail.write) throw new Error('write failed');
     } },
     createShaderModule(descriptor) {
-      assert.equal(descriptor.code, ROCKET_PLUME_WGSL);
+      assert.equal(descriptor.code, createRocketPlumeWGSL({metricDepth:fail.metricDepth??false}));
       return { async getCompilationInfo() { return { messages: fail.shader ? [{ type: 'error', message: 'bad WGSL' }] : [] }; } };
     },
     async createRenderPipelineAsync(descriptor) {
@@ -42,6 +44,8 @@ function mock(fail = {}) {
         setPipeline: p => calls.push(['pipeline', p]),
         setBindGroup: (...args) => calls.push(['group', ...args]),
         setVertexBuffer: (...args) => calls.push(['vertex', ...args]),
+        setViewport: (...args) => calls.push(['viewport', ...args]),
+        setScissorRect: (...args) => calls.push(['scissor', ...args]),
         draw(...args) { if (fail.draw) throw new Error('draw failed'); calls.push(['draw', ...args]); },
         end() { pass.ended = true; },
       };
@@ -208,7 +212,24 @@ test('small procedural WGSL has feathered silhouettes and premultiplied output, 
 
 const validator = process.env.AIR_WGSL_VALIDATOR || fileURLToPath(new URL('../.air-agents/validate-wgsl-cpu.exe', import.meta.url));
 test('actual plume source passes available Naga CPU validator, not GPU/image validation', { skip: !process.env.AIR_WGSL_VALIDATOR&&!existsSync(validator) }, () => {
-  const result = spawnSync(validator, [], { input: ROCKET_PLUME_WGSL, encoding: 'utf8', timeout: 30000, windowsHide: true });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for(const metricDepth of [false,true]){
+    const result = spawnSync(validator, [], { input: createRocketPlumeWGSL({metricDepth}), encoding: 'utf8', timeout: 30000, windowsHide: true });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  }
+});
+
+test('metric-depth mode preserves opaque depth alpha and uses separate stereo slots in one encoder',async()=>{
+  const m=mock({metricDepth:true}),p=await createRocketPlumePass(m.device,{metricDepth:true,allowMultipleViewsPerEncoder:true});
+  assert.deepEqual(m.pipelines[0].fragment.targets[0].blend.alpha,{srcFactor:'zero',dstFactor:'one',operation:'add'});
+  p.beginFrame();const encoder=m.encoder(),sceneHitView={},viewport={x:40,y:0,width:40,height:20};
+  assert.throws(()=>p.encode(encoder,options()),/sceneHitView/);
+  assert.equal(m.buffers.length,0);
+  p.encode(encoder,options({sceneHitView,viewport}));
+  p.encode(encoder,options({sceneHitView,viewport:{...viewport,x:0}}));
+  assert.equal(m.buffers.length,4);
+  assert.ok(m.groups.every(g=>g.entries[1].resource===sceneHitView));
+  assert.ok(m.passes[0].calls.some(c=>c[0]==='viewport'&&c[1]===40));
+  assert.match(createRocketPlumeWGSL({metricDepth:true}),/textureLoad\(sceneHit/);
+  p.dispose();
 });

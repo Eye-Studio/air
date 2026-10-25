@@ -4,6 +4,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 # Air Render Architecture
+
+World rocket plume: docs/rocket-live-world-2026-10-25.md. Shared small WGSL metric
+depth variant, explicit unfilterable-float binding, preserved HDR depth alpha,
+stereo slots and queue-ordered reuse. Transparent optics remain approximate.
 Rocket plume: docs/rocket-flight-lab-2026-10-25.md. Premultiplied linear emission/
 coverage, loaded opaque depth/no writes, bounded512particle/16view pool reused
 only after caller GPU fence. Empty does no work. Actual browser source image;

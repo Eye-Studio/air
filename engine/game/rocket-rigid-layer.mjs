@@ -1,0 +1,51 @@
+import {rocketModelFromFlight} from './rocket-render-frame.mjs';
+const axes=['x','y','z'];
+export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,makeViewProjection,getPlume=null}){
+  let previous=new Map(),disposed=false;
+  const vector=v=>axes.map(k=>v[k]);
+  return {
+    captureFrame(){
+      if(disposed)throw Error('Rocket rigid layer disposed');
+      const flight=getFlight(),snapshot=flight.vehicle.snapshot.slice();
+      const particles=getPlume?.particles([0,0,0])??null;
+      const attitude=structuredClone(flight.attitude),pending=new Map();let closed=false;
+      const captured={
+        createForView(view,frame){
+          if(disposed||closed)throw Error('Rocket rigid frame expired');
+          const width=view.width??view.resolutionWidth??frame.renderWidth;
+          const height=view.height??view.resolutionHeight??frame.renderHeight;
+          const id=view.viewId??'mono';
+          const origin=Object.fromEntries(axes.map(k=>[k,view.renderOrigin[k]+(view.camPos?.[k]??0)-bodyCenter[k]]));
+          const model=rocketModelFromFlight(snapshot,attitude,origin,{x:0,y:22.5,z:0});
+          const vp=makeViewProjection(view,frame.fov,width/height);
+          const old=previous.get(id),motion=!!old&&!frame.resetMotionBlur&&old.width===width&&old.height===height;
+          const words=new Float32Array(104);words.set(vp);words.set(model,16);words.set(model,32);
+          const sun=vector(frame.sunDir),length=Math.hypot(...sun);sun.forEach((v,i)=>sun[i]=v/Math.max(length,1e-10));
+          const position=[...snapshot.slice(1,4)],altitude=Math.hypot(...position)-bodyRadius;
+          const b=position.reduce((s,v,i)=>s+v*sun[i],0);
+          const eclipsed=b<0&&b*b>=altitude*(2*bodyRadius+altitude);
+          const light=frame.enableSun&&!eclipsed?frame.sunIntensity*.06:0;
+          words.set([0,0,0,0],48);words.set([...sun,.65],52);
+          words.set([light,light*.98,light*.94,0],56);words.set([.012,.015,.02,0],60);
+          words.set(motion?old.vp:vp,64);words.set(motion?old.model:model,80);
+          words.set([width,height,motion?1:0,view.x??0],96);words.set([view.y??0,0,0,0],100);
+          pending.set(id,{vp:vp.slice(),model:model.slice(),width,height});
+          return [{mesh,frame:words}];
+        },
+        commit(){if(disposed||closed)throw Error('Rocket rigid frame expired');previous=pending;closed=true;},
+        discard(){closed=true;pending.clear();},
+      };
+      if(particles)captured.plumeForView=(view,frame)=>{
+        if(disposed||closed)throw Error('Rocket rigid frame expired');
+        const origin=axes.map(k=>view.renderOrigin[k]+(view.camPos?.[k]??0)-bodyCenter[k]);
+        const width=view.width??view.resolutionWidth??frame.renderWidth;
+        const height=view.height??view.resolutionHeight??frame.renderHeight;
+        return {viewProjection:makeViewProjection(view,frame.fov,width/height),
+          cameraRight:vector(view.camRight),cameraUp:vector(view.camUp),
+          particles:particles.map(p=>({...p,position:p.position.map((v,i)=>v-origin[i])}))};
+      };
+      return captured;
+    },
+    dispose(){disposed=true;previous.clear();},
+  };
+}

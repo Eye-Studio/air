@@ -28,6 +28,13 @@ test('realtime scheduling is fixed120Hz, carries remainder and bounds catch-up',
   assert.throws(()=>runtime.advance(.01,{...input,pitch:2}));assert.deepEqual(runtime.snapshot(),state);
   runtime.dispose();assert.equal(f.owners[0].frees,1);
 });
+test('zero-time command updates throttle without moving or consuming a solver step',()=>{
+  const f=setup(),runtime=f.create(),before=runtime.snapshot();
+  runtime.advance(0,{pitch:0,yaw:0,throttle:1});assert.equal(f.owners[0].throttle,1);
+  runtime.advance(0,{pitch:0,yaw:0,throttle:0});assert.equal(f.owners[0].throttle,0);
+  assert.equal(runtime.snapshot().timeSeconds,before.timeSeconds);
+  assert.equal(runtime.snapshot().vehicle.snapshot[1],before.vehicle.snapshot[1]);runtime.dispose();
+});
 test('all detached owners advance, are privately copied and freed exactly once',()=>{
   const f=setup(),runtime=f.create();runtime.separate(1,[0,0,0],[0,0,0]);
   const frame=runtime.advance(.1,{pitch:0,yaw:0,throttle:0});
