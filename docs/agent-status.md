@@ -10,6 +10,17 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
+PUBLIC RELEASE:290454e2 deployed to airengine.tech. Read
+docs/public-release-290454-2026-10-25.md. Actions40164956605 build/deploy SUCCESS;
+trusted HTTPS revision/bundles/UI assets and four rocket Git-blob hashes match.
+Same Chrome tab landing->menu->ordinary Rocket, actual new app89b95e4a97;
+thrust1s/cutoff/mesh/texture/WASM accepted, all base reflection/atmosphere READY,
+final image/errors[] checked. HUD~70FPS is not matched GPU performance proof.
+Only documentation changes after this runtime revision; no duplicate deploy.
+Early-exit/new-document/landing checks and independent package audit accepted:
+docs/release-52af-readiness-2026-10-25.md. Final1249tests1248PASS1SKIP/Naga/build;
+packaged WASM API50/runtime11assertions PASS. Codex Russell closed, no live jobs.
+
 Read docs/direct-compact-scratch-2026-10-25.md. Explicit primaryWater=false
 now uses16B Direct scratch (color+visibility); default/water five shader sources
 byte-identical to dea6816f. Same five stages/depth1/tile ABI/full shade functions;
@@ -21,7 +32,7 @@ CPU~17-19ms remains. Ordinary full-ready Rocket image/no new errors accepted,
 GPU16.12ms/Direct5.37ms/HUD~66FPS, app8649377fdb. Long cold compilation persists.
 Cursor compact-direct-review-20261025-v1-862731a7 timed_out150.657s, no output/
 changes/violations; no paid retry, coordinator checked, no independent-review PASS.
-No public rollout or native rerun. Full goal still ACTIVE.
+Native not rerun. Full goal still ACTIVE; public promotion is now done above.
 
 Prior checkpoints and source contracts are linked below; do not reread their
 chronology by default. Earlier UI policy stop recovered, not a proven app crash.
@@ -32,13 +43,13 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 
 ## Next Unmet Gate
 
-Compact Direct optimization now verified. Next: close the ordinary early-exit/
-GPU-retirement responsiveness gate in docs/rocket-menu-release-port-2026-10-25.md
-and perform a scoped release audit/promotion instead of indefinitely keeping
-all stable rendering improvements on a branch. Fresh remote main723c1f56 still
-has not advanced. Do not publish the whole rocket candidate as stable without
-checking that documented startup/retirement gate. CPU character/BVH17-19ms and
-specular~8ms dominate fixed Lab; world local compile~10s also remains too slow.
+Release is now public, do not repeat it or rerun Telegram diagnostics.
+Next performance gate: CPU character/BVH17-19ms and specular~8ms dominate fixed
+Lab; world local compile~10s also remains too slow. Investigate bounded static/
+unchanged-pose work reuse or shared local-light shadow traversal decomposition,
+with exact output/ownership and measured frame evidence, not proxy shadows.
+Avoid source re-audits that do not change the next action. Full native/water/
+world/XR and rocket stage/mission scope stays in platform-parity-goal.md.
 Native renderer remains monolithic and rocket stage art/mission is unfinished.
 
 ## Delegation And Ownership

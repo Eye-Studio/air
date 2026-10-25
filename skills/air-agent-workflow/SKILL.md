@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Public release290454e2: docs/public-release-290454-2026-10-25.md. Main promotion
+and source-keyed CI/public startup verified. Compare deployed text assets with
+Git blobs, not CRLF Windows working copies. Documentation-only main updates do
+not require another deployment; retain the last runtime-producing revision.
+
 Verify delegation root: MCP bridge may remain bound to primary dev/gl even when
 this chat uses a managed worktree. Check returned workspace/HEAD before using a
 report as clean-candidate evidence. Prefer invoking that candidate's own

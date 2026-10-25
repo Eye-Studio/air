@@ -1,5 +1,9 @@
 # Performance Shader Release Delivery
 
+Latest actual publication: docs/public-release-290454-2026-10-25.md.
+Release290454e2 verified by CI, trusted public bytes and ordinary Rocket startup;
+older checkpoints below are historical, not current public provenance.
+
 ## Lossless Tiled Transport Checkpoint
 
 Selected clean source5f04e540d13b0751b468bd5d171c03f9aea22719 accepted local

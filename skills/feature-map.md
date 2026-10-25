@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Public290454 delivery: docs/public-release-290454-2026-10-25.md. CI build/deploy
+success, public revision/bundles/assets Git-blob hashes and ordinary menu/Rocket
+thrust/cutoff verified. Full goal/100FPS/native/water/mission remain open.
+
 Water-free Direct compact scratch: docs/direct-compact-scratch-2026-10-25.md.
 Explicit immutable primaryWater=false only;16B color/visibility record and
 unchanged five canonical stages. GPU42pixels exact0 + five omission controls;
