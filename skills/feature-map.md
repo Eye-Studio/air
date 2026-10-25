@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary native progressive Pro graph: docs/native-progressive-frame-2026-10-25.md.
+Shared four graph/atomic export, serialized core/optional publication, resource
+admission, HDR16F/shared presentation and scrollable retained-time checklist.
+Actual Lab Vulkan/DXC reflected-frame fixture and window transitions pass;
+world decode/compile budgets and full native/browser parity remain open.
+
 Native scene profiles and orbital frame repair:
 docs/native-scene-profiles-2026-10-25.md. Generated capabilities, shared variants,
 water mutation/encode admission, per-pass target ownership and f64 ring packing.

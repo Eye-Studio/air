@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native progressive host: docs/native-progressive-frame-2026-10-25.md supersedes
+older "ordinary frontend monolithic" status below. Shared metadata-driven four
+transport owners/atomics, core-first publication, serialized compiler jobs and
+owner+revision target admission. Explicit mip0 storage views; read/read aliases
+allowed, writable aliases rejected. HDR16F/shared presentation; full native
+parity and fast world startup remain open. Lab actual Vulkan/DXC frame passed.
+
 Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
 capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard
 capture AND encode, enforce water-free buffer ownership, bind Direct target cache

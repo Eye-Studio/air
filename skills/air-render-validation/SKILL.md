@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native ordinary progressive frame: docs/native-progressive-frame-2026-10-25.md.
+Actual Lab/world window and retained-time scroll checklist checked. Vulkan/DXC
+117-pixel reflection witness and poisoned-target admission; HDR post780pixels.
+World textures53.77s, several pipelines3-7s: fast-start gate still FAILS. HUD
+130-160FPS is not independently measured GPU cost or full scene parity.
+
 Native profiles/packing: docs/native-scene-profiles-2026-10-25.md. Compare against
 SEPARATE generic trace plus unsplit Direct, not a common possibly broken G-buffer.
 Require actual planet/water-hit witnesses; opaque-only equality missed a zero

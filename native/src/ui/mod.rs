@@ -1,4 +1,6 @@
 use egui_wgpu::ScreenDescriptor;
+mod shader_checklist;
+pub use shader_checklist::draw_shader_checklist;
 use winit::event::WindowEvent;
 use winit::window::Window;
 
@@ -9,7 +11,11 @@ pub struct UiLayer {
 }
 
 impl UiLayer {
-    pub fn new(window: &Window, device: &wgpu::Device, surface_format: wgpu::TextureFormat) -> Self {
+    pub fn new(
+        window: &Window,
+        device: &wgpu::Device,
+        surface_format: wgpu::TextureFormat,
+    ) -> Self {
         let ctx = egui::Context::default();
         let viewport_id = egui::ViewportId::ROOT;
         let winit_state = egui_winit::State::new(
@@ -28,7 +34,11 @@ impl UiLayer {
         }
     }
 
-    pub fn on_window_event(&mut self, window: &Window, event: &WindowEvent) -> egui_winit::EventResponse {
+    pub fn on_window_event(
+        &mut self,
+        window: &Window,
+        event: &WindowEvent,
+    ) -> egui_winit::EventResponse {
         self.winit_state.on_window_event(window, event)
     }
 
@@ -54,22 +64,15 @@ impl UiLayer {
             pixels_per_point,
         };
 
-        let clipped = self
-            .ctx
-            .tessellate(full_output.shapes, pixels_per_point);
+        let clipped = self.ctx.tessellate(full_output.shapes, pixels_per_point);
 
         for (id, image_delta) in &full_output.textures_delta.set {
             self.renderer
                 .update_texture(device, queue, *id, image_delta);
         }
 
-        self.renderer.update_buffers(
-            device,
-            queue,
-            encoder,
-            &clipped,
-            &screen_desc,
-        );
+        self.renderer
+            .update_buffers(device, queue, encoder, &clipped, &screen_desc);
 
         {
             let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -125,11 +128,11 @@ pub fn draw_scene_menu(
             ui.add_space(16.0);
             ui.label("Куда отправиться?");
             ui.add_space(8.0);
-            ui.label("Меню работает сразу. Нажми «Играть» — загрузка ~30 с в фоне, окно не блокируется.");
+            ui.label("Базовая сцена появляется первой; дополнительные эффекты готовятся в фоне.");
             if ray_ready {
-                ui.colored_label(egui::Color32::LIGHT_GREEN, "Ray-shader: готов");
+                ui.colored_label(egui::Color32::LIGHT_GREEN, "Базовый граф: готов");
             } else if ray_warming {
-                ui.label("Ray-shader: компиляция… (можно ждать в меню или нажать «Играть»)");
+                ui.label("Подготовка графа — стадии и время показаны справа");
             }
             ui.add_space(16.0);
 
@@ -206,7 +209,11 @@ pub fn draw_hud(
         });
 }
 
-pub fn draw_settings(ctx: &egui::Context, settings: &mut crate::settings::Settings, actions: &mut UiActions) {
+pub fn draw_settings(
+    ctx: &egui::Context,
+    settings: &mut crate::settings::Settings,
+    actions: &mut UiActions,
+) {
     egui::Window::new("Настройки")
         .default_width(360.0)
         .default_height(520.0)
@@ -214,7 +221,9 @@ pub fn draw_settings(ctx: &egui::Context, settings: &mut crate::settings::Settin
             egui::ScrollArea::vertical().show(ui, |ui| {
                 ui.heading("Камера");
                 ui.add(egui::Slider::new(&mut settings.fov, 25.0..=150.0).text("FOV"));
-                ui.add(egui::Slider::new(&mut settings.aperture, 0.0..=0.25).text("Aperture (DOF)"));
+                ui.add(
+                    egui::Slider::new(&mut settings.aperture, 0.0..=0.25).text("Aperture (DOF)"),
+                );
                 ui.add(egui::Slider::new(&mut settings.focus_dist, 0.5..=80.0).text("Focus dist"));
                 ui.checkbox(&mut settings.show_crosshair, "Crosshair");
 
@@ -253,7 +262,8 @@ pub fn draw_settings(ctx: &egui::Context, settings: &mut crate::settings::Settin
                 ui.heading("Свет / атмосфера");
                 ui.checkbox(&mut settings.enable_sun, "Солнце");
                 ui.add(
-                    egui::Slider::new(&mut settings.sun_intensity, 0.0..=80.0).text("Sun intensity"),
+                    egui::Slider::new(&mut settings.sun_intensity, 0.0..=80.0)
+                        .text("Sun intensity"),
                 );
                 ui.checkbox(&mut settings.enable_atmosphere, "Атмосфера");
                 ui.add(
@@ -289,7 +299,7 @@ pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>)
     egui::CentralPanel::default().show(ctx, |ui| {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
-            ui.heading("Компиляция ray-shader…");
+            ui.heading("Подготовка базовой сцены…");
             ui.add_space(12.0);
             if let Some(err) = error {
                 ui.colored_label(egui::Color32::LIGHT_RED, err);
@@ -297,8 +307,11 @@ pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>)
             } else {
                 ui.spinner();
                 ui.add_space(8.0);
-                ui.label(format!("Прошло {:.0} с — окно отвечает, GPU компилирует шейдер", elapsed_secs));
-                ui.label("Esc — отмена");
+                ui.label(format!(
+                    "Прошло {:.0} с — состояние стадий показано справа",
+                    elapsed_secs
+                ));
+                ui.label("Esc — в меню (уже начатую компиляцию драйвера прервать нельзя)");
             }
         });
     });

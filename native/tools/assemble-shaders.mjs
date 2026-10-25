@@ -18,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
 const root = join(nativeDir, '..');
 const MAX_SPHERES = 32;
-const SCENE_FORMAT = 'rgba8unorm';
+const SCENE_FORMAT = 'rgba16float';
 const STAGED_SUBDIR = 'ray-staged';
 const PROFILE_SUBDIR = 'ray-profiles';
 const DEFAULT_PARAMS = Object.freeze({
@@ -94,6 +94,7 @@ function load(rel) {
 }
 
 load('shaders/webgpu/post.js');
+load('shaders/webgpu/blit.js');
 
 const rayFiles = [
   'engine/water/wave-model.js',
@@ -179,13 +180,14 @@ mkdirSync(stagedDir, { recursive: true });
 
 const rayWgsl = manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: MAX_SPHERES });
 const postWgsl = ctx.window.EngineShaderChunks.webgpuPost.createPostWGSL(SCENE_FORMAT);
-const blitWgsl = readFileSync(join(nativeDir, 'shaders/native-blit.wgsl'), 'utf8');
+const blitWgsl = ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL();
 
 writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
+writeFileSync(join(outDir, 'blit-upscale.wgsl'), ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL({upscale:true}));
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);
@@ -202,32 +204,45 @@ const STAGE_CONTRACTS = [
   {
     id: 'direct',
     stages: manifest.DIRECT_TRANSPORT_STAGES,
-    build: () => manifest.buildDirectTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+    build: (params = DEFAULT_PARAMS) => manifest.buildDirectTransportWGSL(ray, { ...params }),
   },
   {
     id: 'glass',
     stages: manifest.GLASS_TRANSPORT_STAGES,
-    build: () => manifest.buildGlassTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+    build: (params = DEFAULT_PARAMS) => manifest.buildGlassTransportWGSL(ray, { ...params }),
   },
   {
     id: 'specular',
     stages: manifest.SPECULAR_TRANSPORT_STAGES,
-    build: () => manifest.buildSpecularTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+    build: (params = DEFAULT_PARAMS) => manifest.buildSpecularTransportWGSL(ray, { ...params }),
   },
   {
     id: 'glossy',
     stages: manifest.GLOSSY_TRANSPORT_STAGES,
-    build: () => manifest.buildGlossyTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+    build: (params = DEFAULT_PARAMS) => manifest.buildGlossyTransportWGSL(ray, { ...params }),
   },
 ];
 
+/** Atomic Pro passes exported per scene profile and for Full generic lookup. */
+const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
+  'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
+]);
+
 const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
 
-const graphRecords = [];
-for (const contract of STAGE_CONTRACTS) {
-  const graph = contract.build();
+function stageRecords(contract, graph, filePrefix) {
+  return contract.stages.map((stage) => ({
+    id: stage.id,
+    file: `${filePrefix}/${stage.file}`,
+    entryPoint: graph.manifest.entryPoint,
+    readonly: !!stage.readonly,
+    ...(stage.workgroupsZ != null ? { workgroupsZ: stage.workgroupsZ } : {}),
+  }));
+}
+
+function writeStageGraphFiles(graph, contract, directory, label) {
   if (!graph?.files || !graph?.manifest?.entryPoint) {
-    throw new Error(`Staged transport graph missing for ${contract.id}`);
+    throw new Error(`Staged transport graph missing for ${label}`);
   }
   const expectedFiles = contract.stages.map((stage) => stage.file);
   for (const fileName of expectedFiles) {
@@ -236,27 +251,36 @@ for (const contract of STAGE_CONTRACTS) {
     }
     const source = graph.files[fileName];
     if (typeof source !== 'string' || !source) {
-      throw new Error(`Missing staged WGSL ${contract.id}/${fileName}`);
+      throw new Error(`Missing staged WGSL ${label}/${fileName}`);
     }
-    writeWgsl(join(stagedDir, fileName), source);
+    writeWgsl(join(directory, fileName), source);
   }
   for (const fileName of Object.keys(graph.files)) {
     if (!expectedFiles.includes(fileName)) {
-      throw new Error(`Unexpected staged file for ${contract.id}: ${fileName}`);
+      throw new Error(`Unexpected staged file for ${label}: ${fileName}`);
     }
   }
+}
+
+function atomicPassEntryPoint(passId) {
+  const pass = manifest.listRayPasses().find((entry) => entry.id === passId);
+  const entryPoint = pass?.entryPoints?.compute;
+  if (typeof entryPoint !== 'string' || !entryPoint) {
+    throw new Error(`Missing compute entryPoint for atomic pass ${passId}`);
+  }
+  return entryPoint;
+}
+
+const graphRecords = [];
+for (const contract of STAGE_CONTRACTS) {
+  const graph = contract.build();
+  writeStageGraphFiles(graph, contract, stagedDir, contract.id);
   graphRecords.push({
     id: contract.id,
     entryPoint: graph.manifest.entryPoint,
     bytesPerPixel: graph.manifest.bytesPerPixel,
     stageOrder: Array.from(graph.manifest.stageOrder),
-    stages: contract.stages.map((stage) => ({
-      id: stage.id,
-      file: `${STAGED_SUBDIR}/${stage.file}`,
-      entryPoint: graph.manifest.entryPoint,
-      readonly: !!stage.readonly,
-      ...(stage.workgroupsZ != null ? { workgroupsZ: stage.workgroupsZ } : {}),
-    })),
+    stages: stageRecords(contract, graph, STAGED_SUBDIR),
     manifest: graph.manifest,
   });
 }
@@ -284,56 +308,60 @@ for (const profile of NATIVE_PROFILES) {
   const profileDir = join(outDir, PROFILE_SUBDIR, profile.id);
   mkdirSync(profileDir, { recursive: true });
   const params = { ...profile.params };
-  const traceRel = `${PROFILE_SUBDIR}/${profile.id}/ray-trace.wgsl`;
+  const filePrefix = `${PROFILE_SUBDIR}/${profile.id}`;
+  const traceRel = `${filePrefix}/ray-trace.wgsl`;
   // Compute-only: keep shared Y convention (no legacy monolithic fragment flip).
   writeWgsl(join(outDir, traceRel), manifest.buildRayPassWGSL(ray, 'trace', params));
   profileSourceFiles.push(traceRel);
 
-  const graph = manifest.buildDirectTransportWGSL(ray, params);
-  if (!graph?.files || !graph?.manifest?.entryPoint) {
-    throw new Error(`Profile Direct graph missing for ${profile.id}`);
-  }
-  const expectedFiles = manifest.DIRECT_TRANSPORT_STAGES.map((stage) => stage.file);
-  for (const fileName of expectedFiles) {
-    if (!SAFE_STAGE_FILE.test(fileName)) {
-      throw new Error(`Invalid profile staged filename: ${fileName}`);
-    }
-    const source = graph.files[fileName];
-    if (typeof source !== 'string' || !source) {
-      throw new Error(`Missing profile WGSL ${profile.id}/${fileName}`);
-    }
-    writeWgsl(join(profileDir, fileName), source);
-  }
-  for (const fileName of Object.keys(graph.files)) {
-    if (!expectedFiles.includes(fileName)) {
-      throw new Error(`Unexpected profile file for ${profile.id}: ${fileName}`);
-    }
-  }
-  const stages = manifest.DIRECT_TRANSPORT_STAGES.map((stage) => {
-    const file = `${PROFILE_SUBDIR}/${profile.id}/${stage.file}`;
-    profileSourceFiles.push(file);
-    return {
-      id: stage.id,
-      file,
-      entryPoint: graph.manifest.entryPoint,
-      readonly: !!stage.readonly,
-      ...(stage.workgroupsZ != null ? { workgroupsZ: stage.workgroupsZ } : {}),
-    };
-  });
-  profileRecords.push({
-    id: profile.id,
-    params,
-    traceFile: traceRel,
-    graphs: [{
-      id: 'direct',
+  const graphs = [];
+  for (const contract of STAGE_CONTRACTS) {
+    const graph = contract.build(params);
+    writeStageGraphFiles(graph, contract, profileDir, `${profile.id}/${contract.id}`);
+    const stages = stageRecords(contract, graph, filePrefix);
+    for (const stage of stages) profileSourceFiles.push(stage.file);
+    graphs.push({
+      id: contract.id,
       entryPoint: graph.manifest.entryPoint,
       bytesPerPixel: graph.manifest.bytesPerPixel,
       stageOrder: Array.from(graph.manifest.stageOrder),
       stages,
       manifest: graph.manifest,
-    }],
+    });
+  }
+
+  const passes = PROFILE_ATOMIC_PASS_IDS.map((passId) => {
+    const entryPoint = atomicPassEntryPoint(passId);
+    const file = `${filePrefix}/ray-${passId}.wgsl`;
+    writeWgsl(join(outDir, file), manifest.buildRayPassWGSL(ray, passId, params));
+    profileSourceFiles.push(file);
+    return { id: passId, file, entryPoint };
+  });
+
+  profileRecords.push({
+    id: profile.id,
+    params,
+    traceFile: traceRel,
+    graphs,
+    passes,
   });
 }
+
+const atomicPasses = PROFILE_ATOMIC_PASS_IDS.map((passId) => ({
+  id: passId,
+  file: `ray-${passId}.wgsl`,
+  entryPoint: atomicPassEntryPoint(passId),
+}));
+writeFileSync(
+  join(outDir, 'ray-atomic-manifest.json'),
+  `${JSON.stringify({ schemaVersion: 1, passes: atomicPasses }, null, 2)}\n`,
+);
+writeFileSync(join(outDir, 'ray-atomic-sources.rs'),
+  '// Generated Full-profile atomic Pro pass lookup.\n'
+  + 'pub const SOURCES: &[(&str, &str)] = &[\n'
+  + atomicPasses.map((pass) =>
+    `    (${JSON.stringify(pass.file)}, include_str!(${JSON.stringify(pass.file)})),`).join('\n')
+  + '\n];\n');
 
 const nativeProfiles = {
   schemaVersion: 1,
@@ -357,6 +385,7 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
 console.log(`Wrote shaders to ${outDir}`);
 console.log(`Wrote staged transports to ${stagedDir}`);
 console.log(`Wrote native profiles to ${join(outDir, PROFILE_SUBDIR)}`);
+console.log(`Wrote Full atomic lookup to ${join(outDir, 'ray-atomic-manifest.json')}`);
 console.log('Ray passes:', manifest.listRayPasses().map((p) => `${p.id}(${p.status})`).join(', '));
 console.log(
   'Staged graphs:',
@@ -364,5 +393,6 @@ console.log(
 );
 console.log(
   'Native profiles:',
-  profileRecords.map((p) => `${p.id}:${p.graphs[0].bytesPerPixel}B`).join(', '),
+  profileRecords.map((p) =>
+    `${p.id}:` + p.graphs.map((g) => `${g.id}@${g.bytesPerPixel}B`).join('+')).join(', '),
 );

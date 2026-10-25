@@ -2,12 +2,14 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Instant;
 
-use crate::gfx::pipelines::create_ray_render_pipeline;
+use super::{
+    pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
+};
 use crate::gfx::textures::{project_root, DecodedSceneTextures, SceneTextures};
 
 pub struct RayWarmupResult {
     pub scene_textures: SceneTextures,
-    pub ray_pipeline: wgpu::RenderPipeline,
+    pub graph: ProFrameGraph,
 }
 
 pub enum RayWarmupState {
@@ -43,9 +45,9 @@ impl RayWarmupState {
 pub fn spawn_ray_warmup(
     device: wgpu::Device,
     queue: wgpu::Queue,
-    bind_group_layout: wgpu::BindGroupLayout,
+    profile: ShaderProfile,
     max_texture_dim: u32,
-    predecoded: Option<DecodedSceneTextures>,
+    progress: ShaderProgress,
 ) -> RayWarmupState {
     let (tx, rx) = mpsc::channel();
     let root = project_root();
@@ -54,39 +56,24 @@ pub fn spawn_ray_warmup(
         .name("ray-warmup".into())
         .spawn(move || {
             let result = (|| -> Result<RayWarmupResult, String> {
-                let decoded = if let Some(decoded) = predecoded {
-                    decoded
-                } else {
-                    let t0 = Instant::now();
-                    log::info!("ray-warmup: decoding textures on CPU…");
-                    let decoded = DecodedSceneTextures::load_from_disk(&root, max_texture_dim)
-                        .map_err(|e| format!("texture decode: {e}"))?;
-                    log::info!(
-                        "ray-warmup: CPU decode done in {:.1}s",
-                        t0.elapsed().as_secs_f32()
-                    );
-                    decoded
-                };
-
-                let t1 = Instant::now();
-                log::info!("ray-warmup: creating ray pipeline…");
-                let ray_pipeline = create_ray_render_pipeline(&device, &bind_group_layout);
-                log::info!(
-                    "ray-warmup: pipeline ready in {:.1}s",
-                    t1.elapsed().as_secs_f32()
-                );
-
-                let t2 = Instant::now();
-                log::info!("ray-warmup: uploading textures…");
+                progress.start("textures");
+                let decoded = DecodedSceneTextures::load_for_scene(
+                    &root,
+                    max_texture_dim,
+                    profile.capabilities().world_geometry,
+                    profile == ShaderProfile::Lab,
+                )
+                .map_err(|e| {
+                    progress.failed("textures");
+                    format!("texture decode: {e}")
+                })?;
                 let scene_textures = decoded.upload(&device, &queue);
-                log::info!(
-                    "ray-warmup: upload done in {:.1}s",
-                    t2.elapsed().as_secs_f32()
-                );
+                progress.ready("textures");
+                let graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress))?;
 
                 Ok(RayWarmupResult {
                     scene_textures,
-                    ray_pipeline,
+                    graph,
                 })
             })();
 
@@ -103,22 +90,6 @@ pub fn spawn_ray_warmup(
         started: Instant::now(),
         receiver: rx,
     }
-}
-
-pub fn spawn_texture_preload(
-    max_texture_dim: u32,
-) -> mpsc::Receiver<Result<DecodedSceneTextures, String>> {
-    let (tx, rx) = mpsc::channel();
-    let root = project_root();
-    thread::Builder::new()
-        .name("texture-preload".into())
-        .spawn(move || {
-            let result = DecodedSceneTextures::load_from_disk(&root, max_texture_dim)
-                .map_err(|e| format!("texture preload: {e}"));
-            let _ = tx.send(result);
-        })
-        .expect("spawn texture-preload thread");
-    rx
 }
 
 pub fn poll_ray_warmup(state: &mut RayWarmupState) -> Option<Result<RayWarmupResult, String>> {

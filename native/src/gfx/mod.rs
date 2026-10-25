@@ -6,7 +6,11 @@ mod scene_buffers;
 mod textures;
 mod uniforms;
 mod pro_trace;
-mod pro_direct;
+mod pro_transport;
+mod pro_resources;
+mod pro_image_pass;
+mod shader_progress;
+mod pro_frame;
 mod shader_profile;
 mod transport_tile_plan;
 
@@ -14,3 +18,4 @@ mod transport_tile_plan;
 mod scene_abi_tests;
 
 pub use renderer::GpuRenderer;
+pub use shader_progress::ShaderLine;

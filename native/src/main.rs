@@ -20,7 +20,9 @@ use camera::Camera;
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
 use settings::Settings;
-use ui::{draw_hud, draw_loading, draw_play_overlay, draw_scene_menu, draw_settings, HudStats, UiActions};
+use ui::{
+    draw_hud, draw_loading, draw_play_overlay, draw_scene_menu, draw_settings, HudStats, UiActions,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum AppMode {
@@ -81,7 +83,10 @@ impl App {
     }
 
     fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        let scene = ActiveScene::new(kind);
+        let settings = scene.default_settings();
         if let Some(gpu) = self.gpu.as_mut() {
+            gpu.load_scene(&scene, &settings);
             if gpu.is_ray_ready() {
                 self.finish_enter_scene(kind);
                 return;
@@ -128,6 +133,9 @@ impl App {
     }
 
     fn return_to_menu(&mut self) {
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.cancel_queued_warmup();
+        }
         self.mode = AppMode::SceneMenu;
         self.settings_open = false;
         self.pending_scene = None;
@@ -189,11 +197,7 @@ impl App {
                 let prev_pos = self.camera.pos;
                 self.camera.update(&self.input, dt, scene);
                 let moved = self.camera.pos.sub(prev_pos);
-                self.last_speed = if dt > 0.0 {
-                    moved.length() / dt
-                } else {
-                    0.0
-                };
+                self.last_speed = if dt > 0.0 { moved.length() / dt } else { 0.0 };
             }
         }
 
@@ -217,6 +221,16 @@ impl App {
             .and_then(|gpu| gpu.ray_warmup_failed())
             .map(str::to_owned);
         let ray_ready = self.gpu.as_ref().is_some_and(|g| g.is_ray_ready());
+        let shader_rows = self
+            .gpu
+            .as_ref()
+            .map(|g| g.shader_rows())
+            .unwrap_or_default();
+        let shader_error = self
+            .gpu
+            .as_ref()
+            .and_then(|g| g.shader_error())
+            .map(str::to_owned);
         let ray_warming = self.gpu.as_ref().is_some_and(|g| g.is_ray_warming_up());
 
         let mut actions = UiActions {
@@ -247,11 +261,9 @@ impl App {
                 .unwrap_or(0.0),
         };
 
-        if let (Some(gpu), Some(ui), Some(scene)) = (
-            self.gpu.as_mut(),
-            self.ui.as_mut(),
-            self.scene.as_ref(),
-        ) {
+        if let (Some(gpu), Some(ui), Some(scene)) =
+            (self.gpu.as_mut(), self.ui.as_mut(), self.scene.as_ref())
+        {
             let camera = self.camera.clone();
             if let Err(err) = gpu.render(
                 ui,
@@ -260,18 +272,23 @@ impl App {
                 scene,
                 &settings,
                 draw_scene,
-                |ctx| match mode {
-                    AppMode::SceneMenu => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
-                    AppMode::Loading => {
-                        draw_loading(ctx, warmup_elapsed, loading_failed.as_deref())
-                    }
-                    AppMode::Playing => {
-                        draw_play_overlay(ctx, &mut actions);
-                        draw_hud(ctx, scene_label, mouse_captured, settings_open, &hud);
-                        if settings_open {
-                            draw_settings(ctx, &mut settings_mut, &mut actions);
+                |ctx| {
+                    match mode {
+                        AppMode::SceneMenu => {
+                            draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming)
                         }
-                    }
+                        AppMode::Loading => {
+                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref())
+                        }
+                        AppMode::Playing => {
+                            draw_play_overlay(ctx, &mut actions);
+                            draw_hud(ctx, scene_label, mouse_captured, settings_open, &hud);
+                            if settings_open {
+                                draw_settings(ctx, &mut settings_mut, &mut actions);
+                            }
+                        }
+                    };
+                    ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
                 },
                 scene_label,
             ) {
@@ -288,9 +305,14 @@ impl App {
                 &dummy,
                 &settings,
                 false,
-                |ctx| match mode {
-                    AppMode::Loading => draw_loading(ctx, warmup_elapsed, loading_failed.as_deref()),
-                    _ => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
+                |ctx| {
+                    match mode {
+                        AppMode::Loading => {
+                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref())
+                        }
+                        _ => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
+                    };
+                    ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
                 },
                 if mode == AppMode::Loading {
                     "Загрузка"
@@ -392,9 +414,11 @@ impl ApplicationHandler for App {
                     | WindowEvent::CursorMoved { .. }
                     | WindowEvent::MouseWheel { .. }
             ) {
-                self.input
-                    .handle_window_event(&event, allow_mouse_capture);
-                if matches!(event, WindowEvent::CursorMoved { .. } | WindowEvent::MouseInput { .. }) {
+                self.input.handle_window_event(&event, allow_mouse_capture);
+                if matches!(
+                    event,
+                    WindowEvent::CursorMoved { .. } | WindowEvent::MouseInput { .. }
+                ) {
                     self.apply_mouse_from_input();
                 }
             }

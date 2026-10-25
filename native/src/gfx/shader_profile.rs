@@ -13,6 +13,12 @@ mod full {
         "/shaders/generated/ray-staged-sources.rs"
     ));
 }
+mod atomic {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/shaders/generated/ray-atomic-sources.rs"
+    ));
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShaderProfile {
@@ -113,6 +119,16 @@ impl ShaderProfile {
             .iter()
             .find(|(path, _)| *path == file)
             .map(|(_, source)| *source)
+            .or_else(|| {
+                if self == Self::Full {
+                    atomic::SOURCES
+                        .iter()
+                        .find(|(path, _)| *path == file)
+                        .map(|(_, source)| *source)
+                } else {
+                    None
+                }
+            })
             .ok_or_else(|| format!("Missing embedded shader {file}"))
     }
     pub fn trace_source(self) -> Result<&'static str, String> {
@@ -123,13 +139,33 @@ impl ShaderProfile {
         self.source(meta["traceFile"].as_str().ok_or("Missing profile trace")?)
     }
     pub fn direct_graph(self) -> Result<serde_json::Value, String> {
+        self.graph("direct")
+    }
+    pub fn graph(self, id: &str) -> Result<serde_json::Value, String> {
         self.metadata()?["graphs"]
             .as_array()
             .ok_or("Missing profile graphs")?
             .iter()
-            .find(|g| g["id"] == "direct")
+            .find(|g| g["id"] == id)
             .cloned()
-            .ok_or_else(|| "Missing profile Direct graph".into())
+            .ok_or_else(|| format!("Missing profile {id} graph"))
+    }
+    pub fn atomic_pass(self, id: &str) -> Result<serde_json::Value, String> {
+        let meta = if self == Self::Full {
+            serde_json::from_str(include_str!(
+                "../../shaders/generated/ray-atomic-manifest.json"
+            ))
+            .map_err(|e| e.to_string())?
+        } else {
+            self.metadata()?
+        };
+        meta["passes"]
+            .as_array()
+            .ok_or("Missing atomic passes")?
+            .iter()
+            .find(|p| p["id"] == id)
+            .cloned()
+            .ok_or_else(|| format!("Missing atomic pass {id}"))
     }
 }
 
@@ -147,6 +183,23 @@ mod tests {
             let caps = profile.capabilities();
             assert!(profile.validate(caps).is_ok());
             assert!(profile.trace_source().unwrap().contains("fn traceMain"));
+            for id in ["direct", "glass", "specular", "glossy"] {
+                let graph = profile.graph(id).unwrap();
+                for stage in graph["stages"].as_array().unwrap() {
+                    let entry = stage["entryPoint"].as_str().unwrap();
+                    assert!(profile
+                        .source(stage["file"].as_str().unwrap())
+                        .unwrap()
+                        .contains(&format!("fn {entry}")));
+                }
+            }
+            for id in ["resolve", "indirect", "atmosphere", "output", "outputDof"] {
+                let pass = profile.atomic_pass(id).unwrap();
+                assert!(profile
+                    .source(pass["file"].as_str().unwrap())
+                    .unwrap()
+                    .contains(&format!("fn {}", pass["entryPoint"].as_str().unwrap())));
+            }
             let graph = profile.direct_graph().unwrap();
             assert_eq!(
                 graph["bytesPerPixel"],

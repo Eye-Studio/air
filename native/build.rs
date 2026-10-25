@@ -7,7 +7,6 @@ fn main() {
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     println!("cargo:rerun-if-changed=../rhi/webgpu-pro-pipelines.js");
-    println!("cargo:rerun-if-changed=shaders/native-blit.wgsl");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");
 
@@ -23,8 +22,44 @@ fn main() {
 
     validate_staged_wgsl(manifest);
     validate_profile_wgsl(manifest);
+    validate_atomic_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
+}
+
+fn validate_atomic_wgsl(manifest: &Path) {
+    let generated = manifest.join("shaders/generated");
+    let catalog: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(generated.join("ray-atomic-manifest.json"))
+            .expect("atomic catalog"),
+    )
+    .expect("parse atomic catalog");
+    let passes = catalog["passes"].as_array().expect("atomic pass list");
+    assert_eq!(passes.len(), 5);
+    for pass in passes {
+        let file = pass["file"].as_str().expect("atomic path");
+        assert!(Path::new(file)
+            .components()
+            .all(|p| matches!(p, Component::Normal(_))));
+        let source = std::fs::read_to_string(generated.join(file)).expect("atomic WGSL");
+        let module =
+            naga::front::wgsl::parse_str(&source).unwrap_or_else(|e| panic!("parse {file}: {e}"));
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::default(),
+        )
+        .validate(&module)
+        .unwrap_or_else(|e| panic!("validate {file}: {e:?}"));
+        assert!(module
+            .entry_points
+            .iter()
+            .any(|p| p.name == pass["entryPoint"].as_str().expect("entry")
+                && p.stage == naga::ShaderStage::Compute));
+    }
+    println!(
+        "cargo:warning=Validated {} shared atomic WGSL modules (no GPU execution)",
+        passes.len()
+    );
 }
 
 fn emit_post_abi(manifest: &Path) {
@@ -115,6 +150,12 @@ fn validate_profile_wgsl(manifest: &Path) {
                     stage["entryPoint"].as_str().expect("profile entry"),
                 ));
             }
+        }
+        for pass in profile["passes"].as_array().expect("profile atomic passes") {
+            sources.push((
+                pass["file"].as_str().expect("atomic file"),
+                pass["entryPoint"].as_str().expect("atomic entry"),
+            ));
         }
         for (file, entry) in sources {
             assert!(file.starts_with(&format!("ray-profiles/{id}/")) && file.ends_with(".wgsl"));

@@ -22,35 +22,63 @@ pub struct DecodedSceneTextures {
 
 impl DecodedSceneTextures {
     pub fn load_from_disk(project_root: &Path, max_texture_dim: u32) -> Result<Self, String> {
+        Self::load_for_scene(project_root, max_texture_dim, true, true)
+    }
+    pub fn load_for_scene(
+        project_root: &Path,
+        max_texture_dim: u32,
+        world: bool,
+        lab_materials: bool,
+    ) -> Result<Self, String> {
         let assets = project_root.join("assets");
         let lab = assets.join("lab");
         let char_dir = assets.join("character").join("textures");
         Ok(Self {
-            ground: decode_image_path(
-                &assets.join("earth_bmng_august_16384.jpg"),
-                max_texture_dim,
-                [92, 88, 82, 255],
-            )?,
-            night: decode_image_path(
-                &assets.join("earth_black_marble_8192.jpg"),
-                max_texture_dim,
-                [0, 0, 0, 255],
-            )?,
-            lab_floor: decode_image_path(
-                &lab.join("floor_smoked_oak.png"),
-                max_texture_dim,
-                [92, 88, 82, 255],
-            )?,
-            lab_wall: decode_image_path(
-                &lab.join("wall_plaster.jpg"),
-                max_texture_dim,
-                [235, 235, 238, 255],
-            )?,
-            lab_ceiling: decode_image_path(
-                &lab.join("wall_plaster.jpg"),
-                max_texture_dim,
-                [250, 250, 252, 255],
-            )?,
+            ground: if world {
+                decode_image_path(
+                    &assets.join("earth_bmng_august_16384.jpg"),
+                    max_texture_dim,
+                    [92, 88, 82, 255],
+                )?
+            } else {
+                solid_image([0, 0, 0, 255])
+            },
+            night: if world {
+                decode_image_path(
+                    &assets.join("earth_black_marble_8192.jpg"),
+                    max_texture_dim,
+                    [0, 0, 0, 255],
+                )?
+            } else {
+                solid_image([0, 0, 0, 255])
+            },
+            lab_floor: if lab_materials {
+                decode_image_path(
+                    &lab.join("floor_smoked_oak.png"),
+                    max_texture_dim,
+                    [92, 88, 82, 255],
+                )?
+            } else {
+                solid_image([0, 0, 0, 255])
+            },
+            lab_wall: if lab_materials {
+                decode_image_path(
+                    &lab.join("wall_plaster.jpg"),
+                    max_texture_dim,
+                    [235, 235, 238, 255],
+                )?
+            } else {
+                solid_image([0, 0, 0, 255])
+            },
+            lab_ceiling: if lab_materials {
+                decode_image_path(
+                    &lab.join("wall_plaster.jpg"),
+                    max_texture_dim,
+                    [250, 250, 252, 255],
+                )?
+            } else {
+                solid_image([0, 0, 0, 255])
+            },
             char_color: decode_image_path(
                 &char_dir.join("Color.png"),
                 max_texture_dim,
@@ -105,7 +133,8 @@ impl DecodedSceneTextures {
         let lab_wall_view = lab_wall.create_view(&wgpu::TextureViewDescriptor::default());
         let lab_ceiling_view = lab_ceiling.create_view(&wgpu::TextureViewDescriptor::default());
         let character_color_view = char_color.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_normal_view = char_normal.create_view(&wgpu::TextureViewDescriptor::default());
+        let character_normal_view =
+            char_normal.create_view(&wgpu::TextureViewDescriptor::default());
         let character_metallic_view =
             char_metallic.create_view(&wgpu::TextureViewDescriptor::default());
         let character_roughness_view =
@@ -136,6 +165,14 @@ impl DecodedSceneTextures {
                 terrain,
             ],
         }
+    }
+}
+
+fn solid_image(color: [u8; 4]) -> DecodedImage {
+    DecodedImage {
+        pixels: color.to_vec(),
+        width: 1,
+        height: 1,
     }
 }
 
@@ -323,9 +360,12 @@ impl SceneTextures {
         let lab_wall_view = lab_wall.create_view(&wgpu::TextureViewDescriptor::default());
         let lab_ceiling_view = lab_ceiling.create_view(&wgpu::TextureViewDescriptor::default());
         let character_color_view = char_color.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_normal_view = char_normal.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_metallic_view = char_metallic.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_roughness_view = char_roughness.create_view(&wgpu::TextureViewDescriptor::default());
+        let character_normal_view =
+            char_normal.create_view(&wgpu::TextureViewDescriptor::default());
+        let character_metallic_view =
+            char_metallic.create_view(&wgpu::TextureViewDescriptor::default());
+        let character_roughness_view =
+            char_roughness.create_view(&wgpu::TextureViewDescriptor::default());
 
         owned.extend([
             ground,

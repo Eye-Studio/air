@@ -10,6 +10,29 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+CURRENT continuation: docs/native-progressive-frame-2026-10-25.md. Ordinary
+Windows frontend now uses shared progressive compute graph. Core-first frame,
+serialized optional compilation, owner/revision targets, HDR16F/shared blit,
+profile-scoped texture preparation and retained-time scrollable checklist.
+Cursor export/checklist completed once; Codex Boyle review+GPU fixtures integrated
+and closed. Node1344/1331pass13skip, Rust21/17pass4ignored; all bins check and
+binary build pass. Actual Vulkan/DXC Lab117pixels/91reflection changes, finite
+HDR, foreign-owner/stale-revision poison checks pass; Vulkan10image admission,
+Vulkan/defaultDX12 post780HDRpixels/resize/undersize pass. Actual window Labbase
+~4.5s incl2.26s textures, individual stages <.9s. Lab->menu->Planet checked;
+world textures53.77s and several3-7s pipelines FAIL fast-start budget. HUD~130-160
+is not GPU benchmark. Black Planet sky/native actor/menu/scenes parity still open.
+PID11748 was explicitly closed to replace legacy implementation; QA PID22596
+was closed after successful runtime checks to free GPU for fixtures. Do NOT poll
+these old processes. No live compiler/test helper. HTTPS4173 PID27048 preserved.
+Final binary PID24076/window6817860 is open in the scene menu, no live shader
+warmup. Logs .air-agents/native-pro-frame-final-stderr.log. Public web
+runtime remains0fbb0400; these native/export-only inputs need no identical redeploy.
+Full platform goal remains ACTIVE/incomplete, including water/world/rocket/XR.
+Next: profile/cook world textures; world/optional numerical+presentation tests;
+continue actual native scene/game parity. Older monolithic/live-process status
+below is historical and superseded.
+
 Native-only scene profile/packing checkpoint:
 docs/native-scene-profiles-2026-10-25.md. Generated Lab/world-dry/world-water
 Sourceaa3590f90093edf4056227a2b89387336245faf9 pushed main/release branch;

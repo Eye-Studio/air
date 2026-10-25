@@ -16,6 +16,7 @@ pub struct PostPipelines {
     pub tile_max_pipeline: wgpu::ComputePipeline,
     pub tile_neighbor_pipeline: wgpu::ComputePipeline,
     pub blit_pipeline: wgpu::RenderPipeline,
+    pub upscale_pipeline: wgpu::RenderPipeline,
     pub blit_bind_group_layout: wgpu::BindGroupLayout,
     pub blit_sampler: wgpu::Sampler,
 }
@@ -234,6 +235,12 @@ pub fn create_post_pipelines(
         label: Some("blit-shader"),
         source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/blit.wgsl").into()),
     });
+    let upscale_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("shared-upscale"),
+        source: wgpu::ShaderSource::Wgsl(
+            include_str!("../../shaders/generated/blit-upscale.wgsl").into(),
+        ),
+    });
 
     let post_bind_group_layout =
         device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -315,10 +322,15 @@ pub fn create_post_pipelines(
             entries: &[
                 sampler_binding(0, wgpu::ShaderStages::FRAGMENT),
                 texture_binding(1, wgpu::ShaderStages::FRAGMENT),
+                uniform_binding_min(2, wgpu::ShaderStages::FRAGMENT, 32),
             ],
         });
 
-    let blit_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+    let constants = std::collections::HashMap::from([(
+        "TARGET_IS_SRGB".into(),
+        if canvas_format.is_srgb() { 1.0 } else { 0.0 },
+    )]);
+    let mut blit_descriptor = wgpu::RenderPipelineDescriptor {
         label: Some("blit-pipeline"),
         layout: Some(
             &device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -341,14 +353,20 @@ pub fn create_post_pipelines(
                 blend: Some(wgpu::BlendState::ALPHA_BLENDING),
                 write_mask: wgpu::ColorWrites::ALL,
             })],
-            compilation_options: Default::default(),
+            compilation_options: wgpu::PipelineCompilationOptions {
+                constants: &constants,
+                ..Default::default()
+            },
         }),
         primitive: wgpu::PrimitiveState::default(),
         depth_stencil: None,
         multisample: wgpu::MultisampleState::default(),
         multiview: None,
         cache: None,
-    });
+    };
+    let blit_pipeline = device.create_render_pipeline(&blit_descriptor);
+    blit_descriptor.fragment.as_mut().unwrap().module = &upscale_shader;
+    let upscale_pipeline = device.create_render_pipeline(&blit_descriptor);
 
     let blit_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
         label: Some("blit-sampler"),
@@ -364,6 +382,7 @@ pub fn create_post_pipelines(
         tile_max_pipeline,
         tile_neighbor_pipeline,
         blit_pipeline,
+        upscale_pipeline,
         blit_bind_group_layout,
         blit_sampler,
     }

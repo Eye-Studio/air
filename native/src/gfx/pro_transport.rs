@@ -1,7 +1,9 @@
-//! Shared tiled Direct transport. Geometry and all lighting remain shared WGSL.
+//! Shared tiled transport owner for Direct, glass, specular and glossy graphs.
 use super::pipelines::create_scene_bind_group_layout;
+use super::pro_resources::{self, ImageBinding};
 use super::pro_trace::{ProTraceTargets, ProTraceView};
 use super::shader_profile::ShaderProfile;
+use super::shader_progress::ShaderProgress;
 use super::transport_tile_plan::{plan, TilePlan};
 use std::{collections::HashMap, num::NonZeroU64, sync::Arc};
 use wgpu::util::DeviceExt;
@@ -12,7 +14,28 @@ struct Stage {
     readonly: bool,
     depth: u32,
 }
-pub struct ProDirectPass {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TransportKind {
+    Direct,
+    Glass,
+    Specular,
+    Glossy,
+}
+impl TransportKind {
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Direct => "direct",
+            Self::Glass => "glass",
+            Self::Specular => "specular",
+            Self::Glossy => "glossy",
+        }
+    }
+}
+
+pub type ProDirectPass = ProTransportPass;
+pub type ProDirectTargets = ProTransportTargets;
+
+pub struct ProTransportPass {
     owner: Arc<()>,
     scene_layout: wgpu::BindGroupLayout,
     target_layout: wgpu::BindGroupLayout,
@@ -21,13 +44,16 @@ pub struct ProDirectPass {
     stride: u64,
     output_format: wgpu::TextureFormat,
     profile: ShaderProfile,
+    kind: TransportKind,
+    specs: Vec<ImageBinding>,
+    output_binding: u32,
 }
 struct PlanResources {
     plan: TilePlan,
     _parameters: wgpu::Buffer,
     groups: [wgpu::BindGroup; 2],
 }
-pub struct ProDirectTargets {
+pub struct ProTransportTargets {
     owner: Arc<()>,
     width: u32,
     height: u32,
@@ -38,72 +64,25 @@ pub struct ProDirectTargets {
     scratch: wgpu::Buffer,
     plans: HashMap<(u32, u32), PlanResources>,
 }
-impl ProDirectTargets {
+impl ProTransportTargets {
     pub fn output(&self) -> &wgpu::Texture {
         &self.output
     }
 }
 
-fn resource_entries() -> Result<Vec<wgpu::BindGroupLayoutEntry>, String> {
-    let json: serde_json::Value = serde_json::from_str(include_str!(
-        "../../shaders/generated/ray-resource-contract.json"
-    ))
-    .map_err(|e| e.to_string())?;
-    if json["schemaVersion"] != 1 || json["passLayouts"]["direct"] != "shade" {
-        return Err("Unsupported Direct resource contract".into());
-    }
-    let mut entries = Vec::new();
-    for item in json["layouts"]["shade"]
-        .as_array()
-        .ok_or("Missing Direct target contract")?
-    {
-        let binding = item["binding"]
-            .as_u64()
-            .and_then(|v| u32::try_from(v).ok())
-            .ok_or("Invalid Direct binding")?;
-        let texture = &item["storageTexture"];
-        let format = match texture["format"].as_str() {
-            Some("rgba32float") => wgpu::TextureFormat::Rgba32Float,
-            Some("rgba16float") => wgpu::TextureFormat::Rgba16Float,
-            _ => return Err("Unsupported Direct format".into()),
-        };
-        let access = match texture["access"].as_str() {
-            Some("read-only") => wgpu::StorageTextureAccess::ReadOnly,
-            Some("write-only") => wgpu::StorageTextureAccess::WriteOnly,
-            _ => return Err("Unsupported Direct target access".into()),
-        };
-        if texture["viewDimension"] != "2d" {
-            return Err("Unsupported Direct target dimension".into());
-        }
-        entries.push(wgpu::BindGroupLayoutEntry {
-            binding,
-            visibility: wgpu::ShaderStages::COMPUTE,
-            ty: wgpu::BindingType::StorageTexture {
-                access,
-                format,
-                view_dimension: wgpu::TextureViewDimension::D2,
-            },
-            count: None,
-        });
-    }
-    if entries.len() != 5
-        || entries
-            .iter()
-            .enumerate()
-            .any(|(i, e)| e.binding != i as u32)
-    {
-        return Err("Direct target binding shape changed".into());
-    }
-    Ok(entries)
-}
-
-impl ProDirectPass {
+impl ProTransportPass {
     pub fn required_features() -> wgpu::Features {
         wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
     }
     pub fn required_limits() -> wgpu::Limits {
         wgpu::Limits {
             max_storage_textures_per_shader_stage: 5,
+            ..Default::default()
+        }
+    }
+    pub fn aggregate_limits() -> wgpu::Limits {
+        wgpu::Limits {
+            max_storage_textures_per_shader_stage: 7,
             ..Default::default()
         }
     }
@@ -114,12 +93,25 @@ impl ProDirectPass {
         device: &wgpu::Device,
         profile: ShaderProfile,
     ) -> Result<Self, String> {
-        if !device.features().contains(Self::required_features())
-            || !Self::required_limits().check_limits(&device.limits())
-        {
+        Self::new_for_graph(device, profile, TransportKind::Direct).await
+    }
+    pub async fn new_for_graph(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: TransportKind,
+    ) -> Result<Self, String> {
+        Self::new_reporting(device, profile, kind, &ShaderProgress::default()).await
+    }
+    pub async fn new_reporting(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: TransportKind,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        if !device.features().contains(Self::required_features()) {
             return Err("Device does not meet shared Direct storage requirements".into());
         }
-        let graph = profile.direct_graph()?;
+        let graph = profile.graph(kind.id())?;
         let stride = graph["bytesPerPixel"]
             .as_u64()
             .ok_or("Missing Direct record stride")?;
@@ -133,15 +125,20 @@ impl ProDirectPass {
             return Err("Empty Direct graph".into());
         }
         // Validate fallible metadata before opening a GPU error scope.
-        let target_entries = resource_entries()?;
-        let output_format = match target_entries[4].ty {
-            wgpu::BindingType::StorageTexture {
-                format,
-                access: wgpu::StorageTextureAccess::WriteOnly,
-                ..
-            } => format,
-            _ => return Err("Direct output must be a write-only storage texture".into()),
-        };
+        let specs = pro_resources::image_bindings(kind.id())?;
+        if device.limits().max_storage_textures_per_shader_stage < specs.len() as u32 {
+            return Err("Device cannot bind selected transport graph".into());
+        }
+        let writes = specs
+            .iter()
+            .filter(|s| s.access == wgpu::StorageTextureAccess::WriteOnly)
+            .collect::<Vec<_>>();
+        if writes.len() != 1 || writes[0].binding < 4 {
+            return Err("Tiled transport requires one non-primary output".into());
+        }
+        let output_binding = writes[0].binding;
+        let output_format = writes[0].format;
+        let target_entries = pro_resources::layout_entries(&specs);
         let descriptors = descriptors
             .iter()
             .map(|descriptor| {
@@ -216,6 +213,7 @@ impl ProDirectPass {
         let mut stages = Vec::new();
         for (id, source, entry, readonly, depth) in descriptors {
             let start = std::time::Instant::now();
+            progress.start(&id);
             log::info!("compiling {id} profile={}", profile.id());
             device.push_error_scope(wgpu::ErrorFilter::Validation);
             let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -231,8 +229,10 @@ impl ProDirectPass {
                 cache: None,
             });
             if let Some(error) = device.pop_error_scope().await {
+                progress.failed(&id);
                 return Err(format!("Direct stage {id}: {error}"));
             }
+            progress.ready(&id);
             log::info!(
                 "ready {id} ({:.0}ms)",
                 start.elapsed().as_secs_f64() * 1000.0
@@ -253,6 +253,9 @@ impl ProDirectPass {
             stride,
             output_format,
             profile,
+            kind,
+            specs,
+            output_binding,
         })
     }
     pub fn create_targets(
@@ -261,6 +264,21 @@ impl ProDirectPass {
         primary: &ProTraceTargets,
         tile_extent: u32,
     ) -> Result<ProDirectTargets, String> {
+        if self.kind != TransportKind::Direct {
+            return Err("Non-Direct transport requires its explicit input images".into());
+        }
+        self.create_targets_with_inputs(device, primary, tile_extent, &[])
+    }
+    pub fn create_targets_with_inputs(
+        &self,
+        device: &wgpu::Device,
+        primary: &ProTraceTargets,
+        tile_extent: u32,
+        inputs: &[(u32, &wgpu::Texture)],
+    ) -> Result<ProTransportTargets, String> {
+        if inputs.iter().any(|(b, _)| *b == self.output_binding) {
+            return Err("Transport input aliases its output binding".into());
+        }
         let (width, height) = primary.dimensions();
         let limits = device.limits();
         let base = plan(
@@ -290,31 +308,17 @@ impl ProDirectPass {
             view_formats: &[],
         });
         let view = output.create_view(&Default::default());
-        let mut entries = primary
-            .views()
-            .iter()
-            .enumerate()
-            .map(|(i, v)| wgpu::BindGroupEntry {
-                binding: i as u32,
-                resource: wgpu::BindingResource::TextureView(v),
-            })
-            .collect::<Vec<_>>();
-        entries.push(wgpu::BindGroupEntry {
-            binding: 4,
-            resource: wgpu::BindingResource::TextureView(&view),
-        });
-        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("pro-direct-targets"),
-            layout: &self.target_layout,
-            entries: &entries,
-        });
+        let mut images = inputs.to_vec();
+        images.push((self.output_binding, &output));
+        let group =
+            pro_resources::bind_images(device, &self.target_layout, &self.specs, primary, &images)?;
         let scratch = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("pro-direct-bounded-scratch"),
             size: base.scratch_bytes,
             usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-        Ok(ProDirectTargets {
+        Ok(ProTransportTargets {
             owner: self.owner.clone(),
             width,
             height,

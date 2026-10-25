@@ -14,7 +14,7 @@ pub const UNIFORM_BUFFER_SIZE: usize = scene_abi::frame_uniforms::SIZE_BYTES;
 pub mod post_abi {
     include!(concat!(env!("CARGO_MANIFEST_DIR"),"/shaders/generated/post-abi.rs"));
 }
-pub const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
+pub const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 pub const FOCUS_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 
 pub const BODY_RADIUS: f64 = 6_371_000.0;

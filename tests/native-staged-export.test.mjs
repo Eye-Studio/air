@@ -241,7 +241,7 @@ test('invalid CLI flags reject before touching default generated outputs', () =>
 
 test('native build watches authored shader inputs rather than generated outputs', () => {
   const build = readFileSync(join(root, 'native/build.rs'), 'utf8');
-  assert.match(build, /rerun-if-changed=shaders\/native-blit\.wgsl/);
+  assert.doesNotMatch(build, /rerun-if-changed=shaders\/native-blit\.wgsl/);
   assert.match(build, /rerun-if-changed=\.\.\/shaders\/webgpu/);
   assert.doesNotMatch(build, /println!\("cargo:rerun-if-changed=.*(?:generated|wgsl_path)/);
 });

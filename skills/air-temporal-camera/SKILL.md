@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Native progressive frame: docs/native-progressive-frame-2026-10-25.md. Ordinary
+host now uses RGBA16F scene/post/history and shared blit/spatial-upscale sources,
+top-left compute Y and target-sRGB override. Reset targets/history on resize or
+optional publication. HDR2.0 post execution passes Vulkan/defaultDX12; native
+presentation color/upscale oracle and motion/DOF quality remain unaccepted.
+The historical RGBA8/native-not-integrated statements below are superseded.
+
 Native post host repair: docs/native-scene-profiles-2026-10-25.md, startup follow-up.
 Shared post/tile modules need bindings6/7 and208B uniforms, not former192B.
 Naga-derived post_abi controls offsets/size/TILE_SIZE; write view rect, ray Y and

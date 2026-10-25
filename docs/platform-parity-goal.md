@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native progressive frame milestone2026-10-25:
+docs/native-progressive-frame-2026-10-25.md. Ordinary frontend now executes shared
+core+optional compute graph, not monolithic ray pipeline. Actual Lab/window
+transitions and Vulkan/DXC reflected-frame witness pass. Fast world texture/
+compiler budgets, all optional modes and full native/browser parity remain OPEN.
+
 Native scene-profile/packing milestone2026-10-25:
 docs/native-scene-profiles-2026-10-25.md. Shared Lab/dry/water variants execute
 against independent generic trace/Direct baseline on Vulkan/DXC, zero HDR error.

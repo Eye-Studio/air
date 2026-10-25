@@ -4,19 +4,19 @@ use winit::window::Window;
 
 use crate::camera::Camera;
 use crate::gfx::frame_targets::FrameTargets;
-use crate::gfx::pipelines::{
-    create_post_pipelines, create_ray_bind_group_layout, create_scene_bind_group,
-    PostPipelines,
-};
+use crate::gfx::pipelines::{create_post_pipelines, PostPipelines};
 use std::sync::mpsc;
 
-use crate::gfx::ray_init::{
-    poll_ray_warmup, spawn_ray_warmup, spawn_texture_preload, RayWarmupState,
+use super::pro_frame::{
+    FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph, ProFrameTargets,
 };
-use crate::gfx::textures::DecodedSceneTextures;
+use super::pro_transport::ProTransportPass;
+use super::shader_profile::ShaderProfile;
+use super::shader_progress::{ShaderLine, ShaderProgress};
+use crate::gfx::ray_init::{poll_ray_warmup, spawn_ray_warmup, RayWarmupState};
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
-use crate::gfx::uniforms::{write_post_uniforms, write_uniforms, FrameState, PostCameraState, ViewState};
+use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
@@ -32,19 +32,23 @@ pub struct GpuRenderer {
 
     scene_buffers: SceneBuffers,
     scene_textures: SceneTextures,
-    ray_bind_group_layout: wgpu::BindGroupLayout,
-    ray_pipeline: Option<wgpu::RenderPipeline>,
+    graph: Option<ProFrameGraph>,
+    graph_targets: Option<ProFrameTargets>,
+    requested_profile: ShaderProfile,
+    queued_warmup: bool,
+    progress: ShaderProgress,
+    optional_job: Option<(
+        ShaderProfile,
+        OptionalKind,
+        mpsc::Receiver<Result<OptionalPasses, String>>,
+    )>,
+    optional_failures: Vec<(OptionalKind, String)>,
     ray_warmup: RayWarmupState,
-    texture_preload: Option<mpsc::Receiver<Result<DecodedSceneTextures, String>>>,
-    predecoded_textures: Option<DecodedSceneTextures>,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
-    uniform_buffer: wgpu::Buffer,
     post_uniform_buffer: wgpu::Buffer,
-    scene_bind_group: wgpu::BindGroup,
     frame_targets: FrameTargets,
 
-    uniform_data: Vec<f32>,
     post_uniform_data: Vec<f32>,
     frame_state: FrameState,
     scene_gpu_base: SceneGpuData,
@@ -79,8 +83,8 @@ impl GpuRenderer {
             .request_device(
                 &wgpu::DeviceDescriptor {
                     label: Some("gl-native-device"),
-                    required_features: wgpu::Features::empty(),
-                    required_limits: wgpu::Limits::default(),
+                    required_features: ProTransportPass::required_features(),
+                    required_limits: ProTransportPass::aggregate_limits(),
                     memory_hints: wgpu::MemoryHints::Performance,
                 },
                 None,
@@ -98,7 +102,7 @@ impl GpuRenderer {
             .formats
             .iter()
             .copied()
-            .find(|f| f.is_srgb())
+            .find(|f| !f.is_srgb())
             .unwrap_or(caps.formats[0]);
 
         let config = wgpu::SurfaceConfiguration {
@@ -113,32 +117,17 @@ impl GpuRenderer {
         };
         surface.configure(&device, &config);
 
-        let scene_buffers = SceneBuffers::new(&device);
+        let scene_buffers = SceneBuffers::new_with_water_capability(&device, false);
         let scene_textures = SceneTextures::minimal(&device, &queue);
-        let ray_bind_group_layout = create_ray_bind_group_layout(&device);
         log::info!("Creating post/blit pipelines…");
         let post_pipelines = create_post_pipelines(&device, format);
 
-        let uniform_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("frame-uniforms"),
-            size: crate::constants::UNIFORM_BUFFER_SIZE as u64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
         let post_uniform_buffer = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("post-uniforms"),
             size: crate::constants::post_abi::SIZE_BYTES as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-
-        let scene_bind_group = create_scene_bind_group(
-            &device,
-            &ray_bind_group_layout,
-            &uniform_buffer,
-            &scene_buffers,
-            &scene_textures,
-        );
 
         let init_scale = Settings::default().pixel_scale.clamp(1.0, 4.0).round() as u32;
         let init_rw = (config.width / init_scale).max(1);
@@ -163,123 +152,208 @@ impl GpuRenderer {
         log::info!("Scene texture cap: {max_texture_dim}px");
 
         let renderer = Self {
-                window,
-                surface,
-                device,
-                queue,
-                config,
-                backend_name,
-                adapter_name,
-                scene_buffers,
-                scene_textures,
-                ray_bind_group_layout,
-                ray_pipeline: None,
-                ray_warmup: RayWarmupState::Idle,
-                texture_preload: Some(spawn_texture_preload(max_texture_dim)),
-                predecoded_textures: None,
-                max_texture_dim,
-                post_pipelines,
-                uniform_buffer,
-                post_uniform_buffer,
-                scene_bind_group,
-                frame_targets,
-                uniform_data: vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4],
-                post_uniform_data: vec![0.0; crate::constants::post_abi::FLOATS],
-                frame_state: FrameState::default(),
-                scene_gpu_base: SceneGpuData {
-                    sphere_count: 0,
-                    box_count: 0,
-                    line_light_count: 0,
-                    sphere_data: vec![],
-                    box_data: vec![],
-                    line_light_data: vec![],
-                    character_data: vec![0.0; 4096 * 16],
-                },
-                prev_post_camera: PostCameraState {
-                    fov:Settings::default().fov,
-                    ray_y_sign:1.0,
-                    cam_pos: [0.0; 3],
-                    cam_forward: [0.0, 0.0, 1.0],
-                    cam_right: [1.0, 0.0, 0.0],
-                    cam_up: [0.0, 1.0, 0.0],
-                },
-                post_camera_valid: false,
-            };
+            window,
+            surface,
+            device,
+            queue,
+            config,
+            backend_name,
+            adapter_name,
+            scene_buffers,
+            scene_textures,
+            graph: None,
+            graph_targets: None,
+            requested_profile: ShaderProfile::WorldDry,
+            queued_warmup: false,
+            progress: ShaderProgress::default(),
+            optional_job: None,
+            optional_failures: vec![],
+            ray_warmup: RayWarmupState::Idle,
+            max_texture_dim,
+            post_pipelines,
+            post_uniform_buffer,
+            frame_targets,
+            post_uniform_data: vec![0.0; crate::constants::post_abi::FLOATS],
+            frame_state: FrameState::default(),
+            scene_gpu_base: SceneGpuData {
+                sphere_count: 0,
+                box_count: 0,
+                line_light_count: 0,
+                sphere_data: vec![],
+                box_data: vec![],
+                line_light_data: vec![],
+                character_data: vec![0.0; 4096 * 16],
+            },
+            prev_post_camera: PostCameraState {
+                fov: Settings::default().fov,
+                ray_y_sign: 1.0,
+                cam_pos: [0.0; 3],
+                cam_forward: [0.0, 0.0, 1.0],
+                cam_right: [1.0, 0.0, 0.0],
+                cam_up: [0.0, 1.0, 0.0],
+            },
+            post_camera_valid: false,
+        };
 
         Ok((renderer, ui))
     }
 
-    fn poll_texture_preload(&mut self) {
-        let Some(rx) = &self.texture_preload else {
-            return;
-        };
-        match rx.try_recv() {
-            Ok(Ok(decoded)) => {
-                log::info!("Texture preload ready");
-                self.predecoded_textures = Some(decoded);
-                self.texture_preload = None;
-            }
-            Ok(Err(err)) => {
-                log::warn!("Texture preload failed: {err}");
-                self.texture_preload = None;
-            }
-            Err(mpsc::TryRecvError::Empty) => {}
-            Err(mpsc::TryRecvError::Disconnected) => {
-                self.texture_preload = None;
-            }
-        }
-    }
-
     pub fn start_ray_warmup(&mut self) {
-        if self.ray_pipeline.is_some() || self.ray_warmup.is_running() {
+        if self.is_ray_ready() {
             return;
         }
-        if matches!(self.ray_warmup, RayWarmupState::Failed(_)) {
-            self.ray_warmup = RayWarmupState::Idle;
+        self.queued_warmup = true;
+        if self.ray_warmup.is_running() || self.optional_job.is_some() {
+            return;
         }
-        self.poll_texture_preload();
-        log::info!("Starting background ray warmup…");
+        self.queued_warmup = false;
+        self.progress = ShaderProgress::default();
+        self.progress.queue("textures");
+        if let Err(error) =
+            ProFrameGraph::queue_progress(self.requested_profile, None, &self.progress)
+        {
+            self.ray_warmup = RayWarmupState::Failed(error);
+            return;
+        }
+        log::info!(
+            "Starting shared Pro warmup: {}",
+            self.requested_profile.id()
+        );
         self.ray_warmup = spawn_ray_warmup(
             self.device.clone(),
             self.queue.clone(),
-            self.ray_bind_group_layout.clone(),
+            self.requested_profile,
             self.max_texture_dim,
-            self.predecoded_textures.take(),
+            self.progress.clone(),
         );
     }
 
-    /// Poll background compile. Returns true when ray pipeline became ready.
     pub fn poll_ray_warmup(&mut self) -> bool {
-        self.poll_texture_preload();
-        if self.ray_pipeline.is_some() {
-            return false;
-        }
-        let Some(result) = poll_ray_warmup(&mut self.ray_warmup) else {
-            return false;
-        };
-        match result {
-            Ok(ready) => {
-                self.scene_textures = ready.scene_textures;
-                self.ray_pipeline = Some(ready.ray_pipeline);
-                self.scene_bind_group = create_scene_bind_group(
-                    &self.device,
-                    &self.ray_bind_group_layout,
-                    &self.uniform_buffer,
-                    &self.scene_buffers,
-                    &self.scene_textures,
-                );
-                log::info!("Ray warmup complete");
-                true
-            }
-            Err(err) => {
-                log::error!("Ray warmup error: {err}");
-                false
+        let mut became_ready = false;
+        if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
+            if let Ok(ready) = result {
+                if ready.graph.profile == self.requested_profile {
+                    self.scene_textures = ready.scene_textures;
+                    self.graph = Some(ready.graph);
+                    log::info!("Shared Pro base ready: {}", self.requested_profile.id());
+                    self.graph_targets = None;
+                    self.post_camera_valid = false;
+                    self.frame_targets.first_pass = true;
+                    became_ready = true;
+                }
             }
         }
+        let optional_result =
+            self.optional_job
+                .as_ref()
+                .and_then(|(_, _, rx)| match rx.try_recv() {
+                    Ok(result) => Some(result),
+                    Err(mpsc::TryRecvError::Empty) => None,
+                    Err(mpsc::TryRecvError::Disconnected) => {
+                        Some(Err("Optional shader worker disconnected".into()))
+                    }
+                });
+        if let Some(result) = optional_result {
+            let (profile, kind, _) = self.optional_job.take().unwrap();
+            if profile == self.requested_profile {
+                match result {
+                    Ok(passes) => {
+                        if let Some(graph) = &mut self.graph {
+                            graph.attach(passes);
+                            log::info!(
+                                "Shared Pro optional ready: {kind:?} profile={}",
+                                profile.id()
+                            );
+                            self.graph_targets = None;
+                            self.post_camera_valid = false;
+                            self.frame_targets.first_pass = true;
+                        }
+                    }
+                    Err(error) => {
+                        log::error!("Optional {kind:?}: {error}");
+                        self.optional_failures.push((kind, error));
+                    }
+                }
+            }
+        }
+        if self.queued_warmup && !self.ray_warmup.is_running() && self.optional_job.is_none() {
+            self.start_ray_warmup();
+        }
+        became_ready
     }
 
     pub fn is_ray_ready(&self) -> bool {
-        self.ray_pipeline.is_some()
+        self.graph
+            .as_ref()
+            .is_some_and(|g| g.profile == self.requested_profile)
+    }
+
+    pub fn cancel_queued_warmup(&mut self) {
+        self.queued_warmup = false;
+    }
+    pub fn shader_rows(&self) -> Vec<ShaderLine> {
+        self.progress.rows()
+    }
+    pub fn shader_error(&self) -> Option<&str> {
+        self.ray_warmup
+            .failed_message()
+            .or_else(|| self.optional_failures.last().map(|(_, e)| e.as_str()))
+    }
+
+    fn schedule_optional(&mut self) {
+        if self.ray_warmup.is_running() || self.optional_job.is_some() {
+            return;
+        }
+        let Some(graph) = &self.graph else {
+            return;
+        };
+        let options = FrameOptions::from_frame(&self.frame_state);
+        let reflections = self.frame_state.enable_reflections > 0.5
+            || graph.profile.capabilities().world_geometry;
+        let next = [
+            (OptionalKind::Reflections, reflections),
+            (
+                OptionalKind::Glossy,
+                options.glossy && graph.has(OptionalKind::Reflections),
+            ),
+            (
+                OptionalKind::Indirect,
+                options.indirect && graph.has(OptionalKind::Reflections),
+            ),
+            (OptionalKind::Dof, options.dof),
+        ]
+        .into_iter()
+        .find(|(kind, enabled)| {
+            *enabled
+                && !graph.has(*kind)
+                && !self
+                    .optional_failures
+                    .iter()
+                    .any(|(failed, _)| failed == kind)
+        });
+        let Some((kind, _)) = next else {
+            return;
+        };
+        let profile = graph.profile;
+        if let Err(error) = ProFrameGraph::queue_progress(profile, Some(kind), &self.progress) {
+            self.optional_failures.push((kind, error));
+            return;
+        }
+        let progress = self.progress.clone();
+        let device = self.device.clone();
+        let (tx, rx) = mpsc::channel();
+        match std::thread::Builder::new()
+            .name("pro-optional-warmup".into())
+            .spawn(move || {
+                let result =
+                    pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
+                let _ = tx.send(result);
+            }) {
+            Ok(_) => self.optional_job = Some((profile, kind, rx)),
+            Err(e) => self
+                .optional_failures
+                .push((kind, format!("Shader worker: {e}"))),
+        }
     }
 
     pub fn is_ray_warming_up(&self) -> bool {
@@ -303,6 +377,10 @@ impl GpuRenderer {
 
     fn ensure_render_size(&mut self, settings: &Settings) {
         let (w, h) = self.render_size(settings);
+        if self.frame_targets.width() != w || self.frame_targets.height() != h {
+            self.graph_targets = None;
+            self.post_camera_valid = false;
+        }
         self.frame_targets.resize(
             &self.device,
             w,
@@ -321,6 +399,24 @@ impl GpuRenderer {
 
     pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) {
         self.scene_gpu_base = scene.to_gpu();
+        let profile = if scene.use_lab_materials() {
+            ShaderProfile::Lab
+        } else if self.scene_gpu_base.line_light_count == 0 {
+            ShaderProfile::WorldDry
+        } else {
+            ShaderProfile::Full
+        };
+        if profile != self.requested_profile {
+            self.requested_profile = profile;
+            self.graph = None;
+            self.graph_targets = None;
+            self.optional_failures.clear();
+            self.progress = ShaderProgress::default();
+            self.scene_buffers = SceneBuffers::new_with_water_capability(
+                &self.device,
+                profile.capabilities().primary_water,
+            );
+        }
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);
@@ -341,7 +437,11 @@ impl GpuRenderer {
         self.frame_state.enable_sun = if settings.enable_sun { 1.0 } else { 0.0 };
         self.frame_state.enable_atmosphere = if settings.enable_atmosphere { 1.0 } else { 0.0 };
         self.frame_state.atmosphere_density = settings.atmosphere_density;
-        self.frame_state.enable_reflections = if settings.enable_reflections { 1.0 } else { 0.0 };
+        self.frame_state.enable_reflections = if settings.enable_reflections {
+            1.0
+        } else {
+            0.0
+        };
         self.frame_state.enable_shadows = if settings.enable_shadows { 1.0 } else { 0.0 };
         self.frame_state.enable_smart_reflections = if settings.enable_smart_reflections {
             1.0
@@ -351,12 +451,24 @@ impl GpuRenderer {
         self.frame_state.shadow_method = settings.shadow_method;
         self.frame_state.ambient_method = settings.ambient_method;
         self.frame_state.dof_mode = settings.dof_mode;
-        self.frame_state.dof_noise_resample = if settings.dof_noise_resample { 1.0 } else { 0.0 };
+        self.frame_state.dof_noise_resample = if settings.dof_noise_resample {
+            1.0
+        } else {
+            0.0
+        };
         self.frame_state.compute_sharpness = settings.compute_sharpness;
         self.frame_state.glow_strength = settings.glow_strength;
         self.frame_state.reflection_max_dist = settings.reflection_max_dist;
-        self.frame_state.enable_lens_ghosts = if settings.enable_lens_ghosts { 1.0 } else { 0.0 };
-        self.frame_state.enable_lens_streak = if settings.enable_lens_streak { 1.0 } else { 0.0 };
+        self.frame_state.enable_lens_ghosts = if settings.enable_lens_ghosts {
+            1.0
+        } else {
+            0.0
+        };
+        self.frame_state.enable_lens_streak = if settings.enable_lens_streak {
+            1.0
+        } else {
+            0.0
+        };
         self.frame_state.enable_aa = if settings.enable_aa { 1.0 } else { 0.0 };
         self.frame_state.show_crosshair = if settings.show_crosshair { 1.0 } else { 0.0 };
         self.frame_state.frame_alpha = settings.frame_alpha();
@@ -412,14 +524,17 @@ impl GpuRenderer {
             self.scene_buffers.upload(&self.queue, &scene_gpu);
         }
 
-        let ray_ready = self.ray_pipeline.is_some();
+        let ray_ready = self.is_ray_ready();
+        if draw_scene && ray_ready {
+            self.schedule_optional();
+        }
 
         let view = ViewState {
             orbital_coordinates: Some(super::uniforms::OrbitalCoordinates::from_body_relative(
                 camera_pos.sub(scene.body_center_world()),
                 scene.gravity_body_radius_f64(),
             )),
-            ray_y_sign: 1.0,
+            ray_y_sign: -1.0,
             coverage_sample_index: 0,
             resolution_width: render_w as f32,
             resolution_height: render_h as f32,
@@ -437,8 +552,8 @@ impl GpuRenderer {
         };
 
         let post_cam = PostCameraState {
-            fov:self.frame_state.fov,
-            ray_y_sign:1.0,
+            fov: self.frame_state.fov,
+            ray_y_sign: -1.0,
             cam_pos: cam_local,
             cam_forward: basis.forward.as_f32(),
             cam_right: basis.right.as_f32(),
@@ -450,13 +565,6 @@ impl GpuRenderer {
             post_cam.clone()
         };
         let reset_motion = !self.post_camera_valid;
-
-        write_uniforms(&mut self.uniform_data, &self.frame_state, &view);
-        self.queue.write_buffer(
-            &self.uniform_buffer,
-            0,
-            bytemuck::cast_slice(&self.uniform_data),
-        );
 
         let output = self.surface.get_current_texture()?;
         let canvas_view = output
@@ -471,40 +579,40 @@ impl GpuRenderer {
 
         if draw_scene && ray_ready {
             self.frame_targets.begin_frame();
+            self.frame_targets
+                .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
 
-            {
-                let load = if self.frame_targets.first_pass {
-                    wgpu::LoadOp::Clear(wgpu::Color::BLACK)
-                } else {
-                    wgpu::LoadOp::Load
-                };
-                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("ray-pass"),
-                    color_attachments: &[
-                        Some(wgpu::RenderPassColorAttachment {
-                            view: &self.frame_targets.scene_view,
-                            resolve_target: None,
-                            ops: wgpu::Operations {
-                                load,
-                                store: wgpu::StoreOp::Store,
-                            },
-                        }),
-                        Some(wgpu::RenderPassColorAttachment {
-                            view: &self.frame_targets.focus_view,
-                            resolve_target: None,
-                            ops: wgpu::Operations {
-                                load,
-                                store: wgpu::StoreOp::Store,
-                            },
-                        }),
-                    ],
-                    depth_stencil_attachment: None,
-                    occlusion_query_set: None,
-                    timestamp_writes: None,
-                });
-                pass.set_pipeline(self.ray_pipeline.as_ref().expect("ray pipeline"));
-                pass.set_bind_group(0, &self.scene_bind_group, &[]);
-                pass.draw(0..6, 0..1);
+            let graph = self.graph.as_ref().expect("ready Pro graph");
+            let encode_result = (|| -> Result<(), String> {
+                if self
+                    .graph_targets
+                    .as_ref()
+                    .is_none_or(|t| t.revision != graph.revision())
+                {
+                    self.graph_targets = Some(graph.create_targets(
+                        &self.device,
+                        self.frame_targets.scene_texture(),
+                        self.frame_targets.focus_texture(),
+                    )?);
+                }
+                let captured = graph.trace.capture_view(
+                    &self.device,
+                    &self.frame_state,
+                    &view,
+                    &self.scene_buffers,
+                    &self.scene_textures,
+                )?;
+                graph.encode(
+                    &self.device,
+                    &mut encoder,
+                    &captured,
+                    self.graph_targets.as_mut().unwrap(),
+                    FrameOptions::from_frame(&self.frame_state),
+                )
+            })();
+            if let Err(error) = encode_result {
+                log::error!("Pro frame admission: {error}");
+                return Err(wgpu::SurfaceError::Other);
             }
             self.frame_targets.mark_view_drawn();
 
@@ -527,7 +635,8 @@ impl GpuRenderer {
             self.post_camera_valid = true;
 
             if self.frame_state.motion_blur_amount > 0.0001 {
-                self.frame_targets.encode_velocity_tiles(&mut encoder, &self.post_pipelines);
+                self.frame_targets
+                    .encode_velocity_tiles(&mut encoder, &self.post_pipelines);
             }
 
             {
@@ -557,13 +666,18 @@ impl GpuRenderer {
                     occlusion_query_set: None,
                     timestamp_writes: None,
                 });
-                pass.set_pipeline(&self.post_pipelines.blit_pipeline);
+                pass.set_pipeline(
+                    if render_w < self.config.width || render_h < self.config.height {
+                        &self.post_pipelines.upscale_pipeline
+                    } else {
+                        &self.post_pipelines.blit_pipeline
+                    },
+                );
                 pass.set_bind_group(0, &self.frame_targets.blit_bind_group, &[]);
                 pass.draw(0..6, 0..1);
             }
 
-            self.frame_targets
-                .copy_post_to_history(&mut encoder);
+            self.frame_targets.copy_post_to_history(&mut encoder);
         } else {
             {
                 let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {

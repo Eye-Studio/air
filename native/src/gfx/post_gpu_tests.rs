@@ -116,7 +116,7 @@ fn native_post_gpu() {
             (
                 &targets.scene_view,
                 wgpu::Color {
-                    r: 0.25,
+                    r: 2.0,
                     g: 0.5,
                     b: 0.75,
                     a: 1.0,
@@ -144,7 +144,7 @@ fn native_post_gpu() {
             pass.set_bind_group(0, &targets.post_bind_group, &[]);
             pass.dispatch_workgroups(width.div_ceil(8), height.div_ceil(8), 1);
         }
-        let row = (width * 4).div_ceil(256) * 256;
+        let row = (width * 8).div_ceil(256) * 256;
         let read = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("post-readback"),
             size: row as u64 * height as u64,
@@ -178,13 +178,13 @@ fn native_post_gpu() {
         let mapped = read.slice(..).get_mapped_range();
         for y in 0..height {
             for x in 0..width {
-                let i = (y * row + x * 4) as usize;
+                let i = (y * row + x * 8) as usize;
                 for c in 0..4 {
-                    let expected = [64, 128, 191, 255][c];
+                    let actual = u16::from_le_bytes([mapped[i + c * 2], mapped[i + c * 2 + 1]]);
+                    let expected = [0x4000, 0x3800, 0x3a00, 0x3c00][c];
                     assert!(
-                        (mapped[i + c] as i32 - expected).abs() <= 1,
-                        "Post pixel {x},{y}/{c}: {}",
-                        mapped[i + c]
+                        (actual as i32 - expected).abs() <= 1,
+                        "Post pixel {x},{y}/{c}: half bits {actual:x}"
                     );
                 }
                 count += 1;

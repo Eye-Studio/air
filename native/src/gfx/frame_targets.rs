@@ -1,4 +1,5 @@
 use crate::constants::{FOCUS_FORMAT, SCENE_FORMAT};
+use wgpu::util::DeviceExt;
 
 #[cfg(test)]
 #[path = "post_gpu_tests.rs"]
@@ -16,6 +17,7 @@ pub struct FrameTargets {
     post_texture: wgpu::Texture,
     prev_post_texture: wgpu::Texture,
     accum_texture: wgpu::Texture,
+    blit_uniform: wgpu::Buffer,
     #[allow(dead_code)]
     vel_tile_a: wgpu::Texture,
     #[allow(dead_code)]
@@ -100,6 +102,11 @@ impl FrameTargets {
         let post_texture = create_storage_texture(device, width, height, SCENE_FORMAT);
         let prev_post_texture = create_sample_texture(device, width, height, SCENE_FORMAT);
         let accum_texture = create_sample_texture(device, width, height, SCENE_FORMAT);
+        let blit_uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("blit-uniforms"),
+            contents: bytemuck::cast_slice(&[0.0f32, 1.0, width as f32, 0.0, 0.5, 0.5, 0.5, 0.5]),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
         let vel_tile_a = create_velocity_tile_texture(device, tile_width, tile_height);
         let vel_tile_b = create_velocity_tile_texture(device, tile_width, tile_height);
         let vel_tile_alt_a = create_velocity_tile_texture(device, tile_width, tile_height);
@@ -137,6 +144,7 @@ impl FrameTargets {
             post_texture,
             prev_post_texture,
             accum_texture,
+            blit_uniform,
             vel_tile_a,
             vel_tile_b,
             vel_tile_alt_a,
@@ -272,6 +280,10 @@ impl FrameTargets {
                     binding: 1,
                     resource: wgpu::BindingResource::TextureView(&self.post_view),
                 },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: self.blit_uniform.as_entire_binding(),
+                },
             ],
         });
     }
@@ -306,6 +318,28 @@ impl FrameTargets {
 
     pub fn width(&self) -> u32 {
         self.width
+    }
+    pub fn scene_texture(&self) -> &wgpu::Texture {
+        &self.scene_texture
+    }
+    pub fn focus_texture(&self) -> &wgpu::Texture {
+        &self.focus_texture
+    }
+    pub fn write_blit(&self, queue: &wgpu::Queue, crosshair: bool, aa: bool) {
+        queue.write_buffer(
+            &self.blit_uniform,
+            0,
+            bytemuck::cast_slice(&[
+                if crosshair { 1.0f32 } else { 0.0 },
+                1.0,
+                self.width as f32,
+                if aa { 1.0 } else { 0.0 },
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+            ]),
+        );
     }
 
     pub fn height(&self) -> u32 {
@@ -376,7 +410,11 @@ fn create_render_texture(
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT
+            | wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::STORAGE_BINDING
+            | wgpu::TextureUsages::COPY_SRC
+            | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     })
 }

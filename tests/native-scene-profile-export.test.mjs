@@ -29,7 +29,8 @@ const EXPECTED_PROFILES = Object.freeze([
       primaryWater: false,
       lineLighting: true,
     }),
-    bytesPerPixel: 16,
+    directBytes: 16,
+    specularBytes: 384,
   }),
   Object.freeze({
     id: 'world-dry',
@@ -39,7 +40,8 @@ const EXPECTED_PROFILES = Object.freeze([
       primaryWater: false,
       lineLighting: false,
     }),
-    bytesPerPixel: 16,
+    directBytes: 16,
+    specularBytes: 384,
   }),
   Object.freeze({
     id: 'world-water',
@@ -49,16 +51,14 @@ const EXPECTED_PROFILES = Object.freeze([
       primaryWater: true,
       lineLighting: false,
     }),
-    bytesPerPixel: 816,
+    directBytes: 816,
+    specularBytes: 1024,
   }),
 ]);
 
-const DIRECT_FILES = Object.freeze([
-  'direct-prepare.wgsl',
-  'direct-lighting.wgsl',
-  'direct-solar-visibility.wgsl',
-  'direct-solar-lighting.wgsl',
-  'direct-compose.wgsl',
+const GRAPH_IDS = Object.freeze(['direct', 'glass', 'specular', 'glossy']);
+const ATOMIC_PASS_IDS = Object.freeze([
+  'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
 ]);
 
 const DEFAULT_STAGED_PARAMS = Object.freeze({
@@ -66,6 +66,20 @@ const DEFAULT_STAGED_PARAMS = Object.freeze({
   worldGeometry: true,
   primaryWater: true,
   lineLighting: true,
+});
+
+const BUILDERS = Object.freeze({
+  direct: 'buildDirectTransportWGSL',
+  glass: 'buildGlassTransportWGSL',
+  specular: 'buildSpecularTransportWGSL',
+  glossy: 'buildGlossyTransportWGSL',
+});
+
+const STAGE_LISTS = Object.freeze({
+  direct: 'DIRECT_TRANSPORT_STAGES',
+  glass: 'GLASS_TRANSPORT_STAGES',
+  specular: 'SPECULAR_TRANSPORT_STAGES',
+  glossy: 'GLOSSY_TRANSPORT_STAGES',
 });
 
 function snapshotGenerated() {
@@ -91,7 +105,7 @@ function assembleToTemp() {
     cwd: root,
     encoding: 'utf8',
     windowsHide: true,
-    timeout: 120000,
+    timeout: 180000,
   });
   const after = snapshotGenerated();
   return { outDir, before, after, result };
@@ -108,7 +122,16 @@ function listFilesRecursive(directory, prefix = '') {
   return names;
 }
 
-test('native scene profiles export exact params, bytes, sources and shared WGSL', async () => {
+function stageFileNames(manifest, graphId) {
+  // Host Array: VM-realm arrays from loadRayTransport break assert.deepEqual.
+  return Array.from(manifest[STAGE_LISTS[graphId]], (stage) => String(stage.file));
+}
+
+function hostJson(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+test('native scene profiles export exact full Pro graphs, atomics, sources and shared WGSL', async () => {
   const { outDir, before, after, result } = assembleToTemp();
   try {
     assert.equal(result.status, 0, `${result.stderr || ''}${result.stdout || ''}`);
@@ -125,9 +148,14 @@ test('native scene profiles export exact params, bytes, sources and shared WGSL'
       EXPECTED_PROFILES.map((p) => ({ ...p.params })),
     );
     assert.deepEqual(
-      catalog.profiles.map((p) => p.graphs[0].bytesPerPixel),
-      EXPECTED_PROFILES.map((p) => p.bytesPerPixel),
-      'byte strides 16/16/816',
+      catalog.profiles.map((p) => p.graphs.find((g) => g.id === 'direct').bytesPerPixel),
+      EXPECTED_PROFILES.map((p) => p.directBytes),
+      'direct strides 16/16/816',
+    );
+    assert.deepEqual(
+      catalog.profiles.map((p) => p.graphs.find((g) => g.id === 'specular').bytesPerPixel),
+      EXPECTED_PROFILES.map((p) => p.specularBytes),
+      'specular strides 384/384/1024',
     );
 
     const sourcesRs = readFileSync(join(outDir, 'ray-native-profiles.rs'), 'utf8');
@@ -139,6 +167,7 @@ test('native scene profiles export exact params, bytes, sources and shared WGSL'
     const expectedSourcePaths = catalog.profiles.flatMap((profile) => [
       profile.traceFile,
       ...profile.graphs.flatMap((graph) => graph.stages.map((stage) => stage.file)),
+      ...profile.passes.map((pass) => pass.file),
     ]);
     assert.deepEqual(sourceIndex.map((m) => m[1]), expectedSourcePaths);
     assert.ok(sourceIndex.every((m) => m[1] === m[2]), 'Rust source and include path must agree');
@@ -148,11 +177,17 @@ test('native scene profiles export exact params, bytes, sources and shared WGSL'
     const onDisk = listFilesRecursive(profileRoot);
     const expectedDisk = EXPECTED_PROFILES.flatMap((profile) => [
       `${profile.id}/ray-trace.wgsl`,
-      ...DIRECT_FILES.map((file) => `${profile.id}/${file}`),
+      ...GRAPH_IDS.flatMap((graphId) =>
+        stageFileNames(manifest, graphId).map((file) => `${profile.id}/${file}`)),
+      ...ATOMIC_PASS_IDS.map((passId) => `${profile.id}/ray-${passId}.wgsl`),
     ]).sort();
     assert.deepEqual(onDisk, expectedDisk);
-    assert.equal(onDisk.some((name) => /glass|specular|glossy/.test(name)), false,
-      'unsupported filenames absent');
+    assert.equal(onDisk.some((name) => /ray\.wgsl$|monolithic/.test(name)), false,
+      'no monolithic profile export');
+
+    const passInfos = Object.fromEntries(
+      manifest.listRayPasses().map((pass) => [pass.id, pass]),
+    );
 
     for (const profile of catalog.profiles) {
       const expected = EXPECTED_PROFILES.find((p) => p.id === profile.id);
@@ -160,30 +195,64 @@ test('native scene profiles export exact params, bytes, sources and shared WGSL'
       assert.equal(readFileSync(join(outDir, profile.traceFile), 'utf8'),
         manifest.buildRayPassWGSL(ray, 'trace', profile.params));
 
-      assert.equal(profile.graphs.length, 1);
-      const graph = profile.graphs[0];
-      assert.equal(graph.id, 'direct');
-      assert.equal(graph.entryPoint, 'directMain');
-      assert.equal(graph.bytesPerPixel, expected.bytesPerPixel);
-      assert.deepEqual(graph.stageOrder, [
-        'prepare', 'lighting', 'solarVisibility', 'solarLighting', 'compose',
-      ]);
+      assert.deepEqual(profile.graphs.map((g) => g.id), [...GRAPH_IDS]);
+      assert.deepEqual(profile.passes.map((p) => p.id), [...ATOMIC_PASS_IDS]);
 
-      const shared = manifest.buildDirectTransportWGSL(ray, profile.params);
-      assert.deepEqual(graph.manifest, JSON.parse(JSON.stringify(shared.manifest)));
-      assert.deepEqual(
-        graph.stages.map((s) => s.file.replace(`ray-profiles/${profile.id}/`, '')),
-        DIRECT_FILES,
-      );
-      for (const stage of graph.stages) {
-        assert.equal(stage.entryPoint, 'directMain');
-        const fileName = stage.file.replace(`ray-profiles/${profile.id}/`, '');
+      for (const graph of profile.graphs) {
+        const shared = manifest[BUILDERS[graph.id]](ray, profile.params);
+        const contractStages = Array.from(manifest[STAGE_LISTS[graph.id]]);
+        assert.equal(graph.entryPoint, String(shared.manifest.entryPoint));
+        assert.equal(graph.bytesPerPixel, shared.manifest.bytesPerPixel);
+        if (graph.id === 'direct') assert.equal(graph.bytesPerPixel, expected.directBytes);
+        if (graph.id === 'specular') assert.equal(graph.bytesPerPixel, expected.specularBytes);
+        assert.deepEqual(graph.stageOrder, Array.from(shared.manifest.stageOrder, String));
+        assert.deepEqual(graph.manifest, hostJson(shared.manifest));
+        assert.deepEqual(
+          graph.stages.map((s) => s.file.replace(`ray-profiles/${profile.id}/`, '')),
+          stageFileNames(manifest, graph.id),
+        );
+        for (let i = 0; i < graph.stages.length; i++) {
+          const stage = graph.stages[i];
+          const contract = contractStages[i];
+          assert.equal(stage.id, String(contract.id));
+          assert.equal(stage.entryPoint, String(shared.manifest.entryPoint));
+          assert.equal(stage.readonly, !!contract.readonly);
+          assert.equal(stage.workgroupsZ, contract.workgroupsZ);
+          const fileName = stage.file.replace(`ray-profiles/${profile.id}/`, '');
+          assert.equal(
+            readFileSync(join(outDir, stage.file), 'utf8'),
+            shared.files[fileName],
+          );
+        }
+      }
+
+      for (const pass of profile.passes) {
+        assert.equal(pass.file, `ray-profiles/${profile.id}/ray-${pass.id}.wgsl`);
+        assert.equal(pass.entryPoint, String(passInfos[pass.id].entryPoints.compute));
         assert.equal(
-          readFileSync(join(outDir, stage.file), 'utf8'),
-          shared.files[fileName],
+          readFileSync(join(outDir, pass.file), 'utf8'),
+          manifest.buildRayPassWGSL(ray, pass.id, profile.params),
         );
       }
     }
+
+    const atomic = JSON.parse(readFileSync(join(outDir, 'ray-atomic-manifest.json'), 'utf8'));
+    assert.equal(atomic.schemaVersion, 1);
+    assert.deepEqual(atomic.passes.map((p) => p.id), [...ATOMIC_PASS_IDS]);
+    for (const pass of atomic.passes) {
+      assert.equal(pass.file, `ray-${pass.id}.wgsl`);
+      assert.equal(pass.entryPoint, String(passInfos[pass.id].entryPoints.compute));
+      assert.equal(
+        readFileSync(join(outDir, pass.file), 'utf8'),
+        manifest.buildRayPassWGSL(ray, pass.id, { maxSpheres: 32 }),
+      );
+    }
+    const atomicRs = readFileSync(join(outDir, 'ray-atomic-sources.rs'), 'utf8');
+    const atomicIndex = Array.from(
+      atomicRs.matchAll(/\("([^"]+)", include_str!\("([^"]+)"\)\)/g),
+    );
+    assert.deepEqual(atomicIndex.map((m) => m[1]), atomic.passes.map((p) => p.file));
+    assert.ok(atomicIndex.every((m) => m[1] === m[2]));
 
     // Default generic staged catalog remains original full capability set.
     const staged = JSON.parse(readFileSync(join(outDir, 'ray-staged-manifest.json'), 'utf8'));
@@ -192,12 +261,20 @@ test('native scene profiles export exact params, bytes, sources and shared WGSL'
     assert.equal(staged.subdirectory, 'ray-staged');
     assert.deepEqual(staged.graphs.map((g) => g.id), ['direct', 'glass', 'specular', 'glossy']);
     assert.equal(staged.graphs.find((g) => g.id === 'direct').bytesPerPixel, 816);
+    assert.equal(staged.graphs.find((g) => g.id === 'specular').bytesPerPixel, 1024);
+    for (const graph of staged.graphs) {
+      const shared = manifest[BUILDERS[graph.id]](ray, DEFAULT_STAGED_PARAMS);
+      assert.deepEqual(graph.manifest, hostJson(shared.manifest));
+      for (const stage of graph.stages) {
+        const fileName = stage.file.replace(/^ray-staged\//, '');
+        assert.equal(readFileSync(join(outDir, stage.file), 'utf8'), shared.files[fileName]);
+      }
+    }
     const stagedDisk = readdirSync(join(outDir, 'ray-staged')).sort();
     assert.ok(stagedDisk.includes('direct-prepare.wgsl'));
     assert.ok(stagedDisk.includes('glass-prepare.wgsl'));
     assert.ok(stagedDisk.includes('specular-prepare.wgsl'));
     assert.ok(stagedDisk.includes('glossy-prepare.wgsl'));
-    assert.equal(existsSync(join(outDir, 'ray-profiles', 'lab', 'glass-prepare.wgsl')), false);
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
