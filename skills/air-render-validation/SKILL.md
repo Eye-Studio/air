@@ -38,6 +38,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Compact Glass GPU gate: docs/glass-dry-compact-2026-10-25.md. Explicit fixture
+layout avoids unused-global/auto-layout mismatch. Pop validation errors BEFORE
+accepting output; invalid commands can yield matching zeros. Poison scratch
+before omission controls, but preserve reused scratch across positive frames.
+168exact channels and six rejected omissions are stubbed-input stage evidence,
+not all physical optics or cross-backend performance.
+
 Detailed native Glass attribution: docs/glass-storage-composition-2026-10-25.md.
 AIR_FRAME_PROFILE_GLASS=1 adds inside-pass pairs without reordering tiles.512
 query bound rejects a whole oversized detailed sample; never report partial

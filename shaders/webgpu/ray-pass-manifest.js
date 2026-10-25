@@ -345,8 +345,10 @@
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
       throw new Error('Shared glass transport builder missing');
     }
-    const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(buildRayPassWGSL(ray, 'glass', params)));
-    return finalizeStageGraph(window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass'), params);
+    const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(
+      buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
+    const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass');
+    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split, params);
   }
 
   function buildSpecularTransportWGSL(ray, params) {

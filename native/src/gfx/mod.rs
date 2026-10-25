@@ -23,6 +23,8 @@ mod scene_abi_tests;
 mod atmosphere_gpu_tests;
 #[cfg(test)]
 mod glass_storage_gpu_tests;
+#[cfg(test)]
+mod glass_compact_gpu_tests;
 
 pub use renderer::GpuRenderer;
 pub use shader_progress::ShaderLine;

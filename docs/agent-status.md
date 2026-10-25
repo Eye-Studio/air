@@ -2,6 +2,29 @@
 
 ## Current Worktree
 
+NEWEST: docs/glass-dry-compact-2026-10-25.md. Previous8147231c layering was
+PROGRESS/pushed cleanLAN. Current integrates/refines completed Cursor68e0a66b
+candidate: explicitprimaryWater=false only1392B vs3024B, canonical-derived resolve
+setup andsame3legs/five stages/Z12. ActualVulkan fixture168channels bit-exact,
+two reusedframes/materialcontexts, six omitted-stage controls rejected. Fixed
+workerstruct-select and native harness auto-layout/invalid-command/stale-negative
+issues before accepting evidence. No shader contribution removed. Native
+Glass19.58->12.62->19.51ms reversecontrol; HUD46->71 observed. Compact runtime
+PID26896/window48105096 then full control29524/window98502656 closed for final
+rebuild; source compaction restored. All-target CheckOnlyPASS/native66PASS10ignored;
+JS1359PASS15skip before latest derived-setup test/fixture coverage refinement.
+FinalB2 Glass12.47ms/Expand4.94ms/HUD67 (earlier71), same actor/ring/limb image,
+PID5524/window62458030 leftMENU, noerrors, logs native-glass-compact-final-stderr.
+Final JS1360PASS15skip/native66PASS10ignored; actual GPUfixturePASS168channels,
+alltargetsCheckOnlyon/offPASS. Web QA4445 actualfullGlass/Specular/Atmosphere
+ready/errors[]/night actor/ribs/stars/limb/menu. Compile15.79s and HUD5..8FPS
+remain open/unpaired; no browser performance win claim. UserRocket4372 untouched.
+Next prioritize paired foreground browser GPU attribution and rib filtering,
+not another native-only compile exercise; full goal remains active.
+Old source/index shader bytes for full/default remain unchanged. Cold compile,
+ribs, M4/DX12/web cost, native water/rocket/XR/settings/design and full goalACTIVE.
+No live worker:68e0a66b481.636s/exit0/4files/no violations integrated, no retry.
+
 NEWEST: docs/native-scene-layering-2026-10-25.md. Previousf22d9b08 was PROGRESS,
 now PUBLIC VERIFIED clean exactrev/bundles/UI assets (verificationJSON ignored).
 Current repair: all-target check exposed3 graphics-probe builds broken by

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dry Glass compaction: docs/glass-dry-compact-2026-10-25.md. Shared explicit-false
+1392B records, unchanged full3024B path. Canonical-derived resolve/preserved
+optical legs, actual GPU exactness and native19.58->12.62->19.51ms reverse control.
+Full-goal rendering quality/platform/performance gates remain open.
+
 Native layering/all-target gate: docs/native-scene-layering-2026-10-25.md.
 Pure rig/authored dimensions no longer drag gameplay into three graphics probes.
 CheckOnly covers all targets; feature-on/off checks and66native tests pass.

@@ -491,7 +491,8 @@ function assertWaterSecondaryTransportPolicy(source, label) {
   }
 }
 
-function generateGlassContinuations(source) {
+function generateGlassContinuations(source, { primaryWater = true } = {}) {
+  if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
   if (typeof source !== 'string' || !source) throw new Error('Glass WGSL source is required');
   if (normalizePolicy(functionRange(source, 'glassShadeLeg').text) !== normalizePolicy(expectedGlassLeg)) throw new Error('Glass leg continuation policy changed');
   const base = generateGlassStages(source);
@@ -686,7 +687,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     'glass-compose.wgsl': stage('read', composeMain),
   };
   const manifest = {
-    ...base.manifest, stages: Object.keys(files),
+    ...base.manifest, primaryWater, stages: Object.keys(files),
     binding: { group: 2, binding: 0, prepare: 'read_write', expand: 'read_write', lighting: 'read_write', compose: 'read' },
     layouts: { ...base.manifest.layouts, GlassContinuationLeaf: leafLayout, GlassContinuationParent: parentLayout, GlassContinuationPixel: pixelLayout },
     bytesPerPixel: pixelLayout.stride,
@@ -697,9 +698,134 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   return { files, manifest, helpersWGSL: helpers };
 }
 
+function compactOpaqueGlassTransport(graph) {
+  const names = ['glass-prepare.wgsl', 'glass-expand.wgsl', 'glass-lighting.wgsl',
+    'glass-solar-lighting.wgsl', 'glass-compose.wgsl'];
+  if (!graph?.files || Object.keys(graph.files).join() !== names.join()
+    || graph.manifest?.entryPoint !== 'glassMain' || graph.manifest.bytesPerPixel !== 3024
+    || graph.manifest.primaryWater !== false || !graph.manifest.tileABI) {
+    throw new Error('Expected tiled five-stage water-free Glass graph');
+  }
+  const parentFields = [
+    { name: 'resolved', type: 'Hit' },
+    { name: 'pathDist', type: 'f32' },
+    { name: 'skipAtm', type: 'f32' },
+    { name: 'leaf', type: 'GlassContinuationLeaf' },
+  ];
+  const pixelFields = [
+    { name: 'base', type: 'GlassStagePixel' },
+    { name: 'parents', type: 'array<GlassCompactParent, 3>' },
+  ];
+  const types = {
+    f32: { size: 4, alignment: 4 },
+    Hit: graph.manifest.layouts.Hit,
+    GlassContinuationLeaf: graph.manifest.layouts.GlassContinuationLeaf,
+    GlassStagePixel: graph.manifest.layouts.GlassStagePixel,
+  };
+  const parentLayout = layout(parentFields, types);
+  types.GlassCompactParent = parentLayout;
+  types['array<GlassCompactParent, 3>'] = { size: parentLayout.stride * 3, alignment: parentLayout.alignment };
+  const compactLayout = layout(pixelFields, types);
+  const compact = declaration('GlassCompactParent', parentFields) + declaration('GlassCompactPixel', pixelFields);
+
+  const expansionPolicy = functionRange(graph.files[names[1]], 'continuationExpand').text;
+  const opaqueLeaf = `    var leaf: GlassContinuationLeaf;
+    leaf.ro = leg.ro;
+    leaf.rd = leg.rd;
+    leaf.hit = resolved;
+    leaf.fullShade = leg.fullShade;
+    leaf.useShaded = leg.useShaded;
+    leaf.inWater = 0.0;
+    leaf.waterPath = 0.0;
+    leaf.status = f32(WATER_SEC_OPAQUE);
+    leaf.weight = 1.0;
+    parent.leaves[0] = leaf;`;
+  splitContinuationOnce(expansionPolicy, opaqueLeaf);
+  splitContinuationOnce(expansionPolicy,
+    '  if (!(resolved.t < 0.0) && leg.reflectPolicy > 0.5 && resolved.isWater > 0.5) {');
+  splitContinuationOnce(expansionPolicy,
+    '  if (leg.reflectPolicy < 0.5 && leg.fullShade > 0.5 && leg.hit.t <= 0.0) {');
+  splitContinuationOnce(expansionPolicy, '    if (resolved.t < 0.0) { parent.skipAtm = 1.0; }');
+
+  const storedLeg = functionRange(graph.files[names[4]], 'continuationComposeStoredLeg').text;
+  const colorLoad = '  var color = glassStageRecords[recordIndex].parents[legIndex].leaves[0].color;\n';
+  const waterMode = '  if (glassStageRecords[recordIndex].parents[legIndex].waterMode > 0.5) {';
+  const beer = `  } else if (!(glassStageRecords[recordIndex].parents[legIndex].resolved.t < 0.0) && glassStageRecords[recordIndex].base.legs[legIndex].reflectPolicy > 0.5 && glassStageRecords[recordIndex].parents[legIndex].resolved.isGravityBody < 0.5) {
+    color = attenuatePrimaryWater(glassStageRecords[recordIndex].base.legs[legIndex].ro, glassStageRecords[recordIndex].parents[legIndex].resolved, color);
+  }`;
+  const [legPrefix, afterColor] = splitContinuationOnce(storedLeg, colorLoad);
+  const [waterBlock, atmTail] = splitContinuationOnce(afterColor, beer);
+  splitContinuationOnce(waterBlock, waterMode);
+  const dryBeer = beer.replace('} else if (', 'if (');
+  const dryStoredLeg = `${legPrefix}  var color = glassStageRecords[recordIndex].parents[legIndex].leaf.color;\n${dryBeer}${atmTail}`;
+  const dryStoredCompose = functionRange(graph.files[names[4]], 'continuationComposeStored').text;
+  splitContinuationOnce(dryStoredCompose, 'continuationComposeStoredLeg(recordIndex, legIndex)');
+
+  const expand = functionRange(graph.files[names[1]], 'glassMain').text;
+  const eligibility = '  if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }\n';
+  const [prefix] = splitContinuationOnce(expand, eligibility);
+  const [resolvePrefix] = splitContinuationOnce(expansionPolicy, '  parent.resolved = resolved;');
+  splitContinuationOnce(expansionPolicy, '  parent.pathDist = dist;');
+  splitContinuationOnce(resolvePrefix, '  var parent: GlassContinuationParent;');
+  splitContinuationOnce(resolvePrefix, '  var dist = leg.pathDist;');
+  const resolveSetup = resolvePrefix.slice(resolvePrefix.indexOf('{') + 1)
+    .replace('  var parent: GlassContinuationParent;\n', '')
+    .replace('  var dist = leg.pathDist;', '  var dist = leg.pathDist;\n  var skipAtm = 0.0;')
+    .replace(/\bparent\.skipAtm/g, 'skipAtm');
+  const opaqueLeafInit = opaqueLeaf.replace('    parent.leaves[0] = leaf;', '').replace(/^ {4}/gm, '    ');
+  const expandMain = `${prefix}${eligibility}  let base = glassStageRecords[recordIndex].base;
+  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
+    let leg = base.legs[legIndex];
+${resolveSetup}
+${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].resolved = resolved;
+    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
+    glassStageRecords[recordIndex].parents[legIndex].skipAtm = skipAtm;
+    glassStageRecords[recordIndex].parents[legIndex].leaf = leaf;
+  }
+}`;
+
+  const lightMains = ['continuationLight', 'continuationSolarLight'].map(name => `${prefix}  if (gid.z >= 12u) { return; }
+${eligibility}  let base = glassStageRecords[recordIndex].base;
+  let legIndex = gid.z / 4u;
+  let leafIndex = gid.z % 4u;
+  if (legIndex >= u32(base.legCount)) { return; }
+  if (leafIndex >= 1u) { return; }
+  let leaf = glassStageRecords[recordIndex].parents[legIndex].leaf;
+  glassStageRecords[recordIndex].parents[legIndex].leaf.color = ${name}(leaf, false);
+}`);
+
+  const mains = [
+    functionRange(graph.files[names[0]], 'glassMain').text,
+    expandMain,
+    ...lightMains,
+    functionRange(graph.files[names[4]], 'glassMain').text,
+  ];
+  const files = {};
+  for (let i = 0; i < names.length; i++) {
+    const source = graph.files[names[i]], main = functionRange(source, 'glassMain').text;
+    const binding = `@group(2) @binding(0) var<storage, ${i === 4 ? 'read' : 'read_write'}> glassStageRecords: array<GlassContinuationPixel>;`;
+    splitContinuationOnce(source, binding);
+    let next = source.replace(binding, compact + binding.replace('GlassContinuationPixel', 'GlassCompactPixel'))
+      .replace(main, mains[i]);
+    if (i === 4) {
+      next = next
+        .replace(functionRange(next, 'continuationComposeStoredLeg').text, dryStoredLeg)
+        .replace(functionRange(next, 'continuationComposeStored').text, dryStoredCompose);
+    }
+    files[names[i]] = next;
+  }
+  return { ...graph, files, manifest: { ...graph.manifest,
+    recordType: 'GlassCompactPixel', bytesPerPixel: compactLayout.stride,
+    layouts: { ...graph.manifest.layouts, GlassCompactParent: parentLayout, GlassCompactPixel: compactLayout },
+    memoryExamples: graph.manifest.memoryExamples.map(({ width, height }) => ({ width, height,
+      bytes: width * height * compactLayout.stride, MiB: width * height * compactLayout.stride / 1048576 })),
+    execution: 'Water-free Glass: same five tiled stages/Z12, three opaque leaves, indexed stored compose, unchanged local/solar shade and Beer/atmosphere order.',
+  } };
+}
 
   window.EngineGlassTransportBuilder = Object.freeze({
     functionRange, removeStageWrappers, selectStageHelperSource, selectStageModuleSource, stageHelperRanges, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
+    compactOpaqueGlassTransport,
     normalizePolicy, assertWaterSecondaryTransportPolicy, expectedWaterSecondary, expectedWaterLoop,
   });
 })();

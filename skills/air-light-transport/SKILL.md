@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Water-free Glass: docs/glass-dry-compact-2026-10-25.md. Explicit primaryWater=false
+only,1392B vs3024B, same3optical legs/five stages/Z12; full/default unchanged.
+Canonical resolve setup is source-derived; keep Beer/atmosphere order and indexed
+Compose. Vulkan168channels exact with reused/poison controls, native Glass
+19.58->12.62->19.51ms reverse control. Not water-scene/M4/all-backend acceptance.
+
 Rejected Expand candidates: docs/native-scene-layering-2026-10-25.md. Direct
 parent SSBO writes regressed10.5ms; base-copy removal and prepared-miss reuse
 did not establish a useful overall win. All reverted; retain f22d9b08 Compose.

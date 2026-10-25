@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Water-free Glass milestone2026-10-25: docs/glass-dry-compact-2026-10-25.md.
+Explicit immutable false capability selects1392B record, full/default3024B shader
+path unchanged. Actual Vulkan168channels exact/six omitted-stage controls, native
+Glass19.58->12.62->19.51ms reverse control. Local HUD71FPS is not100FPS/all-host
+acceptance. Web startup/cold compiler, water scenes and full platform gates stay open.
+
 Native dependency checkpoint2026-10-25: docs/native-scene-layering-2026-10-25.md.
 Three broken graphics probes repaired by moving pure rig/authored player shape
 out of controller dependencies. All-targets checks now pass with/without Jolt;
