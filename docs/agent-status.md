@@ -10,6 +10,22 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+Native Direct implementation checkpoint: docs/native-pro-direct-2026-10-25.md.
+Shared five-stage native owner + checked immutable tiled scratch planner/source
+catalog. Per-stage compiler scopes fail before ready. Fixed shared Naga24 HLSL
+array-containing parent store using scalar/four leaf stores, unchanged ABI/math.
+Vulkan and explicit installed SDK DXC each1404pixels zero HDR error,104/104
+above/below flat-water witnesses and all5omission controls PASS. Default FXC
+fails X3511, not accepted. Initial generic compile180s/~7.8GB, so fast startup
+still fails; new Vulkan14.39s/DXC98.48s are not controlled cache comparisons.
+Rust13PASS1ignored; Node1342/1329PASS13SKIP default env; assembly/build/check pass.
+Local ordinary Lab image/Right/W/Menu and Lake base-ready/image/errors[] passed;
+existing FBX warnings remain, lake quality/FPS NOT accepted. Codex Kepler review
+found no actionable owner/planner issue; shared geometry/G-buffer submission
+ordering remains caller contract. Cursor tile job completed once, no retries.
+Native ordinary game STILL monolithic, full goal ACTIVE. Release publication
+verification for this checkpoint must be recorded below after CI completes.
+
 PUBLIC027e17c4 TRACE MILESTONE: docs/native-pro-trace-2026-10-25.md. Actual shared
 traceMain executed by reusable native ProTracePass, primary target formats from
 browser RHI metadata. Vulkan/DX12 each3510pixels958hits +116 mixed controls pass.

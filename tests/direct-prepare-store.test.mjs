@@ -11,7 +11,14 @@ test('prepare always resets base and writes only consumed descendant ownership',
   const expected = `  let prepared = directStagePrepare(camPos, rd, hit);
   directStageRecords[recordIndex].base = prepared.base;
   if (prepared.base.modeWater > 0.5) {
-    directStageRecords[recordIndex].parent = prepared.parent;
+    // Naga 24 HLSL cannot lower aggregate stores containing arrays of structs.
+    directStageRecords[recordIndex].parent.exiting = prepared.parent.exiting;
+    directStageRecords[recordIndex].parent.fresnel = prepared.parent.fresnel;
+    directStageRecords[recordIndex].parent.rayCount = prepared.parent.rayCount;
+    directStageRecords[recordIndex].parent.leaves[0] = prepared.parent.leaves[0];
+    directStageRecords[recordIndex].parent.leaves[1] = prepared.parent.leaves[1];
+    directStageRecords[recordIndex].parent.leaves[2] = prepared.parent.leaves[2];
+    directStageRecords[recordIndex].parent.leaves[3] = prepared.parent.leaves[3];
   } else if (prepared.base.modeOrdinary > 0.5) {
     // Lighting evaluates rayCount even in select's unused water operand.
     directStageRecords[recordIndex].parent.rayCount = prepared.parent.rayCount;
@@ -20,6 +27,7 @@ test('prepare always resets base and writes only consumed descendant ownership',
 }`;
   assert.equal(suffix.replace(/\r/g, ''), expected);
   assert.equal(/directStageRecords\[recordIndex\]\s*=/.test(prepare), false);
+  assert.equal(/directStageRecords\[recordIndex\]\.parent\s*=/.test(prepare), false);
 });
 
 test('consumers retain mode guards and ordinary leaf-count selection', () => {

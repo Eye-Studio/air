@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native tiled Direct: docs/native-pro-direct-2026-10-25.md. Catalog-derived source
+index, immutable view/tile records and bounded scratch, per-stage fail-fast
+compiler scopes. Actual Vulkan/DX12-DXC pixel equality incl flat water; default
+FXC/fast startup/full native presentation remain open.
+
 Native compute primary visibility: docs/native-pro-trace-2026-10-25.md.
 Shared RHI resource metadata, owned G-buffer and captured-view uniforms, exact
 shared compute projection; actual Vulkan/DX12 geometry/material readback and

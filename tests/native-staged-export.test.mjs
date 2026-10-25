@@ -118,6 +118,10 @@ test('assemble --out-dir exports schemaVersion1 staged graphs without mutating r
       lineLighting: true,
     });
     assert.equal(stagedManifest.subdirectory, 'ray-staged');
+    const embedded = readFileSync(join(outDir, 'ray-staged-sources.rs'), 'utf8');
+    const embeddedFiles = Array.from(embedded.matchAll(/\("([^"]+)", include_str!\("([^"]+)"\)\)/g));
+    assert.deepEqual(embeddedFiles.map(match => match[1]), stagedManifest.graphs.flatMap(graph => graph.stages.map(stage => stage.file)));
+    assert.ok(embeddedFiles.every(match => match[1] === match[2]), 'Rust source and include path must agree');
     assert.ok(Array.isArray(stagedManifest.graphs));
     assert.deepEqual(
       stagedManifest.graphs.map((g) => g.id),

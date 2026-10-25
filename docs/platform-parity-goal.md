@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native tiled Direct milestone2026-10-25: docs/native-pro-direct-2026-10-25.md.
+Shared trace/five-stage owner executes offscreen; Vulkan and explicit SDK DXC
+each1404pixels exact vs canonical Direct oracle including flat-water views.
+Default FXC unroll failure, generic cold compilation/memory and ordinary native
+frontend graph/presentation parity remain OPEN. This does not shrink this goal.
+
 Native primary visibility milestone2026-10-25: docs/native-pro-trace-2026-10-25.md.
 Real shared compute trace/production packets execute with owned native G-buffer
 and verified Y/coverage projection on Vulkan/DX12. This is offscreen geometry

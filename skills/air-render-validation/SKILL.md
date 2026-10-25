@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native tiled Direct: docs/native-pro-direct-2026-10-25.md. Real trace/five-stage
+owner vs canonical unsplit oracle on Vulkan and explicit SDK DXC:1404pixels,
+zero HDR half error, above/below flat-water witnesses and five omissions.
+Default FXC fails X3511; Naga validation alone cannot catch backend lowering.
+Generic compile180s/~7.8GB is a failed fast-start gate, not successful optimization.
+
 Native trace dispatch: docs/native-pro-trace-2026-10-25.md. Actual shared WGSL
 and production packet/bindings, independent f64 sphere oracle, all four buffers/
 coverage offsets/poisoned outside-view storage. Vulkan+DX12 each3510pixels958hits.

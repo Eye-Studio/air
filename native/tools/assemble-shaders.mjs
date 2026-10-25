@@ -239,6 +239,12 @@ writeFileSync(
   join(outDir, 'ray-staged-manifest.json'),
   `${JSON.stringify(stagedManifest, null, 2)}\n`,
 );
+writeFileSync(join(outDir, 'ray-staged-sources.rs'),
+  '// Generated from the shared stage catalog.\n'
+  + 'pub const SOURCES: &[(&str, &str)] = &[\n'
+  + graphRecords.flatMap(graph => graph.stages).map(stage =>
+    `    (${JSON.stringify(stage.file)}, include_str!(${JSON.stringify(stage.file)})),`).join('\n')
+  + '\n];\n');
 
 console.log(`Wrote shaders to ${outDir}`);
 console.log(`Wrote staged transports to ${stagedDir}`);

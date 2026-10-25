@@ -111,6 +111,7 @@ pub struct ProTraceView {
     _uniform: wgpu::Buffer,
 }
 impl ProTraceView {
+    pub(crate) fn scene_bind_group(&self)->&wgpu::BindGroup {&self.bind_group}
     pub fn rectangle(&self) -> ViewRect {
         self.rect
     }

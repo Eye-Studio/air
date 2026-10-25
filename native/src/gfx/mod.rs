@@ -6,6 +6,8 @@ mod scene_buffers;
 mod textures;
 mod uniforms;
 mod pro_trace;
+mod pro_direct;
+mod transport_tile_plan;
 
 #[cfg(test)]
 mod scene_abi_tests;

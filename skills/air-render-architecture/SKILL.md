@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native tiled Direct: docs/native-pro-direct-2026-10-25.md. Shared catalog/source
+index and RHI target metadata; immutable captured view, bounded tile scratch,
+dynamic-offset parameters. Check each error scope before ready. Naga24 HLSL
+cannot store array-containing structs whole; keep scalar/per-leaf stores.
+Vulkan/DX12-DXC numerical acceptance passed; default FXC fails, ordinary native
+game remains monolithic, compilation/performance parity still unaccepted.
+
 Native shared trace: docs/native-pro-trace-2026-10-25.md. Browser RHI exports
 detached resource metadata; Rust primary targets consume exact formats. Capture
 rectangle+uniform together, never independently; geometry upload ordering still
