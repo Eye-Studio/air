@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const start = source.indexOf('    let refitEnabled = wantCharacterGpuRefit;');
+const end = source.indexOf('    function mutableRigidResources()', start);
+assert.ok(start > 0 && end > start);
+
+async function prepare({ fail, abort = false, cleanupFails = false, requested = true } = {}) {
+  const events = [], lifetime = new AbortController();
+  const owner = name => ({ dispose: async () => {
+    events.push(`dispose:${name}`);
+    if (cleanupFails) throw Error('cleanup failed');
+  } });
+  const context = {
+    wantCharacterGpuRefit: requested, refitPass: null, frameAdmission: null, emptyStatus: null,
+    checkOpen: () => lifetime.signal.throwIfAborted(),
+    onStage: async (_label, work) => { const result = await work(); lifetime.signal.throwIfAborted(); return result; },
+    device: { createBuffer: () => ({ destroy: () => events.push('destroy:status') }) },
+    GPUBufferUsage: { STORAGE: 128 },
+    console: { warn: () => events.push('warning') },
+    window: {
+      EngineCharacterShadowRefitShaders: { source: 'shader' },
+      EngineCharacterShadowGpu: {
+        createRefitPass: async () => {
+          events.push('create:refit');
+          if (fail === 'refit') throw Error('refit rejected');
+          return owner('refit');
+        },
+        createAdmissionPass: async () => {
+          events.push('create:admission');
+          if (abort) lifetime.abort();
+          if (fail === 'admission') throw Error('admission rejected');
+          return owner('admission');
+        },
+      },
+    },
+  };
+  if (fail === 'modules') delete context.window.EngineCharacterShadowGpu;
+  const result = await vm.runInNewContext(`(async () => { ${source.slice(start, end)}
+    return { enabled: refitEnabled, failure: refitFailure, refitPass, frameAdmission, emptyStatus };
+  })()`, context);
+  return { result, events };
+}
+
+test('optional GPU startup rejection retains full-mesh CPU mode and retires partial owners', async () => {
+  for (const fail of ['refit', 'admission', 'modules']) {
+    const { result, events } = await prepare({ fail });
+    assert.equal(result.enabled, false);
+    assert.ok(result.failure);
+    assert.equal(result.refitPass, null);
+    assert.equal(result.frameAdmission, null);
+    assert.equal(result.emptyStatus, null);
+    assert.equal(events.filter(e => e === 'warning').length, 1);
+    assert.equal(events.includes('dispose:refit'), fail === 'admission');
+  }
+});
+
+test('GPU startup success and CPU default preserve their resource selection', async () => {
+  const gpu = await prepare();
+  assert.equal(gpu.result.enabled, true);
+  assert.equal(gpu.result.failure, null);
+  assert.ok(gpu.result.refitPass && gpu.result.frameAdmission && gpu.result.emptyStatus);
+  assert.equal(gpu.events.includes('warning'), false);
+  const cpu = await prepare({ requested: false });
+  assert.equal(cpu.result.enabled, false);
+  assert.equal(cpu.result.failure, null);
+  assert.deepEqual(cpu.events, []);
+});
+
+test('cancellation and failed resource retirement cannot become successful CPU construction', async () => {
+  await assert.rejects(prepare({ abort: true }), { name: 'AbortError' });
+  await assert.rejects(prepare({ fail: 'admission', cleanupFails: true }), /cleanup failed/);
+});
+
+function frameHost(partial) {
+  const events = [];
+  const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
+  const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
+  const context = {
+    disposed: false, encoder: null, frame: null, refitPass: {
+      encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },
+      abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },
+      invalidateOutput() { throw Error('closed owner must not be invalidated'); },
+    },
+    refitEnabled: true, refitFailure: null, refitPending: false, refitPublication: null,
+    sceneBuffers: {
+      getCharacterShadowRefitOutput: () => ({ outputBuffer: {}, outputBytes: 64 }),
+      setScene: (_frame, scene) => events.push(scene.characterShadowBvh ? 'upload:cpu-full-mesh' : 'upload:other'),
+    },
+    gpuTimer: { wrapEncoder: raw => raw, beginEncoder: () => events.push('timer:begin'), cancelActive: () => events.push('timer:cancel') },
+    primaryWater: true, primaryTransmission: true, worldGeometry: true,
+    device: { createCommandEncoder: () => ({}) },
+    targets: { beginFrame: () => events.push('targets:begin') },
+    characterPass: null, rigidPass: null, rocketPlumePass: null, overlayViews: [],
+  };
+  vm.runInNewContext(`api = { ${capabilities} ${methods} };`, context);
+  return { context, events, api: context.api };
+}
+
+test('preflight and partial encode failure discard the encoder and permit a full CPU next frame', () => {
+  for (const partial of [false, true]) {
+    const { context, api, events } = frameHost(partial);
+    api.beginFrame({});
+    assert.throws(() => api.setScene({ characterShadowGpu: { plan: {} } }), error => {
+      assert.equal(error.code, 'AIR_CHARACTER_REFIT_RETRY_CPU');
+      assert.equal(error.cause.message, 'refit rejected');
+      return true;
+    });
+    assert.equal(context.encoder, null);
+    assert.equal(context.frame, null);
+    assert.equal(context.refitPending, false);
+    assert.equal(context.refitPublication, null);
+    assert.equal(api.characterGpuRefit, false);
+    assert.equal(api.characterGpuRefitFailure, 'refit rejected');
+    assert.equal(events.filter(e => e === 'timer:cancel').length, 1);
+    assert.throws(() => api.setCharacterGpuRefitEnabled(true), /idle prepared RHI/);
+    api.beginFrame({});
+    api.setScene({ characterShadowBvh: { authoredTriangles: true } });
+    assert.ok(context.encoder);
+    assert.equal(events.at(-1), 'upload:cpu-full-mesh');
+  }
+});
+
+test('host recovery discards rigid packet and does not commit motion or swallow unrelated errors', () => {
+  const begin = app.indexOf('  let presentTiming;');
+  const finish = app.indexOf('  if (!skipSceneRender && characterDraw', begin);
+  assert.ok(begin > 0 && finish > begin);
+  for (const code of ['AIR_CHARACTER_REFIT_RETRY_CPU', 'UNRELATED']) {
+    const events = [], context = {
+      framePacket: { render: { rigidDraw: { discard: () => events.push('discard'), commit: () => events.push('commit') } } },
+      window: { EnginePresenter: { presentFrame: () => { const error = Error('failed'); error.code = code; throw error; } } },
+      rhi: {}, graphicsCompare: null, enableStereo: false, renderWidth: 1, renderHeight: 1, framePerf: null,
+      forceResetAccumulation: false, updateCharacterShadowBackendStatus: () => events.push('status'),
+      console: { warn: () => events.push('warning') },
+    };
+    const run = () => vm.runInNewContext(`(function () { ${app.slice(begin, finish)} return 'committed'; })()`, context);
+    if (code === 'UNRELATED') assert.throws(run, /failed/);
+    else {
+      assert.equal(run(), undefined);
+      assert.equal(context.forceResetAccumulation, true);
+      assert.deepEqual(events, ['discard', 'status', 'warning']);
+    }
+    assert.equal(events.includes('commit'), false);
+  }
+});

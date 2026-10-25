@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Character failure recovery: docs/character-shadow-recovery-2026-10-25.md.
+Discard unsubmitted failed refit encoders and cancel timestamp slots, never
+leave beginFrame wedged. Host retries with full CPU geometry on next RAF without
+committing motion history. Optional setup failure is not cancellation recovery.
+
 Character backend selection: docs/character-shadow-settings-2026-10-25.md.
 Browser resolves preferences/diagnostic overrides against game actor presence;
 RHI receives a typed characterGpuRefit boolean, not a browser URL decision.

@@ -12,8 +12,9 @@ vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
 async function start({ requested = 'cpu', rocketMission = false, search = '' } = {}) {
-  const requests = [], status = { textContent: '' };
+  const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
+    document: { getElementById: () => diagnosticToggle },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
     labTextureURLs: [], orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
@@ -29,7 +30,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '' } =
   vm.createContext(context);
   vm.runInContext(`${init}\n${update}`, context);
   await context.initRHI();
-  return { context, options: requests[0], status };
+  return { context, options: requests[0], status, diagnosticToggle };
 }
 
 test('actual browser init passes persisted actor GPU choice as typed RHI capability', async () => {
@@ -62,6 +63,20 @@ test('status follows actual RHI owner, not a pending next-entry select value', a
   context.rhi = null;
   context.updateCharacterShadowBackendStatus();
   assert.match(status.textContent, /start with the scene/);
+});
+
+test('failed GPU owner reports exact CPU fallback and exposes its reason without changing selection', async () => {
+  const { context, status, diagnosticToggle } = await start({ requested: 'gpu' });
+  context.rhi = { characterGpuRefit: false, characterGpuRefitFailure: 'pipeline rejected' };
+  context.updateCharacterShadowBackendStatus();
+  assert.match(status.textContent, /full mesh on CPU/);
+  assert.equal(status.title, 'pipeline rejected');
+  assert.equal(context.characterShadowBackendSelect.value, 'gpu');
+  assert.equal(diagnosticToggle.checked, false);
+  assert.equal(diagnosticToggle.disabled, true);
+  context.rhi = null;
+  context.updateCharacterShadowBackendStatus();
+  assert.equal(status.title, '');
 });
 
 test('normal setting changes clear only the legacy URL override for the next entry', () => {

@@ -1473,13 +1473,20 @@ async function initRHI() {
 }
 
 function updateCharacterShadowBackendStatus() {
+  const diagnosticToggle = document.getElementById('characterGpuRefitAB');
+  if (diagnosticToggle) {
+    diagnosticToggle.checked = !!rhi?.characterGpuRefit;
+    diagnosticToggle.disabled = rhi?.characterGpuRefitFailure != null;
+  }
   if (!characterShadowBackendStatus) return;
   const key = rocketMission ? 'No character in this scene. No character GPU work is loaded.'
     : !rhi ? 'Character shadows start with the scene. Selection applies on scene entry.'
+    : rhi.characterGpuRefitFailure != null ? 'GPU character shadows unavailable. Using the full mesh on CPU.'
     : rhi.characterGpuRefit ? 'Character shadows: GPU. Selection applies on next scene entry.'
     : 'Character shadows: CPU. Selection applies on next scene entry.';
   const locale = window.EngineSettingsLocale;
   characterShadowBackendStatus.textContent = locale.translate(key, locale.getLanguage());
+  characterShadowBackendStatus.title = rhi?.characterGpuRefitFailure ?? '';
 }
 characterShadowBackendSelect.addEventListener('change', () => {
   const url = new URL(location.href);
@@ -2988,7 +2995,16 @@ function render(timeMs) {
     renderHeight,
     measureCpu: !!framePerf,
   });framePacket.render.rigidDraw?.commit();}
-  catch(error){framePacket.render.rigidDraw?.discard();throw error;}
+  catch(error){
+    framePacket.render.rigidDraw?.discard();
+    if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
+      forceResetAccumulation = true;
+      updateCharacterShadowBackendStatus();
+      console.warn(error.message, error.cause);
+      return;
+    }
+    throw error;
+  }
 
   if (!skipSceneRender && characterDraw && characterLayer?.commitPresentedPose) {
     characterLayer.commitPresentedPose();

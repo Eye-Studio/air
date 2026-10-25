@@ -10,6 +10,17 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
+CURRENT CANDIDATE: character-shadow CPU recovery; read
+docs/character-shadow-recovery-2026-10-25.md. Codex Singer found reproducible P1
+encoder wedge; independently reviewed fix/50tests/real-owner probes, now closed.
+Runtime encode failure discards encoder/timer slot, next RAF exact CPU BVH,
+no rigid/motion/history commit; optional startup rejection also CPU, cancellation
+still rejects. Actual loopback GPU fault fixture compile+partial-encode PASS,
+full-ready image/movement/fallback status/errors[]/Menu accepted. Full1272tests
+1271PASS1SKIP/build pass. Public c651c8a0 Earth/Lake GPU full-ready movement/jump,
+actualGPU status/errors[] accepted; Lake jumping articulated shadow visible.
+GPU shader-status rejection telemetry P2 remains open. Publication pending.
+
 NEW PUBLIC:c651c8a0 persisted character-shadow CPU/GPU setting; read
 docs/character-shadow-settings-2026-10-25.md. CPU stays default, GPU experimental
 and applies on next scene entry. Typed RHI capability; browser owns URL override;
@@ -68,9 +79,9 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 ## Next Unmet Gate
 
 Release is now public, do not repeat it or rerun Telegram diagnostics.
-Next performance gate: candidate exposes a persisted experimental GPU option;
-verify animated Earth/Lake and adapter/failure behavior
-before any automatic selection. Preserve exact CPU fallback. Do not compile actor
+Next: publish accepted recovery candidate, then GPU shader-status rejection
+telemetry/admission and matched performance before any automatic selection.
+Earth/Lake ordinary GPU animation passed on Windows, not M4/native. Do not compile actor
 passes in scenes without an actor. CPU skinning~5ms and specular~8ms still cost
 too much; world local compilation~10s persists. Avoid more preflight micro-edits
 instead of delivering the user-facing performance path. Keep exact silhouettes.

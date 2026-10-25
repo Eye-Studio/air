@@ -548,15 +548,29 @@
     let refitPublication = null;
     let refitPending = false;
     let refitEnabled = wantCharacterGpuRefit;
+    let refitFailure = null;
     if (wantCharacterGpuRefit) {
       const factories = window.EngineCharacterShadowGpu;
-      if (!factories || !window.EngineCharacterShadowRefitShaders) throw new Error('Character GPU refit modules unavailable');
-      await onStage('Character shadow GPU refit', async () => {
-        refitPass = await factories.createRefitPass(device, { source: window.EngineCharacterShadowRefitShaders.source });
+      try {
+        if (!factories || !window.EngineCharacterShadowRefitShaders) throw new Error('Character GPU refit modules unavailable');
+        await onStage('Character shadow GPU refit', async () => {
+          refitPass = await factories.createRefitPass(device, { source: window.EngineCharacterShadowRefitShaders.source });
+          checkOpen();
+          frameAdmission = await factories.createAdmissionPass(device, { bufferStatus: true });
+          emptyStatus = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE });
+        });
+      } catch (error) {
+        // Only optional character preparation falls back; cancellation and cleanup
+        // failures still reject construction and retire the renderer's device.
+        await refitPass?.dispose();
+        await frameAdmission?.dispose();
+        emptyStatus?.destroy();
+        refitPass = frameAdmission = emptyStatus = null;
         checkOpen();
-        frameAdmission = await factories.createAdmissionPass(device, { bufferStatus: true });
-        emptyStatus = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE });
-      });
+        refitEnabled = false;
+        refitFailure = String(error?.message ?? error);
+        console.warn('Character GPU refit unavailable; using full-mesh CPU shadows:', refitFailure);
+      }
     }
 
     function mutableRigidResources(){
@@ -572,8 +586,9 @@
     return {
       backend: 'webgpu',
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
+      get characterGpuRefitFailure() { return refitFailure; },
       setCharacterGpuRefitEnabled(enabled) {
-        if (disposed || encoder || !refitPass || typeof enabled !== 'boolean') throw new Error('Character refit mode requires idle prepared RHI');
+        if (disposed || encoder || !refitPass || refitFailure !== null || typeof enabled !== 'boolean') throw new Error('Character refit mode requires idle prepared RHI');
         refitEnabled = enabled;
       },
       ensureReflectionPasses,
@@ -651,7 +666,7 @@
         if (frame) frame.characterShadow = scene.characterShadow || null;
         const input = scene.characterShadowGpu;
         if (input && (!refitPass || !refitEnabled || scene.characterShadowBvh)) throw new Error('Conflicting character shadow producer');
-        if (scene.characterShadowBvh && refitPass) refitPass.invalidateOutput(sceneBuffers.getCharacterShadowRefitOutput().outputBuffer);
+        if (scene.characterShadowBvh && refitPass && refitFailure === null) refitPass.invalidateOutput(sceneBuffers.getCharacterShadowRefitOutput().outputBuffer);
         let gpuPlan = null;
         if (input) {
           const snapshot = { ...input, ...sceneBuffers.getCharacterShadowRefitOutput() };
@@ -660,7 +675,17 @@
           catch (error) {
             try { refitPass.abort(encoder); } catch { /* Preserve original encode failure. */ }
             refitPending = false;
-            throw error;
+            refitPublication = null;
+            refitEnabled = false;
+            refitFailure = String(error?.message ?? error);
+            // Nothing from this encoder has been submitted. Keep the last display
+            // and history; the next host packet rebuilds the exact CPU BVH.
+            gpuTimer?.cancelActive();
+            encoder = null;
+            frame = null;
+            const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
+            retry.code = 'AIR_CHARACTER_REFIT_RETRY_CPU';
+            throw retry;
           }
           gpuPlan = snapshot.plan;
         }

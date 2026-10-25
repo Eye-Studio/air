@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Failure recovery: docs/character-shadow-recovery-2026-10-25.md. Failed optional
+GPU setup uses full CPU mesh; encode failure discards its unsubmitted frame and
+rebuilds CPU on next RAF without committing motion history. Closed owners remain
+fenced until disposal. GPU shader-status rejection telemetry is still separate.
+
 Normal backend selector: docs/character-shadow-settings-2026-10-25.md.
 Persisted CPU/GPU experimental option applies on next entry, status is actual
 owner, no actor suppresses refit even with URL override. Typed RHI capability,

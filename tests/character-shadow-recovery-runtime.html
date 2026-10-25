@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Character shadow recovery GPU witness</title>
+<body>Preparing local production-host recovery witness...</body>
+<script type="module">
+// Copy this fixture into dist/ground/ after a build, then open
+// /ground/character-shadow-recovery-runtime.html?scene=lab-room&characterGpuRefit=1&failure=encode
+// or failure=compile. No fault-injection code is included in the production app.
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+const mode = new URLSearchParams(location.search).get('failure');
+if (!['encode', 'compile'].includes(mode)) throw Error('Choose failure=encode or compile');
+function installWitness() {
+  const mode = new URLSearchParams(location.search).get('failure');
+  let factories, implementation, injected = false, caught = false, announced = false;
+  function report(text) {
+    let row = document.getElementById('recoveryWitness');
+    if (!row) {
+      row = document.createElement('pre'); row.id = 'recoveryWitness';
+      row.style.cssText = 'position:fixed;top:120px;left:12px;z-index:99999;background:#17251c;color:#fff;padding:12px';
+      document.body.append(row);
+    }
+    row.textContent = text;
+  }
+  Object.defineProperty(window, 'EngineCharacterShadowGpu', {
+    configurable: true, get: () => factories,
+    set(value) {
+      factories = { ...value, async createRefitPass(device, options) {
+        if (mode === 'compile') {
+          injected = true;
+          return value.createRefitPass(device, { ...options, source: 'deliberately invalid WGSL for recovery QA' });
+        }
+        const owner = await value.createRefitPass(device, options);
+        return Object.freeze({ ...owner, encode(...args) {
+          const result = owner.encode(...args);
+          if (!injected) { injected = true; throw Error('QA failure after actual GPU refit encoding'); }
+          return result;
+        } });
+      } };
+    },
+  });
+  Object.defineProperty(window, 'EngineWebGPURHI', {
+    configurable: true, get: () => implementation,
+    set(value) {
+      implementation = { ...value, async createWebGPURHI(...args) {
+        const rhi = await value.createWebGPURHI(...args);
+        const setScene = rhi.setScene;
+        rhi.setScene = function (scene) {
+          try {
+            const result = setScene.call(rhi, scene);
+            if (injected && !rhi.characterGpuRefit && scene.characterShadowBvh && !announced) {
+              announced = true;
+              const valid = !!rhi.characterGpuRefitFailure && (mode === 'compile' || caught);
+              report(`${valid ? 'PASS' : 'FAIL'} ${mode}: actual full-mesh CPU packet accepted after GPU failure; reason=${rhi.characterGpuRefitFailure}`);
+            }
+            return result;
+          } catch (error) {
+            if (error.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') caught = true;
+            else report(`FAIL unexpected host error: ${error.message}`);
+            throw error;
+          }
+        };
+        return rhi;
+      } };
+    },
+  });
+}
+const html = await (await fetch('/ground/')).text();
+const injection = `<base href="/"><script>(${installWitness.toString()})();<\/script>`;
+document.open();
+document.write(html.replace('<head>', `<head>${injection}`));
+document.close();
+</script>

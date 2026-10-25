@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character shadow recovery: docs/character-shadow-recovery-2026-10-25.md.
+Optional setup and encode failures return to exact full CPU geometry, preserving
+frame/history ownership. Browser real compile/partial-encode fault witnesses pass;
+GPU shader-status rejection telemetry and native/M4 remain open.
+
 Character shadow settings: docs/character-shadow-settings-2026-10-25.md.
 Normal RU/EN persisted CPU/GPU control, next-entry/actual-owner status, typed
 RHI option and actorless gate. Same mesh/CPU default, not native/default parity.
