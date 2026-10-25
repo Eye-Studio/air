@@ -3,6 +3,7 @@
 //! then 6 floats: impact, player_involved, cx, cy, cz, _pad.
 
 pub mod contacts;
+pub mod launch_vehicle;
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;

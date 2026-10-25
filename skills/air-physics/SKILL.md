@@ -5,6 +5,11 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Rocket flight: docs/rocket-launch-contract.md and physics_wasm/src/launch_vehicle.rs.
+Parallel propulsion, stable IDs, bounded f64 orbit integration and conservative
+separation. Atmosphere crossing is not orbit; vacuum flame is possible.
+Kernel tests/compilation do not establish scene/model/contact/control acceptance.
+
 Paths are repository-relative. See `skills/feature-map.md` for related systems.
 Browser adapter: `engine/physics/jolt-body.js`; native:
 `native/src/physics/{mod.rs,gameplay.rs,jolt.rs,jolt-settings.cpp,jolt-settings.h}`.

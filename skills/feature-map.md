@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Rocket launch: docs/rocket-launch-contract.md; shared pure Rust flight in
+physics_wasm/src/launch_vehicle.rs. Imported asset, game controls/effects,
+contacts and actual orbit-scene delivery remain open.
+
 Presentation AA and real Lab mip/aniso: docs/presentation-aa-and-anisotropy.md.
 Opaque cloth/visor-only depth-tested SSR: docs/opaque-visor-reflection.md.
 Actual GPU fixtures pass; temporal reconstruction/native adapters remain open.

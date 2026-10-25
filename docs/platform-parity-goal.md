@@ -1,5 +1,9 @@
 # Active goal: one engine, browser-quality native game
 
+User addition2026-10-25: imported rocket launch scene, throttle/tilt, atmospheric
+smoke/vacuum flame, stage separation and Soyuz payload orbit. Requirements and
+open scene gates: docs/rocket-launch-contract.md. This expands the full goal.
+
 The Windows game must reach the existing browser game's behavior and visual
 quality, not a reduced scene viewer. The common source/data path must support
 future Apple Metal/MetalFX and PlayStation hosts. Linux remains an architectural

@@ -1,5 +1,10 @@
 # Agent handoff
 
+Rocket kernel2026-10-25: docs/rocket-launch-contract.md. Shared Rust core only,
+not a delivered scene. Primary23libPASS/wasm32checkPASS. Asset ZIP said rocket...
+but absent from this WindowsDownloads; device/path clarification pending.
+Do not substitute primitives or snap an atmosphere-crossing payload into orbit.
+
 ## CPU Release Published (2026-10-10, Latest)
 
 361804be74c837a89bb59a70a2b65c72d23f28fe safely pushed to origin/main.
