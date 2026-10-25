@@ -17,7 +17,17 @@ old5524, no duplicate native windows. No exclusive-GPU/general FPS claim;
 preserved publicRocket4372 and server15260. Browsercandidate4c5f9363ea fullready
 Glass/Specular/Atmosphere image/errors[]/MENU AXverified. GPU52.10/Glass43.91ms,
 CPUviews40.90/upload34.45ms/RAF135.55ms stillbad, notbrowserpairedspeedup.
-Need commit/push/cleanLAN/public delivery. FullgoalACTIVE, no worker live.
+Runtimefc72e365 pushed main/release, clean LAN manifest exact/dirtyfalse.
+Deploy40241930312 SUCCESS; public exactcleanrevision/bundle/UIbytes PASS
+(app6d8df448a8). Local actualGPU acceptance above, notpublicFPS claim. Across
+16post-ready rolling120windows pervariant Glassmedian11.64/12.65/11.70 and
+Expand4.28/4.91/4.28 corroborate boundedwin. Exclude nearzero pre-optional-ready
+records evenifwarming=false/reflectionstrue. FullgoalACTIVE, no worker live.
+Next browser bottleneck remains actual queue.writeBuffer latency in character
+raster upload, not view-matrix math; rejected batching/admission prototypes stay
+reverted. Inspect demand/visibility and snapshot ownership without dropping
+offscreen reflection/shadow geometry or freezing physics/history. PublicRocket
+reset approval stillpending; don't turn contested timings into isolatedFPS.
 
 NEWEST continuation: published de3bbc42 runtime to main/release. Deploy40240229805
 SUCCESS; exact public clean revision/bundle/UI-byte verifier PASS; clean LAN4173

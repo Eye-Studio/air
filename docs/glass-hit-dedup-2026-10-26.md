@@ -81,3 +81,20 @@ with large tails: still unacceptable. These are not an isolated old/new browser
 pair and must not be compared to earlier111ms contested readings as a speedup.
 Cold compile examples: Glass Prepare12.2s, Expand3.9s, local9.5s and Specular
 solar13.0s; long compilation remains an open requirement, not solved by dedup.
+
+## Publication And Aggregate Check
+
+Runtime fc72e36591967206bdbbce43071ae02b78138e70 pushed main/release branch;
+clean LAN manifest exact revision/dirty=false. Deploy40241930312 completed
+success. Public `verify-web-release.mjs` passes that exact clean revision,
+landing/game references, hashed bundles and declared UI assets. Public bundle
+app.6d8df448a8.js. This is delivery evidence, not a public GPU-performance check.
+
+To avoid selecting a favorable rolling window, coordinator also parsed every
+n=120/warming=false/reflections=true GPU record AFTER the actual
+`Shared Pro optional ready: Reflections` log marker. Sixteen windows per variant:
+median of Glass-window medians B11.640832/A12.652544/B2 11.698688ms; Expand
+4.281856/4.912640/4.281856ms. Windows overlap, not independent trial statistics.
+Important: warming=false/reflections=true alone can precede optional readiness;
+control A had early near-zero group records, excluded by the real-ready marker.
+This corroborates the bounded result without promising whole-engine FPS.

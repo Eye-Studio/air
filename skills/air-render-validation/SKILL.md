@@ -38,6 +38,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Optional native timing readiness: docs/glass-hit-dedup-2026-10-26.md, aggregate
+section. warming=false/reflections=true can precede actual optional readiness;
+filter AFTER the explicit optional-ready marker. Otherwise near-zero Glass
+records contaminate baseline comparisons. Rolling windows are correlated.
+
 Rib-filter validation: docs/orbital-rib-filter-2026-10-26.md. Extract actual WGSL
 helpers and constants; independent converged reference/finite differences,
 f32-narrow inputs, poisoned output and error-scope-before-acceptance. Dense GPU
