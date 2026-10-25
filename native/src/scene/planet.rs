@@ -3,6 +3,7 @@ use crate::math::{local_surface_point, surface_frame, Vec3};
 use crate::scene::{BoxInstance, LineLightInstance, SphereInstance};
 
 pub struct PlanetScene {
+    pub collider_roles: Vec<crate::scene::PhysicsColliderRole>,
     pub render_origin: Vec3,
     pub body_center: Vec3,
     pub body_radius: f64,
@@ -54,7 +55,7 @@ impl PlanetScene {
         boxes.push(BoxInstance {
             center: [
                 house_local.x as f32,
-                house_local.y as f32 + 1.5,
+                house_local.y as f32,
                 house_local.z as f32,
             ],
             axis_x: east_f,
@@ -68,6 +69,7 @@ impl PlanetScene {
         });
 
         Self {
+            collider_roles: vec![crate::scene::PhysicsColliderRole::StaticWall],
             render_origin,
             body_center,
             body_radius,
@@ -75,5 +77,28 @@ impl PlanetScene {
             boxes,
             line_lights: Vec::new(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn house_floor_uses_radial_height_not_an_extra_global_y_offset() {
+        let scene = PlanetScene::default_spawn();
+        assert_eq!(scene.collider_roles.len(), scene.boxes.len());
+        let house = &scene.boxes[0];
+        let center = scene.render_origin.add(Vec3::new(
+            house.center[0] as f64,
+            house.center[1] as f64,
+            house.center[2] as f64,
+        ));
+        let up = Vec3::new(
+            house.axis_y[0] as f64,
+            house.axis_y[1] as f64,
+            house.axis_y[2] as f64,
+        );
+        let floor = center.sub(up.scale(house.half[1] as f64));
+        assert!((floor.sub(scene.body_center).length() - scene.body_radius).abs() < 1e-4);
     }
 }

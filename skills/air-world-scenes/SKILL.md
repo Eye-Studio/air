@@ -5,6 +5,11 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native Planet gameplay: docs/native-radial-player-2026-10-25.md supersedes the
+Lab-only limit below. Local radial up controls movement/animation/camera; apply
+camera clearance AFTER rig placement. Polar heading and native atmosphere/prop
+intersection defects remain explicit gates; no orbit-shell acceptance yet.
+
 Native Lab gameplay: docs/native-jolt-player-2026-10-25.md. Actual fixed-step
 Jolt player/animated snapshot, WASD/Shift/Space and C follow/free without rebuild.
 No radial planet/orbit gameplay acceptance; never apply Lab +Y gravity there.

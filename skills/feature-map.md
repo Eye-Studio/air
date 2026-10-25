@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native Planet radial player: docs/native-radial-player-2026-10-25.md. Jolt radial
+forces/contact ownership, f64 rebase, animation and follow/free, house placement.
+54on/42off tests and actual Planet UI; atmosphere/sphere/pole/ring gates remain.
+
 Native Lab playable actor: docs/native-jolt-player-2026-10-25.md. Real fixed-step
 Jolt contacts, owned typed no-bounce listener, authored roles, animation snapshots
 and C free/follow. Actual jump/window and physics tests; radial scenes remain open.

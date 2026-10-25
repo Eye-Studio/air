@@ -151,6 +151,24 @@ impl Camera {
         self.pos.sub(render_origin).as_f32()
     }
 
+    pub fn follow_player(&mut self, position: Vec3, up: Vec3, scene: &ActiveScene) {
+        let rig = crate::player::PlayerController::third_person_rig(position, up);
+        let basis = self.basis_for_scene(scene);
+        self.pos = rig.anchor.sub(basis.forward.scale(rig.distance));
+        // Camera clearance is separate from solver-owned player contacts.
+        match scene {
+            ActiveScene::Planet(p) => {
+                let offset = self.pos.sub(p.body_center);
+                if offset.length() < p.body_radius + 0.2 {
+                    self.pos = p
+                        .body_center
+                        .add(offset.normalize().scale(p.body_radius + 0.2));
+                }
+            }
+            ActiveScene::LabRoom(_) => self.pos.y = self.pos.y.max(0.2),
+        }
+    }
+
     pub fn height_above_surface(&self, scene: &ActiveScene) -> f32 {
         match scene {
             ActiveScene::Planet(s) => {
@@ -166,6 +184,38 @@ impl Camera {
 mod tests {
     use super::*;
     use winit::keyboard::KeyCode;
+    #[test]
+    fn follow_rig_pitch_extremes_never_put_camera_under_surface() {
+        for kind in [
+            crate::scene::GameSceneKind::LabRoom,
+            crate::scene::GameSceneKind::Planet,
+        ] {
+            let scene = ActiveScene::new(kind);
+            let mut camera = scene.default_camera();
+            let (position, up) = match &scene {
+                ActiveScene::Planet(p) => {
+                    let up = Vec3::body_up(camera.pos, p.body_center);
+                    (
+                        p.body_center
+                            .add(up.scale(p.body_radius + crate::player::RADIUS)),
+                        up,
+                    )
+                }
+                ActiveScene::LabRoom(_) => (
+                    Vec3::new(0., crate::player::RADIUS, 0.),
+                    Vec3::new(0., 1., 0.),
+                ),
+            };
+            for pitch in [-60., 0., 60.] {
+                camera.pitch = pitch;
+                camera.follow_player(position, up, &scene);
+                assert!(
+                    camera.height_above_surface(&scene) >= 0.1999,
+                    "pitch {pitch}"
+                );
+            }
+        }
+    }
     #[test]
     fn lab_height_is_vertical_distance_not_distance_from_scene_origin() {
         let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);

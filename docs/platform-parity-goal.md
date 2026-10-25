@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native Planet player checkpoint2026-10-25:
+docs/native-radial-player-2026-10-25.md. Radial real Jolt/gameplay integrated,
+translated1e12 movement/rebase tests and ordinary supported actor/C/menu pass.
+Camera clearance after rig placement fixed. Planet atmosphere/clipped-prop image
+defects and polar basis remain OPEN; this is not full Planet or orbit parity.
+
 Native Lab player checkpoint2026-10-25:
 docs/native-jolt-player-2026-10-25.md. Actual Jolt/controller/animation and free/
 third-person camera now integrated for Lab, ordinary jump/C/menu acceptance and

@@ -1,5 +1,7 @@
-//! Game player state; the native Jolt owner alone integrates Lab contacts/gravity.
-use super::{animation::AnimationState, MoveInput, PlayerController, RADIUS};
+//! Game player state; the native Jolt owner alone integrates contacts/gravity.
+#[cfg(feature = "native-jolt")]
+use super::MoveInput;
+use super::{animation::AnimationState, PlayerController, RADIUS};
 use crate::{
     character::{mixer::Mixer, pose::ClipSample},
     math::Vec3,
@@ -28,6 +30,7 @@ pub struct GamePlayer {
     accumulator: f64,
     pending_jump: bool,
     pub successful_steps: u64,
+    body: Option<(Vec3, f64)>,
     #[cfg(feature = "native-jolt")]
     world: crate::physics::jolt::JoltWorld,
     #[cfg(feature = "native-jolt")]
@@ -36,9 +39,6 @@ pub struct GamePlayer {
 }
 impl GamePlayer {
     pub fn new(scene: &ActiveScene) -> Result<Option<Self>, String> {
-        if !scene.use_lab_materials() {
-            return Ok(None);
-        }
         #[cfg(not(feature = "native-jolt"))]
         {
             let _ = scene;
@@ -47,15 +47,44 @@ impl GamePlayer {
         #[cfg(feature = "native-jolt")]
         {
             use crate::physics::jolt::{
-                JoltWorld, OrientedBoxDesc, SceneDesc, SphereDesc, Vec3f64,
+                JoltWorld, OrientedBoxDesc, PlanetBodyDesc, SceneDesc, SphereDesc, Vec3f64,
             };
             let camera = scene.default_camera();
             let basis = camera.basis_for_scene(scene);
-            let forward = Vec3::new(basis.forward.x, 0., basis.forward.z).normalize();
+            let body = match scene {
+                ActiveScene::Planet(p) => Some((p.body_center, p.body_radius)),
+                ActiveScene::LabRoom(_) => None,
+            };
+            let up = body.map_or(Vec3::new(0., 1., 0.), |(center, _)| {
+                Vec3::body_up(camera.pos, center)
+            });
+            let forward = basis
+                .forward
+                .sub(up.scale(basis.forward.dot(up)))
+                .normalize();
             let spawn = camera.pos.add(forward.scale(4.));
-            let position = Vec3::new(spawn.x, RADIUS, spawn.z);
-            let ActiveScene::LabRoom(lab) = scene else {
-                unreachable!()
+            let position = if let Some((center, radius)) = body {
+                center.add(spawn.sub(center).normalize().scale(radius + RADIUS))
+            } else {
+                Vec3::new(spawn.x, RADIUS, spawn.z)
+            };
+            let (authored_boxes, authored_spheres, roles) = match scene {
+                ActiveScene::LabRoom(lab) => (
+                    &lab.boxes,
+                    &lab.spheres,
+                    lab.collider_roles
+                        .iter()
+                        .map(|r| *r as u64)
+                        .collect::<Vec<_>>(),
+                ),
+                ActiveScene::Planet(p) => (
+                    &p.boxes,
+                    &p.spheres,
+                    p.collider_roles
+                        .iter()
+                        .map(|r| *r as u64)
+                        .collect::<Vec<_>>(),
+                ),
             };
             let world_point = |p: [f32; 3]| {
                 let p = scene
@@ -63,8 +92,7 @@ impl GamePlayer {
                     .add(Vec3::new(p[0] as f64, p[1] as f64, p[2] as f64));
                 Vec3f64::new(p.x, p.y, p.z)
             };
-            let boxes = lab
-                .boxes
+            let boxes = authored_boxes
                 .iter()
                 .map(|b| OrientedBoxDesc {
                     center: world_point(b.center),
@@ -85,7 +113,7 @@ impl GamePlayer {
                 friction: 0.,
                 restitution: 0.,
             }];
-            spheres.extend(lab.spheres.iter().map(|s| SphereDesc {
+            spheres.extend(authored_spheres.iter().map(|s| SphereDesc {
                 center: world_point(s.center),
                 velocity: [0.; 3],
                 radius: s.radius,
@@ -100,9 +128,18 @@ impl GamePlayer {
                 scene_revision: 1,
             };
             let mut world = JoltWorld::create()?;
+            if let Some((center, radius)) = body {
+                world.configure_radial_gravity(
+                    PlanetBodyDesc {
+                        center: Vec3f64::new(center.x, center.y, center.z),
+                        radius,
+                    },
+                    scene.gravity,
+                )?;
+            }
             world.rebuild_scene(&scene, Vec3f64::new(position.x, position.y, position.z))?;
             world.set_player_index(0)?;
-            world.set_static_roles(&lab.collider_roles.iter().map(|r|*r as u64).collect::<Vec<_>>())?;
+            world.set_static_roles(&roles)?;
             let mut controller = PlayerController::default();
             controller.facing = Some(forward);
             let previous_spheres = scene
@@ -123,6 +160,7 @@ impl GamePlayer {
                 accumulator: 0.,
                 pending_jump: false,
                 successful_steps: 0,
+                body,
                 world,
                 scene,
                 previous_spheres,
@@ -166,7 +204,7 @@ impl GamePlayer {
             while self.accumulator + 1e-12 >= STEP {
                 let input = MoveInput::from_axes(
                     self.position,
-                    None,
+                    self.body.map(|(center, _)| center),
                     yaw,
                     axes[1],
                     axes[0],
@@ -174,19 +212,23 @@ impl GamePlayer {
                     controlled,
                 );
                 self.velocity = self.controller.locomotion(self.velocity, input, STEP);
+                let gravity = self.local_gravity();
                 let just_jumped = self.pending_jump
                     && self
                         .controller
-                        .try_jump(&mut self.velocity, input.up, 9.81, 1.);
+                        .try_jump(&mut self.velocity, input.up, gravity, 1.);
                 self.pending_jump = false;
                 self.world.set_sphere_velocity(0, self.velocity.as_f32());
                 self.world.step_scene(&self.scene, STEP as f32, 1)?;
                 self.successful_steps += 1;
                 let state = self.world.sphere_state(0);
-                if state.position.to_array().iter().any(|v| !v.is_finite())
-                    || state.velocity.iter().any(|v| !v.is_finite())
-                {
-                    return Err("Nonfinite Jolt player result".into());
+                for i in 0..self.world.sphere_count() {
+                    let result = self.world.sphere_state(i);
+                    if result.position.to_array().iter().any(|v| !v.is_finite())
+                        || result.velocity.iter().any(|v| !v.is_finite())
+                    {
+                        return Err(format!("Nonfinite Jolt body result: {i}"));
+                    }
                 }
                 self.position = Vec3::new(state.position.x, state.position.y, state.position.z);
                 self.velocity = Vec3::new(
@@ -195,33 +237,50 @@ impl GamePlayer {
                     state.velocity[2] as f64,
                 );
                 // Support classification only: never alters the solver's position/velocity.
-                self.controller.grounded = self.velocity.y <= 0.45
-                    && self.scene.boxes.iter().any(|b| {
-                        let gap = sphere_obb_separation(state.position, RADIUS, b);
-                        gap.signed_distance <= 0.035
-                            && gap.signed_distance >= -0.05
-                            && gap.normal.y > 0.35
-                    });
-                if !self.controller.grounded && self.velocity.y <= 0.45 {
+                let up = self.up();
+                let radial_speed = self.velocity.dot(up);
+                let supported = |b: &crate::physics::jolt::OrientedBoxDesc| {
+                    let gap = sphere_obb_separation(state.position, RADIUS, b);
+                    gap.signed_distance <= 0.035
+                        && gap.signed_distance >= -0.05
+                        && gap
+                            .normal
+                            .dot(crate::physics::jolt::Vec3f64::new(up.x, up.y, up.z))
+                            > 0.35
+                };
+                self.controller.grounded = radial_speed <= 0.45
+                    && (self.scene.boxes.iter().any(supported)
+                        || self
+                            .world
+                            .planet_ground_box()
+                            .as_ref()
+                            .is_some_and(supported));
+                if !self.controller.grounded && radial_speed <= 0.45 {
                     self.controller.grounded = (1..self.world.sphere_count()).any(|i| {
                         let other = self.world.sphere_state(i);
                         let delta = state.position.sub(other.position);
                         let distance = delta.length();
                         let gap = distance - RADIUS - f64::from(self.scene.spheres[i].radius);
-                        gap.abs() < 0.035 && distance > 1e-8 && delta.y / distance > 0.62
+                        gap.abs() < 0.035
+                            && distance > 1e-8
+                            && (delta.x * up.x + delta.y * up.y + delta.z * up.z) / distance > 0.62
                     });
                 }
                 self.visual_forward = self
                     .controller
                     .update_facing(self.velocity, input)
                     .normalize();
-                let horizontal = Vec3::new(self.velocity.x, 0., self.velocity.z).length();
+                self.visual_forward = self
+                    .visual_forward
+                    .sub(up.scale(self.visual_forward.dot(up)))
+                    .normalize();
+                let horizontal = self.velocity.sub(up.scale(radial_speed)).length();
                 let clip = self.animation.advance(
                     STEP,
                     self.controller.grounded,
                     input.has_input(),
                     sprint,
-                    self.velocity.y,
+                    radial_speed,
                     horizontal,
                     just_jumped,
                 );
@@ -230,6 +289,20 @@ impl GamePlayer {
             }
             Ok(())
         }
+    }
+
+    pub fn up(&self) -> Vec3 {
+        self.body.map_or(Vec3::new(0., 1., 0.), |(center, _)| {
+            Vec3::body_up(self.position, center)
+        })
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn local_gravity(&self) -> f64 {
+        self.body.map_or(9.81, |(center, radius)| {
+            let ratio = radius / self.position.sub(center).length();
+            9.81 * ratio * ratio
+        })
     }
 
     fn spheres(&self) -> Vec<Vec3> {
@@ -248,8 +321,8 @@ impl GamePlayer {
     pub fn snapshot(&self) -> GameSnapshot {
         GameSnapshot {
             character: CharacterState {
-                feet: self.position.sub(Vec3::new(0., RADIUS, 0.)),
-                up: Vec3::new(0., 1., 0.),
+                feet: self.position.sub(self.up().scale(RADIUS)),
+                up: self.up(),
                 forward: self.visual_forward,
                 samples: self.mixer.samples(),
             },
@@ -264,14 +337,84 @@ mod tests {
     use super::*;
     #[test]
     fn unavailable_scene_or_feature_never_fakes_jolt_player() {
-        let planet = ActiveScene::new(crate::scene::GameSceneKind::Planet);
-        assert!(GamePlayer::new(&planet).unwrap().is_none());
         #[cfg(not(feature = "native-jolt"))]
-        assert!(
-            GamePlayer::new(&ActiveScene::new(crate::scene::GameSceneKind::LabRoom))
-                .unwrap()
-                .is_none()
-        );
+        for kind in [
+            crate::scene::GameSceneKind::Planet,
+            crate::scene::GameSceneKind::LabRoom,
+        ] {
+            assert!(GamePlayer::new(&ActiveScene::new(kind)).unwrap().is_none());
+        }
+    }
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn real_planet_player_radial_rest_jump_walk_rebase_and_translation() {
+        for translation in [Vec3::ZERO, Vec3::new(1e12, -1e12, 1e12)] {
+            let mut scene = ActiveScene::new(crate::scene::GameSceneKind::Planet);
+            let ActiveScene::Planet(p) = &mut scene else {
+                unreachable!()
+            };
+            p.body_center = p.body_center.add(translation);
+            p.render_origin = p.render_origin.add(translation);
+            let (center, radius) = (p.body_center, p.body_radius);
+            let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+            let altitude = |position: Vec3| position.sub(center).length() - radius;
+            for _ in 0..240 {
+                player
+                    .advance(1. / 120., 0., [0., 0.], false, true, false)
+                    .unwrap();
+            }
+            assert!(player.controller.grounded);
+            assert!((altitude(player.position) - RADIUS).abs() < 0.004);
+            let base = altitude(player.position);
+            player
+                .advance(1. / 120., 0., [0., 0.], false, true, true)
+                .unwrap();
+            assert!(player.velocity.dot(player.up()) > 2.);
+            assert!(!player.controller.grounded);
+            let mut peak = altitude(player.position);
+            for i in 0..180 {
+                player
+                    .advance(1. / 120., 0., [0., 0.], false, true, i == 10)
+                    .unwrap();
+                peak = peak.max(altitude(player.position));
+            }
+            assert!(
+                (0.35..0.55).contains(&(peak - base)),
+                "radial jump {}",
+                peak - base
+            );
+            assert!(player.controller.grounded);
+            let start = player.position;
+            let rebuilds = player.world.rebuild_count();
+            for _ in 0..3600 {
+                player
+                    .advance(1. / 120., 0., [1., 0.], true, true, false)
+                    .unwrap();
+            }
+            assert!(player.position.sub(start).length() > 120.);
+            assert!(
+                player.world.rebuild_count() > rebuilds,
+                "must exercise local origin refresh"
+            );
+            assert!(
+                (altitude(player.position) - RADIUS).abs() < 0.005,
+                "radial surface rest {}",
+                altitude(player.position)
+            );
+            let snapshot = player.snapshot();
+            assert!(snapshot.character.up.dot(player.up()) > 0.999999);
+            assert!(snapshot.character.forward.dot(snapshot.character.up).abs() < 1e-9);
+            assert!(altitude(snapshot.character.feet).abs() < 0.005);
+            assert_eq!(snapshot.spheres.len(), scene.to_gpu().sphere_count as usize);
+            println!(
+                "planet translation {:?}, jump {:.4}m, travel {:.3}m, rest {:.6}m, rebuilds {}",
+                translation,
+                peak - base,
+                player.position.sub(start).length(),
+                altitude(player.position),
+                player.world.rebuild_count()
+            );
+        }
     }
     #[cfg(feature = "native-jolt")]
     #[test]

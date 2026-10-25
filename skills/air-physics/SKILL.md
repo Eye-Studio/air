@@ -5,6 +5,11 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Native Planet radial owner: docs/native-radial-player-2026-10-25.md. Real AddForce
+in the common step path, zero GravityFactor, generated role3 contact tracked
+separately from authored boxes.100m refresh bounds Earth tangent error near player;
+no manual post-step snap. Terrain/ring/polar heading and complete parity stay open.
+
 Release-tree Lab player: docs/native-jolt-player-2026-10-25.md. Ordinary launcher
 explicitly enables real Jolt; Cargo defaults remain off. Fixed120Hz owner, authored
 roles and typed player Added/Persisted no-bounce listener; no post-step pose fix.

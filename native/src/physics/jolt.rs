@@ -1,15 +1,19 @@
 //! Owning native Jolt world adapter (feature `native-jolt`).
 //!
 //! Binding: crates.io `joltc-sys = 0.3.1+Jolt-5.0.0` (SecondHalfGames/jolt-rust,
-//! Jolt Physics 5.0.0 via JoltC). Not wired into the game host yet.
+//! Jolt Physics 5.0.0 via JoltC). Used by the ordinary native game host.
 //!
 //! World positions stay f64; Jolt sees only local floats after `world - anchor`.
-//! `joltc-sys` 0.3.1 has no `SetGravity`; gravity uses Jolt's default
-//! `(0, -9.81, 0)` scaled per-body via `GravityFactor`.
+//! `joltc-sys` 0.3.1 has no `SetGravity`. Lab uses default `(0, -9.81, 0)` scaled
+//! per-body via `GravityFactor`. Earth uses `GravityFactor = 0` plus per-step
+//! `AddForce = mass * inverse-square accel` from f64 world − planet center.
+//! Near-surface contact owns a local tangent ground box (ROLE_GROUND); omitted
+//! above `PLANET_GROUND_ALT_MAX` so orbit never gets a fake planetary floor.
 //!
 //! Rebuild ownership: only `scene_revision` (or first init) rebuilds from authored
 //! descriptors. Automatic rebase anchors from the live Jolt sphere pose, not
-//! authored `spheres[i].center`.
+//! authored `spheres[i].center`. Flat keeps `REBASE_LIMIT` 180 m; radial uses
+//! `RADIAL_REBASE_LIMIT` 100 m so tangent curvature error ≤ 1 mm at Earth radius.
 
 #![allow(non_snake_case)]
 
@@ -22,8 +26,20 @@ use joltc_sys::*;
 pub const BINDING_CRATE: &str = "joltc-sys";
 pub const BINDING_VERSION: &str = "0.3.1+Jolt-5.0.0";
 pub const JOLT_PHYSICS_VERSION: &str = "5.0.0";
+/// Flat lab/default automatic rebase distance (unchanged contract).
 pub const REBASE_LIMIT: f64 = 180.0;
+/// Radial mode rebase + tangent refresh; keeps plane curvature ≤ ~1 mm at Earth R.
+pub const RADIAL_REBASE_LIMIT: f64 = 100.0;
 pub const DEFAULT_CONVEX_RADIUS: f32 = 0.05;
+/// Omit owned planet-tangent ground above this altitude (never at ~200 km orbit).
+pub const PLANET_GROUND_ALT_MAX: f64 = 1_000.0;
+pub const GROUND_EXTENT: f32 = 400.0;
+pub const GROUND_HALF_THICK: f32 = 0.5;
+pub const ROLE_PLAYER: u64 = 1;
+pub const ROLE_DYNAMIC: u64 = 2;
+pub const ROLE_GROUND: u64 = 3;
+pub const ROLE_STATIC_WALL: u64 = 4;
+pub const ROLE_RING: u64 = 5;
 const JOLT_DEFAULT_G: f32 = 9.81;
 
 const OL_NON_MOVING: JPC_ObjectLayer = 0;
@@ -123,11 +139,26 @@ pub struct SphereDesc {
     pub restitution: f32,
 }
 
+/// Lab: Jolt −Y via GravityFactor. Earth: zero factor + radial AddForce.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GravityMode {
+    #[default]
+    FlatY,
+    Radial,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PlanetBodyDesc {
+    pub center: Vec3f64,
+    pub radius: f64,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct SceneDesc {
     pub boxes: Vec<OrientedBoxDesc>,
     pub spheres: Vec<SphereDesc>,
-    /// Desired gravity magnitude along −Y (Jolt default axis). `0` disables gravity.
+    /// Lab: magnitude along −Y. Radial: surface gravity magnitude.
+    /// `0` disables gravity in both modes.
     pub gravity: f32,
     pub scene_revision: u64,
 }
@@ -157,12 +188,14 @@ pub struct ObbSeparation {
 
 struct BodySlot {
     id: JPC_BodyID,
+    mass: f32,
 }
 
 /// Owns one Jolt `PhysicsSystem` plus filters / allocators. Not the game default.
 pub struct JoltWorld {
     contact_listener: *mut c_void,
     player_index: Option<usize>,
+    /// Authored box roles only (excludes generated planet-tangent ground).
     static_roles: Vec<u64>,
     physics: *mut JPC_PhysicsSystem,
     body_interface: *mut JPC_BodyInterface,
@@ -173,6 +206,10 @@ pub struct JoltWorld {
     object_layer_pair: *mut JPC_ObjectLayerPairFilter,
     anchor: Vec3f64,
     gravity: f32,
+    gravity_mode: GravityMode,
+    planet: Option<PlanetBodyDesc>,
+    planet_ground_included: bool,
+    planet_ground: Option<OrientedBoxDesc>,
     scene_revision: Option<u64>,
     static_bodies: Vec<BodySlot>,
     dynamic_bodies: Vec<BodySlot>,
@@ -263,6 +300,10 @@ impl JoltWorld {
                 object_layer_pair,
                 anchor: Vec3f64::default(),
                 gravity: JOLT_DEFAULT_G,
+                gravity_mode: GravityMode::FlatY,
+                planet: None,
+                planet_ground_included: false,
+                planet_ground: None,
                 scene_revision: None,
                 static_bodies: Vec::new(),
                 dynamic_bodies: Vec::new(),
@@ -306,6 +347,49 @@ impl JoltWorld {
         self.scene_revision
     }
 
+    pub fn gravity_mode(&self) -> GravityMode {
+        self.gravity_mode
+    }
+
+    pub fn planet(&self) -> Option<PlanetBodyDesc> {
+        self.planet
+    }
+
+    pub fn planet_ground_included(&self) -> bool {
+        self.planet_ground_included
+    }
+
+    pub fn planet_ground_box(&self) -> Option<OrientedBoxDesc> {
+        self.planet_ground
+    }
+
+    /// Count of authored static boxes currently in the world (excludes generated ground).
+    pub fn authored_static_count(&self) -> usize {
+        self.static_bodies
+            .len()
+            .saturating_sub(usize::from(self.planet_ground_included))
+    }
+
+    /// Earth radial gravity: GravityFactor=0, forces from f64 world − planet center.
+    pub fn configure_radial_gravity(
+        &mut self,
+        planet: PlanetBodyDesc,
+        surface_g: f32,
+    ) -> Result<(), String> {
+        validate_planet_body(&planet)?;
+        if !surface_g.is_finite() || surface_g < 0.0 {
+            return Err(format!("invalid radial surface_g={surface_g}"));
+        }
+        if !self.static_bodies.is_empty() || !self.dynamic_bodies.is_empty() {
+            return Err("Configure gravity before creating scene bodies".into());
+        }
+        self.gravity_mode = GravityMode::Radial;
+        self.planet = Some(planet);
+        self.gravity = surface_g;
+        self.apply_gravity_factors();
+        Ok(())
+    }
+
     /// Explicit scene rebuild. Converts authored world f64 centers to local floats
     /// with the given simulation anchor before creating Jolt bodies.
     pub fn rebuild_scene(&mut self, scene: &SceneDesc, anchor: Vec3f64) -> Result<(), String> {
@@ -317,6 +401,18 @@ impl JoltWorld {
             JOLT_DEFAULT_G
         };
         self.scene_revision = Some(scene.scene_revision);
+        self.planet_ground_included = false;
+        if self.gravity_mode == GravityMode::Radial {
+            if let Some(planet) = self.planet {
+                let sample = scene.spheres.first().map(|s| s.center).unwrap_or(anchor);
+                if should_include_planet_ground(&planet, sample) {
+                    let ground = planet_ground_box(&planet, sample);
+                    self.add_static_box_with_role(&ground, ROLE_GROUND)?;
+                    self.planet_ground_included = true;
+                    self.planet_ground = Some(ground);
+                }
+            }
+        }
         for b in &scene.boxes {
             self.add_static_box(b)?;
         }
@@ -361,7 +457,9 @@ impl JoltWorld {
 
     /// Step without reconstructing the world.
     /// Rebuilds only when `scene_revision` changes (or first init).
-    /// Automatic rebase uses the live Jolt pose of sphere 0 as the new anchor.
+    /// Automatic rebase anchors from the live Jolt pose of sphere 0 as the new anchor.
+    /// Radial mode also refreshes/omits the tangent ground when altitude crosses
+    /// `PLANET_GROUND_ALT_MAX` (preserves live poses; no authored spawn reset).
     pub fn step_scene(
         &mut self,
         scene: &SceneDesc,
@@ -378,10 +476,23 @@ impl JoltWorld {
         };
         let need_rebuild = self.scene_revision != Some(scene.scene_revision);
         let mut need_rebase = false;
+        let mut need_ground_refresh = false;
+        let rebase_limit = match self.gravity_mode {
+            GravityMode::FlatY => REBASE_LIMIT,
+            GravityMode::Radial => RADIAL_REBASE_LIMIT,
+        };
         if !need_rebuild && !self.dynamic_bodies.is_empty() {
             let p = self.sphere_state(0).position;
-            if p.sub(self.anchor).length() > REBASE_LIMIT {
+            if p.sub(self.anchor).length() > rebase_limit {
                 need_rebase = true;
+            }
+            if self.gravity_mode == GravityMode::Radial {
+                if let Some(planet) = self.planet {
+                    let want = should_include_planet_ground(&planet, p);
+                    if want != self.planet_ground_included {
+                        need_ground_refresh = true;
+                    }
+                }
             }
         }
         if need_rebuild {
@@ -400,6 +511,11 @@ impl JoltWorld {
             stats.rebased = true;
             stats.rebuilt = true;
             stats.rebuild_count = self.rebuild_count;
+        } else if need_ground_refresh {
+            let anchor = self.anchor;
+            self.rebase(scene, anchor)?;
+            stats.rebuilt = true;
+            stats.rebuild_count = self.rebuild_count;
         } else if (scene.gravity - self.gravity).abs() > 1e-6 {
             self.gravity = scene.gravity;
             self.apply_gravity_factors();
@@ -412,6 +528,9 @@ impl JoltWorld {
 
     pub fn step(&mut self, dt: f32, collision_steps: i32) -> Result<(), String> {
         validate_dt(dt)?;
+        if self.gravity_mode == GravityMode::Radial {
+            self.apply_radial_gravity_forces();
+        }
         let steps = collision_steps.max(1);
         unsafe {
             let error = JPC_PhysicsSystem_Update(
@@ -466,22 +585,29 @@ impl JoltWorld {
                 JPC_BodyInterface_SetUserData(
                     self.body_interface,
                     self.dynamic_bodies[previous].id,
-                    2,
+                    ROLE_DYNAMIC,
                 );
             }
-            JPC_BodyInterface_SetUserData(self.body_interface, self.dynamic_bodies[index].id, 1);
+            JPC_BodyInterface_SetUserData(
+                self.body_interface,
+                self.dynamic_bodies[index].id,
+                ROLE_PLAYER,
+            );
         }
         self.player_index = Some(index);
         Ok(())
     }
 
+    /// Assign roles to authored static boxes only. Generated planet ground keeps
+    /// `ROLE_GROUND` assigned at creation and is excluded from `roles.len()`.
     pub fn set_static_roles(&mut self, roles: &[u64]) -> Result<(), String> {
-        if roles.len() != self.static_bodies.len() || roles.iter().any(|r| !matches!(r, 3 | 4 | 5))
-        {
+        let authored = self.authored_static_count();
+        if roles.len() != authored || roles.iter().any(|r| !matches!(r, 3 | 4 | 5)) {
             return Err("Authored static roles must match owned Jolt bodies".into());
         }
         self.static_roles = roles.to_vec();
-        for (body, role) in self.static_bodies.iter().zip(roles) {
+        let start = usize::from(self.planet_ground_included);
+        for (body, role) in self.static_bodies[start..].iter().zip(roles) {
             unsafe {
                 JPC_BodyInterface_SetUserData(self.body_interface, body.id, *role);
             }
@@ -490,10 +616,44 @@ impl JoltWorld {
     }
 
     fn apply_gravity_factors(&mut self) {
-        let factor = gravity_factor(self.gravity);
+        let factor = match self.gravity_mode {
+            GravityMode::FlatY => gravity_factor(self.gravity),
+            GravityMode::Radial => 0.0,
+        };
         unsafe {
             for slot in &self.dynamic_bodies {
                 JPC_BodyInterface_SetGravityFactor(self.body_interface, slot.id, factor);
+            }
+        }
+    }
+
+    /// Inverse-square accel from f64 world − planet center, then mass*g as AddForce.
+    fn apply_radial_gravity_forces(&mut self) {
+        let Some(planet) = self.planet else {
+            return;
+        };
+        let surface_g = self.gravity as f64;
+        if !surface_g.is_finite() || surface_g == 0.0 {
+            return;
+        }
+        let count = self.dynamic_bodies.len();
+        for i in 0..count {
+            let mass = self.dynamic_bodies[i].mass as f64;
+            if !(mass > 0.0) {
+                continue;
+            }
+            let pos = self.sphere_state(i).position;
+            let force = radial_gravity_force(planet, surface_g, pos, mass);
+            if force.x == 0.0 && force.y == 0.0 && force.z == 0.0 {
+                continue;
+            }
+            unsafe {
+                JPC_BodyInterface_AddForce(
+                    self.body_interface,
+                    self.dynamic_bodies[i].id,
+                    vec3(force.x as f32, force.y as f32, force.z as f32),
+                );
+                JPC_BodyInterface_ActivateBody(self.body_interface, self.dynamic_bodies[i].id);
             }
         }
     }
@@ -509,9 +669,24 @@ impl JoltWorld {
                 JPC_BodyInterface_DestroyBody(self.body_interface, slot.id);
             }
         }
+        self.planet_ground_included = false;
+        self.planet_ground = None;
     }
 
     fn add_static_box(&mut self, desc: &OrientedBoxDesc) -> Result<(), String> {
+        let role = self
+            .static_roles
+            .get(self.authored_static_count())
+            .copied()
+            .unwrap_or(ROLE_STATIC_WALL);
+        self.add_static_box_with_role(desc, role)
+    }
+
+    fn add_static_box_with_role(
+        &mut self,
+        desc: &OrientedBoxDesc,
+        role: u64,
+    ) -> Result<(), String> {
         let local = world_to_local(desc.center, self.anchor);
         let convex = desc
             .convex_radius
@@ -525,11 +700,7 @@ impl JoltWorld {
             Position: rvec3(local[0] as Real, local[1] as Real, local[2] as Real),
             Rotation: axes_to_quat(desc.axis_x, desc.axis_y, desc.axis_z),
             MotionType: JPC_MOTION_TYPE_STATIC,
-            UserData: self
-                .static_roles
-                .get(self.static_bodies.len())
-                .copied()
-                .unwrap_or(4),
+            UserData: role,
             ObjectLayer: OL_NON_MOVING,
             Shape: shape,
             Friction: desc.friction,
@@ -545,7 +716,7 @@ impl JoltWorld {
             let id = JPC_Body_GetID(body);
             JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_DONT_ACTIVATE);
             JPC_Shape_Release(shape);
-            self.static_bodies.push(BodySlot { id });
+            self.static_bodies.push(BodySlot { id, mass: 0.0 });
         }
         Ok(())
     }
@@ -561,20 +732,24 @@ impl JoltWorld {
             Density: density,
             ..Default::default()
         })?;
+        let grav_factor = match self.gravity_mode {
+            GravityMode::FlatY => gravity_factor(self.gravity),
+            GravityMode::Radial => 0.0,
+        };
         let settings = JPC_BodyCreationSettings {
             Position: rvec3(local[0] as Real, local[1] as Real, local[2] as Real),
             Rotation: quat_identity(),
             MotionType: JPC_MOTION_TYPE_DYNAMIC,
             UserData: if self.player_index == Some(self.dynamic_bodies.len()) {
-                1
+                ROLE_PLAYER
             } else {
-                2
+                ROLE_DYNAMIC
             },
             ObjectLayer: OL_MOVING,
             Shape: shape,
             Friction: desc.friction,
             Restitution: desc.restitution,
-            GravityFactor: gravity_factor(self.gravity),
+            GravityFactor: grav_factor,
             LinearVelocity: vec3(desc.velocity[0], desc.velocity[1], desc.velocity[2]),
             ..Default::default()
         };
@@ -587,7 +762,7 @@ impl JoltWorld {
             let id = JPC_Body_GetID(body);
             JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_ACTIVATE);
             JPC_Shape_Release(shape);
-            self.dynamic_bodies.push(BodySlot { id });
+            self.dynamic_bodies.push(BodySlot { id, mass });
         }
         Ok(())
     }
@@ -634,6 +809,99 @@ impl Drop for JoltWorld {
 pub fn world_to_local(world: Vec3f64, anchor: Vec3f64) -> [f32; 3] {
     let local = world.sub(anchor);
     [local.x as f32, local.y as f32, local.z as f32]
+}
+
+pub fn validate_planet_body(planet: &PlanetBodyDesc) -> Result<(), String> {
+    if !planet.center.x.is_finite() || !planet.center.y.is_finite() || !planet.center.z.is_finite()
+    {
+        return Err("planet center is nonfinite".into());
+    }
+    if !(planet.radius.is_finite() && planet.radius > 1.0) {
+        return Err(format!("invalid planet radius={}", planet.radius));
+    }
+    Ok(())
+}
+
+/// Max radial gap between tangent plane and true sphere at horizontal distance d.
+pub fn planet_tangent_error(body_radius: f64, horizontal_distance: f64) -> f64 {
+    let r = body_radius;
+    if !(r > 0.0) {
+        return 0.0;
+    }
+    let d = horizontal_distance.abs().min(r);
+    r - (r * r - d * d).max(0.0).sqrt()
+}
+
+pub fn player_altitude(planet: &PlanetBodyDesc, player: Vec3f64) -> f64 {
+    player.sub(planet.center).length() - planet.radius
+}
+
+pub fn should_include_planet_ground(planet: &PlanetBodyDesc, player: Vec3f64) -> bool {
+    if !(planet.radius > 1.0) {
+        return false;
+    }
+    player_altitude(planet, player) < PLANET_GROUND_ALT_MAX
+}
+
+pub fn orthonormal_basis(up: Vec3f64) -> (Vec3f64, Vec3f64, Vec3f64) {
+    let y = up.normalized();
+    let tmp = if y.y.abs() < 0.9 {
+        Vec3f64::new(0.0, 1.0, 0.0)
+    } else {
+        Vec3f64::new(1.0, 0.0, 0.0)
+    };
+    let x = Vec3f64::new(
+        tmp.y * y.z - tmp.z * y.y,
+        tmp.z * y.x - tmp.x * y.z,
+        tmp.x * y.y - tmp.y * y.x,
+    )
+    .normalized();
+    let z = Vec3f64::new(
+        x.y * y.z - x.z * y.y,
+        x.z * y.x - x.x * y.z,
+        x.x * y.y - x.y * y.x,
+    );
+    (x, y, z)
+}
+
+/// Local tangent-plane ground for near-surface planetary contact ownership.
+pub fn planet_ground_box(planet: &PlanetBodyDesc, sample: Vec3f64) -> OrientedBoxDesc {
+    let up = sample.sub(planet.center).normalized();
+    let (axis_x, axis_y, axis_z) = orthonormal_basis(up);
+    let surface = planet.center.add(up.scale(planet.radius));
+    let half_thick = GROUND_HALF_THICK as f64;
+    OrientedBoxDesc {
+        center: surface.sub(up.scale(half_thick)),
+        axis_x: axis_x.to_array(),
+        axis_y: axis_y.to_array(),
+        axis_z: axis_z.to_array(),
+        half: [GROUND_EXTENT, GROUND_HALF_THICK, GROUND_EXTENT],
+        friction: 0.9,
+        restitution: 0.0,
+        convex_radius: Some(box_convex_radius([
+            GROUND_EXTENT,
+            GROUND_HALF_THICK,
+            GROUND_EXTENT,
+        ])),
+    }
+}
+
+/// Force = mass * (−up) * g_surface * (R/r)^2. Offset in f64 before narrowing.
+pub fn radial_gravity_force(
+    planet: PlanetBodyDesc,
+    surface_g: f64,
+    world_pos: Vec3f64,
+    mass: f64,
+) -> Vec3f64 {
+    if !(surface_g.is_finite() && surface_g != 0.0 && mass > 0.0) {
+        return Vec3f64::default();
+    }
+    let offset = world_pos.sub(planet.center);
+    let dist = offset.length().max(1e-4);
+    let ratio = planet.radius / dist;
+    let g_local = surface_g * ratio * ratio;
+    let up = offset.scale(1.0 / dist);
+    up.scale(-mass * g_local)
 }
 
 /// Signed sphere–OBB separation via closest point on the oriented box.
@@ -1005,5 +1273,192 @@ mod tests {
     fn box_convex_radius_clamped() {
         assert!((box_convex_radius([2.0, 2.0, 2.0]) - DEFAULT_CONVEX_RADIUS).abs() < 1e-6);
         assert!((box_convex_radius([0.04, 1.0, 1.0]) - 0.02).abs() < 1e-6);
+    }
+
+    #[test]
+    fn radial_rebase_limit_keeps_curvature_under_1mm() {
+        let earth_r = 6_371_000.0;
+        let err_100 = planet_tangent_error(earth_r, RADIAL_REBASE_LIMIT);
+        assert!(
+            err_100 <= 1.0e-3,
+            "100m radial rebase curvature={err_100} must be ≤1mm"
+        );
+        assert_eq!(REBASE_LIMIT, 180.0, "flat 180m contract must not shrink");
+        assert!(planet_tangent_error(earth_r, REBASE_LIMIT) > err_100);
+    }
+
+    #[test]
+    fn configure_radial_gravity_rejects_nonfinite() {
+        let mut world = JoltWorld::create().unwrap();
+        let ok = PlanetBodyDesc {
+            center: Vec3f64::new(1e12, -2e11, 3e11),
+            radius: 6_371_000.0,
+        };
+        assert!(world.configure_radial_gravity(ok, 9.81).is_ok());
+        let bad_center = PlanetBodyDesc {
+            center: Vec3f64::new(f64::NAN, 0.0, 0.0),
+            radius: 6_371_000.0,
+        };
+        assert!(world.configure_radial_gravity(bad_center, 9.81).is_err());
+        let bad_r = PlanetBodyDesc {
+            center: Vec3f64::default(),
+            radius: 0.0,
+        };
+        assert!(world.configure_radial_gravity(bad_r, 9.81).is_err());
+        assert!(world.configure_radial_gravity(ok, f32::NAN).is_err());
+        assert!(world.configure_radial_gravity(ok, -1.0).is_err());
+    }
+
+    #[test]
+    fn no_planet_ground_at_200km_orbit() {
+        let center = Vec3f64::new(1e12, -2e11, 3e11);
+        let planet = PlanetBodyDesc {
+            center,
+            radius: 6_371_000.0,
+        };
+        let up = Vec3f64::new(0.0, 1.0, 0.0);
+        let sample = center.add(up.scale(planet.radius + 200_000.0));
+        assert!(!should_include_planet_ground(&planet, sample));
+        let ground = planet_ground_box(&planet, center.add(up.scale(planet.radius + 1.0)));
+        assert!((ground.half[1] - GROUND_HALF_THICK).abs() < 1e-6);
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: sample,
+                velocity: [0.0; 3],
+                radius: 0.36,
+                mass: 80.0,
+                friction: 0.8,
+                restitution: 0.0,
+            }],
+            gravity: 9.81,
+            scene_revision: 1,
+        };
+        let mut world = JoltWorld::create().unwrap();
+        world.configure_radial_gravity(planet, 9.81).unwrap();
+        world.rebuild_scene(&scene, sample).unwrap();
+        assert!(!world.planet_ground_included());
+        assert_eq!(world.static_bodies.len(), 0);
+        assert_eq!(world.authored_static_count(), 0);
+    }
+
+    /// Rest height gate: sphere center altitude − radius within 8 mm of surface
+    /// after settling (document tolerance for coordinator gameplay wiring).
+    const RADIAL_REST_HEIGHT_TOL_M: f64 = 0.008;
+
+    #[test]
+    fn real_radial_tilted_1e12_rest_fall_jump_rebase() {
+        let center = Vec3f64::new(1e12, -2e11, 3e11);
+        let planet = PlanetBodyDesc {
+            center,
+            radius: 6_371_000.0,
+        };
+        // Tilted latitude (~35°) so up is not world +Y.
+        let lat = 35.0_f64.to_radians();
+        let lon = 40.0_f64.to_radians();
+        let up = Vec3f64::new(lat.cos() * lon.cos(), lat.sin(), lat.cos() * lon.sin()).normalized();
+        let radius = 0.36_f32;
+        let surface = center.add(up.scale(planet.radius));
+        let start = surface.add(up.scale(radius as f64 + 2.0));
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: start,
+                velocity: [0.0; 3],
+                radius,
+                mass: 80.0,
+                friction: 0.9,
+                restitution: 0.0,
+            }],
+            gravity: 9.81,
+            scene_revision: 1,
+        };
+        let mut world = JoltWorld::create().unwrap();
+        world.configure_radial_gravity(planet, 9.81).unwrap();
+        world.rebuild_scene(&scene, start).unwrap();
+        assert!(world.planet_ground_included());
+        assert_eq!(world.authored_static_count(), 0);
+        assert_eq!(
+            unsafe {
+                JPC_BodyInterface_GetUserData(world.body_interface, world.static_bodies[0].id)
+            },
+            ROLE_GROUND
+        );
+        world.set_player_index(0).unwrap();
+
+        // Fall direction must track −radial (not lab −Y).
+        let before = world.sphere_state(0).position;
+        world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        let after = world.sphere_state(0).position;
+        let delta = after.sub(before);
+        let fall_dir = delta.normalized();
+        assert!(
+            fall_dir.dot(up) < -0.85,
+            "first-step fall must be anti-radial, dot={}",
+            fall_dir.dot(up)
+        );
+
+        for _ in 0..600 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let rested = world.sphere_state(0).position;
+        let alt = player_altitude(&planet, rested) - radius as f64;
+        assert!(
+            alt.abs() <= RADIAL_REST_HEIGHT_TOL_M,
+            "rest height error={alt}m tol={RADIAL_REST_HEIGHT_TOL_M}"
+        );
+
+        // Jump: radial +velocity; AddForce gravity must not invent lab −Y motion.
+        let jump_v = 4.5_f32;
+        let jump = up.scale(jump_v as f64);
+        world.set_sphere_velocity(0, [jump.x as f32, jump.y as f32, jump.z as f32]);
+        let peak_before = player_altitude(&planet, world.sphere_state(0).position);
+        let mut peak = peak_before;
+        for _ in 0..180 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+            peak = peak.max(player_altitude(&planet, world.sphere_state(0).position));
+        }
+        assert!(
+            peak > peak_before + 0.4,
+            "radial jump peak={peak} from {peak_before}"
+        );
+        let expected_impulse_height = (jump_v as f64) * (jump_v as f64) / (2.0 * 9.81);
+        assert!(
+            (peak - peak_before - expected_impulse_height).abs() < 0.35,
+            "jump energy consistency peak-rise={} expected≈{expected_impulse_height}",
+            peak - peak_before
+        );
+
+        // Rebase preserves player role, ground role, and velocity.
+        world.set_sphere_velocity(0, [1.25, -0.5, 0.75]);
+        let vel_before = world.sphere_state(0).velocity;
+        let pos_before = world.sphere_state(0).position;
+        let shift = up
+            .scale(0.0)
+            .add(Vec3f64::new(up.y, -up.x, 0.0).normalized().scale(50.0));
+        world.rebase(&scene, pos_before.add(shift)).unwrap();
+        assert!(world.planet_ground_included());
+        assert_eq!(
+            unsafe {
+                JPC_BodyInterface_GetUserData(world.body_interface, world.static_bodies[0].id)
+            },
+            ROLE_GROUND
+        );
+        assert_eq!(
+            unsafe {
+                JPC_BodyInterface_GetUserData(world.body_interface, world.dynamic_bodies[0].id)
+            },
+            ROLE_PLAYER
+        );
+        let vel_after = world.sphere_state(0).velocity;
+        for i in 0..3 {
+            assert!(
+                (vel_after[i] - vel_before[i]).abs() < 1e-4,
+                "velocity[{i}] {vel_before:?} -> {vel_after:?}"
+            );
+        }
+        // Authored empty roles remain valid alongside generated ground.
+        world.set_static_roles(&[]).unwrap();
+        assert_eq!(world.authored_static_count(), 0);
     }
 }

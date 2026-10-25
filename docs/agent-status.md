@@ -2,6 +2,25 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-radial-player-2026-10-25.md. Previous turn PROGRESS (0ef6d88b
+pushed main/release, local HTTPS exact clean manifest). Current continuation
+adds native Planet radial Jolt player, same animation/controller,100m live rebase/
+tangent refresh and authored roles.54on/42off PASS7ignored; actual Planet actor/
+Jolt steps/C roundtrip/menu verified. Captured Space screenshot missed apex; no
+held walking UI claim. Camera pitch clearance and global-Y house error fixed.
+Native image STILL has black sky/atmosphere mismatch; apparent clipped/elliptic
+spheres need isolation from FOV120/occlusion before calling an intersection bug.
+Next inspect planet precision/atmosphere packing, don't move props to conceal a
+render error. Polar heading discontinuity also OPEN. Full goal
+ACTIVE, not just this milestone. Cursor adapter f2293897 completed279.819s/exit0/
+1file/no violations integrated/refined; Codex Hypatia review consumed/closed.
+Final window PID27556/id131072662 left MENU after final rebuild/Planet launch/
+supported actor3211steps/menu acceptance; logs native-radial-final-stderr.log.
+Old23548/17440 closed intentionally for relink, not crashes; one native window.
+HTTPS4173 PID15260 preserved; no new public-web runtime changes. Native-only
+checkpoint does not require identical web redeploy. Orbit/terrain/settings/water/
+XR/rocket/rest restitution/performance remain open, full goal unshrunk.
+
 NEWEST: docs/native-jolt-player-2026-10-25.md. Previous implementation turn
 PROGRESS; latest Rocket follow answer only revalidated existing9tests, not new
 implementation. Full goal ACTIVE. Current Lab player is real Jolt120Hz with

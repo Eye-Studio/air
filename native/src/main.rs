@@ -247,12 +247,8 @@ impl App {
                         self.gameplay_error = Some(error);
                     }
                     if self.camera.mode == camera::CameraMode::Ball {
-                        let rig = player::PlayerController::third_person_rig(
-                            player.position,
-                            math::Vec3::new(0., 1., 0.),
-                        );
-                        let basis = self.camera.basis_for_scene(scene);
-                        self.camera.pos = rig.anchor.sub(basis.forward.scale(rig.distance));
+                        self.camera
+                            .follow_player(player.position, player.up(), scene);
                     }
                 } else {
                     self.input.take_jump();
