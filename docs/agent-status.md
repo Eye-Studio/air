@@ -13,7 +13,9 @@ Ordinary visible actor image/errors[]/charRaster132/culled0 checked. Native27704
 MENU/server15260/userRocket4372 preserved. Cursor33ebac70 timedout240.759s with
 one draft/no tests/report; no paid retry. Coordinator rewrote numeric error
 guards, tests, pose integration/history; no worker live. Shared WGSL unchanged.
-Need exact-path commit/push, cleanLAN/public verification. FullgoalACTIVE;
+Runtimeba9cfd1b pushed main/release; cleanLAN exactmanifest/dirtyfalse verified.
+Deploy40243870747 SUCCESS; public exactcleanrevision/bundle/UIassets PASS,
+app6995fa5c9b/character49619c289a. Delivery notpublicFPS. FullgoalACTIVE;
 offscreen ray/shadow geometry and physics stay active, not native/city LOD.
 
 NEWEST: docs/glass-hit-dedup-2026-10-26.md. Previous turn PROGRESS: de3bbc42

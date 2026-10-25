@@ -85,3 +85,12 @@ Final Node1424total/1409pass/15skip/0fail, shader assembly and native all-target
 Jolt CheckOnly pass; web production build and diff check pass. Logs:
 `.air-agents/character-raster-demand-final-js.log` and
 `.air-agents/character-raster-demand-native-check.log`. Shared WGSL is unchanged.
+
+## Publication
+
+Runtime ba9cfd1b29e3ceb332ae66fe6d36bd07860e97d5 pushed main/release branch.
+Clean local HTTPS4173 build-info confirms exact revision/dirty=false; server
+reused. Deploy40243870747 completed success. Public HTTPS verifier passes the
+same clean revision, landing/game references, bundle hashes and declared UI
+assets (app6995fa5c9b/character49619c289a). This verifies delivery, not public
+GPU/FPS. No browser security bypass, new window/server or user-flight reset.
