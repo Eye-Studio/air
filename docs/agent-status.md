@@ -3,6 +3,9 @@
 ## Current Worktree
 
 LATEST continuation: docs/native-character-surface-2026-10-25.md. Progress, full
+checkpoint a90b544a pushed main/release branch; tracked tree clean. LAN HTTPS4173
+PID15260 now serves clean a90b544a dist (trusted HTTPS build-info verified).
+No ordinary native actor/window acceptance or public-web deployment claimed.
 goal ACTIVE. CPU port worker7e902976 and shader export29d78e09 completed/integrated,
 Codex McClintock review integrated. Full authored mesh now executes shared fsPro
 in offscreen Vulkan/DX12-DXC (6898pixels, depth/flags/finite radiance/two captured

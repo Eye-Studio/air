@@ -87,3 +87,9 @@ Cursor CPU port212.011s/5 files and shader export178.367s/3 files completed once
 no violations/retries. Codex McClintock read-only review found corrupt-image
 fallback and insufficient production/multi-view witnesses; all three were
 addressed and GPU tests rerun. No new servers or terminal windows were created.
+
+Source a90b544a pushed main/release branch. Trusted LAN HTTPS4173 build-info
+reports a90b544a/dirty=false, existing server PID15260 reused. Native-only source
+does not require an identical public web redeploy; public runtime delivery is
+not claimed here. Final Rust suite: 25 PASS/7 explicitly ignored GPU fixtures;
+selected GPU fixtures above were executed separately, not inferred from skips.
