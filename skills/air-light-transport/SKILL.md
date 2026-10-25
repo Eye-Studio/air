@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glossy center/offset queries separated from water continuation:
+docs/glossy-expansion-split-2026-10-25.md. Preserve center-first blur/ray selection,
+all six possible samples, Fresnel/Beer and same5344B ABI. Z5 offsets own i=z+1;
+Z6 expansion owns only its stored-Hit sample. GPU424288 semantic words exact0,
+poison/reuse/ownership and three omission controls; stub external geometry scope.
+
 Lamp-free specialization: docs/scene-light-native-stages-2026-10-25.md.
 Explicit lineLighting=false replaces only the zero-count line contribution;
 never infer absence from brightness/distance/video settings. Keep headlamp/sun

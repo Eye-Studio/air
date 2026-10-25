@@ -181,7 +181,7 @@ const STAGE_CONTRACTS = [
   },
 ];
 
-const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|expand|lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
+const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
 
 const graphRecords = [];
 for (const contract of STAGE_CONTRACTS) {

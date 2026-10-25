@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Glossy query/expansion split: docs/glossy-expansion-split-2026-10-25.md.
+Six phases/Z1,1,5,6,12,1; center-dependent offsets then stored-Hit water expansion.
+Same5344B scratch and disjoint per-sample writes; no primary traceScene in expand.
+Native catalog now21 modules, still not native frame execution. Actual numerical
+GPU equivalence/ownership and Vulkan pipelines checked; no universal1s/FPS claim.
+
 Scene-light capability/native export: docs/scene-light-native-stages-2026-10-25.md.
 lineLighting=false only for genuinely lamp-free immutable topology, before-upload
 admission guard; remaining bodies/ABI unchanged. Native catalog now exports and

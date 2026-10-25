@@ -69,14 +69,14 @@ test('threshold boundary and NaN retain the original helper policy', () => {
   for (const value of [0.5, NaN]) assert.notEqual(value < 0.5, !(value > 0.5));
 });
 
-test('glossy scratch ABI, stage bindings and dispatch lanes remain unchanged', () => {
+test('glossy scratch ABI stays fixed across split trace/expansion stages', () => {
   assert.equal(graph.manifest.bytesPerPixel, 5344);
   assert.equal(graph.manifest.layouts.GlossyContinuationPixel.stride, 5344);
   assert.equal(tiled.manifest.bytesPerPixel, 5344);
   assert.equal(JSON.stringify(tiled.manifest.layouts), JSON.stringify(graph.manifest.layouts));
-  assert.equal(JSON.stringify(graph.manifest.stageOrder), JSON.stringify(['prepare', 'expand', 'lighting', 'compose']));
+  assert.equal(JSON.stringify(graph.manifest.stageOrder), JSON.stringify(['prepare', 'center', 'rays', 'expand', 'lighting', 'compose']));
   assert.equal(JSON.stringify(graph.manifest.dispatchWorkgroupsZ),
-    JSON.stringify({ prepare: 1, expand: 1, lighting: 12, compose: 1 }));
+    JSON.stringify({ prepare: 1, center: 1, rays: 5, expand: 6, lighting: 12, compose: 1 }));
   for (const [name, shader] of Object.entries(graph.files)) {
     const access = name === 'glossy-compose.wgsl' ? 'read' : 'read_write';
     assert.ok(shader.includes(`@group(2) @binding(0) var<storage, ${access}> glossyStageRecords: array<GlossyContinuationPixel>;`));

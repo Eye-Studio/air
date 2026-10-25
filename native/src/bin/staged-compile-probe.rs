@@ -5,12 +5,24 @@ use std::{error::Error, path::Path, time::Instant};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
-    let backend = match args.as_slice() {
-        [] => wgpu::Backends::VULKAN,
-        [value] if value == "vulkan" => wgpu::Backends::VULKAN,
-        [value] if value == "dx12" => wgpu::Backends::DX12,
-        _ => return Err("Usage: staged-compile-probe [vulkan|dx12]".into()),
+    let backend = match args.first().map(String::as_str) {
+        None | Some("vulkan") => wgpu::Backends::VULKAN,
+        Some("dx12") => wgpu::Backends::DX12,
+        _ => {
+            return Err(
+                "Usage: staged-compile-probe [vulkan|dx12] [direct|glass|specular|glossy]".into(),
+            )
+        }
     };
+    let selected_graph = args.get(1).map(String::as_str);
+    if args.len() > 2
+        || selected_graph
+            .is_some_and(|name| !["direct", "glass", "specular", "glossy"].contains(&name))
+    {
+        return Err(
+            "Usage: staged-compile-probe [vulkan|dx12] [direct|glass|specular|glossy]".into(),
+        );
+    }
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
@@ -50,6 +62,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         .as_array()
         .ok_or("Missing staged graphs")?
     {
+        if selected_graph.is_some_and(|name| graph["id"].as_str() != Some(name)) {
+            continue;
+        }
         for stage in graph["stages"].as_array().ok_or("Missing graph stages")? {
             let file = stage["file"].as_str().ok_or("Missing stage file")?;
             let entry = stage["entryPoint"].as_str().ok_or("Missing stage entry")?;
@@ -78,6 +93,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             );
             count += 1;
         }
+    }
+    if count == 0 {
+        return Err("No matching staged pipelines".into());
     }
     println!("PASS {count} actual native compute pipelines; no dispatch/image/FPS claim");
     Ok(())

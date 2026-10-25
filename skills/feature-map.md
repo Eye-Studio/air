@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Glossy trace/continuation decomposition: docs/glossy-expansion-split-2026-10-25.md.
+Six phases, same5344B scratch, exact GPU numerical/ownership fixtures and actual
+native Vulkan pipelines.21 exported modules; native frame execution remains open.
+
 Scene line-light capability and actual native staged-pipeline compilation:
 docs/scene-light-native-stages-2026-10-25.md.19 shared modules/canonical catalog,
 Rust Naga and Vulkan pipeline checks; native execution and fast compile remain open.

@@ -10,6 +10,13 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+CURRENT CANDIDATE (not yet public): docs/glossy-expansion-split-2026-10-25.md.
+Glossy center/rays/water expand split, Z1/5/6, same5344B ABI. Actual GPU numeric
+424288words exact0,3665200 untouched-word checks/three omission controls PASS.
+Actual Vulkan six pipelines PASS: center0.547s/rays0.524s/expand3.728s; old fused
+expand111.98s, uncontrolled caches/no universal cold-cache ratio. Native catalog
+now21modules; native game remains monolithic. Final release gates in progress.
+
 Runtimeca8a1571: docs/scene-light-native-stages-2026-10-25.md.
 Explicit lamp-free shader capability preserves every remaining function/ABI;
 late topology guard before uploads. Planet QA full/absent/full observed local
@@ -42,10 +49,10 @@ Four streams/static UV once:25% less ordinary upload, fixed Lab CPU encode
 ## Next Unmet Gate
 
 Do not remain on tiny fixed-Lab optimizations: Direct now5.18ms, Specular3.74ms.
-Next compiler target: full-profile native Glossy expand111.98s, lighting37.66s.
-Inspect actual tracing/continuation duplication and split ray generation,
-intersection and consumption with numerical/GPU controls; more stage labels or
-only no-feature variants do not close the full water-path compiler gate.
+Glossy full-profile expand111.98s has a real query/continuation split candidate
+above, not merely labels/no-feature variants. Finish publication evidence and
+continue native staged frame execution and heavy lighting decomposition; cached
+lighting0.15s is not proof the former37.66s cold compiler issue is gone.
 Native tools/assemble-shaders.mjs now exports all19 canonical stages; build.rs
 uses serde_json/Naga and watches authored inputs only. staged-compile-probe
 creates real Vulkan pipelines, not bind resources/dispatch frames. gfx/renderer.rs

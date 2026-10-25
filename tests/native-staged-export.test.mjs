@@ -60,9 +60,11 @@ const EXPECTED = Object.freeze({
   glossy: {
     entryPoint: 'glossyMain',
     bytesPerPixel: 5344,
-    stageOrder: ['prepare', 'expand', 'lighting', 'compose'],
+    stageOrder: ['prepare', 'center', 'rays', 'expand', 'lighting', 'compose'],
     files: [
       'glossy-prepare.wgsl',
+      'glossy-center.wgsl',
+      'glossy-rays.wgsl',
       'glossy-expand.wgsl',
       'glossy-lighting.wgsl',
       'glossy-compose.wgsl',

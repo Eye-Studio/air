@@ -286,7 +286,9 @@
   ]);
   const GLOSSY_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'glossyPrepare', file: 'glossy-prepare.wgsl', readonly: false, workgroupsZ: 1 }),
-    Object.freeze({ id: 'glossyExpand', file: 'glossy-expand.wgsl', readonly: false, workgroupsZ: 1 }),
+    Object.freeze({ id: 'glossyCenter', file: 'glossy-center.wgsl', readonly: false, workgroupsZ: 1 }),
+    Object.freeze({ id: 'glossyRays', file: 'glossy-rays.wgsl', readonly: false, workgroupsZ: 5 }),
+    Object.freeze({ id: 'glossyExpand', file: 'glossy-expand.wgsl', readonly: false, workgroupsZ: 6 }),
     Object.freeze({ id: 'glossyLighting', file: 'glossy-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
     Object.freeze({ id: 'glossyCompose', file: 'glossy-compose.wgsl', readonly: true, workgroupsZ: 1 }),
   ]);

@@ -212,7 +212,7 @@ fn glossyPackWaterLeaf(geo: WaterSecondaryLeaf, useApprox: f32) -> GlossyContinu
   return leaf;
 }
 
-fn glossyExpandSample(origin: vec3f, sampleDir: vec3f, useApprox: f32, baseWeight: f32) -> GlossyContinuationSample {
+fn glossyExpandSample(origin: vec3f, sampleDir: vec3f, useApprox: f32, baseWeight: f32, h: Hit) -> GlossyContinuationSample {
   var sample: GlossyContinuationSample;
   sample.sampleDir = sampleDir;
   sample.useApprox = useApprox;
@@ -221,7 +221,6 @@ fn glossyExpandSample(origin: vec3f, sampleDir: vec3f, useApprox: f32, baseWeigh
   sample.exiting = 0.0;
   sample.fresnel = 0.0;
   sample.rayCount = 1.0;
-  let h = traceScene(origin, sampleDir);
   sample.hit = h;
   if (h.isWater > 0.5) {
     sample.waterMode = 1.0;
@@ -262,7 +261,7 @@ fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel 
   var samples = i32(base.initialSamples);
   var blurAmount = base.initialBlur;
   let maxReflDist = max(u.params0.x, 0.001);
-  pixel.samples[0] = glossyExpandSample(base.reflOrigin, base.reflDir, 0.0, 1.4);
+  pixel.samples[0] = glossyExpandSample(base.reflOrigin, base.reflDir, 0.0, 1.4, traceScene(base.reflOrigin, base.reflDir));
   let centerHit = pixel.samples[0].hit;
   pixel.centerHitDist = centerHit.t;
   pixel.centerIsEmissive = select(0.0, 1.0, centerHit.emission > 0.001);
@@ -295,7 +294,7 @@ fn glossyStageExpand(input: GlossyContinuationPixel) -> GlossyContinuationPixel 
       sampleDir = normalize(base.reflDir + (d.x * t + d.y * b) * blurAmount);
     }
     if (u.flags1.y > 1.5) { w = 0.8; }
-    pixel.samples[i] = glossyExpandSample(base.reflOrigin, sampleDir, 1.0, w);
+    pixel.samples[i] = glossyExpandSample(base.reflOrigin, sampleDir, 1.0, w, traceScene(base.reflOrigin, sampleDir));
   }
   return pixel;
 }
@@ -441,9 +440,60 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
     `  glossyStageRecords[recordIndex].${field.name} = continuation.${field.name};`).join('\n')}
 }`;
 
-  const expandMain = `${minimalPrefix}  if (glossyStageRecords[recordIndex].isGlossy < 0.5 || glossyStageRecords[recordIndex].base.applyReflection < 0.5) { return; }
-  let continuation = glossyStageRecords[recordIndex];
-  glossyStageRecords[recordIndex] = glossyStageExpand(continuation);
+  // Extract the canonical sampling policy once. The center hit determines the
+  // offset count/blur before parallel offset tracing; water expansion consumes
+  // those stored hits without repeating their scene queries.
+  const expandPolicy = functionRange(helpers, 'glossyStageExpand').text;
+  const policySlice = (begin, end) => {
+    splitOnce(expandPolicy, begin);
+    splitOnce(expandPolicy, end);
+    const start = expandPolicy.indexOf(begin);
+    const finish = expandPolicy.indexOf(end, start);
+    if (finish < start) throw new Error('Glossy expansion policy order changed');
+    return expandPolicy.slice(start, finish);
+  };
+  const traceSample = `fn glossyTraceSample(origin: vec3f, sampleDir: vec3f, useApprox: f32, baseWeight: f32) -> GlossyContinuationSample {
+  var sample: GlossyContinuationSample;
+  sample.hit = traceScene(origin, sampleDir);
+  sample.sampleDir = sampleDir;
+  sample.useApprox = useApprox;
+  sample.baseWeight = baseWeight;
+  sample.rayCount = 1.0;
+  return sample;
+}
+`;
+  const eligibility = '  if (glossyStageRecords[recordIndex].isGlossy < 0.5 || glossyStageRecords[recordIndex].base.applyReflection < 0.5) { return; }\n';
+  const centerPolicy = policySlice('  var samples = i32(base.initialSamples);', '  for (var i = 1; i < rayCount; i = i + 1) {')
+    .replace('glossyExpandSample(base.reflOrigin, base.reflDir, 0.0, 1.4, traceScene(base.reflOrigin, base.reflDir))',
+      'glossyTraceSample(base.reflOrigin, base.reflDir, 0.0, 1.4)')
+    .replace(/\bpixel\./g, 'continuation.');
+  const centerMain = `${minimalPrefix}${eligibility}  let base = glossyStageRecords[recordIndex].base;
+  var continuation: GlossyContinuationPixel;
+${centerPolicy}${['rayCount', 'centerHitDist', 'centerIsEmissive', 'blurAmount'].map(name =>
+    `  glossyStageRecords[recordIndex].${name} = continuation.${name};`).join('\n')}
+  glossyStageRecords[recordIndex].samples[0] = continuation.samples[0];
+}`;
+  const basis = policySlice('  var t = normalize(cross(base.reflDir, vec3f(0.0, 1.0, 0.0)));', '  var samples = i32(base.initialSamples);');
+  const offsetPolicy = policySlice('    let oi = i - 1;', '  return pixel;')
+    .replace('glossyExpandSample(base.reflOrigin, sampleDir, 1.0, w, traceScene(base.reflOrigin, sampleDir))',
+      'glossyTraceSample(base.reflOrigin, sampleDir, 1.0, w)')
+    .replace('    pixel.samples[i] = ', '    let sample = ');
+  if (!offsetPolicy.endsWith('  }\n')) throw new Error('Glossy offset loop boundary changed');
+  const offsetBody = offsetPolicy.slice(0, -'  }\n'.length);
+  const raysMain = `${minimalPrefix}${eligibility}  if (gid.z >= 5u) { return; }
+  let i = i32(gid.z) + 1;
+  if (i >= i32(glossyStageRecords[recordIndex].rayCount)) { return; }
+  let base = glossyStageRecords[recordIndex].base;
+  let blurAmount = glossyStageRecords[recordIndex].blurAmount;
+${basis}
+  {
+${offsetBody}    glossyStageRecords[recordIndex].samples[i] = sample;
+  }
+}`;
+  const expandMain = `${minimalPrefix}${eligibility}  if (gid.z >= 6u || gid.z >= u32(glossyStageRecords[recordIndex].rayCount)) { return; }
+  let sample = glossyStageRecords[recordIndex].samples[gid.z];
+  let origin = glossyStageRecords[recordIndex].base.reflOrigin;
+  glossyStageRecords[recordIndex].samples[gid.z] = glossyExpandSample(origin, sample.sampleDir, sample.useApprox, sample.baseWeight, sample.hit);
 }`;
 
   // Twelve lanes: sampleIndex = z/2, primary secondary ray = z%2. Eligibility
@@ -486,7 +536,7 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
   const shaderPrefix = removeStageWrappers(fullPrefix, ['applyProEffectsReflect', 'applyGlossyReflection']);
   const suffix = common.slice(updatedEntry.end);
   if (suffix.trim()) throw new Error('Glossy entry suffix changed');
-  const helperPool = prepareFn + helpers;
+  const helperPool = prepareFn + helpers + traceSample;
   const externalSource = shaderPrefix + records + '\nfn glossyMain() {}';
   const stage = (access, main) => shaderPrefix
     + records
@@ -495,6 +545,8 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
 
   const files = {
     'glossy-prepare.wgsl': stage('read_write', prepareMain),
+    'glossy-center.wgsl': stage('read_write', centerMain),
+    'glossy-rays.wgsl': stage('read_write', raysMain),
     'glossy-expand.wgsl': stage('read_write', expandMain),
     'glossy-lighting.wgsl': stage('read_write', lightMain),
     'glossy-compose.wgsl': stage('read', composeMain),
@@ -504,10 +556,10 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
     diagnosticOnly: true,
     entryPoint: 'glossyMain',
     workgroupSize: [8, 8, 1],
-    binding: { group: 2, binding: 0, prepare: 'read_write', expand: 'read_write', lighting: 'read_write', compose: 'read' },
+    binding: { group: 2, binding: 0, prepare: 'read_write', center: 'read_write', rays: 'read_write', expand: 'read_write', lighting: 'read_write', compose: 'read' },
     stages: Object.keys(files),
-    stageOrder: ['prepare', 'expand', 'lighting', 'compose'],
-    dispatchWorkgroupsZ: { prepare: 1, expand: 1, lighting: 12, compose: 1 },
+    stageOrder: ['prepare', 'center', 'rays', 'expand', 'lighting', 'compose'],
+    dispatchWorkgroupsZ: { prepare: 1, center: 1, rays: 5, expand: 6, lighting: 12, compose: 1 },
     retainedResourceGroups: [0, 1],
     layouts: {
       Hit: hitLayout,
@@ -520,19 +572,19 @@ ${pixelFields.filter(field => field.name !== 'samples').map(field =>
     memoryExamples: [[128, 128], [1920, 1080]].map(([width, height]) => ({
       width, height, bytes: width * height * pixelLayout.stride, MiB: width * height * pixelLayout.stride / 1048576,
     })),
-    execution: 'prepare -> expand -> lighting (12 independent leaf lanes) -> compose; identical scene/uniform snapshot and proPixelCoord mapping. Capacity guard returns without output on undersized buffers.',
+    execution: 'prepare -> center -> rays (5 independent offsets) -> expand (6 independent samples) -> lighting (12 independent leaf lanes) -> compose; identical scene/uniform snapshot and proPixelCoord mapping. Capacity guard returns without output on undersized buffers.',
     limitations: [
       'Full-frame storage is unsuitable; production requires bounded tiles/worklists.',
       'No GPU image/equivalence or compile-time acceptance. Uses blurredReflection/applyGlossyReflection, not glossyReflection.',
       'Diagnostic only; production glossy dispatch remains monolithic.',
     ],
   };
-  return { files, manifest, helpersWGSL: helpers };
+  return { files, manifest, helpersWGSL: helpers + traceSample };
 }
 
 function createTiledGlossyTransport(base) {
   return window.EngineShaderChunks.webgpuRay.createTiledTransport(base,
-    ['glossy-prepare.wgsl', 'glossy-expand.wgsl', 'glossy-lighting.wgsl', 'glossy-compose.wgsl'], 'glossy');
+    ['glossy-prepare.wgsl', 'glossy-center.wgsl', 'glossy-rays.wgsl', 'glossy-expand.wgsl', 'glossy-lighting.wgsl', 'glossy-compose.wgsl'], 'glossy');
 }
 
 window.EngineGlossyTransportBuilder = Object.freeze({

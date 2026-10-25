@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>Glossy expansion A/B</title>
+<body>Preparing local comparison...</body><script type="module">
+// Loopback-only orchestration control. Same transport, rays, scene and scratch;
+// fused runs the former serial helper, split runs the production entries.
+if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+const arm = new URLSearchParams(location.search).get('arm');
+if (!['fused','split'].includes(arm)) throw Error('Choose fused or split');
+function install(arm) {
+  let implementation;
+  Object.defineProperty(window, 'EngineGlossyTransportBuilder', { configurable:true,
+    get:()=>implementation, set(value) {
+      implementation=Object.freeze({...value, generateGlossyContinuations(source) {
+        const graph=value.generateGlossyContinuations(source);
+        if(arm==='split') return graph;
+        const {functionRange,selectStageHelperSource}=window.EngineGlassTransportBuilder;
+        const shader=graph.files['glossy-expand.wgsl'];
+        const prefix=shader.slice(0,shader.indexOf('fn glossyPackWaterLeaf('));
+        const entry=functionRange(shader,'glossyMain').text;
+        const start=entry.indexOf('  if (gid.z >= 6u');
+        if(start<0) throw Error('Expansion entry changed');
+        const fused=entry.slice(0,start)+'  if (gid.z != 0u) { return; }\n'
+          +'  let continuation = glossyStageRecords[recordIndex];\n'
+          +'  glossyStageRecords[recordIndex] = glossyStageExpand(continuation);\n}';
+        graph.files['glossy-expand.wgsl']=prefix
+          +selectStageHelperSource(graph.helpersWGSL,fused,prefix+'fn glossyMain() {}')
+          +'@compute @workgroup_size(8, 8)\n'+fused;
+        for(const file of ['glossy-center.wgsl','glossy-rays.wgsl']) {
+          const main=functionRange(graph.files[file],'glossyMain');
+          const guardEnd=main.text.indexOf('  if (glossyStageRecords');
+          if(guardEnd<0) throw Error('Eligibility guard changed');
+          graph.files[file]=graph.files[file].slice(0,main.start)
+            +main.text.slice(0,guardEnd)+'}'
+            +graph.files[file].slice(main.end);
+        }
+        return graph;
+      }});
+    },
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    const label=document.createElement('p');label.id='glossyArm';
+    label.style.cssText='position:fixed;top:110px;left:8px;color:white;z-index:99999';
+    label.textContent=`Glossy expansion arm: ${arm}`;document.body.append(label);
+  });
+}
+const html=await(await fetch('/ground/')).text();
+const injected=`<base href="/"><script>(${install.toString()})(${JSON.stringify(arm)});<\/script>`;
+document.open();document.write(html.replace('<head>',`<head>${injected}`));document.close();
+</script>

@@ -1,0 +1,129 @@
+<!doctype html><html><meta charset="utf-8"><title>Glossy Expansion GPU</title>
+<body><pre id="status">Running glossy expansion comparison...</pre><script type="module">
+const status=document.getElementById('status');let device;
+try{
+ const response=await fetch('glossy-expansion-fixture.json');
+ if(!response.ok)throw Error(`Fixture HTTP ${response.status}`);const f=await response.json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+ device=await adapter.requestDevice();const errors=[];let lost;
+ device.addEventListener('uncapturederror',e=>errors.push(String(e.error)));
+ device.lost.then(info=>{lost=info;});device.pushErrorScope('validation');
+ const layout=device.createBindGroupLayout({entries:[
+  {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+  {binding:1,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'float'}},
+  {binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}},
+  {binding:3,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}},
+ ]});
+ const pipelineLayout=device.createPipelineLayout({bindGroupLayouts:[layout]}),pipelines=[];
+ for(const code of f.shaders){
+  const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  pipelines.push(await device.createComputePipelineAsync({layout:pipelineLayout,compute:{module,entryPoint:'glossyMain'}}));
+ }
+ const capacity=f.tileWidth*f.tileHeight,bytes=capacity*f.stride,recordWords=f.stride/4;
+ const offset=(type,name)=>f.layouts[type].members.find(m=>m.name===name).offset/4;
+ const samples=offset('GlossyContinuationPixel','samples'),sampleWords=f.layouts.GlossyContinuationSample.stride/4;
+ const rayOffset=offset('GlossyContinuationPixel','rayCount'),glossy=offset('GlossyContinuationPixel','isGlossy');
+ const apply=offset('GlossyContinuationPixel','base')+offset('GlossyStageBase','applyReflection');
+ const semantic=new Set(f.semanticWords),header=f.semanticWords.filter(w=>w<samples);
+ const active=(v,r)=>v[r*recordWords+glossy]>.5&&v[r*recordWords+apply]>.5;
+ let compared=0,ownershipChecks=0,maxError=0;const counts=new Set(),waterCounts=new Set(),hitKinds=new Set(),centerKinds=new Set();
+ const variants=[{name:'serial',sequence:[0,5,4]},{name:'split',sequence:[0,5,1,2,3]},
+  ...[1,2,3].map(omit=>({name:`omit-${f.stages[omit]}`,sequence:[0,5,1,2,3].filter(i=>i!==omit)}))];
+ const results=[];
+ for(const variant of variants){
+  const scratch=device.createBuffer({size:bytes,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+  const read=device.createBuffer({size:bytes*(variant.sequence.length+1),usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  const params=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const tile=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const texture=device.createTexture({size:[f.width,f.height],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING});
+  const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:scratch}},
+   {binding:1,resource:texture.createView()},{binding:2,resource:{buffer:params}},{binding:3,resource:{buffer:tile}}]});
+  const snapshots=[];
+  try{
+   device.queue.writeBuffer(scratch,0,new Uint32Array(bytes/4).fill(0x7fc00001));
+   for(const c of f.cases){
+    const data=new ArrayBuffer(16);new Float32Array(data)[0]=c.mode;new Uint32Array(data).set([c.frame,c.policy,0],1);
+    device.queue.writeBuffer(params,0,data);
+    for(let y=0;y<f.height;y+=f.tileHeight)for(let x=0;x<f.width;x+=f.tileWidth){
+     const w=Math.min(f.tileWidth,f.width-x),h=Math.min(f.tileHeight,f.height-y),n=w*h;
+     device.queue.writeBuffer(tile,0,new Uint32Array([x,y,w,h]));
+     const encoder=device.createCommandEncoder();encoder.copyBufferToBuffer(scratch,0,read,0,bytes);
+     for(let s=0;s<variant.sequence.length;s++){
+      const index=variant.sequence[s],pass=encoder.beginComputePass();pass.setPipeline(pipelines[index]);pass.setBindGroup(0,group);
+      // Excess Z lanes additionally exercise the explicit center/rays/expand guards.
+      pass.dispatchWorkgroups(1,1,index===2||index===3?8:f.dispatchZ[index]);pass.end();
+      encoder.copyBufferToBuffer(scratch,0,read,(s+1)*bytes,bytes);
+     }
+     device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+     const bits=new Uint32Array(read.getMappedRange()).slice();read.unmap();
+     if(variant.name==='split')for(let s=0;s<variant.sequence.length;s++){
+      const stage=variant.sequence[s];if(stage===5)continue;
+      const before=bits.subarray(s*bytes/4,(s+1)*bytes/4),after=bits.subarray((s+1)*bytes/4,(s+2)*bytes/4);
+      const prev=new Float32Array(before.buffer,before.byteOffset,before.length);
+      for(let r=0;r<capacity;r++)for(const word of semantic){
+       let allowed=false;
+       if(r<n){
+        if(stage===0)allowed=word<samples;
+        else if(active(prev,r)){
+         if(stage===1)allowed=['rayCount','centerHitDist','centerIsEmissive','blurAmount'].some(name=>word===offset('GlossyContinuationPixel',name))||(word>=samples&&word<samples+sampleWords);
+         if(stage===2||stage===3){const sample=Math.floor((word-samples)/sampleWords);
+          allowed=word>=samples&&sample<prev[r*recordWords+rayOffset]&&(stage===3||sample>0);
+         }
+        }
+       }
+       if(!allowed){ownershipChecks++;if(before[r*recordWords+word]!==after[r*recordWords+word])throw Error(`Ownership ${f.stages[stage]} case ${JSON.stringify(c)} tile ${x},${y} record ${r} word ${word}`);}
+      }
+     }
+     snapshots.push({bits:bits.slice(variant.sequence.length*bytes/4),n,c,x,y});
+    }
+   }
+  }finally{scratch.destroy();read.destroy();params.destroy();tile.destroy();texture.destroy();}
+  results.push(snapshots);
+ }
+ const differs=(reference,candidate,collect=false)=>{
+  let different=false;
+  for(let t=0;t<reference.length;t++){
+   const a=new Float32Array(reference[t].bits.buffer),b=new Float32Array(candidate[t].bits.buffer);
+   for(let r=0;r<reference[t].n;r++){
+    const base=r*recordWords,words=[...header];
+    if(active(a,r)){
+     const count=a[base+rayOffset];if(collect){
+      counts.add(count);
+      const distance=a[base+offset('GlossyContinuationPixel','centerHitDist')];
+      centerKinds.add(distance<0?'sky':distance>110?'far':distance>75?'fade':'near');
+      centerKinds.add(a[base+offset('GlossyContinuationPixel','centerIsEmissive')]>.5?'emissive':'nonemissive');
+     }
+     for(let s=0;s<count;s++){
+      const start=samples+s*sampleWords;
+      words.push(...f.semanticWords.filter(w=>w>=start&&w<start+sampleWords));
+      if(collect){
+       const water=a[base+start+offset('GlossyContinuationSample','waterMode')]>.5;
+       const hit=start+offset('GlossyContinuationSample','hit');
+       hitKinds.add(water?'water':a[base+hit+offset('Hit','t')]<0?'sky':'opaque');
+       if(water)waterCounts.add(`${a[base+start+offset('GlossyContinuationSample','exiting')]}/${a[base+start+offset('GlossyContinuationSample','rayCount')]}`);
+      }
+     }
+    }
+    for(const w of words){const v=a[base+w],other=b[base+w],error=Math.abs(v-other);
+     if(!Number.isFinite(v))throw Error(`Nonfinite serial reference tile ${t} record ${r} word ${w}`);
+     if(!Number.isFinite(other)||error>1e-5*Math.max(1,Math.abs(v))){
+      different=true;if(collect)throw Error(`Mismatch tile ${t} record ${r} word ${w}: ${v} vs ${other}`);
+     }
+     if(collect){compared++;maxError=Math.max(maxError,error);}
+    }
+   }
+  }return different;
+ };
+ differs(results[0],results[1],true);
+ for(let i=2;i<results.length;i++)if(!differs(results[0],results[i]))throw Error(`${variants[i].name} control not detected`);
+ if([1,2,3,4,5,6].some(n=>!counts.has(n)))throw Error(`Missing ray counts: ${[...counts]}`);
+ if(['sky','opaque','water'].some(k=>!hitKinds.has(k))||['sky','near','fade','far','emissive','nonemissive'].some(k=>!centerKinds.has(k)))throw Error(`Missing geometry/policy witnesses: ${[...hitKinds]} / ${[...centerKinds]}`);
+ if(!waterCounts.has('1/1')||!waterCounts.has('0/2')||!waterCounts.has('1/2'))throw Error(`Missing water entering/exiting/TIR witnesses: ${[...waterCounts]}`);
+ await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();
+ if(validation||errors.length||lost)throw Error(JSON.stringify({validation:String(validation||''),errors,lost}));
+ status.textContent=`PASS ${compared} finite semantic words; max error ${maxError}; ${ownershipChecks} untouched-word checks; ray counts ${[...counts].sort()}; water ${[...waterCounts]}; 3 omission controls rejected; partial tiles, excess Z and poisoned scratch reuse.\n${f.scope}`;
+ window.glossyExpansionResult={pass:true,compared,maxError,ownershipChecks,rayCounts:[...counts],waterCounts:[...waterCounts],hitKinds:[...hitKinds],centerKinds:[...centerKinds],omissionControls:3};
+}catch(error){status.textContent='FAIL '+error.stack;window.glossyExpansionResult={pass:false,error:String(error.stack)};console.error(error);}
+finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});device.destroy();}}
+</script></body></html>

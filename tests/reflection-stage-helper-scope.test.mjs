@@ -77,7 +77,8 @@ const expected = {
     ['specularLightLeaf'], ['specularStageReflectionColor', 'specularStageMix'],
   ],
   glossy: [
-    ['glossyStagePrepare'], ['glossyPackWaterLeaf', 'glossyExpandSample', 'glossyStageExpand'],
+    ['glossyStagePrepare'], ['glossyTraceSample'], ['glossyTraceSample'],
+    ['glossyPackWaterLeaf', 'glossyExpandSample'],
     ['glossyLightLeaf'], ['glossySampleReflectionColor', 'glossyStageBlurColor', 'glossyStageMix'],
   ],
 };
@@ -158,7 +159,34 @@ for (const kind of ['specular', 'glossy']) {
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      const history = restoreCharacterSlabHistory(shader);
+      let projected = shader;
+      if (kind === 'glossy' && /glossy-(center|rays)\.wgsl/.test(file)) {
+        // New stages have no historical entry. Their entire external query/ABI
+        // prefix must equal the independently pinned expansion's prefix.
+        const prefix = shader.slice(0, shader.indexOf('fn glossyTraceSample('));
+        const expansion = graph.files['glossy-expand.wgsl'];
+        assert.equal(compact(prefix), compact(expansion.slice(0, expansion.indexOf('fn glossyPackWaterLeaf('))));
+        return;
+      }
+      if (file === 'glossy-expand.wgsl') {
+        // Reconstruct ONLY the former orchestration for the frozen projection
+        // oracle; new entries/ownership have separate numerical GPU controls.
+        const legacyHelpers = graph.helpersWGSL
+          .replace('baseWeight: f32, h: Hit)', 'baseWeight: f32)')
+          .replace('  sample.hit = h;', '  let h = traceScene(origin, sampleDir);\n  sample.hit = h;')
+          .replace(', 1.4, traceScene(base.reflOrigin, base.reflDir))', ', 1.4)')
+          .replace(', w, traceScene(base.reflOrigin, sampleDir))', ', w)');
+        const prefix = shader.slice(0, shader.indexOf('fn glossyPackWaterLeaf('));
+        const currentMain = builder.functionRange(shader, 'glossyMain').text;
+        const eligibilityEnd = currentMain.indexOf('  if (gid.z >= 6u');
+        assert.ok(eligibilityEnd > 0);
+        const legacyMain = currentMain.slice(0, eligibilityEnd)
+          + '  let continuation = glossyStageRecords[recordIndex];\n'
+          + '  glossyStageRecords[recordIndex] = glossyStageExpand(continuation);\n}';
+        projected = prefix + select(legacyHelpers, legacyMain, prefix + 'fn glossyMain() {}')
+          + '@compute @workgroup_size(8, 8)\n' + legacyMain;
+      }
+      const history = restoreCharacterSlabHistory(projected);
       const normalized = compact(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
