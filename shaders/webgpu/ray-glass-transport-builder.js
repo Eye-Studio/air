@@ -643,17 +643,19 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
     glassStageRecords[recordIndex].parents[legIndex] = continuationExpand(base.legs[legIndex]);
   }
 }`;
+  // Twelve disjoint color owners; do not share aggregate parent writes here.
   const lightMain = `${entryPrefix}
+  if (gid.z >= 12u) { return; }
   if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }
   let base = glassStageRecords[recordIndex].base;
-  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
-    let waterMode = glassStageRecords[recordIndex].parents[legIndex].waterMode > 0.5;
-    let count = select(1u, u32(glassStageRecords[recordIndex].parents[legIndex].rayCount) * 2u, waterMode);
-    for (var leafIndex = 0u; leafIndex < count; leafIndex++) {
-      let leaf = glassStageRecords[recordIndex].parents[legIndex].leaves[leafIndex];
-      glassStageRecords[recordIndex].parents[legIndex].leaves[leafIndex].color = continuationLight(leaf, waterMode);
-    }
-  }
+  let legIndex = gid.z / 4u;
+  let leafIndex = gid.z % 4u;
+  if (legIndex >= u32(base.legCount)) { return; }
+  let waterMode = glassStageRecords[recordIndex].parents[legIndex].waterMode > 0.5;
+  let count = select(1u, u32(glassStageRecords[recordIndex].parents[legIndex].rayCount) * 2u, waterMode);
+  if (leafIndex >= count) { return; }
+  let leaf = glassStageRecords[recordIndex].parents[legIndex].leaves[leafIndex];
+  glassStageRecords[recordIndex].parents[legIndex].leaves[leafIndex].color = continuationLight(leaf, waterMode);
 }`;
   const composeMain = functionRange(base.shadingWGSL, 'glassMain').text
     .replace('glassStageRecords[recordIndex].isGlass', 'glassStageRecords[recordIndex].base.isGlass')

@@ -5,10 +5,14 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { restoreLeafLightingHistory } from './helpers/leaf-lighting-history.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { builder, result } = await loadRayTransport('glass');
-const entry = name => builder.functionRange(result.files[name], 'glassMain').text;
+const entry = name => {
+  const body = builder.functionRange(result.files[name], 'glassMain').text;
+  return name === 'glass-lighting.wgsl' ? restoreLeafLightingHistory(body, 'glass') : body;
+};
 
 test('glass preparation writes complete active base or inactive marker; parents keep expand ownership', () => {
   const prepare = entry('glass-prepare.wgsl');

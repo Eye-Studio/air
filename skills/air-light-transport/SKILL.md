@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glass/specular leaf-dispatch candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
+12/4 disjoint color owners verified on actual GPU with missing-lane controls;
+same ABI/math. Compiler still82/77s: NOT a proven startup/FPS optimization.
+Next split shadeInternal local-shadow versus solar/cloud work, not more lanes.
+
 Water-free direct preparation: docs/pro-compile-admission-and-water-2026-10-25.md.
 primaryWater=false removes only unreachable water expansion; true/default stages
 and816B ABI are unchanged. Orbital glass does not imply water. Actual browser

@@ -1,5 +1,16 @@
 # Agent handoff
 
+Latest turn PROGRESS, NOT performance acceptance: glass/specular leaf lanes12/4
+implemented, exact ABI/helpers retained, actual GPU60ownership cases + both
+missing-lane controls PASS/errors[].1213PASS/1SKIP, Naga/build/assembly PASS.
+See docs/leaf-lighting-dispatch-2026-10-25.md. Ordinary Rocket app5a5eab9af3
+rendered/full base reflections ready, but GlassLighting82.176s and
+SpecularLighting77.307s remain unacceptable. Do NOT call this faster startup.
+Next: split shadeInternal local/headlamp/line shadows from solar/cloud lighting,
+with preserved emission/passthrough/attenuation and sequential color math.
+Cursor correct-root job completed145.04s/exit0/one test file, integrated/reviewed;
+no live workers. Full goal ACTIVE, broader mission/platform/water/FPS gates open.
+
 Latest continuation PROGRESS: Pro serial leaf admission and independent
 primaryWater capability in clean rocket-world-release/gl. See
 docs/pro-compile-admission-and-water-2026-10-25.md.1206PASS/1SKIP, shader variants

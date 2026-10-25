@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Leaf-stage depth contract/candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
+Glass/specular lighting depths12/4 from shared manifest, same tile scratch/ABI.
+Only disjoint leaf.color writes; no whole-record concurrent stores. Actual GPU
+ownership is verified, but heavy lighting compilation remains unaccepted.
+
 Pro leaf compiler admission/primaryWater: docs/pro-compile-admission-and-water-2026-10-25.md.
 Queue only leaves, guard delayed callbacks and late publication, drain started
 work, retain explicit retry. Local Pro queue is not a device-global scheduler.

@@ -271,13 +271,13 @@
   const GLASS_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'glassPrepare', file: 'glass-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'glassExpand', file: 'glass-expand.wgsl', readonly: false }),
-    Object.freeze({ id: 'glassLighting', file: 'glass-lighting.wgsl', readonly: false }),
+    Object.freeze({ id: 'glassLighting', file: 'glass-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
     Object.freeze({ id: 'glassCompose', file: 'glass-compose.wgsl', readonly: true }),
   ]);
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'specularExpand', file: 'specular-expand.wgsl', readonly: false }),
-    Object.freeze({ id: 'specularLighting', file: 'specular-lighting.wgsl', readonly: false }),
+    Object.freeze({ id: 'specularLighting', file: 'specular-lighting.wgsl', readonly: false, workgroupsZ: 4 }),
     Object.freeze({ id: 'specularCompose', file: 'specular-compose.wgsl', readonly: true }),
   ]);
   const GLOSSY_TRANSPORT_STAGES = Object.freeze([

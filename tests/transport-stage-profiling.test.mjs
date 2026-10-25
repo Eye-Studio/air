@@ -89,7 +89,7 @@ test('glass diagnostics preserve the actual four-stage manifest and scratch reus
     const commands = diagnostic.commands.slice(tile * 4, tile * 4 + 4);
     assert.deepEqual(commands.map(c => c.pipeline), names);
     assert.ok(commands.every(c => c.offset === commands[0].offset));
-    assert.ok(commands.every(c => c.size[2] === 1));
+    assert.deepEqual(commands.map(c => c.size[2]), [1, 1, 12, 1]);
     assert.deepEqual(commands.map(c => c.layout), ['write', 'write', 'write', 'read']);
   }
 });

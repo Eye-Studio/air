@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { restoreLeafLightingHistory } from './helpers/leaf-lighting-history.mjs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
@@ -144,7 +145,7 @@ for (const kind of ['specular', 'glossy']) {
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      const normalized = compact(shader);
+      const normalized = compact(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(shader, 'specular') : shader);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');

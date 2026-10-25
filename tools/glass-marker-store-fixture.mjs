@@ -58,7 +58,7 @@ export function extractOwnership(selected) {
   const consumers = {};
   for (const file of ['glass-expand.wgsl', 'glass-lighting.wgsl']) {
     const text = entry(file);
-    const end = text.indexOf('  for (var legIndex');
+    const end = text.indexOf(file === 'glass-lighting.wgsl' ? '  let legIndex' : '  for (var legIndex');
     const body = text.slice(text.indexOf('{') + 1, end);
     const guard = 'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }';
     const beforeGuard = normalize(body.slice(0, body.indexOf(guard)));

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Glass/specular parallel leaf candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
+Shared stage depths12/4, original light math, actual GPU60cases+negative controls.
+1213PASS/1SKIP; full scene/errors checked, but82/77s compiler cost persists.
+Not public/performance accepted; next decompose shadeInternal's light families.
+
 Pro serial leaf compilation and independent water topology capability:
 docs/pro-compile-admission-and-water-2026-10-25.md. Real queued cancellation,
 draining/retry tests, Naga variants and ordinary Rocket image/errors checked;
