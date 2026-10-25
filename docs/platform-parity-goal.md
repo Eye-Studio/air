@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Shared BVH milestone2026-10-25: docs/character-bvh-vector-slabs-2026-10-25.md.
+Published00d88644 vectorizes exact slab division without changing mesh/lighting
+policy. Actual scalar-oracle GPU378rays and two omission controls passed;
+Lab A/B/A GPU11.53->10.94->11.53ms. World compile12-16s/stage, dark house spawn,
+native staged execution and full-scene quality/performance remain open.
+
 Browser water-free Specular milestone2026-10-25:
 docs/specular-compact-2026-10-25.md. Published61526f18 reduces scratch1024->384B
 without shading/sample changes; fixed Lab GPU15.93->11.53->15.86ms A/B/A.

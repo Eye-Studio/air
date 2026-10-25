@@ -54,5 +54,22 @@ Coordinator owned vector implementation, actual GPU comparison and A/B/A.
 
 Ordinary local Lab app58a8947c9d all enabled base passes READY; CPU-default
 character W/Space/posed shadows/reflections image inspected, errors[].
-Public acceptance pending. Full native/water/world/geography/XR
-and rocket mission gates remain open in platform-parity-goal.md.
+Additional ordinary Earth startup: all enabled glass/specular/atmosphere stages
+READY, errors[], Jolt terrain9/9chunks. Candidate jumped/moved into a nearly
+black camera view; scalar reverse control also starts inside a dark house with
+daylight visible through windows. Do not call this accepted outdoor terrain or
+character-shadow quality. Existing spawn/indirect-light/camera questions stay open.
+World-enabled stages still observed12-16s each; no cold-start improvement claim.
+
+## Publication
+
+Runtime00d88644767151d3fadd7480464a559f6ff2c215 pushed to main/release branch.
+Clean source audit/build passed after commit. Actions40175842977 build121116220278
+and deploy121116431267 SUCCESS. HTTPS verifier confirmed revision00d88644,
+built2026-10-25T08:15:11.971Z, app.8ade0488d4.js1504532B and unchanged character
+8e2f5a5163/UI asset hashes. Ordinary public Lab no QA/profiling overrides:
+all enabled base passes READY, W/Space/posed shadows/reflections image inspected,
+console errors[], Menu navigation passed. HUD~99FPS is not the controlled A/B.
+Left public menu; owned4202 server stopped/no listener, stable4173 preserved.
+Full native/water/world/geography/XR and rocket gates remain open in
+platform-parity-goal.md.

@@ -10,27 +10,19 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
-Current candidate: docs/character-bvh-vector-slabs-2026-10-25.md.
+Runtime00d88644: docs/character-bvh-vector-slabs-2026-10-25.md.
 Vector slab query, unchanged actual mesh/triangle predicate/rays; pinned scalar
 GPU378rays and two omission controls passed. Full1303tests1302PASS1SKIP,
 build/assembly/native cargo check passed (native runtime untested).
 Same-host Lab A/B/A GPU11.53->10.94->11.53ms, Direct5.77->5.18->5.77ms.
-Ordinary local CPU-default Lab W/Space/image/errors[] accepted. Publication pending.
-Owned4202 running for QA; stable4173 preserved. Cursor review completed137.34s,
+CI40175842977 build/deploy SUCCESS; HTTPS revision/app8ade0488d4 verified.
+Ordinary local/public Lab full-enabled-base W/Space/posed shadows/reflections/
+image/errors[]/Menu accepted. Left public menu. Owned4202 stopped/no listener;
+stable4173 preserved. Cursor review completed137.34s,
 no edits; Codex Sartre independent fixture/tests completed/closed. No live workers.
 
-Runtime61526f18: docs/specular-compact-2026-10-25.md.
-Explicit water-free Specular scratch1024->384B, same five stages and shading;
-default/water graphs unchanged. Full1300tests1299PASS1SKIP, actual Naga,
-numeric GPU42pixels/max error0/five omission controls rejected.
-Same-host seeded Lab A/B/A GPU15.93->11.53->15.86ms,
-Specular8.06->3.74->8.06ms; Direct still~5.83ms. Ordinary local full-ready
-Lab movement/image/errors[]/Menu accepted. CI40174325009 build/deploy SUCCESS;
-HTTPS revision/app.e9f7d4b476 confirmed. Ordinary public full-enabled-base
-Lab W/Space/reflections/image/errors[]/Menu accepted; left public menu.
-Cargo offline check passed, not staged/native runtime acceptance.
-Cursor bounded review completed/no edits; Codex Galileo test worker closed.
-No live workers; owned4202 stopped/no listener, stable4173 preserved.
+Previous61526f18: docs/specular-compact-2026-10-25.md. Water-free Specular
+1024->384B, canonical math; fixed Lab GPU15.93->11.53->15.86ms. Preserved.
 
 Previous runtime7adf03d0: docs/character-vertex-streams-2026-10-25.md.
 Four streams/static UV once:25% less ordinary upload, fixed Lab CPU encode
@@ -38,9 +30,16 @@ Four streams/static UV once:25% less ordinary upload, fixed Lab CPU encode
 
 ## Next Unmet Gate
 
-Target actual GPU costs: Direct5.83ms in the fixed Lab (Specular now3.74ms),
-not more CPU preflight/cache micro-edits. Keep exact geometry/lighting and
-use a fresh matched capture before assuming old timings remain representative.
+Do not remain on tiny fixed-Lab optimizations: Direct now5.18ms, Specular3.74ms.
+World-enabled ordinary Earth still compiles glass/specular local/solar12-16s
+each. All base groups eventually READY/errors[]; camera starts inside a dark
+house on scalar and vector paths. Outdoor terrain/shadow quality NOT accepted.
+Address the remaining shader dependency/scene-demand and native parity gates.
+Native source rechecked: gfx/renderer.rs uses optional ray RenderPipeline;
+gfx/pipelines.rs includes generated/ray.wgsl only. tools/assemble-shaders.mjs
+emits plain pro passes but does not load continuation/tile/lighting builders;
+generated filenames do not establish staged execution. Refer to these actual
+sources; docs/native-render-mode-gap.md is absent in this selected worktree.
 CPU character update still~5ms, scalar skin kernel~2.2ms. GPU refit stays an
 explicit persisted experimental option; CPU remains default.
 Full native/water/world/XR and rocket stage/mission scope stays in the goal.
