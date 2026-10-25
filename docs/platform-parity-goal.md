@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Browser water-free Specular milestone2026-10-25:
+docs/specular-compact-2026-10-25.md. Published61526f18 reduces scratch1024->384B
+without shading/sample changes; fixed Lab GPU15.93->11.53->15.86ms A/B/A.
+Full1300tests1299PASS1SKIP, actual numeric GPU and ordinary public startup passed.
+This is not native/M4/all-scene acceptance; full scope remains active below.
+
 Browser vertex-stream milestone2026-10-25: docs/character-vertex-streams-2026-10-25.md.
 Published7adf03d0 removes CPU interleaving and uploads immutable UVs once; ordinary
 vertex traffic25% lower. Fixed Lab reversible CPU encode3.9->2.7->3.9ms, GPU

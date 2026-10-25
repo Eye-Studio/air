@@ -70,5 +70,20 @@ A/B/A GPU15.93->11.53->15.86ms, each n120. No pipeline stage omissions or
 resolution changes. Ordinary local Lab app17947ddaec: all base passes READY,
 animated character/movement image inspected, errors[], Menu navigation passed.
 HUD about102FPS is an observation, not the controlled timing comparison above.
-Publication pending.
+Publication verified below.
 Native/M4/stereo/all-scene limits remain open.
+
+## Publication
+
+Runtime61526f18b7ae000ac5ecfc62116965af62810fcd pushed to main and the release
+branch. Source audit clean and production build passed after commit.
+Offline cargo check --bin gl-native passed25.83s with existing dead-code
+warnings; its monolithic ray compilation is not staged/native runtime proof.
+Actions40174325009: build121111627987/deploy121111833551 both SUCCESS.
+HTTPS verifier confirmed revision61526f18, built2026-10-25T07:51:28.700Z,
+app.e9f7d4b476.js1504455B, character.8e2f5a5163.js835212B, UI asset hashes.
+Ordinary public /ground/?scene=lab-room, no profiling/QA overrides: trace,
+Direct and Specular local/solar/compose, resolve/output/atmosphere READY;
+W/Space animated image and reflections inspected, console errors[], Menu passed.
+Public HUD~103FPS is not an A/B measurement or universal performance guarantee.
+Left public menu. Owned4202 server stopped/no listener; existing4173 preserved.

@@ -10,30 +10,22 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
-Current accepted candidate: docs/specular-compact-2026-10-25.md.
+Runtime61526f18: docs/specular-compact-2026-10-25.md.
 Explicit water-free Specular scratch1024->384B, same five stages and shading;
 default/water graphs unchanged. Full1300tests1299PASS1SKIP, actual Naga,
 numeric GPU42pixels/max error0/five omission controls rejected.
 Same-host seeded Lab A/B/A GPU15.93->11.53->15.86ms,
 Specular8.06->3.74->8.06ms; Direct still~5.83ms. Ordinary local full-ready
-Lab movement/image/errors[]/Menu accepted. Publication pending.
+Lab movement/image/errors[]/Menu accepted. CI40174325009 build/deploy SUCCESS;
+HTTPS revision/app.e9f7d4b476 confirmed. Ordinary public full-enabled-base
+Lab W/Space/reflections/image/errors[]/Menu accepted; left public menu.
+Cargo offline check passed, not staged/native runtime acceptance.
 Cursor bounded review completed/no edits; Codex Galileo test worker closed.
-No live workers; owned4202 still live for release QA, stable4173 preserved.
+No live workers; owned4202 stopped/no listener, stable4173 preserved.
 
-Runtime7adf03d0: docs/character-vertex-streams-2026-10-25.md.
-Four vertex streams replace CPU interleaving; same WGSL/topology/materials.
-Authored static UVs upload once, dynamic overrides restore canonical UV.
-25% less ordinary per-draw upload; no normal Float32 staging mirror.
-Codex Huygens independent5tests, coordinator staticUV case; closed.
-Full1287tests1286PASS1SKIP/build/source audit passed.
-Node actual old/new pass + mocked memcpy0.518->0.092ms, exact attribute bits.
-Fixed same-tab Lab A/B/A CPU encode3.90->2.70->3.90ms, all n120,
-GPU15.86ms unchanged. Not total FPS or native/M4 acceptance.
-Position/influence reuse experiment did not help and was not shipped.
-CI40172014975 build/deploy SUCCESS; HTTPS revision/app3c2d2380ea/
-character8e2f5a5163 confirmed. Public ordinary Lab all base passes READY,
-W/Space animated image/errors[]/Menu accepted. Left public menu, no QA flags.
-Owned4202 stopped/no listener; stable4173 preserved. No live workers.
+Previous runtime7adf03d0: docs/character-vertex-streams-2026-10-25.md.
+Four streams/static UV once:25% less ordinary upload, fixed Lab CPU encode
+3.90->2.70->3.90ms; GPU unchanged. Preserved in61526f18.
 
 ## Next Unmet Gate
 
