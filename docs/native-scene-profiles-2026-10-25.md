@@ -145,3 +145,7 @@ the ordinary monolithic Planet shader compiles (observed176s, responsive UI).
 Do not restart solely for this long compile; inspect the same process/window.
 No ordinary native rendered-scene/FPS acceptance yet. This reinforces that
 frontend staged integration, not more monolithic warmup, is the next priority.
+Latest observation: same live window at462s in warmup; UI says ray compilation,
+exact worker substage not logged at default warning level. Source checkpoint
+aa3590f90093edf4056227a2b89387336245faf9 pushed main/release branch; web source
+audit clean, so public runtime0fbb0400 is intentionally unchanged.

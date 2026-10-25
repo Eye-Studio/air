@@ -12,6 +12,8 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 Native-only scene profile/packing checkpoint:
 docs/native-scene-profiles-2026-10-25.md. Generated Lab/world-dry/world-water
+Sourceaa3590f90093edf4056227a2b89387336245faf9 pushed main/release branch;
+working tree clean. Browser runtime remains0fbb0400 (no runtime inputs changed).
 compute variants and Rust capabilities from same source. Dry16B/water816B.
 Capture+encode topology admission, water-free upload guard, Arc target identity
 before cache. Actual Vulkan/DXC each Lab936/dry936/water1404pixels zero HDR error
@@ -32,8 +34,9 @@ Naga-derived post ABI, viewRect/Y/prevFov packing, skip tiles when blur off.
 Vulkan/defaultDX12 real post780pixels/resize/old192B rejection PASS. Cursor post
 job177.212s/2files completed once, coordinator integration/runtime checks.
 Startup now explicitly windowed1280x800; screenshot verified menu and controls.
-Native PID11748/window25822928 live, ordinary Planet monolithic compile observed
-176s/responding, no scene image/FPS acceptance. Logs .air-agents/native-windowed-
+Native PID11748/window25822928 live, ordinary Planet warmup UI observed462s;
+it labels ray compilation, but exact substage has no default info log. Responsive
+window, no scene image/FPS acceptance. Logs .air-agents/native-windowed-
 final-stderr.log. Poll SAME process/window, don't restart on a slow observation.
 Browser runtime unchanged/clean source audit; PUBLIC remains0fbb0400 below, no
 identical website redeploy needed. No new server; HTTPS4173 preserved.
