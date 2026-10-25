@@ -59,9 +59,21 @@ image/errors[]/Menu accepted. No raw GPU handles are exposed by snapshots.
 Healthy-path final appab82a33d4e/character505c2e6025: PASS none witness reports
 activeGPU,2samples/0rejected/1buffer/pending0; all base passes READY, movement/
 jump/image/actualGPU status/errors[] and Menu accepted. Observed HUD82-85FPS
-is not a matched overhead benchmark. Publication and matched overhead pending.
+is not a matched overhead benchmark. Matched overhead remains unverified.
 No timing/FPS benefit is claimed. This is sampled recovery, not synchronous
 first-frame validation: a rejected initial image can remain cleared until the
 asynchronous status arrives and CPU recovery submits. A GPU that never completes
 mapping needs device-loss/timeout handling; sampling is not a GPU watchdog.
 Native/M4 and full goal remain open.
+
+## Publication
+
+Runtimefd9348267071d0cd2476438ec1ebe66c589cef05 deployed to airengine.tech.
+Actions40170472419 SUCCESS; build-push121100100324/deploy121100304236 SUCCESS.
+Trusted HTTPS verifier confirms revision/build2026-10-25T06:50:03.982Z,
+app.d6ccd59265.js1498126B/character.505c2e6025.js835199B and UI assets.
+Clean source audit/build passed before push. Same existing Chrome tab ordinary
+public menu->GPU selection->Lab, no diagnostic URL: appd6ccd59265 all base passes
+READY, actualGPU settings status, final image/errors[] accepted. Restored QA CPU
+choice and returned to public menu. Owned4202 stopped/no listener,4173 preserved.
+Local injected recovery is not public fault QA; HUD74-85FPS is not matched timing.

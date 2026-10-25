@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Browser GPU-status milestone2026-10-25: docs/character-shadow-status-2026-10-25.md.
+Sampled asynchronous scalar telemetry recovers shader-rejected character frames
+to the authored CPU mesh. Actual first/late rejection and healthy GPU witnesses
+passed. This closes that specific silent-stall path, not the performance/native/
+M4/water/world/XR/rocket mission gates below. CPU remains default.
+
 Browser recovery milestone2026-10-25: docs/character-shadow-recovery-2026-10-25.md.
 Published552e53f4 recovers optional GPU character-refit setup/encode failures to
 the full CPU mesh; actual compile and partial-encode fault witnesses passed.
