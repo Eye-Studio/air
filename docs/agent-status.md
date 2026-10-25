@@ -13,6 +13,9 @@ Final browser early-exit check is NOT accepted: menu returned, then a new entry
 waited for GPU retirement and DOMSnapshot timed out. No public rollout; next
 task is isolate compiler/retirement responsiveness without destroying live GPU
 owners or blanket-killing Chrome.1196PASS does not waive that runtime gate.
+The same tab subsequently recovered: Rocket core compilation67.6s. Feature
+commit7f3c7263 pushed to codex/rocket-world-release-20261025, source audit clean.
+Do not describe the timeout as a proven permanent crash; startup remains slow.
 
 Rocket fixed-step flight: docs/rocket-flight-lab-2026-10-25.md. Actual WASM lift,
 fuel/cutoff/coast plus bounded rendered flame/smoke, real GPU image checked.

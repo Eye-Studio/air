@@ -66,6 +66,10 @@ timed out. Cause not isolated: do not call the early-close runtime gate passed
 or publish this candidate as stable. The deterministic mip-lifetime test passes,
 but is narrower than browser compiler/retirement responsiveness. Final build
 and11-pass assembly checks passed; a green build does not waive this blocker.
+Later the same tab responded and entered the requested Rocket scene, showing
+core-pass compilation67.6s. This was a long responsiveness stall, not proof of a
+permanent crash. Committed source audit for7f3c7263 passed: cleanSource=true,
+no ignored runtime assets/unpublished entries. Feature branch pushed only.
 
 No authored separable stage/fairing/payload mesh, canonical rocket shadow or
 reflection BVH, native mission, free tumbling or global terrain re-entry contacts.
