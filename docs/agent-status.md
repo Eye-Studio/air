@@ -21,11 +21,22 @@ materialMipmaps39.8ms warm sample, NOT cold compile/FPS/full scene acceptance.
 Cursor source worker141.567s/8files exit0 integrated; Codex Tesla test fixtures
 integrated/GPU-run/closed. Old nativePID24076 closed intentionally for rebuild;
 new nativePID4132/window24315910 left in menu, logs native-mipmap-window-stderr.log.
-HTTPS4173 PID15260 preserved, candidate dist now reflects current shared-source
-work. Public source/deploy acceptance pending milestone publication; previous
-public runtime remainsa010031e. Full goal ACTIVE and incomplete. Next prioritize
-native ordinary scene/actor/settings parity and remaining color/UV contracts;
-do not claim the simplified native viewer is equivalent to GROUND.
+HTTPS4173 PID15260 preserved, clean local dist639c0520 verified. Source639c0520
+pushed main/release branch; Deploy40203038644 build121198067114/deploy121198313980
+SUCCESS. Public HTTPS manifest/bundles/UI-assets exact639c0520 PASS; public Chrome
+Lab image/errors[]/menu exit PASS. App284979213d/character7f4ec82ee4. Native and
+browser QA returned to menus; original user's Rocket flight tab untouched.
+Automated browser HUD local~10/public1FPS, foreground/throttling/pass timestamps
+not measured: performance OPEN, don't call this fast from image/load success.
+Full goal ACTIVE/incomplete. Next prioritize actual foreground GPU profiling and
+native ordinary scene/actor/settings parity/remaining color+UV contracts.
+Read-only primary inventory: preserved C:/Users/f-sai/dev/gl already has richer
+UNTRACKED native/src/character/{mod,bvh,mixer,pose}.rs, character_frame.rs,
+gfx/character_pass.rs plus player/presentation/xr modules. Reviewed headers only;
+no integration/build/runtime acceptance here. Inventory/reuse these drafts before
+writing a second actor implementation; reconcile current shared ABI/vertex streams,
+preserve primary user changes, never blanket-copy its dirty renderer. Do not claim
+the current simplified release viewer is equivalent to GROUND.
 
 CURRENT follow-up: docs/rocket-follow-camera-2026-10-25.md. User requested an
 additional Rocket follow view. Pure f64 active vehicle camera + ordinary web

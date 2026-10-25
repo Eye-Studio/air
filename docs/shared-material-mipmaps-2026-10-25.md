@@ -54,8 +54,9 @@ cargo test --offline --manifest-path native/Cargo.toml --bin gl-native native_te
   specular, retained-time scrolling and menu exit work, no upload/compile errors.
   This is not cold-cache compilation timing, a paired quality benchmark or FPS gain.
 - Local production Chrome Lab with the extracted factory loads/rendered actor
-  and materials, errors[] and menu exit pass. Automated/background HUD FPS is not
-  accepted as a performance measurement. Native and browser images are not full
+  and materials, errors[] and menu exit pass. Automated local HUD was~10FPS and
+  public capture1FPS; foreground/throttling and GPU pass timing were not measured,
+  so performance remains OPEN, not "fast". Native and browser images are not full
   scene parity; native still lacks the ordinary actor/game/menu implementation.
 
 Logs `.air-agents/native-mipmap-{vulkan,dx12}.log`,
@@ -74,3 +75,12 @@ No claim of TAAU, geometrical AA, full native anisotropy tuning/UI, character
 color/normal/UV parity, native lake/planet texture streaming or Metal validation.
 Full objective in `platform-parity-goal.md` remains active. Public delivery must
 be checked independently after publication; source/build success is not delivery.
+
+## Publication
+
+Source639c0520adf47582170738fd4ceced2329cd0346 pushed main/release branch.
+Deploy40203038644 build121198067114/deploy121198313980 SUCCESS. Public HTTPS
+revision/HTML/bundle/UI-assets verification passed, app.284979213d.js and unchanged
+character.7f4ec82ee4.js. Actual public Chrome Lab loaded/rendered/errors[]/menu exit
+passed; original public Rocket flight tab was untouched. QA returned to public
+menu. Clean local dist639c0520 is served by existing HTTPS4173 PID15260.
