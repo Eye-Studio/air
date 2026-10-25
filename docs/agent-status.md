@@ -23,8 +23,12 @@ Local ordinary Lab image/Right/W/Menu and Lake base-ready/image/errors[] passed;
 existing FBX warnings remain, lake quality/FPS NOT accepted. Codex Kepler review
 found no actionable owner/planner issue; shared geometry/G-buffer submission
 ordering remains caller contract. Cursor tile job completed once, no retries.
-Native ordinary game STILL monolithic, full goal ACTIVE. Release publication
-verification for this checkpoint must be recorded below after CI completes.
+Native ordinary game STILL monolithic, full goal ACTIVE. PUBLIC0fbb0400 now
+verified: CI40189191006/build121156335139/deploy121156566715 SUCCESS. HTTPS exact
+revision/app73c7d4d607 (1510128B) and assets verified. Ordinary public Lake reached
+base-ready/image/Right/W/Menu, fresh errors[]. Core compile tens of seconds,
+HUD46..55FPS not matched performance acceptance. Left same public menu tab.
+QA4202 stopped/no listener; stable HTTPS4173/PID27048 retained, no live workers.
 
 PUBLIC027e17c4 TRACE MILESTONE: docs/native-pro-trace-2026-10-25.md. Actual shared
 traceMain executed by reusable native ProTracePass, primary target formats from

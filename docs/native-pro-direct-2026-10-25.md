@@ -82,3 +82,17 @@ the frame owner must preserve matching primary/geometry state through submit.
 No automatic paid retries. Full goal remains active. Next: scene-scoped compile
 admission, remaining shared native transport owners and actual frontend graph
 integration/presentation; keep all original parity/quality/performance gates.
+
+## Publication
+
+Runtime commit `0fbb040056546814cf16c7034062b19753c6a919` pushed to main and release
+branch. Actions40189191006/build121156335139/deploy121156566715 SUCCESS.
+HTTPS verifier confirmed exact runtime revision and declared bundles/assets;
+built2026-10-25T11:31:32.847Z, app73c7d4d607 (1510128B), character8e2f5a5163,
+stylesbe87a848e6. Ordinary public Lake reached base-ready; image, Right/W/Menu
+and fresh error log[] checked. Core compilation still took tens of seconds,
+so startup is not accepted as fast. HUD46..55FPS observations are not a matched
+performance measurement or100FPS acceptance. Lake transparency/shoreline/foam
+remain separate quality gates. Left same Chrome tab on public Ground menu.
+Temporary QA4202 stopped and listener absence checked; stable HTTPS4173/PID27048
+preserved. No native window or worker left running. Clean-source audit passed.
