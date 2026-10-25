@@ -35,6 +35,17 @@ winit = "0.30"
 lto = true
 codegen-units = 1
 
+# Full-resolution photo decode and resampling must not run as debug scalar loops.
+# Keep our host debuggable; optimize only the measured CPU image hot path.
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.zune-core]
+opt-level = 3
+
 [[bin]]
 name = "shader-compile-bench"
 path = "src/bin/shader-compile-bench.rs"

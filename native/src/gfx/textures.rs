@@ -177,8 +177,10 @@ fn solid_image(color: [u8; 4]) -> DecodedImage {
 }
 
 fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<DecodedImage, String> {
+    let start = std::time::Instant::now();
     match image::open(path) {
         Ok(img) => {
+            let decode_time = start.elapsed();
             let (w, h) = img.dimensions();
             let scale = (max_dim as f32 / w.max(h) as f32).min(1.0);
             let nw = ((w as f32 * scale) as u32).max(1);
@@ -188,7 +190,19 @@ fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<Dec
             } else {
                 img
             };
+            let resize_time = start.elapsed() - decode_time;
             let rgba = resized.to_rgba8();
+            log::info!(
+                "texture {:?}: {}x{} -> {}x{}, decode={:.1}ms resize={:.1}ms rgba={:.1}ms",
+                path.file_name().unwrap_or_default(),
+                w,
+                h,
+                nw,
+                nh,
+                decode_time.as_secs_f64() * 1000.0,
+                resize_time.as_secs_f64() * 1000.0,
+                (start.elapsed() - decode_time - resize_time).as_secs_f64() * 1000.0
+            );
             Ok(DecodedImage {
                 width: nw,
                 height: nh,

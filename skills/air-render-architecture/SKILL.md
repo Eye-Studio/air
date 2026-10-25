@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native CPU texture startup: docs/native-texture-load-2026-10-25.md. Same decoded
+pixels55.14->6.23s via optimized image/JPEG dependencies in dev only; not release
+FPS or a cache. Probe logs decode/resize/RGBA, fingerprints all bytes outside
+timing. Preserve role/flip/cap/filter and never cache fallback placeholders.
+
 Native progressive host: docs/native-progressive-frame-2026-10-25.md supersedes
 older "ordinary frontend monolithic" status below. Shared metadata-driven four
 transport owners/atomics, core-first publication, serialized compiler jobs and
