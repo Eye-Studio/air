@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Scene/native graph milestone2026-10-25: docs/scene-light-native-stages-2026-10-25.md.
+Publishedca8a1571 excludes absent line-light shading, retains full lamp scenes;
+observed world local-phase compiler savings, not an FPS/cold-cache guarantee.
+Native exports/Naga-validates19 canonical stages and real Vulkan pipeline creation
+passed. Native game still monolithic; Glossy expand111.98s/local37.66s means
+fast compilation and full native execution/parity are NOT achieved.
+
 Shared BVH milestone2026-10-25: docs/character-bvh-vector-slabs-2026-10-25.md.
 Published00d88644 vectorizes exact slab division without changing mesh/lighting
 policy. Actual scalar-oracle GPU378rays and two omission controls passed;

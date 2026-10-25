@@ -10,7 +10,7 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
-Current candidate: docs/scene-light-native-stages-2026-10-25.md.
+Runtimeca8a1571: docs/scene-light-native-stages-2026-10-25.md.
 Explicit lamp-free shader capability preserves every remaining function/ABI;
 late topology guard before uploads. Planet QA full/absent/full observed local
 compiler Direct11.87/2.08/7.29s, Specular8.17/2.18/8.06s, not controlled cold
@@ -18,21 +18,19 @@ cache or FPS gain. GPU20.45/20.38/20.45ms unchanged. Lab/lake base-ready images
 and errors[] checked; water quality remains unaccepted.
 Native catalog19 shared stages + Naga build, actual Vulkan pipeline probe19PASS,
 NOT native game execution. Glossy expand111.98s/local37.66s is the next compiler
-gate. Full1318tests1317PASS1SKIP; Cargo check/Fresh0.28s passed. Publication pending.
+gate. Full1318tests1317PASS1SKIP; Cargo check/Fresh0.28s passed.
+CI40179125439 build/deploy SUCCESS; HTTPS revision/app99f4e44d17 verified.
+Public Earth base-ready/errors[]; public Lab camera/lighting/reflections/character/
+image/errors[]/Menu accepted. Earth outdoor quality unaccepted (inside-house/
+below-terrain free view), local fixed QA exterior inspected. Left public menu.
 Cursor draft timed out300.74s/no report; coordinator integrated/fixed/validated,
 no paid retry. Codex Gauss focused tests done/closed. No live workers.
-Owned HTTPS4202 running; stable4173 preserved; no native window opened.
+Owned HTTPS4202 stopped/no listener; stable4173 preserved. Probe17775 terminal
+PASS19, no native window opened and no live workers/probe left.
 
-Runtime00d88644: docs/character-bvh-vector-slabs-2026-10-25.md.
-Vector slab query, unchanged actual mesh/triangle predicate/rays; pinned scalar
-GPU378rays and two omission controls passed. Full1303tests1302PASS1SKIP,
-build/assembly/native cargo check passed (native runtime untested).
-Same-host Lab A/B/A GPU11.53->10.94->11.53ms, Direct5.77->5.18->5.77ms.
-CI40175842977 build/deploy SUCCESS; HTTPS revision/app8ade0488d4 verified.
-Ordinary local/public Lab full-enabled-base W/Space/posed shadows/reflections/
-image/errors[]/Menu accepted. Left public menu. Owned4202 stopped/no listener;
-stable4173 preserved. Cursor review completed137.34s,
-no edits; Codex Sartre independent fixture/tests completed/closed. No live workers.
+Previous00d88644: docs/character-bvh-vector-slabs-2026-10-25.md.
+Exact vector slab query, GPU378rays/oracle/controls pass. Fixed Lab A/B/A
+GPU11.53->10.94->11.53ms. Preserved inca8a1571.
 
 Previous61526f18: docs/specular-compact-2026-10-25.md. Water-free Specular
 1024->384B, canonical math; fixed Lab GPU15.93->11.53->15.86ms. Preserved.
@@ -44,15 +42,16 @@ Four streams/static UV once:25% less ordinary upload, fixed Lab CPU encode
 ## Next Unmet Gate
 
 Do not remain on tiny fixed-Lab optimizations: Direct now5.18ms, Specular3.74ms.
-World-enabled ordinary Earth still compiles glass/specular local/solar12-16s
-each. All base groups eventually READY/errors[]; camera starts inside a dark
-house on scalar and vector paths. Outdoor terrain/shadow quality NOT accepted.
-Address the remaining shader dependency/scene-demand and native parity gates.
-Native source rechecked: gfx/renderer.rs uses optional ray RenderPipeline;
-gfx/pipelines.rs includes generated/ray.wgsl only. tools/assemble-shaders.mjs
-emits plain pro passes but does not load continuation/tile/lighting builders;
-generated filenames do not establish staged execution. Refer to these actual
-sources; docs/native-render-mode-gap.md is absent in this selected worktree.
+Next compiler target: full-profile native Glossy expand111.98s, lighting37.66s.
+Inspect actual tracing/continuation duplication and split ray generation,
+intersection and consumption with numerical/GPU controls; more stage labels or
+only no-feature variants do not close the full water-path compiler gate.
+Native tools/assemble-shaders.mjs now exports all19 canonical stages; build.rs
+uses serde_json/Naga and watches authored inputs only. staged-compile-probe
+creates real Vulkan pipelines, not bind resources/dispatch frames. gfx/renderer.rs
+and gfx/pipelines.rs still execute generated/ray.wgsl monolithically. Native
+staged frame execution/shared group0/1 resource contracts remain real next gates.
+Original world/camera/terrain/water quality requirements remain open.
 CPU character update still~5ms, scalar skin kernel~2.2ms. GPU refit stays an
 explicit persisted experimental option; CPU remains default.
 Full native/water/world/XR and rocket stage/mission scope stays in the goal.
@@ -86,5 +85,6 @@ need240 query pairs with both profiling flags; normal96 unchanged.
 Docs-only pushes do not redeploy. Compare public text with Git blobs, not CRLF
 working copies. Do not rerun Telegram diagnostics or repeat accepted releases.
 Cursor bridge may be primary-root-bound; use this tree's tools/air-agents.mjs.
-Last Cursor monitor job timed out300.598s/no changes/no retry; do not restart it.
+Do not restart completed/timed-out Cursor jobs or rerun the112s native probe
+without an affected WGSL change; metadata-only changes preserve its shader proof.
 Keep bounded delegation, no paid auto-retries, preserve~one-third Codex workers.

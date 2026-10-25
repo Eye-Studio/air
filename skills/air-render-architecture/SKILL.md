@@ -148,8 +148,8 @@ docs/glass-preload-guard-2026-10-10.md. Public promotion tracked in delivery doc
 Use inside the Air repository, identified by `rhi/webgpu.js`,
 `native/Cargo.toml`, and `shaders/webgpu/ray-pass-manifest.js`.
 Paths below are repository-relative. Reinspect current code; the audit is dated.
-Use `skills/feature-map.md` for routing and `docs/native-render-mode-gap.md`
-before claiming frontend mode parity.
+Use `skills/feature-map.md` and `docs/scene-light-native-stages-2026-10-25.md`
+before claiming frontend mode parity. Staged export/compilation is not execution.
 Read `docs/engine-layer-contract.md` when changing engine/game/host boundaries.
 Preserve four product layers: standalone renderer with video settings,
 gameplay engine with Jolt, world with geographic/celestial domain data, and

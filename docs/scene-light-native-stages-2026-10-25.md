@@ -2,7 +2,7 @@
 
 ## Lamp-Free Shading
 
-ray-line-lights.js::createRayLineLightShadingWGSL(lineLighting=true) preserves
+shaders/webgpu/ray-line-lights.js::createRayLineLightShadingWGSL(lineLighting=true) preserves
 the exact original full shader (SHA2567045ea589cf636ab88a891da2cc75135b5dc99d72a078f7fd986e23e9072542a).
 Explicit false emits only the zero shadeLineLights result, identical to the
 original zero-count loop. No point/sun/headlamp/material/water calculation changes.
@@ -10,7 +10,7 @@ Both manifest shading lists forward the typed capability; staged and plain RHI
 families receive the same value. Function-body tests preserve ALL remaining
 shared helpers, not only a handful of lighting wrappers. Scratch ABI/order intact.
 
-app.js derives presence from authored sceneObjects, not video toggles or camera
+env/browser/app.js derives presence from authored sceneObjects, not video toggles or camera
 distance. Lab lamps keep the full path; current lamp-free world scenes omit it.
 RHI setScene rejects any later nonzero packed lamp count before frame mutation,
 refit or upload. Adding lamp topology requires recreating this capability-scoped
@@ -89,5 +89,19 @@ fixed CLI/input-watch contracts and executed all acceptance checks above.
 
 Full suite1318tests/1317PASS/1SKIP/0FAIL,11.00s (explicit Naga); later explicit
 native lineLighting=true metadata and recursive isolation snapshots pass focused
-checks. Final production build/publication pending. Original water/world/
-geography/XR/rocket/native parity goal remains active and incomplete.
+checks. Native final cargo check passed; no second expensive GPU probe required
+for the metadata-only explicit true (all WGSL unchanged).
+
+## Publication
+
+Runtimeca8a1571cfa53f5554a1bb93861cf2862a66c5a6 pushed to main/release branch;
+source audit clean, final production build PASS. Actions40179125439 build
+121126170653/deploy121127121428 SUCCESS. HTTPS verifier confirmed builtAt
+2026-10-25T09:08:20.727Z, app99f4e44d17.js1505420B, character8e2f5a5163,
+unchanged UI asset hashes. Ordinary public Earth all base groups READY/errors[];
+free-camera input works, but inside-house/below-terrain views do not establish
+outdoor quality. Public Lab all enabled base READY, camera turn/character/
+lighting/reflections/shadows image inspected/errors[]/Menu passed. No global
+FPS claim from these ordinary views. Left public menu; owned4202 stopped/no
+listener, existing4173 preserved. No workers/probe process or native window left.
+Original water/world/geography/XR/rocket/native parity goal stays active.
