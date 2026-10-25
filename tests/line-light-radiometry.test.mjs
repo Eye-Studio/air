@@ -13,7 +13,12 @@ const factor=(radius,ndotl,integral)=>Math.min(2*radius*ndotl*integral/Math.PI,1
 
 test('line radiance keeps its continuous weak tail instead of a pre-emission cutoff',()=>{
   for(const file of ['shaders/webgpu/ray-line-lights.js','shaders/webgpu/character-lit.js']) {
-    const source=read(file);
+    const context={window:{}};
+    vm.runInNewContext(read(file),context);
+    const chunks=context.window.EngineShaderChunks;
+    const source=file.endsWith('ray-line-lights.js')
+      ? chunks.webgpuRay.createRayLineLightShadingWGSL(true)
+      : chunks.webgpuCharacterLit.createCharacterLitWGSL(32,32,8);
     const body=source.slice(source.indexOf('fn shadeLineLights('),source.indexOf('return sum;',source.indexOf('fn shadeLineLights(')));
     assert.doesNotMatch(body,/if\s*\([^]*?continue;/,'all lamp contributions must reach accumulation');
     assert.match(body,/sum = sum \+ surfColor \* irr \* (energy|emission);/);

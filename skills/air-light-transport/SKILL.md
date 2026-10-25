@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Lamp-free specialization: docs/scene-light-native-stages-2026-10-25.md.
+Explicit lineLighting=false replaces only the zero-count line contribution;
+never infer absence from brightness/distance/video settings. Keep headlamp/sun
+and every other retained helper exact. Late lamp topology requires recreation.
+Observed local-phase compiler savings are not FPS or controlled cold-cache wins.
+
 BVH slab optimization: docs/character-bvh-vector-slabs-2026-10-25.md.
 Vector direct division preserves mesh queries/sample counts; measured same-host
 Lab Direct5.77->5.18->5.77ms. Early-loop break regressed; exact-zero visibility

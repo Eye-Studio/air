@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Scene line-light capability and actual native staged-pipeline compilation:
+docs/scene-light-native-stages-2026-10-25.md.19 shared modules/canonical catalog,
+Rust Naga and Vulkan pipeline checks; native execution and fast compile remain open.
+
 Shared character BVH vector slabs: docs/character-bvh-vector-slabs-2026-10-25.md.
 Exact mesh queries/parallel boundaries, pinned GPU oracle and reversible Lab
 performance; no native/M4 runtime claim.

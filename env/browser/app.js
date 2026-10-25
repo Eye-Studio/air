@@ -1429,6 +1429,7 @@ async function initRHI() {
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,
       hasCharacter: !rocketMission,

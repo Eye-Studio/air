@@ -1,0 +1,84 @@
+//! Creates every exported staged compute pipeline on the selected real backend.
+//! No scene resources, dispatches, rendered image or performance acceptance.
+
+use std::{error::Error, path::Path, time::Instant};
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    let backend = match args.as_slice() {
+        [] => wgpu::Backends::VULKAN,
+        [value] if value == "vulkan" => wgpu::Backends::VULKAN,
+        [value] if value == "dx12" => wgpu::Backends::DX12,
+        _ => return Err("Usage: staged-compile-probe [vulkan|dx12]".into()),
+    };
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .ok_or("No adapter for selected backend")?;
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    if !adapter.features().contains(features) {
+        return Err(
+            "Adapter does not expose the storage-texture features required by the staged graph"
+                .into(),
+        );
+    }
+    let info = adapter.get_info();
+    println!("backend={:?} adapter={}", info.backend, info.name);
+    let (device, _) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            label: Some("staged-compile-probe"),
+            required_features: features,
+            // This diagnostic admits the adapter's limits; it is not a portable
+            // production minimum-capability policy or an allocation request.
+            required_limits: adapter.limits(),
+            memory_hints: wgpu::MemoryHints::Performance,
+        },
+        None,
+    ))?;
+    let catalog: serde_json::Value = serde_json::from_str(include_str!(
+        "../../shaders/generated/ray-staged-manifest.json"
+    ))?;
+    let generated = Path::new(env!("CARGO_MANIFEST_DIR")).join("shaders/generated");
+    let mut count = 0;
+    for graph in catalog["graphs"]
+        .as_array()
+        .ok_or("Missing staged graphs")?
+    {
+        for stage in graph["stages"].as_array().ok_or("Missing graph stages")? {
+            let file = stage["file"].as_str().ok_or("Missing stage file")?;
+            let entry = stage["entryPoint"].as_str().ok_or("Missing stage entry")?;
+            let source = std::fs::read_to_string(generated.join(file))?;
+            device.push_error_scope(wgpu::ErrorFilter::Validation);
+            let started = Instant::now();
+            let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some(file),
+                source: wgpu::ShaderSource::Wgsl(source.into()),
+            });
+            let _pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                label: Some(file),
+                layout: None,
+                module: &module,
+                entry_point: Some(entry),
+                compilation_options: Default::default(),
+                cache: None,
+            });
+            device.poll(wgpu::Maintain::Wait);
+            if let Some(error) = pollster::block_on(device.pop_error_scope()) {
+                return Err(format!("{file}: {error}").into());
+            }
+            println!(
+                "PASS {file} entry={entry} ms={:.1}",
+                started.elapsed().as_secs_f64() * 1000.0
+            );
+            count += 1;
+        }
+    }
+    println!("PASS {count} actual native compute pipelines; no dispatch/image/FPS claim");
+    Ok(())
+}

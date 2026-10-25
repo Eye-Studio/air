@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Scene-light capability/native export: docs/scene-light-native-stages-2026-10-25.md.
+lineLighting=false only for genuinely lamp-free immutable topology, before-upload
+admission guard; remaining bodies/ABI unchanged. Native catalog now exports and
+Naga-validates19 canonical staged modules; Vulkan probe creates actual pipelines.
+Native game still monolithic. Glossy expand112s means fast-compile gate FAILS.
+Watch authored inputs, never generated WGSL, to retain Cargo Fresh builds.
+
 Specular compact scratch: docs/specular-compact-2026-10-25.md. False-only water
 capability selects384B; manifest stride drives allocation, tile ABI unchanged.
 Do not use it for water scenes or infer absence of water from glass/ring presence.

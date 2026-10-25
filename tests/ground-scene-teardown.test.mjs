@@ -24,7 +24,7 @@ function host() {
     setBootLoaderVisible: value => calls.push(['loader', value]),
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
-    orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
+    orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false,
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
     framePerf: null,

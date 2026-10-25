@@ -16,7 +16,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '' } =
   const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     document: { getElementById: () => diagnosticToggle },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
-    labTextureURLs: [], orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
+    labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
     reflectionBlurMethod: 0, forceIndirectPass: false, sceneLifetime: new AbortController(),
     characterShadowBackendSelect: { value: requested }, characterShadowBackendStatus: status, rocketMission,

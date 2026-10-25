@@ -29,7 +29,7 @@
     { fn: 'createRaySceneWGSL' },
     { fn: 'createRayShadowSamplingWGSL' },
     { fn: 'createRayShadowLocalWGSL' },
-    { fn: 'createRayLineLightShadingWGSL' },
+    { fn: 'createRayLineLightShadingWGSL', args: ['lineLighting'] },
     { fn: 'createRayShadowDirectionalWGSL' },
     { fn: 'createRayAmbientWGSL' },
     ...SHADING,
@@ -42,7 +42,7 @@
   const SHADOWS = [
     { fn: 'createRayShadowSamplingWGSL' },
     { fn: 'createRayShadowLocalWGSL' },
-    { fn: 'createRayLineLightShadingWGSL' },
+    { fn: 'createRayLineLightShadingWGSL', args: ['lineLighting'] },
     { fn: 'createRayShadowDirectionalWGSL' },
   ];
 

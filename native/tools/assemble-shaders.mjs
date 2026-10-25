@@ -1,6 +1,11 @@
 /**
  * Assembles browser WGSL shader chunks into static .wgsl files for the native host.
- * Uses the same ray-pass-manifest as the web build.
+ * Uses the same ray-pass-manifest as the web build, including tiled continuation graphs.
+ *
+ * Options:
+ *   --out-dir <path> | --out-dir=<path>
+ *     Write generated outputs under <path> (tests use a temp dir; default is
+ *     native/shaders/generated). Never implied by CWD alone.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,9 +16,41 @@ import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secon
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
 const root = join(nativeDir, '..');
-const outDir = join(nativeDir, 'shaders', 'generated');
 const MAX_SPHERES = 32;
 const SCENE_FORMAT = 'rgba8unorm';
+const STAGED_SUBDIR = 'ray-staged';
+const DEFAULT_PARAMS = Object.freeze({
+  maxSpheres: MAX_SPHERES,
+  worldGeometry: true,
+  primaryWater: true,
+  lineLighting: true,
+});
+
+function resolveOutDir(argv) {
+  let directory;
+  for (let i = 2; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg.startsWith('--out-dir=')) {
+      const value = arg.slice('--out-dir='.length);
+      if (!value) throw new Error('--out-dir requires a path');
+      if (directory) throw new Error('Output directory supplied twice');
+      directory = value;
+      continue;
+    }
+    if (arg === '--out-dir' || arg === '--output-dir') {
+      const value = argv[++i];
+      if (!value || value.startsWith('-')) throw new Error('--out-dir requires a path');
+      if (directory) throw new Error('Output directory supplied twice');
+      directory = value;
+      continue;
+    }
+    throw new Error(`Unknown assembler option: ${arg}`);
+  }
+  return directory ?? join(nativeDir, 'shaders', 'generated');
+}
+
+const outDir = resolveOutDir(process.argv);
+const stagedDir = join(outDir, STAGED_SUBDIR);
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
 registerWaterSecondaryGeometry(ctx.window);
@@ -69,6 +106,17 @@ const rayFiles = [
   'shaders/webgpu/ray-effects-atmos-entry.js',
 ];
 for (const file of rayFiles) load(file);
+
+// Shared continuation / tile / lighting builders (browser load order).
+const transportModules = [
+  'shaders/webgpu/ray-glass-transport-builder.js',
+  'shaders/webgpu/ray-lighting-stage-builder.js',
+  'shaders/webgpu/ray-glass-tile.js',
+  'shaders/webgpu/ray-specular-transport-builder.js',
+  'shaders/webgpu/ray-direct-transport-builder.js',
+  'shaders/webgpu/ray-glossy-transport-builder.js',
+];
+for (const file of transportModules) load(file);
 load('shaders/webgpu/ray-pass-manifest.js');
 
 const ray = ctx.window.EngineShaderChunks.webgpuRay;
@@ -76,32 +124,118 @@ const manifest = ctx.window.EngineRayPassManifest;
 if (!ray?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
   throw new Error('Failed to load webgpu ray shader chunks or pass manifest');
 }
+if (!manifest.buildDirectTransportWGSL || !manifest.buildGlassTransportWGSL
+  || !manifest.buildSpecularTransportWGSL || !manifest.buildGlossyTransportWGSL) {
+  throw new Error('Failed to load shared tiled transport builders');
+}
+
+/** Native wgpu (Vulkan/DX12): fragment coord Y origin differs from browser WebGPU canvas. */
+function applyNativeYConvention(wgsl) {
+  return wgsl.replace(
+    '  baseUv.y = -baseUv.y;\n',
+    '  // native: skip browser canvas Y flip\n',
+  );
+}
+
+function writeWgsl(path, source) {
+  writeFileSync(path, applyNativeYConvention(source));
+}
+
+mkdirSync(outDir, { recursive: true });
+mkdirSync(stagedDir, { recursive: true });
 
 const rayWgsl = manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: MAX_SPHERES });
 const postWgsl = ctx.window.EngineShaderChunks.webgpuPost.createPostWGSL(SCENE_FORMAT);
 const blitWgsl = readFileSync(join(nativeDir, 'shaders/native-blit.wgsl'), 'utf8');
 
-mkdirSync(outDir, { recursive: true });
-
-// Native wgpu (Vulkan/DX12): fragment coord Y origin differs from browser WebGPU canvas.
-const nativeRayWgsl = rayWgsl.replace(
-  '  baseUv.y = -baseUv.y;\n',
-  '  // native: skip browser canvas Y flip\n',
-);
-
-writeFileSync(join(outDir, 'ray.wgsl'), nativeRayWgsl);
+writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 
 for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
   const passWgsl = manifest.buildRayPassWGSL(ray, passId, { maxSpheres: MAX_SPHERES });
-  const nativePassWgsl = passWgsl.replace(
-    '  baseUv.y = -baseUv.y;\n',
-    '  // native: skip browser canvas Y flip\n',
-  );
-  writeFileSync(join(outDir, `ray-${passId}.wgsl`), nativePassWgsl);
+  writeWgsl(join(outDir, `ray-${passId}.wgsl`), passWgsl);
 }
 
+const STAGE_CONTRACTS = [
+  {
+    id: 'direct',
+    stages: manifest.DIRECT_TRANSPORT_STAGES,
+    build: () => manifest.buildDirectTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+  },
+  {
+    id: 'glass',
+    stages: manifest.GLASS_TRANSPORT_STAGES,
+    build: () => manifest.buildGlassTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+  },
+  {
+    id: 'specular',
+    stages: manifest.SPECULAR_TRANSPORT_STAGES,
+    build: () => manifest.buildSpecularTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+  },
+  {
+    id: 'glossy',
+    stages: manifest.GLOSSY_TRANSPORT_STAGES,
+    build: () => manifest.buildGlossyTransportWGSL(ray, { ...DEFAULT_PARAMS }),
+  },
+];
+
+const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|expand|lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
+
+const graphRecords = [];
+for (const contract of STAGE_CONTRACTS) {
+  const graph = contract.build();
+  if (!graph?.files || !graph?.manifest?.entryPoint) {
+    throw new Error(`Staged transport graph missing for ${contract.id}`);
+  }
+  const expectedFiles = contract.stages.map((stage) => stage.file);
+  for (const fileName of expectedFiles) {
+    if (!SAFE_STAGE_FILE.test(fileName)) {
+      throw new Error(`Invalid staged filename: ${fileName}`);
+    }
+    const source = graph.files[fileName];
+    if (typeof source !== 'string' || !source) {
+      throw new Error(`Missing staged WGSL ${contract.id}/${fileName}`);
+    }
+    writeWgsl(join(stagedDir, fileName), source);
+  }
+  for (const fileName of Object.keys(graph.files)) {
+    if (!expectedFiles.includes(fileName)) {
+      throw new Error(`Unexpected staged file for ${contract.id}: ${fileName}`);
+    }
+  }
+  graphRecords.push({
+    id: contract.id,
+    entryPoint: graph.manifest.entryPoint,
+    bytesPerPixel: graph.manifest.bytesPerPixel,
+    stageOrder: Array.from(graph.manifest.stageOrder),
+    stages: contract.stages.map((stage) => ({
+      id: stage.id,
+      file: `${STAGED_SUBDIR}/${stage.file}`,
+      entryPoint: graph.manifest.entryPoint,
+      readonly: !!stage.readonly,
+      ...(stage.workgroupsZ != null ? { workgroupsZ: stage.workgroupsZ } : {}),
+    })),
+    manifest: graph.manifest,
+  });
+}
+
+const stagedManifest = {
+  schemaVersion: 1,
+  params: { ...DEFAULT_PARAMS },
+  subdirectory: STAGED_SUBDIR,
+  graphs: graphRecords,
+};
+writeFileSync(
+  join(outDir, 'ray-staged-manifest.json'),
+  `${JSON.stringify(stagedManifest, null, 2)}\n`,
+);
+
 console.log(`Wrote shaders to ${outDir}`);
+console.log(`Wrote staged transports to ${stagedDir}`);
 console.log('Ray passes:', manifest.listRayPasses().map((p) => `${p.id}(${p.status})`).join(', '));
+console.log(
+  'Staged graphs:',
+  graphRecords.map((g) => `${g.id}:${g.stages.length}@${g.bytesPerPixel}B`).join(', '),
+);

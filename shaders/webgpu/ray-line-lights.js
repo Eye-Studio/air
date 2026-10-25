@@ -98,7 +98,13 @@ fn intersectLineLightDistance(ro: vec3f, rd: vec3f, light: LineLightPrim) -> f32
 `;
   }
 
-  function createRayLineLightShadingWGSL() {
+  function createRayLineLightShadingWGSL(lineLighting = true) {
+    if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    if (!lineLighting) return `
+fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f, allowShadows: f32) -> vec3f {
+  return vec3f(0.0);
+}
+`;
     return `
 fn closestPointOnLineSegment(p: vec3f, a: vec3f, b: vec3f) -> vec3f {
   let ab = b - a;

@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Line light capability A/B</title>
+<body>Preparing local comparison...</body><script type="module">
+if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+const query = new URLSearchParams(location.search), arm = query.get('arm');
+if (query.get('qa') !== 'planet-shadows' || !['full','absent'].includes(arm)) throw Error('Choose fixed planet-shadows QA and full/absent arm');
+function install(arm) {
+  let implementation;
+  Object.defineProperty(window, 'EngineRayPassManifest', { configurable: true,
+    get: () => implementation,
+    set(value) {
+      implementation = { ...value };
+      for (const name of ['buildRayPassWGSL','buildDirectTransportWGSL','buildGlassTransportWGSL','buildSpecularTransportWGSL','buildGlossyTransportWGSL']) {
+        implementation[name] = (...args) => {
+          const index = name === 'buildRayPassWGSL' ? 2 : 1;
+          if (args[index]?.lineLighting !== false) throw Error('QA requires a genuinely lamp-free host capability');
+          args[index] = { ...args[index], lineLighting: arm === 'full' };
+          return value[name](...args);
+        };
+      }
+      Object.freeze(implementation);
+    },
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.createElement('p'); label.id = 'lineArm';
+    label.style.cssText = 'position:fixed;top:100px;left:8px;color:white;z-index:99999';
+    label.textContent = `Line lighting arm: ${arm}`; document.body.append(label);
+  });
+}
+const html = await (await fetch('/ground/')).text();
+const injected = `<base href="/"><script>(${install.toString()})(${JSON.stringify(arm)});<\/script>`;
+document.open(); document.write(html.replace('<head>', `<head>${injected}`)); document.close();
+</script>

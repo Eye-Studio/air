@@ -10,6 +10,19 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+Current candidate: docs/scene-light-native-stages-2026-10-25.md.
+Explicit lamp-free shader capability preserves every remaining function/ABI;
+late topology guard before uploads. Planet QA full/absent/full observed local
+compiler Direct11.87/2.08/7.29s, Specular8.17/2.18/8.06s, not controlled cold
+cache or FPS gain. GPU20.45/20.38/20.45ms unchanged. Lab/lake base-ready images
+and errors[] checked; water quality remains unaccepted.
+Native catalog19 shared stages + Naga build, actual Vulkan pipeline probe19PASS,
+NOT native game execution. Glossy expand111.98s/local37.66s is the next compiler
+gate. Full1318tests1317PASS1SKIP; Cargo check/Fresh0.28s passed. Publication pending.
+Cursor draft timed out300.74s/no report; coordinator integrated/fixed/validated,
+no paid retry. Codex Gauss focused tests done/closed. No live workers.
+Owned HTTPS4202 running; stable4173 preserved; no native window opened.
+
 Runtime00d88644: docs/character-bvh-vector-slabs-2026-10-25.md.
 Vector slab query, unchanged actual mesh/triangle predicate/rays; pinned scalar
 GPU378rays and two omission controls passed. Full1303tests1302PASS1SKIP,
