@@ -10,7 +10,7 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
-CURRENT CANDIDATE: character-shadow CPU recovery; read
+NEW PUBLIC:552e53f4 character-shadow CPU recovery; read
 docs/character-shadow-recovery-2026-10-25.md. Codex Singer found reproducible P1
 encoder wedge; independently reviewed fix/50tests/real-owner probes, now closed.
 Runtime encode failure discards encoder/timer slot, next RAF exact CPU BVH,
@@ -19,7 +19,10 @@ still rejects. Actual loopback GPU fault fixture compile+partial-encode PASS,
 full-ready image/movement/fallback status/errors[]/Menu accepted. Full1272tests
 1271PASS1SKIP/build pass. Public c651c8a0 Earth/Lake GPU full-ready movement/jump,
 actualGPU status/errors[] accepted; Lake jumping articulated shadow visible.
-GPU shader-status rejection telemetry P2 remains open. Publication pending.
+GPU shader-status rejection telemetry P2 remains open. CI40169279922 SUCCESS;
+HTTPS confirms552e53f4/app10288f7895/characterf2c076e225. Owned4202 stopped,
+no listener;4173 preserved. Public ordinary Lab app10288f7895 all base passes
+READY/actualGPU status/image/errors[] accepted; resetQA CPU and left public menu.
 
 NEW PUBLIC:c651c8a0 persisted character-shadow CPU/GPU setting; read
 docs/character-shadow-settings-2026-10-25.md. CPU stays default, GPU experimental
@@ -79,7 +82,7 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 ## Next Unmet Gate
 
 Release is now public, do not repeat it or rerun Telegram diagnostics.
-Next: publish accepted recovery candidate, then GPU shader-status rejection
+Next: GPU shader-status rejection
 telemetry/admission and matched performance before any automatic selection.
 Earth/Lake ordinary GPU animation passed on Windows, not M4/native. Do not compile actor
 passes in scenes without an actor. CPU skinning~5ms and specular~8ms still cost

@@ -72,4 +72,15 @@ GPU shader status admission is separate: a nonzero GPU status retains prior
 display/history without CPU readback. Consecutive rejection telemetry and
 first-frame validity remain open; this patch does not claim to fix them.
 Native/M4, all-angle/stereo/performance and full goal acceptance stay open.
-Publication is pending below.
+
+## Publication
+
+Runtime552e53f48bcb7dbd35241bf1fc6c8f6cd4556161 deployed to airengine.tech.
+Actions40169279922 SUCCESS; build-push121096661778/deploy121096868593 SUCCESS.
+Trusted HTTPS verifier confirms revision/build2026-10-25T06:30:24.712Z,
+app.10288f7895.js1497242B/character.f2c076e225.js832600B and declared UI assets.
+Clean source audit and clean552e53f4 build passed before push. Same existing
+Chrome tab: ordinary public Lab all base passes READY/app10288f7895, actualGPU
+settings status, image checked and errors[]. CPU selection restored for QA and
+returned to public menu. HUD77-83FPS is unmatched observation, not a speedup.
+Owned4202 server stopped/no listener, stable4173 preserved. No live workers.

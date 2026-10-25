@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Browser recovery milestone2026-10-25: docs/character-shadow-recovery-2026-10-25.md.
+Published552e53f4 recovers optional GPU character-refit setup/encode failures to
+the full CPU mesh; actual compile and partial-encode fault witnesses passed.
+Ordinary GPU Earth/Lake animation also checked. This does not close native/M4,
+GPU shader-status rejection telemetry, performance or the acceptance gates below.
+
 User observations added2026-10-01: native lab low-angle character projection and
 reflections currently look better than browser; bring those improvements to the
 shared browser path. Verify missing black visor/patches and apparent character
