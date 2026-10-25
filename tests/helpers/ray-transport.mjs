@@ -22,7 +22,7 @@ export async function loadRayTransport(kind) {
   const builder = context.window['Engine' + name + 'TransportBuilder'];
   const source = context.window.EngineRayPassManifest.buildRayPassWGSL(
     context.window.EngineShaderChunks.webgpuRay, kind, { maxSpheres: 32 });
-  return { builder, source, result: builder['generate' + name + 'Continuations'](source),
+  return { builder, source, lightingBuilder: context.window.EngineLightingStageBuilder, result: builder['generate' + name + 'Continuations'](source),
     tileWGSL: context.window.EngineShaderChunks.webgpuRay.createRayGlassTileWGSL(),
     ray:context.window.EngineShaderChunks.webgpuRay,manifest:context.window.EngineRayPassManifest };
 }

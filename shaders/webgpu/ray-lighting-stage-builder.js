@@ -1,0 +1,81 @@
+(function () {
+  function replaceOne(source, before, after) {
+    if (source.split(before).length !== 2) throw new Error(`Lighting split policy changed: ${before}`);
+    return source.replace(before, after);
+  }
+
+  function splitLightingStage(graph, kind) {
+    if (!['glass', 'specular'].includes(kind)) throw new TypeError('Unknown lighting family');
+    const file = `${kind}-lighting.wgsl`, source = graph?.files?.[file];
+    if (typeof source !== 'string' || graph.manifest?.entryPoint !== `${kind}Main` || !graph.manifest?.layouts) {
+      throw new TypeError('Lighting stage source and ABI required');
+    }
+    const range = window.EngineGlassTransportBuilder.functionRange;
+    if (/\bfn (?:shadeLocalInternal|shadeSolarInternal|glassSolarShade|continuationSolarLight|specularSolarLight)\b/.test(source)) {
+      throw new Error('Lighting split helper collision');
+    }
+    const shade = range(source, 'shadeInternal').text;
+    const open = shade.indexOf('{'), body = shade.slice(open + 1, -1);
+    const marker = '  let sunDir = normalize(u.sunDirIntensity.xyz);';
+    if (body.split(marker).length !== 2 || !body.endsWith('  return outCol;\n')) {
+      throw new Error('Unsupported shadeInternal split boundary');
+    }
+    const at = body.indexOf(marker);
+    const localShade = shade.slice(0, open + 1).replace('shadeInternal(', 'shadeLocalInternal(')
+      + body.slice(0, at) + '  return outCol;\n}';
+    const solarShade = `fn shadeSolarInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPlayerShadows: f32, prior: vec3f) -> vec3f {
+  if (hit.emission > 0.001) { return prior; }
+  let pos = ro + rd * hit.t;
+  var outCol = prior;
+${body.slice(at)}}`;
+    const leafName = kind === 'glass' ? 'continuationLight' : 'specularLightLeaf';
+    const solarName = kind === 'glass' ? 'continuationSolarLight' : 'specularSolarLight';
+    const leaf = range(source, leafName).text;
+    const attenuation = '  if (waterMode) { color *= waterAttenuation(leaf.waterPath); }\n';
+    let localLeaf = replaceOne(leaf, attenuation, '');
+    // Miss radiance belongs to the solar/sky stage. Avoid pulling its entire
+    // atmosphere/cloud dependency closure back into local-light compilation.
+    localLeaf = replaceOne(localLeaf, 'return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);', 'return vec3f(0.0);');
+    let solarLeaf = leaf.replace(`fn ${leafName}(`, `fn ${solarName}(`);
+    let local = source, solar = source;
+    if (kind === 'glass') {
+      const opaque = range(source, 'glassOpaqueShade').text;
+      const localOpaque = replaceOne(replaceOne(opaque,
+        'return shadeInternal(ro, rd, hit, mainShadows, playerShadows);',
+        'return shadeLocalInternal(ro, rd, hit, mainShadows, playerShadows);'),
+        'return getSkyColor(rd);', 'return vec3f(0.0);');
+      const solarOpaque = replaceOne(replaceOne(opaque,
+        'fn glassOpaqueShade(', 'fn glassSolarShade('),
+        'useShaded: f32)', 'useShaded: f32, prior: vec3f)');
+      const solarWrapper = replaceOne(solarOpaque,
+        'return shadeInternal(ro, rd, hit, mainShadows, playerShadows);',
+        'return shadeSolarInternal(ro, rd, hit, mainShadows, playerShadows, prior);');
+      solarLeaf = replaceOne(solarLeaf,
+        'glassOpaqueShade(leaf.ro, leaf.rd, leaf.hit, leaf.fullShade, leaf.useShaded)',
+        'glassSolarShade(leaf.ro, leaf.rd, leaf.hit, leaf.fullShade, leaf.useShaded, leaf.color)');
+      local = replaceOne(local, opaque, localOpaque);
+      solar += '\n' + solarWrapper;
+    } else {
+      localLeaf = replaceOne(localLeaf, 'return getSkyColor(leaf.rd);', 'return vec3f(0.0);');
+      localLeaf = replaceOne(localLeaf, 'shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
+        'shadeLocalInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)');
+      solarLeaf = replaceOne(solarLeaf, 'shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
+        'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows, leaf.color)');
+    }
+    local = replaceOne(local, leaf, localLeaf) + '\n' + localShade;
+    const main = range(solar, `${kind}Main`).text;
+    solar = replaceOne(solar, main, replaceOne(main, `${leafName}(leaf, waterMode)`, `${solarName}(leaf, waterMode)`))
+      + '\n' + solarShade + '\n' + solarLeaf;
+    const files = {};
+    for (const [name, code] of Object.entries(graph.files)) {
+      files[name] = name === file ? local : code;
+      if (name === file) files[`${kind}-solar-lighting.wgsl`] = solar;
+    }
+    return { ...graph, files, manifest: { ...graph.manifest,
+      binding: { ...graph.manifest.binding, solarLighting: 'read_write' },
+      stages: Object.keys(files), stageOrder: ['prepare', 'expand', 'lighting', 'solarLighting', 'compose'],
+      execution: 'For each tile: prepare -> expand -> local lighting -> solar/sky lighting -> compose; one immutable scene snapshot and bounded scratch. Solar consumes local leaf.color before Beer attenuation.' } };
+  }
+
+  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage });
+})();

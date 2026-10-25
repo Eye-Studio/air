@@ -1,0 +1,43 @@
+<!doctype html><html><meta charset="utf-8"><title>Split Lighting GPU</title>
+<body><pre id="status">Running split lighting numeric checks...</pre><script type="module">
+const status=document.getElementById('status');let device;
+try{
+ const fixtures=await(await fetch('/.air-agents/split-lighting-fixture.json')).json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+ device=await adapter.requestDevice();const errors=[];device.addEventListener('uncapturederror',e=>errors.push(String(e.error)));
+ const lines=[];
+ for(const f of fixtures){
+  const pipelines=[];
+  for(const code of f.shaders){const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
+   if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+   pipelines.push(await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:f.entry}}));}
+  const results=[];
+  for(const sequence of [[0],[1,2],[1]]){
+   const bytes=f.initial.length*4;
+   const records=device.createBuffer({size:bytes,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+   const read=device.createBuffer({size:bytes,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+   const texture=device.createTexture({size:[f.count,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING});
+   try{device.queue.writeBuffer(records,0,new Uint32Array(f.initial));const encoder=device.createCommandEncoder();
+    for(const index of sequence){const p=pipelines[index];const group=device.createBindGroup({layout:p.getBindGroupLayout(0),entries:[
+     {binding:0,resource:{buffer:records}},{binding:1,resource:texture.createView()}]});
+     const pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(f.count/8),1,f.lanes);pass.end();}
+    encoder.copyBufferToBuffer(records,0,read,0,bytes);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+    results.push(new Uint32Array(read.getMappedRange()).slice());read.unmap();
+   }finally{records.destroy();read.destroy();texture.destroy();}
+  }
+  const colors=new Set(f.colorWords);let numeric=0,negative=0,maxError=0;
+  const a=new Float32Array(results[0].buffer),b=new Float32Array(results[1].buffer);
+  for(let i=0;i<results[0].length;i++){
+   if(!colors.has(i)){if(results[0][i]!==results[1][i])throw Error(`${f.kind} noncolor mutation ${i}`);}
+   else{const error=Math.abs(a[i]-b[i]),tolerance=1e-5*Math.max(1,Math.abs(a[i]));maxError=Math.max(maxError,error);
+    if(!Number.isFinite(a[i])||!Number.isFinite(b[i])||error>tolerance)throw Error(`${f.kind} numeric mismatch ${i} ${a[i]} ${b[i]}`);numeric++;}
+   if(results[0][i]!==results[2][i])negative++;
+  }
+  if(!negative)throw Error('Missing-solar negative control did not fail');
+  lines.push(`${f.kind}: PASS ${f.count} cases / ${numeric} color words, max error ${maxError}; missing-solar control rejected`);
+ }
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
+ status.textContent=lines.join('\n')+'\nPASS shader math and attenuation sequencing; deterministic visibility inputs, not FPS.';
+}catch(error){status.textContent='FAIL '+error.stack;console.error(error);}
+finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});device.destroy();}}
+</script></body></html>

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Canonical local/solar split: docs/split-lighting-stages-2026-10-25.md. Glass and
+specular derive both phases from shadeInternal, preserve accumulation order and
+apply opaque Beer only after solar. GPU60cases/348RGB words exact; ordinary
+scene compiled/errors[].20-26s phases still too slow; Direct remains79.760s.
+
 Glass/specular leaf-dispatch candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
 12/4 disjoint color owners verified on actual GPU with missing-lane controls;
 same ABI/math. Compiler still82/77s: NOT a proven startup/FPS optimization.

@@ -272,12 +272,14 @@
     Object.freeze({ id: 'glassPrepare', file: 'glass-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'glassExpand', file: 'glass-expand.wgsl', readonly: false }),
     Object.freeze({ id: 'glassLighting', file: 'glass-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
+    Object.freeze({ id: 'glassSolarLighting', file: 'glass-solar-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
     Object.freeze({ id: 'glassCompose', file: 'glass-compose.wgsl', readonly: true }),
   ]);
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'specularExpand', file: 'specular-expand.wgsl', readonly: false }),
     Object.freeze({ id: 'specularLighting', file: 'specular-lighting.wgsl', readonly: false, workgroupsZ: 4 }),
+    Object.freeze({ id: 'specularSolarLighting', file: 'specular-solar-lighting.wgsl', readonly: false, workgroupsZ: 4 }),
     Object.freeze({ id: 'specularCompose', file: 'specular-compose.wgsl', readonly: true }),
   ]);
   const GLOSSY_TRANSPORT_STAGES = Object.freeze([
@@ -339,7 +341,8 @@
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
       throw new Error('Shared glass transport builder missing');
     }
-    return finalizeStageGraph(ray.createTiledGlassTransport(builder.generateGlassContinuations(buildRayPassWGSL(ray, 'glass', params))), params);
+    const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(buildRayPassWGSL(ray, 'glass', params)));
+    return finalizeStageGraph(window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass'), params);
   }
 
   function buildSpecularTransportWGSL(ray, params) {
@@ -347,7 +350,8 @@
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
     }
-    return finalizeStageGraph(builder.createTiledSpecularTransport(builder.generateSpecularContinuations(buildRayPassWGSL(ray, 'specular', params))), params);
+    const graph = builder.createTiledSpecularTransport(builder.generateSpecularContinuations(buildRayPassWGSL(ray, 'specular', params)));
+    return finalizeStageGraph(window.EngineLightingStageBuilder.splitLightingStage(graph, 'specular'), params);
   }
 
   function buildDirectTransportWGSL(ray, params) {

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Canonical glass/specular local+solar stages:
+docs/split-lighting-stages-2026-10-25.md. Shared source-derived math, no ABI growth,
+actual GPU numerical comparison/negative controls and ordinary image/errors.
+1226PASS/1SKIP;20-26s phases, Direct79.760s, native parity/FPS/public still open.
+
 Glass/specular parallel leaf candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
 Shared stage depths12/4, original light math, actual GPU60cases+negative controls.
 1213PASS/1SKIP; full scene/errors checked, but82/77s compiler cost persists.

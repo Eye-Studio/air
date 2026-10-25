@@ -67,8 +67,13 @@ test('published lighting graphs prune absent terrain without changing lighting a
     const build=worldGeometry=>x.manifest['build'+role+'TransportWGSL'](x.ray,{maxSpheres:32,worldGeometry});
     const file=role.toLowerCase()+'-lighting.wgsl',world=build(true).files[file],local=build(false).files[file];
     assert.match(world,/fn intersectTerrainPatchLocalAt\(/);assert.doesNotMatch(local,/fn intersectTerrainPatchLocalAt\(/);
-    for(const name of ['shadeInternal','directionalShadow','getSkyColor','intersectBox','intersectSphere']){
+    const split=role==='Glass'||role==='Specular';
+    for(const name of split?['shadeLocalInternal','headlampShadow','intersectBox','intersectSphere']:['shadeInternal','directionalShadow','getSkyColor','intersectBox','intersectSphere']){
       assert.equal(x.builder.functionRange(local,name).text,x.builder.functionRange(world,name).text,role+'/'+name);
+    }
+    if(split)for(const name of ['shadeSolarInternal','directionalShadow','getSkyColor']){
+      const file=role.toLowerCase()+'-solar-lighting.wgsl';
+      assert.equal(x.builder.functionRange(build(false).files[file],name).text,x.builder.functionRange(build(true).files[file],name).text,role+'/'+name);
     }
     assert.ok(local.length<world.length);
   }

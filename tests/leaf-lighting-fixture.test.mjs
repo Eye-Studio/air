@@ -32,7 +32,7 @@ test('production lane shaders and numeric fixtures pass Naga, not GPU/image proo
     const title=kind[0].toUpperCase()+kind.slice(1);
     const graph=manifest[`build${title}TransportWGSL`](ray,{maxSpheres:32});
     const fixture=await buildLeafLightingFixture(kind);
-    for(const code of [graph.files[`${kind}-lighting.wgsl`],fixture.shader]) {
+    for(const code of [graph.files[`${kind}-lighting.wgsl`],graph.files[`${kind}-solar-lighting.wgsl`],fixture.shader]) {
       const r=spawnSync(validator,[],{input:code,encoding:'utf8',timeout:30000,windowsHide:true});
       assert.ifError(r.error);assert.equal(r.status,0,r.stdout+r.stderr);
     }

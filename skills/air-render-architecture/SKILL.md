@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Local/solar staged lighting: docs/split-lighting-stages-2026-10-25.md. Split
+before dependency pruning, five shared stages, same per-lane leaf.color scratch;
+readiness must include solar before graph admission. No new buffers. Native
+remains monolithic; browser compile/image proof is not native parity or FPS.
+
 Leaf-stage depth contract/candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
 Glass/specular lighting depths12/4 from shared manifest, same tile scratch/ABI.
 Only disjoint leaf.color writes; no whole-record concurrent stores. Actual GPU

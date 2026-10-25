@@ -75,21 +75,21 @@ test('missing, incomplete or different transport flags keep the ordinary single 
   assert.equal(run('?framePerf=1&gpuPassPerf=1&gpuStagePerf=direct', 'glass').passes.length, 1);
 });
 
-test('glass diagnostics preserve the actual four-stage manifest and scratch reuse', () => {
+test('glass diagnostics preserve the actual five-stage manifest and scratch reuse', () => {
   const ordinary = run('', 'glass', true);
   const diagnostic = run('?framePerf=1&gpuPassPerf=1&gpuStagePerf=glass', 'glass', true);
-  const names = ['glassPrepare', 'glassExpand', 'glassLighting', 'glassCompose'];
+  const names = ['glassPrepare', 'glassExpand', 'glassLighting', 'glassSolarLighting', 'glassCompose'];
   assert.equal(ordinary.passes.length, 1);
   assert.equal(ordinary.passes[0].label, 'glass-tiled-light-transport');
-  assert.equal(diagnostic.passes.length, 24);
+  assert.equal(diagnostic.passes.length, 30);
   assert.deepEqual(diagnostic.commands, ordinary.commands);
-  assert.deepEqual(diagnostic.passes.map(p => p.label), Array.from({ length: 24 }, (_, i) =>
-    'glass-stage-' + names[i % 4]));
+  assert.deepEqual(diagnostic.passes.map(p => p.label), Array.from({ length: 30 }, (_, i) =>
+    'glass-stage-' + names[i % 5]));
   for (let tile = 0; tile < 6; tile++) {
-    const commands = diagnostic.commands.slice(tile * 4, tile * 4 + 4);
+    const commands = diagnostic.commands.slice(tile * 5, tile * 5 + 5);
     assert.deepEqual(commands.map(c => c.pipeline), names);
     assert.ok(commands.every(c => c.offset === commands[0].offset));
-    assert.deepEqual(commands.map(c => c.size[2]), [1, 1, 12, 1]);
-    assert.deepEqual(commands.map(c => c.layout), ['write', 'write', 'write', 'read']);
+    assert.deepEqual(commands.map(c => c.size[2]), [1, 1, 12, 12, 1]);
+    assert.deepEqual(commands.map(c => c.layout), ['write', 'write', 'write', 'write', 'read']);
   }
 });
