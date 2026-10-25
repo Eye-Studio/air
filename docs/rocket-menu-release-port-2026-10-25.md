@@ -59,6 +59,12 @@ establish the default-Jolt application or execute all GPU pipelines.
 
 ## Open Acceptance
 
+Early-exit/re-entry observation superseded on52afc612:
+docs/release-52af-readiness-2026-10-25.md. Ordinary Orbit cancellation/Lab entry,
+explicit compiler retirement wait and return to landing checked. Historical
+unaccepted observations below remain for provenance, not a current blanket
+ban on promotion after the newer gate. Cold compiler/performance limits remain.
+
 Final built bundle app.d9b2cb20da.js was exercised from the ordinary menu.
 An early exit during initial loading restored the menu with errors[], but the
 next entry displayed the existing GPU-retirement wait and later DOMSnapshot

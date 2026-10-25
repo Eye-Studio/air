@@ -36,6 +36,12 @@ monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
 
 # Air Render Validation
 
+Release cancellation witness: docs/release-52af-readiness-2026-10-25.md.
+Menu may repaint while a started compiler drains; explicit navigation wait is
+not cancellation of GPU compilation. Verify actual eventual new document and
+errors; a transient DOM observation timeout alone is not a proven app crash.
+Keep QA scene override distinct from ordinary scene acceptance.
+
 Public4b53 acceptance: docs/public-release-4b53-20261015.md. Exact HTTPS delivery
 and ordinary full-ready image/console/Menu pass, not FPS acceptance.1Hz RAF can
 coexist with visible/focused DOM and P5 GPU clocks; collect scheduling/clock
