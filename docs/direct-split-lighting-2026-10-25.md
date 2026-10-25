@@ -1,5 +1,9 @@
 # Direct Lighting Uses The Shared Split
 
+Superseded production order and recovered runtime evidence:
+`docs/direct-solar-visibility-2026-10-25.md`. Direct now has five stages; the
+four-stage description below records the earlier checkpoint, not current order.
+
 ## Implementation
 
 `ray-lighting-stage-builder.js` now accepts Direct as well as Glass/Specular.

@@ -13,6 +13,8 @@ framePerf=1&gpuPassPerf=1 for actual pass-group async timestamps. Keep image,
 console, warmup, adapter and resolution evidence. Transport groups contain
 multiple dispatches; do not call group timings individual-stage timings.
 Normal startup is uninstrumented. Host tests/build are not measured speedups.
+Valid stage profiling now uses240 query pairs/slot, default96; overflow still
+invalidates complete-stage-cost claims. See direct-solar-visibility-2026-10-25.md.
 Direct stage diagnostics: docs/direct-prepare-owned-stores-2026-10-10.md.
 Release50c supports gpuStagePerf=direct only with both framePerf=1 and
 gpuPassPerf=1. Confirm actual stage labels/no query truncation; splitter changes

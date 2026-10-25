@@ -1,13 +1,14 @@
 # Air Feature And Implementation Map
 
-Direct local/solar reuse: docs/direct-split-lighting-2026-10-25.md. Shared builder,
-four stages, no ABI/ray-count change. Actual GPU numerical Direct12cases exact;
-ordinary startup/performance pending after UI policy stop, not a proven crash.
+Direct visibility/color decomposition: docs/direct-solar-visibility-2026-10-25.md.
+Five shared stages, byte140 padding/816B scratch, no ray-count change. Actual
+GPU Direct12cases exact with two negative controls; ordinary image/errors and
+18.87ms full-base GPU checked. Fast compiler/100FPS/native/public remain open.
 
 Canonical glass/specular local+solar stages:
 docs/split-lighting-stages-2026-10-25.md. Shared source-derived math, no ABI growth,
 actual GPU numerical comparison/negative controls and ordinary image/errors.
-1226PASS/1SKIP;20-26s phases, Direct79.760s, native parity/FPS/public still open.
+1226PASS/1SKIP at that checkpoint;20-26s phases, native parity/FPS/public open.
 
 Glass/specular parallel leaf candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
 Shared stage depths12/4, original light math, actual GPU60cases+negative controls.

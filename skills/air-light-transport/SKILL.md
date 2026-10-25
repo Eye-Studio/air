@@ -5,15 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Direct now uses the canonical local/solar split too:
-docs/direct-split-lighting-2026-10-25.md. Same816B ABI/full shadow policy and
-per-pixel loop; depth1, four leaf slots. Actual numeric GPU reference exact,
-but new ordinary startup timing/image remains unverified after UI tool stop.
+Direct canonical visibility/color split:
+docs/direct-solar-visibility-2026-10-25.md. Same816B ABI/full shadow policy and
+per-pixel loop; depth1, four leaf slots. Scalar byte140 separates traversal from
+solar color. Actual GPU reference exact with two omission controls; ordinary
+startup/image/errors checked. Compiler1.7s visibility/10.9s color still too slow.
 
 Canonical local/solar split: docs/split-lighting-stages-2026-10-25.md. Glass and
 specular derive both phases from shadeInternal, preserve accumulation order and
 apply opaque Beer only after solar. GPU60cases/348RGB words exact; ordinary
-scene compiled/errors[].20-26s phases still too slow; Direct remains79.760s.
+scene compiled/errors[].20-26s phases still too slow; see newer Direct evidence.
 
 Glass/specular leaf-dispatch candidate: docs/leaf-lighting-dispatch-2026-10-25.md.
 12/4 disjoint color owners verified on actual GPU with missing-lane controls;

@@ -79,5 +79,60 @@ ${body.slice(at)}}`;
       execution: `For each tile: ${phases.join(' -> ')}; one immutable scene snapshot and bounded scratch. Solar consumes local leaf.color before Beer attenuation.` } };
   }
 
-  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage });
+  function splitSolarVisibility(graph, kind) {
+    if (kind !== 'direct') throw new TypeError('Solar visibility split currently requires direct');
+    const file = 'direct-solar-lighting.wgsl', source = graph?.files?.[file];
+    if (typeof source !== 'string' || graph.manifest?.entryPoint !== 'directMain') {
+      throw new TypeError('Direct solar stage required');
+    }
+    const layout = graph.manifest.layouts?.DirectContinuationLeaf;
+    if (layout?.stride !== 160 || layout.members.find(field => field.name === 'solarVisibility')?.offset !== 140) {
+      throw new Error('Direct visibility scratch ABI changed');
+    }
+    if (/\bfn (?:shadeSolarVisibility|directSolarVisibilityLight)\b/.test(source)) throw new Error('Solar visibility helper collision');
+    const range = window.EngineGlassTransportBuilder.functionRange;
+    const solar = range(source, 'shadeSolarInternal').text;
+    const begin = '  let sunDir = normalize(u.sunDirIntensity.xyz);';
+    const cloud = '      if (u.atmosphereParams.z > 0.5 && hit.isGravityBody > 0.5 && hit.t > 500.0) {';
+    if (solar.split(begin).length !== 2 || solar.split(cloud).length !== 2 || solar.indexOf(cloud) <= solar.indexOf(begin)) {
+      throw new Error('Solar visibility boundary changed');
+    }
+    const visibility = `fn shadeSolarVisibility(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32) -> f32 {
+  if (hit.emission > 0.001) { return 1.0; }
+  let pos = ro + rd * hit.t;
+${solar.slice(solar.indexOf(begin), solar.indexOf(cloud))}      return sunShadow;
+    }
+  }
+  return 1.0;
+}`;
+    const color = replaceOne(replaceOne(solar, 'prior: vec3f) -> vec3f', 'prior: vec3f, visibility: f32) -> vec3f'),
+      'sunShadow = directionalShadow(pos, hit.normal, sunDir, hit.isGravityBody);', 'sunShadow = visibility;');
+    const leaf = range(source, 'directSolarLight').text;
+    const call = 'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, 1.0, 1.0, leaf.color)';
+    const colorLeaf = replaceOne(leaf, call, 'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, 1.0, 1.0, leaf.color, leaf.solarVisibility)');
+    let visibilityLeaf = replaceOne(leaf, 'fn directSolarLight(', 'fn directSolarVisibilityLight(');
+    visibilityLeaf = replaceOne(visibilityLeaf, ') -> vec3f {', ') -> f32 {');
+    visibilityLeaf = replaceOne(visibilityLeaf, 'return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);', 'return 1.0;');
+    visibilityLeaf = replaceOne(visibilityLeaf, 'return vec3f(0.0);', 'return 1.0;');
+    visibilityLeaf = replaceOne(visibilityLeaf, 'return getSkyColor(leaf.rd);', 'return 1.0;');
+    visibilityLeaf = replaceOne(visibilityLeaf, `  var color = ${call};
+  if (waterMode) { color *= waterAttenuation(leaf.waterPath); }
+  return color;`, '  return shadeSolarVisibility(leaf.ro, leaf.rd, leaf.hit, 1.0);');
+    const main = range(source, 'directMain').text;
+    const visibilityMain = replaceOne(main, '.color = directSolarLight(leaf, waterMode)',
+      '.solarVisibility = directSolarVisibilityLight(leaf, waterMode)');
+    const visibilitySource = replaceOne(source, main, visibilityMain) + '\n' + visibility + '\n' + visibilityLeaf;
+    const colorSource = replaceOne(replaceOne(source, solar, color), leaf, colorLeaf);
+    const files = {};
+    for (const [name, code] of Object.entries(graph.files)) {
+      if (name === file) files['direct-solar-visibility.wgsl'] = visibilitySource;
+      files[name] = name === file ? colorSource : code;
+    }
+    const stageOrder = ['prepare', 'lighting', 'solarVisibility', 'solarLighting', 'compose'];
+    return { ...graph, files, manifest: { ...graph.manifest, stages: Object.keys(files), stageOrder,
+      binding: { ...graph.manifest.binding, solarVisibility: 'read_write' },
+      execution: `For each tile: ${stageOrder.join(' -> ')}; solar visibility uses the reserved leaf scalar, color consumes it before Beer attenuation.` } };
+  }
+
+  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage, splitSolarVisibility });
 })();

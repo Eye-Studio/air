@@ -7,11 +7,13 @@ import { buildLeafLightingFixture } from './leaf-lighting-fixture.mjs';
 export async function buildSplitLightingFixture(kind) {
   const base = await buildLeafLightingFixture(kind);
   const { builder, result, lightingBuilder } = await loadRayTransport(kind);
-  const split = lightingBuilder.splitLightingStage(result, kind), glass = kind === 'glass';
+  let split = lightingBuilder.splitLightingStage(result, kind);
+  if(kind==='direct')split=lightingBuilder.splitSolarVisibility(split,kind);
+  const glass = kind === 'glass';
   const title = kind[0].toUpperCase()+kind.slice(1), layouts = result.manifest.layouts;
   const pixel = title+'ContinuationPixel', parent = title+'ContinuationParent', leaf = title+'ContinuationLeaf';
   const offset = (type, name) => layouts[type].members.find(x=>x.name===name).offset;
-  const initial = new Uint32Array(base.initial), floats = new Float32Array(initial.buffer), colorWords=[];
+  const initial = new Uint32Array(base.initial), floats = new Float32Array(initial.buffer), colorWords=[], visibilityWords=[];
   const set=(at,value)=>{floats[at/4]=value;};
   for(let id=0;id<base.witnesses.length;id++) {
     if(!base.witnesses[id])continue;
@@ -19,6 +21,7 @@ export async function buildSplitLightingFixture(kind) {
     const at=i*base.stride+offset(pixel,glass?'parents':'parent')+leg*layouts[parent].stride
       +offset(parent,'leaves')+(lane%4)*layouts[leaf].stride;
     const hit=at+offset(leaf,'hit');
+    if(kind==='direct')visibilityWords.push((at+offset(leaf,'solarVisibility'))/4);
     for(const [name,value]of [['t',id%7===0?-1:id%2?2000:2],['emission',id%5===0?2:0],
       ['isGravityBody',id%3===0?1:0],['isCharacter',id%4===0?1:0]])set(hit+offset('Hit',name),value);
     for(let c=0;c<3;c++) {
@@ -57,14 +60,18 @@ fn cloudOpticalDepth(pos:vec3f,s:vec3f,t:f32)->f32{return 5.0;}
 fn sunAtmosphereColor(pos:vec3f)->vec3f{return vec3f(.7,.8,.9);}
 fn sampleNightTexture(n:vec3f)->vec3f{return vec3f(.1,.2,.3);}
 `;
-  const shaders=[raw,split.files[`${kind}-lighting.wgsl`],split.files[`${kind}-solar-lighting.wgsl`]].map((source,index)=>{
+  const sources=[raw,split.files[`${kind}-lighting.wgsl`],
+    ...(kind==='direct'?[split.files['direct-solar-visibility.wgsl']]:[]),split.files[`${kind}-solar-lighting.wgsl`]];
+  const shaders=sources.map((source,index)=>{
     const names=index===0?['shadeInternal',glass?'glassOpaqueShade':null,glass?'continuationLight':`${kind}LightLeaf`]
       :index===1?['shadeLocalInternal',glass?'glassOpaqueShade':null,glass?'continuationLight':`${kind}LightLeaf`]
+      :kind==='direct'&&index===2?['shadeSolarVisibility','directSolarVisibilityLight']
       :['shadeSolarInternal',glass?'glassSolarShade':null,glass?'continuationSolarLight':`${kind}SolarLight`];
     return prelude+names.filter(Boolean).map(name=>builder.functionRange(source,name).text).join('\n')
       +'\n@compute @workgroup_size(8,8)\n'+builder.functionRange(source,`${kind}Main`).text;
   });
-  return {kind,shaders,entry:`${kind}Main`,count:base.count,lanes:base.lanes,initial:[...initial],colorWords,
+  return {kind,shaders,entry:`${kind}Main`,count:base.count,lanes:base.lanes,initial:[...initial],colorWords,visibilityWords,
+    sequences:kind==='direct'?[[0],[1,2,3],[1,2],[1,3]]:[[0],[1,2],[1]],
     scope:'Actual shade/leaf math with deterministic external lighting/visibility inputs; baseline versus two dispatches, not real shadow geometry or full scene equivalence.'};
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

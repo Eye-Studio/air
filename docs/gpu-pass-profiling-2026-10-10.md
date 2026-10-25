@@ -10,6 +10,11 @@ timestampWrites are preserved. Each slot supports 96 passes, resolves only
 initialized queries, and keeps its labels until readback finishes. Overflow
 is shown explicitly. Repeated labels aggregate within one frame.
 
+2026-10-25: valid gpuStagePerf=direct/glass/specular with both flags selects
+240 passes/slot (3856 total queries for eight slots); default remains96.
+See docs/direct-solar-visibility-2026-10-25.md. Large/stereo views may still
+overflow: never report truncated per-stage sums as the complete transport cost.
+
 env/browser/presenter.js displays per-label median/p95 and bounded sample
 counts. rhi/webgpu-glass-transport.js names direct/glass/specular/glossy groups
 separately. A transport group contains several staged dispatches; its timing

@@ -8,6 +8,7 @@ const four = [
   'direct-prepare.wgsl', 'direct-lighting.wgsl',
   'direct-solar-lighting.wgsl', 'direct-compose.wgsl',
 ];
+const five = [...four.slice(0,2),'direct-solar-visibility.wgsl',...four.slice(2)];
 
 function clone(graph) {
   return JSON.parse(JSON.stringify(graph));
@@ -42,8 +43,8 @@ test('raw direct generator stays three stages and 816B ABI', () => {
 
 test('DIRECT stages insert directSolarLighting before compose', () => {
   assert.deepEqual(Array.from(manifest.DIRECT_TRANSPORT_STAGES, (s) => s.id),
-    ['directPrepare', 'directLighting', 'directSolarLighting', 'directCompose']);
-  assert.deepEqual(Array.from(manifest.DIRECT_TRANSPORT_STAGES, (s) => s.file), four);
+    ['directPrepare', 'directLighting', 'directSolarVisibility', 'directSolarLighting', 'directCompose']);
+  assert.deepEqual(Array.from(manifest.DIRECT_TRANSPORT_STAGES, (s) => s.file), five);
 });
 
 test('splitLightingStage(direct) does not mutate raw graph and keeps 816B ABI', () => {
@@ -60,8 +61,8 @@ test('splitLightingStage(direct) does not mutate raw graph and keeps 816B ABI', 
 
 test('buildDirectTransportWGSL returns prepare/lighting/solar/compose with local/solar policy', () => {
   const production = manifest.buildDirectTransportWGSL(ray, { maxSpheres: 32 });
-  assert.deepEqual(Object.keys(production.files), four);
-  assert.deepEqual(Array.from(production.manifest.stages), four);
+  assert.deepEqual(Object.keys(production.files), five);
+  assert.deepEqual(Array.from(production.manifest.stages), five);
   assert.equal(production.manifest.bytesPerPixel, 816);
   assert.deepEqual(abiCore(production.manifest), abiCore(result.manifest));
   assert.deepEqual(Object.keys(result.files), three, 'raw generator untouched');

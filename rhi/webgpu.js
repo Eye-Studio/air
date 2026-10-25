@@ -22,6 +22,13 @@
     }
   }
 
+  function framePerfPassLimit(search = '') {
+    const params = new URLSearchParams(search);
+    const staged = ['direct', 'glass', 'specular'].includes(params.get('gpuStagePerf'));
+    return staged && params.get('framePerf') === '1' && params.get('gpuPassPerf') === '1'
+      ? 240 : 96;
+  }
+
   function timestampsToFrameMs(tBegin, tEnd, timestampPeriod) {
     const period = +timestampPeriod;
     if (!Number.isFinite(period) || period <= 0) return NaN;
@@ -78,7 +85,7 @@
     maxTimedPasses = 96,
   }) {
     const slots = createGpuTimingSlots(slotCount);
-    const passLimit = passTiming ? Math.max(1, Math.min(96, maxTimedPasses | 0)) : 0;
+    const passLimit = passTiming ? Math.max(1, Math.min(240, maxTimedPasses | 0)) : 0;
     const queriesPerSlot = QUERIES_PER_SLOT + passLimit * 2;
     const resolveSlotBytes = Math.ceil(queriesPerSlot * TIMESTAMP_BYTES / 256) * 256;
     const passRecords = Array.from({ length: slots.capacity }, () => []);
@@ -339,6 +346,7 @@
         slotCount: FRAME_GPU_TIMING_SLOTS,
         timestampPeriod,
         passTiming: new URLSearchParams(location.search || '').get('gpuPassPerf') === '1',
+        maxTimedPasses: framePerfPassLimit(location.search || ''),
         onSample: notifyGpuSample,
       });
       notifyGpuTimingCapability(Object.freeze({

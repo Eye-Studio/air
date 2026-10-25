@@ -168,7 +168,7 @@ test('split numerical fixtures compile in Naga, not GPU acceptance',{
 },async()=>{
   for(const kind of ['direct','glass','specular']) {
     const fixture=await buildSplitLightingFixture(kind);
-    assert.equal(fixture.shaders.length,3);
+    assert.equal(fixture.shaders.length,kind==='direct'?4:3);
     assert.ok(fixture.colorWords.length>0);
     for(const input of fixture.shaders) {
       const r=spawnSync(validator,[],{input,encoding:'utf8',windowsHide:true,timeout:30000});

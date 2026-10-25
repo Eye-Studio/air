@@ -11,7 +11,8 @@ function timing() {
   const context = { GPUBufferUsage: { QUERY_RESOLVE: 1, COPY_SRC: 2, COPY_DST: 4, MAP_READ: 8 },
     GPUMapMode: { READ: 1 }, BigUint64Array, Uint8Array, URLSearchParams, location: { search: '' } };
   vm.createContext(context);
-  vm.runInContext(source.slice(start, end) + ';globalThis.timerFactory = createGpuFrameTimer;', context);
+  vm.runInContext(source.slice(start, end) + ';globalThis.timerFactory = createGpuFrameTimer;globalThis.passLimit = framePerfPassLimit;', context);
+  context.timerFactory.passLimit = context.passLimit;
   return context.timerFactory;
 }
 
@@ -49,6 +50,31 @@ test('default GPU timer leaves encoder untouched and retains two-query slots', (
   assert.equal(f.timer.wrapEncoder(f.raw), f.raw);
   assert.equal(f.count(), 4);
   assert.equal(f.buffers[0].desc.size, 512);
+  f.timer.dispose();
+});
+
+test('expanded query capacity requires explicit valid stage profiling', () => {
+  const { passLimit } = timing();
+  for (const stage of ['direct', 'glass', 'specular']) {
+    assert.equal(passLimit(`?framePerf=1&gpuPassPerf=1&gpuStagePerf=${stage}`), 240);
+  }
+  for (const search of ['', '?gpuStagePerf=direct', '?framePerf=1&gpuStagePerf=direct',
+    '?gpuPassPerf=1&gpuStagePerf=direct', '?framePerf=1&gpuPassPerf=1&gpuStagePerf=invalid']) {
+    assert.equal(passLimit(search), 96);
+  }
+});
+
+test('diagnostic timer captures more than 96 passes with bounded eight-slot queries', async () => {
+  const f = fixture({ passTiming: true, maxTimedPasses: 10000, slotCount: 8 });
+  assert.equal(f.count(), 3856);
+  const encoder = f.timer.wrapEncoder(f.raw);
+  f.timer.beginEncoder(encoder);
+  for (let i = 0; i < 200; i++) encoder.beginComputePass({ label: 'stage' }).end();
+  const slot = f.timer.endEncoder(encoder);
+  f.timer.afterSubmit(slot);
+  await f.flush();
+  assert.equal(f.samples[0].gpuPassMs.stage, 200);
+  assert.equal(f.samples[0].gpuPassTruncated, false);
   f.timer.dispose();
 });
 

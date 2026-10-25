@@ -78,7 +78,7 @@ function generateDirectContinuations(source, { primaryWater = true } = {}) {
 
   const leafFields = [
     { name: 'ro', type: 'vec3f' }, { name: 'rd', type: 'vec3f' }, { name: 'hit', type: 'Hit' },
-    ...['inWater', 'waterPath', 'status'].map(name => ({ name, type: 'f32' })),
+    ...['inWater', 'waterPath', 'status', 'solarVisibility'].map(name => ({ name, type: 'f32' })),
     { name: 'color', type: 'vec3f' },
     { name: 'weight', type: 'f32' },
   ];
