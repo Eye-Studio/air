@@ -16,9 +16,16 @@ toggle/distance40..2000m/default160, free->follow->actor cycle, existing free or
 rotation; no hidden free velocity. Actual local Chrome10s thrust height363.82->
 1082.96m stays centered, distance160->300, error logs empty (existing FBX warnings).
 Public user's in-flight tab1570324372 was NOT reloaded. Existing menu tab
-1570324445 reused at trusted local4202 for QA; owned server PID30276 must be
-closed after QA/menu return. Cursor math worker82.506s/2files exit0 integrated;
-Node1353/1340pass13skip. Public delivery pending push/CI/live provenance check.
+1570324445 reused at trusted local4202 for QA; owned server PID30276 closed after
+menu return. Cursor math worker82.506s/2files exit0 integrated;
+Node1353/1340pass13skip. Sourcea010031e pushed main/release branch.
+Deploy40200642755 build121190891558 SUCCESS; deploy121191121449 confirmed live
+in_progress at Set up job. Public still0fbb0400 at last HTTPS check; do not claim
+delivery or retry workflow. Poll SAME run. Stable4173 PID27048 intentionally
+replaced to serve this actual clean candidate dist (old server served723c1f5
+dirty). Current HTTPS4173 PID15260, listening0.0.0.0; manifesta010031e/dirty=false
+checked via trusted HTTPS. Menu tab1570324445 now localhost4173, left open.
+Public active-flight tab1570324372 unchanged. Do not poll old serverPID.
 Native CPU texture diagnostic also made real progress: docs/native-texture-load-
 2026-10-25.md,55.14->6.23s (8.85x) via three dev dependency optimization overrides,
 same134217740bytes/fingerprintdba2a1f60a02165d. Not release FPS/ordinary new window

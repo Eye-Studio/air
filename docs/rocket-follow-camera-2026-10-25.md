@@ -34,3 +34,10 @@ detached component ID into the camera. This feature does not close the full goal
 
 Cursor bounded math/test worker completed82.506s, two allowed files, exit0; main
 coordinator integrated/reviewed and executed host/browser acceptance. No paid retry.
+
+Publication: sourcea010031e pushed main/release branch; clean local production
+build served on LAN HTTPS4173 (PID15260), exact manifest revision/dirty=false
+checked. Existing QA4202 helper stopped. Deploy40200642755 has successful image
+build and a live deploy job121191121449 at runner setup; public was still0fbb0400
+at last check. Do not infer site delivery from successful build/push. Full JS suite
+1353tests:1340pass13skip. Native dependency follow-up was separate commit936125f8.
