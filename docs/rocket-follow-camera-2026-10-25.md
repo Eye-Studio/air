@@ -37,7 +37,10 @@ coordinator integrated/reviewed and executed host/browser acceptance. No paid re
 
 Publication: sourcea010031e pushed main/release branch; clean local production
 build served on LAN HTTPS4173 (PID15260), exact manifest revision/dirty=false
-checked. Existing QA4202 helper stopped. Deploy40200642755 has successful image
-build and a live deploy job121191121449 at runner setup; public was still0fbb0400
-at last check. Do not infer site delivery from successful build/push. Full JS suite
+checked. Existing QA4202 helper stopped. Deploy40200642755 image121190891558 and
+deploy121191121449 completed SUCCESS. Public HTTPS verifier passes exacta010031e,
+landing/game references, bundle contents and UI assets. Public Chrome Rocket
+loads, follow toggle/actual3s climb centered at426.68m, plume visible, errors[].
+QA returned to public menu to release GPU; user's existing flight unchanged.
+Do not infer future site delivery from successful build/push alone. Full JS suite
 1353tests:1340pass13skip. Native dependency follow-up was separate commit936125f8.
