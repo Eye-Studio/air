@@ -17,6 +17,8 @@ mod pro_trace;
 mod scene;
 #[path = "../gfx/scene_buffers.rs"]
 mod scene_buffers;
+#[path = "../gfx/shader_profile.rs"]
+mod shader_profile;
 #[path = "../settings.rs"]
 mod settings;
 #[path = "../gfx/textures.rs"]
@@ -368,6 +370,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     ..Default::default()
                 };
                 let mut view = uniforms::ViewState {
+                    orbital_coordinates:None,
                     ray_y_sign: -1.0,
                     coverage_sample_index: coverage_index as u32,
                     resolution_width: WIDTH as f32,

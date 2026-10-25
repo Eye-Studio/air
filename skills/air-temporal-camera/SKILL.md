@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Native post host repair: docs/native-scene-profiles-2026-10-25.md, startup follow-up.
+Shared post/tile modules need bindings6/7 and208B uniforms, not former192B.
+Naga-derived post_abi controls offsets/size/TILE_SIZE; write view rect, ray Y and
+previous FOV. Four low-res velocity textures/ordered max+neighbor, skip when off.
+Vulkan/DX12 known-color/resize/undersize execution passes; native RGBA8 history
+and object-motion/shutter quality are NOT browser temporal/HDR parity.
+
 AA/filter follow-up: `docs/presentation-aa-and-anisotropy.md`. Cubic alone did
 not remove source stair steps. Presentation now has optional spatial directional
 AA, eye-local taps and per-view bitmask. Actual5-case GPU oracle passes; not TAAU

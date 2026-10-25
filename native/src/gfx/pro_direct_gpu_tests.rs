@@ -133,7 +133,12 @@ fn equal(reference: &[u16], actual: &[u16], width: u32, height: u32) -> Result<f
     Ok(max_error)
 }
 
-fn water_hits(device: &wgpu::Device, queue: &wgpu::Queue, primary: &ProTraceTargets) -> usize {
+fn flag_hits(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    primary: &ProTraceTargets,
+    mask: u32,
+) -> usize {
     let (width, height) = primary.dimensions();
     let row = (width * 8).div_ceil(256) * 256;
     let buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -169,14 +174,19 @@ fn water_hits(device: &wgpu::Device, queue: &wgpu::Queue, primary: &ProTraceTarg
     rx.recv().unwrap().unwrap();
     let mapped = buffer.slice(..).get_mapped_range();
     let mut count = 0;
+    let mut histogram = std::collections::BTreeMap::new();
     for y in 0..height {
         for x in 2..15 {
             let i = (y * row + x * 8 + 4) as usize;
             let flags = half(u16::from_le_bytes([mapped[i], mapped[i + 1]]));
-            if flags as u32 & 8 != 0 {
+            *histogram.entry(flags.to_bits()).or_insert(0usize) += 1;
+            if flags as u32 & mask != 0 {
                 count += 1;
             }
         }
+    }
+    if mask == 1 && count == 0 {
+        eprintln!("Missing world witness, flags={histogram:?}");
     }
     drop(mapped);
     buffer.unmap();
@@ -193,6 +203,15 @@ fn native_direct_gpu() {
         Ok("dx12") => wgpu::Backends::DX12,
         _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
     };
+    let profile = match std::env::var("AIR_SHADER_PROFILE").as_deref() {
+        Ok("lab") => ShaderProfile::Lab,
+        Ok("world-dry") => ShaderProfile::WorldDry,
+        Ok("world-water") => ShaderProfile::WorldWater,
+        Ok("full") | Err(_) => ShaderProfile::Full,
+        _ => panic!("Invalid AIR_SHADER_PROFILE"),
+    };
+    let caps = profile.capabilities();
+    let world = matches!(profile, ShaderProfile::WorldDry | ShaderProfile::WorldWater);
     let mut instance_descriptor = wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
@@ -235,8 +254,9 @@ fn native_direct_gpu() {
         None,
     ))
     .unwrap();
-    let trace = pollster::block_on(ProTracePass::new(&device)).unwrap();
-    let mut direct = pollster::block_on(ProDirectPass::new(&device)).unwrap();
+    let trace = pollster::block_on(ProTracePass::new_for_profile(&device, profile)).unwrap();
+    let oracle_trace = pollster::block_on(ProTracePass::new(&device)).unwrap();
+    let mut direct = pollster::block_on(ProDirectPass::new_for_profile(&device, profile)).unwrap();
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("canonical-unsplit-direct-oracle"),
@@ -258,7 +278,15 @@ fn native_direct_gpu() {
         cache: None,
     });
     let primary = trace.create_targets(&device, 17, 9).unwrap();
-    let buffers = SceneBuffers::new(&device);
+    let oracle_primary = oracle_trace.create_targets(&device, 17, 9).unwrap();
+    let mut buffers = SceneBuffers::new_with_water_capability(&device, caps.primary_water);
+    if !caps.primary_water {
+        let mut forbidden = [0.0f32; 32];
+        forbidden[0] = 1.0;
+        forbidden[1] = 1.0;
+        assert!(buffers.upload_water(&queue, &forbidden).is_err());
+        assert!(!buffers.water_enabled());
+    }
     let textures = SceneTextures::minimal(&device, &queue);
     let spheres = [
         SphereInstance {
@@ -302,14 +330,15 @@ fn native_direct_gpu() {
     let mut changed = false;
     let mut prior = None;
     let mut water_witnesses = [0; 2];
+    let mut world_witnesses = 0;
     for tile_extent in [4, 8] {
         let mut candidate = direct
             .create_targets(&device, &primary, tile_extent)
             .unwrap();
         let expected = direct
-            .create_targets(&device, &primary, tile_extent)
+            .create_targets(&device, &oracle_primary, tile_extent)
             .unwrap();
-        for frame_index in 0..6 {
+        for frame_index in 0..if caps.primary_water { 6 } else { 4 } {
             let mut water = [0.0f32; 32];
             if frame_index >= 4 {
                 water[0] = 1.0;
@@ -327,19 +356,31 @@ fn native_direct_gpu() {
                 water[28] = 1.0;
                 water[31] = 128.0;
             }
-            queue.write_buffer(&buffers.water_buffer, 0, bytemuck::cast_slice(&water));
+            buffers.upload_water(&queue, &water).unwrap();
             let packet = pack_scene_gpu(
                 &spheres,
-                &boxes,
-                if frame_index == 3 { &[] } else { &lights },
+                if world && frame_index == 3 {
+                    &[]
+                } else {
+                    &boxes
+                },
+                if frame_index == 3 || !caps.line_lighting {
+                    &[]
+                } else {
+                    &lights
+                },
             );
             buffers.upload(&queue, &packet);
             let frame = FrameState {
                 fov: 60.0,
                 sphere_count: 2.0,
-                box_count: 1.0,
-                line_light_count: if frame_index == 3 { 0.0 } else { 1.0 },
-                gravity_body_radius: 0.0,
+                box_count: if world && frame_index == 3 { 0.0 } else { 1.0 },
+                line_light_count: if frame_index == 3 || !caps.line_lighting {
+                    0.0
+                } else {
+                    1.0
+                },
+                gravity_body_radius: if world { 1000.0 } else { 0.0 },
                 ambient_method: 1.0,
                 enable_atmosphere: 0.0,
                 enable_sun: if frame_index == 2 { 0.0 } else { 1.0 },
@@ -352,6 +393,7 @@ fn native_direct_gpu() {
                 ..Default::default()
             };
             let view = ViewState {
+                orbital_coordinates: None,
                 ray_y_sign: -1.0,
                 coverage_sample_index: 0,
                 resolution_width: 13.0,
@@ -365,8 +407,8 @@ fn native_direct_gpu() {
                 cam_yaw: 0.0,
                 cam_pitch: 0.0,
                 cam_roll: 0.0,
-                body_center: [0.0; 3],
-                camera_height: 0.0,
+                body_center: if world { [0.0, -1002.0, 0.0] } else { [0.0; 3] },
+                camera_height: if world { 2.0 } else { 0.0 },
                 render_origin: [0.0; 3],
                 cam_forward: Some([0.0, 0.0, 1.0]),
                 cam_right: Some([1.0, 0.0, 0.0]),
@@ -375,22 +417,77 @@ fn native_direct_gpu() {
             let snapshot = trace
                 .capture_view(&device, &frame, &view, &buffers, &textures)
                 .unwrap();
+            let oracle_snapshot = oracle_trace
+                .capture_view(&device, &frame, &view, &buffers, &textures)
+                .unwrap();
+            // A structurally similar target from another pass must not reuse its tile cache.
+            let owner = std::mem::replace(&mut candidate.owner, std::sync::Arc::new(()));
+            let plans_before = candidate.plans.len();
+            let mut rejected = device.create_command_encoder(&Default::default());
+            assert!(direct
+                .encode(&device, &mut rejected, &snapshot, &mut candidate)
+                .is_err());
+            assert_eq!(candidate.plans.len(), plans_before);
+            queue.submit([rejected.finish()]);
+            candidate.owner = owner;
+            if !caps.world_geometry {
+                let forbidden = FrameState {
+                    gravity_body_radius: 1000.0,
+                    ..Default::default()
+                };
+                assert!(trace
+                    .capture_view(&device, &forbidden, &view, &buffers, &textures)
+                    .is_err());
+                let incompatible = oracle_trace
+                    .capture_view(&device, &forbidden, &view, &buffers, &textures)
+                    .unwrap();
+                let mut rejected = device.create_command_encoder(&Default::default());
+                assert!(direct
+                    .encode(&device, &mut rejected, &incompatible, &mut candidate)
+                    .is_err());
+                queue.submit([rejected.finish()]);
+            }
+            if !caps.line_lighting {
+                let forbidden = FrameState {
+                    line_light_count: 1.0,
+                    ..Default::default()
+                };
+                assert!(trace
+                    .capture_view(&device, &forbidden, &view, &buffers, &textures)
+                    .is_err());
+                let incompatible = oracle_trace
+                    .capture_view(&device, &forbidden, &view, &buffers, &textures)
+                    .unwrap();
+                let mut rejected = device.create_command_encoder(&Default::default());
+                assert!(direct
+                    .encode(&device, &mut rejected, &incompatible, &mut candidate)
+                    .is_err());
+                queue.submit([rejected.finish()]);
+            }
             poison(&device, &queue, &expected);
             poison(&device, &queue, &candidate);
             let mut encoder = device.create_command_encoder(&Default::default());
             trace.encode(&mut encoder, &snapshot, &primary).unwrap();
+            oracle_trace
+                .encode(&mut encoder, &oracle_snapshot, &oracle_primary)
+                .unwrap();
             {
                 let mut pass = encoder.begin_compute_pass(&Default::default());
                 pass.set_pipeline(&reference);
-                pass.set_bind_group(0, snapshot.scene_bind_group(), &[]);
+                pass.set_bind_group(0, oracle_snapshot.scene_bind_group(), &[]);
                 pass.set_bind_group(1, &expected.group, &[]);
                 pass.dispatch_workgroups(2, 2, 1);
             }
             let baseline = read(&device, &queue, encoder, &expected);
             if frame_index >= 4 {
-                let count = water_hits(&device, &queue, &primary);
+                let count = flag_hits(&device, &queue, &primary, 8);
                 assert!(count > 0, "Water scenario must trace actual water hits");
                 water_witnesses[frame_index - 4] += count;
+            }
+            if world && frame_index == 3 {
+                let count = flag_hits(&device, &queue, &primary, 1);
+                assert!(count > 0, "World profile must trace actual planetary hits");
+                world_witnesses += count;
             }
             if let Some(previous) = prior.as_ref() {
                 changed |= previous != &baseline;
@@ -428,6 +525,6 @@ fn native_direct_gpu() {
     );
     device.poll(wgpu::Maintain::Wait);
     assert!(pollster::block_on(device.pop_error_scope()).is_none());
-    println!("PASS Direct: {pixels} compared pixels, max HDR half-float error {max_error}, water hit witnesses {water_witnesses:?}, all five stage omissions detected; real trace, lights, shadows, above/below flat water, offset/partial tiles, two scratch extents/reuse; not presented game/FPS/lake quality acceptance");
+    println!("PASS Direct profile={}: {pixels} compared pixels, max HDR half-float error {max_error}, water hit witnesses {water_witnesses:?}, world hits {world_witnesses}, all five stage omissions detected; real trace, lighting, offset/partial tiles, two scratch extents/reuse; not presented game/FPS/lake quality acceptance",profile.id());
     let _ = UNIFORM_BUFFER_SIZE;
 }

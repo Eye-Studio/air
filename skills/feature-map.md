@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native scene profiles and orbital frame repair:
+docs/native-scene-profiles-2026-10-25.md. Generated capabilities, shared variants,
+water mutation/encode admission, per-pass target ownership and f64 ring packing.
+Separate generic trace/Direct GPU oracle Vulkan/DXC; no native presentation claim.
+
 Native tiled Direct: docs/native-pro-direct-2026-10-25.md. Catalog-derived source
 index, immutable view/tile records and bounded scratch, per-stage fail-fast
 compiler scopes. Actual Vulkan/DX12-DXC pixel equality incl flat water; default

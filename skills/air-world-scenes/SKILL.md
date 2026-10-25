@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native orbital packing: docs/native-scene-profiles-2026-10-25.md. Zero orbital
+basis caused false foreground ring hits in an actual world GPU fixture. Supply
+radial basis/major-radius difference/axial/rib phase from f64 camera/body data
+before f32 downcast;24 root iterations/3 nearby ribs. Keep coverage.w separate.
+World witnesses went0->72; not an ordinary native window/parity acceptance.
+
 Ordinary experimental Rocket menu port: docs/rocket-menu-release-port-2026-10-25.md.
 Earth environment plus owned mission session, not a QA-only entry. Staging,
 native mission and foreground FPS remain open; do not infer public delivery.

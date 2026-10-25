@@ -1,19 +1,41 @@
 use crate::constants::{FOCUS_FORMAT, SCENE_FORMAT};
 
+#[cfg(test)]
+#[path = "post_gpu_tests.rs"]
+mod gpu_tests;
+
+const TILE_SIZE: u32 = crate::constants::post_abi::TILE_SIZE;
+
 pub struct FrameTargets {
     width: u32,
     height: u32,
+    tile_width: u32,
+    tile_height: u32,
     scene_texture: wgpu::Texture,
     focus_texture: wgpu::Texture,
     post_texture: wgpu::Texture,
     prev_post_texture: wgpu::Texture,
     accum_texture: wgpu::Texture,
+    #[allow(dead_code)]
+    vel_tile_a: wgpu::Texture,
+    #[allow(dead_code)]
+    vel_tile_b: wgpu::Texture,
+    #[allow(dead_code)]
+    vel_tile_alt_a: wgpu::Texture,
+    #[allow(dead_code)]
+    vel_tile_alt_b: wgpu::Texture,
     pub scene_view: wgpu::TextureView,
     pub focus_view: wgpu::TextureView,
     pub post_view: wgpu::TextureView,
     pub prev_post_view: wgpu::TextureView,
     pub accum_view: wgpu::TextureView,
+    vel_tile_a_view: wgpu::TextureView,
+    vel_tile_b_view: wgpu::TextureView,
+    vel_tile_alt_a_view: wgpu::TextureView,
+    vel_tile_alt_b_view: wgpu::TextureView,
     pub post_bind_group: wgpu::BindGroup,
+    pub tile_max_bind_group: wgpu::BindGroup,
+    pub tile_neighbor_bind_group: wgpu::BindGroup,
     pub blit_bind_group: wgpu::BindGroup,
     pub first_pass: bool,
 }
@@ -24,6 +46,7 @@ impl FrameTargets {
         width: u32,
         height: u32,
         post_bind_group_layout: &wgpu::BindGroupLayout,
+        tile_bind_group_layout: &wgpu::BindGroupLayout,
         blit_bind_group_layout: &wgpu::BindGroupLayout,
         blit_sampler: &wgpu::Sampler,
         post_uniform_buffer: &wgpu::Buffer,
@@ -32,6 +55,7 @@ impl FrameTargets {
         targets.rebuild_bind_groups(
             device,
             post_bind_group_layout,
+            tile_bind_group_layout,
             blit_bind_group_layout,
             blit_sampler,
             post_uniform_buffer,
@@ -45,6 +69,7 @@ impl FrameTargets {
         width: u32,
         height: u32,
         post_bind_group_layout: &wgpu::BindGroupLayout,
+        tile_bind_group_layout: &wgpu::BindGroupLayout,
         blit_bind_group_layout: &wgpu::BindGroupLayout,
         blit_sampler: &wgpu::Sampler,
         post_uniform_buffer: &wgpu::Buffer,
@@ -58,6 +83,7 @@ impl FrameTargets {
         self.rebuild_bind_groups(
             device,
             post_bind_group_layout,
+            tile_bind_group_layout,
             blit_bind_group_layout,
             blit_sampler,
             post_uniform_buffer,
@@ -66,47 +92,68 @@ impl FrameTargets {
     }
 
     fn create_textures(device: &wgpu::Device, width: u32, height: u32) -> Self {
+        let tile_width = (width.div_ceil(TILE_SIZE)).max(1);
+        let tile_height = (height.div_ceil(TILE_SIZE)).max(1);
+
         let scene_texture = create_render_texture(device, width, height, SCENE_FORMAT);
         let focus_texture = create_render_texture(device, width, height, FOCUS_FORMAT);
         let post_texture = create_storage_texture(device, width, height, SCENE_FORMAT);
         let prev_post_texture = create_sample_texture(device, width, height, SCENE_FORMAT);
         let accum_texture = create_sample_texture(device, width, height, SCENE_FORMAT);
+        let vel_tile_a = create_velocity_tile_texture(device, tile_width, tile_height);
+        let vel_tile_b = create_velocity_tile_texture(device, tile_width, tile_height);
+        let vel_tile_alt_a = create_velocity_tile_texture(device, tile_width, tile_height);
+        let vel_tile_alt_b = create_velocity_tile_texture(device, tile_width, tile_height);
 
         let scene_view = scene_texture.create_view(&Default::default());
         let focus_view = focus_texture.create_view(&Default::default());
         let post_view = post_texture.create_view(&Default::default());
         let prev_post_view = prev_post_texture.create_view(&Default::default());
         let accum_view = accum_texture.create_view(&Default::default());
+        let vel_tile_a_view = vel_tile_a.create_view(&Default::default());
+        let vel_tile_b_view = vel_tile_b.create_view(&Default::default());
+        let vel_tile_alt_a_view = vel_tile_alt_a.create_view(&Default::default());
+        let vel_tile_alt_b_view = vel_tile_alt_b.create_view(&Default::default());
+
+        let empty_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: None,
+            entries: &[],
+        });
+        let empty_bind_group = |layout: &wgpu::BindGroupLayout| {
+            device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: None,
+                layout,
+                entries: &[],
+            })
+        };
 
         Self {
             width,
             height,
+            tile_width,
+            tile_height,
             scene_texture,
             focus_texture,
             post_texture,
             prev_post_texture,
             accum_texture,
+            vel_tile_a,
+            vel_tile_b,
+            vel_tile_alt_a,
+            vel_tile_alt_b,
             scene_view,
             focus_view,
             post_view,
             prev_post_view,
             accum_view,
-            post_bind_group: device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: None,
-                layout: &device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                    label: None,
-                    entries: &[],
-                }),
-                entries: &[],
-            }),
-            blit_bind_group: device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: None,
-                layout: &device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                    label: None,
-                    entries: &[],
-                }),
-                entries: &[],
-            }),
+            vel_tile_a_view,
+            vel_tile_b_view,
+            vel_tile_alt_a_view,
+            vel_tile_alt_b_view,
+            post_bind_group: empty_bind_group(&empty_layout),
+            tile_max_bind_group: empty_bind_group(&empty_layout),
+            tile_neighbor_bind_group: empty_bind_group(&empty_layout),
+            blit_bind_group: empty_bind_group(&empty_layout),
             first_pass: true,
         }
     }
@@ -115,6 +162,7 @@ impl FrameTargets {
         &mut self,
         device: &wgpu::Device,
         post_bind_group_layout: &wgpu::BindGroupLayout,
+        tile_bind_group_layout: &wgpu::BindGroupLayout,
         blit_bind_group_layout: &wgpu::BindGroupLayout,
         blit_sampler: &wgpu::Sampler,
         post_uniform_buffer: &wgpu::Buffer,
@@ -147,6 +195,68 @@ impl FrameTargets {
                     binding: 5,
                     resource: wgpu::BindingResource::TextureView(&self.focus_view),
                 },
+                wgpu::BindGroupEntry {
+                    binding: 6,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_b_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 7,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_alt_b_view),
+                },
+            ],
+        });
+
+        self.tile_max_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("post-tile-max-bind-group"),
+            layout: tile_bind_group_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&self.focus_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_a_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: post_uniform_buffer.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: wgpu::BindingResource::TextureView(&self.focus_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 4,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_alt_a_view),
+                },
+            ],
+        });
+
+        self.tile_neighbor_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("post-tile-neighbor-bind-group"),
+            layout: tile_bind_group_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_a_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_b_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: post_uniform_buffer.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_alt_a_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 4,
+                    resource: wgpu::BindingResource::TextureView(&self.vel_tile_alt_b_view),
+                },
             ],
         });
 
@@ -164,6 +274,34 @@ impl FrameTargets {
                 },
             ],
         });
+    }
+
+    pub fn encode_velocity_tiles(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        pipelines: &crate::gfx::pipelines::PostPipelines,
+    ) {
+        let groups_x = self.tile_width.div_ceil(8);
+        let groups_y = self.tile_height.div_ceil(8);
+
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("post-tile-max"),
+                timestamp_writes: None,
+            });
+            pass.set_pipeline(&pipelines.tile_max_pipeline);
+            pass.set_bind_group(0, &self.tile_max_bind_group, &[]);
+            pass.dispatch_workgroups(groups_x, groups_y, 1);
+        }
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("post-tile-neighbor"),
+                timestamp_writes: None,
+            });
+            pass.set_pipeline(&pipelines.tile_neighbor_pipeline);
+            pass.set_bind_group(0, &self.tile_neighbor_bind_group, &[]);
+            pass.dispatch_workgroups(groups_x, groups_y, 1);
+        }
     }
 
     pub fn width(&self) -> u32 {
@@ -239,6 +377,23 @@ fn create_render_texture(
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        view_formats: &[],
+    })
+}
+
+fn create_velocity_tile_texture(device: &wgpu::Device, width: u32, height: u32) -> wgpu::Texture {
+    device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("velocity-tile"),
+        size: wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba16Float,
+        usage: wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::TEXTURE_BINDING,
         view_formats: &[],
     })
 }

@@ -145,7 +145,40 @@ impl FrameState {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct OrbitalCoordinates {
+    pub frame: [f32; 4],
+    pub detail: [f32; 3],
+}
+impl OrbitalCoordinates {
+    /// Subtract the major radius before casting to GPU floats (browser packing policy).
+    pub fn from_body_relative(relative: Vec3, body_radius: f64) -> Self {
+        let rho = relative.x.hypot(relative.z);
+        let major = body_radius + 200_000.0;
+        let arc = relative.z.atan2(relative.x) * major;
+        Self {
+            frame: [
+                if rho > 0.0 {
+                    (relative.x / rho) as f32
+                } else {
+                    1.0
+                },
+                if rho > 0.0 {
+                    (relative.z / rho) as f32
+                } else {
+                    0.0
+                },
+                (rho - major) as f32,
+                relative.y as f32,
+            ],
+            detail: [(((arc % 100.0) + 100.0) % 100.0) as f32, 24.0, 3.0],
+        }
+    }
+}
+
 pub struct ViewState {
+    /// Ordinary world hosts supply this before f32 rebasing loses local precision.
+    pub orbital_coordinates: Option<OrbitalCoordinates>,
     /// Framebuffer-to-ray Y convention: -1 shared compute, +1 legacy fragment.
     pub ray_y_sign: f32,
     pub coverage_sample_index: u32,
@@ -193,7 +226,16 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         view.coverage_sample_index <= 4,
         "Invalid coverage sample index"
     );
-    uniform_data[abi::ORBITAL_DETAIL + 3] = view.coverage_sample_index as f32;
+    let orbital = view.orbital_coordinates.unwrap_or_else(|| {
+        OrbitalCoordinates::from_body_relative(
+            Vec3::new(
+                view.cam_pos[0] as f64 - view.body_center[0] as f64,
+                view.cam_pos[1] as f64 - view.body_center[1] as f64,
+                view.cam_pos[2] as f64 - view.body_center[2] as f64,
+            ),
+            frame.gravity_body_radius as f64,
+        )
+    });
     let forward = [basis.0.x as f32, basis.0.y as f32, basis.0.z as f32];
     let right = [basis.1.x as f32, basis.1.y as f32, basis.1.z as f32];
     let up = [basis.2.x as f32, basis.2.y as f32, basis.2.z as f32];
@@ -304,6 +346,16 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         ),
         (abi::CLOUD_LAYER, frame.cloud_layer),
         (abi::TERRAIN_TILE, frame.terrain_tile),
+        (abi::ORBITAL_FRAME, orbital.frame),
+        (
+            abi::ORBITAL_DETAIL,
+            [
+                orbital.detail[0],
+                orbital.detail[1],
+                orbital.detail[2],
+                view.coverage_sample_index as f32,
+            ],
+        ),
         (
             abi::CAMERA_FORWARD,
             vector(forward, frame.player_lens_intensity),
@@ -345,6 +397,8 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
 
 #[derive(Clone)]
 pub struct PostCameraState {
+    pub fov: f32,
+    pub ray_y_sign: f32,
     pub cam_pos: [f32; 3],
     pub cam_forward: [f32; 3],
     pub cam_right: [f32; 3],
@@ -360,38 +414,34 @@ pub fn write_post_uniforms(
     prev: &PostCameraState,
     reset_motion_blur: bool,
 ) {
+    use crate::constants::post_abi as abi;
+    assert_eq!(
+        post.len(),
+        abi::FLOATS,
+        "PostUniforms allocation differs from shared WGSL"
+    );
     post.fill(0.0);
-    post[0] = width;
-    post[1] = height;
-    post[2] = frame.compute_post_mode;
-    post[3] = frame.compute_sharpness;
-    post[8] = frame.frame_alpha;
-    post[9] = if reset_motion_blur { 1.0 } else { 0.0 };
-    post[10] = frame.dof_mode;
-    post[12] = frame.motion_blur_amount;
-    post[14] = frame.fov;
-    post[16] = cam.cam_pos[0];
-    post[17] = cam.cam_pos[1];
-    post[18] = cam.cam_pos[2];
-    post[20] = cam.cam_forward[0];
-    post[21] = cam.cam_forward[1];
-    post[22] = cam.cam_forward[2];
-    post[24] = cam.cam_right[0];
-    post[25] = cam.cam_right[1];
-    post[26] = cam.cam_right[2];
-    post[28] = cam.cam_up[0];
-    post[29] = cam.cam_up[1];
-    post[30] = cam.cam_up[2];
-    post[32] = prev.cam_pos[0];
-    post[33] = prev.cam_pos[1];
-    post[34] = prev.cam_pos[2];
-    post[36] = prev.cam_forward[0];
-    post[37] = prev.cam_forward[1];
-    post[38] = prev.cam_forward[2];
-    post[40] = prev.cam_right[0];
-    post[41] = prev.cam_right[1];
-    post[42] = prev.cam_right[2];
-    post[44] = prev.cam_up[0];
-    post[45] = prev.cam_up[1];
-    post[46] = prev.cam_up[2];
+    post[abi::SIZE..abi::SIZE + 2].copy_from_slice(&[width, height]);
+    post[abi::MODE] = frame.compute_post_mode;
+    post[abi::SHARPNESS] = frame.compute_sharpness;
+    post[abi::FRAME_ALPHA] = frame.frame_alpha;
+    post[abi::RESET_ACCUM] = if reset_motion_blur { 1.0 } else { 0.0 };
+    post[abi::DOF_MODE] = frame.dof_mode;
+    post[abi::MOTION_BLUR_STRENGTH] = frame.motion_blur_amount;
+    post[abi::FOV] = frame.fov;
+    post[abi::RAY_Y_SIGN] = cam.ray_y_sign;
+    post[abi::PREVIOUS_FOV] = prev.fov;
+    post[abi::VIEW_RECT..abi::VIEW_RECT + 4].copy_from_slice(&[0.0, 0.0, width, height]);
+    for (offset, vector) in [
+        (abi::CAM_POS, cam.cam_pos),
+        (abi::CAM_FORWARD, cam.cam_forward),
+        (abi::CAM_RIGHT, cam.cam_right),
+        (abi::CAM_UP, cam.cam_up),
+        (abi::PREV_CAM_POS, prev.cam_pos),
+        (abi::PREV_FORWARD, prev.cam_forward),
+        (abi::PREV_RIGHT, prev.cam_right),
+        (abi::PREV_UP, prev.cam_up),
+    ] {
+        post[offset..offset + 3].copy_from_slice(&vector);
+    }
 }

@@ -50,18 +50,21 @@ test('native SceneBuffers owns header-sized zero-init disabled terrain/water sto
   assert.match(nativeSceneBuffers, /pub const TERRAIN_HEADER_BYTES: u64 = TERRAIN_HEADER_FLOATS \* 4;/);
   assert.match(nativeSceneBuffers, /pub const WATER_SURFACE_HEADER_BYTES: u64 = WATER_SURFACE_HEADER_FLOATS \* 4;/);
   assert.match(nativeSceneBuffers, /pub terrain_buffer: wgpu::Buffer/);
-  assert.match(nativeSceneBuffers, /pub water_buffer: wgpu::Buffer/);
+  assert.match(nativeSceneBuffers, /\n\s+water_buffer: wgpu::Buffer/);
+  assert.match(nativeSceneBuffers, /fn water_buffer\(&self\) -> &wgpu::Buffer/);
   assert.match(nativeSceneBuffers, /mapped_at_creation: true/);
   assert.match(nativeSceneBuffers, /view\.fill\(0\)/);
   assert.match(nativeSceneBuffers, /TERRAIN_HEADER_BYTES/);
   assert.match(nativeSceneBuffers, /WATER_SURFACE_HEADER_BYTES/);
-  // Existing sphere/box/line/character upload path unchanged; no terrain/water uploads.
+  // Existing primitive uploads retained; water uploads now track enabled state.
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.sphere_buffer/);
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.box_buffer/);
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.line_light_buffer/);
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.character_buffer/);
   assert.equal(nativeSceneBuffers.includes('write_buffer(&self.terrain_buffer'), false);
-  assert.equal(nativeSceneBuffers.includes('write_buffer(&self.water_buffer'), false);
+  const uploadWater = nativeSceneBuffers.slice(nativeSceneBuffers.indexOf('pub fn upload_water('));
+  assert.ok(uploadWater.indexOf('enabled && !self.allows_water') < uploadWater.indexOf('queue.write_buffer'));
+  assert.match(uploadWater, /self\.water_enabled = enabled/);
 });
 
 test('native scene layout and bind group include storage entries 16/17 with header min sizes', () => {
@@ -82,7 +85,7 @@ test('native scene layout and bind group include storage entries 16/17 with head
   );
   assert.match(
     nativePipelines,
-    /binding:\s*17,\s*resource:\s*scene_buffers\.water_buffer\.as_entire_binding\(\)/,
+    /binding:\s*17,\s*resource:\s*scene_buffers\.water_buffer\(\)\.as_entire_binding\(\)/,
   );
   assert.match(nativePipelines, /texture_binding\(15, visibility\)/);
 });

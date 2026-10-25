@@ -156,7 +156,7 @@ fn main() {
             bytemuck::bytes_of(&terrain_poison),
         );
         queue.write_buffer(
-            &buffers.water_buffer,
+            buffers.water_buffer(),
             31 * 4,
             bytemuck::bytes_of(&water_poison),
         );

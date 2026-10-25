@@ -38,6 +38,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native profiles/packing: docs/native-scene-profiles-2026-10-25.md. Compare against
+SEPARATE generic trace plus unsplit Direct, not a common possibly broken G-buffer.
+Require actual planet/water-hit witnesses; opaque-only equality missed a zero
+orbital uniform block. Foreign-target identity is checked before tile cache reuse.
+No relinking a running Windows GPU-test executable (LNK1104 is not a shader error).
+Live window startup additionally exposed missing post bindings6/7 and192/208B
+uniform mismatch. Run actual post/tile factory dispatch, resized known pixels
+and rejected old bindings; CPU assembly/build did not detect the host omission.
+
 Native tiled Direct: docs/native-pro-direct-2026-10-25.md. Real trace/five-stage
 owner vs canonical unsplit oracle on Vulkan and explicit SDK DXC:1404pixels,
 zero HDR half error, above/below flat-water witnesses and five omissions.

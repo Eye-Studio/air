@@ -20,12 +20,43 @@ const root = join(nativeDir, '..');
 const MAX_SPHERES = 32;
 const SCENE_FORMAT = 'rgba8unorm';
 const STAGED_SUBDIR = 'ray-staged';
+const PROFILE_SUBDIR = 'ray-profiles';
 const DEFAULT_PARAMS = Object.freeze({
   maxSpheres: MAX_SPHERES,
   worldGeometry: true,
   primaryWater: true,
   lineLighting: true,
 });
+/** Scene-capability native exports; generic staged catalog stays DEFAULT_PARAMS. */
+const NATIVE_PROFILES = Object.freeze([
+  Object.freeze({
+    id: 'lab',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: false,
+      primaryWater: false,
+      lineLighting: true,
+    }),
+  }),
+  Object.freeze({
+    id: 'world-dry',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: false,
+    }),
+  }),
+  Object.freeze({
+    id: 'world-water',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      primaryWater: true,
+      lineLighting: false,
+    }),
+  }),
+]);
 
 function resolveOutDir(argv) {
   let directory;
@@ -153,6 +184,7 @@ const blitWgsl = readFileSync(join(nativeDir, 'shaders/native-blit.wgsl'), 'utf8
 writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
+writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
@@ -246,10 +278,91 @@ writeFileSync(join(outDir, 'ray-staged-sources.rs'),
     `    (${JSON.stringify(stage.file)}, include_str!(${JSON.stringify(stage.file)})),`).join('\n')
   + '\n];\n');
 
+const profileRecords = [];
+const profileSourceFiles = [];
+for (const profile of NATIVE_PROFILES) {
+  const profileDir = join(outDir, PROFILE_SUBDIR, profile.id);
+  mkdirSync(profileDir, { recursive: true });
+  const params = { ...profile.params };
+  const traceRel = `${PROFILE_SUBDIR}/${profile.id}/ray-trace.wgsl`;
+  // Compute-only: keep shared Y convention (no legacy monolithic fragment flip).
+  writeWgsl(join(outDir, traceRel), manifest.buildRayPassWGSL(ray, 'trace', params));
+  profileSourceFiles.push(traceRel);
+
+  const graph = manifest.buildDirectTransportWGSL(ray, params);
+  if (!graph?.files || !graph?.manifest?.entryPoint) {
+    throw new Error(`Profile Direct graph missing for ${profile.id}`);
+  }
+  const expectedFiles = manifest.DIRECT_TRANSPORT_STAGES.map((stage) => stage.file);
+  for (const fileName of expectedFiles) {
+    if (!SAFE_STAGE_FILE.test(fileName)) {
+      throw new Error(`Invalid profile staged filename: ${fileName}`);
+    }
+    const source = graph.files[fileName];
+    if (typeof source !== 'string' || !source) {
+      throw new Error(`Missing profile WGSL ${profile.id}/${fileName}`);
+    }
+    writeWgsl(join(profileDir, fileName), source);
+  }
+  for (const fileName of Object.keys(graph.files)) {
+    if (!expectedFiles.includes(fileName)) {
+      throw new Error(`Unexpected profile file for ${profile.id}: ${fileName}`);
+    }
+  }
+  const stages = manifest.DIRECT_TRANSPORT_STAGES.map((stage) => {
+    const file = `${PROFILE_SUBDIR}/${profile.id}/${stage.file}`;
+    profileSourceFiles.push(file);
+    return {
+      id: stage.id,
+      file,
+      entryPoint: graph.manifest.entryPoint,
+      readonly: !!stage.readonly,
+      ...(stage.workgroupsZ != null ? { workgroupsZ: stage.workgroupsZ } : {}),
+    };
+  });
+  profileRecords.push({
+    id: profile.id,
+    params,
+    traceFile: traceRel,
+    graphs: [{
+      id: 'direct',
+      entryPoint: graph.manifest.entryPoint,
+      bytesPerPixel: graph.manifest.bytesPerPixel,
+      stageOrder: Array.from(graph.manifest.stageOrder),
+      stages,
+      manifest: graph.manifest,
+    }],
+  });
+}
+
+const nativeProfiles = {
+  schemaVersion: 1,
+  profiles: profileRecords,
+};
+writeFileSync(
+  join(outDir, 'ray-native-profiles.json'),
+  `${JSON.stringify(nativeProfiles, null, 2)}\n`,
+);
+writeFileSync(join(outDir, 'ray-native-profiles.rs'),
+  '// Generated from native scene capability profiles.\n'
+  + 'pub const SOURCES: &[(&str, &str)] = &[\n'
+  + profileSourceFiles.map((file) =>
+    `    (${JSON.stringify(file)}, include_str!(${JSON.stringify(file)})),`).join('\n')
+  + '\n];\n'
+  + 'pub const CAPABILITIES: &[(&str, bool, bool, bool)] = &[\n'
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+    `    (${JSON.stringify(id)}, ${params.worldGeometry}, ${params.primaryWater}, ${params.lineLighting}),`).join('\n')
+  + '\n];\n');
+
 console.log(`Wrote shaders to ${outDir}`);
 console.log(`Wrote staged transports to ${stagedDir}`);
+console.log(`Wrote native profiles to ${join(outDir, PROFILE_SUBDIR)}`);
 console.log('Ray passes:', manifest.listRayPasses().map((p) => `${p.id}(${p.status})`).join(', '));
 console.log(
   'Staged graphs:',
   graphRecords.map((g) => `${g.id}:${g.stages.length}@${g.bytesPerPixel}B`).join(', '),
+);
+console.log(
+  'Native profiles:',
+  profileRecords.map((p) => `${p.id}:${p.graphs[0].bytesPerPixel}B`).join(', '),
 );

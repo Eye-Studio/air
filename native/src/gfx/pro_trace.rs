@@ -1,5 +1,6 @@
 //! Shared compute primary visibility. No shading or presentation substitute.
 use super::pipelines::{create_scene_bind_group, create_scene_bind_group_layout};
+use super::shader_profile::{SceneRequirements, ShaderProfile};
 use super::{
     scene_buffers::SceneBuffers,
     textures::SceneTextures,
@@ -49,6 +50,7 @@ pub struct ProTracePass {
     target_layout: wgpu::BindGroupLayout,
     pipeline: wgpu::ComputePipeline,
     specs: Vec<TargetSpec>,
+    profile: ShaderProfile,
 }
 
 #[derive(Clone, Debug)]
@@ -109,9 +111,19 @@ pub struct ProTraceView {
     rect: ViewRect,
     bind_group: wgpu::BindGroup,
     _uniform: wgpu::Buffer,
+    requirements: SceneRequirements,
+    water_mutable: bool,
 }
 impl ProTraceView {
-    pub(crate) fn scene_bind_group(&self)->&wgpu::BindGroup {&self.bind_group}
+    pub(crate) fn requirements(&self) -> SceneRequirements {
+        self.requirements
+    }
+    pub(crate) fn water_mutable(&self) -> bool {
+        self.water_mutable
+    }
+    pub(crate) fn scene_bind_group(&self) -> &wgpu::BindGroup {
+        &self.bind_group
+    }
     pub fn rectangle(&self) -> ViewRect {
         self.rect
     }
@@ -138,6 +150,11 @@ impl ProTracePass {
         buffers: &SceneBuffers,
         textures: &SceneTextures,
     ) -> Result<ProTraceView, String> {
+        let requirements = SceneRequirements::from_frame(frame, buffers);
+        self.profile.validate(requirements)?;
+        if !self.profile.capabilities().primary_water && buffers.allows_water() {
+            return Err("Water-free profile requires a water-free scene buffer owner".into());
+        }
         if view.ray_y_sign != -1.0 {
             return Err("Compute view must use shared framebuffer-top-left ray Y".into());
         }
@@ -161,9 +178,18 @@ impl ProTracePass {
             rect,
             bind_group,
             _uniform: uniform,
+            requirements,
+            water_mutable: buffers.allows_water(),
         })
     }
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
+        Self::new_for_profile(device, ShaderProfile::Full).await
+    }
+    pub async fn new_for_profile(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+    ) -> Result<Self, String> {
+        let source = profile.trace_source()?;
         let specs = primary_specs()?;
         if device.limits().max_storage_textures_per_shader_stage < specs.len() as u32 {
             return Err("Device cannot bind the shared primary G-buffer".into());
@@ -194,9 +220,7 @@ impl ProTracePass {
         });
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-pro-trace"),
-            source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/ray-trace.wgsl").into(),
-            ),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
         });
         let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
             label: Some("pro-trace"),
@@ -214,6 +238,7 @@ impl ProTracePass {
             target_layout,
             pipeline,
             specs,
+            profile,
         })
     }
 
@@ -286,6 +311,10 @@ impl ProTracePass {
         view: &ProTraceView,
         targets: &ProTraceTargets,
     ) -> Result<(), String> {
+        self.profile.validate(view.requirements())?;
+        if !self.profile.capabilities().primary_water && view.water_mutable() {
+            return Err("Water-free trace requires a water-free buffer owner".into());
+        }
         let rect = view.rect;
         rect.validate(targets.width, targets.height)?;
         let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {

@@ -155,8 +155,19 @@ impl ActiveScene {
     }
 
     pub fn gravity_body_radius(&self) -> f32 {
+        self.gravity_body_radius_f64() as f32
+    }
+
+    pub fn body_center_world(&self) -> Vec3 {
         match self {
-            Self::Planet(s) => s.body_radius as f32,
+            Self::Planet(s) => s.body_center,
+            Self::LabRoom(_) => Vec3::ZERO,
+        }
+    }
+
+    pub fn gravity_body_radius_f64(&self) -> f64 {
+        match self {
+            Self::Planet(s) => s.body_radius,
             Self::LabRoom(_) => 0.0,
         }
     }

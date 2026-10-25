@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native scene-profile/packing milestone2026-10-25:
+docs/native-scene-profiles-2026-10-25.md. Shared Lab/dry/water variants execute
+against independent generic trace/Direct baseline on Vulkan/DXC, zero HDR error.
+Found/fixed zero orbital fields; f64 host packing now supplies a valid ring frame.
+All native bins build-check. Ordinary frontend staged integration, water quality,
+full world/scene parity, cold compiler budget and FPS remain OPEN.
+
 Native tiled Direct milestone2026-10-25: docs/native-pro-direct-2026-10-25.md.
 Shared trace/five-stage owner executes offscreen; Vulkan and explicit SDK DXC
 each1404pixels exact vs canonical Direct oracle including flat-water views.

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
+capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard
+capture AND encode, enforce water-free buffer ownership, bind Direct target cache
+to its creating pass identity. Actual Vulkan/DXC differential trace+Direct pass;
+ordinary frontend still monolithic, not native fast-start/presentation parity.
+
 Native tiled Direct: docs/native-pro-direct-2026-10-25.md. Shared catalog/source
 index and RHI target metadata; immutable captured view, bounded tile scratch,
 dynamic-offset parameters. Check each error scope before ready. Naga24 HLSL

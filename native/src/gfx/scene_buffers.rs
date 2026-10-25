@@ -16,7 +16,9 @@ pub struct SceneBuffers {
     /// Disabled terrain packet (zero header). Not active geography capacity.
     pub terrain_buffer: wgpu::Buffer,
     /// Disabled water-surface packet (zero header). Not water parity.
-    pub water_buffer: wgpu::Buffer,
+    water_buffer: wgpu::Buffer,
+    water_enabled: bool,
+    allows_water: bool,
 }
 
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
@@ -37,6 +39,9 @@ fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu:
 
 impl SceneBuffers {
     pub fn new(device: &wgpu::Device) -> Self {
+        Self::new_with_water_capability(device, true)
+    }
+    pub fn new_with_water_capability(device: &wgpu::Device, allows_water: bool) -> Self {
         let sphere_size = (MAX_SPHERES * scene_abi::sphere::STRIDE_BYTES) as u64;
         let box_size = (MAX_BOXES * scene_abi::box_prim::STRIDE_BYTES) as u64;
         let line_size = (MAX_LINE_LIGHTS * scene_abi::line_light_prim::STRIDE_BYTES) as u64;
@@ -78,6 +83,8 @@ impl SceneBuffers {
                 "water-surface-buffer",
                 WATER_SURFACE_HEADER_BYTES,
             ),
+            water_enabled: false,
+            allows_water,
         }
     }
 
@@ -98,5 +105,27 @@ impl SceneBuffers {
             0,
             bytemuck::cast_slice(&scene.character_data),
         );
+    }
+
+    pub(crate) fn water_buffer(&self) -> &wgpu::Buffer {
+        &self.water_buffer
+    }
+    pub fn water_enabled(&self) -> bool {
+        self.water_enabled
+    }
+    pub fn allows_water(&self) -> bool {
+        self.allows_water
+    }
+    pub fn upload_water(&mut self, queue: &wgpu::Queue, header: &[f32; 32]) -> Result<(), String> {
+        if header.iter().any(|v| !v.is_finite()) {
+            return Err("Nonfinite water header".into());
+        }
+        let enabled = header[0] == 1.0 && header[1] > 0.5;
+        if enabled && !self.allows_water {
+            return Err("Water cannot be enabled in a water-free scene owner".into());
+        }
+        queue.write_buffer(&self.water_buffer, 0, bytemuck::cast_slice(header));
+        self.water_enabled = enabled;
+        Ok(())
     }
 }

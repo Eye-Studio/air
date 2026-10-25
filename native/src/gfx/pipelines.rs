@@ -1,4 +1,6 @@
-use crate::constants::{scene_abi, FOCUS_FORMAT, MAX_SPHERES, SCENE_FORMAT, UNIFORM_BUFFER_SIZE};
+use crate::constants::{
+    post_abi, scene_abi, FOCUS_FORMAT, MAX_SPHERES, SCENE_FORMAT, UNIFORM_BUFFER_SIZE,
+};
 use crate::gfx::scene_buffers::{SceneBuffers, TERRAIN_HEADER_BYTES, WATER_SURFACE_HEADER_BYTES};
 use crate::gfx::textures::SceneTextures;
 
@@ -10,6 +12,9 @@ pub struct RayPipeline {
 pub struct PostPipelines {
     pub post_pipeline: wgpu::ComputePipeline,
     pub post_bind_group_layout: wgpu::BindGroupLayout,
+    pub tile_bind_group_layout: wgpu::BindGroupLayout,
+    pub tile_max_pipeline: wgpu::ComputePipeline,
+    pub tile_neighbor_pipeline: wgpu::ComputePipeline,
     pub blit_pipeline: wgpu::RenderPipeline,
     pub blit_bind_group_layout: wgpu::BindGroupLayout,
     pub blit_sampler: wgpu::Sampler,
@@ -205,7 +210,7 @@ pub fn create_scene_bind_group(
             },
             wgpu::BindGroupEntry {
                 binding: 17,
-                resource: scene_buffers.water_buffer.as_entire_binding(),
+                resource: scene_buffers.water_buffer().as_entire_binding(),
             },
         ],
     })
@@ -219,6 +224,12 @@ pub fn create_post_pipelines(
         label: Some("post-shader"),
         source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/post.wgsl").into()),
     });
+    let tile_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("post-tiles-shader"),
+        source: wgpu::ShaderSource::Wgsl(
+            include_str!("../../shaders/generated/post-tiles.wgsl").into(),
+        ),
+    });
     let blit_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("blit-shader"),
         source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/blit.wgsl").into()),
@@ -230,10 +241,12 @@ pub fn create_post_pipelines(
             entries: &[
                 texture_binding(0, wgpu::ShaderStages::COMPUTE),
                 storage_texture_binding(1, wgpu::ShaderStages::COMPUTE, SCENE_FORMAT),
-                uniform_binding(2, wgpu::ShaderStages::COMPUTE),
+                uniform_binding_min(2, wgpu::ShaderStages::COMPUTE, post_abi::SIZE_BYTES as u64),
                 texture_binding(3, wgpu::ShaderStages::COMPUTE),
                 texture_binding(4, wgpu::ShaderStages::COMPUTE),
                 texture_binding(5, wgpu::ShaderStages::COMPUTE),
+                texture_binding(6, wgpu::ShaderStages::COMPUTE),
+                texture_binding(7, wgpu::ShaderStages::COMPUTE),
             ],
         });
 
@@ -248,6 +261,50 @@ pub fn create_post_pipelines(
         ),
         module: &post_shader,
         entry_point: Some("postMain"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+
+    let tile_bind_group_layout =
+        device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("post-tile-bind-group-layout"),
+            entries: &[
+                texture_binding(0, wgpu::ShaderStages::COMPUTE),
+                storage_texture_binding(
+                    1,
+                    wgpu::ShaderStages::COMPUTE,
+                    wgpu::TextureFormat::Rgba16Float,
+                ),
+                uniform_binding_min(2, wgpu::ShaderStages::COMPUTE, post_abi::SIZE_BYTES as u64),
+                texture_binding(3, wgpu::ShaderStages::COMPUTE),
+                storage_texture_binding(
+                    4,
+                    wgpu::ShaderStages::COMPUTE,
+                    wgpu::TextureFormat::Rgba16Float,
+                ),
+            ],
+        });
+
+    let tile_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("post-tile-pipeline-layout"),
+        bind_group_layouts: &[&tile_bind_group_layout],
+        push_constant_ranges: &[],
+    });
+
+    let tile_max_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("post-tile-max-pipeline"),
+        layout: Some(&tile_pipeline_layout),
+        module: &tile_shader,
+        entry_point: Some("tileMaxMain"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+
+    let tile_neighbor_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("post-tile-neighbor-pipeline"),
+        layout: Some(&tile_pipeline_layout),
+        module: &tile_shader,
+        entry_point: Some("tileNeighborMaxMain"),
         compilation_options: Default::default(),
         cache: None,
     });
@@ -303,12 +360,16 @@ pub fn create_post_pipelines(
     PostPipelines {
         post_pipeline,
         post_bind_group_layout,
+        tile_bind_group_layout,
+        tile_max_pipeline,
+        tile_neighbor_pipeline,
         blit_pipeline,
         blit_bind_group_layout,
         blit_sampler,
     }
 }
 
+#[allow(dead_code)]
 fn uniform_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
     uniform_binding_min(binding, visibility, 0)
 }

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native scene absence profiles: docs/native-scene-profiles-2026-10-25.md. The same
+browser builders, not reduced light math. Explicit world/water/line topology;
+sun/headlamp retained. Actual separate generic-trace/unsplit-Direct oracle checks
+all three profiles on Vulkan/DXC. Do not use lamp-free profiles with any lamps.
+
 Glossy center/offset queries separated from water continuation:
 docs/glossy-expansion-split-2026-10-25.md. Preserve center-first blur/ray selection,
 all six possible samples, Fresnel/Beer and same5344B ABI. Z5 offsets own i=z+1;

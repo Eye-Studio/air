@@ -14,7 +14,7 @@ use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, DeviceEvents, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
-use winit::window::{Fullscreen, Window, WindowAttributes, WindowId};
+use winit::window::{Window, WindowAttributes, WindowId};
 
 use camera::Camera;
 use input::InputState;
@@ -344,13 +344,13 @@ impl ApplicationHandler for App {
             return;
         }
 
-        let monitor = event_loop.primary_monitor();
         let window = Arc::new(
             event_loop
                 .create_window(
                     WindowAttributes::default()
                         .with_title("gl — native (wgpu)")
-                        .with_fullscreen(Some(Fullscreen::Borderless(monitor))),
+                        .with_inner_size(winit::dpi::LogicalSize::new(1280.0, 800.0))
+                        .with_fullscreen(None),
                 )
                 .expect("failed to create window"),
         );

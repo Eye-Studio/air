@@ -127,7 +127,7 @@ impl GpuRenderer {
         });
         let post_uniform_buffer = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("post-uniforms"),
-            size: 192,
+            size: crate::constants::post_abi::SIZE_BYTES as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -149,6 +149,7 @@ impl GpuRenderer {
             init_rw,
             init_rh,
             &post_pipelines.post_bind_group_layout,
+            &post_pipelines.tile_bind_group_layout,
             &post_pipelines.blit_bind_group_layout,
             &post_pipelines.blit_sampler,
             &post_uniform_buffer,
@@ -183,7 +184,7 @@ impl GpuRenderer {
                 scene_bind_group,
                 frame_targets,
                 uniform_data: vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4],
-                post_uniform_data: vec![0.0; 48],
+                post_uniform_data: vec![0.0; crate::constants::post_abi::FLOATS],
                 frame_state: FrameState::default(),
                 scene_gpu_base: SceneGpuData {
                     sphere_count: 0,
@@ -195,6 +196,8 @@ impl GpuRenderer {
                     character_data: vec![0.0; 4096 * 16],
                 },
                 prev_post_camera: PostCameraState {
+                    fov:Settings::default().fov,
+                    ray_y_sign:1.0,
                     cam_pos: [0.0; 3],
                     cam_forward: [0.0, 0.0, 1.0],
                     cam_right: [1.0, 0.0, 0.0],
@@ -305,6 +308,7 @@ impl GpuRenderer {
             w,
             h,
             &self.post_pipelines.post_bind_group_layout,
+            &self.post_pipelines.tile_bind_group_layout,
             &self.post_pipelines.blit_bind_group_layout,
             &self.post_pipelines.blit_sampler,
             &self.post_uniform_buffer,
@@ -411,6 +415,10 @@ impl GpuRenderer {
         let ray_ready = self.ray_pipeline.is_some();
 
         let view = ViewState {
+            orbital_coordinates: Some(super::uniforms::OrbitalCoordinates::from_body_relative(
+                camera_pos.sub(scene.body_center_world()),
+                scene.gravity_body_radius_f64(),
+            )),
             ray_y_sign: 1.0,
             coverage_sample_index: 0,
             resolution_width: render_w as f32,
@@ -429,6 +437,8 @@ impl GpuRenderer {
         };
 
         let post_cam = PostCameraState {
+            fov:self.frame_state.fov,
+            ray_y_sign:1.0,
             cam_pos: cam_local,
             cam_forward: basis.forward.as_f32(),
             cam_right: basis.right.as_f32(),
@@ -515,6 +525,10 @@ impl GpuRenderer {
 
             self.prev_post_camera = post_cam;
             self.post_camera_valid = true;
+
+            if self.frame_state.motion_blur_amount > 0.0001 {
+                self.frame_targets.encode_velocity_tiles(&mut encoder, &self.post_pipelines);
+            }
 
             {
                 let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {

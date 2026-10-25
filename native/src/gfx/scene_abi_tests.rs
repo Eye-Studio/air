@@ -21,6 +21,7 @@ fn existing_uniform_fields_match_frozen_writer_bit_for_bit() {
         ..Default::default()
     };
     let mut view = ViewState {
+        orbital_coordinates: None,
         ray_y_sign: 1.0,
         coverage_sample_index: 0,
         resolution_width: 321.0,
@@ -58,6 +59,71 @@ fn existing_uniform_fields_match_frozen_writer_bit_for_bit() {
 }
 use crate::constants::{scene_abi, MAX_SPHERES, UNIFORM_BUFFER_SIZE};
 use crate::scene::{pack_scene_gpu, SphereInstance};
+
+#[test]
+fn orbital_coordinates_match_browser_policy_and_keep_local_precision() {
+    use super::uniforms::OrbitalCoordinates;
+    use crate::math::Vec3;
+    let axis = OrbitalCoordinates::from_body_relative(Vec3::new(0.0, 1002.0, 0.0), 1000.0);
+    assert_eq!(axis.frame, [1.0, 0.0, -201000.0, 1002.0]);
+    assert_eq!(axis.detail, [0.0, 24.0, 3.0]);
+    let radius = 6_371_000.0;
+    for delta in [-0.001, 0.001, 0.123, 125.125] {
+        let ring = OrbitalCoordinates::from_body_relative(
+            Vec3::new(radius + 200_000.0 + delta, 0.25, 0.0),
+            radius,
+        );
+        assert!(
+            (ring.frame[2] as f64 - delta).abs() < 0.00001,
+            "Lost local radial detail {delta}"
+        );
+        assert_eq!(&ring.frame[..2], &[1.0, 0.0]);
+        assert_eq!(ring.frame[3], 0.25);
+    }
+    let negative_arc = OrbitalCoordinates::from_body_relative(Vec3::new(10.0, 20.0, -30.0), radius);
+    let arc = (-30.0f64).atan2(10.0) * (radius + 200_000.0);
+    assert_eq!(
+        negative_arc.detail[0],
+        (((arc % 100.0) + 100.0) % 100.0) as f32
+    );
+    assert!((0.0..100.0).contains(&negative_arc.detail[0]));
+}
+
+#[test]
+fn post_uniforms_include_shared_rect_projection_and_previous_fov() {
+    use super::uniforms::{write_post_uniforms, PostCameraState};
+    use crate::constants::post_abi as abi;
+    assert_eq!(abi::SIZE_BYTES, 208);
+    let camera = PostCameraState {
+        fov: 60.0,
+        ray_y_sign: 1.0,
+        cam_pos: [1.0, 2.0, 3.0],
+        cam_forward: [0.0, 0.0, 1.0],
+        cam_right: [1.0, 0.0, 0.0],
+        cam_up: [0.0, 1.0, 0.0],
+    };
+    let mut previous = camera.clone();
+    previous.fov = 40.0;
+    let mut words = vec![f32::NAN; abi::FLOATS];
+    write_post_uniforms(
+        &mut words,
+        17.0,
+        9.0,
+        &FrameState::default(),
+        &camera,
+        &previous,
+        true,
+    );
+    assert!(words.iter().all(|v| v.is_finite()));
+    assert_eq!(
+        &words[abi::VIEW_RECT..abi::VIEW_RECT + 4],
+        &[0.0, 0.0, 17.0, 9.0]
+    );
+    assert_eq!(words[abi::PREVIOUS_FOV], 40.0);
+    assert_eq!(words[abi::RAY_Y_SIGN], 1.0);
+    assert_eq!(words[abi::RESET_ACCUM], 1.0);
+    assert_eq!(&words[abi::CAM_POS..abi::CAM_POS + 3], &camera.cam_pos);
+}
 
 fn sphere(center: [f32; 3], radius: f32) -> SphereInstance {
     SphereInstance {
@@ -118,6 +184,7 @@ fn frame_packet_initializes_the_entire_shared_layout_without_fake_motion() {
     assert_eq!(UNIFORM_BUFFER_SIZE, 496);
     let frame = FrameState::default();
     let view = ViewState {
+        orbital_coordinates: None,
         ray_y_sign: 1.0,
         coverage_sample_index: 0,
         resolution_width: 320.0,
@@ -147,9 +214,12 @@ fn frame_packet_initializes_the_entire_shared_layout_without_fake_motion() {
     );
     assert_eq!(words[abi::PREV_CAM_FORWARD + 3], 0.0);
     assert_eq!(words[abi::PREV_CAM_RIGHT + 3], 1.0);
+    assert!(words[abi::ORBITAL_FRAME..abi::ORBITAL_FRAME + 2]
+        .iter()
+        .any(|v| *v != 0.0));
     assert_eq!(
-        &words[abi::ORBITAL_FRAME..abi::ORBITAL_DETAIL + 4],
-        &[0.0; 8]
+        &words[abi::ORBITAL_DETAIL + 1..abi::ORBITAL_DETAIL + 4],
+        &[24.0, 3.0, 0.0]
     );
 }
 
@@ -157,6 +227,7 @@ fn frame_packet_initializes_the_entire_shared_layout_without_fake_motion() {
 #[should_panic]
 fn truncated_uniform_packet_rejects_in_all_profiles() {
     let view = ViewState {
+        orbital_coordinates: None,
         ray_y_sign: 1.0,
         coverage_sample_index: 0,
         resolution_width: 1.0,

@@ -1,16 +1,10 @@
 //! Shared tiled Direct transport. Geometry and all lighting remain shared WGSL.
 use super::pipelines::create_scene_bind_group_layout;
 use super::pro_trace::{ProTraceTargets, ProTraceView};
+use super::shader_profile::ShaderProfile;
 use super::transport_tile_plan::{plan, TilePlan};
-use std::{collections::HashMap, num::NonZeroU64};
+use std::{collections::HashMap, num::NonZeroU64, sync::Arc};
 use wgpu::util::DeviceExt;
-
-mod generated {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/shaders/generated/ray-staged-sources.rs"
-    ));
-}
 
 struct Stage {
     id: String,
@@ -19,12 +13,14 @@ struct Stage {
     depth: u32,
 }
 pub struct ProDirectPass {
+    owner: Arc<()>,
     scene_layout: wgpu::BindGroupLayout,
     target_layout: wgpu::BindGroupLayout,
     scratch_layouts: [wgpu::BindGroupLayout; 2],
     stages: Vec<Stage>,
     stride: u64,
     output_format: wgpu::TextureFormat,
+    profile: ShaderProfile,
 }
 struct PlanResources {
     plan: TilePlan,
@@ -32,6 +28,7 @@ struct PlanResources {
     groups: [wgpu::BindGroup; 2],
 }
 pub struct ProDirectTargets {
+    owner: Arc<()>,
     width: u32,
     height: u32,
     tile_extent: u32,
@@ -111,21 +108,18 @@ impl ProDirectPass {
         }
     }
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
+        Self::new_for_profile(device, ShaderProfile::Full).await
+    }
+    pub async fn new_for_profile(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+    ) -> Result<Self, String> {
         if !device.features().contains(Self::required_features())
             || !Self::required_limits().check_limits(&device.limits())
         {
             return Err("Device does not meet shared Direct storage requirements".into());
         }
-        let catalog: serde_json::Value = serde_json::from_str(include_str!(
-            "../../shaders/generated/ray-staged-manifest.json"
-        ))
-        .map_err(|e| e.to_string())?;
-        let graph = catalog["graphs"]
-            .as_array()
-            .ok_or("Missing stage catalog")?
-            .iter()
-            .find(|g| g["id"] == "direct")
-            .ok_or("Missing Direct graph")?;
+        let graph = profile.direct_graph()?;
         let stride = graph["bytesPerPixel"]
             .as_u64()
             .ok_or("Missing Direct record stride")?;
@@ -152,11 +146,7 @@ impl ProDirectPass {
             .iter()
             .map(|descriptor| {
                 let file = descriptor["file"].as_str().ok_or("Missing Direct source")?;
-                let source = generated::SOURCES
-                    .iter()
-                    .find(|s| s.0 == file)
-                    .ok_or("Direct source is not in the shared embedded catalog")?
-                    .1;
+                let source = profile.source(file)?;
                 let id = descriptor["id"]
                     .as_str()
                     .ok_or("Missing Direct stage id")?
@@ -226,7 +216,7 @@ impl ProDirectPass {
         let mut stages = Vec::new();
         for (id, source, entry, readonly, depth) in descriptors {
             let start = std::time::Instant::now();
-            log::info!("compiling {id}");
+            log::info!("compiling {id} profile={}", profile.id());
             device.push_error_scope(wgpu::ErrorFilter::Validation);
             let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some(&id),
@@ -255,12 +245,14 @@ impl ProDirectPass {
             });
         }
         Ok(Self {
+            owner: Arc::new(()),
             scene_layout,
             target_layout,
             scratch_layouts,
             stages,
             stride,
             output_format,
+            profile,
         })
     }
     pub fn create_targets(
@@ -323,6 +315,7 @@ impl ProDirectPass {
             mapped_at_creation: false,
         });
         Ok(ProDirectTargets {
+            owner: self.owner.clone(),
             width,
             height,
             tile_extent,
@@ -340,6 +333,13 @@ impl ProDirectPass {
         view: &ProTraceView,
         targets: &mut ProDirectTargets,
     ) -> Result<(), String> {
+        if !Arc::ptr_eq(&self.owner, &targets.owner) {
+            return Err("Direct targets belong to another pipeline owner".into());
+        }
+        self.profile.validate(view.requirements())?;
+        if !self.profile.capabilities().primary_water && view.water_mutable() {
+            return Err("Water-free Direct requires a water-free buffer owner".into());
+        }
         let rect = view.rectangle();
         rect.validate(targets.width, targets.height)?;
         let key = (rect.width, rect.height);
