@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+DX12 frame isolation: docs/dx12-output-isolation-2026-10-25.md. Actual Direct/
+Atmosphere readbacks, inactive-Output identity gate and opt-in context controls;
+Vulkan pass/DX12 fail. Diagnostic progress only, no runtime rendering fix.
+
 Native atmosphere scale: docs/native-atmosphere-units-2026-10-25.md. Correct
 dimensionless host default100000->1; production browser parser oracle, real
 Vulkan GPU surface/limb and blue-sky window. DX12 limb strict fixture fails/open.

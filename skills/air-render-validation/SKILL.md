@@ -38,6 +38,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+DX12 Output isolation: docs/dx12-output-isolation-2026-10-25.md. Finite nonzero
+intermediates can still become black downstream. An on/off difference falsely
+passed when controls were corrupted; require inactive-Output identity per case.
+Vulkan passes, DX12 fails; fresh-device success does not prove a production fix.
+
 Shared native/browser mips: docs/shared-material-mipmaps-2026-10-25.md. Vulkan/
 defaultDX12 numeric per-level fixture656channels + actual host upload525276channels,
 odd/1D tails, poisoned destinations and eight invalid descriptors. Mip0 unchanged.

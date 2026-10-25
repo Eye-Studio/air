@@ -195,6 +195,9 @@ fn frame_for(enable_atmosphere: f32, atmosphere_thickness: f32) -> FrameState {
 }
 
 struct GpuCtx {
+    output_identity_errors: Vec<String>,
+    retained_targets: Option<crate::gfx::pro_frame::ProFrameTargets>,
+    reuse_targets: bool,
     device: wgpu::Device,
     queue: wgpu::Queue,
     graph: ProFrameGraph,
@@ -279,6 +282,9 @@ impl GpuCtx {
         )
         .unwrap();
         Self {
+            output_identity_errors: Vec::new(),
+            retained_targets: None,
+            reuse_targets: false,
             device,
             queue,
             graph,
@@ -301,10 +307,11 @@ impl GpuCtx {
             .trace
             .capture_view(&self.device, frame, view, &self.buffers, &self.textures)
             .unwrap();
-        let mut targets = self
-            .graph
-            .create_targets(&self.device, &self.scene, &self.focus)
-            .unwrap();
+        let mut targets = self.retained_targets.take().unwrap_or_else(|| {
+            self.graph
+                .create_targets(&self.device, &self.scene, &self.focus)
+                .unwrap()
+        });
         let mut encoder = self.device.create_command_encoder(&Default::default());
         self.graph
             .encode(
@@ -318,6 +325,23 @@ impl GpuCtx {
         self.queue.submit([encoder.finish()]);
         let bytes = read_bytes(&self.device, &self.queue, &self.scene, 8);
         let pixels = finite_rgba(&bytes, label);
+        // This fixture has no optics, emissive geometry, late raster or exposure
+        // scaling: Output must preserve the Atmosphere image, including OFF cases.
+        let effects = finite_rgba(
+            &read_bytes(
+                &self.device,
+                &self.queue,
+                targets.diagnostic_images()[1].1,
+                8,
+            ),
+            "pre-output effects",
+        );
+        let output_error = max_abs_diff(&pixels, &effects);
+        if output_error > 0.001 {
+            self.output_identity_errors.push(format!(
+                "{label}: Output changed inactive optics by {output_error}"
+            ));
+        }
         let hit0 = &targets.primary.textures()[0];
         assert_eq!(hit0.format(), wgpu::TextureFormat::Rgba32Float);
         let primary: Vec<[f32; 4]> = read_bytes(&self.device, &self.queue, hit0, 16)
@@ -331,6 +355,10 @@ impl GpuCtx {
             "{label}: nonfinite primary hit"
         );
         if label.starts_with("orbit") {
+            for (stage, image) in targets.diagnostic_images() {
+                let values = finite_rgba(&read_bytes(&self.device, &self.queue, image, 8), stage);
+                println!("{label}: {stage} meanRGB={:?}", mean_rgb(&values));
+            }
             println!(
                 "{label}: primary hits={} center={:?}",
                 primary.iter().filter(|p| p[3] > 0.).count(),
@@ -345,6 +373,11 @@ impl GpuCtx {
             pollster::block_on(self.device.pop_error_scope()).is_none(),
             "{label}: GPU validation error"
         );
+        if self.reuse_targets {
+            self.retained_targets = Some(targets);
+        } else {
+            drop(targets);
+        }
         (bytes, pixels)
     }
 }
@@ -461,10 +494,50 @@ fn native_planet_atmosphere_gpu() {
     let o_mean = mean_rgb(&orbit_on);
     let o_off = mean_rgb(&orbit_off);
     let o_legacy = mean_rgb(&orbit_legacy);
+    if backend == wgpu::Backends::DX12
+        && o_mean == [0.; 3]
+        && std::env::var("AIR_GPU_DIAGNOSTICS").as_deref() == Ok("1")
+    {
+        let mut no_lens = frame_for(1., THICKNESS_OK);
+        no_lens.enable_lens_ghosts = 0.;
+        no_lens.enable_lens_streak = 0.;
+        let (_, diagnostic) = gpu.render(&no_lens, &orbit_view, "orbit diagnostic no-lens");
+        println!(
+            "DX12 no-lens diagnostic meanRGB={:?}",
+            mean_rgb(&diagnostic)
+        );
+        let mut fresh = GpuCtx::boot(backend);
+        let (_, diagnostic) = fresh.render(
+            &frame_for(1., THICKNESS_OK),
+            &orbit_view,
+            "orbit fresh graph",
+        );
+        println!("DX12 fresh graph meanRGB={:?}", mean_rgb(&diagnostic));
+        fresh.reuse_targets = true;
+        for (enable, scale) in [
+            (1., THICKNESS_OK),
+            (0., THICKNESS_OK),
+            (1., THICKNESS_OK),
+            (1., THICKNESS_LEGACY),
+        ] {
+            fresh.render(&frame_for(enable, scale), &surface_view, "retained surface");
+        }
+        let (_, diagnostic) = fresh.render(
+            &frame_for(1., THICKNESS_OK),
+            &orbit_view,
+            "orbit retained graph",
+        );
+        println!("DX12 retained graph meanRGB={:?}", mean_rgb(&diagnostic));
+    }
     println!(
         "orbit limb witnesses meanRGB on={o_mean:?} off={o_off:?} legacy={o_legacy:?}; max|on-off|={:.6e} max|on-legacy|={:.6e}",
         max_abs_diff(&orbit_on, &orbit_off),
         max_abs_diff(&orbit_on, &orbit_legacy),
+    );
+    assert!(
+        gpu.output_identity_errors.is_empty(),
+        "{}",
+        gpu.output_identity_errors.join("; ")
     );
     assert!(
         max_abs_diff(&orbit_on, &orbit_off) > 0.005,

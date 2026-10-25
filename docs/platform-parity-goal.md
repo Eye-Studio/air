@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+DX12 diagnostic checkpoint2026-10-25: docs/dx12-output-isolation-2026-10-25.md.
+Nonzero finite Direct/Atmosphere isolated from failing final Output; strengthened
+identity gate catches corrupt control frames. Vulkan passes, DX12 remains OPEN.
+No production rendering fix or full backend acceptance is claimed by this step.
+
 Native atmosphere units checkpoint2026-10-25:
 docs/native-atmosphere-units-2026-10-25.md. Host thickness multiplier corrected;
 actual Vulkan surface/400km limb, legacy/off controls and ordinary blue-sky scene

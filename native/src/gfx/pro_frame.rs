@@ -121,6 +121,13 @@ struct CharacterTargets {
     focus: wgpu::Texture,
     depth: wgpu::Texture,
 }
+
+#[cfg(test)]
+impl ProFrameTargets {
+    pub(crate) fn diagnostic_images(&self) -> [(&'static str, &wgpu::Texture); 2] {
+        [("direct", self.direct.output()), ("atmosphere", &self._fx)]
+    }
+}
 pub struct CharacterComposition<'a> {
     pub pass: &'a super::character_pass::CharacterPass,
     pub uniforms: &'a [f32; 128],

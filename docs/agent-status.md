@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/dx12-output-isolation-2026-10-25.md. Previous turn PROGRESS,
+0a76b66b pushed main/release/clean HTTPS. This turn DIAGNOSTIC PROGRESS, no runtime
+fix: actual DX12 Direct and Atmosphere finite/nonzero but Output zero. Omitting
+optics OR replacing whole Output with copy did not fix reused context. New graph+
+new device renders orbit correctly first, retained-target surface->orbit replay
+fails again; destruction+pollWait ineffective. Temporary shader override code
+removed. Stronger inactive-Output identity gate prevents a discovered false PASS
+(correct on frame but black off/legacy controls). Vulkan PASS, final DX12 exit101
+errors5.7109375/.609375/10.0546875, log dx12-output-identity.log. AIR_GPU_DIAGNOSTICS=1
+keeps fresh/retained/no-lens controls opt-in; assertions remain strict. NEXT:
+new graph on SAME device vs new device, then Output UAV/bind/readback isolation.
+Do not alter atmosphere math, recreate devices per frame or add blocking waits.
+Ptolemy Codex read-only review consumed/closed, no Cursor job this turn. Existing
+native PID30136/window33032306 MENU and HTTPS4173 PID15260 untouched; no restarts/
+new tabs/GPU fixtures left running. Full goal ACTIVE incl native scenes/settings,
+orbit/poles/water/world/XR/rocket/performance; not shrunk to this diagnostic.
+
 NEWEST: docs/native-atmosphere-units-2026-10-25.md. Previous turn PROGRESS,
 2a74ee38 pushed main/release/clean LAN HTTPS. Current continuation found actual
 native100000 vs browser1 dimensionless thickness bug. Default corrected with
