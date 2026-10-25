@@ -4,6 +4,7 @@ mod native_character;
 mod pipelines;
 mod ray_init;
 mod renderer;
+mod frame_profile;
 mod scene_buffers;
 mod textures;
 mod uniforms;

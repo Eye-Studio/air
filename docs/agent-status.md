@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-frame-profile-2026-10-25.md. Previous51c98291 Orbit was
+PROGRESS/pushed main+release/cleanLAN. Current continuation adds opt-in native
+AIR_FRAME_PROFILE=1,12GPU boundary timestamps/3async map slots/CPU phase medians,
+no wait or profiler GPU resources normally. Actual Vulkan640x400 Orbit revision1
+Glass34.77..44.22ms dominates; trace.075/Direct.282/specular.93/post.09ms.
+CPUcharacter~6.2/acquire~34ms; excludes App physics/snapshot. Do NOT call this an
+FPS fix. Initial base-only<1ms was before optional reflection installation.
+Next isolate Glass per-tile substage costs preserving tile-major ordering, then
+numeric A/B before optimization. Codex Cicero reviewed source/closed; distant
+rib Gaussian energy growth25.9x plus missing grazing Jacobian/cap is separate
+image defect, no shader patch yet.65onPASS8ignored. Current PID26892/window
+52167518 left MENU after real scene/M acceptance; logs native-orbit-stages-
+stderr.log, no ERROR/panic/mapfailed. Old26176/4360 closed intentionally for
+relink. HTTPS4173PID15260 preserved. Full goal ACTIVE, including all scene/
+water/rocket/XR/design/settings/backend/performance requirements, not shrunk.
+
 NEWEST: docs/native-orbit-gameplay-2026-10-25.md. Current continuation PROGRESS:
 ordinary native Orbit menu, exported browser dimensions/spawn, shared f64 shell
 mesh and actual Jolt contacts/radial actor/C free-follow.63onPASS8ignored; wasm32

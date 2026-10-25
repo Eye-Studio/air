@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Orbit attribution: docs/native-frame-profile-2026-10-25.md. Actual native Glass
+owner35..44ms dominates640x400 Orbit. Distant-rib Gaussian also creates energy
+when widening0.54->14m with constant peak; missing grazing Jacobian/capped width
+need periodic normalized filtering and numeric GPU gates. Source review is not
+an accepted shader fix or proof that this marking causes the Glass time.
+
 Native atmosphere units: docs/native-atmosphere-units-2026-10-25.md. Packed
 atmosphereColor.x is a dimensionless body-thickness multiplier, not meters.
 Native100000->1 restores real shared scattering; Vulkan surface/limb and ordinary

@@ -384,13 +384,32 @@ impl ProFrameGraph {
         options: FrameOptions,
         character: Option<CharacterComposition<'_>>,
     ) -> Result<(), String> {
+        self.encode_profiled(device, encoder, view, targets, options, character, None)
+    }
+
+    pub fn encode_profiled(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProFrameTargets,
+        options: FrameOptions,
+        character: Option<CharacterComposition<'_>>,
+        profile: Option<&super::frame_profile::FrameProfile>,
+    ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
         {
             return Err("Pro frame targets must match graph owner and pipeline revision".into());
         }
         self.trace.encode(encoder, view, &targets.primary)?;
+        if let Some(p) = profile {
+            p.stamp(encoder, 1);
+        }
         self.direct
             .encode(device, encoder, view, &mut targets.direct)?;
+        if let Some(p) = profile {
+            p.stamp(encoder, 2);
+        }
         let mut atmosphere = &targets.base_atmosphere;
         if let (Some((glass_pass, specular_pass)), Some(ref mut r)) =
             (&self.reflection, &mut targets.reflection)
@@ -398,7 +417,13 @@ impl ProFrameGraph {
             if let (Some(pass), Some(target)) = (glass_pass, &mut r.glass) {
                 pass.encode(device, encoder, view, target)?;
             }
+            if let Some(p) = profile {
+                p.stamp(encoder, 3);
+            }
             specular_pass.encode(device, encoder, view, &mut r.specular)?;
+            if let Some(p) = profile {
+                p.stamp(encoder, 4);
+            }
             atmosphere = &r.atmosphere_specular;
             let use_gloss = options.glossy && self.glossy.is_some() && r.glossy.is_some();
             if use_gloss {
@@ -409,6 +434,9 @@ impl ProFrameGraph {
                     r.glossy.as_mut().unwrap(),
                 )?;
                 atmosphere = r.atmosphere_glossy.as_ref().unwrap();
+            }
+            if let Some(p) = profile {
+                p.stamp(encoder, 5);
             }
             if options.indirect {
                 if let Some(pass) = &self.indirect {
@@ -422,8 +450,18 @@ impl ProFrameGraph {
                     atmosphere = r.atmosphere_indirect.as_ref().unwrap();
                 }
             }
+            if let Some(p) = profile {
+                p.stamp(encoder, 6);
+            }
+        } else if let Some(p) = profile {
+            for i in 3..=6 {
+                p.stamp(encoder, i);
+            }
         }
         self.atmosphere.encode(encoder, view, atmosphere)?;
+        if let Some(p) = profile {
+            p.stamp(encoder, 7);
+        }
         if let Some(character) = character {
             // Prepare the same log-focus and pre-optical scene color used by the
             // browser visor. Copy before raster; never sample our writable MRTs.
@@ -529,6 +567,9 @@ impl ProFrameGraph {
             raster.set_scissor_rect(rect.offset_x, 0, rect.width, rect.height);
             character.pass.draw(&mut raster, &frame);
         }
+        if let Some(p) = profile {
+            p.stamp(encoder, 8);
+        }
         if options.dof && self.dof.is_some() {
             self.dof.as_ref().unwrap().encode(
                 encoder,
@@ -537,6 +578,9 @@ impl ProFrameGraph {
             )?;
         } else {
             self.output.encode(encoder, view, &targets.output)?;
+        }
+        if let Some(p) = profile {
+            p.stamp(encoder, 9);
         }
         Ok(())
     }

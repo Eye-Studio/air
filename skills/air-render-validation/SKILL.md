@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native owner-group profiling: docs/native-frame-profile-2026-10-25.md.
+AIR_FRAME_PROFILE=1 uses12 timestamps/three async readback slots, no blocking wait.
+Keep scene/camera/settings fixed, separate graph revisions; group medians are not
+per-shader or total-frame times. Actual Orbit Glass35..44ms vs Direct0.28ms;
+optimize that owner next, not physics/post by guess. No FPS improvement yet.
+
 DX12 Output isolation: docs/dx12-output-isolation-2026-10-25.md. Finite nonzero
 intermediates can still become black downstream. An on/off difference falsely
 passed when controls were corrupted; require inactive-Output identity per case.

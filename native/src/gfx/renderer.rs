@@ -58,6 +58,7 @@ pub struct GpuRenderer {
     character: Option<super::native_character::NativeCharacter>,
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
+    frame_profile: Option<super::frame_profile::FrameProfile>,
 }
 
 impl GpuRenderer {
@@ -87,7 +88,8 @@ impl GpuRenderer {
             .request_device(
                 &wgpu::DeviceDescriptor {
                     label: Some("gl-native-device"),
-                    required_features: ProTransportPass::required_features(),
+                    required_features: ProTransportPass::required_features()
+                        | super::frame_profile::optional_features(adapter.features()),
                     required_limits: ProTransportPass::aggregate_limits(),
                     memory_hints: wgpu::MemoryHints::Performance,
                 },
@@ -155,6 +157,10 @@ impl GpuRenderer {
         log::info!("Surface {format:?} {}x{}", config.width, config.height);
         log::info!("Scene texture cap: {max_texture_dim}px");
 
+        let frame_profile = super::frame_profile::FrameProfile::new(&device, &queue);
+        if super::frame_profile::requested() {
+            log::info!("frame-profile enabled={}", frame_profile.is_some());
+        }
         let renderer = Self {
             window,
             surface,
@@ -200,6 +206,7 @@ impl GpuRenderer {
             character: None,
             reset_character: true,
             previous_ray_eye: None,
+            frame_profile,
         };
 
         Ok((renderer, ui))
@@ -512,6 +519,7 @@ impl GpuRenderer {
         build_ui: impl FnMut(&egui::Context),
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
+        let profile_start = std::time::Instant::now();
         self.apply_settings(scene, settings);
 
         let (render_w, render_h) = self.render_size(settings);
@@ -609,6 +617,7 @@ impl GpuRenderer {
             None
         };
 
+        let prepared_at = std::time::Instant::now();
         let character_uniforms = if draw_scene && ray_ready {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
@@ -649,7 +658,9 @@ impl GpuRenderer {
             None
         };
 
+        let character_at = std::time::Instant::now();
         let output = self.surface.get_current_texture()?;
+        let acquired_at = std::time::Instant::now();
         let canvas_view = output
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
@@ -659,6 +670,17 @@ impl GpuRenderer {
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("frame"),
             });
+
+        let profile_slot = if draw_scene && ray_ready {
+            self.frame_profile
+                .as_mut()
+                .and_then(|p| p.begin(&self.device))
+        } else {
+            None
+        };
+        if profile_slot.is_some() {
+            self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 0);
+        }
 
         if draw_scene && ray_ready {
             self.frame_targets.begin_frame();
@@ -685,7 +707,7 @@ impl GpuRenderer {
                     &self.scene_buffers,
                     &self.scene_textures,
                 )?;
-                graph.encode_with_character(
+                graph.encode_profiled(
                     &self.device,
                     &mut encoder,
                     &captured,
@@ -699,6 +721,7 @@ impl GpuRenderer {
                             uniforms,
                             materials: &self.scene_textures,
                         }),
+                    profile_slot.and(self.frame_profile.as_ref()),
                 )
             })();
             if let Err(error) = encode_result {
@@ -791,6 +814,9 @@ impl GpuRenderer {
             }
         }
 
+        if profile_slot.is_some() {
+            self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 10);
+        }
         ui.render(
             &self.window,
             &self.device,
@@ -802,7 +828,33 @@ impl GpuRenderer {
             build_ui,
         );
 
+        if let Some(slot) = profile_slot {
+            let p = self.frame_profile.as_ref().unwrap();
+            p.stamp(&mut encoder, 11);
+            p.resolve(&mut encoder, slot);
+        }
+        let encoded_at = std::time::Instant::now();
         self.queue.submit(Some(encoder.finish()));
+        let submitted_at = std::time::Instant::now();
+        let profile_label = if self.frame_profile.is_some() {
+            format!(
+                "{} {}x{} warming={} reflections={} revision={}",
+                scene.kind().label(),
+                render_w,
+                render_h,
+                self.is_ray_warming_up(),
+                settings.enable_reflections,
+                self.graph.as_ref().map_or(0, |g| g.revision())
+            )
+        } else {
+            String::new()
+        };
+        if let Some(slot) = profile_slot {
+            self.frame_profile
+                .as_mut()
+                .unwrap()
+                .submitted(slot, &profile_label);
+        }
         if draw_scene && ray_ready {
             self.prev_post_camera = post_cam;
             self.previous_ray_eye = Some(camera_pos);
@@ -812,6 +864,22 @@ impl GpuRenderer {
             character.commit(uniforms);
         }
         output.present();
+        if draw_scene && ray_ready {
+            if let Some(p) = &mut self.frame_profile {
+                let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.;
+                p.cpu(
+                    &profile_label,
+                    [
+                        ms(prepared_at - profile_start),
+                        ms(character_at - prepared_at),
+                        ms(acquired_at - character_at),
+                        ms(encoded_at - acquired_at),
+                        ms(submitted_at - encoded_at),
+                        ms(submitted_at.elapsed()),
+                    ],
+                );
+            }
+        }
 
         let _ = hud_label;
         self.window.set_title(&format!(

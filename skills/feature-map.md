@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native frame profiling: docs/native-frame-profile-2026-10-25.md. Opt-in bounded
+async GPU owner-group timestamps and renderer CPU medians. Actual ordinary Orbit
+isolates Glass35..44ms; no FPS optimization claimed. Rib-filter energy defect
+reviewed separately, awaits shared numeric GPU correction.
+
 Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Production
 dimension/spawn export, shared f64 mesh, real Jolt hollow-shell contacts and
 menu/player/camera integration.63native tests pass; actual window/C/menu checked.

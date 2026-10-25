@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native Orbit attribution2026-10-25: docs/native-frame-profile-2026-10-25.md.
+Actual GPU owner-group profiling identifies Glass35..44ms as dominant at640x400;
+Direct0.28ms/post0.09ms. Diagnostic progress only. Glass substage optimization,
+distant-rib energy/footprint correction and full platform gates remain OPEN.
+
 Native Orbit gameplay checkpoint2026-10-25:
 docs/native-orbit-gameplay-2026-10-25.md. Ordinary menu/actor/radial Jolt hollow
 shell and C free/follow now execute,63tests pass and actual Vulkan window/menu
