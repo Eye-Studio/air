@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Rocket rigid source/pose: docs/rocket-import-render-2026-10-25.md. Data-only FBX
+cooking, real WASM attitude, f64 render origin and small opaque rigid pass.
+Actual Chrome source image, not ordinary launch gameplay/native/public parity.
+
 Rocket launch: docs/rocket-launch-contract.md; shared pure Rust flight in
 physics_wasm/src/launch_vehicle.rs. Imported asset, game controls/effects,
 contacts and actual orbit-scene delivery remain open.

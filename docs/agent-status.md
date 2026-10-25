@@ -1,5 +1,10 @@
 # Agent handoff
 
+Rocket import/pose checkpoint: docs/rocket-import-render-2026-10-25.md.
+Original source mesh/atlas + real WASM attitude verified in Chrome; generic rigid
+pass, f64-origin pose bridge and bounded controls. Not an ordinary launch scene,
+contact/effects/stage-art integration, full-goal completion or public deployment.
+
 Rocket kernel2026-10-25: docs/rocket-launch-contract.md. Shared Rust core only,
 not a delivered scene. Primary23libPASS/wasm32checkPASS. Asset ZIP said rocket...
 but absent from this WindowsDownloads; device/path clarification pending.

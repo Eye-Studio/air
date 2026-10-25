@@ -4,6 +4,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 ---
 
 # Air Character Rendering
+Rocket route: docs/rocket-import-render-2026-10-25.md. Preserve UV/material/source
+triangle IDs and explicit scale/up axis; components are NOT semantic stages.
+Rigid pass uses private handles and caller-fenced retirement, no astronaut visor
+heuristic. Match actual WASM thrust direction and f64 origin before f32 packing.
+Source image/controls are verified, not ordinary launch/native/public acceptance.
 
 Opaque visor candidate: `docs/opaque-visor-reflection.md`. No background copy
 on fabric; visor-only depth-tested SSR, not full offscreen ray transport.

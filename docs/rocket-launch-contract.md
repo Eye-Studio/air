@@ -27,9 +27,10 @@ One full400km circular orbit stays within0.1m radial/return-position tolerances;
 ideal rocket-equation fixture agrees within0.0001m/s. These are selected numerical
 fixtures, not calibration of a real Soyuz or a whole launch. Actual WASM-target
 `cargo check --offline --manifest-path physics_wasm/Cargo.toml --target
-wasm32-unknown-unknown --lib` passes. No new JS/WASM export adapter, game/native
-scene, model import, pad contact, guidance/attitude, debris renderer or flame/smoke
-shader is connected yet. Atmosphere is stationary exponential density with a
+wasm32-unknown-unknown --lib` passes. The checkpoint above predates the adapter
+and imported asset described below. No game/native scene, pad contact,
+guidance/attitude, debris renderer or flame/smoke shader is connected yet.
+Atmosphere is stationary exponential density with a
 configured cutoff, drag isotropic/no Mach/lift/wind, thrust/Isp authored constants.
 
 Cursor rocket-flight-core-20261025-fcaaa82f timed out302.579s with a source draft,
@@ -46,10 +47,44 @@ invent stage boundaries from mesh height or substitute primitives as final art.
 Keep original archive/source assets and a reviewed authored vehicle manifest.
 Visual model identity does not supply trustworthy mass/thrust/Isp parameters.
 
-At first inspection no rocket-named archive exists in this Windows user's
-Downloads, Chrome's default download location or current task attachments.
-User says its name starts with rocket; exact location remains to resolve.
-Do not silently search another person's files or claim import happened.
+User transferred `C:\Users\f-sai\Downloads\rocket+3d+model.zip` from Mac.
+Extracted source: `assets/models/rocket/`; provenance and SHA256 in its README.
+Actual parser: one textured opaque mesh,9040triangles,165 exact-position connected
+components, no animation/stage hierarchy. Four lateral body components can be
+identified geometrically, but the central component spans nearly the whole height.
+No independently identified Soyuz payload or license file. Do not invent them.
+
+`tools/inspect-rigid-fbx.mjs` preserves triangle identities and analyzes hierarchy,
+materials and exact-position connectivity without mutating seams. The data-only
+`tools/cook-rigid-fbx.mjs` requires explicit units/up axis, bakes transforms and
+inverse-transpose normals, corrects mirrored winding, preserves UV/material groups,
+component triangle IDs and inherited visibility. Unsupported deformation,
+attributes, partial draws and incomplete groups reject instead of silently losing
+data. No Three renderer is introduced. Raw-scale1/Z-up QA packet under
+`.air-agents/rocket-rigid-source-units-20261025.json` is NOT a calibrated SI model
+or a connected runtime asset. Source is unchanged; physical scale/stage authoring
+and actual texture/render acceptance remain open.
+
+Reproducible importer checks: `node --test tests/rigid-fbx-cook.test.mjs
+tests/rigid-fbx-inspection.test.mjs` gives14PASS/0FAIL/0SKIP. Actual source cook
+reports1mesh/9040triangles/165components. Tests cover transformed/reflected normals,
+UV preservation, source immutability, inherited visibility, material groups and
+unsupported-data rejection; they do not substitute for a rendered model inspection.
+
+## Shared Runtime Adapter
+
+`physics_wasm/src/launch_vehicle_api.rs` exports owned `RocketFlight` to native
+and wasm-bindgen. Packet layouts are documented at the constructor/snapshot.
+Mutations validate before committing; separate returns an independently owned
+coasting child while retaining mass/momentum. Strict numeric IDs reject fractional
+JavaScript inputs. Snapshots/components are copies, not mutable WASM-memory views.
+Current primary native library:28PASS, including5 adapter tests. Actual release
+wasm32 binary plus wasm-bindgen0.2.125 web bindings verified in Node:
+`node tools/verify-rocket-wasm.mjs .air-agents/rocket-wasm-api-20261025` gives
+41 assertions PASS. This exercises real exported JS/WASM calls, including owned
+snapshots, fuel, smoke/vacuum flame, staging/rollback and orbital diagnostics.
+It is not browser rendering/native scene/contact acceptance. Generated QA bindings
+remain ignored, not installed over the stable game or deployed.
 
 ## Layer Ownership
 

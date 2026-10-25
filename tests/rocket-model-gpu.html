@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Air Rocket Source Inspection</title>
+<style>body{margin:0;background:#18202b;color:#eee;font:14px monospace}canvas{display:block;width:100vw;height:90vh}pre{margin:8px}label{margin:8px}</style>
+<canvas width="900" height="780"></canvas><label>View <input id="angle" type="range" min="0" max="360" value="30"></label><button id="pitch">Pitch +5 degrees</button><button id="reset">Reset attitude</button><pre id="status">Loading source mesh...</pre>
+<script type="module">
+import {Matrix4,Vector3} from '/node_modules/three/build/three.module.js';
+import {createRigidSurfacePass} from '../rhi/rigid-surface-pass.mjs';
+import {stepRocketControls} from '../engine/game/rocket-flight-controls.mjs';
+import {rocketModelFromFlight} from '../engine/game/rocket-render-frame.mjs';
+import init,{RocketFlight} from '../.air-agents/rocket-wasm-api-20261025/rocket-flight.js';
+const status=document.querySelector('#status'),canvas=document.querySelector('canvas');
+const errors=[]; let device,pass,texture,depth,handle,flight;
+try {
+  await init();
+  flight=new RocketFlight(new Float64Array([6371000,3.986004418e14,1.225,8500,120000]),
+    new Float64Array([0,6771000,0,7672.598648385013,0,0,0,1,0,10,0]),
+    new Float64Array([1,100,20,1000,300,1]),new Float64Array([0,0,0]));
+  const initialAttitude={forward:{x:0,y:1,z:0},right:{x:1,y:0,z:0},up:{x:0,y:0,z:-1}};
+  let attitude=initialAttitude;
+  const adapter=await navigator.gpu.requestAdapter(); if(!adapter)throw Error('WebGPU adapter unavailable');
+  device=await adapter.requestDevice(); device.addEventListener('uncapturederror',e=>{errors.push(e.error.message);status.textContent=JSON.stringify({errors});});
+  const context=canvas.getContext('webgpu'),format=navigator.gpu.getPreferredCanvasFormat();
+  context.configure({device,format,alphaMode:'opaque'});
+  const response=await fetch('../.air-agents/rocket-rigid-source-units-20261025.json');
+  if(!response.ok)throw Error(`cooked mesh ${response.status}`); const packet=await response.json();
+  const imageResponse=await fetch('../assets/models/rocket/tripo_convert_c9d6735d-f4d1-4d25-98e6-b77bcef4dc24.fbm/tripo_rgb_d6b63b7f-db68-45e3-a299-1317a5c57829.png');
+  if(!imageResponse.ok)throw Error(`atlas ${imageResponse.status}`);
+  const bitmap=await createImageBitmap(await imageResponse.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  texture=device.createTexture({size:[bitmap.width,bitmap.height],format:'rgba8unorm-srgb',
+    usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT});
+  const flipY=packet.materials[0].textures.map.flipY;
+  device.queue.copyExternalImageToTexture({source:bitmap,flipY},{texture},[bitmap.width,bitmap.height]);bitmap.close();
+  depth=device.createTexture({size:[canvas.width,canvas.height],format:'depth32float',usage:GPUTextureUsage.RENDER_ATTACHMENT});
+  const started=performance.now(); pass=await createRigidSurfacePass(device,{format}); const compileMs=performance.now()-started;
+  handle=pass.upload(packet.meshes[0],texture.createView(),device.createSampler({magFilter:'linear',minFilter:'linear'}));
+  async function draw(){
+    device.pushErrorScope('validation');
+    const angle=Number(document.querySelector('#angle').value)*Math.PI/180;
+    const camera=new Vector3(Math.sin(angle)*150,60,Math.cos(angle)*150);
+    const world=new Matrix4().lookAt(camera,new Vector3(0,48,0),new Vector3(0,1,0));world.setPosition(camera);
+    const projection=new Matrix4().makePerspective(-.08*canvas.width/canvas.height,.08*canvas.width/canvas.height,.08,-.08,.2,1000);
+    // Three defaults to OpenGL NDC; convert depth -1..1 to WebGPU0..1.
+    const depthConversion=new Matrix4().set(1,0,0,0,0,1,0,0,0,0,.5,.5,0,0,0,1);
+    projection.premultiply(depthConversion).multiply(world.clone().invert());
+    const frame=new Float32Array(64);frame.set(projection.elements,0);
+    const snapshot=flight.snapshot(),origin={x:snapshot[1],y:snapshot[2],z:snapshot[3]};
+    const model=rocketModelFromFlight(snapshot,attitude,origin,{x:0,y:0,z:0});
+    frame.set(model,16);frame.set(model,32);
+    frame.set([...camera.toArray(),0],48);frame.set([.5,.7,1,.65],52);
+    frame.set([3,2.9,2.8,0],56);frame.set([.12,.15,.2,0],60);
+    const encoder=device.createCommandEncoder();pass.encode(encoder,handle,{colorView:context.getCurrentTexture().createView(),depthView:depth.createView(),frame,clearColor:{r:.04,g:.055,b:.075,a:1}});
+    device.queue.submit([encoder.finish()]);await device.queue.onSubmittedWorkDone();
+    const error=await device.popErrorScope();if(error)errors.push(error.message);
+    status.textContent=JSON.stringify({triangles:packet.triangleCount,components:packet.meshes[0].components.length,compileMs,angleDegrees:Math.round(angle*180/Math.PI),thrustDirection:[...snapshot.slice(7,10)],flipY,errors,scope:'Source mesh + real WASM attitude bridge; not launch gameplay'},null,2);
+  }
+  document.querySelector('#angle').addEventListener('input',draw);await draw();
+  document.querySelector('#pitch').addEventListener('click',async()=>{
+    attitude=stepRocketControls(attitude,{pitch:1,yaw:0,throttle:0},Math.PI/36/.25);
+    flight.set_direction(attitude.forward.x,attitude.forward.y,attitude.forward.z);await draw();
+  });
+  document.querySelector('#reset').addEventListener('click',async()=>{attitude=initialAttitude;flight.set_direction(0,1,0);await draw();});
+  window.addEventListener('pagehide',()=>{flight.free();device.queue.onSubmittedWorkDone().finally(()=>{pass.dispose();texture.destroy();depth.destroy();device.destroy();});},{once:true});
+}catch(error){status.textContent=`FAIL ${error.stack}`;console.error(error);flight?.free();pass?.dispose();texture?.destroy();depth?.destroy();device?.destroy();}
+</script></html>

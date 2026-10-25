@@ -4,6 +4,7 @@
 
 pub mod contacts;
 pub mod launch_vehicle;
+pub mod launch_vehicle_api;
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
