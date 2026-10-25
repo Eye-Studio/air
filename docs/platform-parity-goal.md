@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native ABI prerequisite2026-10-25: docs/native-scene-abi-2026-10-25.md.
+Corrected actual400/48B host versus496/64B shader mismatch using WGSL-derived
+sizes/offsets and independent Naga validation. Vulkan/DX12 production packet
+uploads/typed GPU reads and rejected old bindings pass. Native staged frame
+execution and the full acceptance scope below remain open.
+
 Scene/native graph milestone2026-10-25: docs/scene-light-native-stages-2026-10-25.md.
 Publishedca8a1571 excludes absent line-light shading, retains full lamp scenes;
 observed world local-phase compiler savings, not an FPS/cold-cache guarantee.

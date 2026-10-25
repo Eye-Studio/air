@@ -1,4 +1,4 @@
-use crate::constants::{FOCUS_FORMAT, SCENE_FORMAT};
+use crate::constants::{scene_abi, FOCUS_FORMAT, MAX_SPHERES, SCENE_FORMAT, UNIFORM_BUFFER_SIZE};
 use crate::gfx::scene_buffers::{SceneBuffers, TERRAIN_HEADER_BYTES, WATER_SURFACE_HEADER_BYTES};
 use crate::gfx::textures::SceneTextures;
 
@@ -19,19 +19,31 @@ pub fn create_ray_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLay
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("ray-bind-group-layout"),
         entries: &[
-            uniform_binding(0, wgpu::ShaderStages::FRAGMENT),
-            storage_binding(1, wgpu::ShaderStages::FRAGMENT),
+            uniform_binding_min(0, wgpu::ShaderStages::FRAGMENT, UNIFORM_BUFFER_SIZE as u64),
+            storage_binding_min(
+                1,
+                wgpu::ShaderStages::FRAGMENT,
+                (MAX_SPHERES * scene_abi::sphere::STRIDE_BYTES) as u64,
+            ),
             sampler_binding(2, wgpu::ShaderStages::FRAGMENT),
             texture_binding(3, wgpu::ShaderStages::FRAGMENT),
             texture_binding(4, wgpu::ShaderStages::FRAGMENT),
             texture_binding(5, wgpu::ShaderStages::FRAGMENT),
-            storage_binding(6, wgpu::ShaderStages::FRAGMENT),
+            storage_binding_min(
+                6,
+                wgpu::ShaderStages::FRAGMENT,
+                scene_abi::box_prim::STRIDE_BYTES as u64,
+            ),
             storage_binding(7, wgpu::ShaderStages::FRAGMENT),
             texture_binding(8, wgpu::ShaderStages::FRAGMENT),
             texture_binding(9, wgpu::ShaderStages::FRAGMENT),
             texture_binding(10, wgpu::ShaderStages::FRAGMENT),
             texture_binding(11, wgpu::ShaderStages::FRAGMENT),
-            storage_binding(12, wgpu::ShaderStages::FRAGMENT),
+            storage_binding_min(
+                12,
+                wgpu::ShaderStages::FRAGMENT,
+                scene_abi::line_light_prim::STRIDE_BYTES as u64,
+            ),
             texture_binding(13, wgpu::ShaderStages::FRAGMENT),
             texture_binding(14, wgpu::ShaderStages::FRAGMENT),
             texture_binding(15, wgpu::ShaderStages::FRAGMENT),
@@ -295,13 +307,21 @@ pub fn create_post_pipelines(
 }
 
 fn uniform_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
+    uniform_binding_min(binding, visibility, 0)
+}
+
+fn uniform_binding_min(
+    binding: u32,
+    visibility: wgpu::ShaderStages,
+    min_bytes: u64,
+) -> wgpu::BindGroupLayoutEntry {
     wgpu::BindGroupLayoutEntry {
         binding,
         visibility,
         ty: wgpu::BindingType::Buffer {
             ty: wgpu::BufferBindingType::Uniform,
             has_dynamic_offset: false,
-            min_binding_size: None,
+            min_binding_size: std::num::NonZeroU64::new(min_bytes),
         },
         count: None,
     }

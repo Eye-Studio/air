@@ -38,6 +38,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native ABI runtime evidence: docs/native-scene-abi-2026-10-25.md. Real GPU typed
+scene reads through production native packers/uploads on Vulkan and DX12;1500
+exact words and two undersized-binding negative controls. This is stronger than
+pipeline creation, but still not a rendered image or native staged execution.
+
 Release cancellation witness: docs/release-52af-readiness-2026-10-25.md.
 Menu may repaint while a started compiler drains; explicit navigation wait is
 not cancellation of GPU compilation. Verify actual eventual new document and

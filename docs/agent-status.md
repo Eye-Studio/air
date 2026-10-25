@@ -10,6 +10,16 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+CURRENT NATIVE MILESTONE: docs/native-scene-abi-2026-10-25.md. Fixed native
+FrameUniforms400->496B/Sphere48->64B. WGSL-derived Rust fields/sizes/strides,
+Naga independent layout crosscheck, packers/allocation/min-binding sizes share
+that contract. Real Vulkan and DX12 typed reads1500 exact finite words plus
+old-buffer rejection controls pass. Four Rust tests incl frozen100word writer
+bit equality; Node1338tests1337PASS1SKIP. Native app build/offline check pass.
+No native window/image/frame-parity acceptance; game still monolithic. No new
+web code or release required. Cursor candidate export155.90s completed, reviewed
+and tightened by coordinator; no retries/live workers. HTTPS4173 preserved.
+
 Runtime6b27315a PUBLIC: docs/glossy-expansion-split-2026-10-25.md.
 Glossy center/rays/water expand split, Z1/5/6, same5344B ABI. Actual GPU numeric
 424288words exact0,3665200 untouched-word checks/three omission controls PASS.
@@ -67,6 +77,11 @@ uses serde_json/Naga and watches authored inputs only. staged-compile-probe
 creates real Vulkan pipelines, not bind resources/dispatch frames. gfx/renderer.rs
 and gfx/pipelines.rs still execute generated/ray.wgsl monolithically. Native
 staged frame execution/shared group0/1 resource contracts remain real next gates.
+Group0 CPU/GPU structure mismatch is now repaired and independently validated;
+do not repeat the400/48B bug hunt. Next actual native trace/target dispatch,
+then Direct/resolve/continuations, using the validated packet instead of another
+parallel layout definition. Group1 resource formats/ordering and ordinary
+frontend integration remain incomplete; ABI readback alone does not close them.
 Original world/camera/terrain/water quality requirements remain open.
 CPU character update still~5ms, scalar skin kernel~2.2ms. GPU refit stays an
 explicit persisted experimental option; CPU remains default.

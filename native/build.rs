@@ -5,6 +5,7 @@ use std::process::Command;
 fn main() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
+    println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     println!("cargo:rerun-if-changed=shaders/native-blit.wgsl");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");
@@ -116,6 +117,7 @@ fn compile_ray_wgsl_to_spirv(manifest: &Path) {
     let spv_path = manifest.join("shaders/generated/ray.spv");
     let source = std::fs::read_to_string(&wgsl_path).expect("read ray.wgsl");
     let module = naga::front::wgsl::parse_str(&source).expect("parse ray.wgsl");
+    validate_scene_abi(manifest, &module);
     let info = naga::valid::Validator::new(
         naga::valid::ValidationFlags::all(),
         naga::valid::Capabilities::default(),
@@ -133,4 +135,52 @@ fn compile_ray_wgsl_to_spirv(manifest: &Path) {
         "cargo:warning=Compiled ray.wgsl -> ray.spv ({} bytes)",
         words.len() * 4
     );
+}
+
+fn validate_scene_abi(manifest: &Path, module: &naga::Module) {
+    let abi: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(manifest.join("shaders/generated/ray-scene-abi.json"))
+            .expect("read scene ABI"),
+    )
+    .expect("parse scene ABI");
+    for name in ["FrameUniforms", "Sphere", "BoxPrim", "LineLightPrim"] {
+        let (_, ty) = module
+            .types
+            .iter()
+            .find(|(_, ty)| ty.name.as_deref() == Some(name))
+            .expect("shared scene structure missing in Naga module");
+        let naga::TypeInner::Struct { members, span } = &ty.inner else {
+            panic!("scene ABI type is not a structure: {name}");
+        };
+        let expected = &abi["structs"][name];
+        assert_eq!(
+            expected["sizeBytes"].as_u64(),
+            Some(*span as u64),
+            "{name} Naga size mismatch"
+        );
+        assert_eq!(
+            expected["strideBytes"].as_u64(),
+            Some(*span as u64),
+            "{name} Naga stride mismatch"
+        );
+        let fields = expected["members"].as_array().expect("scene ABI fields");
+        assert_eq!(
+            fields.len(),
+            members.len(),
+            "{name} Naga field count mismatch"
+        );
+        for (field, member) in fields.iter().zip(members) {
+            assert_eq!(
+                field["name"].as_str(),
+                member.name.as_deref(),
+                "{name} Naga field name mismatch"
+            );
+            assert_eq!(
+                field["offsetBytes"].as_u64(),
+                Some(member.offset as u64),
+                "{name} Naga field offset mismatch"
+            );
+        }
+    }
+    println!("cargo:warning=Validated scene ABI sizes and member offsets against Naga");
 }

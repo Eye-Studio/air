@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native scene ABI: docs/native-scene-abi-2026-10-25.md. Derive Rust offsets and
+sizes from actual shared WGSL, then cross-check with Naga at build time. Frame
+496B/Sphere64B (not former400/48); named packer/allocation/min-binding contracts.
+Real Vulkan/DX12 typed reads/undersized controls pass. No native staged frames
+or rendered-game parity implied; invalid motion correspondence is explicit.
+
 Glossy query/expansion split: docs/glossy-expansion-split-2026-10-25.md.
 Six phases/Z1,1,5,6,12,1; center-dependent offsets then stored-Hit water expansion.
 Same5344B scratch and disjoint per-sample writes; no primary traceScene in expand.

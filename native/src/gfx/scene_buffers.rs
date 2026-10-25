@@ -1,4 +1,4 @@
-use crate::constants::{MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
+use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 use crate::scene::SceneGpuData;
 
 /// Matches `TERRAIN_HEADER_FLOATS` / `EngineTerrainGpuPacket.HEADER_FLOATS` (disabled header only).
@@ -37,9 +37,9 @@ fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu:
 
 impl SceneBuffers {
     pub fn new(device: &wgpu::Device) -> Self {
-        let sphere_size = (MAX_SPHERES * 12 * 4) as u64;
-        let box_size = (MAX_BOXES * 24 * 4) as u64;
-        let line_size = (MAX_LINE_LIGHTS * 12 * 4) as u64;
+        let sphere_size = (MAX_SPHERES * scene_abi::sphere::STRIDE_BYTES) as u64;
+        let box_size = (MAX_BOXES * scene_abi::box_prim::STRIDE_BYTES) as u64;
+        let line_size = (MAX_LINE_LIGHTS * scene_abi::line_light_prim::STRIDE_BYTES) as u64;
         let char_size = (4096 * 16 * 4) as u64;
 
         let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;

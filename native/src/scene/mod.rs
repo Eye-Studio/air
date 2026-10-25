@@ -1,4 +1,4 @@
-use crate::constants::{MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
+use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 
 mod lab_room;
 mod planet;
@@ -85,25 +85,32 @@ impl SceneGpuData {
         };
 
         for i in 0..self.sphere_count as usize {
-            let b = i * 12;
-            out.sphere_data[b] += offset[0];
-            out.sphere_data[b + 1] += offset[1];
-            out.sphere_data[b + 2] += offset[2];
+            let b = i * scene_abi::sphere::FLOATS;
+            for field in [
+                scene_abi::sphere::CENTER_RADIUS,
+                scene_abi::sphere::PREV_CENTER_PAD,
+            ] {
+                for axis in 0..3 {
+                    out.sphere_data[b + field + axis] += offset[axis];
+                }
+            }
         }
         for i in 0..self.box_count as usize {
-            let b = i * 24;
+            let b = i * scene_abi::box_prim::FLOATS + scene_abi::box_prim::CENTER_HALF_X;
             out.box_data[b] += offset[0];
             out.box_data[b + 1] += offset[1];
             out.box_data[b + 2] += offset[2];
         }
         for i in 0..self.line_light_count as usize {
-            let b = i * 12;
-            out.line_light_data[b] += offset[0];
-            out.line_light_data[b + 1] += offset[1];
-            out.line_light_data[b + 2] += offset[2];
-            out.line_light_data[b + 4] += offset[0];
-            out.line_light_data[b + 5] += offset[1];
-            out.line_light_data[b + 6] += offset[2];
+            let b = i * scene_abi::line_light_prim::FLOATS;
+            for field in [
+                scene_abi::line_light_prim::P0_RADIUS,
+                scene_abi::line_light_prim::P1_EMISSION,
+            ] {
+                for axis in 0..3 {
+                    out.line_light_data[b + field + axis] += offset[axis];
+                }
+            }
         }
         out
     }
@@ -186,65 +193,89 @@ pub fn pack_scene_gpu(
     boxes: &[BoxInstance],
     line_lights: &[LineLightInstance],
 ) -> SceneGpuData {
-    let sphere_stride = 12;
-    let box_stride = 24;
-    let line_stride = 12;
+    let sphere_stride = scene_abi::sphere::FLOATS;
+    let box_stride = scene_abi::box_prim::FLOATS;
+    let line_stride = scene_abi::line_light_prim::FLOATS;
     let mut sphere_data = vec![0.0f32; MAX_SPHERES * sphere_stride];
     let mut box_data = vec![0.0f32; MAX_BOXES * box_stride];
     let mut line_light_data = vec![0.0f32; MAX_LINE_LIGHTS * line_stride];
 
     for (i, s) in spheres.iter().take(MAX_SPHERES).enumerate() {
         let b = i * sphere_stride;
-        sphere_data[b] = s.center[0];
-        sphere_data[b + 1] = s.center[1];
-        sphere_data[b + 2] = s.center[2];
-        sphere_data[b + 3] = s.radius;
-        sphere_data[b + 4] = s.color[0];
-        sphere_data[b + 5] = s.color[1];
-        sphere_data[b + 6] = s.color[2];
-        sphere_data[b + 7] = s.reflectivity;
-        sphere_data[b + 8] = s.roughness;
-        sphere_data[b + 9] = s.emission;
+        for (field, value) in [
+            (
+                scene_abi::sphere::CENTER_RADIUS,
+                [s.center[0], s.center[1], s.center[2], s.radius],
+            ),
+            (
+                scene_abi::sphere::COLOR_REFLECTIVITY,
+                [s.color[0], s.color[1], s.color[2], s.reflectivity],
+            ),
+            (
+                scene_abi::sphere::ROUGHNESS_EMISSION,
+                [s.roughness, s.emission, 0.0, 0.0],
+            ),
+            // No accepted presented-history owner yet: use the current center,
+            // but leave correspondence invalid instead of fabricating motion.
+            (
+                scene_abi::sphere::PREV_CENTER_PAD,
+                [s.center[0], s.center[1], s.center[2], 0.0],
+            ),
+        ] {
+            sphere_data[b + field..b + field + 4].copy_from_slice(&value);
+        }
     }
 
     for (i, bx) in boxes.iter().take(MAX_BOXES).enumerate() {
         let b = i * box_stride;
-        box_data[b] = bx.center[0];
-        box_data[b + 1] = bx.center[1];
-        box_data[b + 2] = bx.center[2];
-        box_data[b + 3] = bx.half[0];
-        box_data[b + 4] = bx.axis_x[0];
-        box_data[b + 5] = bx.axis_x[1];
-        box_data[b + 6] = bx.axis_x[2];
-        box_data[b + 7] = bx.half[1];
-        box_data[b + 8] = bx.axis_y[0];
-        box_data[b + 9] = bx.axis_y[1];
-        box_data[b + 10] = bx.axis_y[2];
-        box_data[b + 11] = bx.half[2];
-        box_data[b + 12] = bx.axis_z[0];
-        box_data[b + 13] = bx.axis_z[1];
-        box_data[b + 14] = bx.axis_z[2];
-        box_data[b + 15] = bx.reflectivity;
-        box_data[b + 16] = bx.color[0];
-        box_data[b + 17] = bx.color[1];
-        box_data[b + 18] = bx.color[2];
-        box_data[b + 19] = bx.roughness;
-        box_data[b + 20] = bx.material_type;
+        for (field, value) in [
+            (
+                scene_abi::box_prim::CENTER_HALF_X,
+                [bx.center[0], bx.center[1], bx.center[2], bx.half[0]],
+            ),
+            (
+                scene_abi::box_prim::AXIS_X_HALF_Y,
+                [bx.axis_x[0], bx.axis_x[1], bx.axis_x[2], bx.half[1]],
+            ),
+            (
+                scene_abi::box_prim::AXIS_Y_HALF_Z,
+                [bx.axis_y[0], bx.axis_y[1], bx.axis_y[2], bx.half[2]],
+            ),
+            (
+                scene_abi::box_prim::AXIS_Z_REFLECTIVITY,
+                [bx.axis_z[0], bx.axis_z[1], bx.axis_z[2], bx.reflectivity],
+            ),
+            (
+                scene_abi::box_prim::COLOR_ROUGHNESS,
+                [bx.color[0], bx.color[1], bx.color[2], bx.roughness],
+            ),
+            (
+                scene_abi::box_prim::MAT_TYPE_PAD,
+                [bx.material_type, 0.0, 0.0, 0.0],
+            ),
+        ] {
+            box_data[b + field..b + field + 4].copy_from_slice(&value);
+        }
     }
 
     for (i, ll) in line_lights.iter().take(MAX_LINE_LIGHTS).enumerate() {
         let b = i * line_stride;
-        line_light_data[b] = ll.p0[0];
-        line_light_data[b + 1] = ll.p0[1];
-        line_light_data[b + 2] = ll.p0[2];
-        line_light_data[b + 3] = ll.radius;
-        line_light_data[b + 4] = ll.p1[0];
-        line_light_data[b + 5] = ll.p1[1];
-        line_light_data[b + 6] = ll.p1[2];
-        line_light_data[b + 7] = ll.emission;
-        line_light_data[b + 8] = ll.color[0];
-        line_light_data[b + 9] = ll.color[1];
-        line_light_data[b + 10] = ll.color[2];
+        for (field, value) in [
+            (
+                scene_abi::line_light_prim::P0_RADIUS,
+                [ll.p0[0], ll.p0[1], ll.p0[2], ll.radius],
+            ),
+            (
+                scene_abi::line_light_prim::P1_EMISSION,
+                [ll.p1[0], ll.p1[1], ll.p1[2], ll.emission],
+            ),
+            (
+                scene_abi::line_light_prim::COLOR_PAD,
+                [ll.color[0], ll.color[1], ll.color[2], 0.0],
+            ),
+        ] {
+            line_light_data[b + field..b + field + 4].copy_from_slice(&value);
+        }
     }
 
     SceneGpuData {

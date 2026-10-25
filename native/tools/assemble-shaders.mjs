@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
+import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
@@ -152,6 +153,10 @@ writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
+
+const sceneAbi = deriveSceneAbi(rayWgsl);
+writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);
+writeFileSync(join(outDir, 'ray-scene-abi.rs'), emitSceneAbiRust(sceneAbi));
 
 for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
   const passWgsl = manifest.buildRayPassWGSL(ray, passId, { maxSpheres: MAX_SPHERES });

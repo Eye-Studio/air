@@ -1,7 +1,15 @@
 pub const MAX_SPHERES: usize = 32;
 pub const MAX_BOXES: usize = 32;
 pub const MAX_LINE_LIGHTS: usize = 8;
-pub const UNIFORM_BUFFER_SIZE: usize = 25 * 16;
+#[allow(dead_code)]
+pub mod scene_abi {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/shaders/generated/ray-scene-abi.rs"
+    ));
+}
+
+pub const UNIFORM_BUFFER_SIZE: usize = scene_abi::frame_uniforms::SIZE_BYTES;
 pub const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 pub const FOCUS_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 

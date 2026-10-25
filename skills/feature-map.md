@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native shared scene ABI: docs/native-scene-abi-2026-10-25.md. WGSL-derived Rust
+layout+Naga crosscheck, repaired496B frame/64B spheres, native packing/rebasing,
+actual Vulkan/DX12 typed reads and undersized-binding controls. No frame parity.
+
 Glossy trace/continuation decomposition: docs/glossy-expansion-split-2026-10-25.md.
 Six phases, same5344B scratch, exact GPU numerical/ownership fixtures and actual
 native Vulkan pipelines.21 exported modules; native frame execution remains open.
