@@ -64,5 +64,17 @@ pixel-exact HDR screenshot comparison. Long CPU scheduler tails remain.
 Final baseline return on app8149e44822: encode3.90/total10.30/GPU15.86ms, n120.
 Thus reversible A/B/A encode3.90->2.70->3.90ms; GPU unchanged, not a total FPS
 claim. Ordinary final Lab (no fixture/QA) all base passes READY; W/Space animated
-movement/jump image checked/errors[]. Publication pending. No M4/native,
+movement/jump image checked/errors[]. No M4/native,
 stereo runtime or100FPS acceptance; specular8.06ms/Direct5.83ms still dominate GPU.
+
+## Publication
+
+Runtime7adf03d055e8087e02d0bfdb48e6753ad9e44c66 deployed to airengine.tech.
+Actions40172014975 SUCCESS; build-push121104655621/deploy121104864369 SUCCESS.
+Trusted HTTPS verifier confirms revision/build2026-10-25T07:14:50.615Z,
+app.3c2d2380ea.js1498714B/character.8e2f5a5163.js835212B and declared UI assets.
+Clean source audit/build passed before push. Public startup checked separately
+below; local A/B timings must not be presented as public matched FPS evidence.
+Same existing Chrome tab ordinary public Lab app3c2d2380ea all base passes READY,
+W/Space animated image/errors[] and Menu accepted. No QA/override flags; left
+public menu. Owned4202 stopped/no listener,4173 preserved, no live workers.

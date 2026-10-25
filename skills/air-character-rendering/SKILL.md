@@ -40,7 +40,8 @@ Actual6-case GPU numeric fixture and front Lab inspected/errors[]; native/all
 scenes and matched foreground performance remain open. Preserve opaque targets.
 
 Current full-mesh GPU refit port: docs/character-refit-current-port.md. Explicit
-URL opt-in only; preserve private topology, pose snapshots, CPU invalidation,
+persisted experimental option or diagnostic URL; preserve private topology,
+pose snapshots, CPU invalidation,
 overflow whole-frame/history admission and borrowed-buffer retirement. Actual
 numerical GPU and fixed Lab same-device A/B/A pass; default/all-scene/native/M4
 and final-host refinements still need acceptance. No primitive shadow fallback.

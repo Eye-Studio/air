@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Browser vertex-stream milestone2026-10-25: docs/character-vertex-streams-2026-10-25.md.
+Published7adf03d0 removes CPU interleaving and uploads immutable UVs once; ordinary
+vertex traffic25% lower. Fixed Lab reversible CPU encode3.9->2.7->3.9ms, GPU
+unchanged15.86ms. Full authored attribute bits preserved; no overall100FPS or
+native/M4 acceptance is implied. Full scope below remains active.
+
 Browser GPU-status milestone2026-10-25: docs/character-shadow-status-2026-10-25.md.
 Sampled asynchronous scalar telemetry recovers shader-rejected character frames
 to the authored CPU mesh. Actual first/late rejection and healthy GPU witnesses
