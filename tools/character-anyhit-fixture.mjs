@@ -6,6 +6,40 @@ import vm from 'node:vm';
 
 const baselineRevision = 'dc33e7f7b464f90ce56b5712411eff563c9652dd';
 const relative = 'shaders/webgpu/ray-character.js';
+const compact = text => text.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, '');
+const vectorSlab = compact(`
+let lo = vec3f(characterTris[b], characterTris[b + 1], characterTris[b + 2]);
+let hi = vec3f(characterTris[b + 4], characterTris[b + 5], characterTris[b + 6]);
+let parallel = abs(rd) < vec3f(1e-20);
+let denominator = select(rd, vec3f(1.0), parallel);
+let t0 = (lo - ro) / denominator;
+let t1 = (hi - ro) / denominator;
+let lower = select(min(t0, t1), vec3f(0.001), parallel);
+let upper = select(max(t0, t1), vec3f(best), parallel);
+let near = max(0.001, max(lower.x, max(lower.y, lower.z)));
+let far = min(best, min(upper.x, min(upper.y, upper.z)));
+let overlap = !any(parallel & ((ro < lo) | (ro > hi)));`);
+
+export function validateCharacterAnyHitTraversal(query, nearest, originalQuery) {
+  const scalar = compact(originalQuery).match(/varnear=0\.001;[\s\S]*?(?=if\(!overlap\|\|near>far\))/)?.[0];
+  if (!scalar) throw new Error('Pinned scalar slab not found');
+  const early='if(hit.x>0.0&&hit.x<best){if(stopOnHit){returnhit.x;}best=hit.x;found=true;}';
+  let candidate = compact(query);
+  // Only this exact vector slab and the already accepted any-hit return may differ.
+  if (candidate.includes('letparallel=')) {
+    if (candidate.split(vectorSlab).length !== 2) throw new Error('Vector slab changed beyond exact division contract');
+    candidate = candidate.replace(vectorSlab, scalar);
+  }
+  const expected = compact(originalQuery).replace('fncharacterBvhHit(', 'fncharacterBvhQuery(')
+    .replace('triBase:i32)', 'triBase:i32,stopOnHit:bool)');
+  if (candidate.split(early).length !== 2 || candidate.replace(early,
+    'if(hit.x>0.0&&hit.x<best){best=hit.x;found=true;}') !== expected) {
+    throw new Error('Traversal changed beyond the single any-hit early return and exact vector slab');
+  }
+  if (compact(nearest) !== 'fncharacterBvhHit(ro:vec3f,rd:vec3f,maxDist:f32,nodes:i32,triBase:i32)->f32{returncharacterBvhQuery(ro,rd,maxDist,nodes,triBase,false);}') {
+    throw new Error('Nearest wrapper changed');
+  }
+}
 function chunk(text) {
   const context = { window: {} };
   vm.createContext(context);
@@ -26,7 +60,7 @@ function triangleDistance(ro,rd,a,b,c) {
   return t>.001 ? t : -1;
 }
 
-export async function buildCharacterAnyHitFixture(root, { missControl=false }={}) {
+export async function buildCharacterAnyHitFixture(root, { missControl=false, nearestControl=false }={}) {
   root=resolve(root);
   const helpers={window:{}};
   vm.createContext(helpers);
@@ -41,13 +75,7 @@ export async function buildCharacterAnyHitFixture(root, { missControl=false }={}
   const nearest=functionRange(selected,'characterBvhHit').text;
   const originalQuery=functionRange(original,'characterBvhHit').text;
   const reference=originalQuery.replace('fn characterBvhHit(', 'fn originalBvhHit(');
-  const body=text=>text.slice(text.indexOf('{')+1,-1).replace(/\s+/g,'');
-  const early='if(hit.x>0.0&&hit.x<best){if(stopOnHit){returnhit.x;}best=hit.x;found=true;}';
-  const candidateBody=body(query);
-  if(candidateBody.split(early).length!==2 || candidateBody.replace(early,
-    'if(hit.x>0.0&&hit.x<best){best=hit.x;found=true;}')!==body(originalQuery)) {
-    throw new Error('Traversal changed beyond the single any-hit early return');
-  }
+  validateCharacterAnyHitTraversal(query, nearest, originalQuery);
   const triangle=functionRange(selected,'intersectTriangle').text;
   if (triangle!==functionRange(original,'intersectTriangle').text) throw new Error('Triangle predicate changed');
   const { createCharacterShadowBvh }=await import(pathToFileURL(resolve(root,'engine/character/shadow-bvh.mjs')));
@@ -67,6 +95,27 @@ export async function buildCharacterAnyHitFixture(root, { missControl=false }={}
   for (const ro of [[0,.25,1],[0,.25,2],[0,.25,5],[.25,.25,0]])
     for (const rd of [[0,0,-1],[1,0,0],[0,1,0],[1e-21,0,1],[.125,0,1],[0,0,0]])
       cases.push({ro:[...ro,10],rd:[...rd,0]});
+  const add=(name,ro,rd,max)=>cases.push({name,ro:[...ro,max],rd:[...rd,rd.reduce((bits,x,i)=>bits|(Object.is(x,-0)?1<<i:0),0)]});
+  for (const [label,ro,rd] of [
+    ['oblique-forward',[-.5,-.25,0],[.5,.5,1]],
+    ['oblique-reverse',[1.5,1.25,5],[-.25,-.25,-1]],
+    ['oblique-miss',[-3,1.5,0],[.125,.25,1]],
+    ['negative-z',[.25,.25,5],[0,0,-1]],
+  ]) for (const max of [-10,-.001,0,.0005,.001,.5,1,1.0001,3,8]) add(`${label}/max-${max}`,ro,rd,max);
+  const thresholdBits=new Uint32Array(new Float32Array([1e-20]).buffer)[0];
+  const thresholds=[0,-0,...[-1,0,1].flatMap(offset=>{
+    const value=new Float32Array(new Uint32Array([thresholdBits+offset]).buffer)[0];
+    return [value,-value];
+  })];
+  for (const d of thresholds) for (const axis of [0,1]) {
+    const rd=[-0,0,1]; rd[axis]=d;
+    for (const [label,ro] of [['inside',[.25,.25,0]],['outside',[-3,1.5,0]],
+      ['root-lo',[packet.data[0],packet.data[1],0]],['root-hi',[packet.data[4],packet.data[5],0]]]) {
+      add(`parallel-${axis}-${Object.is(d,-0)?'-0':d}/${label}`,ro,rd,8);
+    }
+  }
+  // Compute expectations from the exact f32 inputs uploaded by the probe.
+  for (const c of cases) { c.ro=c.ro.map(Math.fround); c.rd=c.rd.map(Math.fround); }
   const expected=cases.map(c=>{
     let best=c.ro[3], found=false;
     for (let i=0;i<xyz.length;i+=9) {
@@ -89,31 +138,37 @@ ${triangle}
 ${query}
 ${nearest}
 ${reference}
+fn fixtureDirection(c:Case)->vec3f {
+ let bits=u32(c.rd.w);
+ let negativeZero=bitcast<f32>(0x80000000u);
+ return vec3f(select(c.rd.x,negativeZero,(bits&1u)!=0u),
+   select(c.rd.y,negativeZero,(bits&2u)!=0u),select(c.rd.z,negativeZero,(bits&4u)!=0u));
+}
 @compute @workgroup_size(64) fn seed(@builtin(global_invocation_id) gid:vec3u) { }
 @compute @workgroup_size(64) fn expand(@builtin(global_invocation_id) gid:vec3u) { }
 @compute @workgroup_size(64) fn lighting(@builtin(global_invocation_id) gid:vec3u) { }
 @compute @workgroup_size(64) fn compose(@builtin(global_invocation_id) gid:vec3u) {
- if(gid.x>=arrayLength(&cases)){return;} let c=cases[gid.x];
+ if(gid.x>=arrayLength(&cases)){return;} var c=cases[gid.x]; c.rd=vec4f(fixtureDirection(c),c.rd.w);
  let blocked=${missControl?'false':call};
- let distance=characterBvhHit(c.ro.xyz,c.rd.xyz,c.ro.w,${packet.nodeCount},${packet.triangleOffset});
+ let distance=${nearestControl?'-1.0':`characterBvhHit(c.ro.xyz,c.rd.xyz,c.ro.w,${packet.nodeCount},${packet.triangleOffset})`};
  let old=originalBvhHit(c.ro.xyz,c.rd.xyz,c.ro.w,${packet.nodeCount},${packet.triangleOffset});
  outputs[2u*gid.x+1u]=vec4f(select(0.0,1.0,blocked),distance,select(0.0,1.0,old>0.0),1.0);
 }
 @compute @workgroup_size(64) fn reference(@builtin(global_invocation_id) gid:vec3u) {
- if(gid.x>=arrayLength(&cases)){return;} let c=cases[gid.x];
+ if(gid.x>=arrayLength(&cases)){return;} var c=cases[gid.x]; c.rd=vec4f(fixtureDirection(c),c.rd.w);
  let old=originalBvhHit(c.ro.xyz,c.rd.xyz,c.ro.w,${packet.nodeCount},${packet.triangleOffset});
  outputs[2u*gid.x]=vec4f(select(0.0,1.0,old>0.0),old,select(0.0,1.0,old>0.0),1.0);
 }`;
   return {format:'direct-continuation-probe-v2',shader,inputs:Array.from(inputs),input_stride:352,record_stride:816,
-    expected,names:cases.map((_,i)=>`ray-${i}`),missControl,baselineRevision,
+    expected,names:cases.map((c,i)=>c.name??`ray-${i}`),missControl,nearestControl,baselineRevision,
     sourceSha256:createHash('sha256').update(selectedText).digest('hex'),
     shaderSha256:createHash('sha256').update(shader).digest('hex'),
     scope:'Selected query/nearest helper and pinned original traversal plus CPU brute force, synthetic eighteen-triangle BVH; tolerance-based nearest distance, not full character or FPS.'};
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
   const [root,output,...flags]=process.argv.slice(2);
-  if(!root||!output||flags.some(f=>f!=='--miss-control')||flags.length>1) throw new Error('Usage: character-anyhit-fixture.mjs <source-root> <fresh.json> [--miss-control]');
-  const fixture=await buildCharacterAnyHitFixture(root,{missControl:flags.length===1});
+  if(!root||!output||flags.some(f=>!['--miss-control','--nearest-control'].includes(f))||flags.length>1) throw new Error('Usage: character-anyhit-fixture.mjs <source-root> <fresh.json> [--miss-control | --nearest-control]');
+  const fixture=await buildCharacterAnyHitFixture(root,{missControl:flags.includes('--miss-control'),nearestControl:flags.includes('--nearest-control')});
   writeFileSync(resolve(output),JSON.stringify(fixture),{flag:'wx'});
-  console.log(JSON.stringify({cases:fixture.expected.length,shaderSha256:fixture.shaderSha256,missControl:fixture.missControl}));
+  console.log(JSON.stringify({cases:fixture.expected.length,shaderSha256:fixture.shaderSha256,missControl:fixture.missControl,nearestControl:fixture.nearestControl}));
 }

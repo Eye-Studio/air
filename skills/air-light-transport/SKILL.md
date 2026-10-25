@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+BVH slab optimization: docs/character-bvh-vector-slabs-2026-10-25.md.
+Vector direct division preserves mesh queries/sample counts; measured same-host
+Lab Direct5.77->5.18->5.77ms. Early-loop break regressed; exact-zero visibility
+skip did not help this view. Do not ship source-level guesses without A/B.
+
 Water-free Specular compact path: docs/specular-compact-2026-10-25.md.
 Explicit primaryWater=false only,384B record vs1024B; same five stages and
 canonical shade/mix/two Beer sites. Single opaque leaf owns color at Z0; never

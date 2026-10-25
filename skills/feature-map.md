@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Shared character BVH vector slabs: docs/character-bvh-vector-slabs-2026-10-25.md.
+Exact mesh queries/parallel boundaries, pinned GPU oracle and reversible Lab
+performance; no native/M4 runtime claim.
+
 Water-free Specular scratch: docs/specular-compact-2026-10-25.md.384B versus
 1024B, canonical shading/attenuation unchanged; numeric GPU exact and fixed Lab
 stage savings, water/default byte-identical. No native/M4/100FPS claim.

@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Shared BVH vector slabs: docs/character-bvh-vector-slabs-2026-10-25.md.
+Keep exact division, parallel<1e-20 closed containment, near0.001/farbest,
+escape/triangle predicates and any-hit/nearest policies. Pinned scalar GPU
+oracle plus omission controls required; faster source syntax alone is no proof.
+
 Vertex stream optimization: docs/character-vertex-streams-2026-10-25.md. Browser
 binds pos/normal/UV/prev separately; no ordinary interleaved staging, static UVs
 explicitly immutable until mesh upload. Dynamic override restores canonical UV.

@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>Character BVH slab A/B</title>
+<body>Preparing local comparison...</body><script type="module">
+// Copy to dist/ground. The original arm replaces only the slab test, never
+// traversal, triangle predicates, lighting policy, scene data or resolution.
+if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+const arm = new URLSearchParams(location.search).get('arm');
+if (!['original','vector'].includes(arm)) throw Error('Choose original or vector');
+function install(arm) {
+  let implementation;
+  Object.defineProperty(window, 'EngineRayPassManifest', { configurable: true,
+    get: () => implementation,
+    set(value) {
+      const ray = window.EngineShaderChunks.webgpuRay;
+      const original = ray.createRayCharacterWGSL;
+      ray.createRayCharacterWGSL = () => {
+        const source = original();
+        const query = window.EngineGlassTransportBuilder.functionRange(source, 'characterBvhQuery');
+        const begin = query.text.indexOf('    let lo = vec3f(characterTris[b],');
+        const end = query.text.indexOf('    if (!overlap || near > far)', begin);
+        if (begin < 0 || end < begin) throw Error('Vector slab boundary changed');
+        if (arm === 'vector') return source;
+        const scalar = `    var near = 0.001;
+    var far = best;
+    var overlap = true;
+    for (var axis = 0; axis < 3; axis = axis + 1) {
+      let lo = characterTris[b + axis];
+      let hi = characterTris[b + 4 + axis];
+      if (abs(rd[axis]) < 1e-20) {
+        overlap = overlap && ro[axis] >= lo && ro[axis] <= hi;
+      } else {
+        let t0 = (lo - ro[axis]) / rd[axis];
+        let t1 = (hi - ro[axis]) / rd[axis];
+        near = max(near, min(t0, t1));
+        far = min(far, max(t0, t1));
+      }
+    }
+`;
+        return source.replace(query.text, query.text.slice(0,begin) + scalar + query.text.slice(end));
+      };
+      implementation = value;
+    },
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.createElement('p'); label.id = 'bvhArm';
+    label.style.cssText = 'position:fixed;top:100px;left:8px;color:white;z-index:99999';
+    label.textContent = `BVH slab arm: ${arm}`; document.body.append(label);
+  });
+}
+const html = await (await fetch('/ground/')).text();
+const injected = `<base href="/"><script>(${install.toString()})(${JSON.stringify(arm)});<\/script>`;
+document.open(); document.write(html.replace('<head>', `<head>${injected}`)); document.close();
+</script>

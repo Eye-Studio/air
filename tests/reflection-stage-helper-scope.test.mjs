@@ -8,11 +8,24 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
 import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
+import { validateCharacterAnyHitTraversal } from '../tools/character-anyhit-fixture.mjs';
 
 const context = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8'), context);
 const { selectStageHelperSource: select, stageHelperRanges: ranges, removeStageWrappers } = context.window.EngineGlassTransportBuilder;
 const names = source => Array.from(ranges(source), r => r.name);
+const originalCharacter = readFileSync(new URL('../tools/fixtures/character-bvh-original-dc33e7f.wgsl', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const characterRange = (source, name) => context.window.EngineGlassTransportBuilder.functionRange(source, name).text;
+function restoreCharacterSlabHistory(source) {
+  const query = characterRange(source, 'characterBvhQuery');
+  const original = characterRange(originalCharacter, 'characterBvhHit');
+  validateCharacterAnyHitTraversal(query, characterRange(source, 'characterBvhHit'), original);
+  const begin = query.indexOf('    let lo = vec3f(characterTris[b],');
+  const end = query.indexOf('    if (!overlap || near > far)', begin);
+  assert.ok(begin >= 0 && end > begin, 'one exact independently tested vector slab');
+  const scalar = original.slice(original.indexOf('    var near = 0.001;'), original.indexOf('    if (!overlap || near > far)'));
+  return source.replace(query, query.slice(0, begin) + scalar + query.slice(end));
+}
 
 test('rigid historical projection admits only the exact independently reviewed decoder',()=>{
   const scope={window:{}};
@@ -145,7 +158,8 @@ for (const kind of ['specular', 'glossy']) {
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      const normalized = compact(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(shader, 'specular') : shader);
+      const history = restoreCharacterSlabHistory(shader);
+      const normalized = compact(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');

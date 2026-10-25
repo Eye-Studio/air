@@ -257,21 +257,18 @@ fn characterBvhQuery(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i3
   loop {
     if (node >= nodes) { break; }
     let b = triBase - nodes * 8 + node * 8;
-    var near = 0.001;
-    var far = best;
-    var overlap = true;
-    for (var axis = 0; axis < 3; axis = axis + 1) {
-      let lo = characterTris[b + axis];
-      let hi = characterTris[b + 4 + axis];
-      if (abs(rd[axis]) < 1e-20) {
-        overlap = overlap && ro[axis] >= lo && ro[axis] <= hi;
-      } else {
-        let t0 = (lo - ro[axis]) / rd[axis];
-        let t1 = (hi - ro[axis]) / rd[axis];
-        near = max(near, min(t0, t1));
-        far = min(far, max(t0, t1));
-      }
-    }
+    let lo = vec3f(characterTris[b], characterTris[b + 1], characterTris[b + 2]);
+    let hi = vec3f(characterTris[b + 4], characterTris[b + 5], characterTris[b + 6]);
+    let parallel = abs(rd) < vec3f(1e-20);
+    // Parallel slabs use the original interval and never divide by zero.
+    let denominator = select(rd, vec3f(1.0), parallel);
+    let t0 = (lo - ro) / denominator;
+    let t1 = (hi - ro) / denominator;
+    let lower = select(min(t0, t1), vec3f(0.001), parallel);
+    let upper = select(max(t0, t1), vec3f(best), parallel);
+    let near = max(0.001, max(lower.x, max(lower.y, lower.z)));
+    let far = min(best, min(upper.x, min(upper.y, upper.z)));
+    let overlap = !any(parallel & ((ro < lo) | (ro > hi)));
     if (!overlap || near > far) {
       node = i32(characterTris[b + 3]);
       continue;

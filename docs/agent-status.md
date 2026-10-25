@@ -10,6 +10,15 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+Current candidate: docs/character-bvh-vector-slabs-2026-10-25.md.
+Vector slab query, unchanged actual mesh/triangle predicate/rays; pinned scalar
+GPU378rays and two omission controls passed. Full1303tests1302PASS1SKIP,
+build/assembly/native cargo check passed (native runtime untested).
+Same-host Lab A/B/A GPU11.53->10.94->11.53ms, Direct5.77->5.18->5.77ms.
+Ordinary local CPU-default Lab W/Space/image/errors[] accepted. Publication pending.
+Owned4202 running for QA; stable4173 preserved. Cursor review completed137.34s,
+no edits; Codex Sartre independent fixture/tests completed/closed. No live workers.
+
 Runtime61526f18: docs/specular-compact-2026-10-25.md.
 Explicit water-free Specular scratch1024->384B, same five stages and shading;
 default/water graphs unchanged. Full1300tests1299PASS1SKIP, actual Naga,

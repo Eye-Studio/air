@@ -8,9 +8,10 @@ const fn = name => builder.functionRange(source, name).text;
 test('boolean BVH query stops only at an existing qualifying triangle', () => {
   const query = fn('characterBvhQuery');
   assert.match(query, /if \(hit\.x > 0\.0 && hit\.x < best\) \{\s*if \(stopOnHit\) \{ return hit\.x; \}\s*best = hit\.x;\s*found = true;/);
-  assert.match(query, /abs\(rd\[axis\]\) < 1e-20/);
-  assert.match(query, /var near = 0\.001;/);
-  assert.match(query, /var far = best;/);
+  const slab=query.replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
+  assert.ok(slab.includes('letparallel=abs(rd)<vec3f(1e-20);letdenominator=select(rd,vec3f(1.0),parallel);lett0=(lo-ro)/denominator;lett1=(hi-ro)/denominator;'));
+  assert.ok(slab.includes('letlower=select(min(t0,t1),vec3f(0.001),parallel);letupper=select(max(t0,t1),vec3f(best),parallel);letnear=max(0.001,max(lower.x,max(lower.y,lower.z)));letfar=min(best,min(upper.x,min(upper.y,upper.z)));letoverlap=!any(parallel&((ro<lo)|(ro>hi)));'));
+  assert.doesNotMatch(query,/for\s*\(var axis|1\.0\s*\/\s*(?:rd|denominator)/);
   assert.match(query, /node = i32\(characterTris\[b \+ 3\]\);/);
   assert.match(query, /return select\(-1\.0, best, found\);/);
   const blocked = fn('characterShadowBlocked');
