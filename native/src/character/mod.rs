@@ -2,6 +2,7 @@
 use serde::Deserialize;
 pub const FOOT_GROUND_SINK: f32 = 0.02;
 pub mod bvh;
+pub mod frame;
 pub mod mixer;
 pub mod pose;
 use std::{

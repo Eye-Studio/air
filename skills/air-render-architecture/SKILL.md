@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native actor graph slot: docs/native-character-composition-2026-10-25.md. Preserve
+Atmosphere -> prepare scene/log-focus -> immutable copies -> raster fx/Hit0/Hit2
+-> final Output/DOF -> post. Dedicated Depth32 and demand-owned snapshots;
+full BVH upload AFTER scene upload, dynamic storage capacity, exact negative
+node-count ABI. Previous camera must be relative to current f64 render origin.
+
 Shared mip source/native Lab upload: docs/shared-material-mipmaps-2026-10-25.md.
 Browser factory and native export must remain byte-identical. Generate full chains
 only for actual Lab images, explicit single-mip views; reject wrong format/shape/

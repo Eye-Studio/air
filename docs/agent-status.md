@@ -2,6 +2,24 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-character-composition-2026-10-25.md. Previous turn PROGRESS;
+full goal ACTIVE. Ordinary native Lab/Planet now have STATIC IDLE actor, Pro slot
+before final Output, full-BVH shadows, dynamic buffer/negative-node ABI, proper
+ray-matched projection and previous presented-camera/pose motion. Actual Lab
+window image/shadow/menu inspected. CPU prepare92.637->4.926ms via self-package
+dev opt2 (not paired release FPS), HUD~89 after optimization. Vulkan/DXC full
+scene fixture149actor/133floor-shadow/150final-motion pixels PASS, owner guards
+preserved. DX12 repeats identical base differently even WITHOUT actor (12160+
+pixels), OPEN; Vulkan0changes. DefaultFXC visor X3511 remains OPEN. Full actor
+controller/Jolt/third-person/free/reflection LOD still missing, next priority.
+Rust31PASS7ignored, all-bin check/build pass. FINAL ordinary window PID16856/
+22218920 includes previous-camera fix; actual Lab image/shadow/HUD87/menu exit
+checked, left MENU. Logs native-character-final-window-stderr.log, character64.9ms
+warm stage/textures1.71s. No GPU probe/compiler live. Old4132/25848/8828 closed
+for rebuild, not crashes. HTTPS4173 PID15260 untouched. No public runtime changes.
+Cursor frame math0fb65f58 timedout/scope violation; allowed file only integrated
+with corrected tests, no retry. Codex Feynman review integrated and closed.
+
 LATEST continuation: docs/native-character-surface-2026-10-25.md. Progress, full
 checkpoint a90b544a pushed main/release branch; tracked tree clean. LAN HTTPS4173
 PID15260 now serves clean a90b544a dist (trusted HTTPS build-info verified).

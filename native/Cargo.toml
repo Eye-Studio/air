@@ -46,6 +46,11 @@ opt-level = 3
 [profile.dev.package.zune-core]
 opt-level = 3
 
+# Full-mesh skinning/BVH is executable engine code, not just asset decoding.
+# Keep debug symbols/assertions while avoiding scalar debug-loop frame costs.
+[profile.dev.package.gl-native]
+opt-level = 2
+
 [[bin]]
 name = "shader-compile-bench"
 path = "src/bin/shader-compile-bench.rs"

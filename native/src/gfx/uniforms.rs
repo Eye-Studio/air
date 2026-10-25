@@ -10,6 +10,8 @@ pub struct FrameState {
     pub box_count: f32,
     pub line_light_count: f32,
     pub character_tri_count: f32,
+    pub character_bvh_nodes: u32,
+    pub previous_camera: Option<PostCameraState>,
     pub gravity_body_radius: f32,
     pub render_width: f32,
     pub render_height: f32,
@@ -70,6 +72,8 @@ impl Default for FrameState {
             box_count: 0.0,
             line_light_count: 0.0,
             character_tri_count: 0.0,
+            character_bvh_nodes: 0,
+            previous_camera: None,
             gravity_body_radius: 6_371_000.0,
             render_width: 1280.0,
             render_height: 720.0,
@@ -380,16 +384,46 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
             [
                 frame.use_lab_materials,
                 frame.line_light_draw_geometry,
-                0.0,
-                0.0,
+                if frame.character_bvh_nodes > 0 {
+                    -(frame.character_bvh_nodes as f32)
+                } else {
+                    0.0
+                },
+                (frame.character_bvh_nodes as f32) * 8.0,
             ],
         ),
-        // No previous-presented-camera owner in this native frontend yet.
-        // Explicit invalid correspondence avoids zero-basis motion reprojection.
-        (abi::PREV_CAM_POS_FOV, vector(view.cam_pos, frame.fov)),
-        (abi::PREV_CAM_FORWARD, vector(forward, 0.0)),
-        (abi::PREV_CAM_RIGHT, vector(right, view.ray_y_sign)),
-        (abi::PREV_CAM_UP, vector(up, 0.0)),
+        (
+            abi::PREV_CAM_POS_FOV,
+            frame
+                .previous_camera
+                .as_ref()
+                .map_or(vector(view.cam_pos, frame.fov), |p| {
+                    vector(p.cam_pos, p.fov)
+                }),
+        ),
+        (
+            abi::PREV_CAM_FORWARD,
+            frame
+                .previous_camera
+                .as_ref()
+                .map_or(vector(forward, 0.), |p| vector(p.cam_forward, 1.)),
+        ),
+        (
+            abi::PREV_CAM_RIGHT,
+            frame
+                .previous_camera
+                .as_ref()
+                .map_or(vector(right, view.ray_y_sign), |p| {
+                    vector(p.cam_right, p.ray_y_sign)
+                }),
+        ),
+        (
+            abi::PREV_CAM_UP,
+            frame
+                .previous_camera
+                .as_ref()
+                .map_or(vector(up, 0.), |p| vector(p.cam_up, 0.)),
+        ),
     ] {
         uniform_data[slot..slot + 4].copy_from_slice(&value);
     }

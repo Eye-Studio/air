@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native ordinary actor composition2026-10-25:
+docs/native-character-composition-2026-10-25.md. Idle actor/full BVH floor shadows
+now wired into Pro before final optics; final motion witness and actual Lab
+window pass. CPU dev preparation4.926ms after package optimization, HUD~89FPS
+observed (not GPU100Hz proof). Player/Jolt/third-person/reflection LOD remain OPEN;
+DX12 base-frame repeatability and FXC are explicit unresolved gates.
+
 Native actor surface prerequisite2026-10-25:
 docs/native-character-surface-2026-10-25.md. Reused cooked CPU animation matches
 Three, shared fsPro renders full authored mesh on Vulkan/DX12-DXC, production

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Ordinary native actor composition: docs/native-character-composition-2026-10-25.md.
+Idle host actor/full-BVH shadows/optical motion, shader checklist, exact projection
+and camera-relative history. Actual Lab window and Vulkan/DXC numeric witnesses;
+player/Jolt/reflection LOD/full parity and DX12 repeatability remain open.
+
 Native character surface: docs/native-character-surface-2026-10-25.md. Cooked-v5
 CPU pose/mixer matches Three, exact shared fsPro pipeline executes real full mesh,
 canonical material flip/sRGB and strict decode, per-view/previous-pose witnesses

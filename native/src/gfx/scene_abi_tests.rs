@@ -56,6 +56,35 @@ fn existing_uniform_fields_match_frozen_writer_bit_for_bit() {
             );
         }
     }
+    let mut active = frame;
+    active.character_bvh_nodes = 189599;
+    active.previous_camera = Some(super::uniforms::PostCameraState {
+        fov: 77.,
+        ray_y_sign: -1.,
+        cam_pos: [-0.5, 0.25, 1.],
+        cam_forward: [0., 0., 1.],
+        cam_right: [1., 0., 0.],
+        cam_up: [0., 1., 0.],
+    });
+    let mut current = vec![0.; UNIFORM_BUFFER_SIZE / 4];
+    write_uniforms(&mut current, &active, &view);
+    use scene_abi::frame_uniforms as abi;
+    assert_eq!(
+        &current[abi::LAB_MATERIAL_PARAMS + 2..abi::LAB_MATERIAL_PARAMS + 4],
+        &[-189599., 1516792.]
+    );
+    assert_eq!(
+        &current[abi::PREV_CAM_POS_FOV..abi::PREV_CAM_POS_FOV + 4],
+        &[-0.5, 0.25, 1., 77.]
+    );
+    assert_eq!(
+        &current[abi::PREV_CAM_FORWARD..abi::PREV_CAM_FORWARD + 4],
+        &[0., 0., 1., 1.]
+    );
+    assert_eq!(
+        &current[abi::PREV_CAM_RIGHT..abi::PREV_CAM_RIGHT + 4],
+        &[1., 0., 0., -1.]
+    );
 }
 use crate::constants::{scene_abi, MAX_SPHERES, UNIFORM_BUFFER_SIZE};
 use crate::scene::{pack_scene_gpu, SphereInstance};

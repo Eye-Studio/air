@@ -8,7 +8,8 @@ use crate::gfx::pipelines::{create_post_pipelines, PostPipelines};
 use std::sync::mpsc;
 
 use super::pro_frame::{
-    FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph, ProFrameTargets,
+    CharacterComposition, FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph,
+    ProFrameTargets,
 };
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
@@ -54,6 +55,9 @@ pub struct GpuRenderer {
     scene_gpu_base: SceneGpuData,
     prev_post_camera: PostCameraState,
     post_camera_valid: bool,
+    character: Option<super::native_character::NativeCharacter>,
+    reset_character: bool,
+    previous_ray_eye: Option<crate::math::Vec3>,
 }
 
 impl GpuRenderer {
@@ -193,6 +197,9 @@ impl GpuRenderer {
                 cam_up: [0.0, 1.0, 0.0],
             },
             post_camera_valid: false,
+            character: None,
+            reset_character: true,
+            previous_ray_eye: None,
         };
 
         Ok((renderer, ui))
@@ -209,6 +216,7 @@ impl GpuRenderer {
         self.queued_warmup = false;
         self.progress = ShaderProgress::default();
         self.progress.queue("textures");
+        self.progress.queue("character");
         if let Err(error) =
             ProFrameGraph::queue_progress(self.requested_profile, None, &self.progress)
         {
@@ -235,6 +243,8 @@ impl GpuRenderer {
                 if ready.graph.profile == self.requested_profile {
                     self.scene_textures = ready.scene_textures;
                     self.graph = Some(ready.graph);
+                    self.character = Some(ready.character);
+                    self.reset_character = true;
                     log::info!("Shared Pro base ready: {}", self.requested_profile.id());
                     self.graph_targets = None;
                     self.post_camera_valid = false;
@@ -398,6 +408,7 @@ impl GpuRenderer {
     }
 
     pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) {
+        self.reset_character = true;
         self.scene_gpu_base = scene.to_gpu();
         let profile = if scene.use_lab_materials() {
             ShaderProfile::Lab
@@ -560,11 +571,61 @@ impl GpuRenderer {
             cam_up: basis.up.as_f32(),
         };
         let prev_cam = if self.post_camera_valid {
-            self.prev_post_camera.clone()
+            let mut previous = self.prev_post_camera.clone();
+            previous.cam_pos = self
+                .previous_ray_eye
+                .unwrap_or(camera_pos)
+                .sub(camera_pos)
+                .as_f32();
+            previous
         } else {
             post_cam.clone()
         };
         let reset_motion = !self.post_camera_valid;
+        self.frame_state.previous_camera = if self.post_camera_valid {
+            Some(prev_cam.clone())
+        } else {
+            None
+        };
+
+        let character_uniforms = if draw_scene && ray_ready {
+            if let Some(character) = &mut self.character {
+                if self.reset_character {
+                    character.reset_scene(scene);
+                    self.reset_character = false;
+                }
+                let uniforms = character
+                    .prepare(
+                        &self.queue,
+                        time as f64,
+                        camera,
+                        scene,
+                        &self.frame_state,
+                        render_w,
+                        render_h,
+                        reset_motion,
+                    )
+                    .map_err(|error| {
+                        log::error!("Character preparation: {error}");
+                        wgpu::SurfaceError::Other
+                    })?;
+                self.scene_buffers
+                    .upload_character(&self.device, &self.queue, &character.shadow.data)
+                    .map_err(|error| {
+                        log::error!("Character BVH upload: {error}");
+                        wgpu::SurfaceError::Other
+                    })?;
+                self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
+                // Raster owns primary visibility. Full BVH owns shadow visibility;
+                // the separate browser reflection LOD has not been ported yet.
+                self.frame_state.character_tri_count = 0.;
+                Some(uniforms)
+            } else {
+                None
+            }
+        } else {
+            None
+        };
 
         let output = self.surface.get_current_texture()?;
         let canvas_view = output
@@ -602,12 +663,20 @@ impl GpuRenderer {
                     &self.scene_buffers,
                     &self.scene_textures,
                 )?;
-                graph.encode(
+                graph.encode_with_character(
                     &self.device,
                     &mut encoder,
                     &captured,
                     self.graph_targets.as_mut().unwrap(),
                     FrameOptions::from_frame(&self.frame_state),
+                    self.character
+                        .as_ref()
+                        .zip(character_uniforms.as_ref())
+                        .map(|(character, uniforms)| CharacterComposition {
+                            pass: &character.pass,
+                            uniforms,
+                            materials: &self.scene_textures,
+                        }),
                 )
             })();
             if let Err(error) = encode_result {
@@ -630,9 +699,6 @@ impl GpuRenderer {
                 0,
                 bytemuck::cast_slice(&self.post_uniform_data),
             );
-
-            self.prev_post_camera = post_cam;
-            self.post_camera_valid = true;
 
             if self.frame_state.motion_blur_amount > 0.0001 {
                 self.frame_targets
@@ -715,6 +781,14 @@ impl GpuRenderer {
         );
 
         self.queue.submit(Some(encoder.finish()));
+        if draw_scene && ray_ready {
+            self.prev_post_camera = post_cam;
+            self.previous_ray_eye = Some(camera_pos);
+            self.post_camera_valid = true;
+        }
+        if let (Some(character), Some(uniforms)) = (&mut self.character, character_uniforms) {
+            character.commit(uniforms);
+        }
         output.present();
 
         let _ = hud_label;

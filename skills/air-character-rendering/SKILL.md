@@ -5,6 +5,13 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Ordinary native composition: docs/native-character-composition-2026-10-25.md.
+Idle actor is now in Lab/Planet host, full-BVH shadows, immutable scene/LOG-focus
+copies between Atmosphere and final Output, Depth32/CW, proper ray projection,
+presented camera/pose history. Vulkan/DXC actor+floor-shadow+final-motion witnesses
+pass. Static actor only; controls/reflection LOD still OPEN. DX12 base-frame
+repeatability fails even without actor; not full backend acceptance.
+
 Native actor surface prerequisite: docs/native-character-surface-2026-10-25.md.
 Portable cooked-v5 CPU pose/mixer + EXACT shared fsPro surface execute full mesh
 on Vulkan/DX12-DXC. Four streams/CW/Depth32, per-view immutable UBO, log focus.g,

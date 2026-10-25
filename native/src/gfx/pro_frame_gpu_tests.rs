@@ -372,4 +372,257 @@ fn native_pro_frame_gpu() {
         "Reflection frame GPU validation failed"
     );
     println!("Lab core/reflections: {changed}/117 changed pixels; center {:?} -> {:?}; foreign-owner and stale-revision admission passed", base[center], reflected[center]);
+
+    // Ordinary scene packet + native actor owner, not an isolated raster-only draw.
+    let authored = crate::scene::ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+    let eye = authored.default_camera();
+    let basis = eye.basis_for_scene(&authored);
+    let decoded = crate::gfx::textures::DecodedSceneTextures::load_for_scene(
+        &crate::gfx::textures::project_root(),
+        1024,
+        false,
+        true,
+    )
+    .unwrap();
+    let mipmaps =
+        pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new(&device)).unwrap();
+    let authored_textures = decoded.upload(&device, &queue, Some(&mipmaps)).unwrap();
+    let mut actor =
+        pollster::block_on(crate::gfx::native_character::NativeCharacter::new(&device)).unwrap();
+    actor.reset_scene(&authored);
+    let packet = authored
+        .to_gpu()
+        .shifted_by(authored.render_origin().sub(eye.pos).as_f32());
+    let mut actor_buffers = SceneBuffers::new_with_water_capability(&device, false);
+    actor_buffers.upload(&queue, &packet);
+    let mut f = FrameState {
+        fov: 120.,
+        render_width: 128.,
+        render_height: 96.,
+        sphere_count: packet.sphere_count as f32,
+        box_count: packet.box_count as f32,
+        line_light_count: packet.line_light_count as f32,
+        aperture: 0.,
+        enable_aa: 0.,
+        ..Default::default()
+    };
+    f.apply_lab_scene();
+    let actor_uniforms = actor
+        .prepare(&queue, 0.4, &eye, &authored, &f, 128, 96, true)
+        .unwrap();
+    actor_buffers
+        .upload_character(&device, &queue, &actor.shadow.data)
+        .unwrap();
+    assert!(
+        actor_buffers.character_buffer.size() > 262144,
+        "Full BVH must grow beyond old 4096-triangle allocation"
+    );
+    let v = ViewState {
+        resolution_width: 128.,
+        resolution_height: 96.,
+        cam_yaw: eye.yaw as f32,
+        cam_pitch: eye.pitch as f32,
+        cam_forward: Some(basis.forward.as_f32()),
+        cam_right: Some(basis.right.as_f32()),
+        cam_up: Some(basis.up.as_f32()),
+        body_center: authored.body_center_at(eye.pos),
+        render_origin: eye.pos.as_f32(),
+        ..camera
+    };
+    let actor_scene = pro_resources::image(
+        &device,
+        "actor-final-scene",
+        128,
+        96,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let actor_focus = pro_resources::image(
+        &device,
+        "actor-final-focus",
+        128,
+        96,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut actor_targets = graph
+        .create_targets(&device, &actor_scene, &actor_focus)
+        .unwrap();
+    let mut images = Vec::new();
+    for mode in [0, 0, 1, 2] {
+        f.character_bvh_nodes = if mode == 2 {
+            actor.shadow.node_count() as u32
+        } else {
+            0
+        };
+        let view = graph
+            .trace
+            .capture_view(&device, &f, &v, &actor_buffers, &authored_textures)
+            .unwrap();
+        let mut encoder = device.create_command_encoder(&Default::default());
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        graph
+            .encode_with_character(
+                &device,
+                &mut encoder,
+                &view,
+                &mut actor_targets,
+                FrameOptions::default(),
+                (mode > 0).then_some(CharacterComposition {
+                    pass: &actor.pass,
+                    uniforms: &actor_uniforms,
+                    materials: &authored_textures,
+                }),
+            )
+            .unwrap();
+        queue.submit([encoder.finish()]);
+        images.push(finite_rgba(
+            &read_bytes(&device, &queue, &actor_scene, 8),
+            "composed actor frame",
+        ));
+        assert!(
+            pollster::block_on(device.pop_error_scope()).is_none(),
+            "Actor frame validation mode{mode}"
+        );
+    }
+    let material = finite_rgba(
+        &read_bytes(&device, &queue, &actor_targets.primary.textures()[2], 8),
+        "actor material",
+    );
+    let char_pixels = material
+        .iter()
+        .filter(|p| p[2] == 18. && p[3] == -1.)
+        .count();
+    assert!(
+        char_pixels > 30,
+        "Shared Pro frame must contain raster astronaut: {char_pixels}"
+    );
+    let base_repeat = images[0]
+        .iter()
+        .zip(&images[1])
+        .filter(|(a, b)| a.iter().zip(b.iter()).any(|(x, y)| (x - y).abs() > 0.001))
+        .count();
+    println!("Repeated unmodified base changes: {base_repeat}");
+    let silhouette_changes = images[1]
+        .iter()
+        .zip(&images[2])
+        .filter(|(a, b)| a.iter().zip(b.iter()).any(|(x, y)| (x - y).abs() > 0.001))
+        .count();
+    let shadow_changes = images[2]
+        .iter()
+        .zip(&images[3])
+        .zip(&material)
+        .filter(|((a, b), m)| {
+            m[2] != 18.
+                && a[..3]
+                    .iter()
+                    .zip(&b[..3])
+                    .any(|(x, y)| (x - y).abs() > 0.001)
+        })
+        .count();
+    assert!(
+        shadow_changes > 4,
+        "Actual authored BVH must affect floor, not only actor pixels: {shadow_changes}"
+    );
+    let focus_pixels = finite_rgba(
+        &read_bytes(&device, &queue, &actor_focus, 8),
+        "composed log focus",
+    );
+    for (focus, m) in focus_pixels
+        .iter()
+        .zip(&material)
+        .filter(|(_, m)| m[2] == 18.)
+    {
+        assert!(
+            focus[1] > 0. && focus[1] < 8. && focus[0].is_finite(),
+            "Actor focus must be final log depth: {focus:?}"
+        );
+    }
+    println!("Native scene composition: {char_pixels} actor pixels / {silhouette_changes} silhouette changes / {shadow_changes} full-BVH floor shadow changes; final Output/log focus finite");
+    // The final Output pass must retain character velocity, not zero it via an
+    // invalid shared previous-camera flag. Rebase the presented eye in f64.
+    actor.commit(actor_uniforms);
+    let mut moved_eye = eye.clone();
+    moved_eye.pos = eye.pos.add(basis.right.scale(0.5));
+    actor_buffers.upload(
+        &queue,
+        &authored
+            .to_gpu()
+            .shifted_by(authored.render_origin().sub(moved_eye.pos).as_f32()),
+    );
+    let moving = actor
+        .prepare(&queue, 0.416, &moved_eye, &authored, &f, 128, 96, false)
+        .unwrap();
+    actor_buffers
+        .upload_character(&device, &queue, &actor.shadow.data)
+        .unwrap();
+    f.previous_camera = Some(crate::gfx::uniforms::PostCameraState {
+        fov: f.fov,
+        ray_y_sign: -1.,
+        cam_pos: eye.pos.sub(moved_eye.pos).as_f32(),
+        cam_forward: basis.forward.as_f32(),
+        cam_right: basis.right.as_f32(),
+        cam_up: basis.up.as_f32(),
+    });
+    let moved_view = ViewState {
+        body_center: authored.body_center_at(moved_eye.pos),
+        render_origin: moved_eye.pos.as_f32(),
+        ..v
+    };
+    let captured = graph
+        .trace
+        .capture_view(&device, &f, &moved_view, &actor_buffers, &authored_textures)
+        .unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph
+        .encode_with_character(
+            &device,
+            &mut encoder,
+            &captured,
+            &mut actor_targets,
+            FrameOptions::default(),
+            Some(CharacterComposition {
+                pass: &actor.pass,
+                uniforms: &moving,
+                materials: &authored_textures,
+            }),
+        )
+        .unwrap();
+    queue.submit([encoder.finish()]);
+    let final_focus = finite_rgba(
+        &read_bytes(&device, &queue, &actor_focus, 8),
+        "moving final focus",
+    );
+    let moved_material = finite_rgba(
+        &read_bytes(&device, &queue, &actor_targets.primary.textures()[2], 8),
+        "moving material",
+    );
+    let moving_pixels = final_focus
+        .iter()
+        .zip(&moved_material)
+        .filter(|(focus, m)| m[2] == 18. && focus[2].abs() + focus[3].abs() > 1.)
+        .count();
+    assert!(
+        moving_pixels > 30,
+        "Final optical input lost actor screen velocity: {moving_pixels}"
+    );
+    println!("Final optical focus retains motion at {moving_pixels} actor pixels");
+    if std::env::var_os("AIR_CHARACTER_CPU_BENCH").is_some() {
+        let start = std::time::Instant::now();
+        for i in 0..20 {
+            actor
+                .prepare(
+                    &queue,
+                    0.4 + i as f64 * 0.016,
+                    &eye,
+                    &authored,
+                    &f,
+                    128,
+                    96,
+                    false,
+                )
+                .unwrap();
+        }
+        println!("Character CPU prepare mean: {:.3}ms (20 posed full-BVH frames, no draw/readback in timer)",start.elapsed().as_secs_f64()*1000./20.);
+    }
 }

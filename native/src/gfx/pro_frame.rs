@@ -111,6 +111,20 @@ pub struct ProFrameTargets {
     dof: Option<ProImageBindings>,
     reflection: Option<ReflectionTargets>,
     pub revision: u64,
+    character: Option<CharacterTargets>,
+    scene: wgpu::Texture,
+    focus: wgpu::Texture,
+}
+
+struct CharacterTargets {
+    scene: wgpu::Texture,
+    focus: wgpu::Texture,
+    depth: wgpu::Texture,
+}
+pub struct CharacterComposition<'a> {
+    pub pass: &'a super::character_pass::CharacterPass,
+    pub uniforms: &'a [f32; 128],
+    pub materials: &'a super::textures::SceneTextures,
 }
 struct ReflectionTargets {
     glass: Option<ProTransportTargets>,
@@ -234,12 +248,13 @@ impl ProFrameGraph {
         let (width, height) = (scene.width(), scene.height());
         let primary = self.trace.create_targets(device, width, height)?;
         let direct = self.direct.create_targets(device, &primary, 128)?;
-        let fx = pro_resources::image(
+        let fx = pro_resources::image_with_usage(
             device,
             "pro-frame-effects",
             width,
             height,
             wgpu::TextureFormat::Rgba16Float,
+            wgpu::TextureUsages::RENDER_ATTACHMENT,
         )?;
         let base_atmosphere =
             self.atmosphere
@@ -337,6 +352,9 @@ impl ProFrameGraph {
             dof,
             reflection,
             revision: self.revision,
+            character: None,
+            scene: scene.clone(),
+            focus: focus.clone(),
         })
     }
     pub fn encode(
@@ -346,6 +364,18 @@ impl ProFrameGraph {
         view: &ProTraceView,
         targets: &mut ProFrameTargets,
         options: FrameOptions,
+    ) -> Result<(), String> {
+        self.encode_with_character(device, encoder, view, targets, options, None)
+    }
+
+    pub fn encode_with_character(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProFrameTargets,
+        options: FrameOptions,
+        character: Option<CharacterComposition<'_>>,
     ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
         {
@@ -387,6 +417,111 @@ impl ProFrameGraph {
             }
         }
         self.atmosphere.encode(encoder, view, atmosphere)?;
+        if let Some(character) = character {
+            // Prepare the same log-focus and pre-optical scene color used by the
+            // browser visor. Copy before raster; never sample our writable MRTs.
+            self.output.encode(encoder, view, &targets.output)?;
+            if targets.character.is_none() {
+                let (width, height) = targets.primary.dimensions();
+                targets.character = Some(CharacterTargets {
+                    scene: pro_resources::image(
+                        device,
+                        "character-scene-copy",
+                        width,
+                        height,
+                        wgpu::TextureFormat::Rgba16Float,
+                    )?,
+                    focus: pro_resources::image(
+                        device,
+                        "character-focus-copy",
+                        width,
+                        height,
+                        wgpu::TextureFormat::Rgba16Float,
+                    )?,
+                    depth: device.create_texture(&wgpu::TextureDescriptor {
+                        label: Some("character-depth"),
+                        size: wgpu::Extent3d {
+                            width,
+                            height,
+                            depth_or_array_layers: 1,
+                        },
+                        mip_level_count: 1,
+                        sample_count: 1,
+                        dimension: wgpu::TextureDimension::D2,
+                        format: wgpu::TextureFormat::Depth32Float,
+                        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                        view_formats: &[],
+                    }),
+                });
+            }
+            let inputs = targets.character.as_ref().unwrap();
+            encoder.copy_texture_to_texture(
+                targets.scene.as_image_copy(),
+                inputs.scene.as_image_copy(),
+                targets.scene.size(),
+            );
+            encoder.copy_texture_to_texture(
+                targets.focus.as_image_copy(),
+                inputs.focus.as_image_copy(),
+                targets.focus.size(),
+            );
+            let scene_view = inputs.scene.create_view(&Default::default());
+            let focus_view = inputs.focus.create_view(&Default::default());
+            let material = character.materials;
+            let frame = character.pass.bind_frame(
+                device,
+                character.uniforms,
+                [
+                    &material.character_color_view,
+                    &material.character_normal_view,
+                    &material.character_metallic_view,
+                    &material.character_roughness_view,
+                ],
+                &scene_view,
+                &focus_view,
+            )?;
+            let fx_view = targets._fx.create_view(&Default::default());
+            let depth_view = inputs.depth.create_view(&Default::default());
+            let attachments = [
+                &fx_view,
+                &targets.primary.views()[0],
+                &targets.primary.views()[2],
+            ]
+            .map(|view| {
+                Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                })
+            });
+            let mut raster = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("pro-character-composition"),
+                color_attachments: &attachments,
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+            let rect = view.rectangle();
+            raster.set_viewport(
+                rect.offset_x as f32,
+                0.,
+                rect.width as f32,
+                rect.height as f32,
+                0.,
+                1.,
+            );
+            raster.set_scissor_rect(rect.offset_x, 0, rect.width, rect.height);
+            character.pass.draw(&mut raster, &frame);
+        }
         if options.dof && self.dof.is_some() {
             self.dof.as_ref().unwrap().encode(
                 encoder,

@@ -80,6 +80,24 @@ pub fn image(
     height: u32,
     format: wgpu::TextureFormat,
 ) -> Result<wgpu::Texture, String> {
+    image_with_usage(
+        device,
+        label,
+        width,
+        height,
+        format,
+        wgpu::TextureUsages::empty(),
+    )
+}
+
+pub fn image_with_usage(
+    device: &wgpu::Device,
+    label: &str,
+    width: u32,
+    height: u32,
+    format: wgpu::TextureFormat,
+    extra: wgpu::TextureUsages,
+) -> Result<wgpu::Texture, String> {
     if width == 0
         || height == 0
         || width > device.limits().max_texture_dimension_2d
@@ -101,7 +119,8 @@ pub fn image(
         usage: wgpu::TextureUsages::STORAGE_BINDING
             | wgpu::TextureUsages::TEXTURE_BINDING
             | wgpu::TextureUsages::COPY_SRC
-            | wgpu::TextureUsages::COPY_DST,
+            | wgpu::TextureUsages::COPY_DST
+            | extra,
         view_formats: &[],
     }))
 }

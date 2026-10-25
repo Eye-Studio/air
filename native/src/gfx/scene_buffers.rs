@@ -38,6 +38,27 @@ fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu:
 }
 
 impl SceneBuffers {
+    pub fn upload_character(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+    ) -> Result<(), String> {
+        let bytes = std::mem::size_of_val(data) as u64;
+        if bytes == 0
+            || bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+            || bytes > device.limits().max_buffer_size
+            || data.iter().any(|v| !v.is_finite())
+        {
+            return Err("Invalid character shadow packet or device capacity exceeded".into());
+        }
+        if self.character_buffer.size() < bytes {
+            self.character_buffer =
+                create_zeroed_storage(device, "full-character-shadow-bvh", bytes);
+        }
+        queue.write_buffer(&self.character_buffer, 0, bytemuck::cast_slice(data));
+        Ok(())
+    }
     pub fn new(device: &wgpu::Device) -> Self {
         Self::new_with_water_capability(device, true)
     }

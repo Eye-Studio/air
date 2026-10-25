@@ -153,9 +153,6 @@ impl App {
             return;
         }
         self.camera.apply_mouse_look(dx as f64, dy as f64);
-        if let Some(gpu) = self.gpu.as_mut() {
-            gpu.note_camera_moved();
-        }
         if let Some(window) = &self.window {
             window.request_redraw();
         }
@@ -163,9 +160,10 @@ impl App {
 
     fn update_frame(&mut self, event_loop: &ActiveEventLoop) {
         let now = Instant::now();
-        let dt = (now - self.last_frame).as_secs_f64().min(0.05);
-        if dt > 1e-6 {
-            let instant_fps = (1.0 / dt as f32).min(1000.0);
+        let frame_dt = (now - self.last_frame).as_secs_f64();
+        let dt = frame_dt.min(0.05);
+        if frame_dt > 1e-6 {
+            let instant_fps = (1.0 / frame_dt as f32).min(1000.0);
             self.fps_samples = self.fps_samples * 0.9 + instant_fps * 0.1;
             self.fps = self.fps_samples;
         }

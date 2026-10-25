@@ -10,6 +10,7 @@ use crate::gfx::textures::{project_root, DecodedSceneTextures, SceneTextures};
 pub struct RayWarmupResult {
     pub scene_textures: SceneTextures,
     pub graph: ProFrameGraph,
+    pub character: super::native_character::NativeCharacter,
 }
 
 pub enum RayWarmupState {
@@ -103,10 +104,24 @@ pub fn spawn_ray_warmup(
                 }
                 progress.ready("textures");
                 let graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress))?;
+                progress.start("character");
+                let character = match pollster::block_on(
+                    super::native_character::NativeCharacter::new(&device),
+                ) {
+                    Ok(character) => {
+                        progress.ready("character");
+                        character
+                    }
+                    Err(error) => {
+                        progress.failed("character");
+                        return Err(format!("Character warmup: {error}"));
+                    }
+                };
 
                 Ok(RayWarmupResult {
                     scene_textures,
                     graph,
+                    character,
                 })
             })();
 
