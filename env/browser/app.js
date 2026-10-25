@@ -2614,6 +2614,7 @@ function render(timeMs) {
         };
       },
       notePresentedView: state => characterLayer.notePresentedView(state),
+      noteCulledView: state => characterLayer.noteCulledView(state),
     };
   }
 

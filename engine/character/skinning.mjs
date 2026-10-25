@@ -90,6 +90,7 @@ export function skinVertices(
   outPos,
   outNorm,
   weightThreshold = SKIN_WEIGHT_THRESHOLD,
+  captureBounds = false,
 ) {
   const {
     vertexCount,
@@ -100,6 +101,12 @@ export function skinVertices(
   } = skinData;
   const bmi = bindMatrixInverse;
   const mw = matrixWorld;
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  const aliasedOutputs = captureBounds && (outPos === outNorm || (ArrayBuffer.isView(outPos) && ArrayBuffer.isView(outNorm)
+    && outPos.buffer === outNorm.buffer && outPos.byteOffset < outNorm.byteOffset + outNorm.byteLength
+    && outNorm.byteOffset < outPos.byteOffset + outPos.byteLength));
+  const measureBounds = captureBounds && !aliasedOutputs;
 
   for (let i = 0; i < vertexCount; i++) {
     const o = i * 3;
@@ -150,6 +157,12 @@ export function skinVertices(
     outPos[o] = mw[0] * tbx + mw[4] * tby + mw[8] * tbz + mw[12];
     outPos[o + 1] = mw[1] * tbx + mw[5] * tby + mw[9] * tbz + mw[13];
     outPos[o + 2] = mw[2] * tbx + mw[6] * tby + mw[10] * tbz + mw[14];
+    if (measureBounds) {
+      // Bound the stored f32 pose, not the unrounded matrix result.
+      const x = outPos[o], y = outPos[o + 1], z = outPos[o + 2];
+      minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
+    }
     const wnx = mw[0] * tnx + mw[4] * tny + mw[8] * tnz;
     const wny = mw[1] * tnx + mw[5] * tny + mw[9] * tnz;
     const wnz = mw[2] * tnx + mw[6] * tny + mw[10] * tnz;
@@ -161,6 +174,10 @@ export function skinVertices(
     outNorm[o] = wnx / nLen;
     outNorm[o + 1] = wny / nLen;
     outNorm[o + 2] = wnz / nLen;
+  }
+  if (captureBounds) {
+    if (!measureBounds || ![minX,minY,minZ,maxX,maxY,maxZ].every(Number.isFinite)) return null;
+    return { min: [minX,minY,minZ], max: [maxX,maxY,maxZ] };
   }
 }
 

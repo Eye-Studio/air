@@ -215,13 +215,15 @@ function snapModelMatrixFeetUpOnly(modelMatrix, positions, vertexCount, targetFo
  * Caller must already run modelRoot.updateMatrixWorld(true) then skeleton.update().
  */
 function bakeSkinnedFrame(skinnedMesh, skinData, outPos, outNorm) {
-  skinVertices(
+  return skinVertices(
     skinData,
     skinnedMesh.skeleton.boneMatrices,
     skinnedMesh.bindMatrixInverse.elements,
     skinnedMesh.matrixWorld.elements,
     outPos,
     outNorm,
+    undefined,
+    true,
   );
 }
 
@@ -313,6 +315,7 @@ async function createCharacterSystem() {
 
   const vertexCount = skinnedMesh.geometry.attributes.position.count;
   const positions = new Float32Array(vertexCount * 3);
+  let rasterBounds = null;
   let shadowBvh = null;
   let shadowGpuPlan = null;
   const prevPositions = new Float32Array(vertexCount * 3);
@@ -385,13 +388,13 @@ async function createCharacterSystem() {
     alignModelFeetToGround(modelRoot, skinnedMesh);
     modelRoot.updateMatrixWorld(true);
     skinnedMesh.skeleton.update();
-    bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
+    rasterBounds = bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
     physicsProfile = measureMeshProfile(positions, vertexCount);
   }
 
   modelRoot.updateMatrixWorld(true);
   skinnedMesh.skeleton.update();
-  bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
+  rasterBounds = bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
   let physicsProfile = measureMeshProfile(positions, vertexCount);
   console.info('Character physics profile', physicsProfile);
 
@@ -454,6 +457,7 @@ async function createCharacterSystem() {
     getNormals: () => normals,
     getUvs: () => uvs,
     getIndexCount: () => indices.length,
+    getBounds: () => rasterBounds,
     buildViewProj: buildViewProjForView,
   });
 
@@ -540,7 +544,7 @@ async function createCharacterSystem() {
       mixer.update(animDt);
       modelRoot.updateMatrixWorld(true);
       skinnedMesh.skeleton.update();
-      bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
+      rasterBounds = bakeSkinnedFrame(skinnedMesh, skinData, positions, normals);
 
       const up = normalize(state.isGrounded ? (state.supportNormal || state.playerUp) : state.playerUp);
       let targetForward = normalize(state.facingForward);
@@ -690,6 +694,9 @@ async function createCharacterSystem() {
     /** Queue per-view matrix commit; skin/positions advance only in commitPresentedPose. */
     notePresentedView(drawState) {
       viewMotionApi.notePresentedView(drawState);
+    },
+    noteCulledView(drawState) {
+      viewMotionApi.noteCulledView(drawState);
     },
     commitPresentedPose() {
       prevPositions.set(positions);

@@ -97,6 +97,7 @@
     getNormals,
     getUvs,
     getIndexCount,
+    getBounds,
     buildViewProj,
   }) {
     const viewMotion = new Map();
@@ -141,6 +142,9 @@
           prevModelMatrix: prevModel,
           prevViewProjMatrix: prevView,
           motionValid: motionPoseValid && !!slot?.valid,
+          rasterVisible: window.EngineVisibility?.boundsVisible(
+            getBounds?.(), eyeModel, viewProj, { width, height },
+          ) ?? true,
           screenYBias: 0,
           positions: getPositions(),
           prevPositions: getPrevPositions(),
@@ -164,6 +168,13 @@
           model: drawState.modelMatrix,
         });
       },
+      noteCulledView(drawState) {
+        if (!drawState) return;
+        pendingViewCommits.push({
+          id: drawState.viewId != null ? String(drawState.viewId) : 'mono',
+          culled: true,
+        });
+      },
       /**
        * Apply queued per-view matrix commits. Caller advances skin prevPositions.
        * Returns the last commit (or null) so shared prev* matrices can track it.
@@ -173,14 +184,20 @@
           motionPoseValid = true;
           return null;
         }
+        let last = null;
         for (const entry of pendingViewCommits) {
+          if (entry.culled) {
+            // Re-entry has no presented previous matrix for this eye.
+            viewMotion.delete(entry.id);
+            continue;
+          }
           viewMotion.set(entry.id, {
             viewProj: new Float32Array(entry.viewProj),
             model: new Float32Array(entry.model),
             valid: true,
           });
+          last = entry;
         }
-        const last = pendingViewCommits[pendingViewCommits.length - 1];
         pendingViewCommits.length = 0;
         motionPoseValid = true;
         return last;

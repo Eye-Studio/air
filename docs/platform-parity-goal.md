@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Raster demand2026-10-26: docs/character-raster-demand-2026-10-26.md. Browser
+character uses actual fresh posed bounds for conservative per-eye surface cull,
+with unchanged ray/shadow geometry and accepted-commit re-entry history. Local
+offscreen/visible images, counters and host tests pass. This does not establish
+city/scene-wide/native LOD, whole-engine FPS, live XR motion or full parity.
+
 Dry Glass dedup2026-10-26: docs/glass-hit-dedup-2026-10-26.md. Single stored
 Hit per parent reduces1392B to1104B without removing optical legs; full/water
 unchanged. Actual Vulkan full-oracle/tile/poison controls and native B/A/B

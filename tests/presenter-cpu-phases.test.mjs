@@ -84,7 +84,8 @@ test('character subsets measure per-eye preparation, encode and history inside v
     const result = window.EnginePresenter.presentFrame(rhi, {render}, {measureCpu: measured, enableStereo: stereo});
     if (measured) {
       const eyes = stereo ? 2 : 1;
-      assert.deepEqual({...result.character}, {prepare: 2 * eyes, encode: 5 * eyes, history: 3 * eyes});
+      assert.deepEqual({...result.character}, {prepare: 2 * eyes, encode: 5 * eyes, history: 3 * eyes,
+        rasterViews: eyes, culledViews: 0});
       assert.equal(result.phases.views, 10 * eyes);
       assert.equal(result.encodeSubmitMs, 10 * eyes);
     } else assert.equal(result, null);

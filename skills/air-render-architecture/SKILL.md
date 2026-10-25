@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Conservative visibility: docs/character-raster-demand-2026-10-26.md. Pure actual
+posed AABB + actual model/viewProj, 2px coverage guard and propagated f32 dot
+error, invalid data fails open. Separate primary raster demand from ray/shadow
+scene ownership; only browser character consumes it yet, not city/native LOD.
+
 Dry Glass layout: docs/glass-hit-dedup-2026-10-26.md. Manifest-derived1104B
 pixel/192B parent replaces1392B; leaf.hit is the only resolved-Hit storage.
 Do not hardcode prior stride in either backend. Wet/full3024B and tile policy

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character raster demand: docs/character-raster-demand-2026-10-26.md. Fused posed
+bounds and conservative clip rejection avoid offscreen surface uploads without
+removing ray geometry; accepted per-eye history and projected-shadow bypass.
+Browser image/counters tested; general/native culling and overall FPS stay open.
+
 Dry Glass Hit dedup: docs/glass-hit-dedup-2026-10-26.md. Shared compact builder
 1104B with one resolved Hit per parent; water/full unchanged. Contract, source
 paths, numeric GPU controls, native reverse timings and limits recorded there.

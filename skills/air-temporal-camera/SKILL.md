@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Raster cull history: docs/character-raster-demand-2026-10-26.md. Queue per-eye
+culled state and invalidate its presented-matrix slot only at accepted frame
+commit. First visible frame after re-entry has invalid motion; other eyes retain
+their history. Skipped/unsubmitted frames do not advance correspondence.
+
 Native progressive frame: docs/native-progressive-frame-2026-10-25.md. Ordinary
 host now uses RGBA16F scene/post/history and shared blit/spatial-upscale sources,
 top-left compute Y and target-sRGB override. Reset targets/history on resize or

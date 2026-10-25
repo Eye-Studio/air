@@ -2,6 +2,20 @@
 
 ## Current Worktree
 
+NEWEST: docs/character-raster-demand-2026-10-26.md. Previous turn PROGRESS:
+implemented actual posed-bound raster-only cull, fused bounds into skinning;
+interrupted native Chrome inspection prevented publication, not app failure.
+This continuation resumed URL-scoped existingQA4445 and returned it MENU with
+AX verification. Full1424tests/1409pass15skip0fail; Naga/assembly/alltargetJolt
+CheckOnly pass. Actual fixed offscreen charRaster0/charCulled126, surfaceencode0,
+views0.20ms vsold1.60ms, CPU15.25ms vs16.40; RAF1Hz/GPU106ms NOT solved.
+Ordinary visible actor image/errors[]/charRaster132/culled0 checked. Native27704
+MENU/server15260/userRocket4372 preserved. Cursor33ebac70 timedout240.759s with
+one draft/no tests/report; no paid retry. Coordinator rewrote numeric error
+guards, tests, pose integration/history; no worker live. Shared WGSL unchanged.
+Need exact-path commit/push, cleanLAN/public verification. FullgoalACTIVE;
+offscreen ray/shadow geometry and physics stay active, not native/city LOD.
+
 NEWEST: docs/glass-hit-dedup-2026-10-26.md. Previous turn PROGRESS: de3bbc42
 published/verified and bounded Cursor candidate reviewed. Implemented shared dry
 parent Hit dedup,1104B pixel/192B parent vs1392/288, full/water3024B unchanged.

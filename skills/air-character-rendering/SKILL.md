@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Raster demand: docs/character-raster-demand-2026-10-26.md. Fresh posed bounds
+fused into skinning; homogeneous conservative per-eye rejection before raster
+upload only. Ray BVH/shadows/reflections continue. Projected-shadow bypass and
+accepted-commit/re-entry history guards required; no mutable-array identity cache.
+Actual offscreen0uploads/ordinary actor image pass, not whole-engine FPS.
+
 Browser present attribution: docs/character-present-attribution-2026-10-26.md.
 Opt-in prepare/encode/history plus copy/surface/upload-write counters isolate
 queue writes, not view matrix preparation. Batch upload reduced local2.4ms but

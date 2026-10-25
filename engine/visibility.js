@@ -99,5 +99,75 @@
     return { sunVisibilityFromCameraJS, sunVisibilityFromSceneJS, sourceVisibilityFromSceneJS };
   }
 
-  window.EngineVisibility = { createVisibility };
+  function measurePositionBounds(positions) {
+    const n = positions?.length;
+    if (!Number.isSafeInteger(n) || n < 3 || n % 3 !== 0) return null;
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < n; i++) {
+      const v = positions[i];
+      if (!Number.isFinite(v)) return null;
+      const axis = i % 3;
+      if (v < min[axis]) min[axis] = v;
+      if (v > max[axis]) max[axis] = v;
+    }
+    return { min, max };
+  }
+
+  function boundsVisible(bounds, model, viewProj, viewport) {
+    const f32Max = 3.4028234663852886e38;
+    if (!bounds?.min || !bounds?.max || bounds.min.length !== 3 || bounds.max.length !== 3) return true;
+    for (let i = 0; i < 3; i++) {
+      if (!Number.isFinite(bounds.min[i]) || !Number.isFinite(bounds.max[i]) || bounds.min[i] > bounds.max[i]
+        || Math.abs(bounds.min[i]) > f32Max || Math.abs(bounds.max[i]) > f32Max) return true;
+    }
+    for (const m of [model, viewProj]) {
+      if (!m || m.length !== 16) return true;
+      for (let i = 0; i < 16; i++) if (!Number.isFinite(m[i]) || Math.abs(m[i]) > f32Max) return true;
+    }
+    if (model[3] !== 0 || model[7] !== 0 || model[11] !== 0 || model[15] !== 1) return true;
+    const width = viewport?.width, height = viewport?.height;
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return true;
+    const marginX = 4 / width, marginY = 4 / height;
+    const eye = new Float64Array(4), eyeError = new Float64Array(4);
+    const clip = new Float64Array(4), clipError = new Float64Array(4);
+    const outside = new Uint8Array(6);
+    // Bound both shader f32 matrix products, including cancellation in each dot.
+    const relativeError = 2 ** -20;
+    for (let corner = 0; corner < 8; corner++) {
+      const x = (corner & 1 ? bounds.max : bounds.min)[0];
+      const y = (corner & 2 ? bounds.max : bounds.min)[1];
+      const z = (corner & 4 ? bounds.max : bounds.min)[2];
+      for (let row = 0; row < 4; row++) {
+        const a = model[row] * x, b = model[row + 4] * y, c = model[row + 8] * z, d = model[row + 12];
+        eye[row] = a + b + c + d;
+        const magnitude = Math.abs(a) + Math.abs(b) + Math.abs(c) + Math.abs(d);
+        if (!Number.isFinite(magnitude) || magnitude > f32Max) return true;
+        eyeError[row] = relativeError * (magnitude + 1);
+      }
+      for (let row = 0; row < 4; row++) {
+        let value = 0, magnitude = 0, propagated = 0;
+        for (let col = 0; col < 4; col++) {
+          const coefficient = viewProj[col * 4 + row], term = coefficient * eye[col];
+          value += term; magnitude += Math.abs(term);
+          propagated += Math.abs(coefficient) * eyeError[col];
+        }
+        clip[row] = value;
+        clipError[row] = propagated + relativeError * (magnitude + 1);
+        if (!Number.isFinite(value) || !Number.isFinite(clipError[row]) || magnitude > f32Max) return true;
+      }
+      const [cx, cy, cz, cw] = clip;
+      const px = marginX * Math.abs(cw), py = marginY * Math.abs(cw);
+      const ex = clipError[0] + (1 + marginX) * clipError[3];
+      const ey = clipError[1] + (1 + marginY) * clipError[3];
+      if (cx + cw < -px - ex) outside[0]++;
+      if (cx - cw > px + ex) outside[1]++;
+      if (cy + cw < -py - ey) outside[2]++;
+      if (cy - cw > py + ey) outside[3]++;
+      if (cz < -clipError[2]) outside[4]++;
+      if (cz - cw > clipError[2] + clipError[3]) outside[5]++;
+    }
+    return !outside.some(count => count === 8);
+  }
+
+  window.EngineVisibility = { createVisibility, measurePositionBounds, boundsVisible };
 })();

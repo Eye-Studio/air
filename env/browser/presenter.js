@@ -96,7 +96,8 @@
       formatMsStat('Scene present interval ms', snapshot.sceneInterval),
       `counts raf=${snapshot.rafCount|0} cpuFrames=${snapshot.cpuFrameCount|0}`
         + ` scene=${snapshot.sceneFrameCount|0} fgSkip=${snapshot.fgSkipCount|0}`
-        + ` throttled=${snapshot.throttledCount|0} backgroundSkip=${snapshot.backgroundSkipCount|0}`,
+        + ` throttled=${snapshot.throttledCount|0} backgroundSkip=${snapshot.backgroundSkipCount|0}`
+        + ` charRaster=${snapshot.characterRasterViews|0} charCulled=${snapshot.characterCullViews|0}`,
       gpuAvailable
         ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
@@ -167,6 +168,8 @@
     let fgSkipCount = 0;
     let throttledCount = 0;
     let backgroundSkipCount = 0;
+    let characterRasterViews = 0;
+    let characterCullViews = 0;
     let panelEl = null;
     let lastPanelMs = 0;
     const panelIntervalMs = options.panelIntervalMs ?? 250;
@@ -227,6 +230,8 @@
         fgSkipCount,
         throttledCount,
         backgroundSkipCount,
+        characterRasterViews,
+        characterCullViews,
       };
     }
 
@@ -258,6 +263,10 @@
       },
       noteCpuFrame(sample, nowMs, doc) {
         cpuFrameCount += 1;
+        const raster = sample.characterPresent?.rasterViews;
+        const culled = sample.characterPresent?.culledViews;
+        if (Number.isSafeInteger(raster) && raster >= 0) characterRasterViews += raster;
+        if (Number.isSafeInteger(culled) && culled >= 0) characterCullViews += culled;
         if (sample.totalMs != null) cpuTotal.push(sample.totalMs);
         if (sample.simMs != null) cpuSim.push(sample.simMs);
         if (sample.characterMs != null) cpuCharacter.push(sample.characterMs);
@@ -413,6 +422,15 @@
       const now = performance.now(); timings.prepare += now - start; start = now;
     }
     if (!draw?.state || !draw.lighting) return;
+    const hasProjectedShadow = Array.isArray(draw.shadow)
+      ? draw.shadow.some(entry => (entry?.opacity ?? 0) > 0.001)
+      : (draw.shadow?.opacity ?? 0) > 0.001;
+    if (draw.state.rasterVisible === false && !hasProjectedShadow) {
+      if (timings) timings.culledViews += 1;
+      characterDraw.noteCulledView?.(draw.state);
+      return;
+    }
+    if (timings) timings.rasterViews += 1;
     rhi.drawCharacter(draw.state, draw.viewport, draw.lighting, draw.shadow || null, timings);
     if (timings) {
       const now = performance.now(); timings.encode += now - start; start = now;
@@ -441,7 +459,7 @@
     const measureCpu = options.measureCpu === true;
     const t0 = measureCpu ? performance.now() : 0;
     const phases = measureCpu ? {} : null;
-    const character = measureCpu ? {prepare: 0, encode: 0, history: 0} : null;
+    const character = measureCpu ? {prepare: 0, encode: 0, history: 0, rasterViews: 0, culledViews: 0} : null;
     let phaseStart = t0;
     const finishPhase = measureCpu ? label => {
       const now = performance.now();
