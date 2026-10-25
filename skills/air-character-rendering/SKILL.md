@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Vertex stream optimization: docs/character-vertex-streams-2026-10-25.md. Browser
+binds pos/normal/UV/prev separately; no ordinary interleaved staging, static UVs
+explicitly immutable until mesh upload. Dynamic override restores canonical UV.
+Preserve remap and non-F32 conversion; same shaders/topology/previous-pose bits.
+
 Shader-status recovery: docs/character-shadow-status-2026-10-25.md. Sampled
 nonzero status selects exact CPU mesh and resets accumulation without synchronous
 readback. First-frame/late-status GPU witnesses pass, not native/M4/performance.

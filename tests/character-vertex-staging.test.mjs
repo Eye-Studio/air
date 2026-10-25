@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-test('character exterior winding and reusable vertex staging preserve changing poses', async () => {
+test('character exterior winding and direct vertex streams preserve changing poses without staging', async () => {
   const pipelines = [], writes = [], uniformWrites = [];
   let vertexAllocations = 0;
   class TrackedArray extends Float32Array {
@@ -48,19 +48,20 @@ test('character exterior winding and reusable vertex staging preserve changing p
   pass.beginFrame(); draw();
   state.positions[0] = 12; state.prevPositions[0] = 11;
   pass.beginFrame(); draw();
-  assert.equal(vertexAllocations, 1);
-  assert.equal(writes[0].staging, writes[1].staging);
+  assert.equal(vertexAllocations, 0);
+  assert.equal(writes[0].staging, state.positions);
+  assert.equal(writes[4].staging, state.positions);
   assert.equal(writes[0].snapshot[0], 1);
-  assert.equal(writes[1].snapshot[0], 12);
-  assert.equal(writes[0].snapshot[8], 10);
-  assert.equal(writes[1].snapshot[8], 11);
-  assert.equal(writes[1].snapshot[11], 0);
+  assert.equal(writes[4].snapshot[0], 12);
+  assert.equal(writes[3].snapshot[0], 10);
+  assert.equal(writes[7].snapshot[0], 11);
+  assert.deepEqual(writes.slice(0,4).map(write => write.snapshot.length), [9,9,6,9]);
   await pass.uploadMesh(mesh(4));
   state.positions = new Float32Array(12); state.normals = new Float32Array(12);
   state.uvs = new Float32Array(8); state.prevPositions = state.positions;
   pass.beginFrame(); draw();
-  assert.equal(vertexAllocations, 2);
-  assert.equal(writes.at(-1).staging.length, 48);
+  assert.equal(vertexAllocations, 0);
+  assert.equal(writes.at(-1).staging.length, 12);
   for (const p of pipelines.filter(p => p.primitive.cullMode === 'back')) {
     assert.equal(p.primitive.frontFace, 'cw');
     assert.equal(p.depthStencil.depthCompare, 'less');

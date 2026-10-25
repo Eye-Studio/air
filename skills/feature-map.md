@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Character vertex streams: docs/character-vertex-streams-2026-10-25.md. CPU
+interleaving removed, static UV upload once,25% less ordinary per-draw traffic;
+same authored mesh and WGSL. Host exact bits and actual fixed Lab checks.
+
 Character scalar GPU status: docs/character-shadow-status-2026-10-25.md.
 Bounded first/250ms readback, no frame wait/new shader. Nonzero status or map
 failure selects full CPU mesh, including pending diagnostic-toggle race.

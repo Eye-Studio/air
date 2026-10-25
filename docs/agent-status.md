@@ -10,6 +10,17 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
+CURRENT CANDIDATE: direct character vertex streams/static UV; read
+docs/character-vertex-streams-2026-10-25.md. Removed full CPU interleaving, four
+vertex bindings to unchanged WGSL, immutable authored UV uploadonce,25%less
+per-draw vertextraffic. Codex Huygens independent5tests + coordinator staticUV
+case; closed. Full1287tests1286PASS1SKIP/build pass. Exact authored attribute
+bits in Node old/new pass benchmark; CPU packing/mockcpy0.518->0.092ms.
+Same-tab fixed Lab A/B/A encode3.90->2.70->3.90ms n120; GPU15.86unchanged,
+specular8.06/Direct5.83 dominate. Full-ready normal Lab animated W/Space image/
+errors[] checked. Position dedup experiment no win; not shipped. Publication
+pending. Do not claim100FPS/M4/native or redo the rejected position cache.
+
 NEW PUBLIC:fd934826 asynchronous GPU character status recovery; read
 docs/character-shadow-status-2026-10-25.md. First/250ms4-byte sampler, at most
 three retained staging buffers, post-submit map/no render wait/per-frame fence.
@@ -97,9 +108,9 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 ## Next Unmet Gate
 
 Release is now public, do not repeat it or rerun Telegram diagnostics.
-Next: matched performance before
-any automatic GPU selection. Do not add another safety micro-pass instead of
-addressing measured CPU skinning/specular costs or the broader goal.
+Next: publish accepted vertex streams, then target actual GPU specular8.06ms/
+Direct5.83ms rather than more CPU preflight/cache micro-edits. Automatic GPU
+selection still requires broader adapter/M4 acceptance. Preserve full goal.
 Earth/Lake ordinary GPU animation passed on Windows, not M4/native. Do not compile actor
 passes in scenes without an actor. CPU skinning~5ms and specular~8ms still cost
 too much; world local compilation~10s persists. Avoid more preflight micro-edits

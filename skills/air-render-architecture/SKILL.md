@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Character vertex streams: docs/character-vertex-streams-2026-10-25.md. Four RHI
+vertex bindings feed unchanged shared WGSL. Direct typed views preserve byte
+offset/element count; static UV opt-in saves uploads, not mutable data by identity.
+Old interleaved pass is a hash-pinned test oracle only, never a second backend.
+
 Character status recovery: docs/character-shadow-status-2026-10-25.md. Private
 four-byte COPY_SRC observation, first/250ms bounded asynchronous mapping after
 submit; never block rendering or weaken per-frame GPU admission. Pending failures

@@ -37,8 +37,11 @@
     // Distinct uniform buffers per encoded draw — queue.writeBuffer is not a snapshot.
     const uniformPool = [];
     let frameUniformIndex = 0;
-    const VERTEX_STRIDE_FLOATS = 12; // pos3 + nrm3 + uv2 + prevPos3 + pad1
-    const VERTEX_STRIDE_BYTES = VERTEX_STRIDE_FLOATS * 4;
+    const vertexComponents = [3, 3, 2, 3];
+    const vertexLayouts = vertexComponents.map((components, shaderLocation) => ({
+      arrayStride: components * 4,
+      attributes: [{ shaderLocation, offset: 0, format: `float32x${components}` }],
+    }));
     const texSampler = device.createSampler({
       magFilter: 'linear',
       minFilter: 'linear',
@@ -70,14 +73,15 @@
     let pipeline = null;
     let proPipeline = null;
     let shadowPipeline = null;
-    let vertexBuffer = null;
+    let vertexBuffers = [];
     let indexBuffer = null;
     let indexCount = 0;
     let indexFormat = 'uint16';
     let vertexCount = 0;
     let sourceVertexCount = 0;
     let gpuRemap = null;
-    let vertexScratch = new Float32Array(0);
+    let staticUvs = null, staticUvRemap = null, staticUvCount = 0, staticUvReady = false;
+    const vertexScratch = vertexComponents.map(() => new Float32Array(0));
     let ready = false;
     let colorTexture = null;
     let normalTexture = null;
@@ -103,15 +107,7 @@
           vertex: {
             module,
             entryPoint: 'vsMain',
-            buffers: [{
-              arrayStride: VERTEX_STRIDE_BYTES,
-              attributes: [
-                { shaderLocation: 0, offset: 0, format: 'float32x3' },
-                { shaderLocation: 1, offset: 12, format: 'float32x3' },
-                { shaderLocation: 2, offset: 24, format: 'float32x2' },
-                { shaderLocation: 3, offset: 32, format: 'float32x3' },
-              ],
-            }],
+            buffers: vertexLayouts,
           },
           fragment: {
             module,
@@ -145,12 +141,7 @@
           vertex: {
             module: shadowModule,
             entryPoint: 'vsMain',
-            buffers: [{
-              arrayStride: VERTEX_STRIDE_BYTES,
-              attributes: [
-                { shaderLocation: 0, offset: 0, format: 'float32x3' },
-              ],
-            }],
+            buffers: [vertexLayouts[0]],
           },
           fragment: {
             module: shadowModule,
@@ -201,30 +192,26 @@
       });
     }
 
-    function interleaveFrame(positions, normals, uvs, prevPositions, remap, compactCount) {
-      const count = remap ? compactCount : sourceVertexCount;
-      const length = count * VERTEX_STRIDE_FLOATS;
-      if (vertexScratch.length !== length) vertexScratch = new Float32Array(length);
-      const data = vertexScratch;
-      for (let i = 0; i < count; i++) {
-        const src = remap ? remap[i] : i;
-        const o = i * VERTEX_STRIDE_FLOATS;
-        const p = src * 3;
-        const u = src * 2;
-        data[o] = positions[p];
-        data[o + 1] = positions[p + 1];
-        data[o + 2] = positions[p + 2];
-        data[o + 3] = normals[p];
-        data[o + 4] = normals[p + 1];
-        data[o + 5] = normals[p + 2];
-        data[o + 6] = uvs[u];
-        data[o + 7] = uvs[u + 1];
-        const prev = prevPositions || positions;
-        data[o + 8] = prev[p];
-        data[o + 9] = prev[p + 1];
-        data[o + 10] = prev[p + 2];
+    function uploadVertexStream(slot, input, remap, compactCount) {
+      if (!remap && Object.prototype.toString.call(input) === '[object Float32Array]') {
+        // Keep the original typed-array view/offset; no CPU interleaved copy.
+        device.queue.writeBuffer(vertexBuffers[slot], 0, input, 0, sourceVertexCount * vertexComponents[slot]);
+        return;
       }
-      return data;
+      const components = vertexComponents[slot];
+      const count = remap ? compactCount : sourceVertexCount;
+      const length = count * components;
+      if (vertexScratch[slot].length !== length) vertexScratch[slot] = new Float32Array(length);
+      const data = vertexScratch[slot];
+      for (let i = 0; i < count; i++) {
+        const src = (remap ? remap[i] : i) * components, dst = i * components;
+        for (let component = 0; component < components; component++) data[dst + component] = input[src + component];
+      }
+      device.queue.writeBuffer(vertexBuffers[slot], 0, data);
+    }
+
+    function bindVertexStreams(pass, count = vertexBuffers.length) {
+      for (let slot = 0; slot < count; slot++) pass.setVertexBuffer(slot, vertexBuffers[slot]);
     }
 
     return {
@@ -243,7 +230,8 @@
         gpuRemap = mesh.gpuRemap || null;
         sourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
         vertexCount = mesh.vertexCount;
-        if (vertexBuffer) vertexBuffer.destroy();
+        for (const buffer of vertexBuffers) buffer.destroy();
+        vertexBuffers = [];
         if (indexBuffer) indexBuffer.destroy();
         if (!externalColorView) {
           if (colorTexture) colorTexture.destroy();
@@ -251,15 +239,29 @@
           if (metallicTexture) metallicTexture.destroy();
           if (roughnessTexture) roughnessTexture.destroy();
         }
-        vertexBuffer = device.createBuffer({
-          size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * VERTEX_STRIDE_BYTES,
-          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-        });
+        try {
+          for (const components of vertexComponents) vertexBuffers.push(device.createBuffer({
+            size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * components * 4,
+            usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+          }));
+        } catch (error) {
+          for (const buffer of vertexBuffers) buffer.destroy();
+          vertexBuffers = [];
+          throw error;
+        }
         indexBuffer = device.createBuffer({
           size: mesh.indices.byteLength,
           usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
         });
         device.queue.writeBuffer(indexBuffer, 0, mesh.indices);
+        staticUvs = mesh.staticUvs === true ? mesh.uvs : null;
+        staticUvRemap = gpuRemap;
+        staticUvCount = vertexCount;
+        staticUvReady = false;
+        if (staticUvs) {
+          uploadVertexStream(2, staticUvs, staticUvRemap, staticUvCount);
+          staticUvReady = true;
+        }
         indexCount = mesh.indexCount;
         indexFormat = mesh.indices instanceof Uint32Array ? 'uint32' : 'uint16';
         if (!externalColorView) {
@@ -374,18 +376,15 @@
         const bindGroup = rebuildBindGroup(drawUniformBuffer);
         if (!bindGroup) return;
 
-        device.queue.writeBuffer(
-          vertexBuffer,
-          0,
-          interleaveFrame(
-            drawState.positions,
-            drawState.normals,
-            drawState.uvs,
-            drawState.prevPositions,
-            drawState.gpuRemap || gpuRemap,
-            drawState.gpuVertexCount || vertexCount,
-          ),
-        );
+        const remap = drawState.gpuRemap || gpuRemap;
+        const compactCount = drawState.gpuVertexCount || vertexCount;
+        uploadVertexStream(0, drawState.positions, remap, compactCount);
+        uploadVertexStream(1, drawState.normals, remap, compactCount);
+        const usesStaticUvs = staticUvs && drawState.uvs === staticUvs
+          && remap === staticUvRemap && compactCount === staticUvCount;
+        if (!usesStaticUvs || !staticUvReady) uploadVertexStream(2, drawState.uvs, remap, compactCount);
+        staticUvReady = !!usesStaticUvs;
+        uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount);
 
         if (!proTargets && shadowPipeline && shadowList.length) {
           for (const shadowEntry of shadowList) {
@@ -414,7 +413,7 @@
             shadowPass.setBindGroup(0, shadowBindGroup);
             shadowPass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
             shadowPass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-            shadowPass.setVertexBuffer(0, vertexBuffer);
+            bindVertexStreams(shadowPass, 1);
             shadowPass.setIndexBuffer(indexBuffer, indexFormat);
             shadowPass.drawIndexed(indexCount);
             shadowPass.end();
@@ -441,7 +440,7 @@
         pass.setBindGroup(0, bindGroup);
         pass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
         pass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
-        pass.setVertexBuffer(0, vertexBuffer);
+        bindVertexStreams(pass);
         pass.setIndexBuffer(indexBuffer, indexFormat);
         pass.drawIndexed(indexCount);
         pass.end();
@@ -449,7 +448,8 @@
       dispose() {
         for (const buffer of uniformPool) buffer.destroy();
         uniformPool.length = 0;
-        if (vertexBuffer) vertexBuffer.destroy();
+        for (const buffer of vertexBuffers) buffer.destroy();
+        vertexBuffers = [];
         if (indexBuffer) indexBuffer.destroy();
         if (colorTexture) colorTexture.destroy();
         if (normalTexture) normalTexture.destroy();

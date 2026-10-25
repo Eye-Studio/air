@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Character vertex streams A/B</title>
+<body>Loading local fixed-scene comparison...</body>
+<script type="module">
+// Copy into dist/ground and copy tools/fixtures/character-pass-fd934826.js to
+// dist/qa-character-pass-baseline.js. Use ?qa=lab-front&arm=baseline (or streams)
+// &framePerf=1&gpuPassPerf=1&characterGpuRefit=1 on trusted local HTTPS.
+if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+const arm = new URLSearchParams(location.search).get('arm');
+if (!['baseline','streams'].includes(arm)) throw Error('Choose baseline or streams');
+const [source, html] = await Promise.all([
+  fetch('/qa-character-pass-baseline.js').then(r => { if (!r.ok) throw Error('Missing frozen baseline'); return r.text(); }),
+  fetch('/ground/').then(r => r.text()),
+]);
+function install(source, arm) {
+  let implementation;
+  Object.defineProperty(window, 'EngineCharacterPass', { configurable: true,
+    get: () => implementation,
+    set(value) {
+      if (arm === 'streams') { implementation = value; return; }
+      const baseline = { EngineCharacterShaders: window.EngineCharacterShaders };
+      new Function('window', source)(baseline);
+      implementation = baseline.EngineCharacterPass;
+    },
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.createElement('p'); label.id = 'streamArm';
+    label.style.cssText = 'position:fixed;top:100px;left:8px;color:white;z-index:99999';
+    label.textContent = `Vertex upload arm: ${arm}`;
+    document.body.append(label);
+  });
+}
+const injection = `<base href="/"><script>(${install.toString()})(${JSON.stringify(source).replaceAll('<','\\u003c')},${JSON.stringify(arm)});<\/script>`;
+document.open(); document.write(html.replace('<head>', `<head>${injection}`)); document.close();
+</script>

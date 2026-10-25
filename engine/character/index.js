@@ -482,6 +482,7 @@ async function createCharacterSystem() {
       indexCount: indices.length,
       vertexCount,
       uvs,
+      staticUvs: true,
       textures: {
         color: SUIT_COLOR_MAP,
         normal: SUIT_NORMAL_MAP,
