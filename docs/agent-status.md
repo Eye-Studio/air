@@ -10,7 +10,18 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
-PUBLIC RELEASE:290454e2 deployed to airengine.tech. Read
+NEW PUBLIC:23ade966; docs/character-refit-preflight-fusion-2026-10-25.md.
+Single complete GPU-refit preflight, same ownership/address/shape/finite/affine/
+overflow checks, no shader or default change. Cursor bounded tests completed
+101.188s/exit0, reviewed/integrated plus coordinator RHI-call test; no live job.
+Full1255tests1254PASS1SKIP/Naga/build pass. Node synthetic65691-vertex preflight
+1.50->0.30ms, not whole skin/refit/FPS. Fixed local B/A/B encode4.8-5.0/6.4/4.7ms,
+GPU15.86ms unchanged. Public CI40166482944 build/deploy SUCCESS and HTTPS byte
+verifier pass; app38fc35cdd8/characterf2c076e225. Ordinary GPU-refit Lab fullready
+image/errors[]/W+Space jump pose checked; public GPU13.11/CPU10.00ms unmatched
+observation. CPU default remains unchanged. QA4202 server closed;4173 preserved.
+
+PREVIOUS PUBLIC:290454e2 deployed to airengine.tech. Read
 docs/public-release-290454-2026-10-25.md. Actions40164956605 build/deploy SUCCESS;
 trusted HTTPS revision/bundles/UI assets and four rocket Git-blob hashes match.
 Same Chrome tab landing->menu->ordinary Rocket, actual new app89b95e4a97;
@@ -44,10 +55,12 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 ## Next Unmet Gate
 
 Release is now public, do not repeat it or rerun Telegram diagnostics.
-Next performance gate: CPU character/BVH17-19ms and specular~8ms dominate fixed
-Lab; world local compile~10s also remains too slow. Investigate bounded static/
-unchanged-pose work reuse or shared local-light shadow traversal decomposition,
-with exact output/ownership and measured frame evidence, not proxy shadows.
+Next performance gate: GPU refit still requires a URL; verify animated Earth/
+Orbit/Lake and adapter/failure behavior, then expose a real persisted video option
+or bounded automatic selection with exact CPU fallback. Do not compile actor
+passes in scenes without an actor. CPU skinning~5ms and specular~8ms still cost
+too much; world local compilation~10s persists. Avoid more preflight micro-edits
+instead of delivering the user-facing performance path. Keep exact silhouettes.
 Avoid source re-audits that do not change the next action. Full native/water/
 world/XR and rocket stage/mission scope stays in platform-parity-goal.md.
 Native renderer remains monolithic and rocket stage art/mission is unfinished.

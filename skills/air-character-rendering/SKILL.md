@@ -31,11 +31,11 @@ instead of21, unchanged arithmetic and exact authored animation output bits.
 Node kernel benchmark9-10% savings is not total game/browser/native/M4 FPS.
 Frozen numerical oracle is test-only; do not ship a second skinning algorithm.
 
-Latest actual public checkpoint: docs/direct-prepare-owned-stores-2026-10-10.md.
-Release50c full normal Lake groups and front/above/lower exterior opaque suit,
-black visor verified in the existing tab, available errors empty. Public front
-GPU13.11/CPU9.30ms is not a matched speedup or M4/100Hz acceptance. Historical
-release paragraphs below must not be treated as current served provenance.
+Latest public checkpoint: docs/character-refit-preflight-fusion-2026-10-25.md,
+Publication section (23ade966). Full-ready ordinary opt-in GPU-refit Lab and
+movement/jump pose checked, errors[]. Previous Lake/front/above/lower evidence:
+docs/direct-prepare-owned-stores-2026-10-10.md. Historical timings are not a
+matched speedup or current M4/native/100Hz acceptance.
 
 CPU full-mesh refit: docs/character-cpu-refit-fused-2026-10-10.md. Pack padded
 leaf bounds directly, reduce internal offsets in reverse preorder; preserve
@@ -94,7 +94,7 @@ native data/pose in `native/src/character/`.
 
 - Authored forward is local -Z; model basis right/up/-forward has determinant +1.
   Do not mirror UVs or invert controls to compensate.
-- Browser exterior winding is CCW; native CCW uses a different projection Y.
+- Browser exterior pipeline uses CW; native CCW uses a different projection Y.
   Test projected triangles instead of blindly copying sign replacements.
 - Visor classification is dark AND smooth, with dielectric F0 rather than a
   forced metal-like reflection floor. Preserve the albedo diagnostic.

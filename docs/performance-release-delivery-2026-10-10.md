@@ -1,8 +1,9 @@
 # Performance Shader Release Delivery
 
-Latest actual publication: docs/public-release-290454-2026-10-25.md.
-Release290454e2 verified by CI, trusted public bytes and ordinary Rocket startup;
-older checkpoints below are historical, not current public provenance.
+Latest actual publication: docs/character-refit-preflight-fusion-2026-10-25.md,
+Publication section. Release23ade966 verified by CI, trusted public bytes and
+ordinary GPU-refit Lab startup/movement. Prior Rocket release evidence remains
+docs/public-release-290454-2026-10-25.md; older checkpoints below are historical.
 
 ## Lossless Tiled Transport Checkpoint
 

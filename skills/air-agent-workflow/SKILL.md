@@ -5,8 +5,9 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
-Public release290454e2: docs/public-release-290454-2026-10-25.md. Main promotion
-and source-keyed CI/public startup verified. Compare deployed text assets with
+Public release23ade966: docs/character-refit-preflight-fusion-2026-10-25.md,
+Publication section; previous Rocket290454 proof remains separately recorded.
+Main promotion and CI/public startup verified. Compare deployed text assets with
 Git blobs, not CRLF Windows working copies. Documentation-only main updates do
 not require another deployment; retain the last runtime-producing revision.
 

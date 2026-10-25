@@ -51,3 +51,19 @@ Space while the mode button retained focus activated that button instead, so
 that earlier action is not jump proof. The public qa parameter is loopback-only
 and ignored; this was ordinary animation, not fixed QA. Not all-scene/native/XR
 or complete movement/contact acceptance. Keep CPU fallback and full silhouettes.
+
+## Publication
+
+Release23ade966271c55a37561a91aa1f2fa916cd742fa fast-forwarded to main.
+Actions40166482944 build-push121088476397/deploy121088649816 both SUCCESS.
+Trusted HTTPS verifier confirms build2026-10-25T05:42:40.552Z,
+app.38fc35cdd8.js1491395B/character.f2c076e225.js832600B/styles.be87a848e6.css.
+One real code deployment, no diagnostic Telegram sends. Source audit clean.
+
+Actual same-tab public ordinary Lab with characterGpuRefit/framePerf/gpuPassPerf=1:
+all base reflection/atmosphere READY05:44:13.819UTC, errors[], final image checked.
+120 fresh samples GPU13.11ms/CPU10.00ms/encode3.80ms, refit0.59ms. W700ms and
+canvas-focused Space100ms produced nonzero Ball speed and visible jump pose,
+mesh/shadow remained present, errors[]. These public numbers are not matched
+to the fixed local QA or an all-platform/default-GPU performance promise.
+CPU default is unchanged. Later docs-only main commits need no redeploy.
