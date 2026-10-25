@@ -5,6 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Specular compact scratch: docs/specular-compact-2026-10-25.md. False-only water
+capability selects384B; manifest stride drives allocation, tile ABI unchanged.
+Do not use it for water scenes or infer absence of water from glass/ring presence.
+
 Character vertex streams: docs/character-vertex-streams-2026-10-25.md. Four RHI
 vertex bindings feed unchanged shared WGSL. Direct typed views preserve byte
 offset/element count; static UV opt-in saves uploads, not mutable data by identity.

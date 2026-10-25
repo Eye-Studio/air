@@ -10,6 +10,16 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+Current accepted candidate: docs/specular-compact-2026-10-25.md.
+Explicit water-free Specular scratch1024->384B, same five stages and shading;
+default/water graphs unchanged. Full1300tests1299PASS1SKIP, actual Naga,
+numeric GPU42pixels/max error0/five omission controls rejected.
+Same-host seeded Lab A/B/A GPU15.93->11.53->15.86ms,
+Specular8.06->3.74->8.06ms; Direct still~5.83ms. Ordinary local full-ready
+Lab movement/image/errors[]/Menu accepted. Publication pending.
+Cursor bounded review completed/no edits; Codex Galileo test worker closed.
+No live workers; owned4202 still live for release QA, stable4173 preserved.
+
 Runtime7adf03d0: docs/character-vertex-streams-2026-10-25.md.
 Four vertex streams replace CPU interleaving; same WGSL/topology/materials.
 Authored static UVs upload once, dynamic overrides restore canonical UV.
@@ -27,7 +37,7 @@ Owned4202 stopped/no listener; stable4173 preserved. No live workers.
 
 ## Next Unmet Gate
 
-Target actual GPU costs: specular8.06ms and Direct5.83ms in the fixed Lab,
+Target actual GPU costs: Direct5.83ms in the fixed Lab (Specular now3.74ms),
 not more CPU preflight/cache micro-edits. Keep exact geometry/lighting and
 use a fresh matched capture before assuming old timings remain representative.
 CPU character update still~5ms, scalar skin kernel~2.2ms. GPU refit stays an

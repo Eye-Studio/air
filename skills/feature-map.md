@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Water-free Specular scratch: docs/specular-compact-2026-10-25.md.384B versus
+1024B, canonical shading/attenuation unchanged; numeric GPU exact and fixed Lab
+stage savings, water/default byte-identical. No native/M4/100FPS claim.
+
 Character vertex streams: docs/character-vertex-streams-2026-10-25.md. CPU
 interleaving removed, static UV upload once,25% less ordinary per-draw traffic;
 same authored mesh and WGSL. Host exact bits and actual fixed Lab checks.

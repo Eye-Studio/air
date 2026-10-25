@@ -352,8 +352,10 @@
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
     }
-    const graph = builder.createTiledSpecularTransport(builder.generateSpecularContinuations(buildRayPassWGSL(ray, 'specular', params)));
-    return finalizeStageGraph(window.EngineLightingStageBuilder.splitLightingStage(graph, 'specular'), params);
+    const graph = builder.createTiledSpecularTransport(builder.generateSpecularContinuations(
+      buildRayPassWGSL(ray, 'specular', params), { primaryWater: params?.primaryWater }));
+    const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'specular');
+    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueSpecularTransport(split) : split, params);
   }
 
   function buildDirectTransportWGSL(ray, params) {

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Water-free Specular compact path: docs/specular-compact-2026-10-25.md.
+Explicit primaryWater=false only,384B record vs1024B; same five stages and
+canonical shade/mix/two Beer sites. Single opaque leaf owns color at Z0; never
+read poisoned water controls or change the default/water graph. Numeric GPU
+comparison and reverse controls are required, not source-size/FPS assumptions.
+
 No-water Direct compact variant: docs/direct-compact-scratch-2026-10-25.md.
 Canonical shade bodies unchanged, sky/ring guarded, primary attenuation once.
 16B scratch vs816B only for immutable water-free capability; water graph intact.

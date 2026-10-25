@@ -28,7 +28,8 @@ const expectedReflectionHit = `fn reflectionHitColor(ro: vec3f, rd: vec3f, hit: 
 const traceMarker = '  let h2 = traceScene(reflOrigin, reflDir);';
 const reflMarker = '  let reflColor = attenuatePrimaryWater(camPos, hit,\n    reflectionHitColor(reflOrigin, reflDir, h2, u.flags1.z, 0.0));';
 
-function generateSpecularContinuations(source) {
+function generateSpecularContinuations(source, { primaryWater = true } = {}) {
+  if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
   if (typeof source !== 'string' || !source) throw new Error('Specular WGSL source is required');
   if (/@group\(2\)/.test(source) || /SpecularContinuation/.test(source)) throw new Error('Stage ABI name/binding collision');
   if (normalizePolicy(functionRange(source, 'opaqueReflectionHitColor').text) !== normalizePolicy(expectedOpaqueReflection)) {
@@ -315,6 +316,7 @@ ${pixelFields.filter(field => field.name !== 'parent').map(field =>
 
   const manifest = {
     diagnosticOnly: true,
+    primaryWater,
     entryPoint: 'specularMain',
     workgroupSize: [8, 8, 1],
     binding: { group: 2, binding: 0, prepare: 'read_write', expand: 'read_write', lighting: 'read_write', compose: 'read' },
@@ -333,5 +335,87 @@ ${pixelFields.filter(field => field.name !== 'parent').map(field =>
     return window.EngineShaderChunks.webgpuRay.createTiledTransport(base,
       ['specular-prepare.wgsl', 'specular-expand.wgsl', 'specular-lighting.wgsl', 'specular-compose.wgsl'], 'specular');
   }
-  window.EngineSpecularTransportBuilder = Object.freeze({ functionRange, layout, declaration, generateSpecularContinuations, createTiledSpecularTransport });
+
+  function compactOpaqueSpecularTransport(graph) {
+    const names = ['specular-prepare.wgsl', 'specular-expand.wgsl', 'specular-lighting.wgsl',
+      'specular-solar-lighting.wgsl', 'specular-compose.wgsl'];
+    if (!graph?.files || Object.keys(graph.files).join() !== names.join()
+      || graph.manifest?.entryPoint !== 'specularMain' || graph.manifest.bytesPerPixel !== 1024
+      || graph.manifest.primaryWater !== false || !graph.manifest.tileABI) {
+      throw new Error('Expected tiled five-stage water-free Specular graph');
+    }
+    const fields = [
+      ...['isSpecular', 'usePassThrough', 'atmosphereDist', 'pad'].map(name => ({ name, type: 'f32' })),
+      { name: 'base', type: 'SpecularStageBase' }, { name: 'leaf', type: 'SpecularContinuationLeaf' },
+    ];
+    const compact = declaration('SpecularCompactPixel', fields);
+    const compactLayout = layout(fields, { f32: { size: 4, alignment: 4 },
+      SpecularStageBase: graph.manifest.layouts.SpecularStageBase,
+      SpecularContinuationLeaf: graph.manifest.layouts.SpecularContinuationLeaf });
+    const eligibility = '  if (specularStageRecords[recordIndex].isSpecular < 0.5 || specularStageRecords[recordIndex].base.applyReflection < 0.5) { return; }\n';
+    const expand = functionRange(graph.files[names[1]], 'specularMain').text;
+    const [prefix] = splitOnce(expand, eligibility);
+    const opaqueLeaf = `    var leaf: SpecularContinuationLeaf;
+    leaf.ro = base.reflOrigin;
+    leaf.rd = base.reflDir;
+    leaf.hit = h2;
+    leaf.useShaded = base.useShaded;
+    leaf.useApprox = 0.0;
+    leaf.inWater = 0.0;
+    leaf.waterPath = 0.0;
+    leaf.status = f32(WATER_SEC_OPAQUE);
+    leaf.weight = 1.0;`;
+    const expansionPolicy = functionRange(graph.files[names[1]], 'specularStageExpand').text;
+    splitOnce(expansionPolicy, opaqueLeaf);
+    splitOnce(expansionPolicy, '  let h2 = traceScene(base.reflOrigin, base.reflDir);');
+    splitOnce(functionRange(graph.files[names[4]], 'specularStageReflectionColor').text,
+      `  } else {
+    color = attenuatePrimaryWater(base.reflOrigin, parent.reflected, color);
+  }
+  return attenuatePrimaryWater(base.camPos, base.primaryHit, color);`);
+    const mix = functionRange(graph.files[names[4]], 'specularStageMix').text
+      .replace('fn specularStageMix(', 'fn specularCompactMix(')
+      .replace('SpecularContinuationPixel', 'SpecularCompactPixel')
+      .replace('specularStageReflectionColor(pixel)', 'specularCompactReflectionColor(pixel)');
+    const helpers = `
+fn specularCompactReflectionColor(pixel: SpecularCompactPixel) -> vec3f {
+  let base = pixel.base;
+  var color = pixel.leaf.color;
+  color = attenuatePrimaryWater(base.reflOrigin, pixel.leaf.hit, color);
+  return attenuatePrimaryWater(base.camPos, base.primaryHit, color);
+}
+${mix}
+`;
+    const prepare = functionRange(graph.files[names[0]], 'specularMain').text
+      .replace('var continuation: SpecularContinuationPixel;', 'var continuation: SpecularCompactPixel;');
+    const mains = [prepare,
+      `${prefix}${eligibility}  let base = specularStageRecords[recordIndex].base;
+  let h2 = traceScene(base.reflOrigin, base.reflDir);
+${opaqueLeaf}
+  specularStageRecords[recordIndex].leaf = leaf;
+}`,
+      ...['specularLightLeaf', 'specularSolarLight'].map(name => `${prefix}  if (gid.z >= 1u) { return; }
+${eligibility}  let leaf = specularStageRecords[recordIndex].leaf;
+  specularStageRecords[recordIndex].leaf.color = ${name}(leaf, false);
+}`),
+      functionRange(graph.files[names[4]], 'specularMain').text
+        .replace('specularStageMix(specularStageRecords[recordIndex])', 'specularCompactMix(specularStageRecords[recordIndex])'),
+    ];
+    const files = {};
+    for (let i = 0; i < names.length; i++) {
+      const source = graph.files[names[i]], main = functionRange(source, 'specularMain').text;
+      const binding = `@group(2) @binding(0) var<storage, ${i === 4 ? 'read' : 'read_write'}> specularStageRecords: array<SpecularContinuationPixel>;`;
+      splitOnce(source, binding);
+      files[names[i]] = source.replace(binding, compact + binding.replace('SpecularContinuationPixel', 'SpecularCompactPixel'))
+        .replace(main, mains[i]) + (i === 4 ? helpers : '');
+    }
+    return { ...graph, files, manifest: { ...graph.manifest,
+      recordType: 'SpecularCompactPixel', bytesPerPixel: compactLayout.stride,
+      layouts: { ...graph.manifest.layouts, SpecularCompactPixel: compactLayout },
+      memoryExamples: graph.manifest.memoryExamples.map(({ width, height }) => ({ width, height,
+        bytes: width * height * compactLayout.stride, MiB: width * height * compactLayout.stride / 1048576 })),
+      execution: 'Water-free Specular: same five tiled stages, one opaque leaf, unchanged local/solar shade and both primary attenuation sites.',
+    } };
+  }
+  window.EngineSpecularTransportBuilder = Object.freeze({ functionRange, layout, declaration, generateSpecularContinuations, createTiledSpecularTransport, compactOpaqueSpecularTransport });
 })();

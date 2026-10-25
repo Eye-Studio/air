@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Specular compact A/B</title>
+<body>Preparing local comparison...</body><script type="module">
+// Copy to dist/ground; use ?qa=lab-front&arm=full or compact with
+// framePerf=1&gpuPassPerf=1&characterGpuRefit=1. Only Specular capability changes.
+if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+const arm = new URLSearchParams(location.search).get('arm');
+if (!['full','compact'].includes(arm)) throw Error('Choose full or compact');
+function install(arm) {
+  let implementation;
+  Object.defineProperty(window, 'EngineRayPassManifest', { configurable: true,
+    get: () => implementation,
+    set(value) {
+      implementation = Object.freeze({ ...value, buildSpecularTransportWGSL(ray, params) {
+        return value.buildSpecularTransportWGSL(ray, arm === 'full' ? { ...params, primaryWater: true } : params);
+      } });
+    },
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.createElement('p'); label.id = 'specularArm';
+    label.style.cssText = 'position:fixed;top:100px;left:8px;color:white;z-index:99999';
+    label.textContent = `Specular scratch arm: ${arm}`;
+    document.body.append(label);
+  });
+}
+const html = await (await fetch('/ground/')).text();
+const injected = `<base href="/"><script>(${install.toString()})(${JSON.stringify(arm)});<\/script>`;
+document.open(); document.write(html.replace('<head>', `<head>${injected}`)); document.close();
+</script>
