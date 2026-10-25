@@ -79,7 +79,7 @@ for (const [kind, transport] of [['glass', glass], ['specular', specular]]) {
     assert.deepEqual(Object.keys(split.files), five(kind));
     assert.deepEqual(Array.from(split.manifest.stages), five(kind));
     assert.deepEqual(abiCore(split.manifest), abiCore(result.manifest));
-    for (const bad of [null, undefined, '', 'direct', 'glossy', 'Glass', 'SPECULAR', 0, {}]) {
+    for (const bad of [null, undefined, '', 'glossy', 'Glass', 'SPECULAR', 0, {}]) {
       assert.throws(() => lightingBuilder.splitLightingStage(cloneGraph(result), bad));
     }
     for (const bad of [null, undefined, {}, { files: {} }, { files: result.files }, result.files]) {
@@ -166,7 +166,7 @@ const validator=process.env.AIR_WGSL_VALIDATOR;
 test('split numerical fixtures compile in Naga, not GPU acceptance',{
   skip:!validator||!existsSync(validator),
 },async()=>{
-  for(const kind of ['glass','specular']) {
+  for(const kind of ['direct','glass','specular']) {
     const fixture=await buildSplitLightingFixture(kind);
     assert.equal(fixture.shaders.length,3);
     assert.ok(fixture.colorWords.length>0);

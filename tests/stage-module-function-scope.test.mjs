@@ -87,7 +87,7 @@ for (const kind of ['direct', 'glass', 'specular', 'glossy']) {
       manifest.buildRayPassWGSL(ray, kind, { maxSpheres: 32 }));
     const tiled = kind === 'glass' ? ray.createTiledGlassTransport(untiled)
       : context.window['Engine' + name + 'TransportBuilder']['createTiled' + name + 'Transport'](untiled);
-    const diagnostic = ['glass', 'specular'].includes(kind)
+    const diagnostic = ['direct', 'glass', 'specular'].includes(kind)
       ? context.window.EngineLightingStageBuilder.splitLightingStage(tiled, kind) : tiled;
     assert.deepEqual(original, diagnostic, 'diagnostic output retains the full unpruned production graph');
   });

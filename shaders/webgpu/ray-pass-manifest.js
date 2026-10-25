@@ -266,6 +266,7 @@
   const DIRECT_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'directPrepare', file: 'direct-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'directLighting', file: 'direct-lighting.wgsl', readonly: false }),
+    Object.freeze({ id: 'directSolarLighting', file: 'direct-solar-lighting.wgsl', readonly: false }),
     Object.freeze({ id: 'directCompose', file: 'direct-compose.wgsl', readonly: true }),
   ]);
   const GLASS_TRANSPORT_STAGES = Object.freeze([
@@ -359,8 +360,9 @@
     if (!builder?.generateDirectContinuations || !builder?.createTiledDirectTransport) {
       throw new Error('Shared direct transport builder missing');
     }
-    return finalizeStageGraph(builder.createTiledDirectTransport(builder.generateDirectContinuations(
-      buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater })), params);
+    const graph = builder.createTiledDirectTransport(builder.generateDirectContinuations(
+      buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater }));
+    return finalizeStageGraph(window.EngineLightingStageBuilder.splitLightingStage(graph, 'direct'), params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Direct now uses the canonical local/solar split too:
+docs/direct-split-lighting-2026-10-25.md. Same816B ABI/full shadow policy and
+per-pixel loop; depth1, four leaf slots. Actual numeric GPU reference exact,
+but new ordinary startup timing/image remains unverified after UI tool stop.
+
 Canonical local/solar split: docs/split-lighting-stages-2026-10-25.md. Glass and
 specular derive both phases from shadeInternal, preserve accumulation order and
 apply opaque Beer only after solar. GPU60cases/348RGB words exact; ordinary

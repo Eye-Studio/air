@@ -10,6 +10,18 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
+LATEST: Direct also uses the shared local/solar generator; read
+docs/direct-split-lighting-2026-10-25.md. Same816B ABI and per-pixel leaf loop,
+four stages including solar. GPU Direct12cases/30RGB words exact0 + missing-solar
+control caught; Glass/Specular regression still exact. Full1227PASS/1SKIP before
+worker file, then4new tests PASS. Naga/build/assembly PASS, app917bbbed96.
+Cursor direct-split-tests-20261025-v1-387bc8d7 timed_out120.699s/one allowed file,
+reviewed/integrated with VM-array fixes, no paid retry/live worker.
+Ordinary Rocket startup requested, but final image/time/errors NOT accepted:
+Windows UI control stopped at URL-confidence enforcement during foreground
+activation. No bypass/restart/security change. Reobserve the same browser tab
+when permitted; do not treat the tool stop as a proven app/GPU crash.
+
 Read docs/split-lighting-stages-2026-10-25.md. Glass/specular now have five shared
 stages: prepare, expand, local lighting, solar/sky lighting, compose. Both phases
 come from canonical shadeInternal; same3024/1024B records,12/4 disjoint lanes,
@@ -22,8 +34,8 @@ Native graphics-only check +4 probe unit tests PASS; no native runtime/parity.
 
 ## Next Unmet Gate
 
-DirectLighting79.760s still blocks first frame. Reuse the canonical split for
-Direct rather than new unrelated micro-edits, then use measurements to split
+Previous unsplit DirectLighting79.760s blocked first frame. Validate the new
+Direct local/solar first-frame path, then use measurements to split
 remaining shadow/light families. Need actual small/fast shaders, matched image
 and foreground CPU/GPU costs. No public rollout/100FPS claim from these checks.
 Native renderer remains monolithic and rocket stage art/mission is unfinished.

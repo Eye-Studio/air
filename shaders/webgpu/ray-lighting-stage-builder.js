@@ -5,13 +5,13 @@
   }
 
   function splitLightingStage(graph, kind) {
-    if (!['glass', 'specular'].includes(kind)) throw new TypeError('Unknown lighting family');
+    if (!['direct', 'glass', 'specular'].includes(kind)) throw new TypeError('Unknown lighting family');
     const file = `${kind}-lighting.wgsl`, source = graph?.files?.[file];
     if (typeof source !== 'string' || graph.manifest?.entryPoint !== `${kind}Main` || !graph.manifest?.layouts) {
       throw new TypeError('Lighting stage source and ABI required');
     }
     const range = window.EngineGlassTransportBuilder.functionRange;
-    if (/\bfn (?:shadeLocalInternal|shadeSolarInternal|glassSolarShade|continuationSolarLight|specularSolarLight)\b/.test(source)) {
+    if (/\bfn (?:shadeLocalInternal|shadeSolarInternal|glassSolarShade|continuationSolarLight|specularSolarLight|directSolarLight)\b/.test(source)) {
       throw new Error('Lighting split helper collision');
     }
     const shade = range(source, 'shadeInternal').text;
@@ -28,8 +28,8 @@
   let pos = ro + rd * hit.t;
   var outCol = prior;
 ${body.slice(at)}}`;
-    const leafName = kind === 'glass' ? 'continuationLight' : 'specularLightLeaf';
-    const solarName = kind === 'glass' ? 'continuationSolarLight' : 'specularSolarLight';
+    const leafName = kind === 'glass' ? 'continuationLight' : `${kind}LightLeaf`;
+    const solarName = kind === 'glass' ? 'continuationSolarLight' : `${kind}SolarLight`;
     const leaf = range(source, leafName).text;
     const attenuation = '  if (waterMode) { color *= waterAttenuation(leaf.waterPath); }\n';
     let localLeaf = replaceOne(leaf, attenuation, '');
@@ -57,10 +57,11 @@ ${body.slice(at)}}`;
       solar += '\n' + solarWrapper;
     } else {
       localLeaf = replaceOne(localLeaf, 'return getSkyColor(leaf.rd);', 'return vec3f(0.0);');
-      localLeaf = replaceOne(localLeaf, 'shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
-        'shadeLocalInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)');
-      solarLeaf = replaceOne(solarLeaf, 'shadeInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows)',
-        'shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, mainShadows, reflectionShadows, leaf.color)');
+      const flags = kind === 'direct' ? '1.0, 1.0' : 'mainShadows, reflectionShadows';
+      localLeaf = replaceOne(localLeaf, `shadeInternal(leaf.ro, leaf.rd, leaf.hit, ${flags})`,
+        `shadeLocalInternal(leaf.ro, leaf.rd, leaf.hit, ${flags})`);
+      solarLeaf = replaceOne(solarLeaf, `shadeInternal(leaf.ro, leaf.rd, leaf.hit, ${flags})`,
+        `shadeSolarInternal(leaf.ro, leaf.rd, leaf.hit, ${flags}, leaf.color)`);
     }
     local = replaceOne(local, leaf, localLeaf) + '\n' + localShade;
     const main = range(solar, `${kind}Main`).text;
@@ -71,10 +72,11 @@ ${body.slice(at)}}`;
       files[name] = name === file ? local : code;
       if (name === file) files[`${kind}-solar-lighting.wgsl`] = solar;
     }
+    const phases = ['prepare', ...(kind === 'direct' ? [] : ['expand']), 'lighting', 'solarLighting', 'compose'];
     return { ...graph, files, manifest: { ...graph.manifest,
       binding: { ...graph.manifest.binding, solarLighting: 'read_write' },
-      stages: Object.keys(files), stageOrder: ['prepare', 'expand', 'lighting', 'solarLighting', 'compose'],
-      execution: 'For each tile: prepare -> expand -> local lighting -> solar/sky lighting -> compose; one immutable scene snapshot and bounded scratch. Solar consumes local leaf.color before Beer attenuation.' } };
+      stages: Object.keys(files), stageOrder: phases,
+      execution: `For each tile: ${phases.join(' -> ')}; one immutable scene snapshot and bounded scratch. Solar consumes local leaf.color before Beer attenuation.` } };
   }
 
   window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage });

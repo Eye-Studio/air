@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Direct local/solar reuse: docs/direct-split-lighting-2026-10-25.md. Shared builder,
+four stages, no ABI/ray-count change. Actual GPU numerical Direct12cases exact;
+ordinary startup/performance pending after UI policy stop, not a proven crash.
+
 Canonical glass/specular local+solar stages:
 docs/split-lighting-stages-2026-10-25.md. Shared source-derived math, no ABI growth,
 actual GPU numerical comparison/negative controls and ordinary image/errors.
