@@ -55,3 +55,22 @@ Cursor character-shadow-settings-ui-20261025-v1-3a4527ee completed209.297s/exit0
 five allowed files/no violations. Coordinator reviewed/integrated and corrected
 initial menu-status localization (it must not be skipped by the locale walker),
 added policy/host/lifecycle tests. No paid retries or live worker remains.
+
+## Publication
+
+Runtime release c651c8a0917264b7180308ad459bb5426c28246f is public on
+https://airengine.tech/. Actions40168109365 completed SUCCESS; build-push
+121093209785 and deploy121093386585 SUCCESS. Trusted HTTPS verifier confirms
+revision/build2026-10-25T06:10:10.969Z, app.48172e616e.js1495482B,
+character.f2c076e225.js832600B and declared UI assets. Clean source audit/build
+passed before push. Linux production and local app hashes differ; both were
+built from this revision, so record actual delivered bundle rather than assuming
+Windows build bytes.
+
+Same existing Chrome tab: published menu shows CPU default and localized new
+control; selectGPU -> ordinary Lab URL without diagnostic flags -> all base
+reflection/atmosphere passes READY, actual GPU status, image checked/errors[].
+HUD70-85FPS is an unmatched observation, not an A/B speedup. Visible multiple
+line-light shadows remain a separate transport issue, not fixed by this setting.
+Reset QA choice to CPU and returned to public menu. Owned HTTPS4202 server
+stopped and no listener remains; stable4173 was preserved. Native/M4 not tested.

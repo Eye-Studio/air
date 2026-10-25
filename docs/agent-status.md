@@ -10,14 +10,18 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
-CURRENT CANDIDATE: persisted character-shadow CPU/GPU setting; read
+NEW PUBLIC:c651c8a0 persisted character-shadow CPU/GPU setting; read
 docs/character-shadow-settings-2026-10-25.md. CPU stays default, GPU experimental
 and applies on next scene entry. Typed RHI capability; browser owns URL override;
 actorless Rocket suppresses GPU refit initialization. RU/EN actual-owner status.
 Cursor bounded UI worker209.297s/exit0 integrated/reviewed, no live worker.
 Full1266tests1265PASS1SKIP, build PASS. Local same-tab Lab GPU->CPU re-entry,
 pending-vs-active status, Rocket actorless and full-ready Orbit GPU/errors[]
-checked. Orbit HUD28FPS is not a speedup. Publication pending; public stays23ade966.
+checked. Orbit HUD28FPS is not a speedup. CI40168109365 build/deploy SUCCESS;
+HTTPS verifier confirms revision/app48172e616e/characterf2c076e225. Public normal
+menu->GPU->Lab all base passes READY, actualGPU/image/errors[] checked. Reset QA
+selectionCPU, left public menu; owned4202 stopped/no listener,4173 preserved.
+Visible multi-lobe line-light shadows remain separate, not fixed by this setting.
 
 NEW PUBLIC:23ade966; docs/character-refit-preflight-fusion-2026-10-25.md.
 Single complete GPU-refit preflight, same ownership/address/shape/finite/affine/
@@ -65,7 +69,7 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 
 Release is now public, do not repeat it or rerun Telegram diagnostics.
 Next performance gate: candidate exposes a persisted experimental GPU option;
-finish publication, then verify animated Earth/Lake and adapter/failure behavior
+verify animated Earth/Lake and adapter/failure behavior
 before any automatic selection. Preserve exact CPU fallback. Do not compile actor
 passes in scenes without an actor. CPU skinning~5ms and specular~8ms still cost
 too much; world local compilation~10s persists. Avoid more preflight micro-edits
