@@ -5,10 +5,10 @@
 <script type="module">
 // Copy this fixture into dist/ground/ after a build, then open
 // /ground/character-shadow-recovery-runtime.html?scene=lab-room&characterGpuRefit=1&failure=encode
-// or failure=compile. No fault-injection code is included in the production app.
+// or failure=compile/status/late-status/none. No fault injection ships in the app.
 if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
 const mode = new URLSearchParams(location.search).get('failure');
-if (!['encode', 'compile'].includes(mode)) throw Error('Choose failure=encode or compile');
+if (!['encode', 'compile', 'status', 'late-status', 'none'].includes(mode)) throw Error('Choose failure=encode/compile/status/late-status/none');
 function installWitness() {
   const mode = new URLSearchParams(location.search).get('failure');
   let factories, implementation, injected = false, caught = false, announced = false;
@@ -29,12 +29,33 @@ function installWitness() {
           injected = true;
           return value.createRefitPass(device, { ...options, source: 'deliberately invalid WGSL for recovery QA' });
         }
+        if (mode === 'status') {
+          const source = options.source.replace('atomicStore(&status, 0u)', 'atomicStore(&status, 1u)');
+          if (source === options.source) throw Error('QA status reset mutation did not match');
+          injected = true;
+          return value.createRefitPass(device, { ...options, source });
+        }
         const owner = await value.createRefitPass(device, options);
         return Object.freeze({ ...owner, encode(...args) {
           const result = owner.encode(...args);
-          if (!injected) { injected = true; throw Error('QA failure after actual GPU refit encoding'); }
+          if (mode === 'encode' && !injected) { injected = true; throw Error('QA failure after actual GPU refit encoding'); }
           return result;
         } });
+      }, createStatusMonitor(device, options) {
+        const monitor = value.createStatusMonitor(device, options);
+        if (mode !== 'late-status') return monitor;
+        let poison = null;
+        return Object.freeze({ ...monitor, encode(encoder, status) {
+          if (monitor.getSnapshot().samples >= 2) {
+            if (!poison) {
+              poison = device.createBuffer({ size: 4, usage: 4 | 8 });
+              device.queue.writeBuffer(poison, 0, new Uint32Array([1]));
+            }
+            injected = true;
+            encoder.copyBufferToBuffer(poison, 0, status, 0, 4);
+          }
+          return monitor.encode(encoder, status);
+        }, async dispose() { await monitor.dispose(); poison?.destroy(); } });
       } };
     },
   });
@@ -49,8 +70,13 @@ function installWitness() {
             const result = setScene.call(rhi, scene);
             if (injected && !rhi.characterGpuRefit && scene.characterShadowBvh && !announced) {
               announced = true;
-              const valid = !!rhi.characterGpuRefitFailure && (mode === 'compile' || caught);
-              report(`${valid ? 'PASS' : 'FAIL'} ${mode}: actual full-mesh CPU packet accepted after GPU failure; reason=${rhi.characterGpuRefitFailure}`);
+              const status = rhi.getCharacterShadowStatus?.();
+              const valid = !!rhi.characterGpuRefitFailure && (mode === 'compile' || caught || (['status','late-status'].includes(mode) && status?.rejected > 0));
+              report(`${valid ? 'PASS' : 'FAIL'} ${mode}: actual full-mesh CPU packet accepted after GPU failure; reason=${rhi.characterGpuRefitFailure}; monitor=${JSON.stringify(status)}`);
+            }
+            if (mode === 'none' && !announced && rhi.getCharacterShadowStatus?.()?.samples >= 2) {
+              announced = true;
+              report(`PASS none: GPU stays active=${rhi.characterGpuRefit}; monitor=${JSON.stringify(rhi.getCharacterShadowStatus())}`);
             }
             return result;
           } catch (error) {

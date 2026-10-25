@@ -5,6 +5,10 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Shader-status recovery: docs/character-shadow-status-2026-10-25.md. Sampled
+nonzero status selects exact CPU mesh and resets accumulation without synchronous
+readback. First-frame/late-status GPU witnesses pass, not native/M4/performance.
+
 Failure recovery: docs/character-shadow-recovery-2026-10-25.md. Failed optional
 GPU setup uses full CPU mesh; encode failure discards its unsubmitted frame and
 rebuilds CPU on next RAF without committing motion history. Closed owners remain

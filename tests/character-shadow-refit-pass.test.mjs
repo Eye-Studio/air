@@ -180,6 +180,26 @@ test('shared BGL and four async entry pipelines match Vulkan-validated contract'
   assert.equal(m.modules[0].code, SOURCE);
 });
 
+test('status observation is private, current-encoder owned and copyable without exposing buffer handles', async () => {
+  const { m, pass } = await readyPass();
+  const { plan, positions, uvs, model, packetFloats } = planFixture();
+  const outputBuffer = m.device.createBuffer({ size: packetFloats * 4, usage: STORAGE | COPY_DST });
+  const encoder = m.encoder(), copies = [];
+  const publication = pass.encode(encoder, { plan, positions, uvs, model, outputBuffer,
+    outputBaseFloats: 0, outputFloatCapacity: packetFloats });
+  const monitor = { encode: (owner, status) => { copies.push({ owner, status }); return true; } };
+  assert.throws(() => pass.observeStatus(m.encoder(), publication, monitor), /foreign/);
+  assert.throws(() => pass.observeStatus(encoder, {}, monitor), /foreign/);
+  assert.equal(pass.observeStatus(encoder, publication, monitor), true);
+  assert.equal(copies[0].owner, encoder);
+  assert.equal(copies[0].status.size, 4);
+  assert.equal(copies[0].status.usage & 4, 4);
+  assert.deepEqual(Object.keys(publication), []);
+  pass.afterSubmit(encoder);
+  assert.throws(() => pass.observeStatus(encoder, publication, monitor), /stale/);
+  await pass.dispose();
+});
+
 test('preflight rejects invalid source/plan/output before GPU events', async () => {
   const bad = mockDevice();
   await assert.rejects(createCharacterShadowRefitPass(bad.device, { source: '' }), /nonempty/);

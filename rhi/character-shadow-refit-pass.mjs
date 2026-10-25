@@ -204,7 +204,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     const pose = alloc('character-shadow-refit-pose', poseBytes, usage.STORAGE | usage.COPY_DST);
     const transformed = alloc('character-shadow-refit-transformed', transformedBytes, usage.STORAGE | usage.COPY_DST);
     const metadataBuffer = alloc('character-shadow-refit-metadata', metadataBytes, usage.STORAGE | usage.COPY_DST);
-    const status = alloc('character-shadow-refit-status', 4, usage.STORAGE | usage.COPY_DST);
+    const status = alloc('character-shadow-refit-status', 4, usage.STORAGE | usage.COPY_DST | usage.COPY_SRC);
     const bodyUniform = alloc('character-shadow-refit-body-uniform', UNIFORM_BYTES, usage.UNIFORM | usage.COPY_DST);
     const levelUniforms = plan.levels.map((_, i) => alloc(
       `character-shadow-refit-level-uniform-${i}`,
@@ -356,6 +356,14 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     } finally { busy = false; }
   }
 
+  function observeStatus(encoder, publication, monitor) {
+    const record = records.get(publication);
+    if (closing || busy || !record || record.encoder !== encoder || inFlight !== encoder) {
+      fail('foreign, stale or closed status observation');
+    }
+    return monitor.encode(encoder, record.status);
+  }
+
   // The owning RHI calls this only immediately after queue.submit on this device.
   function afterSubmit(encoder) {
     if (busy || closing || inFlight !== encoder) fail('submission owner mismatch');
@@ -390,6 +398,7 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
     sharedBGL,
     encode,
     reduceStatus,
+    observeStatus,
     afterSubmit,
     abort,
     invalidateOutput,

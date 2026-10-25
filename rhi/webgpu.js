@@ -272,13 +272,14 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, characterGpuRefit = false, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
+    if (onCharacterShadowFallback !== null && typeof onCharacterShadowFallback !== 'function') throw new TypeError('Character shadow fallback listener must be a function');
     const wantCharacterGpuRefit = characterGpuRefit;
     const checkOpen = () => signal?.throwIfAborted();
     const onStage = async (label, work) => {
@@ -309,7 +310,7 @@
     });
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
-    let refitPass = null, frameAdmission = null, emptyStatus = null;
+    let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
@@ -558,14 +559,22 @@
           checkOpen();
           frameAdmission = await factories.createAdmissionPass(device, { bufferStatus: true });
           emptyStatus = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE });
+          refitStatusMonitor = factories.createStatusMonitor(device, { onFailure(error) {
+            if (disposed || refitFailure !== null) return;
+            refitEnabled = false;
+            refitFailure = String(error?.message ?? error);
+            console.warn('Character GPU status rejected; using full-mesh CPU shadows:', refitFailure);
+            onCharacterShadowFallback?.();
+          } });
         });
       } catch (error) {
         // Only optional character preparation falls back; cancellation and cleanup
         // failures still reject construction and retire the renderer's device.
         await refitPass?.dispose();
         await frameAdmission?.dispose();
+        await refitStatusMonitor?.dispose();
         emptyStatus?.destroy();
-        refitPass = frameAdmission = emptyStatus = null;
+        refitPass = frameAdmission = emptyStatus = refitStatusMonitor = null;
         checkOpen();
         refitEnabled = false;
         refitFailure = String(error?.message ?? error);
@@ -587,6 +596,7 @@
       backend: 'webgpu',
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       get characterGpuRefitFailure() { return refitFailure; },
+      getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
       setCharacterGpuRefitEnabled(enabled) {
         if (disposed || encoder || !refitPass || refitFailure !== null || typeof enabled !== 'boolean') throw new Error('Character refit mode requires idle prepared RHI');
         refitEnabled = enabled;
@@ -608,7 +618,7 @@
         if (disposePromise) return disposePromise;
         disposed = true;
         rigidLifetime.abort();
-        if (refitPending) { refitPass.abort(encoder); refitPending = false; refitPublication = null; }
+        if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
@@ -621,6 +631,7 @@
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
+          await refitStatusMonitor?.dispose();
           await frameAdmission?.dispose();
           if (gpuTimer) {
             gpuTimer.dispose();
@@ -671,9 +682,13 @@
         if (input) {
           const snapshot = { ...input, ...sceneBuffers.getCharacterShadowRefitOutput() };
           refitPending = true;
-          try { refitPublication = refitPass.encode(encoder, snapshot); }
+          try {
+            refitPublication = refitPass.encode(encoder, snapshot);
+            refitPass.observeStatus(encoder, refitPublication, refitStatusMonitor);
+          }
           catch (error) {
             try { refitPass.abort(encoder); } catch { /* Preserve original encode failure. */ }
+            refitStatusMonitor?.abort(encoder);
             refitPending = false;
             refitPublication = null;
             refitEnabled = false;
@@ -1044,6 +1059,7 @@
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         device.queue.submit([encoder.finish()]);
         if (refitPublication) refitPass.afterSubmit(encoder);
+        refitStatusMonitor?.afterSubmit(encoder);
         refitPending = false;
         refitPublication = null;
         encoder = null;
@@ -1058,6 +1074,7 @@
       await Promise.allSettled([proPipelines?.stopCompilation()]);
       try {
         await refitPass?.dispose();
+        await refitStatusMonitor?.dispose();
         await frameAdmission?.dispose();
         emptyStatus?.destroy();
         gpuTimer?.dispose();

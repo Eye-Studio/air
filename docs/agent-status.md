@@ -10,6 +10,17 @@ performance and rocket mission. Do not shrink scope to the shader checkpoint.
 
 ## Latest Result
 
+CURRENT CANDIDATE: asynchronous GPU character status recovery; read
+docs/character-shadow-status-2026-10-25.md. First/250ms4-byte sampler, at most
+three retained staging buffers, post-submit map/no render wait/per-frame fence.
+GPU rejection/map error latches exact CPU fallback and resets history/UI.
+Cursor monitor worker timed_out300.598s/no changes/no retry; coordinator module.
+Codex Fermat reviewed35tests, found diagnostic-toggle pending failure race,
+fixed+confirmed6recovery tests; closed. Full1281tests1280PASS1SKIP/build pass.
+Actual GPU first-status fault/late-after2successful fault/healthy GPU all PASS,
+full-ready image/movement/status/errors[] checked. Final appab82a33d4e and
+character505c2e6025. Publication pending, no matched overhead/M4/native claims.
+
 NEW PUBLIC:552e53f4 character-shadow CPU recovery; read
 docs/character-shadow-recovery-2026-10-25.md. Codex Singer found reproducible P1
 encoder wedge; independently reviewed fix/50tests/real-owner probes, now closed.
@@ -82,8 +93,9 @@ normal96 unchanged. Never accept truncated timings or core-only early FPS.
 ## Next Unmet Gate
 
 Release is now public, do not repeat it or rerun Telegram diagnostics.
-Next: GPU shader-status rejection
-telemetry/admission and matched performance before any automatic selection.
+Next: publish accepted asynchronous recovery, then matched performance before
+any automatic GPU selection. Do not add another safety micro-pass instead of
+addressing measured CPU skinning/specular costs or the broader goal.
 Earth/Lake ordinary GPU animation passed on Windows, not M4/native. Do not compile actor
 passes in scenes without an actor. CPU skinning~5ms and specular~8ms still cost
 too much; world local compilation~10s persists. Avoid more preflight micro-edits

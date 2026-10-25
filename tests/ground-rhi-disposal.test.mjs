@@ -36,7 +36,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     proPipelines: { stopCompilation: () => events.push('stop') },
     postPipelines: { stopUpscaleCompilation: () => upscalePending },
     context: { unconfigure: () => events.push('unconfigure') },
-    refitPass: null, frameAdmission: null, emptyStatus: null,
+    refitPass: null, frameAdmission: null, emptyStatus: null, refitStatusMonitor: null,
   };
   vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();

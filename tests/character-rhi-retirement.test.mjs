@@ -15,11 +15,11 @@ function fixture(failingOwner) {
       events.push(name);
       if (name === failingOwner && fail) throw new Error('fence refused');
     },
-    abort(encoder) { events.push(['abort', encoder]); },
+    abort(encoder) { events.push(['abort', name, encoder]); },
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
-    refitPass: owner('refit'), frameAdmission: owner('admission'),
+    refitPass: owner('refit'), frameAdmission: owner('admission'), refitStatusMonitor: owner('monitor'),
     uniformBuffers: [resource('uniform')], postUniformBuffers: [resource('post')],
     blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),
     sceneTextures: resource('textures'), targets: resource('targets'),
@@ -40,7 +40,7 @@ function fixture(failingOwner) {
   return { events, rhi: context.rhi, state: context.state, recover() { fail = false; } };
 }
 
-for (const failed of ['refit', 'admission']) {
+for (const failed of ['refit', 'monitor', 'admission']) {
   test(`RHI retains borrowed resources when ${failed} retirement fails and permits retry`, async () => {
     const f = fixture(failed);
     const first = f.rhi.dispose();
@@ -51,8 +51,8 @@ for (const failed of ['refit', 'admission']) {
     assert.equal(f.state().refitPending, false);
     assert.equal(f.state().refitPublication, null);
     assert.deepEqual(f.events.filter(e => typeof e === 'string'),
-      failed === 'refit' ? ['refit'] : ['refit', 'admission']);
-    assert.equal(f.events.filter(Array.isArray).length, 1);
+      failed === 'refit' ? ['refit'] : failed === 'monitor' ? ['refit', 'monitor'] : ['refit', 'monitor', 'admission']);
+    assert.deepEqual(f.events.filter(Array.isArray), [['abort', 'refit', 'pending'], ['abort', 'monitor', 'pending']]);
     f.recover();
     const retry = f.rhi.dispose();
     assert.notEqual(retry, first);

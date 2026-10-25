@@ -11,12 +11,14 @@ assert.ok(start > 0 && end > start);
 
 async function prepare({ fail, abort = false, cleanupFails = false, requested = true } = {}) {
   const events = [], lifetime = new AbortController();
+  let statusFailure;
   const owner = name => ({ dispose: async () => {
     events.push(`dispose:${name}`);
     if (cleanupFails) throw Error('cleanup failed');
   } });
   const context = {
-    wantCharacterGpuRefit: requested, refitPass: null, frameAdmission: null, emptyStatus: null,
+    wantCharacterGpuRefit: requested, refitPass: null, frameAdmission: null, emptyStatus: null, refitStatusMonitor: null,
+    disposed: false, onCharacterShadowFallback: () => events.push('notify:cpu'),
     checkOpen: () => lifetime.signal.throwIfAborted(),
     onStage: async (_label, work) => { const result = await work(); lifetime.signal.throwIfAborted(); return result; },
     device: { createBuffer: () => ({ destroy: () => events.push('destroy:status') }) },
@@ -36,14 +38,17 @@ async function prepare({ fail, abort = false, cleanupFails = false, requested = 
           if (fail === 'admission') throw Error('admission rejected');
           return owner('admission');
         },
+        createStatusMonitor: (_device, options) => { statusFailure = options.onFailure; return owner('monitor'); },
       },
     },
   };
   if (fail === 'modules') delete context.window.EngineCharacterShadowGpu;
   const result = await vm.runInNewContext(`(async () => { ${source.slice(start, end)}
-    return { enabled: refitEnabled, failure: refitFailure, refitPass, frameAdmission, emptyStatus };
+    return { enabled: refitEnabled, failure: refitFailure, refitPass, frameAdmission, emptyStatus,
+      disable: () => { refitEnabled = false; },
+      state: () => ({ enabled: refitEnabled, failure: refitFailure }) };
   })()`, context);
-  return { result, events };
+  return { result, events, context, rejectStatus: error => statusFailure(error) };
 }
 
 test('optional GPU startup rejection retains full-mesh CPU mode and retires partial owners', async () => {
@@ -71,6 +76,25 @@ test('GPU startup success and CPU default preserve their resource selection', as
   assert.deepEqual(cpu.events, []);
 });
 
+test('GPU status rejection latches exact CPU mode once and ignores late disposal callbacks', async () => {
+  const live = await prepare();
+  live.rejectStatus(Error('GPU status rejected: 1'));
+  live.rejectStatus(Error('duplicate'));
+  assert.equal(live.result.state().enabled, false);
+  assert.equal(live.result.state().failure, 'GPU status rejected: 1');
+  assert.equal(live.events.filter(e => e === 'notify:cpu').length, 1);
+  const paused = await prepare();
+  paused.result.disable();
+  paused.rejectStatus(Error('pending GPU status rejected while CPU selected'));
+  assert.match(paused.result.state().failure, /while CPU selected/);
+  assert.equal(paused.events.filter(e => e === 'notify:cpu').length, 1);
+  const closed = await prepare();
+  closed.context.disposed = true;
+  closed.rejectStatus(Error('late map failure'));
+  assert.equal(closed.result.state().failure, null);
+  assert.equal(closed.events.includes('notify:cpu'), false);
+});
+
 test('cancellation and failed resource retirement cannot become successful CPU construction', async () => {
   await assert.rejects(prepare({ abort: true }), { name: 'AbortError' });
   await assert.rejects(prepare({ fail: 'admission', cleanupFails: true }), /cleanup failed/);
@@ -86,7 +110,7 @@ function frameHost(partial) {
       abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },
       invalidateOutput() { throw Error('closed owner must not be invalidated'); },
     },
-    refitEnabled: true, refitFailure: null, refitPending: false, refitPublication: null,
+    refitEnabled: true, refitFailure: null, refitPending: false, refitPublication: null, refitStatusMonitor: null,
     sceneBuffers: {
       getCharacterShadowRefitOutput: () => ({ outputBuffer: {}, outputBytes: 64 }),
       setScene: (_frame, scene) => events.push(scene.characterShadowBvh ? 'upload:cpu-full-mesh' : 'upload:other'),

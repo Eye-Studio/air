@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Character scalar GPU status: docs/character-shadow-status-2026-10-25.md.
+Bounded first/250ms readback, no frame wait/new shader. Nonzero status or map
+failure selects full CPU mesh, including pending diagnostic-toggle race.
+
 Character shadow recovery: docs/character-shadow-recovery-2026-10-25.md.
 Optional setup and encode failures return to exact full CPU geometry, preserving
 frame/history ownership. Browser real compile/partial-encode fault witnesses pass;

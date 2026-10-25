@@ -21,7 +21,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '' } =
     reflectionBlurMethod: 0, forceIndirectPass: false, sceneLifetime: new AbortController(),
     characterShadowBackendSelect: { value: requested }, characterShadowBackendStatus: status, rocketMission,
     bootRunStep() {}, updateRHIStatus() {}, resize() {}, syncCharacterMeshToRHI() {},
-    framePerf: null, lastRhiTerrainTileKey: '', window: {
+    framePerf: null, forceResetAccumulation: false, lastRhiTerrainTileKey: '', window: {
       EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
       EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
       async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },
@@ -39,6 +39,14 @@ test('actual browser init passes persisted actor GPU choice as typed RHI capabil
     assert.equal(options.characterGpuRefit, requested === 'gpu');
     assert.match(status.textContent, requested === 'gpu' ? /GPU/ : /CPU/);
   }
+});
+
+test('asynchronous GPU fallback resets accumulation and refreshes the actual owner status', async () => {
+  const { context, status, options } = await start({ requested: 'gpu' });
+  context.rhi = { characterGpuRefit: false, characterGpuRefitFailure: 'GPU status 1' };
+  options.onCharacterShadowFallback();
+  assert.equal(context.forceResetAccumulation, true);
+  assert.match(status.textContent, /full mesh on CPU/);
 });
 
 test('actorless rocket never admits GPU character pipelines even with saved GPU or diagnostic override', async () => {

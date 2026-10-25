@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Character status recovery: docs/character-shadow-status-2026-10-25.md. Private
+four-byte COPY_SRC observation, first/250ms bounded asynchronous mapping after
+submit; never block rendering or weaken per-frame GPU admission. Pending failures
+must latch even when diagnostic CPU mode was selected before readback completed.
+
 Character failure recovery: docs/character-shadow-recovery-2026-10-25.md.
 Discard unsubmitted failed refit encoders and cancel timestamp slots, never
 leave beginFrame wedged. Host retries with full CPU geometry on next RAF without

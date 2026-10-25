@@ -1435,6 +1435,10 @@ async function initRHI() {
       override: new URLSearchParams(location.search).get('characterGpuRefit') === '1' ? true
         : new URLSearchParams(location.search).get('characterGpuRefit') === '0' ? false : null,
     }),
+    onCharacterShadowFallback() {
+      forceResetAccumulation = true;
+      updateCharacterShadowBackendStatus();
+    },
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,
     // GI eligibility also depends on the actual per-frame packed light list.
