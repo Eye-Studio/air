@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+GPU refit host preflight: docs/character-refit-preflight-fusion-2026-10-25.md.
+Use complete validateCharacterShadowGpuRefitDispatch on owned packed snapshots
+before writes; do not pair the generic finite validator with a second full scan.
+Retain ownership/address/shape/affine/budget checks and original admission fence.
+
 Water-free Direct compact scratch: docs/direct-compact-scratch-2026-10-25.md.
 Only explicit primaryWater=false;16B record, same five stages, Gbuffer snapshot
 reloaded instead of816B continuation traffic. Allocate manifest.bytesPerPixel,

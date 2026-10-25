@@ -1,9 +1,8 @@
 /**
- * Candidate WebGPU RHI owner for full-mesh character shadow BVH refit.
- * Not wired into index/scenes/global shaders. Encoded status is not frame admission.
+ * WebGPU RHI owner for opt-in full-mesh character shadow BVH refit.
+ * Encoded status must be reduced through the host's frame admission before display.
  */
-import { validateCharacterShadowGpuDispatch } from '../engine/character/shadow-gpu-plan.mjs';
-import { validateCharacterShadowGpuFiniteTransform } from '../engine/character/shadow-gpu-input.mjs';
+import { validateCharacterShadowGpuRefitDispatch } from '../engine/character/shadow-gpu-plan.mjs';
 
 const USAGE = Object.freeze({ COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 });
 const ENTRIES = Object.freeze([
@@ -262,13 +261,12 @@ export async function createCharacterShadowRefitPass(device, { source } = {}) {
 
     const pose = packPose(positions, uvs, plan?.vertexCount ?? 0);
     const modelSnapshot = model instanceof Float32Array ? new Float32Array(model) : null;
-    validateCharacterShadowGpuDispatch(plan, {
+    validateCharacterShadowGpuRefitDispatch(plan, {
       pose,
       model: modelSnapshot,
       outputBaseFloats,
       outputFloatCapacity: actualCapacity,
     });
-    validateCharacterShadowGpuFiniteTransform(pose, modelSnapshot, plan.vertexCount);
     for (const size of [pose.byteLength, plan.vertexCount * 16, (plan.triCount * 5 - 1) * 4]) {
       if (size > maxBufferSize || size > maxStorageBytes) fail('storage allocation exceeds adapter limits', RangeError);
     }

@@ -4,6 +4,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 ---
 
 # Air Character Rendering
+
+GPU refit preflight fusion: docs/character-refit-preflight-fusion-2026-10-25.md.
+Complete owned-plan/address/shape plus single finite/affine/budget scan; generic
+dispatch validator retains its old contract. CPU encode~6.4->4.7ms observed,
+unchanged GPU15.86ms; GPU refit still opt-in, not default/native/M4 acceptance.
 Rocket route: docs/rocket-import-render-2026-10-25.md. Preserve UV/material/source
 triangle IDs and explicit scale/up axis; components are NOT semantic stages.
 Rigid pass uses private handles and caller-fenced retirement, no astronaut visor

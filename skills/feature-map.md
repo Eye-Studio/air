@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Character GPU preflight fusion: docs/character-refit-preflight-fusion-2026-10-25.md.
+Single complete scan, same acceptance and shaders; six tests/full1254PASS1SKIP,
+actual fixed Lab B/A/B CPU encode reduction, unchanged GPU. Refitting stays opt-in.
+
 Public290454 delivery: docs/public-release-290454-2026-10-25.md. CI build/deploy
 success, public revision/bundles/assets Git-blob hashes and ordinary menu/Rocket
 thrust/cutoff verified. Full goal/100FPS/native/water/mission remain open.

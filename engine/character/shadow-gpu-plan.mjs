@@ -1,6 +1,6 @@
 /**
  * Bounded shared GPU refit topology plan for character shadow BVH packets.
- * Topology-only: no poses, skinning, UVs, shaders, or RHI.
+ * Owns immutable topology and pure dispatch admission, not pose state or GPU resources.
  *
  * Packet ABI matches engine/character/shadow-bvh.mjs:
  *   node = lo.xyz, escape, hi.xyz, triangle (-1 internal)
@@ -9,6 +9,7 @@
  */
 
 import { MAX_CHARACTER_SHADOW_TRIS, getCharacterShadowTopologySnapshot } from './shadow-bvh.mjs';
+import { validateCharacterShadowGpuFiniteTransform } from './shadow-gpu-input.mjs';
 
 const ownedPlans = new WeakSet();
 
@@ -218,7 +219,7 @@ export function createCharacterShadowGpuPlan(packet, indices, vertexCount) {
   return plan;
 }
 
-export function validateCharacterShadowGpuDispatch(plan, { pose, model, outputBaseFloats, outputFloatCapacity }) {
+function validateDispatchShape(plan, { pose, model, outputBaseFloats, outputFloatCapacity }) {
   if (!ownedPlans.has(plan)) throw new TypeError('owned GPU plan required');
   const length = plan.triangleOffset + plan.triCount * 16;
   if (!Number.isSafeInteger(outputBaseFloats) || outputBaseFloats < 0
@@ -231,7 +232,18 @@ export function validateCharacterShadowGpuDispatch(plan, { pose, model, outputBa
     throw new RangeError('packed xyz/uv pose length invalid');
   }
   if (!(model instanceof Float32Array) || model.length !== 16) throw new RangeError('model must be16 floats');
+}
+
+export function validateCharacterShadowGpuDispatch(plan, input) {
+  validateDispatchShape(plan, input);
+  const { pose, model } = input;
   for (const value of model) if (!Number.isFinite(value)) throw new RangeError('model contains non-finite values');
   for (const value of pose) if (!Number.isFinite(value)) throw new RangeError('pose contains non-finite values');
   return true;
+}
+
+/** Complete refit preflight: address/shape checks plus one finite/budget scan. */
+export function validateCharacterShadowGpuRefitDispatch(plan, input) {
+  validateDispatchShape(plan, input);
+  return validateCharacterShadowGpuFiniteTransform(input.pose, input.model, plan.vertexCount);
 }
