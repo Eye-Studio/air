@@ -10,14 +10,23 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
-CURRENT CANDIDATE (not yet public): docs/glossy-expansion-split-2026-10-25.md.
+Runtime6b27315a PUBLIC: docs/glossy-expansion-split-2026-10-25.md.
 Glossy center/rays/water expand split, Z1/5/6, same5344B ABI. Actual GPU numeric
 424288words exact0,3665200 untouched-word checks/three omission controls PASS.
 Actual Vulkan six pipelines PASS: center0.547s/rays0.524s/expand3.728s; old fused
 expand111.98s, uncontrolled caches/no universal cold-cache ratio. Native catalog
-now21modules; native game remains monolithic. Final release gates in progress.
+now21modules; native game remains monolithic. Full1329tests1328PASS1SKIP;
+assembly/build/offline Cargo pass. CI40182224098 build121135484259 and deploy
+121135713932 SUCCESS. HTTPS exact revision/appc7d317395e verified.
+Ordinary public Lab base and all six Glossy stages READY; enabled Poisson
+through settings, center494ms/rays517ms/expand2348ms/local3892ms. Image/Right/W/
+Menu passed, no fresh errors. Restored original blur-off preference, left public
+menu. Same tab reused. QA4202 stopped/no listener; stable4173/PID27048 preserved.
+Native probe terminal, no native window, no live workers. Cursor review completed
+but divergent dirty-primary snapshot, no acceptance inferred from it. Codex
+Herschel fixture reviewed/executed/closed. No paid retries.
 
-Runtimeca8a1571: docs/scene-light-native-stages-2026-10-25.md.
+Previous runtimeca8a1571: docs/scene-light-native-stages-2026-10-25.md.
 Explicit lamp-free shader capability preserves every remaining function/ABI;
 late topology guard before uploads. Planet QA full/absent/full observed local
 compiler Direct11.87/2.08/7.29s, Specular8.17/2.18/8.06s, not controlled cold
@@ -49,11 +58,11 @@ Four streams/static UV once:25% less ordinary upload, fixed Lab CPU encode
 ## Next Unmet Gate
 
 Do not remain on tiny fixed-Lab optimizations: Direct now5.18ms, Specular3.74ms.
-Glossy full-profile expand111.98s has a real query/continuation split candidate
-above, not merely labels/no-feature variants. Finish publication evidence and
-continue native staged frame execution and heavy lighting decomposition; cached
+Glossy full-profile expand111.98s now has the published query/continuation split
+above, not merely labels/no-feature variants. Continue native staged frame
+execution and heavy lighting decomposition; cached
 lighting0.15s is not proof the former37.66s cold compiler issue is gone.
-Native tools/assemble-shaders.mjs now exports all19 canonical stages; build.rs
+Native tools/assemble-shaders.mjs now exports all21 canonical stages; build.rs
 uses serde_json/Naga and watches authored inputs only. staged-compile-probe
 creates real Vulkan pipelines, not bind resources/dispatch frames. gfx/renderer.rs
 and gfx/pipelines.rs still execute generated/ray.wgsl monolithically. Native

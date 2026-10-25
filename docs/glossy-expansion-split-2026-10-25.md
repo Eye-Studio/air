@@ -84,5 +84,21 @@ corrections, and executed actual GPU acceptance. Worker closed.
 
 ## Publication
 
-Pending clean commit, post-commit build, CI and actual public startup. Do not
-infer deployment from this evidence file or local compilation.
+Runtime6b27315aa95f3cb71ada5ac8f3d950a952f363ba pushed non-force to main and
+codex/rocket-world-release-20261025. Clean source audit and post-commit build
+passed. Actions40182224098: build121135484259/deploy121135713932 SUCCESS.
+HTTPS release verifier passed exact revision, HTML, five bundles and UI assets.
+Public built2026-10-25T09:49:53.809Z, app.c7d317395e.js1509162B,
+character.8e2f5a5163.js835212B, styles.be87a848e6.css; landing hashes unchanged.
+
+Same existing Chrome tab, ordinary public /ground/?scene=lab-room, no QA or
+performance overrides. Base stages READY. Enabled Poisson through actual
+settings, all six Glossy stages READY: prepare114ms, center494ms, rays517ms,
+expand2348ms, lighting3892ms, compose205ms. Caches uncontrolled. Image inspected,
+Right/W movement accepted; no new errors since public navigation09:55UTC.
+HUD~80-100FPS varies, not controlled performance acceptance. Restored original
+off preference and returned through Menu to public /ground/ successfully.
+
+Owned QA4202 stopped, no listener; original HTTPS4173/PID27048 preserved. Native
+probe terminal, worker closed, no native window opened. Documentation-only
+publication follow-up need not deploy another identical runtime.

@@ -31,8 +31,10 @@ HTTPS bytes and local scene captures do not replace actual public GPU startup.
 Base-store runtime evidence: docs/glass-base-store-2026-10-10.md. Compare
 rolling GPU results after warmup, not QA's cumulative300-frame summary.
 Poisoned scratch GPU fixtures must use the selected tree's Hit/water helpers;
-main-WIP imports can mismatch release ABI. Native build presently validates
-monolithic ray.wgsl only; do not claim every generated shader from Cargo alone.
+main-WIP imports can mismatch release ABI. Native build now validates the21
+catalogued stages as well as monolithic ray.wgsl. Actual Vulkan pipelines and
+browser numeric checks: docs/glossy-expansion-split-2026-10-25.md. Cargo is
+still not GPU execution.
 
 # Air Render Validation
 
