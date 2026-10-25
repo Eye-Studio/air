@@ -2,6 +2,28 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-scene-layering-2026-10-25.md. Previousf22d9b08 was PROGRESS,
+now PUBLIC VERIFIED clean exactrev/bundles/UI assets (verificationJSON ignored).
+Current repair: all-target check exposed3 graphics-probe builds broken by
+camera/scene->crate::player dependency. Authored shape movedscene/player_shape,
+rig math movedunchanged camera; player reexports shape. Alltargets featureon/off
+PASS, run-native -CheckOnly nowalltargets PASS;66nativePASS9ignored. No new optical
+algorithm claimed. Three Expand experiments REJECTED/reverted: basecopy7.9ms/
+Glass19.19 inconclusive, storedparent10.46/21.68 slower, preparedmiss9.19/19.76 no
+win. Main shader exactlyf22d9b08. Do NOT repeat these guesses or lose Compose win.
+COMPLETED Cursor job glass-dry-compact-20261025-v1-68e0a66b,481.636s/exit0,
+four allowedfiles/no violations, isolated f22d9b08. Report consumed:1392B compact
+vs3024B full, explicitfalse only, same5stages/Z12. Candidate UNINTEGRATED and
+UNACCEPTED. Next read its4file diff (glassbuilder/manifest/new glass-compact test/
+tools/glass-compact-fixture) and integrate only after review; run real GPU fixture
+full5 vscompact5 strides3024/1392,7x3 twoframes,poison+3omission controls, then
+ordinary WorldDry A/B before claiming win. Do not restart/retry paidworker.
+Final ordinary native PID1744/window48040066, logs native-layering-stderr.log,
+restored accepted shader, profiler OFF; actual image/HUD46 and MENU checked,
+no errors. JS1348PASS13skip. HTTPS4173PID15260 unchanged; existing
+browser QA4445 MENU and public user Rocket4372 untouched. Full goal ACTIVE,
+all water/rocket/XR/settings/design/backend/world/performance gates preserved.
+
 NEWEST: docs/glass-storage-composition-2026-10-25.md. Previous20d51b37 profiling
 was PROGRESS/pushed cleanLAN. Current real performance progress: shared indexed
 Glass compose generated from unchanged algebra avoids3024B dynamic local tree.

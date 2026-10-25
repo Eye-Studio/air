@@ -73,3 +73,11 @@ other full-goal gates remain open. Next investigate Expand aggregate access
 and redundant miss resolution with numeric guards, not another optical shortcut.
 Cursor review27e2d1a1 completed134.147s/exit0/no changes or violations; report
 suggested repeated resolve/atmosphere sites but did not execute GPU checks.
+
+## Publication
+
+Public HTTPS build-info confirms clean `f22d9b089723a189d3f5a5fa5ec1379e815c7e04`,
+built2026-10-25T19:52:14.681Z. `node tools/verify-web-release.mjs
+https://airengine.tech/ f22d9b089723a189d3f5a5fa5ec1379e815c7e04` PASS checks landing/
+game references, actual hashed bundles and declared UI assets. This supersedes
+the earlier unconfirmed-deployment status; it is not public GPU/FPS acceptance.

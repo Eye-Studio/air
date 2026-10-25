@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native dependency checkpoint2026-10-25: docs/native-scene-layering-2026-10-25.md.
+Three broken graphics probes repaired by moving pure rig/authored player shape
+out of controller dependencies. All-targets checks now pass with/without Jolt;
+CheckOnly enforces this scope. Public f22d9b08 bytes verified, not public GPU/FPS.
+Rejected Expand optimizations reverted; compact-dry candidate remains unaccepted.
+
 Glass storage milestone2026-10-25: docs/glass-storage-composition-2026-10-25.md.
 Shared indexed composition eliminates large local aggregate access without
 dropping optical legs. Actual native A/B/A compose27->1.87->28ms;256stubbed-helper

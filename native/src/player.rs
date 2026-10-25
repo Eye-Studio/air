@@ -4,8 +4,7 @@ use crate::math::{ball_camera_basis, Vec3};
 pub mod animation;
 pub mod gameplay;
 
-pub const RADIUS: f64 = 0.36;
-pub const HEIGHT: f64 = 1.76;
+pub use crate::scene::player_shape::{HEIGHT, RADIUS};
 pub const WALK_SPEED: f64 = 10.0 / 3.6;
 pub const SPRINT_SPEED: f64 = 16.0 / 3.6;
 pub const JUMP_HEIGHT: f64 = 0.45;
@@ -60,14 +59,6 @@ pub struct PlayerController {
     pub grounded: bool,
     pub facing: Option<Vec3>,
     jump_pending: bool,
-}
-
-pub struct ThirdPersonRig {
-    pub feet: Vec3,
-    pub anchor: Vec3,
-    pub distance: f64,
-    pub height_offset: f64,
-    pub min_distance: f64,
 }
 
 impl Default for PlayerController {
@@ -176,17 +167,6 @@ impl PlayerController {
             None => position.y - radius,
         }
     }
-
-    pub fn third_person_rig(position: Vec3, up: Vec3) -> ThirdPersonRig {
-        let feet = position.sub(up.scale(RADIUS));
-        ThirdPersonRig {
-            feet,
-            anchor: feet.add(up.scale(HEIGHT * 0.82)),
-            distance: (HEIGHT * 1.45).max(2.45),
-            height_offset: RADIUS + HEIGHT * 0.42,
-            min_distance: HEIGHT * 1.05,
-        }
-    }
 }
 
 #[cfg(test)]
@@ -291,7 +271,7 @@ mod tests {
                     vec(&f["facing"]),
                     "facing",
                 );
-                let rig = PlayerController::third_person_rig(position, input.up);
+                let rig = crate::camera::third_person_rig(position, input.up);
                 close(rig.feet, vec(&f["feet"]), "feet");
                 close(rig.anchor, vec(&f["rig"]["cameraAnchor"]), "camera anchor");
                 for (actual, key) in [

@@ -1,5 +1,6 @@
 # Build and launch the existing windowed native app with Jolt explicitly enabled.
 # -BuildOnly, -CheckOnly and -TestOnly are mutually exclusive and never launch it.
+# -CheckOnly covers every native binary and test target, not just the game.
 [CmdletBinding()]
 param(
     [switch]$NoJolt,
@@ -25,7 +26,9 @@ try {
     $nativeRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
     Push-Location $nativeRoot
     try {
-        $cargoArgs = @('--offline', '--manifest-path', '.\Cargo.toml', '--bin', 'gl-native')
+        $cargoArgs = @('--offline', '--manifest-path', '.\Cargo.toml')
+        if ($CheckOnly) { $cargoArgs += '--all-targets' }
+        else { $cargoArgs += @('--bin', 'gl-native') }
         if ($NoJolt) { $cargoArgs += '--no-default-features' }
         else { $cargoArgs += @('--features', 'native-jolt') }
 

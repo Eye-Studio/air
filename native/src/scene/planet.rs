@@ -17,13 +17,13 @@ impl PlanetScene {
     pub fn orbit_spawn() -> Self {
         let body_center = Vec3::new(0., -BODY_RADIUS, 0.);
         let ring = super::orbit::OrbitalRing::new(body_center, BODY_RADIUS);
-        let position = ring.spawn_inside(crate::player::RADIUS);
+        let position = ring.spawn_inside(super::player_shape::RADIUS);
         let up = Vec3::body_up(position, body_center);
         Self {
             ring: Some(ring),
             collider_roles: Vec::new(),
             render_origin: position
-                .add(up.scale(crate::player::HEIGHT * 0.82 - crate::player::RADIUS)),
+                .add(up.scale(super::player_shape::HEIGHT * 0.82 - super::player_shape::RADIUS)),
             body_center,
             body_radius: BODY_RADIUS,
             spheres: Vec::new(),

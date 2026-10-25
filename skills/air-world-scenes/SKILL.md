@@ -5,6 +5,11 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native scene dependency gate: docs/native-scene-layering-2026-10-25.md. Authored
+dimensions live in scene/player_shape.rs; pure third-person rig in camera.rs.
+Scene/camera must not import live PlayerController/Jolt. CheckOnly now builds
+all binary/test targets; game-only success previously hid three broken probes.
+
 Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Build-exported
 browser dimensions/spawn, actual hollow-shell Jolt contacts, radial player and
 C free/follow now run from menu. Preserve browser spawn arithmetic ordering at

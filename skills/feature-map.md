@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native layering/all-target gate: docs/native-scene-layering-2026-10-25.md.
+Pure rig/authored dimensions no longer drag gameplay into three graphics probes.
+CheckOnly covers all targets; feature-on/off checks and66native tests pass.
+Also records rejected Expand experiments so future continuations do not retry them.
+
 Indexed Glass composition: docs/glass-storage-composition-2026-10-25.md. Shared
 stored-member reads derived from unchanged algebra; Vulkan compose27->1.87->28ms
 A/B/A,256numeric cases exact. Native/window and web startup checked; high web

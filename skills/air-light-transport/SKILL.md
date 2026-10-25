@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rejected Expand candidates: docs/native-scene-layering-2026-10-25.md. Direct
+parent SSBO writes regressed10.5ms; base-copy removal and prepared-miss reuse
+did not establish a useful overall win. All reverted; retain f22d9b08 Compose.
+Next evaluate explicit water-free compact ABI with numeric/GPU guards, not another
+assumed benefit from removing copies or dropping optical contributions.
+
 Indexed Glass compose: docs/glass-storage-composition-2026-10-25.md. Derive
 storage-index helpers from the by-value algebra; avoid dynamic local3024B tree
 copies, preserve all legs/weights/atmosphere/water order. Actual Vulkan256cases

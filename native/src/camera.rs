@@ -5,6 +5,26 @@ use crate::input::{
 use crate::math::{ball_camera_basis, Vec3};
 use crate::scene::ActiveScene;
 
+pub struct ThirdPersonRig {
+    pub feet: Vec3,
+    pub anchor: Vec3,
+    pub distance: f64,
+    pub height_offset: f64,
+    pub min_distance: f64,
+}
+
+pub fn third_person_rig(position: Vec3, up: Vec3) -> ThirdPersonRig {
+    use crate::scene::player_shape::{HEIGHT, RADIUS};
+    let feet = position.sub(up.scale(RADIUS));
+    ThirdPersonRig {
+        feet,
+        anchor: feet.add(up.scale(HEIGHT * 0.82)),
+        distance: (HEIGHT * 1.45).max(2.45),
+        height_offset: RADIUS + HEIGHT * 0.42,
+        min_distance: HEIGHT * 1.05,
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CameraMode {
     Free,
@@ -152,7 +172,7 @@ impl Camera {
     }
 
     pub fn follow_player(&mut self, position: Vec3, up: Vec3, scene: &ActiveScene) {
-        let rig = crate::player::PlayerController::third_person_rig(position, up);
+        let rig = third_person_rig(position, up);
         let basis = self.basis_for_scene(scene);
         self.pos = rig.anchor.sub(basis.forward.scale(rig.distance));
         // Camera clearance is separate from solver-owned player contacts.
@@ -211,12 +231,12 @@ mod tests {
                     let up = Vec3::body_up(camera.pos, p.body_center);
                     (
                         p.body_center
-                            .add(up.scale(p.body_radius + crate::player::RADIUS)),
+                            .add(up.scale(p.body_radius + crate::scene::player_shape::RADIUS)),
                         up,
                     )
                 }
                 ActiveScene::LabRoom(_) => (
-                    Vec3::new(0., crate::player::RADIUS, 0.),
+                    Vec3::new(0., crate::scene::player_shape::RADIUS, 0.),
                     Vec3::new(0., 1., 0.),
                 ),
             };
@@ -237,7 +257,7 @@ mod tests {
             unreachable!()
         };
         let ring = p.ring.unwrap();
-        let position = ring.spawn_inside(crate::player::RADIUS);
+        let position = ring.spawn_inside(crate::scene::player_shape::RADIUS);
         let up = Vec3::body_up(position, p.body_center);
         let mut camera = scene.default_camera();
         for yaw in [0., 90., 180., 270.] {
