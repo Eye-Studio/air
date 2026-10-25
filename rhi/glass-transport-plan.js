@@ -52,5 +52,26 @@
     return bytes;
   }
 
-  window.EngineGlassTransportPlan = { createPlan, packParameters };
+  function selectTilePlan(options) {
+    const preferred = options.preferredTileEdge === undefined ? 128 : options.preferredTileEdge;
+    if (preferred !== 128 && preferred !== 256) throw new RangeError('Glass transport: invalid preferred tile edge');
+    if (options.tileWidth !== undefined || options.tileHeight !== undefined) {
+      throw new RangeError('Glass transport: invalid mixed explicit tile dimensions and tile policy');
+    }
+    // Validate all inputs with the accepted bounded schedule before considering
+    // a larger working set. Malformed descriptors must never become fallbacks.
+    const base = createPlan({ ...options, tileWidth: 128, tileHeight: 128 });
+    if (preferred === 128) return base;
+    const width = Math.min(preferred, base.width);
+    const height = Math.min(preferred, base.height);
+    const bytes = width * height * base.recordStride;
+    const limits = options.limits ?? {};
+    if (bytes > (limits.maxStorageBufferBindingSize ?? 128 * 1024 * 1024)
+      || bytes > (limits.maxBufferSize ?? 256 * 1024 * 1024)
+      || Math.ceil(width / 8) > (limits.maxComputeWorkgroupsPerDimension ?? 65535)
+      || Math.ceil(height / 8) > (limits.maxComputeWorkgroupsPerDimension ?? 65535)) return base;
+    return createPlan({ ...options, tileWidth: preferred, tileHeight: preferred });
+  }
+
+  window.EngineGlassTransportPlan = { createPlan, selectTilePlan, packParameters };
 })();

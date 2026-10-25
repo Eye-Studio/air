@@ -3,9 +3,19 @@ use wgpu::util::DeviceExt;
 #[test]
 #[ignore = "Actual GPU dry/full five-stage equivalence and omitted-stage controls"]
 fn glass_compact_matches_full_gpu() {
-    let script = "import {buildGlassCompactFixture} from './tools/glass-compact-fixture.mjs';process.stdout.write(JSON.stringify(await buildGlassCompactFixture()));";
+    run_glass_compact_fixture(7, 3, false);
+}
+
+#[test]
+#[ignore = "Actual GPU 128/256 tile boundaries and partial tails against full-frame oracle"]
+fn glass_compact_tile_edges_gpu() {
+    run_glass_compact_fixture(259, 9, true);
+}
+
+fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool) {
+    let script = format!("import {{buildGlassCompactFixture}} from './tools/glass-compact-fixture.mjs';process.stdout.write(JSON.stringify(await buildGlassCompactFixture({{width:{width},height:{height}}})));" );
     let result = std::process::Command::new("node")
-        .args(["--input-type=module", "-e", script])
+        .args(["--input-type=module", "-e", &script])
         .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/.."))
         .output()
         .unwrap();
@@ -56,7 +66,7 @@ fn glass_compact_matches_full_gpu() {
     let tile = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("fixture-tile"),
         contents: bytemuck::cast_slice(&[0u32, 0, width, height]),
-        usage: wgpu::BufferUsages::UNIFORM,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let dimensions = device
         .create_texture(&wgpu::TextureDescriptor {
@@ -115,12 +125,21 @@ fn glass_compact_matches_full_gpu() {
         bind_group_layouts: &[&layout],
         push_constant_ranges: &[],
     });
-    for variant in 0..2 {
-        let stride = fixture["strides"][variant].as_u64().unwrap();
-        let scratch = storage("fixture-scratch", stride * width as u64 * height as u64);
+    for variant in 0..if compare_tiles { 4 } else { 2 } {
+        let source_variant = usize::from(variant > 0);
+        let tile_edge = match variant {
+            2 => 128,
+            3 => 256,
+            _ => width.max(height),
+        };
+        let stride = fixture["strides"][source_variant].as_u64().unwrap();
+        let scratch = storage(
+            "fixture-scratch",
+            stride * width.min(tile_edge) as u64 * height.min(tile_edge) as u64,
+        );
         let mut stages = Vec::new();
         for stage in 0..5 {
-            let source = fixture["shaders"][variant][stage].as_str().unwrap();
+            let source = fixture["shaders"][source_variant][stage].as_str().unwrap();
             let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some("actual-glass-stage-fixture"),
                 source: wgpu::ShaderSource::Wgsl(source.into()),
@@ -163,7 +182,7 @@ fn glass_compact_matches_full_gpu() {
                 .to_ne_bytes()
                 .repeat(scratch.size() as usize / 4),
         );
-        variants.push((scratch, stages));
+        variants.push((scratch, stages, tile_edge));
     }
     let validation = pollster::block_on(device.pop_error_scope());
     assert!(
@@ -180,7 +199,7 @@ fn glass_compact_matches_full_gpu() {
             bytemuck::cast_slice(&words(&frame["secondary"])),
         );
         let mut reference: Option<Vec<u32>> = None;
-        for (variant, (scratch, stages)) in variants.iter().enumerate() {
+        for (variant, (scratch, stages, tile_edge)) in variants.iter().enumerate() {
             let mut sequences = vec![vec![0, 1, 2, 3, 4]];
             if variant == 1 {
                 sequences.extend(fixture["omissions"].as_array().unwrap().iter().map(|v| {
@@ -208,17 +227,30 @@ fn glass_compact_matches_full_gpu() {
                         .to_ne_bytes()
                         .repeat(output.size() as usize / 4),
                 );
-                let mut encoder = device.create_command_encoder(&Default::default());
-                for &stage in sequence {
-                    let mut pass = encoder.begin_compute_pass(&Default::default());
-                    pass.set_pipeline(&stages[stage].0);
-                    pass.set_bind_group(0, &stages[stage].1, &[]);
-                    pass.dispatch_workgroups(
-                        width.div_ceil(8),
-                        height.div_ceil(8),
-                        if stage == 2 || stage == 3 { 12 } else { 1 },
-                    );
+                for y in (0..height).step_by(*tile_edge as usize) {
+                    for x in (0..width).step_by(*tile_edge as usize) {
+                        let tile_width = (*tile_edge).min(width - x);
+                        let tile_height = (*tile_edge).min(height - y);
+                        queue.write_buffer(
+                            &tile,
+                            0,
+                            bytemuck::cast_slice(&[x, y, tile_width, tile_height]),
+                        );
+                        let mut encoder = device.create_command_encoder(&Default::default());
+                        for &stage in sequence {
+                            let mut pass = encoder.begin_compute_pass(&Default::default());
+                            pass.set_pipeline(&stages[stage].0);
+                            pass.set_bind_group(0, &stages[stage].1, &[]);
+                            pass.dispatch_workgroups(
+                                tile_width.div_ceil(8),
+                                tile_height.div_ceil(8),
+                                if stage == 2 || stage == 3 { 12 } else { 1 },
+                            );
+                        }
+                        queue.submit([encoder.finish()]);
+                    }
                 }
+                let mut encoder = device.create_command_encoder(&Default::default());
                 encoder.copy_buffer_to_buffer(&output, 0, &readback, 0, output.size());
                 queue.submit([encoder.finish()]);
                 let (tx, rx) = std::sync::mpsc::channel();
@@ -258,5 +290,5 @@ fn glass_compact_matches_full_gpu() {
         }
     }
     assert!(pollster::block_on(device.pop_error_scope()).is_none());
-    println!("PASS {comparisons} exact channels, two reused frames, six omitted-stage controls");
+    println!("PASS {comparisons} exact channels, two reused frames, six omitted-stage controls; tile comparison={compare_tiles}");
 }

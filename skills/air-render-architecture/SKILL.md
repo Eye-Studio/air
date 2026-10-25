@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Bounded tiles: docs/transport-tile-policy-2026-10-26.md. Browser compact<=512B
+records prefer256 (<=32MiB); larger records retain128. Freeze owner tile shape
+for all views, validate128 before resource-only256 fallback. Global256 regressed
+Glass and was rejected. Native policy unchanged; no overall CPU/FPS claim.
+
 Native atmosphere input contract: docs/native-atmosphere-units-2026-10-25.md.
 Use the same dimensionless thickness multiplier as browser settings. A correct
 ABI offset does not prove correct units. Actual Vulkan surface/limb passes; DX12

@@ -38,6 +38,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Tile acceptance: docs/transport-tile-policy-2026-10-26.md. Executed Vulkan259x9
+full/compact128/256 fixture55944exact channels/omission controls plus real browser
+A/B/A show compact Direct/Specular gains; all-large Glass regresses. CPU timings
+vary, no claimed CPU speedup. Fixture stubs and per-tile submission differ from
+production dynamic offsets, whose ownership/coverage have separate host tests.
+Same experiment Free switch reduced CPUviews~30ms to0.20ms with similar GPU:
+isolate actor composition/uploads/view-motion next. It is a boundary observation,
+not yet proof of an individual call or justification for dropping the astronaut.
+
 Browser CPU boundaries: docs/browser-orbit-attribution-2026-10-26.md.
 Opt-in presenter partitions begin/upload/views/finish-submit without GPU waits.
 Actual full Orbit views31.45ms vs upload2.20/finish0.10 identifies the next CPU

@@ -2,6 +2,26 @@
 
 ## Current Worktree
 
+NEWEST: docs/transport-tile-policy-2026-10-26.md. Previousbe083d21 PROGRESS,
+nowPUBLIC VERIFIED exactbytes/revision/clean. Current bounded256 policy for
+compact<=512B records ONLY, heavyGlass/water/glossy keep128. Global256 rejected
+(Glass48.23ms vs43.84). SelectiveB Specular4.03/Direct1.90ms vs reverseA2samebundle
+5.54/2.49ms; CPUviews17..34ms not reproducible gain, overallFPS stillpoor.
+GPUVulkan259x9 full/compact untiled/128/25655944channels exact +6omissioncontrols;
+original168channel test rerunPASS. Initialmissinglibclang environment resolved
+with primary read-only sharedtoolchain path, no install. CodexMeitner wrote
+tests exposing malformednull/mixedpolicy normalization, fixedbycoordinator;
+closed, no liveworker. Owner freezesactual basetileshape for allviews, limitfallback
+doesnot hide malformed descriptors. Native tile policy unaffected, no parityclaim.
+Final ordinaryB2 GPU52.89/Glass44.24/Specular3.96/Direct1.84ms, errors[]/image.
+IMPORTANT new CPU boundary: switchtoFree led views0.20ms/total11.70ms while GPU
+52.76/Glass44.27 unchanged. Next isolate composeViewCharacter/resolveCharacterDraw
+and rhi/character-pass.js draw/uploads/viewmotion; DO NOT assume tilecommandcount
+explains CPU30ms. Also GlassExpand/ribfilter remain dominant GPU/quality work.
+FinalJS1377PASS15skip/0fail; transport21PASS; both actualVulkan ignoredtestsPASS.
+QA4445 returnedMENU/AXverified; native5524MENU/userRocket4372 untouched.
+FullgoalACTIVE/water/world/rocket/XR/settings/backend gates retained.
+
 NEWEST: docs/browser-orbit-attribution-2026-10-26.md. ddddc1d4 dryGlass is PUBLIC
 VERIFIED exactrevision/clean/actualbundles/UIassets; cleanLAN rebuilt. Previous
 camera request merely retested existing implementation (no new feature).

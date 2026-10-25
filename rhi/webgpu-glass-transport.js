@@ -7,7 +7,22 @@
     } catch { return false; }
   }
 
-  function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label }) {
+  function preferredTileEdgeRequested(recordStride) {
+    // Keep the larger working set within 32 MiB. Glass/water/glossy records
+    // retain 128; measured compact Direct/Specular benefit from fewer tiles.
+    const defaultEdge = recordStride <= 512 ? 256 : 128;
+    try {
+      const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+      if (params.get('framePerf') !== '1') return defaultEdge;
+      const requested = params.get('transportTileSize');
+      if (requested === '128') return 128;
+      if (requested === '256') return 256;
+      return defaultEdge;
+    } catch { return defaultEdge; }
+  }
+
+  function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
+    preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -18,7 +33,7 @@
       return Object.freeze({ id: stage.id, readonly: stage.readonly, depth });
     });
     const api = window.EngineGlassTransportPlan;
-    const base = api.createPlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits });
+    const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
     const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
     const snapshots = new Map();
     const retired = [];
@@ -27,7 +42,8 @@
     function snapshot(slot, width, height) {
       const previous = snapshots.get(slot);
       if (previous?.plan.width === width && previous.plan.height === height) return previous;
-      const plan = api.createPlan({ viewWidth: width, viewHeight: height, targetWidth, targetHeight, recordStride, limits: device.limits });
+      const plan = api.createPlan({ viewWidth: width, viewHeight: height, targetWidth, targetHeight, recordStride,
+        limits: device.limits, tileWidth: base.tiles[0].width, tileHeight: base.tiles[0].height });
       if (plan.scratchBytes > base.scratchBytes) throw new Error(`${label} view exceeds scratch capacity`);
       const parameters = device.createBuffer({ label: `${label}-tile-parameters`, size: plan.parameterBytes, usage: GPUBufferUsage.UNIFORM, mappedAtCreation: true });
       new Uint8Array(parameters.getMappedRange()).set(api.packParameters(plan));

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Bounded browser transport tiles: docs/transport-tile-policy-2026-10-26.md.
+Compact<=512B records256, heavy records128, resource fallback/frozen owner shape.
+Real browser compact group benefit and actual GPU tile-boundary exactness;
+global256Glass rejected, overall FPS/native policy remain open.
+
 Browser Orbit attribution: docs/browser-orbit-attribution-2026-10-26.md.
 Bounded opt-in CPU present phases; actual foreground full-scene GPU/CPU evidence
 points to views encoding and Glass Expand, not queue submit or scene upload.

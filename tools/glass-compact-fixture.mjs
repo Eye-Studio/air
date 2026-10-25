@@ -4,7 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { buildSplitLightingFixture } from './split-lighting-fixture.mjs';
 
-export async function buildGlassCompactFixture() {
+export async function buildGlassCompactFixture({ width = 7, height = 3 } = {}) {
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1
+    || width > 1024 || height > 1024 || width * height > 262144) throw new RangeError('Invalid Glass fixture dimensions');
   const { builder, source, lightingBuilder, ray, manifest, tileWGSL } = await loadRayTransport('glass');
   const raw = builder.generateGlassContinuations(source, { primaryWater: false });
   const full = lightingBuilder.splitLightingStage(ray.createTiledGlassTransport(raw), 'glass');
@@ -99,7 +101,7 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel{
     return builder.selectStageModuleSource(prefix + external + tile + helpers
       + '\n@compute @workgroup_size(8,8)\n' + main, 'glassMain');
   }));
-  const hit = raw.manifest.layouts.Hit, width = 7, height = 3;
+  const hit = raw.manifest.layouts.Hit;
   const createHits = (frame, secondary) => {
     const values = new Float32Array(width * height * hit.stride / 4);
     const offset = name => hit.members.find(member => member.name === name).offset / 4;

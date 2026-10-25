@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Tile scheduling2026-10-26: docs/transport-tile-policy-2026-10-26.md. Browser
+compact-only256 reduces Specular5.87->4.03->5.54ms/Direct2.49->1.90->2.49ms
+reverse control. Heavy Glass128 preserved after global256 regression. Vulkan
+tile fixture55944channels exact/negative controls; no whole-frame FPS, CPU,
+native/Metal/M4 or full rendering acceptance inferred from this bounded step.
+
 Browser attribution2026-10-26: docs/browser-orbit-attribution-2026-10-26.md.
 Opt-in CPU phases and actual full Orbit observations isolate views encoding
 (31.45ms) vs upload2.20/finish-submit0.10ms; GPU Glass43.84ms remains dominant.
