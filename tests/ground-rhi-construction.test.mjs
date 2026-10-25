@@ -16,6 +16,7 @@ function host({ devicePromise, reflection = Promise.resolve(), failPost = false 
     destroy: () => events.push('destroy'), queue: {} };
   const canvas = { getContext: () => ({ configure: () => events.push('configure'), unconfigure: () => events.push('unconfigure') }) };
   const context = {
+    AbortController,
     URLSearchParams, location: { search: '' }, GPUBufferUsage: { UNIFORM: 1, COPY_DST: 2 },
     navigator: { gpu: { requestAdapter: async () => ({ limits: { maxStorageTexturesPerShaderStage: 8 },
       requestDevice: () => devicePromise ?? Promise.resolve(device) }), getPreferredCanvasFormat: () => 'bgra8unorm' } },

@@ -5,7 +5,8 @@ fn proStoreFocus(pixel: vec2i, hit: Hit, radius: f32) {
   let depth = select(1.0e6, hit.t, hit.t > 0.0);
   let motionDepth = select(0.0, depth, hit.t > 0.0);
   let characterMotion = textureLoad(gbufHit2, pixel).xy;
-  let velocity = surfaceMotionPixels(pixel, motionDepth, characterMotion, hit.isCharacter > 0.5, hit.sphereId);
+  let rigid = proRasterRigidFlag(textureLoad(gbufHit2, pixel).b);
+  let velocity = surfaceMotionPixels(pixel, motionDepth, characterMotion, hit.isCharacter > 0.5 || rigid, hit.sphereId);
   textureStore(focusOut, pixel, vec4f(radius, log2(min(depth, 1.0e12) + 1.0), velocity));
 }
 `;
@@ -65,7 +66,7 @@ fn outputMain(@builtin(global_invocation_id) gid: vec3u) {
   }
   // Crosshair is a display overlay — applied after linear MB in blit, not here.
 
-  textureStore(sceneOut, pixel, vec4f(col, 1.0 - hit.isCharacter));
+  textureStore(sceneOut, pixel, vec4f(col, proHistoryEligibility(pixel, hit)));
   proStoreFocus(pixel, hit, focusRadiusPx);
 }
 `;

@@ -4,6 +4,9 @@
 fn proLateRasterFlag(flags: f32) -> f32 {
   return f32(i32(flags + 0.01) / 16) % 2.0;
 }
+fn proHistoryEligibility(pixel: vec2i, hit: Hit) -> f32 {
+  return select(1.0 - hit.isCharacter, 0.0, proRasterRigidFlag(textureLoad(gbufHit2, pixel).b));
+}
 fn proOutputRadiance(pixel: vec2i) -> vec3f {
   let color = textureLoad(fxColor, pixel).rgb;
   let hit = loadPrimaryHit(pixel);

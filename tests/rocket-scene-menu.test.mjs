@@ -1,0 +1,170 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { setImmediate as tick } from 'node:timers/promises';
+
+const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+function menu(t, url = 'https://localhost/ground/', scene = 'orbit') {
+  const window = new EventTarget();
+  const storage = () => {
+    const values = new Map();
+    return { getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key) };
+  };
+  const element = () => {
+    const node = new EventTarget();
+    const classes = new Set(['hidden']);
+    node.classList = { add: name => classes.add(name), remove: name => classes.delete(name),
+      contains: name => classes.has(name) };
+    node.click = () => node.dispatchEvent(new Event('click'));
+    node.focus = () => {};
+    return node;
+  };
+  const document = new EventTarget();
+  const nodes = new Map(['sceneMenu', 'sceneExitStatus', 'menuSettingsBtn', 'backToMenuBtn',
+    'leaveGroundBtn'].map(id => [id, element()]));
+  const cards = [...source('index.html').matchAll(/<button\b([^>]*data-scene-id="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g)]
+    .map(([, attributes, sceneId, body]) => {
+      const card = element();
+      card.dataset = { sceneId };
+      card.disabled = /\bdisabled\b/.test(attributes);
+      card.querySelector = selector => {
+        const className = selector.slice(1);
+        const match = body.match(new RegExp(`<span class="${className}">([^<]*)<`));
+        return match ? { textContent: match[1] } : null;
+      };
+      return card;
+    });
+  document.body = element();
+  document.getElementById = id => nodes.get(id) ?? null;
+  document.querySelectorAll = selector => selector === '[data-scene-id]' ? cards
+    : selector.includes('[data-scene-id="rocket"]') ? cards.filter(card => card.dataset.sceneId === 'rocket') : [];
+  document.querySelector = selector => selector === '[data-scene-id]' ? cards[0]
+    : document.querySelectorAll(selector)[0] ?? null;
+  window.document = document;
+  window.Event = Event;
+  window.sessionStorage = storage();
+  window.localStorage = storage();
+  const calls = [];
+  window.sessionStorage.setItem('glActiveScene', scene);
+  window.EngineWaterGpuPacket = { DEFAULT_STORM: 0, DEFAULT_WIND_SPEED: 2 };
+  window.createRHI = () => assert.fail('menu allocated RHI');
+  window.navigator = {};
+  Object.defineProperty(window.navigator, 'gpu', {
+    get() { assert.fail('menu accessed WebGPU'); },
+  });
+  window.EngineSettingsRegistry = { SETTING_BINDINGS: [] };
+  window.EngineWaterWeatherControls = { CONTROLS: [] };
+  window.EngineSettingsUI = { createSettingsUI: () => ({ elements: { controlsPanel: element() } }) };
+  const location = {
+    href: url, pathname: new URL(url).pathname,
+    assign: href => calls.push(['assign', href]),
+    reload: () => calls.push(['reload']),
+  };
+  const context = {
+    window, document: window.document, URL, Event: window.Event,
+    sessionStorage: window.sessionStorage, localStorage: window.localStorage, location,
+    history: { replaceState: (_, __, href) => {
+      location.href = href;
+      calls.push(['replace', href]);
+    } },
+    console: { error: (...args) => calls.push(['error', ...args]) },
+  };
+  vm.runInNewContext(source('env/browser/scene-menu.js'), context);
+  window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  return { window, doc: window.document, api: window.EngineSceneMenu, calls, context };
+}
+
+test('rocket is an enabled normal menu card with explicit experimental/staging labels', t => {
+  const { doc, api, window, calls } = menu(t);
+  api.show();
+  const cards = doc.querySelectorAll('#sceneMenu button[data-scene-id="rocket"]');
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].disabled, false);
+  assert.match(cards[0].querySelector('.sceneMenu__title').textContent, /экспериментальный запуск/);
+  assert.match(cards[0].querySelector('.sceneMenu__desc').textContent, /разделение ступеней ещё в разработке/);
+  assert.equal(doc.getElementById('sceneMenu').classList.contains('hidden'), false);
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), null);
+  assert.deepEqual(calls, []);
+});
+
+test('GROUND route recognizes rocket and still clears missing or invalid scene selections', t => {
+  for (const [query, expected] of [['?scene=rocket', 'rocket'], ['', null],
+    ['?scene=invalid', null], ['?scene=earth', 'earth'], ['?scene=glass-liquid', 'glass-liquid']]) {
+    const { window } = menu(t, `https://localhost/ground/${query}`, 'rocket');
+    assert.equal(window.sessionStorage.getItem('glActiveScene'), expected);
+  }
+  const root = menu(t, 'https://localhost/?scene=earth', 'rocket');
+  assert.equal(root.window.sessionStorage.getItem('glActiveScene'), 'rocket');
+});
+
+test('rocket card click waits for teardown and preserves unrelated URL state', async t => {
+  const { doc, api, window, calls } = menu(t, 'https://localhost/ground/?framePerf=1#launch');
+  let finish;
+  api.trackTeardown(new Promise(resolve => { finish = resolve; }));
+  let returns = 0;
+  window.addEventListener('air:return-to-menu', () => returns++);
+  doc.querySelector('[data-scene-id="rocket"]').click();
+  await tick();
+  assert.equal(returns, 1);
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), null);
+  assert.ok(!calls.some(([kind]) => kind === 'assign' || kind === 'reload'));
+  await api.pickScene('earth');
+  finish();
+  await tick();
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), 'rocket');
+  assert.deepEqual(calls.filter(([kind]) => kind === 'assign'), [
+    ['assign', 'https://localhost/ground/?framePerf=1&scene=rocket#launch'],
+  ]);
+});
+
+test('rocket selection outside GROUND uses existing session/reload semantics', async t => {
+  const { api, window, calls } = menu(t, 'https://localhost/?qa=1');
+  await api.pickScene('rocket');
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), 'rocket');
+  assert.deepEqual(calls, [['reload']]);
+});
+
+test('rocket return uses normal in-page lifecycle, not experimental-host reload', t => {
+  const { api, window, doc, calls } = menu(t, 'https://localhost/ground/?scene=rocket&framePerf=1#launch');
+  let returns = 0;
+  window.addEventListener('air:return-to-menu', () => returns++);
+  api.returnToMenu();
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), null);
+  assert.equal(returns, 1);
+  assert.equal(doc.body.classList.contains('menu-mode'), true);
+  assert.deepEqual(calls, [['replace', 'https://localhost/ground/?framePerf=1#launch']]);
+});
+
+test('failed teardown blocks rocket navigation and invalid IDs remain ignored', async t => {
+  const { api, window, doc, calls } = menu(t);
+  await api.pickScene('not-a-scene');
+  assert.deepEqual(calls, []);
+  api.trackTeardown(Promise.reject(new Error('cleanup failed')));
+  await api.pickScene('rocket');
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), null);
+  assert.ok(!calls.some(([kind]) => kind === 'assign' || kind === 'reload'));
+  assert.match(doc.getElementById('sceneExitStatus').textContent, /Ошибка завершения GPU/);
+  await assert.rejects(api.whenIdle(), /cleanup failed/);
+});
+
+test('fresh menu still exits actual app bootstrap before renderer admission', t => {
+  const { api, context, doc, calls } = menu(t);
+  let shows = 0;
+  const show = api.show;
+  api.show = () => { shows++; show(); };
+  const app = source('env/browser/app.js');
+  const end = app.indexOf('const ACTIVE_SCENE = selectedScene;');
+  assert.ok(end > 0);
+  context.URLSearchParams = URLSearchParams;
+  context.location.search = '';
+  context.location.hostname = 'localhost';
+  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n})();`, context);
+  context.window.__glBrowserAppBoot();
+  doc.dispatchEvent(new context.window.Event('DOMContentLoaded'));
+  assert.equal(shows, 1);
+  assert.deepEqual(calls, []);
+});

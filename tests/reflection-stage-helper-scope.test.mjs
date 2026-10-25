@@ -5,12 +5,25 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
+import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
 
 const context = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8'), context);
 const { selectStageHelperSource: select, stageHelperRanges: ranges, removeStageWrappers } = context.window.EngineGlassTransportBuilder;
 const names = source => Array.from(ranges(source), r => r.name);
+
+test('rigid historical projection admits only the exact independently reviewed decoder',()=>{
+  const scope={window:{}};
+  vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-pro-gbuffer.js',import.meta.url),'utf8'),scope);
+  const current=scope.window.EngineShaderChunks.webgpuRay.createRayProGBufferLoadWGSL();
+  const restored=restoreRigidRasterHistory(current);
+  assert.doesNotMatch(restored,/proRasterRigidFlag/);
+  assert.match(restored,/h3\.xy,h2\.a/);
+  for(const changed of [current.replace('& 64','& 32'),current.replace('clamp(-h2.a - 2.0','clamp(-h2.a - 3.0'),current+current]){
+    assert.throws(()=>restoreRigidRasterHistory(changed),/exact reviewed rigid decode/);
+  }
+});
 
 test('helper closure retains exact bodies, transitive calls and declaration order', () => {
   const pool = 'fn b() -> f32 { return a(); }\nfn unused() {}\nfn a() -> f32 { return 1.0; }';
@@ -145,7 +158,7 @@ for (const kind of ['specular', 'glossy']) {
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
         .replace(boundedHeadlampEdge,oldHeadlampEdge);
-      assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(originalProjection,true)).digest('hex'), projectionHashes[file]);
+      assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(originalProjection),true)).digest('hex'), projectionHashes[file]);
     });
   }
 }

@@ -1,5 +1,19 @@
 # Agent handoff
 
+Current clean Rocket menu candidate: docs/rocket-menu-release-port-2026-10-25.md.
+Managed rocket-world-release/gl based on c6b4ea61, primary dirty tree preserved.
+Ordinary menu -> Rocket lift/cutoff -> Menu -> Lab image/errors[] checked.
+1197tests/1196PASS/1SKIP; final mip-upload retirement fix included. Cold shaders
+still slow and automated1Hz scheduling prevents foreground FPS acceptance.
+Codex Nash menu worker integrated; Linnaeus read-only lifecycle review found
+the now-tested mip upload lifetime bug. Both closed; no live workers/retries.
+Staging/native mission/canonical rocket shadows/public delivery remain open.
+Full goal ACTIVE; do not replace its broader acceptance with this checkpoint.
+Final browser early-exit check is NOT accepted: menu returned, then a new entry
+waited for GPU retirement and DOMSnapshot timed out. No public rollout; next
+task is isolate compiler/retirement responsiveness without destroying live GPU
+owners or blanket-killing Chrome.1196PASS does not waive that runtime gate.
+
 Rocket fixed-step flight: docs/rocket-flight-lab-2026-10-25.md. Actual WASM lift,
 fuel/cutoff/coast plus bounded rendered flame/smoke, real GPU image checked.
 Manual QA steps are NOT realtime FPS. Contacts/stage art/world optics/native/

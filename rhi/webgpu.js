@@ -301,6 +301,11 @@
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null;
+    let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
+    const rigidTextures=new Set();
+    const rigidUploads=new Set(),rigidLifetime=new AbortController();
+    if(signal?.aborted)rigidLifetime.abort();
+    else signal?.addEventListener('abort',()=>rigidLifetime.abort(),{once:true,signal:rigidLifetime.signal});
     try {
     checkOpen();
     context = canvas.getContext('webgpu');
@@ -543,6 +548,16 @@
       });
     }
 
+    function mutableRigidResources(){
+      checkOpen();if(encoder)throw Error('Rigid upload requires idle renderer');
+    }
+    function finishPendingView(){
+      if(!encoder||!frame?.proCharacterOutput)return false;
+      const {viewSlot,outputPassId,viewWidth,viewHeight}=frame.proCharacterOutput;
+      targets.dispatchProRender(encoder,proPipelines,proSceneBindGroups[viewSlot],proBufferBindGroups,
+        {outputPassId,outputOnly:true,viewWidth,viewHeight});
+      frame.proCharacterOutput=null;return true;
+    }
     return {
       backend: 'webgpu',
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
@@ -566,6 +581,7 @@
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
+        rigidLifetime.abort();
         if (refitPending) { refitPass.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
@@ -573,7 +589,10 @@
         disposePromise = (async () => {
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped,rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await device.queue.onSubmittedWorkDone().catch(()=>{});
+          rigidPass?.dispose();rocketPlumePass?.dispose();
+          for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
           await refitPass?.dispose();
           await frameAdmission?.dispose();
@@ -650,6 +669,7 @@
         frame.boxCount = 0;
         frame.proCharacterOutput = null;
         frame.characterComposed = false;
+        frame.rigidComposed = false;
         overlayViews = [];
         const rawEncoder = device.createCommandEncoder();
         encoder = gpuTimer ? gpuTimer.wrapEncoder(rawEncoder) : rawEncoder;
@@ -657,8 +677,11 @@
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
         characterPass?.beginFrame?.();
+        rigidPass?.beginFrame();rocketPlumePass?.beginFrame();
       },
       drawView(view) {
+        if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
+        frame.rigidComposed=false;
         // Match the f32 uniform comparisons, including conservative NaN behavior.
         glossyRequested = forceGlossy || !(Math.fround(frame.enableReflections) < 0.5
           || Math.fround(frame.reflectionBlurMethod) < 0.5);
@@ -703,8 +726,10 @@
             }
           }
           const proDispatch = {
+            // A rigid-only late layer does not need the actor's SSR snapshot.
+            deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
             // The preliminary image supplies reflections/depth; optics run after the mesh.
-            outputPassId: frame.rasterCharacterPending ? 'output' : outputPassId,
+            outputPassId: frame.rasterCharacterPending || frame.rasterRigidPending ? 'output' : outputPassId,
             viewWidth,
             viewHeight,
             viewOffsetX: Math.trunc(Math.fround(view.eyeOffsetX)),
@@ -718,13 +743,63 @@
             proBufferBindGroups,
             proDispatch,
           );
-          // Per-view finish slot — composed immediately after drawCharacter for this view.
-          frame.proCharacterOutput = { viewSlot, outputPassId, viewWidth, viewHeight };
+          frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
+            ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
           targets.markViewDrawn();
           return;
         }
 
       },
+      async prepareRocketPlume(){
+        mutableRigidResources();
+        if(!rocketPlumePreparation)rocketPlumePreparation=onStage('Rocket plume',
+          ()=>window.EngineRocketPlume.create(device,{metricDepth:true,allowMultipleViewsPerEncoder:true}));
+        const created=await rocketPlumePreparation;
+        if(disposed){created.dispose();throw Error('Rocket plume closed during creation');}
+        rocketPlumePass=created;
+      },
+      uploadRigidMesh(mesh,{colorURL,flipY=false}={}){
+        mutableRigidResources();
+        if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean')throw TypeError('Rigid atlas URL and flipY required');
+        const job=(async()=>{
+        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device));
+        const created=await rigidPreparation;
+        if(disposed){created.dispose();throw Error('Rigid renderer closed during creation');}
+        rigidPass=created;
+        const api=window.EngineWebGPUTextures;
+        const bitmap=await api.loadBitmap(device,limitBitmapForTexture,colorURL,'RigidColor',{signal:rigidLifetime.signal});
+        let entry;
+        try{
+          mutableRigidResources();if(!bitmap)throw Error('Rigid atlas missing');
+          entry=api.createMipmappedTexture(device,bitmap,[255,255,255,255],'rgba8unorm-srgb',flipY);
+          rigidTextures.add(entry.texture);await api.generateMipChains(device,[entry],'rgba8unorm-srgb',{checkOpen:mutableRigidResources});
+          mutableRigidResources();
+          const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8});
+          return rigidPass.upload(mesh,entry.texture.createView(),sampler);
+        }catch(error){if(entry){await device.queue.onSubmittedWorkDone().catch(()=>{});entry.texture.destroy();rigidTextures.delete(entry.texture);}throw error;}
+        finally{bitmap?.close();}
+        })();
+        rigidUploads.add(job);job.then(()=>rigidUploads.delete(job),()=>rigidUploads.delete(job));
+        return job;
+      },
+      drawRigidSurfaces(draws,viewport){
+        if(!Array.isArray(draws))throw TypeError('Rigid draw list required');
+        if(!draws.length)return;
+        if(!rigidPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Rigid requires unfinished current view');
+        const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
+        for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
+          colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
+          depthView:targets.state.characterDepthView,clearDepth:i===0});
+        frame.rigidComposed=true;
+      },
+      drawRocketPlume(draw,viewport){
+        if(!draw?.particles?.length)return;
+        if(!rocketPlumePass||!encoder||!frame?.proCharacterOutput||!frame.rigidComposed||frame.skipSceneRender)
+          throw Error('Rocket plume requires current rigid view');
+        rocketPlumePass.encode(encoder,{...draw,viewport,colorView:targets.state.fxColorView,
+          depthView:targets.state.characterDepthView,sceneHitView:targets.state.gbufHit0View});
+      },
+      finishView(){return finishPendingView();},
       uploadCharacterMesh(mesh) {
         if (characterPass) return characterPass.uploadMesh(mesh);
         return Promise.resolve();
@@ -769,7 +844,7 @@
           targets.state.characterDepthView,
         );
 
-        if (proMode && frame.proCharacterOutput) {
+        if (proMode && frame.proCharacterOutput && !frame.rasterRigidPending) {
           const { viewSlot, outputPassId, viewWidth, viewHeight } = frame.proCharacterOutput;
           targets.dispatchProRender(
             encoder,
@@ -784,6 +859,7 @@
       },
       endFrame() {
         if (disposed || !encoder) throw new Error('RHI has no active frame');
+        finishPendingView();
         const tw = targets.state.targetWidth;
         const th = targets.state.targetHeight;
         // Actual drawView rectangles from overlayViews — never guess equal halves.
@@ -939,6 +1015,7 @@
     } catch (error) {
       // A rejected constructor still owns its device. Drain siblings before
       // destroying it; rejection must never leave an orphaned GPU owner.
+      rigidLifetime.abort();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
       try {
         await refitPass?.dispose();

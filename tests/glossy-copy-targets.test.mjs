@@ -77,6 +77,32 @@ function fxPair(targets) {
   return { scratch: views.fxScratchView.texture, temp: views.fxTempView.texture };
 }
 
+test('late rigid output skips only redundant preliminary optics and finishes once',()=>{
+  const {targets}=loadTargets();targets.ensurePostTextures(20,12);
+  const pipelines={pipelines:{trace:{},output:{},outputDof:{}},getDispatchOrder:()=>['trace','outputDof']};
+  const encoder=fakeEncoder();
+  targets.dispatchProRender(encoder,pipelines,{}, {trace:{}},{deferOutput:true});
+  assert.deepEqual(encoder.commands.map(c=>c.label),['pro-trace']);
+  targets.dispatchProRender(encoder,pipelines,{}, {outputDof:{}},{outputOnly:true,outputPassId:'outputDof'});
+  assert.deepEqual(encoder.commands.map(c=>c.label),['pro-trace','pro-outputDof']);
+  assert.throws(()=>targets.dispatchProRender(encoder,pipelines,{}, {},{deferOutput:1}),/boolean/);
+  assert.throws(()=>targets.dispatchProRender(encoder,pipelines,{}, {},{deferOutput:true,outputOnly:true}),/output-only/);
+  targets.dispose();
+});
+
+test('rigid metric snapshot is demand-created, exact f32 format, reused and retired on resize',()=>{
+  const {targets,textures}=loadTargets();targets.ensurePostTextures(20,12);const before=textures.length,encoder=fakeEncoder();
+  const first=targets.copyMetricDepthForCharacter(encoder),second=targets.copyMetricDepthForCharacter(encoder);
+  assert.equal(textures.length,before+1);assert.equal(first.texture,second.texture);
+  assert.equal(first.texture.descriptor.format,'rgba32float');
+  assert.equal(first.texture.descriptor.usage,USAGE.TEXTURE_BINDING|USAGE.COPY_DST);
+  assert.equal(encoder.commands[0].sourceTexture,targets.getProBufferViews().gbufHit0View.texture);
+  assert.deepEqual(encoder.commands[0].size,[20,12]);
+  targets.ensurePostTextures(24,16);assert.equal(first.texture.destroyed,true);
+  const resized=targets.copyMetricDepthForCharacter(encoder);assert.notEqual(resized.texture,first.texture);
+  assert.deepEqual(encoder.commands.at(-1).size,[24,16]);targets.dispose();assert.equal(resized.texture.destroyed,true);
+});
+
 test('glossyCopy targets: usage, view copy, bounds, resize, outputOnly', () => {
   const { targets, textures } = loadTargets();
   targets.ensurePostTextures(19, 13);

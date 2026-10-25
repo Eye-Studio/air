@@ -129,7 +129,7 @@ fn outputDofMain(@builtin(global_invocation_id) gid: vec3u) {
   focusRadiusPx = focusRadiusPx / f32(aaSamples);
   // Crosshair is a display overlay — applied after linear MB in blit, not here.
 
-  textureStore(sceneOut, pixel, vec4f(col, 1.0 - hit.isCharacter));
+  textureStore(sceneOut, pixel, vec4f(col, proHistoryEligibility(pixel, hit)));
   proStoreFocus(pixel, hit, focusRadiusPx);
 }
 `;

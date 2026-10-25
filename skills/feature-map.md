@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rocket ordinary menu candidate: docs/rocket-menu-release-port-2026-10-25.md.
+Menu/Earth host, shared rigid HDR/hit composition, per-eye plume and abort/drain
+upload ownership.1196PASS/1SKIP; actual Rocket and Lab image/errors checked.
+Foreground FPS, staging, native mission and public delivery are separate gates.
+
 Rocket live world: docs/rocket-live-world-2026-10-25.md. Owned session, browser
 controls and bounded metric-depth plume with stereo rebasing. Actual primary
 world flame/coast/cutoff; normal mission/native/public remain open.

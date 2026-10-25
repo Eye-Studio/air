@@ -36,6 +36,7 @@
     let velTileAltA = null;
     let velTileAltB = null;
     let gbufHit0 = null;
+    let rigidSceneHit0 = null;
     let gbufHit1 = null;
     let gbufHit2 = null;
     let gbufHit3 = null;
@@ -107,6 +108,7 @@
       if (velTileAltA) velTileAltA.destroy();
       if (velTileAltB) velTileAltB.destroy();
       if (gbufHit0) gbufHit0.destroy();
+      if (rigidSceneHit0) {rigidSceneHit0.destroy();rigidSceneHit0=null;}
       if (gbufHit1) gbufHit1.destroy();
       if (gbufHit2) gbufHit2.destroy();
       if (gbufHit3) gbufHit3.destroy();
@@ -191,7 +193,7 @@
         format: 'rgba16float',
         usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
       });
-      gbufHit0 = createProStorageTexture(width, height, 'rgba32float', true);
+      gbufHit0 = createProStorageTexture(width, height, 'rgba32float', true, GPUTextureUsage.COPY_SRC);
       gbufHit1 = createProStorageTexture(width, height, 'rgba16float');
       gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true);
       gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
@@ -278,6 +280,12 @@
     }
 
     return {
+      copyMetricDepthForCharacter(encoder) {
+        if(!rigidSceneHit0)rigidSceneHit0=device.createTexture({label:'rigid-scene-hit0',
+          size:[targetWidth,targetHeight],format:'rgba32float',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+        encoder.copyTextureToTexture({texture:gbufHit0},{texture:rigidSceneHit0},[targetWidth,targetHeight]);
+        return rigidSceneHit0.createView();
+      },
       state,
       ensurePostTextures,
       beginFrame(frame) {
@@ -351,6 +359,8 @@
         };
       },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
+        if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
+        if(proPassOptions.deferOutput&&proPassOptions.outputOnly)throw Error('Cannot defer output-only dispatch');
         const passOrder = proPassOptions.outputOnly
           ? [proPassOptions.outputPassId || 'output']
           : proPipelines.getDispatchOrder(proPassOptions);
@@ -375,6 +385,7 @@
         const wgX = Math.ceil(viewWidth / 8);
         const wgY = Math.ceil(viewHeight / 8);
         for (const passId of passOrder) {
+          if(proPassOptions.deferOutput&&['output','outputDof'].includes(passId))continue;
           if (passId === 'direct') {
             directTransport ||= proPipelines.createDirectTransportResources(targetWidth, targetHeight);
             directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,

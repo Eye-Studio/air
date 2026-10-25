@@ -13,6 +13,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const pending = new Promise(resolve => { finish = resolve; });
   let finishUpscale;
   const upscalePending = new Promise(resolve => { finishUpscale = resolve; });
+  let finishUpload,aborts=0;
+  const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
     promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
@@ -27,7 +29,10 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     gpuTimer: resource('timer'), uniformBuffers: [resource('uniform')],
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
-    targets: resource('targets'), device: resource('device'),
+    targets: resource('targets'), device: {...resource('device'),queue:{onSubmittedWorkDone:()=>Promise.resolve()}},
+    rigidPass:resource('rigid'),rocketPlumePass:resource('plume'),
+    rigidTextures:new Set([resource('rigid-atlas')]),rigidPreparation:null,rocketPlumePreparation:null,
+    rigidUploads:new Set([uploadPending]),rigidLifetime:{abort(){aborts++;}},
     proPipelines: { stopCompilation: () => events.push('stop') },
     postPipelines: { stopUpscaleCompilation: () => upscalePending },
     context: { unconfigure: () => events.push('unconfigure') },
@@ -52,8 +57,12 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   await Promise.resolve();
   assert.deepEqual(events, ['stop'], 'upscale compiler must retire before device destruction');
   finishUpscale();
+  await Promise.resolve();await Promise.resolve();
+  assert.deepEqual(events,['stop'],'texture upload still owns atlas/device after compiler retirement');
+  finishUpload();
   await first;
-  assert.deepEqual(events, ['stop', 'timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
+  assert.equal(aborts,1,'owned fetch lifetime aborts once');
+  assert.deepEqual(events, ['stop', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
   assert.equal(events.filter(name => name === 'device').length, 1);
 });

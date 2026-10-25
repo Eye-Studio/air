@@ -381,6 +381,18 @@
     }
   }
 
+  function composeViewRigid(rhi,packet,view,frame){
+    const layer=packet.render.rigidDraw;if(!layer)return;
+    if(typeof layer.createForView!=='function'||typeof rhi.drawRigidSurfaces!=='function')throw Error('Rigid view layer unavailable');
+    const viewport={x:view.x||0,y:view.y||0,width:view.width??view.resolutionWidth??frame.renderWidth,
+      height:view.height??view.resolutionHeight??frame.renderHeight};
+    const draws=layer.createForView(view,frame);if(!Array.isArray(draws))throw Error('Rigid draw list required');
+    rhi.drawRigidSurfaces(draws,viewport);
+    if(layer.plumeForView){
+      if(typeof rhi.drawRocketPlume!=='function')throw Error('Rocket plume view layer unavailable');
+      rhi.drawRocketPlume(layer.plumeForView(view,frame),viewport);
+    }
+  }
   function presentFrame(rhi, packet, options = {}) {
     if (!rhi || !packet?.render?.baseFrame) return null;
 
@@ -396,6 +408,7 @@
     const compareEnabled = !!graphicsCompare?.state?.enabled;
 
     baseFrame.rasterCharacterPending = rasterCharacter;
+    baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
     rhi.beginFrame(baseFrame);
 
     if (!skipSceneRender && scene) {
@@ -420,6 +433,8 @@
           rhi.drawView(item.view);
           // Compose character before this view's finish output.
           composeViewCharacter(rhi, packet, characterDraw, item.view, baseFrame);
+          composeViewRigid(rhi,packet,item.view,baseFrame);
+          rhi.finishView?.();
         }
       } else {
         for (let vi = 0; vi < views.length; vi++) {
@@ -427,6 +442,8 @@
           if (view.viewId == null) view.viewId = `stereo:${vi}`;
           rhi.drawView(view);
           composeViewCharacter(rhi, packet, characterDraw, view, baseFrame);
+          composeViewRigid(rhi,packet,view,baseFrame);
+          rhi.finishView?.();
         }
       }
     }

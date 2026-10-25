@@ -24,7 +24,8 @@ const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSes
   ? window.EngineFramePerf.createFramePerfSession()
   : null;
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
-const selectedScene = rawSelectedScene === 'planet' ? 'earth' : rawSelectedScene;
+const rocketMission = rawSelectedScene === 'rocket';
+const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
 if (selectedScene === 'glass-liquid') {
   window.__glBrowserAppBoot = function glassLiquidBoot() {};
   return;
@@ -80,6 +81,7 @@ const getBodyUp = (pos) => gravityBody.getUp(pos);
 let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
+let rocketWorld = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
 const sceneLifetime = new AbortController();
@@ -97,6 +99,8 @@ window.addEventListener('air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   sceneLifetime.abort();
+  try{rocketWorld?.dispose();}catch(error){console.error('Rocket scene teardown failed:',error);}
+  rocketWorld=null;
   document.exitPointerLock?.();
   document.getElementById('renderStartupStatus')?.remove();
   document.getElementById('characterGpuRefitAB')?.closest('label')?.remove();
@@ -674,6 +678,7 @@ updateWebGPUSettingsVisibility();
     // ==== Управление (камера: только углы, позиция = шар) ====
     const keys = {};
     window.addEventListener('keydown', (e) => {
+      if(rocketWorld?.capturesInput(e)){keys[e.code]=false;return;}
       const key = (e.key || '').toLowerCase();
       if (!e.repeat && (e.code === 'KeyL' || key === 'l' || key === 'д')) {
         playerLightEnabled = !playerLightEnabled;
@@ -690,6 +695,7 @@ updateWebGPUSettingsVisibility();
       keys[e.code] = true;
     });
     window.addEventListener('keyup', (e) => {
+      if(rocketWorld?.capturesInput(e)){keys[e.code]=false;return;}
       keys[e.code] = false;
       if (e.code === 'Space' && cameraMode === 'ball') {
         playerCtrl.tryJump(gravityK);
@@ -1616,6 +1622,7 @@ function render(timeMs) {
   const player = playerSphere;
 
   const time = precisionQA ? 12.5 : timeMs * 0.001;
+  rocketWorld?.advance(timeMs);
   let dt = 0;
   if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
   lastTimeMs = timeMs;
@@ -2807,6 +2814,7 @@ function render(timeMs) {
     renderOrigin,
   };
   framePacket.render.characterDraw = characterDraw;
+  framePacket.render.rigidDraw = !skipSceneRender ? rocketWorld?.captureFrame() ?? null : null;
   framePacket.render.skipSceneRender = skipSceneRender;
 
   if (!skipSceneRender) {
@@ -2941,13 +2949,15 @@ function render(timeMs) {
   }
 
   const cpuAfterPacket = framePerf ? performance.now() : 0;
-  const presentTiming = window.EnginePresenter.presentFrame(rhi, framePacket, {
+  let presentTiming;
+  try{presentTiming = window.EnginePresenter.presentFrame(rhi, framePacket, {
     graphicsCompare,
     enableStereo,
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });
+  });framePacket.render.rigidDraw?.commit();}
+  catch(error){framePacket.render.rigidDraw?.discard();throw error;}
 
   if (!skipSceneRender && characterDraw && characterLayer?.commitPresentedPose) {
     characterLayer.commitPresentedPose();
@@ -3235,6 +3245,19 @@ function setupPrecisionQAMaterialDebugSwitcher() {
   return panel;
 }
 
+async function createRocketMission(){
+  const anchor=localSurfacePoint(0,25,-40),up=getBodyUp(anchor);
+  const right=normalize3(projectOnTangent(startFrame.east,up));
+  const created=await window.EngineRocketWorld.create({rhi,body:gravityBody,anchor,right,up,
+    math:window.EngineCharacterMath,signal:sceneLifetime.signal,document,Jolt:physicsEngine.jolt.module});
+  if(sceneClosed){created.dispose();return;}
+  rocketWorld=created;
+  cameraMode='free';freeCamPos=localSurfacePoint(110,65,100);
+  freeCamForward=normalize3({x:anchor.x-freeCamPos.x,y:anchor.y-freeCamPos.y,z:anchor.z-freeCamPos.z});
+  freeCamRight=normalize3(cross3(up,freeCamForward));freeCamUp=normalize3(cross3(freeCamForward,freeCamRight));
+  freeCamVel={x:0,y:0,z:0};fov=70;syncFreeCameraAngles();updateCameraModeToggle();
+  forceResetAccumulation=true;lastRayCamState=null;
+}
 async function boot() {
   window.EngineBootProgress?.resetBootProgress();
   bootRunStep.reset();
@@ -3271,6 +3294,7 @@ async function boot() {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
     }
+    if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
     setBootLoaderVisible(false);

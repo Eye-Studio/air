@@ -10,6 +10,7 @@
         scene: null,
         views: [],
         characterDraw: null,
+        rigidDraw: null,
         skipSceneRender: false,
         pathSampleCount: null,
       },

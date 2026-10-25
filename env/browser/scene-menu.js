@@ -16,7 +16,7 @@
     while (teardownJobs.size) await Promise.allSettled([...teardownJobs]);
     if (teardownError) throw teardownError;
   }
-  const SCENES = new Set(['earth', 'orbit', 'lake', 'lab-room', 'glass-liquid']);
+  const SCENES = new Set(['earth', 'rocket', 'orbit', 'lake', 'lab-room', 'glass-liquid']);
   const groundRoute = /^\/ground(?:\/|$)/.test(location.pathname);
   const initialUrl = new URL(location.href);
   if (groundRoute) {

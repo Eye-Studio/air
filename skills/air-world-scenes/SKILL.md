@@ -5,6 +5,10 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Ordinary experimental Rocket menu port: docs/rocket-menu-release-port-2026-10-25.md.
+Earth environment plus owned mission session, not a QA-only entry. Staging,
+native mission and foreground FPS remain open; do not infer public delivery.
+
 Rocket live session: docs/rocket-live-world-2026-10-25.md. Game owns clock/pause,
 host owns abortable controls, captured particles use accepted state and eye-local
 f64 rebasing. Primary world image exists; mission/native/public/FPS remain open.

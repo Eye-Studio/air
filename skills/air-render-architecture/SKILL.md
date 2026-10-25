@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Rigid world composition/lifetime: docs/rocket-menu-release-port-2026-10-25.md.
+Shared metric-hit snapshot and per-eye finish; preserve preliminary actor SSR.
+Drain tracked uploads after abort, including mip compiler awaits, before device
+destruction. Tests execute close-during-mip compilation, not just source checks.
+
 World rocket plume: docs/rocket-live-world-2026-10-25.md. Shared small WGSL metric
 depth variant, explicit unfilterable-float binding, preserved HDR depth alpha,
 stereo slots and queue-ordered reuse. Transparent optics remain approximate.

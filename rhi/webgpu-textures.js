@@ -62,7 +62,7 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
     return texture;
   }
 
-  function createLabMaterialTexture(device, bitmap, placeholder, format = 'rgba8unorm') {
+  function createLabMaterialTexture(device, bitmap, placeholder, format = 'rgba8unorm', flipY = false) {
     if (!bitmap) {
       return {
         texture: createTextureFromBitmap(device, null, placeholder, format),
@@ -81,7 +81,7 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
     device.queue.copyExternalImageToTexture(
-      { source: bitmap, flipY: false },
+      { source: bitmap, flipY },
       { texture, mipLevel: 0 },
       [width, height]
     );
@@ -134,11 +134,14 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
     return { pipeline, bindGroupLayout, sampler };
   }
 
-  async function generateLabMipChains(device, labTextures, format) {
+  async function generateLabMipChains(device, labTextures, format, {checkOpen=()=>{}}={}) {
+    if(typeof checkOpen!=='function')throw TypeError('Mipmap lifetime check must be a function');
+    checkOpen();
     const needsMips = labTextures.filter((entry) => entry.mipLevelCount > 1);
     if (!needsMips.length) return;
 
     const { pipeline, bindGroupLayout, sampler } = await ensureMipmapPipeline(device, format);
+    checkOpen();
     const encoder = device.createCommandEncoder({ label: 'lab-mipmap-encoder' });
     for (const entry of needsMips) {
       for (let level = 1; level < entry.mipLevelCount; level++) {
@@ -174,7 +177,7 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
         pass.end();
       }
     }
-    device.queue.submit([encoder.finish()]);
+    checkOpen();device.queue.submit([encoder.finish()]);
     if (typeof device.queue.onSubmittedWorkDone === 'function') {
       await device.queue.onSubmittedWorkDone();
     }
@@ -365,5 +368,6 @@ fn fs_main(input : VSOut) -> @location(0) vec4f {
     };
   }
 
-  window.EngineWebGPUTextures = { createWebGPUSceneTextures,loadBitmap };
+  window.EngineWebGPUTextures = { createWebGPUSceneTextures,loadBitmap,
+    createMipmappedTexture:createLabMaterialTexture,generateMipChains:generateLabMipChains };
 })();
