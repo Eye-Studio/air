@@ -415,7 +415,7 @@ impl ProFrameGraph {
             (&self.reflection, &mut targets.reflection)
         {
             if let (Some(pass), Some(target)) = (glass_pass, &mut r.glass) {
-                pass.encode(device, encoder, view, target)?;
+                pass.encode_profiled(device, encoder, view, target, profile)?;
             }
             if let Some(p) = profile {
                 p.stamp(encoder, 3);

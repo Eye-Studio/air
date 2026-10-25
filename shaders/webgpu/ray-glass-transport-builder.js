@@ -523,7 +523,7 @@ function generateGlassContinuations(source) {
   if (waterTail.replace(/\r/g, '') !== '\n  }\n  if (exiting) { color *= waterAttenuation(hit.t); }\n  return vec4f(color, hit.t);\n') throw new Error('Water composition changed');
   assertWaterSecondaryTransportPolicy(source, 'Glass');
 
-  const helpers = `
+  let helpers = `
 fn continuationPackWaterLeaf(geo: WaterSecondaryLeaf, fullShade: f32, useShaded: f32) -> GlassContinuationLeaf {
   var leaf: GlassContinuationLeaf;
   leaf.ro = geo.ro;
@@ -624,6 +624,20 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   return vec4f(color, record.base.behindDist);
 }
 `;
+  // Keep composition algebra authored once; storage consumers avoid copying the
+  // entire continuation tree into a dynamically indexed function-local value.
+  const storedLeg = functionRange(helpers, 'continuationComposeLeg').text
+    .replace('fn continuationComposeLeg(leg: GlassStageLeg, parent: GlassContinuationParent)',
+      'fn continuationComposeStoredLeg(recordIndex: u32, legIndex: u32)')
+    .replace(/\bparent\./g, 'glassStageRecords[recordIndex].parents[legIndex].')
+    .replace(/\bleg\./g, 'glassStageRecords[recordIndex].base.legs[legIndex].');
+  const storedCompose = functionRange(helpers, 'continuationCompose').text
+    .replace('fn continuationCompose(record: GlassContinuationPixel)', 'fn continuationComposeStored(recordIndex: u32)')
+    .replace('    let leg = record.base.legs[legIndex];\n', '')
+    .replace('continuationComposeLeg(leg, record.parents[legIndex]) * leg.weight * leg.scale',
+      'continuationComposeStoredLeg(recordIndex, legIndex) * record.base.legs[legIndex].weight * record.base.legs[legIndex].scale')
+    .replace(/\brecord\./g, 'glassStageRecords[recordIndex].');
+  helpers += '\n' + storedLeg + '\n' + storedCompose;
   const originalMain = functionRange(base.preparationWGSL, 'glassMain');
   const [entryPrefix] = splitContinuationOnce(originalMain.text, '  var record: GlassStagePixel;');
   // Inactive consumers inspect only isGlass. Active prepare still owns the
@@ -659,7 +673,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
 }`;
   const composeMain = functionRange(base.shadingWGSL, 'glassMain').text
     .replace('glassStageRecords[recordIndex].isGlass', 'glassStageRecords[recordIndex].base.isGlass')
-    .replace('glassStageShade(glassStageRecords[recordIndex])', 'continuationCompose(glassStageRecords[recordIndex])');
+    .replace('glassStageShade(glassStageRecords[recordIndex])', 'continuationComposeStored(recordIndex)');
   const prefix = base.preparationWGSL.slice(0, originalMain.start);
   const suffix = base.preparationWGSL.slice(originalMain.end);
   const stage = (access, main) => prefix

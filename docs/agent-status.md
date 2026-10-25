@@ -2,6 +2,26 @@
 
 ## Current Worktree
 
+NEWEST: docs/glass-storage-composition-2026-10-25.md. Previous20d51b37 profiling
+was PROGRESS/pushed cleanLAN. Current real performance progress: shared indexed
+Glass compose generated from unchanged algebra avoids3024B dynamic local tree.
+Actual native A/B/A compose27.335->1.870->28.119ms, Glass44.73->19.84ms; HUD22->44
+observed not100FPS acceptance. A2 restored only old call temporarily, final source
+and binary use stored call.256Vulkan GPU helper cases1024channels exact/finite,
+256omitted-leg controls rejected; external optical functions stubbed, not full
+physical equivalence. JS1348PASS13skip; whitespace-only radiometry regex repaired.
+AIR_FRAME_PROFILE_GLASS=1 per-tile inside-pass pairs,512bound rejects whole
+oversized details, tile-major order retained. Cursor review27e2d1a1 completed
+134.147s/exit0/nochanges/violations; suggestions not GPU evidence. Web QA4445
+actual candidate fullGlass/Specular/Atmosphere ready/errors[], night actor/ribs/
+stars; slow compile16.68s and HUD7FPS remain OPEN. QA left MENU; user's public
+Rocket4372 untouched, no new tabs/server. Native final PID20248/window44894412,
+log native-glass-final-stderr.log; final B2 compose1.866/Glass19.582ms/HUD46,
+left MENU, no errors.66nativePASS9ignored plus executed numeric GPU testPASS.
+Next Expand8..9ms aggregate/miss-resolve
+optimization with numeric guards, plus rib energy/AA/coldcompile, full native
+water/rocket/XR/design/settings/backend goal ACTIVE and unshrunk.
+
 NEWEST: docs/native-frame-profile-2026-10-25.md. Previous51c98291 Orbit was
 PROGRESS/pushed main+release/cleanLAN. Current continuation adds opt-in native
 AIR_FRAME_PROFILE=1,12GPU boundary timestamps/3async map slots/CPU phase medians,

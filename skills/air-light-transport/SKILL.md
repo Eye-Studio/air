@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Indexed Glass compose: docs/glass-storage-composition-2026-10-25.md. Derive
+storage-index helpers from the by-value algebra; avoid dynamic local3024B tree
+copies, preserve all legs/weights/atmosphere/water order. Actual Vulkan256cases
+bit-exact1024channels, omitted-leg controls, ordinary A/B/A compose27->1.87->28ms.
+Shared browser startup checked, not a web FPS/cold-compile or full-optics win.
+
 Orbit attribution: docs/native-frame-profile-2026-10-25.md. Actual native Glass
 owner35..44ms dominates640x400 Orbit. Distant-rib Gaussian also creates energy
 when widening0.54->14m with constant peak; missing grazing Jacobian/capped width

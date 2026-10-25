@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Detailed native Glass attribution: docs/glass-storage-composition-2026-10-25.md.
+AIR_FRAME_PROFILE_GLASS=1 adds inside-pass pairs without reordering tiles.512
+query bound rejects a whole oversized detailed sample; never report partial
+tile sums as frame cost. Composition A/B/A and stubbed numeric helper fixture
+have distinct scopes; neither proves all-backend physical image equivalence.
+
 Native owner-group profiling: docs/native-frame-profile-2026-10-25.md.
 AIR_FRAME_PROFILE=1 uses12 timestamps/three async readback slots, no blocking wait.
 Keep scene/camera/settings fixed, separate graph revisions; group medians are not

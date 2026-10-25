@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Glass storage milestone2026-10-25: docs/glass-storage-composition-2026-10-25.md.
+Shared indexed composition eliminates large local aggregate access without
+dropping optical legs. Actual native A/B/A compose27->1.87->28ms;256stubbed-helper
+GPU cases bit-exact1024channels/negative controls. Web actual startup passes but
+observed7FPS/cold compiler remain unacceptable; no broad performance completion.
+
 Native Orbit attribution2026-10-25: docs/native-frame-profile-2026-10-25.md.
 Actual GPU owner-group profiling identifies Glass35..44ms as dominant at640x400;
 Direct0.28ms/post0.09ms. Diagnostic progress only. Glass substage optimization,

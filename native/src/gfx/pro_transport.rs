@@ -337,6 +337,17 @@ impl ProTransportPass {
         view: &ProTraceView,
         targets: &mut ProDirectTargets,
     ) -> Result<(), String> {
+        self.encode_profiled(device, encoder, view, targets, None)
+    }
+
+    pub fn encode_profiled(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProDirectTargets,
+        profile: Option<&super::frame_profile::FrameProfile>,
+    ) -> Result<(), String> {
         if !Arc::ptr_eq(&self.owner, &targets.owner) {
             return Err("Direct targets belong to another pipeline owner".into());
         }
@@ -400,6 +411,8 @@ impl ProTransportPass {
             );
         }
         let resources = &targets.plans[&key];
+        let profile =
+            profile.filter(|p| p.glass_admits(resources.plan.tiles.len(), self.stages.len()));
         let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
             label: Some("direct-tiled-light-transport"),
             timestamp_writes: None,
@@ -407,7 +420,15 @@ impl ProTransportPass {
         pass.set_bind_group(0, view.scene_bind_group(), &[]);
         pass.set_bind_group(1, &targets.group, &[]);
         for tile in &resources.plan.tiles {
-            for stage in &self.stages {
+            for (index, stage) in self.stages.iter().enumerate() {
+                let timing = if self.kind == TransportKind::Glass {
+                    profile.and_then(|p| p.glass_pair(index))
+                } else {
+                    None
+                };
+                if let Some((queries, start)) = timing {
+                    pass.write_timestamp(queries, start);
+                }
                 pass.set_pipeline(&stage.pipeline);
                 pass.set_bind_group(
                     2,
@@ -419,6 +440,9 @@ impl ProTransportPass {
                     tile.extent[1].div_ceil(8),
                     stage.depth,
                 );
+                if let Some((queries, start)) = timing {
+                    pass.write_timestamp(queries, start + 1);
+                }
             }
         }
         Ok(())

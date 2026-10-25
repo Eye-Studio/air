@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Indexed Glass composition: docs/glass-storage-composition-2026-10-25.md. Shared
+stored-member reads derived from unchanged algebra; Vulkan compose27->1.87->28ms
+A/B/A,256numeric cases exact. Native/window and web startup checked; high web
+cost/cold compilation/noisy ribs/full platform gates remain open.
+
 Native frame profiling: docs/native-frame-profile-2026-10-25.md. Opt-in bounded
 async GPU owner-group timestamps and renderer CPU medians. Actual ordinary Orbit
 isolates Glass35..44ms; no FPS optimization claimed. Rib-filter energy defect

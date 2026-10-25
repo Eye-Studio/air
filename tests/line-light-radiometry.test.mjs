@@ -104,5 +104,5 @@ test('Lab source and fixture agree while old far-field illumination and raster p
     assert.ok(Math.abs(rasterProxy-48)<1e-9);
     for(const integral of [0.01,0.1,1,5])assert.ok(Math.abs(lamp.emission*factor(lamp.radius,0.5,integral)-4*1.15*0.5*integral)<1e-10);
   }
-  assert.match(native,/0\.0, 0\.04, -emission\)/,'native fixture publishes emissive material too');
+  assert.match(native,/0\.0,\s*0\.04,\s*-emission,?\s*\)/,'native fixture publishes emissive material too');
 });

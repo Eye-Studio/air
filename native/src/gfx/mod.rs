@@ -21,6 +21,8 @@ mod transport_tile_plan;
 mod scene_abi_tests;
 #[cfg(test)]
 mod atmosphere_gpu_tests;
+#[cfg(test)]
+mod glass_storage_gpu_tests;
 
 pub use renderer::GpuRenderer;
 pub use shader_progress::ShaderLine;
