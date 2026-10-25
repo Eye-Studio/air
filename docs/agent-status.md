@@ -2,6 +2,24 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-atmosphere-units-2026-10-25.md. Previous turn PROGRESS,
+2a74ee38 pushed main/release/clean LAN HTTPS. Current continuation found actual
+native100000 vs browser1 dimensionless thickness bug. Default corrected with
+production HTML/parser oracle; no shader edits. Vulkan GPU real WorldDry surface/
+400km limb passes, old/off negative controls and exact A/B/A. Actual ordinary
+Planet blue sky AND sphere sky reflections now visible, actor/Jolt3889steps,
+HUD79(not general performance proof), menu exit PASS.55onPASS8ignored.
+DX12-DXC surface equals Vulkan but limb ALLZERO; primary finite22hits/center miss
+matches Vulkan. Strict ignored GPU fixture intentionally FAILS on DX12: next
+isolate downstream direct/atmosphere/output/target lifetime, don't weaken test.
+Full goal ACTIVE; sunset/cloud/orbit/native scenes/settings/poles/water/XR/rocket/
+performance remain open. Apparent sphere shape issue still needs FOV/occlusion
+isolation, no unsupported precision diagnosis. Cursor fixture96418bf2 completed
+219.618s/exit0/onefile/no violations integrated, no retry. Native PID30136/window
+33032306 left MENU; logs native-atmosphere-stderr.log. Old27556 intentionally
+closed for relink. HTTPS4173 PID15260 unchanged; native-only checkpoint needs no
+identical public-web deploy. No new browser tabs or active GPU fixture process.
+
 NEWEST: docs/native-radial-player-2026-10-25.md. Previous turn PROGRESS (0ef6d88b
 pushed main/release, local HTTPS exact clean manifest). Current continuation
 adds native Planet radial Jolt player, same animation/controller,100m live rebase/

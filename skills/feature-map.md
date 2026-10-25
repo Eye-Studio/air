@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native atmosphere scale: docs/native-atmosphere-units-2026-10-25.md. Correct
+dimensionless host default100000->1; production browser parser oracle, real
+Vulkan GPU surface/limb and blue-sky window. DX12 limb strict fixture fails/open.
+
 Native Planet radial player: docs/native-radial-player-2026-10-25.md. Jolt radial
 forces/contact ownership, f64 rebase, animation and follow/free, house placement.
 54on/42off tests and actual Planet UI; atmosphere/sphere/pole/ring gates remain.

@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native atmosphere units checkpoint2026-10-25:
+docs/native-atmosphere-units-2026-10-25.md. Host thickness multiplier corrected;
+actual Vulkan surface/400km limb, legacy/off controls and ordinary blue-sky scene
+pass. DX12 surface agrees, limb zero despite finite primary hits remains OPEN.
+Sunset/cloud/lighting/full scene and platform parity are not inferred from this.
+
 Native Planet player checkpoint2026-10-25:
 docs/native-radial-player-2026-10-25.md. Radial real Jolt/gameplay integrated,
 translated1e12 movement/rebase tests and ordinary supported actor/C/menu pass.

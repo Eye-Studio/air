@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native atmosphere input contract: docs/native-atmosphere-units-2026-10-25.md.
+Use the same dimensionless thickness multiplier as browser settings. A correct
+ABI offset does not prove correct units. Actual Vulkan surface/limb passes; DX12
+finite primary22hits but downstream zero limb remains open, not full parity.
+
 Native actor graph slot: docs/native-character-composition-2026-10-25.md. Preserve
 Atmosphere -> prepare scene/log-focus -> immutable copies -> raster fx/Hit0/Hit2
 -> final Output/DOF -> post. Dedicated Depth32 and demand-owned snapshots;

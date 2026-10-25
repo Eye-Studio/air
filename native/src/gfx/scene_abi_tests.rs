@@ -1,4 +1,29 @@
 use super::uniforms::{write_uniforms, FrameState, ViewState};
+#[test]
+fn atmosphere_thickness_matches_production_browser_dimensionless_default() {
+    let output = std::process::Command::new("node")
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tools/atmosphere-settings-reference.mjs"
+        ))
+        .output()
+        .expect("Node atmosphere settings oracle");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let browser: f32 = serde_json::from_slice(&output.stdout).unwrap();
+    let mut frame = FrameState::default();
+    assert_eq!(frame.atmosphere_thickness, browser);
+    frame.apply_lab_scene();
+    frame.apply_planet_scene();
+    assert_eq!(frame.atmosphere_thickness, browser);
+    assert!(
+        (0.1..=2.).contains(&browser),
+        "Must pack a scale, not meters"
+    );
+}
 #[path = "fixtures/uniforms-before-scene-abi.rs"]
 mod legacy;
 

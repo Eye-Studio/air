@@ -24,6 +24,7 @@ pub struct FrameState {
     pub sun_angular_radius: f32,
     pub enable_atmosphere: f32,
     pub atmosphere_density: f32,
+    /// Dimensionless multiplier of the shared body's atmosphere thickness (1 = 100%).
     pub atmosphere_thickness: f32,
     pub enable_reflections: f32,
     pub enable_shadows: f32,
@@ -86,7 +87,7 @@ impl Default for FrameState {
             sun_angular_radius: 0.00465,
             enable_atmosphere: 1.0,
             atmosphere_density: 1.0,
-            atmosphere_thickness: 100_000.0,
+            atmosphere_thickness: 1.0,
             enable_reflections: 1.0,
             enable_shadows: 1.0,
             shadow_method: 3.0,

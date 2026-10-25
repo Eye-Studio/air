@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native atmosphere units: docs/native-atmosphere-units-2026-10-25.md. Packed
+atmosphereColor.x is a dimensionless body-thickness multiplier, not meters.
+Native100000->1 restores real shared scattering; Vulkan surface/limb and ordinary
+window pass. DX12 surface passes but limb outputs zero: explicit unresolved gate.
+
 Native scene absence profiles: docs/native-scene-profiles-2026-10-25.md. The same
 browser builders, not reduced light math. Explicit world/water/line topology;
 sun/headlamp retained. Actual separate generic-trace/unsplit-Direct oracle checks
