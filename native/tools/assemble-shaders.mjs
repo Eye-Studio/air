@@ -95,6 +95,7 @@ function load(rel) {
 
 load('shaders/webgpu/post.js');
 load('shaders/webgpu/blit.js');
+load('shaders/webgpu/mipmap.js');
 
 const rayFiles = [
   'engine/water/wave-model.js',
@@ -181,6 +182,7 @@ mkdirSync(stagedDir, { recursive: true });
 const rayWgsl = manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: MAX_SPHERES });
 const postWgsl = ctx.window.EngineShaderChunks.webgpuPost.createPostWGSL(SCENE_FORMAT);
 const blitWgsl = ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL();
+const mipmapWgsl = ctx.window.EngineShaderChunks.webgpuMipmap.createMipmapWGSL();
 
 writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
@@ -188,6 +190,7 @@ writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 writeFileSync(join(outDir, 'blit-upscale.wgsl'), ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL({upscale:true}));
+writeFileSync(join(outDir, 'mipmap.wgsl'), mipmapWgsl);
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);

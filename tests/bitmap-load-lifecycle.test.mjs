@@ -13,6 +13,7 @@ function fixture(options={}){
     console:{info(...values){events.push(values.join(' '));},warn(...values){events.push(values.join(' '));}},
     fetch:async(url,request)=>{requestSignal=request.signal;return options.fetch?options.fetch(request.signal,url):{ok:true,blob:async()=>({})};},
     createImageBitmap:blob=>options.decode?options.decode(blob):Promise.resolve(bitmap)};
+  vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/mipmap.js',import.meta.url),'utf8'),context);
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-textures.js',import.meta.url),'utf8'),context);
   return {api:window.EngineWebGPUTextures,bitmap,timers,events,
     requestSignal:()=>requestSignal,expire(){for(const fn of [...timers])fn();},

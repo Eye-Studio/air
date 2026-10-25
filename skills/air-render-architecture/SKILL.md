@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared mip source/native Lab upload: docs/shared-material-mipmaps-2026-10-25.md.
+Browser factory and native export must remain byte-identical. Generate full chains
+only for actual Lab images, explicit single-mip views; reject wrong format/shape/
+usage before encoding. Native texture loader is now single-path; do not restore
+the former duplicate mip0-only route. Color/UV/scene parity remains separate.
+
 Native CPU texture startup: docs/native-texture-load-2026-10-25.md. Same decoded
 pixels55.14->6.23s via optimized image/JPEG dependencies in dev only; not release
 FPS or a cache. Probe logs decode/resize/RGBA, fingerprints all bytes outside

@@ -23,8 +23,31 @@ fn main() {
     validate_staged_wgsl(manifest);
     validate_profile_wgsl(manifest);
     validate_atomic_wgsl(manifest);
+    validate_mipmap_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
+}
+
+fn validate_mipmap_wgsl(manifest: &Path) {
+    let source = std::fs::read_to_string(manifest.join("shaders/generated/mipmap.wgsl"))
+        .expect("shared mipmap source");
+    let module = naga::front::wgsl::parse_str(&source).expect("parse shared mipmap");
+    naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::default(),
+    )
+    .validate(&module)
+    .expect("validate shared mipmap");
+    for (name, stage) in [
+        ("vs_main", naga::ShaderStage::Vertex),
+        ("fs_main", naga::ShaderStage::Fragment),
+    ] {
+        assert!(module
+            .entry_points
+            .iter()
+            .any(|e| e.name == name && e.stage == stage));
+    }
+    println!("cargo:warning=Validated shared mipmap WGSL (no GPU execution)");
 }
 
 fn validate_atomic_wgsl(manifest: &Path) {

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared Lab material mipmaps: docs/shared-material-mipmaps-2026-10-25.md. Exact
+single browser/native shader source, native actual mip chains/checked publication,
+single texture loader and Vulkan/DX12 production-upload tests. Character color,
+native game parity and performance gates stay open.
+
 Native texture CPU preparation: docs/native-texture-load-2026-10-25.md.
 Measured decoder/resampler debug bottleneck, selective dependency optimization,
 exact same-toolchain RGBA fingerprint; not release GPU speed or cooked assets.

@@ -10,6 +10,23 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+CURRENT: docs/shared-material-mipmaps-2026-10-25.md. Native mip0-only Lab gap
+fixed using extracted EXACT prior browser mip shader; single source/factory/export,
+one native texture loader (unused duplicate removed), demand mip compiler and
+checked progress/upload. Real Vulkan/defaultDX12656channel mip and525276channel
+ordinary upload fixtures pass,11mips for each real Lab material in native window.
+Node1357/1344pass13skip, Rust24/18pass6ignored, all bins check/build pass. Local
+Chrome Lab loads/rendered/errors[]/menu exit checked. Native textures1.60s and
+materialMipmaps39.8ms warm sample, NOT cold compile/FPS/full scene acceptance.
+Cursor source worker141.567s/8files exit0 integrated; Codex Tesla test fixtures
+integrated/GPU-run/closed. Old nativePID24076 closed intentionally for rebuild;
+new nativePID4132/window24315910 left in menu, logs native-mipmap-window-stderr.log.
+HTTPS4173 PID15260 preserved, candidate dist now reflects current shared-source
+work. Public source/deploy acceptance pending milestone publication; previous
+public runtime remainsa010031e. Full goal ACTIVE and incomplete. Next prioritize
+native ordinary scene/actor/settings parity and remaining color/UV contracts;
+do not claim the simplified native viewer is equivalent to GROUND.
+
 CURRENT follow-up: docs/rocket-follow-camera-2026-10-25.md. User requested an
 additional Rocket follow view. Pure f64 active vehicle camera + ordinary web
 toggle/distance40..2000m/default160, free->follow->actor cycle, existing free orbit

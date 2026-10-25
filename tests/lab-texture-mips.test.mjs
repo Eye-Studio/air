@@ -39,7 +39,7 @@ function expectedMipStages(width, height) {
 
 function loadFactory() {
   const window = {};
-  vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-textures.js', import.meta.url), 'utf8'), {
+  const context = {
     window,
     GPUTextureUsage: { ...USAGE },
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
@@ -49,7 +49,9 @@ function loadFactory() {
     Uint8Array,
     Math,
     AbortController,setTimeout,clearTimeout,
-  });
+  };
+  vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/mipmap.js', import.meta.url), 'utf8'), context);
+  vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-textures.js', import.meta.url), 'utf8'), context);
   return window.EngineWebGPUTextures.createWebGPUSceneTextures;
 }
 

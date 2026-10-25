@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Shared material mipmaps2026-10-25: docs/shared-material-mipmaps-2026-10-25.md.
+Native Lab now receives real full mip chains from exact browser shader source;
+Vulkan/DX12 per-level and ordinary upload fixtures plus window startup pass.
+Native character color/UV, game/settings parity, performance and other full goal
+requirements remain OPEN. No broad backend parity is inferred from this check.
+
 Native progressive frame milestone2026-10-25:
 docs/native-progressive-frame-2026-10-25.md. Ordinary frontend now executes shared
 core+optional compute graph, not monolithic ray pipeline. Actual Lab/window

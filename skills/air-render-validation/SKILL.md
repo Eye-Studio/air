@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Shared native/browser mips: docs/shared-material-mipmaps-2026-10-25.md. Vulkan/
+defaultDX12 numeric per-level fixture656channels + actual host upload525276channels,
+odd/1D tails, poisoned destinations and eight invalid descriptors. Mip0 unchanged.
+Do not use 2x2 box reference for odd extents. Native window11levels/material;
+browser errors[] checked. Not a matched visual/FPS or full-native parity result.
+
 Native ordinary progressive frame: docs/native-progressive-frame-2026-10-25.md.
 Actual Lab/world window and retained-time scroll checklist checked. Vulkan/DXC
 117-pixel reflection witness and poisoned-target admission; HDR post780pixels.

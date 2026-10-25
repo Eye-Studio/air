@@ -1,6 +1,11 @@
 use std::path::{Path, PathBuf};
 
 use image::GenericImageView;
+#[cfg(test)]
+#[path = "texture_upload_gpu_tests.rs"]
+mod gpu_tests;
+#[path = "mipmap.rs"]
+pub mod mipmap;
 
 pub struct DecodedImage {
     pub pixels: Vec<u8>,
@@ -21,6 +26,11 @@ pub struct DecodedSceneTextures {
 }
 
 impl DecodedSceneTextures {
+    pub fn needs_lab_mipmaps(&self) -> bool {
+        [&self.lab_floor, &self.lab_wall, &self.lab_ceiling]
+            .iter()
+            .any(|image| image.width > 1 || image.height > 1)
+    }
     pub fn load_from_disk(project_root: &Path, max_texture_dim: u32) -> Result<Self, String> {
         Self::load_for_scene(project_root, max_texture_dim, true, true)
     }
@@ -102,7 +112,12 @@ impl DecodedSceneTextures {
         })
     }
 
-    pub fn upload(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> SceneTextures {
+    pub fn upload(
+        &self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        mipmaps: Option<&mipmap::MipmapPass>,
+    ) -> Result<SceneTextures, String> {
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("scene-sampler"),
             address_mode_u: wgpu::AddressMode::Repeat,
@@ -117,9 +132,39 @@ impl DecodedSceneTextures {
 
         let ground = upload_decoded(device, queue, &self.ground);
         let night = upload_decoded(device, queue, &self.night);
-        let lab_floor = upload_decoded(device, queue, &self.lab_floor);
-        let lab_wall = upload_decoded(device, queue, &self.lab_wall);
-        let lab_ceiling = upload_decoded(device, queue, &self.lab_ceiling);
+        let lab_image = |image: &DecodedImage| -> Result<wgpu::Texture, String> {
+            let levels = if mipmaps.is_some() {
+                mipmap::mip_level_count(image.width, image.height)?
+            } else {
+                1
+            };
+            Ok(upload_rgba_levels(
+                device,
+                queue,
+                &image.pixels,
+                image.width,
+                image.height,
+                levels,
+            ))
+        };
+        let lab_floor = lab_image(&self.lab_floor)?;
+        let lab_wall = lab_image(&self.lab_wall)?;
+        let lab_ceiling = lab_image(&self.lab_ceiling)?;
+        log::info!(
+            "Lab material mip levels: floor={} wall={} ceiling={}",
+            lab_floor.mip_level_count(),
+            lab_wall.mip_level_count(),
+            lab_ceiling.mip_level_count()
+        );
+        if let Some(pass) = mipmaps {
+            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("lab-material-mipmaps"),
+            });
+            for texture in [&lab_floor, &lab_wall, &lab_ceiling] {
+                pass.encode(device, &mut encoder, texture)?;
+            }
+            queue.submit([encoder.finish()]);
+        }
         let char_color = upload_decoded(device, queue, &self.char_color);
         let char_normal = upload_decoded(device, queue, &self.char_normal);
         let char_metallic = upload_decoded(device, queue, &self.char_metallic);
@@ -140,7 +185,7 @@ impl DecodedSceneTextures {
         let character_roughness_view =
             char_roughness.create_view(&wgpu::TextureViewDescriptor::default());
 
-        SceneTextures {
+        Ok(SceneTextures {
             sampler,
             ground_view,
             night_view,
@@ -164,7 +209,7 @@ impl DecodedSceneTextures {
                 char_roughness,
                 terrain,
             ],
-        }
+        })
     }
 }
 
@@ -278,165 +323,6 @@ impl SceneTextures {
             _owned: vec![gray, normal, black, rough, terrain],
         }
     }
-
-    pub fn load(
-        device: &wgpu::Device,
-        queue: &wgpu::Queue,
-        project_root: &Path,
-        max_texture_dim: u32,
-    ) -> Self {
-        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("scene-sampler"),
-            address_mode_u: wgpu::AddressMode::Repeat,
-            address_mode_v: wgpu::AddressMode::Repeat,
-            address_mode_w: wgpu::AddressMode::Repeat,
-            mag_filter: wgpu::FilterMode::Linear,
-            min_filter: wgpu::FilterMode::Linear,
-            mipmap_filter: wgpu::FilterMode::Linear,
-            anisotropy_clamp: 8,
-            ..Default::default()
-        });
-
-        let assets = project_root.join("assets");
-        let lab = assets.join("lab");
-        let mut owned = Vec::new();
-
-        let ground = load_texture_from_path(
-            device,
-            queue,
-            &assets.join("earth_bmng_august_16384.jpg"),
-            max_texture_dim,
-            [92, 88, 82, 255],
-        );
-        let night = load_texture_from_path(
-            device,
-            queue,
-            &assets.join("earth_black_marble_8192.jpg"),
-            max_texture_dim,
-            [0, 0, 0, 255],
-        );
-        let lab_floor = load_texture_from_path(
-            device,
-            queue,
-            &lab.join("floor_smoked_oak.png"),
-            max_texture_dim,
-            [92, 88, 82, 255],
-        );
-        let lab_wall = load_texture_from_path(
-            device,
-            queue,
-            &lab.join("wall_plaster.jpg"),
-            max_texture_dim,
-            [235, 235, 238, 255],
-        );
-        let lab_ceiling = load_texture_from_path(
-            device,
-            queue,
-            &lab.join("wall_plaster.jpg"),
-            max_texture_dim,
-            [250, 250, 252, 255],
-        );
-        let char_dir = assets.join("character").join("textures");
-        let char_color = load_texture_from_path(
-            device,
-            queue,
-            &char_dir.join("Color.png"),
-            max_texture_dim,
-            [140, 140, 140, 255],
-        );
-        let char_normal = load_texture_from_path(
-            device,
-            queue,
-            &char_dir.join("Normal.png"),
-            max_texture_dim,
-            [128, 128, 255, 255],
-        );
-        let char_metallic = load_texture_from_path(
-            device,
-            queue,
-            &char_dir.join("spacesuit_3d_model_metallic.PNG"),
-            max_texture_dim,
-            [0, 0, 0, 255],
-        );
-        let char_roughness = load_texture_from_path(
-            device,
-            queue,
-            &char_dir.join("spacesuit_3d_model_roughness.PNG"),
-            max_texture_dim,
-            [200, 200, 200, 255],
-        );
-        let terrain = create_terrain_texture(device, queue);
-
-        let ground_view = ground.create_view(&wgpu::TextureViewDescriptor::default());
-        let night_view = night.create_view(&wgpu::TextureViewDescriptor::default());
-        let terrain_view = terrain.create_view(&wgpu::TextureViewDescriptor::default());
-        let lab_floor_view = lab_floor.create_view(&wgpu::TextureViewDescriptor::default());
-        let lab_wall_view = lab_wall.create_view(&wgpu::TextureViewDescriptor::default());
-        let lab_ceiling_view = lab_ceiling.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_color_view = char_color.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_normal_view =
-            char_normal.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_metallic_view =
-            char_metallic.create_view(&wgpu::TextureViewDescriptor::default());
-        let character_roughness_view =
-            char_roughness.create_view(&wgpu::TextureViewDescriptor::default());
-
-        owned.extend([
-            ground,
-            night,
-            lab_floor,
-            lab_wall,
-            lab_ceiling,
-            char_color,
-            char_normal,
-            char_metallic,
-            char_roughness,
-            terrain,
-        ]);
-
-        Self {
-            sampler,
-            ground_view,
-            night_view,
-            terrain_view,
-            lab_floor_view,
-            lab_wall_view,
-            lab_ceiling_view,
-            character_color_view,
-            character_normal_view,
-            character_metallic_view,
-            character_roughness_view,
-            _owned: owned,
-        }
-    }
-}
-
-fn load_texture_from_path(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    path: &Path,
-    max_dim: u32,
-    fallback: [u8; 4],
-) -> wgpu::Texture {
-    match image::open(path) {
-        Ok(img) => {
-            let (w, h) = img.dimensions();
-            let scale = (max_dim as f32 / w.max(h) as f32).min(1.0);
-            let nw = ((w as f32 * scale) as u32).max(1);
-            let nh = ((h as f32 * scale) as u32).max(1);
-            let resized = if scale < 1.0 {
-                img.resize_exact(nw, nh, image::imageops::FilterType::Triangle)
-            } else {
-                img
-            };
-            let rgba = resized.to_rgba8();
-            upload_rgba(device, queue, rgba.as_raw(), nw, nh)
-        }
-        Err(err) => {
-            log::warn!("texture {:?} failed: {err}", path);
-            create_solid_texture(device, queue, fallback)
-        }
-    }
 }
 
 fn create_solid_texture(
@@ -465,6 +351,17 @@ fn upload_rgba(
     width: u32,
     height: u32,
 ) -> wgpu::Texture {
+    upload_rgba_levels(device, queue, rgba, width, height, 1)
+}
+
+fn upload_rgba_levels(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    levels: u32,
+) -> wgpu::Texture {
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("scene-texture"),
         size: wgpu::Extent3d {
@@ -472,11 +369,13 @@ fn upload_rgba(
             height,
             depth_or_array_layers: 1,
         },
-        mip_level_count: 1,
+        mip_level_count: levels,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format: wgpu::TextureFormat::Rgba8Unorm,
-        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_DST
+            | wgpu::TextureUsages::RENDER_ATTACHMENT,
         view_formats: &[],
     });
     queue.write_texture(

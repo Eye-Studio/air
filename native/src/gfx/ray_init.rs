@@ -67,7 +67,40 @@ pub fn spawn_ray_warmup(
                     progress.failed("textures");
                     format!("texture decode: {e}")
                 })?;
-                let scene_textures = decoded.upload(&device, &queue);
+                let mipmaps = if decoded.needs_lab_mipmaps() {
+                    progress.start("materialMipmaps");
+                    match pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new(&device))
+                    {
+                        Ok(pass) => Some(pass),
+                        Err(error) => {
+                            progress.failed("materialMipmaps");
+                            progress.failed("textures");
+                            return Err(error);
+                        }
+                    }
+                } else {
+                    None
+                };
+                device.push_error_scope(wgpu::ErrorFilter::Validation);
+                let uploaded = decoded.upload(&device, &queue, mipmaps.as_ref());
+                let validation = pollster::block_on(device.pop_error_scope());
+                if let Some(error) = validation {
+                    progress.failed("textures");
+                    if mipmaps.is_some() {
+                        progress.failed("materialMipmaps");
+                    }
+                    return Err(format!("Texture upload/mipmap validation: {error}"));
+                }
+                let scene_textures = uploaded.map_err(|error| {
+                    progress.failed("textures");
+                    if mipmaps.is_some() {
+                        progress.failed("materialMipmaps");
+                    }
+                    error
+                })?;
+                if mipmaps.is_some() {
+                    progress.ready("materialMipmaps");
+                }
                 progress.ready("textures");
                 let graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress))?;
 
