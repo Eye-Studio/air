@@ -11,6 +11,8 @@ pub struct Settings {
     pub enable_shadows: bool,
     pub enable_smart_reflections: bool,
     pub atmosphere_density: f32,
+    /// Shared shader multiplier: 1.0 means the body's authored thickness (100%).
+    pub atmosphere_thickness: f32,
     pub compute_sharpness: f32,
     pub glow_strength: f32,
     pub reflection_max_dist: f32,
@@ -41,6 +43,7 @@ impl Default for Settings {
             enable_shadows: true,
             enable_smart_reflections: true,
             atmosphere_density: 1.0,
+            atmosphere_thickness: 1.0,
             compute_sharpness: 0.35,
             glow_strength: 0.20,
             reflection_max_dist: 140.0,

@@ -255,6 +255,10 @@ impl GpuCtx {
             None,
         ))
         .unwrap();
+        Self::from_device(device, queue)
+    }
+
+    fn from_device(device: wgpu::Device, queue: wgpu::Queue) -> Self {
         let progress = ShaderProgress::default();
         let graph = pollster::block_on(ProFrameGraph::new(
             &device,
@@ -504,6 +508,16 @@ fn native_planet_atmosphere_gpu() {
         let (_, diagnostic) = gpu.render(&no_lens, &orbit_view, "orbit diagnostic no-lens");
         println!(
             "DX12 no-lens diagnostic meanRGB={:?}",
+            mean_rgb(&diagnostic)
+        );
+        let mut same_device = GpuCtx::from_device(gpu.device.clone(), gpu.queue.clone());
+        let (_, diagnostic) = same_device.render(
+            &frame_for(1., THICKNESS_OK),
+            &orbit_view,
+            "orbit new graph same device",
+        );
+        println!(
+            "DX12 new graph SAME device meanRGB={:?}",
             mean_rgb(&diagnostic)
         );
         let mut fresh = GpuCtx::boot(backend);

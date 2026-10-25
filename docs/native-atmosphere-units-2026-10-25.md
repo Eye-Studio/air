@@ -70,3 +70,19 @@ physics adjustment. The full platform-parity goal remains active and incomplete.
 Cursor fixture worker96418bf2 completed219.618s/exit0/one allowed file/no violations.
 Coordinator reviewed/integrated, added native-default/primary-readback guards and
 ran actual GPU/ordinary-window acceptance. No paid automatic retry.
+
+## Live Native Thickness Setting
+
+`Settings::atmosphere_thickness` stores the same multiplier, default1. The native
+settings UI exposes10..200% like the browser; only the UI converts percent/100.
+`FrameState::apply_atmosphere_settings` maps enable/density/thickness together and
+is called by the actual renderer after scene defaults. Tests compare both settings
+and frame defaults against the production browser parser and exercise scales
+.1/.5/1/2 through Lab->Planet and disabled Lab settings.56feature-on tests pass.
+This does not establish parity for every other native setting/localization.
+
+Actual Vulkan window verified10%->200%->100% by slider and numeric entry, without
+shader recompilation or scene restart. Planet/actor/Jolt remain active; no GPU
+errors in log. HUD74..76 is an observation only. New PID11104/window56100916 left
+MENU with100% restored; log native-atmosphere-settings-stderr.log. Old30136 was
+closed intentionally for relink. Shared shader source and ABI are unchanged.

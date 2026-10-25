@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Live native atmosphere control: docs/native-atmosphere-units-2026-10-25.md,
+Live Native Thickness Setting.10..200% UI/scale mapping, browser default oracle,
+Lab transitions and actual10->200->100% window check. Other settings parity open.
+
 DX12 frame isolation: docs/dx12-output-isolation-2026-10-25.md. Actual Direct/
 Atmosphere readbacks, inactive-Output identity gate and opt-in context controls;
 Vulkan pass/DX12 fail. Diagnostic progress only, no runtime rendering fix.

@@ -268,8 +268,19 @@ pub fn draw_settings(
                 ui.checkbox(&mut settings.enable_atmosphere, "Атмосфера");
                 ui.add(
                     egui::Slider::new(&mut settings.atmosphere_density, 0.0..=2.0)
-                        .text("Atmosphere density"),
+                        .text("Плотность атмосферы"),
                 );
+                let mut thickness_percent = settings.atmosphere_thickness * 100.0;
+                if ui
+                    .add(
+                        egui::Slider::new(&mut thickness_percent, 10.0..=200.0)
+                            .text("Толщина атмосферы")
+                            .suffix("%"),
+                    )
+                    .changed()
+                {
+                    settings.atmosphere_thickness = thickness_percent / 100.0;
+                }
 
                 ui.separator();
                 ui.heading("Рендер");

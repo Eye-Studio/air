@@ -14,6 +14,10 @@ fn atmosphere_thickness_matches_production_browser_dimensionless_default() {
         String::from_utf8_lossy(&output.stderr)
     );
     let browser: f32 = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        crate::settings::Settings::default().atmosphere_thickness,
+        browser
+    );
     let mut frame = FrameState::default();
     assert_eq!(frame.atmosphere_thickness, browser);
     frame.apply_lab_scene();
@@ -23,6 +27,28 @@ fn atmosphere_thickness_matches_production_browser_dimensionless_default() {
         (0.1..=2.).contains(&browser),
         "Must pack a scale, not meters"
     );
+}
+
+#[test]
+fn live_atmosphere_settings_preserve_dimensionless_units_and_lab_transition() {
+    let mut frame = FrameState::default();
+    for scale in [0.1, 0.5, 1., 2.] {
+        let settings = crate::settings::Settings {
+            atmosphere_thickness: scale,
+            atmosphere_density: 0.75,
+            enable_atmosphere: true,
+            ..Default::default()
+        };
+        frame.apply_lab_scene();
+        frame.apply_planet_scene();
+        frame.apply_atmosphere_settings(&settings);
+        assert_eq!(frame.atmosphere_thickness, scale);
+        assert_eq!(frame.atmosphere_density, 0.75);
+        assert_eq!(frame.enable_atmosphere, 1.);
+    }
+    frame.apply_atmosphere_settings(&crate::settings::Settings::lab_defaults());
+    assert_eq!(frame.enable_atmosphere, 0.);
+    assert_eq!(frame.atmosphere_thickness, 1.);
 }
 #[path = "fixtures/uniforms-before-scene-abi.rs"]
 mod legacy;

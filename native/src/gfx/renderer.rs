@@ -446,8 +446,7 @@ impl GpuRenderer {
         self.frame_state.focus_dist = settings.focus_dist;
         self.frame_state.sun_intensity = settings.sun_intensity;
         self.frame_state.enable_sun = if settings.enable_sun { 1.0 } else { 0.0 };
-        self.frame_state.enable_atmosphere = if settings.enable_atmosphere { 1.0 } else { 0.0 };
-        self.frame_state.atmosphere_density = settings.atmosphere_density;
+        self.frame_state.apply_atmosphere_settings(settings);
         self.frame_state.enable_reflections = if settings.enable_reflections {
             1.0
         } else {

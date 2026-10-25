@@ -52,3 +52,16 @@ menu; no new browser tabs, app restarts or production shader changes this turn.
 Codex Ptolemy performed bounded read-only ownership/ABI review, found no confirmed
 defect, and was closed. Coordinator performed actual GPU readbacks/controls. No
 Cursor executor was started this turn; do not claim otherwise.
+
+## Same-Device Control
+
+`GpuCtx::from_device` now permits a separately owned fresh graph/resources on the
+SAME cloned wgpu Device/Queue. Actual DX12-DXC run: new graph/same device still
+zero; new graph/new device gives[.402365,.648980,1.006711]. The old context's
+Direct/Atmosphere values remain nonzero. Log:.air-agents/dx12-same-device.log,
+exit101. The strict identity gate is unchanged. This localizes a device-context
+dependency but does NOT identify a wgpu/driver defect. Next useful discrimination
+is descriptor/UAV versus readback state, not another atmosphere formula change.
+Do not repeat the already negative graph/retained-texture/wait/optics experiments.
+DX12 remains an open gate; prioritize missing ordinary Vulkan game scenes and
+settings rather than spending unbounded turns on an unproven backend workaround.

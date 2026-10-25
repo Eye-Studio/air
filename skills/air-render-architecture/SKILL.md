@@ -9,6 +9,9 @@ Native atmosphere input contract: docs/native-atmosphere-units-2026-10-25.md.
 Use the same dimensionless thickness multiplier as browser settings. A correct
 ABI offset does not prove correct units. Actual Vulkan surface/limb passes; DX12
 finite primary22hits but downstream zero limb remains open, not full parity.
+Live native thickness now has10..200% UI/default100%; store a multiplier and map
+enable/density/thickness together after scene defaults. Same-device fresh graph
+does not fix DX12 zero Output; see docs/dx12-output-isolation-2026-10-25.md.
 
 Native actor graph slot: docs/native-character-composition-2026-10-25.md. Preserve
 Atmosphere -> prepare scene/log-focus -> immutable copies -> raster fx/Hit0/Hit2

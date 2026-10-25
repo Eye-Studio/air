@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native live atmosphere setting2026-10-25: native-atmosphere-units-2026-10-25.md.
+10..200% control/default100%, shared multiplier, grouped renderer mapping, actual
+UI round-trip and56feature-on tests pass. Complete settings/design parity remains
+OPEN. DX12 same-device fresh graph fails; fresh device alone recovers first frame,
+not an accepted backend workaround. Missing ordinary Vulkan scenes remain priority.
+
 DX12 diagnostic checkpoint2026-10-25: docs/dx12-output-isolation-2026-10-25.md.
 Nonzero finite Direct/Atmosphere isolated from failing final Output; strengthened
 identity gate catches corrupt control frames. Vulkan passes, DX12 remains OPEN.

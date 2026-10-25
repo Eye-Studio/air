@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST continuation: docs/native-atmosphere-units-2026-10-25.md Live Native
+Thickness Setting and docs/dx12-output-isolation-2026-10-25.md Same-Device Control.
+Previous turn PROGRESS7f0aae1c pushed main/release/cleanLAN. Added actual native
+10..200% thickness UI/default100%, Settings multiplier and grouped frame mapping,
+browser oracle plus Lab transition tests.56onPASS8ignored. Actual window slider/
+numeric10->200->100% PASS, no recompile/scene restart, blue sky/actor/Jolt persist,
+menu exit. Final PID11104/window56100916 MENU100%, logs native-atmosphere-settings-
+stderr.log; old30136 closed intentionally for relink. HTTPS4173 PID15260 preserved.
+DX12 newgraph/SAMEdevice stillzero; newdevicefirstorbit succeeds. Strict failure
+retained, no shader workaround. Do NOT repeat negative optics/retained-target/
+pollWait/graph-rebuild experiments; next if pursued isolate descriptors/UAV/readback.
+Prioritize missing ordinary Vulkan game scenes/settings (orbit/water/rocket) over
+unbounded DX12 experiments. DX12 remains OPEN, full goal ACTIVE/unshrunk incl
+native/browser source unification, poles, world/geography/XR/performance. No paid
+worker this tightly coupled bounded diagnostic/UI step; no new browser tabs.
+
 NEWEST: docs/dx12-output-isolation-2026-10-25.md. Previous turn PROGRESS,
 0a76b66b pushed main/release/clean HTTPS. This turn DIAGNOSTIC PROGRESS, no runtime
 fix: actual DX12 Direct and Atmosphere finite/nonzero but Output zero. Omitting

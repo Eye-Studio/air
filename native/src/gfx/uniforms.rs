@@ -127,6 +127,12 @@ impl Default for FrameState {
 }
 
 impl FrameState {
+    pub fn apply_atmosphere_settings(&mut self, settings: &crate::settings::Settings) {
+        self.enable_atmosphere = if settings.enable_atmosphere { 1.0 } else { 0.0 };
+        self.atmosphere_density = settings.atmosphere_density;
+        self.atmosphere_thickness = settings.atmosphere_thickness;
+    }
+
     pub fn apply_lab_scene(&mut self) {
         self.enable_atmosphere = 0.0;
         self.enable_sun = 0.0;
