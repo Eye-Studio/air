@@ -109,6 +109,7 @@ window.addEventListener('air:return-to-menu', () => {
   updateRHIStatus('Inactive: scene closed');
   const previousRhi = rhi;
   rhi = null;
+  updateCharacterShadowBackendStatus();
   window.EngineSceneMenu?.trackTeardown(disposeSceneRhi(previousRhi));
   if (rhiCreationPromise) {
     window.EngineSceneMenu?.trackTeardown(rhiCreationPromise.then(disposeSceneRhi, error => {
@@ -206,6 +207,8 @@ const {
   crosshairCheckbox,
   enableShadowsCheckbox,
   shadowMethodSelect,
+  characterShadowBackendSelect,
+  characterShadowBackendStatus,
   enableReflectionsCheckbox,
   enableSmartReflectionsCheckbox,
   reflectionBlurMethodSelect,
@@ -1426,6 +1429,12 @@ async function initRHI() {
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
+      requested: characterShadowBackendSelect.value,
+      hasCharacter: !rocketMission,
+      override: new URLSearchParams(location.search).get('characterGpuRefit') === '1' ? true
+        : new URLSearchParams(location.search).get('characterGpuRefit') === '0' ? false : null,
+    }),
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,
     // GI eligibility also depends on the actual per-frame packed light list.
@@ -1441,6 +1450,7 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  updateCharacterShadowBackendStatus();
   lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');
@@ -1451,6 +1461,7 @@ async function initRHI() {
     toggle.type = 'checkbox'; toggle.id = 'characterGpuRefitAB'; toggle.checked = true;
     toggle.addEventListener('change', () => {
       rhi.setCharacterGpuRefitEnabled(toggle.checked);
+      updateCharacterShadowBackendStatus();
       framePerf.resetCharacterPhases();
       forceResetAccumulation = true;
     });
@@ -1460,6 +1471,25 @@ async function initRHI() {
   resize();
   await syncCharacterMeshToRHI();
 }
+
+function updateCharacterShadowBackendStatus() {
+  if (!characterShadowBackendStatus) return;
+  const key = rocketMission ? 'No character in this scene. No character GPU work is loaded.'
+    : !rhi ? 'Character shadows start with the scene. Selection applies on scene entry.'
+    : rhi.characterGpuRefit ? 'Character shadows: GPU. Selection applies on next scene entry.'
+    : 'Character shadows: CPU. Selection applies on next scene entry.';
+  const locale = window.EngineSettingsLocale;
+  characterShadowBackendStatus.textContent = locale.translate(key, locale.getLanguage());
+}
+characterShadowBackendSelect.addEventListener('change', () => {
+  const url = new URL(location.href);
+  if (url.searchParams.has('characterGpuRefit')) {
+    url.searchParams.delete('characterGpuRefit');
+    history.replaceState(null, '', url.href);
+  }
+  updateCharacterShadowBackendStatus();
+});
+document.getElementById('controls').addEventListener('air:settings-language', updateCharacterShadowBackendStatus);
 
 async function syncCharacterMeshToRHI() {
   const layer = playerCtrl.characterLayer;

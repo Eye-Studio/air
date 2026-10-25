@@ -82,6 +82,8 @@
       crosshairCheckbox: byId('crosshair'),
       enableShadowsCheckbox: byId('enableShadows'),
       shadowMethodSelect: byId('shadowMethod'),
+      characterShadowBackendSelect: byId('characterShadowBackend'),
+      characterShadowBackendStatus: byId('characterShadowBackendStatus'),
       enableReflectionsCheckbox: byId('enableReflections'),
       enableSmartReflectionsCheckbox: byId('enableSmartReflections'),
       reflectionBlurMethodSelect: byId('reflectionBlurMethod'),

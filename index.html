@@ -359,6 +359,15 @@
             <option value="analytic" selected>Analytic</option>
           </select>
         </label>
+        <label class="inline">
+          Character shadow updates
+          <select id="characterShadowBackend">
+            <option value="cpu" selected>CPU</option>
+            <option value="gpu">GPU (experimental)</option>
+          </select>
+        </label>
+        <p class="hint">Same full mesh on CPU or GPU. Applies on next scene entry.</p>
+        <p id="characterShadowBackendStatus" role="status" aria-live="polite">Character shadows start with the scene. Selection applies on scene entry.</p>
       </fieldset>
 
       <fieldset data-tab="compare">
@@ -718,6 +727,7 @@
   <script src="rhi/webgpu-scene-buffers.js?v=20260709a" defer></script>
   <script src="rhi/webgpu-pipelines.js?v=20260708g" defer></script>
   <script src="engine/render/reflection-demand.js" defer></script>
+  <script src="engine/render/character-shadow-backend.js" defer></script>
   <script src="rhi/webgpu-pro-pipelines.js?v=20260709s" defer></script>
   <script src="rhi/glass-transport-plan.js" defer></script>
   <script src="rhi/webgpu-glass-transport.js" defer></script>

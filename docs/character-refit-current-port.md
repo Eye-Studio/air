@@ -1,5 +1,10 @@
 # Full-mesh GPU refit on the current release branch
 
+Current selection contract: docs/character-shadow-settings-2026-10-25.md.
+CPU remains default, but GPU is now selectable in normal browser settings;
+the historical URL-only description below is superseded. Native/default-GPU
+and broader adapter/scene acceptance remain separate gates.
+
 ## Scope and implementation
 
 Port of isolated06b6ca99 onto10f21c7, not the donor's newer GPU-skinning/render

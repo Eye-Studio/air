@@ -14,8 +14,11 @@ function host() {
   const pending = new Promise(resolve => { resolveRhi = resolve; });
   const context = {
     AbortController,
-    window: { EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
-    document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {}, closest: () => null }) },
+    URL, URLSearchParams, location: { search: '', href: 'https://localhost/ground/?scene=lab-room' },
+    characterShadowBackendSelect: { value: 'cpu', addEventListener() {} },
+    characterShadowBackendStatus: { textContent: '' }, rocketMission: false,
+    window: { EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' }, EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
+    document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {}, closest: () => null, addEventListener() {} }) },
     audioLayer: { dispose: () => calls.push('audio') },
     setTimeout: callback => tasks.push(callback), console,
     setBootLoaderVisible: value => calls.push(['loader', value]),
@@ -27,7 +30,9 @@ function host() {
     framePerf: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
-  vm.runInNewContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi };`, context);
+  vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi };`, context);
   return { ...context, listeners, tasks, calls, cleanups, resolveRhi };
 }
 

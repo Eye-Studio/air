@@ -70,6 +70,7 @@
     { id: 'crosshair', field: 'showCrosshair', parse: (el) => el.checked },
     { id: 'enableShadows', field: 'enableShadows', parse: (el) => el.checked },
     { id: 'shadowMethod', field: 'shadowMethod', parse: (el) => shadowMethodValue(el.value) },
+    { id: 'characterShadowBackend', field: 'characterShadowBackend', parse: (el) => (el.value === 'gpu' ? 'gpu' : 'cpu') },
     { id: 'enableReflections', field: 'enableReflections', parse: (el) => el.checked },
     { id: 'enableSmartReflections', field: 'enableSmartReflections', parse: (el) => el.checked },
     { id: 'reflectionBlurMethod', field: 'reflectionBlurMethod', parse: (el) => reflectionBlurMethodValue(el.value) },

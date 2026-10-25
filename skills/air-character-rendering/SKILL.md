@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Normal backend selector: docs/character-shadow-settings-2026-10-25.md.
+Persisted CPU/GPU experimental option applies on next entry, status is actual
+owner, no actor suppresses refit even with URL override. Typed RHI capability,
+same full mesh, CPU default. Browser option is not native/default-GPU acceptance.
+
 GPU refit preflight fusion: docs/character-refit-preflight-fusion-2026-10-25.md.
 Complete owned-plan/address/shape plus single finite/affine/budget scan; generic
 dispatch validator retains its old contract. CPU encode~6.4->4.7ms observed,

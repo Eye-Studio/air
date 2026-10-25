@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Character shadow settings: docs/character-shadow-settings-2026-10-25.md.
+Normal RU/EN persisted CPU/GPU control, next-entry/actual-owner status, typed
+RHI option and actorless gate. Same mesh/CPU default, not native/default parity.
+
 Character GPU preflight fusion: docs/character-refit-preflight-fusion-2026-10-25.md.
 Single complete scan, same acceptance and shaders; six tests/full1254PASS1SKIP,
 actual fixed Lab B/A/B CPU encode reduction, unchanged GPU. Refitting stays opt-in.

@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Character backend selection: docs/character-shadow-settings-2026-10-25.md.
+Browser resolves preferences/diagnostic overrides against game actor presence;
+RHI receives a typed characterGpuRefit boolean, not a browser URL decision.
+Do not initialize actor pipelines in actorless scenes or hot-swap encoded owners.
+
 GPU refit host preflight: docs/character-refit-preflight-fusion-2026-10-25.md.
 Use complete validateCharacterShadowGpuRefitDispatch on owned packed snapshots
 before writes; do not pair the generic finite validator with a second full scan.

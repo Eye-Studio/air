@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const init = source.match(/async function initRHI\(\) \{[\s\S]*?\n\}/)?.[0];
+const update = source.match(/function updateCharacterShadowBackendStatus\(\) \{[\s\S]*?\n\}/)?.[0];
+assert.ok(init && update);
+const policy = { window: {} };
+vm.createContext(policy);
+vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
+
+async function start({ requested = 'cpu', rocketMission = false, search = '' } = {}) {
+  const requests = [], status = { textContent: '' };
+  const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
+    MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
+    labTextureURLs: [], orbitalRing: null, waterBodies: [], forcePrimaryTransmission: false,
+    sceneMode: 'lab-room', forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
+    reflectionBlurMethod: 0, forceIndirectPass: false, sceneLifetime: new AbortController(),
+    characterShadowBackendSelect: { value: requested }, characterShadowBackendStatus: status, rocketMission,
+    bootRunStep() {}, updateRHIStatus() {}, resize() {}, syncCharacterMeshToRHI() {},
+    framePerf: null, lastRhiTerrainTileKey: '', window: {
+      EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
+      EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
+      async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },
+    }, canvas: {},
+  };
+  vm.createContext(context);
+  vm.runInContext(`${init}\n${update}`, context);
+  await context.initRHI();
+  return { context, options: requests[0], status };
+}
+
+test('actual browser init passes persisted actor GPU choice as typed RHI capability', async () => {
+  for (const requested of ['cpu','gpu']) {
+    const { options, status } = await start({ requested });
+    assert.equal(options.characterGpuRefit, requested === 'gpu');
+    assert.match(status.textContent, requested === 'gpu' ? /GPU/ : /CPU/);
+  }
+});
+
+test('actorless rocket never admits GPU character pipelines even with saved GPU or diagnostic override', async () => {
+  for (const search of ['', '?characterGpuRefit=1', '?characterGpuRefit=0']) {
+    const { options, status } = await start({ requested: 'gpu', rocketMission: true, search });
+    assert.equal(options.characterGpuRefit, false);
+    assert.match(status.textContent, /No character/);
+  }
+});
+
+test('legacy override retains both signs for actor scenes but invalid values do not override settings', async () => {
+  assert.equal((await start({ requested: 'cpu', search: '?characterGpuRefit=1' })).options.characterGpuRefit, true);
+  assert.equal((await start({ requested: 'gpu', search: '?characterGpuRefit=0' })).options.characterGpuRefit, false);
+  assert.equal((await start({ requested: 'cpu', search: '?characterGpuRefit=invalid' })).options.characterGpuRefit, false);
+});
+
+test('status follows actual RHI owner, not a pending next-entry select value', async () => {
+  const { context, status } = await start({ requested: 'gpu' });
+  context.characterShadowBackendSelect.value = 'cpu';
+  context.updateCharacterShadowBackendStatus();
+  assert.match(status.textContent, /Character shadows: GPU/);
+  context.rhi = null;
+  context.updateCharacterShadowBackendStatus();
+  assert.match(status.textContent, /start with the scene/);
+});
+
+test('normal setting changes clear only the legacy URL override for the next entry', () => {
+  const listener = source.match(/characterShadowBackendSelect\.addEventListener\('change', \(\) => \{[\s\S]*?\n\}\);/)?.[0];
+  assert.ok(listener);
+  let change, replacement, updates = 0;
+  const context = { URL, location: { href: 'https://localhost/ground/?scene=lab-room&characterGpuRefit=1&framePerf=1' },
+    history: { replaceState: (_state, _title, url) => { replacement = url; } },
+    characterShadowBackendSelect: { addEventListener: (_name, callback) => { change = callback; } },
+    updateCharacterShadowBackendStatus: () => updates++,
+  };
+  vm.runInNewContext(listener, context);
+  change();
+  assert.equal(replacement, 'https://localhost/ground/?scene=lab-room&framePerf=1');
+  assert.equal(updates, 1);
+});
