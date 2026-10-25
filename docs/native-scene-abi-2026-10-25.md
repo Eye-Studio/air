@@ -85,3 +85,8 @@ native/Cargo.toml --bin gl-native` and checks for gl-native/scene-abi-probe pass
 with existing dead-code warnings. Second unchanged check is Fresh gl-native,
 0.24s, without a build-script rerun. Generated-output watch regression remains
 fixed. The new executable is built locally but was not opened for visual QA.
+
+Source milestoneb8f11446df3b288dc96a4a1771a31f4975cb91a7 pushed to main and
+codex/rocket-world-release-20261025. Post-commit source audit is clean, npm build
+passes. The deployment workflow excludes native/docs/tests-only changes; no
+new web deployment is expected or needed for this commit.

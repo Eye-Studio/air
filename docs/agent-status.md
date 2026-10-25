@@ -10,7 +10,8 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
-CURRENT NATIVE MILESTONE: docs/native-scene-abi-2026-10-25.md. Fixed native
+Native sourceb8f11446 pushed to main/release branch (web runtime unchanged):
+docs/native-scene-abi-2026-10-25.md. Fixed native
 FrameUniforms400->496B/Sphere48->64B. WGSL-derived Rust fields/sizes/strides,
 Naga independent layout crosscheck, packers/allocation/min-binding sizes share
 that contract. Real Vulkan and DX12 typed reads1500 exact finite words plus
