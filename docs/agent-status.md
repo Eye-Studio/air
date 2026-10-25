@@ -2,6 +2,24 @@
 
 ## Current Worktree
 
+NEWEST: docs/orbital-rib-filter-2026-10-26.md. Previous288533f0 PROGRESS.
+Shared Gaussian GLOW filter now periodic/energy-normalized, local arc-gradient
+ray/surface Jacobian with SIGNED grazing denominator, no14m cap. Neargeometry/
+shell/collision/actor/sourceABI untouched. ActualGPU Vulkan AND defaultDX12 each
+67456channels finite/reference tolerance +8period energy sweeps PASS. Thisis
+NOT exact metal rib rectanglecoverage/allAA or DX12 Outputfix. CodexMaxwell
+2files/reference+tests completed/closed, coordinatorGPUharness/historypin gates.
+All previous historic hashes retained via exact hashed approved-delta inversion,
+notblindrepin. Node1395PASS15skip0fail/nativealltargetsCheckOnlyPASS/NagaPASS.
+Real ordinaryOrbit/qa-insidefullready images/errors[]; fixedreversecontrol old
+glow c1ef2a28ed reproducedbright dottedstarburst, candidate smoothercontinuous.
+Oldbody manuallyreverted; finalcandidate42b8976402 restored and finalB2image
+verified smooth continuous rings/errors[]. QAMENU AXverified on continuation.
+Needcommit/push/cleanLAN; sourcecorrectcurrent, no workerlive. PerformanceNOT
+accepted: browserRAF~1005ms/BackgroundSkip0 despite focustrue; GPUold111.41ms53n
+vsnew112.20ms120n notexclusive-device matchedbenchmark. UserRocket4372 reset
+approval stillpending; preserveflight/native5524MENU/server15260. FullgoalACTIVE.
+
 NEWEST: docs/background-frame-demand-2026-10-26.md. Previouse794ca5e PROGRESS.
 New pure background mono presentation policy: focused unchanged, unfocused5FPS,
 hidden1FPS, stereo/precisionQA bypass. Gate AFTER simulation/audio/pose/HUD but

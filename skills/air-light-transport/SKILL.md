@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Orbital rib glow: docs/orbital-rib-filter-2026-10-26.md. Normalized periodic
+Gaussian (3spatial/5Fourier/DC limit), camera-local arc gradient and signed
+surface Jacobian. Actual Vulkan/defaultDX1267456channels plus eight energy
+sweeps each; fixed-view reverse images. This is authored GLOW, not rectangular
+rib geometry coverage/occlusion or propagated secondary-ray differentials.
+
 Water-free Glass: docs/glass-dry-compact-2026-10-25.md. Explicit primaryWater=false
 only,1392B vs3024B, same3optical legs/five stages/Z12; full/default unchanged.
 Canonical resolve setup is source-derived; keep Beer/atmosphere order and indexed

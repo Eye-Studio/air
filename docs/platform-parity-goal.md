@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Orbital glow filtering2026-10-26: docs/orbital-rib-filter-2026-10-26.md.
+Shared periodic normalized Gaussian plus local ray/surface Jacobian; actual
+Vulkan/DX12 numerical/energy gates and fixed-view reverse-control image pass.
+Does not replace actual rib geometry AA/occlusion/materials or whole-engine
+FPS/native-window/M4/XR requirements. Full original scope remains active.
+
 Background demand2026-10-26: docs/background-frame-demand-2026-10-26.md.
 Pure host policy5/1FPS background mono; foreground/stereo/QA unchanged and
 simulation/history separated. Unit/host coverage and foreground runtime pass;

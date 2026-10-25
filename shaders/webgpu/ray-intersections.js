@@ -750,14 +750,53 @@ fn sampleCurvedHoopImpostor(rd: vec3f, camPos: vec3f, camTheta: f32) -> f32 {
   return min(glow, 3.5);
 }
 
+fn orbitalRibPeriodicCoverage(arc: f32, footprintSigma: f32) -> f32 {
+  let spacing = ORBITAL_HOOP_SPACING;
+  let physical = ORBITAL_HOOP_WIDTH * 0.18;
+  let mean = 1.772453850905516 * physical / spacing;
+  let footprint = max(footprintSigma, 0.0);
+  // The DC limit also avoids overflow at a tangent/infinite footprint.
+  if (footprint >= spacing * 1.5) { return mean; }
+  let sigma = sqrt(physical * physical + footprint * footprint);
+  let phase = arc - floor(arc / spacing + 0.5) * spacing;
+  if (sigma < spacing * 0.25) {
+    let x = vec3f(phase, phase - spacing, phase + spacing) / sigma;
+    let weights = exp(-x * x);
+    return (physical / sigma) * (weights.x + weights.y + weights.z);
+  }
+  // Poisson summation converges rapidly once adjacent ribs overlap.
+  var sum = 1.0;
+  for (var harmonic = 1; harmonic <= 5; harmonic = harmonic + 1) {
+    let h = f32(harmonic);
+    let frequency = 3.141592653589793 * h / spacing;
+    let attenuation = exp(-sigma * sigma * frequency * frequency);
+    sum = sum + 2.0 * attenuation * cos(2.0 * frequency * phase);
+  }
+  return max(mean * sum, 0.0);
+}
+
+fn orbitalRibArcFootprint(p: vec3f, viewDir: vec3f, normal: vec3f, majorRadius: f32, pixelWorldSigma: f32) -> f32 {
+  let d = viewDir / max(length(viewDir), 1e-8);
+  let n = normal / max(length(normal), 1e-8);
+  let radial = majorRadius + p.x;
+  let denominator = max(radial * radial + p.z * p.z, 1e-12);
+  let gradient = vec3f(-majorRadius * p.z, 0.0, majorRadius * radial) / denominator;
+  let nDotD = dot(n, d);
+  let signedCos = select(-1.0, 1.0, nDotD >= 0.0) * max(abs(nDotD), 1e-5);
+  // Differentiate the ray/surface intersection, then arc = R * atan2(z,R+x).
+  let projected = gradient - n * (dot(gradient, d) / signedCos);
+  return max(pixelWorldSigma, 0.0) * length(projected);
+}
+
 fn orbitalTubeHoopGlow(hitWorld: vec3f, camPos: vec3f, nor: vec3f) -> vec3f {
   let p = orbitalLocalPoint(hitWorld);
   let arc = u.orbitalDetail.x + atan2(p.z, orbitalRingMajorRadius() + p.x) * orbitalRingMajorRadius();
   let viewDist = length(hitWorld - camPos);
   let pixelAngle = tan(radians(uFov()) * 0.5) * 2.0 / max(uResolution().y, 1.0);
-  let sigma = max(ORBITAL_HOOP_WIDTH * 0.18, min(viewDist * pixelAngle * 0.75, 14.0));
-  let arcDist = hoopArcDistance(arc);
-  let rib = exp(-(arcDist * arcDist) / max(sigma * sigma, 1e-5));
+  let viewDir = orbitalLocalDirection(hitWorld - camPos);
+  let localNormal = orbitalLocalDirection(nor);
+  let sigma = orbitalRibArcFootprint(p, viewDir, localNormal, orbitalRingMajorRadius(), viewDist * pixelAngle * 0.75);
+  let rib = orbitalRibPeriodicCoverage(arc, sigma);
   let grazingCos = clamp(1.0 - abs(dot(normalize(camPos - hitWorld), nor)), 0.0, 1.0);
   let grazing = 0.55 + 0.45 * grazingCos * grazingCos;
   // Nearby ribs have real geometry. Use this filtered marking only beyond it.

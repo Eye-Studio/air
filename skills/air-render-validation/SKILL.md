@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Rib-filter validation: docs/orbital-rib-filter-2026-10-26.md. Extract actual WGSL
+helpers and constants; independent converged reference/finite differences,
+f32-narrow inputs, poisoned output and error-scope-before-acceptance. Dense GPU
+period integration catches energy invention. Old world/reflection hashes stay
+pinned via exact hashed delta inversion, not blind replacement of expected pins.
+
 GPU contention checkpoint: docs/background-frame-demand-2026-10-26.md. Chrome
 GPU remained100% after QAMENU; second preserved Rocket had changing~70FPS HUD
 while missioninactive. Focus=true does NOT prove exclusive GPU ownership.

@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
+import {restoreOrbitalRibFilterHistory} from './helpers/orbital-rib-filter-history.mjs';
 
 const file=new URL('../shaders/webgpu/ray-intersections.js',import.meta.url);
 const load=(text=readFileSync(file,'utf8'))=>{
@@ -17,7 +18,7 @@ const load=(text=readFileSync(file,'utf8'))=>{
 test('absent-world projection changes only exact existing constant-radius returns',async()=>{
   const x=await loadRayTransport('direct'),create=load(),world=create(),local=create({worldGeometry:false});
   assert.equal(world,create({worldGeometry:true}));let projected=world;
-  assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(world)).digest('hex'),
+  assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(restoreOrbitalRibFilterHistory(world))).digest('hex'),
     '22dc6426489c991751414e5e1ca3936c6d72d2c87419e7cba0002b7c36b64732',
     'exact world-enabled WGSL from release parent403b077');
   for(const [name,guard,result] of [

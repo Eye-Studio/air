@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Periodic orbital rib glow: docs/orbital-rib-filter-2026-10-26.md. Shared WGSL
+energy-preserving periodic Gaussian and grazing footprint; real two-backend
+helper/energy proof + fixed-view reverse image. Exact rectangular geometry AA,
+materials/occlusion and isolated FPS remain separate unfinished requirements.
+
 Background presentation demand: docs/background-frame-demand-2026-10-26.md.
 Pure5/1FPS mono policy with live sim/audio and no hidden history commits;
 foreground/stereo/QA unchanged. Cross-renderer GPU contention discovered;
