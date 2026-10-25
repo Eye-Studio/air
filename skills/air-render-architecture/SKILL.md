@@ -4,6 +4,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 # Air Render Architecture
+Rocket plume: docs/rocket-flight-lab-2026-10-25.md. Premultiplied linear emission/
+coverage, loaded opaque depth/no writes, bounded512particle/16view pool reused
+only after caller GPU fence. Empty does no work. Actual browser source image;
+serial-fenced QA host must not become production100FPS path.
 
 Browser bitmap load ownership: docs/browser-bitmap-load-lifecycle.md. One
 deadline/AbortController spans fetch/body/decode/resize; close late results and

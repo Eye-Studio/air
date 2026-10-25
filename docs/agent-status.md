@@ -1,5 +1,10 @@
 # Agent handoff
 
+Rocket fixed-step flight: docs/rocket-flight-lab-2026-10-25.md. Actual WASM lift,
+fuel/cutoff/coast plus bounded rendered flame/smoke, real GPU image checked.
+Manual QA steps are NOT realtime FPS. Contacts/stage art/world optics/native/
+normal-menu/public integration remain open; full goal is not complete.
+
 Rocket import/pose checkpoint: docs/rocket-import-render-2026-10-25.md.
 Original source mesh/atlas + real WASM attitude verified in Chrome; generic rigid
 pass, f64-origin pose bridge and bounded controls. Not an ordinary launch scene,

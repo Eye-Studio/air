@@ -5,6 +5,10 @@ flame, smoke only in atmosphere, limited-rate arrow steering, stage-separation
 buttons, and the Soyuz payload coasting in orbit after a successful launch.
 This contract records requirements, not delivered gameplay.
 
+Current experimental flight integration: docs/rocket-flight-lab-2026-10-25.md.
+Real fixed-step WASM flight + source mesh + bounded flame/smoke now run in a QA
+host. This does not close ordinary scene/native/contact/stage-art/mission gates.
+
 ## Current Implementation Evidence
 
 `physics_wasm/src/launch_vehicle.rs` is a dependency-free shared Rust kernel,

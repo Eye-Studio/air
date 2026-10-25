@@ -4,6 +4,10 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 ---
 
 # Air Physics
+Rocket fixed-step runtime: docs/rocket-flight-lab-2026-10-25.md. JS only schedules
+owned Rust/WASM bodies at120Hz with bounded catch-up and retained remainder.
+Poison publication after mixed-time solver failure. Actual lift/fuel/coast/cutoff
+checked; Jolt launch contacts and normal scene/native acceptance remain open.
 
 Rocket flight: docs/rocket-launch-contract.md and physics_wasm/src/launch_vehicle.rs.
 Parallel propulsion, stable IDs, bounded f64 orbit integration and conservative

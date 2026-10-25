@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Rocket flight/effects: docs/rocket-flight-lab-2026-10-25.md. Shared WASM120Hz
+runtime, bounded effect state and small premultiplied plume pass. Actual lift,
+cutoff/smoke retirement checked; not ordinary launch/native/public acceptance.
+
 Rocket rigid source/pose: docs/rocket-import-render-2026-10-25.md. Data-only FBX
 cooking, real WASM attitude, f64 render origin and small opaque rigid pass.
 Actual Chrome source image, not ordinary launch gameplay/native/public parity.

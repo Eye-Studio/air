@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Air Rocket Flight Lab</title>
+<style>body{margin:0;background:#141c26;color:#eee;font:14px monospace}canvas{display:block;width:100vw;height:82vh}section{padding:12px;display:flex;gap:15px;align-items:center}pre{padding:12px;margin:0}button,input{font:inherit}small{padding:12px;display:block}</style>
+<canvas width="1100" height="720"></canvas>
+<section><button id="run">Старт</button><button id="step">Шаг 1 с</button><button id="cutoff">Выключить двигатель</button><label>Тяга <input id="throttle" type="range" min="0" max="1" step=".01" value="1"></label><label>Камера <input id="angle" type="range" min="0" max="360" value="30"></label></section>
+<small>Лётный стенд, не готовая сцена: стрелки — наклон; пробел — тяга. Параметры тестового аппарата авторские, не паспорт Союза. Контакты/ступени/планетарный рендер ещё не подключены.</small>
+<pre id="status">Загрузка...</pre>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import init,{RocketFlight} from '../.air-agents/rocket-wasm-api-20261025/rocket-flight.js';
+import {bootRocketFlightLab} from '../env/browser/rocket-flight-lab.mjs';
+await init();await bootRocketFlightLab(document,{RocketFlight});
+</script></html>
