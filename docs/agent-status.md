@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST: docs/glass-sky-stage-candidate-2026-10-26.md. Previous turn PROGRESS:
+ba9cfd1b published/verified raster demand. New UNUSED splitGlassSkyStage graph
+candidate; default activeGlass still5stages/identical WGSL. Candidate6separates
+sky miss color from solar surfaces, same1104/3024B ABI. Dry Vulkan full5vscompact6
+55944channels bit-exact over259x9/full/128/256/two reused frames/all stageomissions
+PASS. Actual pruned WorldDry original/sky/solar module+pipeline PASS; observed
+2649.6/986.3/1298.3ms CACHE UNCONTROLLED, not startup/FPS acceptance. Harness
+initialoldpipeline failed missing texturefeature, fixed to current native RHI
+required_features; no production workaround. CodexKant test-only completed13tests
+after coordinatorguardrepair (missinglayouts), closed/no workerlive. FullJS1422
+pass15skip0fail; nativealltargetJoltCheckOnlyPASS. No new ordinary runtime/window/
+browser tests; preserve native27704MENU/server15260/userRocket4372. Next bounded
+gate: explicit dry metadata/export/host experiment + image/A-B-A FPS/startup.
+Wet numerical/ordinaryM4/DX12/Metal gates OPEN. Keep candidate OFF prod until
+runtime accepted; branch-only checkpoint, notmain/deploy. Fullgoal ACTIVE.
+
 NEWEST: docs/character-raster-demand-2026-10-26.md. Previous turn PROGRESS:
 implemented actual posed-bound raster-only cull, fused bounds into skinning;
 interrupted native Chrome inspection prevented publication, not app failure.

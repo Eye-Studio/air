@@ -4,13 +4,15 @@ import { pathToFileURL } from 'node:url';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { buildSplitLightingFixture } from './split-lighting-fixture.mjs';
 
-export async function buildGlassCompactFixture({ width = 7, height = 3 } = {}) {
+export async function buildGlassCompactFixture({ width = 7, height = 3, skyStage = false } = {}) {
+  if (typeof skyStage !== 'boolean') throw new TypeError('skyStage must be boolean');
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1
     || width > 1024 || height > 1024 || width * height > 262144) throw new RangeError('Invalid Glass fixture dimensions');
   const { builder, source, lightingBuilder, ray, manifest, tileWGSL } = await loadRayTransport('glass');
   const raw = builder.generateGlassContinuations(source, { primaryWater: false });
   const full = lightingBuilder.splitLightingStage(ray.createTiledGlassTransport(raw), 'glass');
-  const compact = manifest.buildGlassTransportWGSL(ray, { primaryWater: false, pruneStageFunctions: false, maxSpheres: 32 });
+  const dry = manifest.buildGlassTransportWGSL(ray, { primaryWater: false, pruneStageFunctions: false, maxSpheres: 32 });
+  const compact = skyStage ? lightingBuilder.splitGlassSkyStage(dry) : dry;
   const base = await buildSplitLightingFixture('glass');
   let prelude = base.shaders[0].slice(0, base.shaders[0].indexOf('fn shadeInternal('));
   prelude = prelude.replace('struct FixtureUniforms {', 'struct FixtureUniforms { flags0:vec4f, params0:vec4f,')
@@ -68,7 +70,7 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel{
   return record;
 }
 `;
-  const names = ['glassStagePrepare', 'continuationExpand', 'continuationLight', 'continuationSolarLight',
+  const names = ['glassStagePrepare', 'continuationExpand', 'continuationLight', 'continuationSkyLight', 'continuationSolarLight',
     'glassOpaqueShade', 'glassSolarShade', 'shadeInternal', 'shadeLocalInternal', 'shadeSolarInternal',
     'continuationComposeStored', 'continuationComposeStoredLeg'];
   const shaders = [full, compact].map((graph, variant) => Object.entries(graph.files).map(([_file, code]) => {
@@ -122,9 +124,13 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel{
   };
   return {
     shaders, strides: [3024, compact.manifest.bytesPerPixel], width, height,
+    dispatchZ: [full,compact].map(graph => Object.keys(graph.files).map(name => name.endsWith('-lighting.wgsl') ? 12 : 1)),
     frames: [0, 1].map(frame => ({ primary: createHits(frame, false), secondary: createHits(frame, true) })),
-    omissions: [[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4]],
-    scope: 'Actual five Glass stage entries and dry/full helpers; deterministic primary/secondary geometry, atmosphere stubs, poison-reused scratch and three omission controls; not full scene equivalence.',
+    omissions: skyStage ? [0,1,2,3,4,5].map(omit => [0,1,2,3,4,5].filter(stage => stage !== omit))
+      : [[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4]],
+    scope: skyStage
+      ? 'Canonical five-stage/full vs candidate six-stage/compact dry Glass; deterministic geometry/atmosphere stubs, poisoned reused scratch and six omission controls; no wet-scene or runtime-performance acceptance.'
+      : 'Actual five Glass stage entries and dry/full helpers; deterministic primary/secondary geometry, atmosphere stubs, poison-reused scratch and three omission controls; not full scene equivalence.',
   };
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sky/solar candidate: docs/glass-sky-stage-candidate-2026-10-26.md. Explicit
+unused splitGlassSkyStage API separates miss radiance into existing leaf.color;
+same ABI, once-only Beer and ownership. Dry Vulkan staged oracle+real pipeline
+creation pass; full/wet runtime and ordinary FPS/startup still OPEN. Normal
+published graph remains FIVE stages; do not infer sixth-stage host wiring.
+
 Dry Glass dedup: docs/glass-hit-dedup-2026-10-26.md. Single leaf.hit replaces
 identical parent.resolved;1104B pixel/192B parent, full/wet3024B unchanged.
 Preserve miss resolve/pathDist/skipAtm/Beer-then-atmosphere/all legs. Actual

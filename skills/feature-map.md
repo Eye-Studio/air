@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Experimental Glass sky stage: docs/glass-sky-stage-candidate-2026-10-26.md.
+Candidate-only shared builder, dry GPU oracle and actual production pipeline
+compilation. No active host graph change or accepted FPS/startup improvement.
+
 Character raster demand: docs/character-raster-demand-2026-10-26.md. Fused posed
 bounds and conservative clip rejection avoid offscreen surface uploads without
 removing ray geometry; accepted per-eye history and projected-shadow bypass.

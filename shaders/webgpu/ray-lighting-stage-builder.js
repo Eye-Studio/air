@@ -134,5 +134,67 @@ ${solar.slice(solar.indexOf(begin), solar.indexOf(cloud))}      return sunShadow
       execution: `For each tile: ${stageOrder.join(' -> ')}; solar visibility uses the reserved leaf scalar, color consumes it before Beer attenuation.` } };
   }
 
-  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage, splitSolarVisibility });
+  // Candidate transform: callers must explicitly install/validate the sixth stage.
+  function splitGlassSkyStage(graph) {
+    const names = ['glass-prepare.wgsl', 'glass-expand.wgsl', 'glass-lighting.wgsl',
+      'glass-solar-lighting.wgsl', 'glass-compose.wgsl'];
+    if (!graph?.files || Object.keys(graph.files).join() !== names.join()
+      || graph.manifest?.entryPoint !== 'glassMain'
+      || ![1104,3024].includes(graph.manifest?.bytesPerPixel)
+      || graph.manifest?.layouts?.GlassContinuationLeaf?.stride !== 176
+      || graph.manifest?.layouts?.GlassStagePixel?.stride !== 528
+      || graph.manifest?.stageOrder?.join() !== 'prepare,expand,lighting,solarLighting,compose') {
+      throw new TypeError('Expected five-stage Glass graph');
+    }
+    const range = window.EngineGlassTransportBuilder.functionRange;
+    const source = graph.files['glass-solar-lighting.wgsl'];
+    const recordType = graph.manifest.bytesPerPixel === 1104 ? 'GlassCompactPixel' : 'GlassContinuationPixel';
+    if (graph.manifest.layouts[recordType]?.stride !== graph.manifest.bytesPerPixel
+      || source.split(`var<storage, read_write> glassStageRecords: array<${recordType}>;`).length !== 2) {
+      throw new TypeError('Expected matching Glass storage ABI');
+    }
+    if (/\bfn continuationSkyLight\b/.test(source)) throw new Error('Sky helper collision');
+    const leaf = range(source, 'continuationSolarLight').text;
+    const opaque = range(source, 'glassSolarShade').text;
+    const statusPrefix = `  if (waterMode) {
+    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);
+    }
+    if (!(leaf.status == f32(WATER_SEC_OPAQUE))) { return vec3f(0.0); }
+  }`;
+    replaceOne(leaf, statusPrefix, statusPrefix);
+    const nextLeaf = replaceOne(leaf,
+      'return getSkyColor(leaf.rd) * waterAttenuation(leaf.waterPath);',
+      'return leaf.color * waterAttenuation(leaf.waterPath);');
+    const nextOpaque = replaceOne(opaque, 'return getSkyColor(rd);', 'return prior;');
+    // Match the canonical miss predicate exactly; water status owns its own branch.
+    if (!opaque.includes('  if (hit.t < 0.0) {\n    return getSkyColor(rd);\n  }')) {
+      throw new Error('Sky miss policy changed');
+    }
+    const helper = `fn continuationSkyLight(leaf: GlassContinuationLeaf, waterMode: bool) -> vec3f {
+  if (waterMode) {
+    if (leaf.status == f32(WATER_SEC_SKY)) { return getSkyColor(leaf.rd); }
+    if (!(leaf.status == f32(WATER_SEC_OPAQUE))) { return leaf.color; }
+  }
+  if (leaf.hit.t < 0.0) { return getSkyColor(leaf.rd); }
+  return leaf.color;
+}`;
+    const main = range(source, 'glassMain').text;
+    const waterMode = graph.manifest.bytesPerPixel === 1104 ? 'false' : 'waterMode';
+    const call = `continuationSolarLight(leaf, ${waterMode})`;
+    const skyMain = replaceOne(main, call, `continuationSkyLight(leaf, ${waterMode})`);
+    const solar = replaceOne(replaceOne(source, leaf, nextLeaf), opaque, nextOpaque);
+    const sky = replaceOne(source, main, skyMain) + '\n' + helper;
+    const files = {};
+    for (const [name, code] of Object.entries(graph.files)) {
+      if (name === 'glass-solar-lighting.wgsl') files['glass-sky-lighting.wgsl'] = sky;
+      files[name] = name === 'glass-solar-lighting.wgsl' ? solar : code;
+    }
+    const stageOrder = ['prepare','expand','lighting','skyLighting','solarLighting','compose'];
+    return { ...graph, files, manifest: { ...graph.manifest, stages: Object.keys(files), stageOrder,
+      binding: { ...graph.manifest.binding, skyLighting: 'read_write' },
+      execution: `For each tile: ${stageOrder.join(' -> ')}; sky writes only miss radiance before solar/Beer; immutable scene snapshot.` } };
+  }
+
+  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage, splitSolarVisibility, splitGlassSkyStage });
 })();

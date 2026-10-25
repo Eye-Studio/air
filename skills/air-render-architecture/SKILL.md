@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Experimental sky stage: docs/glass-sky-stage-candidate-2026-10-26.md. API-only
+six-stage transform, NOT installed into shared catalogs/hosts/export. Old five
+stages remain active. New phase must be metadata-driven on BOTH browser/native,
+with safe file export/owner order and timing tests before production promotion.
+
 Conservative visibility: docs/character-raster-demand-2026-10-26.md. Pure actual
 posed AABB + actual model/viewProj, 2px coverage guard and propagated f32 dot
 error, invalid data fails open. Separate primary raster demand from ray/shadow

@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Sky/solar candidate2026-10-26: docs/glass-sky-stage-candidate-2026-10-26.md.
+Unused six-stage transform has dry numerical GPU equivalence and real Vulkan
+pipeline creation evidence. Active graph remains five stages. Native/browser
+metadata integration, wet cases, image/FPS/startup and all platform gates OPEN.
+
 Raster demand2026-10-26: docs/character-raster-demand-2026-10-26.md. Browser
 character uses actual fresh posed bounds for conservative per-eye surface cull,
 with unchanged ray/shadow geometry and accepted-commit re-entry history. Local

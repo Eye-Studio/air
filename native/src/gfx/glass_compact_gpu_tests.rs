@@ -3,17 +3,96 @@ use wgpu::util::DeviceExt;
 #[test]
 #[ignore = "Actual GPU dry/full five-stage equivalence and omitted-stage controls"]
 fn glass_compact_matches_full_gpu() {
-    run_glass_compact_fixture(7, 3, false);
+    run_glass_compact_fixture(7, 3, false, false);
 }
 
 #[test]
 #[ignore = "Actual GPU 128/256 tile boundaries and partial tails against full-frame oracle"]
 fn glass_compact_tile_edges_gpu() {
-    run_glass_compact_fixture(259, 9, true);
+    run_glass_compact_fixture(259, 9, true, false);
 }
 
-fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool) {
-    let script = format!("import {{buildGlassCompactFixture}} from './tools/glass-compact-fixture.mjs';process.stdout.write(JSON.stringify(await buildGlassCompactFixture({{width:{width},height:{height}}})));" );
+#[test]
+#[ignore = "Actual candidate sky/solar six-stage equivalence against canonical five-stage oracle"]
+fn glass_sky_stage_matches_full_gpu() {
+    run_glass_compact_fixture(259, 9, true, true);
+}
+
+#[test]
+#[ignore = "Actual production WGSL pipeline validation; timings are warm-cache observations only"]
+fn glass_sky_production_pipelines_gpu() {
+    let script = r#"import {loadRayTransport} from './tests/helpers/ray-transport.mjs';
+const {ray,manifest,lightingBuilder,builder}=await loadRayTransport('glass');
+const graph=manifest.buildGlassTransportWGSL(ray,{primaryWater:false,worldGeometry:true,lineLighting:false,pruneStageFunctions:false,maxSpheres:32});
+const split=lightingBuilder.splitGlassSkyStage(graph);
+process.stdout.write(JSON.stringify([
+  ['original',graph.files['glass-solar-lighting.wgsl']],
+  ['sky',split.files['glass-sky-lighting.wgsl']],
+  ['solar',split.files['glass-solar-lighting.wgsl']]
+].map(([name,source])=>({name,source:builder.selectStageModuleSource(source,'glassMain')}))));"#;
+    let result = std::process::Command::new("node")
+        .args(["--input-type=module", "-e", script])
+        .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/.."))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let stages: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::VULKAN,
+        ..Default::default()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!("Sky production compile: {:?}", adapter.get_info());
+    let (device, _) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: super::pro_transport::ProTransportPass::required_features(),
+            required_limits: adapter.limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    for stage in stages.as_array().unwrap() {
+        let name = stage["name"].as_str().unwrap();
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let start = std::time::Instant::now();
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(name),
+            source: wgpu::ShaderSource::Wgsl(stage["source"].as_str().unwrap().into()),
+        });
+        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some(name),
+            layout: None,
+            module: &module,
+            entry_point: Some("glassMain"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        let elapsed = start.elapsed();
+        let error = pollster::block_on(device.pop_error_scope());
+        assert!(
+            error.is_none(),
+            "{name} production pipeline failed: {error:?}"
+        );
+        println!(
+            "PASS {name}: real production module+pipeline {:.3}ms (cache uncontrolled)",
+            elapsed.as_secs_f64() * 1000.0
+        );
+        drop(pipeline);
+    }
+}
+
+fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool, sky_stage: bool) {
+    let script = format!("import {{buildGlassCompactFixture}} from './tools/glass-compact-fixture.mjs';process.stdout.write(JSON.stringify(await buildGlassCompactFixture({{width:{width},height:{height},skyStage:{sky_stage}}})));" );
     let result = std::process::Command::new("node")
         .args(["--input-type=module", "-e", &script])
         .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/.."))
@@ -138,7 +217,7 @@ fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool) {
             stride * width.min(tile_edge) as u64 * height.min(tile_edge) as u64,
         );
         let mut stages = Vec::new();
-        for stage in 0..5 {
+        for stage in 0..fixture["shaders"][source_variant].as_array().unwrap().len() {
             let source = fixture["shaders"][source_variant][stage].as_str().unwrap();
             let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some("actual-glass-stage-fixture"),
@@ -200,7 +279,7 @@ fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool) {
         );
         let mut reference: Option<Vec<u32>> = None;
         for (variant, (scratch, stages, tile_edge)) in variants.iter().enumerate() {
-            let mut sequences = vec![vec![0, 1, 2, 3, 4]];
+            let mut sequences = vec![(0..stages.len()).collect::<Vec<_>>()];
             if variant == 1 {
                 sequences.extend(fixture["omissions"].as_array().unwrap().iter().map(|v| {
                     v.as_array()
@@ -244,7 +323,9 @@ fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool) {
                             pass.dispatch_workgroups(
                                 tile_width.div_ceil(8),
                                 tile_height.div_ceil(8),
-                                if stage == 2 || stage == 3 { 12 } else { 1 },
+                                fixture["dispatchZ"][usize::from(variant > 0)][stage]
+                                    .as_u64()
+                                    .unwrap() as u32,
                             );
                         }
                         queue.submit([encoder.finish()]);
@@ -290,5 +371,5 @@ fn run_glass_compact_fixture(width: u32, height: u32, compare_tiles: bool) {
         }
     }
     assert!(pollster::block_on(device.pop_error_scope()).is_none());
-    println!("PASS {comparisons} exact channels, two reused frames, six omitted-stage controls; tile comparison={compare_tiles}");
+    println!("PASS {comparisons} exact channels, two reused frames, omitted-stage controls; tile comparison={compare_tiles}, sky candidate={sky_stage}");
 }
