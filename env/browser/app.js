@@ -1424,6 +1424,7 @@ async function initRHI() {
     nightTextureURL,
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
+    primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,

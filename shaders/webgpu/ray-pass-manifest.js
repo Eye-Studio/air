@@ -355,7 +355,8 @@
     if (!builder?.generateDirectContinuations || !builder?.createTiledDirectTransport) {
       throw new Error('Shared direct transport builder missing');
     }
-    return finalizeStageGraph(builder.createTiledDirectTransport(builder.generateDirectContinuations(buildRayPassWGSL(ray, 'direct', params))), params);
+    return finalizeStageGraph(builder.createTiledDirectTransport(builder.generateDirectContinuations(
+      buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater })), params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {

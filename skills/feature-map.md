@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Pro serial leaf compilation and independent water topology capability:
+docs/pro-compile-admission-and-water-2026-10-25.md. Real queued cancellation,
+draining/retry tests, Naga variants and ordinary Rocket image/errors checked;
+heavy glass compilation, foreground FPS and public rollout remain open.
+
 Rocket ordinary menu candidate: docs/rocket-menu-release-port-2026-10-25.md.
 Menu/Earth host, shared rigid HDR/hit composition, per-eye plume and abort/drain
 upload ownership.1196PASS/1SKIP; actual Rocket and Lab image/errors checked.

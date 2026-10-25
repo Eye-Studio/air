@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Verify delegation root: MCP bridge may remain bound to primary dev/gl even when
+this chat uses a managed worktree. Check returned workspace/HEAD before using a
+report as clean-candidate evidence. Prefer invoking that candidate's own
+tools/air-agents.mjs when roots differ; do not auto-retry a paid job.
+
 User clarification2026-10-15: approximately30% of worker assignments use Codex,
 remainder Cursor, across all domains; count assignments, not tokens. Do not
 spawn redundant agents just to satisfy a numerical quota.

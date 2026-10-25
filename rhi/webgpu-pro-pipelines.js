@@ -171,8 +171,9 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, worldGeometry = true } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true } = options;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
+    if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
@@ -193,6 +194,7 @@
 
     const pipelines = {};
     let compilationStopped = false;
+    let compilerTail = Promise.resolve();
     const compilePromises = {};
     const transportGraphs = {};
     const transports = {
@@ -202,7 +204,7 @@
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
-    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres, worldGeometry });
+    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater });
     const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
@@ -272,13 +274,19 @@
         return reportStage(label, work);
       };
 
-      compilePromises[passId] = (async () => {
+      // Only leaf shaders enter the queue: transport families await their
+      // children and must not hold the compiler slot while doing so.
+      compilePromises[passId] = compilerTail.then(async () => {
+        signal?.throwIfAborted();
+        if (compilationStopped) throw new Error('Pro renderer disposed');
         const started = performance.now();
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry });
         const module = await report(passLabel(passId, 'shader'), async () => {
+          signal?.throwIfAborted();
+          if (compilationStopped) throw new Error('Pro renderer disposed');
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
           return shaderModule;
@@ -291,13 +299,22 @@
           layout: ensurePipelineLayout(passId),
           compute: { module, entryPoint },
         };
-        const pipeline = await report(passLabel(passId, 'pipeline'), () => (device.createComputePipelineAsync
-          ? device.createComputePipelineAsync(descriptor)
-          : Promise.resolve(device.createComputePipeline(descriptor))));
+        const pipeline = await report(passLabel(passId, 'pipeline'), () => {
+          signal?.throwIfAborted();
+          if (compilationStopped) throw new Error('Pro renderer disposed');
+          return device.createComputePipelineAsync
+            ? device.createComputePipelineAsync(descriptor)
+            : Promise.resolve(device.createComputePipeline(descriptor));
+        });
+        signal?.throwIfAborted();
+        if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
-      })();
+      });
+      // Failed optional stages remain explicitly retryable without poisoning
+      // admission for other requested features.
+      compilerTail = compilePromises[passId].catch(() => {});
 
       return tracked();
     }

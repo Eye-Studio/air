@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-function host({ failPipelineOnce = null } = {}) {
+function host({ failPipelineOnce = null, shaderWork, pipelineWork } = {}) {
   const built = [], modules = [], groups = [];
   const pipelineAttempts = [];
   const stages = name => (name === 'direct' ? ['Prepare', 'Lighting', 'Compose']
@@ -35,10 +35,14 @@ function host({ failPipelineOnce = null } = {}) {
     createBindGroup: descriptor => { groups.push(descriptor); return descriptor; },
     createShaderModule: descriptor => {
       modules.push(descriptor.label);
-      return { getCompilationInfo: async () => ({ messages: [] }) };
+      return { getCompilationInfo: async () => {
+        await shaderWork?.(descriptor);
+        return { messages: [] };
+      } };
     },
     createComputePipelineAsync: async descriptor => {
       pipelineAttempts.push(descriptor.label);
+      await pipelineWork?.(descriptor);
       if (descriptor.label === failPipelineOnce) {
         failPipelineOnce = null;
         throw new Error('transient pipeline failure');
@@ -53,6 +57,81 @@ function host({ failPipelineOnce = null } = {}) {
   return { built, modules, groups, pipelineAttempts, create: options => context.window.EngineWebGPUProPipelines
     .createWebGPUProRenderPipelines(device, { maxSpheres: 1, ...options }) };
 }
+
+function gate() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return { promise, resolve };
+}
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+test('core leaf compilation is serial and abort drops queued modules before driver submission', async () => {
+  const blocked = gate(), controller = new AbortController();
+  const state = host({ shaderWork: () => blocked.promise });
+  const creation = state.create({ signal: controller.signal });
+  const rejected = assert.rejects(creation, { name: 'AbortError' });
+  await tick();
+  assert.deepEqual(state.modules, ['pro-trace']);
+  assert.deepEqual(state.pipelineAttempts, []);
+  controller.abort();
+  blocked.resolve();
+  await rejected;
+  assert.deepEqual(state.modules, ['pro-trace'], 'queued core modules must not reach the driver');
+  assert.deepEqual(state.pipelineAttempts, []);
+});
+
+test('stop drains an active optional compiler and drops queued work without publishing late pipelines', async () => {
+  const blocked = gate();
+  const state = host({ pipelineWork: descriptor => descriptor.label === 'pro-indirect-pipeline' ? blocked.promise : undefined });
+  const owner = await state.create({});
+  const indirect = owner.compilePass('indirect');
+  const dof = owner.ensureOutputDof();
+  const checks = [assert.rejects(indirect, /disposed/), assert.rejects(dof, /disposed/)];
+  await tick();
+  assert.equal(state.modules.at(-1), 'pro-indirect');
+  assert.equal(state.modules.includes('pro-outputDof'), false);
+  let retired = false;
+  const retirement = owner.stopCompilation().then(() => { retired = true; });
+  await tick();
+  assert.equal(retired, false, 'active driver work still owns its device');
+  blocked.resolve();
+  await Promise.all([...checks, retirement]);
+  assert.equal(owner.hasIndirectPass(), false);
+  assert.equal(owner.hasOutputDof(), false);
+  assert.equal(state.modules.includes('pro-outputDof'), false);
+});
+
+test('abort during a delayed stage reporter prevents shader submission', async () => {
+  const controller = new AbortController(), blocked = gate();
+  const state = host();
+  const creation = state.create({ signal: controller.signal, onStage: async (label, work) => {
+    if (label === 'Pro Render · core passes') await blocked.promise;
+    return work();
+  } });
+  const rejected = assert.rejects(creation, { name: 'AbortError' });
+  controller.abort();
+  blocked.resolve();
+  await rejected;
+  assert.deepEqual(state.modules, []);
+});
+
+test('closing during a delayed pipeline reporter does not submit driver work', async () => {
+  const blocked = gate();
+  const state = host();
+  const owner = await state.create({ onStage: async (label, work) => {
+    if (label === 'outputDof · pipeline') await blocked.promise;
+    return work();
+  } });
+  const compilation = owner.ensureOutputDof();
+  const rejected = assert.rejects(compilation, /disposed/);
+  await tick();
+  assert.ok(state.modules.includes('pro-outputDof'));
+  assert.equal(state.pipelineAttempts.includes('pro-outputDof-pipeline'), false);
+  const retirement = owner.stopCompilation();
+  blocked.resolve();
+  await Promise.all([rejected, retirement]);
+  assert.equal(state.pipelineAttempts.includes('pro-outputDof-pipeline'), false);
+});
 
 test('explicit retry evicts failed stage/family promises but keeps successful stage pipelines', async () => {
   const state = host({ failPipelineOnce: 'pro-glossyLighting-pipeline' });
@@ -199,7 +278,7 @@ test('opaque capability rejects incompatible later topology before any frame wor
   const start = rhi.indexOf('      beginFrame(nextFrame) {') + '      beginFrame(nextFrame) {'.length;
   const end = rhi.indexOf('        frame = nextFrame;', start);
   assert.ok(start > 0 && end > start);
-  const guard = new Function('nextFrame', 'primaryTransmission', 'disposed = false', 'encoder = null', 'worldGeometry = true', rhi.slice(start, end));
+  const guard = new Function('nextFrame', 'primaryTransmission', 'disposed = false', 'encoder = null', 'worldGeometry = true', 'primaryWater = true', rhi.slice(start, end));
   guard({ gravityBodyRadius: 0, waterBodies: [] }, false);
   assert.throws(() => guard({ gravityBodyRadius: 0 }, false, true), /disposed/);
   assert.throws(() => guard({ gravityBodyRadius: 0 }, false, false, {}), /unfinished/);

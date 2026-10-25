@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Pro leaf compiler admission/primaryWater: docs/pro-compile-admission-and-water-2026-10-25.md.
+Queue only leaves, guard delayed callbacks and late publication, drain started
+work, retain explicit retry. Local Pro queue is not a device-global scheduler.
+Water capability is independent of ring glass; reject incompatible later frames.
+
 Rigid world composition/lifetime: docs/rocket-menu-release-port-2026-10-25.md.
 Shared metric-hit snapshot and per-eye finish; preserve preliminary actor SSR.
 Drain tracked uploads after abort, including mip compiler awaits, before device

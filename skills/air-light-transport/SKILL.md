@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Water-free direct preparation: docs/pro-compile-admission-and-water-2026-10-25.md.
+primaryWater=false removes only unreachable water expansion; true/default stages
+and816B ABI are unchanged. Orbital glass does not imply water. Actual browser
+variant rendered, but source-size reduction is not a matched compiler/FPS win.
+
 Headlamp lens domain: docs/headlamp-domain-guard.md. Normalized float32 vectors
 can dot above1; clamp edgeT[0,1] before fractionalpow, without changing profile
 or thresholds. Standalone source/CPU guard plus actual Vulkan/DX12 development

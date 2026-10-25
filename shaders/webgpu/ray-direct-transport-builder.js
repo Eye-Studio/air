@@ -51,7 +51,8 @@ const expectedWaterLoop = `for (var rayIndex = 0u; rayIndex < rayCount; rayIndex
 
 const expectedWaterTail = '\n  }\n  if (exiting) { color *= waterAttenuation(hit.t); }\n  return vec4f(color, hit.t);\n';
 
-function generateDirectContinuations(source) {
+function generateDirectContinuations(source, { primaryWater = true } = {}) {
+  if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
   if (typeof source !== 'string' || !source) throw new Error('Direct WGSL source is required');
   if (/@group\(2\)/.test(source) || /DirectContinuation/.test(source)) throw new Error('Stage ABI name/binding collision');
   if (normalizePolicy(functionRange(source, 'shadeHit').text) !== normalizePolicy(expectedShadeHit)) {
@@ -133,7 +134,7 @@ fn directStagePrepare(camPos: vec3f, rd: vec3f, hit: Hit) -> DirectContinuationP
     pixel.base.preparedColor = getPrimarySkyColor(rd);
     return pixel;
   }
-  if (hit.isWater > 0.5) {
+${primaryWater ? `  if (hit.isWater > 0.5) {
     pixel.base.modeWater = 1.0;
     var parent: DirectContinuationParent;
     let ro = camPos;${waterPrefix}
@@ -147,7 +148,7 @@ fn directStagePrepare(camPos: vec3f, rd: vec3f, hit: Hit) -> DirectContinuationP
     pixel.parent = parent;
     return pixel;
   }
-  if (hit.isRing > 0.5) {
+` : ''}  if (hit.isRing > 0.5) {
     pixel.base.modeRing = 1.0;
     pixel.base.preparedColor = hit.color;
     return pixel;

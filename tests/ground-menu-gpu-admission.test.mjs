@@ -29,19 +29,22 @@ test('closing shader admission prevents pipeline submission after shader validat
   const end = source.indexOf("    await reportStage('Pro Render", start);
   let validate;
   const pending = new Promise(resolve => { validate = resolve; });
+  let enterValidation;
+  const validationEntered = new Promise(resolve => { enterValidation = resolve; });
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
     signal: undefined, primaryTransmission: true, worldGeometry: true,
     performance: { now: () => 0 }, console: { info() {} },
     stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
     reportStage: (_, work) => work(), passLabel: () => 'test',
-    assertShaderClean: () => pending,
+    assertShaderClean: () => { enterValidation(); return pending; },
     device: { createShaderModule: () => ({}), createComputePipelineAsync: () => assert.fail('closed owner submitted pipeline') },
     PASSES: { trace: { entryPoints: { compute: 'main' } } },
     ensurePipelineLayout: () => ({}),
   };
-  vm.runInNewContext(`let compilationStopped = false;\n${source.slice(start, end)}\nthis.compile = compilePass; this.stop = () => { compilationStopped = true; };`, context);
+  vm.runInNewContext(`let compilationStopped = false, compilerTail = Promise.resolve();\n${source.slice(start, end)}\nthis.compile = compilePass; this.stop = () => { compilationStopped = true; };`, context);
   const compilation = context.compile('trace');
+  await validationEntered;
   context.stop();
   validate();
   await assert.rejects(compilation, /disposed/);

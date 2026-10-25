@@ -1,5 +1,15 @@
 # Agent handoff
 
+Latest continuation PROGRESS: Pro serial leaf admission and independent
+primaryWater capability in clean rocket-world-release/gl. See
+docs/pro-compile-admission-and-water-2026-10-25.md.1206PASS/1SKIP, shader variants
+Naga PASS/build/assembly PASS, actual Rocket app449dded338 image/errors[].
+Prepare100922->51287chars; observed10.727s is NOT paired speedup (cache varies).
+GlassLighting still long/pending; full foreground FPS/public/native gates OPEN.
+Cursor review completed on primary-root snapshot, not clean candidate; use only
+rechecked shared findings. Codex Peirce clean review completed/closed, weakened
+validation test fixed. No live workers. Full goal ACTIVE, not complete.
+
 Current clean Rocket menu candidate: docs/rocket-menu-release-port-2026-10-25.md.
 Managed rocket-world-release/gl based on c6b4ea61, primary dirty tree preserved.
 Ordinary menu -> Rocket lift/cutoff -> Menu -> Lab image/errors[] checked.
