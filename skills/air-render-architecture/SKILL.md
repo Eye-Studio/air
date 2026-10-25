@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Water-free Direct compact scratch: docs/direct-compact-scratch-2026-10-25.md.
+Only explicit primaryWater=false;16B record, same five stages, Gbuffer snapshot
+reloaded instead of816B continuation traffic. Allocate manifest.bytesPerPixel,
+retain tile bounds/readiness and reject later water topology. Water/default
+sources remain byte-identical; no native compact path or all-platform FPS claim.
+
 Direct split contract: docs/direct-solar-visibility-2026-10-25.md. Five stages,
 visibility before solar color/compose/readiness; depth1 with up to4 leaves, not
 four Z lanes. Visibility uses byte140 padding; keep physical sampling/816B

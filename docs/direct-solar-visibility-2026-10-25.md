@@ -1,5 +1,9 @@
 # Direct Solar Visibility Stage
 
+Later explicit water-free specialization:
+`docs/direct-compact-scratch-2026-10-25.md`. Water/default retain the816B ABI
+below; primaryWater=false now uses16B while retaining canonical stage math.
+
 ## Implementation
 
 `shaders/webgpu/ray-lighting-stage-builder.js::splitSolarVisibility` derives

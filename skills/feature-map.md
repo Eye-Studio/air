@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Water-free Direct compact scratch: docs/direct-compact-scratch-2026-10-25.md.
+Explicit immutable primaryWater=false only;16B color/visibility record and
+unchanged five canonical stages. GPU42pixels exact0 + five omission controls;
+fixed Lab A/B/A2 GPU18.55->15.53->18.55ms. CPU/100FPS/native/public remain open.
+
 Direct visibility/color decomposition: docs/direct-solar-visibility-2026-10-25.md.
 Five shared stages, byte140 padding/816B scratch, no ray-count change. Actual
 GPU Direct12cases exact with two negative controls; ordinary image/errors and

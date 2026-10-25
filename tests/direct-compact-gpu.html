@@ -1,0 +1,62 @@
+<!doctype html><html><meta charset="utf-8"><title>Direct Compact GPU</title>
+<body><pre id="status">Running compact Direct comparison...</pre><script type="module">
+const status=document.getElementById('status');let device;
+try{
+ const f=await(await fetch('/.air-agents/direct-compact-fixture.json')).json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+ device=await adapter.requestDevice();const errors=[];device.addEventListener('uncapturederror',e=>errors.push(String(e.error)));
+ const pipelines=[];
+ for(const shaders of f.shaders){const group=[];for(const code of shaders){
+  const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  group.push(await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'directMain'}}));
+ }pipelines.push(group);}
+ const count=f.width*f.height,bytes=count*16,results=[];
+ const sequence=[0,1,2,3,4],variants=[{kind:0,sequence},{kind:1,sequence},
+  ...sequence.map(omit=>({kind:1,sequence:sequence.filter(i=>i!==omit),omit}))];
+ for(const variant of variants){
+  const scratch=device.createBuffer({size:8*f.strides[variant.kind],usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  const hits=device.createBuffer({size:f.frames[0].length*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  const output=device.createBuffer({size:bytes,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+  const read=device.createBuffer({size:bytes,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  const texture=device.createTexture({size:[f.width,f.height],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING});
+  const tiles=[];for(let y=0;y<f.height;y+=2)for(let x=0;x<f.width;x+=4){
+   const tile=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+   const w=Math.min(4,f.width-x),h=Math.min(2,f.height-y);
+   device.queue.writeBuffer(tile,0,new Uint32Array([x,y,w,h]));tiles.push({tile,w,h});
+  }
+  const frames=[];
+  try{
+   device.queue.writeBuffer(scratch,0,new Uint32Array(scratch.size/4).fill(0x7fc00001));
+   for(const frame of f.frames){
+    device.queue.writeBuffer(hits,0,new Uint32Array(frame));
+    device.queue.writeBuffer(output,0,new Uint32Array(bytes/4).fill(0x7fc00001));
+    const encoder=device.createCommandEncoder();
+    for(const {tile,w,h} of tiles)for(const index of variant.sequence){
+     const p=pipelines[variant.kind][index];const bindings=[
+      {binding:0,resource:{buffer:scratch}},{binding:1,resource:texture.createView()},
+      {binding:2,resource:{buffer:hits}},{binding:3,resource:{buffer:output}},{binding:4,resource:{buffer:tile}}];
+     // Auto layouts retain only resources actually reachable in this stage.
+     const used=[0,1,4,...(index===0||variant.kind===1?[2]:[]),...(index===4?[3]:[])];
+     const group=device.createBindGroup({layout:p.getBindGroupLayout(0),entries:bindings.filter(b=>used.includes(b.binding))});
+     const pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(w/8),Math.ceil(h/8));pass.end();
+    }
+    encoder.copyBufferToBuffer(output,0,read,0,bytes);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+    frames.push(new Float32Array(read.getMappedRange()).slice());read.unmap();
+   }
+  }finally{scratch.destroy();hits.destroy();output.destroy();read.destroy();texture.destroy();for(const t of tiles)t.tile.destroy();}
+  results.push(frames);
+ }
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
+ let maxError=0,words=0;
+ for(let frame=0;frame<f.frames.length;frame++)for(let i=0;i<count*4;i++){
+  const a=results[0][frame][i],b=results[1][frame][i],error=Math.abs(a-b);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||error>1e-5*Math.max(1,Math.abs(a)))throw Error(`Mismatch frame${frame} word${i}: ${a} vs ${b}`);
+  maxError=Math.max(maxError,error);words++;
+ }
+ for(let n=2;n<results.length;n++)if(!results[n].some((values,frame)=>values.some((v,i)=>!Number.isFinite(v)||Math.abs(v-results[0][frame][i])>1e-5)))throw Error(`Missing-stage control ${n-2} not detected`);
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
+ status.textContent=`PASS ${f.frames.length*count} pixels / ${words} RGBA words; max error ${maxError}; 5 omission controls rejected; partial tiles and reused poisoned scratch.\n${f.scope}`;
+}catch(error){status.textContent='FAIL '+error.stack;console.error(error);}
+finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});device.destroy();}}
+</script></body></html>

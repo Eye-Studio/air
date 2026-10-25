@@ -341,6 +341,7 @@ fn directStageCompose(pixel: DirectContinuationPixel) -> vec3f {
 
   const manifest = {
     diagnosticOnly: true,
+    primaryWater,
     entryPoint: 'directMain',
     workgroupSize: [8, 8, 1],
     binding: { group: 2, binding: 0, prepare: 'read_write', lighting: 'read_write', compose: 'read' },
@@ -372,7 +373,54 @@ function createTiledDirectTransport(base) {
     ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-compose.wgsl'], 'direct');
 }
 
+function compactOpaqueDirectTransport(graph) {
+  const files = graph?.files;
+  const names = ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-solar-visibility.wgsl',
+    'direct-solar-lighting.wgsl', 'direct-compose.wgsl'];
+  if (!files || Object.keys(files).join() !== names.join() || graph.manifest?.entryPoint !== 'directMain'
+    || graph.manifest?.bytesPerPixel !== 816 || graph.manifest?.primaryWater !== false || !graph.manifest?.tileABI) {
+    throw new Error('Expected tiled five-stage Direct graph for opaque compaction');
+  }
+  const prepare = functionRange(files[names[0]], 'directMain').text;
+  const marker = '  let prepared = directStagePrepare(camPos, rd, hit);';
+  const [load] = splitOnce(prepare, marker);
+  const ordinary = '  if (hit.t < 0.0 || hit.isRing > 0.5) { return; }\n';
+  const bodies = [
+    `  var color = vec3f(0.0);
+  if (hit.t < 0.0) { color = getPrimarySkyColor(rd); }
+  else if (hit.isRing > 0.5) { color = hit.color; }
+  directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0);`,
+    ordinary + '  directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);',
+    ordinary + '  directStageRecords[recordIndex].solarVisibility = shadeSolarVisibility(camPos, rd, hit, 1.0);',
+    ordinary + `  let prior = directStageRecords[recordIndex];
+  directStageRecords[recordIndex].color = shadeSolarInternal(camPos, rd, hit, 1.0, 1.0, prior.color, prior.solarVisibility);`,
+    `  let lit = attenuatePrimaryWater(camPos, hit, directStageRecords[recordIndex].color);
+  textureStore(litColor, pixel, vec4f(lit, 1.0));`,
+  ];
+  const compact = declaration('DirectCompactPixel', [
+    { name: 'color', type: 'vec3f' }, { name: 'solarVisibility', type: 'f32' },
+  ]);
+  const output = {};
+  for (let i = 0; i < names.length; i++) {
+    const source = files[names[i]], main = functionRange(source, 'directMain').text;
+    const binding = `var<storage, ${i === 4 ? 'read' : 'read_write'}> directStageRecords: array<DirectContinuationPixel>;`;
+    splitOnce(source, binding);
+    splitOnce(source, main);
+    output[names[i]] = compact + source.replace(binding, binding.replace('DirectContinuationPixel', 'DirectCompactPixel'))
+      .replace(main, load + bodies[i] + '\n}');
+  }
+  const types = { vec3f: { size: 12, alignment: 16 }, f32: { size: 4, alignment: 4 } };
+  const compactLayout = layout([{ name: 'color', type: 'vec3f' }, { name: 'solarVisibility', type: 'f32' }], types);
+  return { ...graph, files: output, manifest: { ...graph.manifest,
+    recordType: 'DirectCompactPixel', bytesPerPixel: compactLayout.stride,
+    layouts: { ...graph.manifest.layouts, DirectCompactPixel: compactLayout },
+    memoryExamples: graph.manifest.memoryExamples.map(({ width, height }) => ({ width, height,
+      bytes: width * height * compactLayout.stride, MiB: width * height * compactLayout.stride / 1048576 })),
+    execution: 'For each tile: prepare -> local -> solar visibility -> solar color -> compose; immutable primary Gbuffer reloaded per stage, one compact color/visibility record. No primary water topology.',
+  } };
+}
+
 window.EngineDirectTransportBuilder = Object.freeze({
-  functionRange, layout, declaration, generateDirectContinuations, createTiledDirectTransport,
+  functionRange, layout, declaration, generateDirectContinuations, createTiledDirectTransport, compactOpaqueDirectTransport,
 });
 })();

@@ -364,7 +364,8 @@
     const graph = builder.createTiledDirectTransport(builder.generateDirectContinuations(
       buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater }));
     const lighting = window.EngineLightingStageBuilder;
-    return finalizeStageGraph(lighting.splitSolarVisibility(lighting.splitLightingStage(graph, 'direct'), 'direct'), params);
+    const split = lighting.splitSolarVisibility(lighting.splitLightingStage(graph, 'direct'), 'direct');
+    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split) : split, params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {

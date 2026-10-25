@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+No-water Direct compact variant: docs/direct-compact-scratch-2026-10-25.md.
+Canonical shade bodies unchanged, sky/ring guarded, primary attenuation once.
+16B scratch vs816B only for immutable water-free capability; water graph intact.
+Actual numeric GPU exact0 and fixed Lab A/B/A2~3ms GPU reduction, not100FPS.
+
 Direct canonical visibility/color split:
 docs/direct-solar-visibility-2026-10-25.md. Same816B ABI/full shadow policy and
 per-pixel loop; depth1, four leaf slots. Scalar byte140 separates traversal from
