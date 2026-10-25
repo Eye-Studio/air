@@ -98,3 +98,30 @@ CheckOnlyPASS. Actual Vulkan/DX12 test invoked with configured toolchain using
 `.air-agents/orbital-rib-filter-final-js.log`, `.air-agents/orbital-rib-filter-check.log`.
 Web build/diff check pass. No native ordinary-window rebuild/runtime visual
 acceptance, M4, Metal or XR performance implied. Full goal remains active.
+
+## Publication
+
+Runtime commit de3bbc42bb8a0b96a01f57b370991b32736d429b pushed to main and the
+release branch. Clean LAN HTTPS4173 manifest confirms that revision/dirty=false;
+existing server reused, no native restart. Deploy40240229805 completed success.
+`node tools/verify-web-release.mjs https://airengine.tech/
+de3bbc42bb8a0b96a01f57b370991b32736d429b` passes exact public clean revision,
+landing/game references, hashed bundle contents and all four declared UI assets.
+Initial verification caught the preceding288533f0 before deployment completed;
+it was not reported as successful delivery. User's Rocket4372 is unchanged.
+Same QA4445 then opened the public menu and ordinary Orbit. Real compiler logs
+reached Glass/Specular/Atmosphere ready; final image shows actor, ribs, stars and
+atmospheric limb, console errors[]. HUD1..7FPS remains unacceptable and is not
+an isolated benchmark. QA returned to public menu and AX confirmed the scene
+was gone. This startup check does not replace the fixed-view local reverse
+control or prove all orbital geometry/optics/performance requirements.
+
+Next bounded source audit: Cursor glass-expand-cost-audit-20261026-v1-cdd2e8c8,
+165.61s/exit0/no edits or violations, correct isolated HEADde3bbc42. Coordinator
+review confirms compactOpaqueGlassTransport stores identical resolved Hit in
+parent.resolved and parent.leaf.hit. Candidate: remove duplicate96B from each
+dry parent and retarget Compose reads, retaining pathDist/skipAtm, miss resolve,
+all optical legs and full/water path. This could reduce1392B to1104B per pixel;
+it is NOT implemented, validated or an accepted speedup. Require actual compact
+oracle GPU comparisons with poisoned/reused scratch and omission controls,
+plus ordinary image and A/B/A timing before promotion. No further paid retry.

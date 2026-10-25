@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Next dry Glass candidate: docs/orbital-rib-filter-2026-10-26.md, final section.
+Reviewed duplicate parent.resolved/leaf.hit may be deduplicated; not implemented
+or accepted. Preserve miss resolve/pathDist/skipAtm, all legs and wet/full path;
+require GPU equivalence/poison controls and actual A/B, not storage-size claims.
+
 Orbital rib glow: docs/orbital-rib-filter-2026-10-26.md. Normalized periodic
 Gaussian (3spatial/5Fourier/DC limit), camera-local arc gradient and signed
 surface Jacobian. Actual Vulkan/defaultDX1267456channels plus eight energy

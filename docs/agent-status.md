@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST continuation: published de3bbc42 runtime to main/release. Deploy40240229805
+SUCCESS; exact public clean revision/bundle/UI-byte verifier PASS; clean LAN4173
+manifest PASS. Actual public Orbit QA4445 loaded Glass/Specular/Atmosphere,
+actor/ribs/stars/limb image and errors[]; returned MENU AXverified. Poor HUD1..7FPS
+is NOT accepted; no isolated-performance claim. UserRocket4372/native5524 untouched.
+Previous narrow camera reply rechecked existing feature only; this continuation
+makes authoritative progress through publication/verification, not a new camera.
+Cursor glass-expand-cost-audit-20261026-v1-cdd2e8c8 COMPLETED165.61s exit0,
+read-only/no changes/violations, correct isolated HEADde3bbc42; no worker live.
+Reviewed candidate: compact dry parent stores identical Hit twice (resolved plus
+leaf.hit). Remove only redundant resolved96B, retarget stored Compose gates to
+leaf.hit; retain pathDist/skipAtm and actual miss resolve. Potential record1104B
+vs1392B, NOT implemented/accepted. Next source/GPU oracle must prove all fields,
+poison/reuse/omission controls then real A/B/A; water/full3024B untouched. Don't
+repeat rejected basecopy/prepared-miss/parent-store variants. Fullgoal ACTIVE.
+
 NEWEST: docs/orbital-rib-filter-2026-10-26.md. Previous288533f0 PROGRESS.
 Shared Gaussian GLOW filter now periodic/energy-normalized, local arc-gradient
 ray/surface Jacobian with SIGNED grazing denominator, no14m cap. Neargeometry/
@@ -15,7 +31,7 @@ Real ordinaryOrbit/qa-insidefullready images/errors[]; fixedreversecontrol old
 glow c1ef2a28ed reproducedbright dottedstarburst, candidate smoothercontinuous.
 Oldbody manuallyreverted; finalcandidate42b8976402 restored and finalB2image
 verified smooth continuous rings/errors[]. QAMENU AXverified on continuation.
-Needcommit/push/cleanLAN; sourcecorrectcurrent, no workerlive. PerformanceNOT
+Publication is recorded in the newer continuation above. PerformanceNOT
 accepted: browserRAF~1005ms/BackgroundSkip0 despite focustrue; GPUold111.41ms53n
 vsnew112.20ms120n notexclusive-device matchedbenchmark. UserRocket4372 reset
 approval stillpending; preserveflight/native5524MENU/server15260. FullgoalACTIVE.
