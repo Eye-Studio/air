@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/character-present-attribution-2026-10-26.md. Previousdfbb9f41 was
+PROGRESS and nowPUBLIC VERIFIED exactcleanrev/bundles/UIassets. New nested
+opt-in CPUtiming: prepare/history~0, surface/queuevertexwrites dominate; source
+unchanged full separate vertexstreams. REJECTED batchcandidatebd2068a6c2:
+upload40->2.4ms but wholepresent74.65ms/surface51.25ms, GPU54.30ms. Delay moved;
+not a speedup. All batchcode/query/candidate-onlytests manuallyremoved; don't
+retry it as accepted. Shared shaders/mesh/physics untouched. Cursor28da7bb3
+readreview126.685s/exit0/noedits/violations consumed; no liveworker. Final tests
+1380PASS15skip/0fail. Next bounded ASYNC GPUframe admission/uploadownership,
+first inspect final uniform-write/bind-group counters. No wait onRAF, no physics
+freeze/hidden pose commits. Bufferrotation/backpressure are hypotheses, notfixes.
+Finalrestored appb4aa849bb0 actualfullready120/errors[]/actor+ribs+limb: uniform
+write0/bindgroup0/uploadwrite44.20ms/GPU54.26ms; uploadwrite later34.90ms. QA4445
+returnedMENU. Batch's relocatedstall NOT pinpointed (newcounters addedafterremoval).
+Native5524MENU/server15260/userRocket4372 preserved, no new ownedprocess.
+FullgoalACTIVE; GPUGlass/water/world/rocket/XR/native settings/backend stillopen.
+
 NEWEST: docs/transport-tile-policy-2026-10-26.md. Previousbe083d21 PROGRESS,
 nowPUBLIC VERIFIED exactbytes/revision/clean. Current bounded256 policy for
 compact<=512B records ONLY, heavyGlass/water/glossy keep128. Global256 rejected

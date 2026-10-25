@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Character CPU subsets: docs/character-present-attribution-2026-10-26.md. Real
+browser queue-write latency dominates, but batch candidate merely migrated
+delay and was reverted. Nested subset medians are not additive. Investigate
+asynchronous frame admission/ownership; don't replace it with a blocking GPU
+wait, frozen physics/history, removed actor or another unmeasured upload rewrite.
+
 Tile acceptance: docs/transport-tile-policy-2026-10-26.md. Executed Vulkan259x9
 full/compact128/256 fixture55944exact channels/omission controls plus real browser
 A/B/A show compact Direct/Specular gains; all-large Glass regresses. CPU timings

@@ -107,6 +107,9 @@
     for (const [label, stat] of Object.entries(snapshot.cpuPresentPhases || {})) {
       lines.push(formatMsStat(`CPU present ${label} ms`, stat));
     }
+    for (const [label, stat] of Object.entries(snapshot.cpuCharacterPresent || {})) {
+      lines.push(formatMsStat(`CPU character present ${label} subset ms`, stat));
+    }
     for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
@@ -150,6 +153,7 @@
     const cpuRayMesh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
     const cpuPresentPhases = new Map();
+    const cpuCharacterPresent = new Map();
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
     let gpuPassTruncated = false;
@@ -210,6 +214,7 @@
         cpuRayMesh: cpuRayMesh.summarize(),
         cpuPresent: cpuPresent.summarize(),
         cpuPresentPhases: Object.fromEntries(Array.from(cpuPresentPhases, ([label, ring]) => [label, ring.summarize()])),
+        cpuCharacterPresent: Object.fromEntries(Array.from(cpuCharacterPresent, ([label, ring]) => [label, ring.summarize()])),
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
         gpuPassTruncated,
@@ -266,6 +271,12 @@
           if (!cpuPresentPhases.has(label)) cpuPresentPhases.set(label, createSampleRing(capacity));
           cpuPresentPhases.get(label).push(value);
         }
+        for (const label of ['prepare', 'encode', 'history', 'copy', 'surface', 'upload', 'upload-pack', 'upload-write', 'uniform-write', 'bind-group', 'final-output']) {
+          const value = sample.characterPresent?.[label];
+          if (!Number.isFinite(value) || value < 0) continue;
+          if (!cpuCharacterPresent.has(label)) cpuCharacterPresent.set(label, createSampleRing(capacity));
+          cpuCharacterPresent.get(label).push(value);
+        }
         if (sample.skipSceneRender) {
           fgSkipCount += 1;
         } else {
@@ -314,6 +325,7 @@
       snapshot,
       resetCharacterPhases() {
         cpuShadowBvh.clear(); cpuShadowGpuInput.clear(); cpuRayMesh.clear();
+        cpuCharacterPresent.clear();
         gpuPasses.delete('character-shadow-refit');
       },
       formatPanel: formatFramePerfPanel,
@@ -387,14 +399,22 @@
     };
   }
 
-  function composeViewCharacter(rhi, packet, characterDraw, view, frame) {
+  function composeViewCharacter(rhi, packet, characterDraw, view, frame, timings = null) {
     if (!characterDraw || !rhi.drawCharacter || packet.render.characterInRayScene) return;
+    let start = timings ? performance.now() : 0;
     const draw = resolveCharacterDraw(characterDraw, view, frame);
+    if (timings) {
+      const now = performance.now(); timings.prepare += now - start; start = now;
+    }
     if (!draw?.state || !draw.lighting) return;
-    rhi.drawCharacter(draw.state, draw.viewport, draw.lighting, draw.shadow || null);
+    rhi.drawCharacter(draw.state, draw.viewport, draw.lighting, draw.shadow || null, timings);
+    if (timings) {
+      const now = performance.now(); timings.encode += now - start; start = now;
+    }
     if (typeof characterDraw.notePresentedView === 'function') {
       characterDraw.notePresentedView(draw.state);
     }
+    if (timings) timings.history += performance.now() - start;
   }
 
   function composeViewRigid(rhi,packet,view,frame){
@@ -415,6 +435,7 @@
     const measureCpu = options.measureCpu === true;
     const t0 = measureCpu ? performance.now() : 0;
     const phases = measureCpu ? {} : null;
+    const character = measureCpu ? {prepare: 0, encode: 0, history: 0} : null;
     let phaseStart = t0;
     const finishPhase = measureCpu ? label => {
       const now = performance.now();
@@ -457,7 +478,7 @@
           item.view.viewId = resolveViewId(item, compareEnabled);
           rhi.drawView(item.view);
           // Compose character before this view's finish output.
-          composeViewCharacter(rhi, packet, characterDraw, item.view, baseFrame);
+          composeViewCharacter(rhi, packet, characterDraw, item.view, baseFrame, character);
           composeViewRigid(rhi,packet,item.view,baseFrame);
           rhi.finishView?.();
         }
@@ -466,7 +487,7 @@
           const view = views[vi];
           if (view.viewId == null) view.viewId = `stereo:${vi}`;
           rhi.drawView(view);
-          composeViewCharacter(rhi, packet, characterDraw, view, baseFrame);
+          composeViewCharacter(rhi, packet, characterDraw, view, baseFrame, character);
           composeViewRigid(rhi,packet,view,baseFrame);
           rhi.finishView?.();
         }
@@ -479,7 +500,7 @@
     finishPhase?.('finish-submit');
 
     if (!measureCpu) return null;
-    return { encodeSubmitMs: phaseStart - t0, phases };
+    return { encodeSubmitMs: phaseStart - t0, phases, character };
   }
 
   window.EngineFramePerf = {

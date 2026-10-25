@@ -192,10 +192,12 @@
       });
     }
 
-    function uploadVertexStream(slot, input, remap, compactCount) {
+    function uploadVertexStream(slot, input, remap, compactCount, timings = null) {
       if (!remap && Object.prototype.toString.call(input) === '[object Float32Array]') {
         // Keep the original typed-array view/offset; no CPU interleaved copy.
+        const start = timings ? performance.now() : 0;
         device.queue.writeBuffer(vertexBuffers[slot], 0, input, 0, sourceVertexCount * vertexComponents[slot]);
+        if (timings) timings['upload-write'] = (timings['upload-write'] || 0) + performance.now() - start;
         return;
       }
       const components = vertexComponents[slot];
@@ -203,11 +205,17 @@
       const length = count * components;
       if (vertexScratch[slot].length !== length) vertexScratch[slot] = new Float32Array(length);
       const data = vertexScratch[slot];
+      const start = timings ? performance.now() : 0;
       for (let i = 0; i < count; i++) {
         const src = (remap ? remap[i] : i) * components, dst = i * components;
         for (let component = 0; component < components; component++) data[dst + component] = input[src + component];
       }
+      const packed = timings ? performance.now() : 0;
       device.queue.writeBuffer(vertexBuffers[slot], 0, data);
+      if (timings) {
+        timings['upload-pack'] = (timings['upload-pack'] || 0) + packed - start;
+        timings['upload-write'] = (timings['upload-write'] || 0) + performance.now() - packed;
+      }
     }
 
     function bindVertexStreams(pass, count = vertexBuffers.length) {
@@ -295,7 +303,7 @@
       setSceneDepthView(view) {
         focusTextureView = view;
       },
-      draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView) {
+      draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null) {
         if (!ready || !indexCount || !pipeline || !lighting) return;
         if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
         uniformData.set(drawState.viewProjMatrix, 0);
@@ -372,19 +380,26 @@
 
         // Snapshot uniforms into a distinct buffer so earlier encoded draws keep their eye.
         const drawUniformBuffer = nextUniformBuffer();
+        let uniformStart = timings ? performance.now() : 0;
         device.queue.writeBuffer(drawUniformBuffer, 0, uniformData);
+        if (timings) {
+          const now = performance.now(); timings['uniform-write'] = (timings['uniform-write'] || 0) + now - uniformStart; uniformStart = now;
+        }
         const bindGroup = rebuildBindGroup(drawUniformBuffer);
+        if (timings) timings['bind-group'] = (timings['bind-group'] || 0) + performance.now() - uniformStart;
         if (!bindGroup) return;
 
         const remap = drawState.gpuRemap || gpuRemap;
         const compactCount = drawState.gpuVertexCount || vertexCount;
-        uploadVertexStream(0, drawState.positions, remap, compactCount);
-        uploadVertexStream(1, drawState.normals, remap, compactCount);
+        const uploadStart = timings ? performance.now() : 0;
+        uploadVertexStream(0, drawState.positions, remap, compactCount, timings);
+        uploadVertexStream(1, drawState.normals, remap, compactCount, timings);
         const usesStaticUvs = staticUvs && drawState.uvs === staticUvs
           && remap === staticUvRemap && compactCount === staticUvCount;
-        if (!usesStaticUvs || !staticUvReady) uploadVertexStream(2, drawState.uvs, remap, compactCount);
+        if (!usesStaticUvs || !staticUvReady) uploadVertexStream(2, drawState.uvs, remap, compactCount, timings);
         staticUvReady = !!usesStaticUvs;
-        uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount);
+        uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount, timings);
+        if (timings) timings.upload = (timings.upload || 0) + performance.now() - uploadStart;
 
         if (!proTargets && shadowPipeline && shadowList.length) {
           for (const shadowEntry of shadowList) {

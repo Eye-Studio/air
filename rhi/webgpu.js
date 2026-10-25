@@ -867,10 +867,11 @@
        * Compose character for the current view immediately (before that view's
        * Pro finish). Call once per view after drawView — not deferred to endFrame.
        */
-      drawCharacter(drawState, viewport, lighting, shadow = null) {
+      drawCharacter(drawState, viewport, lighting, shadow = null, timings = null) {
         if (!frame || !characterPass || frame.characterInRayScene) return;
         if (!drawState || !lighting || frame.skipSceneRender) return;
         if (!encoder) return;
+        let start = timings ? performance.now() : 0;
 
         // Mono scene-copy: sample scene/focus copies, never the live attachment.
         targets.copySceneForCharacter(encoder);
@@ -891,6 +892,9 @@
             characterPass.setSceneDepthView(targets.state.focusCopyTextureView);
           }
         }
+        if (timings) {
+          const now = performance.now(); timings.copy = (timings.copy || 0) + now - start; start = now;
+        }
         characterPass.draw(
           encoder,
           targets.state.sceneTextureView,
@@ -901,7 +905,11 @@
           shadow,
           proMode ? targets.state : null,
           targets.state.characterDepthView,
+          timings,
         );
+        if (timings) {
+          const now = performance.now(); timings.surface = (timings.surface || 0) + now - start; start = now;
+        }
 
         if (proMode && frame.proCharacterOutput && !frame.rasterRigidPending) {
           const { viewSlot, outputPassId, viewWidth, viewHeight } = frame.proCharacterOutput;
@@ -915,6 +923,7 @@
           frame.proCharacterOutput = null;
         }
         frame.characterComposed = true;
+        if (timings) timings['final-output'] = (timings['final-output'] || 0) + performance.now() - start;
       },
       endFrame() {
         if (disposed || !encoder) throw new Error('RHI has no active frame');

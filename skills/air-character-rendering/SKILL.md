@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Browser present attribution: docs/character-present-attribution-2026-10-26.md.
+Opt-in prepare/encode/history plus copy/surface/upload-write counters isolate
+queue writes, not view matrix preparation. Batch upload reduced local2.4ms but
+worsened whole present74.65ms; REJECTED/reverted. Do not skip animated mutable
+arrays by identity or call source-only per-pose caching a mono-frame solution.
+
 Ordinary native composition: docs/native-character-composition-2026-10-25.md.
 Idle actor is now in Lab/Planet host, full-BVH shadows, immutable scene/LOG-focus
 copies between Atmosphere and final Output, Depth32/CW, proper ray projection,

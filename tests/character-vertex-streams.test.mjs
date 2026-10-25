@@ -31,6 +31,7 @@ function mesh(count, extra = {}) {
 
 async function fixture() {
   const pipelines = [], buffers = [], writes = [], renders = [], allocations = [];
+  let clock = 0;
   class TrackedFloat32Array extends Float32Array {
     constructor(...args) {
       super(...args);
@@ -57,11 +58,12 @@ async function fixture() {
       assert.ok(offset + length <= buffer.size, 'write fits the allocated GPU buffer');
       const bytes = Uint8Array.from(new Uint8Array(typed ? data.buffer : data, start, length));
       writes.push({ buffer, offset, data, dataOffset, size, bytes });
+      if (buffer.usage === 5) clock += 2;
     } },
   };
   const window = { EngineCharacterShaders: { surface: 'surface-fixture', shadow: 'shadow-fixture' } };
   vm.runInNewContext(readFileSync(new URL('../rhi/character-pass.js', import.meta.url), 'utf8'), {
-    window, Float32Array: TrackedFloat32Array, Uint16Array, Uint32Array,
+    window, Float32Array: TrackedFloat32Array, Uint16Array, Uint32Array, performance: {now: () => clock},
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
     GPUBufferUsage: { VERTEX: 1, INDEX: 2, COPY_DST: 4, UNIFORM: 8 },
     GPUTextureUsage: { TEXTURE_BINDING: 1, RENDER_ATTACHMENT: 2 },
@@ -84,11 +86,11 @@ async function fixture() {
   } };
   return { pass, pipelines, buffers, writes, renders, allocations,
     vertexWrites: () => writes.filter(write => write.buffer.usage === 5),
-    draw(state, { pro = false, shadow = null } = {}) {
+    draw(state, { pro = false, shadow = null, timings = null } = {}) {
       pass.beginFrame();
       pass.draw(encoder, {}, {}, state, { x: 0, y: 0, width: 32, height: 24 },
         { sunDir: { x: 0, y: 1, z: 0 } }, shadow,
-        pro ? { fxColorView: {}, gbufHit0View: {}, gbufHit2View: {} } : null, {});
+        pro ? { fxColorView: {}, gbufHit0View: {}, gbufHit2View: {} } : null, {}, timings);
     },
   };
 }
@@ -116,6 +118,21 @@ test('declared static UVs upload once, dynamic overrides restore the canonical s
   f.draw(state); f.draw(state);
   assert.equal(uvWrites().length, 3);
   assertPayload(uvWrites().at(-1), bits(canonical));
+  f.pass.dispose();
+});
+
+test('upload diagnostic separates queue time and preserves ordinary direct-upload behavior', async () => {
+  const f = await fixture();
+  const state = pose(3);
+  await f.pass.uploadMesh(mesh(3));
+  const timings = {};
+  f.draw(state, {timings});
+  assert.equal(timings['upload-write'], 8);
+  assert.equal(timings['upload-pack'], undefined);
+  assert.equal(timings.upload, 8);
+  assert.equal(timings['uniform-write'], 0);
+  assert.equal(timings['bind-group'], 0);
+  assert.equal(f.vertexWrites()[0].data, state.positions);
   f.pass.dispose();
 });
 

@@ -65,3 +65,45 @@ test('phase statistics are bounded, finite and only expose the known CPU phase i
   old.noteCpuFrame({presentMs: 1}, 1);
   assert.equal(Object.keys(old.snapshot().cpuPresentPhases).length, 0);
 });
+
+test('character subsets measure per-eye preparation, encode and history inside views only', () => {
+  for (const measured of [true, false]) for (const stereo of [true, false]) {
+    let clock = 0;
+    const window = {};
+    vm.runInNewContext(readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8'), {
+      window, performance: {now() { assert.equal(measured, true); return clock; }},
+    });
+    const order = [];
+    const render = {baseFrame: {}, scene: {}, views: stereo ? [{viewId: 'l'}, {viewId: 'r'}] : [{}],
+      characterDraw: {
+        createForView(view) { order.push(`prepare:${view.viewId}`); clock += 2; return {state: {}, lighting: {}}; },
+        notePresentedView() { order.push('history'); clock += 3; },
+      }};
+    const rhi = {beginFrame() {}, setScene() {}, drawView() {}, finishView() {}, endFrame() {},
+      drawCharacter() { order.push('encode'); clock += 5; }};
+    const result = window.EnginePresenter.presentFrame(rhi, {render}, {measureCpu: measured, enableStereo: stereo});
+    if (measured) {
+      const eyes = stereo ? 2 : 1;
+      assert.deepEqual({...result.character}, {prepare: 2 * eyes, encode: 5 * eyes, history: 3 * eyes});
+      assert.equal(result.phases.views, 10 * eyes);
+      assert.equal(result.encodeSubmitMs, 10 * eyes);
+    } else assert.equal(result, null);
+    assert.equal(order.length, stereo ? 6 : 3);
+  }
+});
+
+test('character present statistics reject invalid samples, bound rings and reset without changing totals', () => {
+  const {window} = fixture();
+  const perf = window.EngineFramePerf.createFramePerfSession({capacity: 8});
+  for (let i = 0; i < 20; i++) perf.noteCpuFrame({presentMs: 10,
+    characterPresent: {prepare: i, encode: 3, history: 0, unknown: 9}}, i + 1);
+  perf.noteCpuFrame({characterPresent: {prepare: NaN, encode: -1, history: Infinity}}, 21);
+  const snapshot = perf.snapshot();
+  assert.equal(snapshot.cpuPresent.median, 10);
+  assert.equal(snapshot.cpuCharacterPresent.prepare.median, 15.5);
+  assert.equal(snapshot.cpuCharacterPresent.encode.count, 8);
+  assert.equal(snapshot.cpuCharacterPresent.unknown, undefined);
+  assert.match(perf.formatPanel(snapshot), /CPU character present encode subset ms/);
+  perf.resetCharacterPhases();
+  assert.equal(Object.keys(perf.snapshot().cpuCharacterPresent).length, 0);
+});

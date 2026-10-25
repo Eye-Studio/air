@@ -3079,6 +3079,7 @@ function render(timeMs) {
       rayMeshMs: cpuRayMeshMs,
       presentMs: presentTiming?.encodeSubmitMs,
       presentPhases: presentTiming?.phases,
+      characterPresent: presentTiming?.character,
       skipSceneRender: !!skipSceneRender,
     }, cpuEnd, document);
   }

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character CPU presentation: docs/character-present-attribution-2026-10-26.md.
+Opt-in per-eye preparation/encode/history and nested RHI copy/surface/upload
+timings; actual queue-write latency and rejected-batch evidence. No accepted
+performance fix; original full separate streams retained. Frame admission next.
+
 Bounded browser transport tiles: docs/transport-tile-policy-2026-10-26.md.
 Compact<=512B records256, heavy records128, resource fallback/frozen owner shape.
 Real browser compact group benefit and actual GPU tile-boundary exactness;

@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Character CPU attribution2026-10-26:
+docs/character-present-attribution-2026-10-26.md. Real nested timing isolates
+queue-write wall time; merged-upload candidate reduced local writes but worsened
+whole present and was reverted. Bounded asynchronous admission/upload ownership
+and actual CPU/FPS improvement remain open, no actor/optics/physics reduction.
+
 Tile scheduling2026-10-26: docs/transport-tile-policy-2026-10-26.md. Browser
 compact-only256 reduces Specular5.87->4.03->5.54ms/Direct2.49->1.90->2.49ms
 reverse control. Heavy Glass128 preserved after global256 regression. Vulkan
