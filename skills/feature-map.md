@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dry Glass Hit dedup: docs/glass-hit-dedup-2026-10-26.md. Shared compact builder
+1104B with one resolved Hit per parent; water/full unchanged. Contract, source
+paths, numeric GPU controls, native reverse timings and limits recorded there.
+Full-goal performance remains open.
+
 Periodic orbital rib glow: docs/orbital-rib-filter-2026-10-26.md. Shared WGSL
 energy-preserving periodic Gaussian and grazing footprint; real two-backend
 helper/energy proof + fixed-view reverse image. Exact rectangular geometry AA,

@@ -51,7 +51,7 @@ function checkCoverage(plan, edge) {
 test('default and explicit 128 preserve the actual createPlan result', () => {
   const api = load();
   assert.equal(typeof api.selectTilePlan, 'function');
-  for (const recordStride of [1392, 3024, 5344]) {
+  for (const recordStride of [1104, 1392, 3024, 5344]) {
     const input = options({ recordStride });
     const baseline = plain(api.createPlan(input));
     assert.deepEqual(plain(api.selectTilePlan(input)), baseline);
@@ -266,7 +266,7 @@ test('transport resource fallback keeps all full-stride view packets within shar
 });
 
 test('ordinary bounded compact policy keeps large records small and diagnostic overrides opt-in', () => {
-  for (const recordStride of [16, 384, 512, 816, 1024, 1392, 3024, 5344]) {
+  for (const recordStride of [16, 384, 512, 816, 1024, 1104, 1392, 3024, 5344]) {
     for (const search of [undefined, '', '?transportTileSize=128', '?transportTileSize=256',
       '?framePerf=1&transportTileSize=128', '?framePerf=1&transportTileSize=256',
       '?framePerf=1&transportTileSize=compact', '?framePerf=1&transportTileSize=invalid']) {

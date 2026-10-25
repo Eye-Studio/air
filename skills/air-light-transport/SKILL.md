@@ -5,10 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Next dry Glass candidate: docs/orbital-rib-filter-2026-10-26.md, final section.
-Reviewed duplicate parent.resolved/leaf.hit may be deduplicated; not implemented
-or accepted. Preserve miss resolve/pathDist/skipAtm, all legs and wet/full path;
-require GPU equivalence/poison controls and actual A/B, not storage-size claims.
+Dry Glass dedup: docs/glass-hit-dedup-2026-10-26.md. Single leaf.hit replaces
+identical parent.resolved;1104B pixel/192B parent, full/wet3024B unchanged.
+Preserve miss resolve/pathDist/skipAtm/Beer-then-atmosphere/all legs. Actual
+Vulkan bit-exact oracle/poison/omission/tile checks and B/A/B native timings pass;
+Glass11.64->12.67->11.78ms, not whole-frame/browser/M4/XR FPS acceptance.
 
 Orbital rib glow: docs/orbital-rib-filter-2026-10-26.md. Normalized periodic
 Gaussian (3spatial/5Fourier/DC limit), camera-local arc gradient and signed

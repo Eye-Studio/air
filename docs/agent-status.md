@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/glass-hit-dedup-2026-10-26.md. Previous turn PROGRESS: de3bbc42
+published/verified and bounded Cursor candidate reviewed. Implemented shared dry
+parent Hit dedup,1104B pixel/192B parent vs1392/288, full/water3024B unchanged.
+Actual Vulkan full-vs-candidate168channels and tile259x9/128/25655944channels
+bit-exact, poison/reuse/six omission controls pass. Native Naga/alltargetJolt
+CheckOnly pass; final full JS1396pass15skip0fail including1104B tile coverage.
+CodexPopper tests-only identity/ABI/source guard task completed/closed; no worker
+live. Native B/A/B2 Glass11.64/12.67/11.78ms, Expand3.77/4.92/4.29ms,120samples,
+ordinary640x400 internal/FOV120. Source control temporarily restored exactHEAD
+builder (zero diff), then candidate restored/rebuilt. Images retained actor/ribs/
+stars/limb; final PID27704/window46729348 MENU screenshotverified. This replaces
+old5524, no duplicate native windows. No exclusive-GPU/general FPS claim;
+preserved publicRocket4372 and server15260. Browsercandidate4c5f9363ea fullready
+Glass/Specular/Atmosphere image/errors[]/MENU AXverified. GPU52.10/Glass43.91ms,
+CPUviews40.90/upload34.45ms/RAF135.55ms stillbad, notbrowserpairedspeedup.
+Need commit/push/cleanLAN/public delivery. FullgoalACTIVE, no worker live.
+
 NEWEST continuation: published de3bbc42 runtime to main/release. Deploy40240229805
 SUCCESS; exact public clean revision/bundle/UI-byte verifier PASS; clean LAN4173
 manifest PASS. Actual public Orbit QA4445 loaded Glass/Specular/Atmosphere,

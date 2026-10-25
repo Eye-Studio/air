@@ -44,29 +44,29 @@ test('default and explicit water retain exactly the canonical five-stage sources
   }
 });
 
-test('only explicit false selects the 1392-byte base/three-parent storage ABI', () => {
+test('only explicit false selects the 1104-byte base/three-parent storage ABI', () => {
   const abi = compact.manifest;
   assert.equal(abi.primaryWater, false);
   assert.equal(abi.recordType, 'GlassCompactPixel');
-  assert.equal(abi.bytesPerPixel, 1392);
+  assert.equal(abi.bytesPerPixel, 1104);
   const layout = abi.layouts.GlassCompactPixel;
   assert.equal(layout.alignment, 16);
-  assert.equal(layout.stride, 1392);
+  assert.equal(layout.stride, 1104);
   assert.deepEqual(plain(layout.members.map(({ name, offset, size }) => ({ name, offset, size }))), [
     { name: 'base', offset: 0, size: 528 },
-    { name: 'parents', offset: 528, size: 864 },
+    { name: 'parents', offset: 528, size: 576 },
   ]);
-  assert.equal(abi.layouts.GlassCompactParent.stride, 288);
+  assert.equal(abi.layouts.GlassCompactParent.alignment, 16);
+  assert.equal(abi.layouts.GlassCompactParent.stride, 192);
   assert.deepEqual(plain(abi.layouts.GlassCompactParent.members.map(({ name, offset, size }) => ({ name, offset, size }))), [
-    { name: 'resolved', offset: 0, size: 96 },
-    { name: 'pathDist', offset: 96, size: 4 },
-    { name: 'skipAtm', offset: 100, size: 4 },
-    { name: 'leaf', offset: 112, size: 176 },
+    { name: 'pathDist', offset: 0, size: 4 },
+    { name: 'skipAtm', offset: 4, size: 4 },
+    { name: 'leaf', offset: 16, size: 176 },
   ]);
   assert.equal(abi.layouts.GlassStagePixel.stride, 528);
   assert.equal(abi.layouts.GlassContinuationLeaf.stride, 176);
   for (const { width, height, bytes, MiB } of abi.memoryExamples) {
-    assert.equal(bytes, width * height * 1392);
+    assert.equal(bytes, width * height * 1104);
     assert.equal(MiB, bytes / 1048576);
   }
   for (const [name, code] of Object.entries(compact.files)) {
@@ -78,7 +78,7 @@ test('only explicit false selects the 1392-byte base/three-parent storage ABI', 
     const parent = code.match(/struct GlassCompactParent\s*\{([^}]*)\}/);
     assert.ok(parent, name);
     assert.match(parent[1], /leaf: GlassContinuationLeaf/);
-    assert.doesNotMatch(parent[1], /waterMode|exiting|fresnel|rayCount|array</);
+    assert.doesNotMatch(parent[1], /resolved|waterMode|exiting|fresnel|rayCount|array</);
   }
 });
 
@@ -103,7 +103,7 @@ test('compaction rejects raw, untiled, unsplit, water, malformed and already com
   const noCapability = plain(tiled(false));
   delete noCapability.manifest.primaryWater;
   const wrongStride = plain(tiled(false));
-  wrongStride.manifest.bytesPerPixel = 1392;
+  wrongStride.manifest.bytesPerPixel = 1104;
   for (const bad of [undefined, null, {}, raw, ray.createTiledGlassTransport(raw),
     lightingBuilder.splitLightingStage(raw, 'glass'), tiled(true), tiled(undefined),
     noCapability, wrongStride, compact]) {
@@ -130,7 +130,7 @@ test('every compact stage guards tile, target and capacity before storage or tex
     assert.ok(main.indexOf(target) < main.indexOf(capacity), name);
     assert.doesNotMatch(main.slice(0, main.indexOf(capacity)), /glassStageRecords\[|textureLoad|loadPrimaryHit/);
     assert.match(main.slice(main.indexOf(capacity) + capacity.length), /glassStageRecords\[/);
-    assert.doesNotMatch(main, /\.leaves\b|waterMode|traceWaterSecondaryGeometry/);
+    assert.doesNotMatch(main, /\.resolved\b|\.leaves\b|waterMode|traceWaterSecondaryGeometry/);
     assert.match(fn(code, 'glassTilePixel'), /gid\.x >= glassTile\.extent\.x \|\| gid\.y >= glassTile\.extent\.y/);
     assert.match(fn(code, 'glassTilePixel'), /return vec2i\(-1, -1\)/);
     assert.match(fn(code, 'glassTileRecordIndex'), /return gid\.y \* glassTile\.extent\.x \+ gid\.x;/);
@@ -163,6 +163,7 @@ test('canonical preparation and local/solar shade helpers are byte-identical', (
   }
   const expand = fn(compact.files[stages[1]], 'glassMain');
   assert.match(expand, /resolveSceneHit\(leg\.ro, leg\.rd, 1\.0\)/);
+  assert.match(expand, /leaf\.hit = resolved;/);
   assert.match(expand, /parents\[legIndex\]\.leaf = leaf/);
   assert.doesNotMatch(expand, /traceWaterSecondaryGeometry|waterMode|fresnel|rayCount|GlassContinuationParent/);
 });
@@ -178,7 +179,34 @@ test('compose retains indexed stored path, Beer then atmosphere order, glow and 
   assert.match(leg, /attenuatePrimaryWater\(/);
   assert.match(leg, /addPathAtmosphere\(/);
   assert.ok(leg.indexOf('attenuatePrimaryWater') < leg.indexOf('addPathAtmosphere'));
-  assert.doesNotMatch(leg, /waterMode|waterAttenuation|leaves/);
+  assert.doesNotMatch(leg + stored, /\.resolved\b|waterMode|waterAttenuation|leaves/);
+  const hit = 'glassStageRecords[recordIndex].parents[legIndex].leaf.hit';
+  assert.ok(leg.includes(`if (!(${hit}.t < 0.0) && glassStageRecords[recordIndex].base.legs[legIndex].reflectPolicy > 0.5 && ${hit}.isGravityBody < 0.5) {`));
+  assert.ok(leg.includes(`color = attenuatePrimaryWater(glassStageRecords[recordIndex].base.legs[legIndex].ro, ${hit}, color);`));
+  const canonical = fn(tiled(false).files[stages[4]], 'continuationComposeStoredLeg');
+  const atmosphere = '  if (glassStageRecords[recordIndex].parents[legIndex].skipAtm < 0.5 && glassStageRecords[recordIndex].base.legs[legIndex].applyAtm > 0.5) {';
+  assert.ok(canonical.includes(atmosphere));
+  assert.ok(leg.includes(atmosphere));
+  assert.equal(leg.slice(leg.indexOf(atmosphere)), canonical.slice(canonical.indexOf(atmosphere))
+    .replaceAll('.parents[legIndex].resolved', '.parents[legIndex].leaf.hit'));
+  assert.ok(leg.slice(leg.indexOf(atmosphere)).includes(`${hit}.t >= 0.0`));
+  assert.ok(leg.slice(leg.indexOf(atmosphere)).includes(`${hit}.isGravityBody > 0.5`));
+});
+
+test('hit deduplication requires unique canonical parent and opaque-leaf identity markers', () => {
+  const base = tiled(false);
+  const file = stages[1];
+  const canonical = fn(base.files[file], 'continuationExpand');
+  assert.doesNotThrow(() => builder.compactOpaqueGlassTransport(base));
+  for (const marker of ['  parent.resolved = resolved;', '    leaf.hit = resolved;']) {
+    assert.equal(canonical.split(marker).length - 1, 1, marker);
+    for (const replacement of ['', marker.replace('= resolved;', '= leg.hit;'), `${marker}\n${marker}`]) {
+      const changed = { ...base, files: { ...base.files,
+        [file]: base.files[file].replace(canonical, canonical.replace(marker, replacement)) } };
+      assert.throws(() => builder.compactOpaqueGlassTransport(changed),
+        /policy changed|Continuation policy changed/, `${marker} -> ${replacement}`);
+    }
+  }
 });
 
 test('opaque expand or composition policy changes cannot silently retain a stale compact implementation', () => {
@@ -199,7 +227,7 @@ test('opaque expand or composition policy changes cannot silently retain a stale
 
 test('numeric fixture executes actual five entries over two distinct frames with omission controls', async () => {
   const fixture = await buildGlassCompactFixture();
-  assert.deepEqual(fixture.strides, [3024, 1392]);
+  assert.deepEqual(fixture.strides, [3024, 1104]);
   assert.equal(fixture.width, 7);
   assert.equal(fixture.height, 3);
   assert.notDeepEqual(fixture.frames[0], fixture.frames[1]);

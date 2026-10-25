@@ -707,7 +707,6 @@ function compactOpaqueGlassTransport(graph) {
     throw new Error('Expected tiled five-stage water-free Glass graph');
   }
   const parentFields = [
-    { name: 'resolved', type: 'Hit' },
     { name: 'pathDist', type: 'f32' },
     { name: 'skipAtm', type: 'f32' },
     { name: 'leaf', type: 'GlassContinuationLeaf' },
@@ -757,7 +756,10 @@ function compactOpaqueGlassTransport(graph) {
   const [waterBlock, atmTail] = splitContinuationOnce(afterColor, beer);
   splitContinuationOnce(waterBlock, waterMode);
   const dryBeer = beer.replace('} else if (', 'if (');
-  const dryStoredLeg = `${legPrefix}  var color = glassStageRecords[recordIndex].parents[legIndex].leaf.color;\n${dryBeer}${atmTail}`;
+  // Dry expansion puts the resolved hit in the sole leaf; retain one copy.
+  const dryStoredLeg = `${legPrefix}  var color = glassStageRecords[recordIndex].parents[legIndex].leaf.color;\n${dryBeer}${atmTail}`
+    .replaceAll('glassStageRecords[recordIndex].parents[legIndex].resolved',
+      'glassStageRecords[recordIndex].parents[legIndex].leaf.hit');
   const dryStoredCompose = functionRange(graph.files[names[4]], 'continuationComposeStored').text;
   splitContinuationOnce(dryStoredCompose, 'continuationComposeStoredLeg(recordIndex, legIndex)');
 
@@ -777,8 +779,7 @@ function compactOpaqueGlassTransport(graph) {
   for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
     let leg = base.legs[legIndex];
 ${resolveSetup}
-${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].resolved = resolved;
-    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
+${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
     glassStageRecords[recordIndex].parents[legIndex].skipAtm = skipAtm;
     glassStageRecords[recordIndex].parents[legIndex].leaf = leaf;
   }

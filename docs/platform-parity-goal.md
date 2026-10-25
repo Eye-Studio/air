@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Dry Glass dedup2026-10-26: docs/glass-hit-dedup-2026-10-26.md. Single stored
+Hit per parent reduces1392B to1104B without removing optical legs; full/water
+unchanged. Actual Vulkan full-oracle/tile/poison controls and native B/A/B
+Glass11.64->12.67->11.78ms pass. This does not close whole-frame/browser/M4/XR,
+startup, water, geometry or complete native parity requirements.
+
 Orbital glow filtering2026-10-26: docs/orbital-rib-filter-2026-10-26.md.
 Shared periodic normalized Gaussian plus local ray/surface Jacobian; actual
 Vulkan/DX12 numerical/energy gates and fixed-view reverse-control image pass.

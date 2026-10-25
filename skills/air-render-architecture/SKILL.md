@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Dry Glass layout: docs/glass-hit-dedup-2026-10-26.md. Manifest-derived1104B
+pixel/192B parent replaces1392B; leaf.hit is the only resolved-Hit storage.
+Do not hardcode prior stride in either backend. Wet/full3024B and tile policy
+unchanged. Numeric GPU/full-shader checks are distinct from ordinary FPS.
+
 Background demand: docs/background-frame-demand-2026-10-26.md. Pure browser
 5/1FPS unfocused/hidden mono policy after sim/audio/HUD, before uploads/history;
 foreground/stereo/precisionQA bypass. Do not ship rejected completionbudget or
