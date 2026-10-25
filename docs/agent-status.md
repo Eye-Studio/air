@@ -10,6 +10,16 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
+CURRENT TRACE MILESTONE: docs/native-pro-trace-2026-10-25.md. Actual shared
+traceMain executed by reusable native ProTracePass, primary target formats from
+browser RHI metadata. Vulkan/DX12 each3510pixels958hits +116 mixed controls pass.
+Immutable captured view binds rect+uniform together; all4Gbuffers finite/UV
+checked, coverage0..4/sign and subrect/partial/poison/reuse checks. Compute no
+longer strips shared Y flip; only legacy fragment keeps its old convention.
+Full Node1342/1341PASS1SKIP; Rust6PASS/offline checks pass. No native window,
+newserver or liveworkers; HTTPS4173 unchanged. Ordinary game STILL monolithic,
+no shaded-image/frame-parity claim. Publication gates in progress.
+
 Native sourceb8f11446 pushed to main/release branch (web runtime unchanged):
 docs/native-scene-abi-2026-10-25.md. Fixed native
 FrameUniforms400->496B/Sphere48->64B. WGSL-derived Rust fields/sizes/strides,
@@ -78,11 +88,12 @@ uses serde_json/Naga and watches authored inputs only. staged-compile-probe
 creates real Vulkan pipelines, not bind resources/dispatch frames. gfx/renderer.rs
 and gfx/pipelines.rs still execute generated/ray.wgsl monolithically. Native
 staged frame execution/shared group0/1 resource contracts remain real next gates.
-Group0 CPU/GPU structure mismatch is now repaired and independently validated;
-do not repeat the400/48B bug hunt. Next actual native trace/target dispatch,
-then Direct/resolve/continuations, using the validated packet instead of another
-parallel layout definition. Group1 resource formats/ordering and ordinary
-frontend integration remain incomplete; ABI readback alone does not close them.
+Group0 CPU/GPU structure mismatch and native trace/target dispatch now verified;
+do not repeat400/48B/Y/trace work. Next Direct's tiled targets and real stages,
+then resolve/continuations/presentation, using validated packets and exported
+resource metadata. Ordinary frontend integration is still incomplete; trace
+readback alone is not a shaded game frame. Capture allocation/pooling and legacy
+free-camera handedness must be resolved at that frame-owner boundary.
 Original world/camera/terrain/water quality requirements remain open.
 CPU character update still~5ms, scalar skin kernel~2.2ms. GPU refit stays an
 explicit persisted experimental option; CPU remains default.

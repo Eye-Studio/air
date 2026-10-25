@@ -4,20 +4,56 @@ mod legacy;
 
 #[test]
 fn existing_uniform_fields_match_frozen_writer_bit_for_bit() {
-    let frame=FrameState {time:42.25,sphere_count:7.0,box_count:3.0,line_light_count:2.0,
-        character_tri_count:127.0,gravity_body_radius:6_371_000.0,cloud_layer:[1.0,1800.0,12000.0,0.55],
-        terrain_tile:[2.0,3.0,4.0,5.0],sun_dir:[0.25,0.5,0.75],light_color:[0.3,0.6,0.9],
-        player_light_pos:[11.0,12.0,13.0],player_light_dir:[0.1,0.2,0.3],
-        player_light_color:[0.8,0.7,0.6],..Default::default()};
-    let mut view=ViewState {resolution_width:321.0,resolution_height:181.0,eye_offset_x:0.1,
-        cam_pos:[1.0,2.0,3.0],cam_yaw:32.0,cam_pitch:-17.0,cam_roll:11.0,
-        body_center:[10.0,-6_371_000.0,30.0],camera_height:2.25,render_origin:[100.0,200.0,300.0],
-        cam_forward:Some([0.1,0.2,-0.9]),cam_right:Some([0.9,0.1,0.2]),cam_up:Some([0.2,0.9,0.1])};
-    for explicit_basis in [true,false] {
-        if !explicit_basis {view.cam_forward=None;view.cam_right=None;view.cam_up=None;}
-        let mut old=vec![f32::NAN;100];let mut current=vec![f32::NAN;UNIFORM_BUFFER_SIZE/4];
-        legacy::write_uniforms(&mut old,&frame,&view);write_uniforms(&mut current,&frame,&view);
-        for i in 0..100 {assert_eq!(old[i].to_bits(),current[i].to_bits(),"old uniform word{i}");}
+    let frame = FrameState {
+        time: 42.25,
+        sphere_count: 7.0,
+        box_count: 3.0,
+        line_light_count: 2.0,
+        character_tri_count: 127.0,
+        gravity_body_radius: 6_371_000.0,
+        cloud_layer: [1.0, 1800.0, 12000.0, 0.55],
+        terrain_tile: [2.0, 3.0, 4.0, 5.0],
+        sun_dir: [0.25, 0.5, 0.75],
+        light_color: [0.3, 0.6, 0.9],
+        player_light_pos: [11.0, 12.0, 13.0],
+        player_light_dir: [0.1, 0.2, 0.3],
+        player_light_color: [0.8, 0.7, 0.6],
+        ..Default::default()
+    };
+    let mut view = ViewState {
+        ray_y_sign: 1.0,
+        coverage_sample_index: 0,
+        resolution_width: 321.0,
+        resolution_height: 181.0,
+        eye_offset_x: 0.1,
+        cam_pos: [1.0, 2.0, 3.0],
+        cam_yaw: 32.0,
+        cam_pitch: -17.0,
+        cam_roll: 11.0,
+        body_center: [10.0, -6_371_000.0, 30.0],
+        camera_height: 2.25,
+        render_origin: [100.0, 200.0, 300.0],
+        cam_forward: Some([0.1, 0.2, -0.9]),
+        cam_right: Some([0.9, 0.1, 0.2]),
+        cam_up: Some([0.2, 0.9, 0.1]),
+    };
+    for explicit_basis in [true, false] {
+        if !explicit_basis {
+            view.cam_forward = None;
+            view.cam_right = None;
+            view.cam_up = None;
+        }
+        let mut old = vec![f32::NAN; 100];
+        let mut current = vec![f32::NAN; UNIFORM_BUFFER_SIZE / 4];
+        legacy::write_uniforms(&mut old, &frame, &view);
+        write_uniforms(&mut current, &frame, &view);
+        for i in 0..100 {
+            assert_eq!(
+                old[i].to_bits(),
+                current[i].to_bits(),
+                "old uniform word{i}"
+            );
+        }
     }
 }
 use crate::constants::{scene_abi, MAX_SPHERES, UNIFORM_BUFFER_SIZE};
@@ -82,6 +118,8 @@ fn frame_packet_initializes_the_entire_shared_layout_without_fake_motion() {
     assert_eq!(UNIFORM_BUFFER_SIZE, 496);
     let frame = FrameState::default();
     let view = ViewState {
+        ray_y_sign: 1.0,
+        coverage_sample_index: 0,
         resolution_width: 320.0,
         resolution_height: 180.0,
         eye_offset_x: 0.0,
@@ -119,6 +157,8 @@ fn frame_packet_initializes_the_entire_shared_layout_without_fake_motion() {
 #[should_panic]
 fn truncated_uniform_packet_rejects_in_all_profiles() {
     let view = ViewState {
+        ray_y_sign: 1.0,
+        coverage_sample_index: 0,
         resolution_width: 1.0,
         resolution_height: 1.0,
         eye_offset_x: 0.0,

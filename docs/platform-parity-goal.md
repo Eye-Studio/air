@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native primary visibility milestone2026-10-25: docs/native-pro-trace-2026-10-25.md.
+Real shared compute trace/production packets execute with owned native G-buffer
+and verified Y/coverage projection on Vulkan/DX12. This is offscreen geometry
+acceptance, not ordinary native staged frame/shading/presentation parity.
+
 Native ABI prerequisite2026-10-25: docs/native-scene-abi-2026-10-25.md.
 Corrected actual400/48B host versus496/64B shader mismatch using WGSL-derived
 sizes/offsets and independent Naga validation. Vulkan/DX12 production packet

@@ -16,39 +16,42 @@ pub struct PostPipelines {
 }
 
 pub fn create_ray_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    create_scene_bind_group_layout(device, wgpu::ShaderStages::FRAGMENT)
+}
+
+pub fn create_scene_bind_group_layout(
+    device: &wgpu::Device,
+    visibility: wgpu::ShaderStages,
+) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("ray-bind-group-layout"),
         entries: &[
-            uniform_binding_min(0, wgpu::ShaderStages::FRAGMENT, UNIFORM_BUFFER_SIZE as u64),
+            uniform_binding_min(0, visibility, UNIFORM_BUFFER_SIZE as u64),
             storage_binding_min(
                 1,
-                wgpu::ShaderStages::FRAGMENT,
+                visibility,
                 (MAX_SPHERES * scene_abi::sphere::STRIDE_BYTES) as u64,
             ),
-            sampler_binding(2, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(3, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(4, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(5, wgpu::ShaderStages::FRAGMENT),
-            storage_binding_min(
-                6,
-                wgpu::ShaderStages::FRAGMENT,
-                scene_abi::box_prim::STRIDE_BYTES as u64,
-            ),
-            storage_binding(7, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(8, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(9, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(10, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(11, wgpu::ShaderStages::FRAGMENT),
+            sampler_binding(2, visibility),
+            texture_binding(3, visibility),
+            texture_binding(4, visibility),
+            texture_binding(5, visibility),
+            storage_binding_min(6, visibility, scene_abi::box_prim::STRIDE_BYTES as u64),
+            storage_binding(7, visibility),
+            texture_binding(8, visibility),
+            texture_binding(9, visibility),
+            texture_binding(10, visibility),
+            texture_binding(11, visibility),
             storage_binding_min(
                 12,
-                wgpu::ShaderStages::FRAGMENT,
+                visibility,
                 scene_abi::line_light_prim::STRIDE_BYTES as u64,
             ),
-            texture_binding(13, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(14, wgpu::ShaderStages::FRAGMENT),
-            texture_binding(15, wgpu::ShaderStages::FRAGMENT),
-            storage_binding_min(16, wgpu::ShaderStages::FRAGMENT, TERRAIN_HEADER_BYTES),
-            storage_binding_min(17, wgpu::ShaderStages::FRAGMENT, WATER_SURFACE_HEADER_BYTES),
+            texture_binding(13, visibility),
+            texture_binding(14, visibility),
+            texture_binding(15, visibility),
+            storage_binding_min(16, visibility, TERRAIN_HEADER_BYTES),
+            storage_binding_min(17, visibility, WATER_SURFACE_HEADER_BYTES),
         ],
     })
 }

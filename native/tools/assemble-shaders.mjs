@@ -119,6 +119,7 @@ const transportModules = [
 ];
 for (const file of transportModules) load(file);
 load('shaders/webgpu/ray-pass-manifest.js');
+load('rhi/webgpu-pro-pipelines.js');
 
 const ray = ctx.window.EngineShaderChunks.webgpuRay;
 const manifest = ctx.window.EngineRayPassManifest;
@@ -130,7 +131,7 @@ if (!manifest.buildDirectTransportWGSL || !manifest.buildGlassTransportWGSL
   throw new Error('Failed to load shared tiled transport builders');
 }
 
-/** Native wgpu (Vulkan/DX12): fragment coord Y origin differs from browser WebGPU canvas. */
+/** Legacy fragment convention only; shared compute uses framebuffer-top-left Y. */
 function applyNativeYConvention(wgsl) {
   return wgsl.replace(
     '  baseUv.y = -baseUv.y;\n',
@@ -138,8 +139,8 @@ function applyNativeYConvention(wgsl) {
   );
 }
 
-function writeWgsl(path, source) {
-  writeFileSync(path, applyNativeYConvention(source));
+function writeWgsl(path, source, legacyFragment = false) {
+  writeFileSync(path, legacyFragment ? applyNativeYConvention(source) : source);
 }
 
 mkdirSync(outDir, { recursive: true });
@@ -149,7 +150,7 @@ const rayWgsl = manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: MAX_S
 const postWgsl = ctx.window.EngineShaderChunks.webgpuPost.createPostWGSL(SCENE_FORMAT);
 const blitWgsl = readFileSync(join(nativeDir, 'shaders/native-blit.wgsl'), 'utf8');
 
-writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl);
+writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
@@ -157,6 +158,8 @@ writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 const sceneAbi = deriveSceneAbi(rayWgsl);
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);
 writeFileSync(join(outDir, 'ray-scene-abi.rs'), emitSceneAbiRust(sceneAbi));
+writeFileSync(join(outDir, 'ray-resource-contract.json'),
+  `${JSON.stringify(ctx.window.EngineWebGPUProPipelines.getProResourceContracts(), null, 2)}\n`);
 
 for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
   const passWgsl = manifest.buildRayPassWGSL(ray, passId, { maxSpheres: MAX_SPHERES });

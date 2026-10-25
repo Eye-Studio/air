@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native compute primary visibility: docs/native-pro-trace-2026-10-25.md.
+Shared RHI resource metadata, owned G-buffer and captured-view uniforms, exact
+shared compute projection; actual Vulkan/DX12 geometry/material readback and
+negative controls. Ordinary native renderer still requires graph integration.
+
 Native shared scene ABI: docs/native-scene-abi-2026-10-25.md. WGSL-derived Rust
 layout+Naga crosscheck, repaired496B frame/64B spheres, native packing/rebasing,
 actual Vulkan/DX12 typed reads and undersized-binding controls. No frame parity.

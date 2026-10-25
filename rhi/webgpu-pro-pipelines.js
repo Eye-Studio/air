@@ -449,5 +449,18 @@
     };
   }
 
-  window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines };
+  function getProResourceContracts() {
+    // Detached data only; consumers cannot mutate the live RHI tables.
+    return JSON.parse(JSON.stringify({
+      schemaVersion: 1,
+      sceneGroup: 0,
+      targetGroup: 1,
+      sceneLayout: sceneBindGroupLayoutEntries(COMPUTE),
+      passLayouts: PASS_LAYOUT_KEY,
+      layouts: PRO_BUFFER_LAYOUT_ENTRIES,
+      bindings: PRO_BUFFER_BINDINGS,
+      viewKeys: PRO_BUFFER_VIEW_KEYS,
+    }));
+  }
+  window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines, getProResourceContracts };
 })();

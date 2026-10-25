@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native trace dispatch: docs/native-pro-trace-2026-10-25.md. Actual shared WGSL
+and production packet/bindings, independent f64 sphere oracle, all four buffers/
+coverage offsets/poisoned outside-view storage. Vulkan+DX12 each3510pixels958hits.
+116 mixed oracle/readback/omission controls, not116 mutated GPU shaders. No
+shaded-image/FPS or ordinary frontend acceptance from this offscreen check.
+
 Native ABI runtime evidence: docs/native-scene-abi-2026-10-25.md. Real GPU typed
 scene reads through production native packers/uploads on Vulkan and DX12;1500
 exact words and two undersized-binding negative controls. This is stronger than

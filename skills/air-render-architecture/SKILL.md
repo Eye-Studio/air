@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native shared trace: docs/native-pro-trace-2026-10-25.md. Browser RHI exports
+detached resource metadata; Rust primary targets consume exact formats. Capture
+rectangle+uniform together, never independently; geometry upload ordering still
+belongs to frame owner. Shared compute keeps framebuffer Y flip, legacy fragment
+alone keeps old projection. Real Vulkan/DX12 dispatch checked, not game parity.
+
 Native scene ABI: docs/native-scene-abi-2026-10-25.md. Derive Rust offsets and
 sizes from actual shared WGSL, then cross-check with Naga at build time. Frame
 496B/Sphere64B (not former400/48); named packer/allocation/min-binding contracts.

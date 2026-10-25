@@ -161,6 +161,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         ..Default::default()
     };
     let view = uniforms::ViewState {
+        ray_y_sign: 1.0,
+        coverage_sample_index: 0,
         resolution_width: 320.0,
         resolution_height: 180.0,
         eye_offset_x: 0.0,

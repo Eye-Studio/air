@@ -65,13 +65,16 @@ test('native SceneBuffers owns header-sized zero-init disabled terrain/water sto
 });
 
 test('native scene layout and bind group include storage entries 16/17 with header min sizes', () => {
+  assert.match(nativePipelines,/create_scene_bind_group_layout\(device, wgpu::ShaderStages::FRAGMENT\)/);
+  assert.match(readFileSync(new URL('../native/src/gfx/pro_trace.rs',import.meta.url),'utf8'),
+    /create_scene_bind_group_layout\(device, wgpu::ShaderStages::COMPUTE\)/);
   assert.match(
     nativePipelines,
-    /storage_binding_min\(\s*16,\s*wgpu::ShaderStages::FRAGMENT,\s*TERRAIN_HEADER_BYTES,?\s*\)/,
+    /storage_binding_min\(\s*16,\s*visibility,\s*TERRAIN_HEADER_BYTES,?\s*\)/,
   );
   assert.match(
     nativePipelines,
-    /storage_binding_min\(\s*17,\s*wgpu::ShaderStages::FRAGMENT,\s*WATER_SURFACE_HEADER_BYTES,?\s*\)/,
+    /storage_binding_min\(\s*17,\s*visibility,\s*WATER_SURFACE_HEADER_BYTES,?\s*\)/,
   );
   assert.match(
     nativePipelines,
@@ -81,5 +84,5 @@ test('native scene layout and bind group include storage entries 16/17 with head
     nativePipelines,
     /binding:\s*17,\s*resource:\s*scene_buffers\.water_buffer\.as_entire_binding\(\)/,
   );
-  assert.match(nativePipelines, /texture_binding\(15, wgpu::ShaderStages::FRAGMENT\)/);
+  assert.match(nativePipelines, /texture_binding\(15, visibility\)/);
 });

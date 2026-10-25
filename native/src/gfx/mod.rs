@@ -5,6 +5,7 @@ mod renderer;
 mod scene_buffers;
 mod textures;
 mod uniforms;
+mod pro_trace;
 
 #[cfg(test)]
 mod scene_abi_tests;

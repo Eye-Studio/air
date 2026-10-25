@@ -6,6 +6,7 @@ fn main() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
+    println!("cargo:rerun-if-changed=../rhi/webgpu-pro-pipelines.js");
     println!("cargo:rerun-if-changed=shaders/native-blit.wgsl");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");

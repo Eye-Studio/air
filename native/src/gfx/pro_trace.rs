@@ -1,0 +1,352 @@
+//! Shared compute primary visibility. No shading or presentation substitute.
+use super::pipelines::{create_scene_bind_group, create_scene_bind_group_layout};
+use super::{
+    scene_buffers::SceneBuffers,
+    textures::SceneTextures,
+    uniforms::{write_uniforms, FrameState, ViewState},
+};
+use wgpu::util::DeviceExt;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ViewRect {
+    pub width: u32,
+    pub height: u32,
+    pub offset_x: u32,
+}
+
+impl ViewRect {
+    fn from_view(view: &ViewState) -> Result<Self, String> {
+        let integer = |v: f32| {
+            if v.is_finite() && v >= 0.0 && v.fract() == 0.0 && v <= 16_777_216.0 {
+                Ok(v as u32)
+            } else {
+                Err("Nonintegral compute view rectangle".to_string())
+            }
+        };
+        Ok(Self {
+            width: integer(view.resolution_width)?,
+            height: integer(view.resolution_height)?,
+            offset_x: integer(view.eye_offset_x)?,
+        })
+    }
+    pub fn validate(self, width: u32, height: u32) -> Result<(), String> {
+        if self.width == 0
+            || self.height == 0
+            || self.height > height
+            || self
+                .offset_x
+                .checked_add(self.width)
+                .is_none_or(|end| end > width)
+        {
+            return Err("Trace view rectangle is outside owned targets".into());
+        }
+        Ok(())
+    }
+}
+
+pub struct ProTracePass {
+    scene_layout: wgpu::BindGroupLayout,
+    target_layout: wgpu::BindGroupLayout,
+    pipeline: wgpu::ComputePipeline,
+    specs: Vec<TargetSpec>,
+}
+
+#[derive(Clone, Debug)]
+struct TargetSpec {
+    binding: u32,
+    format: wgpu::TextureFormat,
+}
+
+fn primary_specs() -> Result<Vec<TargetSpec>, String> {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../shaders/generated/ray-resource-contract.json"
+    ))
+    .map_err(|e| e.to_string())?;
+    if contract["schemaVersion"] != 1
+        || contract["sceneGroup"] != 0
+        || contract["targetGroup"] != 1
+        || contract["passLayouts"]["trace"] != "primary"
+    {
+        return Err("Unsupported shared Pro resource contract".into());
+    }
+    let entries = contract["layouts"]["primary"]
+        .as_array()
+        .ok_or("Missing primary target layout")?;
+    let mut specs = Vec::new();
+    for entry in entries {
+        let binding = entry["binding"]
+            .as_u64()
+            .and_then(|v| u32::try_from(v).ok())
+            .ok_or("Invalid primary binding")?;
+        let texture = &entry["storageTexture"];
+        if texture["access"] != "write-only" || texture["viewDimension"] != "2d" {
+            return Err("Unsupported primary storage access".into());
+        }
+        let format = match texture["format"].as_str() {
+            Some("rgba32float") => wgpu::TextureFormat::Rgba32Float,
+            Some("rgba16float") => wgpu::TextureFormat::Rgba16Float,
+            _ => return Err("Unsupported primary target format".into()),
+        };
+        specs.push(TargetSpec { binding, format });
+    }
+    if specs.len() != 4 || specs.iter().enumerate().any(|(i, s)| s.binding != i as u32) {
+        return Err("Primary G-buffer binding shape changed".into());
+    }
+    Ok(specs)
+}
+
+pub struct ProTraceTargets {
+    width: u32,
+    height: u32,
+    textures: Vec<wgpu::Texture>,
+    views: Vec<wgpu::TextureView>,
+    bind_group: wgpu::BindGroup,
+}
+
+/// Uniform snapshot and rectangle cannot diverge. Geometry/texture uploads
+/// still belong to the frame owner and must precede submission of its encoder.
+pub struct ProTraceView {
+    rect: ViewRect,
+    bind_group: wgpu::BindGroup,
+    _uniform: wgpu::Buffer,
+}
+impl ProTraceView {
+    pub fn rectangle(&self) -> ViewRect {
+        self.rect
+    }
+}
+
+impl ProTraceTargets {
+    pub fn textures(&self) -> &[wgpu::Texture] {
+        &self.textures
+    }
+    pub fn views(&self) -> &[wgpu::TextureView] {
+        &self.views
+    }
+    pub fn dimensions(&self) -> (u32, u32) {
+        (self.width, self.height)
+    }
+}
+
+impl ProTracePass {
+    pub fn capture_view(
+        &self,
+        device: &wgpu::Device,
+        frame: &FrameState,
+        view: &ViewState,
+        buffers: &SceneBuffers,
+        textures: &SceneTextures,
+    ) -> Result<ProTraceView, String> {
+        if view.ray_y_sign != -1.0 {
+            return Err("Compute view must use shared framebuffer-top-left ray Y".into());
+        }
+        if view.coverage_sample_index > 4 {
+            return Err("Invalid compute coverage sample".into());
+        }
+        let rect = ViewRect::from_view(view)?;
+        let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        write_uniforms(&mut words, frame, view);
+        if words.iter().any(|v| !v.is_finite()) {
+            return Err("Nonfinite compute view uniform".into());
+        }
+        let uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("pro-trace-view-snapshot"),
+            contents: bytemuck::cast_slice(&words),
+            usage: wgpu::BufferUsages::UNIFORM,
+        });
+        let bind_group =
+            create_scene_bind_group(device, &self.scene_layout, &uniform, buffers, textures);
+        Ok(ProTraceView {
+            rect,
+            bind_group,
+            _uniform: uniform,
+        })
+    }
+    pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
+        let specs = primary_specs()?;
+        if device.limits().max_storage_textures_per_shader_stage < specs.len() as u32 {
+            return Err("Device cannot bind the shared primary G-buffer".into());
+        }
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let scene_layout = create_scene_bind_group_layout(device, wgpu::ShaderStages::COMPUTE);
+        let entries = specs
+            .iter()
+            .map(|s| wgpu::BindGroupLayoutEntry {
+                binding: s.binding,
+                visibility: wgpu::ShaderStages::COMPUTE,
+                ty: wgpu::BindingType::StorageTexture {
+                    access: wgpu::StorageTextureAccess::WriteOnly,
+                    format: s.format,
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                },
+                count: None,
+            })
+            .collect::<Vec<_>>();
+        let target_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("pro-primary-targets"),
+            entries: &entries,
+        });
+        let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("pro-primary-layout"),
+            bind_group_layouts: &[&scene_layout, &target_layout],
+            push_constant_ranges: &[],
+        });
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("shared-pro-trace"),
+            source: wgpu::ShaderSource::Wgsl(
+                include_str!("../../shaders/generated/ray-trace.wgsl").into(),
+            ),
+        });
+        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("pro-trace"),
+            layout: Some(&layout),
+            module: &shader,
+            entry_point: Some("traceMain"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        if let Some(error) = device.pop_error_scope().await {
+            return Err(error.to_string());
+        }
+        Ok(Self {
+            scene_layout,
+            target_layout,
+            pipeline,
+            specs,
+        })
+    }
+
+    pub fn create_targets(
+        &self,
+        device: &wgpu::Device,
+        width: u32,
+        height: u32,
+    ) -> Result<ProTraceTargets, String> {
+        if width == 0
+            || height == 0
+            || width > device.limits().max_texture_dimension_2d
+            || height > device.limits().max_texture_dimension_2d
+        {
+            return Err("Invalid primary target dimensions".into());
+        }
+        let textures = self
+            .specs
+            .iter()
+            .map(|s| {
+                device.create_texture(&wgpu::TextureDescriptor {
+                    label: Some("pro-gbuffer"),
+                    size: wgpu::Extent3d {
+                        width,
+                        height,
+                        depth_or_array_layers: 1,
+                    },
+                    mip_level_count: 1,
+                    sample_count: 1,
+                    dimension: wgpu::TextureDimension::D2,
+                    format: s.format,
+                    usage: wgpu::TextureUsages::STORAGE_BINDING
+                        | wgpu::TextureUsages::TEXTURE_BINDING
+                        | wgpu::TextureUsages::COPY_SRC
+                        | wgpu::TextureUsages::COPY_DST,
+                    view_formats: &[],
+                })
+            })
+            .collect::<Vec<_>>();
+        let views = textures
+            .iter()
+            .map(|t| t.create_view(&Default::default()))
+            .collect::<Vec<_>>();
+        let entries = self
+            .specs
+            .iter()
+            .zip(&views)
+            .map(|(s, v)| wgpu::BindGroupEntry {
+                binding: s.binding,
+                resource: wgpu::BindingResource::TextureView(v),
+            })
+            .collect::<Vec<_>>();
+        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("pro-gbuffer"),
+            layout: &self.target_layout,
+            entries: &entries,
+        });
+        Ok(ProTraceTargets {
+            width,
+            height,
+            textures,
+            views,
+            bind_group,
+        })
+    }
+
+    pub fn encode(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &ProTraceTargets,
+    ) -> Result<(), String> {
+        let rect = view.rect;
+        rect.validate(targets.width, targets.height)?;
+        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+            label: Some("pro-trace"),
+            timestamp_writes: None,
+        });
+        pass.set_pipeline(&self.pipeline);
+        pass.set_bind_group(0, &view.bind_group, &[]);
+        pass.set_bind_group(1, &targets.bind_group, &[]);
+        pass.dispatch_workgroups(rect.width.div_ceil(8), rect.height.div_ceil(8), 1);
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn subrectangles_reject_empty_outside_and_overflow() {
+        for rect in [
+            ViewRect {
+                width: 0,
+                height: 1,
+                offset_x: 0,
+            },
+            ViewRect {
+                width: 1,
+                height: 0,
+                offset_x: 0,
+            },
+            ViewRect {
+                width: 13,
+                height: 10,
+                offset_x: 5,
+            },
+            ViewRect {
+                width: 13,
+                height: 9,
+                offset_x: 14,
+            },
+            ViewRect {
+                width: 2,
+                height: 1,
+                offset_x: u32::MAX,
+            },
+        ] {
+            assert!(rect.validate(26, 9).is_err());
+        }
+        assert!(ViewRect {
+            width: 13,
+            height: 9,
+            offset_x: 5
+        }
+        .validate(26, 9)
+        .is_ok());
+    }
+    #[test]
+    fn actual_shared_target_contract_matches_primary() {
+        let specs = primary_specs().unwrap();
+        assert_eq!(specs[0].format, wgpu::TextureFormat::Rgba32Float);
+        assert!(specs[1..]
+            .iter()
+            .all(|s| s.format == wgpu::TextureFormat::Rgba16Float));
+    }
+}

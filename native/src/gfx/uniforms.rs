@@ -146,6 +146,9 @@ impl FrameState {
 }
 
 pub struct ViewState {
+    /// Framebuffer-to-ray Y convention: -1 shared compute, +1 legacy fragment.
+    pub ray_y_sign: f32,
+    pub coverage_sample_index: u32,
     pub resolution_width: f32,
     pub resolution_height: f32,
     pub eye_offset_x: f32,
@@ -164,6 +167,10 @@ pub struct ViewState {
 pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewState) {
     use crate::constants::scene_abi::frame_uniforms as abi;
     assert_eq!(uniform_data.len(), UNIFORM_BUFFER_SIZE / 4);
+    assert!(
+        matches!(view.ray_y_sign, -1.0 | 1.0),
+        "Invalid ray Y convention"
+    );
 
     let basis = if let (Some(f), Some(r), Some(u)) = (view.cam_forward, view.cam_right, view.cam_up)
     {
@@ -182,6 +189,11 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
     };
 
     uniform_data.fill(0.0);
+    assert!(
+        view.coverage_sample_index <= 4,
+        "Invalid coverage sample index"
+    );
+    uniform_data[abi::ORBITAL_DETAIL + 3] = view.coverage_sample_index as f32;
     let forward = [basis.0.x as f32, basis.0.y as f32, basis.0.z as f32];
     let right = [basis.1.x as f32, basis.1.y as f32, basis.1.z as f32];
     let up = [basis.2.x as f32, basis.2.y as f32, basis.2.z as f32];
@@ -324,7 +336,7 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         // Explicit invalid correspondence avoids zero-basis motion reprojection.
         (abi::PREV_CAM_POS_FOV, vector(view.cam_pos, frame.fov)),
         (abi::PREV_CAM_FORWARD, vector(forward, 0.0)),
-        (abi::PREV_CAM_RIGHT, vector(right, 1.0)),
+        (abi::PREV_CAM_RIGHT, vector(right, view.ray_y_sign)),
         (abi::PREV_CAM_UP, vector(up, 0.0)),
     ] {
         uniform_data[slot..slot + 4].copy_from_slice(&value);

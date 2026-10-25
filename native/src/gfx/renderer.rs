@@ -411,6 +411,8 @@ impl GpuRenderer {
         let ray_ready = self.ray_pipeline.is_some();
 
         let view = ViewState {
+            ray_y_sign: 1.0,
+            coverage_sample_index: 0,
             resolution_width: render_w as f32,
             resolution_height: render_h as f32,
             eye_offset_x: 0.0,

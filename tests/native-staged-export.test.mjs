@@ -214,11 +214,15 @@ test('native export contains exactly the shared stage bodies and graph metadata'
       assert.deepEqual(graph.manifest, JSON.parse(JSON.stringify(shared.manifest)));
       for (const stage of graph.stages) {
         const file = stage.file.replace(/^ray-staged\//, '');
-        assert.equal(readFileSync(join(outDir, stage.file), 'utf8'), nativeY(shared.files[file]));
+        assert.equal(readFileSync(join(outDir, stage.file), 'utf8'), shared.files[file]);
       }
     }
     assert.equal(readFileSync(join(outDir, 'ray.wgsl'), 'utf8'),
       nativeY(manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: 32 })));
+    for (const pass of manifest.PRO_RENDER_PASS_ORDER) {
+      assert.equal(readFileSync(join(outDir, `ray-${pass}.wgsl`), 'utf8'),
+        manifest.buildRayPassWGSL(ray, pass, {maxSpheres:32}));
+    }
   } finally { rmSync(outDir, { recursive: true, force: true }); }
 });
 
