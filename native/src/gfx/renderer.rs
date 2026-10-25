@@ -509,6 +509,7 @@ impl GpuRenderer {
         scene: &ActiveScene,
         settings: &Settings,
         draw_scene: bool,
+        gameplay: Option<&crate::player::gameplay::GameSnapshot>,
         build_ui: impl FnMut(&egui::Context),
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
@@ -522,7 +523,28 @@ impl GpuRenderer {
         let shift = anchor.sub(camera_pos).as_f32();
         let render_origin = camera_pos.as_f32();
         let cam_local = [0.0, 0.0, 0.0];
-        let scene_gpu = self.scene_gpu_base.shifted_by(shift);
+        let mut scene_gpu = self.scene_gpu_base.shifted_by(shift);
+        if let Some(gameplay) = gameplay {
+            if gameplay.spheres.len() != scene_gpu.sphere_count as usize
+                || gameplay.previous_spheres.len() != gameplay.spheres.len()
+            {
+                log::error!("Gameplay/render sphere topology mismatch");
+                return Err(wgpu::SurfaceError::Other);
+            }
+            use crate::constants::scene_abi::sphere as abi;
+            for (i, (position, previous)) in gameplay
+                .spheres
+                .iter()
+                .zip(&gameplay.previous_spheres)
+                .enumerate()
+            {
+                let base = i * abi::FLOATS;
+                scene_gpu.sphere_data[base + abi::CENTER_RADIUS..base + abi::CENTER_RADIUS + 3]
+                    .copy_from_slice(&position.sub(camera_pos).as_f32());
+                scene_gpu.sphere_data[base + abi::PREV_CENTER_PAD..base + abi::PREV_CENTER_PAD + 3]
+                    .copy_from_slice(&previous.sub(camera_pos).as_f32());
+            }
+        }
 
         self.frame_state.time = time;
         self.frame_state.sphere_count = scene_gpu.sphere_count as f32;
@@ -604,6 +626,7 @@ impl GpuRenderer {
                         render_w,
                         render_h,
                         reset_motion,
+                        gameplay.map(|g| &g.character),
                     )
                     .map_err(|error| {
                         log::error!("Character preparation: {error}");

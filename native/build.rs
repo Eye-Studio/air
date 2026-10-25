@@ -1,9 +1,13 @@
 use std::collections::BTreeSet;
-use std::path::{Component, Path};
+use std::env;
+use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 fn main() {
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    println!("cargo:rerun-if-env-changed=CARGO_MANIFEST_DIR");
+    let manifest_dir =
+        PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
+    let manifest = manifest_dir.as_path();
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     println!("cargo:rerun-if-changed=../rhi/webgpu-pro-pipelines.js");
@@ -27,6 +31,72 @@ fn main() {
     validate_character_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
+    if env::var_os("CARGO_FEATURE_NATIVE_JOLT").is_some() {
+        build_jolt_player_settings(manifest);
+    }
+}
+
+fn build_jolt_player_settings(manifest: &Path) {
+    println!("cargo:rerun-if-changed=src/physics/player-settings.cpp");
+    let home = env::var_os("CARGO_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(
+                env::var_os("USERPROFILE")
+                    .or_else(|| env::var_os("HOME"))
+                    .expect("Cargo home"),
+            )
+            .join(".cargo")
+        });
+    let mut roots = Vec::new();
+    for index in std::fs::read_dir(home.join("registry/src"))
+        .expect("Cargo registry")
+        .flatten()
+    {
+        let root = index
+            .path()
+            .join("joltc-sys-0.3.1+Jolt-5.0.0/JoltC/JoltPhysics");
+        if root.join("Jolt/Physics/PhysicsSystem.h").is_file() {
+            roots.push(root);
+        }
+    }
+    assert_eq!(
+        roots.len(),
+        1,
+        "Pinned Jolt header source must be unambiguous"
+    );
+    let target = env::var("TARGET").expect("Cargo target");
+    let mut build = cc::Build::new();
+    build
+        .cpp(true)
+        .std("c++17")
+        .file(manifest.join("src/physics/player-settings.cpp"))
+        .include(&roots[0])
+        .define("NDEBUG", None)
+        .define("JPH_DEBUG_RENDERER", None)
+        .define("JPH_PROFILE_ENABLED", None)
+        .define("JPH_FLOATING_POINT_EXCEPTIONS_ENABLED", None);
+    if target.ends_with("windows-msvc") {
+        build.flag("/EHsc");
+    }
+    if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64") {
+        for flag in [
+            "AVX2", "AVX", "SSE4_1", "SSE4_2", "LZCNT", "TZCNT", "F16C", "FMADD",
+        ] {
+            build.define(&format!("JPH_USE_{flag}"), None);
+        }
+        if target.ends_with("windows-msvc") {
+            build.flag("/arch:AVX2");
+        } else {
+            build
+                .flag("-mavx2")
+                .flag("-mfma")
+                .flag("-mf16c")
+                .flag("-mlzcnt")
+                .flag("-mbmi");
+        }
+    }
+    build.compile("air_jolt_player_settings");
 }
 
 fn struct_location_count(module: &naga::Module, name: &str) -> (u32, Vec<u32>) {

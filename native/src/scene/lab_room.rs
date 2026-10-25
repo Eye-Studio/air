@@ -6,13 +6,25 @@ const ROOM_HEIGHT: f32 = 12.5;
 const WALL_T: f32 = 0.1;
 
 pub struct LabRoomScene {
+    pub collider_roles: Vec<crate::scene::PhysicsColliderRole>,
     pub render_origin: Vec3,
     pub spheres: Vec<SphereInstance>,
     pub boxes: Vec<BoxInstance>,
     pub line_lights: Vec<LineLightInstance>,
 }
 
-fn world_box(cx: f32, cy: f32, cz: f32, hx: f32, hy: f32, hz: f32, color: [f32; 3], material_type: f32, roughness: f32, reflectivity: f32) -> BoxInstance {
+fn world_box(
+    cx: f32,
+    cy: f32,
+    cz: f32,
+    hx: f32,
+    hy: f32,
+    hz: f32,
+    color: [f32; 3],
+    material_type: f32,
+    roughness: f32,
+    reflectivity: f32,
+) -> BoxInstance {
     BoxInstance {
         center: [cx, cy, cz],
         axis_x: [1.0, 0.0, 0.0],
@@ -26,14 +38,30 @@ fn world_box(cx: f32, cy: f32, cz: f32, hx: f32, hy: f32, hz: f32, color: [f32; 
     }
 }
 
-fn lamp_fixture(center_z: f32, half_len: f32, color: [f32; 3], emission: f32) -> (BoxInstance, LineLightInstance) {
+fn lamp_fixture(
+    center_z: f32,
+    half_len: f32,
+    color: [f32; 3],
+    emission: f32,
+) -> (BoxInstance, LineLightInstance) {
     let lamp_y = ROOM_HEIGHT - 0.18;
     let lamp_half_y = 0.12;
     let lamp_half_z = 0.18;
     let emitter_y = lamp_y - lamp_half_y - 0.01;
     let emitter_radius = 0.025;
 
-    let body = world_box(0.0, lamp_y, center_z, half_len, lamp_half_y, lamp_half_z, color, 0.0, 0.04, -emission);
+    let body = world_box(
+        0.0,
+        lamp_y,
+        center_z,
+        half_len,
+        lamp_half_y,
+        lamp_half_z,
+        color,
+        0.0,
+        0.04,
+        -emission,
+    );
     let light = LineLightInstance {
         p0: [-half_len, emitter_y, center_z],
         p1: [half_len, emitter_y, center_z],
@@ -53,12 +81,82 @@ impl LabRoomScene {
         let floor_color = [0.36, 0.35, 0.33];
 
         let mut boxes = vec![
-            world_box(0.0, -ht, 0.0, ROOM_HALF, ht, ROOM_HALF, floor_color, 1.0, 0.82, 0.025),
-            world_box(0.0, ROOM_HEIGHT + ht, 0.0, ROOM_HALF, ht, ROOM_HALF, [0.96, 0.97, 0.98], 3.0, 0.88, 0.0),
-            world_box(0.0, mid_y, ROOM_HALF + ht, ROOM_HALF, mid_y, ht, wall_color, 2.0, 0.96, 0.0),
-            world_box(0.0, mid_y, -ROOM_HALF - ht, ROOM_HALF, mid_y, ht, wall_color, 2.0, 0.96, 0.0),
-            world_box(ROOM_HALF + ht, mid_y, 0.0, ht, mid_y, ROOM_HALF, wall_color, 2.0, 0.96, 0.0),
-            world_box(-ROOM_HALF - ht, mid_y, 0.0, ht, mid_y, ROOM_HALF, wall_color, 2.0, 0.96, 0.0),
+            world_box(
+                0.0,
+                -ht,
+                0.0,
+                ROOM_HALF,
+                ht,
+                ROOM_HALF,
+                floor_color,
+                1.0,
+                0.82,
+                0.025,
+            ),
+            world_box(
+                0.0,
+                ROOM_HEIGHT + ht,
+                0.0,
+                ROOM_HALF,
+                ht,
+                ROOM_HALF,
+                [0.96, 0.97, 0.98],
+                3.0,
+                0.88,
+                0.0,
+            ),
+            world_box(
+                0.0,
+                mid_y,
+                ROOM_HALF + ht,
+                ROOM_HALF,
+                mid_y,
+                ht,
+                wall_color,
+                2.0,
+                0.96,
+                0.0,
+            ),
+            world_box(
+                0.0,
+                mid_y,
+                -ROOM_HALF - ht,
+                ROOM_HALF,
+                mid_y,
+                ht,
+                wall_color,
+                2.0,
+                0.96,
+                0.0,
+            ),
+            world_box(
+                ROOM_HALF + ht,
+                mid_y,
+                0.0,
+                ht,
+                mid_y,
+                ROOM_HALF,
+                wall_color,
+                2.0,
+                0.96,
+                0.0,
+            ),
+            world_box(
+                -ROOM_HALF - ht,
+                mid_y,
+                0.0,
+                ht,
+                mid_y,
+                ROOM_HALF,
+                wall_color,
+                2.0,
+                0.96,
+                0.0,
+            ),
+        ];
+        use crate::scene::PhysicsColliderRole::{Ground, StaticWall};
+        let mut collider_roles = vec![
+            Ground, StaticWall, StaticWall, StaticWall, StaticWall, StaticWall,
         ];
 
         let lamp_color = [1.0, 0.98, 0.9];
@@ -70,6 +168,7 @@ impl LabRoomScene {
         for z in [-ROOM_HALF * 0.32, ROOM_HALF * 0.32] {
             let (body, light) = lamp_fixture(z, lamp_half_len, lamp_color, lamp_emission);
             boxes.push(body);
+            collider_roles.push(StaticWall);
             line_lights.push(light);
         }
 
@@ -94,6 +193,7 @@ impl LabRoomScene {
             .collect();
 
         Self {
+            collider_roles,
             render_origin,
             spheres,
             boxes,

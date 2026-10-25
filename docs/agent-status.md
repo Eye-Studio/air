@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-jolt-player-2026-10-25.md. Previous implementation turn
+PROGRESS; latest Rocket follow answer only revalidated existing9tests, not new
+implementation. Full goal ACTIVE. Current Lab player is real Jolt120Hz with
+controller/animation, C free/follow, WASD/Shift/Space, explicit role1 no-bounce and
+typed1mm slop. No manual solver fallback.47feature-on/40feature-off PASS7ignored;
+Vulkan frame fixture149actor/1218floor-shadow/150motion PASS. Ordinary windowed
+jump1.67->2.10->1.67m and C roundtrip/continued steps/menu verified. HUD87..92 is
+observation, not general100FPS proof. Held walking UI unverified; real tests cover
+sustained input/walls. Native PID17440/window203753538 left MENU, final log
+native-jolt-player-final-stderr.log; HTTPS4173 PID15260 preserved. No extra GPU
+host started. Native-only checkpoint needs no identical public-web redeploy.
+Current launcher native/tools/run-native.ps1 enables Jolt explicitly; bare Cargo
+defaults remain off. Next implement radial scenes/shared gameplay ownership, not
+another Lab manual solver. Full restitution/planet/orbit/settings/water/world/XR/
+rocket/performance and DX12/FXC gates remain open. Two Cursor workers completed
+(inventory/pure core), one Codex toolchain worker completed/closed; no retry.
+
 NEWEST: docs/native-character-composition-2026-10-25.md. Previous turn PROGRESS;
 full goal ACTIVE. Ordinary native Lab/Planet now have STATIC IDLE actor, Pro slot
 before final Output, full-BVH shadows, dynamic buffer/negative-node ABI, proper

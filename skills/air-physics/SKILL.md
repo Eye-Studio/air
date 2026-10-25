@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Release-tree Lab player: docs/native-jolt-player-2026-10-25.md. Ordinary launcher
+explicitly enables real Jolt; Cargo defaults remain off. Fixed120Hz owner, authored
+roles and typed player Added/Persisted no-bounce listener; no post-step pose fix.
+Radial scenes/full restitution multipliers are not yet integrated in this tree.
+Recheck actual paths: older primary integration references below are dated.
+
 Rocket session: docs/rocket-live-world-2026-10-25.md. Strict monotonic clock,
 explicit inactive/stall pause and actual fixed-step effect time. Zero-time
 controls publish paused engine cutoff without burning fuel or moving the body.

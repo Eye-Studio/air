@@ -33,6 +33,15 @@ const BPL_MOVING: JPC_BroadPhaseLayer = 1;
 const BPL_COUNT: JPC_BroadPhaseLayer = 2;
 
 static GLOBAL_INIT: Once = Once::new();
+unsafe extern "C" {
+    fn air_jolt_player_contacts_create(physics: *mut c_void) -> *mut c_void;
+    fn air_jolt_player_contacts_destroy(physics: *mut c_void, listener: *mut c_void);
+    fn air_jolt_player_penetration_slop(
+        physics: *mut c_void,
+        value: f32,
+        readback: *mut f32,
+    ) -> i32;
+}
 
 fn ensure_global_init() {
     GLOBAL_INIT.call_once(|| unsafe {
@@ -152,6 +161,9 @@ struct BodySlot {
 
 /// Owns one Jolt `PhysicsSystem` plus filters / allocators. Not the game default.
 pub struct JoltWorld {
+    contact_listener: *mut c_void,
+    player_index: Option<usize>,
+    static_roles: Vec<u64>,
     physics: *mut JPC_PhysicsSystem,
     body_interface: *mut JPC_BodyInterface,
     temp_allocator: *mut JPC_TempAllocatorImpl,
@@ -238,7 +250,10 @@ impl JoltWorld {
                 JPC_TempAllocatorImpl_delete(temp_allocator);
                 return Err("JPC_PhysicsSystem_GetBodyInterface failed".into());
             }
-            Ok(Self {
+            let mut world = Self {
+                contact_listener: ptr::null_mut(),
+                player_index: None,
+                static_roles: Vec::new(),
                 physics,
                 body_interface,
                 temp_allocator,
@@ -254,7 +269,16 @@ impl JoltWorld {
                 rebuild_count: 0,
                 static_rebuild_count: 0,
                 dynamic_rebuild_count: 0,
-            })
+            };
+            let mut readback = 0.;
+            if air_jolt_player_penetration_slop(physics.cast(), 0.001, &mut readback) != 0 {
+                return Err("Jolt penetration slop typed readback failed".into());
+            }
+            world.contact_listener = air_jolt_player_contacts_create(physics.cast());
+            if world.contact_listener.is_null() {
+                return Err("Jolt player contact listener allocation failed".into());
+            }
+            Ok(world)
         }
     }
 
@@ -390,13 +414,16 @@ impl JoltWorld {
         validate_dt(dt)?;
         let steps = collision_steps.max(1);
         unsafe {
-            JPC_PhysicsSystem_Update(
+            let error = JPC_PhysicsSystem_Update(
                 self.physics,
                 dt,
                 steps,
                 self.temp_allocator,
                 self.job_system,
             );
+            if error != 0 {
+                return Err(format!("Jolt update failed: {error}"));
+            }
         }
         Ok(())
     }
@@ -428,6 +455,38 @@ impl JoltWorld {
             );
             JPC_BodyInterface_ActivateBody(self.body_interface, self.dynamic_bodies[index].id);
         }
+    }
+
+    pub fn set_player_index(&mut self, index: usize) -> Result<(), String> {
+        if index >= self.dynamic_bodies.len() {
+            return Err("Player body outside owned Jolt world".into());
+        }
+        unsafe {
+            if let Some(previous) = self.player_index.filter(|&i| i < self.dynamic_bodies.len()) {
+                JPC_BodyInterface_SetUserData(
+                    self.body_interface,
+                    self.dynamic_bodies[previous].id,
+                    2,
+                );
+            }
+            JPC_BodyInterface_SetUserData(self.body_interface, self.dynamic_bodies[index].id, 1);
+        }
+        self.player_index = Some(index);
+        Ok(())
+    }
+
+    pub fn set_static_roles(&mut self, roles: &[u64]) -> Result<(), String> {
+        if roles.len() != self.static_bodies.len() || roles.iter().any(|r| !matches!(r, 3 | 4 | 5))
+        {
+            return Err("Authored static roles must match owned Jolt bodies".into());
+        }
+        self.static_roles = roles.to_vec();
+        for (body, role) in self.static_bodies.iter().zip(roles) {
+            unsafe {
+                JPC_BodyInterface_SetUserData(self.body_interface, body.id, *role);
+            }
+        }
+        Ok(())
     }
 
     fn apply_gravity_factors(&mut self) {
@@ -466,6 +525,11 @@ impl JoltWorld {
             Position: rvec3(local[0] as Real, local[1] as Real, local[2] as Real),
             Rotation: axes_to_quat(desc.axis_x, desc.axis_y, desc.axis_z),
             MotionType: JPC_MOTION_TYPE_STATIC,
+            UserData: self
+                .static_roles
+                .get(self.static_bodies.len())
+                .copied()
+                .unwrap_or(4),
             ObjectLayer: OL_NON_MOVING,
             Shape: shape,
             Friction: desc.friction,
@@ -501,6 +565,11 @@ impl JoltWorld {
             Position: rvec3(local[0] as Real, local[1] as Real, local[2] as Real),
             Rotation: quat_identity(),
             MotionType: JPC_MOTION_TYPE_DYNAMIC,
+            UserData: if self.player_index == Some(self.dynamic_bodies.len()) {
+                1
+            } else {
+                2
+            },
             ObjectLayer: OL_MOVING,
             Shape: shape,
             Friction: desc.friction,
@@ -526,6 +595,9 @@ impl JoltWorld {
 
 impl Drop for JoltWorld {
     fn drop(&mut self) {
+        unsafe {
+            air_jolt_player_contacts_destroy(self.physics.cast(), self.contact_listener);
+        }
         self.destroy_bodies();
         unsafe {
             if !self.physics.is_null() {
@@ -566,11 +638,7 @@ pub fn world_to_local(world: Vec3f64, anchor: Vec3f64) -> [f32; 3] {
 
 /// Signed sphere–OBB separation via closest point on the oriented box.
 /// Negative ⇒ center is inside the expanded box surface by |distance|.
-pub fn sphere_obb_separation(
-    center: Vec3f64,
-    radius: f64,
-    obb: &OrientedBoxDesc,
-) -> ObbSeparation {
+pub fn sphere_obb_separation(center: Vec3f64, radius: f64, obb: &OrientedBoxDesc) -> ObbSeparation {
     let ax = Vec3f64::from_array(obb.axis_x).normalized();
     let ay = Vec3f64::from_array(obb.axis_y).normalized();
     let az = Vec3f64::from_array(obb.axis_z).normalized();
@@ -596,7 +664,9 @@ pub fn sphere_obb_separation(
         let clearance = [hx - local.x.abs(), hy - local.y.abs(), hz - local.z.abs()];
         let mut axis = 0;
         for i in 1..3 {
-            if clearance[i] < clearance[axis] { axis = i; }
+            if clearance[i] < clearance[axis] {
+                axis = i;
+            }
         }
         let coordinate = [local.x, local.y, local.z][axis];
         let sign = if coordinate >= 0.0 { 1.0 } else { -1.0 };
@@ -605,8 +675,7 @@ pub fn sphere_obb_separation(
         (offset.scale(1.0 / dist), dist - radius)
     };
     // Finite extent along the wall face (Y/Z for thin-X wall): within half + radius.
-    let within_finite_extent =
-        local.y.abs() <= hy + radius && local.z.abs() <= hz + radius;
+    let within_finite_extent = local.y.abs() <= hy + radius && local.z.abs() <= hz + radius;
     ObbSeparation {
         signed_distance: signed,
         normal,
@@ -791,6 +860,92 @@ const OVO_FNS: JPC_ObjectLayerPairFilterFns = JPC_ObjectLayerPairFilterFns {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn real_player_contact_zeroes_bouncy_pairs_and_survives_rebase() {
+        let scene = SceneDesc {
+            boxes: vec![OrientedBoxDesc {
+                center: Vec3f64::new(0., -0.5, 0.),
+                axis_x: [1., 0., 0.],
+                axis_y: [0., 1., 0.],
+                axis_z: [0., 0., 1.],
+                half: [5., 0.5, 5.],
+                friction: 0.,
+                restitution: 1.,
+                convex_radius: Some(0.001),
+            }],
+            spheres: vec![SphereDesc {
+                center: Vec3f64::new(0., 2., 0.),
+                velocity: [0.; 3],
+                radius: 0.36,
+                mass: 80.,
+                friction: 0.,
+                restitution: 0.,
+            }],
+            gravity: 9.81,
+            scene_revision: 1,
+        };
+        let run = |player: bool| {
+            let mut world = JoltWorld::create().unwrap();
+            world.rebuild_scene(&scene, Vec3f64::default()).unwrap();
+            world.set_static_roles(&[3]).unwrap();
+            assert_eq!(
+                unsafe {
+                    JPC_BodyInterface_GetUserData(world.body_interface, world.static_bodies[0].id)
+                },
+                3
+            );
+            if player {
+                world.set_player_index(0).unwrap();
+            }
+            let mut contact = false;
+            let mut bounce = 0f32;
+            for _ in 0..360 {
+                world.step_scene(&scene, 1. / 120., 1).unwrap();
+                let state = world.sphere_state(0);
+                contact |= state.position.y < 0.5;
+                if contact {
+                    bounce = bounce.max(state.velocity[1]);
+                }
+            }
+            if player {
+                assert!((world.sphere_state(0).position.y - 0.36).abs() < 0.002);
+                world.rebase(&scene, Vec3f64::new(200., 0., 0.)).unwrap();
+                assert_eq!(
+                    unsafe {
+                        JPC_BodyInterface_GetUserData(
+                            world.body_interface,
+                            world.static_bodies[0].id,
+                        )
+                    },
+                    3
+                );
+                assert_eq!(
+                    unsafe {
+                        JPC_BodyInterface_GetUserData(
+                            world.body_interface,
+                            world.dynamic_bodies[0].id,
+                        )
+                    },
+                    1
+                );
+                world.set_sphere_velocity(0, [0., -3., 0.]);
+                for _ in 0..60 {
+                    world.step(1. / 120., 1).unwrap();
+                    assert!(world.sphere_state(0).velocity[1] < 0.1);
+                }
+            }
+            bounce
+        };
+        assert!(
+            run(false) > 3.,
+            "Negative control must bounce with authored restitution1"
+        );
+        assert!(
+            run(true) < 0.1,
+            "Player pair override must apply on added/persisted contacts"
+        );
+    }
 
     #[test]
     fn world_to_local_subtracts_before_float() {

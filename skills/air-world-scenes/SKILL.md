@@ -5,6 +5,10 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native Lab gameplay: docs/native-jolt-player-2026-10-25.md. Actual fixed-step
+Jolt player/animated snapshot, WASD/Shift/Space and C follow/free without rebuild.
+No radial planet/orbit gameplay acceptance; never apply Lab +Y gravity there.
+
 Rocket follow view: docs/rocket-follow-camera-2026-10-25.md. Pure ABI1 active-
 vehicle f64 target/eye; use requested free-camera basis to orbit, not a lagging
 velocity chase. Publish eye before audio/autofocus/view packing. No hidden free

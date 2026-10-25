@@ -6,6 +6,13 @@ mod planet;
 pub use lab_room::LabRoomScene;
 pub use planet::PlanetScene;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u64)]
+pub enum PhysicsColliderRole {
+    Ground = 3,
+    StaticWall = 4,
+}
+
 use crate::camera::Camera;
 use crate::math::Vec3;
 use crate::settings::Settings;

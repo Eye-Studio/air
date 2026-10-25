@@ -36,7 +36,7 @@ impl Camera {
     pub fn at_lab_spawn() -> Self {
         Self {
             pos: Vec3::new(0.0, 1.65, -20.0),
-            yaw: 180.0,
+            yaw: 0.0,
             pitch: -5.0,
             roll: 0.0,
             mode: CameraMode::Free,
@@ -61,7 +61,7 @@ impl Camera {
             return;
         }
         let sens = 0.15;
-        self.yaw += dx * sens;
+        self.yaw -= dx * sens;
         self.pitch -= dy * sens;
         self.pitch = self.pitch.clamp(-89.0, 89.0);
     }
@@ -69,10 +69,10 @@ impl Camera {
     pub fn update(&mut self, input: &InputState, dt: f64, scene: &ActiveScene) {
         if self.mode == CameraMode::Ball {
             if key_arrow_left(input) {
-                self.yaw -= 90.0 * dt;
+                self.yaw += 90.0 * dt;
             }
             if key_arrow_right(input) {
-                self.yaw += 90.0 * dt;
+                self.yaw -= 90.0 * dt;
             }
             if key_arrow_up(input) {
                 self.pitch += 60.0 * dt;
@@ -81,6 +81,21 @@ impl Camera {
                 self.pitch -= 60.0 * dt;
             }
             self.pitch = self.pitch.clamp(-60.0, 60.0);
+        }
+
+        if self.mode == CameraMode::Free {
+            let turn =
+                f64::from(key_arrow_right(input) as u8) - f64::from(key_arrow_left(input) as u8);
+            if key_shift(input) {
+                self.roll -= turn * 90. * dt;
+            } else {
+                self.yaw -= turn * 90. * dt;
+            }
+            self.pitch += (f64::from(key_arrow_up(input) as u8)
+                - f64::from(key_arrow_down(input) as u8))
+                * 60.
+                * dt;
+            self.pitch = self.pitch.clamp(-89., 89.);
         }
 
         let basis = self.basis_for_scene(scene);
@@ -142,7 +157,50 @@ impl Camera {
                 let dist = self.pos.sub(s.body_center).length();
                 (dist - s.body_radius).max(0.0) as f32
             }
-            ActiveScene::LabRoom(_) => self.pos.length() as f32,
+            ActiveScene::LabRoom(_) => self.pos.y.max(0.) as f32,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use winit::keyboard::KeyCode;
+    #[test]
+    fn lab_height_is_vertical_distance_not_distance_from_scene_origin() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        let mut camera = scene.default_camera();
+        camera.pos = Vec3::new(40., 1.65, -45.);
+        assert!((camera.height_above_surface(&scene) - 1.65).abs() < 1e-6);
+    }
+    #[test]
+    fn right_arrow_and_mouse_turn_toward_screen_right() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        for mode in [CameraMode::Free, CameraMode::Ball] {
+            let mut camera = scene.default_camera();
+            camera.mode = mode;
+            let before = camera.basis_for_scene(&scene);
+            let mut input = InputState::default();
+            input.keys.insert(KeyCode::ArrowRight);
+            camera.update(&input, 0.1, &scene);
+            assert!(camera.basis_for_scene(&scene).forward.dot(before.right) > 0.1);
+            let before = camera.basis_for_scene(&scene);
+            camera.apply_mouse_look(10., 10.);
+            let after = camera.basis_for_scene(&scene);
+            assert!(after.forward.dot(before.right) > 0.01);
+            assert!(after.forward.dot(before.up) < -0.01);
+        }
+    }
+    #[test]
+    fn shift_arrow_rolls_without_yaw_in_free_mode() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        let mut camera = scene.default_camera();
+        let yaw = camera.yaw;
+        let before = camera.basis_for_scene(&scene);
+        let mut input = InputState::default();
+        input.keys.extend([KeyCode::ArrowRight, KeyCode::ShiftLeft]);
+        camera.update(&input, 0.1, &scene);
+        assert_eq!(camera.yaw, yaw);
+        assert!(camera.basis_for_scene(&scene).right.dot(before.up) < -0.1);
     }
 }

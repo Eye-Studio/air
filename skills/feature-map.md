@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native Lab playable actor: docs/native-jolt-player-2026-10-25.md. Real fixed-step
+Jolt contacts, owned typed no-bounce listener, authored roles, animation snapshots
+and C free/follow. Actual jump/window and physics tests; radial scenes remain open.
+
 Ordinary native actor composition: docs/native-character-composition-2026-10-25.md.
 Idle host actor/full-BVH shadows/optical motion, shader checklist, exact projection
 and camera-relative history. Actual Lab window and Vulkan/DXC numeric witnesses;

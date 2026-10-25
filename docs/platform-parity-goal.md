@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native Lab player checkpoint2026-10-25:
+docs/native-jolt-player-2026-10-25.md. Actual Jolt/controller/animation and free/
+third-person camera now integrated for Lab, ordinary jump/C/menu acceptance and
+real solver tests pass. Supersedes the missing Lab controller gate below, NOT
+planet/orbit gameplay, complete settings/restitution, reflection LOD or full parity.
+
 Native ordinary actor composition2026-10-25:
 docs/native-character-composition-2026-10-25.md. Idle actor/full BVH floor shadows
 now wired into Pro before final optics; final motion witness and actual Lab

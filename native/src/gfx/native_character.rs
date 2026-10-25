@@ -107,8 +107,16 @@ impl NativeCharacter {
         width: u32,
         height: u32,
         reset: bool,
+        state: Option<&crate::player::gameplay::CharacterState>,
     ) -> Result<[f32; 128], String> {
-        self.pose.sample(&self.mesh, "idle", time, true)?;
+        if let Some(state) = state {
+            self.feet = state.feet;
+            self.up = state.up;
+            self.forward = state.forward;
+            self.pose.sample_blended(&self.mesh, &state.samples)?;
+        } else {
+            self.pose.sample(&self.mesh, "idle", time, true)?;
+        }
         self.pose.positions(&self.mesh, &mut self.positions);
         self.pose.normals(&self.mesh, &mut self.normals);
         if reset {

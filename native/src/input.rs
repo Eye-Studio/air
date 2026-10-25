@@ -20,9 +20,23 @@ pub struct InputState {
     bracket_left: bool,
     bracket_right: bool,
     last_cursor: Option<(f64, f64)>,
+    camera_toggle: bool,
+    jump_pressed: bool,
 }
 
 impl InputState {
+    pub fn take_camera_toggle(&mut self) -> bool {
+        std::mem::take(&mut self.camera_toggle)
+    }
+    pub fn take_jump(&mut self) -> bool {
+        std::mem::take(&mut self.jump_pressed)
+    }
+    pub fn movement_axes(&self) -> [f64; 2] {
+        [
+            f64::from(key_d(self) as u8) - f64::from(key_a(self) as u8),
+            f64::from(key_w(self) as u8) - f64::from(key_s(self) as u8),
+        ]
+    }
     pub fn end_frame(&mut self) {
         self.mouse_delta = (0.0, 0.0);
         self.scroll_y = 0.0;
@@ -77,6 +91,8 @@ impl InputState {
                         ElementState::Pressed => {
                             self.keys.insert(code);
                             match code {
+                                KeyCode::KeyC => self.camera_toggle = true,
+                                KeyCode::Space => self.jump_pressed = true,
                                 KeyCode::Tab => self.tab_pressed = true,
                                 KeyCode::KeyM => self.m_pressed = true,
                                 KeyCode::Escape => self.escape_pressed = true,
@@ -131,6 +147,12 @@ impl InputState {
                     MouseScrollDelta::LineDelta(_, y) => *y,
                     MouseScrollDelta::PixelDelta(p) => p.y as f32 * 0.01,
                 };
+            }
+            WindowEvent::Focused(false) => {
+                self.keys.clear();
+                self.camera_toggle = false;
+                self.jump_pressed = false;
+                self.release_pointer_lock();
             }
             _ => {}
         }

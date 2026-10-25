@@ -4,6 +4,8 @@ mod constants;
 mod gfx;
 mod input;
 mod math;
+mod physics;
+mod player;
 mod scene;
 mod settings;
 mod ui;
@@ -49,6 +51,8 @@ struct App {
     last_speed: f64,
     pending_scene: Option<GameSceneKind>,
     loading_started: Option<Instant>,
+    player: Option<player::gameplay::GamePlayer>,
+    gameplay_error: Option<String>,
 }
 
 impl App {
@@ -71,6 +75,8 @@ impl App {
             last_speed: 0.0,
             pending_scene: None,
             loading_started: None,
+            player: None,
+            gameplay_error: None,
         }
     }
 
@@ -103,6 +109,19 @@ impl App {
         let scene = ActiveScene::new(kind);
         self.settings = scene.default_settings();
         self.camera = scene.default_camera();
+        self.gameplay_error = None;
+        match player::gameplay::GamePlayer::new(&scene) {
+            Ok(player) => self.player = player,
+            Err(error) => {
+                log::error!("Game physics startup: {error}");
+                self.gameplay_error = Some(error);
+                self.return_to_menu();
+                return;
+            }
+        }
+        if self.player.is_some() {
+            self.camera.mode = camera::CameraMode::Ball;
+        }
         self.settings_open = false;
         self.input.release_pointer_lock();
         if let Some(window) = &self.window {
@@ -134,6 +153,7 @@ impl App {
     }
 
     fn return_to_menu(&mut self) {
+        self.player = None;
         if let Some(gpu) = self.gpu.as_mut() {
             gpu.cancel_queued_warmup();
         }
@@ -142,6 +162,19 @@ impl App {
         self.pending_scene = None;
         self.loading_started = None;
         self.input.release_pointer_lock();
+    }
+
+    fn toggle_camera(&mut self) {
+        if self.player.is_none() {
+            return;
+        }
+        self.camera.mode = match self.camera.mode {
+            camera::CameraMode::Free => camera::CameraMode::Ball,
+            camera::CameraMode::Ball => camera::CameraMode::Free,
+        };
+        if let Some(gpu) = &mut self.gpu {
+            gpu.note_camera_moved();
+        }
     }
 
     fn apply_mouse_from_input(&mut self) {
@@ -172,6 +205,9 @@ impl App {
         self.poll_ray_warmup();
 
         if self.mode == AppMode::Playing {
+            if self.input.take_camera_toggle() && !self.settings_open {
+                self.toggle_camera();
+            }
             if self.input.take_tab() {
                 self.settings_open = !self.settings_open;
                 if self.settings_open {
@@ -194,9 +230,38 @@ impl App {
 
             if let Some(scene) = self.scene.as_ref() {
                 let prev_pos = self.camera.pos;
-                self.camera.update(&self.input, dt, scene);
+                if !self.settings_open {
+                    self.camera.update(&self.input, dt, scene);
+                }
+                if let Some(player) = &mut self.player {
+                    let jump = self.input.take_jump();
+                    if let Err(error) = player.advance(
+                        frame_dt,
+                        self.camera.yaw,
+                        self.input.movement_axes(),
+                        input::key_shift(&self.input),
+                        self.camera.mode == camera::CameraMode::Ball && !self.settings_open,
+                        jump,
+                    ) {
+                        log::error!("Game physics step: {error}");
+                        self.gameplay_error = Some(error);
+                    }
+                    if self.camera.mode == camera::CameraMode::Ball {
+                        let rig = player::PlayerController::third_person_rig(
+                            player.position,
+                            math::Vec3::new(0., 1., 0.),
+                        );
+                        let basis = self.camera.basis_for_scene(scene);
+                        self.camera.pos = rig.anchor.sub(basis.forward.scale(rig.distance));
+                    }
+                } else {
+                    self.input.take_jump();
+                }
                 let moved = self.camera.pos.sub(prev_pos);
                 self.last_speed = if dt > 0.0 { moved.length() / dt } else { 0.0 };
+            }
+            if self.gameplay_error.is_some() {
+                self.return_to_menu();
             }
         }
 
@@ -230,6 +295,22 @@ impl App {
             .as_ref()
             .and_then(|g| g.shader_error())
             .map(str::to_owned);
+        let shader_error = self.gameplay_error.clone().or(shader_error);
+        let snapshot = self.player.as_ref().map(|p| p.snapshot());
+        let physics_status = self
+            .player
+            .as_ref()
+            .map(|p| format!("Jolt: {} шагов", p.successful_steps))
+            .unwrap_or_else(|| {
+                if cfg!(feature = "native-jolt") {
+                    "Физика этой сцены ещё не подключена".into()
+                } else {
+                    "Jolt не включён в сборку".into()
+                }
+            });
+        let actor_controlled = self.camera.mode == camera::CameraMode::Ball;
+        let can_toggle = self.player.is_some();
+        let mut request_camera_toggle = false;
         let ray_warming = self.gpu.as_ref().is_some_and(|g| g.is_ray_warming_up());
 
         let mut actions = UiActions {
@@ -271,6 +352,7 @@ impl App {
                 scene,
                 &settings,
                 draw_scene,
+                snapshot.as_ref(),
                 |ctx| {
                     match mode {
                         AppMode::SceneMenu => {
@@ -282,6 +364,25 @@ impl App {
                         AppMode::Playing => {
                             draw_play_overlay(ctx, &mut actions);
                             draw_hud(ctx, scene_label, mouse_captured, settings_open, &hud);
+                            egui::Area::new(egui::Id::new("gameplay_status"))
+                                .anchor(egui::Align2::LEFT_BOTTOM, [12., -45.])
+                                .show(ctx, |ui| {
+                                    egui::Frame::popup(ui.style()).show(ui, |ui| {
+                                        ui.set_min_width(220.);
+                                        ui.label(&physics_status);
+                                        if can_toggle
+                                            && ui
+                                                .button(if actor_controlled {
+                                                    "Камера: космонавт · C"
+                                                } else {
+                                                    "Камера: свободная · C"
+                                                })
+                                                .clicked()
+                                        {
+                                            request_camera_toggle = true;
+                                        }
+                                    });
+                                });
                             if settings_open {
                                 draw_settings(ctx, &mut settings_mut, &mut actions);
                             }
@@ -304,6 +405,7 @@ impl App {
                 &dummy,
                 &settings,
                 false,
+                None,
                 |ctx| {
                     match mode {
                         AppMode::Loading => {
@@ -321,6 +423,9 @@ impl App {
             ) {
                 log::error!("render error: {err}");
             }
+        }
+        if request_camera_toggle {
+            self.toggle_camera();
         }
 
         if let Some(kind) = actions.pick_scene {
