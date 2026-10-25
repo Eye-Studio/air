@@ -10,15 +10,18 @@ geography, XR, performance and rocket mission. Never shrink it to a checkpoint.
 
 ## Latest Public Result
 
-CURRENT TRACE MILESTONE: docs/native-pro-trace-2026-10-25.md. Actual shared
+PUBLIC027e17c4 TRACE MILESTONE: docs/native-pro-trace-2026-10-25.md. Actual shared
 traceMain executed by reusable native ProTracePass, primary target formats from
 browser RHI metadata. Vulkan/DX12 each3510pixels958hits +116 mixed controls pass.
 Immutable captured view binds rect+uniform together; all4Gbuffers finite/UV
 checked, coverage0..4/sign and subrect/partial/poison/reuse checks. Compute no
 longer strips shared Y flip; only legacy fragment keeps its old convention.
-Full Node1342/1341PASS1SKIP; Rust6PASS/offline checks pass. No native window,
-newserver or liveworkers; HTTPS4173 unchanged. Ordinary game STILL monolithic,
-no shaded-image/frame-parity claim. Publication gates in progress.
+Full Node1342/1341PASS1SKIP; Rust6PASS/native build/offline checks pass. Native
+Fresh0.26s/no build-script rerun. CI40186252388 build121147550266 and deploy
+121147774731 SUCCESS; HTTPS revision/app4b545be5e5 bytes verified. Ordinary
+public Lab base READY/image/Right/W/Menu pass, fresh errors[]. Left public menu,
+same tab. No native window/newserver/liveworkers; HTTPS4173/PID27048 retained.
+Ordinary native game STILL monolithic, no shaded-image/frame-parity claim.
 
 Native sourceb8f11446 pushed to main/release branch (web runtime unchanged):
 docs/native-scene-abi-2026-10-25.md. Fixed native

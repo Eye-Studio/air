@@ -91,6 +91,18 @@ No native window opened/restarted and no new server; HTTPS4173 preserved.
 
 ## Publication
 
-Pending source commit/build/push and public regression check. Browser runtime
-path is unchanged apart from the metadata getter; release scope is stated below
-after actual CI and startup verification, not inferred from local tests.
+Runtime027e17c4b310127f9fa0f8cc392dc00bf565eaac pushed to main and release
+branch. Post-commit source audit clean/npm build passed. Actions40186252388:
+build121147550266/deploy121147774731 SUCCESS. HTTPS exact revision/HTML/five
+bundles/UI assets passed. Public built2026-10-25T10:48:41.746Z,
+app.4b545be5e5.js1509670B; character8e2f5a5163/stylesbe87a848e6/landing assets
+unchanged. Ordinary public Lab base passes READY, image inspected, Right/W
+movement and Menu exit passed; no fresh errors. Same existing Chrome tab,
+left public menu. HUD varied50..104FPS, not matched GPU/performance acceptance.
+Browser execution path is unchanged apart from the detached metadata getter.
+
+Actual native app build passed (not just check), without opening a window.
+Unchanged subsequent Cargo check Fresh gl-native0.26s/no build-script execution.
+Native new code is not yet the presented game frame; full parity remains open.
+No new server/terminal window, original HTTPS4173/PID27048 retained. All workers
+and GPU probes terminal. Documentation follow-up does not need another release.
