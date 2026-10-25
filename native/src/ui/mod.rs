@@ -136,26 +136,23 @@ pub fn draw_scene_menu(
             }
             ui.add_space(16.0);
 
-            ui.horizontal(|ui| {
-                ui.vertical(|ui| {
+            ui.horizontal_wrapped(|ui| {
+                for kind in [
+                    crate::scene::GameSceneKind::LabRoom,
+                    crate::scene::GameSceneKind::Orbit,
+                    crate::scene::GameSceneKind::Planet,
+                ] {
                     ui.group(|ui| {
-                        ui.heading(crate::scene::GameSceneKind::Planet.label());
-                        ui.label(crate::scene::GameSceneKind::Planet.description());
-                        if ui.button("Играть →").clicked() {
-                            actions.pick_scene = Some(crate::scene::GameSceneKind::Planet);
-                        }
+                        ui.vertical(|ui| {
+                            ui.heading(kind.label());
+                            ui.label(kind.description());
+                            if ui.button("Играть →").clicked() {
+                                actions.pick_scene = Some(kind);
+                            }
+                        });
                     });
-                });
-                ui.add_space(24.0);
-                ui.vertical(|ui| {
-                    ui.group(|ui| {
-                        ui.heading(crate::scene::GameSceneKind::LabRoom.label());
-                        ui.label(crate::scene::GameSceneKind::LabRoom.description());
-                        if ui.button("Играть →").clicked() {
-                            actions.pick_scene = Some(crate::scene::GameSceneKind::LabRoom);
-                        }
-                    });
-                });
+                    ui.add_space(16.);
+                }
             });
 
             ui.add_space(32.0);

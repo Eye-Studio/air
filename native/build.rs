@@ -10,6 +10,26 @@ fn main() {
     let manifest = manifest_dir.as_path();
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
+    for path in [
+        "tools/export-orbit-contract.mjs",
+        "../engine/ring.js",
+        "../engine/physics/ring-shell.js",
+        "../tools/orbital-render-dimensions.mjs",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let orbit_contract = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("orbit-contract.rs");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-orbit-contract.mjs")
+            .arg(orbit_contract)
+            .current_dir(manifest)
+            .status()
+            .expect("Node orbital contract exporter")
+            .success(),
+        "Orbital contract export failed"
+    );
     println!("cargo:rerun-if-changed=../rhi/webgpu-pro-pipelines.js");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");

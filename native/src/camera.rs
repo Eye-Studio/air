@@ -158,6 +158,20 @@ impl Camera {
         // Camera clearance is separate from solver-owned player contacts.
         match scene {
             ActiveScene::Planet(p) => {
+                if let Some(ring) = p.ring {
+                    let offset = self.pos.sub(ring.center);
+                    let rho = offset.x.hypot(offset.z).max(1e-12);
+                    let centerline = ring.center.add(Vec3::new(
+                        offset.x * ring.major_radius / rho,
+                        0.,
+                        offset.z * ring.major_radius / rho,
+                    ));
+                    let tube_offset = self.pos.sub(centerline);
+                    let max_distance = ring.tube_radius - 0.15;
+                    if tube_offset.length() > max_distance {
+                        self.pos = centerline.add(tube_offset.normalize().scale(max_distance));
+                    }
+                }
                 let offset = self.pos.sub(p.body_center);
                 if offset.length() < p.body_radius + 0.2 {
                     self.pos = p
@@ -213,6 +227,31 @@ mod tests {
                     camera.height_above_surface(&scene) >= 0.1999,
                     "pitch {pitch}"
                 );
+            }
+        }
+    }
+    #[test]
+    fn orbital_follow_camera_stays_inside_rendered_tube() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Orbit);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        let ring = p.ring.unwrap();
+        let position = ring.spawn_inside(crate::player::RADIUS);
+        let up = Vec3::body_up(position, p.body_center);
+        let mut camera = scene.default_camera();
+        for yaw in [0., 90., 180., 270.] {
+            for pitch in [-60., 0., 60.] {
+                camera.yaw = yaw;
+                camera.pitch = pitch;
+                camera.follow_player(position, up, &scene);
+                let d = camera.pos.sub(ring.center);
+                let distance = (d.x.hypot(d.z) - ring.major_radius).hypot(d.y);
+                assert!(
+                    distance < ring.tube_radius - 0.1499,
+                    "Camera outside: {distance}"
+                );
+                assert!(camera.height_above_surface(&scene) > 199_000.);
             }
         }
     }

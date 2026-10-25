@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Build-exported
+browser dimensions/spawn, actual hollow-shell Jolt contacts, radial player and
+C free/follow now run from menu. Preserve browser spawn arithmetic ordering at
+1e12m, not only algebraic equivalence. Distant-rib quality/FPS and three rotating
+rings remain open; tests do not establish complete visual contact acceptance.
+
 Native Planet gameplay: docs/native-radial-player-2026-10-25.md supersedes the
 Lab-only limit below. Local radial up controls movement/animation/camera; apply
 camera clearance AFTER rig placement. Polar heading and native atmosphere/prop

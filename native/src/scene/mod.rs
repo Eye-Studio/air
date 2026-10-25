@@ -1,6 +1,7 @@
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 
 mod lab_room;
+pub mod orbit;
 mod planet;
 
 pub use lab_room::LabRoomScene;
@@ -21,6 +22,7 @@ use crate::settings::Settings;
 pub enum GameSceneKind {
     Planet,
     LabRoom,
+    Orbit,
 }
 
 impl GameSceneKind {
@@ -28,13 +30,15 @@ impl GameSceneKind {
         match self {
             Self::Planet => "Планета",
             Self::LabRoom => "Лабораторный зал",
+            Self::Orbit => "Орбита",
         }
     }
 
     pub fn description(self) -> &'static str {
         match self {
-            Self::Planet => "Орбитальная сцена с поверхностью, солнцем и атмосферой",
+            Self::Planet => "Поверхность планеты, домик и шары",
             Self::LabRoom => "Помещение с паркетом, штукатуркой и потолочными лампами",
+            Self::Orbit => "Внутри стеклянного кольца на высоте 200 км",
         }
     }
 }
@@ -133,12 +137,19 @@ impl ActiveScene {
         match kind {
             GameSceneKind::Planet => Self::Planet(PlanetScene::default_spawn()),
             GameSceneKind::LabRoom => Self::LabRoom(LabRoomScene::default_spawn()),
+            GameSceneKind::Orbit => Self::Planet(PlanetScene::orbit_spawn()),
         }
     }
 
     pub fn kind(&self) -> GameSceneKind {
         match self {
-            Self::Planet(_) => GameSceneKind::Planet,
+            Self::Planet(p) => {
+                if p.ring.is_some() {
+                    GameSceneKind::Orbit
+                } else {
+                    GameSceneKind::Planet
+                }
+            }
             Self::LabRoom(_) => GameSceneKind::LabRoom,
         }
     }
@@ -185,7 +196,14 @@ impl ActiveScene {
 
     pub fn default_camera(&self) -> Camera {
         match self {
-            Self::Planet(s) => Camera::at_planet_spawn(s.render_origin),
+            Self::Planet(s) => {
+                let mut camera = Camera::at_planet_spawn(s.render_origin);
+                if s.ring.is_some() {
+                    camera.yaw = 90.;
+                    camera.pitch = -5.;
+                }
+                camera
+            }
             Self::LabRoom(_) => Camera::at_lab_spawn(),
         }
     }

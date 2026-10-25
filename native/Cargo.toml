@@ -17,6 +17,7 @@ cc = "1"
 native-jolt = ["dep:joltc-sys"]
 
 [dependencies]
+air_physics = { package = "physics_wasm", path = "../physics_wasm" }
 bytemuck = { version = "1", features = ["derive"] }
 egui = "0.31"
 egui-wgpu = "0.31"

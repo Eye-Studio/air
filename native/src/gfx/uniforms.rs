@@ -165,7 +165,7 @@ impl OrbitalCoordinates {
     /// Subtract the major radius before casting to GPU floats (browser packing policy).
     pub fn from_body_relative(relative: Vec3, body_radius: f64) -> Self {
         let rho = relative.x.hypot(relative.z);
-        let major = body_radius + 200_000.0;
+        let major = body_radius + crate::scene::orbit::contract::ALTITUDE;
         let arc = relative.z.atan2(relative.x) * major;
         Self {
             frame: [

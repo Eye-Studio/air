@@ -2,6 +2,20 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-orbit-gameplay-2026-10-25.md. Current continuation PROGRESS:
+ordinary native Orbit menu, exported browser dimensions/spawn, shared f64 shell
+mesh and actual Jolt contacts/radial actor/C free-follow.63onPASS8ignored; wasm32
+check and BuildOnly PASS. Actual Vulkan PID26176/window42731574 Orbit actor,
+H199876.67m, Jolt2441->4493steps, C roundtrip/M menu checked; left MENU. No log
+ERROR/panic/deviceLost. Previous11104 intentionally closed for relink. HTTPS4173
+PID15260 preserved. Actual HUD21..27FPS and noisy distant ribs NOT accepted:
+next isolate Orbit GPU cost/coverage and visual interior before calling it ready.
+Three nested rotating rings/browser Rust-shell host/full parity remain OPEN.
+Cursor physics9b6e6e59 integrated (357.869s/exit0/3files/no violations); no retry.
+Previous Rocket answer existing-test revalidation was NO-PROGRESS, not new work.
+Feature-off47PASS8ignored, kernel28PASS, Jolt probe12tests+executable PASS.
+Publish coherent native checkpoint; no changed browser rendering is claimed.
+
 NEWEST continuation: docs/native-atmosphere-units-2026-10-25.md Live Native
 Thickness Setting and docs/dx12-output-isolation-2026-10-25.md Same-Device Control.
 Previous turn PROGRESS7f0aae1c pushed main/release/cleanLAN. Added actual native

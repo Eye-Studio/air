@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native Orbit gameplay checkpoint2026-10-25:
+docs/native-orbit-gameplay-2026-10-25.md. Ordinary menu/actor/radial Jolt hollow
+shell and C free/follow now execute,63tests pass and actual Vulkan window/menu
+checked. Distant-rib quality, observed21..27FPS, three rotating rings and browser
+Rust-kernel runtime unification remain OPEN. Full goal remains unshrunk.
+
 Native live atmosphere setting2026-10-25: native-atmosphere-units-2026-10-25.md.
 10..200% control/default100%, shared multiplier, grouped renderer mapping, actual
 UI round-trip and56feature-on tests pass. Complete settings/design parity remains

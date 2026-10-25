@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Shared Rust f64
+hollow-shell mesh, stable swept patches, typed Jolt5 MeshShape/LinearCast CCD;
+no Earth-surface snap or post-step contact correction. Real rest/jump/high-speed/
+rebase tests pass. Browser JS shell owner and nested rotating-ring parity remain
+separate gates; WASM compilation alone does not switch the browser adapter.
+
 Native Planet radial owner: docs/native-radial-player-2026-10-25.md. Real AddForce
 in the common step path, zero GravityFactor, generated role3 contact tracked
 separately from authored boxes.100m refresh bounds Earth tangent error near player;

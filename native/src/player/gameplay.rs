@@ -47,7 +47,8 @@ impl GamePlayer {
         #[cfg(feature = "native-jolt")]
         {
             use crate::physics::jolt::{
-                JoltWorld, OrientedBoxDesc, PlanetBodyDesc, SceneDesc, SphereDesc, Vec3f64,
+                JoltWorld, OrientedBoxDesc, PlanetBodyDesc, RingShellDesc, SceneDesc, SphereDesc,
+                Vec3f64,
             };
             let camera = scene.default_camera();
             let basis = camera.basis_for_scene(scene);
@@ -63,7 +64,13 @@ impl GamePlayer {
                 .sub(up.scale(basis.forward.dot(up)))
                 .normalize();
             let spawn = camera.pos.add(forward.scale(4.));
-            let position = if let Some((center, radius)) = body {
+            let ring = match scene {
+                ActiveScene::Planet(p) => p.ring,
+                _ => None,
+            };
+            let position = if let Some(ring) = ring {
+                ring.spawn_inside(RADIUS)
+            } else if let Some((center, radius)) = body {
                 center.add(spawn.sub(center).normalize().scale(radius + RADIUS))
             } else {
                 Vec3::new(spawn.x, RADIUS, spawn.z)
@@ -136,6 +143,13 @@ impl GamePlayer {
                     },
                     scene.gravity,
                 )?;
+            }
+            if let Some(ring) = ring {
+                world.configure_ring(Some(RingShellDesc {
+                    center: Vec3f64::new(ring.center.x, ring.center.y, ring.center.z),
+                    major_radius: ring.major_radius,
+                    tube_radius: ring.tube_radius,
+                }))?;
             }
             world.rebuild_scene(&scene, Vec3f64::new(position.x, position.y, position.z))?;
             world.set_player_index(0)?;
@@ -254,7 +268,16 @@ impl GamePlayer {
                             .world
                             .planet_ground_box()
                             .as_ref()
-                            .is_some_and(supported));
+                            .is_some_and(supported)
+                        || self.world.ring_support(state.position, RADIUS).is_some_and(
+                            |(gap, normal)| {
+                                gap <= 0.035
+                                    && gap >= -0.05
+                                    && normal
+                                        .dot(crate::physics::jolt::Vec3f64::new(up.x, up.y, up.z))
+                                        > 0.35
+                            },
+                        ));
                 if !self.controller.grounded && radial_speed <= 0.45 {
                     self.controller.grounded = (1..self.world.sphere_count()).any(|i| {
                         let other = self.world.sphere_state(i);
@@ -341,9 +364,62 @@ mod tests {
         for kind in [
             crate::scene::GameSceneKind::Planet,
             crate::scene::GameSceneKind::LabRoom,
+            crate::scene::GameSceneKind::Orbit,
         ] {
             assert!(GamePlayer::new(&ActiveScene::new(kind)).unwrap().is_none());
         }
+    }
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn real_orbit_player_rests_and_moves_inside_shared_shell() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Orbit);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        let ring = p.ring.unwrap();
+        let tube_distance = |position: Vec3| {
+            let d = position.sub(ring.center);
+            (d.x.hypot(d.z) - ring.major_radius).hypot(d.y)
+        };
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+        assert!(tube_distance(player.position) + RADIUS < ring.tube_radius);
+        assert!(!player.world.planet_ground_included());
+        for _ in 0..240 {
+            player
+                .advance(1. / 120., 90., [0., 0.], false, true, false)
+                .unwrap();
+        }
+        assert!(player.controller.grounded);
+        assert!((tube_distance(player.position) + RADIUS - ring.tube_radius).abs() < 0.007);
+        let start = player.position;
+        let before = tube_distance(player.position);
+        player
+            .advance(1. / 120., 90., [0., 0.], false, true, true)
+            .unwrap();
+        let mut rise = 0f64;
+        for _ in 0..180 {
+            player
+                .advance(1. / 120., 90., [0., 0.], false, true, false)
+                .unwrap();
+            rise = rise.max(before - tube_distance(player.position));
+        }
+        assert!((0.35..0.55).contains(&rise), "orbit jump {rise}");
+        for _ in 0..6000 {
+            player
+                .advance(1. / 120., 90., [0., 1.], true, true, false)
+                .unwrap();
+            assert!(
+                tube_distance(player.position) + RADIUS < ring.tube_radius + 0.01,
+                "Actor left actual shell at {:?}",
+                player.position
+            );
+        }
+        assert!(player.position.sub(start).length() > 200.);
+        assert!(player.world.rebuild_count() > 1);
+        assert!(!player.world.planet_ground_included());
+        let snapshot = player.snapshot();
+        assert!((tube_distance(snapshot.character.feet) - ring.tube_radius).abs() < 0.01);
+        assert_eq!(snapshot.spheres.len(), 0);
     }
     #[cfg(feature = "native-jolt")]
     #[test]

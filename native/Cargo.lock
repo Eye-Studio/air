@@ -911,6 +911,7 @@ dependencies = [
  "joltc-sys",
  "log",
  "naga",
+ "physics_wasm",
  "pollster",
  "serde",
  "serde_json",
@@ -1959,6 +1960,13 @@ checksum = "3672b37090dbd86368a4145bc067582552b29c27377cad4e0a306c97f9bd7772"
 dependencies = [
  "fixedbitset",
  "indexmap",
+]
+
+[[package]]
+name = "physics_wasm"
+version = "0.1.0"
+dependencies = [
+ "wasm-bindgen",
 ]
 
 [[package]]

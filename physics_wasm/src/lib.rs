@@ -3,6 +3,7 @@
 //! then 6 floats: impact, player_involved, cx, cy, cz, _pad.
 
 pub mod contacts;
+pub mod orbital_shell;
 pub mod launch_vehicle;
 pub mod launch_vehicle_api;
 

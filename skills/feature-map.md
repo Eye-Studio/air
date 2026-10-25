@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Production
+dimension/spawn export, shared f64 mesh, real Jolt hollow-shell contacts and
+menu/player/camera integration.63native tests pass; actual window/C/menu checked.
+HUD21..27FPS and noisy distant ribs remain failures, not accepted visual quality.
+
 Live native atmosphere control: docs/native-atmosphere-units-2026-10-25.md,
 Live Native Thickness Setting.10..200% UI/scale mapping, browser default oracle,
 Lab transitions and actual10->200->100% window check. Other settings parity open.

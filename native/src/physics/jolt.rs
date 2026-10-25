@@ -9,6 +9,9 @@
 //! `AddForce = mass * inverse-square accel` from f64 world − planet center.
 //! Near-surface contact owns a local tangent ground box (ROLE_GROUND); omitted
 //! above `PLANET_GROUND_ALT_MAX` so orbit never gets a fake planetary floor.
+//! Orbit hollow-tube contacts use bounded MeshShape patches from
+//! `air_physics::orbital_shell` (ROLE_RING); patches refresh independently of
+//! authored statics and are excluded from authored role counts.
 //!
 //! Rebuild ownership: only `scene_revision` (or first init) rebuilds from authored
 //! descriptors. Automatic rebase anchors from the live Jolt sphere pose, not
@@ -22,6 +25,8 @@ use std::ptr;
 use std::sync::Once;
 
 use joltc_sys::*;
+
+use super::ring_shell;
 
 pub const BINDING_CRATE: &str = "joltc-sys";
 pub const BINDING_VERSION: &str = "0.3.1+Jolt-5.0.0";
@@ -56,6 +61,16 @@ unsafe extern "C" {
         physics: *mut c_void,
         value: f32,
         readback: *mut f32,
+    ) -> i32;
+    fn air_jolt_player_set_ccd(physics: *mut c_void, threshold: f32, max_penetration: f32)
+        -> i32;
+    /// Typed MeshShape cook (joltc-sys omits MeshShape). Shape is AddRef'd once.
+    fn air_jolt_mesh_shape_create(
+        positions_xyz: *const f32,
+        vertex_count: u32,
+        indices: *const u32,
+        index_count: u32,
+        out_shape: *mut *mut JPC_Shape,
     ) -> i32;
 }
 
@@ -153,6 +168,15 @@ pub struct PlanetBodyDesc {
     pub radius: f64,
 }
 
+/// Shared exported orbital ring (hollow interior). Tessellated locally; not a
+/// capsule / solid torus / cylinder substitute.
+#[derive(Clone, Copy, Debug)]
+pub struct RingShellDesc {
+    pub center: Vec3f64,
+    pub major_radius: f64,
+    pub tube_radius: f64,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct SceneDesc {
     pub boxes: Vec<OrientedBoxDesc>,
@@ -186,8 +210,26 @@ pub struct ObbSeparation {
     pub within_finite_extent: bool,
 }
 
+#[derive(Clone, Copy, Debug)]
+enum BodyShape {
+    Box,
+    Sphere { radius: f32 },
+    /// Local hollow-shell patch. `patch_id` from `ring_shell::patch_stable_id`.
+    RingShell { patch_id: i64 },
+    PlanetGround,
+}
+
+type RingPatchState = ring_shell::PatchRange;
+
+#[derive(Clone, Copy, Debug)]
+struct ActiveRingPatch {
+    id: i64,
+    range: RingPatchState,
+}
+
 struct BodySlot {
     id: JPC_BodyID,
+    shape: BodyShape,
     mass: f32,
 }
 
@@ -195,7 +237,7 @@ struct BodySlot {
 pub struct JoltWorld {
     contact_listener: *mut c_void,
     player_index: Option<usize>,
-    /// Authored box roles only (excludes generated planet-tangent ground).
+    /// Authored box roles only (excludes generated planet-tangent ground + ring).
     static_roles: Vec<u64>,
     physics: *mut JPC_PhysicsSystem,
     body_interface: *mut JPC_BodyInterface,
@@ -210,6 +252,11 @@ pub struct JoltWorld {
     planet: Option<PlanetBodyDesc>,
     planet_ground_included: bool,
     planet_ground: Option<OrientedBoxDesc>,
+    ring: Option<RingShellDesc>,
+    ring_patches: Vec<ActiveRingPatch>,
+    ring_angle: f64,
+    ring_static_count: usize,
+    ring_rebuild_count: u64,
     scene_revision: Option<u64>,
     static_bodies: Vec<BodySlot>,
     dynamic_bodies: Vec<BodySlot>,
@@ -304,6 +351,11 @@ impl JoltWorld {
                 planet: None,
                 planet_ground_included: false,
                 planet_ground: None,
+                ring: None,
+                ring_patches: Vec::new(),
+                ring_angle: 0.0,
+                ring_static_count: 0,
+                ring_rebuild_count: 0,
                 scene_revision: None,
                 static_bodies: Vec::new(),
                 dynamic_bodies: Vec::new(),
@@ -314,6 +366,10 @@ impl JoltWorld {
             let mut readback = 0.;
             if air_jolt_player_penetration_slop(physics.cast(), 0.001, &mut readback) != 0 {
                 return Err("Jolt penetration slop typed readback failed".into());
+            }
+            // Fractional inner-radius CCD (not meters); thin shell walls need cast.
+            if air_jolt_player_set_ccd(physics.cast(), 0.05, 0.001) != 0 {
+                return Err("Jolt CCD typed settings readback failed".into());
             }
             world.contact_listener = air_jolt_player_contacts_create(physics.cast());
             if world.contact_listener.is_null() {
@@ -339,8 +395,54 @@ impl JoltWorld {
         self.dynamic_rebuild_count
     }
 
+    pub fn ring_rebuild_count(&self) -> u64 {
+        self.ring_rebuild_count
+    }
+
     pub fn sphere_count(&self) -> usize {
         self.dynamic_bodies.len()
+    }
+
+    pub fn ring(&self) -> Option<RingShellDesc> {
+        self.ring
+    }
+
+    /// Classification-only tube support: `signed_gap` > 0 interior clearance,
+    /// < 0 penetration; normal points from wall toward tube centerline.
+    pub fn ring_support(
+        &self,
+        position: Vec3f64,
+        radius: f64,
+    ) -> Option<(f64 /* signed_gap */, Vec3f64 /* inward_normal */)> {
+        let ring = self.ring?;
+        if !(radius.is_finite() && radius >= 0.0) {
+            return None;
+        }
+        let cl = ring_centerline(ring, position);
+        let offset = position.sub(cl);
+        let dist = offset.length();
+        let inward = if dist > 1e-10 {
+            offset.scale(-1.0 / dist)
+        } else {
+            ring_interior_normal(ring, position)
+        };
+        Some((ring.tube_radius - dist - radius, inward))
+    }
+
+    pub fn ring_patch_range(&self) -> Option<(i64, i64)> {
+        let mut it = self.ring_patches.iter();
+        let first = it.next()?;
+        let mut i0 = first.range.i0;
+        let mut i1 = first.range.i1;
+        for p in it {
+            i0 = i0.min(p.range.i0);
+            i1 = i1.max(p.range.i1);
+        }
+        Some((i0, i1))
+    }
+
+    pub fn ring_patch_count(&self) -> usize {
+        self.ring_patches.len()
     }
 
     pub fn scene_revision(&self) -> Option<u64> {
@@ -363,11 +465,12 @@ impl JoltWorld {
         self.planet_ground
     }
 
-    /// Count of authored static boxes currently in the world (excludes generated ground).
+    /// Count of authored static boxes (excludes generated ground and ROLE_RING shell).
     pub fn authored_static_count(&self) -> usize {
         self.static_bodies
-            .len()
-            .saturating_sub(usize::from(self.planet_ground_included))
+            .iter()
+            .filter(|b| matches!(b.shape, BodyShape::Box))
+            .count()
     }
 
     /// Earth radial gravity: GravityFactor=0, forces from f64 world − planet center.
@@ -390,6 +493,27 @@ impl JoltWorld {
         Ok(())
     }
 
+    /// Attach / clear hollow torus-shell collision (Orbit). Call before bodies only.
+    pub fn configure_ring(&mut self, ring: Option<RingShellDesc>) -> Result<(), String> {
+        if !self.static_bodies.is_empty() || !self.dynamic_bodies.is_empty() {
+            return Err("Configure ring before creating scene bodies".into());
+        }
+        if let Some(r) = ring {
+            if !r.center.x.is_finite()
+                || !r.center.y.is_finite()
+                || !r.center.z.is_finite()
+                || !(r.major_radius.is_finite() && r.major_radius > 0.0)
+                || !(r.tube_radius.is_finite() && r.tube_radius > 0.0)
+            {
+                return Err("invalid RingShellDesc".into());
+            }
+        }
+        self.ring = ring;
+        self.ring_patches.clear();
+        self.ring_static_count = 0;
+        Ok(())
+    }
+
     /// Explicit scene rebuild. Converts authored world f64 centers to local floats
     /// with the given simulation anchor before creating Jolt bodies.
     pub fn rebuild_scene(&mut self, scene: &SceneDesc, anchor: Vec3f64) -> Result<(), String> {
@@ -402,12 +526,14 @@ impl JoltWorld {
         };
         self.scene_revision = Some(scene.scene_revision);
         self.planet_ground_included = false;
+        self.ring_patches.clear();
+        self.ring_static_count = 0;
         if self.gravity_mode == GravityMode::Radial {
             if let Some(planet) = self.planet {
                 let sample = scene.spheres.first().map(|s| s.center).unwrap_or(anchor);
                 if should_include_planet_ground(&planet, sample) {
                     let ground = planet_ground_box(&planet, sample);
-                    self.add_static_box_with_role(&ground, ROLE_GROUND)?;
+                    self.add_static_box_with_role(&ground, ROLE_GROUND, BodyShape::PlanetGround)?;
                     self.planet_ground_included = true;
                     self.planet_ground = Some(ground);
                 }
@@ -415,6 +541,24 @@ impl JoltWorld {
         }
         for b in &scene.boxes {
             self.add_static_box(b)?;
+        }
+        if let Some(ring) = self.ring {
+            let sample = scene
+                .spheres
+                .first()
+                .map(|s| s.center)
+                .unwrap_or(anchor);
+            self.ring_angle = ring_angle(ring, sample);
+            let bodies: Vec<ring_shell::RingBodyArc> = scene
+                .spheres
+                .iter()
+                .map(|s| ring_shell::RingBodyArc {
+                    angle: unwrap_ring_angle(ring, self.ring_angle, s.center),
+                    radius: s.radius as f64,
+                    arc_speed: 0.0,
+                })
+                .collect();
+            self.ensure_ring_patches(&bodies, 1.0 / 60.0, true)?;
         }
         for s in &scene.spheres {
             self.add_dynamic_sphere(s)?;
@@ -460,6 +604,7 @@ impl JoltWorld {
     /// Automatic rebase anchors from the live Jolt pose of sphere 0 as the new anchor.
     /// Radial mode also refreshes/omits the tangent ground when altitude crosses
     /// `PLANET_GROUND_ALT_MAX` (preserves live poses; no authored spawn reset).
+    /// Orbit ring patches refresh only when coverage requires (dynamics preserved).
     pub fn step_scene(
         &mut self,
         scene: &SceneDesc,
@@ -477,6 +622,7 @@ impl JoltWorld {
         let need_rebuild = self.scene_revision != Some(scene.scene_revision);
         let mut need_rebase = false;
         let mut need_ground_refresh = false;
+        let mut need_ring_refresh = false;
         let rebase_limit = match self.gravity_mode {
             GravityMode::FlatY => REBASE_LIMIT,
             GravityMode::Radial => RADIAL_REBASE_LIMIT,
@@ -492,6 +638,15 @@ impl JoltWorld {
                     if want != self.planet_ground_included {
                         need_ground_refresh = true;
                     }
+                }
+            }
+            if let Some(ring) = self.ring {
+                self.ring_angle = unwrap_ring_angle(ring, self.ring_angle, p);
+                let bodies = self.live_ring_bodies();
+                let actives: Vec<_> = self.ring_patches.iter().map(|p| p.range).collect();
+                if !ring_shell::all_bodies_covered(ring.major_radius, &actives, &bodies, dt as f64)
+                {
+                    need_ring_refresh = true;
                 }
             }
         }
@@ -514,6 +669,14 @@ impl JoltWorld {
         } else if need_ground_refresh {
             let anchor = self.anchor;
             self.rebase(scene, anchor)?;
+            stats.rebuilt = true;
+            stats.rebuild_count = self.rebuild_count;
+        } else if need_ring_refresh {
+            let bodies = self.live_ring_bodies();
+            self.ensure_ring_patches(&bodies, dt as f64, false)?;
+            unsafe {
+                JPC_PhysicsSystem_OptimizeBroadPhase(self.physics);
+            }
             stats.rebuilt = true;
             stats.rebuild_count = self.rebuild_count;
         } else if (scene.gravity - self.gravity).abs() > 1e-6 {
@@ -598,18 +761,22 @@ impl JoltWorld {
         Ok(())
     }
 
-    /// Assign roles to authored static boxes only. Generated planet ground keeps
-    /// `ROLE_GROUND` assigned at creation and is excluded from `roles.len()`.
+    /// Assign roles to authored static boxes only. Generated planet ground and
+    /// ROLE_RING shell bodies keep creation roles and are excluded from `roles.len()`.
     pub fn set_static_roles(&mut self, roles: &[u64]) -> Result<(), String> {
-        let authored = self.authored_static_count();
-        if roles.len() != authored || roles.iter().any(|r| !matches!(r, 3 | 4 | 5)) {
+        let authored_ids: Vec<JPC_BodyID> = self
+            .static_bodies
+            .iter()
+            .filter(|b| matches!(b.shape, BodyShape::Box))
+            .map(|b| b.id)
+            .collect();
+        if roles.len() != authored_ids.len() || roles.iter().any(|r| !matches!(r, 3 | 4 | 5)) {
             return Err("Authored static roles must match owned Jolt bodies".into());
         }
         self.static_roles = roles.to_vec();
-        let start = usize::from(self.planet_ground_included);
-        for (body, role) in self.static_bodies[start..].iter().zip(roles) {
+        for (id, role) in authored_ids.iter().zip(roles) {
             unsafe {
-                JPC_BodyInterface_SetUserData(self.body_interface, body.id, *role);
+                JPC_BodyInterface_SetUserData(self.body_interface, *id, *role);
             }
         }
         Ok(())
@@ -671,6 +838,177 @@ impl JoltWorld {
         }
         self.planet_ground_included = false;
         self.planet_ground = None;
+        self.ring_patches.clear();
+        self.ring_static_count = 0;
+    }
+
+    fn sphere_radius(&self, index: usize) -> f32 {
+        match self.dynamic_bodies.get(index).map(|s| s.shape) {
+            Some(BodyShape::Sphere { radius }) => radius,
+            _ => 0.5,
+        }
+    }
+
+    fn live_ring_bodies(&self) -> Vec<ring_shell::RingBodyArc> {
+        let Some(ring) = self.ring else {
+            return Vec::new();
+        };
+        (0..self.dynamic_bodies.len())
+            .map(|i| {
+                let st = self.sphere_state(i);
+                let angle = unwrap_ring_angle(ring, self.ring_angle, st.position);
+                let tangent = Vec3f64::new(-angle.sin(), 0.0, angle.cos());
+                let vel = Vec3f64::new(
+                    st.velocity[0] as f64,
+                    st.velocity[1] as f64,
+                    st.velocity[2] as f64,
+                );
+                ring_shell::RingBodyArc {
+                    angle,
+                    radius: self.sphere_radius(i) as f64,
+                    arc_speed: vel.dot(tangent),
+                }
+            })
+            .collect()
+    }
+
+    /// Incremental hollow-shell patches covering all live arcs. Create next cell
+    /// before departure; preserve existing until body volume is safely clear.
+    fn ensure_ring_patches(
+        &mut self,
+        bodies: &[ring_shell::RingBodyArc],
+        dt: f64,
+        force: bool,
+    ) -> Result<(), String> {
+        let Some(ring) = self.ring else {
+            return Ok(());
+        };
+        let desired = ring_shell::patch_clusters_for_bodies(ring.major_radius, bodies, dt);
+        if !force {
+            let active: Vec<_> = self.ring_patches.iter().map(|p| p.range).collect();
+            if active == desired {
+                return Ok(());
+            }
+            let active_covers = !active.is_empty()
+                && ring_shell::all_bodies_covered(ring.major_radius, &active, bodies, dt);
+            let desired_covers =
+                ring_shell::all_bodies_covered(ring.major_radius, &desired, bodies, dt);
+            if active_covers && !desired_covers {
+                return Ok(());
+            }
+            if active_covers && desired_covers && active == desired {
+                return Ok(());
+            }
+        }
+
+        let desired_with_ids: Vec<(i64, RingPatchState)> = desired
+            .iter()
+            .map(|r| (ring_shell::patch_stable_id(*r), *r))
+            .collect();
+
+        let mut created = 0u64;
+        for (id, range) in &desired_with_ids {
+            if self
+                .ring_patches
+                .iter()
+                .any(|p| p.id == *id && p.range == *range)
+            {
+                continue;
+            }
+            if let Some(pos) = self.ring_patches.iter().position(|p| p.id == *id) {
+                let stale = self.ring_patches.remove(pos);
+                self.static_bodies.retain(|slot| {
+                    let drop =
+                        matches!(slot.shape, BodyShape::RingShell { patch_id } if patch_id == stale.id);
+                    if drop {
+                        unsafe {
+                            JPC_BodyInterface_RemoveBody(self.body_interface, slot.id);
+                            JPC_BodyInterface_DestroyBody(self.body_interface, slot.id);
+                        }
+                    }
+                    !drop
+                });
+            }
+            self.add_ring_shell_mesh(ring, *range, *id)?;
+            self.ring_patches.push(ActiveRingPatch {
+                id: *id,
+                range: *range,
+            });
+            created = created.saturating_add(1);
+        }
+
+        let desired_id_set: std::collections::BTreeSet<i64> =
+            desired_with_ids.iter().map(|(id, _)| *id).collect();
+        let mut kept_statics = Vec::with_capacity(self.static_bodies.len());
+        for slot in self.static_bodies.drain(..) {
+            match slot.shape {
+                BodyShape::RingShell { patch_id } if desired_id_set.contains(&patch_id) => {
+                    kept_statics.push(slot);
+                }
+                BodyShape::RingShell { .. } => unsafe {
+                    JPC_BodyInterface_RemoveBody(self.body_interface, slot.id);
+                    JPC_BodyInterface_DestroyBody(self.body_interface, slot.id);
+                },
+                _ => kept_statics.push(slot),
+            }
+        }
+        self.static_bodies = kept_statics;
+        self.ring_patches
+            .retain(|p| desired_id_set.contains(&p.id));
+        self.ring_patches.sort_by_key(|p| p.id);
+        self.ring_patches.dedup_by_key(|p| p.id);
+        if force || created > 0 {
+            self.ring_rebuild_count = self.ring_rebuild_count.saturating_add(1);
+            self.static_rebuild_count = self.static_rebuild_count.saturating_add(1);
+        }
+        self.ring_static_count = self.ring_patches.len();
+        Ok(())
+    }
+
+    fn add_ring_shell_mesh(
+        &mut self,
+        ring: RingShellDesc,
+        range: RingPatchState,
+        patch_id: i64,
+    ) -> Result<(), String> {
+        let offset = ring.center.sub(self.anchor);
+        let mesh = air_physics::orbital_shell::build(
+            ring.major_radius,
+            ring.tube_radius,
+            [offset.x, offset.y, offset.z],
+            range.i0,
+            range.i1,
+        )?;
+        let positions: Vec<f32> = mesh.positions.iter().map(|v| *v as f32).collect();
+        let shape = create_mesh_shape(&positions, &mesh.indices)?;
+        let settings = JPC_BodyCreationSettings {
+            Position: rvec3(0.0, 0.0, 0.0),
+            Rotation: quat_identity(),
+            MotionType: JPC_MOTION_TYPE_STATIC,
+            ObjectLayer: OL_NON_MOVING,
+            Shape: shape,
+            Friction: 0.55,
+            Restitution: 0.0,
+            UserData: ROLE_RING,
+            ..Default::default()
+        };
+        unsafe {
+            let body = JPC_BodyInterface_CreateBody(self.body_interface, &settings);
+            if body.is_null() {
+                JPC_Shape_Release(shape);
+                return Err("CreateBody(ring shell) failed".into());
+            }
+            let id = JPC_Body_GetID(body);
+            JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_DONT_ACTIVATE);
+            JPC_Shape_Release(shape);
+            self.static_bodies.push(BodySlot {
+                id,
+                shape: BodyShape::RingShell { patch_id },
+                mass: 0.0,
+            });
+            self.ring_static_count = self.ring_static_count.saturating_add(1);
+        }
+        Ok(())
     }
 
     fn add_static_box(&mut self, desc: &OrientedBoxDesc) -> Result<(), String> {
@@ -679,13 +1017,14 @@ impl JoltWorld {
             .get(self.authored_static_count())
             .copied()
             .unwrap_or(ROLE_STATIC_WALL);
-        self.add_static_box_with_role(desc, role)
+        self.add_static_box_with_role(desc, role, BodyShape::Box)
     }
 
     fn add_static_box_with_role(
         &mut self,
         desc: &OrientedBoxDesc,
         role: u64,
+        kind: BodyShape,
     ) -> Result<(), String> {
         let local = world_to_local(desc.center, self.anchor);
         let convex = desc
@@ -716,7 +1055,11 @@ impl JoltWorld {
             let id = JPC_Body_GetID(body);
             JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_DONT_ACTIVATE);
             JPC_Shape_Release(shape);
-            self.static_bodies.push(BodySlot { id, mass: 0.0 });
+            self.static_bodies.push(BodySlot {
+                id,
+                shape: kind,
+                mass: 0.0,
+            });
         }
         Ok(())
     }
@@ -751,6 +1094,7 @@ impl JoltWorld {
             Restitution: desc.restitution,
             GravityFactor: grav_factor,
             LinearVelocity: vec3(desc.velocity[0], desc.velocity[1], desc.velocity[2]),
+            MotionQuality: JPC_MOTION_QUALITY_LINEAR_CAST,
             ..Default::default()
         };
         unsafe {
@@ -762,7 +1106,11 @@ impl JoltWorld {
             let id = JPC_Body_GetID(body);
             JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_ACTIVATE);
             JPC_Shape_Release(shape);
-            self.dynamic_bodies.push(BodySlot { id, mass });
+            self.dynamic_bodies.push(BodySlot {
+                id,
+                shape: BodyShape::Sphere { radius },
+                mass,
+            });
         }
         Ok(())
     }
@@ -1028,6 +1376,96 @@ fn axes_to_quat(axis_x: [f64; 3], axis_y: [f64; 3], axis_z: [f64; 3]) -> JPC_Qua
             w: (m10 - m01) / s,
         }
     }
+}
+
+impl RingShellDesc {
+    pub const MAX_CHORD_ERROR: f64 = ring_shell::MAX_CHORD_ERROR;
+    pub const WALL_THICKNESS: f64 = ring_shell::WALL_THICKNESS;
+    pub const PATCH_HALF_ARC_M: f64 = ring_shell::PATCH_HALF_ARC_M;
+    pub const PATCH_CORE_ARC_M: f64 = ring_shell::PATCH_CORE_ARC_M;
+    pub const PATCH_MAX_SPAN_M: f64 = ring_shell::PATCH_MAX_SPAN_M;
+    pub const CONVEX_RADIUS: f32 = ring_shell::CONVEX_RADIUS;
+    pub const CONTACT_ERROR_BUDGET: f64 = ring_shell::CONTACT_ERROR_BUDGET;
+
+    pub fn tube_segments(self) -> usize {
+        ring_shell::tube_segments(self.tube_radius)
+    }
+
+    pub fn arc_cell_length(self) -> f64 {
+        ring_shell::arc_cell_length(self.major_radius)
+    }
+}
+
+fn ring_angle(ring: RingShellDesc, position: Vec3f64) -> f64 {
+    let p = position.sub(ring.center);
+    p.z.atan2(p.x)
+}
+
+fn unwrap_ring_angle(ring: RingShellDesc, previous: f64, position: Vec3f64) -> f64 {
+    let raw = ring_angle(ring, position);
+    let mut delta = raw - previous;
+    let two_pi = std::f64::consts::TAU;
+    while delta > std::f64::consts::PI {
+        delta -= two_pi;
+    }
+    while delta < -std::f64::consts::PI {
+        delta += two_pi;
+    }
+    previous + delta
+}
+
+fn ring_centerline_at_angle(ring: RingShellDesc, angle: f64) -> Vec3f64 {
+    ring.center
+        .add(Vec3f64::new(angle.cos(), 0.0, angle.sin()).scale(ring.major_radius))
+}
+
+fn ring_centerline(ring: RingShellDesc, position: Vec3f64) -> Vec3f64 {
+    ring_centerline_at_angle(ring, ring_angle(ring, position))
+}
+
+/// Unit normal from wall toward tube centerline (inward).
+pub fn ring_interior_normal(ring: RingShellDesc, position: Vec3f64) -> Vec3f64 {
+    let cl = ring_centerline(ring, position);
+    let offset = position.sub(cl);
+    let len = offset.length();
+    if len > 1e-10 {
+        offset.scale(-1.0 / len)
+    } else {
+        let radial = cl.sub(ring.center);
+        if radial.length() > 1e-10 {
+            radial.normalized()
+        } else {
+            Vec3f64::new(0.0, 1.0, 0.0)
+        }
+    }
+}
+
+pub fn ring_chord_error(radius: f64, segments: usize) -> f64 {
+    ring_shell::chord_error(radius, segments)
+}
+
+fn tube_dist(ring: RingShellDesc, pos: Vec3f64) -> f64 {
+    let cl = ring_centerline(ring, pos);
+    pos.sub(cl).length()
+}
+
+fn create_mesh_shape(positions: &[f32], indices: &[u32]) -> Result<*mut JPC_Shape, String> {
+    let mut shape: *mut JPC_Shape = ptr::null_mut();
+    let vertex_count = (positions.len() / 3) as u32;
+    let index_count = indices.len() as u32;
+    let rc = unsafe {
+        air_jolt_mesh_shape_create(
+            positions.as_ptr(),
+            vertex_count,
+            indices.as_ptr(),
+            index_count,
+            &mut shape,
+        )
+    };
+    if rc != 0 || shape.is_null() {
+        return Err(format!("air_jolt_mesh_shape_create failed rc={rc}"));
+    }
+    Ok(shape)
 }
 
 fn create_box(settings: &JPC_BoxShapeSettings) -> Result<*mut JPC_Shape, String> {
@@ -1460,5 +1898,265 @@ mod tests {
         // Authored empty roles remain valid alongside generated ground.
         world.set_static_roles(&[]).unwrap();
         assert_eq!(world.authored_static_count(), 0);
+    }
+
+    const ORBIT_R: f64 = 6_371_000.0;
+    const ORBIT_MAJOR: f64 = 6_571_000.0;
+    const ORBIT_TUBE: f64 = 125.0;
+    const ORBIT_PLAYER_R: f32 = 0.36;
+
+    fn orbit_ring(center: Vec3f64) -> RingShellDesc {
+        RingShellDesc {
+            center,
+            major_radius: ORBIT_MAJOR,
+            tube_radius: ORBIT_TUBE,
+        }
+    }
+
+    fn spawn_on_tube_floor(ring: RingShellDesc, angle: f64) -> Vec3f64 {
+        let radial = Vec3f64::new(angle.cos(), 0.0, angle.sin());
+        let cl = ring.center.add(radial.scale(ring.major_radius));
+        cl.sub(radial.scale((ring.tube_radius - ORBIT_PLAYER_R as f64).max(0.05)))
+    }
+
+    fn make_orbit_shell_world(
+        center: Vec3f64,
+        angle: f64,
+        extras: Vec<SphereDesc>,
+        surface_g: f32,
+    ) -> (JoltWorld, SceneDesc, RingShellDesc) {
+        let planet = PlanetBodyDesc {
+            center,
+            radius: ORBIT_R,
+        };
+        let ring = orbit_ring(center);
+        let player = spawn_on_tube_floor(ring, angle);
+        let mut spheres = vec![SphereDesc {
+            center: player,
+            velocity: [0.0; 3],
+            radius: ORBIT_PLAYER_R,
+            mass: 0.093,
+            friction: 0.85,
+            restitution: 0.0,
+        }];
+        spheres.extend(extras);
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres,
+            gravity: surface_g,
+            scene_revision: 1,
+        };
+        let mut world = JoltWorld::create().unwrap();
+        world.configure_radial_gravity(planet, surface_g).unwrap();
+        world.configure_ring(Some(ring)).unwrap();
+        world.rebuild_scene(&scene, player).unwrap();
+        (world, scene, ring)
+    }
+
+    #[test]
+    fn configure_ring_before_bodies_only_and_ring_support_signs() {
+        let mut world = JoltWorld::create().unwrap();
+        let center = Vec3f64::new(1e12, -ORBIT_R, 3e11);
+        let ring = orbit_ring(center);
+        assert!(world.configure_ring(Some(ring)).is_ok());
+        assert_eq!(world.ring().map(|r| r.tube_radius), Some(ORBIT_TUBE));
+        let floor = spawn_on_tube_floor(ring, 0.1);
+        let (gap, n) = world.ring_support(floor, ORBIT_PLAYER_R as f64).unwrap();
+        assert!(gap.abs() < 0.05, "near-floor signed_gap={gap}");
+        let radial = Vec3f64::new(0.1f64.cos(), 0.0, 0.1f64.sin());
+        assert!(n.dot(radial) > 0.9, "floor inward points toward centerline");
+        let mid = ring
+            .center
+            .add(radial.scale(ring.major_radius));
+        let (clear, _) = world.ring_support(mid, ORBIT_PLAYER_R as f64).unwrap();
+        assert!(clear > 100.0, "centerline clearance={clear}");
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: floor,
+                velocity: [0.0; 3],
+                radius: ORBIT_PLAYER_R,
+                mass: 1.0,
+                friction: 0.5,
+                restitution: 0.0,
+            }],
+            gravity: 0.0,
+            scene_revision: 1,
+        };
+        world.rebuild_scene(&scene, floor).unwrap();
+        assert!(
+            world.configure_ring(None).is_err(),
+            "configure_ring must reject after bodies exist"
+        );
+    }
+
+    #[test]
+    fn real_jolt_125m_tube_rest_jump_ceiling_side_high_speed() {
+        let center = Vec3f64::new(6.4e6, -ORBIT_R, 1.2e5);
+        let g = 7.85_f32;
+        let (mut world, scene, ring) = make_orbit_shell_world(center, 0.15, vec![], g);
+        assert!(!world.planet_ground_included(), "no fake ground at orbit");
+        assert!(world.ring_patch_count() >= 1);
+        assert_eq!(world.authored_static_count(), 0);
+        assert!(world.static_bodies.iter().any(|b| matches!(
+            b.shape,
+            BodyShape::RingShell { .. }
+        )));
+        assert_eq!(
+            unsafe {
+                JPC_BodyInterface_GetUserData(
+                    world.body_interface,
+                    world
+                        .static_bodies
+                        .iter()
+                        .find(|b| matches!(b.shape, BodyShape::RingShell { .. }))
+                        .unwrap()
+                        .id,
+                )
+            },
+            ROLE_RING
+        );
+        world.set_player_index(0).unwrap();
+        world.set_static_roles(&[]).unwrap();
+
+        for _ in 0..180 {
+            world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
+            let d = tube_dist(ring, world.sphere_state(0).position);
+            assert!(
+                d <= ring.tube_radius - ORBIT_PLAYER_R as f64 + ring_shell::CONTACT_ERROR_BUDGET,
+                "rest floor penetrate d={d}"
+            );
+        }
+        let rested = world.sphere_state(0).position;
+        let (gap, _) = world
+            .ring_support(rested, ORBIT_PLAYER_R as f64)
+            .unwrap();
+        assert!(
+            gap.abs() <= ring_shell::CONTACT_ERROR_BUDGET + 0.003,
+            "rest signed_gap={gap}"
+        );
+
+        // Jump toward tube centerline (away from floor).
+        let inward = ring_interior_normal(ring, rested);
+        world.set_sphere_velocity(
+            0,
+            [
+                (inward.x * 6.0) as f32,
+                (inward.y * 6.0) as f32,
+                (inward.z * 6.0) as f32,
+            ],
+        );
+        let mut peak_gap = gap;
+        for _ in 0..90 {
+            world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
+            let p = world.sphere_state(0).position;
+            let (g2, _) = world.ring_support(p, ORBIT_PLAYER_R as f64).unwrap();
+            peak_gap = peak_gap.max(g2);
+            assert!(
+                tube_dist(ring, p)
+                    <= ring.tube_radius - ORBIT_PLAYER_R as f64 + ring_shell::CONTACT_ERROR_BUDGET
+                        + 0.01
+            );
+        }
+        assert!(peak_gap > gap + 0.3, "jump peak_gap={peak_gap} from {gap}");
+
+        // High-speed ceiling / side hits (30 m/s), actual Update.
+        let angle = 0.15_f64;
+        let radial = Vec3f64::new(angle.cos(), 0.0, angle.sin());
+        let cl = ring.center.add(radial.scale(ring.major_radius));
+        for (name, axis) in [
+            ("ceiling", radial),
+            ("side", Vec3f64::new(0.0, 1.0, 0.0)),
+        ] {
+            let ball = SphereDesc {
+                center: cl.add(axis.scale(ring.tube_radius - 1.2)),
+                velocity: [
+                    (axis.x * 30.0) as f32,
+                    (axis.y * 30.0) as f32,
+                    (axis.z * 30.0) as f32,
+                ],
+                radius: 0.35,
+                mass: 0.4,
+                friction: 0.85,
+                restitution: 0.0,
+            };
+            let (mut w, sc, _) = make_orbit_shell_world(center, angle, vec![ball], 0.0);
+            for _ in 0..90 {
+                w.step_scene(&sc, 1.0 / 60.0, 2).unwrap();
+                let d = tube_dist(ring, w.sphere_state(1).position);
+                assert!(
+                    d <= ring.tube_radius - 0.35 + ring_shell::CONTACT_ERROR_BUDGET + 0.01,
+                    "{name} penetrate d={d}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn real_jolt_ring_move_rebase_across_patch_no_fake_ground() {
+        let center = Vec3f64::new(6.4e6, -ORBIT_R, 0.0);
+        let (mut world, scene, ring) = make_orbit_shell_world(center, 0.0, vec![], 4.9);
+        assert!(!world.planet_ground_included());
+        let cell = ring.arc_cell_length();
+        let ring0 = world.ring_rebuild_count();
+        let rebuild0 = world.rebuild_count();
+        let speed = 16.0_f64;
+        let frames = ((cell * 2.5 / speed) * 60.0).ceil() as i32;
+        let mut last_range = world.ring_patch_range();
+        let mut patch_events = 0u64;
+        for _ in 0..frames {
+            let st = world.sphere_state(0);
+            let a = ring_angle(ring, st.position);
+            let tangent = Vec3f64::new(-a.sin(), 0.0, a.cos());
+            let v = Vec3f64::new(st.velocity[0] as f64, st.velocity[1] as f64, st.velocity[2] as f64);
+            let along = v.dot(tangent);
+            let lateral = v.sub(tangent.scale(along));
+            let desired = tangent.scale(speed).add(lateral.scale(0.2));
+            world.set_sphere_velocity(
+                0,
+                [desired.x as f32, desired.y as f32, desired.z as f32],
+            );
+            world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
+            let d = tube_dist(ring, world.sphere_state(0).position);
+            assert!(
+                d <= ring.tube_radius - ORBIT_PLAYER_R as f64 + ring_shell::CONTACT_ERROR_BUDGET
+                    + 0.01,
+                "travel penetrate d={d}"
+            );
+            let range = world.ring_patch_range();
+            if range != last_range {
+                patch_events += 1;
+                last_range = range;
+            }
+        }
+        assert!(
+            world.ring_rebuild_count() > ring0 || patch_events > 0,
+            "must cross patch boundary (ring_rebuild={}→{}, events={})",
+            ring0,
+            world.ring_rebuild_count(),
+            patch_events
+        );
+
+        // Live rebase across a large world offset while preserving velocity + no ground.
+        let before = world.sphere_state(0);
+        let shift = Vec3f64::new(80.0, 0.0, -40.0);
+        world.rebase(&scene, before.position.add(shift)).unwrap();
+        assert!(!world.planet_ground_included());
+        assert!(world.ring_patch_count() >= 1);
+        assert_eq!(world.authored_static_count(), 0);
+        let after = world.sphere_state(0);
+        for i in 0..3 {
+            assert!((after.velocity[i] - before.velocity[i]).abs() < 1e-3);
+        }
+        assert!(world.rebuild_count() > rebuild0);
+        for _ in 0..30 {
+            world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
+            assert!(
+                tube_dist(ring, world.sphere_state(0).position)
+                    <= ring.tube_radius - ORBIT_PLAYER_R as f64
+                        + ring_shell::CONTACT_ERROR_BUDGET
+                        + 0.01
+            );
+        }
     }
 }
