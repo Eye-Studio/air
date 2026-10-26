@@ -22,6 +22,21 @@ test('whole-planet pack resolves permanent children without external WMS request
   assert.equal(entries.length, 4); assert.equal(requested.length, 4);
   assert.equal(h.host.stats().coverageMask, 15); h.host.dispose();
 });
+test('permanent pack at orbital height still uses bounded local z7, no legacy manifest or WMS', async () => {
+  let cleared = 0;
+  const h = harness({ localManifest: undefined, indexedPack: { entry: async tile => {
+    assert.equal(tile.zoom, 7);
+    return { root: '/assets/world/imagery/nasa-bmng-august/tiles', file: `7/${tile.x}/${tile.y}.jpg`,
+      bytes: jpeg.length, sha256: createHash('sha256').update(jpeg).digest('hex') };
+  }, clear: () => cleared++ } });
+  h.host.update(position(10, 179.9, 200000)); await h.host.settled();
+  assert.equal(h.requests.length, 4);
+  assert.ok(h.requests.every(url => url.startsWith('/assets/world/imagery/nasa-bmng-august/tiles/7/')));
+  assert.equal(h.host.stats().coverageMask, 15);
+  h.host.update(position(10, 179.9, 1000001)); await h.host.settled();
+  assert.equal(h.requests.length, 4); assert.equal(h.host.stats().coverageMask, 0);
+  h.host.dispose(); assert.equal(cleared, 1);
+});
 function harness(options = {}) {
   const requests = [], published = [], images = [], statuses = [];
   const host = createPlanetImagery({

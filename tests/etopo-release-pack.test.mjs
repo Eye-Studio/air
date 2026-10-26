@@ -84,7 +84,7 @@ test('Docker isolates stable geodata inputs and transfers only validated cooked 
   assert.match(ignore, /^\.air-agents$/m);
   assert.match(ignore, /^assets\/world\/terrain\/global\/tiles-60s$/m);
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.scripts.prebuild, 'npm run prepare:terrain', 'fresh ordinary builds must prepare ignored assets too');
+  assert.equal(pkg.scripts.prebuild, 'npm run prepare:terrain && npm run prepare:imagery', 'fresh ordinary builds must prepare ignored assets too');
   assert.equal(pkg.scripts['prepare:terrain'], 'node tools/prepare-etopo-release.mjs');
 });
 

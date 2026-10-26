@@ -1,5 +1,68 @@
 # Whole-Planet NASA Imagery Preparation
 
+## Latest Integration: Complete Pack And Ordinary Browser
+
+The first cook is FINISHED, PID32236 exited normally; do not restart it.
+All32768 JPEGs were independently streamed through byte count, header512square
+and SHA validation:677237400 tile bytes,256 column indexes. Root42055bytes,
+SHA6a3081af4b4dfaac248a42dc119ed5d21fbd15d890da7396309e3a34d393800f.
+Shared pins are engine/world/bmng-source.mjs. Max column21545bytes.
+Actual original-TIFF comparison spans ten global tiles/30points/90channels:
+max JPEG absolute error11, mean0.511111/255. Not exhaustive spatial accuracy.
+
+Ordinary app now creates the pinned global pack in every non-lab world scene.
+It reads no legacy manifest or external WMS: source-resolution z7 camera
+window <=4children, <=8decoded resident images, <=4column metadata indexes.
+GPU mips filter this small window; the existing global parent covers the rest,
+and height>1000km clears it. This is NOT a complete multi-window planetary
+imagery LOD pyramid. Root and column URLs include SHA to prevent stale HTTP
+cache bytes after a release. Cancellation/deadlines belong to the scene owner.
+
+Actual WebGPU tests/planet-imagery-gpu.html now verifies32production sampler
+readbacks across Alps/Himalaya/SouthernNZ/real date line, max linear error
+0.000967. Existing real/partial/mip10/synthetic/disable checks also pass,
+uncaptured errors0. Evidence: docs/evidence/global-bmng-2026-10-27/gpu-state.txt.
+Ordinary local Himalaya28N86.9E20km: photos4/4, Jolt/waits0/anchor6772.3m,
+relief52/11, atmosphere+reflections ready, console errors[]. Screenshot is
+STILL very coarse/soft and automated RAF~1Hz; actual sampled GPU medians
+~69..89ms are NOT foreground performance acceptance. Do not label this
+image finished terrain quality or100FPS. Global/fine relief remain opt-in;
+this milestone does not secretly promote unaccepted geometry defaults.
+
+Full Node1651PASS/15skip/1666total; assembly PASS. Initial integrated build
+PASS64.0s (incl32k file copy), app.10c0abeb9a.js dirtyd5c44304; final clean
+build/public acceptance must be recorded separately. Native runtime and
+full planetary visual/LOD/FPS quality remain OPEN.
+
+### Reproducible Distribution
+
+tools/prepare-bmng-release.mjs reuses a completely verified pack, otherwise
+downloads only missing pinned originals, <=2stream workers/no retry,
+15min/file, exact lengths+SHA, exclusive temporary and no-replace publication.
+Corrupt existing originals are preserved/rejected. It retains the EXACT
+tracked LF-only source catalog, invokes the deterministic cooker and verifies
+all32768 outputs. tools/bmng-release-pack.mjs bounds/pins root, column entries
+and sequential JPEG hashes; release filters allow only cooked directory
+ancestors, JPEGs, column indexes and root, NEVER raw TIFFs/row checkpoints.
+
+npm prebuild explicitly prepares terrain AND imagery. Docker has a separate
+source/catalog/recipe-keyed imagery stage; shader edits should reuse it.
+Rows are removed from that generated stage before final copy; raw2.4GB TIFFs
+are not in the final frontend image. Build validates the full pack; runtime
+nginx receives its independent data layer. CI now runs strict HTTPS exact
+root/index/eight-global-tile probes BEFORE success notification. No new
+Telegram network-test cards were sent. Cold Linux cook/deploy and cache reuse
+are not proved by local success: verify the real CI job.
+
+Cursor job bmng-global-release-tools-20261027-v1-88d7186c timed out240.993s,
+exit1/no violations, produced three draft files, NOT a completed worker result.
+Coordinator reviewed/integrated them, fixed missing directory traversal and
+unpinned/unbounded root, added transfer/public tests and ran actual full pack
+verification. No paid retry. Scope was disjoint from app/GPU integration.
+
+The acquisition/preparation notes below are HISTORICAL checkpoints; their
+old running/not-selected status is superseded by this section.
+
 ## Requirement And Current State
 
 The requested result is real photographic color on the planetary surface,

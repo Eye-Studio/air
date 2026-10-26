@@ -12,18 +12,21 @@ don't reread chronology unless needed. Latest continuation was PROGRESS.
 
 ## Current Public Release
 
-Latest LOCAL progress: docs/global-bmng-2026-10-27.md. All8 NASA500m source
-quarters acquired/permanent,2422801564bytes. Cooker PID32236 LIVE at row71/128
-(18176tiles), log .air-agents/bmng-global-cook.log. Recheck exact process;
-NEVER start a duplicate. Target32768 JPEG tiles, row-checkpointed. Indexed
-column LRU and explicit host port25Node tests PASS; full1644PASS15skip/build
-PASS. Actual5northJPEG/originalTIFF15point check max11/mean0.6byte error PASS,
-not global/GPU/visual proof. ordinary app has NOT
-selected it, candidate tiles/raw sources intentionally excluded from releases.
-Next: finish actual pack validation, ordinary planetary consumer, reproducible
-distribution and actual GPU/public acceptance. New sources are~500m, not cities.
-One Codex review completed/closed; resume-root/vertical-test findings fixed.
-Prior public release below is unchanged; full goal remains ACTIVE.
+Latest LOCAL progress: docs/global-bmng-2026-10-27.md Latest Integration.
+All8 NASA500m raw sources permanent/2422801564B; cooker32236 FINISHED normally.
+32768JPEGs/677237400B all headers/SHA verified; root42055B/6a3081af4b4d... pins
+engine/world/bmng-source.mjs. DO NOT restart acquisition/cooker. Actual ten
+global TIFF/JPEG30points max11/mean0.511byte error;32actualGPU geographic
+samples pass. Ordinary web now uses pinned bounded local photo windows (no
+WMS), Himalaya4/4/Jolt6772.3m/waits0/errors[]. Image STILL coarse/soft, RAF~1Hz,
+NOT visual/FPS acceptance; relief remains opt-in. Full1651PASS15skip/assembly
+PASS. Initial integrated build64s/d5c44304dirty/app.10c0abeb9a.js.
+npm+Docker source-keyed data preparation and public HTTPS probe implemented;
+actual coldCI/public/cache/native/imageryLOD gates remain OPEN. Preserve all
+ignored raw/cooked data before archival. Cursor draft job88d7186c TIMED_OUT,
+reviewed/repaired/integrated, no retry. Final clean build/commit/release state
+must be updated below before ending the publication checkpoint.
+Prior public release below unchanged; full goal remains ACTIVE.
 
 Runtime08c4d702b3a28c33667bd4f6ea12d1a8dae97017 PUBLIC VERIFIED.
 Actions40412903483 SUCCESS, build121887867801/deploy121889022374,

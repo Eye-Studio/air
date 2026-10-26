@@ -18,6 +18,13 @@ COPY engine/terrain/etopo-source.mjs engine/terrain/relief-tile.mjs ./engine/ter
 COPY tools/cook-etopo-tiles.mjs tools/etopo-release-pack.mjs tools/prepare-etopo-release.mjs ./tools/
 RUN node tools/prepare-etopo-release.mjs
 
+FROM node-deps AS imagery
+# Source catalog and recipe alone key this expensive global data preparation.
+COPY engine/world/bmng-source.mjs ./engine/world/
+COPY tools/acquire-bmng-global.mjs tools/cook-bmng-global.mjs tools/bmng-release-pack.mjs tools/prepare-bmng-release.mjs ./tools/
+COPY assets/world/imagery/nasa-bmng-august/source-manifest.json ./assets/world/imagery/nasa-bmng-august/
+RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+
 FROM node-deps AS build
 ARG AIR_BUILD_REVISION
 ENV AIR_BUILD_REVISION=${AIR_BUILD_REVISION}
@@ -31,17 +38,19 @@ COPY shaders ./shaders
 COPY tools ./tools
 COPY assets ./assets
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s ./assets/world/terrain/global/tiles-60s
+COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles ./assets/world/imagery/nasa-bmng-august/tiles
 COPY dzin.mp3 ./
 COPY --from=wasm /app/pkg ./pkg
 
 # Validate the complete package, then keep immutable geographic bytes out of
 # the changing frontend layer. The final image receives them from terrain.
-RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s
+RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s /app/dist/assets/world/imagery/nasa-bmng-august/tiles
 
 FROM nginx:1.27-alpine
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s /usr/share/nginx/html/assets/world/terrain/global/tiles-60s
+COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles /usr/share/nginx/html/assets/world/imagery/nasa-bmng-august/tiles
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80

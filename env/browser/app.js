@@ -3475,6 +3475,7 @@ async function boot() {
       status.style.cssText = 'position:fixed;right:12px;bottom:90px;max-width:440px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
       document.body.append(status);
       planetImagery = window.EnginePlanetImagery.create({ signal: sceneLifetime.signal,
+        indexedPack: window.EnginePlanetImagery.createGlobalPack(),
         onStatus: text => { status.textContent = text; },
         async onTile(sample) {
           if (sceneClosed || !rhi?.updateSurfaceImagery) return;

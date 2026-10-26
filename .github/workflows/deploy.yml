@@ -29,6 +29,11 @@ on:
       - 'tools/cook-etopo-tiles.mjs'
       - 'tools/verify-web-release.mjs'
       - 'tools/verify-etopo-release.mjs'
+      - 'tools/acquire-bmng-global.mjs'
+      - 'tools/cook-bmng-global.mjs'
+      - 'tools/bmng-release-pack.mjs'
+      - 'tools/prepare-bmng-release.mjs'
+      - 'tools/verify-bmng-release.mjs'
       - 'assets/**'
       - 'physics_wasm/**'
       - 'dzin.mp3'
@@ -262,6 +267,7 @@ jobs:
           fi
           node tools/verify-web-release.mjs "https://${PUBLIC_DOMAIN}/" "$EXPECTED_REVISION"
           node tools/verify-etopo-release.mjs "https://${PUBLIC_DOMAIN}/"
+          node tools/verify-bmng-release.mjs "https://${PUBLIC_DOMAIN}/"
 
       - name: Notify Telegram (deployed)
         continue-on-error: true

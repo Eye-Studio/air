@@ -7,6 +7,7 @@
 <script src="../rhi/webgpu-textures.js"></script>
 <script type="module">
 import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
+import { createGlobalImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 const report=document.querySelector('#result'); let device,host,textures;
 try {
@@ -75,6 +76,23 @@ ${source}
   },onTile:async sample=>{nasa=await check(sample,'Actual permanent NASA 2x2 atlas');}});
   host.update({latitude:23,longitude:0,height:100});await host.settled();
   if(!nasa)throw Error('NASA window failed to publish');
+  const globalChecks=[];
+  for(const [latitude,longitude,label] of [[46.5,9.5,'Alps'],[28,86.9,'Himalaya'],[-46,169.9,'Southern NZ'],[0,179.9,'Real date line']]){
+    let result;
+    const pack=createGlobalImageryPack();
+    const packedHost=createPlanetImagery({indexedPack:pack,fetch:(url,options)=>{
+      if(!url.startsWith('/assets/'))throw Error('Global pack must never request WMS');return fetch(url,options);
+    },onTile:async sample=>{
+      if(sample.coverageMask!==15)throw Error('Complete global pack lost a child');
+      result=await check(sample,`Global BMNG ${label}`);
+    }});
+    try{
+      packedHost.update({latitude,longitude,height:100});await packedHost.settled();
+      if(!result)throw Error(`Global ${label} window failed to publish`);
+      if(pack.stats().columns>4||packedHost.stats().resident>8)throw Error('Global residency budget exceeded');
+      globalChecks.push(result);
+    }finally{packedHost.dispose();}
+  }
   const alpsPlan=imageryWindowAt(46.5,9.5,7);
   const allAssets=await (await fetch('/assets/world/imagery/nasa-blue-marble/manifest.json')).json();
   const alpsEntries=Object.fromEntries([1,2].map(i=>{
@@ -103,7 +121,7 @@ ${source}
   await staging.mapAsync(GPUMapMode.READ);const disabled=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
   for(let i=0;i<8;i++)for(let c=0;c<3;c++)if(Math.abs(disabled[i*4+c]-linear([92,88,82][c]))>.001)throw Error('Disabled atlas did not restore linear-sRGB global fallback');
   if(errors.length)throw Error(errors.join('\n'));
-  report.textContent=`PASS\n${nasa}\n${partial}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
+  report.textContent=`PASS\n${nasa}\n${globalChecks.join('\n')}\n${partial}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
   [uniform,input,output,staging].forEach(b=>b.destroy());host.dispose();textures.dispose();device.destroy();
 }catch(error){report.textContent=`FAIL ${error.stack||error}`;host?.dispose();textures?.dispose();device?.destroy();console.error(error);}
 </script>

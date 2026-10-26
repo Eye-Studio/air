@@ -1,3 +1,5 @@
+import { BMNG_PACK } from '../../engine/world/bmng-source.mjs';
+
 const LIMIT = 65536;
 const SHA = /^[a-f0-9]{64}$/;
 
@@ -37,14 +39,15 @@ async function readJson(fetchPort, url, signal, expected) {
 }
 
 // Root metadata stays small; the owner supplies cancellation and bounds IO.
-export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.fetch, maxColumns = 4 } = {}) {
+export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.fetch, maxColumns = 4, expectedManifest } = {}) {
   if (typeof root !== 'string' || !/^\/assets\/[a-zA-Z0-9/_-]+$/.test(root)) throw Error('Imagery pack root');
   if (typeof fetchPort !== 'function' || !Number.isInteger(maxColumns) || maxColumns < 2 || maxColumns > 8) throw Error('Imagery index residency');
   let manifest = null;
   const columns = new Map();
   async function getManifest(signal) {
     if (manifest) return manifest;
-    const value = await readJson(fetchPort, `${root}/manifest.json`, signal);
+    const url = `${root}/manifest.json${expectedManifest ? `?sha256=${expectedManifest.sha256}` : ''}`;
+    const value = await readJson(fetchPort, url, signal, expectedManifest);
     if (value.version !== 2 || value.status !== 'complete' || value.zoom !== 7 || value.tileSize !== 512
       || value.recipe !== 'bmng-erp7-linear-bilinear-v1' || !SHA.test(value.sourceSha256)
       || Object.keys(value.columns || {}).length !== 256) throw Error('Incomplete global imagery index');
@@ -80,4 +83,8 @@ export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.f
   }
   return Object.freeze({ entry, stats: () => ({ columns: columns.size, rootReady: !!manifest }),
     clear: () => { columns.clear(); manifest = null; } });
+}
+
+export function createGlobalImageryPack(options = {}) {
+  return createIndexedImageryPack({ ...options, root: BMNG_PACK.root, expectedManifest: BMNG_PACK });
 }

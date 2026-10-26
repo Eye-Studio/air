@@ -8,6 +8,7 @@ import { createBuildInfo, readBuildRevision, readUIAssetManifest } from './build
 import { assertWebRuntimeInputs } from './web-runtime-inputs.mjs';
 import { assertOrbitalRenderDimensions } from './orbital-render-dimensions.mjs';
 import { assertTerrainReleaseAssets, includeReleaseAsset } from './terrain-release-assets.mjs';
+import { verifyBmngReleasePack } from './bmng-release-pack.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -194,6 +195,7 @@ async function main() {
   await assertWebRuntimeInputs(root);
   await assertOrbitalRenderDimensions(root);
   await assertTerrainReleaseAssets(root);
+  await verifyBmngReleasePack(join(root, 'assets/world/imagery/nasa-bmng-august/tiles'));
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 

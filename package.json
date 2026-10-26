@@ -8,7 +8,8 @@
     "bake:character": "node tools/bake-character.mjs",
     "cook:character": "node tools/character-cook.mjs",
     "prepare:terrain": "node tools/prepare-etopo-release.mjs",
-    "prebuild": "npm run prepare:terrain",
+    "prepare:imagery": "node tools/prepare-bmng-release.mjs",
+    "prebuild": "npm run prepare:terrain && npm run prepare:imagery",
     "build": "node tools/build.mjs"
   },
   "devDependencies": {

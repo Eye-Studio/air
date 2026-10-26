@@ -82,3 +82,18 @@ test('metadata budgets, cancellation and unsupported zoom never start unbounded 
   h.files.set(`${root}/manifest.json`, Buffer.alloc(65537, 32));
   await assert.rejects(h.pack.entry(imageryTileAt(0, 0, 7)), /budget/);
 });
+
+test('pinned release roots use hash-addressed URLs and reject stale HTTP cache bytes', async () => {
+  const h = fixture(), bytes = h.files.get(`${root}/manifest.json`), requests = [];
+  const expectedManifest = { bytes: bytes.length, sha256: hash(bytes) };
+  const pack = createIndexedImageryPack({ root, expectedManifest, fetch: async url => {
+    requests.push(url); return new Response(h.files.get(url.split('?')[0]));
+  } });
+  await pack.entry(imageryTileAt(0, 0, 7));
+  assert.equal(requests[0], `${root}/manifest.json?sha256=${expectedManifest.sha256}`);
+  pack.clear();
+  const stale = Buffer.from(bytes); stale[stale.length - 1] = 32;
+  h.files.set(`${root}/manifest.json`, stale);
+  await assert.rejects(pack.entry(imageryTileAt(0, 0, 7)), /integrity/);
+  assert.equal(pack.stats().columns, 0);
+});

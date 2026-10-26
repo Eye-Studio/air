@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Global imagery integration2026-10-27: docs/global-bmng-2026-10-27.md.
+All32768NASA500m tiles complete/SHA verified, ordinary web pinned bounded
+photo windows,32actualGPU geographic samples and Himalaya4/4/Jolt pass.
+The ordinary image is still coarse/soft and automated~1Hz: NOT quality/FPS
+acceptance. Native/imageryLOD/default detailed terrain remain OPEN. npm/Docker
+preparation implemented; actual public release evidence is a separate gate.
+
 Clear-air solar08c4d702 public/CI40412903483 verified: shared relative units,
 exact segment source, consistent extinction and complete pack retained.
 Actual WebGPU12analytic cases/native Vulkan+DX12 and ordinary public HDR.720

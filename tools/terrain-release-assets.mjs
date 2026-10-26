@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETOPO_RELEASE_FILES, verifyEtopoReleasePack } from './etopo-release-pack.mjs';
+import { includeBmngReleaseAsset } from './bmng-release-pack.mjs';
 
 export const TERRAIN_RELEASE_ROOT = 'assets/world/terrain';
 export const TERRAIN_RELEASE_FILES = Object.freeze([
@@ -15,7 +16,8 @@ export const TERRAIN_RELEASE_FILES = Object.freeze([
 
 export function includeReleaseAsset(relativePath) {
   const path = relativePath.replaceAll('\\', '/');
-  if (/^assets\/world\/imagery\/nasa-bmng-august\/(?:source|tiles)(?:\/|$)/.test(path)) return false;
+  if (/^assets\/world\/imagery\/nasa-bmng-august\/source(?:\/|$)/.test(path)) return false;
+  if (/^assets\/world\/imagery\/nasa-bmng-august\/tiles(?:\/|$)/.test(path)) return includeBmngReleaseAsset(path);
   if (path === TERRAIN_RELEASE_ROOT) return true;
   if (!path.startsWith(`${TERRAIN_RELEASE_ROOT}/`)) return true;
   const suffix = path.slice(TERRAIN_RELEASE_ROOT.length + 1);

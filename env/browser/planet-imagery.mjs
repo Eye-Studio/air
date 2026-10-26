@@ -1,6 +1,6 @@
 import { imageryTileUrl, imageryZoomForHeight, SOURCE_METADATA } from '../../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../../engine/world/planet-imagery-window.mjs';
-import { createIndexedImageryPack } from './indexed-imagery-pack.mjs';
+import { createIndexedImageryPack, createGlobalImageryPack } from './indexed-imagery-pack.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 export async function composeImageryWindow(plan, tiles) {
@@ -27,7 +27,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   if (signal?.aborted) dispose();
   const status = text => { if (!disposed) onStatus(`NASA imagery · source 500 m · ${text}`); };
   const assetRoot='/assets/world/imagery/nasa-blue-marble';
-  const manifestReady=localManifest!==undefined?Promise.resolve(localManifest):(async()=>{
+  const manifestReady=indexedPack?Promise.resolve({tiles:{}}):localManifest!==undefined?Promise.resolve(localManifest):(async()=>{
     const controller=new AbortController();
     const stop=()=>controller.abort(lifetime.signal.reason);
     lifetime.signal.addEventListener('abort',stop,{once:true});
@@ -169,7 +169,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: mask, source: SOURCE_METADATA.imagery });
       if (!disposed && desired?.key === plan.key) {
         activeKey = plan.key; activeMask = mask;
-        status(`${mask === 15 ? 'ready' : 'partial'} ${plan.key} · ${images.filter(Boolean).length}/4 · ${mask === 15 ? 'NASA GIBS' : 'global parent for missing children'}`);
+        status(`${mask === 15 ? 'ready' : 'partial'} ${plan.key} · ${images.filter(Boolean).length}/4 · ${mask === 15 ? (indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS') : 'global parent for missing children'}`);
       }
     } finally {
       image.close?.();
@@ -185,7 +185,9 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       }
       return;
     }
-    const plan = imageryWindowAt(latitude, longitude, Math.max(1, imageryZoomForHeight(height)));
+    // The permanent pack has source-resolution z7 only. GPU mips filter its
+    // bounded camera window; the existing global texture covers the rest.
+    const plan = imageryWindowAt(latitude, longitude, indexedPack ? 7 : Math.max(1, imageryZoomForHeight(height)));
     desired = plan;
     if (pending) {
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
@@ -208,8 +210,9 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     disposed = true; lifetime.abort(); pendingAbort?.abort(); signal?.removeEventListener('abort', abort);
     for (const image of resident.values()) image.close?.();
     resident.clear();
+    indexedPack?.clear?.();
   }
   return Object.freeze({ update, dispose, settled: () => pending || Promise.resolve(), stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size, pending: !!pending }) });
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,
-  createIndexedPack: createIndexedImageryPack });
+  createIndexedPack: createIndexedImageryPack, createGlobalPack: createGlobalImageryPack });

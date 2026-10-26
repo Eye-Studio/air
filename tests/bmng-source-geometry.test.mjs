@@ -39,8 +39,11 @@ test('wrong georeference, sample encoding and raster registration fail before co
   assert.throws(() => validateBmngGeometry(fixture('C1'), 'Z9'), /tile ID/);
 });
 
-test('raw photographic archives and unaccepted cooked candidates never leak into web releases', () => {
-  for (const suffix of ['source', 'source/test.tif', 'source/test.part', 'tiles', 'tiles/7/1/2.jpg']) {
+test('raw photographic archives and working checkpoints never leak into web releases', () => {
+  for (const suffix of ['source', 'source/test.tif', 'source/test.part', 'tiles/rows', 'tiles/rows/7/1.json']) {
     assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/${suffix}`), false);
+  }
+  for (const suffix of ['tiles', 'tiles/7', 'tiles/7/1', 'tiles/7/1/2.jpg', 'tiles/columns', 'tiles/columns/7']) {
+    assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/${suffix}`), true);
   }
 });

@@ -1,8 +1,10 @@
 # Air Feature And Implementation Map
 
 Global NASA photo source/cook/index consumer: docs/global-bmng-2026-10-27.md.
-All8 raw quarters acquired, global32768tile cook running, indexed bounded
-column LRU+host port25Node tests. NOT ordinary-app/deployment/GPU acceptance.
+All8 raw quarters acquired,32768tile pack complete/full SHA verified. Ordinary
+web uses pinned indexed LRU;32actualGPU samples/ordinary Himalaya4/4 pass,
+but image soft/RAF~1Hz NOT quality/FPS acceptance. npm/Docker data prep and
+public probe implemented; actual CI/public/native/imageryLOD remain OPEN.
 
 Public runtime08c4d702/CI40412903483: docs/solar-energy-2026-10-27.md.
 Solar convention + preserved full geographic pack, actual terrain prep CACHED,

@@ -7,10 +7,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 Whole-planet photography preparation: docs/global-bmng-2026-10-27.md.
 Eight actual NASA August500m GeoTIFFs/2422801564bytes are permanent locally;
-row-checkpointed global32768tile cook is RUNNING, not yet accepted. Indexed
-column LRU and explicit imagery-host port have25Node tests; ordinary app,
-actual JPEG/GPU quality, release distribution/native remain OPEN. Preserve
-raw/cooked ignored assets, never duplicate a live cooker or ship partial roots.
+global32768tile/677237400B pack is COMPLETE/full SHA verified. Ordinary web
+uses pinned root/column LRU, <=8decoded tiles, no external WMS.32actualGPU
+Alps/Himalaya/South/date samples pass; ordinary Himalaya4/4/Jolt/errors[] but
+image soft/coarse and automated~1Hz NOT quality/FPS acceptance. Reproducible
+npm/Docker prep/public probe implemented; actual CI/public delivery/native/
+multi-level imageryLOD still OPEN. Cooker32236 FINISHED: don't restart it.
+Preserve ignored permanent raw/cooked assets; never ship partial roots.
 
 Whole-pack distribution: docs/etopo-distribution-2026-10-27.md. Runtime9a7d25e5
 PUBLIC VERIFIED: CI40409018859 actually cooked2592/reused0 on Linux, full SHA
