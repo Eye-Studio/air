@@ -11,6 +11,21 @@ docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap need
 
 ## Latest Work
 
+NEWEST docs/world-base-atmosphere-2026-10-26.md: verified actual root cause of
+image discontinuity: browser omitted primary atmosphere until all reflections
+ready. Now world core includes existing atmosphere shader, explicit plan binds
+litColor for base / fxTemp for reflected; exactly once, no extra shader/copy,
+Lab base unchanged. Node1603PASS15skip1618total/build+assemblyPASS. Executed
+native shared atmosphere Vulkan3060Ti test PASS1(124filtered),11.78s execution,
+37.55s build. Actual browser sameview: atmosphere ready + reflections compiling,
+then ready; MeterHDR.762 BOTH. No new observed errors; FBX warnings remain.
+Excessive blue haze STILL fails image-quality gate. Need common solar surface/
+volume energy contract (current.06 vs2.20), NOT arbitrary brightness tuning.
+Codex Jason01a179de native source sidecar reviewed/noedits/closed; no liveworkers.
+Server15260/native31248 preserved. Full geo residency/imagery/distribution/native/
+FPS goal stays ACTIVE. New source publication pending, public remains8b426f92
+until exact CI/HTTPS artifacts are verified. Fine pack remains local opt-in.
+
 NEWEST docs/hdr-exposure-meter-2026-10-26.md: ordinary geographic darkness
 partly caused by AutoISO estimating sky/weather, never reading surface HDR.
 New generic shared tiny WGSL16x16 logmean, RHI async32B/<=5Hz/one map, no frame

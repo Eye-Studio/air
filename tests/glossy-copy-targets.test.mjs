@@ -64,7 +64,7 @@ function fakeEncoder() {
       commands.push(cmd);
       return {
         setPipeline(pipeline) { cmd.pipeline = pipeline; },
-        setBindGroup() {},
+        setBindGroup(index, group) { (cmd.groups ||= {})[index] = group; },
         dispatchWorkgroups() {},
         end() {},
       };
@@ -76,6 +76,24 @@ function fxPair(targets) {
   const views = targets.getProBufferViews();
   return { scratch: views.fxScratchView.texture, temp: views.fxTempView.texture };
 }
+
+test('base and reflected atmosphere use distinct declared inputs without copies or double dispatch',()=>{
+  const {targets}=loadTargets();targets.ensurePostTextures(20,12);
+  const direct={},reflected={},output={};
+  for(const input of ['litColor','fxTemp']){
+    const encoder=fakeEncoder();
+    const owner={pipelines:{atmosphere:{},output:{}},
+      getDispatchPlan:()=>({passes:['atmosphere','output'],atmosphereInput:input}),
+      getDispatchOrder(){throw Error('plan owns binding source');}};
+    targets.dispatchProRender(encoder,owner,{}, {atmosphere:reflected,atmosphereDirect:direct,output});
+    assert.deepEqual(encoder.commands.map(c=>c.label),['pro-atmosphere','pro-output']);
+    assert.equal(encoder.commands[0].groups[1],input==='litColor'?direct:reflected);
+    assert.equal(encoder.commands[1].groups[1],output);
+    const only=fakeEncoder();targets.dispatchProRender(only,owner,{}, {output},{outputOnly:true});
+    assert.deepEqual(only.commands.map(c=>c.label),['pro-output']);
+  }
+  targets.dispose();
+});
 
 test('late rigid output skips only redundant preliminary optics and finishes once',()=>{
   const {targets}=loadTargets();targets.ensurePostTextures(20,12);

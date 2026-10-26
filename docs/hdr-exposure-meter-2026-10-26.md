@@ -1,5 +1,11 @@
 # HDR Frame Metering Instead Of Weather-Based Exposure
 
+Follow-up diagnosis: docs/world-base-atmosphere-2026-10-26.md confirms browser
+omitted primary atmosphere while reflections compiled. World base now includes
+it independently, matching native. Actual MeterHDR.762 before/after reflection
+readiness explains why the earlier.0434 pre-atmosphere capture was NOT a stable
+fully composed scene. Do not use that early image as final visual acceptance.
+
 Previous continuation made concrete progress: ff37fabe connects shared fine
 GPU/Jolt elevation. This continuation diagnoses the ordinary geographic image,
 not another elevation helper. All whole-planet/native/performance gates remain.

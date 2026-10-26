@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+World base atmosphere: docs/world-base-atmosphere-2026-10-26.md. Browser world's
+base readiness includes atmosphere independently from optional reflections,
+matching native. getDispatchPlan explicitly selects litColor/fxTemp input;
+atmosphereDirect group aliases binding9, output stays distinct fxColor. No
+copy/new shader/double atmosphere; Lab base unchanged. Actual browser pending-
+to-ready and Vulkan shared-pass controls pass; excessive haze/FPS still OPEN.
+
 HDR metering owner: docs/hdr-exposure-meter-2026-10-26.md. Generic RHI service,
 shared WGSL module/native Naga export, unexposed fxColor consumer before optics,
 32B copied only after matching encoder submission, one outstanding map,<=5Hz.

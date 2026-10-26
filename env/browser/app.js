@@ -940,6 +940,8 @@ function updateTerrainDebugHud() {
     if (authoredSceneLocation && terrainPatch?.anchor) {
       el.textContent += ` · lat/lon=${terrainPatch.anchor.lat.toFixed(5)}/${terrainPatch.anchor.lon.toFixed(5)} · EGM2008=${terrainPatch.anchor.height.toFixed(1)}m`;
     }
+    const transport = rhi?.getReflectionCompilationStatus?.();
+    if (transport) el.textContent += ` · atmosphere=${transport.atmosphereReady ? 'ready' : 'loading'} · reflections=${transport.base}/${transport.glossy}/${transport.indirect}`;
   }
 }
 

@@ -623,6 +623,7 @@
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
         return Object.freeze({
+          atmosphereReady: Boolean(proPipelines.pipelines.atmosphere),
           base: state(reflectionFailure, reflectionCompilePromise, proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true })),
           glossy: state(optionalJobs.glossy.failure, optionalJobs.glossy.promise, proPipelines.hasGlossyPass()),
           indirect: state(optionalJobs.indirect.failure, optionalJobs.indirect.promise, proPipelines.hasIndirectPass()),

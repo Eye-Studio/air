@@ -231,7 +231,7 @@ test('malformed optional reflection demand cannot silently disable glossy work',
 test('opaque scene never generates/compiles glass, waits only for required reflections and rejects explicit admission', async () => {
   const state = host(), pipelines = await state.create({ primaryTransmission: false });
   assert.equal(pipelines.hasReflectionPasses(), false);
-  assert.deepEqual(Array.from(pipelines.getDispatchOrder()), ['trace', 'direct', 'resolve', 'output']);
+  assert.deepEqual(Array.from(pipelines.getDispatchOrder()), ['trace', 'direct', 'atmosphere', 'output']);
   await pipelines.compileReflectionPasses();
   assert.equal(pipelines.hasReflectionPasses(), true);
   assert.deepEqual(Array.from(pipelines.reflectionPassOrder), ['specular', 'glossy', 'indirect', 'atmosphere']);
@@ -264,6 +264,41 @@ test('default and explicit transmission preserve the entire existing pass family
     assert.equal(state.modules.filter(id => id.startsWith('pro-glass')).length, 4);
     await pipelines.stopCompilation();
   }
+});
+
+test('world atmosphere is ready before reflections and changes only its declared input on publication', async () => {
+  const blocked=gate();
+  const state=host({pipelineWork:d=>d.label==='pro-glassExpand-pipeline'?blocked.promise:undefined});
+  const owner=await state.create({worldGeometry:true});
+  assert.ok(owner.corePassOrder.includes('atmosphere'));
+  assert.equal(state.modules.filter(id=>id==='pro-atmosphere').length,1);
+  assert.equal(owner.hasReflectionPasses(),false);
+  const initial=owner.getDispatchPlan();
+  assert.deepEqual(Array.from(initial.passes),['trace','direct','atmosphere','output']);
+  assert.equal(initial.atmosphereInput,'litColor');
+  const views=new Proxy({},{get:(_,name)=>name});
+  const groups=owner.createProBufferBindGroups(views);
+  assert.equal(groups.atmosphereDirect.entries.find(e=>e.binding===9).resource,'litColorView');
+  assert.equal(groups.atmosphere.entries.find(e=>e.binding===9).resource,'fxTempView');
+  assert.equal(groups.atmosphereDirect.entries.find(e=>e.binding===5).resource,'fxColorView');
+  const publication=owner.compileReflectionPasses();await tick();
+  assert.equal(owner.getDispatchPlan().atmosphereInput,'litColor');
+  blocked.resolve();await publication;
+  const ready=owner.getDispatchPlan();
+  assert.equal(ready.atmosphereInput,'fxTemp');
+  assert.equal(ready.passes.filter(id=>id==='atmosphere').length,1);
+  assert.equal(state.modules.filter(id=>id==='pro-atmosphere').length,1,'reuse, never recompile after reflection publication');
+  await owner.stopCompilation();
+});
+
+test('world base readiness fails on atmosphere compile failure; Lab has no new base compile',async()=>{
+  const failed=host({failPipelineOnce:'pro-atmosphere-pipeline'});
+  await assert.rejects(failed.create({worldGeometry:true}),/pipeline failure/);
+  const lab=host(),owner=await lab.create({worldGeometry:false});
+  assert.equal(owner.corePassOrder.includes('atmosphere'),false);
+  assert.equal(lab.modules.includes('pro-atmosphere'),false);
+  assert.deepEqual(Array.from(owner.getDispatchOrder()),['trace','direct','resolve','output']);
+  await owner.stopCompilation();
 });
 
 test('malformed capability cannot silently prune transmission', async () => {

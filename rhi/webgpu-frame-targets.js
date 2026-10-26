@@ -361,9 +361,11 @@
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
         if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
         if(proPassOptions.deferOutput&&proPassOptions.outputOnly)throw Error('Cannot defer output-only dispatch');
-        const passOrder = proPassOptions.outputOnly
-          ? [proPassOptions.outputPassId || 'output']
-          : proPipelines.getDispatchOrder(proPassOptions);
+        const plan = proPassOptions.outputOnly
+          ? { passes: [proPassOptions.outputPassId || 'output'], atmosphereInput: null }
+          : proPipelines.getDispatchPlan?.(proPassOptions)
+            ?? { passes: proPipelines.getDispatchOrder(proPassOptions), atmosphereInput: 'fxTemp' };
+        const passOrder = plan.passes;
         // Constrain every Pro pass to the active view rectangle (stereo/compare).
         // Shader proPixelCoord maps local gid → shared pixel via uEyeOffsetX.
         const viewWidth = Math.max(1, proPassOptions.viewWidth ?? targetWidth);
@@ -422,7 +424,8 @@
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
-          pass.setBindGroup(1, proBufferBindGroups[passId]);
+          pass.setBindGroup(1, passId === 'atmosphere' && plan.atmosphereInput === 'litColor'
+            ? proBufferBindGroups.atmosphereDirect : proBufferBindGroups[passId]);
           pass.dispatchWorkgroups(wgX, wgY);
           pass.end();
         }

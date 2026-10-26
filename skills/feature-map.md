@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+World atmospheric base: docs/world-base-atmosphere-2026-10-26.md. Browser now
+matches native base direct->atmosphere->output, independent reflection loading;
+explicit input contract, zero extra copies/shaders, actual browser/Vulkan tests.
+Remaining haze/solar energy calibration/planetary detail/distribution/FPS OPEN.
+
 HDR frame metering: docs/hdr-exposure-meter-2026-10-26.md. Shared standalone
 WGSL + bounded asynchronous RHI owner, AutoISO uses actual unexposed frame.
 Actual5texture GPU/ordinary geographic HUD+image; no native runtime, universal

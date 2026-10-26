@@ -20,6 +20,7 @@ function host({ failOptionalOnce = false, failIndirectOnce = false, signal } = {
   const ready = { glossy: false, indirect: false };
   let baseReady = false;
   const context = { signal, console: { error: (...args) => warnings.push(args) }, proPipelines: {
+    pipelines: { atmosphere: {} },
     hasGlossyPass: () => ready.glossy,
     hasIndirectPass: () => ready.indirect,
     hasReflectionPasses: ({ skipGlossy, skipIndirect }) => baseReady

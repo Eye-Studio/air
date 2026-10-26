@@ -181,6 +181,8 @@
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
+    // Match native: a world's base image already contains its atmosphere.
+    const corePassOrder = worldGeometry ? [...PRO_RENDER_CORE_ORDER, 'atmosphere'] : PRO_RENDER_CORE_ORDER.slice();
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
@@ -331,7 +333,7 @@
     }
 
     await reportStage('Pro Render · core passes', async () => {
-      const results = await Promise.allSettled(PRO_RENDER_CORE_ORDER.map(passId => compilePass(passId, { quiet: true })));
+      const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     });
@@ -388,6 +390,12 @@
           })),
         });
       }
+      groups.atmosphereDirect = device.createBindGroup({
+        layout: proBufferLayouts.atmosphere,
+        entries: PRO_BUFFER_BINDINGS.atmosphere.map(binding => ({ binding,
+          resource: binding === 9 ? proViews.litColorView : proViews[PRO_BUFFER_VIEW_KEYS[binding]],
+        })),
+      });
       return groups;
     }
 
@@ -397,20 +405,25 @@
         || (skipIndirect && passId === 'indirect') || Boolean(pipelines[passId]));
     }
 
-    function getDispatchOrder(options = {}) {
+    function getDispatchPlan(options = {}) {
       const { skipGlossy = false, skipIndirect = false } = options;
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       const outputPassId = options.outputPassId || 'output';
       const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect });
       if (options.midPassIds) {
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
-        return ['trace', 'direct', ...effective(options.midPassIds), outputPassId];
+        return { passes: ['trace', 'direct', ...effective(options.midPassIds), outputPassId], atmosphereInput: 'fxTemp' };
       }
       if (hasReflectionPasses({ skipGlossy, skipIndirect })) {
-        return ['trace', 'direct', ...effective(reflectionPassOrder), outputPassId];
+        return { passes: ['trace', 'direct', ...effective(reflectionPassOrder), outputPassId], atmosphereInput: 'fxTemp' };
       }
-      return ['trace', 'direct', 'resolve', outputPassId];
+      if (worldGeometry && pipelines.atmosphere) {
+        return { passes: ['trace', 'direct', 'atmosphere', outputPassId], atmosphereInput: 'litColor' };
+      }
+      return { passes: ['trace', 'direct', 'resolve', outputPassId], atmosphereInput: null };
     }
+
+    function getDispatchOrder(options = {}) { return getDispatchPlan(options).passes; }
 
     return {
       pipelines,
@@ -418,9 +431,10 @@
         compilationStopped = true;
         return Promise.allSettled(Object.values(compilePromises));
       },
-      corePassOrder: PRO_RENDER_CORE_ORDER.slice(),
+      corePassOrder: corePassOrder.slice(),
       reflectionPassOrder: reflectionPassOrder.slice(),
       getDispatchOrder,
+      getDispatchPlan,
       compilePass,
       compileReflectionPasses,
       hasReflectionPasses,

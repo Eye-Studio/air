@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary atmosphere readiness: docs/world-base-atmosphere-2026-10-26.md. It is
+part of world base, NOT gated on glass/specular/glossy completion. Base reads
+direct litColor; reflected chain reads fxTemp, exactly one atmospheric segment
+before optics. Actual browser + shared Vulkan controls pass; haze is still
+excessive. Surface0.06 vs volume2.20 energy convention needs derivation/tests,
+not another brightness tweak; see reference's primary PBRT links.
+
 Native Path now exposed: docs/native-path-settings-2026-10-26.md. Actual DX12
 indirect7.815s compile/6.37..6.44ms group, severe noise and no late-raster actor
 GI. Host wiring works, production-quality indirect does NOT. Keep opt-in/Ray

@@ -68,6 +68,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Atmosphere readiness gate: docs/world-base-atmosphere-2026-10-26.md. Capture
+actual atmosphere=ready while reflections still compiling, then full-ready;
+otherwise an exposure A/B compares different transport. Bind9 must read direct
+litColor for base, fxTemp for reflected, never stale temp after resolve. Browser
+captures/shared Vulkan ON/OFF controls pass, not haze calibration or FPS proof.
+
 Line-light gates: docs/line-shadow-controls-and-cost-2026-10-26.md. Explicit
 character_line_integral_gpu uses real posed mesh/4096points/1024ray reference,
 reverse integral replay, GPU timestamps and13control cases/two negative mutants.

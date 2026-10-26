@@ -75,7 +75,7 @@ test('core compiler rejection waits for siblings, including falsey failures', as
   const start = code.indexOf("    await reportStage('Pro Render · core passes'");
   const end = code.indexOf('    async function compileReflectionPasses(', start);
   const slow = deferred();
-  const context = { PRO_RENDER_CORE_ORDER: ['fail', 'slow'],
+  const context = { corePassOrder: ['fail', 'slow'],
     reportStage: (_, work) => work(), compilePass: id => id === 'fail' ? Promise.reject(null) : slow.promise };
   const creation = vm.runInNewContext(`(async () => { ${code.slice(start, end)} })()`, context);
   let settled = false;
