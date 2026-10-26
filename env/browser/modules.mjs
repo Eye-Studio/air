@@ -7,5 +7,6 @@ import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import './rocket-world.mjs';
+import './planet-imagery.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});

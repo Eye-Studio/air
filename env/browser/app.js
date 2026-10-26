@@ -99,6 +99,8 @@ window.addEventListener('air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   sceneLifetime.abort();
+  planetImagery?.dispose();
+  document.getElementById('planetImageryStatus')?.remove();
   try{rocketWorld?.dispose();}catch(error){console.error('Rocket scene teardown failed:',error);}
   rocketWorld=null;
   document.exitPointerLock?.();
@@ -118,7 +120,6 @@ window.addEventListener('air:return-to-menu', () => {
     }));
   }
 });
-let lastRhiTerrainTileKey = '';
 let renderWidth = 1;
 let renderHeight = 1;
 const groundTextureURL = ACTIVE_SCENE === 'lab-room'
@@ -492,11 +493,6 @@ enableGoogleTerrainProviderCheckbox.addEventListener('change', () => {
     terrainProviderPreview.classList.add('hidden');
     terrainProviderPreview.removeAttribute('src');
   }
-  if (!terrainProviderLayer.enabled && rhi?.updateTerrainTile) {
-    rhi.updateTerrainTile(null);
-    lastRhiTerrainTileKey = '';
-    forceResetAccumulation = true;
-  }
 });
 googleMapsApiKeyInput.addEventListener('input', () => {
   terrainProviderLayer.apiKey = googleMapsApiKeyInput.value.trim();
@@ -828,6 +824,7 @@ let localSurfacePoint;
 let orbitalRing = null;
 let sceneMode = ACTIVE_SCENE;
 let terrainPatch = null;
+let planetImagery = null;
 let terrainStream = null;
 let terrainHudNextTime = 0;
 let waterBodies = [];
@@ -1471,7 +1468,6 @@ async function initRHI() {
   }
   rhi = createdRhi;
   updateCharacterShadowBackendStatus();
-  lastRhiTerrainTileKey = '';
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');
   if (framePerf && rhi.characterGpuRefit) {
@@ -2216,10 +2212,9 @@ function render(timeMs) {
     googleTerrainProvider.probe(viewCamPos, timeMs, gravityBody);
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
-  if (!terrainProviderLayer.enabled && lastRhiTerrainTileKey && rhi?.updateTerrainTile) {
-    rhi.updateTerrainTile(null);
-    lastRhiTerrainTileKey = '';
-    forceResetAccumulation = true;
+  if (planetImagery) {
+    const location = window.EngineWorld.worldToGeodetic(viewCamPos, gravityBody);
+    planetImagery.update({ latitude: location.lat, longitude: location.lon, height: cameraHeight });
   }
   const terrainSample = terrainProviderLayer.lastSample;
   if (terrainProviderPreview && terrainSample?.objectUrl) {
@@ -2227,11 +2222,6 @@ function render(timeMs) {
       terrainProviderPreview.src = terrainSample.objectUrl;
     }
     terrainProviderPreview.classList.remove('hidden');
-  }
-  if (terrainSample?.tileKey && terrainSample.tileKey !== lastRhiTerrainTileKey && rhi?.updateTerrainTile) {
-    rhi.updateTerrainTile(terrainSample);
-    lastRhiTerrainTileKey = terrainSample.tileKey;
-    forceResetAccumulation = true;
   }
   const localPlayerLightPos = {
     x: headlamp.pos.x - renderOrigin.x,
@@ -3376,6 +3366,19 @@ async function boot() {
     await bootRunStep('Boot · starting');
     await initRHI();
     if (sceneClosed) return;
+    if (sceneMode !== 'lab-room' && window.EnginePlanetImagery) {
+      const status = document.createElement('div'); status.id = 'planetImageryStatus';
+      status.style.cssText = 'position:fixed;right:12px;bottom:90px;max-width:440px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
+      document.body.append(status);
+      planetImagery = window.EnginePlanetImagery.create({ signal: sceneLifetime.signal,
+        onStatus: text => { status.textContent = text; },
+        async onTile(sample) {
+          if (sceneClosed || !rhi?.updateSurfaceImagery) return;
+          await rhi.updateSurfaceImagery(sample);
+          forceResetAccumulation = true;
+        },
+      });
+    }
     if (window.EngineCharacterReady) {
       const characterLayer = await bootRunStep('Boot · loading character', () => window.EngineCharacterReady);
       if (sceneClosed) return;

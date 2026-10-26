@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { setImmediate as tick } from 'node:timers/promises';
 
 const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
-const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf("let lastRhiTerrainTileKey = ''"));
+const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf('let renderWidth = 1;'));
 const init = app.slice(app.indexOf('async function initRHI()'), app.indexOf('async function syncCharacterMeshToRHI()'));
 
 function host() {
@@ -27,7 +27,7 @@ function host() {
     orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false,
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
-    framePerf: null,
+    framePerf: null, planetImagery: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   vm.createContext(context);

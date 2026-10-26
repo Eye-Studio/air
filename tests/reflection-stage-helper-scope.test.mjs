@@ -9,6 +9,7 @@ import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-histor
 import {restoreOrbitalRibFilterHistory} from './helpers/orbital-rib-filter-history.mjs';
 import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
 import {restoreLineShadowControlHistory} from './helpers/line-shadow-control-history.mjs';
+import {restorePlanetImageryHistory} from './helpers/planet-imagery-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
 import { validateCharacterAnyHitTraversal } from '../tools/character-anyhit-fixture.mjs';
 
@@ -203,7 +204,7 @@ for (const kind of ['specular', 'glossy']) {
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
         .replace(boundedHeadlampEdge,oldHeadlampEdge);
-      assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection,true)),true)).digest('hex'), projectionHashes[file]);
+      assert.equal(createHash('sha256').update(restorePlanetImageryHistory(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection,true)),true))).digest('hex'), projectionHashes[file]);
     });
   }
 }

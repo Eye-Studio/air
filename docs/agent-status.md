@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST PRIORITY: whole-planet terrain/photo streaming, explicitly requested by
+user. Read docs/planet-surface-integration-2026-10-26.md FIRST. Incomplete source/
+browser imagery integration; NOT global terrain, NOT production accepted. Full
+Node1515PASS15skip; build/native alltargets Naga PASS; local Earth NASA spawn tile
+ready and consoleerrors[], initial dark-house image insufficient for visual
+acceptance. Known single-tile edge issue at spawn lon0; next neighboring LOD
+residency + actual global displaced surface/shared physics, not another patch.
+NASA asset downloader ended with timeouts, retained one SHA-verified seed and
+PARTIAL manifest. Do not repeat unbounded network experiments. Native31248 left
+OPEN MENU, HTTPS15260 preserved; QA1570324445 returned to MENU after Earth free
+view (background1fps not perf evidence). Completed Codex geo worker reviewed/closed. Cursor indirect
+candidate completed ISOLATED under indirect-filter-shader-20261026-v1-a434f181,
+not integrated; no live workers. Preserve it, don't restart paid jobs. Public
+91e64074 unchanged; current geo checkpoint must not masquerade as deployed or
+completed. Full goal ACTIVE. Older NEWEST blocks below are chronological history.
+
 NEWEST: docs/native-path-settings-2026-10-26.md. Typed native RenderSolver Ray/
 Path in Settings/UI -> FrameState after presets -> existing optional scheduler.
 Default Ray preserved; warning describes4rays/opaque<80m/no linear lamps. Solver

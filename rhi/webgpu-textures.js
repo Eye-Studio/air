@@ -59,7 +59,21 @@
     return { texture, width, height, mipLevelCount };
   }
 
-  async function ensureMipmapPipeline(device, format) {
+  const mipmapPipelines = new WeakMap();
+  function ensureMipmapPipeline(device, format) {
+    let formats = mipmapPipelines.get(device);
+    if (!formats) { formats = new Map(); mipmapPipelines.set(device, formats); }
+    if (!formats.has(format)) {
+      const pending = createMipmapPipeline(device, format).catch(error => {
+        formats.delete(format);
+        throw error;
+      });
+      formats.set(format, pending);
+    }
+    return formats.get(format);
+  }
+
+  async function createMipmapPipeline(device, format) {
     const module = device.createShaderModule({
       label: 'lab-mipmap',
       code: window.EngineShaderChunks.webgpuMipmap.createMipmapWGSL(),
@@ -198,12 +212,13 @@
 
   function createTerrainTexture(device) {
     const texture = device.createTexture({
-      size: [256, 256],
-      format: 'rgba8unorm',
+      size: [512, 512],
+      mipLevelCount: 10,
+      format: 'rgba8unorm-srgb',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
-    const terrainPlaceholder = new Uint8Array(256 * 256 * 4);
-    for (let i = 0; i < 256 * 256; i++) {
+    const terrainPlaceholder = new Uint8Array(512 * 512 * 4);
+    for (let i = 0; i < 512 * 512; i++) {
       terrainPlaceholder[i * 4 + 0] = 128;
       terrainPlaceholder[i * 4 + 1] = 128;
       terrainPlaceholder[i * 4 + 2] = 255;
@@ -212,8 +227,8 @@
     device.queue.writeTexture(
       { texture },
       terrainPlaceholder,
-      { bytesPerRow: 256 * 4 },
-      [256, 256]
+      { bytesPerRow: 512 * 4 },
+      [512, 512]
     );
     return texture;
   }
@@ -277,34 +292,33 @@
     const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true);
     const terrainTexture = createTerrainTexture(device);
     const terrainTileUniform = [0, 0, 0, 0];
+    let imageryDisposed = false;
+    let imageryGeneration = 0;
 
-    function updateTerrainTile(sample) {
+    async function updateSurfaceImagery(sample) {
+      const generation = ++imageryGeneration;
+      if (imageryDisposed || signal?.aborted) throw Error('Planet imagery target disposed');
       if (!sample?.image || !sample.bounds) {
-        terrainTileUniform[0] = 0;
-        terrainTileUniform[1] = 0;
-        terrainTileUniform[2] = 0;
-        terrainTileUniform[3] = 0;
+        terrainTileUniform.fill(0);
         return;
       }
-      const width = sample.image.width || 256;
-      const height = sample.image.height || 256;
-      if (width !== 256 || height !== 256) {
-        console.warn(`Terrain tile ${width}x${height} is not 256x256; skipping dynamic terrain texture.`);
-        terrainTileUniform[0] = 0;
-        terrainTileUniform[1] = 0;
-        terrainTileUniform[2] = 0;
-        terrainTileUniform[3] = 0;
-        return;
+      const {latMin,latMax,lonMin,lonMax}=sample.bounds;
+      if (sample.kind!=='satellite-imagery' || sample.image.width!==512 || sample.image.height!==512
+        || ![latMin,latMax,lonMin,lonMax].every(Number.isFinite)
+        || !(latMin>=-90&&latMax<=90&&latMin<latMax&&lonMin>=-180&&lonMax<=180&&lonMin<lonMax)) {
+        throw TypeError('Planet imagery dimensions/geographic bounds');
       }
+      // The global image remains valid while a replacement's mip chain is built.
+      terrainTileUniform.fill(0);
       device.queue.copyExternalImageToTexture(
         { source: sample.image },
         { texture: terrainTexture },
-        [256, 256]
+        [512, 512]
       );
-      terrainTileUniform[0] = sample.bounds.latMax;
-      terrainTileUniform[1] = sample.bounds.lonMin;
-      terrainTileUniform[2] = sample.bounds.lonMax;
-      terrainTileUniform[3] = sample.bounds.latMin;
+      const checkOpen=()=>{if(imageryDisposed||signal?.aborted||generation!==imageryGeneration)throw Error('Planet imagery upload superseded');};
+      await generateLabMipChains(device,[{texture:terrainTexture,width:512,height:512,mipLevelCount:10}],'rgba8unorm-srgb',{checkOpen});
+      checkOpen();
+      terrainTileUniform.splice(0,4,latMax,lonMin,lonMax,latMin);
     }
 
     return {
@@ -323,8 +337,10 @@
       characterMetallicView: characterMetallicTexture.createView(),
       characterRoughnessView: characterRoughnessTexture.createView(),
       terrainTileUniform,
-      updateTerrainTile,
+      updateSurfaceImagery,
       dispose() {
+        imageryDisposed = true;
+        imageryGeneration++;
         groundTexture.destroy();
         nightTexture.destroy();
         labFloorTexture.destroy();

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "source": {
+    "id": "nasa-blue-marble",
+    "kind": "imagery",
+    "attribution": "NASA Earth Observatory / NASA GIBS, Blue Marble Next Generation",
+    "attributionUrl": "https://visibleearth.nasa.gov/collection/1484/blue-marble",
+    "licenseUrl": "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs/faq",
+    "license": "NASA imagery usage guidelines apply; retain NASA attribution.",
+    "projection": "EPSG:4326",
+    "tileSize": 512,
+    "minZoom": 0,
+    "maxZoom": 8,
+    "sourceResolutionMeters": 500,
+    "coverage": "Global, including both poles; equirectangular 2:1 grid, north-first rows.",
+    "limitations": "Optical color mosaic, not numerical elevation or live photography. Higher zoom does not create finer source detail. Hosted availability and throughput are not guaranteed."
+  },
+  "tiles": {
+    "imagery/7/128/47": {
+      "file": "7/128/47.jpg",
+      "bytes": 6817,
+      "sha256": "4bcb2f01205bdce10f48dc20f901e32c562aa201436b033433be580665e6bb0e",
+      "bounds": {
+        "latMin": 22.5,
+        "latMax": 23.90625,
+        "lonMin": 0,
+        "lonMax": 1.40625
+      }
+    }
+  },
+  "status": "partial"
+}

@@ -677,8 +677,9 @@
         targets.ensurePostTextures(renderWidth || canvasWidth || canvas.width, renderHeight || canvasHeight || canvas.height);
         proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
       },
-      updateTerrainTile(sample) {
-        sceneTextures.updateTerrainTile(sample);
+      updateSurfaceImagery(sample) {
+        if(disposed)throw Error('Renderer disposed');
+        return sceneTextures.updateSurfaceImagery(sample);
       },
       setScene(scene) {
         if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');

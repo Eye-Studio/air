@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Newest incomplete planetary-surface checkpoint:
+`docs/planet-surface-integration-2026-10-26.md`. Pure global source addressing
+and bounded browser photo IO/upload exist; this is NOT global terrain. Single
+active photo rectangle has a known tile-edge coverage gap (spawn lon0 is an
+edge), and source detail is500m, not street-level. Permanent seed pack is partial.
+Require neighboring LOD residency, real spherical elevation and shared collision
+before declaring the user's whole-planet request complete or publishing it as
+such. A ready HUD and passing source tests do not establish visible detail.
+
 Native DEM scene inputs: docs/rocket-controls-dem-2026-10-26.md. Ordinary Earth/
 Rocket now use actual shared asset-loader+runtime patch, strict Node filesystem
 port/SHA/no fallback, same scene/mission/terrain GPU+Jolt inputs. Height363.82m

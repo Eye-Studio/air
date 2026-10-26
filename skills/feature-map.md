@@ -567,3 +567,13 @@ identity/offset mutation controls, exact GPU image acceptance and FPS limits.
 
 See docs/glossy-demand.md for base-preserving lazy compilation, RGBA transfer,
 view bounds, failure/retry state and actual Off/On/Off GPU acceptance limits.
+
+## Incomplete Planetary Surface Checkpoint
+
+`docs/planet-surface-integration-2026-10-26.md`: source addressing,
+`engine/world/planet-surface-source.mjs`, browser bounded photo streaming,
+`env/browser/planet-imagery.mjs`, sRGB/mipped geographic upload. Node1515PASS,
+15skip/build/native Naga PASS; browser ordinary Earth photo-ready/errors[], but
+outdoor/seam/performance acceptance absent. One partial permanent500m-source
+photo seed, not global DEM geometry or native imagery. Known single-tile edge
+coverage gap; do not close whole-planet relief/photos gate from this checkpoint.
