@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Global NASA photo source/cook/index consumer: docs/global-bmng-2026-10-27.md.
+All8 raw quarters acquired, global32768tile cook running, indexed bounded
+column LRU+host port25Node tests. NOT ordinary-app/deployment/GPU acceptance.
+
 Public runtime08c4d702/CI40412903483: docs/solar-energy-2026-10-27.md.
 Solar convention + preserved full geographic pack, actual terrain prep CACHED,
 public exact bytes and ordinary HimalayaHDR.720/Jolt pass. Photos0/4/soft image

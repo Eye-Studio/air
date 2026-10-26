@@ -1,5 +1,6 @@
 import { imageryTileUrl, imageryZoomForHeight, SOURCE_METADATA } from '../../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../../engine/world/planet-imagery-window.mjs';
+import { createIndexedImageryPack } from './indexed-imagery-pack.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 export async function composeImageryWindow(plan, tiles) {
@@ -13,7 +14,7 @@ export async function composeImageryWindow(plan, tiles) {
 }
 export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none' }),
-  compose = composeImageryWindow, onTile, onStatus = () => {}, signal, maxResident = 8, localManifest } = {}) {
+  compose = composeImageryWindow, onTile, onStatus = () => {}, signal, maxResident = 8, localManifest, indexedPack } = {}) {
   if (typeof fetchPort !== 'function' || typeof decode !== 'function' || typeof onTile !== 'function') throw TypeError('Imagery host ports required');
   if (typeof compose !== 'function') throw TypeError('Imagery compositor port required');
   if (!Number.isInteger(maxResident) || maxResident < 4 || maxResident > 32) throw RangeError('Imagery residency budget');
@@ -57,10 +58,11 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     try {
       const manifest=await manifestReady;
       if(controller.signal.aborted)throw controller.signal.reason;
-      const entry=manifest.tiles?.[tile.key];
+      const entry=indexedPack && tile.zoom === 7
+        ? await indexedPack.entry(tile, controller.signal) : manifest.tiles?.[tile.key];
       const file=`${tile.zoom}/${tile.x}/${tile.y}.jpg`;
       if(entry&&(entry.file!==file||!/^[a-f0-9]{64}$/.test(entry.sha256)))throw Error('Invalid permanent imagery entry');
-      const response = await fetchPort(entry?`${assetRoot}/${file}?sha256=${entry.sha256}`:imageryTileUrl(tile), { signal: controller.signal, cache: 'force-cache', credentials: 'omit' });
+      const response = await fetchPort(entry?`${entry.root || assetRoot}/${file}?sha256=${entry.sha256}`:imageryTileUrl(tile), { signal: controller.signal, cache: 'force-cache', credentials: 'omit' });
       if (!response.ok) throw Error(`Imagery HTTP ${response.status}`);
       if (!response.headers.get('content-type')?.toLowerCase().startsWith('image/jpeg')) throw Error('Imagery response must be JPEG');
       if (Number(response.headers.get('content-length')) > MAX_BYTES) throw RangeError('Imagery byte budget');
@@ -116,22 +118,45 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     const manifest = await manifestReady;
     const available = [], online = [];
     plan.tiles.forEach(({ tile }, i) => {
-      (resident.has(tile.key) || manifest.tiles?.[tile.key] ? available : online).push(i);
+      (resident.has(tile.key) || manifest.tiles?.[tile.key] || (indexedPack && tile.zoom === 7) ? available : online).push(i);
     });
     // Read permanent/cached children before waiting on an unreliable remote source.
+    const errors = [];
+    async function readChild(i) {
+      try { images[i] = await cachedTile(plan.tiles[i].tile, jobSignal); }
+      catch (error) {
+        if (disposed || jobSignal.aborted || desired?.key !== plan.key) throw error;
+        errors.push(error);
+      }
+    }
     for (const i of available) {
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-      images[i] = await cachedTile(plan.tiles[i].tile, jobSignal);
+      await readChild(i);
     }
     if (available.length && available.length < 4) await publish(plan, images, jobSignal);
-    // A bounded second attempt starts with the other unavailable child.
-    if (online.length && failures.get(plan.key)) online.push(online.shift());
-    for (const i of online) {
-      if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-      images[i] = await cachedTile(plan.tiles[i].tile, jobSignal);
-      status(`loading ${plan.key} · ${images.filter(Boolean).length}/4`);
+    let publication = Promise.resolve();
+    function publishSnapshot() {
+      const snapshot = images.slice();
+      publication = publication.then(() => publish(plan, snapshot, jobSignal));
+      return publication;
     }
-    await publish(plan, images, jobSignal);
+    // Two bounded workers: a stalled/failed child must not block all neighbors.
+    let next = 0;
+    async function worker() {
+      while (next < online.length) {
+        const i = online[next++];
+        if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+        await readChild(i);
+        status(`loading ${plan.key} · ${images.filter(Boolean).length}/4`);
+        if (images[i]) await publishSnapshot();
+      }
+    }
+    // Abort is advisory: retain this job until BOTH actual workers settle.
+    const results = await Promise.allSettled([worker(), worker()]);
+    const rejected = results.find(result => result.status === 'rejected');
+    if (rejected) throw rejected.reason;
+    await publishSnapshot();
+    if (errors.length) throw new AggregateError(errors, `${errors.length} imagery children unavailable: ${errors[0].message}`);
   }
   async function publish(plan, images, jobSignal) {
     if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
@@ -186,4 +211,5 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   return Object.freeze({ update, dispose, settled: () => pending || Promise.resolve(), stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size, pending: !!pending }) });
 }
-if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery });
+if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,
+  createIndexedPack: createIndexedImageryPack });

@@ -2,11 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createPlanetImagery, composeImageryWindow } from '../env/browser/planet-imagery.mjs';
-import { imageryTileAt } from '../engine/world/planet-surface-source.mjs';
+import { imageryTileAt, imageryTileUrl } from '../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 
 const jpeg = new Uint8Array([255, 216, 255, 217]);
 const position = (latitude = 23, longitude = 0, height = 100) => ({ latitude, longitude, height });
+test('whole-planet pack resolves permanent children without external WMS requests', async () => {
+  const requested = [], entries = [];
+  const h = harness({ indexedPack: { entry: async tile => {
+    entries.push(tile.key);
+    return { root: '/assets/world/imagery/nasa-bmng-august/tiles',
+      file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`, bytes: jpeg.length,
+      sha256: createHash('sha256').update(jpeg).digest('hex') };
+  } }, fetch: async url => {
+    requested.push(url); assert.ok(url.startsWith('/assets/world/imagery/nasa-bmng-august/tiles/7/'));
+    return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } });
+  } });
+  h.host.update(position()); await h.host.settled();
+  assert.equal(entries.length, 4); assert.equal(requested.length, 4);
+  assert.equal(h.host.stats().coverageMask, 15); h.host.dispose();
+});
 function harness(options = {}) {
   const requests = [], published = [], images = [], statuses = [];
   const host = createPlanetImagery({
@@ -30,24 +45,51 @@ test('permanent children publish before remote IO and preserve parent coverage o
     entries[tile.key] = { file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`, bytes: jpeg.length,
       sha256: createHash('sha256').update(jpeg).digest('hex') };
   }
-  let rejectRemote;
+  const rejectRemote = [];
   const h = harness({ localManifest: { version: 1, tiles: entries },
     fetch: url => url.startsWith('/assets/')
       ? Promise.resolve(new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }))
-      : new Promise((_, reject) => { rejectRemote = reject; }),
+      : new Promise((_, reject) => { rejectRemote.push(reject); }),
     compose: async (_plan, images) => {
       assert.deepEqual(images.map(Boolean), [false, true, true, false]);
       return { width: 1024, height: 1024, close() {} };
     },
   });
   h.host.update(position(46.5, 9.5));
-  while (!rejectRemote) await new Promise(done => setImmediate(done));
+  while (rejectRemote.length !== 2) await new Promise(done => setImmediate(done));
   assert.equal(h.published.length, 1, 'local details visible while remote request is still pending');
   assert.equal(h.published[0].coverageMask, 6);
-  rejectRemote(Error('offline'));
+  rejectRemote.forEach(reject => reject(Error('offline')));
   await h.host.settled();
   assert.equal(h.host.stats().coverageMask, 6);
   assert.equal(h.published.length, 1);
+  h.host.dispose();
+});
+
+test('one stalled child does not hide three good neighbors; uploads remain serialized', async () => {
+  const plan = imageryWindowAt(23, 0, 7);
+  let release, active = 0, maximum = 0, uploading = 0, maxUploads = 0;
+  const h = harness({ fetch: async url => {
+    active++; maximum = Math.max(maximum, active);
+    try {
+      const first = new URL(url).searchParams.get('BBOX') === new URL(
+        imageryTileUrl(plan.tiles[0].tile)).searchParams.get('BBOX');
+      if (first) await new Promise(resolve => { release = resolve; });
+      return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } });
+    } finally { active--; }
+  }, onTile: async sample => {
+    uploading++; maxUploads = Math.max(maxUploads, uploading);
+    await new Promise(resolve => setImmediate(resolve));
+    h.published.push(sample); uploading--;
+  } });
+  h.host.update(position());
+  while (h.host.stats().coverageMask !== 14) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.host.stats().pending, true, 'slow child is still owned');
+  assert.equal(maximum, 2); assert.equal(maxUploads, 1);
+  assert.ok(h.published.length <= 3);
+  release(); await h.host.settled();
+  assert.equal(h.host.stats().coverageMask, 15);
+  assert.ok(h.published.length <= 4);
   h.host.dispose();
 });
 
@@ -59,7 +101,7 @@ test('imagery host is lazy, publishes geographic photos and reuses bounded resid
   assert.deepEqual(h.published[0].bounds, imageryWindowAt(23, 0, 7).bounds);
   assert.equal(h.published[0].source.sourceResolutionMeters, 500);
   h.host.update(position(-23, 20)); await h.host.settled();
-  assert.ok(h.published[1].bounds.latMax < 0);
+  assert.ok(h.published.at(-1).bounds.latMax < 0);
   h.host.update(position()); await h.host.settled();
   assert.equal(h.requests.length, 8);
   h.host.update(position(40, 50)); await h.host.settled();
@@ -69,31 +111,35 @@ test('imagery host is lazy, publishes geographic photos and reuses bounded resid
   assert.ok(h.images.every(image => image.closed === 1));
 });
 
-test('only one request runs and stale camera requests cannot publish', async () => {
-  let resolve;
-  const h = harness({ fetch: () => new Promise(done => { resolve = done; }) });
+test('only two child requests run and stale camera jobs drain before the next window', async () => {
+  const resolves = [];
+  const h = harness({ fetch: () => new Promise(done => { resolves.push(done); }) });
   h.host.update(position());
-  while (!resolve) await new Promise(done => setImmediate(done));
+  while (resolves.length !== 2) await new Promise(done => setImmediate(done));
   h.host.update(position(-23, 80));
-  resolve(new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }));
+  resolves[0](new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }));
+  await new Promise(done => setImmediate(done));
+  assert.equal(h.host.stats().pending, true, 'ignored abort does not release the second actual worker');
+  assert.equal(resolves.length, 2);
+  resolves[1](new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }));
   await h.host.settled();
   assert.equal(h.published.length, 0);
   h.host.dispose();
 });
 
-test('dispose aborts IO and closes late decode without publishing', async () => {
-  let finish, requestSignal;
+test('dispose aborts both IO workers and closes late decodes without publishing', async () => {
+  const finishes = [], signals = [];
   const h = harness({
-    fetch: async (_url, options) => { requestSignal = options.signal; return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }); },
-    decode: () => new Promise(resolve => { finish = resolve; }),
+    fetch: async (_url, options) => { signals.push(options.signal); return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }); },
+    decode: () => new Promise(resolve => { finishes.push(resolve); }),
   });
   h.host.update(position());
-  while (!finish) await new Promise(resolve => setImmediate(resolve));
+  while (finishes.length !== 2) await new Promise(resolve => setImmediate(resolve));
   h.host.dispose();
-  const image = { width: 512, height: 512, closed: false, close() { this.closed = true; } };
-  finish(image); await h.host.settled();
-  assert.ok(requestSignal.aborted);
-  assert.ok(image.closed);
+  const images = finishes.map(() => ({ width: 512, height: 512, closed: false, close() { this.closed = true; } }));
+  finishes.forEach((finish, i) => finish(images[i])); await h.host.settled();
+  assert.ok(signals.every(signal => signal.aborted));
+  assert.ok(images.every(image => image.closed));
   assert.equal(h.published.length, 0);
 });
 
@@ -107,7 +153,7 @@ test('failures are bounded, never replace the globe and reject malformed images'
     let calls = 0;
     const h = harness({ fetch: (...args) => { calls++; return fetch(...args); } });
     for (let i = 0; i < 5; i++) { h.host.update(position()); await h.host.settled(); }
-    assert.equal(calls, 2);
+    assert.equal(calls, 8, 'at most two attempts per four independent children');
     assert.equal(h.published.length, 0);
     assert.match(h.statuses.at(-1), /previous surface retained/);
     h.host.dispose();
@@ -121,8 +167,9 @@ test('permanent assets verify SHA and never silently substitute corrupt data', a
     const h = harness({ localManifest: { version: 1, tiles: { [tile.key]: { ...entry, sha256: valid ? entry.sha256 : '0'.repeat(64) } } } });
     h.host.update(position()); await h.host.settled();
     assert.ok(h.requests.some(url=>url.startsWith('/assets/world/imagery/nasa-blue-marble/7/128/47.jpg?sha256=')));
-    assert.equal(h.published.length, valid ? 2 : 0);
+    assert.ok(h.published.length <= 4, 'one bounded publication per completed child');
     if (valid) assert.equal(h.published.at(-1).coverageMask, 15);
+    else assert.ok(h.published.every(sample => !(sample.coverageMask & 2)), 'corrupt child never enters the atlas');
     h.host.dispose();
   }
 });
@@ -164,8 +211,9 @@ test('a failed new window retains the last complete atlas and closes rejected co
     : new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }) });
   h.host.update(position()); await h.host.settled();
   const active = h.host.stats().activeKey;
+  const acceptedPublications = h.published.length;
   fail = true; h.host.update(position(30, 40)); await h.host.settled();
-  assert.equal(h.host.stats().activeKey, active); assert.equal(h.published.length, 1);
+  assert.equal(h.host.stats().activeKey, active); assert.equal(h.published.length, acceptedPublications);
   h.host.dispose();
   let closed = 0;
   const bad = harness({ compose: async () => ({ width: 512, height: 512, close() { closed++; } }) });

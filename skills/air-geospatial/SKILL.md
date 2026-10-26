@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Whole-planet photography preparation: docs/global-bmng-2026-10-27.md.
+Eight actual NASA August500m GeoTIFFs/2422801564bytes are permanent locally;
+row-checkpointed global32768tile cook is RUNNING, not yet accepted. Indexed
+column LRU and explicit imagery-host port have25Node tests; ordinary app,
+actual JPEG/GPU quality, release distribution/native remain OPEN. Preserve
+raw/cooked ignored assets, never duplicate a live cooker or ship partial roots.
+
 Whole-pack distribution: docs/etopo-distribution-2026-10-27.md. Runtime9a7d25e5
 PUBLIC VERIFIED: CI40409018859 actually cooked2592/reused0 on Linux, full SHA
 gate and public exact manifest/eight samples pass. Ordinary Himalaya52/11 Jolt

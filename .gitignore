@@ -6,3 +6,5 @@ native/shaders/generated/
 dist/
 .air-agents/
 assets/world/terrain/
+assets/world/imagery/nasa-bmng-august/source/
+assets/world/imagery/nasa-bmng-august/tiles/

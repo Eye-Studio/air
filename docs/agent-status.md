@@ -12,6 +12,19 @@ don't reread chronology unless needed. Latest continuation was PROGRESS.
 
 ## Current Public Release
 
+Latest LOCAL progress: docs/global-bmng-2026-10-27.md. All8 NASA500m source
+quarters acquired/permanent,2422801564bytes. Cooker PID32236 LIVE at row71/128
+(18176tiles), log .air-agents/bmng-global-cook.log. Recheck exact process;
+NEVER start a duplicate. Target32768 JPEG tiles, row-checkpointed. Indexed
+column LRU and explicit host port25Node tests PASS; full1644PASS15skip/build
+PASS. Actual5northJPEG/originalTIFF15point check max11/mean0.6byte error PASS,
+not global/GPU/visual proof. ordinary app has NOT
+selected it, candidate tiles/raw sources intentionally excluded from releases.
+Next: finish actual pack validation, ordinary planetary consumer, reproducible
+distribution and actual GPU/public acceptance. New sources are~500m, not cities.
+One Codex review completed/closed; resume-root/vertical-test findings fixed.
+Prior public release below is unchanged; full goal remains ACTIVE.
+
 Runtime08c4d702b3a28c33667bd4f6ea12d1a8dae97017 PUBLIC VERIFIED.
 Actions40412903483 SUCCESS, build121887867801/deploy121889022374,
 fsaint-vps-2, deploy finished2026-10-26T22:33:17Z.
