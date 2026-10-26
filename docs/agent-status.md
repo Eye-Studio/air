@@ -101,6 +101,8 @@ native/quality/FPS. Do not claim energy math alone fixes the still-soft image.
 Full original water/rocket/XR/native goals remain, not replaced by geography.
 
 Existing HTTPS node PID15260 serves dist4173; native PID31248 window preserved.
+Final clean local build21b9a9c7/app.94919137fd.js, complete pack, bundling9.5s;
+actual trusted HTTPS revision/UI/bundle check passed. Runtime remains08 publicly.
 No new servers/visible terminals/restarts. Rebuild clears staged QA/fine files;
 stage exact generated QA + requested fine tiles deliberately if needed.
 Browser3: existing QA handle plumeTab/id1570324445 NOW PUBLIC GROUND menu
