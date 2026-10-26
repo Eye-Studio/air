@@ -404,8 +404,10 @@
     const anchorHeight = lattice ? lattice.anchorHeight : yield { lat: lat0, lon: lon0 };
     const anchorGeo = { lat: lat0, lon: lon0, height: anchorHeight };
     const referenceFrame = lattice ? lattice.referenceFrame : world.geographicFrame(anchorGeo, body);
-    const samplingBody = lattice ? { ...body, center: { x: 0, y: 0, z: 0 } } : body;
-    const samplingOrigin = lattice ? world.geographicFrame(anchorGeo, samplingBody).origin : referenceFrame.origin;
+    // DEM iteration is body-relative even for a single patch. Adding a 1e12
+    // translation first can quantize samples and prevent convergence on slopes.
+    const samplingBody = { ...body, center: { x: 0, y: 0, z: 0 } };
+    const samplingOrigin = world.geographicFrame(anchorGeo, samplingBody).origin;
     const frame = lattice ? { ...referenceFrame, origin: {} } : referenceFrame;
     if (lattice) {
       for (const axis of ['x', 'y', 'z']) {

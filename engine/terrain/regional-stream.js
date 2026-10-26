@@ -127,7 +127,16 @@
   }
 
   function covers(patch, points) {
-    return points.every((point) => patch.queryWorld(point) != null);
+    return points.every((point) => {
+      // An ENU footprint also projects onto the antipode: reject the far hemisphere.
+      if (patch.body && patch.frame && patch.frame.up) {
+        const c = patch.body.center;
+        const u = patch.frame.up;
+        if ((point.x - c.x) * u.x + (point.y - c.y) * u.y
+          + (point.z - c.z) * u.z <= 0) return false;
+      }
+      return patch.queryWorld(point) != null;
+    });
   }
 
   function validateSignal(signal) {
@@ -139,7 +148,12 @@
   }
 
   function buildManifest(factory, encoded, body, heightGrid) {
-    const datum = heightGrid.VERTICAL_DATUM;
+    const datum = factory.verticalDatum || factory.descriptor.verticalDatum || heightGrid.VERTICAL_DATUM;
+    if (!datum || !['terrarium-orthometric-mixed', 'egm2008-orthometric'].includes(datum.input)
+      || datum.application !== 'authored-sphere-radial-offset') {
+      throw fail('unsupported source vertical datum');
+    }
+    const globalDatum = datum.input === 'egm2008-orthometric';
     return {
       version: 1,
       name: `regional-${factory.descriptor.lat.toFixed(6)}-${factory.descriptor.lon.toFixed(6)}`,
@@ -151,7 +165,10 @@
         applicationNote: datum.applicationNote,
         algorithm: datum.algorithm,
       },
-      projection: {
+      projection: globalDatum ? {
+        name: 'geographic-source',
+        note: 'Geographic EGM2008 source includes poles; local mesh uses east/up/south',
+      } : {
         name: 'web-mercator-source',
         mercatorMaxLat: heightGrid.MERCATOR_MAX_LAT,
         note: 'Source tiles are Web Mercator; poles are not silently extrapolated',
@@ -194,7 +211,7 @@
         note: 'positions float64 xyz (east,up,south); normals float32; indices uint32',
       },
       source: {
-        format: 'terrarium-stream-controller',
+        format: globalDatum ? 'egm2008-stream-controller' : 'terrarium-stream-controller',
         note: 'Runtime regional stream; host supplies sampleHeight (no network in this module)',
       },
       limits: {
@@ -209,7 +226,7 @@
     if (!Array.isArray(requiredPoints)) throw fail('requiredPoints must be an array');
     for (let i = 0; i < requiredPoints.length; i++) {
       const p = vec3(requiredPoints[i], `requiredPoints[${i}]`);
-      if (runtimePatch.queryWorld(p) == null) {
+      if (!covers(runtimePatch, [p])) {
         const err = fail(`requiredPoints[${i}] outside candidate footprint`);
         err.code = 'coverage';
         throw err;
@@ -222,6 +239,28 @@
     const halfExtent = finiteNumber(opts.halfExtent != null ? opts.halfExtent : 512, 'halfExtent');
     const spacing = finiteNumber(opts.spacing != null ? opts.spacing : 8, 'spacing');
     validatePatchBudget(heightGrid, runtime, halfExtent, spacing);
+    const rawDatum = opts.verticalDatum || heightGrid.VERTICAL_DATUM;
+    if (!rawDatum || !['terrarium-orthometric-mixed', 'egm2008-orthometric'].includes(rawDatum.input)
+      || rawDatum.application !== 'authored-sphere-radial-offset') {
+      throw fail('unsupported source vertical datum');
+    }
+    const verticalDatum = Object.freeze({ ...rawDatum });
+    const cellAddressing = opts.cellAddressing || 'regional';
+    if (cellAddressing !== 'regional' && cellAddressing !== 'cube-sphere') {
+      throw fail('unknown cellAddressing');
+    }
+    const terrainCell = opts.terrainCell;
+    if (cellAddressing === 'cube-sphere' && (!terrainCell || typeof terrainCell.at !== 'function')) {
+      throw fail('cube-sphere addressing requires terrainCell.at');
+    }
+    function address(geo) {
+      if (cellAddressing === 'regional') {
+        return { key: makeKey(geo, halfExtent), anchor: geo };
+      }
+      return terrainCell.at(geo.lat, geo.lon, {
+        radius: +body.radius, cellMeters: halfExtent * 0.25,
+      });
+    }
 
     let disposed = false;
     let generation = 0;
@@ -246,7 +285,7 @@
       active = {
         patch,
         focus,
-        key: makeKey(geo, halfExtent),
+        key: address(geo).key,
       };
     }
 
@@ -256,6 +295,7 @@
         generation,
         halfExtent,
         spacing,
+        cellAddressing,
         innerRadius: active ? innerRadius(active.patch) : halfExtent * INNER_RADIUS_FRACTION,
         activeKey: active ? active.key : null,
         loadingKey: loading ? loading.key : null,
@@ -331,6 +371,7 @@
           body,
           world,
           sampleHeight,
+          verticalDatum,
           signal: job.controller.signal,
         });
         if (job.generation !== generation || disposed || job.controller.signal.aborted
@@ -355,9 +396,10 @@
 
         const encoded = heightGrid.encodeMeshBinary(factory.mesh);
         const manifest = buildManifest(factory, encoded, body, heightGrid);
-        if (manifest.verticalDatum.input !== 'terrarium-orthometric-mixed'
-          || manifest.verticalDatum.application !== 'authored-sphere-radial-offset') {
-          throw fail('refusing non-Terrarium vertical datum (no authored-datum lie)');
+        if (manifest.verticalDatum.input !== verticalDatum.input
+          || manifest.verticalDatum.application !== verticalDatum.application
+          || manifest.verticalDatum.algorithm !== verticalDatum.algorithm) {
+          throw fail('generated patch disagrees with declared source vertical datum');
         }
         if (!(Number.isFinite(manifest.anchor.height))) {
           throw fail('DEM anchor height missing');
@@ -424,7 +466,8 @@
       validateSignal(args.signal);
 
       const geo = world.worldToGeodetic(focus, body);
-      const key = makeKey(geo, halfExtent);
+      const cell = address(geo);
+      const key = cell.key;
       // Register before mutating state, so malformed host signals cannot cancel work.
       const controller = new AbortController();
       const unlink = linkSignals(args.signal, controller);
@@ -477,7 +520,7 @@
       const job = {
         key,
         focus: copyVec3(focus),
-        geo: { lat: geo.lat, lon: geo.lon, height: geo.height },
+        geo: { lat: cell.anchor.lat, lon: cell.anchor.lon, height: geo.height },
         generation,
         controller,
         unlink,

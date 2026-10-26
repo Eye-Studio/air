@@ -12,6 +12,17 @@ read-only; do not edit/reset it. Prior chronology is archived in
 
 ## Current Geographic Work
 
+New source checkpoint: `docs/planet-global-cells-2026-10-26.md`. Cursor worker
+terrain-global-cells-20261026-v1-7e571825 completed/reviewed/integrated (no live
+worker). Pure cube-sphere address + explicit regional stream EGM2008/cell mode.
+Fixed antipodal XZ coverage and single-patch body-relative DEM iteration at1e12.
+31 focused tests PASS including actual ETOPO remote meshes and existing Jolt
+contacts. NOT ordinary scene/global Jolt publication or GPU acceptance. Next:
+physical interest/dormancy and atomic common render/Jolt reanchoring; do not
+replace existing occupied lattice until those contracts pass.
+Full Node1551PASS15skip1566total; npm build PASS. No new GPU acceptance or
+production deployment for this unselected controller mode; public56b0d62d remains.
+
 Committed `5afe5c1a`: `docs/global-relief-runtime-2026-10-26.md`. Actual pinned
 global ETOPO10min overview, shared opt-in ray geometry/binding18, 16site GPU
 readback+disable PASS (<0.5m numerical delta, not geographic source accuracy).

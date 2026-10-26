@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 
 const context = vm.createContext({
   window: {},
@@ -13,6 +14,7 @@ const context = vm.createContext({
 });
 for (const file of [
   'world',
+  'world/terrain-cell',
   'terrain/height-grid',
   'terrain/runtime-patch',
   'terrain/regional-stream',
@@ -50,6 +52,9 @@ function makeController(extra = {}) {
     spacing: extra.spacing ?? 16,
     initialPatch: extra.initialPatch,
     initialFocus: extra.initialFocus,
+    verticalDatum: extra.verticalDatum,
+    cellAddressing: extra.cellAddressing,
+    terrainCell: context.window.EngineTerrainCell,
   });
 }
 
@@ -75,6 +80,79 @@ async function awaitReady(ctrl, opts) {
   }
   return ctrl.peekReady();
 }
+
+test('global EGM2008 source preserves its datum at both poles and dateline', async () => {
+  for (const [lat, lon] of [[90, 0], [-90, 0], [0, 179.9999], [0, -179.9999]]) {
+    const ctrl = makeController({
+      verticalDatum: HeightGrid.EGM2008_VERTICAL_DATUM,
+      sampleHeight: () => 321,
+    });
+    const focus = focusAt(lat, lon, 321);
+    const result = await awaitReady(ctrl, { focus });
+    assert.equal(result.manifest.verticalDatum.input, 'egm2008-orthometric');
+    assert.equal(result.manifest.algorithm, 'egm2008-orthometric-metres');
+    assert.equal(result.manifest.projection.name, 'geographic-source');
+    assert.equal(result.manifest.source.format, 'egm2008-stream-controller');
+    assert.ok(Math.abs(result.manifest.anchor.height - 321) < 1e-8);
+    assert.ok(result.patch.queryWorld(focus));
+    ctrl.consumeReady(result.token);
+    assert.equal(ctrl.request({ focus }).status, 'noop');
+    ctrl.dispose();
+  }
+});
+
+test('stream rejects unknown datums before scheduling work', () => {
+  assert.throws(() => makeController({ verticalDatum: {
+    input: 'unlabelled-height', application: 'authored-sphere-radial-offset',
+  } }), /unsupported source vertical datum/);
+});
+
+test('cube-sphere stream reanchors across the globe with stable cell centers', async () => {
+  const ctrl = makeController({
+    verticalDatum: HeightGrid.EGM2008_VERTICAL_DATUM,
+    cellAddressing: 'cube-sphere',
+    sampleHeight: () => 321,
+  });
+  for (const [lat, lon] of [[23, 0], [45, 90], [90, 123], [-90, -45], [0, 180]]) {
+    const focus = focusAt(lat, lon, 321);
+    const result = await awaitReady(ctrl, { focus });
+    // World coordinates at 1e12 have sub-mm rounding at exact cube seams.
+    const recovered = World.worldToGeodetic(focus, BODY);
+    const cell = context.window.EngineTerrainCell.at(recovered.lat, recovered.lon, {
+      radius: BODY.radius, cellMeters: 16,
+    });
+    assert.equal(result.key, cell.key);
+    assert.ok(Math.abs(result.geo.lat - cell.anchor.lat) < 1e-9);
+    assert.ok(Math.abs(result.geo.lon - cell.anchor.lon) < 1e-9);
+    assert.ok(result.patch.queryWorld(focus));
+    assert.equal(ctrl.stats().activeKey === result.key, false);
+    ctrl.consumeReady(result.token);
+    assert.equal(ctrl.stats().activeKey, cell.key);
+    assert.equal(ctrl.request({ focus }).status, 'noop');
+  }
+  ctrl.dispose();
+});
+
+test('permanent global ETOPO generates the same local render/collider mesh at remote sites', async () => {
+  const relief = decodeGlobalRelief(readFileSync(new URL(
+    '../assets/world/terrain/global/relief-10min.airdem', import.meta.url,
+  )));
+  const ctrl = makeController({
+    verticalDatum: HeightGrid.EGM2008_VERTICAL_DATUM,
+    cellAddressing: 'cube-sphere',
+    sampleHeight: (lat, lon) => relief.sampleHeight(lat, lon),
+  });
+  for (const [lat, lon] of [[46.5, 9.5], [28, 86.9], [90, 0], [-90, 0], [0, 180]]) {
+    const focus = focusAt(lat, lon, relief.sampleHeight(lat, lon));
+    const result = await awaitReady(ctrl, { focus });
+    assert.ok(Math.abs(result.manifest.anchor.height
+      - relief.sampleHeight(result.geo.lat, result.geo.lon)) < 1e-8);
+    assert.ok(result.patch.queryWorld(focus));
+    assert.equal(result.patch.verticalDatum.input, 'egm2008-orthometric');
+    ctrl.consumeReady(result.token);
+  }
+  ctrl.dispose();
+});
 
 test('synthetic curved 1e12 mesh converts with Terrarium datum preserved', async () => {
   const ctrl = makeController({ halfExtent: 64, spacing: 32 });

@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Global cell foundation: `docs/planet-global-cells-2026-10-26.md`.
+Body-fixed cube-sphere keys/center anchors, explicit regional-controller mode,
+honest EGM2008 provenance and antipodal coverage rejection. All DEM iteration
+must be body-relative before world translation; real slopes at 1e12 otherwise
+failed convergence. Actual ETOPO remote-site mesh tests pass; ordinary browser
+global cell/Jolt publication and detailed LOD are NOT integrated or accepted.
+
 Newest photo-window milestone: `docs/planet-imagery-window-2026-10-26.md`.
 Pure2x2/dateline plan -> bounded source cache/composition ->1024sRGB/11mips.
 Actual GPU NASA colors/dateline fixture/disable PASS; four permanent spawn
