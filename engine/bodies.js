@@ -28,7 +28,16 @@
   }
 
   /** Default scene: one large sphere with gravity, atmosphere, and surface textures. */
-  function createDefaultWorld() {
+  function createDefaultWorld({ spawn } = {}) {
+    let start = { latDeg: 23.0, lonDeg: 0.0 };
+    if (spawn != null) {
+      if (typeof spawn !== 'object' || !Number.isFinite(spawn.latDeg)
+        || !Number.isFinite(spawn.lonDeg) || Math.abs(spawn.latDeg) > 90) {
+        throw new RangeError('World spawn requires finite latitude/longitude in degrees');
+      }
+      start = { latDeg: spawn.latDeg,
+        lonDeg: window.EngineWorld.normalizeLongitude(spawn.lonDeg) };
+    }
     const radius = 6_371_000;
     const mass = 5.9722e24;
     const bodies = [
@@ -52,10 +61,7 @@
           bottom: 1800,
           top: 12_000,
         },
-        spawn: {
-          latDeg: 23.0,
-          lonDeg: 0.0,
-        },
+        spawn: start,
       },
     ];
     const primary = bodies.find((b) => b.gravitySource) || bodies[0];

@@ -74,6 +74,11 @@ The full project goal and all prior unmet acceptance gates remain active.
 
 ## Release
 
+UPDATE: exact public HTTPS/bundle/UI/geography asset verification now PASS.
+Actions40374798849 completed SUCCESS, deploy121755520691 finished18:08:32Z.
+Tracked public reports are in this milestone's evidence directory. This closes
+delivery, not public GPU/image/FPS or detailed geographic quality acceptance.
+
 Runtime d3a4cae8287baf2f8bea84b19e5e5792b65171d8 pushed to main; actual
 Actions40374798849 build-push121754807531 observed running on fsaint-vps-2.
 This is not public delivery acceptance. Keep the previous verified public

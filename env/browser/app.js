@@ -72,9 +72,16 @@ const {
   USE_WASM_BODY_PHYSICS,
 } = WORLD_CONSTANTS;
 
+let authoredSceneLocation = null;
+let authoredSceneLocationError = null;
+try {
+  authoredSceneLocation = window.EngineSceneLocation.parse(location.search, {
+    scene: ACTIVE_SCENE, rocketMission,
+  });
+} catch (error) { authoredSceneLocationError = error; }
 const worldConfig = ACTIVE_SCENE === 'lab-room'
   ? window.EngineBodies.createLabRoomWorld()
-  : window.EngineBodies.createDefaultWorld();
+  : window.EngineBodies.createDefaultWorld({ spawn: authoredSceneLocation });
 const gravityBody = worldConfig.primaryContext;
 const getBodyUp = (pos) => gravityBody.getUp(pos);
 
@@ -929,6 +936,9 @@ function updateTerrainDebugHud() {
     el.textContent = terrainActivation.active
       ? `Terrain DEM: active · collider=${own} · ${terrainActivation.halfExtent ?? '?'}m half-extent${streamStatus ? ` · chunks=${streamStatus.residentCount}/${streamStatus.desiredCount} · waits=${streamStatus.boundaryWaits} · ${streamStatus.error || streamStatus.loadingKey || 'resident'}` : ` · waits=${terrainActivation.boundaryWaits || 0}`}${terrainActivation.error ? ` · ${terrainActivation.error}` : ''}`
       : `Terrain DEM: ${terrainActivation.status}${terrainActivation.error ? ` · ${terrainActivation.error}` : ''}`;
+    if (authoredSceneLocation && terrainPatch?.anchor) {
+      el.textContent += ` · lat/lon=${terrainPatch.anchor.lat.toFixed(5)}/${terrainPatch.anchor.lon.toFixed(5)} · EGM2008=${terrainPatch.anchor.height.toFixed(1)}m`;
+    }
   }
 }
 
@@ -3402,6 +3412,7 @@ async function boot() {
   try {
     await window.EngineBrowserModules.wait({ signal: sceneLifetime.signal });
     if (sceneClosed) return;
+    if (authoredSceneLocationError) throw authoredSceneLocationError;
     await bootRunStep('Boot · terrain/scene', () => prepareGameplayScene());
     if (sceneClosed) return;
     await bootRunStep('Boot · starting');

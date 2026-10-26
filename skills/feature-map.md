@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Authored geographic starts: docs/geographic-spawn-2026-10-26.md. World spawn
+data API + strict browser query route + real game surface placement at global
+sites. Full Node1571PASS15skip/buildPASS; actual Alps Jolt2065.1m/waits0.
+NASA photo timeout and blurry fallback remain open, not detailed acceptance.
+
 Global surface + physical residency: docs/global-terrain-publication-2026-10-26.md.
 Ordinary browser opt-in initial scene/globalGPU/localmesh share ETOPO; bounded
 source-indexed physics interest, host/Jolt20atomic swaps6km +contacts at1e12.

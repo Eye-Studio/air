@@ -1,0 +1,32 @@
+{
+  "revision": "d3a4cae8287baf2f8bea84b19e5e5792b65171d8",
+  "publicGeographyAssets": "PASS",
+  "scope": "Exact manifest and pinned source bytes; not GPU/FPS acceptance",
+  "assets": [
+    {
+      "path": "assets/world/imagery/nasa-blue-marble/7/127/47.jpg?sha256=5ce4ff77ff22f31dce9e0e5234dc6937ac03949495e4468261cdeddffd65c3e0",
+      "bytes": 4725,
+      "sha256": "5ce4ff77ff22f31dce9e0e5234dc6937ac03949495e4468261cdeddffd65c3e0"
+    },
+    {
+      "path": "assets/world/imagery/nasa-blue-marble/7/127/48.jpg?sha256=bb24aa5340c6cf2feddd8f7a119553852cbebe412f78157045d0c6db75d6f8d2",
+      "bytes": 7330,
+      "sha256": "bb24aa5340c6cf2feddd8f7a119553852cbebe412f78157045d0c6db75d6f8d2"
+    },
+    {
+      "path": "assets/world/imagery/nasa-blue-marble/7/128/47.jpg?sha256=4bcb2f01205bdce10f48dc20f901e32c562aa201436b033433be580665e6bb0e",
+      "bytes": 6817,
+      "sha256": "4bcb2f01205bdce10f48dc20f901e32c562aa201436b033433be580665e6bb0e"
+    },
+    {
+      "path": "assets/world/imagery/nasa-blue-marble/7/128/48.jpg?sha256=834d77b164ed7de9b5e3f8b7712de10a9b700bc29df2da70dcc0f4bbd4256fd9",
+      "bytes": 7775,
+      "sha256": "834d77b164ed7de9b5e3f8b7712de10a9b700bc29df2da70dcc0f4bbd4256fd9"
+    },
+    {
+      "path": "assets/world/terrain/global/relief-10min.airdem",
+      "bytes": 9331232,
+      "sha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b"
+    }
+  ]
+}

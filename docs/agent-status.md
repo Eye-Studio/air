@@ -2,97 +2,64 @@
 
 ## Scope And Checkout
 
-Full goal remains ACTIVE in `docs/platform-parity-goal.md`; all original gates
-are retained. Current user priority is real terrain/photos for the WHOLE planet,
-not a floating local square. Worktree:
-`C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
-`codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` is dirty:
-read-only; do not edit/reset it. Prior chronology is archived in
-`docs/agent-status-history-2026-10-26.md`; do not reread it unless needed.
+Full goal remains ACTIVE in docs/platform-parity-goal.md; retain ALL original
+gates. Current human priority: real terrain/photos for the WHOLE planet, not a
+floating square. Worktree C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl,
+branch codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl dirty:
+read-only. Canonical skills in skills/. Earlier chronology:
+docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap needs it.
 
-## Current Geographic Work
+## Latest Work
 
-Latest: docs/global-terrain-publication-2026-10-26.md. Ordinary browser Earth
-globalRelief=1 initial scene + local meshes + globalGPU now share ONE EGM2008
-source. Source-index physics interest enter160/exit192, sparse real Jolt slots,
-same terrain coverage/guards. Actual host/Jolt20swaps6km/1e12 +90contact steps
-each within8mm pass; global default still OFF. Full Node1565PASS15skip1580total,
-build PASS. Browser reached ownership/waits0; daylight1000m Sahara image is flat
-and NOT detailed-terrain acceptance. Fixed observed ESM readiness race with
-explicit bounded/abortable latch; historical old-bundle error remains in logs.
-QA restored clean MENU. Codex Erdos01a17951 reviewed/integrated/closed.
-Next: detailed global LOD/joins/source residency, native consumers and foreground
-GPU/performance; do not repeat foundation work or call overview full detail.
+Authored starts: docs/geographic-spawn-2026-10-26.md. spawnLat/spawnLon with
+Earth/globalRelief=1 build the actual scene at requested coordinates; geoLat/
+geoLon/geoHeight remain camera-only. World/parser/actual ETOPO game-factory
+tests at Alps/Himalaya/poles/dateline. Node1571PASS15skip1586total/buildPASS.
+Local Alps actual Jolt ownership/waits0/anchor2065.1m. Image broad/blurry:
+NASA photo window7/134/30 timed out0/4; bounded terminal WMS probe zero bytes15s.
+No VPN/security changes or retry loop. DO NOT claim detailed geo acceptance.
+Cursor geographic-scene-spawn-20261026-v1-b3b09f7d completed/reviewed/integrated.
 
-New source checkpoint: `docs/planet-global-cells-2026-10-26.md`. Cursor worker
-terrain-global-cells-20261026-v1-7e571825 completed/reviewed/integrated (no live
-worker). Pure cube-sphere address + explicit regional stream EGM2008/cell mode.
-Fixed antipodal XZ coverage and single-patch body-relative DEM iteration at1e12.
-31 focused tests PASS including actual ETOPO remote meshes and existing Jolt
-contacts. NOT ordinary scene/global Jolt publication or GPU acceptance. Next:
-physical interest/dormancy and atomic common render/Jolt reanchoring; do not
-replace existing occupied lattice until those contracts pass.
-Full Node1551PASS15skip1566total; npm build PASS. No new GPU acceptance or
-production deployment for this unselected controller mode; public56b0d62d remains.
+Previous actual integration: docs/global-terrain-publication-2026-10-26.md.
+Earth globalRelief=1 initial scene/local meshes/globalGPU share ONE EGM2008
+source. Source-indexed physics interest160/192m; sparse real Jolt slots,
+same terrain coverage/guards. Actual20swaps6km/1e12 +90contact steps each within
+8mm pass. Fixed observed ESM import race with bounded/abortable readiness latch.
+Codex Erdos01a17951 reviewed/integrated/closed. Global DEFAULT STILL OFF.
 
-Committed `5afe5c1a`: `docs/global-relief-runtime-2026-10-26.md`. Actual pinned
-global ETOPO10min overview, shared opt-in ray geometry/binding18, 16site GPU
-readback+disable PASS (<0.5m numerical delta, not geographic source accuracy).
-Native active-variant Naga validation passes; native ordinary global consumer,
-detailed LOD/joins/global Jolt/performance remain OPEN. Keep `globalRelief=1`
-opt-in until accepted. Nine-Terrarium-tile local lattice is limited to4km,
-holds all authored occupants and cannot become global by increasing a constant.
-Next implementation: globally keyed resident cells, physical interest/dormancy,
-safe local-frame reanchoring and a common render/Jolt surface transition.
-The existing EGM2008 local mesh factory supports poles, but that is not an
-ordinary global consumer; don't add another source-only wrapper as acceptance.
+Foundation/source references:
+- docs/planet-global-cells-2026-10-26.md: cube keys and body-relative DEM sampling.
+- docs/global-relief-runtime-2026-10-26.md: entire-planet ETOPO10min (~18km),
+  binding18/16site GPU proof/native Naga; not detailed-source accuracy.
+- docs/planet-imagery-window-2026-10-26.md: bounded2x2 photo atlas/sRGB/mips,
+  actual four-source GPU sampling/dateline/disable; only four permanent spawn
+  JPEGs at500m source resolution, NOT global offline imagery.
 
-Verified photo milestone: `docs/planet-imagery-window-2026-10-26.md`.
-2x2 photo residency/window atlas, canonical dateline,
-1024sRGB/11mips, eight decoded source images maximum/one in-flight request,
-stale-window cancellation and complete-window publication. Four SHA-pinned NASA
-500m-source spawn images downloaded into assets. Alps window requests timed out
-with ZERO new files; no repeated retries. Global/child albedo now both sRGB in
-web/native, removing the old unorm/pow1.04 mismatch. Native imagery upload still
-absent. New explicit geographic free-view URL (camera only, no actor teleport):
-`?scene=earth&globalRelief=1&geoLat=23&geoLon=0&geoHeight=30000&geoSun=1`.
-`geoSun=1` is explicit QA daylight; normal views preserve lighting.
+NEXT CRITICAL: detailed height/photo source residency + LOD joins + real GPU
+quality/FPS, native global consumers. Don't repeat pure helpers or call overview
+full detail. Actual465969062B NOAA60s GeoTIFF exists READ-ONLY in primary
+dev/gl/assets/world/terrain/global, not this checkout; source/provenance tracked.
+Do not relabel mixed Terrarium as EGM2008 or revive floating local-plane demos.
 
-GPU atlas sampler passed actual four-source NASA colors, synthetic dateline and
-actual disable/fallback; errors[]. Evidence under
-`docs/evidence/planet-imagery-window-2026-10-26/`. Geographic-day capture shows
-low-contrast Sahara photos on the actual planet, not a floating plane. Initial
-same-camera night image was black, solar dot<0. Full Node1540PASS15skip1555total;
-native134PASS24ignored. Photo GPU sampler/disable passed final color correction;
-this is NOT full terrain appearance or foreground performance acceptance.
+## Apps And Workers
 
-## Runtime And Workers
+HTTPS15260 serves dist4173; preserve. Native31248 WINDOWED MENU last observed;
+do not restart without need. Existing browser3 localQA1570324445 restored clean
+MENU. Existing public1570324372 previously timed out on CDP focus; do not infer
+server failure from that or bypass URL policy via Windows activation.
+Background1fps is NOT foreground performance proof. No live workers after
+b3b09f7d completion; no new executor needed just to satisfy a ratio.
+Unrelated indirect candidate remains ISOLATED at
+.air-agents/worktrees/indirect-filter-shader-20261026-v1-a434f181; not accepted.
+Use bounded Cursor tasks, approximately one-third Codex assignments, no paid
+automatic retry. Preserve server/native window; don't proliferate terminals.
 
-HTTPS15260 serves dist on4173; preserve it. Native31248 WINDOWED MENU, preserve
-user window. Browser3 existing QA1570324445 is back at the clean MENU without
-diagnostic query parameters. Browser extension works. Windows Computer Use
-could not verify Chrome URL and stopped; do not bypass policy/security or keep
-retrying window activation. Background1fps is NOT foreground performance proof.
+## Verified Public Release
 
-Codex Faraday01a17908: pure window plan/tests,7PASS, reviewed/closed; no workers
-live. Cursor global-kernelcbf4ab92 completed/reviewed/integrated previously.
-Unrelated Cursor indirect candidate remains isolated under
-`.air-agents/worktrees/indirect-filter-shader-20261026-v1-a434f181`; not integrated
-or accepted. Do not restart completed/failed jobs. Keep bounded delegation and
-approximately one-third Codex worker assignments, no paid automatic retries.
-
-PUBLIC: runtime56b0d62d38d952f33e9f225b8f934c7bbc71c26d deployed and verified.
-NEW RELEASE: d3a4cae8287baf2f8bea84b19e5e5792b65171d8 pushed to main and
-release branch. Actions40374798849 confirmed IN_PROGRESS on fsaint-vps-2,
-build-push121754807531. Do not declare public rollout before HTTPS revision/
-bundle verification. Local dist clean-built at d3a4cae8; app.ef17e0e032.js,
-character.3cbf8a5362.js. Final Node log .air-agents/global-terrain-final-tests.log:
-1565PASS15skip1580total, real90contact-steps-per-swap test included.
-Actions40366353389 SUCCESS: build121725010493, deploy121728757590, runner
-fsaint-vps-2. Trusted HTTPS revision/bundles/UI assets PASS; exact public photo
-manifest/four SHA-pinned JPEGs/global9.3MB ETOPO bytes PASS. Logs under
-`.air-agents/imagery-public-{release,assets}.log`. No repeated deploy/Telegram
-tests. Public existing tab1570324372 twice timed out on CDP focus emulation;
-public GPU/image/FPS NOT accepted. Do not reset browser or weaken URL/security
-policy from that timeout. Local QA remains MENU. The bounded photo fix is live;
-global relief remains opt-in and full planetary/game/native gates remain OPEN.
+Runtime d3a4cae8287baf2f8bea84b19e5e5792b65171d8 PUBLIC VERIFIED.
+Actions40374798849 SUCCESS: build121754807531, deploy121755520691,
+runner fsaint-vps-2, completed2026-10-26T18:08:32Z.
+Trusted HTTPS revision/HTML/exactbundles/UI and fourJPEG/globalETOPO assets PASS.
+Reports docs/evidence/global-terrain-publication-2026-10-26/public-*.json.
+One GitHub502 resolved by re-polling SAME run; deployment wasn't restarted.
+Public GPU/image/FPS NOT accepted. No repeat Telegram tests.

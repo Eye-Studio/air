@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Authored starts: docs/geographic-spawn-2026-10-26.md. spawnLat/spawnLon move
+the actual Earth scene only with globalRelief=1; geoLat/geoLon are camera-only.
+Shared world options copy/normalize coordinates; never reuse the fixed Sahara
+DEM at a different location or invent sea-level altitude. Real ETOPO/factory
+tests at Alps/Himalaya/poles/date line pass. Alps photo fetch still times out;
+blurry overview is not detailed relief/photo acceptance. No native UI parity.
+
 Actual browser integration: `docs/global-terrain-publication-2026-10-26.md`.
 Earth globalRelief=1 now authors initial props and streamed local meshes from
 the SAME global EGM2008 source as GPU overview; no duplicate source download.
