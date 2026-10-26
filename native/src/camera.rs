@@ -4,6 +4,8 @@ use crate::input::{
 };
 use crate::math::{ball_camera_basis, Vec3};
 use crate::scene::ActiveScene;
+#[path = "camera/blockers.rs"]
+mod blockers;
 
 pub struct ThirdPersonRig {
     pub feet: Vec3,
@@ -187,8 +189,31 @@ impl Camera {
 
     pub fn follow_player(&mut self, position: Vec3, up: Vec3, scene: &ActiveScene) {
         let rig = third_person_rig(position, up);
-        let basis = self.basis_for_scene(scene);
-        self.pos = rig.anchor.sub(basis.forward.scale(rig.distance));
+        let basis = match scene {
+            ActiveScene::Planet(p) => {
+                ball_camera_basis(position, p.body_center, self.yaw, self.pitch, self.roll)
+            }
+            ActiveScene::LabRoom(_) => self.basis_for_scene(scene),
+        };
+        let desired = position
+            .sub(basis.forward.scale(rig.distance))
+            .add(up.scale(rig.height_offset));
+        let origin = scene.render_origin();
+        let boxes = match scene {
+            ActiveScene::Planet(p) => &p.boxes,
+            ActiveScene::LabRoom(p) => &p.boxes,
+        };
+        self.pos = origin.add(blockers::pull_back(
+            rig.anchor.sub(origin),
+            desired.sub(origin),
+            boxes,
+        ));
+        self.constrain_follow_surface(scene);
+        self.pos = origin.add(blockers::push_out(self.pos.sub(origin), boxes));
+        self.constrain_follow_surface(scene);
+    }
+
+    fn constrain_follow_surface(&mut self, scene: &ActiveScene) {
         // Camera clearance is separate from solver-owned player contacts.
         match scene {
             ActiveScene::Planet(p) => {

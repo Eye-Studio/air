@@ -2,6 +2,25 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-follow-obstruction-2026-10-26.md. Native OBB follow pullback/
+push-out and browser desired-rig formula integrated;129nativePASS23ignored,
+128actual-browser-source OBB oracle cases1e-10, alltargets+DX12buildPASS.
+Explicit child module path fixes probe-target imports. Cursor4b303ef1 review
+completed122.844s/no edits/violations/retry; coordinator implementation/checks.
+Actual native10356 WINDOWED DX12 Planet/alloptionalready/mouse rotation/errors0
+then MENU, left OPEN. Prior14396 closed only from observed MENU. QA1570324445
+Earth image/errors[] then MENU; HTTPS15260 preserved. No live worker/tool job.
+IMPORTANT correction: BOTH web and native initial Earth views are dark inside
+authored house. OBB parity was missing but NOT sole cause or a fix for initial
+view; indoor light/semantic camera blockers/all-angle acceptance remain OPEN.
+Native terrain ray-sweep/9point clearance still not ported; twin OBB source with
+executable oracle is not single shared camera kernel. Do not overclaim parity.
+Runtime91e64074 DEPLOYED: Actions40332793931 SUCCESS, build121606298686 and
+deploy121614419083. Public trustedHTTPS/bundles/UI assets + exact RocketJS21430B/
+WASM131571B Git bytes PASS, builtAt2026-10-26T13:56:25.667Z. Public GPU not checked
+through prior Browsec notice. Native-only/docs followup needs no second web job;
+expected public runtime91e64074. All original full-goal gates remain ACTIVE.
+
 NEWEST: docs/rocket-controls-dem-2026-10-26.md. Ordinary Rocket W/S lever40%/s,
 minimum5%/zero, E remembered-demand motor toggle (no coast pause), single clear
 button, debug original-capacity refill; native+web share Rust/WASM. Stages

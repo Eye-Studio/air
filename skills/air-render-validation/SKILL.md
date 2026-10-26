@@ -1,12 +1,17 @@
 ---
+name: air-render-validation
+description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
+---
+
+Native follow review/captures: docs/native-follow-obstruction-2026-10-26.md.
+129nativePASS +128actual browser-source OBB cases do not prove whole camera or
+visual parity. Both hosts have dark initial house; prior missing-native-only
+diagnosis was too strong. Public91e64074 delivery verified, not public GPU/FPS.
 
 Rocket controls/DEM91e64074: docs/rocket-controls-dem-2026-10-26.md. Ordinary
 local web/native E/refill and native Rocket terrain images checked; native Planet
 all-ready but in-house initial camera image FAILED acceptance. Preserve this
 finding separately from passing data/Jolt tests and pending public CI40332793931.
-name: air-render-validation
-description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
----
 
 Rocket shared effects/public release: docs/rocket-shared-plume-2026-10-26.md.
 Actual local browser/native images/cutoff and DX12/Vulkan HDR/occlusion/alpha

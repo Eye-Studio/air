@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native follow OBB policy and public91e64074 controls delivery:
+docs/native-follow-obstruction-2026-10-26.md. Local-f64 OBB pullback/push-out,
+browser rig formula,129nativePASS/128actual JS oracle cases/alltargets/DX12.
+Both hosts' dark initial house view remains OPEN; not fixed by this port.
+Public HTTPS/bundle/exact RocketJS+WASM bytes checked; no public GPU/FPS claim.
+
 Rocket W/S/E/refuel and native real DEM: docs/rocket-controls-dem-2026-10-26.md.
 One shared Rust lever/refill implementation, owned capacities; native actual
 asset-backed scene+mission+renderer/Jolt path.125native/53Rust/1500NodePASS,

@@ -5,6 +5,14 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native follow OBB parity/public controls release:
+docs/native-follow-obstruction-2026-10-26.md. camera/blockers.rs implements
+browser radius0.18/pullback/push-out against local authored OBBs; desired rig
+matches web.129nativePASS/128actual JS-source oracle cases, alltargets/DX12 pass.
+Both hosts start in dark house: NOT fixed by OBB port. Keep indoor light,
+short-wall blocker heuristic, native terrain sweep and shared-kernel work open.
+Runtime91e64074 actually deployed/HTTPS+exact Rocket assets verified.
+
 Shared Rocket controls/real DEM inputs: docs/rocket-controls-dem-2026-10-26.md.
 W/S lever40%/s, min5%, E toggles remembered demand without pausing coast; original
 authored-capacity debug refill retains pose/velocity/time and detached ownership.

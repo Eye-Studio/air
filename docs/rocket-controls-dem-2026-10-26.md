@@ -108,6 +108,12 @@ performance remain open. Stable milestone is not completion of the full goal.
 
 ## Release And Follow-Up
 
+Subsequent authoritative result: Actions40332793931 SUCCESS and public91e64074
+HTTPS/bundles/exact RocketJS+WASM verified. Detailed evidence and corrected
+initial-view diagnosis: docs/native-follow-obstruction-2026-10-26.md. BOTH hosts
+have dark initial house interiors; the OBB port does not fix that appearance.
+The paragraphs below describe the earlier observation, not the current CI state.
+
 Runtime91e640746afd8a59a3a3419bed5865f9290ae166 promoted atomically/non-force to
 main and release branch. Actions40332793931 is authoritatively IN_PROGRESS;
 build-push121606298686 currently executes Build & push frontend. A bounded

@@ -11,6 +11,14 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native follow OBB/public controls2026-10-26:
+docs/native-follow-obstruction-2026-10-26.md. Native local-f64 box obstruction
+and browser desired-rig formula,129nativePASS/128actual JS-source oracle cases,
+alltargets/DX12 windowed runtime pass. BOTH web/native dark initial house view
+remains OPEN; no whole camera/kernel/terrain-sweep/indirect-lighting acceptance.
+Runtime91e64074 CI/deploy SUCCESS/publicHTTPS+bundles+exact Rocketassets verified;
+publicGPU and all retained full-goal gates remain unproven, goal ACTIVE.
+
 Rocket controls/native local DEM2026-10-26: docs/rocket-controls-dem-2026-10-26.md.
 W/S40%/s minimum5%, E motor toggle/no coast pause, owned-capacity debug refill,
 clear disabled-stage UI. Native Earth/Rocket real shared DEM/factory/mission/
