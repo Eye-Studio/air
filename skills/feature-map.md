@@ -1,9 +1,15 @@
 # Air Feature And Implementation Map
 
+Clear-air solar convention: docs/solar-energy-2026-10-27.md. Shared primary/
+secondary relative diffuse units, derived irradiance for normalized phases,
+consistent extinction/exact per-sample source integration. Actual12WebGPU
+analytic cases/native Vulkan+DX12 pass; clouds/RGBcompositing/visual/FPS OPEN.
+
 Whole planetary asset distribution: docs/etopo-distribution-2026-10-27.md.
 Permanent NOAA source prep,2592tile SHA gate, npm prebuild, stable Docker stage,
 exact release filter and public manifest/eight-tile gate. Local packaged946MB
-and actualHTTPS PASS; Linux CI/public shipping still pending at checkpoint.
+and actualHTTPS PASS; runtime9a7d25e5 CI40409018859/public verified, actual
+Linux2592tile cook/reused0. Ordinary Himalaya active but image/photos still fail.
 Not global high-detail photographs or completed planetary LOD.
 
 Shared moving planetary generations: docs/planet-relief-publication-2026-10-27.md.

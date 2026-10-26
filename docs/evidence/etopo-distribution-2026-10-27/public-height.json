@@ -1,0 +1,11 @@
+{
+  "height": 6772.253906249575,
+  "coarse": 5889.200512695249,
+  "detail": {
+    "x": 52,
+    "y": 11,
+    "size": 602,
+    "blendDegrees": 0.5
+  },
+  "source": "NOAA ETOPO 2022 / 60 arcsecond window + global overview"
+}

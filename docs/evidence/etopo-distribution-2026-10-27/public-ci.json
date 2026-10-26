@@ -1,0 +1,30 @@
+{
+  "revision": "9a7d25e506cb267ac33839e2e8ba146f53151383",
+  "id": 40409018859,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/Eye-Studio/air/actions/runs/40409018859",
+  "createdAt": "2026-10-26T22:00:21Z",
+  "jobs": [
+    {
+      "id": 121874233487,
+      "name": "build-push",
+      "status": "completed",
+      "conclusion": "success",
+      "runner": "fsaint-vps-2",
+      "startedAt": "2026-10-26T22:00:24Z",
+      "finishedAt": "2026-10-26T22:10:45Z",
+      "failedSteps": []
+    },
+    {
+      "id": 121879345103,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "runner": "fsaint-vps-2",
+      "startedAt": "2026-10-26T22:11:48Z",
+      "finishedAt": "2026-10-26T22:12:19Z",
+      "failedSteps": []
+    }
+  ]
+}

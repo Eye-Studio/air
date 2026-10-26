@@ -19,7 +19,7 @@ fn opticalDepthToSun(pos: vec3f, sunDir: vec3f, atmosphereRadius: f32, scaleHeig
   let rayLen = max(range.y, 0.0);
   let stepLen = rayLen / 4.0;
   var od = 0.0;
-  for (var i = 0; i < 3; i = i + 1) {
+  for (var i = 0; i < 4; i = i + 1) {
     let fi = (f32(i) + 0.5) / 4.0;
     let samplePos = pos + sunDir * rayLen * fi;
     od = od + atmosphereDensity(samplePos, scaleHeight) * stepLen;
@@ -53,6 +53,7 @@ fn integrateAtmosphere(rd: vec3f, maxDist: f32) -> vec4f {
 
   let betaR = vec3f(5.802e-6, 13.558e-6, 33.100e-6) * u.atmosphereParams.w;
   let betaM = vec3f(5.000e-6) * u.atmosphereParams.w;
+  let extinction = betaR + betaM;
   let mu = clamp(dot(rd, sunDir), -1.0, 1.0);
   let phaseR = 0.0596831 * (1.0 + mu * mu);
   let g = 0.76;
@@ -65,13 +66,17 @@ fn integrateAtmosphere(rd: vec3f, maxDist: f32) -> vec4f {
     let fi = (f32(i) + 0.5) / 12.0;
     let samplePos = uCamPos() + rd * (pathStart + path * fi);
     let density = atmosphereDensity(samplePos, scaleHeight);
+    let segmentTransmittance = exp(-extinction * density * stepLen);
     let odSun = opticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight);
     if (odSun >= 0.0) {
-      let transSun = exp(-(betaR + betaM * 0.35) * odSun);
+      let transSun = exp(-extinction * odSun);
       let scatterCoeff = betaR * phaseR + betaM * phaseM;
-      scatter = scatter + transView * transSun * scatterCoeff * density * stepLen * u.sunDirIntensity.w * 2.20;
+      // Exact constant-source integration within this density sample. This
+      // avoids left-endpoint over-scattering on optically thick segments.
+      let segmentScatter = scatterCoeff / max(extinction, vec3f(1.0e-12)) * (vec3f(1.0) - segmentTransmittance);
+      scatter = scatter + transView * transSun * segmentScatter * solarIrradiance(u.sunDirIntensity.w);
     }
-    transView = transView * exp(-(betaR + betaM) * density * stepLen);
+    transView = transView * segmentTransmittance;
   }
   let alpha = 1.0 - clamp(dot(transView, vec3f(0.299, 0.587, 0.114)), 0.0, 1.0);
   return vec4f(scatter, alpha);

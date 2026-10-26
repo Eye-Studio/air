@@ -12,7 +12,7 @@ fn sunAtmosphereColor(pos: vec3f) -> vec3f {
   }
   let betaR = vec3f(5.802e-6, 13.558e-6, 33.100e-6) * u.atmosphereParams.w;
   let betaM = vec3f(5.000e-6) * u.atmosphereParams.w;
-  return exp(-(betaR + betaM * 0.35) * od);
+  return exp(-(betaR + betaM) * od);
 }
 
 fn skyVisibility(pos: vec3f, normal: vec3f) -> f32 {

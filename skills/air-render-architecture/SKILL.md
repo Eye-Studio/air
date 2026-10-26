@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Solar units/clear-air transport: docs/solar-energy-2026-10-27.md. Shared pure
+header chunk, no new pass/binding/texture; numeric fixtures must consume the
+actual factory. Historical emitter hashes stay unchanged via exact reviewed
+solar-only restoration, never broad hash replacement. Actual WebGPU analytic
+and native Vulkan/DX12 controls pass; full image/cost remains unaccepted.
+
 Planetary source transactions: docs/planet-relief-publication-2026-10-27.md.
 prepareGlobalRelief stages a separate validated storage buffer and ALL view
 bind groups at idle RHI, commits/rolls back handles together, retires only the

@@ -5,7 +5,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
-Whole-pack distribution: docs/etopo-distribution-2026-10-27.md. Source/pack pins
+Whole-pack distribution: docs/etopo-distribution-2026-10-27.md. Runtime9a7d25e5
+PUBLIC VERIFIED: CI40409018859 actually cooked2592/reused0 on Linux, full SHA
+gate and public exact manifest/eight samples pass. Ordinary Himalaya52/11 Jolt
+anchor6772.3m/errors[]; image obscured/photos0/4, NOT visual/FPS acceptance.
+Source/pack pins
 are shared in etopo-source.mjs; npm prebuild prepares permanent ignored assets,
 Docker's stable terrain stage reuses them across shader/scene changes, release
 filter includes exactly2592tiles+manifest. All packaged SHA/localHTTPS probes

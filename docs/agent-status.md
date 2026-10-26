@@ -12,16 +12,16 @@ don't reread chronology unless needed. Latest continuation was PROGRESS.
 
 ## Current Public Release
 
-Runtime0ee26c164f801a2afb0f4cf6054ff0283296196f PUBLIC VERIFIED.
-Actions40397704923 SUCCESS, build121835040389/deploy121835580442,
-fsaint-vps-2, deploy finished2026-10-26T20:41:52Z.
-BuiltAt2026-10-26T20:40:49.214Z; app.72a8453a6e.js.
-Trusted HTTPS exact revision/HTML/bundles/UI assets and6photos/global10min
-height bytes PASS. Actual public Earth23N0E20km: Jolt collider, atmosphere ready
-WHILE reflections compiling, MeterHDR1.38, photos4/4, observed errors[].
-Evidence: docs/evidence/base-atmosphere-2026-10-26/public-*. Public image is
-excessively hazy/indistinct: NOT quality/FPS or full geography acceptance.
-No deploy rerun/Telegram network-test messages needed. Fine pack NOT shipped.
+Runtime9a7d25e506cb267ac33839e2e8ba146f53151383 PUBLIC VERIFIED.
+Actions40409018859 SUCCESS, build121874233487/deploy121879345103,
+fsaint-vps-2, deploy finished2026-10-26T22:12:19Z.
+BuiltAt22:08:41.116Z; app.5672ce279e.js. Linux actually cooked2592/reused0,
+437s initial preparation; pinned complete946MB pack is NOW shipped. Public
+exact release/UI, manifest/eight tiles, overview/six photos PASS. Actual public
+Himalaya28N86.9E20km: Jolt/waits0/fine52/11/height6772.3m/errors[], photos0/4,
+MeterHDR1.20. Image overly hazy/indistinct/background1FPS: NOT visual/FPS proof.
+Evidence docs/evidence/etopo-distribution-2026-10-27/public-* +ci-data-stage.txt.
+Do not rerun successful deploy or Telegram network tests. Full goal still OPEN.
 
 ## Latest Runtime Repair
 
@@ -49,7 +49,8 @@ docs/etopo60s-pack-2026-10-26.md: complete2592tile/~946MB global60s pack exists
 PERMANENT locally in assets/world/terrain/global/tiles-60s. All SHA/headers/3M+
 halo checks and13independent source probes PASS. Raw465969062B NOAA GeoTIFF is
 READ ONLY in primary dev/gl/assets/world/terrain/global; no new download needed.
-Pack ignored by Git and release filters: PRESERVE before worktree archival.
+Pack ignored by Git but NOW included by exact release filter + generated in
+stable Docker terrain stage. Preserve local permanent data before archival.
 
 docs/fine-relief-field-2026-10-26.md: browser Earth globalRelief=1&fineRelief=1
 shares one blended60s/10min radial field for GPU, initial mesh and regional
@@ -78,26 +79,29 @@ Jolt owner/waits0/errors[]; NIGHT image/background1FPS/reflectionscompiling,
 NOT image seam/FPS/lighting acceptance. Photo window136/30 timed out.
 1624NodePASS15skip1639total/build3.8s/assemblyPASS. Cursorreview78c50b9c
 TIMED OUT181.138s/no report or edits; no retry, NOT independent review acceptance.
-Existing native/server preserved; source NOT public, fine pack NOT shipped.
-Next: distribute permanent full pack and bounded far-camera+actor windows,
-then production fine activation/imagery/native/quality/FPS. No floating patch.
-Solar-energy source/tests/evidence remain UNCOMMITTED separately; DX12 actual
-atmosphere test finished PASS1/124filtered69.69s (log solar-energy-dx12.log).
-Current build includes that draft, not a clean deployed release qualification.
+Existing native/server preserved; dynamic player source and full pack are
+public in9a7d25e5 above. docs/etopo-distribution-2026-10-27.md: prebuild and
+stable Docker stage prepare exact ignored assets, public data checks gate CI.
+Independent Codex Mendel caught fresh non-Docker prerequisite gap, fixed/tested;
+reviewed/CLOSED.1630NodePASS15skip1645total. Local Docker daemon unavailable;
+actual Linux437s cook/public proves execution instead. New final-layer layout
+separates permanent data before frontend, warm cache/upload still needs CI.
 
-Solar draft: sharedE/pi convention and exact segment transport were already
-implemented/tested before the latest geo work; see dirty source/tests/evidence,
-do not redo them from the oldgain.06vs2.20 diagnosis. Not committed or published.
-Review/document separately before promoting a clean release; haze/lighting
-quality and global detail still fail full acceptance.
+Solar candidate NOW documented docs/solar-energy-2026-10-27.md: actual12case
+sharedWGSL analytic slab PASS,4CPUphaseproxy+historicaloracle mutants pass,
+nativeVulkan11.81s/DX1269.69s GPU controls PASS; fresh alltargets/native-jolt
+Naga11.17sPASS. Current local HimalayaHDR.720 vs public1.20, both images still
+soft/photos0/4, NOT finished visual quality.1630NodePASS15skip/assemblyPASS.
+Promote current complete solar candidate separately; do NOT redo oldgain math.
+Next unmet world work: bounded far-camera+actor windows, higher detail/photo
+source distribution, production default/native/quality/FPS. No floating patch.
 Full original water/rocket/XR/native goals remain, not replaced by geography.
 
 Existing HTTPS node PID15260 serves dist4173; native PID31248 window preserved.
 No new servers/visible terminals/restarts. Rebuild clears staged QA/fine files;
 stage exact generated QA + requested fine tiles deliberately if needed.
-Browser3: existing QA handle plumeTab/id1570324445 NOW local GROUND menu
-https://localhost:4173/ground/, after observed source38/8 transition + clean
-menu exit and final full GPU Alps capture; no scene GPU load left running.
+Browser3: existing QA handle plumeTab/id1570324445 NOW local Himalaya28N86.9E
+20km with solar candidate. Public9a and local images/evidence saved. Reuse tab;
 second public rocketTab1570324372 had CDP focus timeouts, do not treat as server
 failure or bypass browser policy via Windows UI. After summary first CUA call
 rewriteDocumentation. Background1FPS is intentional, NOT measured foregroundFPS.

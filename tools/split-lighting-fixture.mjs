@@ -6,7 +6,7 @@ import { buildLeafLightingFixture } from './leaf-lighting-fixture.mjs';
 
 export async function buildSplitLightingFixture(kind) {
   const base = await buildLeafLightingFixture(kind);
-  const { builder, result, lightingBuilder } = await loadRayTransport(kind);
+  const { builder, result, lightingBuilder, ray } = await loadRayTransport(kind);
   let split = lightingBuilder.splitLightingStage(result, kind);
   if(kind==='direct')split=lightingBuilder.splitSolarVisibility(split,kind);
   const glass = kind === 'glass';
@@ -39,7 +39,7 @@ export async function buildSplitLightingFixture(kind) {
   const raw=result.files[`${kind}-lighting.wgsl`];
   const declarations=Object.keys(layouts).map(name=>raw.match(new RegExp(`struct ${name}\\s*\\{[^}]*\\}`))[0]).join('\n');
   const constants=[...raw.matchAll(/const WATER_SEC_\w+[^;]*;/g)].map(m=>m[0]).join('\n');
-  const prelude=`${declarations}\n${constants}
+  const prelude=`${declarations}\n${constants}\n${ray.createSolarUnitsWGSL()}
 struct FixtureUniforms { flags1:vec4f, flags2:vec4f, playerLightPosIntensity:vec4f, playerLightColor:vec4f, sunDirIntensity:vec4f, atmosphereParams:vec4f }
 const u=FixtureUniforms(vec4f(0,0,.65,0),vec4f(2,0,0,0),vec4f(1,2,5,2),vec4f(.7,.8,.9,0),vec4f(0,1,.1,3),vec4f(1,0,1,0));
 @group(0) @binding(0) var<storage,read_write> ${kind}StageRecords:array<${pixel}>;

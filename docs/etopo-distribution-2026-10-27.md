@@ -72,6 +72,31 @@ review was static, and the agent was closed. Local Docker daemon is unavailable;
 actual Linux image/download/cook execution must be established by CI, not claimed
 from the Node checks. Production publication is pending at this document checkpoint.
 
+## Public Release9a7d25e5
+
+Runtime9a7d25e506cb267ac33839e2e8ba146f53151383 is PUBLIC VERIFIED.
+Actions40409018859 succeeded on fsaint-vps-2: build121874233487 finished
+22:10:45Z; deploy121879345103 finished22:12:19Z on2026-10-26.
+The actual Linux terrain stage cooked all2592 tiles with reused0 and verified
+the exact pinned manifest,437s including first source preparation. The same
+image's normal prebuild then reused that complete pack. Job excerpt is
+`ci-data-stage.txt`; this is actual execution, not a cache-only assumption.
+
+BuiltAt22:08:41.116Z, app.5672ce279e.js. Exact public revision/HTML/bundle/UI
+checks passed, as did public manifest/eight-tile checks and unchanged overview/
+six permanent photo checks. Reports are `public-{ci,release,pack,overview-photos}.json`.
+The existing Chrome tab ran the actual public Himalaya view28N/86.9E/20km:
+Jolt owner, waits0, fine window52/11 and anchor6772.3m, while the same public
+source sampler returns6772.25m (see public-height.json for exact value).
+Console error list was empty. This confirms data/host activation outside the
+original seed regions, NOT full photograph or visual quality acceptance.
+The image is still obscured/soft, photo children0/4, background1FPS; no
+foreground frame-cost claim. Atmosphere correction is separate work.
+
+Later Docker layout separates the verified data from frontend into a stable
+final image layer. Its warm-run acceptance belongs to the next release, not
+to the437-second cold preparation above.
+
 ## Remaining Scope
 
 Do not enable fine geography by default on the strength of these transfer checks.

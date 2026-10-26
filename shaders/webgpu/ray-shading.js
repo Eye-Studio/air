@@ -77,7 +77,7 @@ fn shadeInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPla
       if (u.atmosphereParams.z > 0.5) {
         sunColor = sunAtmosphereColor(pos);
       }
-      outCol = outCol + hit.color * sunColor * sunDiff * sunShadow * u.sunDirIntensity.w * 0.06;
+      outCol = outCol + hit.color * sunColor * sunDiff * sunShadow * solarDiffuseRadianceScale(u.sunDirIntensity.w);
     }
   }
   if (hit.isGravityBody > 0.5) {
@@ -170,7 +170,7 @@ fn secondaryBounceRadiance(ro: vec3f, rd: vec3f, h: Hit) -> vec3f {
   if (sunDiff > 0.0001) {
     sunVisible = indirectSunVisibility(pos, h.normal, sunDir);
   }
-  let direct = h.color * sunColor * sunDiff * sunVisible * u.sunDirIntensity.w * 0.055;
+  let direct = h.color * sunColor * sunDiff * sunVisible * solarDiffuseRadianceScale(u.sunDirIntensity.w);
   let sky = h.color * getDiffuseSkyColor(normalize(h.normal + sunDir * 0.18)) * 0.030;
   return direct + sky;
 }

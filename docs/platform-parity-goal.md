@@ -13,8 +13,9 @@ target, not an immediate certification target. This goal is not complete.
 
 Whole-pack distribution2026-10-27: docs/etopo-distribution-2026-10-27.md.
 Local complete2592tile package/HTTPS verifies; npm and Docker now explicitly
-prepare pinned permanent assets instead of omitting them. CI/public delivery
-still needs execution. All prior fine-pole/multi-view/native/photo/quality/FPS
+prepare pinned permanent assets instead of omitting them.9a7d25e5 CI40409018859
+actually cooked2592/reused0 and public HTTPS manifest/eight tiles + ordinary
+Himalaya Jolt startup passed. All fine-pole/multi-view/native/photo/quality/FPS
 and broader engine/game gates remain open; this is not whole-goal completion.
 
 Moving fine field2026-10-27: docs/planet-relief-publication-2026-10-27.md.

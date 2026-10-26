@@ -1,0 +1,18 @@
+running 1 test
+Atmosphere GPU adapter: Dx12 NVIDIA GeForce RTX 3060 Ti
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu has been running for over 60 seconds
+surface witnesses meanRGB A=[0.0867873, 0.11910046, 0.18155038] off=[0.0, 0.0, 0.0] legacy=[0.0, 0.0, 0.0]; center A=[0.07086182, 0.10345459, 0.1673584, 1.0] off=[0.0, 0.0, 0.0, 1.0] legacy=[0.0, 0.0, 0.0, 1.0]; max|A-A2|=0.000000e0 max|A-off|=3.779297e-1 max|A-legacy|=3.779297e-1
+orbit limb thickness=1: direct meanRGB=[0.10427674, 0.10015921, 0.08860009]
+orbit limb thickness=1: atmosphere meanRGB=[0.070666716, 0.083643205, 0.096727684]
+orbit limb thickness=1: primary hits=22 center=[0.0, 0.0, 0.0, -1.0]
+orbit limb atmosphere off: direct meanRGB=[0.107634716, 0.107634716, 0.107634716]
+orbit limb atmosphere off: atmosphere meanRGB=[0.107634716, 0.107634716, 0.107634716]
+orbit limb atmosphere off: primary hits=22 center=[0.0, 0.0, 0.0, -1.0]
+orbit limb legacy=100000: direct meanRGB=[0.107634716, 0.107634716, 0.107634716]
+orbit limb legacy=100000: atmosphere meanRGB=[0.074252136, 0.08771117, 0.107759915]
+orbit limb legacy=100000: primary hits=22 center=[0.0, 0.0, 0.0, -1.0]
+orbit limb witnesses meanRGB on=[0.070666716, 0.083643205, 0.096727684] off=[0.107634716, 0.107634716, 0.107634716] legacy=[0.074252136, 0.08771117, 0.107759915]; max|on-off|=3.691406e-1 max|on-legacy|=3.691406e-1
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 69.69s
+

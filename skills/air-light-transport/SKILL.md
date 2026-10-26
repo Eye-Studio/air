@@ -5,12 +5,20 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Clear-air relative solar units: docs/solar-energy-2026-10-27.md. Retain primary
+white Lambert reference.06I, derive irradiance pi*.06I for normalized phase
+transport; secondary diffuse now same.06. Full betaR+betaM sun/view extinction,
+four sun samples and exact constant-source segment integral, no added pass.
+Actual12case analytic-slab WebGPU and native Vulkan/DX12 controls pass. This
+is NOT SI/all-media calibration, RGB-transmission composition, image-quality
+or FPS acceptance; cloud gains/character calibration remain separate.
+
 Primary atmosphere readiness: docs/world-base-atmosphere-2026-10-26.md. It is
 part of world base, NOT gated on glass/specular/glossy completion. Base reads
 direct litColor; reflected chain reads fxTemp, exactly one atmospheric segment
 before optics. Actual browser + shared Vulkan controls pass; haze is still
-excessive. Surface0.06 vs volume2.20 energy convention needs derivation/tests,
-not another brightness tweak; see reference's primary PBRT links.
+excessive in that older release. The relative energy convention is corrected
+by the newer solar reference above; do not redo the oldgain diagnosis.
 
 Native Path now exposed: docs/native-path-settings-2026-10-26.md. Actual DX12
 indirect7.815s compile/6.37..6.44ms group, severe noise and no late-raster actor

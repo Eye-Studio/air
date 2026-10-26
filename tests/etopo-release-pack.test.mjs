@@ -76,6 +76,10 @@ test('Docker isolates stable geodata inputs and transfers only validated cooked 
   assert.doesNotMatch(stage, /COPY (?:shaders|env|rhi|assets|\.) /);
   assert.match(docker, /COPY --from=terrain .*tiles-60s .*tiles-60s/);
   assert.match(docker, /COPY --from=build \/app\/dist \/usr\/share\/nginx\/html/);
+  assert.match(docker, /npm run build && rm -r \/app\/dist\/assets\/world\/terrain\/global\/tiles-60s/);
+  const stableDataCopy = docker.indexOf('COPY --from=terrain', docker.indexOf('FROM nginx:'));
+  assert.ok(stableDataCopy > 0 && stableDataCopy < docker.indexOf('COPY --from=build'),
+    'permanent data is a separate stable image layer before changing frontend assets');
   const ignore = readFileSync(new URL('../.dockerignore', import.meta.url), 'utf8');
   assert.match(ignore, /^\.air-agents$/m);
   assert.match(ignore, /^assets\/world\/terrain\/global\/tiles-60s$/m);

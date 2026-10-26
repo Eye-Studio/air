@@ -1,9 +1,24 @@
 (function () {
+  function createSolarUnitsWGSL() {
+    return `
+// Relative engine radiometry: retain the existing unit-albedo Lambertian
+// reference. Irradiance E = pi * L at normal incidence; phases use E, not L.
+const SOLAR_DIFFUSE_PER_UNIT: f32 = 0.06;
+const SOLAR_IRRADIANCE_PER_UNIT: f32 = SOLAR_DIFFUSE_PER_UNIT * 3.141592653589793;
+fn solarDiffuseRadianceScale(intensity: f32) -> f32 {
+  return max(intensity, 0.0) * SOLAR_DIFFUSE_PER_UNIT;
+}
+fn solarIrradiance(intensity: f32) -> f32 {
+  return max(intensity, 0.0) * SOLAR_IRRADIANCE_PER_UNIT;
+}
+`;
+  }
   function createRayHeaderWGSL(maxSpheres, worldGeometry = true) {
     if (typeof worldGeometry !== 'boolean') {
       throw new TypeError('worldGeometry must be boolean');
     }
     return `
+${createSolarUnitsWGSL()}
 const BODY_ATMOSPHERE_THICKNESS = 100000.0;
 const BODY_ATMOSPHERE_SCALE_HEIGHT = 8500.0;
 const CLOUD_LAYER_BOTTOM = 1800.0;
@@ -244,6 +259,7 @@ fn coverageSampleFramebufferOffset(encodedIndex: f32) -> vec2f {
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
     createRayHeaderWGSL,
+    createSolarUnitsWGSL,
     createCoverageSamplePatternWGSL,
   });
 })();

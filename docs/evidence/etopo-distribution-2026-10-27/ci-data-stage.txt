@@ -1,0 +1,6 @@
+2026-10-26T22:00:46.1517160Z #19 0.604 Preparing ETOPO release pack: ENOENT: no such file or directory, stat '/app/assets/world/terrain/global/tiles-60s/manifest.json'
+2026-10-26T22:06:55.3459134Z #19 369.9 ETOPO row 1/36; written=72, reused=0
+2026-10-26T22:07:56.8806785Z #19 431.4 ETOPO row 36/36; written=2592, reused=0
+2026-10-26T22:08:02.4850902Z #19 437.0 {"tiles":2592,"bytes":945686016,"manifestSha256":"d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"}
+2026-10-26T22:08:24.3912037Z #34 6.729 {"tiles":2592,"bytes":945686016,"manifestSha256":"d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"}
+2026-10-26T22:08:41.2925880Z #34 23.65 [100%] Build complete → dist (16.3s)

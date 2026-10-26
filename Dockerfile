@@ -34,11 +34,14 @@ COPY --from=terrain /app/assets/world/terrain/global/tiles-60s ./assets/world/te
 COPY dzin.mp3 ./
 COPY --from=wasm /app/pkg ./pkg
 
-RUN npm run build
+# Validate the complete package, then keep immutable geographic bytes out of
+# the changing frontend layer. The final image receives them from terrain.
+RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s
 
 FROM nginx:1.27-alpine
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=terrain /app/assets/world/terrain/global/tiles-60s /usr/share/nginx/html/assets/world/terrain/global/tiles-60s
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80

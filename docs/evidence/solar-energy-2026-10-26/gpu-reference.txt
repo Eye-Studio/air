@@ -1,0 +1,20 @@
+Browser tab: 1570324445, Title: "Solar energy GPU reference", URL: "https://localhost:4173/tests/solar-energy-gpu.html".
+1 AXWebArea Solar energy GPU reference, URL: localhost:4173/tests/solar-energy-gpu.html
+	2 heading Shared solar energy / homogeneous atmosphere, Value: 1
+		3 text Shared solar energy / homogeneous atmosphere
+	4 text PASS 12 actual shared WGSL cases vs analytic homogeneous slab
+maxRelativeError=0.00015263367458711943 / errors0
+0: I=36 L=0m density=1 sunL=0m enabled=1 RGB=0,0,0
+1: I=36 L=100m density=1 sunL=0m enabled=1 RGB=0.0004905640380457044,0.0011179089779034257,0.0026969185564666986
+2: I=36 L=1000m density=1 sunL=0m enabled=1 RGB=0.004882236942648888,0.011088431812822819,0.026511847972869873
+3: I=36 L=10000m density=1 sunL=0m enabled=1 RGB=0.04653005674481392,0.10214118659496307,0.22468750178813934
+4: I=36 L=100000m density=1 sunL=0m enabled=1 RGB=0.30014222860336304,0.5087661147117615,0.6934842467308044
+5: I=36 L=10000m density=1 sunL=1000m enabled=1 RGB=0.04603014886379242,0.10026312619447708,0.21628791093826294
+6: I=36 L=10000m density=1 sunL=100000m enabled=1 RGB=0.015798239037394524,0.015967510640621185,0.0049764192663133144
+7: I=0 L=10000m density=1 sunL=1000m enabled=1 RGB=0,0,0
+8: I=-1 L=10000m density=1 sunL=0m enabled=1 RGB=0,0,0
+9: I=72 L=10000m density=1 sunL=1000m enabled=1 RGB=0.09206029772758484,0.20052625238895416,0.4325758218765259
+10: I=36 L=10000m density=0 sunL=1000m enabled=1 RGB=0,0,0
+11: I=36 L=10000m density=1 sunL=1000m enabled=0 RGB=0,0,0
+
+The focused UI element is 1 AXWebArea Solar energy GPU reference, URL: localhost:4173/tests/solar-energy-gpu.html
