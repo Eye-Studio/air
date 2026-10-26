@@ -3349,7 +3349,7 @@ function setupPrecisionQAMaterialDebugSwitcher() {
 }
 
 async function createRocketMission(){
-  const anchor=localSurfacePoint(0,25,-40),up=getBodyUp(anchor);
+  const anchor=localSurfacePoint(...window.EngineRocketWorld.site.vehicle),up=getBodyUp(anchor);
   const right=normalize3(projectOnTangent(startFrame.east,up));
   const created=await window.EngineRocketWorld.create({rhi,body:gravityBody,anchor,right,up,
     math:window.EngineCharacterMath,signal:sceneLifetime.signal,document,Jolt:physicsEngine.jolt.module,
@@ -3359,10 +3359,10 @@ async function createRocketMission(){
     }});
   if(sceneClosed){created.dispose();return;}
   rocketWorld=created;
-  cameraMode='free';freeCamPos=localSurfacePoint(110,65,100);
+  cameraMode='free';freeCamPos=localSurfacePoint(...window.EngineRocketWorld.site.camera);
   freeCamForward=normalize3({x:anchor.x-freeCamPos.x,y:anchor.y-freeCamPos.y,z:anchor.z-freeCamPos.z});
   freeCamRight=normalize3(cross3(up,freeCamForward));freeCamUp=normalize3(cross3(freeCamForward,freeCamRight));
-  freeCamVel={x:0,y:0,z:0};fov=70;syncFreeCameraAngles();updateCameraModeToggle();
+  freeCamVel={x:0,y:0,z:0};fov=created.cameraDefaults.fov;syncFreeCameraAngles();updateCameraModeToggle();
   forceResetAccumulation=true;lastRayCamState=null;
 }
 async function boot() {

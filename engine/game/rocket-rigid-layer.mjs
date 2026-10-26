@@ -1,4 +1,5 @@
 import {rocketModelFromFlight} from './rocket-render-frame.mjs';
+import {ROCKET_MESH_PIVOT} from './rocket-mission-spec.mjs';
 const axes=['x','y','z'];
 export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,makeViewProjection,getPlume=null}){
   let previous=new Map(),disposed=false;
@@ -16,7 +17,7 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
           const height=view.height??view.resolutionHeight??frame.renderHeight;
           const id=view.viewId??'mono';
           const origin=Object.fromEntries(axes.map(k=>[k,view.renderOrigin[k]+(view.camPos?.[k]??0)-bodyCenter[k]]));
-          const model=rocketModelFromFlight(snapshot,attitude,origin,{x:0,y:22.5,z:0});
+          const model=rocketModelFromFlight(snapshot,attitude,origin,Object.fromEntries(axes.map((k,i)=>[k,ROCKET_MESH_PIVOT[i]])));
           const vp=makeViewProjection(view,frame.fov,width/height);
           const old=previous.get(id),motion=!!old&&!frame.resetMotionBlur&&old.width===width&&old.height===height;
           const words=new Float32Array(104);words.set(vp);words.set(model,16);words.set(model,32);

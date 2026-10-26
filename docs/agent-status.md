@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/rocket-shared-authoring-2026-10-26.md. Shared rocket-mission-spec
+now consumed by actual web host and Cargo-exported native strict authoring:
+body-relative f64 state/propulsion/step/pivot/nozzles/assets/site/camera. Contact
+cloud requires explicit pivot; pad extent shared (no silent22.5m/512m divergence).
+Real WASM new-vs-old packets bit-identical after120burnsteps; actual browserhost
+JSDOM + realJolt/WASM manual1s/followUI PASS, RHI stub NOT a browser/GPU gate.
+Native102PASS21ignored incl.shared-kernel construction/lift/malformed packets;
+fullNode1483PASS15skip/1498total. Alltargets final logrocket-authoring-check-final.
+Cursorb40f5415 timed_out300.89s/NO edits/report/violations; no paidretry, no contact
+adapter delivered. Coordinator did common source refactor; native UI entry NOT
+done. NEXT CRITICAL: actual native source-cloud Jolt pad owner, fixed-step game
+session + actorless warmup/ordinary Rocket menu/render/control/follow/FX. Include pinned-header
+typed bridge native/src/physics/player-settings.cpp if bindings need extension;
+don't repeat narrow no-shim worker request or substitute another data-only gate.
+All fullgoal gates ACTIVE incl.Rocketstageart/nativeXR/water/world/FPS/menu.
+Native31596/browserflight/HTTPS15260/dist untouched; no productionbuild/deploy.
+
 NEWEST: docs/native-rigid-pro-2026-10-26.md. Native loader actual cookedRocket
 9040tri/sourceUVs/indices/material/ownership checks; coordinator normal f32square
 under/overflow hardening. Exact web rigid-pro-surface WGSL export, Cargo416B/MRT

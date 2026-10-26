@@ -1,4 +1,4 @@
-import {createRocketContactWorld} from './rocket-contact-world.mjs';
+import {createRocketContactWorld,ROCKET_PAD_HALF_EXTENT_M} from './rocket-contact-world.mjs';
 
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -8,7 +8,7 @@ function vector(v,name){
 }
 
 /** Conservative convex envelope of source vertices; never a visual/shadow proxy. */
-export function rocketContactCloud(mesh,pivot=[0,22.5,0]){
+export function rocketContactCloud(mesh,pivot){
   vector(pivot,'pivot');
   if(!mesh?.positions||mesh.positions.length%3!==0)throw TypeError('Rocket contact mesh positions');
   const unique=new Map();
@@ -54,8 +54,8 @@ export function createRocketPadContacts({Jolt,parts,massKg,origin,right,up}){
       const p1=local([...predicted.slice(1,4)].map((v,i)=>v-origin[i]));
       // No round-trip through f32 Jolt in a contact-free orbit or above the pad.
       if(Math.min(p0[1],p1[1])>reach+.1)return null;
-      if(Math.min(p0[0],p1[0])>512+reach||Math.max(p0[0],p1[0])<-512-reach
-        ||Math.min(p0[2],p1[2])>512+reach||Math.max(p0[2],p1[2])<-512-reach)return null;
+      if(Math.min(p0[0],p1[0])>ROCKET_PAD_HALF_EXTENT_M+reach||Math.max(p0[0],p1[0])<-ROCKET_PAD_HALF_EXTENT_M-reach
+        ||Math.min(p0[2],p1[2])>ROCKET_PAD_HALF_EXTENT_M+reach||Math.max(p0[2],p1[2])<-ROCKET_PAD_HALF_EXTENT_M-reach)return null;
       const toArray=v=>[v.x,v.y,v.z];
       const columns=[local(toArray(attitude.right)),local(toArray(attitude.forward)),local(toArray(attitude.up).map(v=>-v))];
       const sweep=p1.map((v,i)=>(v-p0[i])/dt);

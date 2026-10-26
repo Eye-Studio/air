@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {createRocketMissionSpec,ROCKET_SITE} from '../../engine/game/rocket-mission-spec.mjs';
+const context=vm.createContext({window:{}});
+for(const file of ['world.js','bodies.js','scene.js'])vm.runInContext(readFileSync(new URL('../../engine/'+file,import.meta.url),'utf8'),context);
+const {EngineWorld:w,EngineBodies:b,EngineScene:s}=context.window;
+const body=b.createDefaultWorld().primaryContext;
+const scene=s.createDefaultScene({sceneMode:'earth',spawnMode:'surface',maxSpheres:w.constants.MAX_SPHERES,playerIndex:w.constants.PLAYER_INDEX,bodyCenter:body.center,bodyRadius:body.radius,normalize3:w.normalize3,sceneSeed:0x414952});
+const anchor=scene.localSurfacePoint(...ROCKET_SITE.vehicle),up=w.getUpAt(anchor,body.center);
+const right=w.normalize3(w.projectOnTangent(scene.startFrame.east,up));
+const spec=createRocketMissionSpec({body,anchor,right,up});
+const camera=scene.localSurfacePoint(...ROCKET_SITE.camera);
+spec.camera.position=['x','y','z'].map(k=>camera[k]-body.center[k]);
+if(!process.argv[2])throw Error('Expected Rocket mission output path');
+writeFileSync(process.argv[2],JSON.stringify(spec));

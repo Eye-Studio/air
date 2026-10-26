@@ -1,12 +1,13 @@
-import {stepRocketControls} from './rocket-flight-controls.mjs';
+import {stepRocketControls,ROCKET_CONTROL_DEFAULTS} from './rocket-flight-controls.mjs';
+import {ROCKET_SIMULATION_STEP} from './rocket-mission-spec.mjs';
 
 /** Owns shared-WASM bodies and game control scheduling; never integrates an orbit in JS. */
 export function createRocketFlightRuntime({RocketFlight,body,state,components,aerodynamics,orientation,
-  maxAngularSpeed=.25,contacts=null}) {
+  maxAngularSpeed=ROCKET_CONTROL_DEFAULTS.maxAngularSpeed,contacts=null}) {
   if(contacts!==null && (typeof contacts.resolve!=='function'||typeof contacts.dispose!=='function')){
     throw TypeError('Rocket contacts require resolve and dispose');
   }
-  const step=1/120,options={maxAngularSpeed};
+  const step=ROCKET_SIMULATION_STEP,options={maxAngularSpeed};
   let attitude=stepRocketControls(orientation,{pitch:0,yaw:0,throttle:state[10]},0,options);
   let main=new RocketFlight(new Float64Array(body),new Float64Array(state),
     new Float64Array(components),new Float64Array(aerodynamics));

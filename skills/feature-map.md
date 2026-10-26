@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rocket common mission: docs/rocket-shared-authoring-2026-10-26.md. One actual
+web/native authoring packet, explicit matching pivots, shared fixed-step/camera/
+asset definitions; real WASM trajectory and Jolt/host integration tested.
+Native parser/kernel construction is NOT ordinary launch/scene/contact acceptance.
+
 Native rigid Pro prerequisite: docs/native-rigid-pro-2026-10-26.md. Strict
 cooked mesh admission, byte-identical web surface export, immutable native pass,
 actual Rocket/atlas Vulkan+DX12 images and two-view/depth/motion GPU gates.

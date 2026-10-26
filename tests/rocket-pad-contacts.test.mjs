@@ -5,12 +5,13 @@ import initJolt from 'jolt-physics';
 import init,{RocketFlight} from '../assets/physics/rocket-flight/rocket-flight.js';
 import {createRocketFlightRuntime} from '../engine/game/rocket-flight-runtime.mjs';
 import {createRocketPadContacts,rocketContactCloud} from '../engine/physics/rocket-pad-contacts.mjs';
+import {ROCKET_MESH_PIVOT} from '../engine/game/rocket-mission-spec.mjs';
 
 await init({module_or_path:await readFile(new URL('../assets/physics/rocket-flight/rocket-flight_bg.wasm',import.meta.url))});
 const Jolt=await initJolt(),radius=6371000,mu=3.986004418e14;
 const orientation={forward:{x:0,y:1,z:0},right:{x:1,y:0,z:0},up:{x:0,y:0,z:-1}};
 const packet=JSON.parse(await readFile(new URL('../assets/models/rocket/flight-mesh.json',import.meta.url),'utf8'));
-const cloud=rocketContactCloud(packet.meshes[0]);
+const cloud=rocketContactCloud(packet.meshes[0],ROCKET_MESH_PIVOT);
 const base={RocketFlight,body:[radius,mu,1.225,8500,120000],
   state:[0,radius+25,0,0,0,0,0,1,0,8000,0],components:[1,25000,200000,5500000,310,1],
   aerodynamics:[1,.3,15],orientation};
@@ -22,7 +23,8 @@ test('source convex envelope preserves every distinct vertex and authored pivot'
   assert.ok(cloud.length>1000&&cloud.length<=8192);
   assert.equal(Math.min(...cloud.map(p=>p[1])),-22.5);
   assert.equal(Math.max(...cloud.map(p=>p[1])),49.9755859375-22.5);
-  assert.throws(()=>rocketContactCloud({positions:[NaN,0,0]}),/vertex/);
+  assert.throws(()=>rocketContactCloud({positions:[NaN,0,0]},ROCKET_MESH_PIVOT),/vertex/);
+  assert.throws(()=>rocketContactCloud(packet.meshes[0]),/pivot/);
 });
 
 test('actual imported rocket + Jolt + WASM: settle on pad, then lift and consume fuel',()=>{

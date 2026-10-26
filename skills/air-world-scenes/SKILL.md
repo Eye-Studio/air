@@ -5,6 +5,13 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Shared Rocket authoring: docs/rocket-shared-authoring-2026-10-26.md. Web host
+and native build import same mission data: body-relative f64 state/propulsion,
+120Hz step, render/contact pivot/nozzles/assets/site/camera. Native strict import
+uses existing RocketFlight; actual WASM/Jolt host tests pass. Ordinary native
+Rocket menu/game/contacts/follow/FX still ABSENT: next wire real session, not
+another independent default set or a reduced scene viewer.
+
 Shared Lab authoring: docs/native-lab-authoring-2026-10-26.md. Actual browser
 factory -> local wrapper1/common geometry2 -> strict native import;8boxes,
 2emitters,31prop slots and authored player spawn. Common Jolt metadata path

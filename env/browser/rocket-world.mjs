@@ -5,13 +5,15 @@ import {createRocketPadContacts,rocketContactCloud} from '../../engine/physics/r
 import {createRocketFlightSession} from '../../engine/game/rocket-flight-session.mjs';
 import {createRocketPlumeState} from '../../engine/effects/rocket-plume-state.mjs';
 import {rocketFollowCameraView} from '../../engine/game/rocket-follow-camera.mjs';
+import {createRocketMissionSpec,ROCKET_SITE} from '../../engine/game/rocket-mission-spec.mjs';
 export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,document,Jolt,onCameraChange=()=>{}}){
   let runtime=null,session=null,layer=null,panel=null,contacts=null,disposed=false;
   let following=false;
   const lifetime=new AbortController(),events={signal:lifetime.signal},host=document.defaultView;
   const keys=new Set(),controlKeys=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
-  const plume=createRocketPlumeState({nominalThrustN:5500000,
-    nozzles:[[0,-22.5,0],[3.5,-22.5,0],[-3.5,-22.5,0],[0,-22.5,3.5],[0,-22.5,-3.5]]});
+  const mission=createRocketMissionSpec({body,anchor,right,up});
+  const nominalThrustN=mission.components.reduce((total,value,index)=>index%6===3?total+value:total,0);
+  const plume=createRocketPlumeState({nominalThrustN,nozzles:mission.render.nozzles});
   signal.addEventListener('abort',()=>lifetime.abort(),{once:true,signal:lifetime.signal});
   const dispose=()=>{if(disposed)return;disposed=true;keys.clear();const failures=[];
     for(const release of [()=>lifetime.abort(),()=>panel?.remove(),()=>layer?.dispose(),
@@ -21,25 +23,23 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     if(failures.length)throw new AggregateError(failures,'Rocket world disposal failed');};
   try{
     await init({module_or_path:new URL('assets/physics/rocket-flight/rocket-flight_bg.wasm',document.baseURI)});signal.throwIfAborted();
-    const response=await fetch('assets/models/rocket/flight-mesh.json',{signal});
+    const response=await fetch(mission.render.mesh,{signal});
     if(!response.ok)throw Error(`Rocket mesh HTTP${response.status}`);
     const packet=await response.json();signal.throwIfAborted();
     if(!Jolt){const factory=(await import('/vendor/jolt-physics/dist/jolt-physics.wasm-compat.js')).default;Jolt=await factory();}
     signal.throwIfAborted();
     const mesh=await rhi.uploadRigidMesh(packet.meshes[0],{
-      colorURL:'assets/models/rocket/tripo_convert_c9d6735d-f4d1-4d25-98e6-b77bcef4dc24.fbm/tripo_rgb_d6b63b7f-db68-45e3-a299-1317a5c57829.png',flipY:true});
+      colorURL:mission.render.texture,flipY:mission.render.flip_y});
     signal.throwIfAborted();
     await rhi.prepareRocketPlume();signal.throwIfAborted();
-    const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
-    const axes=['x','y','z'];
-    contacts=createRocketPadContacts({Jolt,parts:[rocketContactCloud(packet.meshes[0])],massKg:233000,
-      origin:axes.map(k=>anchor[k]-body.center[k]-25*up[k]),right:axes.map(k=>right[k]),up:axes.map(k=>up[k])});
-    runtime=createRocketFlightRuntime({RocketFlight,body:[body.radius,body.g*body.radius*body.radius,1.225,8500,120000],
-      state:[anchor.x-body.center.x,anchor.y-body.center.y,anchor.z-body.center.z,0,0,0,up.x,up.y,up.z,8000,0],
-      components:[1,25000,200000,5500000,310,1],aerodynamics:[1,.3,15],
-      orientation:{forward:up,right,up:cross(up,right)},contacts});
+    const asVector=([x,y,z])=>({x,y,z});
+    contacts=createRocketPadContacts({Jolt,parts:[rocketContactCloud(packet.meshes[0],mission.contact.pivot)],massKg:mission.contact.mass_kg,
+      origin:mission.contact.origin,right:mission.right,up:mission.forward});
+    runtime=createRocketFlightRuntime({RocketFlight,body:mission.body,state:mission.state,
+      components:mission.components,aerodynamics:mission.aerodynamics,maxAngularSpeed:mission.max_angular_speed,
+      orientation:{forward:asVector(mission.forward),right:asVector(mission.right),up:asVector(mission.up)},contacts});
     contacts=null; // Runtime now owns pad teardown.
-    const groundRadius=Math.hypot(anchor.x-body.center.x,anchor.y-body.center.y,anchor.z-body.center.z)-25;
+    const groundRadius=Math.hypot(anchor.x-body.center.x,anchor.y-body.center.y,anchor.z-body.center.z)-ROCKET_SITE.vehicle[1];
     session=createRocketFlightSession({runtime,onAdvance:({dt,frame})=>plume.advance(dt,
       {snapshot:frame.vehicle.snapshot,attitude:frame.attitude,groundRadius})});
     runtime=null; // Session now owns runtime and contacts.
@@ -54,8 +54,8 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     const coast=document.createElement('button');coast.textContent='+1 с без тяги';
     const follow=document.createElement('button');follow.type='button';follow.id='rocketFollowCamera';
     const distanceLabel=document.createElement('label');distanceLabel.textContent='Дистанция камеры, м ';
-    const distance=document.createElement('input');distance.type='range';distance.min='40';distance.max='2000';distance.step='10';distance.value='160';distance.id='rocketCameraDistance';
-    const distanceValue=document.createElement('output');distanceValue.textContent='160';
+    const distance=document.createElement('input');distance.type='range';distance.min=String(mission.camera.min_distance);distance.max=String(mission.camera.max_distance);distance.step='10';distance.value=String(mission.camera.distance);distance.id='rocketCameraDistance';
+    const distanceValue=document.createElement('output');distanceValue.textContent=distance.value;
     distanceLabel.append(distance,distanceValue);
     const setFollowing=value=>{if(typeof value!=='boolean')throw TypeError('Follow mode must be boolean');
       following=value;follow.textContent=value?'Следить за ракетой: включено':'Следить за ракетой';
@@ -94,11 +94,11 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     host.addEventListener('blur',inactive,events);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive();},events);
     panel.append(label,run,cutoff,throttleLabel,steeringLabel,follow,distanceLabel,step,coast,output);document.body.append(panel);update();
-    return {capturesInput,isFollowing:()=>following,setFollowing,
+    return {capturesInput,isFollowing:()=>following,setFollowing,cameraDefaults:Object.freeze({...mission.camera}),
       followView:basis=>following?rocketFollowCameraView(session.snapshot().frame.vehicle.snapshot,body.center,basis,Number(distance.value)):null,
       captureFrame:()=>layer.captureFrame(),advance(nowMs){
       if(disposed)throw Error('Rocket world disposed');applyControls();
       session.tick(nowMs,{active:!document.hidden&&document.hasFocus()});update();},dispose};
   }catch(error){try{dispose();}catch(cleanup){throw new AggregateError([error,cleanup],'Rocket world initialization failed');}throw error;}
 }
-window.EngineRocketWorld=Object.freeze({create:createRocketWorld});
+window.EngineRocketWorld=Object.freeze({create:createRocketWorld,site:ROCKET_SITE});

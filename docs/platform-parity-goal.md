@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Shared Rocket mission2026-10-26: docs/rocket-shared-authoring-2026-10-26.md.
+Actual web host and native build now consume one game specification for launch
+state/propulsion/assets/pivots/nozzles/camera/step. Real WASM parity and Jolt host
+tests/native kernel construction pass; native ordinary menu/session/contacts/
+follow/flame/smoke/staging remain OPEN. No reduced viewer or fixture substitutes
+for the requested full native game, all original requirements retained.
+
 Native rigid Pro prerequisite2026-10-26: docs/native-rigid-pro-2026-10-26.md.
 Actual imported9040triangle Rocket/source atlas renders through exact web WGSL
 in native Vulkan/DX12. Strict loader, immutable two-view frame capture, existing

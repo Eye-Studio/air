@@ -5,6 +5,14 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Rocket mission data: docs/rocket-shared-authoring-2026-10-26.md. Actual shared
+game builder now supplies web owners and native strict RustFlight construction.
+rocketContactCloud REQUIRES authored pivot; physical pad and bypass share extent.
+Do not duplicate mass/step/propulsion defaults in native. Real native Rocket pad
+owner still missing; typed Jolt extensions belong with pinned headers in
+native/src/physics/player-settings.cpp if C bindings lack required operations.
+Cursorb40f5415 timed out/no edits; never treat its task request as implementation.
+
 Lab authored physics: docs/native-lab-authoring-2026-10-26.md. Lab now shares
 the Planet/Lake descriptor path, exact authored actor center and parallel
 mass/friction/restitution arrays. Reject role/count mismatch before zip/Jolt.

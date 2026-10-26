@@ -10,6 +10,27 @@ fn main() {
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
     for path in [
+        "tools/export-rocket-mission.mjs",
+        "../engine/game/rocket-mission-spec.mjs",
+        "../engine/game/rocket-flight-controls.mjs",
+        "../engine/physics/rocket-contact-world.mjs",
+        "../engine/bodies.js",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let rocket_mission = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("rocket-mission.json");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-rocket-mission.mjs")
+            .arg(rocket_mission)
+            .current_dir(manifest)
+            .status()
+            .expect("Node Rocket mission exporter")
+            .success(),
+        "Rocket mission export failed"
+    );
+    for path in [
         "tools/export-surface-contract.mjs",
         "../engine/terrain/gpu-packet.js",
         "../engine/water/gpu-packet.js",
