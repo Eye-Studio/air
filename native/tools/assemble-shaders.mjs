@@ -14,6 +14,7 @@ import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
+import { createRocketPlumeWGSL } from '../../shaders/webgpu/rocket-plume.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
@@ -221,6 +222,7 @@ if (typeof characterSurface !== 'string' || !characterSurface) {
 // Exact shared surface factory bytes; no native Y rewrite or shader fork.
 writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
 writeFileSync(join(outDir, 'rigid-pro.wgsl'), RIGID_PRO_SURFACE_WGSL);
+writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true}));
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);

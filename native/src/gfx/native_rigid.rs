@@ -15,6 +15,7 @@ use crate::{
 };
 pub struct NativeRigid {
     pub pass: RigidPass,
+    pub plume: super::rocket_plume::PlumePass,
     pub color: wgpu::TextureView,
     pub sampler: wgpu::Sampler,
     _texture: wgpu::Texture,
@@ -26,10 +27,16 @@ impl NativeRigid {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         spec: &Render,
+        progress: &super::shader_progress::ShaderProgress,
     ) -> Result<Self, String> {
         let root = super::textures::project_root();
         let mesh = RigidMeshAsset::load(&root.join(&spec.mesh))?;
         let pass = RigidPass::new(device, &mesh).await?;
+        progress.start("rocketPlume");
+        let plume = match super::rocket_plume::PlumePass::new(device).await {
+            Ok(pass) => {progress.ready("rocketPlume");pass},
+            Err(error) => {progress.failed("rocketPlume");return Err(error)},
+        };
         let mut pixels = image::open(root.join(&spec.texture))
             .map_err(|e| e.to_string())?
             .into_rgba8();
@@ -84,6 +91,7 @@ impl NativeRigid {
         });
         Ok(Self {
             pass,
+            plume,
             color: texture.create_view(&Default::default()),
             sampler,
             _texture: texture,
@@ -161,6 +169,55 @@ impl NativeRigid {
         if !frame.iter().all(|v| v.is_finite()) {
             return Err("Nonfinite rigid view".into());
         }
+        Ok(frame)
+    }
+    pub fn prepare_plume(
+        &self,
+        pose: &RocketFrame,
+        camera: &Camera,
+        scene: &ActiveScene,
+        rigid_frame: &[f32; 104],
+    ) -> Result<super::rocket_plume::PlumeFrame, String> {
+        let basis = camera.basis_for_scene(scene);
+        let eye = camera.pos.sub(scene.body_center_world());
+        let origin = [eye.x, eye.y, eye.z];
+        let mut frame = super::rocket_plume::PlumeFrame {
+            camera: [0.; 24],
+            particles: Vec::new(),
+        };
+        frame.camera[..16].copy_from_slice(&rigid_frame[..16]);
+        frame.camera[16..19].copy_from_slice(&[
+            basis.right.x as f32,
+            basis.right.y as f32,
+            basis.right.z as f32,
+        ]);
+        frame.camera[20..23].copy_from_slice(&[
+            basis.up.x as f32,
+            basis.up.y as f32,
+            basis.up.z as f32,
+        ]);
+        let mut rows = Vec::new();
+        for p in &pose.plume_particles {
+            let relative = std::array::from_fn::<_, 3, _>(|i| p.position[i] - origin[i]);
+            // Out-of-view distant emitters must not overflow the local render packet.
+            if relative.iter().any(|v| v.abs() > 1e7) {
+                continue;
+            }
+            let mut row = [0f32; 12];
+            for i in 0..3 {
+                row[i] = relative[i] as f32;
+                row[4 + i] = p.color[i] as f32;
+            }
+            row[3] = p.radius as f32;
+            row[7] = p.opacity as f32;
+            row[8] = if p.smoke { 1. } else { 0. };
+            let vp = &frame.camera;
+            let z = vp[2] * row[0] + vp[6] * row[1] + vp[10] * row[2] + vp[14];
+            let w = vp[3] * row[0] + vp[7] * row[1] + vp[11] * row[2] + vp[15];
+            rows.push((if w > 0. { z / w } else { f32::NEG_INFINITY }, row));
+        }
+        rows.sort_by(|a, b| b.0.total_cmp(&a.0));
+        frame.particles = rows.into_iter().map(|(_, row)| row).collect();
         Ok(frame)
     }
     pub fn commit(&mut self, frame: [f32; 104]) {

@@ -71,6 +71,6 @@ test('actual runtime uses Rust step at admission and each tick; invalid command 
 
 test('production browser host injects actual WASM attitude rather than the JS reference',async()=>{
   const host=await readFile(new URL('../env/browser/rocket-world.mjs',import.meta.url),'utf8');
-  assert.match(host,/import init,\{RocketFlight,step_rocket_attitude\}/);
+  assert.match(host,/import init,\{RocketFlight,step_rocket_attitude[,}]/);
   assert.match(host,/controlStep:createRocketControlStep\(step_rocket_attitude\)/);
 });

@@ -1,29 +1,29 @@
-import init,{RocketFlight,step_rocket_attitude} from '../../assets/physics/rocket-flight/rocket-flight.js';
+import init,{RocketFlight,step_rocket_attitude,RocketPlumeState} from '../../assets/physics/rocket-flight/rocket-flight.js';
 import {createRocketControlStep} from '../../engine/game/rocket-controls-kernel.mjs';
 import {createRocketFlightRuntime} from '../../engine/game/rocket-flight-runtime.mjs';
 import {createRocketRigidLayer} from '../../engine/game/rocket-rigid-layer.mjs';
 import {createRocketPadContacts,rocketContactCloud} from '../../engine/physics/rocket-pad-contacts.mjs';
 import {createRocketFlightSession} from '../../engine/game/rocket-flight-session.mjs';
-import {createRocketPlumeState} from '../../engine/effects/rocket-plume-state.mjs';
+import {createRocketPlumeKernel} from '../../engine/effects/rocket-plume-kernel.mjs';
 import {rocketFollowCameraView} from '../../engine/game/rocket-follow-camera.mjs';
 import {createRocketMissionSpec,ROCKET_SITE} from '../../engine/game/rocket-mission-spec.mjs';
 export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,document,Jolt,onCameraChange=()=>{}}){
-  let runtime=null,session=null,layer=null,panel=null,contacts=null,disposed=false;
+  let runtime=null,session=null,layer=null,panel=null,contacts=null,plume=null,disposed=false;
   let following=false;
   const lifetime=new AbortController(),events={signal:lifetime.signal},host=document.defaultView;
   const keys=new Set(),controlKeys=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
   const mission=createRocketMissionSpec({body,anchor,right,up});
   const nominalThrustN=mission.components.reduce((total,value,index)=>index%6===3?total+value:total,0);
-  const plume=createRocketPlumeState({nominalThrustN,nozzles:mission.render.nozzles});
   signal.addEventListener('abort',()=>lifetime.abort(),{once:true,signal:lifetime.signal});
   const dispose=()=>{if(disposed)return;disposed=true;keys.clear();const failures=[];
     for(const release of [()=>lifetime.abort(),()=>panel?.remove(),()=>layer?.dispose(),
-      ()=>session?.dispose(),()=>runtime?.dispose(),()=>contacts?.dispose(),()=>plume.clear()]){
+      ()=>session?.dispose(),()=>runtime?.dispose(),()=>contacts?.dispose(),()=>plume?.dispose()]){
       try{release();}catch(error){failures.push(error);}
     }
     if(failures.length)throw new AggregateError(failures,'Rocket world disposal failed');};
   try{
     await init({module_or_path:new URL('assets/physics/rocket-flight/rocket-flight_bg.wasm',document.baseURI)});signal.throwIfAborted();
+    plume=createRocketPlumeKernel(RocketPlumeState,{nominalThrustN,nozzles:mission.render.nozzles});
     const response=await fetch(mission.render.mesh,{signal});
     if(!response.ok)throw Error(`Rocket mesh HTTP${response.status}`);
     const packet=await response.json();signal.throwIfAborted();

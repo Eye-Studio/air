@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Rocket shared effects2026-10-26: docs/rocket-shared-plume-2026-10-26.md. Ordinary
+web/native flame/smoke now share Rust state and exact billboard WGSL; actual
+DX12/Vulkan GPU + native/world and browser images/cutoff verified.47Rust,
+124nativePASS23ignored/1496NodePASS15skip/buildPASS. Not volumetric smoke, native
+rigid ray visibility, stages/payload/XR or measured100FPS acceptance. Launch-site
+height difference (native25m/web~364m) explicitly remains terrain parity work.
+
 Browser shared attitude2026-10-26: docs/rocket-shared-attitude-wasm-2026-10-26.md.
 Ordinary web host now injects actual Rust controller via WASM, matching native
 controller source. Rust41PASS/actual1024command parity1e-12/Node1493PASS15skip,

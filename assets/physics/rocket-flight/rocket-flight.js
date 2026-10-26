@@ -206,6 +206,82 @@ export class RocketFlight {
 }
 if (Symbol.dispose) RocketFlight.prototype[Symbol.dispose] = RocketFlight.prototype.free;
 
+export class RocketPlumeState {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        RocketPlumeStateFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_rocketplumestate_free(ptr, 0);
+    }
+    /**
+     * @param {number} dt
+     * @param {Float64Array} snapshot
+     * @param {Float64Array} basis
+     * @param {Float64Array} wind
+     * @param {number} ground_radius
+     */
+    advance(dt, snapshot, basis, wind, ground_radius) {
+        const ptr0 = passArrayF64ToWasm0(snapshot, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArrayF64ToWasm0(basis, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passArrayF64ToWasm0(wind, wasm.__wbindgen_malloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.rocketplumestate_advance(this.__wbg_ptr, dt, ptr0, len0, ptr1, len1, ptr2, len2, ground_radius);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    clear() {
+        wasm.rocketplumestate_clear(this.__wbg_ptr);
+    }
+    /**
+     * @returns {Uint32Array}
+     */
+    counts() {
+        const ret = wasm.rocketplumestate_counts(this.__wbg_ptr);
+        var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @param {Float64Array} nozzles
+     * @param {number} nominal_thrust
+     */
+    constructor(nozzles, nominal_thrust) {
+        const ptr0 = passArrayF64ToWasm0(nozzles, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rocketplumestate_new(ptr0, len0, nominal_thrust);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        RocketPlumeStateFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * Packed position3/radius/color3/opacity/kind rows. kind: flame0, smoke1.
+     * @param {Float64Array} origin
+     * @returns {Float64Array}
+     */
+    particles(origin) {
+        const ptr0 = passArrayF64ToWasm0(origin, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rocketplumestate_particles(this.__wbg_ptr, ptr0, len0);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v2 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v2;
+    }
+}
+if (Symbol.dispose) RocketPlumeState.prototype[Symbol.dispose] = RocketPlumeState.prototype.free;
+
 /**
  * @returns {number}
  */
@@ -338,6 +414,9 @@ const OrbitalShellMeshFinalization = (typeof FinalizationRegistry === 'undefined
 const RocketFlightFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_rocketflight_free(ptr, 1));
+const RocketPlumeStateFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_rocketplumestate_free(ptr, 1));
 
 function getArrayF64FromWasm0(ptr, len) {
     ptr = ptr >>> 0;

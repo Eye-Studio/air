@@ -127,6 +127,7 @@ pub fn spawn_ray_warmup(
                         &device,
                         &queue,
                         &crate::scene::rocket_authoring::RocketAuthoring::shared().render,
+                        &progress,
                     )) {
                         Ok(asset) => {
                             progress.ready("rocket");

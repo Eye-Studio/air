@@ -493,7 +493,10 @@ impl App {
                                     ui.add_enabled(values.2,egui::Slider::new(&mut values.3,40.0..=2000.0).text("Дистанция, м"));
                                     ui.checkbox(&mut values.4,"Стрелки: наклон; пробел: полная тяга");
                                     ui.label(format!("Время {:.1} с\nВысота {:.1} м\nСкорость {:.1} м/с\nОрбита: {}",frame.seconds,frame.state[15],(frame.state[4].powi(2)+frame.state[5].powi(2)+frame.state[6].powi(2)).sqrt(),frame.state[19]==1.));
-                                    ui.label("Огонь, дым и разделение ступеней ещё в работе");
+                                    let smoke=frame.plume_particles.iter().filter(|p|p.smoke).count();
+                                    let flame=frame.plume_particles.len()-smoke;
+                                    ui.label(format!("Частицы: пламя {flame} · дым {smoke}"));
+                                    ui.label("Разделение ступеней ещё в работе");
                                 });
                             }
                             egui::Area::new(egui::Id::new("gameplay_status"))

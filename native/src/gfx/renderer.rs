@@ -756,6 +756,11 @@ impl GpuRenderer {
         } else {
             None
         };
+        let plume_frame=self.rigid.as_ref().zip(rocket).zip(rigid_frame.as_ref())
+            .map(|((rigid,pose),frame)|rigid.prepare_plume(pose,camera,scene,frame))
+            .transpose().map_err(|error| {
+                log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
+            })?;
         let output = self.surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
@@ -832,6 +837,7 @@ impl GpuRenderer {
                             frame,
                             color: &asset.color,
                             sampler: &asset.sampler,
+                            plume:plume_frame.as_ref().map(|frame|(&asset.plume,frame)),
                         }),
                     profile_slot.and(self.frame_profile.as_ref()),
                 )

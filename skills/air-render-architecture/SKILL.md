@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native shared Rocket plume: docs/rocket-shared-plume-2026-10-26.md. Exact browser
+metric-depth WGSL,96B camera/48B bounded512 instance packet, HDR after rigid and
+before optics; preserve FX alpha ZERO/ONE, sample distinct metric hit not FX.
+Native uses metric occlusion without hardware depth. Actual DX12/Vulkan GPU and
+ordinary web/native images/cutoff verified. Per-capture buffers not pooled yet;
+no volumetric smoke/RT shadows/XR or universal100FPS acceptance.
+
 Ordinary DX12 policy: docs/native-dxc-policy-2026-10-26.md. gfx/instance.rs
 prefers complete packaged/SDK DXC pairs, respects explicit WGPU compiler choice,
 keeps backend/validation flags unchanged, strict AIR_DXC_DIRECTORY, warns FXC

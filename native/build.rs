@@ -151,6 +151,7 @@ fn main() {
     validate_mipmap_wgsl(manifest);
     validate_character_wgsl(manifest);
     validate_rigid_wgsl(manifest);
+    validate_plume_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
     if env::var_os("CARGO_FEATURE_NATIVE_JOLT").is_some() {
@@ -242,6 +243,17 @@ fn struct_location_count(module: &naga::Module, name: &str) -> (u32, Vec<u32>) {
     (*span, locations)
 }
 
+fn validate_plume_wgsl(manifest: &Path) {
+    println!("cargo:rerun-if-changed=../shaders/webgpu/rocket-plume.mjs");
+    let source=std::fs::read_to_string(manifest.join("shaders/generated/rocket-plume.wgsl")).expect("shared rocket plume");
+    let module=naga::front::wgsl::parse_str(&source).expect("parse shared rocket plume");
+    naga::valid::Validator::new(naga::valid::ValidationFlags::all(),naga::valid::Capabilities::default())
+        .validate(&module).expect("validate shared rocket plume");
+    assert_eq!(struct_location_count(&module,"Camera").0,96,"shared plume uniform ABI");
+    for (name,stage) in [("plumeVertex",naga::ShaderStage::Vertex),("plumeFragment",naga::ShaderStage::Fragment)] {
+        assert!(module.entry_points.iter().any(|e|e.name==name&&e.stage==stage));
+    }
+}
 fn validate_rigid_wgsl(manifest: &Path) {
     for path in ["../shaders/webgpu/rigid-pro-surface.mjs", "../shaders/webgpu/rigid-surface.mjs"] {
         println!("cargo:rerun-if-changed={path}");

@@ -6,6 +6,7 @@ pub struct RocketFrame {
     pub state: [f64; 20],
     pub columns: [[f64; 3]; 3],
     pub seconds: f64,
+    pub plume_particles: Vec<air_physics::rocket_plume::PlumeParticle>,
 }
 
 #[derive(Clone, Deserialize)]

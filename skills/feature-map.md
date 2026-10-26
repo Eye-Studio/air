@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Common Rocket effects: docs/rocket-shared-plume-2026-10-26.md. Rust bounded state,
+owned WASM packets, ordinary native/web integration + byte-identical metric WGSL.
+47Rust/124native/1496NodePASS; actual DX12/Vulkan HDR/occlusion/alpha + ordinary
+flight/cutoff images. Not volumetric smoke, full frame-time or terrain/site parity.
+
 Rocket shared browser attitude: docs/rocket-shared-attitude-wasm-2026-10-26.md.
 Rust packet API + strict JS ownership adapter, actual production host injection,
 rebuilt WASM/glue; Rust41PASS/1024command parity1e-12/Node1493PASS15skip/buildPASS.

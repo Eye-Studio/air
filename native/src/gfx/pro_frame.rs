@@ -145,6 +145,7 @@ pub struct RigidComposition<'a> {
     pub frame: &'a [f32; 104],
     pub color: &'a wgpu::TextureView,
     pub sampler: &'a wgpu::Sampler,
+    pub plume: Option<(&'a super::rocket_plume::PlumePass, &'a super::rocket_plume::PlumeFrame)>,
 }
 struct RigidCompositionTargets {
     hit: wgpu::Texture,
@@ -560,6 +561,10 @@ impl ProFrameGraph {
                 [rect.offset_x, 0, rect.width, rect.height],
                 true,
             )?;
+            if let Some((pass,frame))=rigid.plume {
+                pass.encode(device,encoder,frame,&targets._fx,hit,
+                    [rect.offset_x,0,rect.width,rect.height])?;
+            }
         }
         if let Some(p) = profile {
             p.stamp(encoder, 7);

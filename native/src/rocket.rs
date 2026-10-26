@@ -6,6 +6,7 @@ use air_physics::{
     launch_vehicle::Vec3,
     launch_vehicle_api::RocketFlight,
     rocket_controls::{step_rocket_controls, RocketAttitude, RocketControls},
+    rocket_plume::{PlumeConfig, RocketPlume},
 };
 
 pub struct GameRocket {
@@ -24,6 +25,8 @@ pub struct GameRocket {
     pub steering: bool,
     accepted: RocketFrame,
     fault: bool,
+    plume: RocketPlume,
+    ground_radius: f64,
 }
 fn vector(a: [f64; 3]) -> Vec3 {
     Vec3::new(a[0], a[1], a[2])
@@ -40,6 +43,11 @@ impl GameRocket {
     pub fn new() -> Result<Self, String> {
         let authored = RocketAuthoring::shared();
         let flight = authored.flight()?;
+        let nominal_thrust = authored.components.chunks_exact(6).map(|c| c[3]).sum();
+        let plume = RocketPlume::new(PlumeConfig::new(
+            authored.render.nozzles.clone(),
+            nominal_thrust,
+        ))?;
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap();
@@ -89,8 +97,11 @@ impl GameRocket {
                 state,
                 columns,
                 seconds: 0.,
+                plume_particles: Vec::new(),
             },
             fault: false,
+            plume,
+            ground_radius: vector(authored.contact.origin).norm(),
         })
     }
     pub fn snapshot(&self) -> RocketFrame {
@@ -166,6 +177,18 @@ impl GameRocket {
                         )?;
                     }
                     self.attitude = next;
+                    let snapshot = self
+                        .flight
+                        .snapshot()?
+                        .try_into()
+                        .map_err(|_| "Rocket snapshot ABI")?;
+                    self.plume.advance(
+                        self.step,
+                        &snapshot,
+                        next,
+                        [0.; 3],
+                        Some(self.ground_radius),
+                    )?;
                     self.ticks += 1;
                 }
                 self.accumulator = if self.running {
@@ -181,18 +204,23 @@ impl GameRocket {
                 return Err(error);
             }
         }
+        let state = self
+            .flight
+            .snapshot()?
+            .try_into()
+            .map_err(|_| "Rocket snapshot ABI")?;
+        // Zero-time refresh removes the flame immediately on cutoff/pause.
+        self.plume
+            .advance(0., &state, self.attitude, [0.; 3], Some(self.ground_radius))?;
         self.accepted = RocketFrame {
-            state: self
-                .flight
-                .snapshot()?
-                .try_into()
-                .map_err(|_| "Rocket snapshot ABI")?,
+            state,
             columns: [
                 array(self.attitude.right),
                 array(self.attitude.forward),
                 array(self.attitude.up.scale(-1.)),
             ],
             seconds: self.ticks as f64 * self.step,
+            plume_particles: self.plume.particles([0.; 3])?,
         };
         Ok(())
     }
@@ -293,6 +321,9 @@ mod tests {
         let flown = game.snapshot();
         assert!(flown.state[15] > initial.state[15] + 5.);
         assert!(flown.state[10] < initial.state[10]);
+        assert!(flown.plume_particles.iter().any(|p| !p.smoke));
+        assert!(flown.plume_particles.iter().any(|p| p.smoke));
+        assert!(flown.plume_particles.len() <= 512);
         game.advance(1. / 120., 1., 0., true, true).unwrap();
         assert_ne!(game.snapshot().columns, flown.columns);
         let before_pause = game.snapshot();
@@ -300,6 +331,7 @@ mod tests {
         assert!(!game.running);
         assert_eq!(game.snapshot().seconds, before_pause.seconds);
         assert_eq!(game.snapshot().state[13], 0.);
+        assert!(!game.snapshot().plume_particles.iter().any(|p| !p.smoke));
         game.advance(1. / 120., 0., 0., true, false).unwrap();
         assert!(!game.running);
     }

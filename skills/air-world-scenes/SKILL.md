@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Rocket flame/smoke now connected in ordinary native and web via common Rust
+visual state and same WGSL: docs/rocket-shared-plume-2026-10-26.md. Follow flight,
+cutoff, images/errors and actual DX12/Vulkan gates pass; shader row rocketPlume.
+Shared-site terrain discrepancy remains (web~364m vs native25m); do not claim
+complete scene parity. Stages/payload/native rigid ray visibility/XR remain open.
+
 Rocket browser controls now consume common Rust via actual WASM packet adapter:
 docs/rocket-shared-attitude-wasm-2026-10-26.md. Production host injects the Rust
 step explicitly, never silently falls back;1024command/reference1e-12 and real

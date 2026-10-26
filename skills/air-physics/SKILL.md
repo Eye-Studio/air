@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Shared Rocket effects state: docs/rocket-shared-plume-2026-10-26.md. Rust bounded
+f64 plume state + owned WASM adapter now feed ordinary web AND native. Air controls
+smoke birth, NOT vacuum flame. GameRocket updates after accepted Flight/Jolt ticks;
+zero-time refresh kills flame on cutoff. No new combustion/fluid solver claim.
+47Rust/124nativePASS; actual100frame JS reference/WASM parity and GPU gates.
+
 Browser Rust attitude consumption: docs/rocket-shared-attitude-wasm-2026-10-26.md.
 Strict stateless basis9/controls3/output11 bridge delegates rocket_controls.rs;
 ordinary browser host MUST inject createRocketControlStep(step_rocket_attitude).

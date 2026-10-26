@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST: docs/rocket-shared-plume-2026-10-26.md. Common Rust visual state/WASM now
+feeds ordinary web and native Rocket; exact shared metric-depth billboard WGSL
+after rigid/before optics, alpha preserved. Cursorb689caf9 completed123.068s/two
+files/no violations/retry; coordinator bridge/game/render/export/GPU/runtime.
+Rust47PASS/native124PASS23ignored/alltargets+buildPASS/Node1496PASS15skip1511total;
+actual DX12+Vulkan plume GPU PASS, actual native follow/climb/cutoff and local
+web1s/cutoff images/errors[] checked. Native HUD~120 observational only; browser
+startup/automation FPS varied,100FPS goal OPEN. Current app30836 DX12 WINDOWED
+MENU after final count-label relink; prior5768/16032 closed ONLY from MENU.
+LocalQA1570324445 MENU, public1570324372 untouched, HTTPS15260/dist current.
+No active worker/tool sessions after checks. Open native per-capture GPU buffers,
+no volumetric smoke/RT/shadow/XR/stages/payload. IMPORTANT actual launch-site
+height differs native25m vs web~364m; terrain/site parity remains NEXT work.
+Fresh origin/main06b8550f is ancestor; promotion/CI/public verification pending.
+Full goal ACTIVE, no gate shrinking.
+
 NEWEST: docs/rocket-shared-attitude-wasm-2026-10-26.md. Ordinary web Rocket now
 injects shared Rust controls via strict stateless WASM basis9/controls3/output11.
 Codex Descartes implemented only bridge/module; coordinator JS integration and
