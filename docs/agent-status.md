@@ -68,6 +68,12 @@ automatic retry. Preserve server/native window; don't proliferate terminals.
 
 ## Verified Public Release
 
+PENDING NEW RUNTIME8b426f92de78945e73284c0a8595144c76aeaa33 pushedmain.
+Actions40382952508 build-push121783707779 confirmed running fsaint-vps-2.
+Poll SAME run; no rerun/Telegram probes. Clean local dist8b426f92 has
+app.a1c9055ece.js,character.ea1dd68756.js. Confirm actual public bytes before
+claiming rollout; the verified31617764 below remains delivery baseline.
+
 LATEST PUBLIC VERIFIED31617764221ada7445d2f5980e681cc108a45aa3.
 Actions40377498100 SUCCESS: build121764458714,deploy121765032514,
 fsaint-vps-2, finished18:26:28Z. HTTPS revision/HTML/exactbundles/UI PASS;

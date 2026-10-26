@@ -83,3 +83,8 @@ evidence. Public GPU/FPS unaccepted. This milestone's new release is separate.
 Remaining: missing children/provider robustness/permanent global assets,
 actual higher-resolution height/imagery sources, geometric LOD joins, native
 runtime photo consumer, foreground performance and all original goal gates.
+
+Runtime8b426f92de78945e73284c0a8595144c76aeaa33 pushed to main/release branch.
+Actual Actions40382952508/build-push121783707779 observed running on fsaint-vps-2.
+Not yet public-delivery acceptance; no deployment retry. Clean local build
+app.a1c9055ece.js,character.ea1dd68756.js. Preserve source/QA limits above.
