@@ -19,6 +19,10 @@ Native active-variant Naga validation passes; native ordinary global consumer,
 detailed LOD/joins/global Jolt/performance remain OPEN. Keep `globalRelief=1`
 opt-in until accepted. Nine-Terrarium-tile local lattice is limited to4km,
 holds all authored occupants and cannot become global by increasing a constant.
+Next implementation: globally keyed resident cells, physical interest/dormancy,
+safe local-frame reanchoring and a common render/Jolt surface transition.
+The existing EGM2008 local mesh factory supports poles, but that is not an
+ordinary global consumer; don't add another source-only wrapper as acceptance.
 
 Verified photo milestone: `docs/planet-imagery-window-2026-10-26.md`.
 2x2 photo residency/window atlas, canonical dateline,
@@ -54,7 +58,12 @@ Unrelated Cursor indirect candidate remains isolated under
 or accepted. Do not restart completed/failed jobs. Keep bounded delegation and
 approximately one-third Codex worker assignments, no paid automatic retries.
 
-Verified public web runtime remains91e64074 (Actions40332793931 success); main
-later native-only commits74885d5c did not require web deploy. Geo checkpoints
-are only on the working branch, not production. Promote only a stable reviewed
-milestone, verify actual public revision/bundles; no repeated Telegram tests.
+PUBLIC: runtime56b0d62d38d952f33e9f225b8f934c7bbc71c26d deployed and verified.
+Actions40366353389 SUCCESS: build121725010493, deploy121728757590, runner
+fsaint-vps-2. Trusted HTTPS revision/bundles/UI assets PASS; exact public photo
+manifest/four SHA-pinned JPEGs/global9.3MB ETOPO bytes PASS. Logs under
+`.air-agents/imagery-public-{release,assets}.log`. No repeated deploy/Telegram
+tests. Public existing tab1570324372 twice timed out on CDP focus emulation;
+public GPU/image/FPS NOT accepted. Do not reset browser or weaken URL/security
+policy from that timeout. Local QA remains MENU. The bounded photo fix is live;
+global relief remains opt-in and full planetary/game/native gates remain OPEN.

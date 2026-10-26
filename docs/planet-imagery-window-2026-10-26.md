@@ -76,6 +76,18 @@ repeated. Do not turn provider unavailability into an endless retry loop.
   check/Naga and browser build pass. Passing CPU/Naga checks are not native
   photo rendering acceptance. No foreground FPS claim from background1fps.
 
+## Publication
+
+Runtime56b0d62d38d952f33e9f225b8f934c7bbc71c26d reached main and deployed:
+Actions40366353389 success, build121725010493 and deploy121728757590 on
+fsaint-vps-2, builtAt2026-10-26T17:18:11.177Z. Public HTTPS revision/bundle references/contents/UI assets pass the
+release verifier. The public geography manifest matches the Git revision;
+all four JPEG checksums and9331232-byte ETOPO checksum match the pinned source.
+This is delivery acceptance, not public GPU/FPS acceptance: the existing public
+tab timed out twice at CDP focus emulation. No browser reset, security bypass,
+second deployment or Telegram test was attempted. Local GPU evidence remains
+separately scoped above. Global relief stays opt-in; the full goal is ACTIVE.
+
 ## Remaining Planetary Work
 
 The local terrain lattice is explicitly limited to4km and retains every
