@@ -2,6 +2,24 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-dxc-policy-2026-10-26.md. Ordinary gfx/instance.rs now
+prefers packaged/installed SDK DXC pairs (complete2DLLs/numeric4part version/arch),
+honors explicit WGPU_DX12_COMPILER, strict AIR_DXC_DIRECTORY; no backend/validation
+flag/math changes. Stale SDK hint falls through standard SDK. No bundles/downloads.
+Cursor9fe7f78e completed162.933s/1file/no violations/retry (no worker test execution);
+coordinator fixed Eq/Ord version mismatch + strict parser, integrated policy and
+actual shared-policy GPU warmup. Native123PASS22ignored/alltargets/buildPASS;
+Node1488PASS15skip/1503total. GPU policy auto-DXC/frame gate22.48s PASS.
+Actual ordinary16032 DX12 WINDOWED1280x800: HAL UsingDXC + process Modules show
+SDK10.0.26100x64 pair; Rocket/allready/image/errors0 then M -> MENU, left OPEN.
+Old Vulkan13324 closed ONLY from observed MENU. Screenshot tracked. Other tabs/
+HTTPS15260/dist untouched; no other native instance or worker/tool session live.
+Actual directPrepare29.97->2.18s/atmosphere18.73->1.49s/solar47.27->5.39s and
+45.26->5.03s. Not controlled cold/FPS benchmark; heavy5s/CPUtexture6.35s remain.
+NEXT browser Rust-attitude WASM consumption, native flame/smoke, stages/payload,
+Rocket RT/XR/public parity. Persistent caches/DXC distribution/fullgoal water/
+world/performance/menu gates ACTIVE. Do not repeat shader splitting for FXC cost.
+
 NEWEST: docs/native-rocket-gameplay-2026-10-26.md. Ordinary Windows menu now
 launches GameRocket120Hz (shared Flight/Jolt source pad) + source9040tri/atlas
 NativeRigid through new late Pro generic rigid slot/metric-hit copy/depth/MRT.

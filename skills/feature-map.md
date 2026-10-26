@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native default DXC: docs/native-dxc-policy-2026-10-26.md. One ordinary instance
+policy, complete DLL/SDK discovery, explicit overrides and safe legacy fallback;
+actual HAL/load-path + GPU warmup/HDR + ordinary Rocket image acceptance.
+123nativePASS22ignored/1488NodePASS15skip; heavy stages still2..5s and DLL
+distribution/persistent caches remain open. Windowed DX12 app16032 is in MENU.
+
 Ordinary native Rocket: docs/native-rocket-gameplay-2026-10-26.md. Actual menu,
 120Hz GameRocket/shared Flight+Jolt pad, source rigid late Pro composition/SRGB
 mips/atlas, thrust/tilt/free/follow/status. DX12 real110km launch + Vulkan model/

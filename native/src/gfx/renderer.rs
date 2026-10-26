@@ -68,7 +68,8 @@ pub struct GpuRenderer {
 impl GpuRenderer {
     pub async fn new(window: Arc<Window>) -> Result<(Self, UiLayer), String> {
         let size = window.inner_size();
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::from_env_or_default());
+        let setup = super::instance::descriptor()?;
+        let instance = wgpu::Instance::new(&setup.descriptor);
 
         let surface = instance
             .create_surface(window.clone())
@@ -85,6 +86,15 @@ impl GpuRenderer {
 
         let backend_name = format!("{:?}", adapter.get_info().backend);
         let adapter_name = adapter.get_info().name.clone();
+        if adapter.get_info().backend == wgpu::Backend::Dx12 {
+            if let Some(note) = setup.compiler_note {
+                if setup.legacy_fallback {
+                    log::warn!("DX12 compiler: {note}");
+                } else {
+                    log::info!("DX12 compiler request: {note}");
+                }
+            }
+        }
         let (device, queue) = adapter
             .request_device(
                 &wgpu::DeviceDescriptor {

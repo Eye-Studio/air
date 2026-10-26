@@ -1,4 +1,6 @@
 mod frame_targets;
+mod dxc_discovery;
+mod instance;
 mod character_pass;
 mod rigid_pass;
 mod native_character;

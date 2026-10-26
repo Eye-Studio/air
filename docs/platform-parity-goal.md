@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native ordinary DXC2026-10-26: docs/native-dxc-policy-2026-10-26.md. Production
+policy now selects complete DXC pair without test-only overrides; HAL load path,
+GPU frame gate and ordinary Rocket image/all-ready verified.123nativePASS22ignored
+and1488NodePASS15skip. Representative FXC30..47s ->DXC2..5s; no universal one-second
+compile/FPS/cache guarantee, no bundled compiler or website deploy. All original
+game/graphics/water/world/XR/platform gates remain, as do Rocket FX/staging/RT.
+
 Ordinary native Rocket2026-10-26: docs/native-rocket-gameplay-2026-10-26.md.
 Menu/session/shared Flight+Jolt/actual source Pro mesh and atlas/throttle/tilt/
 free/follow now connected; actual DX12110km launch and Vulkan images/C/menu pass.

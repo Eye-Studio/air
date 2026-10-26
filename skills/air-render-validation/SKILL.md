@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native compiler selection: docs/native-dxc-policy-2026-10-26.md. Require HAL
+`Using DXC` and actual loaded compiler/validator paths, not file-existence or a
+preference log alone. Same production policy now feeds explicit background
+warmup/finite HDR gates; ordinary Rocket image/all-ready checked separately.
+Observed stage readiness2..5s is not GPU frame time or controlled cold-start FPS.
+
 CPU refit validation: docs/character-cpu-refit-fused-2026-10-10.md. Preserve raw
 packet bits for input/output UV aliasing, including reads of preceding triangle
 writes; guard-free155ac6e failed an executed counterexample and was not published.

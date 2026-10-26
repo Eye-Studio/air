@@ -164,22 +164,16 @@ fn actorless_native_warmup_gpu() {
         Ok("dx12") => wgpu::Backends::DX12,
         _ => panic!("AIR_GPU_BACKEND=vulkan or dx12 required"),
     };
-    let mut descriptor = wgpu::InstanceDescriptor {
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
         backends: backend,
-        ..Default::default()
-    };
-    if let Ok(directory) = std::env::var("AIR_DXC_DIRECTORY") {
-        assert_eq!(backend, wgpu::Backends::DX12);
-        let directory = std::path::Path::new(&directory);
-        let dxc = directory.join("dxcompiler.dll");
-        let dxil = directory.join("dxil.dll");
-        assert!(dxc.is_file() && dxil.is_file());
-        descriptor.backend_options.dx12.shader_compiler = wgpu::Dx12Compiler::DynamicDxc {
-            dxc_path: dxc.to_string_lossy().into_owned(),
-            dxil_path: dxil.to_string_lossy().into_owned(),
-        };
-    }
-    let instance = wgpu::Instance::new(&descriptor);
+        ..wgpu::InstanceDescriptor::from_env_or_default()
+    })
+    .unwrap();
+    println!(
+        "Warmup compiler policy: {:?}, legacy={}",
+        setup.compiler_note, setup.legacy_fallback
+    );
+    let instance = wgpu::Instance::new(&setup.descriptor);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,

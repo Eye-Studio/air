@@ -5,21 +5,28 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary DX12 policy: docs/native-dxc-policy-2026-10-26.md. gfx/instance.rs
+prefers complete packaged/SDK DXC pairs, respects explicit WGPU compiler choice,
+keeps backend/validation flags unchanged, strict AIR_DXC_DIRECTORY, warns FXC
+fallback. Metadata discovery is NOT load proof: actual HAL+Modules+Rocket image
+confirmed DXC, stages30..47s ->2..5s.123nativePASS22ignored; no bundled DLLs or
+universal subsecond compile guarantee. New GPU warmup test uses this same policy.
+
 Ordinary Rocket composition: docs/native-rocket-gameplay-2026-10-26.md.
 SceneActors::Rocket loads exact mesh/SRGB mips/atlas instead of actor. Generic
 late rigid slot copies metric hits to distinct sampled input, uses owned depth,
 MRT flags80 then common output/DOF; old graph wrappers unchanged. Native model
 history commits after accepted submission. Ordinary DX12/Vulkan images checked;
-rigid ray shadows/reflections/flame/smoke/XR still open. FXC rows30..47s vs
-Vulkan~0.1s identify next ordinary compiler-policy issue, not a new shader split.
+rigid ray shadows/reflections/flame/smoke/XR still open. The observed FXC30..47s
+issue is addressed by the newer DXC policy above, not another shader split.
 
 Native content demand: docs/native-actor-demand-2026-10-26.md. WarmupRequest
 keys profile+SceneActors for readiness AND stale optional/base worker acceptance.
 Explicit character texture demand skips decode/NativeCharacter pipeline/BVH when
 absent; preserve old WORLD/LAB constants' actor=true behavior, use WORLD_ONLY/NONE.
 Actual background loader plus finite/byte-identical unused-actor Pro frames pass
-Vulkan/DX12.108nativePASS22ignored. Ordinary native Rocket caller still unwired;
-not full shader specialization/FPS acceptance and no new compiler concurrency.
+Vulkan/DX12.108nativePASS22ignored at that milestone; ordinary Rocket now consumes
+this demand. Not full shader specialization/FPS acceptance or new concurrency.
 
 Native rigid Pro: docs/native-rigid-pro-2026-10-26.md. Same web WGSL bytes,
 build-validated416B Frame, immutable per-view UBOs; Rgba16/32/16 metric MRTs.
