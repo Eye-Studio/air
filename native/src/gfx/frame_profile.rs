@@ -29,7 +29,7 @@ pub struct FrameProfile {
     cpu_samples: Vec<[f64; 6]>,
     detail_enabled: bool,
     details: RefCell<Vec<(u32, usize)>>,
-    detail_samples: Vec<[f64; 5]>,
+    detail_samples: Vec<[f64; 6]>,
 }
 
 pub fn requested() -> bool {
@@ -155,7 +155,7 @@ impl FrameProfile {
                 self.gpu_samples.clear();
             }
             if self.detail_samples.len() == WINDOW {
-                log::info!("frame-profile glass-stages {} n={} prepare/expand/lighting/solar/compose summed-tile-median-ms={:?}",
+                log::info!("frame-profile glass-stages {} n={} prepare/expand/lighting/sky/solar/compose summed-tile-median-ms={:?}",
                     self.gpu_label, WINDOW, medians(&self.detail_samples));
                 self.detail_samples.clear();
             }
@@ -164,13 +164,14 @@ impl FrameProfile {
         self.slots.iter().position(|slot| slot.pending.is_none())
     }
 
-    pub fn glass_pair(&self, stage: usize) -> Option<(&wgpu::QuerySet, u32)> {
+    pub fn glass_pair(&self, stage_id: &str) -> Option<(&wgpu::QuerySet, u32)> {
+        let stage = glass_stage_slot(stage_id)?;
         if !self.detail_enabled {
             return None;
         }
         let mut details = self.details.borrow_mut();
         let start = QUERIES + details.len() as u32 * 2;
-        if start + 1 >= CAPACITY || stage >= 5 {
+        if start + 1 >= CAPACITY {
             return None;
         }
         details.push((start, stage));
@@ -224,14 +225,26 @@ impl FrameProfile {
     }
 }
 
-fn detail_intervals(values: &[u64], details: &[(u32, usize)], period: f64) -> Option<[f64; 5]> {
+pub(super) fn glass_stage_slot(id: &str) -> Option<usize> {
+    match id {
+        "glassPrepare" => Some(0),
+        "glassExpand" => Some(1),
+        "glassLighting" => Some(2),
+        "glassSkyLighting" => Some(3),
+        "glassSolarLighting" => Some(4),
+        "glassCompose" => Some(5),
+        _ => None,
+    }
+}
+
+fn detail_intervals(values: &[u64], details: &[(u32, usize)], period: f64) -> Option<[f64; 6]> {
     if details.is_empty() || !period.is_finite() || period <= 0. {
         return None;
     }
-    let mut sums = [0.; 5];
+    let mut sums = [0.; 6];
     for &(start, stage) in details {
         let pair = values.get(start as usize..start as usize + 2)?;
-        if stage >= 5 || pair[1] < pair[0] {
+        if stage >= 6 || pair[1] < pair[0] {
             return None;
         }
         sums[stage] += (pair[1] - pair[0]) as f64 * period / 1e6;
@@ -295,10 +308,31 @@ mod tests {
                 &[(0, 0), (2, 1), (4, 0)],
                 1000.
             ),
-            Some([0.04, 0.02, 0., 0., 0.])
+            Some([0.04, 0.02, 0., 0., 0., 0.])
         );
         assert_eq!(detail_intervals(&[2, 1], &[(0, 0)], 1.), None);
         assert_eq!(detail_intervals(&[1, 2], &[(1, 0)], 1.), None);
-        assert_eq!(detail_intervals(&[1, 2], &[(0, 5)], 1.), None);
+        assert_eq!(detail_intervals(&[1, 2], &[(0, 6)], 1.), None);
+    }
+    #[test]
+    fn glass_profile_slots_do_not_shift_when_sky_is_inserted() {
+        for (index, id) in [
+            "glassPrepare",
+            "glassExpand",
+            "glassLighting",
+            "glassSkyLighting",
+            "glassSolarLighting",
+            "glassCompose",
+        ]
+        .iter()
+        .enumerate()
+        {
+            assert_eq!(glass_stage_slot(id), Some(index));
+        }
+        assert_eq!(glass_stage_slot("unknown"), None);
+        assert_eq!(
+            detail_intervals(&[1, 2, 3, 5], &[(0, 3), (2, 4)], 1e6),
+            Some([0., 0., 0., 1., 2., 0.])
+        );
     }
 }

@@ -112,7 +112,7 @@
     };
   }
   function createWebGPUGlassTransport(options) {
-    return createWebGPUTransport({ ...options, stages: window.EngineRayPassManifest.GLASS_TRANSPORT_STAGES, label: 'glass' });
+    return createWebGPUTransport({ ...options, stages: options.stages || window.EngineRayPassManifest.GLASS_TRANSPORT_STAGES, label: 'glass' });
   }
   window.EngineWebGPUGlassTransport = { createWebGPUGlassTransport, createWebGPUTransport };
 })();

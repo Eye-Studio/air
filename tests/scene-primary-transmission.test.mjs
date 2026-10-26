@@ -29,6 +29,7 @@ function host({ failPipelineOnce = null, shaderWork, pipelineWork } = {}) {
         manifest: { bytesPerPixel: 16 } };
     };
   }
+  manifest.getGlassTransportStages = () => manifest.GLASS_TRANSPORT_STAGES;
   const device = {
     createBindGroupLayout: descriptor => descriptor,
     createPipelineLayout: descriptor => descriptor,

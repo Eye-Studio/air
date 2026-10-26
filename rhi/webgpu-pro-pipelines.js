@@ -5,7 +5,7 @@
     buildSpecularTransportWGSL,
     buildDirectTransportWGSL,
     buildGlossyTransportWGSL,
-    GLASS_TRANSPORT_STAGES,
+    getGlassTransportStages,
     SPECULAR_TRANSPORT_STAGES,
     DIRECT_TRANSPORT_STAGES,
     GLOSSY_TRANSPORT_STAGES,
@@ -171,11 +171,12 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false } = options;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     const ray = window.EngineShaderChunks.webgpuRay;
@@ -200,12 +201,19 @@
     const transportGraphs = {};
     const transports = {
       direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
-      glass: { stages: GLASS_TRANSPORT_STAGES, build: buildGlassTransportWGSL, entry: 'glassMain' },
+      glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
       specular: { stages: SPECULAR_TRANSPORT_STAGES, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
-    const transportGraph = id => transportGraphs[id] ||= transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting });
+    const transportGraph = id => {
+      if (transportGraphs[id]) return transportGraphs[id];
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage });
+      if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
+        throw new Error(`${id} shader graph does not match its dispatch stages`);
+      }
+      return transportGraphs[id] = graph;
+    };
     const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
@@ -432,6 +440,7 @@
       createGlassTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.glass || !pipelines.glass) throw new Error('Glass transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
+          stages: transports.glass.stages,
           recordStride: transportGraphs.glass.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createSpecularTransportResources(targetWidth, targetHeight) {

@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/glass-sky-stage-candidate-2026-10-26.md Host Experiment.
+Explicit dry-only browser/native six-stage wiring now tested, defaults unchanged.
+Shared getter drives compiler/dispatch/export; native profiler uses named six
+slots (old solar/compose labels stay correct). FullJS1441/1426pass15skip0fail;
+native all-target Jolt CheckOnly both env1/unset PASS; assembly PASS.
+Actual Chrome fixed Orbit B/A/B120samples Glass95.19/88.21/95.09ms,
+GPU112.98/105.71/113.28ms, errors[] and images retained. About7.8% Glass
+regression: candidate REJECTED for default/prod promotion. Compile observations
+sky6158/solar3627 and reverse5069/3000ms vs baseline solar10057ms, caches
+uncontrolled, no fast-start acceptance. RAF~1Hz/other preserved Rocket owner
+preclude general FPS claim. QA4445 returned MENU; native27704MENU/server15260/
+userRocket4372 preserved. No native ordinary6 image or M4/DX12/Metal/wet gate.
+Cursor629adbb1 timedout360.795s, three-file draft/no report; coordinator repaired,
+integrated/tested; snapshot lacked new API, no paid retry/liveworker.
+Next: attribute default Expand/solar with named native timestamps, not another
+unmeasured smaller-module split. Branch-only experiment; fullgoal ACTIVE.
+
 NEWEST: docs/glass-sky-stage-candidate-2026-10-26.md. Previous turn PROGRESS:
 ba9cfd1b published/verified raster demand. New UNUSED splitGlassSkyStage graph
 candidate; default activeGlass still5stages/identical WGSL. Candidate6separates

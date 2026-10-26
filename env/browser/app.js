@@ -1434,6 +1434,9 @@ async function initRHI() {
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
+    glassSkyStage: new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('glassSkyStage') === '1'
+      && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({

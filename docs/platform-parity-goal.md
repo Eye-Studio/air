@@ -12,9 +12,10 @@ target, not an immediate certification target. This goal is not complete.
 ## Acceptance gates
 
 Sky/solar candidate2026-10-26: docs/glass-sky-stage-candidate-2026-10-26.md.
-Unused six-stage transform has dry numerical GPU equivalence and real Vulkan
-pipeline creation evidence. Active graph remains five stages. Native/browser
-metadata integration, wet cases, image/FPS/startup and all platform gates OPEN.
+Six-stage transform has dry numerical GPU equivalence and real Vulkan pipeline
+creation evidence plus explicit dry-only browser/native host wiring. Defaults
+remain five stages: actual browser B/A/B Glass95.19/88.21/95.09ms rejects default
+promotion. Wet cases, fast startup, ordinary native6 and platform gates OPEN.
 
 Raster demand2026-10-26: docs/character-raster-demand-2026-10-26.md. Browser
 character uses actual fresh posed bounds for conservative per-eye surface cull,

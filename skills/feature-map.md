@@ -2,7 +2,8 @@
 
 Experimental Glass sky stage: docs/glass-sky-stage-candidate-2026-10-26.md.
 Candidate-only shared builder, dry GPU oracle and actual production pipeline
-compilation. No active host graph change or accepted FPS/startup improvement.
+compilation. Explicit dry-only browser/native host experiment; normal graphs
+remain five stages. No accepted FPS/startup improvement; initial GPU regression.
 
 Character raster demand: docs/character-raster-demand-2026-10-26.md. Fused posed
 bounds and conservative clip rejection avoid offscreen surface uploads without

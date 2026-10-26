@@ -6,9 +6,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 # Air Render Architecture
 
 Experimental sky stage: docs/glass-sky-stage-candidate-2026-10-26.md. API-only
-six-stage transform, NOT installed into shared catalogs/hosts/export. Old five
-stages remain active. New phase must be metadata-driven on BOTH browser/native,
-with safe file export/owner order and timing tests before production promotion.
+six-stage transform now has explicit dry-only browser/native host wiring.
+Normal graphs stay five stages. getGlassTransportStages drives compiler, owner
+and safe export together; native timing uses named stage slots, not positions.
+Browser framePerf=1&glassSkyStage=1 / build AIR_GLASS_SKY_STAGE=1 are diagnostic
+opt-ins, NOT accepted production defaults. Initial browser GPU cost regresses;
+retain the five-stage default until matched runtime evidence supports promotion.
 
 Conservative visibility: docs/character-raster-demand-2026-10-26.md. Pure actual
 posed AABB + actual model/viewProj, 2px coverage guard and propagated f32 dot

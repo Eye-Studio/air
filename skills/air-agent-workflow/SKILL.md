@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+For isolated workers, commit/checkpoint a required new coordinator API BEFORE
+creating their snapshot, or assign work independent of that API. Snapshots do
+not see later host edits. A timed-out draft is not a completed worker result;
+review, repair and test explicitly without an automatic paid retry.
+
 Public release23ade966: docs/character-refit-preflight-fusion-2026-10-25.md,
 Publication section; previous Rocket290454 proof remains separately recorded.
 Main promotion and CI/public startup verified. Compare deployed text assets with

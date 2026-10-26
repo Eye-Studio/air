@@ -165,6 +165,31 @@ if (!manifest.buildDirectTransportWGSL || !manifest.buildGlassTransportWGSL
   || !manifest.buildSpecularTransportWGSL || !manifest.buildGlossyTransportWGSL) {
   throw new Error('Failed to load shared tiled transport builders');
 }
+if (typeof manifest.getGlassTransportStages !== 'function') {
+  throw new Error('Shared getGlassTransportStages missing');
+}
+
+/** Strict opt-in: unset/empty/0 baseline; 1 enables dry Glass sky stage; anything else rejects. */
+function resolveGlassSkyStageOptIn() {
+  const raw = process.env.AIR_GLASS_SKY_STAGE;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_GLASS_SKY_STAGE=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const glassSkyStageOptIn = resolveGlassSkyStageOptIn();
+
+/**
+ * Same params for Glass builder and stage getter.
+ * Select by authored water capability, never by a scene/profile name.
+ */
+function glassTransportParams(params = DEFAULT_PARAMS) {
+  return {
+    ...params,
+    glassSkyStage: glassSkyStageOptIn && params.primaryWater === false,
+  };
+}
 
 /** Legacy fragment convention only; shared compute uses framebuffer-top-left Y. */
 function applyNativeYConvention(wgsl) {
@@ -219,8 +244,9 @@ const STAGE_CONTRACTS = [
   },
   {
     id: 'glass',
-    stages: manifest.GLASS_TRANSPORT_STAGES,
-    build: (params = DEFAULT_PARAMS) => manifest.buildGlassTransportWGSL(ray, { ...params }),
+    // Dynamic descriptors: getter must receive the exact same params as buildGlassTransportWGSL.
+    stages: (params) => manifest.getGlassTransportStages(params),
+    build: (params) => manifest.buildGlassTransportWGSL(ray, params),
   },
   {
     id: 'specular',
@@ -239,10 +265,18 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
 ]);
 
-const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
+const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
 
-function stageRecords(contract, graph, filePrefix) {
-  return contract.stages.map((stage) => ({
+function resolveContractParams(contract, params = DEFAULT_PARAMS) {
+  return contract.id === 'glass' ? glassTransportParams(params) : { ...params };
+}
+
+function resolveContractStages(contract, params) {
+  return typeof contract.stages === 'function' ? contract.stages(params) : contract.stages;
+}
+
+function stageRecords(stages, graph, filePrefix) {
+  return stages.map((stage) => ({
     id: stage.id,
     file: `${filePrefix}/${stage.file}`,
     entryPoint: graph.manifest.entryPoint,
@@ -251,11 +285,11 @@ function stageRecords(contract, graph, filePrefix) {
   }));
 }
 
-function writeStageGraphFiles(graph, contract, directory, label) {
+function writeStageGraphFiles(graph, stages, directory, label) {
   if (!graph?.files || !graph?.manifest?.entryPoint) {
     throw new Error(`Staged transport graph missing for ${label}`);
   }
-  const expectedFiles = contract.stages.map((stage) => stage.file);
+  const expectedFiles = stages.map((stage) => stage.file);
   for (const fileName of expectedFiles) {
     if (!SAFE_STAGE_FILE.test(fileName)) {
       throw new Error(`Invalid staged filename: ${fileName}`);
@@ -284,14 +318,16 @@ function atomicPassEntryPoint(passId) {
 
 const graphRecords = [];
 for (const contract of STAGE_CONTRACTS) {
-  const graph = contract.build();
-  writeStageGraphFiles(graph, contract, stagedDir, contract.id);
+  const params = resolveContractParams(contract, DEFAULT_PARAMS);
+  const stages = resolveContractStages(contract, params);
+  const graph = contract.build(params);
+  writeStageGraphFiles(graph, stages, stagedDir, contract.id);
   graphRecords.push({
     id: contract.id,
     entryPoint: graph.manifest.entryPoint,
     bytesPerPixel: graph.manifest.bytesPerPixel,
     stageOrder: Array.from(graph.manifest.stageOrder),
-    stages: stageRecords(contract, graph, STAGED_SUBDIR),
+    stages: stageRecords(stages, graph, STAGED_SUBDIR),
     manifest: graph.manifest,
   });
 }
@@ -327,9 +363,11 @@ for (const profile of NATIVE_PROFILES) {
 
   const graphs = [];
   for (const contract of STAGE_CONTRACTS) {
-    const graph = contract.build(params);
-    writeStageGraphFiles(graph, contract, profileDir, `${profile.id}/${contract.id}`);
-    const stages = stageRecords(contract, graph, filePrefix);
+    const graphParams = resolveContractParams(contract, params);
+    const stageList = resolveContractStages(contract, graphParams);
+    const graph = contract.build(graphParams);
+    writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
+    const stages = stageRecords(stageList, graph, filePrefix);
     for (const stage of stages) profileSourceFiles.push(stage.file);
     graphs.push({
       id: contract.id,

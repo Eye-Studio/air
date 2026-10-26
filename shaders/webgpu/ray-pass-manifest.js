@@ -277,6 +277,17 @@
     Object.freeze({ id: 'glassSolarLighting', file: 'glass-solar-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
     Object.freeze({ id: 'glassCompose', file: 'glass-compose.wgsl', readonly: true }),
   ]);
+  const GLASS_SKY_TRANSPORT_STAGES = Object.freeze([
+    ...GLASS_TRANSPORT_STAGES.slice(0, 3),
+    Object.freeze({ id: 'glassSkyLighting', file: 'glass-sky-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
+    ...GLASS_TRANSPORT_STAGES.slice(3),
+  ]);
+  function getGlassTransportStages(params) {
+    const enabled = params?.glassSkyStage === undefined ? false : params.glassSkyStage;
+    if (typeof enabled !== 'boolean') throw new TypeError('glassSkyStage must be boolean');
+    if (enabled && params?.primaryWater !== false) throw new Error('Glass sky candidate requires explicit primaryWater=false');
+    return enabled ? GLASS_SKY_TRANSPORT_STAGES : GLASS_TRANSPORT_STAGES;
+  }
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'specularExpand', file: 'specular-expand.wgsl', readonly: false }),
@@ -341,6 +352,7 @@
   }
 
   function buildGlassTransportWGSL(ray, params) {
+    const stages = getGlassTransportStages(params);
     const builder = window.EngineGlassTransportBuilder;
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
       throw new Error('Shared glass transport builder missing');
@@ -348,7 +360,10 @@
     const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(
       buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass');
-    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split, params);
+    const compact = params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split;
+    const selectedGraph = stages === GLASS_SKY_TRANSPORT_STAGES
+      ? window.EngineLightingStageBuilder.splitGlassSkyStage(compact) : compact;
+    return finalizeStageGraph(selectedGraph, params);
   }
 
   function buildSpecularTransportWGSL(ray, params) {
@@ -393,6 +408,7 @@
     PASSES,
     DIRECT_TRANSPORT_STAGES,
     GLASS_TRANSPORT_STAGES,
+    getGlassTransportStages,
     SPECULAR_TRANSPORT_STAGES,
     GLOSSY_TRANSPORT_STAGES,
     PRO_RENDER_PASS_ORDER,

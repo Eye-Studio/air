@@ -71,3 +71,53 @@ ordinary image/error and same-view old/new/reverse-control GPU frame times,
 plus actual startup totals/max-stage timing. Avoid claiming source-size savings
 as compilation speed or publishing a sixth-stage graph before both hosts can
 consume it. Full original project goal remains active and unshrunk.
+
+## Explicit Host Experiment (2026-10-26)
+
+`ray-pass-manifest.js::getGlassTransportStages` validates a boolean opt-in,
+requires explicit primaryWater=false and returns immutable five/six descriptors.
+Browser compiler and resource owner consume those same descriptors, with exact
+graph-file inventory validation before compilation. Browser RHI forwards the
+capability; app admission requires framePerf=1&glassSkyStage=1 and an actually
+dry scene. There is no persisted user setting or changed default.
+
+`native/tools/assemble-shaders.mjs` accepts AIR_GLASS_SKY_STAGE=1, rejects other
+nonempty/nonzero values before export, and selects by authored primaryWater
+capability (both Lab and world-dry), never by profile name. Wet/global full
+exports stay five stages. `native/build.rs` watches this environment input.
+Native frame_profile/pro_transport assign six named slots including sky;
+the old five-stage solar/compose cannot silently acquire incorrect labels.
+
+Evidence: full Node1441total/1426pass15skip0fail; native all-target Jolt checks
+PASS with opt-in1 and unset. Actual temporary native exporter baseline/opt-in/
+invalid/zero test passes, wet bytes unchanged; fake-device browser host test
+covers actual shared builder/compiler/dispatch order and resource retirement.
+These are host/build checks, NOT ordinary native six-stage GPU acceptance.
+
+Ordinary Chrome reused QA tab1570324445, current app.e0a8860e88.js, fixed
+orbit-inside daylight/time12.5/camera, no DOF/temporal change. Six-stage B1 at
+120 samples: GPU112.98ms, Glass95.19ms, CPU16.00ms, RAF1004.40ms; fresh errors[].
+Image retains ribs/stars/atmospheric limb. Same-bundle five-stage A at120samples:
+GPU105.71ms/Glass88.21ms/CPU13.70ms/RAF1004.40ms. Reverse six-stage B2 at120:
+GPU113.28ms/Glass95.09ms/CPU16.95ms/RAF1004.65ms. All three fresh error logs[].
+Repeated Glass cost is about7.8% worse; candidate FAILS frame-cost promotion.
+Do not make this the default or repeat a source-size-only optimization. Another
+preserved user Rocket renderer is
+active: focus=true does NOT establish GPU isolation or a whole-game FPS claim.
+Observed compile logs: B1 sky6158ms/solar3627ms, A solar10057ms. Caches are
+uncontrolled, so this is neither a cold-start speedup nor one-second acceptance.
+B2 sky5069ms/solar3000ms; full new Glass compile24+7+9+5069+3000+6ms.
+Actual browser image inspected after B2; QA returned to menu, no new tabs/server.
+Do not promote this candidate merely because individual modules are smaller.
+
+Cursor job glass-sky-native-host-20261026-v1-629adbb1 timed out360.795s, exit1,
+three allowed draft files/no report. Coordinator reviewed/integrated and repaired
+capability-based selection/source-index assertions, then ran checks above.
+The worker snapshot lacked the new shared getter API; snapshots do not see
+later coordinator edits. No paid retry or new worker; no claimed worker success.
+Native ordinary window remains on the accepted five-stage binary in its menu.
+
+Next: keep default graph; attribute existing Expand/solar work using named
+native timestamps before another rewrite. A future sky split needs an actual
+bandwidth/dispatch-cost improvement, not just lower per-module function count.
+Normal native six-stage window/M4/DX12/Metal/wet acceptance remains OPEN.
