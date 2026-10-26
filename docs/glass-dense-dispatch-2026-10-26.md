@@ -74,3 +74,23 @@ it and compilers may already eliminate it. No claimed performance improvement
 from that source-only review; worker completed and closed, no paid retry.
 
 Full original game/platform/water/geography/rocket/XR goal remains ACTIVE.
+
+## Publication
+
+Runtime source4b9c02f3af776317dadc54b5dae9123f4ef9114b pushed main/release.
+Deploy40248936614 build121336369780/deploy121336620847 completed SUCCESS.
+Public HTTPS verifier confirms exact revision, landing/game bundle references,
+app956c944814(1540763B), character49619c289a and declared UI asset bytes.
+Clean LAN build revision4b9c02f3 verified by builder, appc20772607b.
+This proves delivery, not public FPS or complete native parity.
+
+Public ordinary Orbit was entered through menu in reused QA4445; loopback-only
+qa=orbit-inside is correctly ignored on the public origin. Fresh core startup
+still exceeded26s; public Glass Expand8848ms/local4450ms observed with uncontrolled
+caches, not fast-compile acceptance. All five Glass and five Specular phases
+plus Atmosphere reached ready; actual final image retains actor/stars/ribs and
+blue planetary atmospheric limb. Fresh public error logs[]. Returned to menu
+with AX verification. Ordinary public pose/time differs from local fixed QA;
+GPU52.10ms/Glass43.32ms/CPU66.55ms and RAF139.40ms are NOT paired speed evidence
+or an acceptable whole-engine performance result. Character upload-write36.25ms
+is still a major stall. Core-only3.87ms earlier was not full-scene performance.

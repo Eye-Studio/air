@@ -15,7 +15,13 @@ local1.078/1.189/1.078 andsolar1.606/1.706/1.601ms, actualimages/errorscan0.
 Final native3828/window86837408 MENU replaces27704; QA4445MENU/server15260/
 userRocket4372 preserved. No livehelpers/workers. CodexCopernicus reviewed
 independent terrain redundancy (not implemented/noOrbitbenefit), closed.
-Next: publish bounded removal, verify actualdelivery, then address dominant
+Runtime4b9c02f3 PUBLIC: Deploy40248936614/build121336369780/deploy121336620847
+SUCCESS; exact HTTPS revision/bundles/UIassets verified(app956c944814).
+Ordinary public Orbit all Glass/Specular/Atmosphere ready/image/errors[]/Menu
+verified inQA4445, no userflight reset. Startup>26s and visible actor upload
+write36ms persist; public52msGPU/139msRAF are NOT performance acceptance.
+CleanLANbuild4b9c02f3/appc20772607b. No native duplicate/helper left running.
+Next: address dominant
 Glass Prepare/Expand and browser upload stalls without removing optics/actor.
 Full game/platform/water/geography/rocket/XR scope stays ACTIVE.
 
