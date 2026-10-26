@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native Lake consumer: docs/native-lake-gameplay-2026-10-26.md. Pure admission
+now lives in scene/surface_packets.rs (SceneBuffers reexports for probes).
+Actual scene data selects WorldWater; upload heights on scene load, immutable
+origin copies before each eye trace; weather header changes do not rebuild shaders.
+
 Native surface owners: docs/native-surface-packets-2026-10-26.md. Actual JS ABI
 constants drive v1/v2 terrain/water admission and lazy storage growth. Encode
 immutable f64local origin updates BEFORE each view, not queue writes shared by

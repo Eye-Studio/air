@@ -100,9 +100,23 @@ impl UiLayer {
 }
 
 pub struct UiActions {
+    pub lake_weather: Option<[f32; 2]>,
     pub pick_scene: Option<crate::scene::GameSceneKind>,
     pub back_to_menu: bool,
     pub quit: bool,
+}
+
+pub fn draw_lake_weather(ctx: &egui::Context, mut weather: [f32; 2], actions: &mut UiActions) {
+    egui::Window::new("Озеро · погода")
+        .default_pos([390., 130.])
+        .resizable(false)
+        .show(ctx, |ui| {
+            let storm = ui.add(egui::Slider::new(&mut weather[0], 0.0..=1.0).text("Сила шторма"));
+            let wind = ui.add(egui::Slider::new(&mut weather[1], 0.0..=50.0).text("Ветер, м/с"));
+            if storm.changed() || wind.changed() {
+                actions.lake_weather = Some(weather);
+            }
+        });
 }
 
 #[derive(Clone, Default)]
@@ -141,6 +155,7 @@ pub fn draw_scene_menu(
                     crate::scene::GameSceneKind::LabRoom,
                     crate::scene::GameSceneKind::Orbit,
                     crate::scene::GameSceneKind::Planet,
+                    crate::scene::GameSceneKind::Lake,
                 ] {
                     ui.group(|ui| {
                         ui.vertical(|ui| {

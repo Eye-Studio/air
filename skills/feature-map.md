@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native Lake gameplay: docs/native-lake-gameplay-2026-10-26.md. Common factory/
+GPU packers -> typed native scene -> WorldWater and actual Jolt bottom mesh;
+authored spawn, underwater-capable cameras and scene weather.87nativePASS,
+ordinary DX12 entry/image/readiness inspected, not full optics/FPS acceptance.
+
 Native surface packet RHI: docs/native-surface-packets-2026-10-26.md. Generated
 shared ABI, terrain v1/v2 growth/admission, immutable encoded per-view rebasing,
 real two-backend storage/two-view checks. Not yet an ordinary native Lake scene.

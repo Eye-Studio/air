@@ -1,10 +1,9 @@
-#[path = "surface_packets.rs"]
-pub(crate) mod surface_packets;
 use self::surface_packets::{
     contract::{terrain, water},
     SurfaceOrigin,
 };
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
+pub(crate) use crate::scene::surface_packets;
 use crate::scene::SceneGpuData;
 #[cfg(test)]
 #[path = "scene_surface_gpu_tests.rs"]

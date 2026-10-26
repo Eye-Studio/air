@@ -411,10 +411,16 @@ impl GpuRenderer {
         self.post_camera_valid = false;
     }
 
-    pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) {
+    pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) -> Result<(), String> {
         self.reset_character = true;
         self.scene_gpu_base = scene.to_gpu();
-        let profile = if scene.use_lab_materials() {
+        let lake = match scene {
+            ActiveScene::Planet(p) => p.lake.as_ref(),
+            _ => None,
+        };
+        let profile = if lake.is_some() {
+            ShaderProfile::WorldWater
+        } else if scene.use_lab_materials() {
             ShaderProfile::Lab
         } else if self.scene_gpu_base.line_light_count == 0 {
             ShaderProfile::WorldDry
@@ -432,9 +438,24 @@ impl GpuRenderer {
                 profile.capabilities().primary_water,
             );
         }
+        if let Some(lake) = lake {
+            self.scene_buffers
+                .upload_terrain(&self.device, &self.queue, &lake.terrain)?;
+            self.scene_buffers.upload_water(&self.queue, &lake.water)?;
+        } else {
+            use crate::scene::surface_packets::contract::{terrain, water};
+            self.scene_buffers.upload_terrain(
+                &self.device,
+                &self.queue,
+                &[0.; terrain::HEADER_FLOATS],
+            )?;
+            self.scene_buffers
+                .upload_water(&self.queue, &[0.; water::HEADER_FLOATS])?;
+        }
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);
+        Ok(())
     }
 
     pub fn apply_settings(&mut self, scene: &ActiveScene, settings: &Settings) {
@@ -489,6 +510,16 @@ impl GpuRenderer {
         self.frame_state.motion_blur_amount = settings.motion_blur;
         self.frame_state.gravity_body_radius = scene.gravity_body_radius();
         self.ensure_render_size(settings);
+    }
+
+    pub fn update_lake_weather(&mut self, scene: &ActiveScene) -> Result<(), String> {
+        if let ActiveScene::Planet(p) = scene {
+            if let Some(lake) = &p.lake {
+                self.scene_buffers.upload_water(&self.queue, &lake.water)?;
+                self.note_camera_moved();
+            }
+        }
+        Ok(())
     }
 
     pub fn resize(&mut self, width: u32, height: u32, settings: &Settings) {
@@ -686,6 +717,12 @@ impl GpuRenderer {
 
             let graph = self.graph.as_ref().expect("ready Pro graph");
             let encode_result = (|| -> Result<(), String> {
+                let surface_shift = anchor.sub(camera_pos);
+                self.scene_buffers.encode_surface_rebase(
+                    &self.device,
+                    &mut encoder,
+                    [surface_shift.x, surface_shift.y, surface_shift.z],
+                )?;
                 if self
                     .graph_targets
                     .as_ref()

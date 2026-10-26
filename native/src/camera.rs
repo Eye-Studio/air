@@ -157,6 +157,16 @@ impl Camera {
         }
 
         if let ActiveScene::Planet(s) = scene {
+            if let Some((clearance, up)) = s
+                .lake
+                .as_ref()
+                .and_then(|lake| lake.ground_clearance(self.pos.sub(s.render_origin)))
+            {
+                if clearance < 0.2 {
+                    self.pos = self.pos.add(up.scale(0.2 - clearance));
+                }
+                return;
+            }
             let up = Vec3::body_up(self.pos, s.body_center);
             let min_dist = s.body_radius + 0.2;
             let offset = self.pos.sub(s.body_center);
@@ -191,6 +201,16 @@ impl Camera {
                     if tube_offset.length() > max_distance {
                         self.pos = centerline.add(tube_offset.normalize().scale(max_distance));
                     }
+                }
+                if let Some((clearance, up)) = p
+                    .lake
+                    .as_ref()
+                    .and_then(|lake| lake.ground_clearance(self.pos.sub(p.render_origin)))
+                {
+                    if clearance < 0.2 {
+                        self.pos = self.pos.add(up.scale(0.2 - clearance));
+                    }
+                    return;
                 }
                 let offset = self.pos.sub(p.body_center);
                 if offset.length() < p.body_radius + 0.2 {
@@ -273,6 +293,49 @@ mod tests {
                 );
                 assert!(camera.height_above_surface(&scene) > 199_000.);
             }
+        }
+    }
+    #[test]
+    fn lake_free_and_follow_cameras_can_descend_below_planet_surface() {
+        use crate::scene::surface_packets::contract::terrain as t;
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Lake);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        let lake = p.lake.as_ref().unwrap();
+        let d = &lake.terrain;
+        let vector =
+            |offset| Vec3::new(d[offset] as f64, d[offset + 1] as f64, d[offset + 2] as f64);
+        let up = vector(t::HDR_UP_X);
+        let location = p
+            .render_origin
+            .add(vector(t::HDR_ORIGIN_X))
+            .add(vector(t::HDR_EAST_X).scale(100.));
+        let (clearance, _) = lake
+            .ground_clearance(location.sub(p.render_origin))
+            .unwrap();
+        let ground = location.sub(up.scale(clearance));
+        let mut camera = scene.default_camera();
+        camera.mode = CameraMode::Free;
+        camera.pos = ground.add(up.scale(2.));
+        let before = camera.pos;
+        camera.update(&InputState::default(), 1. / 60., &scene);
+        assert!(camera.pos.sub(before).length() < 1e-7);
+        assert!(camera.pos.sub(p.body_center).length() < p.body_radius - 1.);
+        for pitch in [-60., 0., 60.] {
+            camera.pitch = pitch;
+            camera.follow_player(
+                ground.add(up.scale(crate::scene::player_shape::RADIUS)),
+                up,
+                &scene,
+            );
+            assert!(camera.pos.sub(p.body_center).length() < p.body_radius - 1.);
+            assert!(
+                lake.ground_clearance(camera.pos.sub(p.render_origin))
+                    .unwrap()
+                    .0
+                    >= 0.1999
+            );
         }
     }
     #[test]

@@ -1,10 +1,12 @@
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 
+mod authoring;
 mod lab_room;
+mod lake;
 pub mod orbit;
 mod planet;
-mod authoring;
 pub mod player_shape;
+pub(crate) mod surface_packets;
 
 pub use lab_room::LabRoomScene;
 pub use planet::PlanetScene;
@@ -25,6 +27,7 @@ pub enum GameSceneKind {
     Planet,
     LabRoom,
     Orbit,
+    Lake,
 }
 
 impl GameSceneKind {
@@ -33,6 +36,7 @@ impl GameSceneKind {
             Self::Planet => "Планета",
             Self::LabRoom => "Лабораторный зал",
             Self::Orbit => "Орбита",
+            Self::Lake => "Озеро",
         }
     }
 
@@ -41,6 +45,7 @@ impl GameSceneKind {
             Self::Planet => "Поверхность планеты, домик и шары",
             Self::LabRoom => "Помещение с паркетом, штукатуркой и потолочными лампами",
             Self::Orbit => "Внутри стеклянного кольца на высоте 200 км",
+            Self::Lake => "Остров, рельеф дна и вода с волнами",
         }
     }
 }
@@ -140,13 +145,16 @@ impl ActiveScene {
             GameSceneKind::Planet => Self::Planet(PlanetScene::default_spawn()),
             GameSceneKind::LabRoom => Self::LabRoom(LabRoomScene::default_spawn()),
             GameSceneKind::Orbit => Self::Planet(PlanetScene::orbit_spawn()),
+            GameSceneKind::Lake => Self::Planet(PlanetScene::lake_spawn()),
         }
     }
 
     pub fn kind(&self) -> GameSceneKind {
         match self {
             Self::Planet(p) => {
-                if p.ring.is_some() {
+                if p.lake.is_some() {
+                    GameSceneKind::Lake
+                } else if p.ring.is_some() {
                     GameSceneKind::Orbit
                 } else {
                     GameSceneKind::Planet
@@ -203,6 +211,14 @@ impl ActiveScene {
                 if s.ring.is_some() {
                     camera.yaw = 90.;
                     camera.pitch = -5.;
+                }
+                if let Some(lake) = &s.lake {
+                    let up = Vec3::body_up(s.render_origin, s.body_center);
+                    camera.pos = s
+                        .render_origin
+                        .add(lake.player_center)
+                        .add(up.scale(player_shape::HEIGHT * 0.82 - player_shape::RADIUS));
+                    camera.pitch = -12.;
                 }
                 camera
             }

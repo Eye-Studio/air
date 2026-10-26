@@ -8,7 +8,8 @@
 //! per-body via `GravityFactor`. Earth uses `GravityFactor = 0` plus per-step
 //! `AddForce = mass * inverse-square accel` from f64 world − planet center.
 //! Near-surface contact owns a local tangent ground box (ROLE_GROUND); omitted
-//! above `PLANET_GROUND_ALT_MAX` so orbit never gets a fake planetary floor.
+//! above `PLANET_GROUND_ALT_MAX` or inside configured terrain's horizontal
+//! coverage. Terrain is a static ground mesh, never a water-surface collider.
 //! Orbit hollow-tube contacts use bounded MeshShape patches from
 //! `air_physics::orbital_shell` (ROLE_RING); patches refresh independently of
 //! authored statics and are excluded from authored role counts.
@@ -62,8 +63,7 @@ unsafe extern "C" {
         value: f32,
         readback: *mut f32,
     ) -> i32;
-    fn air_jolt_player_set_ccd(physics: *mut c_void, threshold: f32, max_penetration: f32)
-        -> i32;
+    fn air_jolt_player_set_ccd(physics: *mut c_void, threshold: f32, max_penetration: f32) -> i32;
     /// Typed MeshShape cook (joltc-sys omits MeshShape). Shape is AddRef'd once.
     fn air_jolt_mesh_shape_create(
         positions_xyz: *const f32,
@@ -168,6 +168,153 @@ pub struct PlanetBodyDesc {
     pub radius: f64,
 }
 
+/// Pure east/up/south regular lattice; heights are row-major (z rows, x columns).
+#[derive(Clone, Debug)]
+pub struct TerrainHeightfieldDesc {
+    pub origin: Vec3f64,
+    pub east: [f64; 3],
+    pub up: [f64; 3],
+    pub south: [f64; 3],
+    pub cells: usize,
+    pub spacing: f64,
+    pub min_x: f64,
+    pub min_z: f64,
+    pub heights: Vec<f32>,
+}
+
+impl TerrainHeightfieldDesc {
+    fn validate(&self) -> Result<(), String> {
+        let basis = [self.east, self.up, self.south].map(Vec3f64::from_array);
+        if !self.origin.to_array().iter().all(|v| v.is_finite())
+            || !(1..=512).contains(&self.cells)
+            || !self.spacing.is_finite()
+            || self.spacing <= 0.0
+            || self.heights.len() != (self.cells + 1).pow(2)
+            || self
+                .heights
+                .iter()
+                .any(|h| !h.is_finite() || h.abs() > 100_000.0)
+        {
+            return Err("invalid TerrainHeightfieldDesc dimensions/origin/heights".into());
+        }
+        // Match the shared grid's 4096m regional footprint budget.
+        let width = self.cells as f64 * self.spacing;
+        if !width.is_finite()
+            || width <= 0.0
+            || [
+                self.min_x,
+                self.min_z,
+                self.min_x + width,
+                self.min_z + width,
+            ]
+            .iter()
+            .any(|v| !v.is_finite() || v.abs() > 4096.0)
+        {
+            return Err("terrain footprint exceeds regional extent budget".into());
+        }
+        for i in 0..3 {
+            if !basis[i].to_array().iter().all(|v| v.is_finite()) {
+                return Err("nonfinite terrain basis".into());
+            }
+            for j in 0..=i {
+                // Shared render packets carry f32 axes; preserve those exact axes
+                // rather than renormalizing collision away from rendered geometry.
+                if (basis[i].dot(basis[j]) - if i == j { 1.0 } else { 0.0 }).abs() > 1e-6 {
+                    return Err("terrain basis must be orthonormal".into());
+                }
+            }
+        }
+        let [e, u, s] = basis;
+        let cross = Vec3f64::new(
+            e.y * u.z - e.z * u.y,
+            e.z * u.x - e.x * u.z,
+            e.x * u.y - e.y * u.x,
+        );
+        if cross.dot(s) < 1.0 - 1e-6 {
+            return Err("terrain basis must be right-handed".into());
+        }
+        Ok(())
+    }
+
+    fn cell(&self, position: Vec3f64) -> Option<(usize, usize, f64, f64, f64)> {
+        let p = position.sub(self.origin);
+        let x = p.dot(Vec3f64::from_array(self.east));
+        let z = p.dot(Vec3f64::from_array(self.south));
+        let y = p.dot(Vec3f64::from_array(self.up));
+        let width = self.cells as f64 * self.spacing;
+        if !position.to_array().iter().all(|v| v.is_finite())
+            || ![x, y, z].iter().all(|v| v.is_finite())
+            || x < self.min_x
+            || x > self.min_x + width
+            || z < self.min_z
+            || z > self.min_z + width
+        {
+            return None;
+        }
+        let u = (x - self.min_x) / self.spacing;
+        let v = (z - self.min_z) / self.spacing;
+        let i = (u.floor() as usize).min(self.cells - 1);
+        let j = (v.floor() as usize).min(self.cells - 1);
+        Some((i, j, u - i as f64, v - j as f64, y))
+    }
+
+    fn support(&self, position: Vec3f64, radius: f64) -> Option<(f64, Vec3f64)> {
+        if !radius.is_finite() || radius < 0.0 {
+            return None;
+        }
+        let (i, j, u, v, y) = self.cell(position)?;
+        let a = j * (self.cells + 1) + i;
+        let [h00, h10, h01, h11] =
+            [a, a + 1, a + self.cells + 1, a + self.cells + 2].map(|k| self.heights[k] as f64);
+        let (h, dx, dz) = if u + v <= 1.0 {
+            (
+                (1.0 - u - v) * h00 + u * h10 + v * h01,
+                (h10 - h00) / self.spacing,
+                (h01 - h00) / self.spacing,
+            )
+        } else {
+            (
+                (1.0 - v) * h10 + (u + v - 1.0) * h11 + (1.0 - u) * h01,
+                (h11 - h01) / self.spacing,
+                (h11 - h10) / self.spacing,
+            )
+        };
+        let n = Vec3f64::from_array(self.up)
+            .sub(Vec3f64::from_array(self.east).scale(dx))
+            .sub(Vec3f64::from_array(self.south).scale(dz));
+        let length = n.length();
+        // Signed sphere-to-triangle-plane gap, not vertical foot clearance.
+        Some(((y - h) / length - radius, n.scale(1.0 / length)))
+    }
+
+    fn mesh(&self, anchor: Vec3f64) -> (Vec<f32>, Vec<u32>) {
+        let count = self.cells + 1;
+        let mut positions = Vec::with_capacity(count * count * 3);
+        let offset = self.origin.sub(anchor);
+        for j in 0..count {
+            for i in 0..count {
+                let p = offset
+                    .add(Vec3f64::from_array(self.east).scale(self.min_x + i as f64 * self.spacing))
+                    .add(Vec3f64::from_array(self.up).scale(self.heights[j * count + i] as f64))
+                    .add(
+                        Vec3f64::from_array(self.south).scale(self.min_z + j as f64 * self.spacing),
+                    );
+                positions.extend(p.to_array().map(|v| v as f32));
+            }
+        }
+        let mut indices = Vec::with_capacity(self.cells * self.cells * 6);
+        for j in 0..self.cells {
+            for i in 0..self.cells {
+                let a = (j * count + i) as u32;
+                let c = a + count as u32;
+                // height-grid.js pairs, with its upward-winding swap applied.
+                indices.extend([a, c, a + 1, a + 1, c, c + 1]);
+            }
+        }
+        (positions, indices)
+    }
+}
+
 /// Shared exported orbital ring (hollow interior). Tessellated locally; not a
 /// capsule / solid torus / cylinder substitute.
 #[derive(Clone, Copy, Debug)]
@@ -213,10 +360,15 @@ pub struct ObbSeparation {
 #[derive(Clone, Copy, Debug)]
 enum BodyShape {
     Box,
-    Sphere { radius: f32 },
+    Sphere {
+        radius: f32,
+    },
     /// Local hollow-shell patch. `patch_id` from `ring_shell::patch_stable_id`.
-    RingShell { patch_id: i64 },
+    RingShell {
+        patch_id: i64,
+    },
     PlanetGround,
+    Terrain,
 }
 
 type RingPatchState = ring_shell::PatchRange;
@@ -237,7 +389,7 @@ struct BodySlot {
 pub struct JoltWorld {
     contact_listener: *mut c_void,
     player_index: Option<usize>,
-    /// Authored box roles only (excludes generated planet-tangent ground + ring).
+    /// Authored box roles only (excludes generated ground, terrain and ring).
     static_roles: Vec<u64>,
     physics: *mut JPC_PhysicsSystem,
     body_interface: *mut JPC_BodyInterface,
@@ -252,6 +404,7 @@ pub struct JoltWorld {
     planet: Option<PlanetBodyDesc>,
     planet_ground_included: bool,
     planet_ground: Option<OrientedBoxDesc>,
+    terrain: Option<TerrainHeightfieldDesc>,
     ring: Option<RingShellDesc>,
     ring_patches: Vec<ActiveRingPatch>,
     ring_angle: f64,
@@ -351,6 +504,7 @@ impl JoltWorld {
                 planet: None,
                 planet_ground_included: false,
                 planet_ground: None,
+                terrain: None,
                 ring: None,
                 ring_patches: Vec::new(),
                 ring_angle: 0.0,
@@ -465,6 +619,35 @@ impl JoltWorld {
         self.planet_ground
     }
 
+    /// Configure static terrain before bodies; None restores analytic-only ground.
+    pub fn configure_terrain(
+        &mut self,
+        terrain: Option<TerrainHeightfieldDesc>,
+    ) -> Result<(), String> {
+        if !self.static_bodies.is_empty() || !self.dynamic_bodies.is_empty() {
+            return Err("Configure terrain before creating scene bodies".into());
+        }
+        if let Some(t) = &terrain {
+            t.validate()?;
+        }
+        self.terrain = terrain;
+        Ok(())
+    }
+
+    /// Classification only: signed sphere/triangle-plane gap and upward world normal.
+    /// Coverage uses the horizontal center, independent of altitude and radius.
+    pub fn terrain_support(&self, position: Vec3f64, radius: f64) -> Option<(f64, Vec3f64)> {
+        self.terrain.as_ref()?.support(position, radius)
+    }
+
+    fn wants_planet_ground(&self, planet: &PlanetBodyDesc, position: Vec3f64) -> bool {
+        !self
+            .terrain
+            .as_ref()
+            .is_some_and(|t| t.cell(position).is_some())
+            && should_include_planet_ground(planet, position)
+    }
+
     /// Count of authored static boxes (excludes generated ground and ROLE_RING shell).
     pub fn authored_static_count(&self) -> usize {
         self.static_bodies
@@ -530,8 +713,12 @@ impl JoltWorld {
         self.ring_static_count = 0;
         if self.gravity_mode == GravityMode::Radial {
             if let Some(planet) = self.planet {
-                let sample = scene.spheres.first().map(|s| s.center).unwrap_or(anchor);
-                if should_include_planet_ground(&planet, sample) {
+                let sample = scene
+                    .spheres
+                    .get(self.player_index.unwrap_or(0))
+                    .map(|s| s.center)
+                    .unwrap_or(anchor);
+                if self.wants_planet_ground(&planet, sample) {
                     let ground = planet_ground_box(&planet, sample);
                     self.add_static_box_with_role(&ground, ROLE_GROUND, BodyShape::PlanetGround)?;
                     self.planet_ground_included = true;
@@ -539,15 +726,14 @@ impl JoltWorld {
                 }
             }
         }
+        if self.terrain.is_some() {
+            self.add_terrain_mesh()?;
+        }
         for b in &scene.boxes {
             self.add_static_box(b)?;
         }
         if let Some(ring) = self.ring {
-            let sample = scene
-                .spheres
-                .first()
-                .map(|s| s.center)
-                .unwrap_or(anchor);
+            let sample = scene.spheres.first().map(|s| s.center).unwrap_or(anchor);
             self.ring_angle = ring_angle(ring, sample);
             let bodies: Vec<ring_shell::RingBodyArc> = scene
                 .spheres
@@ -602,8 +788,8 @@ impl JoltWorld {
     /// Step without reconstructing the world.
     /// Rebuilds only when `scene_revision` changes (or first init).
     /// Automatic rebase anchors from the live Jolt pose of sphere 0 as the new anchor.
-    /// Radial mode also refreshes/omits the tangent ground when altitude crosses
-    /// `PLANET_GROUND_ALT_MAX` (preserves live poses; no authored spawn reset).
+    /// Radial mode refreshes/omits tangent ground at altitude or terrain coverage
+    /// crossings (preserves live bodies; no authored spawn reset or mesh recook).
     /// Orbit ring patches refresh only when coverage requires (dynamics preserved).
     pub fn step_scene(
         &mut self,
@@ -628,13 +814,13 @@ impl JoltWorld {
             GravityMode::Radial => RADIAL_REBASE_LIMIT,
         };
         if !need_rebuild && !self.dynamic_bodies.is_empty() {
-            let p = self.sphere_state(0).position;
+            let p = self.sphere_state(self.player_index.unwrap_or(0)).position;
             if p.sub(self.anchor).length() > rebase_limit {
                 need_rebase = true;
             }
             if self.gravity_mode == GravityMode::Radial {
                 if let Some(planet) = self.planet {
-                    let want = should_include_planet_ground(&planet, p);
+                    let want = self.wants_planet_ground(&planet, p);
                     if want != self.planet_ground_included {
                         need_ground_refresh = true;
                     }
@@ -661,14 +847,13 @@ impl JoltWorld {
             stats.rebuild_count = self.rebuild_count;
         } else if need_rebase {
             // Authoritative live pose — do not trust authored spheres[0].center.
-            let live_anchor = self.sphere_state(0).position;
+            let live_anchor = self.sphere_state(self.player_index.unwrap_or(0)).position;
             self.rebase(scene, live_anchor)?;
             stats.rebased = true;
             stats.rebuilt = true;
             stats.rebuild_count = self.rebuild_count;
         } else if need_ground_refresh {
-            let anchor = self.anchor;
-            self.rebase(scene, anchor)?;
+            self.refresh_planet_ground()?;
             stats.rebuilt = true;
             stats.rebuild_count = self.rebuild_count;
         } else if need_ring_refresh {
@@ -684,6 +869,10 @@ impl JoltWorld {
             self.apply_gravity_factors();
         }
         self.step(dt, collision_steps)?;
+        // Reflect crossings in this step's published state without recooking terrain.
+        let static_count_before = self.static_rebuild_count;
+        self.refresh_planet_ground()?;
+        stats.rebuilt |= static_count_before != self.static_rebuild_count;
         stats.static_count = self.static_bodies.len();
         stats.dynamic_count = self.dynamic_bodies.len();
         Ok(stats)
@@ -953,8 +1142,7 @@ impl JoltWorld {
             }
         }
         self.static_bodies = kept_statics;
-        self.ring_patches
-            .retain(|p| desired_id_set.contains(&p.id));
+        self.ring_patches.retain(|p| desired_id_set.contains(&p.id));
         self.ring_patches.sort_by_key(|p| p.id);
         self.ring_patches.dedup_by_key(|p| p.id);
         if force || created > 0 {
@@ -962,6 +1150,78 @@ impl JoltWorld {
             self.static_rebuild_count = self.static_rebuild_count.saturating_add(1);
         }
         self.ring_static_count = self.ring_patches.len();
+        Ok(())
+    }
+
+    fn refresh_planet_ground(&mut self) -> Result<(), String> {
+        if self.gravity_mode != GravityMode::Radial || self.dynamic_bodies.is_empty() {
+            return Ok(());
+        }
+        let Some(planet) = self.planet else {
+            return Ok(());
+        };
+        let position = self.sphere_state(self.player_index.unwrap_or(0)).position;
+        let want = self.wants_planet_ground(&planet, position);
+        if want == self.planet_ground_included {
+            return Ok(());
+        }
+        if want {
+            let ground = planet_ground_box(&planet, position);
+            self.add_static_box_with_role(&ground, ROLE_GROUND, BodyShape::PlanetGround)?;
+            self.planet_ground = Some(ground);
+        } else {
+            self.static_bodies.retain(|slot| {
+                if matches!(slot.shape, BodyShape::PlanetGround) {
+                    unsafe {
+                        JPC_BodyInterface_RemoveBody(self.body_interface, slot.id);
+                        JPC_BodyInterface_DestroyBody(self.body_interface, slot.id);
+                    }
+                    false
+                } else {
+                    true
+                }
+            });
+            self.planet_ground = None;
+        }
+        self.planet_ground_included = want;
+        self.static_rebuild_count = self.static_rebuild_count.saturating_add(1);
+        unsafe {
+            JPC_PhysicsSystem_OptimizeBroadPhase(self.physics);
+        }
+        Ok(())
+    }
+
+    fn add_terrain_mesh(&mut self) -> Result<(), String> {
+        let (positions, indices) = self.terrain.as_ref().unwrap().mesh(self.anchor);
+        if positions.iter().any(|v| !v.is_finite()) {
+            return Err("terrain vertices exceed local float range".into());
+        }
+        let shape = create_mesh_shape(&positions, &indices)?;
+        let settings = JPC_BodyCreationSettings {
+            Position: rvec3(0.0, 0.0, 0.0),
+            Rotation: quat_identity(),
+            MotionType: JPC_MOTION_TYPE_STATIC,
+            ObjectLayer: OL_NON_MOVING,
+            Shape: shape,
+            Friction: 0.8,
+            Restitution: 0.0,
+            UserData: ROLE_GROUND,
+            ..Default::default()
+        };
+        unsafe {
+            let body = JPC_BodyInterface_CreateBody(self.body_interface, &settings);
+            JPC_Shape_Release(shape);
+            if body.is_null() {
+                return Err("CreateBody(terrain) failed".into());
+            }
+            let id = JPC_Body_GetID(body);
+            JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_DONT_ACTIVATE);
+            self.static_bodies.push(BodySlot {
+                id,
+                shape: BodyShape::Terrain,
+                mass: 0.0,
+            });
+        }
         Ok(())
     }
 
@@ -1784,6 +2044,259 @@ mod tests {
     /// after settling (document tolerance for coordinator gameplay wiring).
     const RADIAL_REST_HEIGHT_TOL_M: f64 = 0.008;
 
+    fn terrain_fixture() -> TerrainHeightfieldDesc {
+        TerrainHeightfieldDesc {
+            origin: Vec3f64::new(1e12, 6_371_000.0, -3e11),
+            east: [1.0, 0.0, 0.0],
+            up: [0.0, 1.0, 0.0],
+            south: [0.0, 0.0, 1.0],
+            cells: 2,
+            spacing: 4.0,
+            min_x: -4.0,
+            min_z: -4.0,
+            heights: vec![-12.0; 9],
+        }
+    }
+
+    fn terrain_world(x: f64, y: f64, gravity: f32) -> (JoltWorld, SceneDesc) {
+        let terrain = terrain_fixture();
+        let start = terrain.origin.add(Vec3f64::new(x, y, 0.0));
+        let mut world = JoltWorld::create().unwrap();
+        world
+            .configure_radial_gravity(
+                PlanetBodyDesc {
+                    center: Vec3f64::new(1e12, 0.0, -3e11),
+                    radius: 6_371_000.0,
+                },
+                gravity,
+            )
+            .unwrap();
+        world.configure_terrain(Some(terrain)).unwrap();
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: start,
+                velocity: [0.0; 3],
+                radius: 0.36,
+                mass: 80.0,
+                friction: 0.8,
+                restitution: 0.0,
+            }],
+            gravity,
+            scene_revision: 1,
+        };
+        world.rebuild_scene(&scene, start).unwrap();
+        world.set_player_index(0).unwrap();
+        (world, scene)
+    }
+
+    #[test]
+    fn terrain_validation_and_exact_triangle_support() {
+        let mut world = JoltWorld::create().unwrap();
+        let good = terrain_fixture();
+        for kind in 0..12 {
+            let mut bad = good.clone();
+            match kind {
+                0 => bad.cells = 0,
+                1 => bad.cells = 513,
+                2 => bad.spacing = 0.0,
+                3 => bad.spacing = f64::INFINITY,
+                4 => bad.min_x = f64::NAN,
+                5 => bad.origin.x = f64::NAN,
+                6 => bad.heights[0] = f32::NAN,
+                7 => {
+                    bad.heights.pop();
+                }
+                8 => bad.south = [0.0, 0.0, -1.0],
+                9 => bad.east = [1.0, 0.1, 0.0],
+                10 => bad.up[0] = f64::NAN,
+                _ => bad.min_z = 4096.0,
+            }
+            assert!(
+                world.configure_terrain(Some(bad)).is_err(),
+                "invalid case {kind}"
+            );
+        }
+        let mut t = good;
+        t.cells = 1;
+        t.spacing = 2.0;
+        t.min_x = 0.0;
+        t.min_z = 0.0;
+        t.heights = vec![0.0, 2.0, 4.0, 10.0];
+        // A tilted right-handed frame proves normals/queries are world-space.
+        t.east = [0.8, -0.6, 0.0];
+        t.up = [0.6, 0.8, 0.0];
+        t.origin = Vec3f64::default();
+        world.configure_terrain(Some(t.clone())).unwrap();
+        for (x, z, h, dx, dz) in [(0.5, 0.5, 1.5, 1.0, 2.0), (1.5, 1.5, 6.5, 3.0, 4.0)] {
+            let normal = Vec3f64::from_array(t.up)
+                .sub(Vec3f64::from_array(t.east).scale(dx))
+                .sub(Vec3f64::from_array(t.south).scale(dz))
+                .normalized();
+            let p = Vec3f64::from_array(t.east)
+                .scale(x)
+                .add(Vec3f64::from_array(t.south).scale(z))
+                .add(Vec3f64::from_array(t.up).scale(h));
+            let (gap, n) = world.terrain_support(p, 0.0).unwrap();
+            assert!(gap.abs() < 1e-12);
+            assert!(n.sub(normal).length() < 1e-12);
+        }
+        assert_eq!(t.mesh(t.origin).1, vec![0, 2, 1, 1, 2, 3]);
+        assert!(world
+            .terrain_support(Vec3f64::new(f64::NAN, 0.0, 0.0), 0.0)
+            .is_none());
+        assert!(world.terrain_support(Vec3f64::default(), -1.0).is_none());
+        assert!(world.configure_terrain(None).is_ok());
+    }
+
+    #[test]
+    fn terrain_real_jolt_below_planet_rest_and_rebase() {
+        let (mut world, scene) = terrain_world(0.0, -9.0, 9.81);
+        assert!(!world.planet_ground_included());
+        assert!(world.configure_terrain(None).is_err());
+        assert_eq!(world.authored_static_count(), 0);
+        world.set_static_roles(&[]).unwrap();
+        let terrain_id = world.static_bodies[0].id;
+        assert!(matches!(world.static_bodies[0].shape, BodyShape::Terrain));
+        assert_eq!(
+            unsafe { JPC_BodyInterface_GetUserData(world.body_interface, terrain_id) },
+            ROLE_GROUND
+        );
+        let rebuilds = world.rebuild_count();
+        for _ in 0..600 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let rested = world.sphere_state(0);
+        let (gap, n) = world.terrain_support(rested.position, 0.36).unwrap();
+        assert!(gap.abs() < 0.008, "terrain rest gap={gap}");
+        assert!(n.y > 0.999999);
+        assert!(
+            rested.position.y < 6_371_000.0 - 11.0,
+            "no tangent surface snap"
+        );
+        assert_eq!(world.rebuild_count(), rebuilds);
+        assert_eq!(world.static_bodies[0].id, terrain_id);
+        world.set_sphere_velocity(0, [0.2, 0.3, -0.1]);
+        let before = world.sphere_state(0);
+        world
+            .rebase(&scene, before.position.add(Vec3f64::new(60.0, 20.0, -30.0)))
+            .unwrap();
+        let after = world.sphere_state(0);
+        assert!(after.position.sub(before.position).length() < 0.0005);
+        assert_eq!(before.velocity, after.velocity);
+        assert!(!world.planet_ground_included());
+        assert_eq!(world.static_bodies.len(), 1);
+        assert_eq!(world.rebuild_count(), rebuilds + 1);
+        world.set_sphere_velocity(0, [0.0; 3]);
+        for _ in 0..240 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        assert!(
+            world
+                .terrain_support(world.sphere_state(0).position, 0.36)
+                .unwrap()
+                .0
+                .abs()
+                < 0.008
+        );
+    }
+
+    #[test]
+    fn terrain_real_jolt_edge_transitions_preserve_live_bodies() {
+        let (mut world, scene) = terrain_world(0.0, 5.0, 0.0);
+        let terrain_id = world.static_bodies[0].id;
+        let player_id = world.dynamic_bodies[0].id;
+        let rebuilds = world.rebuild_count();
+        let statics = world.static_rebuild_count();
+        world.set_sphere_velocity(0, [6.0, 0.0, 0.0]);
+        for _ in 0..120 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        assert!(world.sphere_state(0).position.x - terrain_fixture().origin.x > 4.0);
+        assert!(world.planet_ground_included());
+        assert!(world
+            .terrain_support(world.sphere_state(0).position, 0.36)
+            .is_none());
+        world.set_sphere_velocity(0, [-6.0, 0.0, 0.0]);
+        for _ in 0..120 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        assert!(!world.planet_ground_included());
+        assert!(world
+            .terrain_support(world.sphere_state(0).position, 0.36)
+            .is_some());
+        assert_eq!(world.static_bodies[0].id, terrain_id);
+        assert_eq!(world.dynamic_bodies[0].id, player_id);
+        assert_eq!(world.rebuild_count(), rebuilds);
+        assert_eq!(world.static_rebuild_count(), statics + 2);
+        assert!((world.sphere_state(0).position.y - scene.spheres[0].center.y).abs() < 1e-6);
+        let damped = -6.0 * (1.0_f32 - 0.05 / 120.0).powi(120);
+        assert!(
+            (world.sphere_state(0).velocity[0] - damped).abs() < 0.0001,
+            "edge refresh must retain normal solver damping, not reset velocity"
+        );
+    }
+
+    #[test]
+    fn terrain_real_jolt_outside_fallback_contacts_and_high_altitude_coverage() {
+        let (mut world, scene) = terrain_world(6.0, 3.0, 9.81);
+        assert!(world.planet_ground_included());
+        for _ in 0..600 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let planet = world.planet().unwrap();
+        let gap = player_altitude(&planet, world.sphere_state(0).position) - 0.36;
+        assert!(gap.abs() < 0.008, "fallback rest gap={gap}");
+        let (mut high, scene) = terrain_world(0.0, 900.0, 0.0);
+        assert!(!high.planet_ground_included());
+        high.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        assert!(!high.planet_ground_included());
+    }
+
+    #[test]
+    fn terrain_real_jolt_rotated_frame_contact() {
+        let mut terrain = terrain_fixture();
+        terrain.origin = Vec3f64::new(1e12, -3e11, 6_371_000.0);
+        terrain.up = [0.0, 0.0, 1.0];
+        terrain.south = [0.0, -1.0, 0.0];
+        let start = terrain.origin.add(Vec3f64::new(0.0, 0.0, -9.0));
+        let mut world = JoltWorld::create().unwrap();
+        world
+            .configure_radial_gravity(
+                PlanetBodyDesc {
+                    center: Vec3f64::new(1e12, -3e11, 0.0),
+                    radius: 6_371_000.0,
+                },
+                9.81,
+            )
+            .unwrap();
+        world.configure_terrain(Some(terrain)).unwrap();
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: start,
+                velocity: [0.0; 3],
+                radius: 0.36,
+                mass: 80.0,
+                friction: 0.8,
+                restitution: 0.0,
+            }],
+            gravity: 9.81,
+            scene_revision: 1,
+        };
+        world.rebuild_scene(&scene, start).unwrap();
+        world.set_player_index(0).unwrap();
+        for _ in 0..600 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let (gap, n) = world
+            .terrain_support(world.sphere_state(0).position, 0.36)
+            .unwrap();
+        assert!(gap.abs() < 0.008, "rotated rest gap={gap}");
+        assert!(n.z > 0.999999);
+        assert!(!world.planet_ground_included());
+    }
+
     #[test]
     fn real_radial_tilted_1e12_rest_fall_jump_rebase() {
         let center = Vec3f64::new(1e12, -2e11, 3e11);
@@ -1965,9 +2478,7 @@ mod tests {
         assert!(gap.abs() < 0.05, "near-floor signed_gap={gap}");
         let radial = Vec3f64::new(0.1f64.cos(), 0.0, 0.1f64.sin());
         assert!(n.dot(radial) > 0.9, "floor inward points toward centerline");
-        let mid = ring
-            .center
-            .add(radial.scale(ring.major_radius));
+        let mid = ring.center.add(radial.scale(ring.major_radius));
         let (clear, _) = world.ring_support(mid, ORBIT_PLAYER_R as f64).unwrap();
         assert!(clear > 100.0, "centerline clearance={clear}");
         let scene = SceneDesc {
@@ -1998,10 +2509,10 @@ mod tests {
         assert!(!world.planet_ground_included(), "no fake ground at orbit");
         assert!(world.ring_patch_count() >= 1);
         assert_eq!(world.authored_static_count(), 0);
-        assert!(world.static_bodies.iter().any(|b| matches!(
-            b.shape,
-            BodyShape::RingShell { .. }
-        )));
+        assert!(world
+            .static_bodies
+            .iter()
+            .any(|b| matches!(b.shape, BodyShape::RingShell { .. })));
         assert_eq!(
             unsafe {
                 JPC_BodyInterface_GetUserData(
@@ -2028,9 +2539,7 @@ mod tests {
             );
         }
         let rested = world.sphere_state(0).position;
-        let (gap, _) = world
-            .ring_support(rested, ORBIT_PLAYER_R as f64)
-            .unwrap();
+        let (gap, _) = world.ring_support(rested, ORBIT_PLAYER_R as f64).unwrap();
         assert!(
             gap.abs() <= ring_shell::CONTACT_ERROR_BUDGET + 0.003,
             "rest signed_gap={gap}"
@@ -2054,7 +2563,8 @@ mod tests {
             peak_gap = peak_gap.max(g2);
             assert!(
                 tube_dist(ring, p)
-                    <= ring.tube_radius - ORBIT_PLAYER_R as f64 + ring_shell::CONTACT_ERROR_BUDGET
+                    <= ring.tube_radius - ORBIT_PLAYER_R as f64
+                        + ring_shell::CONTACT_ERROR_BUDGET
                         + 0.01
             );
         }
@@ -2064,10 +2574,7 @@ mod tests {
         let angle = 0.15_f64;
         let radial = Vec3f64::new(angle.cos(), 0.0, angle.sin());
         let cl = ring.center.add(radial.scale(ring.major_radius));
-        for (name, axis) in [
-            ("ceiling", radial),
-            ("side", Vec3f64::new(0.0, 1.0, 0.0)),
-        ] {
+        for (name, axis) in [("ceiling", radial), ("side", Vec3f64::new(0.0, 1.0, 0.0))] {
             let ball = SphereDesc {
                 center: cl.add(axis.scale(ring.tube_radius - 1.2)),
                 velocity: [
@@ -2108,18 +2615,20 @@ mod tests {
             let st = world.sphere_state(0);
             let a = ring_angle(ring, st.position);
             let tangent = Vec3f64::new(-a.sin(), 0.0, a.cos());
-            let v = Vec3f64::new(st.velocity[0] as f64, st.velocity[1] as f64, st.velocity[2] as f64);
+            let v = Vec3f64::new(
+                st.velocity[0] as f64,
+                st.velocity[1] as f64,
+                st.velocity[2] as f64,
+            );
             let along = v.dot(tangent);
             let lateral = v.sub(tangent.scale(along));
             let desired = tangent.scale(speed).add(lateral.scale(0.2));
-            world.set_sphere_velocity(
-                0,
-                [desired.x as f32, desired.y as f32, desired.z as f32],
-            );
+            world.set_sphere_velocity(0, [desired.x as f32, desired.y as f32, desired.z as f32]);
             world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
             let d = tube_dist(ring, world.sphere_state(0).position);
             assert!(
-                d <= ring.tube_radius - ORBIT_PLAYER_R as f64 + ring_shell::CONTACT_ERROR_BUDGET
+                d <= ring.tube_radius - ORBIT_PLAYER_R as f64
+                    + ring_shell::CONTACT_ERROR_BUDGET
                     + 0.01,
                 "travel penetrate d={d}"
             );

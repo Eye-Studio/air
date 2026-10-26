@@ -67,7 +67,7 @@ fn positive(value: f64) -> Result<f32, String> {
     }
     Ok(value)
 }
-fn parse(source: &str) -> Result<PlanetGeometry, String> {
+pub(super) fn parse(source: &str) -> Result<PlanetGeometry, String> {
     let packet: Packet = serde_json::from_str(source).map_err(|e| e.to_string())?;
     if packet.schema_version != 1
         || packet.body_radius != BODY_RADIUS

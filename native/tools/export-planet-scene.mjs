@@ -3,8 +3,8 @@ import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const SCHEMA_VERSION = 1;
-const EYE_HEIGHT = 1.65;
-const DEFAULT_SCENE_SEED = 0x414952;
+export const EYE_HEIGHT = 1.65;
+export const DEFAULT_SCENE_SEED = 0x414952;
 const BODY_RADIUS = 6371000;
 const BODY_CENTER = Object.freeze({ x: 0, y: 0, z: 0 });
 
@@ -52,12 +52,23 @@ function asColor(c, label) {
   ];
 }
 
-function localOffset(world, origin, up, eyeHeight) {
+/** Local xyz relative to startFrame.origin + up * eyeHeight (f64 before any f32 downcast). */
+export function localOffset(world, origin, up, eyeHeight) {
   return [
     world.x - origin.x - up.x * eyeHeight,
     world.y - origin.y - up.y * eyeHeight,
     world.z - origin.z - up.z * eyeHeight,
   ].map((n, i) => requireFinite(n, `local[${i}]`));
+}
+
+/** Same local render origin used for geometry / player / terrain / water authoring. */
+export function sceneRenderOrigin(startFrame, eyeHeight = EYE_HEIGHT) {
+  const { origin, up } = startFrame;
+  return {
+    x: origin.x + up.x * eyeHeight,
+    y: origin.y + up.y * eyeHeight,
+    z: origin.z + up.z * eyeHeight,
+  };
 }
 
 function validateSphere(sphere, index) {
@@ -106,25 +117,25 @@ function validatePacket(packet, maxSpheres, maxBoxes) {
   return packet;
 }
 
-/** Build Earth surface authored geometry JSON from EngineScene.createDefaultScene (f64 locals). */
-export function buildPlanetScenePacket({ sceneSeed = DEFAULT_SCENE_SEED } = {}) {
-  if (!Number.isInteger(sceneSeed) || sceneSeed < 0 || sceneSeed > 0xffffffff) {
-    throw new RangeError('sceneSeed must be an unsigned 32-bit integer');
+/**
+ * Serialize actual EngineScene spheres/boxes into the Planet authoring schema.
+ * Excludes playerSphere; localizes against startFrame.origin + up * eyeHeight in f64.
+ */
+export function serializeEngineSceneGeometry(scene, {
+  bodyRadius = BODY_RADIUS,
+  latitude,
+  longitude,
+  eyeHeight = EYE_HEIGHT,
+  maxSpheres,
+  maxBoxes,
+} = {}) {
+  if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+    throw new TypeError('serializeEngineSceneGeometry requires latitude and longitude');
   }
-  const { EngineScene, EngineWorld } = loadEngine();
-  const { MAX_SPHERES: maxSpheres, MAX_BOXES: maxBoxes, PLAYER_INDEX: playerIndex } = EngineWorld.constants;
-  const scene = EngineScene.createDefaultScene({
-    sceneMode: 'earth',
-    spawnMode: 'surface',
-    maxSpheres,
-    playerIndex,
-    bodyCenter: { ...BODY_CENTER },
-    bodyRadius: BODY_RADIUS,
-    normalize3: EngineWorld.normalize3,
-    sceneSeed,
-  });
+  if (!Number.isInteger(maxSpheres) || !Number.isInteger(maxBoxes)) {
+    throw new TypeError('serializeEngineSceneGeometry requires maxSpheres and maxBoxes');
+  }
   const { startFrame, spheres, sceneObjects, playerSphere } = scene;
-  const eyeHeight = EYE_HEIGHT;
   const origin = startFrame.origin;
   const up = startFrame.up;
 
@@ -161,13 +172,45 @@ export function buildPlanetScenePacket({ sceneSeed = DEFAULT_SCENE_SEED } = {}) 
 
   return validatePacket({
     schema_version: SCHEMA_VERSION,
-    body_radius: BODY_RADIUS,
-    latitude: EngineScene.START_LAT_DEG,
-    longitude: EngineScene.START_LON_DEG,
+    body_radius: bodyRadius,
+    latitude,
+    longitude,
     eye_height: eyeHeight,
     spheres: outSpheres,
     boxes: outBoxes,
   }, maxSpheres, maxBoxes);
+}
+
+export function requireSceneSeed(sceneSeed) {
+  if (!Number.isInteger(sceneSeed) || sceneSeed < 0 || sceneSeed > 0xffffffff) {
+    throw new RangeError('sceneSeed must be an unsigned 32-bit integer');
+  }
+  return sceneSeed;
+}
+
+/** Build Earth surface authored geometry JSON from EngineScene.createDefaultScene (f64 locals). */
+export function buildPlanetScenePacket({ sceneSeed = DEFAULT_SCENE_SEED } = {}) {
+  requireSceneSeed(sceneSeed);
+  const { EngineScene, EngineWorld } = loadEngine();
+  const { MAX_SPHERES: maxSpheres, MAX_BOXES: maxBoxes, PLAYER_INDEX: playerIndex } = EngineWorld.constants;
+  const scene = EngineScene.createDefaultScene({
+    sceneMode: 'earth',
+    spawnMode: 'surface',
+    maxSpheres,
+    playerIndex,
+    bodyCenter: { ...BODY_CENTER },
+    bodyRadius: BODY_RADIUS,
+    normalize3: EngineWorld.normalize3,
+    sceneSeed,
+  });
+  return serializeEngineSceneGeometry(scene, {
+    bodyRadius: BODY_RADIUS,
+    latitude: EngineScene.START_LAT_DEG,
+    longitude: EngineScene.START_LON_DEG,
+    eyeHeight: EYE_HEIGHT,
+    maxSpheres,
+    maxBoxes,
+  });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

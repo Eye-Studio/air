@@ -5,6 +5,11 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Native Lake terrain: docs/native-lake-gameplay-2026-10-26.md. Pure heightfield
+descriptor, actual ROLE_GROUND triangle mesh from rendered packet lattice,
+f64 rebase, coverage-based tangent-ground suppression, classification-only
+support. Accept packed f32 axes at1e-6; do not independently renormalize geometry.
+
 Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Shared Rust f64
 hollow-shell mesh, stable swept patches, typed Jolt5 MeshShape/LinearCast CCD;
 no Earth-surface snap or post-step contact correction. Real rest/jump/high-speed/

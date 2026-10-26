@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native Lake integration2026-10-26: docs/native-lake-gameplay-2026-10-26.md.
+Actual shared factory/terrain/water packets now feed ordinary native menu scene,
+Jolt triangle bottom and terrain-aware camera/player.87nativePASS/alltargets/
+buildPASS; actual DX12 image/readiness checked. Full optics/shoreline/FPS and
+fast compilation remain open; original all-scene/platform scope unchanged.
+
 Native surface packets2026-10-26: docs/native-surface-packets-2026-10-26.md.
 Shared ABI-driven real storage/admission and one-submit multi-view rebasing pass
 GPU controls; no ordinary Lake consumer/bottom physics/optical acceptance yet.

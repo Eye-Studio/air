@@ -48,6 +48,28 @@ fn main() {
         "Planet authoring export failed"
     );
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
+    for path in [
+        "tools/export-lake-scene.mjs",
+        "../engine/game/lake-scene.js",
+        "../engine/terrain/height-grid.js",
+        "../engine/terrain/runtime-patch.js",
+        "../engine/water/basin.js",
+        "../engine/water/planet-basin.js",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let lake_scene = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("lake-scene.json");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-lake-scene.mjs")
+            .arg(lake_scene)
+            .current_dir(manifest)
+            .status()
+            .expect("Node Lake authoring exporter")
+            .success(),
+        "Lake authoring export failed"
+    );
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     for path in [
         "tools/export-orbit-contract.mjs",

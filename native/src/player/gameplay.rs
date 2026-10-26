@@ -68,7 +68,13 @@ impl GamePlayer {
                 ActiveScene::Planet(p) => p.ring,
                 _ => None,
             };
-            let position = if let Some(ring) = ring {
+            let lake = match scene {
+                ActiveScene::Planet(p) => p.lake.as_ref(),
+                _ => None,
+            };
+            let position = if let Some(lake) = lake {
+                scene.render_origin().add(lake.player_center)
+            } else if let Some(ring) = ring {
                 ring.spawn_inside(RADIUS)
             } else if let Some((center, radius)) = body {
                 center.add(spawn.sub(center).normalize().scale(radius + RADIUS))
@@ -128,6 +134,7 @@ impl GamePlayer {
                 friction: 0.5,
                 restitution: 0.05,
             }));
+            let render_anchor = scene.render_origin();
             let scene = SceneDesc {
                 boxes,
                 spheres,
@@ -135,6 +142,29 @@ impl GamePlayer {
                 scene_revision: 1,
             };
             let mut world = JoltWorld::create()?;
+            if let Some(lake) = lake {
+                use crate::scene::surface_packets::contract::terrain as t;
+                let p = &lake.terrain;
+                let vector =
+                    |offset| [p[offset] as f64, p[offset + 1] as f64, p[offset + 2] as f64];
+                // Terrain and props share the authored render anchor, not the player spawn.
+                let origin = render_anchor.add(Vec3::new(
+                    p[t::HDR_ORIGIN_X] as f64,
+                    p[t::HDR_ORIGIN_Y] as f64,
+                    p[t::HDR_ORIGIN_Z] as f64,
+                ));
+                world.configure_terrain(Some(crate::physics::jolt::TerrainHeightfieldDesc {
+                    origin: Vec3f64::new(origin.x, origin.y, origin.z),
+                    east: vector(t::HDR_EAST_X),
+                    up: vector(t::HDR_UP_X),
+                    south: vector(t::HDR_SOUTH_X),
+                    cells: p[t::HDR_CELLS] as usize,
+                    spacing: p[t::HDR_SPACING] as f64,
+                    min_x: p[t::HDR_MIN_X] as f64,
+                    min_z: p[t::HDR_MIN_Z] as f64,
+                    heights: p[t::HEADER_FLOATS..].to_vec(),
+                }))?;
+            }
             if let Some((center, radius)) = body {
                 world.configure_radial_gravity(
                     PlanetBodyDesc {
@@ -266,6 +296,16 @@ impl GamePlayer {
                     && (self.scene.boxes.iter().any(supported)
                         || self
                             .world
+                            .terrain_support(state.position, RADIUS)
+                            .is_some_and(|(gap, normal)| {
+                                gap >= -0.05
+                                    && gap <= 0.035
+                                    && normal
+                                        .dot(crate::physics::jolt::Vec3f64::new(up.x, up.y, up.z))
+                                        > 0.35
+                            })
+                        || self
+                            .world
                             .planet_ground_box()
                             .as_ref()
                             .is_some_and(supported)
@@ -358,6 +398,70 @@ impl GamePlayer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn real_shared_lake_player_uses_authored_spawn_and_bottom_contacts() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Lake);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        let lake = p.lake.as_ref().unwrap();
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+        assert!(
+            player
+                .position
+                .sub(p.render_origin.add(lake.player_center))
+                .length()
+                < 1e-6
+        );
+        assert!(!player.world.planet_ground_included());
+        for _ in 0..240 {
+            player
+                .advance(1. / 120., 0., [0., 0.], false, true, false)
+                .unwrap();
+        }
+        assert!(player.controller.grounded);
+        assert!(
+            player
+                .world
+                .terrain_support(
+                    crate::physics::jolt::Vec3f64::new(
+                        player.position.x,
+                        player.position.y,
+                        player.position.z
+                    ),
+                    RADIUS
+                )
+                .unwrap()
+                .0
+                .abs()
+                < 0.008
+        );
+        let start = player.position;
+        for _ in 0..1800 {
+            player
+                .advance(1. / 120., 0., [0., 1.], false, true, false)
+                .unwrap();
+        }
+        assert!(player.position.sub(start).length() > 10.);
+        assert!(!player.world.planet_ground_included());
+        let (gap, _) = player
+            .world
+            .terrain_support(
+                crate::physics::jolt::Vec3f64::new(
+                    player.position.x,
+                    player.position.y,
+                    player.position.z,
+                ),
+                RADIUS,
+            )
+            .unwrap();
+        assert!(gap.abs() < 0.02, "bottom gap {gap}");
+        assert!(
+            player.position.sub(p.body_center).length() < p.body_radius - 1.,
+            "must descend into basin, not walk on invisible water floor"
+        );
+    }
     #[test]
     fn unavailable_scene_or_feature_never_fakes_jolt_player() {
         #[cfg(not(feature = "native-jolt"))]

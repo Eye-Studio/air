@@ -1,4 +1,4 @@
-//! Shared surface packet admission and immutable origin metadata for rebasing.
+//! Pure shared surface packet admission and immutable origin metadata for rebasing.
 #[allow(dead_code)]
 pub(crate) mod contract {
     include!(concat!(env!("OUT_DIR"), "/surface-contract.rs"));

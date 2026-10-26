@@ -93,7 +93,12 @@ impl App {
         let scene = ActiveScene::new(kind);
         let settings = scene.default_settings();
         if let Some(gpu) = self.gpu.as_mut() {
-            gpu.load_scene(&scene, &settings);
+            if let Err(error) = gpu.load_scene(&scene, &settings) {
+                log::error!("Scene data admission: {error}");
+                self.gameplay_error = Some(error);
+                self.return_to_menu();
+                return;
+            }
             if gpu.is_ray_ready() {
                 self.finish_enter_scene(kind);
                 return;
@@ -128,7 +133,12 @@ impl App {
             self.input.apply_pointer(window);
         }
         if let Some(gpu) = self.gpu.as_mut() {
-            gpu.load_scene(&scene, &self.settings);
+            if let Err(error) = gpu.load_scene(&scene, &self.settings) {
+                log::error!("Scene data admission: {error}");
+                self.gameplay_error = Some(error);
+                self.return_to_menu();
+                return;
+            }
         }
         self.scene = Some(scene);
         self.mode = AppMode::Playing;
@@ -310,6 +320,7 @@ impl App {
         let ray_warming = self.gpu.as_ref().is_some_and(|g| g.is_ray_warming_up());
 
         let mut actions = UiActions {
+            lake_weather: None,
             pick_scene: None,
             back_to_menu: false,
             quit: false,
@@ -381,6 +392,11 @@ impl App {
                                 });
                             if settings_open {
                                 draw_settings(ctx, &mut settings_mut, &mut actions);
+                                if let ActiveScene::Planet(p) = scene {
+                                    if let Some(lake) = &p.lake {
+                                        ui::draw_lake_weather(ctx, lake.weather(), &mut actions);
+                                    }
+                                }
                             }
                         }
                     };
@@ -422,6 +438,24 @@ impl App {
         }
         if request_camera_toggle {
             self.toggle_camera();
+        }
+
+        if let Some(weather) = actions.lake_weather {
+            if let Some(scene @ ActiveScene::Planet(_)) = self.scene.as_mut() {
+                let ActiveScene::Planet(p) = scene else {
+                    unreachable!()
+                };
+                if let Some(lake) = p.lake.as_mut() {
+                    let result = lake.set_weather(weather).and_then(|_| {
+                        self.gpu
+                            .as_mut()
+                            .map_or(Ok(()), |gpu| gpu.update_lake_weather(scene))
+                    });
+                    if let Err(error) = result {
+                        log::error!("Lake weather: {error}");
+                    }
+                }
+            }
         }
 
         if let Some(kind) = actions.pick_scene {

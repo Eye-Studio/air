@@ -5,6 +5,11 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native Lake entry: docs/native-lake-gameplay-2026-10-26.md. Actual shared Lake
+factory/packer export, authored dry spawn, WorldWater upload/per-view rebase,
+Jolt packed triangle bottom, terrain-aware free/follow cameras and world weather.
+87nativePASS; ordinary DX12 image/readiness checked, not full optical/FPS parity.
+
 Shared native Planet authoring: docs/native-planet-authoring-2026-10-26.md.
 Actual JS factory -> build-time local f64 JSON -> validated native geometry;
 31nonplayer spheres/13house parts now replace hand-authored5props/solidbox.

@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-lake-gameplay-2026-10-26.md. Ordinary native Lake now has
+menu/shared factory geometry+dryspawn/actual terrain+water packer data/WorldWater
+upload+per-eye originrebase/Jolt matching triangle bottom/cameras below sphere.
+No water collider; terraincoverage suppresses tangentground, live edge updates.
+Packedf32 axes exposed1e-10 rejection; corrected1e-6 admission without renormalize.
+Weather Tab panel storm/wind updates sharedheader, no recompile/heightreupload.
+Actual final DX12 allstagesready/image +storm0.15->0.96 imagechange/errors0;
+surface still overlybright/optics/foam/underwater/FPS/coldlatency remain OPEN.
+87nativePASS17ignored/alltargets+BuildPASS; Node1465PASS15skip0fail (1480total).
+Cursor6724fb3a completed197.083s/exporter3files/no retry; CodexBeauvoir Jolt1file
+focused5PASS/closed; coordinator reviewed/integrated/actualtests. Finalnative
+PID26568 MENU/windowed; old3164/18692 closedfromMENU to relink. Browserflight/
+HTTPSserver untouched. Native-only branch milestone, no webdeploy/fullgoal ACTIVE.
+Next native optical/underwater actual image gates and coldpipeline latency;
+Rocket/staging/XR/complete menu+settings parity remain required, not replaced.
+
 NEWEST: docs/native-surface-packets-2026-10-26.md. Native RHI now admits/grows
 terrain v1/v2 and validates water from shared build-exported JS ABI constants.
 Immutable f64local origins, encoder-owned12B/patch rebase (no height reupload),

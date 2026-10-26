@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Native Lake integration supersedes disabled-owner notes below:
+docs/native-lake-gameplay-2026-10-26.md. Actual common factory/packer snapshot
+feeds native WorldWater and Jolt triangle bottom (never water floor). Storm/wind
+are scene weather, not global video settings. Full optics/shoreline/FPS stay open.
+
 Native scene entry: docs/native-planet-authoring-2026-10-26.md. Shared Planet
 geometry factory export is now consumed by native, but Lake is NOT delivered:
 ordinary native scenes still hold disabled terrain/water headers. The backend now
