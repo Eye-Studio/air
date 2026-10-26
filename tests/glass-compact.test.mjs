@@ -137,16 +137,15 @@ test('every compact stage guards tile, target and capacity before storage or tex
   }
 });
 
-test('local and solar stages retain Z12 owners and only write one opaque leaf color per leg', () => {
+test('local and solar stages use three dense owners and only write one opaque leaf color per leg', () => {
   for (const [name, helper] of [[stages[2], 'continuationLight'], [stages[3], 'continuationSolarLight']]) {
     const main = fn(compact.files[name], 'glassMain');
-    const owner = 'if (gid.z >= 12u) { return; }';
+    const owner = 'if (gid.z >= 3u) { return; }';
     const eligible = 'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }';
     assert.ok(main.includes(owner));
     assert.ok(main.includes(eligible));
-    assert.ok(main.includes('let legIndex = gid.z / 4u;'));
-    assert.ok(main.includes('let leafIndex = gid.z % 4u;'));
-    assert.ok(main.includes('if (leafIndex >= 1u) { return; }'));
+    assert.ok(main.includes('let legIndex = gid.z;'));
+    assert.doesNotMatch(main, /leafIndex|gid\.z\s*[/%]/);
     assert.ok(main.indexOf(owner) < main.indexOf('let leaf ='));
     assert.equal((main.match(/glassStageRecords\[recordIndex\][^;\n]* = /g) || []).length, 1);
     assert.ok(main.includes(`glassStageRecords[recordIndex].parents[legIndex].leaf.color = ${helper}(leaf, false);`));

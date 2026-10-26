@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/glass-dense-dispatch-2026-10-26.md. Removed nine empty Z layers
+from dry Glass local/solar: owners0/4/8 ->0/1/2, same1104B ABI/math/three legs.
+Shared getter selects Z3 dry/Z12 wet across web/native. Sky6 stays off/rejected.
+Actual Vulkan full12-vs-dry3 GPU168/55944channels/two reused frames/poison/
+omission controls +sky6fixture+production pipelines PASS. FullJS1442/1427pass
+15skip0fail, assembly/build/native alltargetJolt CheckOnly/binarybuild PASS.
+Ordinary Chrome fixed Orbit B/A/B Glass39.71/41.48/39.85ms, GPU47.42/49.02/
+47.19ms at120GPU samples each, images/errors[]; RAF125ms/upload35..41ms
+stillbad, not wholeFPS acceptance. Native B/A/B Glass11.45/11.65/11.57ms,
+local1.078/1.189/1.078 andsolar1.606/1.706/1.601ms, actualimages/errorscan0.
+Final native3828/window86837408 MENU replaces27704; QA4445MENU/server15260/
+userRocket4372 preserved. No livehelpers/workers. CodexCopernicus reviewed
+independent terrain redundancy (not implemented/noOrbitbenefit), closed.
+Next: publish bounded removal, verify actualdelivery, then address dominant
+Glass Prepare/Expand and browser upload stalls without removing optics/actor.
+Full game/platform/water/geography/rocket/XR scope stays ACTIVE.
+
 NEWEST: docs/glass-sky-stage-candidate-2026-10-26.md Host Experiment.
 Explicit dry-only browser/native six-stage wiring now tested, defaults unchanged.
 Shared getter drives compiler/dispatch/export; native profiler uses named six

@@ -104,7 +104,7 @@ test('AIR_GLASS_SKY_STAGE opt-in exports dry six-stage Glass; wet five exact vs 
   assert.deepEqual(expectedSix.map((s) => s.id), [...DRY_SIX_IDS]);
   const sky = expectedSix.find((s) => s.id === 'glassSkyLighting');
   assert.equal(sky.file, SKY_FILE);
-  assert.equal(sky.workgroupsZ, 12);
+  assert.equal(sky.workgroupsZ, 3);
 
   const baseline = assembleToTemp({});
   const opted = assembleToTemp({ AIR_GLASS_SKY_STAGE: '1' });
@@ -135,7 +135,7 @@ test('AIR_GLASS_SKY_STAGE opt-in exports dry six-stage Glass; wet five exact vs 
     assert.deepEqual(dry.stages.map((s) => s.id), [...DRY_SIX_IDS]);
     const drySky = dry.stages.find((s) => s.id === 'glassSkyLighting');
     assert.equal(drySky.file, `ray-profiles/${DRY_PROFILE}/${SKY_FILE}`);
-    assert.equal(drySky.workgroupsZ, 12);
+    assert.equal(drySky.workgroupsZ, 3);
     for (const stage of dry.stages) {
       const body = readFileSync(join(opted.outDir, stage.file), 'utf8');
       assert.ok(body.length > 0, stage.file);

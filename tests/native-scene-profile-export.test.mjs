@@ -200,7 +200,8 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
 
       for (const graph of profile.graphs) {
         const shared = manifest[BUILDERS[graph.id]](ray, profile.params);
-        const contractStages = Array.from(manifest[STAGE_LISTS[graph.id]]);
+        const contractStages = Array.from(graph.id === 'glass'
+          ? manifest.getGlassTransportStages(profile.params) : manifest[STAGE_LISTS[graph.id]]);
         assert.equal(graph.entryPoint, String(shared.manifest.entryPoint));
         assert.equal(graph.bytesPerPixel, shared.manifest.bytesPerPixel);
         if (graph.id === 'direct') assert.equal(graph.bytesPerPixel, expected.directBytes);

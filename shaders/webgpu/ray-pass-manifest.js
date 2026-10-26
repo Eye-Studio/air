@@ -282,11 +282,16 @@
     Object.freeze({ id: 'glassSkyLighting', file: 'glass-sky-lighting.wgsl', readonly: false, workgroupsZ: 12 }),
     ...GLASS_TRANSPORT_STAGES.slice(3),
   ]);
+  const dryGlassStages = stages => Object.freeze(stages.map(stage => stage.workgroupsZ === 12
+    ? Object.freeze({ ...stage, workgroupsZ: 3 }) : stage));
+  const DRY_GLASS_TRANSPORT_STAGES = dryGlassStages(GLASS_TRANSPORT_STAGES);
+  const DRY_GLASS_SKY_TRANSPORT_STAGES = dryGlassStages(GLASS_SKY_TRANSPORT_STAGES);
   function getGlassTransportStages(params) {
     const enabled = params?.glassSkyStage === undefined ? false : params.glassSkyStage;
     if (typeof enabled !== 'boolean') throw new TypeError('glassSkyStage must be boolean');
     if (enabled && params?.primaryWater !== false) throw new Error('Glass sky candidate requires explicit primaryWater=false');
-    return enabled ? GLASS_SKY_TRANSPORT_STAGES : GLASS_TRANSPORT_STAGES;
+    if (params?.primaryWater === false) return enabled ? DRY_GLASS_SKY_TRANSPORT_STAGES : DRY_GLASS_TRANSPORT_STAGES;
+    return GLASS_TRANSPORT_STAGES;
   }
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
@@ -361,7 +366,7 @@
       buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass');
     const compact = params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split;
-    const selectedGraph = stages === GLASS_SKY_TRANSPORT_STAGES
+    const selectedGraph = stages === DRY_GLASS_SKY_TRANSPORT_STAGES
       ? window.EngineLightingStageBuilder.splitGlassSkyStage(compact) : compact;
     return finalizeStageGraph(selectedGraph, params);
   }

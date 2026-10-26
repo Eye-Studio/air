@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Dense dry ownership experiment: docs/glass-dense-dispatch-2026-10-26.md.
+getGlassTransportStages chooses dry Z3/full Z12 for lighting; match actual
+entry legIndex mapping to descriptor depth in BOTH hosts/export. Immutable
+metadata alone cannot make a sparse shader dense. Same1104B ABI/three legs;
+numeric GPU equivalence and ordinary browser/native image/reverse checks pass.
+Browser Glass~4% lower; no whole-engine FPS/native-total speed guarantee.
+
 Experimental sky stage: docs/glass-sky-stage-candidate-2026-10-26.md. API-only
 six-stage transform now has explicit dry-only browser/native host wiring.
 Normal graphs stay five stages. getGlassTransportStages drives compiler, owner

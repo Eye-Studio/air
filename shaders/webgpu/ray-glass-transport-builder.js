@@ -785,12 +785,10 @@ ${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist =
   }
 }`;
 
-  const lightMains = ['continuationLight', 'continuationSolarLight'].map(name => `${prefix}  if (gid.z >= 12u) { return; }
+  const lightMains = ['continuationLight', 'continuationSolarLight'].map(name => `${prefix}  if (gid.z >= 3u) { return; }
 ${eligibility}  let base = glassStageRecords[recordIndex].base;
-  let legIndex = gid.z / 4u;
-  let leafIndex = gid.z % 4u;
+  let legIndex = gid.z;
   if (legIndex >= u32(base.legCount)) { return; }
-  if (leafIndex >= 1u) { return; }
   let leaf = glassStageRecords[recordIndex].parents[legIndex].leaf;
   glassStageRecords[recordIndex].parents[legIndex].leaf.color = ${name}(leaf, false);
 }`);
@@ -820,7 +818,7 @@ ${eligibility}  let base = glassStageRecords[recordIndex].base;
     layouts: { ...graph.manifest.layouts, GlassCompactParent: parentLayout, GlassCompactPixel: compactLayout },
     memoryExamples: graph.manifest.memoryExamples.map(({ width, height }) => ({ width, height,
       bytes: width * height * compactLayout.stride, MiB: width * height * compactLayout.stride / 1048576 })),
-    execution: 'Water-free Glass: same five tiled stages/Z12, three opaque leaves, indexed stored compose, unchanged local/solar shade and Beer/atmosphere order.',
+    execution: 'Water-free Glass: same five tiled stages/Z3, three opaque leaves, indexed stored compose, unchanged local/solar shade and Beer/atmosphere order.',
   } };
 }
 

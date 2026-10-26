@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Dense dry Glass2026-10-26: docs/glass-dense-dispatch-2026-10-26.md. Z12 sparse
+lighting owners become Z3, same geometry/optical legs/1104B ABI. GPU bit-exact
+and ordinary browser/native reverse checks pass; browser Glass~4% lower.
+Not whole-game performance, fast compile, water or full platform acceptance.
+
 Sky/solar candidate2026-10-26: docs/glass-sky-stage-candidate-2026-10-26.md.
 Six-stage transform has dry numerical GPU equivalence and real Vulkan pipeline
 creation evidence plus explicit dry-only browser/native host wiring. Defaults

@@ -91,7 +91,7 @@ for (const [primaryWater, original] of graphs) {
     assert.ok(result.files[solarFile] === expectedSolar, 'only the two sky ownership sites may change');
   });
 
-  test(`${mode}: sky/solar keep exact tile, capacity, Z12, leg and leaf ownership guards`, () => {
+  test(`${mode}: sky/solar keep exact tile, capacity and active leg ownership guards`, () => {
     const result = split(original);
     const solarMain = fn(original.files[solarFile], 'glassMain');
     assert.equal(fn(result.files[solarFile], 'glassMain'), solarMain);
@@ -100,11 +100,11 @@ for (const [primaryWater, original] of graphs) {
     const main = fn(result.files[skyFile], 'glassMain');
     for (const guard of ['if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }',
       'if (recordIndex >= arrayLength(&glassStageRecords)) { return; }',
-      'if (gid.z >= 12u) { return; }',
+      `if (gid.z >= ${primaryWater ? 12 : 3}u) { return; }`,
       'if (glassStageRecords[recordIndex].base.isGlass < 0.5) { return; }',
-      'let legIndex = gid.z / 4u;', 'let leafIndex = gid.z % 4u;',
+      primaryWater ? 'let legIndex = gid.z / 4u;' : 'let legIndex = gid.z;',
       'if (legIndex >= u32(base.legCount)) { return; }',
-      primaryWater ? 'if (leafIndex >= count) { return; }' : 'if (leafIndex >= 1u) { return; }']) {
+      ...(primaryWater ? ['let leafIndex = gid.z % 4u;', 'if (leafIndex >= count) { return; }'] : [])]) {
       assert.ok(main.includes(guard), guard);
     }
     assert.ok(main.includes(`continuationSkyLight(leaf, ${primaryWater ? 'waterMode' : 'false'})`));

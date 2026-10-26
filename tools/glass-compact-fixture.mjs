@@ -124,7 +124,10 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel{
   };
   return {
     shaders, strides: [3024, compact.manifest.bytesPerPixel], width, height,
-    dispatchZ: [full,compact].map(graph => Object.keys(graph.files).map(name => name.endsWith('-lighting.wgsl') ? 12 : 1)),
+    dispatchZ: [
+      Object.keys(full.files).map(name => name.endsWith('-lighting.wgsl') ? 12 : 1),
+      Array.from(manifest.getGlassTransportStages({primaryWater:false,glassSkyStage:skyStage}), stage => stage.workgroupsZ ?? 1),
+    ],
     frames: [0, 1].map(frame => ({ primary: createHits(frame, false), secondary: createHits(frame, true) })),
     omissions: skyStage ? [0,1,2,3,4,5].map(omit => [0,1,2,3,4,5].filter(stage => stage !== omit))
       : [[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4]],

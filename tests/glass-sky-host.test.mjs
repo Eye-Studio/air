@@ -8,6 +8,22 @@ const {manifest,ray} = await loadRayTransport('glass');
 const plain = value => JSON.parse(JSON.stringify(value));
 const source = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
+test('dry dispatch densely owns exactly the same three legs as the sparse full dispatch',()=>{
+  for(const primaryWater of [true,false]) {
+    const stages=Array.from(manifest.getGlassTransportStages({primaryWater}));
+    for(const stage of stages.filter(s=>s.workgroupsZ)) assert.equal(stage.workgroupsZ,primaryWater?12:3);
+  }
+  for(let count=0;count<=3;count++) {
+    const old=[],dense=[];
+    for(let z=0;z<16;z++) {
+      if(z<12 && Math.floor(z/4)<count && z%4===0) old.push(Math.floor(z/4));
+      if(z<3 && z<count) dense.push(z);
+    }
+    assert.deepEqual(dense,old);
+    assert.equal(new Set(dense).size,dense.length);
+  }
+});
+
 test('browser URL control is opt-in, diagnostic-only and cannot enable wet graphs',()=>{
   const app=source('env/browser/app.js');
   const expr=app.match(/glassSkyStage:([\s\S]*?),\r?\n\s*worldGeometry:/)[1];
@@ -33,7 +49,7 @@ test('shared opt-in descriptor selection and build agree while default/wet remai
   assert.equal(graph.manifest.bytesPerPixel,1104);
   assert.equal(stages.length,6);
   assert.deepEqual(Object.keys(graph.files),Array.from(stages,s=>s.file));
-  assert.deepEqual(plain(stages[3]),{id:'glassSkyLighting',file:'glass-sky-lighting.wgsl',readonly:false,workgroupsZ:12});
+  assert.deepEqual(plain(stages[3]),{id:'glassSkyLighting',file:'glass-sky-lighting.wgsl',readonly:false,workgroupsZ:3});
   assert.ok(Object.isFrozen(stages)); assert.ok(stages.every(Object.isFrozen));
   for (const bad of [null,0,1,'true',[],{}]) {
     assert.throws(()=>manifest.getGlassTransportStages({primaryWater:false,glassSkyStage:bad}),/boolean/);

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dense dry Glass dispatch: docs/glass-dense-dispatch-2026-10-26.md. Three actual
+opaque leaves use Z3 rather than sparse Z12, same ABI/math and shared host
+metadata. GPU numeric oracle and ordinary two-host checks pass; browser Glass
+~4% lower in fixed reverse test, not a general FPS or native-total guarantee.
+
 Experimental Glass sky stage: docs/glass-sky-stage-candidate-2026-10-26.md.
 Candidate-only shared builder, dry GPU oracle and actual production pipeline
 compilation. Explicit dry-only browser/native host experiment; normal graphs

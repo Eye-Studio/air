@@ -5,11 +5,20 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Dense dry dispatch candidate: docs/glass-dense-dispatch-2026-10-26.md. Dry has
+one leaf per parent: old Z12 owners0/4/8 map bijectively to Z3 owners0/1/2.
+Keep generated entry guards and shared descriptor getter synchronized across
+web/native; full/wet remains Z12. Vulkan full-oracle/tile/poison checks pass;
+browser B/A/B Glass39.71/41.48/39.85ms and native local/solar reductions/image
+checked. Not whole-game FPS acceptance. Do not conflate75% fewer
+lighting invocation layers with75% less whole-frame GPU time.
+
 Sky/solar candidate: docs/glass-sky-stage-candidate-2026-10-26.md. Explicit
-unused splitGlassSkyStage API separates miss radiance into existing leaf.color;
+diagnostic splitGlassSkyStage API separates miss radiance into existing leaf.color;
 same ABI, once-only Beer and ownership. Dry Vulkan staged oracle+real pipeline
 creation pass; full/wet runtime and ordinary FPS/startup still OPEN. Normal
-published graph remains FIVE stages; do not infer sixth-stage host wiring.
+published graph remains FIVE stages; explicit dry-only host wiring exists but
+measured +7.8% frame-group regression rejects default six-stage promotion.
 
 Dry Glass dedup: docs/glass-hit-dedup-2026-10-26.md. Single leaf.hit replaces
 identical parent.resolved;1104B pixel/192B parent, full/wet3024B unchanged.
