@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Bounded moving fine-source loader: docs/fine-relief-residency-2026-10-27.md.
+Eight verified cached tiles, manifest reuse, adjacent-window IO reuse and
+owned cancellation; eight real-asset/CPU tests. Ordinary dynamic publication,
+shared staged GPU/Jolt rollback and global detailed imagery remain OPEN.
+
 World atmospheric base: docs/world-base-atmosphere-2026-10-26.md. Browser now
 matches native base direct->atmosphere->output, independent reflection loading;
 explicit input contract, zero extra copies/shaders, actual browser/Vulkan tests.

@@ -67,6 +67,19 @@ spawnLat/spawnLon author actors; geoLat/geoLon/geoHeight move CAMERA ONLY.
 
 ## Next Work And Operational Constraints
 
+2026-10-27 continuation: preceding clarification-only turn was NO PROGRESS;
+revalidated source and implemented bounded fine loader ownership, NOT dynamic
+planetary publication. docs/fine-relief-residency-2026-10-27.md: eight cached
+verified tiles, adjacent-window2newreads, one manifest, owned abort/disposal;
+8focusedactualassettests/1612fullPASS15skip/build4.3s. Initial mesh captures
+immutable source snapshot. Codex Noether ownership audit reviewed/CLOSED.
+Next stage must atomically replace GPU resources, regional sampler and baked
+Jolt mesh; camera-only GPU replacement is unsafe, especially away from player.
+This helper checkpoint is NOT shipped terrain LOD or accepted global imagery.
+Solar-energy source/tests/evidence remain UNCOMMITTED separately; DX12 actual
+atmosphere test finished PASS1/124filtered69.69s (log solar-energy-dx12.log).
+Current build includes that draft, not a clean deployed release qualification.
+
 Next: common solar energy convention/atmospheric calibration, then detailed
 source residency and global distribution/imagery. Surface gain.06 vs volume
 2.20 is not calibrated; derive E/pi vs normalized phase/radiance contract and

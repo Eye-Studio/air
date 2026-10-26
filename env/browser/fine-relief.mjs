@@ -29,8 +29,50 @@ async function readVerified(path, size, sha, { fetch, crypto, signal }) {
   } finally { reader.releaseLock(); }
 }
 
+export function createFineReliefLoader({ fetch = globalThis.fetch,
+  crypto = globalThis.crypto } = {}) {
+  let manifest = null;
+  const tiles = new Map();
+  let busy = false, disposed = false, active = null;
+  return Object.freeze({
+    async load(base, { lat, lon, radius, signal } = {}) {
+      if (disposed) throw Error('Fine relief loader disposed');
+      // The scene coordinator serializes residency changes. Never let one
+      // caller's cancellation own a shared in-flight transfer for another.
+      if (busy) throw Error('Fine relief load already in progress');
+      busy = true;
+      active = new AbortController();
+      const stop = () => active?.abort(signal?.reason);
+      signal?.addEventListener('abort', stop, { once: true });
+      if (signal?.aborted) stop();
+      try {
+        return await loadFineRelief(base, { lat, lon, radius, signal: active.signal, fetch, crypto,
+          residency: {
+            getManifest: () => manifest,
+            setManifest: value => { manifest = value; },
+            getTile: key => tiles.get(key),
+            setTile: (key, value) => {
+              tiles.delete(key); tiles.set(key, value);
+              while (tiles.size > 8) tiles.delete(tiles.keys().next().value);
+            },
+          } });
+      } finally {
+        signal?.removeEventListener('abort', stop);
+        active = null; busy = false;
+        if (disposed) { manifest = null; tiles.clear(); }
+      }
+    },
+    dispose() {
+      disposed = true; active?.abort(Error('Fine relief loader disposed'));
+      manifest = null; tiles.clear();
+    },
+    get residentTileCount() { return tiles.size; },
+  });
+}
+
 export async function loadFineRelief(base, { lat, lon, radius, signal,
-  fetch = globalThis.fetch, crypto = globalThis.crypto } = {}) {
+  fetch = globalThis.fetch, crypto = globalThis.crypto, residency } = {}) {
+  signal?.throwIfAborted();
   const plan = fineReliefPlan(lat, lon);
   if (!plan) return base;
   const lifetime = new AbortController(), stop = () => lifetime.abort(signal?.reason);
@@ -38,13 +80,22 @@ export async function loadFineRelief(base, { lat, lon, radius, signal,
   const timer = setTimeout(() => lifetime.abort(Error('Fine relief deadline')), 30000);
   const io = { fetch, crypto, signal: lifetime.signal };
   try {
-    const manifest = JSON.parse(new TextDecoder().decode(await readVerified('manifest.json', MANIFEST_BYTES, MANIFEST_SHA, io)));
+    let manifest = residency?.getManifest();
+    if (!manifest) {
+      manifest = JSON.parse(new TextDecoder().decode(await readVerified('manifest.json', MANIFEST_BYTES, MANIFEST_SHA, io)));
+      residency?.setManifest(manifest);
+    }
     const bytes = [];
     // Four sequential bounded reads: no global dataset fetch or retry storm.
     for (const { x, y } of plan.tiles) {
       const entry = manifest.tiles?.[`relief60/${x}/${y}`];
       if (entry?.file !== `${x}/${y}.airtile` || entry.bytes !== TILE_BYTES || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw Error('Fine relief manifest entry');
-      bytes.push(await readVerified(entry.file, TILE_BYTES, entry.sha256, io));
+      const key = `${entry.file}:${entry.sha256}`;
+      let data = residency?.getTile(key);
+      if (!data) data = await readVerified(entry.file, TILE_BYTES, entry.sha256, io);
+      lifetime.signal.throwIfAborted();
+      residency?.setTile(key, data);
+      bytes.push(data);
     }
     lifetime.signal.throwIfAborted();
     return createFineRelief(base, bytes, { ...plan, radius });

@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Moving fine-source transfer ownership: docs/fine-relief-residency-2026-10-27.md.
+Explicit browser loader retains <=8 SHA-verified tiles and one manifest;
+adjacent windows fetch only two entering tiles, disposal aborts IO. Eight
+actual-asset/CPU tests pass. NOT yet ordinary dynamic LOD: GPU, regional
+sampler and baked Jolt meshes require one staged publication transaction.
+Never update only the mutable global payload or camera GPU window. Keep
+actor coverage when free camera and player occupy different planetary cells.
+
 Dark geographic views: docs/hdr-exposure-meter-2026-10-26.md. Old AutoISO used
 sun/sky estimates rather than actual surface HDR. Generic frame meter fixes
 that diagnosis; don't brighten geographic albedo or invent extra sunlight.

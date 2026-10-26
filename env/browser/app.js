@@ -1005,6 +1005,7 @@ async function prepareGameplayScene() {
               detail: new URLSearchParams(location.search).get('fineRelief') === '1'
                 ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0 } : undefined,
           });
+          const initialRelief = globalReliefPayload.relief;
           const heightGrid = window.EngineTerrainHeightGrid;
           const body = { center: gravityBody.center, radius: gravityBody.radius };
           const factory = await heightGrid.createGeographicPatchAsync({
@@ -1012,7 +1013,7 @@ async function prepareGameplayScene() {
             lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
             halfExtent: 512, spacing: 16,
             verticalDatum: heightGrid.EGM2008_VERTICAL_DATUM,
-            sampleHeight: (lat, lon) => globalReliefPayload.relief.sampleHeight(lat, lon),
+            sampleHeight: (lat, lon) => initialRelief.sampleHeight(lat, lon),
             signal: sceneLifetime.signal,
           });
           const encoded = heightGrid.encodeMeshBinary(factory.mesh);
