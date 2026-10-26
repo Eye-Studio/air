@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Whole planetary asset distribution: docs/etopo-distribution-2026-10-27.md.
+Permanent NOAA source prep,2592tile SHA gate, npm prebuild, stable Docker stage,
+exact release filter and public manifest/eight-tile gate. Local packaged946MB
+and actualHTTPS PASS; Linux CI/public shipping still pending at checkpoint.
+Not global high-detail photographs or completed planetary LOD.
+
 Shared moving planetary generations: docs/planet-relief-publication-2026-10-27.md.
 Actual browser player-window selection, separate staged GPU buffers/all-view
 bindings, Jolt+host transactional source publication. Real GPU40Alps/date,

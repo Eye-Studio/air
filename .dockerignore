@@ -6,4 +6,9 @@ physics_wasm/target
 pkg
 dist
 npm-debug.log*
+.air-agents
+native/target
+assets/world/terrain/global/tiles-60s
+assets/world/terrain/global/*.tif
+assets/world/terrain/global/*.tif.*
 

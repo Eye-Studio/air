@@ -161,7 +161,11 @@ test('automatic deployment covers production Docker inputs and build-tool closur
   const buildEntry = pkg.scripts?.build?.match(/(?:^|\s)node\s+(\S+)/)?.[1];
   assert.ok(buildEntry?.startsWith('tools/'), 'package.json build must invoke a tools entry');
   assert.match(workflow, /node tools\/verify-web-release\.mjs/);
-  const closure = toolImportClosure([buildEntry, 'tools/verify-web-release.mjs']);
+  const dockerEntries = Array.from(docker.matchAll(/^RUN node (tools\/[^\s]+\.mjs)(?:\s|$)/gm), match => match[1]);
+  assert.ok(dockerEntries.includes('tools/prepare-etopo-release.mjs'), 'geographic preparation is a production build entry');
+  const workflowEntries = Array.from(workflow.matchAll(/\bnode (tools\/[^\s]+\.mjs)(?:\s|$)/gm), match => match[1]);
+  assert.ok(workflowEntries.includes('tools/verify-etopo-release.mjs'));
+  const closure = toolImportClosure([buildEntry, ...workflowEntries, ...dockerEntries]);
   assert.ok(closure.size >= 2, 'expected a non-trivial production tool closure');
   for (const path of closure) assert.ok(triggers(path), path);
 

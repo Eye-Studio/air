@@ -7,6 +7,8 @@
     "dev:https": "powershell -NoProfile -File tools/start-web-https.ps1",
     "bake:character": "node tools/bake-character.mjs",
     "cook:character": "node tools/character-cook.mjs",
+    "prepare:terrain": "node tools/prepare-etopo-release.mjs",
+    "prebuild": "npm run prepare:terrain",
     "build": "node tools/build.mjs"
   },
   "devDependencies": {

@@ -1,9 +1,10 @@
 import { fineReliefPlan, createFineRelief } from '../../engine/terrain/fine-relief.mjs';
 import { TILE_BYTES } from '../../engine/terrain/relief-tile.mjs';
+import { ETOPO60_PACK } from '../../engine/terrain/etopo-source.mjs';
 
 const ROOT = '/assets/world/terrain/global/tiles-60s';
-const MANIFEST_BYTES = 433973;
-const MANIFEST_SHA = 'd226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844';
+const MANIFEST_BYTES = ETOPO60_PACK.manifestBytes;
+const MANIFEST_SHA = ETOPO60_PACK.manifestSha256;
 
 async function readVerified(path, size, sha, { fetch, crypto, signal }) {
   signal.throwIfAborted();

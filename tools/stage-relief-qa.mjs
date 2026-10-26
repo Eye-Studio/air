@@ -9,6 +9,7 @@ const files = ['tests/global-relief-gpu.html', 'shaders/webgpu/global-relief.js'
   'env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs',
   'engine/terrain/global-relief.mjs', 'engine/terrain/fine-relief.mjs',
   'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs'];
+files.push('engine/terrain/etopo-source.mjs');
 const pack = 'assets/world/terrain/global/tiles-60s';
 files.push(`${pack}/manifest.json`);
 for (const [x, y] of [[37, 8], [37, 9], [38, 8], [38, 9], [39, 8], [39, 9],

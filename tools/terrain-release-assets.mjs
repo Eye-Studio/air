@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ETOPO_RELEASE_FILES, verifyEtopoReleasePack } from './etopo-release-pack.mjs';
 
 export const TERRAIN_RELEASE_ROOT = 'assets/world/terrain';
 export const TERRAIN_RELEASE_FILES = Object.freeze([
@@ -9,6 +10,7 @@ export const TERRAIN_RELEASE_FILES = Object.freeze([
   'global/relief-10min.airdem', 'global/relief-10min.json', 'global/provenance.json',
   ...[8191, 8192, 8193].flatMap(x => [7114, 7115, 7116]
     .map(y => `regions/earth-spawn/14/${x}/${y}.png`)),
+  ...ETOPO_RELEASE_FILES.map(file => `global/tiles-60s/${file}`),
 ]);
 
 export function includeReleaseAsset(relativePath) {
@@ -62,4 +64,5 @@ export async function assertTerrainReleaseAssets(root) {
   if (globalBytes.length !== global.bytes) throw new Error('Global relief release size');
   verify(globalBytes, global.sha256, global.file);
   await read('global/provenance.json', 65536);
+  await verifyEtopoReleasePack(join(base, 'global/tiles-60s'));
 }

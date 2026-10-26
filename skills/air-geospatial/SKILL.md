@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Whole-pack distribution: docs/etopo-distribution-2026-10-27.md. Source/pack pins
+are shared in etopo-source.mjs; npm prebuild prepares permanent ignored assets,
+Docker's stable terrain stage reuses them across shader/scene changes, release
+filter includes exactly2592tiles+manifest. All packaged SHA/localHTTPS probes
+pass. CI must prove Linux cook/image delivery; public verification checks the
+manifest/eight sites before success card, NOT all2592 over HTTP. Fine default
+activation/photography/far-camera/native/FPS remain separate acceptance gates.
+
 Dynamic source publication: docs/planet-relief-publication-2026-10-27.md.
 Earth opt-in globalRelief=1&fineRelief=1 now follows PLAYER windows, stages
 immutable source/mesh/stream plus separate GPU storage, publishes with Jolt

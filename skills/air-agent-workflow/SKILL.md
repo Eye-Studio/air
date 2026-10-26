@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Geodata publication: docs/etopo-distribution-2026-10-27.md. Normal npm prebuild
+and dedicated cached Docker stage prepare the full pinned pack; never rely on
+ignored files in a developer checkout. CI public HTTPS manifest+eight-tile probe
+gates the existing success card. Do not send extra Telegram network-test cards
+or call a local Docker-daemon failure a code failure; inspect the same CI run.
+
 For isolated workers, commit/checkpoint a required new coordinator API BEFORE
 creating their snapshot, or assign work independent of that API. Snapshots do
 not see later host edits. A timed-out draft is not a completed worker result;

@@ -24,7 +24,11 @@ on:
       - 'tools/build-info.mjs'
       - 'tools/web-runtime-inputs.mjs'
       - 'tools/terrain-release-assets.mjs'
+      - 'tools/etopo-release-pack.mjs'
+      - 'tools/prepare-etopo-release.mjs'
+      - 'tools/cook-etopo-tiles.mjs'
       - 'tools/verify-web-release.mjs'
+      - 'tools/verify-etopo-release.mjs'
       - 'assets/**'
       - 'physics_wasm/**'
       - 'dzin.mp3'
@@ -257,6 +261,7 @@ jobs:
             exit 1
           fi
           node tools/verify-web-release.mjs "https://${PUBLIC_DOMAIN}/" "$EXPECTED_REVISION"
+          node tools/verify-etopo-release.mjs "https://${PUBLIC_DOMAIN}/"
 
       - name: Notify Telegram (deployed)
         continue-on-error: true
