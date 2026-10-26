@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Partial planetary children: docs/partial-imagery-2026-10-26.md. Atlas alpha is
+coverage, not planet transparency. Mips average coverage-weighted linear RGB;
+recover child RGB by alpha before mixing the geographic parent. No new ABI or
+pass. Actual GPU mip10/disable checks pass; native photo upload remains absent.
+
 Planet albedo/window: `docs/planet-imagery-window-2026-10-26.md`. Global day
 albedo and streamed photos are sRGB resources in both hosts; mix decoded linear
 colors, not old unorm/pow1.04 parent with linear child. Browser world atlas

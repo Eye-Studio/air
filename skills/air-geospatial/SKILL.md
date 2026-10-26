@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Partial photo residency: docs/partial-imagery-2026-10-26.md. Load permanent
+children before remote IO; alpha-covered atlas keeps the real global parent
+under missing children, including mip10. Actual GPU2Alps/2parent passes.
+Two new permanent Alps photos, TWO STILL MISSING; six total is not global
+offline coverage. Explicit bounded curl/64px offline cooking exists; do not
+put fragment-fetch storms into the game or claim source500m is finer detail.
+
 Authored starts: docs/geographic-spawn-2026-10-26.md. spawnLat/spawnLon move
 the actual Earth scene only with globalRelief=1; geoLat/geoLon are camera-only.
 Shared world options copy/normalize coordinates; never reuse the fixed Sahara

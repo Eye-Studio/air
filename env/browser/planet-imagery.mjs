@@ -5,9 +5,9 @@ const MAX_BYTES = 2 * 1024 * 1024;
 export async function composeImageryWindow(plan, tiles) {
   const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(plan.width, plan.height)
     : Object.assign(document.createElement('canvas'), { width: plan.width, height: plan.height });
-  const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+  const context = canvas.getContext('2d', { alpha: true, colorSpace: 'srgb' });
   if (!context) throw Error('Imagery compositor unavailable');
-  for (let i = 0; i < tiles.length; i++) context.drawImage(tiles[i], plan.tiles[i].offsetX, plan.tiles[i].offsetY);
+  for (let i = 0; i < tiles.length; i++) if (tiles[i]) context.drawImage(tiles[i], plan.tiles[i].offsetX, plan.tiles[i].offsetY);
   return typeof canvas.transferToImageBitmap === 'function' ? canvas.transferToImageBitmap()
     : createImageBitmap(canvas, { colorSpaceConversion: 'none' });
 }
@@ -20,6 +20,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   const resident = new Map(), failures = new Map();
   const lifetime = new AbortController();
   let desired = null, activeKey = '', pending = null, pendingKey = '', pendingAbort = null, disposed = false;
+  let activeMask = 0;
   const abort = () => dispose();
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) dispose();
@@ -111,19 +112,40 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   async function load(plan, jobSignal) {
     status(`loading ${plan.key} · 0/4`);
-    const images = [];
-    for (const { tile } of plan.tiles) {
+    const images = new Array(4).fill(null);
+    const manifest = await manifestReady;
+    const available = [], online = [];
+    plan.tiles.forEach(({ tile }, i) => {
+      (resident.has(tile.key) || manifest.tiles?.[tile.key] ? available : online).push(i);
+    });
+    // Read permanent/cached children before waiting on an unreliable remote source.
+    for (const i of available) {
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-      images.push(await cachedTile(tile, jobSignal));
-      status(`loading ${plan.key} · ${images.length}/4`);
+      images[i] = await cachedTile(plan.tiles[i].tile, jobSignal);
     }
+    if (available.length && available.length < 4) await publish(plan, images, jobSignal);
+    // A bounded second attempt starts with the other unavailable child.
+    if (online.length && failures.get(plan.key)) online.push(online.shift());
+    for (const i of online) {
+      if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+      images[i] = await cachedTile(plan.tiles[i].tile, jobSignal);
+      status(`loading ${plan.key} · ${images.filter(Boolean).length}/4`);
+    }
+    await publish(plan, images, jobSignal);
+  }
+  async function publish(plan, images, jobSignal) {
     if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+    const mask = images.reduce((bits, image, i) => bits | (image ? 1 << i : 0), 0);
+    if (!mask || (activeKey === plan.key && activeMask === mask)) return;
     const image = await compose(plan, images);
     try {
       if (image.width !== plan.width || image.height !== plan.height) throw Error('Invalid imagery atlas dimensions');
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-      await onTile({ ...plan, kind: 'satellite-imagery', image, source: SOURCE_METADATA.imagery });
-      if (!disposed && desired?.key === plan.key) { activeKey = plan.key; status(`ready ${plan.key} · 4/4 · NASA GIBS`); }
+      await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: mask, source: SOURCE_METADATA.imagery });
+      if (!disposed && desired?.key === plan.key) {
+        activeKey = plan.key; activeMask = mask;
+        status(`${mask === 15 ? 'ready' : 'partial'} ${plan.key} · ${images.filter(Boolean).length}/4 · ${mask === 15 ? 'NASA GIBS' : 'global parent for missing children'}`);
+      }
     } finally {
       image.close?.();
     }
@@ -134,7 +156,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       desired = null;
       pendingAbort?.abort(Error('Imagery overview selected'));
       if (activeKey && !pending) {
-        pending = Promise.resolve().then(()=>onTile(null)).then(() => { activeKey = ''; status('global overview'); }).catch(error=>status(error.message)).finally(() => { pending = null; });
+        pending = Promise.resolve().then(()=>onTile(null)).then(() => { activeKey = ''; activeMask = 0; status('global overview'); }).catch(error=>status(error.message)).finally(() => { pending = null; });
       }
       return;
     }
@@ -144,13 +166,15 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
       return;
     }
-    if (activeKey === plan.key || (failures.get(plan.key) || 0) >= 2) return;
+    if ((activeKey === plan.key && activeMask === 15) || (failures.get(plan.key) || 0) >= 2) return;
     const controller = new AbortController(); pendingAbort = controller; pendingKey = plan.key;
     pending = load(plan, controller.signal).catch(error => {
       if (!disposed && !controller.signal.aborted) {
         failures.set(plan.key, (failures.get(plan.key) || 0) + 1);
         if (failures.size > 32) failures.delete(failures.keys().next().value);
-        status(`unavailable ${plan.key}: ${error.message}; previous surface retained`);
+        const covered = activeKey === plan.key ? activeMask.toString(2).replaceAll('0', '').length : 0;
+        status(covered ? `partial ${plan.key} · ${covered}/4 · missing children use global parent; ${error.message}`
+          : `unavailable ${plan.key}: ${error.message}; previous surface retained`);
       }
     }).finally(() => { pending = null; pendingKey = ''; pendingAbort = null; });
   }
@@ -160,6 +184,6 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     for (const image of resident.values()) image.close?.();
     resident.clear();
   }
-  return Object.freeze({ update, dispose, settled: () => pending || Promise.resolve(), stats: () => ({ activeKey, resident: resident.size, pending: !!pending }) });
+  return Object.freeze({ update, dispose, settled: () => pending || Promise.resolve(), stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size, pending: !!pending }) });
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery });

@@ -11,6 +11,18 @@ docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap need
 
 ## Latest Work
 
+Newest docs/partial-imagery-2026-10-26.md: TWO actual permanent Alps photos
+135/30=89838B,134/31=72050B. Missing134/30,135/31; manifest partial. Explicit
+offline64px/curl cooking bounded to2children; Nodefetch/somecurl regions still
+timeout. DO NOT rerun whole downloads indefinitely. No downloader live.
+Runtime prioritizes known children; alpha coverage keeps true global parent
+under missing quadrants, mip10 dark-halo fix. ActualGPU full/partial/mip10/
+dateline/disable PASS errors0; Node1576PASS15skip1591total, nativealltargetsNaga
+PASS23.83s. Ordinary20km image shows photos/lakes but coarse/dark; NOT quality/FPS
+acceptance. Cursor921f9373 TIMED OUT/no tests; candidate ISOLATED/REJECTED for
+underlying-operation/disposal ownership bugs. Do not integrate or retry it.
+Next detailed source/LOD/native work remains critical; full goal ACTIVE.
+
 Authored starts: docs/geographic-spawn-2026-10-26.md. spawnLat/spawnLon with
 Earth/globalRelief=1 build the actual scene at requested coordinates; geoLat/
 geoLon/geoHeight remain camera-only. World/parser/actual ETOPO game-factory
@@ -55,6 +67,13 @@ Use bounded Cursor tasks, approximately one-third Codex assignments, no paid
 automatic retry. Preserve server/native window; don't proliferate terminals.
 
 ## Verified Public Release
+
+LATEST PUBLIC VERIFIED31617764221ada7445d2f5980e681cc108a45aa3.
+Actions40377498100 SUCCESS: build121764458714,deploy121765032514,
+fsaint-vps-2, finished18:26:28Z. HTTPS revision/HTML/exactbundles/UI PASS;
+docs/evidence/geographic-spawn-2026-10-26/public-release.json. New partial-photo
+milestone not yet included in this runtime. Older release below retained as
+the exact geography-asset verification baseline; publicGPU/FPS still open.
 
 Runtime d3a4cae8287baf2f8bea84b19e5e5792b65171d8 PUBLIC VERIFIED.
 Actions40374798849 SUCCESS: build121754807531, deploy121755520691,

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Progressive photo children: docs/partial-imagery-2026-10-26.md. Two real Alps
+photos/partial atlas + alpha-weighted parent/mip10, actualGPU32samples+disable.
+1576NodePASS15skip/NagaalltargetsPASS; ordinary image improves but coarse/dark.
+Two missing Alps children/detailed global sources/native/FPS remain OPEN.
+
 Authored geographic starts: docs/geographic-spawn-2026-10-26.md. World spawn
 data API + strict browser query route + real game surface placement at global
 sites. Full Node1571PASS15skip/buildPASS; actual Alps Jolt2065.1m/waits0.

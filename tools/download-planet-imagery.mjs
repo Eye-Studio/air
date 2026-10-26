@@ -4,12 +4,17 @@ import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { imageryTileAt, imageryTileUrl, SOURCE_METADATA } from '../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+import { downloadImageryFragments, curlImageryFetch } from './imagery-fragments.mjs';
 
 const root=resolve(import.meta.dirname,'../assets/world/imagery/nasa-blue-marble');
 await mkdir(root,{recursive:true});
 let previous={};
 try { previous=JSON.parse(await readFile(resolve(root,'manifest.json'),'utf8')); } catch(error) { if(error.code!=='ENOENT')throw error; }
 const plans=new Map();
+const fragmentArgument=process.argv.find(value=>value.startsWith('--fragment-size='));
+const fragmentSize=fragmentArgument?Number(fragmentArgument.slice('--fragment-size='.length)):null;
+const curlTransport=process.argv.includes('--transport=curl');
+if(curlTransport&&fragmentSize===null)throw Error('Curl transport requires explicit --fragment-size');
 const windowArgument=process.argv.find(value=>value.startsWith('--window='));
 if(windowArgument||process.argv.includes('--spawn-window')) {
   const fields=windowArgument?windowArgument.slice('--window='.length).split(','):['23','0'];
@@ -35,8 +40,16 @@ function saveManifest() {
 async function worker() {
   while(queue.length) {
     const tile=queue.shift(),file=`${tile.zoom}/${tile.x}/${tile.y}.jpg`,path=resolve(root,file);
-    let bytes;
-    try { const saved=await readFile(path);if(sha(saved)===previous.tiles?.[tile.key]?.sha256)bytes=saved; }catch(error){if(error.code!=='ENOENT')throw error;}
+    let bytes,derivation;
+    try { const saved=await readFile(path);if(sha(saved)===previous.tiles?.[tile.key]?.sha256){bytes=saved;derivation=previous.tiles[tile.key].derivation;} }catch(error){if(error.code!=='ENOENT')throw error;}
+    if(!bytes && fragmentSize!==null) {
+      bytes=await downloadImageryFragments(tile,{size:fragmentSize,
+        ...(curlTransport?{fetch:curlImageryFetch}:{}),
+        onProgress(done,total){if(done%16===0)console.log(`${tile.key} fragments ${done}/${total}`);}});
+      derivation={method:'geographic-WMS-fragment-mosaic',fragmentSize,jpegQuality:95,
+        sourceEndpoint:'https://gibs-a.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi'};
+      await mkdir(dirname(path),{recursive:true});await writeFile(path,bytes);
+    }
     if(!bytes) {
       const response=await fetch(imageryTileUrl(tile),{signal:AbortSignal.timeout(30000)});
       if(!response.ok||!response.headers.get('content-type')?.startsWith('image/jpeg'))throw Error(`Imagery ${tile.key}: HTTP ${response.status}`);
@@ -47,7 +60,8 @@ async function worker() {
       if(bytes[0]!==255||bytes[1]!==216)throw Error(`Invalid JPEG ${tile.key}`);
       await mkdir(dirname(path),{recursive:true});await writeFile(path,bytes);
     }
-    manifest.tiles[tile.key]={file,bytes:bytes.length,sha256:sha(bytes),bounds:tile.bounds};
+    manifest.tiles[tile.key]={file,bytes:bytes.length,sha256:sha(bytes),bounds:tile.bounds,
+      ...(derivation?{derivation}:{})};
     await saveManifest();
     console.log(`${++count}/${plans.size} ${tile.key} ${bytes.length} bytes`);
   }

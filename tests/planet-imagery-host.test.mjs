@@ -22,6 +22,35 @@ function harness(options = {}) {
   return { host, requests, published, images, statuses };
 }
 
+test('permanent children publish before remote IO and preserve parent coverage on failure', async () => {
+  const plan = imageryWindowAt(46.5, 9.5, 7);
+  const entries = {};
+  for (const i of [1, 2]) {
+    const tile = plan.tiles[i].tile;
+    entries[tile.key] = { file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`, bytes: jpeg.length,
+      sha256: createHash('sha256').update(jpeg).digest('hex') };
+  }
+  let rejectRemote;
+  const h = harness({ localManifest: { version: 1, tiles: entries },
+    fetch: url => url.startsWith('/assets/')
+      ? Promise.resolve(new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }))
+      : new Promise((_, reject) => { rejectRemote = reject; }),
+    compose: async (_plan, images) => {
+      assert.deepEqual(images.map(Boolean), [false, true, true, false]);
+      return { width: 1024, height: 1024, close() {} };
+    },
+  });
+  h.host.update(position(46.5, 9.5));
+  while (!rejectRemote) await new Promise(done => setImmediate(done));
+  assert.equal(h.published.length, 1, 'local details visible while remote request is still pending');
+  assert.equal(h.published[0].coverageMask, 6);
+  rejectRemote(Error('offline'));
+  await h.host.settled();
+  assert.equal(h.host.stats().coverageMask, 6);
+  assert.equal(h.published.length, 1);
+  h.host.dispose();
+});
+
 test('imagery host is lazy, publishes geographic photos and reuses bounded residency', async () => {
   const h = harness({ maxResident: 8 });
   assert.equal(h.requests.length, 0);
@@ -44,7 +73,7 @@ test('only one request runs and stale camera requests cannot publish', async () 
   let resolve;
   const h = harness({ fetch: () => new Promise(done => { resolve = done; }) });
   h.host.update(position());
-  await Promise.resolve();
+  while (!resolve) await new Promise(done => setImmediate(done));
   h.host.update(position(-23, 80));
   resolve(new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }));
   await h.host.settled();
@@ -92,7 +121,8 @@ test('permanent assets verify SHA and never silently substitute corrupt data', a
     const h = harness({ localManifest: { version: 1, tiles: { [tile.key]: { ...entry, sha256: valid ? entry.sha256 : '0'.repeat(64) } } } });
     h.host.update(position()); await h.host.settled();
     assert.ok(h.requests.some(url=>url.startsWith('/assets/world/imagery/nasa-blue-marble/7/128/47.jpg?sha256=')));
-    assert.equal(h.published.length, valid ? 1 : 0);
+    assert.equal(h.published.length, valid ? 2 : 0);
+    if (valid) assert.equal(h.published.at(-1).coverageMask, 15);
     h.host.dispose();
   }
 });

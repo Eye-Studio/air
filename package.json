@@ -15,6 +15,7 @@
     "fbx2gltf": "^0.9.7p1",
     "geotiff": "3.0.5",
     "javascript-obfuscator": "^4.1.1",
+    "jpeg-js": "0.4.4",
     "jsdom": "^26.1.0",
     "three": "^0.160.0"
   },

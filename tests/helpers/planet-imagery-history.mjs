@@ -33,13 +33,13 @@ fn sampleNightTexture(normal: vec3f) -> vec3f {
 }
 `);
 
-// Isolate the intentional photo/axis change while retaining old transport hashes.
+// Isolate the GPU-verified photo/axis/partial-coverage change, retaining transport hashes.
 export function restorePlanetImageryHistory(source) {
   const begin = source.indexOf('fnsampleGroundTexture(');
   const end = source.indexOf('fnintersectBox(', begin);
   assert.ok(begin >= 0 && end > begin, 'one planetary material block');
   const current = source.slice(begin, end);
   assert.equal(createHash('sha256').update(current).digest('hex'),
-    '48abf494044d7807dede50f9ce0cbae2664a64c12e63176665ef296f08071cd8', 'exact reviewed planetary photo block');
+    'd5bd7f5930c0a8b5d08254f93e8ca2d03c03f2a1b9ae0e2a9310d4c1f4cd9054', 'exact reviewed planetary photo block');
   return source.slice(0, begin) + original + source.slice(end);
 }

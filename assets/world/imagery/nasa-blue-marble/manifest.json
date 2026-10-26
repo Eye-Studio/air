@@ -16,10 +16,10 @@
     "limitations": "Optical color mosaic, not numerical elevation or live photography. Higher zoom does not create finer source detail. Hosted availability and throughput are not guaranteed."
   },
   "requestedTiles": [
-    "imagery/7/127/47",
-    "imagery/7/128/47",
-    "imagery/7/127/48",
-    "imagery/7/128/48"
+    "imagery/7/134/30",
+    "imagery/7/135/30",
+    "imagery/7/134/31",
+    "imagery/7/135/31"
   ],
   "tiles": {
     "imagery/7/127/47": {
@@ -65,7 +65,41 @@
         "lonMin": 0,
         "lonMax": 1.40625
       }
+    },
+    "imagery/7/134/31": {
+      "file": "7/134/31.jpg",
+      "bytes": 72050,
+      "sha256": "6f09cf5fac44b00aa071b634bfd5366539b9fcfe5a2f6910cf66b67051bcab2a",
+      "bounds": {
+        "latMin": 45,
+        "latMax": 46.40625,
+        "lonMin": 8.4375,
+        "lonMax": 9.84375
+      },
+      "derivation": {
+        "method": "geographic-WMS-fragment-mosaic",
+        "fragmentSize": 64,
+        "jpegQuality": 95,
+        "sourceEndpoint": "https://gibs-a.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi"
+      }
+    },
+    "imagery/7/135/30": {
+      "file": "7/135/30.jpg",
+      "bytes": 89838,
+      "sha256": "b1441868ac731f71e11d2d0a3ea8c2016d6046a215a3452a0b7d8c46cfdbc51f",
+      "bounds": {
+        "latMin": 46.40625,
+        "latMax": 47.8125,
+        "lonMin": 9.84375,
+        "lonMax": 11.25
+      },
+      "derivation": {
+        "method": "geographic-WMS-fragment-mosaic",
+        "fragmentSize": 64,
+        "jpegQuality": 95,
+        "sourceEndpoint": "https://gibs-a.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi"
+      }
     }
   },
-  "status": "complete"
+  "status": "partial"
 }
