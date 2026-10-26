@@ -15,7 +15,16 @@ LocalQA1570324445 MENU, public1570324372 untouched, HTTPS15260/dist current.
 No active worker/tool sessions after checks. Open native per-capture GPU buffers,
 no volumetric smoke/RT/shadow/XR/stages/payload. IMPORTANT actual launch-site
 height differs native25m vs web~364m; terrain/site parity remains NEXT work.
-Fresh origin/main06b8550f is ancestor; promotion/CI/public verification pending.
+Promoted f37fe7af atomically/non-force to main; Actions40317201605/build-push
+121552669056/deploy121553241918 SUCCESS. Trusted public HTTPS revision/build/
+bundles/landing/UI assets PASS; RocketJS20230B/WASM126884B match Git bytes exactly.
+Runtime public GPU check blocked by Browsec authorization alert in existing
+public tab; two dismiss attempts unchanged, no VPN/login/security changes. No new
+tabs or manual Telegram sends. Local QA and final native remain MENU. Docs-only
+updates need no redeploy; expected public runtime SHA remains f37fe7af.
+Terrain discrepancy cause: browser app loads DEM terrainPatch before scene;
+native mission/planet exporters omit it. Next must share actual patch/renderer/
+Jolt inputs, not add a hardcoded height correction. See linked evidence.
 Full goal ACTIVE, no gate shrinking.
 
 NEWEST: docs/rocket-shared-attitude-wasm-2026-10-26.md. Ordinary web Rocket now

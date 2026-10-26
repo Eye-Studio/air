@@ -17,6 +17,9 @@ DX12/Vulkan GPU + native/world and browser images/cutoff verified.47Rust,
 124nativePASS23ignored/1496NodePASS15skip/buildPASS. Not volumetric smoke, native
 rigid ray visibility, stages/payload/XR or measured100FPS acceptance. Launch-site
 height difference (native25m/web~364m) explicitly remains terrain parity work.
+Published f37fe7af: Actions40317201605 SUCCESS, public HTTPS revision/bundles and
+exact RocketJS/WASM bytes verified. Public GPU check blocked by existing Browsec
+alert; local runtime proof is not a public-GPU or universal-performance proof.
 
 Browser shared attitude2026-10-26: docs/rocket-shared-attitude-wasm-2026-10-26.md.
 Ordinary web host now injects actual Rust controller via WASM, matching native

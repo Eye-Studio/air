@@ -85,6 +85,13 @@ Native120Hz and browser callback cadence differ; shared formula does not imply
 identical particle birth positions under different stepping schedules.
 The ordinary web and native launch-site heights visibly differ (web~364m,
 native25m); shared plume/controller does NOT close terrain/site parity.
+Cause located: `env/browser/app.js` loads the default DEM asset before passing
+`terrainPatch` into `EngineScene.createDefaultScene`; its localSurfacePoint uses
+patch queryLocal/localToWorld. `native/tools/export-rocket-mission.mjs` builds
+the same factory WITHOUT terrainPatch; `export-planet-scene.mjs` also exports
+base geometry. A shared factory name alone therefore does not establish equal
+world inputs. Next terrain work must share the real asset loader/patch across
+mission, rendered ground and Jolt, not add a cosmetic height constant.
 Stage/payload art, separation gameplay, native rigid ray visibility/XR,
 full water/world/atmosphere/lighting and measured performance remain open.
 
@@ -94,3 +101,25 @@ Local runtime/build accepted. Remote main06b8550f was freshly fetched and is an
 ancestor of this release branch; no force push or main-history replacement is
 needed. Main/CI/public verification must be recorded after actual promotion,
 not inferred from a branch push or the local captures above.
+
+Promoted f37fe7afa6bfd4bb9d3fb22fddbfd5456c24ac91 to main with one atomic,
+non-force push (release branch and main). Actions40317201605 completed SUCCESS:
+build-push121552669056 and deploy121553241918 both SUCCESS. One actual release,
+no diagnostic Telegram sends or workflow reruns.
+
+Trusted HTTPS verifier PASS for exact revision, build2026-10-26T11:44:31.786Z:
+app.e91e62f2a6.js1552994B, character.ea1f1e660b.js843109B,
+styles.be87a848e6.css10239B; landing/HTML/declared UI assets also verified.
+The unversioned Rocket bindings and WASM were additionally compared BYTE-FOR-BYTE
+against Git f37fe7af, not Windows working-copy text:
+
+- JS20230B SHA256 c6a5a8a82beec6c0e9e99989cfb1cbe8a12675128aced7b92a92a6d4cc1f31c7
+- WASM126884B SHA256 3c48fe45a83cc4fa01a662d072ae51a6e3995e598e26ff876c77b83632350e84
+
+Public GPU startup NOT accepted in this milestone: existing public1570324372
+was blocked by a Browsec premium-server authorization alert. Two notice-dismiss
+attempts left the same alert. No extension/login/VPN/security setting changed;
+no new browser tab opened. This does not negate executed local GPU/runtime or
+trusted public artifact checks, but neither substitutes for public GPU startup.
+Local QA and final native app remain menus. A later docs-only main update does
+not redeploy; f37fe7af is the runtime revision to verify.

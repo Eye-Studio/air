@@ -4,6 +4,8 @@ Common Rocket effects: docs/rocket-shared-plume-2026-10-26.md. Rust bounded stat
 owned WASM packets, ordinary native/web integration + byte-identical metric WGSL.
 47Rust/124native/1496NodePASS; actual DX12/Vulkan HDR/occlusion/alpha + ordinary
 flight/cutoff images. Not volumetric smoke, full frame-time or terrain/site parity.
+f37fe7af published/CI+HTTPS+RocketJS/WASM bytes verified; public GPU check blocked
+by existing Browsec alert. See explicit publication limits in the linked doc.
 
 Rocket shared browser attitude: docs/rocket-shared-attitude-wasm-2026-10-26.md.
 Rust packet API + strict JS ownership adapter, actual production host injection,
