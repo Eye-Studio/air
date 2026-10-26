@@ -2,6 +2,18 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-lake-transmission-gate-2026-10-26.md. Production WorldWater
+GPU10cases: down through water/up fromunderwater, dry/wet/reflectionsOFF/zeroBeer/
+noEmitter. Actualprimarywaterflag+finite8250RGBA/backend; DX12PASS38.76s/Vulkan
+PASS54.79s, ten centerlines identical; noEmitterblack, zeroBeerbrighter,
+reflectionsOFFexact.87regularPASS18ignored. No productionshader/GUI/server/web
+changes; native26568MENU preserved. Cursor ddb1d6f3 read-only124.205s/exit0,
+no edits/retry. Known primary nonHIT->miss and secondary childwave exhaustion
+confirmed source, NOT proven cause of ordinarybright water; wronglaunch not newly
+reproduced. Next actual grazing/storm image+status witness, no Fresnelrewrite or
+fake transparency from assumptions. Fullgoal ACTIVE, ordinaryoptics/FPS/native
+sceneRocket/staging/XR/menuparity remain OPEN.
+
 NEWEST: docs/native-lake-gameplay-2026-10-26.md. Ordinary native Lake now has
 menu/shared factory geometry+dryspawn/actual terrain+water packer data/WorldWater
 upload+per-eye originrebase/Jolt matching triangle bottom/cameras below sphere.

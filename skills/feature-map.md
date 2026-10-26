@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native Lake transmission semantics: docs/native-lake-transmission-gate-2026-10-26.md.
+Production graph+water primary flags, two directions/five controls, DX12/Vulkan
+execution and Beer/emitter omission gates. No claim of storm/ordinary-image parity.
+
 Native Lake gameplay: docs/native-lake-gameplay-2026-10-26.md. Common factory/
 GPU packers -> typed native scene -> WorldWater and actual Jolt bottom mesh;
 authored spawn, underwater-capable cameras and scene weather.87nativePASS,

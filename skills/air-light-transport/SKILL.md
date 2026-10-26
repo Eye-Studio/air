@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual Lake transmission: docs/native-lake-transmission-gate-2026-10-26.md.
+Near-normal object-through-water and underwater-to-air pass production WorldWater
+on DX12/Vulkan; primary water transmission survives reflections OFF. Known primary
+status collapse/secondary bounded exhaustion remain, not newly proved image causes.
+
 Dense dry dispatch candidate: docs/glass-dense-dispatch-2026-10-26.md. Dry has
 one leaf per parent: old Z12 owners0/4/8 map bijectively to Z3 owners0/1/2.
 Keep generated entry guards and shared descriptor getter synchronized across

@@ -38,6 +38,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Lake optics semantic gate: docs/native-lake-transmission-gate-2026-10-26.md.
+Actual WorldWater graph and G-buffer water flags plus dry/Beer/emitter omission
+controls pass DX12/Vulkan. Separate controlled emission from ordinary game image;
+matching10center values is not all-pixel parity, and compile time is not frame time.
+
 Native HLSL gate: docs/native-hlsl-profile-gate-2026-10-26.md. Regular Windows
 test emits108exported profile modules and checks per-entry reflection, not just
 Writer success. No synthetic binding/codegen result proves actual GPU bindings.

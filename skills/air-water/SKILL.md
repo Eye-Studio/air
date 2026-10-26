@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Production native transmission gate: docs/native-lake-transmission-gate-2026-10-26.md.
+Actual WorldWater graph/rotated authored packets pass10 controlled views/cases on
+DX12+Vulkan: genuine water hit, Beer/emitter omission controls and reflections-OFF
+independence. Near-normal rays only; no ordinary optics/storm/FPS acceptance.
+
 Native Lake integration supersedes disabled-owner notes below:
 docs/native-lake-gameplay-2026-10-26.md. Actual common factory/packer snapshot
 feeds native WorldWater and Jolt triangle bottom (never water floor). Storm/wind

@@ -2,7 +2,7 @@ use super::*;
 use crate::gfx::{scene_buffers::SceneBuffers, textures::SceneTextures, uniforms::ViewState};
 use crate::scene::{pack_scene_gpu, SphereInstance};
 
-fn read_bytes(
+pub(super) fn read_bytes(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     texture: &wgpu::Texture,
@@ -72,7 +72,7 @@ fn half(word: u16) -> f32 {
     }
 }
 
-fn finite_rgba(bytes: &[u8], label: &str) -> Vec<[f32; 4]> {
+pub(super) fn finite_rgba(bytes: &[u8], label: &str) -> Vec<[f32; 4]> {
     bytes
         .chunks_exact(8)
         .enumerate()

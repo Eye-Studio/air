@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Lake transmission semantic gate2026-10-26: docs/native-lake-transmission-gate-
+2026-10-26.md. Production WorldWater10cases/G-buffer water flags/Beer+emitter
+omission controls pass DX12/Vulkan; reflections OFF preserves transmission.
+Near-normal controlled rays do not establish ordinary/storm/underwater visual
+quality, full transport or FPS; all original scene/water/platform gates remain.
+
 Native Lake integration2026-10-26: docs/native-lake-gameplay-2026-10-26.md.
 Actual shared factory/terrain/water packets now feed ordinary native menu scene,
 Jolt triangle bottom and terrain-aware camera/player.87nativePASS/alltargets/
