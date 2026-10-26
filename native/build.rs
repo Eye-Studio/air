@@ -10,6 +10,25 @@ fn main() {
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
     for path in [
+        "tools/export-surface-contract.mjs",
+        "../engine/terrain/gpu-packet.js",
+        "../engine/water/gpu-packet.js",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let surface_contract = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("surface-contract.rs");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-surface-contract.mjs")
+            .arg(surface_contract)
+            .current_dir(manifest)
+            .status()
+            .expect("Node surface contract exporter")
+            .success(),
+        "Surface contract export failed"
+    );
+    for path in [
         "tools/export-planet-scene.mjs",
         "../engine/scene.js",
         "../engine/world.js",

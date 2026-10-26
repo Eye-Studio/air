@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native surface owners: docs/native-surface-packets-2026-10-26.md. Actual JS ABI
+constants drive v1/v2 terrain/water admission and lazy storage growth. Encode
+immutable f64local origin updates BEFORE each view, not queue writes shared by
+stereo views; capture groups after growth. GPU two-view/rejection controls pass,
+but ordinary Lake consumer/physics/optics integration remains open.
+
 Ordinary DX12/HLSL: docs/dx12-hlsl-struct-array-2026-10-26.md. Standard wgpu
 environment selection now works in renderer; default auto unchanged. Pinned
 Naga24 storage-array temporary uses named-type-aware writer, preserving common

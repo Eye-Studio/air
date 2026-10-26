@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native surface packet RHI: docs/native-surface-packets-2026-10-26.md. Generated
+shared ABI, terrain v1/v2 growth/admission, immutable encoded per-view rebasing,
+real two-backend storage/two-view checks. Not yet an ordinary native Lake scene.
+
 Shared authored native Planet: docs/native-planet-authoring-2026-10-26.md.
 Real JS factory/build export/strict local packet consumer replaces duplicate
 house/props. Node property equality + native Jolt tests + actual DX12 scene image;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { exportSurfaceContract } from '../native/tools/export-surface-contract.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, root), 'utf8');
@@ -44,9 +45,13 @@ test('CPU packets expose 32-float disabled headers matching shader ABI', () => {
   assert.equal(disabledWater[1], 0);
 });
 
-test('native SceneBuffers owns header-sized zero-init disabled terrain/water storage', () => {
-  assert.match(nativeSceneBuffers, /pub const TERRAIN_HEADER_FLOATS: u64 = 32;/);
-  assert.match(nativeSceneBuffers, /pub const WATER_SURFACE_HEADER_FLOATS: u64 = 32;/);
+test('native SceneBuffers starts disabled and admits validated surface packet storage', () => {
+  assert.match(nativeSceneBuffers, /pub const TERRAIN_HEADER_FLOATS: u64 = terrain::HEADER_FLOATS as u64;/);
+  assert.match(nativeSceneBuffers, /pub const WATER_SURFACE_HEADER_FLOATS: u64 = water::HEADER_FLOATS as u64;/);
+  const generated=exportSurfaceContract();
+  for(const [name,api] of [['terrain',terrainApi],['water',waterApi]]) {
+    assert.match(generated,new RegExp(`pub mod ${name} \\{[^}]*pub const HEADER_FLOATS: usize = ${api.HEADER_FLOATS};`));
+  }
   assert.match(nativeSceneBuffers, /pub const TERRAIN_HEADER_BYTES: u64 = TERRAIN_HEADER_FLOATS \* 4;/);
   assert.match(nativeSceneBuffers, /pub const WATER_SURFACE_HEADER_BYTES: u64 = WATER_SURFACE_HEADER_FLOATS \* 4;/);
   assert.match(nativeSceneBuffers, /pub terrain_buffer: wgpu::Buffer/);
@@ -61,7 +66,13 @@ test('native SceneBuffers owns header-sized zero-init disabled terrain/water sto
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.box_buffer/);
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.line_light_buffer/);
   assert.match(nativeSceneBuffers, /queue\.write_buffer\(\s*&self\.character_buffer/);
-  assert.equal(nativeSceneBuffers.includes('write_buffer(&self.terrain_buffer'), false);
+  const uploadTerrain=nativeSceneBuffers.slice(nativeSceneBuffers.indexOf('pub fn upload_terrain('),nativeSceneBuffers.indexOf('pub fn terrain_enabled('));
+  assert.ok(uploadTerrain.indexOf('surface_packets::terrain_origins(data)?') < uploadTerrain.indexOf('create_zeroed_storage'));
+  assert.ok(uploadTerrain.indexOf('surface_packets::terrain_origins(data)?') < uploadTerrain.indexOf('queue.write_buffer'));
+  assert.match(uploadTerrain,/self\.terrain_origins = origins/);
+  const rebase=nativeSceneBuffers.slice(nativeSceneBuffers.indexOf('pub fn encode_surface_rebase('));
+  assert.match(rebase,/encoder\.copy_buffer_to_buffer/);
+  assert.equal(rebase.includes('queue.write_buffer'),false);
   const uploadWater = nativeSceneBuffers.slice(nativeSceneBuffers.indexOf('pub fn upload_water('));
   assert.ok(uploadWater.indexOf('enabled && !self.allows_water') < uploadWater.indexOf('queue.write_buffer'));
   assert.match(uploadWater, /self\.water_enabled = enabled/);

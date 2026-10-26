@@ -7,7 +7,9 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 Native scene entry: docs/native-planet-authoring-2026-10-26.md. Shared Planet
 geometry factory export is now consumed by native, but Lake is NOT delivered:
-native terrain/water buffers still hold disabled headers. Integrate shared basin,
+ordinary native scenes still hold disabled terrain/water headers. The backend now
+has real upload/rebase admission: docs/native-surface-packets-2026-10-26.md.
+Integrate shared basin,
 terrain and wave packets plus physics queries; do not add a separate fake-water
 native scene or infer native acceptance from the browser's existing Lake.
 

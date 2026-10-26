@@ -37,9 +37,12 @@ pub struct SceneRequirements {
 
 impl SceneRequirements {
     pub fn from_frame(frame: &FrameState, buffers: &SceneBuffers) -> Self {
+        Self::from_surface_state(frame, buffers.terrain_enabled(), buffers.water_enabled())
+    }
+    fn from_surface_state(frame: &FrameState, terrain_enabled: bool, water_enabled: bool) -> Self {
         Self {
-            world_geometry: frame.gravity_body_radius > 0.0,
-            primary_water: buffers.water_enabled(),
+            world_geometry: frame.gravity_body_radius > 0.0 || terrain_enabled,
+            primary_water: water_enabled,
             line_lighting: frame.line_light_count > 0.0,
         }
     }
@@ -172,6 +175,19 @@ impl ShaderProfile {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn enabled_terrain_requires_world_geometry_without_a_planet() {
+        let mut flat = FrameState::default();
+        flat.gravity_body_radius = 0.;
+        flat.line_light_count = 0.;
+        let dry = SceneRequirements::from_surface_state(&flat, true, false);
+        assert!(dry.world_geometry);
+        assert!(ShaderProfile::Lab.validate(dry).is_err());
+        assert!(ShaderProfile::WorldDry.validate(dry).is_ok());
+        let wet = SceneRequirements::from_surface_state(&flat, true, true);
+        assert!(ShaderProfile::WorldDry.validate(wet).is_err());
+        assert!(ShaderProfile::WorldWater.validate(wet).is_ok());
+    }
     #[test]
     fn all_profiles_match_shared_exports_and_absence_guards() {
         for profile in [

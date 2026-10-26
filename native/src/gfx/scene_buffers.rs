@@ -1,10 +1,19 @@
+#[path = "surface_packets.rs"]
+pub(crate) mod surface_packets;
+use self::surface_packets::{
+    contract::{terrain, water},
+    SurfaceOrigin,
+};
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 use crate::scene::SceneGpuData;
+#[cfg(test)]
+#[path = "scene_surface_gpu_tests.rs"]
+mod surface_gpu_tests;
 
 /// Matches `TERRAIN_HEADER_FLOATS` / `EngineTerrainGpuPacket.HEADER_FLOATS` (disabled header only).
-pub const TERRAIN_HEADER_FLOATS: u64 = 32;
+pub const TERRAIN_HEADER_FLOATS: u64 = terrain::HEADER_FLOATS as u64;
 /// Matches `EngineWaterGpuPacket` fixed 32-float header / ray-header waterSurface packet.
-pub const WATER_SURFACE_HEADER_FLOATS: u64 = 32;
+pub const WATER_SURFACE_HEADER_FLOATS: u64 = water::HEADER_FLOATS as u64;
 pub const TERRAIN_HEADER_BYTES: u64 = TERRAIN_HEADER_FLOATS * 4;
 pub const WATER_SURFACE_HEADER_BYTES: u64 = WATER_SURFACE_HEADER_FLOATS * 4;
 
@@ -13,12 +22,14 @@ pub struct SceneBuffers {
     pub box_buffer: wgpu::Buffer,
     pub line_light_buffer: wgpu::Buffer,
     pub character_buffer: wgpu::Buffer,
-    /// Disabled terrain packet (zero header). Not active geography capacity.
+    /// Owned terrain storage; grows only on validated packet admission.
     pub terrain_buffer: wgpu::Buffer,
-    /// Disabled water-surface packet (zero header). Not water parity.
+    /// Owned water packet. Ordinary scenes still leave it disabled until Lake integration.
     water_buffer: wgpu::Buffer,
     water_enabled: bool,
     allows_water: bool,
+    terrain_origins: Vec<SurfaceOrigin>,
+    water_origin: Option<SurfaceOrigin>,
 }
 
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
@@ -106,6 +117,8 @@ impl SceneBuffers {
             ),
             water_enabled: false,
             allows_water,
+            terrain_origins: Vec::new(),
+            water_origin: None,
         }
     }
 
@@ -137,16 +150,100 @@ impl SceneBuffers {
     pub fn allows_water(&self) -> bool {
         self.allows_water
     }
-    pub fn upload_water(&mut self, queue: &wgpu::Queue, header: &[f32; 32]) -> Result<(), String> {
-        if header.iter().any(|v| !v.is_finite()) {
-            return Err("Nonfinite water header".into());
-        }
-        let enabled = header[0] == 1.0 && header[1] > 0.5;
+    pub fn upload_water(
+        &mut self,
+        queue: &wgpu::Queue,
+        header: &[f32; water::HEADER_FLOATS],
+    ) -> Result<(), String> {
+        let origin = surface_packets::water_origin(header)?;
+        let enabled = origin.is_some();
         if enabled && !self.allows_water {
             return Err("Water cannot be enabled in a water-free scene owner".into());
         }
         queue.write_buffer(&self.water_buffer, 0, bytemuck::cast_slice(header));
         self.water_enabled = enabled;
+        self.water_origin = origin;
+        Ok(())
+    }
+
+    pub fn upload_terrain(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+    ) -> Result<(), String> {
+        let origins = surface_packets::terrain_origins(data)?;
+        let bytes = std::mem::size_of_val(data) as u64;
+        if bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+            || bytes > device.limits().max_buffer_size
+        {
+            return Err("Terrain packet exceeds device storage limits".into());
+        }
+        if self.terrain_buffer.size() < bytes {
+            self.terrain_buffer = create_zeroed_storage(device, "terrain-patch-buffer", bytes);
+        }
+        queue.write_buffer(&self.terrain_buffer, 0, bytemuck::cast_slice(data));
+        self.terrain_origins = origins;
+        Ok(())
+    }
+    pub fn terrain_enabled(&self) -> bool {
+        !self.terrain_origins.is_empty()
+    }
+
+    /// Shift from immutable packet anchor to current eye, computed in f64 by host.
+    /// Only origin fields are uploaded; height payload is neither cloned nor resent.
+    pub fn encode_surface_rebase(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        shift: [f64; 3],
+    ) -> Result<(), String> {
+        if shift.iter().any(|v| !v.is_finite()) {
+            return Err("Nonfinite surface rebase".into());
+        }
+        // Admit every origin before any write: a bad shift cannot partly move a collection.
+        let terrain = self
+            .terrain_origins
+            .iter()
+            .map(|origin| {
+                surface_packets::rebase(*origin, shift)
+                    .map(|position| (origin.float_offset as u64 * 4, position))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let water = self
+            .water_origin
+            .map(|origin| surface_packets::rebase(origin, shift))
+            .transpose()?;
+        let positions: Vec<[f32; 3]> = terrain.iter().map(|(_, p)| *p).chain(water).collect();
+        if positions.is_empty() {
+            return Ok(());
+        }
+        use wgpu::util::DeviceExt;
+        let staging = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("view-local-surface-origins"),
+            contents: bytemuck::cast_slice(&positions),
+            usage: wgpu::BufferUsages::COPY_SRC,
+        });
+        // Encoder-owned copies preserve each view's origin, including stereo
+        // views recorded before the same submit. Queue writes would race them.
+        for (i, (offset, _)) in terrain.iter().enumerate() {
+            encoder.copy_buffer_to_buffer(
+                &staging,
+                i as u64 * 12,
+                &self.terrain_buffer,
+                *offset,
+                12,
+            );
+        }
+        if water.is_some() {
+            encoder.copy_buffer_to_buffer(
+                &staging,
+                terrain.len() as u64 * 12,
+                &self.water_buffer,
+                water::HDR_ORIGIN_X as u64 * 4,
+                12,
+            );
+        }
         Ok(())
     }
 }

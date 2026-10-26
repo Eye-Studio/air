@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native surface packets2026-10-26: docs/native-surface-packets-2026-10-26.md.
+Shared ABI-driven real storage/admission and one-submit multi-view rebasing pass
+GPU controls; no ordinary Lake consumer/bottom physics/optical acceptance yet.
+Keep original scene, water, performance and all-platform requirements intact.
+
 Shared Planet authoring2026-10-26: docs/native-planet-authoring-2026-10-26.md.
 Actual game factory now supplies native31props/13houseparts and render/Jolt
 geometry, with strict schema/f64local export, Node property equality, native

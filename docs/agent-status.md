@@ -2,6 +2,19 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-surface-packets-2026-10-26.md. Native RHI now admits/grows
+terrain v1/v2 and validates water from shared build-exported JS ABI constants.
+Immutable f64local origins, encoder-owned12B/patch rebase (no height reupload),
+two distinct views in ONE submit GPU-tested on DX12/Vulkan. Rejection/disable/
+grow/shrink/tail guards pass; real JS packets at1e12m pass native admission.
+Terrain forces worldgeometry profile even without planet. Generic SceneBuffers
+owns helper module so all standalone probes compile.77nativePASS17ignored,
+alltargetsPASS; Node8focusedPASS/full1458PASS15skip0fail. Codex Kuhn completed
+exporter/tests, reviewed/integrated by coordinator, closed; no paidretry.
+Lake gameplay/menu/render consumer NOT delivered. Next actual shared basin/
+terrain/wave packets plus Jolt bottom mesh, no fake floor/water approximation.
+Native3164MENU/browserflight/server untouched; no webdeploy/fullgoal ACTIVE.
+
 NEWEST: docs/native-planet-authoring-2026-10-26.md. Planet now consumes actual
 EngineScene factory build-exported JSON:31props/13house parts, f64localrebase,
 strict native schema/dimensions/axes/capacity; same render/Joltgeometry. Manual
