@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Browser shared attitude2026-10-26: docs/rocket-shared-attitude-wasm-2026-10-26.md.
+Ordinary web host now injects actual Rust controller via WASM, matching native
+controller source. Rust41PASS/actual1024command parity1e-12/Node1493PASS15skip,
+production buildPASS. No fresh GPU image/FPS/public deploy; stage/FX/RT/XR and
+all remaining full-goal gates are still open.
+
 Native ordinary DXC2026-10-26: docs/native-dxc-policy-2026-10-26.md. Production
 policy now selects complete DXC pair without test-only overrides; HAL load path,
 GPU frame gate and ordinary Rocket image/all-ready verified.123nativePASS22ignored

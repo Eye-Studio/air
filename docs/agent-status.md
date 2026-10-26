@@ -2,6 +2,18 @@
 
 ## Current Worktree
 
+NEWEST: docs/rocket-shared-attitude-wasm-2026-10-26.md. Ordinary web Rocket now
+injects shared Rust controls via strict stateless WASM basis9/controls3/output11.
+Codex Descartes implemented only bridge/module; coordinator JS integration and
+actual rebuilt wasm-bindgen0.2.125 assets. Rust41PASS, actual1024command parity
+1e-12, ABI50/runtime11 assertionsPASS, Node1493PASS15skip/1508total/buildPASS.
+JS reference remains fixture default/oracle, no silent production-host fallback.
+No fresh GPU/image/FPS test this milestone. Dist intentionally rebuilt; HTTPS
+15260 preserved, public1570324372 and QA1570324445 MENU, native16032 WINDOWED
+DX12 MENU untouched. No worker or tool session remains live. Full goal ACTIVE;
+NEXT shared/native rocket flame/smoke, authored stages/payload, RT/XR/public parity.
+Commit/push to release branch is not main/public deployment.
+
 NEWEST: docs/native-dxc-policy-2026-10-26.md. Ordinary gfx/instance.rs now
 prefers packaged/installed SDK DXC pairs (complete2DLLs/numeric4part version/arch),
 honors explicit WGPU_DX12_COMPILER, strict AIR_DXC_DIRECTORY; no backend/validation

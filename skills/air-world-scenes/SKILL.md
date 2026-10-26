@@ -5,6 +5,13 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Rocket browser controls now consume common Rust via actual WASM packet adapter:
+docs/rocket-shared-attitude-wasm-2026-10-26.md. Production host injects the Rust
+step explicitly, never silently falls back;1024command/reference1e-12 and real
+session/Jolt/host tests pass. Current native compiler policy is covered by
+docs/native-dxc-policy-2026-10-26.md, superseding the FXC-next notes below.
+No fresh browser image/FPS or full Rocket parity claim for the controls bridge.
+
 Ordinary native Rocket: docs/native-rocket-gameplay-2026-10-26.md. Menu ->
 GameRocket120Hz/shared kernel/source Jolt pad -> exact rigid Pro model/atlas,
 thrust/tilt/free/follow(C)/distance/status now connected. Actual DX12 launch to

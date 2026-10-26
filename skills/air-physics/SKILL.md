@@ -5,6 +5,13 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Browser Rust attitude consumption: docs/rocket-shared-attitude-wasm-2026-10-26.md.
+Strict stateless basis9/controls3/output11 bridge delegates rocket_controls.rs;
+ordinary browser host MUST inject createRocketControlStep(step_rocket_attitude).
+No JS fallback for missing bindings. Fixed tolerance1e-5; own/freeze output before
+physics mutation. Rust41PASS, real WASM1024command parity1e-12, Node1493PASS15skip.
+JS reference remains fixture default/oracle only. No fresh GPU/FPS acceptance.
+
 Ordinary native Rocket owner: docs/native-rocket-gameplay-2026-10-26.md.
 GameRocket uses common Flight + real source Pad at120Hz, strict accepted snapshots,
 pause/inactive/stall cutoff and shared Rust attitude.256actual JS commands match

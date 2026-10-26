@@ -7,6 +7,7 @@ pub mod orbital_shell;
 pub mod launch_vehicle;
 pub mod launch_vehicle_api;
 pub mod rocket_controls;
+pub mod rocket_controls_api;
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;

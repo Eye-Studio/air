@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rocket shared browser attitude: docs/rocket-shared-attitude-wasm-2026-10-26.md.
+Rust packet API + strict JS ownership adapter, actual production host injection,
+rebuilt WASM/glue; Rust41PASS/1024command parity1e-12/Node1493PASS15skip/buildPASS.
+JS reference is no longer live-host mathematics. No fresh GPU/FPS/public deploy.
+
 Native default DXC: docs/native-dxc-policy-2026-10-26.md. One ordinary instance
 policy, complete DLL/SDK discovery, explicit overrides and safe legacy fallback;
 actual HAL/load-path + GPU warmup/HDR + ordinary Rocket image acceptance.

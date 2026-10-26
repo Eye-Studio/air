@@ -3,12 +3,13 @@ import {ROCKET_SIMULATION_STEP} from './rocket-mission-spec.mjs';
 
 /** Owns shared-WASM bodies and game control scheduling; never integrates an orbit in JS. */
 export function createRocketFlightRuntime({RocketFlight,body,state,components,aerodynamics,orientation,
-  maxAngularSpeed=ROCKET_CONTROL_DEFAULTS.maxAngularSpeed,contacts=null}) {
+  maxAngularSpeed=ROCKET_CONTROL_DEFAULTS.maxAngularSpeed,contacts=null,controlStep=stepRocketControls}) {
+  if(typeof controlStep!=='function')throw TypeError('Rocket controls require a step function');
   if(contacts!==null && (typeof contacts.resolve!=='function'||typeof contacts.dispose!=='function')){
     throw TypeError('Rocket contacts require resolve and dispose');
   }
   const step=ROCKET_SIMULATION_STEP,options={maxAngularSpeed};
-  let attitude=stepRocketControls(orientation,{pitch:0,yaw:0,throttle:state[10]},0,options);
+  let attitude=controlStep(orientation,{pitch:0,yaw:0,throttle:state[10]},0,options);
   let main=new RocketFlight(new Float64Array(body),new Float64Array(state),
     new Float64Array(components),new Float64Array(aerodynamics));
   const children=new Map(); let accumulator=0,ticks=0,disposed=false,fault=null;
@@ -52,7 +53,7 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
     advance(seconds,controls){
       alive();if(!Number.isFinite(seconds)||seconds<0||seconds>.25)throw RangeError('Rocket frame requires0..0.25 seconds');
       // Validate all controls before mutating any physics owner.
-      const command=stepRocketControls(attitude,controls,0,options);
+      const command=controlStep(attitude,controls,0,options);
       const count=Math.floor((accumulator+seconds+1e-12)/step);
       if(count>30)throw RangeError('Rocket catch-up budget exceeded');
       try {
@@ -61,7 +62,7 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
           main.set_throttle(command.throttle);attitude=command;
         }
         for(let i=0;i<count;i++){
-          const next=stepRocketControls(attitude,controls,step,options);
+          const next=controlStep(attitude,controls,step,options);
           main.set_direction(next.direction.x,next.direction.y,next.direction.z);
           main.set_throttle(next.throttle);propagate(main,'vehicle',next);
           for(const [id,child] of children)propagate(child.flight,id,child.attitude);

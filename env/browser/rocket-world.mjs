@@ -1,4 +1,5 @@
-import init,{RocketFlight} from '../../assets/physics/rocket-flight/rocket-flight.js';
+import init,{RocketFlight,step_rocket_attitude} from '../../assets/physics/rocket-flight/rocket-flight.js';
+import {createRocketControlStep} from '../../engine/game/rocket-controls-kernel.mjs';
 import {createRocketFlightRuntime} from '../../engine/game/rocket-flight-runtime.mjs';
 import {createRocketRigidLayer} from '../../engine/game/rocket-rigid-layer.mjs';
 import {createRocketPadContacts,rocketContactCloud} from '../../engine/physics/rocket-pad-contacts.mjs';
@@ -35,7 +36,7 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     const asVector=([x,y,z])=>({x,y,z});
     contacts=createRocketPadContacts({Jolt,parts:[rocketContactCloud(packet.meshes[0],mission.contact.pivot)],massKg:mission.contact.mass_kg,
       origin:mission.contact.origin,right:mission.right,up:mission.forward});
-    runtime=createRocketFlightRuntime({RocketFlight,body:mission.body,state:mission.state,
+    runtime=createRocketFlightRuntime({RocketFlight,controlStep:createRocketControlStep(step_rocket_attitude),body:mission.body,state:mission.state,
       components:mission.components,aerodynamics:mission.aerodynamics,maxAngularSpeed:mission.max_angular_speed,
       orientation:{forward:asVector(mission.forward),right:asVector(mission.right),up:asVector(mission.up)},contacts});
     contacts=null; // Runtime now owns pad teardown.

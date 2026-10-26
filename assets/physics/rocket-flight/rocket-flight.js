@@ -1,4 +1,55 @@
-/* @ts-self-types="./rocket-flight.d.ts" */
+/**
+ * WASM binding wrapper: stores a built [`Mesh`] and clones buffers for JS.
+ */
+export class OrbitalShellMesh {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        OrbitalShellMeshFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_orbitalshellmesh_free(ptr, 0);
+    }
+    /**
+     * @returns {Uint32Array}
+     */
+    indices() {
+        const ret = wasm.orbitalshellmesh_indices(this.__wbg_ptr);
+        var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @param {number} major
+     * @param {number} tube
+     * @param {number} offset_x
+     * @param {number} offset_y
+     * @param {number} offset_z
+     * @param {number} i0
+     * @param {number} i1
+     */
+    constructor(major, tube, offset_x, offset_y, offset_z, i0, i1) {
+        const ret = wasm.orbitalshellmesh_new(major, tube, offset_x, offset_y, offset_z, i0, i1);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        OrbitalShellMeshFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {Float64Array}
+     */
+    positions() {
+        const ret = wasm.orbitalshellmesh_positions(this.__wbg_ptr);
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+}
+if (Symbol.dispose) OrbitalShellMesh.prototype[Symbol.dispose] = OrbitalShellMesh.prototype.free;
 
 export class RocketFlight {
     static __wrap(ptr) {
@@ -226,6 +277,30 @@ export function physics_step_planet_local(dt, g, earth_radius, up_x, up_y, up_z,
         throw takeFromExternrefTable0(ret[0]);
     }
 }
+
+/**
+ * Basis: exactly forward3, right3, up3. Controls: exactly pitch, yaw, throttle.
+ * Returns owned forward3, right3, up3, throttle, angular_speed (radians/s).
+ * All inputs must be finite; ranges and basis admission follow the shared kernel.
+ * @param {Float64Array} basis
+ * @param {Float64Array} controls
+ * @param {number} dt
+ * @param {number} max_angular_speed
+ * @returns {Float64Array}
+ */
+export function step_rocket_attitude(basis, controls, dt, max_angular_speed) {
+    const ptr0 = passArrayF64ToWasm0(basis, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(controls, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.step_rocket_attitude(ptr0, len0, ptr1, len1, dt, max_angular_speed);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v3 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+    return v3;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -257,6 +332,9 @@ function __wbg_get_imports() {
     };
 }
 
+const OrbitalShellMeshFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_orbitalshellmesh_free(ptr, 1));
 const RocketFlightFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_rocketflight_free(ptr, 1));
@@ -264,6 +342,11 @@ const RocketFlightFinalization = (typeof FinalizationRegistry === 'undefined')
 function getArrayF64FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getFloat64ArrayMemory0().subarray(ptr / 8, ptr / 8 + len);
+}
+
+function getArrayU32FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getUint32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
 }
 
 let cachedFloat64ArrayMemory0 = null;
@@ -276,6 +359,14 @@ function getFloat64ArrayMemory0() {
 
 function getStringFromWasm0(ptr, len) {
     return decodeText(ptr >>> 0, len);
+}
+
+let cachedUint32ArrayMemory0 = null;
+function getUint32ArrayMemory0() {
+    if (cachedUint32ArrayMemory0 === null || cachedUint32ArrayMemory0.byteLength === 0) {
+        cachedUint32ArrayMemory0 = new Uint32Array(wasm.memory.buffer);
+    }
+    return cachedUint32ArrayMemory0;
 }
 
 let cachedUint8ArrayMemory0 = null;
@@ -321,6 +412,7 @@ function __wbg_finalize_init(instance, module) {
     wasm = instance.exports;
     wasmModule = module;
     cachedFloat64ArrayMemory0 = null;
+    cachedUint32ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
     wasm.__wbindgen_start();
     return wasm;

@@ -3,12 +3,13 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRocketFlightRuntime} from '../engine/game/rocket-flight-runtime.mjs';
+import {createRocketControlStep} from '../engine/game/rocket-controls-kernel.mjs';
 const directory=process.argv[2];if(!directory||process.argv.length!==3)throw Error('Usage: node tools/verify-rocket-runtime.mjs <generated-bindings-dir>');
 const module=await import(pathToFileURL(resolve(directory,'rocket-flight.js')).href);
 await module.default({module_or_path:await readFile(resolve(directory,'rocket-flight_bg.wasm'))});
 const radius=6371000,mu=3.986004418e14;
 const orientation={forward:{x:0,y:1,z:0},right:{x:1,y:0,z:0},up:{x:0,y:0,z:-1}};
-const config={RocketFlight:module.RocketFlight,body:[radius,mu,1.225,8500,120000],
+const config={RocketFlight:module.RocketFlight,controlStep:createRocketControlStep(module.step_rocket_attitude),body:[radius,mu,1.225,8500,120000],
   state:[0,radius+22.5,0,0,0,0,0,1,0,10,0],
   components:[1,100,100,6000,300,1,2,100,100,6000,300,1],
   aerodynamics:[1,.3,8],orientation};

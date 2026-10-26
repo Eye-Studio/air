@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import init,{RocketFlight} from '../assets/physics/rocket-flight/rocket-flight.js';
+import init,{RocketFlight,step_rocket_attitude} from '../assets/physics/rocket-flight/rocket-flight.js';
+import {createRocketControlStep} from '../engine/game/rocket-controls-kernel.mjs';
 import {createRocketFlightRuntime} from '../engine/game/rocket-flight-runtime.mjs';
 import {createRocketFlightSession} from '../engine/game/rocket-flight-session.mjs';
 import {createRocketPlumeState} from '../engine/effects/rocket-plume-state.mjs';
 await init({module_or_path:await readFile(new URL('../assets/physics/rocket-flight/rocket-flight_bg.wasm',import.meta.url))});
 const radius=6371000;
-const config={RocketFlight,body:[radius,3.986004418e14,1.225,8500,120000],
+const config={RocketFlight,controlStep:createRocketControlStep(step_rocket_attitude),body:[radius,3.986004418e14,1.225,8500,120000],
   state:[0,radius+25,0,0,0,0,0,1,0,8000,0],components:[1,25000,200000,5500000,310,1],
   aerodynamics:[1,.3,15],orientation:{forward:{x:0,y:1,z:0},right:{x:1,y:0,z:0},up:{x:0,y:0,z:-1}}};
 test('real WASM live clock equals direct fixed-step flight; cutoff and smoke use same accepted state',()=>{
