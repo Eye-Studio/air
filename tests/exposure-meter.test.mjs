@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createExposureMeterWGSL, decodeExposureMeter } from '../shaders/webgpu/exposure-meter.mjs';
+import { createExposureMeter } from '../rhi/exposure-meter.mjs';
+
+test('meter reduction uses geometric mean and rejects malformed or invalid GPU data', () => {
+  const value = new Float32Array(8);
+  for(let i=0;i<8;i+=2){value[i]=64*Math.log(.18);value[i+1]=64;}
+  assert.ok(Math.abs(decodeExposureMeter(value).luminance-.18)<1e-7);
+  assert.equal(decodeExposureMeter(value).samples,256);
+  assert.equal(decodeExposureMeter(new Float32Array(8)),null);
+  for(const [index,v] of [[0,NaN],[0,Infinity],[0,-600],[1,65],[1,-1],[1,1.5]]){
+    const bad=value.slice();bad[index]=v;assert.throws(()=>decodeExposureMeter(bad));
+  }
+  assert.match(createExposureMeterWGSL(), /@workgroup_size\(8, 8\)/);
+  assert.doesNotMatch(createExposureMeterWGSL(), /exposure|uniform/);
+});
+
+function fakeDevice() {
+  const events=[], buffers=[]; let finishPipeline, finishMap;
+  const value=new Float32Array([64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64]);
+  const device={
+    createBindGroupLayout:()=>({}),createPipelineLayout:()=>({}),createShaderModule:()=>({}),
+    createComputePipelineAsync:()=>new Promise(resolve=>{finishPipeline=()=>resolve({getBindGroupLayout:()=>({})});}),
+    createBuffer:options=>{const b={...options,destroy(){events.push('destroy');},
+      mapAsync(){events.push('map');return new Promise(resolve=>{finishMap=resolve;});},
+      getMappedRange:()=>value.buffer,unmap(){events.push('unmap');}};buffers.push(b);return b;},
+    createBindGroup:()=>{events.push('bind');return {};},
+  };
+  const encoder=()=>({beginComputePass(){events.push('compute');return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(x,y){assert.equal(x*y,4);},end(){}};},copyBufferToBuffer(){events.push('copy');}});
+  return {device,events,buffers,encoder,pipeline:()=>finishPipeline(),mapped:()=>finishMap()};
+}
+
+test('one lazy compile, one readback, submission ownership, low-rate scheduling and disposal', async () => {
+  const before={GPUShaderStage:globalThis.GPUShaderStage,GPUBufferUsage:globalThis.GPUBufferUsage,GPUMapMode:globalThis.GPUMapMode};
+  Object.assign(globalThis,{GPUShaderStage:{COMPUTE:1},GPUBufferUsage:{STORAGE:1,COPY_SRC:2,COPY_DST:4,MAP_READ:8},GPUMapMode:{READ:1}});
+  try{
+    const f=fakeDevice();let clock=0;const meter=createExposureMeter(f.device,{now:()=>clock});
+    const view={},a=f.encoder(),b=f.encoder();
+    assert.equal(meter.encode(a,view,false),false);assert.equal(f.buffers.length,0);
+    assert.equal(meter.encode(a,view,true),false);f.pipeline();await Promise.resolve();await Promise.resolve();
+    assert.equal(meter.encode(a,view,true),true);
+    assert.equal(meter.encode(b,view,true),false);
+    meter.afterSubmit(b);assert.equal(f.events.includes('map'),false);
+    meter.abort(a);assert.equal(meter.encode(b,view,true),true);
+    meter.afterSubmit(b);assert.equal(f.events.filter(e=>e==='map').length,1);
+    assert.equal(meter.encode(a,view,true),false);
+    f.mapped();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(meter.getSnapshot().sequence,1);
+    assert.equal(meter.encode(a,view,true),false);
+    clock=201;assert.equal(meter.encode(a,{},true),true);meter.afterSubmit(a);
+    let disposed=false;const retiring=meter.dispose().then(()=>{disposed=true;});
+    await Promise.resolve();assert.equal(disposed,false);assert.equal(f.events.includes('destroy'),false);
+    f.mapped();await retiring;
+    assert.equal(meter.getSnapshot(),null);assert.equal(f.events.filter(e=>e==='destroy').length,2);
+    assert.equal(meter.encode(a,view,true),false);
+  }finally{Object.assign(globalThis,before);}
+});
+
+test('disposing during compilation does not allocate GPU buffers afterwards', async () => {
+  const old=globalThis.GPUShaderStage;globalThis.GPUShaderStage={COMPUTE:1};
+  try{
+    const f=fakeDevice(),meter=createExposureMeter(f.device);
+    meter.encode(f.encoder(),{},true);const disposed=meter.dispose();f.pipeline();await disposed;
+    assert.equal(f.buffers.length,0);
+  }finally{globalThis.GPUShaderStage=old;}
+});

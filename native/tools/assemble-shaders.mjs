@@ -10,6 +10,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
@@ -232,6 +233,7 @@ writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.web
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);
 writeFileSync(join(outDir, 'blit-upscale.wgsl'), ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL({upscale:true}));
 writeFileSync(join(outDir, 'mipmap.wgsl'), mipmapWgsl);
+writeFileSync(join(outDir, 'exposure-meter.wgsl'), createExposureMeterWGSL());
 
 const sceneAbi = deriveSceneAbi(rayWgsl);
 writeFileSync(join(outDir, 'ray-scene-abi.json'), `${JSON.stringify(sceneAbi, null, 2)}\n`);

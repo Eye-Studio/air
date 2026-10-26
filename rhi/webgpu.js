@@ -315,6 +315,7 @@
     });
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
+    let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     const rigidTextures=new Set();
@@ -430,6 +431,9 @@
       lineLighting,
     });
     const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
+    exposureMeter = window.EngineExposureMeter?.create(device, {
+      onError: error => console.warn('HDR exposure meter unavailable', error),
+    }) ?? null;
     let proBufferBindGroups = null;
     let outputDofPromise = null;
     let reflectionCompilePromise = null;
@@ -603,6 +607,7 @@
     }
     return {
       backend: 'webgpu',
+      getSceneLuminance() { return exposureMeter?.getSnapshot() ?? null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
         sceneBuffers.uploadGlobalRelief(packet);
@@ -642,6 +647,7 @@
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped,rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
+          await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
           // Borrowed scene buffers stay alive until submitted refit/admission work retires.
@@ -951,6 +957,7 @@
       endFrame() {
         if (disposed || !encoder) throw new Error('RHI has no active frame');
         finishPendingView();
+        exposureMeter?.encode(encoder, targets.state.fxColorView, frame.autoExposure === true && !frame.skipSceneRender);
         const tw = targets.state.targetWidth;
         const th = targets.state.targetHeight;
         // Actual drawView rectangles from overlayViews — never guess equal halves.
@@ -1095,7 +1102,8 @@
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { characterPass?.abort?.(encoder); throw error; }
+        catch (error) { exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        exposureMeter?.afterSubmit(encoder);
         characterPass?.afterSubmit?.(encoder);
         if (refitPublication) refitPass.afterSubmit(encoder);
         refitStatusMonitor?.afterSubmit(encoder);
@@ -1112,6 +1120,7 @@
       rigidLifetime.abort();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
       try {
+        await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();
         await frameAdmission?.dispose();

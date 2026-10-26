@@ -160,6 +160,7 @@ fn main() {
     validate_profile_wgsl(manifest);
     validate_atomic_wgsl(manifest);
     validate_mipmap_wgsl(manifest);
+    validate_exposure_meter_wgsl(manifest);
     validate_character_wgsl(manifest);
     validate_rigid_wgsl(manifest);
     validate_plume_wgsl(manifest);
@@ -359,6 +360,19 @@ fn validate_mipmap_wgsl(manifest: &Path) {
             .any(|e| e.name == name && e.stage == stage));
     }
     println!("cargo:warning=Validated shared mipmap WGSL (no GPU execution)");
+}
+
+fn validate_exposure_meter_wgsl(manifest: &Path) {
+    let source = std::fs::read_to_string(manifest.join("shaders/generated/exposure-meter.wgsl"))
+        .expect("shared exposure meter source");
+    let module = naga::front::wgsl::parse_str(&source).expect("parse shared exposure meter");
+    naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::default(),
+    ).validate(&module).expect("validate shared exposure meter");
+    assert!(module.entry_points.iter().any(|e|
+        e.name == "meter" && e.stage == naga::ShaderStage::Compute));
+    println!("cargo:warning=Validated shared exposure meter WGSL (no GPU execution)");
 }
 
 fn validate_atomic_wgsl(manifest: &Path) {

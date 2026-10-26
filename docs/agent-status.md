@@ -11,6 +11,24 @@ docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap need
 
 ## Latest Work
 
+NEWEST docs/hdr-exposure-meter-2026-10-26.md: ordinary geographic darkness
+partly caused by AutoISO estimating sky/weather, never reading surface HDR.
+New generic shared tiny WGSL16x16 logmean, RHI async32B/<=5Hz/one map, no frame
+await, lazy compile only ifAutoISO ON; native export+Naga only. Actual5texture
+GPU PASS; ordinary47N10.5E20km MeterHDR.0434/f2.6/ISO121 visibly brighter;
+gpuExposure=0 reverse closesiris/no meter. Still overmagnified500m photo2/4,
+NOT full planetary image/FPS acceptance. Node1600PASS15skip1615total/buildPASS/
+nativealltargetsNagaPASS12.95s. Cursor34f43eb8 timedout180s/no output/edits,
+no paidretry; coordinator diagnosis+implementation+actualGPU. No liveworkers.
+Next critical return to dynamic fine residency/source publication, global
+asset distribution and finer photographic source/coverage; full goal active.
+All-scene exposure regression/native meter/foreground timestamps stillOPEN.
+IMPORTANT later gpuExposure=0 capture has stronger blue haze than early
+metered image: scalar exposure cannot explain hue/transport difference.
+Optional-stage readiness/date NOT controlled; images are NOT an isolated
+exposure-only A/B. Investigate progressive atmosphere/transport readiness
+before declaring Earth image corrected or enabling a public release.
+
 NEWEST docs/fine-relief-field-2026-10-26.md: ordinary Earth opt-in
 globalRelief=1&fineRelief=1 now uses SAME fine60s/overview field for GPU+mesh+
 regional Jolt source. Binding18 bounded602square append; SHA-pinned browser

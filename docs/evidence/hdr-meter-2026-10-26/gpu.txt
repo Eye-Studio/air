@@ -1,0 +1,12 @@
+Browser tab: 1570324445, Title: "HDR exposure meter GPU acceptance", URL: "https://localhost:4173/tests/exposure-meter-gpu.html".
+1 AXWebArea HDR exposure meter GPU acceptance, URL: localhost:4173/tests/exposure-meter-gpu.html
+	2 heading HDR exposure meter: actual GPU, Value: 1
+		3 text HDR exposure meter: actual GPU
+	4 text PASS5 actual GPU textures / geometric mean / errors0
+dim: measured=0.0009999999040736945 expected=0.001 samples=256
+middle: measured=0.18000001742962504 expected=0.18 samples=256
+HDR: measured=2.0000000038093084 expected=2 samples=256
+contrast: measured=0.09999999680245637 expected=0.1 samples=256
+black: measured=0.00009999998720982612 expected=0.0001 samples=256
+
+The focused UI element is 1 AXWebArea HDR exposure meter GPU acceptance, URL: localhost:4173/tests/exposure-meter-gpu.html

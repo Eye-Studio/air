@@ -28,6 +28,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     optionalJobs,
     outputDofPromise: Promise.reject(new Error('test compile failure')),
     gpuTimer: resource('timer'), uniformBuffers: [resource('uniform')],
+    exposureMeter: resource('meter'),
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
     targets: resource('targets'), device: {...resource('device'),queue:{onSubmittedWorkDone:()=>Promise.resolve()}},
@@ -64,7 +65,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   finishUpload();
   await first;
   assert.equal(aborts,1,'owned fetch lifetime aborts once');
-  assert.deepEqual(events, ['stop', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
+  assert.deepEqual(events, ['stop', 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
   assert.equal(events.filter(name => name === 'device').length, 1);
 });

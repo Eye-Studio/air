@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+HDR frame metering: docs/hdr-exposure-meter-2026-10-26.md. Shared standalone
+WGSL + bounded asynchronous RHI owner, AutoISO uses actual unexposed frame.
+Actual5texture GPU/ordinary geographic HUD+image; no native runtime, universal
+image/cost or fine planetary source acceptance implied.
+
 Shared fine planetary field: docs/fine-relief-field-2026-10-26.md. Browser
 opt-in60s window appends bounded storage and drives SAME GPU/Jolt height field;
 actual40site GPU Alps/date + reverse controls, real Jolt5sites pass. Fixed

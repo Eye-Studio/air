@@ -22,6 +22,7 @@
     virtualApertureMm,
     virtualISO,
     virtualFocalMm,
+    meteredLuminance,
     viewCamPos,
     bodyCenter,
     bodyRadius,
@@ -43,7 +44,8 @@
       `Focal ${virtualFocalMm.toFixed(0)} mm<br>` +
       `Height ${formatDistance(height)}<br>` +
       `Ball ${(ballSpeed * 3.6).toFixed(1)} km/h<br>` +
-      `Free ${(freeSpeed * 3.6).toFixed(1)} km/h`;
+      `Free ${(freeSpeed * 3.6).toFixed(1)} km/h` +
+      (Number.isFinite(meteredLuminance) ? `<br>Meter HDR ${meteredLuminance.toPrecision(3)}` : '');
   }
 
   function renderClockHud(target, simulationDate, timeScale) {

@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Dark geographic views: docs/hdr-exposure-meter-2026-10-26.md. Old AutoISO used
+sun/sky estimates rather than actual surface HDR. Generic frame meter fixes
+that diagnosis; don't brighten geographic albedo or invent extra sunlight.
+Actual existing47N/10.5E photo is brighter, still visibly limited by500m source.
+This does NOT close imagery coverage/quality/global residency/native/FPS gates.
+
 Fine GPU/CPU integration: docs/fine-relief-field-2026-10-26.md. Optional Earth
 globalRelief=1&fineRelief=1 uses ONE blended60s/overview radial field for GPU,
 initial mesh and regional Jolt source. Binding18 append602square/strict halos,

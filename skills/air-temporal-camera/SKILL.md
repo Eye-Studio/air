@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Actual HDR metering: docs/hdr-exposure-meter-2026-10-26.md. Shared tiny WGSL
+16x16/four reductions, bounded32B async readback at<=5Hz, no frame await;
+browser AutoISO consumes unexposed fxColor geometric mean rather than weather.
+Compile only on demand, map only after matching submit, drain on disposal.
+Actual5texture GPU + ordinary Earth MeterHDR/image pass for wiring/exposure;
+500m photo quality/native consumer/all-scene images/foreground costs OPEN.
+
 Raster cull history: docs/character-raster-demand-2026-10-26.md. Queue per-eye
 culled state and invalidate its presented-matrix slot only at accepted frame
 commit. First visible frame after re-entry has invalid motion; other eyes retain

@@ -402,6 +402,7 @@ if (ACTIVE_SCENE === 'lab-room') {
   renderSolverMode = 0;
 }
 let autoISO = autoISOCheckbox.checked;
+const gpuExposureEnabled = new URLSearchParams(location.search).get('gpuExposure') !== '0';
 let enableAA = enableAACheckbox.checked;
 let autoFocus = autoFocusCheckbox.checked;
 function dofModeValue(value) {
@@ -2186,6 +2187,8 @@ function render(timeMs) {
   }
   const cpuAfterSim = framePerf ? performance.now() : 0;
 
+  const measuredExposure = autoISO && gpuExposureEnabled ? rhi?.getSceneLuminance?.() : null;
+  const freshExposure = measuredExposure && performance.now() - measuredExposure.measuredAt < 3000;
   if (!autoISO) {
     virtualFocalMm = cameraFocalMmFromFov(effectiveFov);
     const aperture01 = parseFloat(apertureSlider.value) / 100;
@@ -2197,7 +2200,8 @@ function render(timeMs) {
     virtualISO = expApproach(virtualISO, Math.max(25, Math.min(25600, 100 * apertureArea)), 5.0, dt);
   } else {
     const baseFStop = 5.6;
-    const sceneLuma = estimateCameraSceneLuminance(viewCamPos, fwd, sunDir, headlamp);
+    const sceneLuma = freshExposure ? measuredExposure.luminance
+      : estimateCameraSceneLuminance(viewCamPos, fwd, sunDir, headlamp);
     const lumaSpeed = sceneLuma > exposureSceneLuma ? 1.4 : 0.65;
     exposureSceneLuma = expApproach(exposureSceneLuma, sceneLuma, lumaSpeed, dt);
     const targetExposure = Math.max(0.02, Math.min(160.0, 0.24 / exposureSceneLuma));
@@ -2217,6 +2221,7 @@ function render(timeMs) {
     virtualApertureMm,
     virtualISO,
     virtualFocalMm,
+    meteredLuminance: freshExposure ? measuredExposure.luminance : null,
     viewCamPos,
     bodyCenter: gravityBody.center,
     bodyRadius: gravityBody.radius,
@@ -2865,6 +2870,7 @@ function render(timeMs) {
     ambientMethod,
     renderSolverMode: pathTracingActive ? 1.0 : 0.0,
     exposure: sceneMode === 'lab-room' ? Math.min(currentExposure, 0.92) : currentExposure,
+    autoExposure: autoISO && gpuExposureEnabled,
     enableAA: enableAA ? 1.0 : 0.0,
     frameAlpha,
     reflectionMaxDist,

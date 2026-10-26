@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+HDR metering owner: docs/hdr-exposure-meter-2026-10-26.md. Generic RHI service,
+shared WGSL module/native Naga export, unexposed fxColor consumer before optics,
+32B copied only after matching encoder submission, one outstanding map,<=5Hz.
+No awaits in frame; dispose drains lazy compile/readback before device destroy.
+ActualGPU and Earth integration verified; native runtime/all-scene cost OPEN.
+
 Fine planetary binding18 extension: docs/fine-relief-field-2026-10-26.md.
 Header slots9..15 append602square bounded elevation residency; zero offset
 retains parent, no new binding/pass. Validate capacity/header BEFORE upload,
