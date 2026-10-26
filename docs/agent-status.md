@@ -2,136 +2,87 @@
 
 ## Scope And Checkout
 
-Full goal remains ACTIVE in docs/platform-parity-goal.md; retain ALL original
-gates. Current human priority: real terrain/photos for the WHOLE planet, not a
-floating square. Worktree C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl,
-branch codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl dirty:
-read-only. Canonical skills in skills/. Earlier chronology:
-docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap needs it.
+Full goal ACTIVE: docs/platform-parity-goal.md retains ALL original gates.
+Human priority: real terrain/photos on the WHOLE planet, never a floating demo
+square. Worktree C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl,
+branch codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl dirty,
+READ ONLY. Skills/feature-map.md routes implementation references. Historical
+handoff preserved in docs/agent-status-before-base-atmosphere-release-2026-10-26.md;
+don't reread chronology unless needed. Latest continuation was PROGRESS.
 
-## Latest Work
+## Current Public Release
 
-NEWEST docs/world-base-atmosphere-2026-10-26.md: verified actual root cause of
-image discontinuity: browser omitted primary atmosphere until all reflections
-ready. Now world core includes existing atmosphere shader, explicit plan binds
-litColor for base / fxTemp for reflected; exactly once, no extra shader/copy,
-Lab base unchanged. Node1603PASS15skip1618total/build+assemblyPASS. Executed
-native shared atmosphere Vulkan3060Ti test PASS1(124filtered),11.78s execution,
-37.55s build. Actual browser sameview: atmosphere ready + reflections compiling,
-then ready; MeterHDR.762 BOTH. No new observed errors; FBX warnings remain.
-Excessive blue haze STILL fails image-quality gate. Need common solar surface/
-volume energy contract (current.06 vs2.20), NOT arbitrary brightness tuning.
-Codex Jason01a179de native source sidecar reviewed/noedits/closed; no liveworkers.
-Server15260/native31248 preserved. Full geo residency/imagery/distribution/native/
-FPS goal stays ACTIVE. New source publication pending, public remains8b426f92
-until exact CI/HTTPS artifacts are verified. Fine pack remains local opt-in.
+Runtime0ee26c164f801a2afb0f4cf6054ff0283296196f PUBLIC VERIFIED.
+Actions40397704923 SUCCESS, build121835040389/deploy121835580442,
+fsaint-vps-2, deploy finished2026-10-26T20:41:52Z.
+BuiltAt2026-10-26T20:40:49.214Z; app.72a8453a6e.js.
+Trusted HTTPS exact revision/HTML/bundles/UI assets and6photos/global10min
+height bytes PASS. Actual public Earth23N0E20km: Jolt collider, atmosphere ready
+WHILE reflections compiling, MeterHDR1.38, photos4/4, observed errors[].
+Evidence: docs/evidence/base-atmosphere-2026-10-26/public-*. Public image is
+excessively hazy/indistinct: NOT quality/FPS or full geography acceptance.
+No deploy rerun/Telegram network-test messages needed. Fine pack NOT shipped.
 
-NEWEST docs/hdr-exposure-meter-2026-10-26.md: ordinary geographic darkness
-partly caused by AutoISO estimating sky/weather, never reading surface HDR.
-New generic shared tiny WGSL16x16 logmean, RHI async32B/<=5Hz/one map, no frame
-await, lazy compile only ifAutoISO ON; native export+Naga only. Actual5texture
-GPU PASS; ordinary47N10.5E20km MeterHDR.0434/f2.6/ISO121 visibly brighter;
-gpuExposure=0 reverse closesiris/no meter. Still overmagnified500m photo2/4,
-NOT full planetary image/FPS acceptance. Node1600PASS15skip1615total/buildPASS/
-nativealltargetsNagaPASS12.95s. Cursor34f43eb8 timedout180s/no output/edits,
-no paidretry; coordinator diagnosis+implementation+actualGPU. No liveworkers.
-Next critical return to dynamic fine residency/source publication, global
-asset distribution and finer photographic source/coverage; full goal active.
-All-scene exposure regression/native meter/foreground timestamps stillOPEN.
-IMPORTANT later gpuExposure=0 capture has stronger blue haze than early
-metered image: scalar exposure cannot explain hue/transport difference.
-Optional-stage readiness/date NOT controlled; images are NOT an isolated
-exposure-only A/B. Investigate progressive atmosphere/transport readiness
-before declaring Earth image corrected or enabling a public release.
+## Latest Runtime Repair
 
-NEWEST docs/fine-relief-field-2026-10-26.md: ordinary Earth opt-in
-globalRelief=1&fineRelief=1 now uses SAME fine60s/overview field for GPU+mesh+
-regional Jolt source. Binding18 bounded602square append; SHA-pinned browser
-four-tile loader. ActualGPU40sites EACH Alps/date samples/rays/disable pass
-(height delta .026275/.013917m); actualJolt5sites120ticks gap<8mm at1e12.
-Node1597PASS15skip1612total/buildPASS/nativealltargetsNagaPASS10.57s.
-Ordinary Earth actual collider/waits0/anchor2391.4m/fineGPU active, BUT image
-dark/indistinct FAILED quality gate; NASA coverage2/4. Background1FPS notperf.
-Fixed start window only; dynamic shared source publication/poles/full946MB
-distribution/native/photography/foregroundGPU costs remain OPEN. Defaults OFF.
-Cursor review086ec757 completed/reviewed,no edits; isolated snapshot lacked
-ignored assets. No live workers. No prod deploy; public8b426f92 unchanged.
-Local QA staged exact requested tile artifacts in existingdist (build clears
-these); preserve server15260/native31248, don't restart or spawn others.
+docs/world-base-atmosphere-2026-10-26.md: browser had omitted atmosphere until
+all reflection passes finished. World core now compiles existing atmosphere
+independently, matching native. Explicit getDispatchPlan identifies litColor
+base input vs fxTemp reflected input; atmosphereDirect bind9 alias, distinct
+fxColor output. Exactly one atmosphere, no new shader/texture/full-frame copy.
+Lab base unchanged. Actual browser Alps before/after reflection readiness both
+MeterHDR.762; native shared Vulkan3060Ti atmosphere controls PASS1/124filtered,
+11.78s execution. Node1603PASS15skip1618total/build+assemblyPASS; native offline
+alltargets/native-jolt+Naga PASS10.48s. Lab startup smoke/no new errors also pass,
+NOT matched-image/FPS acceptance. Native window/server preserved.
 
-NEWEST docs/etopo60s-pack-2026-10-26.md: full planet60s asset pack COOKED locally
-assets/world/terrain/global/tiles-60s,2592tiles/945686016B; manifestd226a282...
-All SHA/headers/3087648halo checks PASS,13independentGeoTIFF probes error0.
-Real source/Jolt5sites120ticks within8mm at1e12; Node1591PASS15skip1606total,
-buildPASS. Source465MB PRIMARY read-only, no new download; four-tile residency.
-Codec Carson01a1799b completed/reviewed/closed. No workers live.
-CRITICAL: fine pack ordinary opt-in consumer now exists as above, but full
-dynamic paged/clipmap GPU+physics, seams/poles/tracebounds/FPS remain open.
-Do NOT feed fine Jolt alone or attach floating patch. Payload ignored but
-PERMANENT: preserve~946MB before worktree archival; distribution still OPEN.
-No new production release for unconsumed assets; source checkpoint branch only.
+docs/hdr-exposure-meter-2026-10-26.md: generic shared16x16 log-mean meter,
+one32B async readback at<=5Hz, no frame await, lazy only AutoISO ON. Actual5GPU
+texture controls PASS. Meter before exposure includes atmosphere; old.0434
+Alps capture was PRE-atmosphere and NOT an isolated final visual A/B.
+Native shared WGSL export/Naga exists; ordinary native meter consumer absent.
+gpuExposure=0 is estimation-only diagnostic, not a planet brightness feature.
 
-Newest docs/partial-imagery-2026-10-26.md: TWO actual permanent Alps photos
-135/30=89838B,134/31=72050B. Missing134/30,135/31; manifest partial. Explicit
-offline64px/curl cooking bounded to2children; Nodefetch/somecurl regions still
-timeout. DO NOT rerun whole downloads indefinitely. No downloader live.
-Runtime prioritizes known children; alpha coverage keeps true global parent
-under missing quadrants, mip10 dark-halo fix. ActualGPU full/partial/mip10/
-dateline/disable PASS errors0; Node1576PASS15skip1591total, nativealltargetsNaga
-PASS23.83s. Ordinary20km image shows photos/lakes but coarse/dark; NOT quality/FPS
-acceptance. Cursor921f9373 TIMED OUT/no tests; candidate ISOLATED/REJECTED for
-underlying-operation/disposal ownership bugs. Do not integrate or retry it.
-Next detailed source/LOD/native work remains critical; full goal ACTIVE.
+## Planetary Source State
 
-Authored starts: docs/geographic-spawn-2026-10-26.md. spawnLat/spawnLon with
-Earth/globalRelief=1 build the actual scene at requested coordinates; geoLat/
-geoLon/geoHeight remain camera-only. World/parser/actual ETOPO game-factory
-tests at Alps/Himalaya/poles/dateline. Node1571PASS15skip1586total/buildPASS.
-Local Alps actual Jolt ownership/waits0/anchor2065.1m. Image broad/blurry:
-NASA photo window7/134/30 timed out0/4; bounded terminal WMS probe zero bytes15s.
-No VPN/security changes or retry loop. DO NOT claim detailed geo acceptance.
-Cursor geographic-scene-spawn-20261026-v1-b3b09f7d completed/reviewed/integrated.
+docs/etopo60s-pack-2026-10-26.md: complete2592tile/~946MB global60s pack exists
+PERMANENT locally in assets/world/terrain/global/tiles-60s. All SHA/headers/3M+
+halo checks and13independent source probes PASS. Raw465969062B NOAA GeoTIFF is
+READ ONLY in primary dev/gl/assets/world/terrain/global; no new download needed.
+Pack ignored by Git and release filters: PRESERVE before worktree archival.
 
-Previous actual integration: docs/global-terrain-publication-2026-10-26.md.
-Earth globalRelief=1 initial scene/local meshes/globalGPU share ONE EGM2008
-source. Source-indexed physics interest160/192m; sparse real Jolt slots,
-same terrain coverage/guards. Actual20swaps6km/1e12 +90contact steps each within
-8mm pass. Fixed observed ESM import race with bounded/abortable readiness latch.
-Codex Erdos01a17951 reviewed/integrated/closed. Global DEFAULT STILL OFF.
+docs/fine-relief-field-2026-10-26.md: browser Earth globalRelief=1&fineRelief=1
+shares one blended60s/10min radial field for GPU, initial mesh and regional
+Jolt source. Four tiles/602square append in binding18, smooth0.5degree join.
+ActualGPU40sites EACH Alps/date controls pass (.026275/.013917m sample delta);
+realJolt5sites120ticks gap<8mm at1e12. Fixed start window only; fine poles,
+dynamic atomic source residency, distribution/native/FPS remain OPEN.
+Global10min9.3MB overview is shipped; ~18km spacing is NOT detailed terrain.
 
-Foundation/source references:
-- docs/planet-global-cells-2026-10-26.md: cube keys and body-relative DEM sampling.
-- docs/global-relief-runtime-2026-10-26.md: entire-planet ETOPO10min (~18km),
-  binding18/16site GPU proof/native Naga; not detailed-source accuracy.
-- docs/planet-imagery-window-2026-10-26.md: bounded2x2 photo atlas/sRGB/mips,
-  actual four-source GPU sampling/dateline/disable; only four permanent spawn
-  JPEGs at500m source resolution, NOT global offline imagery.
+docs/partial-imagery-2026-10-26.md: six permanent NASA500m photos; Sahara4/4,
+Alps135/30+134/31 only. Missing134/30+135/31 still time out. Alpha-weighted
+parent fallback/mip10 GPU checks PASS. Don't repeatedly run failed downloads
+or call500m imagery close-up detail. Full imagery coverage/LOD/native OPEN.
+spawnLat/spawnLon author actors; geoLat/geoLon/geoHeight move CAMERA ONLY.
 
-NEXT CRITICAL: detailed height/photo source residency + LOD joins + real GPU
-quality/FPS, native global consumers. Don't repeat pure helpers or call overview
-full detail. Actual465969062B NOAA60s GeoTIFF exists READ-ONLY in primary
-dev/gl/assets/world/terrain/global, not this checkout; source/provenance tracked.
-Do not relabel mixed Terrarium as EGM2008 or revive floating local-plane demos.
+## Next Work And Operational Constraints
 
-## Apps And Workers
+Next: common solar energy convention/atmospheric calibration, then detailed
+source residency and global distribution/imagery. Surface gain.06 vs volume
+2.20 is not calibrated; derive E/pi vs normalized phase/radiance contract and
+test reference rays/ON-OFF/cost, NOT arbitrary color gain. Primary PBRT links
+in world-base-atmosphere reference. Haze still fails visual acceptance.
+Full original water/rocket/XR/native goals remain, not replaced by geography.
 
-HTTPS15260 serves dist4173; preserve. Native31248 WINDOWED MENU last observed;
-do not restart without need. Existing browser3 localQA1570324445 restored clean
-MENU. Existing public1570324372 previously timed out on CDP focus; do not infer
-server failure from that or bypass URL policy via Windows activation.
-Background1fps is NOT foreground performance proof. No live workers after
-b3b09f7d completion; no new executor needed just to satisfy a ratio.
-Unrelated indirect candidate remains ISOLATED at
-.air-agents/worktrees/indirect-filter-shader-20261026-v1-a434f181; not accepted.
-Use bounded Cursor tasks, approximately one-third Codex assignments, no paid
-automatic retry. Preserve server/native window; don't proliferate terminals.
+Existing HTTPS node PID15260 serves dist4173; native PID31248 window preserved.
+No new servers/visible terminals/restarts. Rebuild clears staged QA/fine files;
+stage exact generated QA + requested fine tiles deliberately if needed.
+Browser3: existing QA handle plumeTab/id1570324445 NOW on PUBLIC GROUND menu;
+second public rocketTab1570324372 had CDP focus timeouts, do not treat as server
+failure or bypass browser policy via Windows UI. After summary first CUA call
+rewriteDocumentation. Background1FPS is intentional, NOT measured foregroundFPS.
 
-## Verified Public Release
-
-Runtime8b426f92de78945e73284c0a8595144c76aeaa33 PUBLIC VERIFIED.
-Actions40382952508 SUCCESS: build121783707779,deploy121784285201, fsaint-vps-2,
-finished2026-10-26T19:03:03Z. ExactHTTPS/bundles/UI and SIXphotos/globaloverview
-assets PASS; docs/evidence/partial-imagery-2026-10-26/public-*.json.
-PublicGPU/image/FPS NOT accepted. No deployment restart/Telegram test.
-The NEW60s pack is not part of this runtime: asset distribution/fine GPU field
-remain open. Don't trigger an asset-only meaningless game deployment.
+Codex Jason01a179de-68c4-7d60-b97d-4083f80e64ef native ownership sidecar was
+reviewed and CLOSED, no edits. Prior Cursor34f43eb8 timedout/no output, no paid
+retry. No live workers. Use node tools/air-agents.mjs list before new jobs;
+roughly1/3 worker assignments Codex, remainder Cursor, never spawn for quota.

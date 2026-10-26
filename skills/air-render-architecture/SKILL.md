@@ -11,6 +11,8 @@ matching native. getDispatchPlan explicitly selects litColor/fxTemp input;
 atmosphereDirect group aliases binding9, output stays distinct fxColor. No
 copy/new shader/double atmosphere; Lab base unchanged. Actual browser pending-
 to-ready and Vulkan shared-pass controls pass; excessive haze/FPS still OPEN.
+Runtime0ee26c16 public CI+exact HTTPS bytes and ordinary Earth startup verified;
+do not confuse deployment with fine-pack distribution or geographic quality.
 
 HDR metering owner: docs/hdr-exposure-meter-2026-10-26.md. Generic RHI service,
 shared WGSL module/native Naga export, unexposed fxColor consumer before optics,

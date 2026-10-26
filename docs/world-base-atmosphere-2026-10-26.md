@@ -90,6 +90,21 @@ Do NOT replace coefficients without deriving a common radiometric contract,
 reference rays, transmittance/scatter bounds and real visual/cost controls.
 Full geographic source/LOD/distribution work remains the user's priority.
 
-Publication status is pending at this source checkpoint. A deployment of these
-runtime repairs must NOT claim the ignored946MB fine pack is publicly shipped;
-fineRelief=1 remains local opt-in and ordinary public mode is unchanged.
+## Public Delivery
+
+Runtime0ee26c164f801a2afb0f4cf6054ff0283296196f is now PUBLIC VERIFIED.
+Actions40397704923 SUCCESS: build121835040389/deploy121835580442 on fsaint-vps-2,
+deploy finished2026-10-26T20:41:52Z, builtAt2026-10-26T20:40:49.214Z.
+Trusted HTTPS revision/HTML/exact bundles/UI assets and pinned6photos/global
+overview bytes pass; reports public-ci.json/public-release.json/public-assets.json
+in the evidence directory. No deployment restart or Telegram network tests.
+
+Actual public ordinary Earth23N/0E/20km loads global overview and Jolt mesh,
+atmosphere=ready while reflections still compile, real MeterHDR1.38, NASA4/4,
+observed browser errors[]. Public screenshot/state saved. It is excessively
+hazy/indistinct: delivery/startup is accepted, geographic image quality/FPS is
+NOT. Existing QA tab returned to public menu; no new tab/server/native restart.
+
+This runtime release includes the prior source checkpoints, NOT the ignored
+946MB fine pack. fineRelief=1 remains a locally staged opt-in. No claim that
+whole-planet detailed terrain/photos or native parity are finished.
