@@ -1,0 +1,30 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?scene=earth&globalRelief=1&fineRelief=1&spawnLat=28&spawnLon=86.9&geoLat=28&geoLon=86.9&geoHeight=20000&geoSun=1".
+1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&globalRelief=1&fineRelief=1&spawnLat=28&spawnLon=86.9&geoLat=28&geoLon=86.9&geoHeight=20000&geoSun=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			32 text Aperture f/8.6 / 0.8 mm
+			33 text ISO 75
+			34 text Focal 7 mm
+			35 text Height 20.0 km
+			36 text Ball 0.6 km/h
+			37 text Free 0.0 km/h
+			38 text Meter HDR 0.720
+		23 container fpsHud
+			39 text FPS 1.0
+			40 text Sim cap ∞
+			41 text Ray 1.0
+		42 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=28.00000/86.90000 · EGM2008=6772.3m · atmosphere=ready · reflections=compiling/idle/idle · relief=52/11
+		28 container clockHud
+			43 text 27.10.2026 01:35:58
+			44 text Time x1.00
+		31 text ETOPO GPU active / NOAA ETOPO 2022 / 60 arcsecond window + global overview / shared collision source
+		45 text NASA imagery · source 500 m · unavailable imagery-window/7/189/43: Imagery request timeout; previous surface retained
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&globalRelief=1&fineRelief=1&spawnLat=28&spawnLon=86.9&geoLat=28&geoLon=86.9&geoHeight=20000&geoSun=1

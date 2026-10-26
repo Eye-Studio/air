@@ -12,16 +12,18 @@ don't reread chronology unless needed. Latest continuation was PROGRESS.
 
 ## Current Public Release
 
-Runtime9a7d25e506cb267ac33839e2e8ba146f53151383 PUBLIC VERIFIED.
-Actions40409018859 SUCCESS, build121874233487/deploy121879345103,
-fsaint-vps-2, deploy finished2026-10-26T22:12:19Z.
-BuiltAt22:08:41.116Z; app.5672ce279e.js. Linux actually cooked2592/reused0,
-437s initial preparation; pinned complete946MB pack is NOW shipped. Public
-exact release/UI, manifest/eight tiles, overview/six photos PASS. Actual public
-Himalaya28N86.9E20km: Jolt/waits0/fine52/11/height6772.3m/errors[], photos0/4,
-MeterHDR1.20. Image overly hazy/indistinct/background1FPS: NOT visual/FPS proof.
-Evidence docs/evidence/etopo-distribution-2026-10-27/public-* +ci-data-stage.txt.
-Do not rerun successful deploy or Telegram network tests. Full goal still OPEN.
+Runtime08c4d702b3a28c33667bd4f6ea12d1a8dae97017 PUBLIC VERIFIED.
+Actions40412903483 SUCCESS, build121887867801/deploy121889022374,
+fsaint-vps-2, deploy finished2026-10-26T22:33:17Z.
+BuiltAt22:30:54.461Z; app.0b98bf2474.js. Actual terrain preparation CACHED,
+no repeated946MB download/cook;154s build vs earlier621s cold, NOT benchmark.
+Public exact revision/UI/bundles and pinned manifest/eight tiles PASS.
+Actual public Himalaya28N86.9E20km: Jolt/waits0/fine52/11/height6772.3m/errors[],
+photos0/4, MeterHDR.720 (old9a1.20). Image soft/indistinct/background1FPS:
+NOT complete visual geography/FPS acceptance. Evidence docs/evidence/
+solar-energy-2026-10-26/public-* +ci-terrain-cache.txt. Earlier9a data reference
+records actual2592/reused0 Linux cook437s, all completepack checks/public samples.
+Do not rerun successful jobs or Telegram tests. Full goal still OPEN.
 
 ## Latest Runtime Repair
 
@@ -87,21 +89,22 @@ reviewed/CLOSED.1630NodePASS15skip1645total. Local Docker daemon unavailable;
 actual Linux437s cook/public proves execution instead. New final-layer layout
 separates permanent data before frontend, warm cache/upload still needs CI.
 
-Solar candidate NOW documented docs/solar-energy-2026-10-27.md: actual12case
+Solar convention NOW public08c4d702, docs/solar-energy-2026-10-27.md: actual12case
 sharedWGSL analytic slab PASS,4CPUphaseproxy+historicaloracle mutants pass,
 nativeVulkan11.81s/DX1269.69s GPU controls PASS; fresh alltargets/native-jolt
 Naga11.17sPASS. Current local HimalayaHDR.720 vs public1.20, both images still
 soft/photos0/4, NOT finished visual quality.1630NodePASS15skip/assemblyPASS.
-Promote current complete solar candidate separately; do NOT redo oldgain math.
-Next unmet world work: bounded far-camera+actor windows, higher detail/photo
-source distribution, production default/native/quality/FPS. No floating patch.
+No uncommitted solar source remains; do NOT redo oldgain math or prior checks.
+Next unmet world work: reliable detailed photograph source/assets (new Himalaya
+children0/4), bounded far-camera+actor windows, higher terrain LOD, default/
+native/quality/FPS. Do not claim energy math alone fixes the still-soft image.
 Full original water/rocket/XR/native goals remain, not replaced by geography.
 
 Existing HTTPS node PID15260 serves dist4173; native PID31248 window preserved.
 No new servers/visible terminals/restarts. Rebuild clears staged QA/fine files;
 stage exact generated QA + requested fine tiles deliberately if needed.
-Browser3: existing QA handle plumeTab/id1570324445 NOW local Himalaya28N86.9E
-20km with solar candidate. Public9a and local images/evidence saved. Reuse tab;
+Browser3: existing QA handle plumeTab/id1570324445 NOW PUBLIC GROUND menu
+after08 actual Himalaya verification; no scene GPU load left running. Reuse tab;
 second public rocketTab1570324372 had CDP focus timeouts, do not treat as server
 failure or bypass browser policy via Windows UI. After summary first CUA call
 rewriteDocumentation. Background1FPS is intentional, NOT measured foregroundFPS.

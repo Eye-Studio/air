@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+  "samples": [
+    {
+      "file": "0/0.airtile",
+      "bytes": 364848,
+      "sha256": "1633b336ebf7f4493917c11c908eb9cb7f40c840361d7c5b214e9a5c61e16d68"
+    },
+    {
+      "file": "71/35.airtile",
+      "bytes": 364848,
+      "sha256": "cad56e2ace61d7157439b1dc6f457c14b2af156eb0212f2112a150468d674a6a"
+    },
+    {
+      "file": "0/17.airtile",
+      "bytes": 364848,
+      "sha256": "03baf38fbc55df542e7bb3712bb7dab7ee06ae892e9e892ddbddea2de05b4d1b"
+    },
+    {
+      "file": "71/17.airtile",
+      "bytes": 364848,
+      "sha256": "4fa954e68c7341532353c51fbb97bc8e2f99fa2dee913413636b281f6dea7974"
+    },
+    {
+      "file": "37/8.airtile",
+      "bytes": 364848,
+      "sha256": "4bcb071e8b5471ec1c61ce6e38308604a4570b0f768d4c735380bb91a6605582"
+    },
+    {
+      "file": "38/8.airtile",
+      "bytes": 364848,
+      "sha256": "1b32d214b4ab787563c1025c8beea460cc04a12a40c26a261ec5bfe2c808a4ea"
+    },
+    {
+      "file": "53/12.airtile",
+      "bytes": 364848,
+      "sha256": "1665c0b48221f45122d9858938fe0ba62183366f0ae8f9f1880e77e9ba8d1785"
+    },
+    {
+      "file": "35/13.airtile",
+      "bytes": 364848,
+      "sha256": "7ad620243b07a04bf308da699c54a2874891b32616fa6bd9d6477fea111c8c4c"
+    }
+  ],
+  "scope": "Pinned public manifest and eight geographic samples; complete pack is verified during image build, not exhaustively over HTTP"
+}

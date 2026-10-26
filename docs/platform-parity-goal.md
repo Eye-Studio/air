@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Clear-air solar08c4d702 public/CI40412903483 verified: shared relative units,
+exact segment source, consistent extinction and complete pack retained.
+Actual WebGPU12analytic cases/native Vulkan+DX12 and ordinary public HDR.720
+pass their scoped gates. Soft image/missing photo children/background1FPS do
+NOT prove geographic visual quality, detailed LOD, native parity or full goal.
+
 Whole-pack distribution2026-10-27: docs/etopo-distribution-2026-10-27.md.
 Local complete2592tile package/HTTPS verifies; npm and Docker now explicitly
 prepare pinned permanent assets instead of omitting them.9a7d25e5 CI40409018859

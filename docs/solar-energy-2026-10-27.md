@@ -97,3 +97,22 @@ layer before frontend files. Docker removes ONLY its generated dist pack after
 validation, then copies that verified pack directly from the terrain stage.
 Normal local dist remains complete. Warm cache/upload behavior requires CI
 evidence; layer structure alone is not a measured deployment-speed result.
+
+## Public Release08c4d702
+
+Runtime08c4d702b3a28c33667bd4f6ea12d1a8dae97017 is PUBLIC VERIFIED.
+Actions40412903483 succeeded on fsaint-vps-2: build job121887867801 ran
+22:30:10Z..22:32:44Z; deploy121889022374 finished22:33:17Z on2026-10-26.
+BuiltAt22:30:54.461Z, app.0b98bf2474.js. Exact HTTPS release/UI/bundle and
+public pinned manifest/eight-tile checks pass. Actual public Himalaya28N86.9E
+20km now reports MeterHDR0.720, matching the local candidate, Jolt/fine52/11/
+6772.3m/waits0 and errors[]. Screenshot/state are `public-*` in the evidence
+folder. Photo children still0/4 and the image remains soft/indistinct. This
+does NOT close visual geography or foreground performance acceptance.
+
+The terrain preparation stage was actually CACHED on this shader-change build;
+`ci-terrain-cache.txt` retains the executed job witness. It did not redownload
+or recook the946MB pack. Whole build took154s versus621s for the earlier cold
+build, not a controlled hardware benchmark. The new final-data COPY layer was
+created in this run; its reuse on a later real feature update is not yet measured.
+After verification, the existing browser tab was returned to the public menu.

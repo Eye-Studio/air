@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Runtime08c4d702/public CI40412903483 now includes the clear-air convention
+below. Exact HTTPS/bundles/data and actual public Himalaya HDR.720/Jolt/errors[]
+verified; missing photos/soft image/background1FPS still fail full acceptance.
+
 Clear-air relative solar units: docs/solar-energy-2026-10-27.md. Retain primary
 white Lambert reference.06I, derive irradiance pi*.06I for normalized phase
 transport; secondary diffuse now same.06. Full betaR+betaM sun/view extinction,

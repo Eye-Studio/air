@@ -96,6 +96,9 @@ foreground frame-cost claim. Atmosphere correction is separate work.
 Later Docker layout separates the verified data from frontend into a stable
 final image layer. Its warm-run acceptance belongs to the next release, not
 to the437-second cold preparation above.
+That next release08c4d702 is now public: CI40412903483 confirms the terrain
+preparation stage CACHED, no download/cook, and public pack checks still pass.
+See solar-energy-2026-10-27.md for exact provenance and remaining limits.
 
 ## Remaining Scope
 

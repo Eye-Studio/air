@@ -1,0 +1,14 @@
+2026-10-26T22:30:20.3257329Z #12 [terrain 1/3] COPY engine/terrain/etopo-source.mjs engine/terrain/relief-tile.mjs ./engine/terrain/
+2026-10-26T22:30:20.3258071Z #12 CACHED
+2026-10-26T22:30:20.3258237Z 
+2026-10-26T22:30:20.3258502Z #13 [node-deps 4/4] RUN npm ci --include=dev
+2026-10-26T22:30:20.3258925Z #13 CACHED
+2026-10-26T22:30:20.3259091Z 
+2026-10-26T22:30:20.3259680Z #14 [terrain 2/3] COPY tools/cook-etopo-tiles.mjs tools/etopo-release-pack.mjs tools/prepare-etopo-release.mjs ./tools/
+2026-10-26T22:30:20.3260518Z #14 CACHED
+2026-10-26T22:30:20.3260746Z 
+2026-10-26T22:30:20.3260999Z #15 [node-deps 3/4] COPY package.json package-lock.json ./
+2026-10-26T22:30:20.3261502Z #15 CACHED
+2026-10-26T22:30:20.3262200Z 
+2026-10-26T22:30:20.3262470Z #16 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-10-26T22:30:20.3262964Z #16 CACHED

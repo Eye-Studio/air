@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Public runtime08c4d702/CI40412903483: docs/solar-energy-2026-10-27.md.
+Solar convention + preserved full geographic pack, actual terrain prep CACHED,
+public exact bytes and ordinary HimalayaHDR.720/Jolt pass. Photos0/4/soft image
+and background1FPS are NOT detailed geography/performance acceptance.
+
 Clear-air solar convention: docs/solar-energy-2026-10-27.md. Shared primary/
 secondary relative diffuse units, derived irradiance for normalized phases,
 consistent extinction/exact per-sample source integration. Actual12WebGPU

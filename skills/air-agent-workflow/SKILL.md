@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest public runtime08c4d702: docs/solar-energy-2026-10-27.md, Public Release.
+CI40412903483 SUCCESS, actual terrain preparation CACHED on shader change;
+exact public revision/bundles/pack + ordinary startup checked. Data release9a
+is separately documented as a REAL cold2592tile cook, not cache reuse.
+Do not rerun successful jobs or send extra Telegram tests. Docs-only updates
+do not change the last runtime revision. Full image/FPS/goal gates remain open.
+
 Geodata publication: docs/etopo-distribution-2026-10-27.md. Normal npm prebuild
 and dedicated cached Docker stage prepare the full pinned pack; never rely on
 ignored files in a developer checkout. CI public HTTPS manifest+eight-tile probe
