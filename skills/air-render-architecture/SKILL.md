@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Planetary source transactions: docs/planet-relief-publication-2026-10-27.md.
+prepareGlobalRelief stages a separate validated storage buffer and ALL view
+bind groups at idle RHI, commits/rolls back handles together, retires only the
+loser on dispose. Never overwrite live relief before Jolt/host acceptance.
+Candidate binding is explicit; don't pass Array.map's index as buffer arg.
+Actual GPU Alps/date A/B/A/retire checks pass; no shader/pass/ABI change.
+
 World base atmosphere: docs/world-base-atmosphere-2026-10-26.md. Browser world's
 base readiness includes atmosphere independently from optional reflections,
 matching native. getDispatchPlan explicitly selects litColor/fxTemp input;

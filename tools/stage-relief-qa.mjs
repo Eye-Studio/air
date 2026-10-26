@@ -1,0 +1,25 @@
+import { copyFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const files = ['tests/global-relief-gpu.html', 'shaders/webgpu/global-relief.js',
+  'shaders/webgpu/ray-intersections.js', 'engine/terrain/gpu-packet.js',
+  'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js',
+  'env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs',
+  'engine/terrain/global-relief.mjs', 'engine/terrain/fine-relief.mjs',
+  'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs'];
+const pack = 'assets/world/terrain/global/tiles-60s';
+files.push(`${pack}/manifest.json`);
+for (const [x, y] of [[37, 8], [37, 9], [38, 8], [38, 9], [39, 8], [39, 9],
+  [71, 17], [71, 18], [0, 17], [0, 18], [1, 17], [1, 18]]) {
+  files.push(`${pack}/${x}/${y}.airtile`);
+}
+// QA overlay only; npm build deliberately replaces dist. This is not a
+// production asset distributor and never starts another HTTP/GPU process.
+for (const file of files) {
+  const target = resolve(root, 'dist', file);
+  await mkdir(dirname(target), { recursive: true });
+  await copyFile(resolve(root, file), target);
+}
+console.log(`Staged ${files.length} exact QA sources/assets in dist; no server started`);

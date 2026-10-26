@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared moving planetary generations: docs/planet-relief-publication-2026-10-27.md.
+Actual browser player-window selection, separate staged GPU buffers/all-view
+bindings, Jolt+host transactional source publication. Real GPU40Alps/date,
+3Jolt switches at1e12, ordinary HUD37/8->38/8 pass;1624NodePASS15skip.
+Pack distribution, free-camera multi-window, photos/native/quality/FPS OPEN.
+
 Bounded moving fine-source loader: docs/fine-relief-residency-2026-10-27.md.
 Eight verified cached tiles, manifest reuse, adjacent-window IO reuse and
 owned cancellation; eight real-asset/CPU tests. Ordinary dynamic publication,
@@ -17,8 +23,8 @@ image/cost or fine planetary source acceptance implied.
 
 Shared fine planetary field: docs/fine-relief-field-2026-10-26.md. Browser
 opt-in60s window appends bounded storage and drives SAME GPU/Jolt height field;
-actual40site GPU Alps/date + reverse controls, real Jolt5sites pass. Fixed
-residency, fine poles/native/full-pack distribution/quality/FPS remain OPEN.
+actual40site GPU Alps/date + reverse controls, real Jolt5sites pass. Later
+player residency is above; fine poles/native/distribution/quality/FPS OPEN.
 
 Full-planet60s elevation pack: docs/etopo60s-pack-2026-10-26.md. Real2592tiles/
 945686016B, all source/provenance/bit-exact halo verification; bounded CPU

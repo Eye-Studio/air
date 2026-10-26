@@ -5,11 +5,19 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Dynamic source publication: docs/planet-relief-publication-2026-10-27.md.
+Earth opt-in globalRelief=1&fineRelief=1 now follows PLAYER windows, stages
+immutable source/mesh/stream plus separate GPU storage, publishes with Jolt
+before physics, and rolls back both generations on failure. Actual3Jolt
+boundary swaps at1e12, GPU40sites Alps/date stage/commit/rollback/retire, and
+ordinary HUD37/8->38/8 pass. Night image/background1FPS NOT visual/FPS proof.
+Far free-camera detail, fine poles, production pack, imagery/native remain OPEN.
+
 Moving fine-source transfer ownership: docs/fine-relief-residency-2026-10-27.md.
 Explicit browser loader retains <=8 SHA-verified tiles and one manifest;
 adjacent windows fetch only two entering tiles, disposal aborts IO. Eight
-actual-asset/CPU tests pass. NOT yet ordinary dynamic LOD: GPU, regional
-sampler and baked Jolt meshes require one staged publication transaction.
+actual-asset/CPU tests pass. The later publication checkpoint above connects
+this owner; it is still not full multi-view/distance-dependent planetary LOD.
 Never update only the mutable global payload or camera GPU window. Keep
 actor coverage when free camera and player occupy different planetary cells.
 
@@ -23,7 +31,8 @@ Fine GPU/CPU integration: docs/fine-relief-field-2026-10-26.md. Optional Earth
 globalRelief=1&fineRelief=1 uses ONE blended60s/overview radial field for GPU,
 initial mesh and regional Jolt source. Binding18 append602square/strict halos,
 SHA-pinned four-tile browser loader; actual40site GPU Alps/date controls pass.
-Fixed window only, fine poles/distribution/native/dynamic residency OPEN.
+Originally fixed window only; the2026-10-27 publication above now follows
+player windows. Fine poles/distribution/native/far-camera residency OPEN.
 Ordinary image dark/indistinct: NOT quality or FPS acceptance. Never promote a
 single cooked demo window as the requested whole-planet result.
 

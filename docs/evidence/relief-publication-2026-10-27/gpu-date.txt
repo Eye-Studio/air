@@ -1,0 +1,51 @@
+Browser tab: 1570324445, Title: "Air global relief GPU acceptance", URL: "https://localhost:4173/tests/global-relief-gpu.html?fine=date&transaction=1".
+1 AXWebArea Air global relief GPU acceptance, URL: localhost:4173/tests/global-relief-gpu.html?fine=date&transaction=1
+	2 heading Global relief: real GPU readback, Value: 1
+		3 text Global relief: real GPU readback
+	4 text PASS 40 real GPU sites + sampled heights + fine/global disabled reverse controls
+Real scene-buffer transaction: stage A / commit B / rollback A / retire A PASS
+Fine=date maxHeightError=0.013916015672293724m
+WGSL SHA256 d0bae5e628df2c9dae9c8cda837cec62225ee61e1355310fa26e263f893eeb14
+L=2.0108273029327393 / 2160x1080 EGM2008 / errors=0
+0,0            height=-4930.94m ray error=0.089m
+0,180          height=-5257.25m ray error=0.493m
+0,-180         height=-5257.25m ray error=0.493m
+23,0           height=341.81m ray error=0.016m
+46.5,9.5       height=2065.13m ray error=0.160m
+28,86.9        height=5889.28m ray error=0.031m
+-32.6,-70      height=4284.03m ray error=0.063m
+90,0           height=-4215.36m ray error=0.443m
+90,170         height=-4215.36m ray error=0.443m
+-90,0          height=2828.75m ray error=0.122m
+-90,-170       height=2828.75m ray error=0.122m
+60,120         height=272.64m ray error=0.336m
+-40,100        height=-4190.69m ray error=0.043m
+0,-140         height=-4317.70m ray error=0.069m
+15,40          height=135.36m ray error=0.448m
+-75,30         height=3411.36m ray error=0.374m
+0,175          height=-4839.77m ray error=0.115m
+5,180          height=-5598.95m ray error=0.427m
+0,175.001      height=-4839.92m ray error=0.218m
+4.999,180      height=-5598.42m ray error=0.020m
+0,175.1        height=-4867.00m ray error=0.696m
+4.9,180        height=-5505.44m ray error=0.347m
+0,175.25       height=-4921.19m ray error=0.619m
+4.75,180       height=-5330.56m ray error=0.250m
+0,175.49       height=-4898.77m ray error=0.048m
+4.51,180       height=-5510.67m ray error=0.028m
+0,175.5        height=-4897.09m ray error=0.418m
+4.5,180        height=-5549.17m ray error=0.309m
+0,176          height=-5052.27m ray error=0.016m
+4,180          height=-5711.83m ray error=0.359m
+0,179.999      height=-5255.47m ray error=0.271m
+0.001000000000000334,180 height=-5257.23m ray error=0.393m
+0,180.001      height=-5259.27m ray error=0.483m
+-0.001000000000000334,180 height=-5257.61m ray error=0.252m
+0,184.75       height=-5388.13m ray error=0.431m
+-4.75,180      height=-5834.02m ray error=0.434m
+0,184.999      height=-5397.52m ray error=0.481m
+-4.9990000000000006,180 height=-5660.97m ray error=0.588m
+0,185          height=-5396.55m ray error=0.538m
+-5,180         height=-5661.39m ray error=0.355m
+
+The focused UI element is 1 AXWebArea Air global relief GPU acceptance, URL: localhost:4173/tests/global-relief-gpu.html?fine=date&transaction=1

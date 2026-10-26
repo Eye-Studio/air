@@ -56,7 +56,8 @@ shares one blended60s/10min radial field for GPU, initial mesh and regional
 Jolt source. Four tiles/602square append in binding18, smooth0.5degree join.
 ActualGPU40sites EACH Alps/date controls pass (.026275/.013917m sample delta);
 realJolt5sites120ticks gap<8mm at1e12. Fixed start window only; fine poles,
-dynamic atomic source residency, distribution/native/FPS remain OPEN.
+player-driven dynamic publication now follows the2026-10-27 reference below;
+far-camera/polar/distribution/native/FPS remain OPEN.
 Global10min9.3MB overview is shipped; ~18km spacing is NOT detailed terrain.
 
 docs/partial-imagery-2026-10-26.md: six permanent NASA500m photos; Sahara4/4,
@@ -67,30 +68,35 @@ spawnLat/spawnLon author actors; geoLat/geoLon/geoHeight move CAMERA ONLY.
 
 ## Next Work And Operational Constraints
 
-2026-10-27 continuation: preceding clarification-only turn was NO PROGRESS;
-revalidated source and implemented bounded fine loader ownership, NOT dynamic
-planetary publication. docs/fine-relief-residency-2026-10-27.md: eight cached
-verified tiles, adjacent-window2newreads, one manifest, owned abort/disposal;
-8focusedactualassettests/1612fullPASS15skip/build4.3s. Initial mesh captures
-immutable source snapshot. Codex Noether ownership audit reviewed/CLOSED.
-Next stage must atomically replace GPU resources, regional sampler and baked
-Jolt mesh; camera-only GPU replacement is unsafe, especially away from player.
-This helper checkpoint is NOT shipped terrain LOD or accepted global imagery.
+2026-10-27 latest continuation PROGRESS, source checkpoint5547a647, after
+loaderd1651fa1. docs/planet-relief-publication-2026-10-27.md: actual Earth
+fine opt-in follows PLAYER windows; generations stage source/mesh/regional
+stream/GPU buffer+ALLviewgroups, pre-step Jolt/GPU/host commit with rollback.
+Real3Jolt boundary swaps at1e12+120contactsteps each<8mm; actualGPU40sites EACH
+Alps/date stageA/commitB/rollbackA/retireA PASS. Ordinary local HUD37/8->38/8,
+Jolt owner/waits0/errors[]; NIGHT image/background1FPS/reflectionscompiling,
+NOT image seam/FPS/lighting acceptance. Photo window136/30 timed out.
+1624NodePASS15skip1639total/build3.8s/assemblyPASS. Cursorreview78c50b9c
+TIMED OUT181.138s/no report or edits; no retry, NOT independent review acceptance.
+Existing native/server preserved; source NOT public, fine pack NOT shipped.
+Next: distribute permanent full pack and bounded far-camera+actor windows,
+then production fine activation/imagery/native/quality/FPS. No floating patch.
 Solar-energy source/tests/evidence remain UNCOMMITTED separately; DX12 actual
 atmosphere test finished PASS1/124filtered69.69s (log solar-energy-dx12.log).
 Current build includes that draft, not a clean deployed release qualification.
 
-Next: common solar energy convention/atmospheric calibration, then detailed
-source residency and global distribution/imagery. Surface gain.06 vs volume
-2.20 is not calibrated; derive E/pi vs normalized phase/radiance contract and
-test reference rays/ON-OFF/cost, NOT arbitrary color gain. Primary PBRT links
-in world-base-atmosphere reference. Haze still fails visual acceptance.
+Solar draft: sharedE/pi convention and exact segment transport were already
+implemented/tested before the latest geo work; see dirty source/tests/evidence,
+do not redo them from the oldgain.06vs2.20 diagnosis. Not committed or published.
+Review/document separately before promoting a clean release; haze/lighting
+quality and global detail still fail full acceptance.
 Full original water/rocket/XR/native goals remain, not replaced by geography.
 
 Existing HTTPS node PID15260 serves dist4173; native PID31248 window preserved.
 No new servers/visible terminals/restarts. Rebuild clears staged QA/fine files;
 stage exact generated QA + requested fine tiles deliberately if needed.
-Browser3: existing QA handle plumeTab/id1570324445 NOW on PUBLIC GROUND menu;
+Browser3: existing QA handle plumeTab/id1570324445 NOW local ordinary Earth
+spawn46.5N/12.49999E, live source38/8 after player slope drift crossed boundary;
 second public rocketTab1570324372 had CDP focus timeouts, do not treat as server
 failure or bypass browser policy via Windows UI. After summary first CUA call
 rewriteDocumentation. Background1FPS is intentional, NOT measured foregroundFPS.

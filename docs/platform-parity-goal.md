@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Moving fine field2026-10-27: docs/planet-relief-publication-2026-10-27.md.
+Player-driven source generations now stage and switch GPU/CPU/regional/Jolt
+together. GPU Alps/date rollback and real Jolt3switches at1e12 pass; ordinary
+local HUD37/8->38/8 observed. Production asset distribution, independent far
+camera residency, native, imagery/quality/FPS and ALL full-goal gates remain OPEN.
+
 Fine source integration checkpoint: docs/fine-relief-field-2026-10-26.md.
 Actual browser/shared WGSL/Jolt field now agrees in a bounded60s start window;
 GPU Alps/date checks pass. Full planetary dynamic residency, fine poles,

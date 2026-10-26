@@ -79,3 +79,42 @@ test('validation precedes allocation and staging write failure leaves live gener
   assert.equal(allocations.at(-1).destroyed, 1);
   owner.dispose();
 });
+
+test('actual RHI transaction switches all view bind groups and restores them on rollback', () => {
+  const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const begin = source.indexOf('      prepareGlobalRelief(packet) {');
+  const end = source.indexOf('      get characterGpuRefit()', begin);
+  assert.ok(begin >= 0 && end > begin);
+  const oldBuffer = {}, newBuffer = {}, oldGroups = [{ old: 1 }, { old: 2 }];
+  let liveBuffer = oldBuffer, destroyed = 0, idle = true, failBindings = false;
+  const scope = { previousGroups: oldGroups, uniformBuffers: [{ eye: 0 }, { eye: 1 }],
+    mutableRigidResources() { if (!idle) throw Error('busy'); },
+    sceneBuffers: { prepareGlobalRelief() {
+      return { buffer: newBuffer, commit() { liveBuffer = newBuffer; },
+        rollback() { liveBuffer = oldBuffer; }, dispose() { destroyed++; } };
+    } }, proPipelines: { createSceneBindGroup(buffer, reliefBuffer) {
+      if (failBindings) throw Error('invalid bindings');
+      return { buffer, reliefBuffer };
+    } } };
+  vm.runInNewContext(`let proSceneBindGroups = previousGroups;
+    this.rhi = ({${source.slice(begin, end)}});
+    this.groups = () => proSceneBindGroups;`, scope);
+  const transaction = scope.rhi.prepareGlobalRelief(new Float32Array());
+  assert.equal(scope.groups(), oldGroups);
+  idle = false;
+  assert.throws(() => transaction.commit(), /busy/);
+  idle = true; transaction.commit();
+  assert.equal(liveBuffer, newBuffer);
+  assert.equal(scope.groups().length, 2);
+  assert.ok(scope.groups().every(group => group.reliefBuffer === newBuffer));
+  transaction.rollback();
+  assert.equal(scope.groups(), oldGroups);
+  assert.equal(liveBuffer, oldBuffer);
+  transaction.dispose(); transaction.dispose();
+  assert.equal(destroyed, 1);
+  assert.throws(() => transaction.commit(), /closed/);
+  failBindings = true;
+  assert.throws(() => scope.rhi.prepareGlobalRelief(new Float32Array()), /invalid bindings/);
+  assert.equal(scope.groups(), oldGroups);
+  assert.equal(destroyed, 2, 'failed binding construction releases candidate');
+});

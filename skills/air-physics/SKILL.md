@@ -5,6 +5,13 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Fine planetary generation switch: docs/planet-relief-publication-2026-10-27.md.
+Stage new source, actor-covering mesh, replacement regional sampler and GPU
+buffer; pre-step publish must defer pending rebase and recheck LIVE actors.
+Jolt and GPU rollback retain old generations until host publication succeeds.
+Real3source switches/120contact steps each at1e12 pass within8mm; far-camera
+multi-window/native/production-detail acceptance remains OPEN.
+
 Planetary physical residency: docs/global-terrain-publication-2026-10-26.md.
 physicsInterest carries sorted source sphere/object indices; player retained,
 dormant poses/velocities frozen, sparse Jolt slots preserve contact identity.

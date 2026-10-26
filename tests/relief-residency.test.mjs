@@ -100,3 +100,26 @@ test('moving back to resident data cancels pending candidates, and failed IO wai
   residency.dispose();
   assert.throws(() => residency.request({ lat: 46.5, lon: 14.5 }), /disposed/);
 });
+
+test('publication defers for a pending rebase and discards meshes no longer covering actors', async () => {
+  const { initial, residency, state, publication } = setup();
+  residency.request({ lat: 46.5, lon: 14.5 }); await settle();
+  publication.adapter.getAnchor = () => ({ x: 100, y: 0, z: 0 });
+  publication.adapter.rebaseLimit = 10;
+  assert.equal(residency.publish(publication), false);
+  assert.ok(residency.stats().readyKey, 'retain prepared source until physics rebase');
+  assert.equal(state.visible, initial);
+  publication.adapter.getAnchor = () => ({ x: 0, y: 0, z: 0 });
+  assert.equal(residency.publish(publication), true);
+  residency.dispose();
+
+  const escaped = setup({ build: async lon => {
+    const result = snapshot(lon); result.patch.queryWorld = () => null; return result;
+  } });
+  escaped.residency.request({ lat: 46.5, lon: 14.5 }); await settle();
+  assert.equal(escaped.residency.publish(escaped.publication), false);
+  assert.equal(escaped.residency.stats().readyKey, null);
+  assert.equal(escaped.state.visible, escaped.initial);
+  assert.equal(escaped.residency.request({ lat: 46.5, lon: 14.5 }), 'loading', 'fresh candidate allowed at new actor position');
+  escaped.residency.dispose();
+});
