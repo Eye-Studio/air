@@ -82,6 +82,12 @@ or accepted. Do not restart completed/failed jobs. Keep bounded delegation and
 approximately one-third Codex worker assignments, no paid automatic retries.
 
 PUBLIC: runtime56b0d62d38d952f33e9f225b8f934c7bbc71c26d deployed and verified.
+NEW RELEASE: d3a4cae8287baf2f8bea84b19e5e5792b65171d8 pushed to main and
+release branch. Actions40374798849 confirmed IN_PROGRESS on fsaint-vps-2,
+build-push121754807531. Do not declare public rollout before HTTPS revision/
+bundle verification. Local dist clean-built at d3a4cae8; app.ef17e0e032.js,
+character.3cbf8a5362.js. Final Node log .air-agents/global-terrain-final-tests.log:
+1565PASS15skip1580total, real90contact-steps-per-swap test included.
 Actions40366353389 SUCCESS: build121725010493, deploy121728757590, runner
 fsaint-vps-2. Trusted HTTPS revision/bundles/UI assets PASS; exact public photo
 manifest/four SHA-pinned JPEGs/global9.3MB ETOPO bytes PASS. Logs under

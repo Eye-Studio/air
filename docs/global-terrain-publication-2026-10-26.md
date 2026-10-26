@@ -71,3 +71,11 @@ Detailed global tile sources/LOD joins, grazing/seam quality, native global
 consumer/photo streaming, foreground performance and full-world physics remain
 open. Four permanent NASA500m spawn images are not offline global coverage.
 The full project goal and all prior unmet acceptance gates remain active.
+
+## Release
+
+Runtime d3a4cae8287baf2f8bea84b19e5e5792b65171d8 pushed to main; actual
+Actions40374798849 build-push121754807531 observed running on fsaint-vps-2.
+This is not public delivery acceptance. Keep the previous verified public
+56b0d62d until exact HTTPS revision/bundle/assets verification passes.
+Clean local build d3a4cae8: app.ef17e0e032.js, character.3cbf8a5362.js.
