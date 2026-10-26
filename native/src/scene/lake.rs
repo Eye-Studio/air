@@ -125,6 +125,8 @@ impl PlanetScene {
             body_radius,
             spheres: authored.spheres,
             boxes: authored.boxes,
+            sphere_physics: authored.sphere_physics,
+            box_physics: authored.box_physics,
             line_lights: Vec::new(),
         }
     }
@@ -146,6 +148,8 @@ mod tests {
         assert!(data[t::HDR_MAX_Y] > lake.water[w::HDR_BASE_LEVEL]);
         assert_eq!(lake.water[w::HDR_ENABLED], 1.);
         assert_eq!(scene.spheres.len(), crate::constants::MAX_SPHERES - 1);
+        assert_eq!(scene.sphere_physics.len(), scene.spheres.len());
+        assert_eq!(scene.box_physics.len(), scene.boxes.len());
         assert!(scene.boxes.len() > 10);
         let up = Vec3::new(
             data[t::HDR_UP_X] as f64,

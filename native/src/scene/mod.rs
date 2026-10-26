@@ -59,6 +59,14 @@ pub struct SphereInstance {
     pub emission: f32,
 }
 
+/// Parallel non-player sphere contact metadata; indexed with `SphereInstance`, not embedded.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpherePhysics {
+    pub mass: f32,
+    pub friction: f32,
+    pub restitution: f32,
+}
+
 pub struct BoxInstance {
     pub center: [f32; 3],
     pub axis_x: [f32; 3],
@@ -69,6 +77,13 @@ pub struct BoxInstance {
     pub reflectivity: f32,
     pub roughness: f32,
     pub material_type: f32,
+}
+
+/// Parallel static box contact metadata; indexed with `BoxInstance`, not embedded.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BoxPhysics {
+    pub friction: f32,
+    pub restitution: f32,
 }
 
 pub struct LineLightInstance {

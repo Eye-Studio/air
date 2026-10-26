@@ -2,6 +2,27 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-authored-prop-physics-2026-10-26.md and docs/native-lake-
+images-and-texture-demand-2026-10-26.md. Planet/Lake export nested geometryv2
+parallel mass/friction/restitution metadata from actualfactory; native strict
+counts/ranges + GamePlayer actualJolt mapping; no renderABI/geometryformula change.
+Player80kg/noBounce unchanged, Lab legacy/contactmixing/smallmassfloor OPEN.
+Coordinator corrected worker friction<=1 restriction (nonnegative can>1),
+added runtimezip countguard and actual highrest>2m/s vs zero<0.2 bounce test.
+91nativePASS19ignored, fullNode1468PASS15skip0fail/1483total; alltargetsPASS10.41s,
+BuildPASS8.31s. Cursor00e5abd4 completed284.406s/exit0/9files/no violations/retry.
+ActualfinalDX12Planet/allreflections/image/errors0; newPID12916MENU/windowed,
+old26568closedfromMENU. Browserflight/HTTPS15260 untouched; no webdeploy.
+Actual Lake18headless frozen captures/realworldassets/sharedblit PASS44.56s;
+three reviewed maxstormPNGs tracked docs/evidence/native-lake-2026-10-26.
+Bottom visible/uniform, Snellsky visible; no blackout reproduced. Caustics/foam/
+animation/FPS/fulloptics still OPEN. Harness3vs6vertex and swappedassetbool
+mistakes corrected/guarded; NOT productionbugs. Asset API now typed named
+SceneTextureRequirements; actualWORLD/LAB/CHARACTER_ONLY demand+omission test.
+Next continue real missing water features or native scene/menu/startup parity;
+do not endlessly rewrite working normal transmission from assumptions.
+Full original goal ACTIVE/incomplete, Rocket/staging/XR/geography retained.
+
 NEWEST: docs/native-lake-transmission-gate-2026-10-26.md. Production WorldWater
 GPU10cases: down through water/up fromunderwater, dry/wet/reflectionsOFF/zeroBeer/
 noEmitter. Actualprimarywaterflag+finite8250RGBA/backend; DX12PASS38.76s/Vulkan

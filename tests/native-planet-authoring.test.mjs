@@ -6,12 +6,18 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
-import { buildPlanetScenePacket } from '../native/tools/export-planet-scene.mjs';
+import {
+  BROWSER_BOX_PHYSICS_DEFAULTS,
+  BROWSER_SPHERE_PHYSICS_DEFAULTS,
+  buildPlanetScenePacket,
+  validatePlanetScenePacket,
+} from '../native/tools/export-planet-scene.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const exporter = join(root, 'native/tools/export-planet-scene.mjs');
 const SEED = 0x414952;
 const EYE_HEIGHT = 1.65;
+const SCHEMA_VERSION = 2;
 
 function loadEngine() {
   const context = vm.createContext({ window: {} });
@@ -45,6 +51,7 @@ function expectedFromFactory(sceneSeed = SEED) {
   const origin = startFrame.origin;
   const up = startFrame.up;
   const outSpheres = [];
+  const spherePhysics = [];
   for (const sphere of spheres) {
     if (sphere === playerSphere) continue;
     outSpheres.push({
@@ -55,8 +62,16 @@ function expectedFromFactory(sceneSeed = SEED) {
       roughness: sphere.roughness,
       emission: 0,
     });
+    spherePhysics.push({
+      mass: sphere.mass === undefined ? BROWSER_SPHERE_PHYSICS_DEFAULTS.mass : sphere.mass,
+      friction: sphere.friction === undefined ? BROWSER_SPHERE_PHYSICS_DEFAULTS.friction : sphere.friction,
+      restitution: sphere.restitution === undefined
+        ? BROWSER_SPHERE_PHYSICS_DEFAULTS.restitution
+        : sphere.restitution,
+    });
   }
-  const boxes = sceneObjects.filter(o => o.type === 'box').map(obj => ({
+  const boxObjs = sceneObjects.filter(o => o.type === 'box');
+  const boxes = boxObjs.map(obj => ({
     center: localOffset(obj.center, origin, up, EYE_HEIGHT),
     axis_x: [obj.axisX.x, obj.axisX.y, obj.axisX.z],
     axis_y: [obj.axisY.x, obj.axisY.y, obj.axisY.z],
@@ -67,14 +82,22 @@ function expectedFromFactory(sceneSeed = SEED) {
     roughness: obj.roughness,
     material_type: 0,
   }));
+  const boxPhysics = boxObjs.map(obj => ({
+    friction: obj.friction === undefined ? BROWSER_BOX_PHYSICS_DEFAULTS.friction : obj.friction,
+    restitution: obj.restitution === undefined
+      ? BROWSER_BOX_PHYSICS_DEFAULTS.restitution
+      : obj.restitution,
+  }));
   return { scene, packet: JSON.parse(JSON.stringify({
-    schema_version: 1,
+    schema_version: SCHEMA_VERSION,
     body_radius: 6371000,
     latitude: EngineScene.START_LAT_DEG,
     longitude: EngineScene.START_LON_DEG,
     eye_height: EYE_HEIGHT,
     spheres: outSpheres,
     boxes,
+    sphere_physics: spherePhysics,
+    box_physics: boxPhysics,
   })) };
 }
 
@@ -84,10 +107,59 @@ test('packet matches directly evaluated factory for every object and property', 
   assert.deepEqual(packet, expected);
   for (let i = 0; i < expected.spheres.length; i++) {
     assert.deepEqual(packet.spheres[i], expected.spheres[i]);
+    assert.deepEqual(packet.sphere_physics[i], expected.sphere_physics[i]);
   }
   for (let i = 0; i < expected.boxes.length; i++) {
     assert.deepEqual(packet.boxes[i], expected.boxes[i]);
+    assert.deepEqual(packet.box_physics[i], expected.box_physics[i]);
   }
+});
+
+test('authored prop physics equals factory mass/friction/restitution and indexes geometry', () => {
+  const { scene, packet: expected } = expectedFromFactory(SEED);
+  const packet = buildPlanetScenePacket({ sceneSeed: SEED });
+  assert.equal(packet.schema_version, SCHEMA_VERSION);
+  assert.equal(packet.sphere_physics.length, packet.spheres.length);
+  assert.equal(packet.box_physics.length, packet.boxes.length);
+  const nonPlayer = scene.spheres.filter(s => s !== scene.playerSphere);
+  for (let i = 0; i < nonPlayer.length; i++) {
+    assert.equal(packet.sphere_physics[i].mass, nonPlayer[i].mass);
+    assert.equal(packet.sphere_physics[i].friction, nonPlayer[i].friction);
+    assert.equal(packet.sphere_physics[i].restitution, nonPlayer[i].restitution);
+    assert.equal(packet.sphere_physics[i].friction, 0.1);
+  }
+  const boxes = scene.sceneObjects.filter(o => o.type === 'box');
+  for (let i = 0; i < boxes.length; i++) {
+    assert.equal(packet.box_physics[i].friction, boxes[i].friction);
+    assert.equal(packet.box_physics[i].restitution, boxes[i].restitution);
+    assert.equal(packet.box_physics[i].friction, 0.28);
+    assert.equal(packet.box_physics[i].restitution, 0.35);
+  }
+  assert.deepEqual(packet.sphere_physics, expected.sphere_physics);
+  assert.deepEqual(packet.box_physics, expected.box_physics);
+});
+
+test('malformed physics schema is rejected without silent defaulting', () => {
+  const { EngineWorld } = loadEngine();
+  const { MAX_SPHERES, MAX_BOXES } = EngineWorld.constants;
+  const base = buildPlanetScenePacket({ sceneSeed: SEED });
+  const clone = () => JSON.parse(JSON.stringify(base));
+  const bad = [
+    () => { const p = clone(); p.schema_version = 1; return p; },
+    () => { const p = clone(); p.sphere_physics.pop(); return p; },
+    () => { const p = clone(); p.box_physics.push({ ...p.box_physics[0] }); return p; },
+    () => { const p = clone(); p.sphere_physics[0].mass = 0; return p; },
+    () => { const p = clone(); p.sphere_physics[0].mass = Number.NaN; return p; },
+    () => { const p = clone(); p.sphere_physics[0].friction = -0.1; return p; },
+    () => { const p = clone(); p.box_physics[0].restitution = -0.01; return p; },
+    () => { const p = clone(); delete p.sphere_physics; return p; },
+  ];
+  for (const make of bad) {
+    assert.throws(() => validatePlanetScenePacket(make(), MAX_SPHERES, MAX_BOXES));
+  }
+  const highFriction = clone();
+  highFriction.sphere_physics[0].friction = 1.5;
+  assert.equal(validatePlanetScenePacket(highFriction, MAX_SPHERES, MAX_BOXES).sphere_physics[0].friction, 1.5);
 });
 
 test('excludes playerSphere exactly and keeps capacity without truncation', () => {
@@ -162,7 +234,7 @@ test('CLI writes JSON and module import does not run CLI', () => {
     assert.equal(result.status, 0, result.stderr || result.stdout);
     const written = JSON.parse(readFileSync(out, 'utf8'));
     assert.deepEqual(written, buildPlanetScenePacket({ sceneSeed: SEED }));
-    assert.equal(written.schema_version, 1);
+    assert.equal(written.schema_version, SCHEMA_VERSION);
     assert.equal(written.latitude, 23);
     assert.equal(written.longitude, 0);
     assert.equal(written.eye_height, 1.65);

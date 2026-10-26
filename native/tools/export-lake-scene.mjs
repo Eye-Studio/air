@@ -91,7 +91,8 @@ function validateLakePacket(packet) {
 
 /**
  * Build Lake authoring JSON from actual EngineLakeScene + GPU packers (DOM-free VM).
- * Geometry uses the shared Planet EngineScene serializer; terrain/water are pack() views.
+ * Geometry uses the shared Planet EngineScene serializer (schema v2 + parallel
+ * sphere_physics/box_physics); terrain/water/spawn/weather pack() views stay unchanged.
  */
 export function buildLakeScenePacket({ sceneSeed = DEFAULT_SCENE_SEED } = {}) {
   requireSceneSeed(sceneSeed);

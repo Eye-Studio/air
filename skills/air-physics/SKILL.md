@@ -5,6 +5,13 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Native Planet/Lake authored props: docs/native-authored-prop-physics-2026-10-26.md.
+Actual factory mass/friction/restitution now exported in parallel schema2 data,
+strict admission and GamePlayer Jolt mapping (not render structs).91nativePASS,
+actual high-rest vs zero-rest bounce; player no-bounce unchanged/Lab legacy open.
+Friction is a nonnegative coefficient, not probability; >1 is valid. Jolt5 default
+rest combine is max, so ground rest0 does not suppress a bouncy prop.
+
 Native Lake terrain: docs/native-lake-gameplay-2026-10-26.md. Pure heightfield
 descriptor, actual ROLE_GROUND triangle mesh from rendered packet lattice,
 f64 rebase, coverage-based tangent-ground suppression, classification-only

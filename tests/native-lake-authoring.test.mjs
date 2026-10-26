@@ -6,7 +6,12 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
-import { buildPlanetScenePacket } from '../native/tools/export-planet-scene.mjs';
+import {
+  BROWSER_BOX_PHYSICS_DEFAULTS,
+  BROWSER_SPHERE_PHYSICS_DEFAULTS,
+  buildPlanetScenePacket,
+  validatePlanetScenePacket,
+} from '../native/tools/export-planet-scene.mjs';
 import { buildLakeScenePacket } from '../native/tools/export-lake-scene.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -14,6 +19,7 @@ const lakeExporter = join(root, 'native/tools/export-lake-scene.mjs');
 const SEED = 0x414952;
 const EYE_HEIGHT = 1.65;
 const BODY_RADIUS = 6371000;
+const GEOMETRY_SCHEMA_VERSION = 2;
 
 const LAKE_FILES = [
   'world.js',
@@ -74,6 +80,7 @@ function expectedFromLakeFactory(sceneSeed = SEED) {
   const up = startFrame.up;
   const originRef = renderOrigin(startFrame);
   const outSpheres = [];
+  const spherePhysics = [];
   for (const sphere of spheres) {
     if (sphere === playerSphere) continue;
     outSpheres.push({
@@ -84,8 +91,16 @@ function expectedFromLakeFactory(sceneSeed = SEED) {
       roughness: sphere.roughness,
       emission: sphere.emission === undefined ? 0 : sphere.emission,
     });
+    spherePhysics.push({
+      mass: sphere.mass === undefined ? BROWSER_SPHERE_PHYSICS_DEFAULTS.mass : sphere.mass,
+      friction: sphere.friction === undefined ? BROWSER_SPHERE_PHYSICS_DEFAULTS.friction : sphere.friction,
+      restitution: sphere.restitution === undefined
+        ? BROWSER_SPHERE_PHYSICS_DEFAULTS.restitution
+        : sphere.restitution,
+    });
   }
-  const boxes = sceneObjects.filter(o => o.type === 'box').map(obj => ({
+  const boxObjs = sceneObjects.filter(o => o.type === 'box');
+  const boxes = boxObjs.map(obj => ({
     center: localOffset(obj.center, origin, up, EYE_HEIGHT),
     axis_x: [obj.axisX.x, obj.axisX.y, obj.axisX.z],
     axis_y: [obj.axisY.x, obj.axisY.y, obj.axisY.z],
@@ -96,18 +111,26 @@ function expectedFromLakeFactory(sceneSeed = SEED) {
     roughness: obj.roughness,
     material_type: obj.materialType === undefined ? 0 : obj.materialType,
   }));
+  const boxPhysics = boxObjs.map(obj => ({
+    friction: obj.friction === undefined ? BROWSER_BOX_PHYSICS_DEFAULTS.friction : obj.friction,
+    restitution: obj.restitution === undefined
+      ? BROWSER_BOX_PHYSICS_DEFAULTS.restitution
+      : obj.restitution,
+  }));
   const terrainView = EngineTerrainGpuPacket.pack(lake.terrainPatch, originRef);
   const waterView = EngineWaterGpuPacket.pack(waterBodies, originRef);
   const packet = JSON.parse(JSON.stringify({
     schema_version: 1,
     geometry: {
-      schema_version: 1,
+      schema_version: GEOMETRY_SCHEMA_VERSION,
       body_radius: BODY_RADIUS,
       latitude: EngineScene.START_LAT_DEG,
       longitude: EngineScene.START_LON_DEG,
       eye_height: EYE_HEIGHT,
       spheres: outSpheres,
       boxes,
+      sphere_physics: spherePhysics,
+      box_physics: boxPhysics,
     },
     player_center: localOffset(playerSphere.pos, origin, up, EYE_HEIGHT),
     terrain: Array.from(terrainView),
@@ -130,8 +153,34 @@ test('lake packet matches independently evaluated factory and packers', () => {
   assert.deepEqual(Object.keys(packet), ['schema_version', 'geometry', 'player_center', 'terrain', 'water']);
   assert.deepEqual(packet, expected);
   assert.equal(packet.geometry.spheres.length, scene.spheres.length - 1);
+  assert.equal(packet.geometry.sphere_physics.length, packet.geometry.spheres.length);
+  assert.equal(packet.geometry.box_physics.length, packet.geometry.boxes.length);
   assert.equal(packet.terrain.length, terrainView.length);
   assert.equal(packet.water.length, waterView.length);
+});
+
+test('lake geometry physics equals factory and rejects malformed nested schema', () => {
+  const { scene, packet: expected } = expectedFromLakeFactory(SEED);
+  const packet = buildLakeScenePacket({ sceneSeed: SEED });
+  assert.equal(packet.geometry.schema_version, GEOMETRY_SCHEMA_VERSION);
+  const nonPlayer = scene.spheres.filter(s => s !== scene.playerSphere);
+  for (let i = 0; i < nonPlayer.length; i++) {
+    assert.equal(packet.geometry.sphere_physics[i].mass, nonPlayer[i].mass);
+    assert.equal(packet.geometry.sphere_physics[i].friction, nonPlayer[i].friction);
+    assert.equal(packet.geometry.sphere_physics[i].restitution, nonPlayer[i].restitution);
+  }
+  const boxes = scene.sceneObjects.filter(o => o.type === 'box');
+  for (let i = 0; i < boxes.length; i++) {
+    assert.equal(packet.geometry.box_physics[i].friction, boxes[i].friction);
+    assert.equal(packet.geometry.box_physics[i].restitution, boxes[i].restitution);
+  }
+  assert.deepEqual(packet.geometry.sphere_physics, expected.geometry.sphere_physics);
+  assert.deepEqual(packet.geometry.box_physics, expected.geometry.box_physics);
+  const { EngineWorld } = loadLakeEngine();
+  const { MAX_SPHERES, MAX_BOXES } = EngineWorld.constants;
+  const bad = JSON.parse(JSON.stringify(packet.geometry));
+  bad.sphere_physics[0].mass = 0;
+  assert.throws(() => validatePlanetScenePacket(bad, MAX_SPHERES, MAX_BOXES));
 });
 
 test('spawn is dry shore with positive clearance; player_center matches relocated player', () => {
@@ -218,12 +267,14 @@ test('planet serializer behavior preserved after refactor', () => {
   const a = buildPlanetScenePacket({ sceneSeed: SEED });
   const b = buildPlanetScenePacket({ sceneSeed: SEED });
   assert.deepEqual(a, b);
-  assert.equal(a.schema_version, 1);
+  assert.equal(a.schema_version, GEOMETRY_SCHEMA_VERSION);
   assert.equal(a.latitude, 23);
   assert.equal(a.longitude, 0);
   assert.equal(a.eye_height, 1.65);
   assert.ok(a.spheres.length > 0);
   assert.ok(a.boxes.length > 1);
+  assert.equal(a.sphere_physics.length, a.spheres.length);
+  assert.equal(a.box_physics.length, a.boxes.length);
   for (const sceneSeed of [-1, 1.5, 0x100000000, NaN, Infinity]) {
     assert.throws(() => buildPlanetScenePacket({ sceneSeed }), /unsigned 32-bit/);
   }

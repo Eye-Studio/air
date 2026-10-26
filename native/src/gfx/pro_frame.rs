@@ -3,6 +3,9 @@
 #[path = "pro_frame_gpu_tests.rs"]
 mod gpu_tests;
 #[cfg(test)]
+#[path = "lake_capture_gpu_tests.rs"]
+mod lake_capture_tests;
+#[cfg(test)]
 #[path = "lake_optics_gpu_tests.rs"]
 mod lake_gpu_tests;
 use super::{

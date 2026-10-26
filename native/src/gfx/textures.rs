@@ -25,6 +25,55 @@ pub struct DecodedSceneTextures {
     pub char_roughness: DecodedImage,
 }
 
+/// Explicit scene asset demand; argument ordering must not select another scene's materials.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SceneTextureRequirements {
+    pub world: bool,
+    pub lab_materials: bool,
+}
+impl SceneTextureRequirements {
+    pub const WORLD: Self = Self {
+        world: true,
+        lab_materials: false,
+    };
+    pub const LAB: Self = Self {
+        world: false,
+        lab_materials: true,
+    };
+    pub const CHARACTER_ONLY: Self = Self {
+        world: false,
+        lab_materials: false,
+    };
+    pub const ALL: Self = Self {
+        world: true,
+        lab_materials: true,
+    };
+}
+
+#[cfg(test)]
+mod scene_texture_demand_tests {
+    use super::*;
+
+    #[test]
+    fn scene_texture_requirements_load_only_the_requested_material_families() {
+        for request in [
+            SceneTextureRequirements::WORLD,
+            SceneTextureRequirements::LAB,
+            SceneTextureRequirements::CHARACTER_ONLY,
+        ] {
+            let decoded =
+                DecodedSceneTextures::load_for_scene(&project_root(), 32, request).unwrap();
+            assert_eq!(decoded.ground.width > 1, request.world);
+            assert_eq!(decoded.night.width > 1, request.world);
+            for material in [&decoded.lab_floor, &decoded.lab_wall, &decoded.lab_ceiling] {
+                assert_eq!(material.width > 1, request.lab_materials);
+            }
+            assert_eq!(decoded.needs_lab_mipmaps(), request.lab_materials);
+            assert!(decoded.char_color.width > 1);
+        }
+    }
+}
+
 impl DecodedSceneTextures {
     pub fn needs_lab_mipmaps(&self) -> bool {
         [&self.lab_floor, &self.lab_wall, &self.lab_ceiling]
@@ -32,15 +81,18 @@ impl DecodedSceneTextures {
             .any(|image| image.width > 1 || image.height > 1)
     }
     pub fn load_from_disk(project_root: &Path, max_texture_dim: u32) -> Result<Self, String> {
-        Self::load_for_scene(project_root, max_texture_dim, true, true)
+        Self::load_for_scene(project_root, max_texture_dim, SceneTextureRequirements::ALL)
     }
     pub fn load_for_scene(
         project_root: &Path,
         max_texture_dim: u32,
-        world: bool,
-        lab_materials: bool,
+        requirements: SceneTextureRequirements,
     ) -> Result<Self, String> {
         let assets = project_root.join("assets");
+        let SceneTextureRequirements {
+            world,
+            lab_materials,
+        } = requirements;
         let lab = assets.join("lab");
         let [char_color, char_normal, char_metallic, char_roughness] =
             load_character_images(project_root, max_texture_dim)?;

@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Authored Lake capture baseline: docs/native-lake-images-and-texture-demand-2026-10-26.md.
+Actual world textures/WorldWater/shared blit,18fixed-time DX12 views/weather/status
+captures; reviewed max-storm PNGs tracked. Bottom and underwater sky are visible,
+but caustics/foam/detail/animation/FPS remain open. Do not use initial harness
+half-quad/wrong-asset captures as game defects; coverage/asset assertions now guard.
+
 Production native transmission gate: docs/native-lake-transmission-gate-2026-10-26.md.
 Actual WorldWater graph/rotated authored packets pass10 controlled views/cases on
 DX12+Vulkan: genuine water hit, Beer/emitter omission controls and reflections-OFF

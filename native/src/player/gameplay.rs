@@ -50,6 +50,14 @@ impl GamePlayer {
                 JoltWorld, OrientedBoxDesc, PlanetBodyDesc, RingShellDesc, SceneDesc, SphereDesc,
                 Vec3f64,
             };
+            if let ActiveScene::Planet(p) = scene {
+                if p.spheres.len() != p.sphere_physics.len() || p.boxes.len() != p.box_physics.len()
+                {
+                    return Err(
+                        "Authored physics metadata must match render geometry counts".into(),
+                    );
+                }
+            }
             let camera = scene.default_camera();
             let basis = camera.basis_for_scene(scene);
             let body = match scene {
@@ -81,23 +89,17 @@ impl GamePlayer {
             } else {
                 Vec3::new(spawn.x, RADIUS, spawn.z)
             };
-            let (authored_boxes, authored_spheres, roles) = match scene {
-                ActiveScene::LabRoom(lab) => (
-                    &lab.boxes,
-                    &lab.spheres,
-                    lab.collider_roles
-                        .iter()
-                        .map(|r| *r as u64)
-                        .collect::<Vec<_>>(),
-                ),
-                ActiveScene::Planet(p) => (
-                    &p.boxes,
-                    &p.spheres,
-                    p.collider_roles
-                        .iter()
-                        .map(|r| *r as u64)
-                        .collect::<Vec<_>>(),
-                ),
+            let roles = match scene {
+                ActiveScene::LabRoom(lab) => lab
+                    .collider_roles
+                    .iter()
+                    .map(|r| *r as u64)
+                    .collect::<Vec<_>>(),
+                ActiveScene::Planet(p) => p
+                    .collider_roles
+                    .iter()
+                    .map(|r| *r as u64)
+                    .collect::<Vec<_>>(),
             };
             let world_point = |p: [f32; 3]| {
                 let p = scene
@@ -105,19 +107,39 @@ impl GamePlayer {
                     .add(Vec3::new(p[0] as f64, p[1] as f64, p[2] as f64));
                 Vec3f64::new(p.x, p.y, p.z)
             };
-            let boxes = authored_boxes
-                .iter()
-                .map(|b| OrientedBoxDesc {
-                    center: world_point(b.center),
-                    axis_x: b.axis_x.map(f64::from),
-                    axis_y: b.axis_y.map(f64::from),
-                    axis_z: b.axis_z.map(f64::from),
-                    half: b.half,
-                    friction: 0.8,
-                    restitution: 0.,
-                    convex_radius: Some(0.001),
-                })
-                .collect();
+            // Lab keeps explicit legacy defaults until a separate factory parity pass.
+            // Planet/Lake map parallel authored sphere_physics/box_physics (player policy unchanged).
+            let boxes = match scene {
+                ActiveScene::LabRoom(lab) => lab
+                    .boxes
+                    .iter()
+                    .map(|b| OrientedBoxDesc {
+                        center: world_point(b.center),
+                        axis_x: b.axis_x.map(f64::from),
+                        axis_y: b.axis_y.map(f64::from),
+                        axis_z: b.axis_z.map(f64::from),
+                        half: b.half,
+                        friction: 0.8,
+                        restitution: 0.,
+                        convex_radius: Some(0.001),
+                    })
+                    .collect(),
+                ActiveScene::Planet(p) => p
+                    .boxes
+                    .iter()
+                    .zip(p.box_physics.iter())
+                    .map(|(b, phys)| OrientedBoxDesc {
+                        center: world_point(b.center),
+                        axis_x: b.axis_x.map(f64::from),
+                        axis_y: b.axis_y.map(f64::from),
+                        axis_z: b.axis_z.map(f64::from),
+                        half: b.half,
+                        friction: phys.friction,
+                        restitution: phys.restitution,
+                        convex_radius: Some(0.001),
+                    })
+                    .collect(),
+            };
             let mut spheres = vec![SphereDesc {
                 center: Vec3f64::new(position.x, position.y, position.z),
                 velocity: [0.; 3],
@@ -126,14 +148,30 @@ impl GamePlayer {
                 friction: 0.,
                 restitution: 0.,
             }];
-            spheres.extend(authored_spheres.iter().map(|s| SphereDesc {
-                center: world_point(s.center),
-                velocity: [0.; 3],
-                radius: s.radius,
-                mass: 1.,
-                friction: 0.5,
-                restitution: 0.05,
-            }));
+            match scene {
+                ActiveScene::LabRoom(lab) => {
+                    spheres.extend(lab.spheres.iter().map(|s| SphereDesc {
+                        center: world_point(s.center),
+                        velocity: [0.; 3],
+                        radius: s.radius,
+                        mass: 1.,
+                        friction: 0.5,
+                        restitution: 0.05,
+                    }));
+                }
+                ActiveScene::Planet(p) => {
+                    spheres.extend(p.spheres.iter().zip(p.sphere_physics.iter()).map(
+                        |(s, phys)| SphereDesc {
+                            center: world_point(s.center),
+                            velocity: [0.; 3],
+                            radius: s.radius,
+                            mass: phys.mass,
+                            friction: phys.friction,
+                            restitution: phys.restitution,
+                        },
+                    ));
+                }
+            }
             let render_anchor = scene.render_origin();
             let scene = SceneDesc {
                 boxes,
@@ -692,6 +730,128 @@ mod tests {
         assert_eq!(snapshot.spheres.len(), snapshot.previous_spheres.len());
         assert!((snapshot.character.feet.y - (player.position.y - RADIUS)).abs() < 1e-12);
         println!("Jolt gameplay {} successful steps, floor rest {:.6}, jump {:.3}m, wall z={:.3}, no rebuild/manual contact path",player.successful_steps,player.position.y,peak-base,player.position.z);
+    }
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn planet_and_lake_scene_desc_maps_authored_prop_physics() {
+        for kind in [
+            crate::scene::GameSceneKind::Planet,
+            crate::scene::GameSceneKind::Lake,
+        ] {
+            let scene = ActiveScene::new(kind);
+            let ActiveScene::Planet(p) = &scene else {
+                unreachable!()
+            };
+            let player = GamePlayer::new(&scene).unwrap().unwrap();
+            assert_eq!(player.scene.spheres[0].mass, 80.);
+            assert_eq!(player.scene.spheres[0].friction, 0.);
+            assert_eq!(player.scene.spheres[0].restitution, 0.);
+            assert_eq!(player.scene.spheres.len(), p.spheres.len() + 1);
+            assert_eq!(player.scene.boxes.len(), p.boxes.len());
+            for (desc, phys) in player
+                .scene
+                .spheres
+                .iter()
+                .skip(1)
+                .zip(p.sphere_physics.iter())
+            {
+                assert_eq!(desc.mass, phys.mass);
+                assert_eq!(desc.friction, phys.friction);
+                assert_eq!(desc.restitution, phys.restitution);
+            }
+            for (desc, phys) in player.scene.boxes.iter().zip(p.box_physics.iter()) {
+                assert_eq!(desc.friction, phys.friction);
+                assert_eq!(desc.restitution, phys.restitution);
+            }
+            assert!(p
+                .box_physics
+                .iter()
+                .all(|phys| (phys.friction - 0.28).abs() < 1e-6
+                    && (phys.restitution - 0.35).abs() < 1e-6));
+            assert!(p.sphere_physics.iter().any(|phys| phys.restitution > 0.5));
+        }
+        let lab = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        let lab_player = GamePlayer::new(&lab).unwrap().unwrap();
+        assert!(lab_player
+            .scene
+            .boxes
+            .iter()
+            .all(|b| b.friction == 0.8 && b.restitution == 0.));
+        assert!(lab_player
+            .scene
+            .spheres
+            .iter()
+            .skip(1)
+            .all(|s| s.mass == 1. && s.friction == 0.5 && s.restitution == 0.05));
+    }
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn authored_prop_restitution_changes_actual_jolt_bounce() {
+        let bounce = |inelastic: bool| {
+            let mut scene = ActiveScene::new(crate::scene::GameSceneKind::Planet);
+            let ActiveScene::Planet(p) = &mut scene else {
+                unreachable!()
+            };
+            let index = p
+                .sphere_physics
+                .iter()
+                .position(|v| v.restitution > 0.7)
+                .unwrap();
+            p.spheres.swap(0, index);
+            p.sphere_physics.swap(0, index);
+            p.spheres.truncate(1);
+            p.sphere_physics.truncate(1);
+            p.boxes.clear();
+            p.box_physics.clear();
+            p.collider_roles.clear();
+            let up = Vec3::body_up(p.render_origin, p.body_center);
+            let (east, _) = Vec3::tangent_basis(up);
+            p.spheres[0].center = east.scale(20.).add(up.scale(6.)).as_f32();
+            if inelastic {
+                p.sphere_physics[0].restitution = 0.;
+            }
+            let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+            let mut falling = false;
+            let mut rebound = 0f64;
+            for _ in 0..360 {
+                player
+                    .advance(1. / 120., 0., [0., 0.], false, false, false)
+                    .unwrap();
+                let state = player.world.sphere_state(1);
+                let vertical = Vec3::new(
+                    state.velocity[0] as f64,
+                    state.velocity[1] as f64,
+                    state.velocity[2] as f64,
+                )
+                .dot(up);
+                falling |= vertical < -1.;
+                if falling {
+                    rebound = rebound.max(vertical);
+                }
+            }
+            assert!(falling, "Prop must actually fall onto the ground");
+            rebound
+        };
+        let elastic = bounce(false);
+        let inelastic = bounce(true);
+        assert!(
+            elastic > 2.,
+            "Authored high-rest prop failed to bounce: {elastic}"
+        );
+        assert!(
+            inelastic < 0.2,
+            "Zero-rest control unexpectedly bounced: {inelastic}"
+        );
+    }
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn runtime_geometry_metadata_mismatch_is_not_silently_zipped() {
+        let mut scene = ActiveScene::new(crate::scene::GameSceneKind::Planet);
+        let ActiveScene::Planet(p) = &mut scene else {
+            unreachable!()
+        };
+        p.sphere_physics.pop();
+        assert!(GamePlayer::new(&scene).is_err());
     }
     #[cfg(feature = "native-jolt")]
     #[test]

@@ -16,7 +16,7 @@ use crate::{
     },
 };
 
-fn gpu() -> (wgpu::Device, wgpu::Queue) {
+pub(super) fn gpu() -> (wgpu::Device, wgpu::Queue) {
     let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
         Ok("dx12") => wgpu::Backends::DX12,
         Ok("vulkan") => wgpu::Backends::VULKAN,

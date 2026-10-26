@@ -1,5 +1,5 @@
 //! Build-time snapshot of the game's actual JS scene factory, not a second layout.
-use super::{BoxInstance, SphereInstance};
+use super::{BoxInstance, BoxPhysics, SphereInstance, SpherePhysics};
 use crate::constants::{BODY_RADIUS, MAX_BOXES, MAX_SPHERES};
 use serde::Deserialize;
 
@@ -28,6 +28,19 @@ struct BoxShape {
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct SpherePhysicsPacket {
+    mass: f64,
+    friction: f64,
+    restitution: f64,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BoxPhysicsPacket {
+    friction: f64,
+    restitution: f64,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Packet {
     schema_version: u32,
     body_radius: f64,
@@ -36,6 +49,8 @@ struct Packet {
     eye_height: f64,
     spheres: Vec<Sphere>,
     boxes: Vec<BoxShape>,
+    sphere_physics: Vec<SpherePhysicsPacket>,
+    box_physics: Vec<BoxPhysicsPacket>,
 }
 pub(super) struct PlanetGeometry {
     pub latitude: f64,
@@ -43,6 +58,8 @@ pub(super) struct PlanetGeometry {
     pub eye_height: f64,
     pub spheres: Vec<SphereInstance>,
     pub boxes: Vec<BoxInstance>,
+    pub sphere_physics: Vec<SpherePhysics>,
+    pub box_physics: Vec<BoxPhysics>,
 }
 fn narrow(value: f64) -> Result<f32, String> {
     let out = value as f32;
@@ -67,9 +84,22 @@ fn positive(value: f64) -> Result<f32, String> {
     }
     Ok(value)
 }
+fn positive_mass(value: f64) -> Result<f32, String> {
+    let value = narrow(value)?;
+    if !(value > 0.0) {
+        return Err("Authored mass must remain finite positive after f32 conversion".into());
+    }
+    Ok(value)
+}
+fn friction(value: f64) -> Result<f32, String> {
+    if value < 0. {
+        return Err("Authored friction must be nonnegative".into());
+    }
+    narrow(value)
+}
 pub(super) fn parse(source: &str) -> Result<PlanetGeometry, String> {
     let packet: Packet = serde_json::from_str(source).map_err(|e| e.to_string())?;
-    if packet.schema_version != 1
+    if packet.schema_version != 2
         || packet.body_radius != BODY_RADIUS
         || !packet.latitude.is_finite()
         || packet.latitude.abs() > 90.
@@ -79,6 +109,8 @@ pub(super) fn parse(source: &str) -> Result<PlanetGeometry, String> {
         || packet.eye_height <= 0.
         || packet.spheres.len() > MAX_SPHERES
         || packet.boxes.len() > MAX_BOXES
+        || packet.sphere_physics.len() != packet.spheres.len()
+        || packet.box_physics.len() != packet.boxes.len()
     {
         return Err("Authored planet schema/body/capacity differs from native contract".into());
     }
@@ -139,12 +171,35 @@ pub(super) fn parse(source: &str) -> Result<PlanetGeometry, String> {
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
+    let sphere_physics = packet
+        .sphere_physics
+        .into_iter()
+        .map(|p| {
+            Ok(SpherePhysics {
+                mass: positive_mass(p.mass)?,
+                friction: friction(p.friction)?,
+                restitution: unit_interval(p.restitution)?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let box_physics = packet
+        .box_physics
+        .into_iter()
+        .map(|p| {
+            Ok(BoxPhysics {
+                friction: friction(p.friction)?,
+                restitution: unit_interval(p.restitution)?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
     Ok(PlanetGeometry {
         latitude: packet.latitude,
         longitude: packet.longitude,
         eye_height: packet.eye_height,
         spheres,
         boxes,
+        sphere_physics,
+        box_physics,
     })
 }
 pub(super) fn planet_geometry() -> PlanetGeometry {
@@ -160,13 +215,20 @@ mod tests {
     fn authored_planet_is_real_house_and_nonplayer_props() {
         let geometry = planet_geometry();
         assert_eq!(geometry.spheres.len(), MAX_SPHERES - 1);
+        assert_eq!(geometry.sphere_physics.len(), geometry.spheres.len());
+        assert_eq!(geometry.box_physics.len(), geometry.boxes.len());
         assert!(geometry.boxes.len() > 10);
         assert!(geometry.boxes.iter().any(|b| b.half[1] < 0.2));
+        assert!(geometry.sphere_physics.iter().all(|p| p.mass > 0.));
+        assert!(geometry
+            .box_physics
+            .iter()
+            .all(|p| (p.friction - 0.28).abs() < 1e-6 && (p.restitution - 0.35).abs() < 1e-6));
     }
     #[test]
     fn malformed_authoring_is_rejected_without_truncation() {
         let mut value: serde_json::Value = serde_json::from_str(SOURCE).unwrap();
-        value["schema_version"] = 2.into();
+        value["schema_version"] = 1.into();
         assert!(parse(&value.to_string()).is_err());
         value = serde_json::from_str(SOURCE).unwrap();
         value["spheres"][0]["radius"] = serde_json::json!(1e-200);
@@ -181,5 +243,27 @@ mod tests {
         let sphere = value["spheres"][0].clone();
         value["spheres"] = serde_json::Value::Array(vec![sphere; MAX_SPHERES + 1]);
         assert!(parse(&value.to_string()).is_err());
+        value = serde_json::from_str(SOURCE).unwrap();
+        value["sphere_physics"][0]["mass"] = serde_json::json!(0.);
+        assert!(parse(&value.to_string()).is_err());
+        value = serde_json::from_str(SOURCE).unwrap();
+        value["sphere_physics"][0]["friction"] = serde_json::json!(-0.1);
+        assert!(parse(&value.to_string()).is_err());
+        value = serde_json::from_str(SOURCE).unwrap();
+        value["box_physics"][0]["restitution"] = serde_json::json!(-0.1);
+        assert!(parse(&value.to_string()).is_err());
+        value = serde_json::from_str(SOURCE).unwrap();
+        let phys = value["sphere_physics"][0].clone();
+        value["sphere_physics"].as_array_mut().unwrap().push(phys);
+        assert!(parse(&value.to_string()).is_err());
+        value = serde_json::from_str(SOURCE).unwrap();
+        value["box_physics"].as_array_mut().unwrap().pop();
+        assert!(parse(&value.to_string()).is_err());
+        value = serde_json::from_str(SOURCE).unwrap();
+        value["sphere_physics"][0]["friction"] = serde_json::json!(1.5);
+        assert_eq!(
+            parse(&value.to_string()).unwrap().sphere_physics[0].friction,
+            1.5
+        );
     }
 }

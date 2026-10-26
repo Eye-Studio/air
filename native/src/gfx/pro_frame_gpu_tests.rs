@@ -380,8 +380,7 @@ fn native_pro_frame_gpu() {
     let decoded = crate::gfx::textures::DecodedSceneTextures::load_for_scene(
         &crate::gfx::textures::project_root(),
         1024,
-        false,
-        true,
+        crate::gfx::textures::SceneTextureRequirements::LAB,
     )
     .unwrap();
     let mipmaps =

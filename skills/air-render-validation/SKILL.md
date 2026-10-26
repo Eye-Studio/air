@@ -38,6 +38,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actual Lake captures: docs/native-lake-images-and-texture-demand-2026-10-26.md.
+Use the shared6vertex fullscreen quad and correct named WORLD texture demand.
+Check positive HDR pixels reach presentation and real day/night assets are loaded.
+Fixed-time161x121 images do not establish temporal quality/full-resolution FPS.
+
 Lake optics semantic gate: docs/native-lake-transmission-gate-2026-10-26.md.
 Actual WorldWater graph and G-buffer water flags plus dry/Beer/emitter omission
 controls pass DX12/Vulkan. Separate controlled emission from ordinary game image;

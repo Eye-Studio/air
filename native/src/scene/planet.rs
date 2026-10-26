@@ -1,6 +1,6 @@
 use crate::constants::BODY_RADIUS;
 use crate::math::{surface_frame, Vec3};
-use crate::scene::{BoxInstance, LineLightInstance, SphereInstance};
+use crate::scene::{BoxInstance, BoxPhysics, LineLightInstance, SphereInstance, SpherePhysics};
 
 pub struct PlanetScene {
     pub lake: Option<super::lake::LakeSurface>,
@@ -11,6 +11,8 @@ pub struct PlanetScene {
     pub body_radius: f64,
     pub spheres: Vec<SphereInstance>,
     pub boxes: Vec<BoxInstance>,
+    pub sphere_physics: Vec<SpherePhysics>,
+    pub box_physics: Vec<BoxPhysics>,
     pub line_lights: Vec<LineLightInstance>,
 }
 
@@ -30,6 +32,8 @@ impl PlanetScene {
             body_radius: BODY_RADIUS,
             spheres: Vec::new(),
             boxes: Vec::new(),
+            sphere_physics: Vec::new(),
+            box_physics: Vec::new(),
             line_lights: Vec::new(),
         }
     }
@@ -56,6 +60,8 @@ impl PlanetScene {
             body_radius,
             spheres: authored.spheres,
             boxes,
+            sphere_physics: authored.sphere_physics,
+            box_physics: authored.box_physics,
             line_lights: Vec::new(),
         }
     }
@@ -68,6 +74,8 @@ mod tests {
     fn house_floor_uses_radial_height_not_an_extra_global_y_offset() {
         let scene = PlanetScene::default_spawn();
         assert_eq!(scene.collider_roles.len(), scene.boxes.len());
+        assert_eq!(scene.sphere_physics.len(), scene.spheres.len());
+        assert_eq!(scene.box_physics.len(), scene.boxes.len());
         let house = &scene.boxes[0];
         let center = scene.render_origin.add(Vec3::new(
             house.center[0] as f64,

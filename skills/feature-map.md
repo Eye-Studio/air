@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Native authored Planet/Lake physics: docs/native-authored-prop-physics-2026-10-26.md.
+Shared factory schema2 -> strict separate game metadata -> actual Jolt descriptors;
+real restitution/control bounce gate, not complete contact-policy/Lab parity.
+
+Authored Lake capture and texture API:
+docs/native-lake-images-and-texture-demand-2026-10-26.md. Real WorldWater/asset/
+display fixed-time views, tracked reviewed PNGs, explicit texture family demand
+and omission tests; not full water optics/shoreline/animation/FPS acceptance.
+
 Native Lake transmission semantics: docs/native-lake-transmission-gate-2026-10-26.md.
 Production graph+water primary flags, two directions/five controls, DX12/Vulkan
 execution and Beer/emitter omission gates. No claim of storm/ordinary-image parity.

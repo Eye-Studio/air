@@ -11,6 +11,18 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native authored prop physics2026-10-26:
+docs/native-authored-prop-physics-2026-10-26.md. Planet/Lake now map actual common
+factory masses/contact values through separate schema2 metadata to Jolt.
+91nativePASS19ignored incl.actual bounce/control/count guards; fullNode1468PASS.
+Lab/contact-policy/full-platform parity remain OPEN, original full scope unchanged.
+
+Lake ordinary-authoring capture2026-10-26:
+docs/native-lake-images-and-texture-demand-2026-10-26.md.18fixed-time native GPU
+views/weather/status images using actual world assets/shared display; reviewed
+maxstorm images tracked. Typed texture demand prevents swapped asset booleans.
+No caustic/shoreline/animation/whole-game-FPS or full water acceptance implied.
+
 Lake transmission semantic gate2026-10-26: docs/native-lake-transmission-gate-
 2026-10-26.md. Production WorldWater10cases/G-buffer water flags/Beer+emitter
 omission controls pass DX12/Vulkan; reflections OFF preserves transmission.

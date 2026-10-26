@@ -11,8 +11,11 @@ fn main() {
     let decoded = textures::DecodedSceneTextures::load_for_scene(
         &textures::project_root(),
         4096,
-        scene == "world",
-        scene == "lab",
+        if scene == "world" {
+            textures::SceneTextureRequirements::WORLD
+        } else {
+            textures::SceneTextureRequirements::LAB
+        },
     )
     .expect("decode actual scene textures");
     let images = [

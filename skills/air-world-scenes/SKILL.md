@@ -5,6 +5,11 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Authored Planet/Lake physics: docs/native-authored-prop-physics-2026-10-26.md.
+Shared geometry schema2 adds parallel game-only contact/mass arrays; exclude
+player with same index order, reject count mismatch before native zip. Orbit
+empty/Lab legacy. Render primitive ABI remains unchanged; see actual Jolt gates.
+
 Native Lake entry: docs/native-lake-gameplay-2026-10-26.md. Actual shared Lake
 factory/packer export, authored dry spawn, WorldWater upload/per-view rebase,
 Jolt packed triangle bottom, terrain-aware free/follow cameras and world weather.

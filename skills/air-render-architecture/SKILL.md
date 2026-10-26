@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Explicit native asset demand: docs/native-lake-images-and-texture-demand-2026-10-26.md.
+DecodedSceneTextures takes SceneTextureRequirements, not ordered world/lab bools;
+WORLD/LAB/CHARACTER_ONLY/ALL or named profile-derived fields. Actual asset family/
+omission tests prevent silently selecting checker fallback in a world diagnostic.
+
 Native Lake consumer: docs/native-lake-gameplay-2026-10-26.md. Pure admission
 now lives in scene/surface_packets.rs (SceneBuffers reexports for probes).
 Actual scene data selects WorldWater; upload heights on scene load, immutable

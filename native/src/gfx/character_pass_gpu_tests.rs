@@ -145,8 +145,7 @@ fn native_character_surface_gpu() {
     let decoded = crate::gfx::textures::DecodedSceneTextures::load_for_scene(
         &directory.join("../../.."),
         4096,
-        false,
-        false,
+        crate::gfx::textures::SceneTextureRequirements::CHARACTER_ONLY,
     )
     .unwrap();
     let uploaded = decoded.upload(&device, &queue, None).unwrap();

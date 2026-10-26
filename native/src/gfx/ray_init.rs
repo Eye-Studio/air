@@ -5,7 +5,9 @@ use std::time::Instant;
 use super::{
     pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
 };
-use crate::gfx::textures::{project_root, DecodedSceneTextures, SceneTextures};
+use crate::gfx::textures::{
+    project_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
+};
 
 pub struct RayWarmupResult {
     pub scene_textures: SceneTextures,
@@ -61,8 +63,10 @@ pub fn spawn_ray_warmup(
                 let decoded = DecodedSceneTextures::load_for_scene(
                     &root,
                     max_texture_dim,
-                    profile.capabilities().world_geometry,
-                    profile == ShaderProfile::Lab,
+                    SceneTextureRequirements {
+                        world: profile.capabilities().world_geometry,
+                        lab_materials: profile == ShaderProfile::Lab,
+                    },
                 )
                 .map_err(|e| {
                     progress.failed("textures");
