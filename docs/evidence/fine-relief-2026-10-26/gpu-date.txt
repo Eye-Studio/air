@@ -1,0 +1,3 @@
+Browser tab: 1570324445, Title: "Air global relief GPU acceptance", URL: "https://localhost:4173/tests/global-relief-gpu.html?fine=date".
+There has been no change in the accessibility tree.
+The focused UI element is 1 AXWebArea Air global relief GPU acceptance, URL: localhost:4173/tests/global-relief-gpu.html?fine=date

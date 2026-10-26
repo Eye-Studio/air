@@ -5,11 +5,20 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Fine GPU/CPU integration: docs/fine-relief-field-2026-10-26.md. Optional Earth
+globalRelief=1&fineRelief=1 uses ONE blended60s/overview radial field for GPU,
+initial mesh and regional Jolt source. Binding18 append602square/strict halos,
+SHA-pinned four-tile browser loader; actual40site GPU Alps/date controls pass.
+Fixed window only, fine poles/distribution/native/dynamic residency OPEN.
+Ordinary image dark/indistinct: NOT quality or FPS acceptance. Never promote a
+single cooked demo window as the requested whole-planet result.
+
 Entire-planet60s assets: docs/etopo60s-pack-2026-10-26.md.2592 actual permanent
 f32/halo tiles(~946MB), pinned source, all SHA/headers/3M+halo checks and real
 Jolt mesh contacts pass. Pure codec/4tile residency + strict Node port; ZERO
-ordinary browser/native finer-field integration yet. Keep GPU/collision field
-identical at the next gate; don't make another floating patch. ERP polar IO
+native finer-field integration yet; browser opt-in now follows the reference
+above. Keep GPU/collision field identical at the next gate; don't make another
+floating patch. ERP polar IO
 thrashing and asset distribution remain open. Pack is Git-ignored but NOT
 disposable: preserve it before managed-worktree archival.
 

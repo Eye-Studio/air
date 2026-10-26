@@ -1,0 +1,16 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=earth&globalRelief=1&fineRelief=1&spawnLat=46.5&spawnLon=9.5&geoLat=46.5&geoLon=9.5&geoHeight=12000&geoSun=1".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 62-73
++			153 text Aperture f/14.2 / 0.5 mm
++			154 text ISO 100
++			155 text Focal 7 mm
++			156 text Height 12.0 km
++			157 text Ball 0.2 km/h
++			158 text Free 0.0 km/h
++			159 text FPS 1.0
++			160 text Sim cap ∞
++			161 text Ray 1.0
++		162 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=46.50000/9.50000 · EGM2008=2391.4m
++			163 text 26.10.2026 22:44:07
++			164 text Time x1.00
+The focused UI element is 60 button Эффекты

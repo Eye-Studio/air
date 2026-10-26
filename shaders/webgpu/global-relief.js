@@ -1,7 +1,7 @@
 (function () {
   function createGlobalReliefWGSL() {
     return `
-// Host-owned global elevation storage. Header16 then row-major EPSG:4326 heights.
+// Header16 + global EPSG:4326 heights + optional bounded fine residency.
 @group(0) @binding(18) var<storage, read> globalRelief: array<f32>;
 
 const GLOBAL_RELIEF_HDR: i32 = 16;
@@ -30,7 +30,14 @@ fn globalReliefHeaderOk() -> bool {
   if (!(L >= 1.0 && L <= 10000.0) || maxH < minH || minH < -12000.0 || maxH > 10000.0) { return false; }
   if (!(abs(globalRelief[7]) <= 12000.0 && abs(globalRelief[8]) <= 12000.0)) { return false; }
   let need = u32(GLOBAL_RELIEF_HDR) + u32(w) * u32(h);
-  return arrayLength(&globalRelief) >= need;
+  if (arrayLength(&globalRelief) < need) { return false; }
+  let fineOffset = globalRelief[9];
+  if (fineOffset == 0.0) { return true; }
+  return fineOffset == f32(need) && globalRelief[10] == 602.0
+    && globalRelief[11] >= 0.0 && globalRelief[11] < 72.0 && globalRelief[11] == floor(globalRelief[11])
+    && globalRelief[12] >= 1.0 && globalRelief[12] <= 33.0 && globalRelief[12] == floor(globalRelief[12])
+    && globalRelief[13] == 0.5 && globalRelief[14] == 10800.0 && globalRelief[15] == 0.0
+    && arrayLength(&globalRelief) == need + 602u * 602u;
 }
 
 fn globalReliefEnabled() -> bool {
@@ -53,7 +60,7 @@ fn globalReliefTexel(cx: i32, cy: i32, width: i32, height: i32) -> f32 {
   return globalReliefReadElev(GLOBAL_RELIEF_HDR + yy * width + globalReliefWrapX(cx, width));
 }
 
-fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
+fn globalReliefCoarseHeight(lat: f32, lon: f32) -> f32 {
   let w = globalRelief[2];
   let h = globalRelief[3];
   let northPole = globalRelief[7];
@@ -87,6 +94,34 @@ fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
   return rowA * (1.0 - fy) + rowB * fy;
 }
 
+fn globalReliefFineCoordinate(lat: f32, lon: f32) -> vec2f {
+  var east = lon + 180.0 - globalRelief[11] * 5.0;
+  east = east - 360.0 * floor(east / 360.0);
+  return vec2f(east, 90.0 - globalRelief[12] * 5.0 - lat);
+}
+
+fn globalReliefFineWeight(coordinate: vec2f) -> f32 {
+  if (globalRelief[9] == 0.0 || any(coordinate <= vec2f(0.0)) || any(coordinate >= vec2f(10.0))) { return 0.0; }
+  let edges = min(coordinate, vec2f(10.0) - coordinate);
+  let weights = smoothstep(vec2f(0.0), vec2f(0.5), edges);
+  return weights.x * weights.y;
+}
+
+fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
+  let coarse = globalReliefCoarseHeight(lat, lon);
+  if (globalRelief[9] == 0.0) { return coarse; }
+  let coordinate = globalReliefFineCoordinate(lat, lon);
+  let weight = globalReliefFineWeight(coordinate);
+  if (weight <= 0.0) { return coarse; }
+  let cell = coordinate * 60.0 + vec2f(0.5);
+  let ij = vec2i(floor(cell));
+  let f = fract(cell);
+  let offset = i32(globalRelief[9]) + ij.y * 602 + ij.x;
+  let rowA = mix(globalReliefReadElev(offset), globalReliefReadElev(offset + 1), f.x);
+  let rowB = mix(globalReliefReadElev(offset + 602), globalReliefReadElev(offset + 603), f.x);
+  return mix(coarse, mix(rowA, rowB, f.y), weight);
+}
+
 fn globalReliefRadialAltitude(pos: vec3f) -> f32 {
   let R = uGravityBodyRadius();
   let up = normalize(uCamPos() - uBodyCenter());
@@ -116,7 +151,10 @@ fn globalReliefField(pos: vec3f) -> f32 {
 fn globalReliefNormal(pos: vec3f) -> vec3f {
   let R = uGravityBodyRadius();
   let dir = globalReliefDirection(pos);
-  let cellAng = 3.14159265 / max(globalRelief[3], 2.0);
+  let ll = globalReliefLatLon(dir);
+  let fineWeight = globalReliefFineWeight(globalReliefFineCoordinate(ll.x, ll.y));
+  let gridHeight = select(globalRelief[3], 10800.0, fineWeight > 0.0);
+  let cellAng = 3.14159265 / max(gridHeight, 2.0);
   let eps = max(R * cellAng, 1.0);
   var east = cross(vec3f(0.0, 1.0, 0.0), dir);
   if (dot(east, east) < 1.0e-20) {

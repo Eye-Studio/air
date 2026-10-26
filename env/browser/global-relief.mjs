@@ -1,11 +1,12 @@
 import { decodeGlobalRelief } from '../../engine/terrain/global-relief.mjs';
+import { loadFineRelief } from './fine-relief.mjs';
 
 const ROOT = '/assets/world/terrain/global';
 const SHA = '28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b';
 const SIZE = 9331232;
 
 export async function loadGlobalRelief({ fetch: fetchPort = globalThis.fetch,
-  crypto = globalThis.crypto, signal, radius } = {}) {
+  crypto = globalThis.crypto, signal, radius, detail } = {}) {
   const abort = new AbortController();
   const stop = () => abort.abort(signal?.reason);
   signal?.addEventListener('abort', stop, { once: true });
@@ -28,8 +29,11 @@ export async function loadGlobalRelief({ fetch: fetchPort = globalThis.fetch,
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     if (Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== SHA) throw Error('Global relief integrity');
     if (abort.signal.aborted) throw abort.signal.reason;
-    const relief = decodeGlobalRelief(bytes);
-    return Object.freeze({ relief, packet: relief.gpuPacket(radius), source: 'NOAA ETOPO 2022 / 10 arcminute overview' });
+    let relief = decodeGlobalRelief(bytes);
+    if (detail) relief = await loadFineRelief(relief, { ...detail, radius, signal: abort.signal, fetch: fetchPort, crypto });
+    return Object.freeze({ relief, packet: relief.gpuPacket(radius), source: relief.detail
+      ? 'NOAA ETOPO 2022 / 60 arcsecond window + global overview'
+      : 'NOAA ETOPO 2022 / 10 arcminute overview' });
   } catch (error) {
     await reader?.cancel(error).catch(() => {});
     throw error;

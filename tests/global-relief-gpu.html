@@ -9,19 +9,29 @@
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 const report = document.querySelector('#result');
 const R = 6371000, H = 200000;
+const fineMode = new URLSearchParams(location.search).get('fine');
+const detail = fineMode === 'alps' ? { lat:46.5, lon:9.5 }
+  : fineMode === 'date' ? { lat:0, lon:179.99 } : undefined;
 const sites = [[0,0],[0,180],[0,-180],[23,0],[46.5,9.5],[28,86.9],[-32.6,-70],
   [90,0],[90,170],[-90,0],[-90,-170],[60,120],[-40,100],[0,-140],[15,40],[-75,30]];
+if(detail) {
+  const west = fineMode === 'alps' ? 5 : 175;
+  const north = fineMode === 'alps' ? 50 : 5;
+  for(const d of [0,.001,.1,.25,.49,.5,1,4.999,5.001,9.75,9.999,10]) {
+    sites.push([north-5,west+d],[north-d,west+5]);
+  }
+}
 let device;
 try {
   const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw Error('No WebGPU adapter');
   device = await adapter.requestDevice();
   const errors=[]; device.addEventListener('uncapturederror', e=>errors.push(e.error.message));
-  const { relief, packet } = await loadGlobalRelief({ radius:R });
+  const { relief, packet } = await loadGlobalRelief({ radius:R, detail });
   const rays = new Float32Array(sites.length * 8);
   const expected = sites.map(([lat,lon],i)=>{
     const p=lat*Math.PI/180,l=lon*Math.PI/180;
     const n=[Math.cos(p)*Math.sin(l),Math.sin(p),Math.cos(p)*Math.cos(l)];
-    rays.set([...n.map(v=>v*(R+H)),0,...n.map(v=>-v),0],i*8);
+    rays.set([...n.map(v=>v*(R+H)),lat,...n.map(v=>-v),lon],i*8);
     const origin=Array.from(rays.slice(i*8,i*8+3));
     return Math.hypot(...origin)-R-relief.sampleHeight(lat,lon);
   });
@@ -41,25 +51,41 @@ struct RayCase { origin:vec4f, direction:vec4f };
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
  if(id.x>=arrayLength(&cases)){return;}
  results[id.x]=intersectGlobalRelief(cases[id.x].origin.xyz,cases[id.x].direction.xyz,.01,1e9);
+}
+@compute @workgroup_size(1) fn heights(@builtin(global_invocation_id) id:vec3u){
+ if(id.x>=arrayLength(&cases)){return;}
+ let lat=cases[id.x].origin.w;let lon=cases[id.x].direction.w;
+ results[id.x]=vec4f(globalReliefSampleHeight(lat,lon),globalReliefCoarseHeight(lat,lon),
+ globalReliefFineWeight(globalReliefFineCoordinate(lat,lon)),select(0.,1.,globalReliefHeaderOk()));
 }`;
   const module=device.createShaderModule({code});
   const info=await module.getCompilationInfo();
   const failures=info.messages.filter(m=>m.type==='error');
   if(failures.length)throw Error(failures.map(m=>m.message).join('\n'));
   const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+  const heightPipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'heights'}});
   const upload=(data)=>{const b=device.createBuffer({size:data.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});device.queue.writeBuffer(b,0,data);return b;};
   const global=upload(packet),input=upload(rays);
   const output=device.createBuffer({size:sites.length*16,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
   const readback=device.createBuffer({size:sites.length*16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
   const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
     {binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}},{binding:18,resource:{buffer:global}}]});
-  async function capture(){
+  const heightGroup=device.createBindGroup({layout:heightPipeline.getBindGroupLayout(0),entries:[
+    {binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}},{binding:18,resource:{buffer:global}}]});
+  async function capture(selected=pipeline, bindings=group){
     const encoder=device.createCommandEncoder();const pass=encoder.beginComputePass();
-    pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(sites.length);pass.end();
+    pass.setPipeline(selected);pass.setBindGroup(0,bindings);pass.dispatchWorkgroups(sites.length);pass.end();
     encoder.copyBufferToBuffer(output,0,readback,0,sites.length*16);device.queue.submit([encoder.finish()]);
     await readback.mapAsync(GPUMapMode.READ);const values=new Float32Array(readback.getMappedRange().slice(0));readback.unmap();return values;
   }
   const data=await capture();
+  const heightData=await capture(heightPipeline,heightGroup);
+  let maxHeightError=0;
+  sites.forEach(([lat,lon],i)=>{
+    const delta=Math.abs(heightData[i*4]-relief.sampleHeight(lat,lon));
+    maxHeightError=Math.max(maxHeightError,delta);
+    if(delta>2||heightData[i*4+3]!==1)throw Error(`GPU sampled height ${lat},${lon}: error=${delta}`);
+  });
   const rows=sites.map((site,i)=>{
     const t=data[i*4],delta=Math.abs(t-expected[i]);
     const norm=Math.hypot(...data.slice(i*4+1,i*4+4));
@@ -67,12 +93,20 @@ struct RayCase { origin:vec4f, direction:vec4f };
     if(t<=0||delta>5||Math.abs(norm-1)>.005||outward<.7)throw Error(`Site ${site}: t=${t}, expected=${expected[i]}, normal=${norm}, outward=${outward}`);
     return `${site.join(',').padEnd(14)} height=${(H-t).toFixed(2)}m ray error=${delta.toFixed(3)}m`;
   });
+  if(detail) {
+    device.queue.writeBuffer(global,9*4,new Float32Array([0]));
+    const coarseAgain=await capture(heightPipeline,heightGroup);
+    sites.forEach((site,i)=>{
+      if(Math.abs(coarseAgain[i*4]-heightData[i*4+1])>.00001)throw Error(`Fine disable retained detail at ${site}`);
+    });
+    device.queue.writeBuffer(global,9*4,new Float32Array([packet[9]]));
+  }
   device.queue.writeBuffer(global,4,new Float32Array([0]));
   const disabled=await capture();
   if(sites.some((_,i)=>disabled[i*4]!==-1))throw Error('Disabled global packet did not return miss');
   if(errors.length)throw Error(errors.join('\n'));
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)));
-  report.textContent=`PASS ${sites.length} real GPU sites + disabled reverse control\nWGSL SHA256 ${Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')}\nL=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0\n${rows.join('\n')}`;
+  report.textContent=`PASS ${sites.length} real GPU sites + sampled heights + fine/global disabled reverse controls\nFine=${fineMode||'off'} maxHeightError=${maxHeightError}m\nWGSL SHA256 ${Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')}\nL=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0\n${rows.join('\n')}`;
   [global,input,output,readback].forEach(b=>b.destroy());device.destroy();
 } catch(error){report.textContent=`FAIL ${error.stack||error}`;device?.destroy();console.error(error);}
 </script>

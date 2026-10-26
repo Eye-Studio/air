@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Fine source integration checkpoint: docs/fine-relief-field-2026-10-26.md.
+Actual browser/shared WGSL/Jolt field now agrees in a bounded60s start window;
+GPU Alps/date checks pass. Full planetary dynamic residency, fine poles,
+production assets/native consumer/photography/visual/FPS gates STILL OPEN.
+No original scope is reduced to this window; ordinary image not accepted.
+
 ETOPO60s preparation checkpoint: docs/etopo60s-pack-2026-10-26.md. Actual whole
 planet945686016B asset pack verified, bounded CPU residency and actual source/
 Jolt mesh contacts pass. This does NOT close fine GPU/collision-field/LOD joins,

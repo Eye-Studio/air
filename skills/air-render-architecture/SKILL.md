@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Fine planetary binding18 extension: docs/fine-relief-field-2026-10-26.md.
+Header slots9..15 append602square bounded elevation residency; zero offset
+retains parent, no new binding/pass. Validate capacity/header BEFORE upload,
+retain fine/blend gradient bounds and same CPU field. ActualGPU Alps/date
+readback/reverse controls pass; no native fine upload or image/FPS acceptance.
+
 Partial planetary children: docs/partial-imagery-2026-10-26.md. Atlas alpha is
 coverage, not planet transparency. Mips average coverage-weighted linear RGB;
 recover child RGB by alpha before mixing the geographic parent. No new ABI or

@@ -11,14 +11,29 @@ docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap need
 
 ## Latest Work
 
+NEWEST docs/fine-relief-field-2026-10-26.md: ordinary Earth opt-in
+globalRelief=1&fineRelief=1 now uses SAME fine60s/overview field for GPU+mesh+
+regional Jolt source. Binding18 bounded602square append; SHA-pinned browser
+four-tile loader. ActualGPU40sites EACH Alps/date samples/rays/disable pass
+(height delta .026275/.013917m); actualJolt5sites120ticks gap<8mm at1e12.
+Node1597PASS15skip1612total/buildPASS/nativealltargetsNagaPASS10.57s.
+Ordinary Earth actual collider/waits0/anchor2391.4m/fineGPU active, BUT image
+dark/indistinct FAILED quality gate; NASA coverage2/4. Background1FPS notperf.
+Fixed start window only; dynamic shared source publication/poles/full946MB
+distribution/native/photography/foregroundGPU costs remain OPEN. Defaults OFF.
+Cursor review086ec757 completed/reviewed,no edits; isolated snapshot lacked
+ignored assets. No live workers. No prod deploy; public8b426f92 unchanged.
+Local QA staged exact requested tile artifacts in existingdist (build clears
+these); preserve server15260/native31248, don't restart or spawn others.
+
 NEWEST docs/etopo60s-pack-2026-10-26.md: full planet60s asset pack COOKED locally
 assets/world/terrain/global/tiles-60s,2592tiles/945686016B; manifestd226a282...
 All SHA/headers/3087648halo checks PASS,13independentGeoTIFF probes error0.
 Real source/Jolt5sites120ticks within8mm at1e12; Node1591PASS15skip1606total,
 buildPASS. Source465MB PRIMARY read-only, no new download; four-tile residency.
 Codec Carson01a1799b completed/reviewed/closed. No workers live.
-CRITICAL: fine pack is NOT ordinary GPU/Jolt game source yet. Next integrate
-one coherent paged/clipmap field for GPU+physics, seams/poles/tracebounds/FPS.
+CRITICAL: fine pack ordinary opt-in consumer now exists as above, but full
+dynamic paged/clipmap GPU+physics, seams/poles/tracebounds/FPS remain open.
 Do NOT feed fine Jolt alone or attach floating patch. Payload ignored but
 PERMANENT: preserve~946MB before worktree archival; distribution still OPEN.
 No new production release for unconsumed assets; source checkpoint branch only.

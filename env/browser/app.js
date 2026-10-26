@@ -999,6 +999,8 @@ async function prepareGameplayScene() {
         if (new URLSearchParams(location.search).get('globalRelief') === '1') {
           globalReliefPayload = await window.EngineGlobalRelief.load({
             radius: gravityBody.radius, signal: sceneLifetime.signal,
+              detail: new URLSearchParams(location.search).get('fineRelief') === '1'
+                ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0 } : undefined,
           });
           const heightGrid = window.EngineTerrainHeightGrid;
           const body = { center: gravityBody.center, radius: gravityBody.radius };
@@ -3426,7 +3428,7 @@ async function boot() {
         : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal })).then(result => {
         if (sceneClosed) return;
         rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
-        status.textContent = 'ETOPO global relief: GPU active / 10 arcminute overview / collision parity pending';
+          status.textContent = `ETOPO GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}`;
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
     }
     if (sceneMode !== 'lab-room' && window.EnginePlanetImagery) {

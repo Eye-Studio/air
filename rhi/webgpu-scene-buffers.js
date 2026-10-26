@@ -74,15 +74,22 @@
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     const globalReliefBuffer = device.createBuffer({
-      size: globalRelief ? (16 + 2160 * 1080) * 4 : 64,
+      size: globalRelief ? (16 + 2160 * 1080 + 602 * 602) * 4 : 64,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
     function uploadGlobalRelief(packet) {
-      if (!(packet instanceof Float32Array) || packet.length !== 16 + 2160 * 1080
+      const coarseSize = 16 + 2160 * 1080;
+      const fine = packet instanceof Float32Array && packet.length === coarseSize + 602 * 602
+        && packet[9] === coarseSize && packet[10] === 602
+        && Number.isInteger(packet[11]) && packet[11] >= 0 && packet[11] < 72
+        && Number.isInteger(packet[12]) && packet[12] >= 1 && packet[12] <= 33
+        && packet[13] === .5 && packet[14] === 10800 && packet[15] === 0;
+      if (!(packet instanceof Float32Array) || !(packet.length === coarseSize && packet[9] === 0 || fine)
         || packet.byteLength > globalReliefBuffer.size || packet[0] !== 1 || packet[1] !== 1
-        || packet[2] !== 2160 || packet[3] !== 1080 || packet[6] < 1
+        || packet[2] !== 2160 || packet[3] !== 1080 || packet[6] < 1 || packet[6] > 10000
+        || packet[4] < -12000 || packet[5] > 10000 || packet[4] > packet[5]
         || !packet.every(Number.isFinite)) throw RangeError('Global relief GPU packet');
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
     }

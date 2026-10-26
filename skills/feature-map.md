@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared fine planetary field: docs/fine-relief-field-2026-10-26.md. Browser
+opt-in60s window appends bounded storage and drives SAME GPU/Jolt height field;
+actual40site GPU Alps/date + reverse controls, real Jolt5sites pass. Fixed
+residency, fine poles/native/full-pack distribution/quality/FPS remain OPEN.
+
 Full-planet60s elevation pack: docs/etopo60s-pack-2026-10-26.md. Real2592tiles/
 945686016B, all source/provenance/bit-exact halo verification; bounded CPU
 residency/Node file port and real Jolt mesh contacts. Not ordinary fine GPU
