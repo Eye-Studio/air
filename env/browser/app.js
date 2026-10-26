@@ -1434,6 +1434,8 @@ async function initRHI() {
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
+    characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('characterMappedUploads') === '1',
     glassSkyStage: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('glassSkyStage') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission,

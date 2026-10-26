@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Mapped-upload experiment2026-10-26: docs/character-mapped-upload-2026-10-26.md.
+Bounded encoder-local slots/mono admission/lifecycle tests and actual changing
+actor image pass. Frequent capacity fallback and migrated stalls reject default
+promotion; whole-frame/tail/GPU isolation/M4/stereo/native gates remain open.
+
 Dense dry Glass2026-10-26: docs/glass-dense-dispatch-2026-10-26.md. Z12 sparse
 lighting owners become Z3, same geometry/optical legs/1104B ABI. GPU bit-exact
 and ordinary browser/native reverse checks pass; browser Glass~4% lower.

@@ -31,7 +31,14 @@
     return texture;
   }
 
-  async function createWebGPUPass(device, format) {
+  async function createWebGPUPass(device, format, { mappedUploads = false } = {}) {
+    if (typeof mappedUploads !== 'boolean') throw new TypeError('mappedUploads must be boolean');
+    const uploadPool = mappedUploads ? window.EngineMappedUploadPool.createMappedUploadPool(device, {
+      onFailure: error => console.warn('[WebGPU] mapped character uploads disabled:', String(error?.message ?? error)),
+    }) : null;
+    let frameMappedUploadAllowed = false;
+    let frameMappedDraws = 0;
+    let mappedFrameCount = 0;
     const uniformSize = 512;
     const uniformData = new Float32Array(uniformSize / 4);
     // Distinct uniform buffers per encoded draw — queue.writeBuffer is not a snapshot.
@@ -192,12 +199,24 @@
       });
     }
 
-    function uploadVertexStream(slot, input, remap, compactCount, timings = null) {
+    function writeVertexStream(slot, data, length, timings, encoder) {
+      if (uploadPool && frameMappedUploadAllowed && encoder) {
+        if (data.length < length) throw new RangeError('Character upload stream is truncated');
+        const start = timings ? performance.now() : 0;
+        if (uploadPool.upload(encoder, vertexBuffers[slot], 0, data.subarray(0, length))) {
+          if (timings) timings['upload-stage-copy'] = (timings['upload-stage-copy'] || 0) + performance.now() - start;
+          return;
+        }
+      }
+      const start = timings ? performance.now() : 0;
+      device.queue.writeBuffer(vertexBuffers[slot], 0, data, 0, length);
+      if (timings) timings['upload-write'] = (timings['upload-write'] || 0) + performance.now() - start;
+    }
+
+    function uploadVertexStream(slot, input, remap, compactCount, timings = null, encoder = null) {
       if (!remap && Object.prototype.toString.call(input) === '[object Float32Array]') {
         // Keep the original typed-array view/offset; no CPU interleaved copy.
-        const start = timings ? performance.now() : 0;
-        device.queue.writeBuffer(vertexBuffers[slot], 0, input, 0, sourceVertexCount * vertexComponents[slot]);
-        if (timings) timings['upload-write'] = (timings['upload-write'] || 0) + performance.now() - start;
+        writeVertexStream(slot, input, sourceVertexCount * vertexComponents[slot], timings, encoder);
         return;
       }
       const components = vertexComponents[slot];
@@ -211,10 +230,9 @@
         for (let component = 0; component < components; component++) data[dst + component] = input[src + component];
       }
       const packed = timings ? performance.now() : 0;
-      device.queue.writeBuffer(vertexBuffers[slot], 0, data);
+      writeVertexStream(slot, data, data.length, timings, encoder);
       if (timings) {
         timings['upload-pack'] = (timings['upload-pack'] || 0) + packed - start;
-        timings['upload-write'] = (timings['upload-write'] || 0) + performance.now() - packed;
       }
     }
 
@@ -223,9 +241,18 @@
     }
 
     return {
-      beginFrame() {
+      beginFrame({mappedUploadAllowed = false} = {}) {
         frameUniformIndex = 0;
+        frameMappedUploadAllowed = mappedUploadAllowed === true;
+        frameMappedDraws = 0;
       },
+      afterSubmit(encoder) {
+        uploadPool?.afterSubmit(encoder);
+        if (uploadPool?.snapshot && ++mappedFrameCount === 120) {
+          console.info('[WebGPU] mapped character upload pool', JSON.stringify(uploadPool.snapshot()));
+        }
+      },
+      abort(encoder) { uploadPool?.abort(encoder); },
       setTextureViews(views) {
         if (!views) return;
         externalColorView = views.color || null;
@@ -306,6 +333,9 @@
       draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null) {
         if (!ready || !indexCount || !pipeline || !lighting) return;
         if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
+        if (uploadPool && frameMappedUploadAllowed && frameMappedDraws++ !== 0) {
+          throw new Error('Mapped character upload experiment requires a single view');
+        }
         uniformData.set(drawState.viewProjMatrix, 0);
         uniformData.set(drawState.modelMatrix, 16);
         uniformData[32] = lighting.sunDir.x;
@@ -392,13 +422,17 @@
         const remap = drawState.gpuRemap || gpuRemap;
         const compactCount = drawState.gpuVertexCount || vertexCount;
         const uploadStart = timings ? performance.now() : 0;
-        uploadVertexStream(0, drawState.positions, remap, compactCount, timings);
-        uploadVertexStream(1, drawState.normals, remap, compactCount, timings);
+        if (timings && uploadPool) {
+          timings['upload-write'] ??= 0;
+          timings['upload-stage-copy'] ??= 0;
+        }
+        uploadVertexStream(0, drawState.positions, remap, compactCount, timings, encoder);
+        uploadVertexStream(1, drawState.normals, remap, compactCount, timings, encoder);
         const usesStaticUvs = staticUvs && drawState.uvs === staticUvs
           && remap === staticUvRemap && compactCount === staticUvCount;
-        if (!usesStaticUvs || !staticUvReady) uploadVertexStream(2, drawState.uvs, remap, compactCount, timings);
+        if (!usesStaticUvs || !staticUvReady) uploadVertexStream(2, drawState.uvs, remap, compactCount, timings, encoder);
         staticUvReady = !!usesStaticUvs;
-        uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount, timings);
+        uploadVertexStream(3, drawState.prevPositions || drawState.positions, remap, compactCount, timings, encoder);
         if (timings) timings.upload = (timings.upload || 0) + performance.now() - uploadStart;
 
         if (!proTargets && shadowPipeline && shadowList.length) {
@@ -461,6 +495,7 @@
         pass.end();
       },
       dispose() {
+        uploadPool?.dispose();
         for (const buffer of uniformPool) buffer.destroy();
         uniformPool.length = 0;
         for (const buffer of vertexBuffers) buffer.destroy();

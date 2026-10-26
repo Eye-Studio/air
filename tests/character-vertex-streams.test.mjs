@@ -29,7 +29,7 @@ function mesh(count, extra = {}) {
   return { vertexCount: count, indexCount: 3, indices: new Uint16Array([0, 1, 2]), ...extra };
 }
 
-async function fixture() {
+async function fixture(pool = null) {
   const pipelines = [], buffers = [], writes = [], renders = [], allocations = [];
   let clock = 0;
   class TrackedFloat32Array extends Float32Array {
@@ -62,13 +62,14 @@ async function fixture() {
     } },
   };
   const window = { EngineCharacterShaders: { surface: 'surface-fixture', shadow: 'shadow-fixture' } };
+  if (pool) window.EngineMappedUploadPool = {createMappedUploadPool:()=>pool};
   vm.runInNewContext(readFileSync(new URL('../rhi/character-pass.js', import.meta.url), 'utf8'), {
     window, Float32Array: TrackedFloat32Array, Uint16Array, Uint32Array, performance: {now: () => clock},
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
     GPUBufferUsage: { VERTEX: 1, INDEX: 2, COPY_DST: 4, UNIFORM: 8 },
     GPUTextureUsage: { TEXTURE_BINDING: 1, RENDER_ATTACHMENT: 2 },
   });
-  const pass = await window.EngineCharacterPass.createWebGPUPass(device, 'rgba8unorm');
+  const pass = await window.EngineCharacterPass.createWebGPUPass(device, 'rgba8unorm', {mappedUploads:!!pool});
   pass.setTextureViews({ color: {}, normal: {}, metallic: {}, roughness: {} });
   const encoder = { beginRenderPass(descriptor) {
     const render = { descriptor, vertices: [], indices: null, draws: [] };
@@ -84,16 +85,42 @@ async function fixture() {
       drawIndexed(count) { render.draws.push(count); }, end() {},
     };
   } };
-  return { pass, pipelines, buffers, writes, renders, allocations,
+  return { pass, pipelines, buffers, writes, renders, allocations, encoder,
     vertexWrites: () => writes.filter(write => write.buffer.usage === 5),
-    draw(state, { pro = false, shadow = null, timings = null } = {}) {
-      pass.beginFrame();
+    draw(state, { pro = false, shadow = null, timings = null, mappedUploadAllowed = false, resetFrame = true } = {}) {
+      if(resetFrame) pass.beginFrame({mappedUploadAllowed});
       pass.draw(encoder, {}, {}, state, { x: 0, y: 0, width: 32, height: 24 },
         { sunDir: { x: 0, y: 1, z: 0 } }, shadow,
         pro ? { fxColorView: {}, gbufHit0View: {}, gbufHit2View: {} } : null, {}, timings);
     },
   };
 }
+
+test('mapped upload experiment preserves snapshots, fallback and submission ownership; multiview stays direct', async()=>{
+  const staged=[],submitted=[],aborted=[];let accept=true,disposed=0;
+  const pool={upload(encoder,buffer,offset,data){if(!accept)return false;
+    staged.push({encoder,buffer,offset,bits:bits(data)});return true;},
+    afterSubmit:e=>submitted.push(e),abort:e=>aborted.push(e),dispose(){disposed++;}};
+  const f=await fixture(pool),state=pose(3);
+  await f.pass.uploadMesh(mesh(3,{staticUvs:true,uvs:state.uvs}));
+  f.draw(state,{mappedUploadAllowed:true});
+  assert.equal(staged.length,3);
+  assert.deepEqual(staged.map(x=>x.bits),[bits(state.positions),bits(state.normals),bits(state.prevPositions)]);
+  assert.equal(f.vertexWrites().length,1,'static UV upload is direct, dynamic streams are staged');
+  assert.throws(()=>f.draw(state,{resetFrame:false}),/single view/);
+  f.pass.afterSubmit(f.encoder);f.pass.abort(f.encoder);
+  assert.deepEqual(submitted,[f.encoder]);assert.deepEqual(aborted,[f.encoder]);
+  state.positions[0]=17;
+  f.draw(state,{mappedUploadAllowed:true});
+  assert.equal(staged[3].bits[0],new Uint32Array(state.positions.buffer,state.positions.byteOffset,1)[0]);
+  accept=false;f.draw(state,{mappedUploadAllowed:true});
+  assert.equal(f.vertexWrites().length,4,'busy pool falls back without losing any stream');
+  accept=true;f.draw(state,{mappedUploadAllowed:false});f.draw(state,{mappedUploadAllowed:false,resetFrame:false});
+  assert.equal(staged.length,6,'unadmitted multiview frames never mix upload modes');
+  assert.equal(f.vertexWrites().length,10);
+  assert.throws(()=>f.draw({...state,positions:new Float32Array(2)},{mappedUploadAllowed:true}),/truncated/);
+  f.pass.dispose();assert.equal(disposed,1);
+});
 
 function assertPayload(write, expected) {
   assert.equal(write.offset, 0);

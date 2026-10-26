@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Mapped character upload experiment: docs/character-mapped-upload-2026-10-26.md.
+Bounded MAP_WRITE/COPY_SRC slots remap only after exact encoder submission;
+map failure must preserve other unsubmitted snapshots. Host currently mono-only:
+queue fallback writes cannot mix with staged copies across shared eye targets.
+OFF by default; local upload gain migrated elsewhere, no full-frame acceptance.
+
 Dense dry ownership experiment: docs/glass-dense-dispatch-2026-10-26.md.
 getGlassTransportStages chooses dry Z3/full Z12 for lighting; match actual
 entry legIndex mapping to descriptor depth in BOTH hosts/export. Immutable

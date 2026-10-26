@@ -286,7 +286,7 @@
           if (!cpuPresentPhases.has(label)) cpuPresentPhases.set(label, createSampleRing(capacity));
           cpuPresentPhases.get(label).push(value);
         }
-        for (const label of ['prepare', 'encode', 'history', 'copy', 'surface', 'upload', 'upload-pack', 'upload-write', 'uniform-write', 'bind-group', 'final-output']) {
+        for (const label of ['prepare', 'encode', 'history', 'copy', 'surface', 'upload', 'upload-pack', 'upload-write', 'upload-stage-copy', 'uniform-write', 'bind-group', 'final-output']) {
           const value = sample.characterPresent?.[label];
           if (!Number.isFinite(value) || value < 0) continue;
           if (!cpuCharacterPresent.has(label)) cpuCharacterPresent.set(label, createSampleRing(capacity));
@@ -477,6 +477,8 @@
 
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
+    // The staging experiment must not mix staged and direct writes across eyes.
+    baseFrame.characterMappedUploadAllowed = !enableStereo && !compareEnabled;
     rhi.beginFrame(baseFrame);
     finishPhase?.('begin');
 

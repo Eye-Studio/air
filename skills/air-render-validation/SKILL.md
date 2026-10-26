@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Mapped staging experiment: docs/character-mapped-upload-2026-10-26.md.
+Include zero samples for unused staged/direct paths; otherwise fallback-only
+medians are misleading. A0/B2 upload34.65->2.55ms but present41.65->39.30ms,
+p95 worsened; not accepted as a whole-game optimization. Minimized native menu
+changed clocks/RAF, so do not compare across that intervention. Candidate OFF.
+
 Optional native timing readiness: docs/glass-hit-dedup-2026-10-26.md, aggregate
 section. warming=false/reflections=true can precede actual optional readiness;
 filter AFTER the explicit optional-ready marker. Otherwise near-zero Glass

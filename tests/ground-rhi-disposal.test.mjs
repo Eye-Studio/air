@@ -13,7 +13,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const pending = new Promise(resolve => { finish = resolve; });
   let finishUpscale;
   const upscalePending = new Promise(resolve => { finishUpscale = resolve; });
-  let finishUpload,aborts=0;
+  let finishUpload,aborts=0,characterAborts=0,characterDisposals=0;
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
@@ -23,6 +23,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    characterPass:{abort(){characterAborts++;},dispose(){characterDisposals++;}},
     reflectionCompilePromise: pending,
     optionalJobs,
     outputDofPromise: Promise.reject(new Error('test compile failure')),
@@ -40,6 +41,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   };
   vm.runInNewContext(`let disposed = false, disposePromise = null, refitPending = false, refitPublication = null, encoder = null; this.rhi = ({${source.slice(begin, end)}}); this.isDisposed = () => disposed;`, context);
   const first = context.rhi.dispose();
+  assert.equal(characterAborts,1);assert.equal(characterDisposals,1);
   assert.equal(context.rhi.dispose(), first);
   assert.equal(context.isDisposed(), true);
   await Promise.resolve();

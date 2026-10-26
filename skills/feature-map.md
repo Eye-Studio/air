@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Mapped character uploads: docs/character-mapped-upload-2026-10-26.md. Bounded
+encoder-local staging candidate, async remap/abort/dispose, mono-only diagnostic.
+Raw-byte/lifecycle/host tests and real actor turn pass; no accepted FPS benefit.
+Default direct streams retained; investigate moved stalls, not just memcpy cost.
+
 Dense dry Glass dispatch: docs/glass-dense-dispatch-2026-10-26.md. Three actual
 opaque leaves use Z3 rather than sparse Z12, same ABI/math and shared host
 metadata. GPU numeric oracle and ordinary two-host checks pass; browser Glass

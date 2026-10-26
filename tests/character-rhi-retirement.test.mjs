@@ -19,6 +19,7 @@ function fixture(failingOwner) {
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
+    characterPass:null,
     refitPass: owner('refit'), frameAdmission: owner('admission'), refitStatusMonitor: owner('monitor'),
     uniformBuffers: [resource('uniform')], postUniformBuffers: [resource('post')],
     blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),

@@ -272,7 +272,7 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, characterMappedUploads = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -535,7 +535,7 @@
     });
 
     const characterPass = window.EngineCharacterPass
-      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat)
+      ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat, {mappedUploads: characterMappedUploads})
       : null;
     if (characterPass?.setTextureViews) {
       characterPass.setTextureViews({
@@ -621,6 +621,8 @@
         if (disposePromise) return disposePromise;
         disposed = true;
         rigidLifetime.abort();
+        characterPass?.abort?.(encoder);
+        characterPass?.dispose?.();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
@@ -702,6 +704,7 @@
             // Nothing from this encoder has been submitted. Keep the last display
             // and history; the next host packet rebuilds the exact CPU BVH.
             gpuTimer?.cancelActive();
+            characterPass?.abort?.(encoder);
             encoder = null;
             frame = null;
             const retry = new Error('Character GPU refit failed; retry next frame with CPU shadows', { cause: error });
@@ -736,7 +739,7 @@
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
-        characterPass?.beginFrame?.();
+        characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();
       },
       drawView(view) {
@@ -1072,7 +1075,9 @@
         targets.copyPostToHistory(encoder, !!admittedViews);
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
-        device.queue.submit([encoder.finish()]);
+        try { device.queue.submit([encoder.finish()]); }
+        catch (error) { characterPass?.abort?.(encoder); throw error; }
+        characterPass?.afterSubmit?.(encoder);
         if (refitPublication) refitPass.afterSubmit(encoder);
         refitStatusMonitor?.afterSubmit(encoder);
         refitPending = false;

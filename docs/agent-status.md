@@ -2,6 +2,26 @@
 
 ## Current Worktree
 
+NEWEST: docs/character-mapped-upload-2026-10-26.md. Branch-only diagnostic,
+default OFF. Bounded12buffer/32MiB mapped staging with raw-byte snapshots,
+exact encoder submit/remap/abort/dispose. Mono-only host; stereo/compare direct,
+unexpectedsecond stagedview rejects. No geometry/animation/history skipped.
+Cursor e34d5fe0 completed193.884s/twofiles/exit0; coordinator fixed failed map
+destroying another unsubmitted encoder, added tests/host/zero diagnostics.
+FullJS1455/1440pass15skip0fail before new compare test; focused25+compare PASS.
+Webbuild PASS; no WGSL/native source changes, no repeated native build.
+Chrome fixedLab A0/B2: CPU55.30/54.45,present41.65/39.30ms, p95
+101.82/112.93ms; upload34.65->2.55ms migrated tosceneupload3.45->13.40ms.
+No useful whole-frame gain; DO NOT promote default. Actual actor turn/image/
+errors[] verified. Final poolstats120frames uploads144/busy216/failures0,
+12buffers/9459504B/available3/unsubmitted0: capacity pressure, not map failure
+or leaked encoder ownership. No new server/tab. QA4445 MENU; native3828MENU
+MINIMIZED, userRocket4372/server15260 preserved, no live workers/helpers.
+Current distcandidateff6b542cc6; normalURL stilldirect; prod remains4b9c02f3.
+Next: bounded frame admission BEFORE scene writes with atomic reservations,
+preserve sim/audio/input/acceptedhistory. Not rejected onSubmittedWorkDone/
+emptyflush/completionbudget shortcut. Full original goal ACTIVE/incomplete.
+
 NEWEST: docs/glass-dense-dispatch-2026-10-26.md. Removed nine empty Z layers
 from dry Glass local/solar: owners0/4/8 ->0/1/2, same1104B ABI/math/three legs.
 Shared getter selects Z3 dry/Z12 wet across web/native. Sky6 stays off/rejected.
