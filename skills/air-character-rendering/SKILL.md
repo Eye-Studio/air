@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Native sunlight visibility: docs/native-character-sun-visibility-2026-10-26.md.
+Use actual live physics sphere positions and local-f64 OBBs before slot35;
+planet-only visibility leaks sunlight through houses.133nativePASS/192actual
+JS oracle cases/DX12+Vulkan production uniform gates pass. This is host-anchor
+visibility, not per-fragment shadows/GI or full photometric parity.
+
 Native generic rigid Pro prerequisite: docs/native-rigid-pro-2026-10-26.md.
 Strict real cooker-packet loader, exact shared rigid-pro-surface.mjs export,
 416B capture/32B vertices/CW/three MRTs. Full Rocket9040triangles+source atlas

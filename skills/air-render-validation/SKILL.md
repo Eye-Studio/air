@@ -3,6 +3,10 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actor sun visibility: docs/native-character-sun-visibility-2026-10-26.md.
+Actual192 browser CPU oracle cases and DX12/Vulkan production slot35 checks
+prove host visibility, not GPU image or GI. Keep ordinary captures separate.
+
 Native follow review/captures: docs/native-follow-obstruction-2026-10-26.md.
 129nativePASS +128actual browser-source OBB cases do not prove whole camera or
 visual parity. Both hosts have dark initial house; prior missing-native-only

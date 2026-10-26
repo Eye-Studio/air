@@ -14,29 +14,7 @@ fn blocks(b: &BoxInstance) -> bool {
             && (b.half[1] >= 1. || b.half[0].min(b.half[2]) >= 1.))
 }
 fn ray_box(origin: Vec3, direction: Vec3, b: &BoxInstance) -> Option<f64> {
-    let offset = origin.sub(vector(b.center));
-    let mut near = f64::NEG_INFINITY;
-    let mut far = f64::INFINITY;
-    for (i, axis) in axes(b).into_iter().enumerate() {
-        let o = offset.dot(axis);
-        let d = direction.dot(axis);
-        let half = b.half[i] as f64 + RADIUS;
-        if d.abs() < 1e-6 {
-            if o.abs() > half {
-                return None;
-            }
-            continue;
-        }
-        let a = (-half - o) / d;
-        let z = (half - o) / d;
-        near = near.max(a.min(z));
-        far = far.min(a.max(z));
-        if near > far {
-            return None;
-        }
-    }
-    let hit = if near > 0.001 { near } else { far };
-    (hit > 0.001).then_some(hit)
+    crate::scene::visibility::ray_box(origin, direction, b, RADIUS)
 }
 
 pub(super) fn pull_back(anchor: Vec3, desired: Vec3, boxes: &[BoxInstance]) -> Vec3 {

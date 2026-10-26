@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native actor sunlight/interior diagnosis:
+docs/native-character-sun-visibility-2026-10-26.md. Host must include current
+scene blockers, not only body eclipse. Default Ray/AmbientOff has no diffuse
+sky transport; unused five-ray sky helper is not an assembly omission. Existing
+four-ray Path indirect is opt-in, not free GI; native solver settings wiring open.
+
 Line shadow control/cost: docs/line-shadow-controls-and-cost-2026-10-26.md.
 Analytic local-light visibility must honor BOTH allowShadows and global flags0.y;
 skip box/mesh queries only after exact-zero accumulated visibility.13actual WGSL

@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native character sun visibility2026-10-26:
+docs/native-character-sun-visibility-2026-10-26.md. Host now uses house OBBs,
+live physics spheres and smooth body eclipse, not planet-only sun.133nativePASS,
+192actual JS-oracle cases, DX12/Vulkan production uniform gates pass. No new GPU
+stage/GI default; native Path settings exposure and efficient diffuse sky remain
+open along with all previous full-goal gates. Public runtime remains91e64074.
+
 Native follow OBB/public controls2026-10-26:
 docs/native-follow-obstruction-2026-10-26.md. Native local-f64 box obstruction
 and browser desired-rig formula,129nativePASS/128actual JS-source oracle cases,

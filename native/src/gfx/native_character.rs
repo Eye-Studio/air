@@ -108,6 +108,7 @@ impl NativeCharacter {
         height: u32,
         reset: bool,
         state: Option<&crate::player::gameplay::CharacterState>,
+        sphere_positions: Option<&[Vec3]>,
     ) -> Result<[f32; 128], String> {
         if let Some(state) = state {
             self.feet = state.feet;
@@ -150,21 +151,23 @@ impl NativeCharacter {
             settings.sun_dir[2] as f64,
         )
         .normalize();
-        let visible = match scene {
-            ActiveScene::Planet(p) => {
-                let to_center = p.body_center.sub(self.feet.add(self.up));
-                let along = to_center.dot(sun);
-                !(along > 0.
-                    && to_center.dot(to_center) - along * along < p.body_radius * p.body_radius)
-            }
-            _ => true,
-        };
-        u[35] = settings.sun_intensity * settings.enable_sun * if visible { 1. } else { 0. };
+        let anchor =
+            self.feet.add(self.up.scale(
+                crate::scene::player_shape::RADIUS + crate::scene::player_shape::HEIGHT * 0.55,
+            ));
+        let visible = crate::scene::visibility::sun_visibility_with_positions(
+            scene,
+            anchor,
+            sun,
+            settings.sun_angular_radius as f64,
+            sphere_positions,
+        )? as f32;
+        u[35] = settings.sun_intensity * settings.enable_sun * visible;
         u[36] = 1.;
         u[37] = if scene.use_lab_materials() {
             0.72
         } else {
-            0.02 + if visible { 0.08 } else { 0. }
+            0.02 + visible * settings.enable_sun * 0.08
         };
         u[38] = settings.exposure;
         let lights = match scene {
@@ -216,5 +219,145 @@ impl NativeCharacter {
     pub fn commit(&mut self, uniforms: [f32; 128]) {
         self.previous_positions.clone_from(&self.positions);
         self.previous_uniforms = Some(uniforms);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires actual GPU and cooked character; select WGPU_BACKEND"]
+    fn production_character_uniforms_respect_house_occlusion_and_sun_toggle() {
+        let setup = crate::gfx::instance::descriptor().unwrap();
+        let instance = wgpu::Instance::new(&setup.descriptor);
+        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            compatible_surface: None,
+            force_fallback_adapter: false,
+        }))
+        .unwrap();
+        println!("Character visibility adapter: {:?}", adapter.get_info());
+        let (device, queue) =
+            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default(), None))
+                .unwrap();
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Planet);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        let center = p.render_origin.add(p.surface_player_center().unwrap());
+        let up = Vec3::body_up(center, p.body_center);
+        let mut state = crate::player::gameplay::CharacterState {
+            feet: center.sub(up.scale(crate::scene::player_shape::RADIUS)),
+            up,
+            forward: Vec3::tangent_basis(up).1,
+            samples: vec![crate::character::pose::ClipSample {
+                name: "idle".into(),
+                seconds: 0.,
+                weight: 1.,
+                looping: true,
+            }],
+        };
+        let mut frame = FrameState::default();
+        frame.sun_dir = up.as_f32();
+        frame.sun_intensity = 36.;
+        frame.enable_sun = 1.;
+        let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
+        let camera = scene.default_camera();
+        let mut sphere_positions: Vec<_> = p
+            .spheres
+            .iter()
+            .map(|s| {
+                p.render_origin.add(Vec3::new(
+                    s.center[0] as f64,
+                    s.center[1] as f64,
+                    s.center[2] as f64,
+                ))
+            })
+            .collect();
+        let inside = character
+            .prepare(
+                &queue,
+                0.,
+                &camera,
+                &scene,
+                &frame,
+                128,
+                192,
+                true,
+                Some(&state),
+                Some(&sphere_positions),
+            )
+            .unwrap();
+        assert_eq!(
+            inside[35], 0.,
+            "actual host must not upload sunlight through the roof"
+        );
+        state.feet = state.feet.add(up.scale(10.));
+        let outside = character
+            .prepare(
+                &queue,
+                0.,
+                &camera,
+                &scene,
+                &frame,
+                128,
+                192,
+                true,
+                Some(&state),
+                Some(&sphere_positions),
+            )
+            .unwrap();
+        assert!(outside[35] > 35.9, "clear sky must retain direct sun");
+        let anchor =
+            state.feet.add(up.scale(
+                crate::scene::player_shape::RADIUS + crate::scene::player_shape::HEIGHT * 0.55,
+            ));
+        sphere_positions[0] = anchor.add(up.scale(p.spheres[0].radius as f64 * 10.));
+        let moved = character
+            .prepare(
+                &queue,
+                0.,
+                &camera,
+                &scene,
+                &frame,
+                128,
+                192,
+                true,
+                Some(&state),
+                Some(&sphere_positions),
+            )
+            .unwrap();
+        assert_eq!(
+            moved[35], 0.,
+            "live physics sphere must occlude instead of its authored pose"
+        );
+        frame.enable_sun = 0.;
+        let disabled = character
+            .prepare(
+                &queue,
+                0.,
+                &camera,
+                &scene,
+                &frame,
+                128,
+                192,
+                true,
+                Some(&state),
+                Some(&sphere_positions),
+            )
+            .unwrap();
+        assert_eq!(disabled[35], 0.);
+        assert!(inside
+            .iter()
+            .chain(&outside)
+            .chain(&disabled)
+            .all(|v| v.is_finite()));
+        queue.submit([]);
+        device.poll(wgpu::Maintain::Wait);
+        println!(
+            "Production character sun slots: inside={}, outside={}, off={}",
+            inside[35], outside[35], disabled[35]
+        );
     }
 }

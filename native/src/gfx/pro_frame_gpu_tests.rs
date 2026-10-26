@@ -407,7 +407,7 @@ fn native_pro_frame_gpu() {
     };
     f.apply_lab_scene();
     let actor_uniforms = actor
-        .prepare(&queue, 0.4, &eye, &authored, &f, 128, 96, true, None)
+        .prepare(&queue, 0.4, &eye, &authored, &f, 128, 96, true, None, None)
         .unwrap();
     actor_buffers
         .upload_character(&device, &queue, &actor.shadow.data)
@@ -551,7 +551,7 @@ fn native_pro_frame_gpu() {
     );
     let moving = actor
         .prepare(
-            &queue, 0.416, &moved_eye, &authored, &f, 128, 96, false, None,
+            &queue, 0.416, &moved_eye, &authored, &f, 128, 96, false, None, None,
         )
         .unwrap();
     actor_buffers
@@ -621,6 +621,7 @@ fn native_pro_frame_gpu() {
                     128,
                     96,
                     false,
+                    None,
                     None,
                 )
                 .unwrap();

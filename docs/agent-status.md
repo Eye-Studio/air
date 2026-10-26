@@ -2,6 +2,25 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-character-sun-visibility-2026-10-26.md. Native actor sun now
+queries roof/walls, CURRENT physics spheres and smooth body eclipse in localf64;
+slot35 no longer receives sun through house. Camera reuses native OBB slab kernel.
+133nativePASS24ignored/192actual JSvisibility oracle cases1e-10 incl.penumbra;
+existing128cameraoracle passes. Actual production NativeCharacter pipeline/pose/
+uniform gate DX12+Vulkan PASS inside0/outside36/off0/moved-sphere0; not GPU image
+readback. Alltargets/buildPASS. Final14452 WINDOWED DX12 ordinary Planet/allready/
+image/errors0 then MENU, OPEN. Prior10356/interim26904 closed only from menus.
+HTTPS15260/QA1570324445 MENU/public tab unchanged; no worker/tool session live.
+Codex Hooke01a17891 source-review completed/closed/no edits; elapsed/token unknown.
+Confirmed default Ray/AmbientOff has NO diffuse sky transport; unused5ray helper
+not assembly loss. Existing4ray Path indirect is opt-in opaque<80m/no line lights,
+not general GI. Concrete NEXT: native FrameState/ProFrameGraph support Path but
+Settings/UI/renderer do not expose/forward solver choice. Wire explicit opt-in
+with readiness/cost/image evidence, don't globally enable expensive passes or
+fake ambient. Full GI, native/browser character photometry/terrain/self-shadow
+and all original goal gates OPEN. Native-only change needs no web deployment;
+expected verified public runtime91e64074. Full goal ACTIVE.
+
 NEWEST: docs/native-follow-obstruction-2026-10-26.md. Native OBB follow pullback/
 push-out and browser desired-rig formula integrated;129nativePASS23ignored,
 128actual-browser-source OBB oracle cases1e-10, alltargets+DX12buildPASS.

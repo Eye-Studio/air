@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Native character sun visibility:
+docs/native-character-sun-visibility-2026-10-26.md. Shared native OBB kernel,
+live Jolt spheres, smooth body/sphere coverage;133nativePASS/192browser oracle
+cases/DX12+Vulkan host slots checked. Default-Ray diffuse sky absent; native
+Path settings wiring and efficient GI remain open, no fake ambient remedy.
+
 Native follow OBB policy and public91e64074 controls delivery:
 docs/native-follow-obstruction-2026-10-26.md. Local-f64 OBB pullback/push-out,
 browser rig formula,129nativePASS/128actual JS oracle cases/alltargets/DX12.

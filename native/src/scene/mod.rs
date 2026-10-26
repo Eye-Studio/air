@@ -10,6 +10,7 @@ pub mod player_shape;
 pub(crate) mod rigid_asset;
 pub(crate) mod rocket_authoring;
 pub(crate) mod surface_packets;
+pub(crate) mod visibility;
 
 pub use lab_room::LabRoomScene;
 pub use planet::PlanetScene;

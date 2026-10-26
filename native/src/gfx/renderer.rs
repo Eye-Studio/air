@@ -710,6 +710,7 @@ impl GpuRenderer {
                         render_h,
                         reset_motion,
                         gameplay.map(|g| &g.character),
+                        gameplay.map(|g| g.spheres.as_slice()),
                     )
                     .map_err(|error| {
                         log::error!("Character preparation: {error}");
