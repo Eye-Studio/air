@@ -98,3 +98,35 @@ bundle or native application lifecycle changed. No deploy warranted here.
 Cursor read-only job `dx12-output-bindings-20261026-v1-372a8ed8` completed106.575s
 on2e733925 with no edits or confirmed binding/layout mismatch. Its source review
 is not GPU execution; coordinator executed the controls. No paid retry.
+
+## Submission Discrimination (2026-10-26)
+
+Follow-up controls in the same failure-only harness preserve the original
+failing image. Minimal copy plus actual `proStoreFocus`, unchanged full Output,
+Output without focus, and Output with reordered color/focus stores all produce
+exact936/936 bytes when dispatched separately AFTER readback. Therefore focus
+or optical formulas alone are not isolated as the cause. Full original pipeline
+AND original bindings also reproduce correct HDR with a separate submission
+after readback, without recreating either object.
+
+Evidence: `.air-agents/dx12-output-store-order.log` (original gateFAIL9.06s),
+`.air-agents/dx12-output-existing-submission.log` (original gateFAIL9.10s,
+existing Output repeat HDR error0 for all three orbital controls).
+`ProFrameGraph::diagnostic_output_only` is test-only and reuses actual resources.
+
+Test-only `AIR_GPU_OUTPUT_REPEAT_MODE=next-encoder` appends another Output command
+buffer to the SAME queue submission, with no readback/wait between them: strict
+gate stillFAIL6.95s (`dx12-output-next-encoder.log`). `next-submit` sends the two
+buffers through separate queue submissions with NO CPU wait: gatePASS7.10s and
+PASS6.93s on repeat (`dx12-output-next-submit.log`, `...-repeat.log`).
+However the on-image mean changes between those passes, from the earlier
+[.402365,.648980,1.006711] to [.304145,.505384,.803219], despite passing Output
+identity. This is NOT full image/oracle acceptance or a production solution.
+Do not ship a redundant Output dispatch or blocking wait. Next inspect resource
+state/ordering across upstream stages and validate complete HDR against Vulkan
+before introducing an explicit production submission boundary.
+
+No paid worker/new browser/server/native window in this follow-up. All new
+runtime modes are inside the ignored GPU test, not game settings. Full goal and
+DX12/native visual parity remain open. Previous goal turn was progress via
+committed GPU evidence, not a production fix.

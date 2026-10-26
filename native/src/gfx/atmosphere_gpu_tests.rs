@@ -348,7 +348,22 @@ impl GpuCtx {
                 FrameOptions::default(),
             )
             .unwrap();
-        self.queue.submit([encoder.finish()]);
+        let repeat_mode = std::env::var("AIR_GPU_OUTPUT_REPEAT_MODE").unwrap_or_default();
+        let mut commands = vec![encoder.finish()];
+        if repeat_mode == "next-encoder" || repeat_mode == "next-submit" {
+            let mut next = self.device.create_command_encoder(&Default::default());
+            self.graph
+                .diagnostic_output_only(&mut next, &captured, &targets)
+                .unwrap();
+            commands.push(next.finish());
+        }
+        if repeat_mode == "next-submit" {
+            for command in commands {
+                self.queue.submit([command]);
+            }
+        } else {
+            self.queue.submit(commands);
+        }
         let bytes = read_bytes(&self.device, &self.queue, &self.scene, 8);
         let pixels = finite_rgba(&bytes, label);
         // This fixture has no optics, emissive geometry, late raster or exposure
@@ -371,6 +386,19 @@ impl GpuCtx {
                 let source = targets.diagnostic_images()[1].1;
                 assert_eq!(source.format(), self.scene.format());
                 assert_eq!(source.size(), self.scene.size());
+                let mut repeat = self.device.create_command_encoder(&Default::default());
+                self.graph
+                    .diagnostic_output_only(&mut repeat, &captured, &targets)
+                    .unwrap();
+                self.queue.submit([repeat.finish()]);
+                let repeated = finite_rgba(
+                    &read_bytes(&self.device, &self.queue, &self.scene, 8),
+                    "repeated original Output",
+                );
+                println!(
+                    "{label}: existing Output separate submission HDR error={}",
+                    max_abs_diff(&repeated, &effects)
+                );
                 let mut copy = self.device.create_command_encoder(&Default::default());
                 copy.copy_texture_to_texture(
                     source.as_image_copy(),
@@ -457,17 +485,26 @@ impl GpuCtx {
                 let diagnostics = [
                     r#"
 @compute @workgroup_size(8,8)
-fn diagnosticGid(@builtin(global_invocation_id) gid:vec3u) {{
-  if(any(gid.xy>=textureDimensions(fxColor))) {{return;}}
+fn diagnosticGid(@builtin(global_invocation_id) gid:vec3u) {
+  if(any(gid.xy>=textureDimensions(fxColor))) {return;}
   textureStore(sceneOut,vec2i(gid.xy),textureLoad(fxColor,vec2i(gid.xy)));
 }
 "#,
                     r#"
 @compute @workgroup_size(8,8)
-fn diagnosticView(@builtin(global_invocation_id) gid:vec3u) {{
+fn diagnosticView(@builtin(global_invocation_id) gid:vec3u) {
   let pixel=proPixelCoord(gid);
-  if(any(pixel<vec2i(0)) || any(vec2u(pixel)>=textureDimensions(fxColor))) {{return;}}
+  if(any(pixel<vec2i(0)) || any(vec2u(pixel)>=textureDimensions(fxColor))) {return;}
   textureStore(sceneOut,pixel,textureLoad(fxColor,pixel));
+}
+"#,
+                    r#"
+@compute @workgroup_size(8,8)
+fn diagnosticCopyFocus(@builtin(global_invocation_id) gid:vec3u) {
+  let pixel=proPixelCoord(gid);
+  if(any(pixel<vec2i(0)) || any(vec2u(pixel)>=textureDimensions(fxColor))) {return;}
+  textureStore(sceneOut,pixel,textureLoad(fxColor,pixel));
+  proStoreFocus(pixel,loadPrimaryHit(pixel),0.0);
 }
 "#,
                 ];
@@ -497,13 +534,19 @@ fn diagnosticView(@builtin(global_invocation_id) gid:vec3u) {{
                     &[(5, source), (6, &self.scene), (7, &self.focus)],
                 )
                 .unwrap();
-                for (entry, body) in ["diagnosticGid", "diagnosticView"]
-                    .into_iter()
-                    .zip(diagnostics)
-                {
+                let mut variants: Vec<(&str, String, bool)> =
+                    ["diagnosticGid", "diagnosticView", "diagnosticCopyFocus"]
+                        .into_iter()
+                        .zip(diagnostics)
+                        .map(|(entry, body)| (entry, format!("{helpers}{body}"), true))
+                        .collect();
+                let focus_store = "proStoreFocus(pixel, hit, focusRadiusPx);";
+                assert_eq!(original.matches(focus_store).count(), 1);
+                variants.push(("outputMain", original.replace(focus_store, ""), false));
+                variants.push(("outputMain", original.to_owned(), false));
+                variants.push(("outputMain", original.replace(focus_store, "").replace("  textureStore(sceneOut, pixel, vec4f(col, proHistoryEligibility(pixel, hit)));", "  proStoreFocus(pixel, hit, focusRadiusPx);\n  textureStore(sceneOut, pixel, vec4f(col, proHistoryEligibility(pixel, hit)));"), false));
+                for (variant, (entry, diagnostic, strict)) in variants.into_iter().enumerate() {
                     // One entry per module avoids duplicate DXC helper emission.
-                    let diagnostic =
-                        format!("{helpers}{}", body.replace("{{", "{").replace("}}", "}"));
                     let module = self
                         .device
                         .create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -546,10 +589,17 @@ fn diagnosticView(@builtin(global_invocation_id) gid:vec3u) {{
                         .filter(|(a, b)| a == b)
                         .count();
                     println!(
-                        "{label}: {entry} production layout matches {same}/{} bytes",
+                        "{label}: variant{variant} {entry} production layout matches {same}/{} bytes",
                         effects_bytes.len()
                     );
-                    assert_eq!(stored, effects_bytes, "{label}: {entry} copy differs");
+                    if strict {
+                        assert_eq!(stored, effects_bytes, "{label}: {entry} copy differs");
+                    } else {
+                        println!(
+                            "{label}: variant{variant} Output HDR error={}",
+                            max_abs_diff(&finite_rgba(&stored, "Output without focus"), &effects)
+                        );
+                    }
                 }
             }
         }

@@ -43,6 +43,10 @@ Poison/read exact bytes, retain original failed image/assertions. Raw/minimal/
 production-layout gid+view copies pass while complex Output fails. One entry
 per diagnostic module: multiple entries triggered duplicate DXC Naga helpers;
 invalid-pipeline zero output is not rendering evidence. No production fix yet.
+Submission follow-up in that reference: full unchanged Output/focus and existing
+pipeline work after readback; no-wait separate submissions pass identity twice
+but HDR mean varies upstream. Identity alone is not complete image acceptance;
+do not promote a duplicate dispatch or blocking wait as a production fix.
 
 In-place upload admission A/B: docs/character-upload-admission-2026-10-26.md.
 QA checkbox resets statistics only, no GPU/camera/physics recreation. Drain a

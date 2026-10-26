@@ -145,6 +145,16 @@ struct ReflectionTargets {
     atmosphere_indirect: Option<ProImageBindings>,
 }
 impl ProFrameGraph {
+    #[cfg(test)]
+    pub(crate) fn diagnostic_output_only(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &ProFrameTargets,
+    ) -> Result<(), String> {
+        self.output.encode(encoder, view, &targets.output)
+    }
+
     pub async fn new(
         device: &wgpu::Device,
         profile: ShaderProfile,

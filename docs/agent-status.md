@@ -2,6 +2,14 @@
 
 ## Current Worktree
 
+LATEST follow-up: dx12-output-isolation-2026-10-25.md, Submission Discrimination.
+Unchanged Output + focus work after readback, including existing pipeline/bindings.
+No-wait repeated Output in SAME submit stillFAIL; separate submits PASS twice,
+but HDR mean varies upstream. NOT a production fix: do not add duplicate Output
+or per-frame wait. Next resource-state/upstream complete-HDR check, bounded;
+ordinary missing game parity remains available rather than unbounded workaround.
+No newworker/server/tab/window; fullgoal ACTIVE. Test-only changes, no deploy.
+
 LATEST DX12 evidence: docs/dx12-output-isolation-2026-10-25.md, Copy Controls.
 Test-only raw/minimal/production-layout gid+view copies match936/936bytes on
 DX12. Original Output still FAILS HDR identity; layout-control multi-entry
