@@ -106,6 +106,8 @@ window.addEventListener('air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   sceneLifetime.abort();
+  if (planetReliefStream) planetReliefStream.dispose();
+  else terrainStream?.dispose();
   planetImagery?.dispose();
   document.getElementById('planetImageryStatus')?.remove();
   document.getElementById('globalReliefStatus')?.remove();
@@ -837,6 +839,7 @@ let planetImagery = null;
 let terrainStream = null;
 let terrainPhysicsInterest;
 let globalReliefPayload = null;
+let planetReliefStream = null;
 let terrainHudNextTime = 0;
 let waterBodies = [];
 let authoredWaterBodies = [];
@@ -920,6 +923,7 @@ function updateTerrainDebugHud() {
     } : null,
     terrainActivation,
     terrainStream: terrainStream?.stats() || null,
+    planetReliefStream: planetReliefStream?.stats() || null,
     terrainPhysicsInterest: terrainPhysicsInterest ? {
       activeSpheres: terrainPhysicsInterest.sphereIndices.length,
       totalSpheres: spheres.length,
@@ -929,7 +933,7 @@ function updateTerrainDebugHud() {
   };
   const el = document.getElementById('terrainDebugHud');
   document.getElementById('terrainRetryBtn')?.classList.toggle('hidden',
-    ACTIVE_SCENE !== 'earth' || !(terrainStream?.stats().error || terrainActivation.error));
+    ACTIVE_SCENE !== 'earth' || !(terrainStream?.stats().error || planetReliefStream?.stats().error || terrainActivation.error));
   if (el) {
     el.hidden = ACTIVE_SCENE !== 'earth' && ACTIVE_SCENE !== 'lake';
     const own = terrainActivation.colliderOwnership;
@@ -942,6 +946,8 @@ function updateTerrainDebugHud() {
     }
     const transport = rhi?.getReflectionCompilationStatus?.();
     if (transport) el.textContent += ` · atmosphere=${transport.atmosphereReady ? 'ready' : 'loading'} · reflections=${transport.base}/${transport.glossy}/${transport.indirect}`;
+    const reliefStatus = planetReliefStream?.stats();
+    if (reliefStatus) el.textContent += ` · relief=${reliefStatus.currentKey}${reliefStatus.loadingKey ? ` -> ${reliefStatus.loadingKey}` : ''}${reliefStatus.error ? ` · ${reliefStatus.error}` : ''}`;
   }
 }
 
@@ -949,6 +955,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
   const button = event.currentTarget;
   button.disabled = true;
   try {
+    planetReliefStream?.retry();
     if (terrainStream) terrainStream.retryFailed();
     else if (ACTIVE_SCENE === 'earth' && terrainPatch) {
       terrainStream = await window.EngineBrowserTerrainStream.create({
@@ -1173,6 +1180,12 @@ async function prepareGameplayScene() {
           fetch: window.fetch.bind(window), crypto: window.crypto,
           globalRelief: globalReliefPayload?.relief,
         });
+        if (globalReliefPayload?.overview && new URLSearchParams(location.search).get('fineRelief') === '1') {
+          planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
+            body: { center: gravityBody.center, radius: gravityBody.radius },
+            initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
+            fetch: window.fetch.bind(window), crypto: window.crypto });
+        }
       } catch (error) {
         terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
         console.error('[terrain] retaining resident DEM; regional streaming unavailable', error);
@@ -1918,6 +1931,23 @@ function render(timeMs) {
   }
   if (terrainStream) {
     const requiredPoints = window.EngineBrowserTerrainStream.requiredPoints(physicsArgs);
+    if (planetReliefStream) {
+      const geo = window.EngineWorld.worldToGeodetic(player.pos, gravityBody);
+      planetReliefStream.request({ lat: geo.lat, lon: geo.lon });
+      if (terrainActivation.colliderOwnership === 'jolt-geographic-terrain-mesh'
+        && planetReliefStream.publish({ physicsArgs, requiredPoints, renderOrigin: viewCamPos,
+          adapter: physicsEngine.jolt.body,
+          prepareGpu: packet => rhi.prepareGlobalRelief(packet),
+          validatePatch: (patch, origin) => window.EngineTerrainGpuPacket.packCollection([patch], origin),
+          onPublish(snapshot) {
+            globalReliefPayload = snapshot.payload; terrainStream = snapshot.stream;
+            terrainPatch = snapshot.patch; physicsArgs.terrainPatch = snapshot.patch;
+          } })) {
+        forceResetAccumulation = true; terrainHudNextTime = 0;
+        const status = document.getElementById('globalReliefStatus');
+        if (status) status.textContent = `ETOPO GPU active / ${globalReliefPayload.source} / shared collision source`;
+      }
+    }
     terrainStream.request({ focus: player.pos, requiredPoints, occupants: physicsArgs });
     if (terrainActivation.colliderOwnership === 'jolt-geographic-terrain-mesh') {
       const replaced = terrainStream.publish({

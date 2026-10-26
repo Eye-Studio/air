@@ -5,8 +5,12 @@
 <h1>Global relief: real GPU readback</h1><pre id="result">Loading verified ETOPO data...</pre>
 <script src="../shaders/webgpu/global-relief.js"></script>
 <script src="../shaders/webgpu/ray-intersections.js"></script>
+<script src="../engine/terrain/gpu-packet.js"></script>
+<script src="../engine/water/gpu-packet.js"></script>
+<script src="../rhi/webgpu-scene-buffers.js"></script>
 <script type="module">
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { createFineReliefLoader } from '../env/browser/fine-relief.mjs';
 const report = document.querySelector('#result');
 const R = 6371000, H = 200000;
 const fineMode = new URLSearchParams(location.search).get('fine');
@@ -26,7 +30,7 @@ try {
   const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw Error('No WebGPU adapter');
   device = await adapter.requestDevice();
   const errors=[]; device.addEventListener('uncapturederror', e=>errors.push(e.error.message));
-  const { relief, packet } = await loadGlobalRelief({ radius:R, detail });
+  const { overview, relief, packet } = await loadGlobalRelief({ radius:R, detail });
   const rays = new Float32Array(sites.length * 8);
   const expected = sites.map(([lat,lon],i)=>{
     const p=lat*Math.PI/180,l=lon*Math.PI/180;
@@ -93,6 +97,40 @@ struct RayCase { origin:vec4f, direction:vec4f };
     if(t<=0||delta>5||Math.abs(norm-1)>.005||outward<.7)throw Error(`Site ${site}: t=${t}, expected=${expected[i]}, normal=${norm}, outward=${outward}`);
     return `${site.join(',').padEnd(14)} height=${(H-t).toFixed(2)}m ray error=${delta.toFixed(3)}m`;
   });
+  let transactionProof = '';
+  if (detail && new URLSearchParams(location.search).get('transaction') === '1') {
+    const loader = createFineReliefLoader();
+    const owner = window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,
+      { maxSpheres:1, globalRelief:true });
+    try {
+      owner.uploadGlobalRelief(packet);
+      const next = await loader.load(overview, { lat:detail.lat, lon:detail.lon+5, radius:R });
+      const transaction = owner.prepareGlobalRelief(next.gpuPacket(R));
+      try {
+        const captureOwner = buffer => capture(heightPipeline, device.createBindGroup({
+          layout:heightPipeline.getBindGroupLayout(0), entries:[
+            {binding:0,resource:{buffer:input}}, {binding:1,resource:{buffer:output}},
+            {binding:18,resource:{buffer}}] }));
+        const assertSame = values => {
+          if(values.some((v,i)=>v!==heightData[i])) throw Error('Prepared or rolled-back relief changed live GPU field');
+        };
+        assertSame(await captureOwner(owner.globalReliefBuffer));
+        transaction.commit();
+        const accepted = await captureOwner(owner.globalReliefBuffer);
+        if(!accepted.some((v,i)=>v!==heightData[i])) throw Error('Moving window control did not change any GPU sample');
+        sites.forEach(([lat,lon],i)=>{
+          if(Math.abs(accepted[i*4]-next.sampleHeight(lat,lon))>2) throw Error('Committed GPU field disagrees with new CPU source');
+        });
+        transaction.rollback();
+        assertSame(await captureOwner(owner.globalReliefBuffer));
+        transaction.commit();
+        transaction.dispose();
+        const retired = await captureOwner(owner.globalReliefBuffer);
+        if(retired.some((v,i)=>v!==accepted[i]))throw Error('Retiring old storage changed accepted GPU field');
+        transactionProof = '\nReal scene-buffer transaction: stage A / commit B / rollback A / retire A PASS';
+      } finally { transaction.dispose(); }
+    } finally { loader.dispose(); owner.dispose(); }
+  }
   if(detail) {
     device.queue.writeBuffer(global,9*4,new Float32Array([0]));
     const coarseAgain=await capture(heightPipeline,heightGroup);
@@ -106,7 +144,7 @@ struct RayCase { origin:vec4f, direction:vec4f };
   if(sites.some((_,i)=>disabled[i*4]!==-1))throw Error('Disabled global packet did not return miss');
   if(errors.length)throw Error(errors.join('\n'));
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)));
-  report.textContent=`PASS ${sites.length} real GPU sites + sampled heights + fine/global disabled reverse controls\nFine=${fineMode||'off'} maxHeightError=${maxHeightError}m\nWGSL SHA256 ${Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')}\nL=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0\n${rows.join('\n')}`;
+  report.textContent=`PASS ${sites.length} real GPU sites + sampled heights + fine/global disabled reverse controls${transactionProof}\nFine=${fineMode||'off'} maxHeightError=${maxHeightError}m\nWGSL SHA256 ${Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')}\nL=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0\n${rows.join('\n')}`;
   [global,input,output,readback].forEach(b=>b.destroy());device.destroy();
 } catch(error){report.textContent=`FAIL ${error.stack||error}`;device?.destroy();console.error(error);}
 </script>

@@ -73,13 +73,15 @@
     });
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
-    const globalReliefBuffer = device.createBuffer({
+    let globalReliefBuffer = device.createBuffer({
       size: globalRelief ? (16 + 2160 * 1080 + 602 * 602) * 4 : 64,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
-    function uploadGlobalRelief(packet) {
+    let reliefTransaction = null;
+    let reliefDisposed = false;
+    function validateGlobalRelief(packet) {
       const coarseSize = 16 + 2160 * 1080;
       const fine = packet instanceof Float32Array && packet.length === coarseSize + 602 * 602
         && packet[9] === coarseSize && packet[10] === 602
@@ -91,7 +93,38 @@
         || packet[2] !== 2160 || packet[3] !== 1080 || packet[6] < 1 || packet[6] > 10000
         || packet[4] < -12000 || packet[5] > 10000 || packet[4] > packet[5]
         || !packet.every(Number.isFinite)) throw RangeError('Global relief GPU packet');
+    }
+    function uploadGlobalRelief(packet) {
+      if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+    }
+    function prepareGlobalRelief(packet) {
+      if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      validateGlobalRelief(packet);
+      const previous = globalReliefBuffer;
+      const candidate = device.createBuffer({ size: previous.size,
+        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        label: 'global-relief-candidate' });
+      try { device.queue.writeBuffer(candidate, 0, packet); }
+      catch (error) { candidate.destroy(); throw error; }
+      let committed = false, closed = false;
+      function check() {
+        if (closed || reliefDisposed || reliefTransaction !== transaction) throw Error('Global relief transaction closed');
+      }
+      const transaction = Object.freeze({
+        buffer: candidate,
+        commit() { check(); globalReliefBuffer = candidate; committed = true; },
+        rollback() { check(); globalReliefBuffer = previous; committed = false; },
+        dispose() {
+          if (closed) return;
+          closed = true;
+          (committed ? previous : candidate).destroy();
+          if (reliefTransaction === transaction) reliefTransaction = null;
+        },
+      });
+      reliefTransaction = transaction;
+      return transaction;
     }
 
     function setScene(frame, scene, gpuPlan = null) {
@@ -252,10 +285,13 @@
       get terrainBuffer() { return terrainBuffer; },
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },
-      globalReliefBuffer,
+      get globalReliefBuffer() { return globalReliefBuffer; },
       uploadGlobalRelief,
+      prepareGlobalRelief,
       setScene,
       dispose() {
+        reliefTransaction?.dispose();
+        reliefDisposed = true;
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();

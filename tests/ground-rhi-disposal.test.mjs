@@ -4,7 +4,10 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
-const begin = source.indexOf('      dispose() {', source.indexOf("backend: 'webgpu'"));
+const ownerStart = source.indexOf("backend: 'webgpu'");
+const relativeBegin = source.slice(ownerStart).search(/^      dispose\(\) \{/m);
+assert.ok(relativeBegin > 0, 'select outer renderer owner, not a nested transaction');
+const begin = ownerStart + relativeBegin;
 const end = source.indexOf('      /**', begin);
 
 for (const firstJob of ['glossy', 'indirect']) {

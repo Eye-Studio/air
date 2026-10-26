@@ -349,7 +349,7 @@
       return result;
     }
 
-    function createSceneBindGroup(buffer) {
+    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
       return device.createBindGroup({
         layout: sceneBindGroupLayout,
         entries: [
@@ -371,7 +371,7 @@
           { binding: 15, resource: sceneTextures.labCeilingView },
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
-          { binding: 18, resource: { buffer: sceneBuffers.globalReliefBuffer } },
+          { binding: 18, resource: { buffer: reliefBuffer } },
         ],
       });
     }

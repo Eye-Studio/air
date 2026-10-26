@@ -430,7 +430,8 @@
       globalRelief,
       lineLighting,
     });
-    const proSceneBindGroups = uniformBuffers.map(proPipelines.createSceneBindGroup);
+    // Do not pass Array.map's index into the optional relief-buffer parameter.
+    let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
     exposureMeter = window.EngineExposureMeter?.create(device, {
       onError: error => console.warn('HDR exposure meter unavailable', error),
     }) ?? null;
@@ -611,6 +612,24 @@
       uploadGlobalRelief(packet) {
         mutableRigidResources();
         sceneBuffers.uploadGlobalRelief(packet);
+      },
+      prepareGlobalRelief(packet) {
+        mutableRigidResources();
+        const transaction = sceneBuffers.prepareGlobalRelief(packet);
+        const previous = proSceneBindGroups;
+        let candidate;
+        try { candidate = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer, transaction.buffer)); }
+        catch (error) { transaction.dispose(); throw error; }
+        let closed = false;
+        const check = () => {
+          mutableRigidResources();
+          if (closed) throw Error('Global relief transaction closed');
+        };
+        return Object.freeze({
+          commit() { check(); transaction.commit(); proSceneBindGroups = candidate; },
+          rollback() { check(); transaction.rollback(); proSceneBindGroups = previous; },
+          dispose() { if (!closed) { closed = true; transaction.dispose(); } },
+        });
       },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       get characterGpuRefitFailure() { return refitFailure; },
