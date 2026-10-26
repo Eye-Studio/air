@@ -24,8 +24,17 @@ PASS. Initial integrated build64s/d5c44304dirty/app.10c0abeb9a.js.
 npm+Docker source-keyed data preparation and public HTTPS probe implemented;
 actual coldCI/public/cache/native/imageryLOD gates remain OPEN. Preserve all
 ignored raw/cooked data before archival. Cursor draft job88d7186c TIMED_OUT,
-reviewed/repaired/integrated, no retry. Final clean build/commit/release state
-must be updated below before ending the publication checkpoint.
+reviewed/repaired/integrated, no retry.
+Runtime candidate80ec143ce635323e9ab78559367175915ee6b661 pushed main+branch.
+Clean build PASS65.7s/app.b89b05fccd.js, builtAt2026-10-26T23:39:06.296Z.
+Trusted localHTTPS exact revision/UI/bundles + imagery root/eight samples +
+terrain pack/eight samples PASS; evidence clean-local-*.json. QA overlays
+removed by clean build; existing Chrome tab now clean localMENU, no GPU scene.
+Server15260/native31248 preserved; personal skills refreshed with -Update.
+CI40421268585 IN_PROGRESS, build121916017398 on fsaint-vps-2 began23:39:52Z.
+Poll SAME run via .air-agents/check-geo-deploy.mjs exact80ec SHA; don't restart
+or send Telegram tests. First cold imagery preparation can take many minutes.
+After success verify public exact revision/pack/photos and ordinary GPU state.
 Prior public release below unchanged; full goal remains ACTIVE.
 
 Runtime08c4d702b3a28c33667bd4f6ea12d1a8dae97017 PUBLIC VERIFIED.

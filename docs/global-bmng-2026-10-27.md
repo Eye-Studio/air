@@ -2,6 +2,18 @@
 
 ## Latest Integration: Complete Pack And Ordinary Browser
 
+### Publication Checkpoint
+
+Runtime80ec143ce635323e9ab78559367175915ee6b661 pushed to main and release
+branch. Clean npm build PASS65.7s/app.b89b05fccd.js, builtAt2026-10-26T23:39:06.296Z.
+Trusted local HTTPS exact revision/UI/bundles, imagery root/index/eight samples
+and terrain root/eight samples PASS, clean-local-*.json evidence alongside GPU
+captures. No TLS protections bypassed (Node --use-system-ca uses trusted CA).
+QA overlays removed by clean build; browser cleanMENU/native window preserved.
+CI40421268585/build121916017398 is LIVE on fsaint-vps-2, started23:39:52Z.
+This is NOT a completed deployment; inspect the same run, then exact public
+assets and ordinary image. Do not restart a slow cold data preparation.
+
 The first cook is FINISHED, PID32236 exited normally; do not restart it.
 All32768 JPEGs were independently streamed through byte count, header512square
 and SHA validation:677237400 tile bytes,256 column indexes. Root42055bytes,
