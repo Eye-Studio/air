@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Line-light control/cost: docs/line-shadow-controls-and-cost-2026-10-26.md.
+Shared global shadow gate and zero-only query short circuit; Vulkan/DX12 controls
+and actual native toggle image. Retained full-mesh continuous integral GPU gate;
+receiver-ordered traversal rejected/removed. Five-point live silhouettes OPEN.
+
 Shared native Lab: docs/native-lab-authoring-2026-10-26.md. Actual JS factory
 exports geometry/emitters/roles/spawn/contact metadata; common strict consumer
 and Jolt descriptor path. Negative emissive box lane matches browser ABI.

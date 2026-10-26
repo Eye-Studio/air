@@ -11,6 +11,14 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Line-light controls/cost2026-10-26:
+docs/line-shadow-controls-and-cost-2026-10-26.md. Shared analytic branch now
+honors global shadow disable and skips only exact-zero later queries.13GPU cases
++two mutation controls pass Vulkan/DX12; native ordinary OFF/ON images checked.
+Continuous full-mesh integral remains unwired/too costly; ordered traversal
+regressed all poses and was REMOVED.1476NodePASS/93nativePASS. Multiple real-time
+actor silhouettes and finite-radius continuous visibility remain OPEN.
+
 Shared Lab authoring2026-10-26: docs/native-lab-authoring-2026-10-26.md.
 Windows consumes actual browser room/props/emitters/spawn/contact metadata;
 duplicate Lab geometry and physics-default branches removed.93nativePASS,

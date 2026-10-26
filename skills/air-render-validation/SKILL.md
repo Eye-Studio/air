@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Line-light gates: docs/line-shadow-controls-and-cost-2026-10-26.md. Explicit
+character_line_integral_gpu uses real posed mesh/4096points/1024ray reference,
+reverse integral replay, GPU timestamps and13control cases/two negative mutants.
+Controlled-query RGB/call counts are NOT a full scene geometry oracle. Actual
+native global-toggle image inspected separately; continuous silhouette unresolved.
+
 Actual Lake captures: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 Use the shared6vertex fullscreen quad and correct named WORLD texture demand.
 Check positive HDR pixels reach presentation and real day/night assets are loaded.

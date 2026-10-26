@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST: docs/line-shadow-controls-and-cost-2026-10-26.md. Fixed shared analytic
+line shadows ignoring globalOFF; exact-zero sphere/box visibility skips later
+queries, no sampling/radiance change. Actual13RGB/callcount cases+2detected mutants
+Vulkan/DX12 PASS; actual DX12 PID31596 Lab allready/OFF disappear/ON return checked,
+MENU/windowed1280x800/errors0. Old22388 closedfromMENU for relink. FullNode1476PASS
+15skip/1491total; native93PASS20ignored; alltargets12.84s/Build7.19s PASS.
+Actual full posedmesh4096points vs1024weighted rays retained explicit GPUgate,
+errors~0.0012..0.0014; runtime23..59ms means continuous prototype NOT integrated.
+New front-to-back traversal regressed all3poses (47/38/32ms), REMOVED; no retry.
+Cursorread-onlya87d1eae completed158.44s/noedits/violations; coordinator acceptance.
+Do not repeat old union/scratch/order experiments or claim five samples analytic.
+Next need reusable visibility/lower candidate cost, not brute force activation.
+Observed settings wheel changesFOV120->112 (main.rs236), separate input gap.
+Browser tabs/HTTPS15260/dist untouched; no browserbuild/deploy this milestone.
+Fullgoal ACTIVE incl.water/world/nativeRocket/staging/XR/menu/performance.
+
 NEWEST: docs/native-lab-authoring-2026-10-26.md. Actual Lab factory now exports
 wrapper1/commongeometry2,8boxes/2lights/31prop slots, playercenter/roles/physics.
 No independent native layout; common authored Jolt mapping replaces Lab defaults,

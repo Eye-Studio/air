@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Line shadow control/cost: docs/line-shadow-controls-and-cost-2026-10-26.md.
+Analytic local-light visibility must honor BOTH allowShadows and global flags0.y;
+skip box/mesh queries only after exact-zero accumulated visibility.13actual WGSL
+GPU control cases + two detected mutations pass Vulkan/DX12; actual window toggle
+checked. The live actor path is still FIVE point samples, not analytic coverage.
+Full-mesh continuous prototype remains unwired (23..59ms/4096points). Ordered
+BVH traversal regressed all three poses and was removed; do not re-enable it.
+
 Actual Lake transmission: docs/native-lake-transmission-gate-2026-10-26.md.
 Near-normal object-through-water and underwater-to-air pass production WorldWater
 on DX12/Vulkan; primary water transmission survives reflections OFF. Known primary

@@ -281,10 +281,15 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
   if (ndotl <= 0.0) { return vec3f(0.0); }
 
   var visibility = 1.0;
-    if (allowShadows > 0.5) {
+    if (allowShadows > 0.5 && u.flags0.y >= 0.5) {
       if (u.flags0.z > 2.5) {
-        visibility = sphereLineLightVisibilityAnalytic(pos, a, b) * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
-        visibility = visibility * characterLineLightVisibilityAnalytic(pos, normal, a, b);
+        visibility = sphereLineLightVisibilityAnalytic(pos, a, b);
+        if (visibility > 0.0) {
+          visibility = visibility * boxLineLightVisibilityAnalytic(pos, normal, a, b, physicalRadius);
+        }
+        if (visibility > 0.0) {
+          visibility = visibility * characterLineLightVisibilityAnalytic(pos, normal, a, b);
+        }
       } else if (u.flags0.z > 1.5) {
       let q0 = a + ba * 0.18;
       let q1 = a + ba * 0.50;

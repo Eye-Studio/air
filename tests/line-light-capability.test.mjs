@@ -15,11 +15,11 @@ const heavyNames = [...ray.createRayLineLightShadingWGSL().matchAll(/\bfn\s+(\w+
   .map(match => match[1]).filter(name => name !== 'shadeLineLights');
 const graphs = new Map();
 
-test('default and true preserve the original line-light WGSL hash; false is only a canonical zero stub', () => {
+test('default and true preserve the control-corrected line-light WGSL hash; false is only a canonical zero stub', () => {
   const full = ray.createRayLineLightShadingWGSL();
   assert.equal(full, ray.createRayLineLightShadingWGSL(true));
   assert.equal(createHash('sha256').update(full).digest('hex'),
-    '7045ea589cf636ab88a891da2cc75135b5dc99d72a078f7fd986e23e9072542a');
+    '9c847ab2ef5d7a287246d7222df897408a67117aab61a86af93b646d101316b2');
   const reduced = ray.createRayLineLightShadingWGSL(false);
   const signature = 'fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f, allowShadows: f32) -> vec3f';
   assert.ok(full.includes(signature));

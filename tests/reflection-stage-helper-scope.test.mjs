@@ -8,6 +8,7 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-history.mjs';
 import {restoreOrbitalRibFilterHistory} from './helpers/orbital-rib-filter-history.mjs';
 import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
+import {restoreLineShadowControlHistory} from './helpers/line-shadow-control-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
 import { validateCharacterAnyHitTraversal } from '../tools/character-anyhit-fixture.mjs';
 
@@ -188,7 +189,7 @@ for (const kind of ['specular', 'glossy']) {
           + '@compute @workgroup_size(8, 8)\n' + legacyMain;
       }
       const history = restoreCharacterSlabHistory(projected);
-      const normalized = compact(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history);
+      const normalized = restoreLineShadowControlHistory(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history);
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');
