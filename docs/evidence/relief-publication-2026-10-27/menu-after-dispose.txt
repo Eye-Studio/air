@@ -1,0 +1,32 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?globalRelief=1&fineRelief=1&spawnLat=46.5&spawnLon=12.49999".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?globalRelief=1&fineRelief=1&spawnLat=46.5&spawnLon=12.49999
+	2 container
+		3 container Description: Выбор сцены, ID: sceneMenu
+			4 heading GROUND, Value: 1
+				5 text GROUND
+			6 text Выберите место, с которого начнётся ваша история
+			7 button ЗЕМЛЯ Домик, шарики и локальный DEM-рельеф; глобальные фототайлы ещё в работе
+				8 text ЗЕМЛЯ
+				9 text Домик, шарики и локальный DEM-рельеф; глобальные фототайлы ещё в работе
+			10 button РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК) Запуск с Земли; разделение ступеней ещё в разработке
+				11 text РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК)
+				12 text Запуск с Земли; разделение ступеней ещё в разработке
+			13 button ОРБИТА Старт внутри стеклянного тора на высоте 200 км
+				14 text ОРБИТА
+				15 text Старт внутри стеклянного тора на высоте 200 км
+			16 button ОЗЕРО (В РАЗРАБОТКЕ) Остров, волны и преломление; каустика и шторм ещё в работе
+				17 text ОЗЕРО (В РАЗРАБОТКЕ)
+				18 text Остров, волны и преломление; каустика и шторм ещё в работе
+			19 button ЛАБОРАТОРНЫЙ ЗАЛ Помещение с паркетом, штукатуркой и потолочными лампами
+				20 text ЛАБОРАТОРНЫЙ ЗАЛ
+				21 text Помещение с паркетом, штукатуркой и потолочными лампами
+			22 button СТАКАН (GPU-ПРОТОТИП) Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+				23 text СТАКАН (GPU-ПРОТОТИП)
+				24 text Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+			25 container Меню игры
+				26 button НАСТРОЙКИ, ID: menuSettingsBtn
+				27 link Description: ВЫЙТИ В AIR ENGINE, Value: localhost:4173/, ID: leaveGroundBtn
+			28 text Держись за поверхность.
+		29 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=46.49995/12.50006 · EGM2008=1422.4m · atmosphere=ready · reflections=ready/idle/idle · relief=38/8
+
+The focused UI element is 7 button ЗЕМЛЯ Домик, шарики и локальный DEM-рельеф; глобальные фототайлы ещё в работе

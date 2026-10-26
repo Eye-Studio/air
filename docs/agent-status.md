@@ -95,8 +95,9 @@ Full original water/rocket/XR/native goals remain, not replaced by geography.
 Existing HTTPS node PID15260 serves dist4173; native PID31248 window preserved.
 No new servers/visible terminals/restarts. Rebuild clears staged QA/fine files;
 stage exact generated QA + requested fine tiles deliberately if needed.
-Browser3: existing QA handle plumeTab/id1570324445 NOW local ordinary Earth
-spawn46.5N/12.49999E, live source38/8 after player slope drift crossed boundary;
+Browser3: existing QA handle plumeTab/id1570324445 NOW local GROUND menu
+https://localhost:4173/ground/, after observed source38/8 transition + clean
+menu exit and final full GPU Alps capture; no scene GPU load left running.
 second public rocketTab1570324372 had CDP focus timeouts, do not treat as server
 failure or bypass browser policy via Windows UI. After summary first CUA call
 rewriteDocumentation. Background1FPS is intentional, NOT measured foregroundFPS.

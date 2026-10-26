@@ -86,6 +86,9 @@ It proves ordinary host activation/switching, NOT a daylight terrain seam,
 complete lighting, photograph coverage or foreground performance acceptance.
 The new photo window timed out; the prior/global surface was retained.
 Cold core compilation was still observed at29.6s; this change does not fix that.
+Ordinary menu exit completed; afterward the same tab was left at the local
+GROUND menu without a running scene. Canonical skills were refreshed into the
+personal Air skill copies with `tools/install-project-skills.ps1 -Update`.
 
 Full current-worktree suite:1624 passed,15 skipped,1639 total,15.97s.
 Assembly passed; build3.8s, app.6dd65011a2.js. Build metadata precedes the
