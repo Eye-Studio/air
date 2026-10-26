@@ -10,6 +10,10 @@ mod scene;
 mod settings;
 mod ui;
 
+#[cfg(all(test, feature = "native-jolt"))]
+#[path = "scene/rocket_contact_tests.rs"]
+mod rocket_contact_tests;
+
 use std::sync::Arc;
 use std::time::Instant;
 

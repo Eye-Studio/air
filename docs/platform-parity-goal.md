@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native Rocket pad2026-10-26: docs/native-rocket-pad-contacts-2026-10-26.md.
+Actual source hull Jolt5/finite pad and f64 swept correction adapter now execute
+shared flight; seven real WASM comparison cases plus rest/lift/orbit bypass pass.
+106nativePASS21ignored/alltargetsPASS. Ordinary native session/menu/render/follow/
+FX/staging/mission still OPEN, as do all original full-goal acceptance gates.
+
 Shared Rocket mission2026-10-26: docs/rocket-shared-authoring-2026-10-26.md.
 Actual web host and native build now consume one game specification for launch
 state/propulsion/assets/pivots/nozzles/camera/step. Real WASM parity and Jolt host

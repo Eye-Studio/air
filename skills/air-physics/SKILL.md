@@ -5,12 +5,19 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Native Rocket contacts: docs/native-rocket-pad-contacts-2026-10-26.md. Actual
+typed Jolt5 source-hull/finite-pad owner, mass updates/CCD/translation DOFs and
+f64 pad adapter now run against seven real WASM reference cases. Shared native
+flight settles/lifts and bypasses orbit without f32 roundtrip.106nativePASS;
+ordinary Rocket game/menu/session/render integration still absent, not delivered.
+Joint game/physics tests belong in application root, not scene/physics probes.
+
 Rocket mission data: docs/rocket-shared-authoring-2026-10-26.md. Actual shared
 game builder now supplies web owners and native strict RustFlight construction.
 rocketContactCloud REQUIRES authored pivot; physical pad and bypass share extent.
 Do not duplicate mass/step/propulsion defaults in native. Real native Rocket pad
-owner still missing; typed Jolt extensions belong with pinned headers in
-native/src/physics/player-settings.cpp if C bindings lack required operations.
+owner is now supplied by rocket-contacts.cpp/rocket_contacts.rs/rocket_pad.rs;
+typed Jolt extensions must retain the pinned headers/ABI compiler flags.
 Cursorb40f5415 timed out/no edits; never treat its task request as implementation.
 
 Lab authored physics: docs/native-lab-authoring-2026-10-26.md. Lab now shares

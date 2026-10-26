@@ -2,6 +2,23 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-rocket-pad-contacts-2026-10-26.md. Coordinator implemented
+typed rocket-contacts.cpp with existing pinned Jolt ABI/build flags; Rust
+rocket_contacts.rs owns actual source hull/finite pad/CCD/mass/listener teardown.
+rocket_pad.rs performs f64 local conversion, swept impulses and contact-free
+orbital bypass; no floor clamp or primitive replacement. Curie Codex worker
+delivered tools/rocket-contact-fixture.mjs +5tests, reviewed/executed/closed.
+Seven actual5382point/9040triangle WASM-vs-native cases PASS; shared native kernel
+600rest+120burnticks/200km bypass PASS. Native106PASS21ignored; alltargetsPASS.
+First parallel npm run collided with Cargo-generated mtime guards; serial rerun
+1503total/1488PASS15skip0fail (rocket-native-contacts-node-final.log).
+Joint integration test registered in main.rs ONLY: probes deliberately omit
+scene or physics modules, so neither layer can import the other just for tests.
+NEXT actual game fixed-step session/actorless warmup/menu/rigid pass/control/
+follow/plume/smoke. Ordinary native Rocket NOT connected; stageart/XR/water/all
+fullgoal gates ACTIVE. Native31596/browserflight/HTTPS15260/dist untouched.
+No production deploy claimed; native physics prerequisite, not scene acceptance.
+
 NEWEST: docs/rocket-shared-authoring-2026-10-26.md. Shared rocket-mission-spec
 now consumed by actual web host and Cargo-exported native strict authoring:
 body-relative f64 state/propulsion/step/pivot/nozzles/assets/site/camera. Contact

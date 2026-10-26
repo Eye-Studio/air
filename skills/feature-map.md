@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native Rocket contact owner: docs/native-rocket-pad-contacts-2026-10-26.md.
+Pinned typed bridge + Rust source-hull/finite-pad adapter, f64 orbital bypass,
+seven actual WASM-vs-native cases and shared-flight rest/lift integration.
+106nativePASS/21ignored; ordinary Windows Rocket scene remains unconnected.
+
 Rocket common mission: docs/rocket-shared-authoring-2026-10-26.md. One actual
 web/native authoring packet, explicit matching pivots, shared fixed-step/camera/
 asset definitions; real WASM trajectory and Jolt/host integration tested.

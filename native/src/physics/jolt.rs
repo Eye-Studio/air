@@ -29,6 +29,11 @@ use joltc_sys::*;
 
 use super::ring_shell;
 
+#[path = "rocket_contacts.rs"]
+pub mod rocket_contacts;
+#[path = "rocket_pad.rs"]
+pub mod rocket_pad;
+
 pub const BINDING_CRATE: &str = "joltc-sys";
 pub const BINDING_VERSION: &str = "0.3.1+Jolt-5.0.0";
 pub const JOLT_PHYSICS_VERSION: &str = "5.0.0";

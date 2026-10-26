@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native Rocket pad: docs/native-rocket-pad-contacts-2026-10-26.md. Actual Jolt5
+source envelope + f64 pad/impulse adapter executes shared flight at120Hz in the
+joint integration test; no manual floor clamp.106nativePASS/21ignored. Still
+need ordinary native session/actorless warmup/menu/rigid rendering/controls/follow/
+FX. Physics acceptance is not scene delivery; no native image/FPS claim here.
+
 Shared Rocket authoring: docs/rocket-shared-authoring-2026-10-26.md. Web host
 and native build import same mission data: body-relative f64 state/propulsion,
 120Hz step, render/contact pivot/nozzles/assets/site/camera. Native strict import

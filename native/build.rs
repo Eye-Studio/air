@@ -160,6 +160,7 @@ fn main() {
 
 fn build_jolt_player_settings(manifest: &Path) {
     println!("cargo:rerun-if-changed=src/physics/player-settings.cpp");
+    println!("cargo:rerun-if-changed=src/physics/rocket-contacts.cpp");
     let home = env::var_os("CARGO_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
@@ -193,6 +194,7 @@ fn build_jolt_player_settings(manifest: &Path) {
         .cpp(true)
         .std("c++17")
         .file(manifest.join("src/physics/player-settings.cpp"))
+        .file(manifest.join("src/physics/rocket-contacts.cpp"))
         .include(&roots[0])
         .define("NDEBUG", None)
         .define("JPH_DEBUG_RENDERER", None)
