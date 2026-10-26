@@ -16,7 +16,14 @@ input image claim; actual controller/DOM held tests pass. Cursor89ea84af timed
 out360.931s with host draft only/no retry; coordinator finished. Codex Raman API
 11tests delivered/reviewed/closed. No live workers/tool sessions. Final14396
 DX12 WINDOWED MENU, QA1570324445 MENU, HTTPS15260 currentdist, public tab untouched
-this stage (prior Browsec alert). Current changes ready for commit/promotion.
+this stage (prior Browsec alert). Runtime91e64074 atomically/non-force promoted
+to main; Actions40332793931 remains IN_PROGRESS/exactSHA, job121606298686 at
+Build & push frontend. Bounded observation expired while run still live, NOT
+failure; recheck same handle, never restart. Public revision verification pending.
+Extra native Planet startup all-ready/actor+DEM/Jolt/errors0 but initial image
+blocked by in-house/wall camera; evidence tracked as OPEN. Native camera clamps
+terrain not house obstruction. Next inspect browser obstruction policy, not
+move authored spawn or hide height data. Returned native14396 MENU.
 Native DEM remains ONE512m tile, not global/streamed/seamless relief. Full goal
 ACTIVE: stage/payload art/gameplay, global terrain/imagery, all rendering/water/
 clouds/XR/FPS gates remain. Do not restart failed worker or reintroduce height25.

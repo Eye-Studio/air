@@ -105,3 +105,22 @@ No shader formula edits or new native Vulkan runtime capture this milestone;
 shared data admission/contact checks do not prove all-angle GPU precision/FPS.
 Stages/Soyuz, full native rendering parity, water/clouds/XR and whole-goal
 performance remain open. Stable milestone is not completion of the full goal.
+
+## Release And Follow-Up
+
+Runtime91e640746afd8a59a3a3419bed5865f9290ae166 promoted atomically/non-force to
+main and release branch. Actions40332793931 is authoritatively IN_PROGRESS;
+build-push121606298686 currently executes Build & push frontend. A bounded
+observation ended while the SAME run remained live; no restart or diagnostic
+Telegram request. Public deployment must not be claimed before verification.
+
+Additional ordinary native Planet check: all shader groups ready, DEM and
+astronaut/Jolt active, no log errors. Initial third-person image is blocked by
+the authored house interior/wall (see native-planet-initial-view-open.png), so
+Planet initial-camera/wall-occlusion acceptance stays OPEN. The game-authored
+player starts at the house center (EngineScene PLAYER_SPAWN_EAST/NORTH also
+define house center); native camera only clamps terrain, not house visibility.
+Next inspect shared browser camera-obstruction policy and port the actual
+clearance behavior, rather than moving the player or altering DEM height to
+conceal it. Returned native14396 to MENU; both local/native menus remain open.
+No unsupported claim that Planet looks correct or full parity is achieved.

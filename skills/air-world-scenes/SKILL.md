@@ -11,6 +11,9 @@ authored-capacity debug refill retains pose/velocity/time and detached ownership
 Single E button replaces jargon cutoff; stages disabled with actual reason.
 Native Earth/Rocket now share loaded DEM/factory/mission, not missing terrainPatch.
 Initial363.82m parity closes the prior25m-site mismatch, NOT global world parity.
+Native Planet initial view remains blocked in authored house; DEM data acceptance
+does not prove camera wall clearance. Port actual obstruction policy, do not
+move spawn or fake height. Runtime91e64074 main/CI40332793931 live; see handoff.
 
 Rocket flame/smoke now connected in ordinary native and web via common Rust
 visual state and same WGSL: docs/rocket-shared-plume-2026-10-26.md. Follow flight,
