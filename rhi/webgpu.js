@@ -398,6 +398,7 @@
     sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
+      surfaceImagery: worldGeometry,
       groundTextureURL,
       nightTextureURL,
       labTextureURLs,

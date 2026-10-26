@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Newest photo-window milestone: `docs/planet-imagery-window-2026-10-26.md`.
+Pure2x2/dateline plan -> bounded source cache/composition ->1024sRGB/11mips.
+Actual GPU NASA colors/dateline fixture/disable PASS; four permanent spawn
+images,500m source, not whole-world offline coverage. Revalidate the manifest
+and key permanent image caches by SHA. Geographic QA camera never moves actors;
+explicit geoSun authors QA daylight only. Global Jolt/LOD/native consumers OPEN.
+
 NEWEST: `docs/global-relief-runtime-2026-10-26.md`. Actual pinned entire-planet
 ETOPO10arcminute overview now has explicit browser GPU capability, shared WGSL
 Lipschitz ray surface and native Naga24 active-variant validation. Actual16site

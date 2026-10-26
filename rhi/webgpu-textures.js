@@ -210,15 +210,16 @@
     }
   }
 
-  function createTerrainTexture(device) {
+  function createTerrainTexture(device, surfaceImagery) {
+    const size = surfaceImagery ? 1024 : 1;
     const texture = device.createTexture({
-      size: [512, 512],
-      mipLevelCount: 10,
+      size: [size, size],
+      mipLevelCount: surfaceImagery ? 11 : undefined,
       format: 'rgba8unorm-srgb',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
-    const terrainPlaceholder = new Uint8Array(512 * 512 * 4);
-    for (let i = 0; i < 512 * 512; i++) {
+    const terrainPlaceholder = new Uint8Array(size * size * 4);
+    for (let i = 0; i < size * size; i++) {
       terrainPlaceholder[i * 4 + 0] = 128;
       terrainPlaceholder[i * 4 + 1] = 128;
       terrainPlaceholder[i * 4 + 2] = 255;
@@ -227,8 +228,8 @@
     device.queue.writeTexture(
       { texture },
       terrainPlaceholder,
-      { bytesPerRow: 512 * 4 },
-      [512, 512]
+      { bytesPerRow: size * 4 },
+      [size, size]
     );
     return texture;
   }
@@ -242,7 +243,9 @@
       limitBitmapForTexture,
       onStage,
       signal,
+      surfaceImagery = false,
     } = options;
+    if (typeof surfaceImagery !== 'boolean') throw TypeError('surfaceImagery must be boolean');
     const sampler = device.createSampler({
       addressModeU: 'repeat',
       addressModeV: 'repeat',
@@ -271,7 +274,7 @@
     const [groundBitmap,nightBitmap,labFloorBitmap,labWallBitmap,labCeilingBitmap,
       charColorBitmap,charNormalBitmap,charMetallicBitmap,charRoughBitmap]=loaded.map(result=>result.value);
     onStage?.('Uploading textures');
-    const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]));
+    const groundTexture = createTextureFromBitmap(device, groundBitmap, new Uint8Array([92, 88, 82, 255]), 'rgba8unorm-srgb');
     const nightTexture = createTextureFromBitmap(device, nightBitmap, new Uint8Array([0, 0, 0, 255]));
     const labFloor = createLabMaterialTexture(device, labFloorBitmap, new Uint8Array([92, 88, 82, 255]));
     const labWall = createLabMaterialTexture(device, labWallBitmap, new Uint8Array([235, 235, 238, 255]));
@@ -290,7 +293,7 @@
     const characterNormalTexture = createTextureFromBitmap(device, charNormalBitmap, new Uint8Array([128, 128, 255, 255]), 'rgba8unorm', true);
     const characterMetallicTexture = createTextureFromBitmap(device, charMetallicBitmap, new Uint8Array([0, 0, 0, 255]), 'rgba8unorm', true);
     const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true);
-    const terrainTexture = createTerrainTexture(device);
+    const terrainTexture = createTerrainTexture(device, surfaceImagery);
     const terrainTileUniform = [0, 0, 0, 0];
     let imageryDisposed = false;
     let imageryGeneration = 0;
@@ -303,9 +306,9 @@
         return;
       }
       const {latMin,latMax,lonMin,lonMax}=sample.bounds;
-      if (sample.kind!=='satellite-imagery' || sample.image.width!==512 || sample.image.height!==512
+      if (!surfaceImagery || sample.kind!=='satellite-imagery' || sample.image.width!==1024 || sample.image.height!==1024
         || ![latMin,latMax,lonMin,lonMax].every(Number.isFinite)
-        || !(latMin>=-90&&latMax<=90&&latMin<latMax&&lonMin>=-180&&lonMax<=180&&lonMin<lonMax)) {
+        || !(latMin>=-90&&latMax<=90&&latMin<latMax&&lonMin>=-180&&lonMax<=360&&lonMin<lonMax&&lonMax-lonMin<=360)) {
         throw TypeError('Planet imagery dimensions/geographic bounds');
       }
       // The global image remains valid while a replacement's mip chain is built.
@@ -313,10 +316,10 @@
       device.queue.copyExternalImageToTexture(
         { source: sample.image },
         { texture: terrainTexture },
-        [512, 512]
+        [1024, 1024]
       );
       const checkOpen=()=>{if(imageryDisposed||signal?.aborted||generation!==imageryGeneration)throw Error('Planet imagery upload superseded');};
-      await generateLabMipChains(device,[{texture:terrainTexture,width:512,height:512,mipLevelCount:10}],'rgba8unorm-srgb',{checkOpen});
+      await generateLabMipChains(device,[{texture:terrainTexture,width:1024,height:1024,mipLevelCount:11}],'rgba8unorm-srgb',{checkOpen});
       checkOpen();
       terrainTileUniform.splice(0,4,latMax,lonMin,lonMax,latMin);
     }

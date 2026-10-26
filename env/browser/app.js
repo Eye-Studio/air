@@ -3417,6 +3417,21 @@ async function boot() {
       setupPrecisionQA();
     }
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
+    const geographicView = sceneMode !== 'lab-room'
+      ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
+    if (geographicView) {
+      cameraMode = 'free'; freeCamPos = { ...geographicView.eye };
+      freeCamForward = { ...geographicView.forward }; freeCamRight = { ...geographicView.right }; freeCamUp = { ...geographicView.up };
+      freeCamVel = { x: 0, y: 0, z: 0 }; yawVel = pitchVel = rollVel = 0;
+      syncFreeCameraAngles(); updateCameraModeToggle(); forceResetAccumulation = true; lastRayCamState = null;
+      if (geographicView.sunDirection) {
+        const light = geographicView.sunDirection;
+        sunElevation = Math.asin(light.y) * 180 / Math.PI;
+        sunAzimuth = ((Math.atan2(light.x, light.z) + skyRotationFromDate(simulationDate)) * 180 / Math.PI + 360) % 360;
+        enableSun = true; enableSunCheckbox.checked = true;
+        sunElevationSlider.value = String(sunElevation); sunAzimuthSlider.value = String(sunAzimuth);
+      }
+    }
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
     setBootLoaderVisible(false);

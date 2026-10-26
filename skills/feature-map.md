@@ -570,6 +570,12 @@ view bounds, failure/retry state and actual Off/On/Off GPU acceptance limits.
 
 ## Incomplete Planetary Surface Checkpoint
 
+Newest photo fix: `docs/planet-imagery-window-2026-10-26.md`.
+`engine/world/planet-imagery-window.mjs` pure2x2 canonical/dateline plans;
+browser composition/residency and RHI1024sRGB/11mips, actual GPU photo/synthetic
+dateline/disable PASS, four permanent spawn images. Global parent sRGB aligned
+in browser/native. Geographic QA free view is camera-only, not global physics.
+
 Newer global geometry: `docs/global-relief-runtime-2026-10-26.md`.
 `engine/terrain/global-relief.mjs` packet/slope bounds ->
 `env/browser/global-relief.mjs` pinned asset -> binding18 ->

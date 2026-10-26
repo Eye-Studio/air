@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Planet albedo/window: `docs/planet-imagery-window-2026-10-26.md`. Global day
+albedo and streamed photos are sRGB resources in both hosts; mix decoded linear
+colors, not old unorm/pow1.04 parent with linear child. Browser world atlas
+1024/11mips, Lab1px placeholder, publish bounds after mip completion; native
+photo consumer still absent. GPU color/disable gates are not FPS acceptance.
+
 Native solver selection: docs/native-path-settings-2026-10-26.md. Typed Settings
 must apply to FrameState AFTER scene presets; existing scheduler owns optional
 Indirect readiness. Default Ray/off must skip actual dispatch; compiled pass

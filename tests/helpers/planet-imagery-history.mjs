@@ -40,6 +40,6 @@ export function restorePlanetImageryHistory(source) {
   assert.ok(begin >= 0 && end > begin, 'one planetary material block');
   const current = source.slice(begin, end);
   assert.equal(createHash('sha256').update(current).digest('hex'),
-    '27b562bbaa434ce99a096cda82320fa96688c3371396564ac23a425d3049d150', 'exact reviewed planetary photo block');
+    '48abf494044d7807dede50f9ce0cbae2664a64c12e63176665ef296f08071cd8', 'exact reviewed planetary photo block');
   return source.slice(0, begin) + original + source.slice(end);
 }

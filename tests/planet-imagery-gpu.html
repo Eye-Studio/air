@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8"><title>Air planetary imagery GPU acceptance</title>
+<style>body{background:#181b20;color:#ddd;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Planetary imagery: actual atlas and GPU sampler</h1><pre id="result">Loading four permanent NASA tiles...</pre>
+<script src="../shaders/webgpu/mipmap.js"></script>
+<script src="../shaders/webgpu/ray-scene.js"></script>
+<script src="../rhi/webgpu-textures.js"></script>
+<script type="module">
+import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
+import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+const report=document.querySelector('#result'); let device,host,textures;
+try {
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  device=await adapter.requestDevice();const errors=[];
+  device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+  textures=await window.EngineWebGPUTextures.createWebGPUSceneTextures(device,{surfaceImagery:true,limitBitmapForTexture:async bitmap=>bitmap});
+  let source=window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
+  source=source.slice(source.indexOf('fn sampleGroundTexture('),source.indexOf('fn sampleNightTexture('));
+  const code=`struct Params {terrainTile:vec4f};
+@group(0) @binding(0) var<uniform> u:Params;
+@group(0) @binding(1) var groundSampler:sampler;
+@group(0) @binding(2) var groundTexture:texture_2d<f32>;
+@group(0) @binding(3) var terrainTexture:texture_2d<f32>;
+@group(0) @binding(4) var<storage,read> points:array<vec4f>;
+@group(0) @binding(5) var<storage,read_write> result:array<vec4f>;
+fn uGravityBodyRadius()->f32{return 6371000.;}
+fn uCameraHeight()->f32{return 10.;}
+fn uFov()->f32{return 60.;}
+fn uResolution()->vec2f{return vec2f(1024.);}
+${source}
+@compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
+ if(id.x<arrayLength(&points)){result[id.x]=vec4f(sampleGroundTexture(points[id.x].xyz),1.);}
+}`;
+  const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.map(m=>m.message).join('\n'));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+  const pixels=[[256,256],[768,256],[256,768],[768,768],[511,256],[512,256],[256,511],[256,512]];
+  const uniform=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const input=device.createBuffer({size:128,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  const output=device.createBuffer({size:128,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+  const staging=device.createBuffer({size:128,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+    {binding:0,resource:{buffer:uniform}},{binding:1,resource:textures.sampler},
+    {binding:2,resource:textures.groundTextureView},{binding:3,resource:textures.terrainTextureView},
+    {binding:4,resource:{buffer:input}},{binding:5,resource:{buffer:output}}]});
+  const linear=byte=>{const c=byte/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};
+  async function check(sample,label){
+    const canvas=new OffscreenCanvas(1024,1024),ctx=canvas.getContext('2d',{colorSpace:'srgb'});
+    ctx.drawImage(sample.image,0,0);const reference=ctx.getImageData(0,0,1024,1024).data;
+    await textures.updateSurfaceImagery(sample);
+    const b=sample.bounds,normals=new Float32Array(32);
+    pixels.forEach(([x,y],i)=>{
+      const lat=(b.latMax-(y+.5)/1024*(b.latMax-b.latMin))*Math.PI/180;
+      const lon=(b.lonMin+(x+.5)/1024*(b.lonMax-b.lonMin))*Math.PI/180;
+      normals.set([Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon),0],i*4);
+    });
+    device.queue.writeBuffer(uniform,0,new Float32Array(textures.terrainTileUniform));device.queue.writeBuffer(input,0,normals);
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(8);pass.end();
+    encoder.copyBufferToBuffer(output,0,staging,0,128);device.queue.submit([encoder.finish()]);
+    await staging.mapAsync(GPUMapMode.READ);const actual=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
+    let maxError=0;
+    pixels.forEach(([x,y],i)=>{for(let c=0;c<3;c++){
+      const expected=linear(reference[(y*1024+x)*4+c]),error=Math.abs(actual[i*4+c]-expected);maxError=Math.max(maxError,error);
+      if(error>.006)throw Error(`${label} pixel ${x},${y} channel${c}: ${actual[i*4+c]} != ${expected}`);
+    }});
+    return `${label}: 8 GPU samples PASS, max linear-color error=${maxError.toFixed(6)}`;
+  }
+  let nasa;
+  host=createPlanetImagery({fetch:(url,options)=>{
+    if(!url.startsWith('/assets/'))throw Error('QA requires permanent assets, not online fallback');return fetch(url,options);
+  },onTile:async sample=>{nasa=await check(sample,'Actual permanent NASA 2x2 atlas');}});
+  host.update({latitude:23,longitude:0,height:100});await host.settled();
+  if(!nasa)throw Error('NASA window failed to publish');
+  const plan=imageryWindowAt(0,180,7),canvas=new OffscreenCanvas(1024,1024),ctx=canvas.getContext('2d');
+  ['#d04020','#20c060','#2040e0','#d0c040'].forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect((i%2)*512,Math.floor(i/2)*512,512,512);});
+  const image=canvas.transferToImageBitmap();let dateline;
+  try{dateline=await check({...plan,kind:'satellite-imagery',image},'Synthetic dateline wrap fixture');}finally{image.close();}
+  await textures.updateSurfaceImagery(null);if(textures.terrainTileUniform.some(v=>v!==0))throw Error('Disable did not clear geographic ownership');
+  device.queue.writeBuffer(uniform,0,new Float32Array(4));
+  const disabledEncoder=device.createCommandEncoder(),disabledPass=disabledEncoder.beginComputePass();
+  disabledPass.setPipeline(pipeline);disabledPass.setBindGroup(0,group);disabledPass.dispatchWorkgroups(8);disabledPass.end();
+  disabledEncoder.copyBufferToBuffer(output,0,staging,0,128);device.queue.submit([disabledEncoder.finish()]);
+  await staging.mapAsync(GPUMapMode.READ);const disabled=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
+  for(let i=0;i<8;i++)for(let c=0;c<3;c++)if(Math.abs(disabled[i*4+c]-linear([92,88,82][c]))>.001)throw Error('Disabled atlas did not restore linear-sRGB global fallback');
+  if(errors.length)throw Error(errors.join('\n'));
+  report.textContent=`PASS\n${nasa}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
+  [uniform,input,output,staging].forEach(b=>b.destroy());host.dispose();textures.dispose();device.destroy();
+}catch(error){report.textContent=`FAIL ${error.stack||error}`;host?.dispose();textures?.dispose();device?.destroy();console.error(error);}
+</script>

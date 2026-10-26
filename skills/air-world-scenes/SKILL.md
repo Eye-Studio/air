@@ -5,6 +5,11 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Geographic free-view QA: `docs/planet-imagery-window-2026-10-26.md` and
+`env/browser/geographic-view.mjs`. Explicit geoLat/geoLon/geoHeight sets f64
+north-up camera, not actor teleport or collider activation. geoSun=1 controls
+QA daylight; normal coordinates alone must preserve existing lighting.
+
 Native follow OBB parity/public controls release:
 docs/native-follow-obstruction-2026-10-26.md. camera/blockers.rs implements
 browser radius0.18/pullback/push-out against local authored OBBs; desired rig

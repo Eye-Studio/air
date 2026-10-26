@@ -9,5 +9,6 @@ import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import './rocket-world.mjs';
 import './planet-imagery.mjs';
 import './global-relief.mjs';
+import './geographic-view.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});

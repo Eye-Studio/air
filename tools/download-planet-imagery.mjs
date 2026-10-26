@@ -3,21 +3,31 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { imageryTileAt, imageryTileUrl, SOURCE_METADATA } from '../engine/world/planet-surface-source.mjs';
+import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 
 const root=resolve(import.meta.dirname,'../assets/world/imagery/nasa-blue-marble');
 await mkdir(root,{recursive:true});
 let previous={};
 try { previous=JSON.parse(await readFile(resolve(root,'manifest.json'),'utf8')); } catch(error) { if(error.code!=='ENOENT')throw error; }
 const plans=new Map();
-for(const [lat,lon] of [[23,0],[46.5,9.5],[-32.6,-70],[28,86.9]]) {
-  const tile=imageryTileAt(lat,lon,7);plans.set(tile.key,tile);
+const windowArgument=process.argv.find(value=>value.startsWith('--window='));
+if(windowArgument||process.argv.includes('--spawn-window')) {
+  const fields=windowArgument?windowArgument.slice('--window='.length).split(','):['23','0'];
+  if(fields.some(field=>!field.trim()))throw Error('Expected --window=LAT,LON');
+  const coordinates=fields.map(Number);
+  if(coordinates.length!==2)throw Error('Expected --window=LAT,LON');
+  for(const {tile} of imageryWindowAt(...coordinates,7).tiles)plans.set(tile.key,tile);
+} else {
+  for(const [lat,lon] of [[23,0],[46.5,9.5],[-32.6,-70],[28,86.9]]) {
+    const tile=imageryTileAt(lat,lon,7);plans.set(tile.key,tile);
+  }
 }
-const manifest={version:1,source:SOURCE_METADATA.imagery,tiles:{}};
+const manifest={version:1,source:SOURCE_METADATA.imagery,requestedTiles:[...plans.keys()],tiles:{...previous.tiles}};
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const queue=[...plans.values()];let count=0;
 let checkpoint=Promise.resolve();
 function saveManifest() {
-  const snapshot=JSON.stringify({...manifest,status:Object.keys(manifest.tiles).length===plans.size?'complete':'partial',
+  const snapshot=JSON.stringify({...manifest,status:[...plans.keys()].every(key=>manifest.tiles[key])?'complete':'partial',
     tiles:Object.fromEntries(Object.entries(manifest.tiles).sort(([a],[b])=>a.localeCompare(b)))},null,2);
   checkpoint=checkpoint.then(()=>writeFile(resolve(root,'manifest.json'),`${snapshot}\n`));
   return checkpoint;

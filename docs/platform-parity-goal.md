@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Photo window2026-10-26: docs/planet-imagery-window-2026-10-26.md. Actual browser
+2x2/permanent NASA atlas, dateline fixture and disable GPU checks pass; same
+linear albedo contract in browser/native. This closes a single-tile photo gap,
+NOT detailed planetary terrain/Jolt/native imagery/FPS or the full objective.
+
 Global relief2026-10-26: docs/global-relief-runtime-2026-10-26.md. Opt-in browser
 actual global ETOPO overview ray geometry/16site GPU readback/reverse control
 PASS; shared active-variant Naga validation PASS. This does NOT close detailed

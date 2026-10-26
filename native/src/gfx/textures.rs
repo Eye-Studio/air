@@ -226,7 +226,15 @@ impl DecodedSceneTextures {
             ..Default::default()
         });
 
-        let ground = upload_decoded(device, queue, &self.ground);
+        let ground = upload_rgba_format(
+            device,
+            queue,
+            &self.ground.pixels,
+            self.ground.width,
+            self.ground.height,
+            1,
+            wgpu::TextureFormat::Rgba8UnormSrgb,
+        );
         let night = upload_decoded(device, queue, &self.night);
         let lab_image = |image: &DecodedImage| -> Result<wgpu::Texture, String> {
             let levels = if mipmaps.is_some() {

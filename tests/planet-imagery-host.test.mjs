@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
+import { createPlanetImagery, composeImageryWindow } from '../env/browser/planet-imagery.mjs';
 import { imageryTileAt } from '../engine/world/planet-surface-source.mjs';
+import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 
 const jpeg = new Uint8Array([255, 216, 255, 217]);
 const position = (latitude = 23, longitude = 0, height = 100) => ({ latitude, longitude, height });
@@ -15,25 +16,26 @@ function harness(options = {}) {
       const image = { width: 512, height: 512, closed: 0, close() { this.closed++; } };
       images.push(image); return image;
     },
+    compose: async () => ({ width: 1024, height: 1024, close() {} }),
     onTile: tile => published.push(tile), onStatus: text => statuses.push(text), ...options,
   });
   return { host, requests, published, images, statuses };
 }
 
 test('imagery host is lazy, publishes geographic photos and reuses bounded residency', async () => {
-  const h = harness({ maxResident: 2 });
+  const h = harness({ maxResident: 8 });
   assert.equal(h.requests.length, 0);
   h.host.update(position()); await h.host.settled();
   assert.equal(h.published[0].kind, 'satellite-imagery');
-  assert.deepEqual(h.published[0].bounds, imageryTileAt(23, 0, 7).bounds);
+  assert.deepEqual(h.published[0].bounds, imageryWindowAt(23, 0, 7).bounds);
   assert.equal(h.published[0].source.sourceResolutionMeters, 500);
   h.host.update(position(-23, 20)); await h.host.settled();
   assert.ok(h.published[1].bounds.latMax < 0);
   h.host.update(position()); await h.host.settled();
-  assert.equal(h.requests.length, 2);
+  assert.equal(h.requests.length, 8);
   h.host.update(position(40, 50)); await h.host.settled();
-  assert.equal(h.host.stats().resident, 2);
-  assert.equal(h.images[1].closed, 1);
+  assert.equal(h.host.stats().resident, 8);
+  assert.equal(h.images[4].closed, 1);
   h.host.dispose();
   assert.ok(h.images.every(image => image.closed === 1));
 });
@@ -78,7 +80,7 @@ test('failures are bounded, never replace the globe and reject malformed images'
     for (let i = 0; i < 5; i++) { h.host.update(position()); await h.host.settled(); }
     assert.equal(calls, 2);
     assert.equal(h.published.length, 0);
-    assert.match(h.statuses.at(-1), /overview retained/);
+    assert.match(h.statuses.at(-1), /previous surface retained/);
     h.host.dispose();
   }
 });
@@ -89,7 +91,7 @@ test('permanent assets verify SHA and never silently substitute corrupt data', a
   for (const valid of [true, false]) {
     const h = harness({ localManifest: { version: 1, tiles: { [tile.key]: { ...entry, sha256: valid ? entry.sha256 : '0'.repeat(64) } } } });
     h.host.update(position()); await h.host.settled();
-    assert.equal(h.requests[0], '/assets/world/imagery/nasa-blue-marble/7/128/47.jpg');
+    assert.ok(h.requests.some(url=>url.startsWith('/assets/world/imagery/nasa-blue-marble/7/128/47.jpg?sha256=')));
     assert.equal(h.published.length, valid ? 1 : 0);
     h.host.dispose();
   }
@@ -103,6 +105,64 @@ test('far orbit clears detail and does not fetch a huge overview WMS request', a
   h.host.update(position(23, 0, 2000000)); await h.host.settled();
   assert.equal(h.published.at(-1), null);
   assert.equal(h.host.stats().activeKey, '');
-  assert.equal(h.requests.length, 1);
+  assert.equal(h.requests.length, 4);
+  h.host.dispose();
+});
+
+test('compositor draws all four unscaled source tiles in exact geographic order', async () => {
+  const old = globalThis.OffscreenCanvas, draws = [];
+  const plan = imageryWindowAt(23, 0, 7), images = [0, 1, 2, 3].map(id => ({ id }));
+  let extent;
+  globalThis.OffscreenCanvas = class {
+    constructor(width, height) { extent = [width, height]; }
+    getContext(kind, options) {
+      assert.equal(kind, '2d'); assert.equal(options.colorSpace, 'srgb');
+      return { drawImage: (...args) => draws.push(args) };
+    }
+    transferToImageBitmap() { return { width: 1024, height: 1024 }; }
+  };
+  try {
+    await composeImageryWindow(plan, images);
+    assert.deepEqual(extent, [1024, 1024]);
+    assert.deepEqual(draws, [[images[0],0,0],[images[1],512,0],[images[2],0,512],[images[3],512,512]]);
+  } finally { globalThis.OffscreenCanvas = old; }
+});
+
+test('a failed new window retains the last complete atlas and closes rejected composites', async () => {
+  let fail = false;
+  const h = harness({ fetch: async () => fail ? new Response('', { status: 503 })
+    : new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }) });
+  h.host.update(position()); await h.host.settled();
+  const active = h.host.stats().activeKey;
+  fail = true; h.host.update(position(30, 40)); await h.host.settled();
+  assert.equal(h.host.stats().activeKey, active); assert.equal(h.published.length, 1);
+  h.host.dispose();
+  let closed = 0;
+  const bad = harness({ compose: async () => ({ width: 512, height: 512, close() { closed++; } }) });
+  bad.host.update(position()); await bad.host.settled();
+  assert.equal(closed, 1); assert.equal(bad.published.length, 0);
+  bad.host.dispose();
+});
+
+test('one atlas remains alive through awaited GPU upload and closes after lifetime cancellation', async () => {
+  let finish, closed = 0;
+  const h = harness({
+    compose: async () => ({ width: 1024, height: 1024, close() { closed++; } }),
+    onTile: () => new Promise(resolve => { finish = resolve; }),
+  });
+  h.host.update(position());
+  while (!finish) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(closed, 0); h.host.dispose(); finish(); await h.host.settled();
+  assert.equal(closed, 1); assert.equal(h.host.stats().activeKey, '');
+});
+test('a new release revalidates the manifest rather than pinning an obsolete tile directory in HTTP cache', async () => {
+  const requests=[];
+  const h=harness({localManifest:undefined,fetch:async(url,options)=>{
+    requests.push({url,options});
+    return new Response(JSON.stringify({version:1,tiles:{}}),{headers:{'content-type':'application/json'}});
+  }});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(requests[0].url,/manifest.json$/);
+  assert.equal(requests[0].options.cache,'no-cache');
   h.host.dispose();
 });

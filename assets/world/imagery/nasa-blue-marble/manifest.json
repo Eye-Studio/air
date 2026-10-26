@@ -15,7 +15,35 @@
     "coverage": "Global, including both poles; equirectangular 2:1 grid, north-first rows.",
     "limitations": "Optical color mosaic, not numerical elevation or live photography. Higher zoom does not create finer source detail. Hosted availability and throughput are not guaranteed."
   },
+  "requestedTiles": [
+    "imagery/7/127/47",
+    "imagery/7/128/47",
+    "imagery/7/127/48",
+    "imagery/7/128/48"
+  ],
   "tiles": {
+    "imagery/7/127/47": {
+      "file": "7/127/47.jpg",
+      "bytes": 4725,
+      "sha256": "5ce4ff77ff22f31dce9e0e5234dc6937ac03949495e4468261cdeddffd65c3e0",
+      "bounds": {
+        "latMin": 22.5,
+        "latMax": 23.90625,
+        "lonMin": -1.40625,
+        "lonMax": 0
+      }
+    },
+    "imagery/7/127/48": {
+      "file": "7/127/48.jpg",
+      "bytes": 7330,
+      "sha256": "bb24aa5340c6cf2feddd8f7a119553852cbebe412f78157045d0c6db75d6f8d2",
+      "bounds": {
+        "latMin": 21.09375,
+        "latMax": 22.5,
+        "lonMin": -1.40625,
+        "lonMax": 0
+      }
+    },
     "imagery/7/128/47": {
       "file": "7/128/47.jpg",
       "bytes": 6817,
@@ -26,7 +54,18 @@
         "lonMin": 0,
         "lonMax": 1.40625
       }
+    },
+    "imagery/7/128/48": {
+      "file": "7/128/48.jpg",
+      "bytes": 7775,
+      "sha256": "834d77b164ed7de9b5e3f8b7712de10a9b700bc29df2da70dcc0f4bbd4256fd9",
+      "bounds": {
+        "latMin": 21.09375,
+        "latMax": 22.5,
+        "lonMin": 0,
+        "lonMax": 1.40625
+      }
     }
   },
-  "status": "partial"
+  "status": "complete"
 }

@@ -5,9 +5,11 @@ fn sampleGroundTexture(normal: vec3f) -> vec3f {
   // Body-fixed Air coordinates: +Z Greenwich, +X 90E, +Y north.
   let uTex = atan2(normal.x, normal.z) / 6.2831853 + 0.5;
   let vTex = 0.5 - asin(clamp(normal.y, -1.0, 1.0)) / 3.14159265;
-  var groundColor = pow(textureSampleLevel(groundTexture, groundSampler, vec2f(uTex, vTex), 0.0).rgb, vec3f(1.04));
+  var groundColor = textureSampleLevel(groundTexture, groundSampler, vec2f(uTex, vTex), 0.0).rgb;
   if (u.terrainTile.x > u.terrainTile.w) {
-    let lon = atan2(normal.x, normal.z) * 180.0 / 3.14159265;
+    let bodyLon = atan2(normal.x, normal.z) * 180.0 / 3.14159265;
+    let windowCenter = 0.5 * (u.terrainTile.y + u.terrainTile.z);
+    let lon = bodyLon + 360.0 * round((windowCenter - bodyLon) / 360.0);
     let lat = asin(clamp(normal.y, -1.0, 1.0)) * 180.0 / 3.14159265;
     let inside = step(u.terrainTile.y, lon) * step(lon, u.terrainTile.z) *
       step(u.terrainTile.w, lat) * step(lat, u.terrainTile.x);
@@ -16,11 +18,12 @@ fn sampleGroundTexture(normal: vec3f) -> vec3f {
         (lon - u.terrainTile.y) / max(0.0001, u.terrainTile.z - u.terrainTile.y),
         (u.terrainTile.x - lat) / max(0.0001, u.terrainTile.x - u.terrainTile.w)
       );
-      let pixelUv = clamp(tuv, vec2f(0.5 / 512.0), vec2f(1.0 - 0.5 / 512.0));
+      let tileSize = vec2f(textureDimensions(terrainTexture));
+      let pixelUv = clamp(tuv, vec2f(0.5) / tileSize, vec2f(1.0) - vec2f(0.5) / tileSize);
       let metersPerTexel = uGravityBodyRadius() * 3.14159265 / 180.0
-        * (u.terrainTile.x-u.terrainTile.w) / 512.0;
+        * (u.terrainTile.x-u.terrainTile.w) / tileSize.y;
       let footprint = 2.0 * max(uCameraHeight(),1.0) * tan(radians(uFov())*0.5) / max(uResolution().y,1.0);
-      let lod = clamp(log2(max(footprint/max(metersPerTexel,0.001),1.0)),0.0,9.0);
+      let lod = clamp(log2(max(footprint/max(metersPerTexel,0.001),1.0)),0.0,log2(tileSize.y));
       let imagery = textureSampleLevel(terrainTexture, groundSampler, pixelUv, lod).rgb;
       let border = min(min(tuv.x, 1.0-tuv.x), min(tuv.y, 1.0-tuv.y));
       groundColor = mix(groundColor, imagery, smoothstep(0.0, 0.02, border));
