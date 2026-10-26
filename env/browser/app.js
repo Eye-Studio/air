@@ -104,6 +104,7 @@ window.addEventListener('air:return-to-menu', () => {
   document.exitPointerLock?.();
   document.getElementById('renderStartupStatus')?.remove();
   document.getElementById('characterGpuRefitAB')?.closest('label')?.remove();
+  document.getElementById('uploadAdmissionLabel')?.remove();
   setBootLoaderVisible(false);
   audioLayer.dispose();
   updateRHIStatus('Inactive: scene closed');
@@ -1436,6 +1437,9 @@ async function initRHI() {
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('characterMappedUploads') === '1',
+    characterUploadAdmission: new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('characterMappedUploads') === '1'
+      && new URLSearchParams(location.search).get('characterUploadAdmission') === '1',
     glassSkyStage: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('glassSkyStage') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission,
@@ -1483,6 +1487,19 @@ async function initRHI() {
     });
     label.append(toggle, document.createTextNode(' Character shadow GPU refit (A/B)'));
     document.body.append(label);
+  }
+  if (framePerf && precisionQA && new URLSearchParams(location.search).get('characterMappedUploads') === '1'
+    && new URLSearchParams(location.search).has('characterUploadAdmission')) {
+    const old = document.getElementById('uploadAdmissionLabel'); old?.remove();
+    const label = document.createElement('label'); label.id = 'uploadAdmissionLabel';
+    label.style.cssText = 'position:fixed;right:12px;top:170px;z-index:40;background:#17232a;color:#eee;padding:8px;font:12px monospace';
+    const toggle = document.createElement('input'); toggle.type = 'checkbox'; toggle.id = 'uploadAdmissionAB';
+    toggle.checked = rhi.characterUploadAdmissionEnabled;
+    toggle.addEventListener('change',()=>{
+      rhi.setCharacterUploadAdmissionEnabled(toggle.checked);
+      framePerf.resetPresentationSamples();
+    });
+    label.append(toggle,document.createTextNode(' Staging frame admission (A/B)'));document.body.append(label);
   }
   resize();
   await syncCharacterMeshToRHI();
@@ -2168,6 +2185,13 @@ function render(timeMs) {
     visible: document.visibilityState !== 'hidden', focused: document.hasFocus(),
     immersive: enableStereo, qa: precisionQA})) {
     framePerf?.noteBackgroundSkip(performance.now(), document);
+    return;
+  }
+
+  if (showCharacterLayer && characterLayer && !enableStereo && !graphicsCompare.state.enabled && !webgpuFrameGen
+    && rhi.canStageCharacterFrame?.() === false) {
+    const now = performance.now();
+    framePerf?.noteUploadBusy(now, document, now - cpuT0);
     return;
   }
 

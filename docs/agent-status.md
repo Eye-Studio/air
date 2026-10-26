@@ -2,6 +2,28 @@
 
 ## Current Worktree
 
+NEWEST: docs/character-upload-admission-2026-10-26.md. Branch-only/default OFF.
+Whole-batch size-aware probe ready/busy/bypass; idle fragmentation/disabled pool
+cannot starve forever. Probe is NOT atomic reservation; syncmono-only guard
+after sim/character/audio/HUD before packets/BVH/presentedhistory. Actorless/
+stereo/compare/framegen bypass. Deferred CPU ring/counter keeps skipped work
+visible. Live loopbackQA checkbox A/B resetsstats, no GPU recompile/camereset.
+Full1463/1448pass15skip0fail +final teardown-only8targetedPASS/buildPASS.
+Cursor a1a3569b read-only113.48s/exit0/nochangesscope correct604snapshot,
+source risks reviewed/addressed, no runtime claim fromworker/no liveworkers.
+Pilot280RAF275scene4busy, pool120frames360uploads/0fallback/0failure9.46MB.
+Later burst654RAF380scene273busy; no useful FPS win. In-place OFF control123RAF/
+122scene/120GPU: RAF1004.70ms/scene1004.60/GPU83.76/CPU18.20/present2.40,
+uploadBusy0; 1Hz also occurs with guard OFF: not an accepted performance fix.
+Fresherrors[]/image/livecheckbox checked; initial diagnosticlabel persisted on
+Menu, added scene-close cleanup after measured bundle; targetedtest only.
+Await optional user permission before resetting publicRocket4372; no reply yet.
+Keep fullgoal ACTIVE. Avoid more identical queue experiments without controlled
+foreground/GPU owners; independent native/game parity is available next work.
+Native3828MENU/minimized/server15260 preserved. Final localbuild32a84369f5
+includes cleanup-only edit. QA4445 navigated to plain /ground/; clean menu/no
+diagnosticcontrols AXverified. Public remains4b9c02f3. No newbrowser/server/helper.
+
 NEWEST: docs/character-mapped-upload-2026-10-26.md. Branch-only diagnostic,
 default OFF. Bounded12buffer/32MiB mapped staging with raw-byte snapshots,
 exact encoder submit/remap/abort/dispose. Mono-only host; stereo/compare direct,

@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+In-place upload admission A/B: docs/character-upload-admission-2026-10-26.md.
+QA checkbox resets statistics only, no GPU/camera/physics recreation. Drain a
+fresh rolling window plus prior eight-slot GPU timing backlog before comparing.
+Observed1Hz RAF also with admission OFF/uploadBusy0; not proof the scene costs
+one second or that admission fixes it. Isolate host/competing GPU owners first.
+
 Mapped staging experiment: docs/character-mapped-upload-2026-10-26.md.
 Include zero samples for unused staged/direct paths; otherwise fallback-only
 medians are misleading. A0/B2 upload34.65->2.55ms but present41.65->39.30ms,

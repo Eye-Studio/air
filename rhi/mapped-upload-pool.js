@@ -75,6 +75,27 @@
       return slot;
     }
 
+    function probeBatch(byteLengths) {
+      if (!Array.isArray(byteLengths) || byteLengths.some(size => !isAligned(size) || size === 0)) {
+        throw new TypeError('Upload batch requires nonempty aligned byte lengths');
+      }
+      if (disposed || disabled || byteLengths.length > maxBuffers
+        || byteLengths.reduce((sum,size)=>sum+size,0) > maxBytes) return 'bypass';
+      // Predict the same first-fit choices as upload, without touching ownership.
+      const free = available.map(slot=>slot.size);
+      let count = live.size, bytes = liveBytes;
+      for (const size of byteLengths) {
+        const index = free.findIndex(capacity=>capacity>=size);
+        if (index >= 0) { free.splice(index,1); continue; }
+        if (count >= maxBuffers || bytes + size > maxBytes) {
+          // An idle but incompatible/fragmented pool cannot become ready by waiting.
+          return live.size === available.length ? 'bypass' : 'busy';
+        }
+        count++;bytes+=size;
+      }
+      return 'ready';
+    }
+
     function upload(encoder, destination, destinationOffset, dataArrayBufferView) {
       if (!encoder || typeof encoder.copyBufferToBuffer !== 'function') {
         throw new TypeError('upload requires a command encoder');
@@ -169,7 +190,7 @@
       pendingByEncoder.clear();
     }
 
-    return { upload, afterSubmit, abort, dispose,
+    return { upload, afterSubmit, abort, dispose, probeBatch,
       snapshot: () => Object.freeze({uploads,busy,failures,disabled,disposed,buffers:live.size,
         bytes:liveBytes,available:available.length,unsubmitted:[...pendingByEncoder.values()].reduce((sum,slots)=>sum+slots.length,0)}),
     };

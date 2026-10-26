@@ -246,6 +246,14 @@
         frameMappedUploadAllowed = mappedUploadAllowed === true;
         frameMappedDraws = 0;
       },
+      canStageFrame() {
+        if (!uploadPool || !ready || !indexCount) return true;
+        const count = gpuRemap ? vertexCount : sourceVertexCount;
+        if (!(count > 0)) return true;
+        const sizes = vertexComponents.filter((_,slot)=>slot!==2 || !staticUvs || !staticUvReady)
+          .map(components=>count*components*4);
+        return uploadPool.probeBatch(sizes) !== 'busy';
+      },
       afterSubmit(encoder) {
         uploadPool?.afterSubmit(encoder);
         if (uploadPool?.snapshot && ++mappedFrameCount === 120) {

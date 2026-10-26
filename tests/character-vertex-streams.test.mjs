@@ -97,12 +97,15 @@ async function fixture(pool = null) {
 }
 
 test('mapped upload experiment preserves snapshots, fallback and submission ownership; multiview stays direct', async()=>{
-  const staged=[],submitted=[],aborted=[];let accept=true,disposed=0;
+  const staged=[],submitted=[],aborted=[];let accept=true,disposed=0,admission='ready';
   const pool={upload(encoder,buffer,offset,data){if(!accept)return false;
     staged.push({encoder,buffer,offset,bits:bits(data)});return true;},
+    probeBatch(sizes){assert.deepEqual(Array.from(sizes),[36,36,36]);return admission;},
     afterSubmit:e=>submitted.push(e),abort:e=>aborted.push(e),dispose(){disposed++;}};
   const f=await fixture(pool),state=pose(3);
   await f.pass.uploadMesh(mesh(3,{staticUvs:true,uvs:state.uvs}));
+  assert.equal(f.pass.canStageFrame(),true);admission='busy';assert.equal(f.pass.canStageFrame(),false);
+  admission='bypass';assert.equal(f.pass.canStageFrame(),true);admission='ready';
   f.draw(state,{mappedUploadAllowed:true});
   assert.equal(staged.length,3);
   assert.deepEqual(staged.map(x=>x.bits),[bits(state.positions),bits(state.normals),bits(state.prevPositions)]);

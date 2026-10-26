@@ -90,6 +90,26 @@ function mockDevice({ mapReject = false, mapThrow = false, createThrow = false }
 
 const createMappedUploadPool = loadPool();
 
+test('batch probe predicts whole synchronous upload demand without allocating or reserving',async()=>{
+  const f=mockDevice(),pool=createMappedUploadPool(f.device,{maxBuffers:2,maxBytes:32});
+  assert.equal(pool.probeBatch([8,8]),'ready');assert.equal(f.buffers.length,0);
+  const a=f.encoder();pool.upload(a,f.destination(8),0,new Uint32Array([1,2]));
+  const before=pool.snapshot();assert.equal(pool.probeBatch([8,8]),'busy');
+  assert.deepEqual(pool.snapshot(),before);
+  pool.afterSubmit(a);assert.equal(pool.probeBatch([8,8]),'busy');
+  f.buffers[0]._finishMap();await tick();assert.equal(pool.probeBatch([8,8]),'ready');
+  assert.equal(pool.probeBatch([64]),'bypass');assert.equal(pool.probeBatch([4,4,4]),'bypass');
+  for(const bad of [null,[0],[3],[-4],[NaN]])assert.throws(()=>pool.probeBatch(bad),/byte lengths/);
+  pool.dispose();assert.equal(pool.probeBatch([8]),'bypass');
+});
+
+test('permanently incompatible idle slots bypass rather than starving a resized mesh',async()=>{
+  const f=mockDevice(),pool=createMappedUploadPool(f.device,{maxBuffers:1,maxBytes:16}),a=f.encoder();
+  pool.upload(a,f.destination(4),0,new Uint32Array([1]));pool.afterSubmit(a);
+  assert.equal(pool.probeBatch([8]),'busy');f.buffers[0]._finishMap();await tick();
+  assert.equal(pool.probeBatch([8]),'bypass');pool.dispose();
+});
+
 test('mapping failure reports once; diagnostics throwing cannot disable direct fallback',async()=>{
   const f=mockDevice(),reports=[];
   const pool=createMappedUploadPool(f.device,{onFailure(error){reports.push(error);throw Error('log failed');}});

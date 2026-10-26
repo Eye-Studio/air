@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Upload admission experiment: docs/character-upload-admission-2026-10-26.md.
+Cold-capacity-aware probe/bypass, early mono host guard, deferred CPU counters
+and live no-recompile A/B. Tests/runtime wiring pass; performance not accepted.
+
 Mapped character uploads: docs/character-mapped-upload-2026-10-26.md. Bounded
 encoder-local staging candidate, async remap/abort/dispose, mono-only diagnostic.
 Raw-byte/lifecycle/host tests and real actor turn pass; no accepted FPS benefit.

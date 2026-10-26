@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Upload admission2026-10-26: docs/character-upload-admission-2026-10-26.md.
+Size-aware preflight/early mono guard and live A/B are diagnostic-only/default
+OFF.1Hz RAF reproduced with admission OFF; no FPS or all-platform acceptance.
+Original full game/native/water/world/rocket/XR gates remain unchanged.
+
 Mapped-upload experiment2026-10-26: docs/character-mapped-upload-2026-10-26.md.
 Bounded encoder-local slots/mono admission/lifecycle tests and actual changing
 actor image pass. Frequent capacity fallback and migrated stalls reject default

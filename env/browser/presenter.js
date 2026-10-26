@@ -97,11 +97,13 @@
       `counts raf=${snapshot.rafCount|0} cpuFrames=${snapshot.cpuFrameCount|0}`
         + ` scene=${snapshot.sceneFrameCount|0} fgSkip=${snapshot.fgSkipCount|0}`
         + ` throttled=${snapshot.throttledCount|0} backgroundSkip=${snapshot.backgroundSkipCount|0}`
+        + ` uploadBusy=${snapshot.uploadBusyCount|0}`
         + ` charRaster=${snapshot.characterRasterViews|0} charCulled=${snapshot.characterCullViews|0}`,
       gpuAvailable
         ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
     ];
+    if (snapshot.cpuUploadDeferred?.count) lines.push(formatMsStat('CPU upload-deferred tick ms', snapshot.cpuUploadDeferred));
     if (snapshot.cpuShadowBvh?.count) lines.push(formatMsStat('CPU shadow BVH subset ms', snapshot.cpuShadowBvh));
     if (snapshot.cpuShadowGpuInput?.count) lines.push(formatMsStat('CPU shadow GPU input subset ms', snapshot.cpuShadowGpuInput));
     if (snapshot.cpuRayMesh?.count) lines.push(formatMsStat('CPU ray mesh subset ms', snapshot.cpuRayMesh));
@@ -153,6 +155,7 @@
     const cpuShadowGpuInput = createSampleRing(capacity);
     const cpuRayMesh = createSampleRing(capacity);
     const cpuPresent = createSampleRing(capacity);
+    const cpuUploadDeferred = createSampleRing(capacity);
     const cpuPresentPhases = new Map();
     const cpuCharacterPresent = new Map();
     const gpuFrame = createSampleRing(capacity);
@@ -168,6 +171,7 @@
     let fgSkipCount = 0;
     let throttledCount = 0;
     let backgroundSkipCount = 0;
+    let uploadBusyCount = 0;
     let characterRasterViews = 0;
     let characterCullViews = 0;
     let panelEl = null;
@@ -230,6 +234,8 @@
         fgSkipCount,
         throttledCount,
         backgroundSkipCount,
+        uploadBusyCount,
+        cpuUploadDeferred: cpuUploadDeferred.summarize(),
         characterRasterViews,
         characterCullViews,
       };
@@ -259,6 +265,11 @@
       },
       noteBackgroundSkip(nowMs, doc) {
         backgroundSkipCount += 1;
+        maybeUpdatePanel(nowMs, doc);
+      },
+      noteUploadBusy(nowMs, doc, cpuMs) {
+        uploadBusyCount++;
+        if (Number.isFinite(cpuMs) && cpuMs >= 0) cpuUploadDeferred.push(cpuMs);
         maybeUpdatePanel(nowMs, doc);
       },
       noteCpuFrame(sample, nowMs, doc) {
@@ -342,6 +353,13 @@
         cpuShadowBvh.clear(); cpuShadowGpuInput.clear(); cpuRayMesh.clear();
         cpuCharacterPresent.clear();
         gpuPasses.delete('character-shadow-refit');
+      },
+      resetPresentationSamples() {
+        for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
+          cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
+        cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;
+        rafCount=cpuFrameCount=sceneFrameCount=fgSkipCount=throttledCount=backgroundSkipCount=uploadBusyCount=0;
+        characterRasterViews=characterCullViews=0;lastRafMs=lastSceneMs=lastPanelMs=0;
       },
       formatPanel: formatFramePerfPanel,
     };

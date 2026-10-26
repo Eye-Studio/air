@@ -272,7 +272,7 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, characterMappedUploads = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -280,6 +280,9 @@
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
+    if (typeof characterMappedUploads !== 'boolean' || typeof characterUploadAdmission !== 'boolean') throw new TypeError('Character upload capabilities must be boolean');
+    if (characterUploadAdmission && !characterMappedUploads) throw new Error('Upload admission requires mapped character uploads');
+    let uploadAdmissionEnabled = characterUploadAdmission;
     if (onCharacterShadowFallback !== null && typeof onCharacterShadowFallback !== 'function') throw new TypeError('Character shadow fallback listener must be a function');
     const wantCharacterGpuRefit = characterGpuRefit;
     const checkOpen = () => signal?.throwIfAborted();
@@ -714,6 +717,14 @@
           gpuPlan = snapshot.plan;
         }
         sceneBuffers.setScene(frame, scene, gpuPlan);
+      },
+      canStageCharacterFrame() {
+        return !uploadAdmissionEnabled || characterPass?.canStageFrame?.() !== false;
+      },
+      get characterUploadAdmissionEnabled() { return uploadAdmissionEnabled; },
+      setCharacterUploadAdmissionEnabled(enabled) {
+        if (typeof enabled !== 'boolean' || (enabled && !characterMappedUploads)) throw new TypeError('Upload admission requires mapped uploads and a boolean');
+        uploadAdmissionEnabled = enabled;
       },
       beginFrame(nextFrame) {
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');

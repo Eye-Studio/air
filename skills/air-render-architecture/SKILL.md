@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Upload-admission candidate: docs/character-upload-admission-2026-10-26.md.
+Size-aware probe predicts cold allocations and bypasses disabled/oversized/idle-
+fragmented pools. It is NOT a reservation; only the current synchronous mono
+host can rely on no interleaving. Gate after sim/audio/HUD, before packet/history
+mutation; count deferred CPU separately. Default OFF, no accepted FPS gain.
+
 Mapped character upload experiment: docs/character-mapped-upload-2026-10-26.md.
 Bounded MAP_WRITE/COPY_SRC slots remap only after exact encoder submission;
 map failure must preserve other unsubmitted snapshots. Host currently mono-only:
