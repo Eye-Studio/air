@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native checklist/HLSL gates2026-10-26: docs/native-checklist-growth-2026-10-26.md
+and docs/native-hlsl-profile-gate-2026-10-26.md. New optional rows visible with
+retained times in actual DX12 window; regular108-module HLSL emission gate checks
+entry reflection. This does not establish fast compilation or full native parity.
+
 Ordinary DX12 HLSL2026-10-26: docs/dx12-hlsl-struct-array-2026-10-26.md.
 Env-selected real window exposed/fixed Naga storage-array named type failure;
 glass/specular ready and Orbit image/errors checked.69regulartests/alltargets/

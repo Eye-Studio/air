@@ -38,6 +38,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Native HLSL gate: docs/native-hlsl-profile-gate-2026-10-26.md. Regular Windows
+test emits108exported profile modules and checks per-entry reflection, not just
+Writer success. No synthetic binding/codegen result proves actual GPU bindings.
+Native checklist: docs/native-checklist-growth-2026-10-26.md. egui Area cached
+height can hide new rows despite correct shared progress; reproduce via real
+multi-frame UI test and inspect actual optional-ready window after fix.
+
 DX12 live acceptance: docs/dx12-hlsl-struct-array-2026-10-26.md. Verify actual
 backend title/log and optional-ready marker, not base-only HUD. HLSL array-of-
 struct generation needs separate regression; WGSL validity misses this failure.

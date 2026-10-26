@@ -2,6 +2,16 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-checklist-growth-2026-10-26.md and native-hlsl-profile-gate-
+2026-10-26.md. UI bug reproduced181->181: cached Area height clipped new stages.
+Explicit maxheight before ScrollArea fixes it,20liveDX12 rows with retainedtimes,
+scene image/errors checked;80row synthetic bound. Regular71PASS16ignored,
+including108exported HLSL modules/full entryreflection gate4.24s. Not GPUcompile
+or FPS proof. Cursor47203b16 timedout240.863s/nochanges/no paidretry; coordinator
+implemented/validated. Native6348 only process, replaced3804fromMENU; browser
+flight/server untouched. No web deploy. Fullgoal ACTIVE, native scene/menu and
+coldshader latency requirements remain open.
+
 NEWEST ordinary DX12: docs/dx12-hlsl-struct-array-2026-10-26.md. Renderer honors
 standard WGPU_BACKEND/compiler env; automatic default unchanged. Live Orbit
 exposed Naga24 array-of-struct HLSL write_value_type failure after HAL fix.

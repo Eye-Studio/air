@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native compiler/checklist gates: docs/native-hlsl-profile-gate-2026-10-26.md
+and docs/native-checklist-growth-2026-10-26.md.108-module HLSL emission with
+entry reflection, dynamic UI height/cache regression, actual20-row DX12 panel.
+Does not close cold compilation/FPS/native scene parity.
+
 Native DX12 HLSL named arrays: docs/dx12-hlsl-struct-array-2026-10-26.md.
 Pinned Naga one-line codegen fix, ordinary env-selected host, real reflection
 startup/image, regular HLSL regression and cross-backend HDR proof; no web changes.

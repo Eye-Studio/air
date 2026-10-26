@@ -15,6 +15,8 @@ mod pro_image_pass;
 mod shader_progress;
 mod pro_frame;
 mod shader_profile;
+#[cfg(all(test, target_os = "windows"))]
+mod hlsl_profile_tests;
 mod transport_tile_plan;
 
 #[cfg(test)]
