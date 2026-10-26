@@ -9,10 +9,43 @@ use crate::gfx::textures::{
     project_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
 };
 
+#[cfg(test)]
+#[path = "ray_warmup_gpu_tests.rs"]
+mod gpu_tests;
+
 pub struct RayWarmupResult {
+    pub request: WarmupRequest,
     pub scene_textures: SceneTextures,
     pub graph: ProFrameGraph,
-    pub character: super::native_character::NativeCharacter,
+    pub character: Option<super::native_character::NativeCharacter>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SceneActors {
+    None,
+    Astronaut,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WarmupRequest {
+    pub profile: ShaderProfile,
+    pub actors: SceneActors,
+}
+impl WarmupRequest {
+    pub fn textures(self) -> SceneTextureRequirements {
+        SceneTextureRequirements {
+            world: self.profile.capabilities().world_geometry,
+            lab_materials: self.profile == ShaderProfile::Lab,
+            character: self.actors == SceneActors::Astronaut,
+        }
+    }
+    pub fn queue_progress(self, progress: &ShaderProgress) -> Result<(), String> {
+        progress.queue("textures");
+        if self.actors == SceneActors::Astronaut {
+            progress.queue("character");
+        }
+        ProFrameGraph::queue_progress(self.profile, None, progress)
+    }
 }
 
 pub enum RayWarmupState {
@@ -48,7 +81,7 @@ impl RayWarmupState {
 pub fn spawn_ray_warmup(
     device: wgpu::Device,
     queue: wgpu::Queue,
-    profile: ShaderProfile,
+    request: WarmupRequest,
     max_texture_dim: u32,
     progress: ShaderProgress,
 ) -> RayWarmupState {
@@ -63,10 +96,7 @@ pub fn spawn_ray_warmup(
                 let decoded = DecodedSceneTextures::load_for_scene(
                     &root,
                     max_texture_dim,
-                    SceneTextureRequirements {
-                        world: profile.capabilities().world_geometry,
-                        lab_materials: profile == ShaderProfile::Lab,
-                    },
+                    request.textures(),
                 )
                 .map_err(|e| {
                     progress.failed("textures");
@@ -107,22 +137,30 @@ pub fn spawn_ray_warmup(
                     progress.ready("materialMipmaps");
                 }
                 progress.ready("textures");
-                let graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress))?;
-                progress.start("character");
-                let character = match pollster::block_on(
-                    super::native_character::NativeCharacter::new(&device),
-                ) {
-                    Ok(character) => {
-                        progress.ready("character");
-                        character
-                    }
-                    Err(error) => {
-                        progress.failed("character");
-                        return Err(format!("Character warmup: {error}"));
-                    }
+                let graph =
+                    pollster::block_on(ProFrameGraph::new(&device, request.profile, &progress))?;
+                let character = if request.actors == SceneActors::Astronaut {
+                    progress.start("character");
+                    Some(
+                        match pollster::block_on(super::native_character::NativeCharacter::new(
+                            &device,
+                        )) {
+                            Ok(character) => {
+                                progress.ready("character");
+                                character
+                            }
+                            Err(error) => {
+                                progress.failed("character");
+                                return Err(format!("Character warmup: {error}"));
+                            }
+                        },
+                    )
+                } else {
+                    None
                 };
 
                 Ok(RayWarmupResult {
+                    request,
                     scene_textures,
                     graph,
                     character,
@@ -141,6 +179,50 @@ pub fn spawn_ray_warmup(
     RayWarmupState::Running {
         started: Instant::now(),
         receiver: rx,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn warmup_demand_distinguishes_same_shader_profile_actors() {
+        for profile in [
+            ShaderProfile::Lab,
+            ShaderProfile::WorldDry,
+            ShaderProfile::WorldWater,
+            ShaderProfile::Full,
+        ] {
+            let astronaut = WarmupRequest {
+                profile,
+                actors: SceneActors::Astronaut,
+            };
+            let empty = WarmupRequest {
+                profile,
+                actors: SceneActors::None,
+            };
+            assert_ne!(astronaut, empty);
+            for request in [astronaut, empty] {
+                let progress = ShaderProgress::default();
+                request.queue_progress(&progress).unwrap();
+                assert_eq!(
+                    progress.rows().iter().any(|r| r.id == "character"),
+                    request.actors == SceneActors::Astronaut
+                );
+                assert_eq!(
+                    request.textures().character,
+                    request.actors == SceneActors::Astronaut
+                );
+                assert_eq!(
+                    request.textures().world,
+                    profile.capabilities().world_geometry
+                );
+                assert_eq!(
+                    request.textures().lab_materials,
+                    profile == ShaderProfile::Lab
+                );
+            }
+        }
     }
 }
 

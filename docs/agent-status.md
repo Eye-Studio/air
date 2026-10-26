@@ -2,6 +2,24 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-actor-demand-2026-10-26.md. WarmupRequest(profile,actors)
+now keys base readiness + optional/base result admission; actorless demand skips
+character decode/NativeCharacter pose/BVH/raster pipeline and progress row, keeps
+neutral1x1 binding maps. Existing load_scene preserves actors; explicit
+load_scene_with_actors + gfx::SceneActors exposed for upcoming native Rocket.
+Cursorf9e8cad8 completed49.597s/one textures.rs/no violations/retry; coordinator
+integrated/reviewed/ran real background loader and production13x9 Pro frame.
+Vulkan10.62s/DX12Dxc22.61s both PASS, unused actor variants byte-identical finite
+HDR, all rowsready/retainedtiming.108nativePASS22ignored/alltargetsPASS.
+SerialNode1488PASS15skip/1503total. Same-profile actor-demand switch currently
+rebuilds basegraph; pipeline reuse is future work, never relax content readiness.
+No ordinary Rocket session/menu/render/control/follow/FX integration yet; NEXT
+connect actual game owner, not more independent metadata/fixture substitutes.
+Fullgoal ACTIVE incl.stageart/XR/water/world/FPS. Existing public Rocket1570324372
+NOW MENU by user's explicit authorization; click verified scene selection at
+https://airengine.tech/ground/. Other tabs/native31596/HTTPS15260/dist untouched.
+No production deploy/native app restart. GPU gate is not full-pass/FPS acceptance.
+
 NEWEST: docs/native-rocket-pad-contacts-2026-10-26.md. Coordinator implemented
 typed rocket-contacts.cpp with existing pinned Jolt ABI/build flags; Rust
 rocket_contacts.rs owns actual source hull/finite pad/CCD/mass/listener teardown.

@@ -30,23 +30,38 @@ pub struct DecodedSceneTextures {
 pub struct SceneTextureRequirements {
     pub world: bool,
     pub lab_materials: bool,
+    pub character: bool,
 }
 impl SceneTextureRequirements {
     pub const WORLD: Self = Self {
         world: true,
         lab_materials: false,
+        character: true,
     };
     pub const LAB: Self = Self {
         world: false,
         lab_materials: true,
+        character: true,
     };
     pub const CHARACTER_ONLY: Self = Self {
         world: false,
         lab_materials: false,
+        character: true,
     };
     pub const ALL: Self = Self {
         world: true,
         lab_materials: true,
+        character: true,
+    };
+    pub const WORLD_ONLY: Self = Self {
+        world: true,
+        lab_materials: false,
+        character: false,
+    };
+    pub const NONE: Self = Self {
+        world: false,
+        lab_materials: false,
+        character: false,
     };
 }
 
@@ -54,23 +69,58 @@ impl SceneTextureRequirements {
 mod scene_texture_demand_tests {
     use super::*;
 
+    fn assert_family_demand(decoded: &DecodedSceneTextures, request: SceneTextureRequirements) {
+        assert_eq!(decoded.ground.width > 1, request.world);
+        assert_eq!(decoded.night.width > 1, request.world);
+        for material in [&decoded.lab_floor, &decoded.lab_wall, &decoded.lab_ceiling] {
+            assert_eq!(material.width > 1, request.lab_materials);
+        }
+        assert_eq!(decoded.needs_lab_mipmaps(), request.lab_materials);
+        for image in [
+            &decoded.char_color,
+            &decoded.char_normal,
+            &decoded.char_metallic,
+            &decoded.char_roughness,
+        ] {
+            assert_eq!(image.width > 1, request.character);
+            if !request.character {
+                assert_eq!((image.width, image.height), (1, 1));
+            }
+        }
+        if !request.character {
+            assert_eq!(decoded.char_color.pixels, [140, 140, 140, 255]);
+            assert_eq!(decoded.char_normal.pixels, [128, 128, 255, 255]);
+            assert_eq!(decoded.char_metallic.pixels, [0, 0, 0, 255]);
+            assert_eq!(decoded.char_roughness.pixels, [200, 200, 200, 255]);
+        }
+    }
+
     #[test]
     fn scene_texture_requirements_load_only_the_requested_material_families() {
         for request in [
             SceneTextureRequirements::WORLD,
             SceneTextureRequirements::LAB,
             SceneTextureRequirements::CHARACTER_ONLY,
+            SceneTextureRequirements::ALL,
+            SceneTextureRequirements::WORLD_ONLY,
         ] {
             let decoded =
                 DecodedSceneTextures::load_for_scene(&project_root(), 32, request).unwrap();
-            assert_eq!(decoded.ground.width > 1, request.world);
-            assert_eq!(decoded.night.width > 1, request.world);
-            for material in [&decoded.lab_floor, &decoded.lab_wall, &decoded.lab_ceiling] {
-                assert_eq!(material.width > 1, request.lab_materials);
-            }
-            assert_eq!(decoded.needs_lab_mipmaps(), request.lab_materials);
-            assert!(decoded.char_color.width > 1);
+            assert_family_demand(&decoded, request);
         }
+    }
+
+    #[test]
+    fn scene_texture_requirements_none_skips_all_asset_io() {
+        let missing = std::env::temp_dir().join(format!(
+            "air-missing-texture-root-{}",
+            std::process::id()
+        ));
+        assert!(!missing.exists());
+        let decoded =
+            DecodedSceneTextures::load_for_scene(&missing, 32, SceneTextureRequirements::NONE)
+                .unwrap();
+        assert_family_demand(&decoded, SceneTextureRequirements::NONE);
     }
 }
 
@@ -92,10 +142,19 @@ impl DecodedSceneTextures {
         let SceneTextureRequirements {
             world,
             lab_materials,
+            character,
         } = requirements;
         let lab = assets.join("lab");
-        let [char_color, char_normal, char_metallic, char_roughness] =
-            load_character_images(project_root, max_texture_dim)?;
+        let [char_color, char_normal, char_metallic, char_roughness] = if character {
+            load_character_images(project_root, max_texture_dim)?
+        } else {
+            [
+                solid_image([140, 140, 140, 255]),
+                solid_image([128, 128, 255, 255]),
+                solid_image([0, 0, 0, 255]),
+                solid_image([200, 200, 200, 255]),
+            ]
+        };
         Ok(Self {
             ground: if world {
                 decode_image_path(

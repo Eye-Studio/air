@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native actor demand2026-10-26: docs/native-actor-demand-2026-10-26.md. Explicit
+profile+actors warmup/readiness/worker key; unused character assets/pipeline/BVH
+omitted. Actual Vulkan/DX12 loader+production Pro frame parity pass.108nativePASS
+22ignored/alltargetsPASS. Native Rocket game/session/menu/controls/follow/FX and
+all original full-goal gates remain OPEN; no reduced viewer claimed as parity.
+
 Native Rocket pad2026-10-26: docs/native-rocket-pad-contacts-2026-10-26.md.
 Actual source hull Jolt5/finite pad and f64 swept correction adapter now execute
 shared flight; seven real WASM comparison cases plus rest/lift/orbit bypass pass.

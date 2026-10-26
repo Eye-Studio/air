@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Native actorless integration API: docs/native-actor-demand-2026-10-26.md.
+load_scene_with_actors(SceneActors::None) excludes actual character work; complete
+request is the worker/readiness key, not shader profile alone. Existing load_scene
+keeps astronaut behavior. Actual background loader/Pro frame tests pass on both
+backends; next Rocket game host must use this API, not hide an already loaded actor.
+
 Native Rocket pad: docs/native-rocket-pad-contacts-2026-10-26.md. Actual Jolt5
 source envelope + f64 pad/impulse adapter executes shared flight at120Hz in the
 joint integration test; no manual floor clamp.106nativePASS/21ignored. Still

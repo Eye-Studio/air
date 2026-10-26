@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native actor/resource demand: docs/native-actor-demand-2026-10-26.md. Explicit
+request profile+actors, skipped character loading/pipeline/BVH, neutral bindings,
+stale-result/readiness key and actual Vulkan/DX12 background warmup/Pro frame
+parity.108nativePASS22ignored; native Rocket caller/menu/session still next.
+
 Native Rocket contact owner: docs/native-rocket-pad-contacts-2026-10-26.md.
 Pinned typed bridge + Rust source-hull/finite-pad adapter, f64 orbital bypass,
 seven actual WASM-vs-native cases and shared-flight rest/lift integration.

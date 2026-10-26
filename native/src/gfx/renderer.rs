@@ -14,7 +14,9 @@ use super::pro_frame::{
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
-use crate::gfx::ray_init::{poll_ray_warmup, spawn_ray_warmup, RayWarmupState};
+use crate::gfx::ray_init::{
+    poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
+};
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
@@ -35,11 +37,12 @@ pub struct GpuRenderer {
     scene_textures: SceneTextures,
     graph: Option<ProFrameGraph>,
     graph_targets: Option<ProFrameTargets>,
-    requested_profile: ShaderProfile,
+    requested_warmup: WarmupRequest,
+    ready_warmup: Option<WarmupRequest>,
     queued_warmup: bool,
     progress: ShaderProgress,
     optional_job: Option<(
-        ShaderProfile,
+        WarmupRequest,
         OptionalKind,
         mpsc::Receiver<Result<OptionalPasses, String>>,
     )>,
@@ -170,7 +173,11 @@ impl GpuRenderer {
             scene_textures,
             graph: None,
             graph_targets: None,
-            requested_profile: ShaderProfile::WorldDry,
+            requested_warmup: WarmupRequest {
+                profile: ShaderProfile::WorldDry,
+                actors: SceneActors::Astronaut,
+            },
+            ready_warmup: None,
             queued_warmup: false,
             progress: ShaderProgress::default(),
             optional_job: None,
@@ -219,22 +226,18 @@ impl GpuRenderer {
         }
         self.queued_warmup = false;
         self.progress = ShaderProgress::default();
-        self.progress.queue("textures");
-        self.progress.queue("character");
-        if let Err(error) =
-            ProFrameGraph::queue_progress(self.requested_profile, None, &self.progress)
-        {
+        if let Err(error) = self.requested_warmup.queue_progress(&self.progress) {
             self.ray_warmup = RayWarmupState::Failed(error);
             return;
         }
         log::info!(
             "Starting shared Pro warmup: {}",
-            self.requested_profile.id()
+            self.requested_warmup.profile.id()
         );
         self.ray_warmup = spawn_ray_warmup(
             self.device.clone(),
             self.queue.clone(),
-            self.requested_profile,
+            self.requested_warmup,
             self.max_texture_dim,
             self.progress.clone(),
         );
@@ -244,12 +247,13 @@ impl GpuRenderer {
         let mut became_ready = false;
         if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
             if let Ok(ready) = result {
-                if ready.graph.profile == self.requested_profile {
+                if ready.request == self.requested_warmup {
                     self.scene_textures = ready.scene_textures;
                     self.graph = Some(ready.graph);
-                    self.character = Some(ready.character);
+                    self.character = ready.character;
+                    self.ready_warmup = Some(ready.request);
                     self.reset_character = true;
-                    log::info!("Shared Pro base ready: {}", self.requested_profile.id());
+                    log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
                     self.graph_targets = None;
                     self.post_camera_valid = false;
                     self.frame_targets.first_pass = true;
@@ -268,15 +272,15 @@ impl GpuRenderer {
                     }
                 });
         if let Some(result) = optional_result {
-            let (profile, kind, _) = self.optional_job.take().unwrap();
-            if profile == self.requested_profile {
+            let (request, kind, _) = self.optional_job.take().unwrap();
+            if request == self.requested_warmup {
                 match result {
                     Ok(passes) => {
                         if let Some(graph) = &mut self.graph {
                             graph.attach(passes);
                             log::info!(
                                 "Shared Pro optional ready: {kind:?} profile={}",
-                                profile.id()
+                                request.profile.id()
                             );
                             self.graph_targets = None;
                             self.post_camera_valid = false;
@@ -297,9 +301,11 @@ impl GpuRenderer {
     }
 
     pub fn is_ray_ready(&self) -> bool {
-        self.graph
-            .as_ref()
-            .is_some_and(|g| g.profile == self.requested_profile)
+        self.ready_warmup == Some(self.requested_warmup)
+            && self
+                .graph
+                .as_ref()
+                .is_some_and(|g| g.profile == self.requested_warmup.profile)
     }
 
     pub fn cancel_queued_warmup(&mut self) {
@@ -349,6 +355,7 @@ impl GpuRenderer {
             return;
         };
         let profile = graph.profile;
+        let request = self.requested_warmup;
         if let Err(error) = ProFrameGraph::queue_progress(profile, Some(kind), &self.progress) {
             self.optional_failures.push((kind, error));
             return;
@@ -363,7 +370,7 @@ impl GpuRenderer {
                     pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
                 let _ = tx.send(result);
             }) {
-            Ok(_) => self.optional_job = Some((profile, kind, rx)),
+            Ok(_) => self.optional_job = Some((request, kind, rx)),
             Err(e) => self
                 .optional_failures
                 .push((kind, format!("Shader worker: {e}"))),
@@ -412,6 +419,15 @@ impl GpuRenderer {
     }
 
     pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) -> Result<(), String> {
+        self.load_scene_with_actors(scene, settings, SceneActors::Astronaut)
+    }
+
+    pub fn load_scene_with_actors(
+        &mut self,
+        scene: &ActiveScene,
+        settings: &Settings,
+        actors: SceneActors,
+    ) -> Result<(), String> {
         self.reset_character = true;
         self.scene_gpu_base = scene.to_gpu();
         let lake = match scene {
@@ -427,8 +443,11 @@ impl GpuRenderer {
         } else {
             ShaderProfile::Full
         };
-        if profile != self.requested_profile {
-            self.requested_profile = profile;
+        let request = WarmupRequest { profile, actors };
+        if request != self.requested_warmup {
+            self.requested_warmup = request;
+            self.ready_warmup = None;
+            self.character = None;
             self.graph = None;
             self.graph_targets = None;
             self.optional_failures.clear();

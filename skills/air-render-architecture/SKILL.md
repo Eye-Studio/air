@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native content demand: docs/native-actor-demand-2026-10-26.md. WarmupRequest
+keys profile+SceneActors for readiness AND stale optional/base worker acceptance.
+Explicit character texture demand skips decode/NativeCharacter pipeline/BVH when
+absent; preserve old WORLD/LAB constants' actor=true behavior, use WORLD_ONLY/NONE.
+Actual background loader plus finite/byte-identical unused-actor Pro frames pass
+Vulkan/DX12.108nativePASS22ignored. Ordinary native Rocket caller still unwired;
+not full shader specialization/FPS acceptance and no new compiler concurrency.
+
 Native rigid Pro: docs/native-rigid-pro-2026-10-26.md. Same web WGSL bytes,
 build-validated416B Frame, immutable per-view UBOs; Rgba16/32/16 metric MRTs.
 Require distinct sampled scene-hit texture by actual wgpu identity, including
