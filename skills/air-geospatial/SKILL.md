@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Entire-planet60s assets: docs/etopo60s-pack-2026-10-26.md.2592 actual permanent
+f32/halo tiles(~946MB), pinned source, all SHA/headers/3M+halo checks and real
+Jolt mesh contacts pass. Pure codec/4tile residency + strict Node port; ZERO
+ordinary browser/native finer-field integration yet. Keep GPU/collision field
+identical at the next gate; don't make another floating patch. ERP polar IO
+thrashing and asset distribution remain open. Pack is Git-ignored but NOT
+disposable: preserve it before managed-worktree archival.
+
 Partial photo residency: docs/partial-imagery-2026-10-26.md. Load permanent
 children before remote IO; alpha-covered atlas keeps the real global parent
 under missing children, including mip10. Actual GPU2Alps/2parent passes.

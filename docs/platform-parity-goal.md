@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+ETOPO60s preparation checkpoint: docs/etopo60s-pack-2026-10-26.md. Actual whole
+planet945686016B asset pack verified, bounded CPU residency and actual source/
+Jolt mesh contacts pass. This does NOT close fine GPU/collision-field/LOD joins,
+browser/native consumer, production asset distribution or performance gates.
+All original game/renderer/physics/platform requirements remain active.
+
 Photo window2026-10-26: docs/planet-imagery-window-2026-10-26.md. Actual browser
 2x2/permanent NASA atlas, dateline fixture and disable GPU checks pass; same
 linear albedo contract in browser/native. This closes a single-tile photo gap,

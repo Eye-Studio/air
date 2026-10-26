@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "files": 2592,
+  "bytes": 945686016,
+  "edgeChecks": 3087648,
+  "sourceProbes": 13,
+  "maxSourceError": 0,
+  "manifestSha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844",
+  "residency": {
+    "resident": 4,
+    "pending": 0,
+    "maxResident": 4,
+    "maxPending": 1,
+    "reads": 13,
+    "hits": 0,
+    "disposed": false
+  },
+  "scope": "All file SHA/headers/bit-exact halos and independent GeoTIFF probes; NOT GPU/game acceptance"
+}

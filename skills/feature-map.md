@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Full-planet60s elevation pack: docs/etopo60s-pack-2026-10-26.md. Real2592tiles/
+945686016B, all source/provenance/bit-exact halo verification; bounded CPU
+residency/Node file port and real Jolt mesh contacts. Not ordinary fine GPU
+terrain/LOD/native distribution or performance acceptance; payload ignored.
+
 Progressive photo children: docs/partial-imagery-2026-10-26.md. Two real Alps
 photos/partial atlas + alpha-weighted parent/mip10, actualGPU32samples+disable.
 1576NodePASS15skip/NagaalltargetsPASS; ordinary image improves but coarse/dark.

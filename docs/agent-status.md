@@ -11,6 +11,18 @@ docs/agent-status-history-2026-10-26.md; don't reread unless a specific gap need
 
 ## Latest Work
 
+NEWEST docs/etopo60s-pack-2026-10-26.md: full planet60s asset pack COOKED locally
+assets/world/terrain/global/tiles-60s,2592tiles/945686016B; manifestd226a282...
+All SHA/headers/3087648halo checks PASS,13independentGeoTIFF probes error0.
+Real source/Jolt5sites120ticks within8mm at1e12; Node1591PASS15skip1606total,
+buildPASS. Source465MB PRIMARY read-only, no new download; four-tile residency.
+Codec Carson01a1799b completed/reviewed/closed. No workers live.
+CRITICAL: fine pack is NOT ordinary GPU/Jolt game source yet. Next integrate
+one coherent paged/clipmap field for GPU+physics, seams/poles/tracebounds/FPS.
+Do NOT feed fine Jolt alone or attach floating patch. Payload ignored but
+PERMANENT: preserve~946MB before worktree archival; distribution still OPEN.
+No new production release for unconsumed assets; source checkpoint branch only.
+
 Newest docs/partial-imagery-2026-10-26.md: TWO actual permanent Alps photos
 135/30=89838B,134/31=72050B. Missing134/30,135/31; manifest partial. Explicit
 offline64px/curl cooking bounded to2children; Nodefetch/somecurl regions still
@@ -68,23 +80,10 @@ automatic retry. Preserve server/native window; don't proliferate terminals.
 
 ## Verified Public Release
 
-PENDING NEW RUNTIME8b426f92de78945e73284c0a8595144c76aeaa33 pushedmain.
-Actions40382952508 build-push121783707779 confirmed running fsaint-vps-2.
-Poll SAME run; no rerun/Telegram probes. Clean local dist8b426f92 has
-app.a1c9055ece.js,character.ea1dd68756.js. Confirm actual public bytes before
-claiming rollout; the verified31617764 below remains delivery baseline.
-
-LATEST PUBLIC VERIFIED31617764221ada7445d2f5980e681cc108a45aa3.
-Actions40377498100 SUCCESS: build121764458714,deploy121765032514,
-fsaint-vps-2, finished18:26:28Z. HTTPS revision/HTML/exactbundles/UI PASS;
-docs/evidence/geographic-spawn-2026-10-26/public-release.json. New partial-photo
-milestone not yet included in this runtime. Older release below retained as
-the exact geography-asset verification baseline; publicGPU/FPS still open.
-
-Runtime d3a4cae8287baf2f8bea84b19e5e5792b65171d8 PUBLIC VERIFIED.
-Actions40374798849 SUCCESS: build121754807531, deploy121755520691,
-runner fsaint-vps-2, completed2026-10-26T18:08:32Z.
-Trusted HTTPS revision/HTML/exactbundles/UI and fourJPEG/globalETOPO assets PASS.
-Reports docs/evidence/global-terrain-publication-2026-10-26/public-*.json.
-One GitHub502 resolved by re-polling SAME run; deployment wasn't restarted.
-Public GPU/image/FPS NOT accepted. No repeat Telegram tests.
+Runtime8b426f92de78945e73284c0a8595144c76aeaa33 PUBLIC VERIFIED.
+Actions40382952508 SUCCESS: build121783707779,deploy121784285201, fsaint-vps-2,
+finished2026-10-26T19:03:03Z. ExactHTTPS/bundles/UI and SIXphotos/globaloverview
+assets PASS; docs/evidence/partial-imagery-2026-10-26/public-*.json.
+PublicGPU/image/FPS NOT accepted. No deployment restart/Telegram test.
+The NEW60s pack is not part of this runtime: asset distribution/fine GPU field
+remain open. Don't trigger an asset-only meaningless game deployment.
