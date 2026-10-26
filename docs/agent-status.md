@@ -2,6 +2,19 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-lab-authoring-2026-10-26.md. Actual Lab factory now exports
+wrapper1/commongeometry2,8boxes/2lights/31prop slots, playercenter/roles/physics.
+No independent native layout; common authored Jolt mapping replaces Lab defaults,
+spawn no longer camera+forward4. Shared negative-emission box packing unchangedABI.
+Node1475PASS15skip0fail/1490total; native93PASS19ignored0fail; alltargets12.04s,
+Build8.76s PASS. Cursorb08bdcf2 completed151.415s/2files/no violations/retry;
+coordinator integrated consumer/gameplay, hardened narrowing, actual acceptance.
+Actual DX12 PID22388 windowed1280x800 Lab allready/image/Jolt/freeC checked,
+returnedMENU. Browserflight/HTTPS15260 untouched. Multiple linear-light actor
+silhouettes visibly persist: not continuous-shadow acceptance or an FPS claim.
+No webdeploy; native-only source milestone. Next address actual unmet rendering/
+native scene parity, retain Rocket/staging/VR/world/water fullgoal ACTIVE.
+
 NEWEST: docs/native-authored-prop-physics-2026-10-26.md and docs/native-lake-
 images-and-texture-demand-2026-10-26.md. Planet/Lake export nested geometryv2
 parallel mass/friction/restitution metadata from actualfactory; native strict

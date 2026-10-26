@@ -61,14 +61,14 @@ pub(super) struct PlanetGeometry {
     pub sphere_physics: Vec<SpherePhysics>,
     pub box_physics: Vec<BoxPhysics>,
 }
-fn narrow(value: f64) -> Result<f32, String> {
+pub(super) fn narrow(value: f64) -> Result<f32, String> {
     let out = value as f32;
     if !value.is_finite() || !out.is_finite() {
         return Err("Authored scene value exceeds finite f32 range".into());
     }
     Ok(out)
 }
-fn vector(value: [f64; 3]) -> Result<[f32; 3], String> {
+pub(super) fn vector(value: [f64; 3]) -> Result<[f32; 3], String> {
     Ok([narrow(value[0])?, narrow(value[1])?, narrow(value[2])?])
 }
 fn unit_interval(value: f64) -> Result<f32, String> {
@@ -77,7 +77,7 @@ fn unit_interval(value: f64) -> Result<f32, String> {
     }
     narrow(value)
 }
-fn positive(value: f64) -> Result<f32, String> {
+pub(super) fn positive(value: f64) -> Result<f32, String> {
     let value = narrow(value)?;
     if value <= 0.0 {
         return Err("Authored dimension must remain positive after f32 conversion".into());
@@ -98,21 +98,26 @@ fn friction(value: f64) -> Result<f32, String> {
     narrow(value)
 }
 pub(super) fn parse(source: &str) -> Result<PlanetGeometry, String> {
+    parse_for_body(source, BODY_RADIUS)
+}
+
+pub(super) fn parse_for_body(source: &str, expected_radius: f64) -> Result<PlanetGeometry, String> {
     let packet: Packet = serde_json::from_str(source).map_err(|e| e.to_string())?;
     if packet.schema_version != 2
-        || packet.body_radius != BODY_RADIUS
+        || packet.body_radius != expected_radius
         || !packet.latitude.is_finite()
         || packet.latitude.abs() > 90.
         || !packet.longitude.is_finite()
         || packet.longitude.abs() > 180.
         || !packet.eye_height.is_finite()
-        || packet.eye_height <= 0.
+        || packet.eye_height < 0.
+        || (expected_radius > 0. && packet.eye_height == 0.)
         || packet.spheres.len() > MAX_SPHERES
         || packet.boxes.len() > MAX_BOXES
         || packet.sphere_physics.len() != packet.spheres.len()
         || packet.box_physics.len() != packet.boxes.len()
     {
-        return Err("Authored planet schema/body/capacity differs from native contract".into());
+        return Err("Authored scene schema/body/capacity differs from native contract".into());
     }
     let spheres = packet
         .spheres
@@ -165,7 +170,12 @@ pub(super) fn parse(source: &str) -> Result<PlanetGeometry, String> {
                     positive(b.half[2])?,
                 ],
                 color: vector(b.color)?,
-                reflectivity: unit_interval(b.reflectivity)?,
+                reflectivity: if b.reflectivity < 0. {
+                    // Shared browser box ABI stores emissive radiance as negative reflectivity.
+                    narrow(b.reflectivity)?
+                } else {
+                    unit_interval(b.reflectivity)?
+                },
                 roughness: unit_interval(b.roughness)?,
                 material_type: narrow(b.material_type)?,
             })

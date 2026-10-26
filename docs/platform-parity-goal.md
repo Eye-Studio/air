@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Shared Lab authoring2026-10-26: docs/native-lab-authoring-2026-10-26.md.
+Windows consumes actual browser room/props/emitters/spawn/contact metadata;
+duplicate Lab geometry and physics-default branches removed.93nativePASS,
+1475NodePASS15skip, alltargets/buildPASS, actual windowed DX12 optional-ready
+image/Jolt/free-camera/menu checked. Multiple line-light silhouettes remain
+visible; full shadow/optical/performance/native Rocket/XR parity remains OPEN.
+
 Native authored prop physics2026-10-26:
 docs/native-authored-prop-physics-2026-10-26.md. Planet/Lake now map actual common
 factory masses/contact values through separate schema2 metadata to Jolt.

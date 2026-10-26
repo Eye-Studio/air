@@ -255,6 +255,8 @@ export function serializeEngineSceneGeometry(scene, {
   for (let i = 0; i < sceneObjects.length; i++) {
     const obj = sceneObjects[i];
     if (obj.type !== 'box') throw new TypeError(`Unsupported authored object type: ${obj.type}`);
+    const emission = obj.emission === undefined ? 0 : requireFinite(obj.emission, `box[${i}].emission`);
+    if (emission < 0) throw new RangeError(`box[${i}].emission must be nonnegative`);
     outBoxes.push({
       center: localOffset(obj.center, origin, up, eyeHeight),
       axis_x: asVec3(obj.axisX, `box[${i}].axisX`),
@@ -262,7 +264,8 @@ export function serializeEngineSceneGeometry(scene, {
       axis_z: asVec3(obj.axisZ, `box[${i}].axisZ`),
       half: asVec3(obj.half, `box[${i}].half`),
       color: asColor(obj.color, `box[${i}].color`),
-      reflectivity: requireFinite(obj.reflectivity, `box[${i}].reflectivity`),
+      // Same shared primitive ABI as the browser: a negative lane is emitted radiance.
+      reflectivity: emission > 0 ? -emission : requireFinite(obj.reflectivity, `box[${i}].reflectivity`),
       roughness: requireFinite(obj.roughness, `box[${i}].roughness`),
       material_type: obj.materialType === undefined ? 0 : requireFinite(obj.materialType, `box[${i}].materialType`),
     });

@@ -49,6 +49,25 @@ fn main() {
     );
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     for path in [
+        "tools/export-lab-scene.mjs",
+        "../engine/scene-lab-room.js",
+        "../engine/player.js",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let lab_scene = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("lab-scene.json");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-lab-scene.mjs")
+            .arg(lab_scene)
+            .current_dir(manifest)
+            .status()
+            .expect("Node Lab authoring exporter")
+            .success(),
+        "Lab authoring export failed"
+    );
+    for path in [
         "tools/export-lake-scene.mjs",
         "../engine/game/lake-scene.js",
         "../engine/terrain/height-grid.js",

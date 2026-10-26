@@ -237,7 +237,16 @@ impl ActiveScene {
                 }
                 camera
             }
-            Self::LabRoom(_) => Camera::at_lab_spawn(),
+            Self::LabRoom(s) => {
+                let mut camera = Camera::at_lab_spawn();
+                let eye_height = camera.pos.y;
+                camera.pos = s.render_origin.add(s.player_center).add(Vec3::new(
+                    0.,
+                    eye_height - player_shape::RADIUS,
+                    0.,
+                ));
+                camera
+            }
         }
     }
 

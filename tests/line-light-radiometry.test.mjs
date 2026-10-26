@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import { buildLabScenePacket } from '../native/tools/export-lab-scene.mjs';
 
 const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 function scene() {
@@ -90,19 +91,21 @@ test('Lab source and fixture agree while old far-field illumination and raster p
   assert.ok(Array.isArray(objects),'scene exposes authored objects');
   const lights=objects.filter(o=>o.type==='lineLight');
   assert.equal(lights.length,2);
-  const native=read('native/src/scene/lab_room.rs');
+  const native=buildLabScenePacket({sceneSeed:1});
+  assert.match(read('native/src/scene/lab_room.rs'),/include_str!\(concat!\(env!\("OUT_DIR"\), "\/lab-scene.json"\)\)/);
   const proxyExpression=read('env/browser/app.js').match(/intensity: (obj\.emission[^,\n]+),/)[1];
   const actualRasterProxy=new Function('obj',`return ${proxyExpression};`);
-  const nativeRadiance=Number(native.match(/let lamp_emission = ([\d.]+);/)[1]);
-  for(const lamp of lights) {
+  for(const [index,lamp] of lights.entries()) {
     const body=objects.find(o=>o.name===`${lamp.name}.body`);
     assert.equal(body.emission,lamp.emission);
-    assert.equal(Math.fround(nativeRadiance),Math.fround(lamp.emission));
+    assert.equal(Math.fround(native.line_lights[index].emission),Math.fround(lamp.emission));
+    const bodyIndex=objects.filter(o=>o.type==='box').indexOf(body);
+    assert.equal(native.geometry.boxes[bodyIndex].reflectivity,-lamp.emission,
+      'native imported fixture publishes the same emissive material');
     const calibrated=lamp.emission*2*lamp.radius/Math.PI;
     assert.ok(Math.abs(calibrated-4*1.15)<1e-10);
     const rasterProxy=actualRasterProxy(lamp);
     assert.ok(Math.abs(rasterProxy-48)<1e-9);
     for(const integral of [0.01,0.1,1,5])assert.ok(Math.abs(lamp.emission*factor(lamp.radius,0.5,integral)-4*1.15*0.5*integral)<1e-10);
   }
-  assert.match(native,/0\.0,\s*0\.04,\s*-emission,?\s*\)/,'native fixture publishes emissive material too');
 });

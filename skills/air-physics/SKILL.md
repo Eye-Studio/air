@@ -5,10 +5,17 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Lab authored physics: docs/native-lab-authoring-2026-10-26.md. Lab now shares
+the Planet/Lake descriptor path, exact authored actor center and parallel
+mass/friction/restitution arrays. Reject role/count mismatch before zip/Jolt.
+Player80kg/no-bounce remains unchanged; dormant source slots are retained,
+not an implicit activation policy.93nativePASS plus actual DX12 Jolt running.
+
 Native Planet/Lake authored props: docs/native-authored-prop-physics-2026-10-26.md.
 Actual factory mass/friction/restitution now exported in parallel schema2 data,
 strict admission and GamePlayer Jolt mapping (not render structs).91nativePASS,
-actual high-rest vs zero-rest bounce; player no-bounce unchanged/Lab legacy open.
+actual high-rest vs zero-rest bounce; player no-bounce unchanged. Lab legacy
+mapping is superseded by the shared-authoring milestone above.
 Friction is a nonnegative coefficient, not probability; >1 is valid. Jolt5 default
 rest combine is max, so ground rest0 does not suppress a bouncy prop.
 

@@ -5,10 +5,18 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Shared Lab authoring: docs/native-lab-authoring-2026-10-26.md. Actual browser
+factory -> local wrapper1/common geometry2 -> strict native import;8boxes,
+2emitters,31prop slots and authored player spawn. Common Jolt metadata path
+replaces Lab constants. Preserve dormant slots; activation is a separate contract.
+Actual DX12 readiness/image/free toggle/menu checked; linear-light shadow
+silhouette multiplicity remains visibly OPEN, not fixed by scene parity.
+
 Authored Planet/Lake physics: docs/native-authored-prop-physics-2026-10-26.md.
 Shared geometry schema2 adds parallel game-only contact/mass arrays; exclude
 player with same index order, reject count mismatch before native zip. Orbit
-empty/Lab legacy. Render primitive ABI remains unchanged; see actual Jolt gates.
+empty; Lab is now covered by the newer shared-authoring milestone above.
+Render primitive ABI remains unchanged; see actual Jolt gates.
 
 Native Lake entry: docs/native-lake-gameplay-2026-10-26.md. Actual shared Lake
 factory/packer export, authored dry spawn, WorldWater upload/per-view rebase,

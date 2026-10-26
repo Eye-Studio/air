@@ -1,203 +1,161 @@
+//! Lab geometry, emitters, collision roles and prop physics come from the shared JS factory.
 use crate::math::Vec3;
-use crate::scene::{BoxInstance, LineLightInstance, SphereInstance};
-
-const ROOM_HALF: f32 = 50.0;
-const ROOM_HEIGHT: f32 = 12.5;
-const WALL_T: f32 = 0.1;
+use crate::scene::{
+    BoxInstance, BoxPhysics, LineLightInstance, PhysicsColliderRole, SphereInstance, SpherePhysics,
+};
+use serde::Deserialize;
 
 pub struct LabRoomScene {
-    pub collider_roles: Vec<crate::scene::PhysicsColliderRole>,
+    pub collider_roles: Vec<PhysicsColliderRole>,
     pub render_origin: Vec3,
+    pub player_center: Vec3,
     pub spheres: Vec<SphereInstance>,
     pub boxes: Vec<BoxInstance>,
+    pub sphere_physics: Vec<SpherePhysics>,
+    pub box_physics: Vec<BoxPhysics>,
     pub line_lights: Vec<LineLightInstance>,
 }
 
-fn world_box(
-    cx: f32,
-    cy: f32,
-    cz: f32,
-    hx: f32,
-    hy: f32,
-    hz: f32,
-    color: [f32; 3],
-    material_type: f32,
-    roughness: f32,
-    reflectivity: f32,
-) -> BoxInstance {
-    BoxInstance {
-        center: [cx, cy, cz],
-        axis_x: [1.0, 0.0, 0.0],
-        axis_y: [0.0, 1.0, 0.0],
-        axis_z: [0.0, 0.0, 1.0],
-        half: [hx, hy, hz],
-        color,
-        reflectivity,
-        roughness,
-        material_type,
-    }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LineLight {
+    p0: [f64; 3],
+    p1: [f64; 3],
+    radius: f64,
+    color: [f64; 3],
+    emission: f64,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Packet {
+    schema_version: u32,
+    geometry: serde_json::Value,
+    player_center: [f64; 3],
+    player_radius: f64,
+    box_roles: Vec<u64>,
+    line_lights: Vec<LineLight>,
 }
 
-fn lamp_fixture(
-    center_z: f32,
-    half_len: f32,
-    color: [f32; 3],
-    emission: f32,
-) -> (BoxInstance, LineLightInstance) {
-    let lamp_y = ROOM_HEIGHT - 0.18;
-    let lamp_half_y = 0.12;
-    let lamp_half_z = 0.18;
-    let emitter_y = lamp_y - lamp_half_y - 0.01;
-    let emitter_radius = 0.025;
-
-    let body = world_box(
-        0.0,
-        lamp_y,
-        center_z,
-        half_len,
-        lamp_half_y,
-        lamp_half_z,
-        color,
-        0.0,
-        0.04,
-        -emission,
-    );
-    let light = LineLightInstance {
-        p0: [-half_len, emitter_y, center_z],
-        p1: [half_len, emitter_y, center_z],
-        radius: emitter_radius,
-        emission,
-        color,
-    };
-    (body, light)
+fn parse(source: &str) -> Result<LabRoomScene, String> {
+    let packet: Packet = serde_json::from_str(source).map_err(|e| e.to_string())?;
+    if packet.schema_version != 1
+        || packet.player_radius != super::player_shape::RADIUS
+        || packet.player_center.iter().any(|v| !v.is_finite())
+        || packet.line_lights.len() > crate::constants::MAX_LINE_LIGHTS
+    {
+        return Err("Authored Lab schema/player/light capacity mismatch".into());
+    }
+    let authored = super::authoring::parse_for_body(&packet.geometry.to_string(), 0.)?;
+    if packet.box_roles.len() != authored.boxes.len() {
+        return Err("Authored Lab collider role count mismatch".into());
+    }
+    let collider_roles = packet
+        .box_roles
+        .into_iter()
+        .map(|role| match role {
+            3 => Ok(PhysicsColliderRole::Ground),
+            4 => Ok(PhysicsColliderRole::StaticWall),
+            _ => Err("Unsupported authored Lab collider role".to_string()),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let line_lights = packet
+        .line_lights
+        .into_iter()
+        .map(|light| {
+            if light.emission < 0. || light.color.iter().any(|v| *v < 0.) {
+                return Err("Negative authored light radiance/color".into());
+            }
+            let p0 = super::authoring::vector(light.p0)?;
+            let p1 = super::authoring::vector(light.p1)?;
+            if p0 == p1 {
+                return Err("Authored line light collapses after f32 conversion".into());
+            }
+            Ok(LineLightInstance {
+                p0,
+                p1,
+                radius: super::authoring::positive(light.radius)?,
+                color: super::authoring::vector(light.color)?,
+                emission: super::authoring::narrow(light.emission)?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(LabRoomScene {
+        collider_roles,
+        render_origin: Vec3::ZERO,
+        player_center: Vec3::new(
+            packet.player_center[0],
+            packet.player_center[1],
+            packet.player_center[2],
+        ),
+        spheres: authored.spheres,
+        boxes: authored.boxes,
+        sphere_physics: authored.sphere_physics,
+        box_physics: authored.box_physics,
+        line_lights,
+    })
 }
 
 impl LabRoomScene {
     pub fn default_spawn() -> Self {
-        let render_origin = Vec3::ZERO;
-        let ht = WALL_T * 0.5;
-        let mid_y = ROOM_HEIGHT * 0.5;
-        let wall_color = [0.54, 0.58, 0.66];
-        let floor_color = [0.36, 0.35, 0.33];
+        parse(include_str!(concat!(env!("OUT_DIR"), "/lab-scene.json")))
+            .expect("build-exported shared Lab contract")
+    }
+}
 
-        let mut boxes = vec![
-            world_box(
-                0.0,
-                -ht,
-                0.0,
-                ROOM_HALF,
-                ht,
-                ROOM_HALF,
-                floor_color,
-                1.0,
-                0.82,
-                0.025,
-            ),
-            world_box(
-                0.0,
-                ROOM_HEIGHT + ht,
-                0.0,
-                ROOM_HALF,
-                ht,
-                ROOM_HALF,
-                [0.96, 0.97, 0.98],
-                3.0,
-                0.88,
-                0.0,
-            ),
-            world_box(
-                0.0,
-                mid_y,
-                ROOM_HALF + ht,
-                ROOM_HALF,
-                mid_y,
-                ht,
-                wall_color,
-                2.0,
-                0.96,
-                0.0,
-            ),
-            world_box(
-                0.0,
-                mid_y,
-                -ROOM_HALF - ht,
-                ROOM_HALF,
-                mid_y,
-                ht,
-                wall_color,
-                2.0,
-                0.96,
-                0.0,
-            ),
-            world_box(
-                ROOM_HALF + ht,
-                mid_y,
-                0.0,
-                ht,
-                mid_y,
-                ROOM_HALF,
-                wall_color,
-                2.0,
-                0.96,
-                0.0,
-            ),
-            world_box(
-                -ROOM_HALF - ht,
-                mid_y,
-                0.0,
-                ht,
-                mid_y,
-                ROOM_HALF,
-                wall_color,
-                2.0,
-                0.96,
-                0.0,
-            ),
-        ];
-        use crate::scene::PhysicsColliderRole::{Ground, StaticWall};
-        let mut collider_roles = vec![
-            Ground, StaticWall, StaticWall, StaticWall, StaticWall, StaticWall,
-        ];
-
-        let lamp_color = [1.0, 0.98, 0.9];
-        // Same scene-linear radiance as browser Lab; preserves old far-field illumination.
-        let lamp_emission = 289.02652;
-        let lamp_half_len = 12.0;
-
-        let mut line_lights = Vec::new();
-        for z in [-ROOM_HALF * 0.32, ROOM_HALF * 0.32] {
-            let (body, light) = lamp_fixture(z, lamp_half_len, lamp_color, lamp_emission);
-            boxes.push(body);
-            collider_roles.push(StaticWall);
-            line_lights.push(light);
-        }
-
-        let decorative: [([f32; 3], f32, [f32; 3]); 6] = [
-            ([-18.0, 0.35, 8.0], 0.38, [0.82, 0.22, 0.18]),
-            ([12.0, 0.42, -14.0], 0.45, [0.18, 0.55, 0.92]),
-            ([-8.0, 0.28, -22.0], 0.32, [0.72, 0.78, 0.22]),
-            ([25.0, 0.50, 5.0], 0.52, [0.62, 0.32, 0.82]),
-            ([-30.0, 0.40, -10.0], 0.40, [0.92, 0.55, 0.18]),
-            ([5.0, 0.33, 18.0], 0.36, [0.35, 0.82, 0.55]),
-        ];
-        let spheres = decorative
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const SOURCE: &str = include_str!(concat!(env!("OUT_DIR"), "/lab-scene.json"));
+    #[test]
+    fn lab_imports_full_shared_factory_not_six_hand_authored_props() {
+        let scene = LabRoomScene::default_spawn();
+        assert_eq!(scene.spheres.len(), crate::constants::MAX_SPHERES - 1);
+        assert_eq!(
+            scene.spheres.iter().filter(|s| s.center[1] > -100.).count(),
+            14
+        );
+        assert_eq!(scene.boxes.len(), 8);
+        assert_eq!(scene.line_lights.len(), 2);
+        assert_eq!(scene.collider_roles[0], PhysicsColliderRole::Ground);
+        assert!(scene.collider_roles[1..]
             .iter()
-            .map(|(pos, r, color)| SphereInstance {
-                center: *pos,
-                radius: *r,
-                color: *color,
-                reflectivity: 0.2,
-                roughness: 0.4,
-                emission: 0.0,
-            })
-            .collect();
-
-        Self {
-            collider_roles,
-            render_origin,
-            spheres,
-            boxes,
-            line_lights,
+            .all(|v| *v == PhysicsColliderRole::StaticWall));
+        assert_eq!(scene.player_center.x, 0.);
+        assert_eq!(scene.player_center.y, super::super::player_shape::RADIUS);
+        assert_eq!(scene.player_center.z, -20.);
+        for (light, body) in scene.line_lights.iter().zip(scene.boxes[6..].iter()) {
+            assert_eq!(-body.reflectivity, light.emission);
+            assert!((light.emission - 289.02652).abs() < 0.0001);
+            assert!(light.radius > 0.);
+        }
+    }
+    #[test]
+    fn malformed_lab_authoring_fails_without_defaulting_or_truncation() {
+        for kind in 0..10 {
+            let mut value: serde_json::Value = serde_json::from_str(SOURCE).unwrap();
+            match kind {
+                0 => value["player_radius"] = 1.into(),
+                1 => {
+                    value["box_roles"].as_array_mut().unwrap().pop();
+                }
+                2 => value["box_roles"][0] = 999.into(),
+                3 => value["line_lights"][0]["radius"] = 0.into(),
+                4 => value["line_lights"][0]["emission"] = (-1).into(),
+                5 => value["line_lights"][0]["p1"] = value["line_lights"][0]["p0"].clone(),
+                6 => {
+                    value["geometry"]["body_radius"] =
+                        serde_json::json!(crate::constants::BODY_RADIUS)
+                }
+                7 => value["line_lights"][0]["radius"] = serde_json::json!(1e-200),
+                8 => value["line_lights"][0]["p0"][0] = serde_json::json!(1e100),
+                _ => {
+                    value["geometry"]["sphere_physics"]
+                        .as_array_mut()
+                        .unwrap()
+                        .pop();
+                }
+            }
+            assert!(parse(&value.to_string()).is_err(), "mutation {kind}");
         }
     }
 }

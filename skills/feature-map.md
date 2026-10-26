@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared native Lab: docs/native-lab-authoring-2026-10-26.md. Actual JS factory
+exports geometry/emitters/roles/spawn/contact metadata; common strict consumer
+and Jolt descriptor path. Negative emissive box lane matches browser ABI.
+93nativePASS/1475NodePASS/actual DX12 all-ready/free/menu inspected. Multiple
+linear-light actor silhouettes still visible: not shadow or full native parity.
+
 Native authored Planet/Lake physics: docs/native-authored-prop-physics-2026-10-26.md.
 Shared factory schema2 -> strict separate game metadata -> actual Jolt descriptors;
 real restitution/control bounce gate, not complete contact-policy/Lab parity.
