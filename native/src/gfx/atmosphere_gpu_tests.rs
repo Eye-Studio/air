@@ -23,6 +23,28 @@ const THICKNESS_OK: f32 = 1.0;
 /// Legacy native Default multiplier produces a 1e10 m shell.
 const THICKNESS_LEGACY: f32 = 100_000.0;
 
+const STORAGE_COPY_DIAGNOSTIC: &str = r#"
+@group(0) @binding(0) var source: texture_storage_2d<rgba16float, read>;
+@group(0) @binding(1) var copy_image: texture_storage_2d<rgba16float, write>;
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid: vec3u) {
+  if (any(gid.xy >= textureDimensions(source))) { return; }
+  textureStore(copy_image, vec2i(gid.xy), textureLoad(source, vec2i(gid.xy)));
+}
+"#;
+
+#[test]
+fn storage_copy_diagnostic_is_valid_wgsl() {
+    use wgpu::naga;
+    let module = naga::front::wgsl::parse_str(STORAGE_COPY_DIAGNOSTIC).unwrap();
+    naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::all(),
+    )
+    .validate(&module)
+    .unwrap();
+}
+
 fn read_bytes(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -331,20 +353,205 @@ impl GpuCtx {
         let pixels = finite_rgba(&bytes, label);
         // This fixture has no optics, emissive geometry, late raster or exposure
         // scaling: Output must preserve the Atmosphere image, including OFF cases.
-        let effects = finite_rgba(
-            &read_bytes(
-                &self.device,
-                &self.queue,
-                targets.diagnostic_images()[1].1,
-                8,
-            ),
-            "pre-output effects",
+        let effects_bytes = read_bytes(
+            &self.device,
+            &self.queue,
+            targets.diagnostic_images()[1].1,
+            8,
         );
+        let effects = finite_rgba(&effects_bytes, "pre-output effects");
         let output_error = max_abs_diff(&pixels, &effects);
         if output_error > 0.001 {
             self.output_identity_errors.push(format!(
                 "{label}: Output changed inactive optics by {output_error}"
             ));
+            if std::env::var("AIR_GPU_OUTPUT_COPY_DIAGNOSTICS").as_deref() == Ok("1") {
+                // Keep the failing shader result above; this control tests only
+                // texture destination/readback after bypassing storage bindings.
+                let source = targets.diagnostic_images()[1].1;
+                assert_eq!(source.format(), self.scene.format());
+                assert_eq!(source.size(), self.scene.size());
+                let mut copy = self.device.create_command_encoder(&Default::default());
+                copy.copy_texture_to_texture(
+                    source.as_image_copy(),
+                    self.scene.as_image_copy(),
+                    source.size(),
+                );
+                self.queue.submit([copy.finish()]);
+                let copied = read_bytes(&self.device, &self.queue, &self.scene, 8);
+                assert_eq!(
+                    copied, effects_bytes,
+                    "{label}: raw GPU copy/readback differs"
+                );
+                println!("{label}: raw texture copy is byte-identical; shader Output error={output_error}");
+                let module = self
+                    .device
+                    .create_shader_module(wgpu::ShaderModuleDescriptor {
+                        label: Some("diagnostic-storage-copy"),
+                        source: wgpu::ShaderSource::Wgsl(STORAGE_COPY_DIAGNOSTIC.into()),
+                    });
+                let pipeline =
+                    self.device
+                        .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                            label: Some("diagnostic-storage-copy"),
+                            layout: None,
+                            module: &module,
+                            entry_point: Some("main"),
+                            compilation_options: Default::default(),
+                            cache: None,
+                        });
+                let input_view = source.create_view(&Default::default());
+                let output_view = self.scene.create_view(&Default::default());
+                let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    label: Some("diagnostic-storage-copy"),
+                    layout: &pipeline.get_bind_group_layout(0),
+                    entries: &[
+                        wgpu::BindGroupEntry {
+                            binding: 0,
+                            resource: wgpu::BindingResource::TextureView(&input_view),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 1,
+                            resource: wgpu::BindingResource::TextureView(&output_view),
+                        },
+                    ],
+                });
+                // Poison the entire destination: an omitted/failed dispatch cannot pass.
+                self.queue.write_texture(
+                    self.scene.as_image_copy(),
+                    &vec![0xa5; effects_bytes.len()],
+                    wgpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(WIDTH * 8),
+                        rows_per_image: Some(HEIGHT),
+                    },
+                    self.scene.size(),
+                );
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                {
+                    let mut pass = encoder.begin_compute_pass(&Default::default());
+                    pass.set_pipeline(&pipeline);
+                    pass.set_bind_group(0, &group, &[]);
+                    pass.dispatch_workgroups(WIDTH.div_ceil(8), HEIGHT.div_ceil(8), 1);
+                }
+                self.queue.submit([encoder.finish()]);
+                let stored = read_bytes(&self.device, &self.queue, &self.scene, 8);
+                let same = stored
+                    .iter()
+                    .zip(&effects_bytes)
+                    .filter(|(a, b)| a == b)
+                    .count();
+                println!(
+                    "{label}: minimal storage copy matches {same}/{} bytes",
+                    effects_bytes.len()
+                );
+                assert_eq!(
+                    stored, effects_bytes,
+                    "{label}: minimal storage copy differs"
+                );
+                let profile = ShaderProfile::WorldDry;
+                let meta = profile.atomic_pass("output").unwrap();
+                let original = profile.source(meta["file"].as_str().unwrap()).unwrap();
+                let helpers = original.rsplit_once("@compute").unwrap().0;
+                assert!(!helpers.contains("@compute"), "expected one Output entry");
+                let diagnostics = [
+                    r#"
+@compute @workgroup_size(8,8)
+fn diagnosticGid(@builtin(global_invocation_id) gid:vec3u) {{
+  if(any(gid.xy>=textureDimensions(fxColor))) {{return;}}
+  textureStore(sceneOut,vec2i(gid.xy),textureLoad(fxColor,vec2i(gid.xy)));
+}
+"#,
+                    r#"
+@compute @workgroup_size(8,8)
+fn diagnosticView(@builtin(global_invocation_id) gid:vec3u) {{
+  let pixel=proPixelCoord(gid);
+  if(any(pixel<vec2i(0)) || any(vec2u(pixel)>=textureDimensions(fxColor))) {{return;}}
+  textureStore(sceneOut,pixel,textureLoad(fxColor,pixel));
+}
+"#,
+                ];
+                let scene_layout = super::pipelines::create_scene_bind_group_layout(
+                    &self.device,
+                    wgpu::ShaderStages::COMPUTE,
+                );
+                let specs = pro_resources::image_bindings("output").unwrap();
+                let image_layout =
+                    self.device
+                        .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                            label: Some("diagnostic-production-output-images"),
+                            entries: &pro_resources::layout_entries(&specs),
+                        });
+                let layout = self
+                    .device
+                    .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                        label: Some("diagnostic-production-output-layout"),
+                        bind_group_layouts: &[&scene_layout, &image_layout],
+                        push_constant_ranges: &[],
+                    });
+                let images = pro_resources::bind_images(
+                    &self.device,
+                    &image_layout,
+                    &specs,
+                    &targets.primary,
+                    &[(5, source), (6, &self.scene), (7, &self.focus)],
+                )
+                .unwrap();
+                for (entry, body) in ["diagnosticGid", "diagnosticView"]
+                    .into_iter()
+                    .zip(diagnostics)
+                {
+                    // One entry per module avoids duplicate DXC helper emission.
+                    let diagnostic =
+                        format!("{helpers}{}", body.replace("{{", "{").replace("}}", "}"));
+                    let module = self
+                        .device
+                        .create_shader_module(wgpu::ShaderModuleDescriptor {
+                            label: Some("diagnostic-production-layout-copy"),
+                            source: wgpu::ShaderSource::Wgsl(diagnostic.into()),
+                        });
+                    let pipeline =
+                        self.device
+                            .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                                label: Some(entry),
+                                layout: Some(&layout),
+                                module: &module,
+                                entry_point: Some(entry),
+                                compilation_options: Default::default(),
+                                cache: None,
+                            });
+                    self.queue.write_texture(
+                        self.scene.as_image_copy(),
+                        &vec![0xa5; effects_bytes.len()],
+                        wgpu::TexelCopyBufferLayout {
+                            offset: 0,
+                            bytes_per_row: Some(WIDTH * 8),
+                            rows_per_image: Some(HEIGHT),
+                        },
+                        self.scene.size(),
+                    );
+                    let mut encoder = self.device.create_command_encoder(&Default::default());
+                    {
+                        let mut pass = encoder.begin_compute_pass(&Default::default());
+                        pass.set_pipeline(&pipeline);
+                        pass.set_bind_group(0, captured.scene_bind_group(), &[]);
+                        pass.set_bind_group(1, &images, &[]);
+                        pass.dispatch_workgroups(WIDTH.div_ceil(8), HEIGHT.div_ceil(8), 1);
+                    }
+                    self.queue.submit([encoder.finish()]);
+                    let stored = read_bytes(&self.device, &self.queue, &self.scene, 8);
+                    let same = stored
+                        .iter()
+                        .zip(&effects_bytes)
+                        .filter(|(a, b)| a == b)
+                        .count();
+                    println!(
+                        "{label}: {entry} production layout matches {same}/{} bytes",
+                        effects_bytes.len()
+                    );
+                    assert_eq!(stored, effects_bytes, "{label}: {entry} copy differs");
+                }
+            }
         }
         let hit0 = &targets.primary.textures()[0];
         assert_eq!(hit0.format(), wgpu::TextureFormat::Rgba32Float);
@@ -373,9 +580,10 @@ impl GpuCtx {
             &read_bytes(&self.device, &self.queue, &self.focus, 8),
             &format!("{label} focus"),
         );
+        let validation = pollster::block_on(self.device.pop_error_scope());
         assert!(
-            pollster::block_on(self.device.pop_error_scope()).is_none(),
-            "{label}: GPU validation error"
+            validation.is_none(),
+            "{label}: GPU validation error: {validation:?}"
         );
         if self.reuse_targets {
             self.retained_targets = Some(targets);

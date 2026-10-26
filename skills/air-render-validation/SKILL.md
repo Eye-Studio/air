@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+DX12 Output controls: docs/dx12-output-isolation-2026-10-25.md, Copy Controls.
+Poison/read exact bytes, retain original failed image/assertions. Raw/minimal/
+production-layout gid+view copies pass while complex Output fails. One entry
+per diagnostic module: multiple entries triggered duplicate DXC Naga helpers;
+invalid-pipeline zero output is not rendering evidence. No production fix yet.
+
 In-place upload admission A/B: docs/character-upload-admission-2026-10-26.md.
 QA checkbox resets statistics only, no GPU/camera/physics recreation. Drain a
 fresh rolling window plus prior eight-slot GPU timing backlog before comparing.

@@ -2,6 +2,15 @@
 
 ## Current Worktree
 
+LATEST DX12 evidence: docs/dx12-output-isolation-2026-10-25.md, Copy Controls.
+Test-only raw/minimal/production-layout gid+view copies match936/936bytes on
+DX12. Original Output still FAILS HDR identity; layout-control multi-entry
+DXC helper error corrected with one-entry modules, not a production fix.
+Vulkan strict fixture PASS1/1; no web deploy/runtime changes. Next bounded
+discrimination: actual Output color/focus stores/helper graph. Do not repeat
+device/graph/wait/formula experiments. Cursor372a8ed8 completed read-only,
+no mismatch confirmed/no retry. Full goal ACTIVE/incomplete.
+
 NEWEST: docs/character-upload-admission-2026-10-26.md. Branch-only/default OFF.
 Whole-batch size-aware probe ready/busy/bypass; idle fragmentation/disabled pool
 cannot starve forever. Probe is NOT atomic reservation; syncmono-only guard

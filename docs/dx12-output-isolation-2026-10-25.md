@@ -65,3 +65,36 @@ is descriptor/UAV versus readback state, not another atmosphere formula change.
 Do not repeat the already negative graph/retained-texture/wait/optics experiments.
 DX12 remains an open gate; prioritize missing ordinary Vulkan game scenes and
 settings rather than spending unbounded turns on an unproven backend workaround.
+
+## Copy Controls (2026-10-26)
+
+`AIR_GPU_OUTPUT_COPY_DIAGNOSTICS=1` enables test-only controls AFTER capturing
+the original failing Output pixels. Raw GPU texture copy, a minimal storage
+compute copy, and two copies using the actual Output group0/group1 layouts all
+match the pre-Output image exactly (936/936 bytes) on DX12 RTX3060Ti/SDK DXC.
+The latter copies separately exercise raw gid and actual `proPixelCoord` with
+the captured production scene bind group. Destinations are poisoned first;
+copy equality is asserted. Original identity assertions remain unchanged.
+
+Log `.air-agents/dx12-output-single-entry.log`: original Output still fails
+with HDR errors5.7109375/.609375/10.0546875, no validation error;7.43s.
+This excludes a general copy/readback failure and the tested layout/coordinate
+copy paths, not all resource-lifetime or compiler/complex-entry interactions.
+Next isolate the actual Output entry's color/focus stores and helper call graph;
+do not change atmospheric formulas based on this result.
+
+Initial diagnostic errors were harness defects, not evidence about production:
+reserved WGSL identifier `target` was corrected and covered by a Naga test;
+appending multiple entries produced DXC duplicate `NagaRWDimensions2D` helpers.
+Each layout control now has its own module with one entry, retaining production
+helpers/layouts. The failing multi-entry run's zero bytes are invalid evidence.
+
+After adding strict copy assertions, Vulkan original atmosphere/Output fixture
+passes1/1 in10.53s (`.air-agents/vulkan-output-copy-controls.log`). Its failure-
+only controls do not execute on this passing path; do not claim Vulkan copy-
+control coverage from that run. No production shader, quality setting, web
+bundle or native application lifecycle changed. No deploy warranted here.
+
+Cursor read-only job `dx12-output-bindings-20261026-v1-372a8ed8` completed106.575s
+on2e733925 with no edits or confirmed binding/layout mismatch. Its source review
+is not GPU execution; coordinator executed the controls. No paid retry.
