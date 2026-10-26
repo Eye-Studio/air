@@ -117,6 +117,7 @@ impl PlanetScene {
             authored.longitude,
         );
         Self {
+            rocket: false,
             lake: Some(lake),
             ring: None,
             collider_roles: vec![super::PhysicsColliderRole::StaticWall; authored.boxes.len()],

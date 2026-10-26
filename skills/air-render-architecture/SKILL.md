@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary Rocket composition: docs/native-rocket-gameplay-2026-10-26.md.
+SceneActors::Rocket loads exact mesh/SRGB mips/atlas instead of actor. Generic
+late rigid slot copies metric hits to distinct sampled input, uses owned depth,
+MRT flags80 then common output/DOF; old graph wrappers unchanged. Native model
+history commits after accepted submission. Ordinary DX12/Vulkan images checked;
+rigid ray shadows/reflections/flame/smoke/XR still open. FXC rows30..47s vs
+Vulkan~0.1s identify next ordinary compiler-policy issue, not a new shader split.
+
 Native content demand: docs/native-actor-demand-2026-10-26.md. WarmupRequest
 keys profile+SceneActors for readiness AND stale optional/base worker acceptance.
 Explicit character texture demand skips decode/NativeCharacter pipeline/BVH when
@@ -18,7 +26,7 @@ build-validated416B Frame, immutable per-view UBOs; Rgba16/32/16 metric MRTs.
 Require distinct sampled scene-hit texture by actual wgpu identity, including
 cloned handles; reject owner/viewport/format/size/usage before encoder mutation.
 Actual source Rocket + two pre-submit captures/occlusion/motion/focus GPU-tested
-on Vulkan/DX12. Not an ordinary native scene or full ray/optical integration.
+on Vulkan/DX12. Now consumed by ordinary Rocket above; full ray integration open.
 
 Explicit native asset demand: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 DecodedSceneTextures takes SceneTextureRequirements, not ordered world/lab bools;

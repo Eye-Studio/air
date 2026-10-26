@@ -2,6 +2,7 @@ mod frame_targets;
 mod character_pass;
 mod rigid_pass;
 mod native_character;
+mod native_rigid;
 mod pipelines;
 mod ray_init;
 mod renderer;

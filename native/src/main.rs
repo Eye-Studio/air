@@ -6,6 +6,7 @@ mod input;
 mod math;
 mod physics;
 mod player;
+mod rocket;
 mod scene;
 mod settings;
 mod ui;
@@ -56,6 +57,7 @@ struct App {
     pending_scene: Option<GameSceneKind>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
+    rocket: Option<rocket::GameRocket>,
     gameplay_error: Option<String>,
 }
 
@@ -80,6 +82,7 @@ impl App {
             pending_scene: None,
             loading_started: None,
             player: None,
+            rocket: None,
             gameplay_error: None,
         }
     }
@@ -119,13 +122,26 @@ impl App {
         self.settings = scene.default_settings();
         self.camera = scene.default_camera();
         self.gameplay_error = None;
-        match player::gameplay::GamePlayer::new(&scene) {
-            Ok(player) => self.player = player,
-            Err(error) => {
-                log::error!("Game physics startup: {error}");
-                self.gameplay_error = Some(error);
-                self.return_to_menu();
-                return;
+        self.rocket = None;
+        if kind == GameSceneKind::Rocket {
+            self.player = None;
+            match rocket::GameRocket::new() {
+                Ok(rocket) => self.rocket = Some(rocket),
+                Err(error) => {
+                    self.gameplay_error = Some(error);
+                    self.return_to_menu();
+                    return;
+                }
+            }
+        } else {
+            match player::gameplay::GamePlayer::new(&scene) {
+                Ok(player) => self.player = player,
+                Err(error) => {
+                    log::error!("Game physics startup: {error}");
+                    self.gameplay_error = Some(error);
+                    self.return_to_menu();
+                    return;
+                }
             }
         }
         if self.player.is_some() {
@@ -168,6 +184,7 @@ impl App {
 
     fn return_to_menu(&mut self) {
         self.player = None;
+        self.rocket = None;
         if let Some(gpu) = self.gpu.as_mut() {
             gpu.cancel_queued_warmup();
         }
@@ -179,6 +196,25 @@ impl App {
     }
 
     fn toggle_camera(&mut self) {
+        if let Some(rocket) = &mut self.rocket {
+            rocket.following = !rocket.following;
+            if rocket.following {
+                if let Some(scene) = &self.scene {
+                    let frame = rocket.snapshot();
+                    let s = frame.state;
+                    self.camera.look_at(
+                        scene
+                            .body_center_world()
+                            .add(math::Vec3::new(s[1], s[2], s[3])),
+                        scene.body_center_world(),
+                    );
+                }
+            }
+            if let Some(gpu) = &mut self.gpu {
+                gpu.note_camera_moved();
+            }
+            return;
+        }
         if self.player.is_none() {
             return;
         }
@@ -245,7 +281,71 @@ impl App {
             if let Some(scene) = self.scene.as_ref() {
                 let prev_pos = self.camera.pos;
                 if !self.settings_open {
-                    self.camera.update(&self.input, dt, scene);
+                    if let Some(rocket) = &self.rocket {
+                        let mut omit = vec![];
+                        if rocket.steering {
+                            omit.extend([
+                                KeyCode::ArrowUp,
+                                KeyCode::ArrowDown,
+                                KeyCode::ArrowLeft,
+                                KeyCode::ArrowRight,
+                                KeyCode::Space,
+                            ]);
+                        }
+                        if rocket.following {
+                            omit.extend([
+                                KeyCode::KeyW,
+                                KeyCode::KeyA,
+                                KeyCode::KeyS,
+                                KeyCode::KeyD,
+                                KeyCode::Space,
+                            ]);
+                        }
+                        self.camera
+                            .update(&self.input.filtered_keys(&omit), dt, scene);
+                    } else {
+                        self.camera.update(&self.input, dt, scene);
+                    }
+                }
+                if let Some(rocket) = &mut self.rocket {
+                    let pitch = if rocket.steering {
+                        f64::from(self.input.is_down(KeyCode::ArrowUp) as u8)
+                            - f64::from(self.input.is_down(KeyCode::ArrowDown) as u8)
+                    } else {
+                        0.
+                    };
+                    let yaw = if rocket.steering {
+                        f64::from(self.input.is_down(KeyCode::ArrowRight) as u8)
+                            - f64::from(self.input.is_down(KeyCode::ArrowLeft) as u8)
+                    } else {
+                        0.
+                    };
+                    let active = !self.settings_open
+                        && self
+                            .window
+                            .as_ref()
+                            .is_some_and(|window| window.has_focus());
+                    if let Err(error) = rocket.advance(
+                        frame_dt,
+                        pitch,
+                        yaw,
+                        rocket.steering && self.input.is_down(KeyCode::Space),
+                        active,
+                    ) {
+                        self.gameplay_error = Some(error);
+                    }
+                    if rocket.following {
+                        let s = rocket.snapshot().state;
+                        let target = scene
+                            .body_center_world()
+                            .add(math::Vec3::new(s[1], s[2], s[3]));
+                        self.camera.pos = target.sub(
+                            self.camera
+                                .basis_for_scene(scene)
+                                .forward
+                                .scale(rocket.distance),
+                        );
+                    }
                 }
                 if let Some(player) = &mut self.player {
                     let jump = self.input.take_jump();
@@ -307,11 +407,19 @@ impl App {
             .map(str::to_owned);
         let shader_error = self.gameplay_error.clone().or(shader_error);
         let snapshot = self.player.as_ref().map(|p| p.snapshot());
+        let rocket_snapshot = self.rocket.as_ref().map(|r| r.snapshot());
+        let mut rocket_ui = self
+            .rocket
+            .as_ref()
+            .map(|r| (r.running, r.throttle, r.following, r.distance, r.steering));
         let physics_status = self
             .player
             .as_ref()
             .map(|p| format!("Jolt: {} шагов", p.successful_steps))
             .unwrap_or_else(|| {
+                if self.rocket.is_some() {
+                    return "Ракета: общий Rust + Jolt".into();
+                }
                 if cfg!(feature = "native-jolt") {
                     "Физика этой сцены ещё не подключена".into()
                 } else {
@@ -364,6 +472,7 @@ impl App {
                 &settings,
                 draw_scene,
                 snapshot.as_ref(),
+                rocket_snapshot.as_ref(),
                 |ctx| {
                     match mode {
                         AppMode::SceneMenu => {
@@ -375,6 +484,18 @@ impl App {
                         AppMode::Playing => {
                             draw_play_overlay(ctx, &mut actions);
                             draw_hud(ctx, scene_label, mouse_captured, settings_open, &hud);
+                            if let (Some(values),Some(frame))=(&mut rocket_ui,&rocket_snapshot) {
+                                egui::Window::new("Ракета").default_pos([12.,130.]).resizable(false).show(ctx,|ui|{
+                                    if ui.button(if values.0 {"Пауза"}else{"Запуск / продолжить"}).clicked(){values.0=!values.0;}
+                                    ui.add(egui::Slider::new(&mut values.1,0.0..=1.0).text("Тяга"));
+                                    if ui.button("Отсечка тяги").clicked(){values.1=0.;}
+                                    ui.checkbox(&mut values.2,"Следить за ракетой · C");
+                                    ui.add_enabled(values.2,egui::Slider::new(&mut values.3,40.0..=2000.0).text("Дистанция, м"));
+                                    ui.checkbox(&mut values.4,"Стрелки: наклон; пробел: полная тяга");
+                                    ui.label(format!("Время {:.1} с\nВысота {:.1} м\nСкорость {:.1} м/с\nОрбита: {}",frame.seconds,frame.state[15],(frame.state[4].powi(2)+frame.state[5].powi(2)+frame.state[6].powi(2)).sqrt(),frame.state[19]==1.));
+                                    ui.label("Огонь, дым и разделение ступеней ещё в работе");
+                                });
+                            }
                             egui::Area::new(egui::Id::new("gameplay_status"))
                                 .anchor(egui::Align2::LEFT_BOTTOM, [12., -45.])
                                 .show(ctx, |ui| {
@@ -422,6 +543,7 @@ impl App {
                 &settings,
                 false,
                 None,
+                None,
                 |ctx| {
                     match mode {
                         AppMode::Loading => {
@@ -439,6 +561,13 @@ impl App {
             ) {
                 log::error!("render error: {err}");
             }
+        }
+        if let (Some(values), Some(rocket)) = (rocket_ui, self.rocket.as_mut()) {
+            request_camera_toggle |= values.2 != rocket.following;
+            rocket.running = values.0;
+            rocket.throttle = values.1;
+            rocket.distance = values.3;
+            rocket.steering = values.4;
         }
         if request_camera_toggle {
             self.toggle_camera();

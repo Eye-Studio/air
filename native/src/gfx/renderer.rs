@@ -9,7 +9,7 @@ use std::sync::mpsc;
 
 use super::pro_frame::{
     CharacterComposition, FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph,
-    ProFrameTargets,
+    ProFrameTargets, RigidComposition,
 };
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
@@ -59,6 +59,7 @@ pub struct GpuRenderer {
     prev_post_camera: PostCameraState,
     post_camera_valid: bool,
     character: Option<super::native_character::NativeCharacter>,
+    rigid: Option<super::native_rigid::NativeRigid>,
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
@@ -208,6 +209,7 @@ impl GpuRenderer {
             },
             post_camera_valid: false,
             character: None,
+            rigid: None,
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
@@ -251,6 +253,7 @@ impl GpuRenderer {
                     self.scene_textures = ready.scene_textures;
                     self.graph = Some(ready.graph);
                     self.character = ready.character;
+                    self.rigid = ready.rigid;
                     self.ready_warmup = Some(ready.request);
                     self.reset_character = true;
                     log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
@@ -419,7 +422,15 @@ impl GpuRenderer {
     }
 
     pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) -> Result<(), String> {
-        self.load_scene_with_actors(scene, settings, SceneActors::Astronaut)
+        self.load_scene_with_actors(
+            scene,
+            settings,
+            if scene.kind() == crate::scene::GameSceneKind::Rocket {
+                SceneActors::Rocket
+            } else {
+                SceneActors::Astronaut
+            },
+        )
     }
 
     pub fn load_scene_with_actors(
@@ -448,6 +459,7 @@ impl GpuRenderer {
             self.requested_warmup = request;
             self.ready_warmup = None;
             self.character = None;
+            self.rigid = None;
             self.graph = None;
             self.graph_targets = None;
             self.optional_failures.clear();
@@ -563,6 +575,7 @@ impl GpuRenderer {
         settings: &Settings,
         draw_scene: bool,
         gameplay: Option<&crate::player::gameplay::GameSnapshot>,
+        rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
         build_ui: impl FnMut(&egui::Context),
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
@@ -665,6 +678,10 @@ impl GpuRenderer {
         };
 
         let prepared_at = std::time::Instant::now();
+        if self.character.is_none() {
+            self.frame_state.character_bvh_nodes = 0;
+            self.frame_state.character_tri_count = 0.;
+        }
         let character_uniforms = if draw_scene && ray_ready {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
@@ -706,6 +723,29 @@ impl GpuRenderer {
         };
 
         let character_at = std::time::Instant::now();
+        let rigid_frame = if draw_scene && ray_ready {
+            self.rigid
+                .as_ref()
+                .zip(rocket)
+                .map(|(rigid, pose)| {
+                    rigid.prepare(
+                        pose,
+                        camera,
+                        scene,
+                        &self.frame_state,
+                        render_w,
+                        render_h,
+                        reset_motion,
+                    )
+                })
+                .transpose()
+                .map_err(|error| {
+                    log::error!("Rigid preparation: {error}");
+                    wgpu::SurfaceError::Other
+                })?
+        } else {
+            None
+        };
         let output = self.surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
@@ -760,7 +800,7 @@ impl GpuRenderer {
                     &self.scene_buffers,
                     &self.scene_textures,
                 )?;
-                graph.encode_profiled(
+                graph.encode_scene_profiled(
                     &self.device,
                     &mut encoder,
                     &captured,
@@ -773,6 +813,15 @@ impl GpuRenderer {
                             pass: &character.pass,
                             uniforms,
                             materials: &self.scene_textures,
+                        }),
+                    self.rigid
+                        .as_ref()
+                        .zip(rigid_frame.as_ref())
+                        .map(|(asset, frame)| RigidComposition {
+                            pass: &asset.pass,
+                            frame,
+                            color: &asset.color,
+                            sampler: &asset.sampler,
                         }),
                     profile_slot.and(self.frame_profile.as_ref()),
                 )
@@ -912,6 +961,9 @@ impl GpuRenderer {
             self.prev_post_camera = post_cam;
             self.previous_ray_eye = Some(camera_pos);
             self.post_camera_valid = true;
+        }
+        if let (Some(rigid), Some(frame)) = (&mut self.rigid, rigid_frame) {
+            rigid.commit(frame);
         }
         if let (Some(character), Some(uniforms)) = (&mut self.character, character_uniforms) {
             character.commit(uniforms);

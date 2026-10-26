@@ -5,11 +5,19 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Ordinary native Rocket: docs/native-rocket-gameplay-2026-10-26.md. Menu ->
+GameRocket120Hz/shared kernel/source Jolt pad -> exact rigid Pro model/atlas,
+thrust/tilt/free/follow(C)/distance/status now connected. Actual DX12 launch to
+110km and Vulkan model/C toggle/menu checked; final13324 Vulkan WINDOWED MENU.
+111nativePASS22ignored/1488NodePASS15skip. Flame/smoke/staging/Rocket ray shadows/
+reflections/XR and Rust controls consumption by web remain OPEN, not full parity.
+Next fix ordinary DX12 FXC compiler bottleneck (30..47s vs Vulkan~0.1s rows).
+
 Native actorless integration API: docs/native-actor-demand-2026-10-26.md.
 load_scene_with_actors(SceneActors::None) excludes actual character work; complete
 request is the worker/readiness key, not shader profile alone. Existing load_scene
 keeps astronaut behavior. Actual background loader/Pro frame tests pass on both
-backends; next Rocket game host must use this API, not hide an already loaded actor.
+backends; ordinary Rocket now uses SceneActors::Rocket, not a hidden loaded actor.
 
 Native Rocket pad: docs/native-rocket-pad-contacts-2026-10-26.md. Actual Jolt5
 source envelope + f64 pad/impulse adapter executes shared flight at120Hz in the
@@ -21,8 +29,7 @@ Shared Rocket authoring: docs/rocket-shared-authoring-2026-10-26.md. Web host
 and native build import same mission data: body-relative f64 state/propulsion,
 120Hz step, render/contact pivot/nozzles/assets/site/camera. Native strict import
 uses existing RocketFlight; actual WASM/Jolt host tests pass. Ordinary native
-Rocket menu/game/contacts/follow/FX still ABSENT: next wire real session, not
-another independent default set or a reduced scene viewer.
+menu/game/contacts/follow are now covered above; flame/smoke/stages remain open.
 
 Shared Lab authoring: docs/native-lab-authoring-2026-10-26.md. Actual browser
 factory -> local wrapper1/common geometry2 -> strict native import;8boxes,

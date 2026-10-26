@@ -11,6 +11,7 @@ pub fn mip_level_count(width: u32, height: u32) -> Result<u32, String> {
 }
 
 pub struct MipmapPass {
+    format: wgpu::TextureFormat,
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
@@ -18,6 +19,18 @@ pub struct MipmapPass {
 
 impl MipmapPass {
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
+        Self::new_with_format(device, wgpu::TextureFormat::Rgba8Unorm).await
+    }
+    pub async fn new_with_format(
+        device: &wgpu::Device,
+        format: wgpu::TextureFormat,
+    ) -> Result<Self, String> {
+        if !matches!(
+            format,
+            wgpu::TextureFormat::Rgba8Unorm | wgpu::TextureFormat::Rgba8UnormSrgb
+        ) {
+            return Err("Unsupported mipmap format".into());
+        }
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-mipmap"),
@@ -65,7 +78,7 @@ impl MipmapPass {
                 module: &shader,
                 entry_point: Some("fs_main"),
                 targets: &[Some(wgpu::ColorTargetState {
-                    format: wgpu::TextureFormat::Rgba8Unorm,
+                    format,
                     blend: None,
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
@@ -90,6 +103,7 @@ impl MipmapPass {
             return Err(format!("Shared mipmap pipeline: {error}"));
         }
         Ok(Self {
+            format,
             pipeline,
             layout,
             sampler,
@@ -106,7 +120,7 @@ impl MipmapPass {
         if texture.dimension() != wgpu::TextureDimension::D2
             || texture.depth_or_array_layers() != 1
             || texture.sample_count() != 1
-            || texture.format() != wgpu::TextureFormat::Rgba8Unorm
+            || texture.format() != self.format
             || texture.mip_level_count() != levels
             || !texture.usage().contains(
                 wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,

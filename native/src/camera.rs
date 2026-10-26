@@ -42,6 +42,14 @@ pub struct Camera {
 }
 
 impl Camera {
+    pub fn look_at(&mut self, target: Vec3, body_center: Vec3) {
+        let up = Vec3::body_up(self.pos, body_center);
+        let (east, north) = Vec3::tangent_basis(up);
+        let direction = target.sub(self.pos).normalize();
+        self.yaw = direction.dot(east).atan2(direction.dot(north)).to_degrees();
+        self.pitch = direction.dot(up).clamp(-1., 1.).asin().to_degrees();
+        self.roll = 0.;
+    }
     pub fn at_planet_spawn(render_origin: Vec3) -> Self {
         Self {
             pos: render_origin,

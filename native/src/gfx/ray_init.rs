@@ -18,12 +18,14 @@ pub struct RayWarmupResult {
     pub scene_textures: SceneTextures,
     pub graph: ProFrameGraph,
     pub character: Option<super::native_character::NativeCharacter>,
+    pub rigid: Option<super::native_rigid::NativeRigid>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SceneActors {
     None,
     Astronaut,
+    Rocket,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +45,9 @@ impl WarmupRequest {
         progress.queue("textures");
         if self.actors == SceneActors::Astronaut {
             progress.queue("character");
+        }
+        if self.actors == SceneActors::Rocket {
+            progress.queue("rocket");
         }
         ProFrameGraph::queue_progress(self.profile, None, progress)
     }
@@ -116,6 +121,25 @@ pub fn spawn_ray_warmup(
                 } else {
                     None
                 };
+                let rigid = if request.actors == SceneActors::Rocket {
+                    progress.start("rocket");
+                    match pollster::block_on(super::native_rigid::NativeRigid::load(
+                        &device,
+                        &queue,
+                        &crate::scene::rocket_authoring::RocketAuthoring::shared().render,
+                    )) {
+                        Ok(asset) => {
+                            progress.ready("rocket");
+                            Some(asset)
+                        }
+                        Err(error) => {
+                            progress.failed("rocket");
+                            return Err(error);
+                        }
+                    }
+                } else {
+                    None
+                };
                 device.push_error_scope(wgpu::ErrorFilter::Validation);
                 let uploaded = decoded.upload(&device, &queue, mipmaps.as_ref());
                 let validation = pollster::block_on(device.pop_error_scope());
@@ -164,6 +188,7 @@ pub fn spawn_ray_warmup(
                     scene_textures,
                     graph,
                     character,
+                    rigid,
                 })
             })();
 

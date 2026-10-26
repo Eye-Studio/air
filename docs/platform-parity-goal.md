@@ -11,6 +11,14 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Ordinary native Rocket2026-10-26: docs/native-rocket-gameplay-2026-10-26.md.
+Menu/session/shared Flight+Jolt/actual source Pro mesh and atlas/throttle/tilt/
+free/follow now connected; actual DX12110km launch and Vulkan images/C/menu pass.
+111nativePASS22ignored/7shared-controllerPASS/1488NodePASS15skip. Does NOT close
+web Rust-control consumption, flame/smoke/staging/payload/rigid ray shadows or
+reflections/XR/public delivery. Ordinary DX12 FXC30..47s remains a concrete next
+startup bottleneck; no global FPS/compile/perfect-refactor claim. Scope preserved.
+
 Native actor demand2026-10-26: docs/native-actor-demand-2026-10-26.md. Explicit
 profile+actors warmup/readiness/worker key; unused character assets/pipeline/BVH
 omitted. Actual Vulkan/DX12 loader+production Pro frame parity pass.108nativePASS

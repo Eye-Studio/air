@@ -150,25 +150,31 @@ pub fn draw_scene_menu(
             }
             ui.add_space(16.0);
 
-            ui.horizontal_wrapped(|ui| {
-                for kind in [
-                    crate::scene::GameSceneKind::LabRoom,
-                    crate::scene::GameSceneKind::Orbit,
-                    crate::scene::GameSceneKind::Planet,
-                    crate::scene::GameSceneKind::Lake,
-                ] {
-                    ui.group(|ui| {
-                        ui.vertical(|ui| {
-                            ui.heading(kind.label());
-                            ui.label(kind.description());
-                            if ui.button("Играть →").clicked() {
-                                actions.pick_scene = Some(kind);
-                            }
+            let scenes = [
+                crate::scene::GameSceneKind::LabRoom,
+                crate::scene::GameSceneKind::Orbit,
+                crate::scene::GameSceneKind::Planet,
+                crate::scene::GameSceneKind::Lake,
+                crate::scene::GameSceneKind::Rocket,
+            ];
+            let columns = ((ui.available_width() / 290.).floor() as usize).clamp(1, 3);
+            for row in scenes.chunks(columns) {
+                ui.horizontal(|ui| {
+                    for kind in row {
+                        ui.group(|ui| {
+                            ui.vertical(|ui| {
+                                ui.set_width(260.);
+                                ui.heading(kind.label());
+                                ui.label(kind.description());
+                                if ui.button("Играть →").clicked() {
+                                    actions.pick_scene = Some(*kind);
+                                }
+                            });
                         });
-                    });
-                    ui.add_space(16.);
-                }
-            });
+                        ui.add_space(16.);
+                    }
+                });
+            }
 
             ui.add_space(32.0);
             if ui.button("Выход").clicked() {

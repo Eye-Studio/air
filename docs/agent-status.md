@@ -2,6 +2,27 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-rocket-gameplay-2026-10-26.md. Ordinary Windows menu now
+launches GameRocket120Hz (shared Flight/Jolt source pad) + source9040tri/atlas
+NativeRigid through new late Pro generic rigid slot/metric-hit copy/depth/MRT.
+SceneActors::Rocket excludes astronaut; existing character wrappers unchanged.
+Thrust/run/pause/tilt/free/follow(C)/40..2000m/status connected. Rust shared
+rocket_controls7PASS + actual256JS command comparison1e-12; web still uses JS,
+WASM consumption OPEN.111nativePASS22ignored/alltargetsPASS/defaultNoJoltcheckPASS,
+Node1488PASS15skip/1503total. Builds including final UI rows PASS.
+Actual DX12 app6504 launched99s/110855m/3218m/s with centered follow; Vulkan20980
+source model/allready/C ON-OFF/free-eye/menu checked. Source screenshots tracked.
+Closed older31596/6504/20980 ONLY from MENU for relinks. FINAL13324 OPEN WINDOWED
+Vulkan MENU1280x800; adaptive3+2cards checked. Public1570324372+QA remain menus;
+HTTPS15260/dist untouched. No active workers/extra app instances/tool sessions.
+Cursor59350652 completed117.407s/2controlfiles/no violations/retry; coordinator
+corrected maxspeed0 admission and integrated/verified real game/graphics.
+IMPORTANT NEXT: ordinary DX12 FXC compiles directPrepare30s, solar47/45s vs
+Vulkan~0.06/0.1s; fix compiler selection rather than repeat shader splitting.
+Also web Rust-controls bridge, shared flame/smoke, authored staging/payload,
+Rocket RT shadows/reflections/XR/public delivery still OPEN. All fullgoal water/
+world/performance/menu/platform gates ACTIVE; HUD120 is not a full benchmark.
+
 NEWEST: docs/native-actor-demand-2026-10-26.md. WarmupRequest(profile,actors)
 now keys base readiness + optional/base result admission; actorless demand skips
 character decode/NativeCharacter pose/BVH/raster pipeline and progress row, keeps

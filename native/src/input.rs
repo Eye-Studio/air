@@ -25,6 +25,16 @@ pub struct InputState {
 }
 
 impl InputState {
+    pub fn filtered_keys(&self, omit: &[KeyCode]) -> Self {
+        let mut input = Self::default();
+        input.keys = self
+            .keys
+            .iter()
+            .copied()
+            .filter(|key| !omit.contains(key))
+            .collect();
+        input
+    }
     pub fn take_camera_toggle(&mut self) -> bool {
         std::mem::take(&mut self.camera_toggle)
     }

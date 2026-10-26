@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Ordinary native Rocket: docs/native-rocket-gameplay-2026-10-26.md. Actual menu,
+120Hz GameRocket/shared Flight+Jolt pad, source rigid late Pro composition/SRGB
+mips/atlas, thrust/tilt/free/follow/status. DX12 real110km launch + Vulkan model/
+camera/menu checked, final13324 WINDOWED Vulkan MENU.111nativePASS22ignored;
+shared control7PASS +256JS-reference cases;1488NodePASS15skip. FXC compiler policy,
+web Rust-controller consumption, flame/smoke/staging/rigid RT/XR remain open.
+
 Native actor/resource demand: docs/native-actor-demand-2026-10-26.md. Explicit
 request profile+actors, skipped character loading/pipeline/BVH, neutral bindings,
 stale-result/readiness key and actual Vulkan/DX12 background warmup/Pro frame
@@ -18,7 +25,7 @@ Native parser/kernel construction is NOT ordinary launch/scene/contact acceptanc
 Native rigid Pro prerequisite: docs/native-rigid-pro-2026-10-26.md. Strict
 cooked mesh admission, byte-identical web surface export, immutable native pass,
 actual Rocket/atlas Vulkan+DX12 images and two-view/depth/motion GPU gates.
-Ordinary Rocket flight/menu/FX integration remains absent, not delivered here.
+Ordinary flight/menu now consumes this pass above; flame/smoke/staging remain open.
 
 Line-light control/cost: docs/line-shadow-controls-and-cost-2026-10-26.md.
 Shared global shadow gate and zero-only query short circuit; Vulkan/DX12 controls

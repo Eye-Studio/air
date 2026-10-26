@@ -5,9 +5,9 @@ mod lab_room;
 mod lake;
 pub mod orbit;
 mod planet;
+pub mod player_shape;
 pub(crate) mod rigid_asset;
 pub(crate) mod rocket_authoring;
-pub mod player_shape;
 pub(crate) mod surface_packets;
 
 pub use lab_room::LabRoomScene;
@@ -30,6 +30,7 @@ pub enum GameSceneKind {
     LabRoom,
     Orbit,
     Lake,
+    Rocket,
 }
 
 impl GameSceneKind {
@@ -39,6 +40,7 @@ impl GameSceneKind {
             Self::LabRoom => "Лабораторный зал",
             Self::Orbit => "Орбита",
             Self::Lake => "Озеро",
+            Self::Rocket => "Ракета",
         }
     }
 
@@ -48,6 +50,7 @@ impl GameSceneKind {
             Self::LabRoom => "Помещение с паркетом, штукатуркой и потолочными лампами",
             Self::Orbit => "Внутри стеклянного кольца на высоте 200 км",
             Self::Lake => "Остров, рельеф дна и вода с волнами",
+            Self::Rocket => "Запуск с Земли: тяга, наклон и камера слежения; ступени ещё в работе",
         }
     }
 }
@@ -163,13 +166,20 @@ impl ActiveScene {
             GameSceneKind::LabRoom => Self::LabRoom(LabRoomScene::default_spawn()),
             GameSceneKind::Orbit => Self::Planet(PlanetScene::orbit_spawn()),
             GameSceneKind::Lake => Self::Planet(PlanetScene::lake_spawn()),
+            GameSceneKind::Rocket => {
+                let mut scene = PlanetScene::default_spawn();
+                scene.rocket = true;
+                Self::Planet(scene)
+            }
         }
     }
 
     pub fn kind(&self) -> GameSceneKind {
         match self {
             Self::Planet(p) => {
-                if p.lake.is_some() {
+                if p.rocket {
+                    GameSceneKind::Rocket
+                } else if p.lake.is_some() {
                     GameSceneKind::Lake
                 } else if p.ring.is_some() {
                     GameSceneKind::Orbit
@@ -225,6 +235,22 @@ impl ActiveScene {
         match self {
             Self::Planet(s) => {
                 let mut camera = Camera::at_planet_spawn(s.render_origin);
+                if s.rocket {
+                    let authored = rocket_authoring::RocketAuthoring::shared();
+                    camera.pos = s.body_center.add(Vec3::new(
+                        authored.camera.position[0],
+                        authored.camera.position[1],
+                        authored.camera.position[2],
+                    ));
+                    camera.look_at(
+                        s.body_center.add(Vec3::new(
+                            authored.state[0],
+                            authored.state[1],
+                            authored.state[2],
+                        )),
+                        s.body_center,
+                    );
+                }
                 if s.ring.is_some() {
                     camera.yaw = 90.;
                     camera.pitch = -5.;
@@ -254,7 +280,13 @@ impl ActiveScene {
 
     pub fn default_settings(&self) -> Settings {
         match self {
-            Self::Planet(_) => Settings::default(),
+            Self::Planet(s) => {
+                let mut settings = Settings::default();
+                if s.rocket {
+                    settings.fov = rocket_authoring::RocketAuthoring::shared().camera.fov as f32;
+                }
+                settings
+            }
             Self::LabRoom(_) => Settings::lab_defaults(),
         }
     }

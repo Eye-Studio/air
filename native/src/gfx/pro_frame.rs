@@ -118,6 +118,7 @@ pub struct ProFrameTargets {
     reflection: Option<ReflectionTargets>,
     pub revision: u64,
     character: Option<CharacterTargets>,
+    rigid: Option<RigidCompositionTargets>,
     scene: wgpu::Texture,
     focus: wgpu::Texture,
 }
@@ -138,6 +139,16 @@ pub struct CharacterComposition<'a> {
     pub pass: &'a super::character_pass::CharacterPass,
     pub uniforms: &'a [f32; 128],
     pub materials: &'a super::textures::SceneTextures,
+}
+pub struct RigidComposition<'a> {
+    pub pass: &'a super::rigid_pass::RigidPass,
+    pub frame: &'a [f32; 104],
+    pub color: &'a wgpu::TextureView,
+    pub sampler: &'a wgpu::Sampler,
+}
+struct RigidCompositionTargets {
+    hit: wgpu::Texture,
+    depth: wgpu::Texture,
 }
 struct ReflectionTargets {
     glass: Option<ProTransportTargets>,
@@ -376,6 +387,7 @@ impl ProFrameGraph {
             reflection,
             revision: self.revision,
             character: None,
+            rigid: None,
             scene: scene.clone(),
             focus: focus.clone(),
         })
@@ -413,10 +425,62 @@ impl ProFrameGraph {
         character: Option<CharacterComposition<'_>>,
         profile: Option<&super::frame_profile::FrameProfile>,
     ) -> Result<(), String> {
+        self.encode_scene_profiled(
+            device, encoder, view, targets, options, character, None, profile,
+        )
+    }
+    pub fn encode_scene_profiled(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProFrameTargets,
+        options: FrameOptions,
+        character: Option<CharacterComposition<'_>>,
+        rigid: Option<RigidComposition<'_>>,
+        profile: Option<&super::frame_profile::FrameProfile>,
+    ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
         {
             return Err("Pro frame targets must match graph owner and pipeline revision".into());
         }
+        let rigid_view = if let Some(rigid) = &rigid {
+            if targets.rigid.is_none() {
+                let (width, height) = targets.primary.dimensions();
+                targets.rigid = Some(RigidCompositionTargets {
+                    hit: pro_resources::image(
+                        device,
+                        "rigid-hit-copy",
+                        width,
+                        height,
+                        wgpu::TextureFormat::Rgba32Float,
+                    )?,
+                    depth: device.create_texture(&wgpu::TextureDescriptor {
+                        label: Some("rigid-depth"),
+                        size: wgpu::Extent3d {
+                            width,
+                            height,
+                            depth_or_array_layers: 1,
+                        },
+                        mip_level_count: 1,
+                        sample_count: 1,
+                        dimension: wgpu::TextureDimension::D2,
+                        format: wgpu::TextureFormat::Depth32Float,
+                        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                        view_formats: &[],
+                    }),
+                });
+            }
+            Some(rigid.pass.capture(
+                device,
+                rigid.frame,
+                rigid.color,
+                rigid.sampler,
+                &targets.rigid.as_ref().unwrap().hit,
+            )?)
+        } else {
+            None
+        };
         self.trace.encode(encoder, view, &targets.primary)?;
         if let Some(p) = profile {
             p.stamp(encoder, 1);
@@ -475,6 +539,28 @@ impl ProFrameGraph {
             }
         }
         self.atmosphere.encode(encoder, view, atmosphere)?;
+        if let (Some(rigid), Some(captured)) = (rigid, rigid_view) {
+            let inputs = targets.rigid.as_ref().unwrap();
+            let hit = &targets.primary.textures()[0];
+            encoder.copy_texture_to_texture(
+                hit.as_image_copy(),
+                inputs.hit.as_image_copy(),
+                hit.size(),
+            );
+            let rect = view.rectangle();
+            rigid.pass.encode(
+                encoder,
+                &captured,
+                super::rigid_pass::RigidTargets {
+                    color: &targets._fx,
+                    hit,
+                    material: &targets.primary.textures()[2],
+                    depth: &inputs.depth,
+                },
+                [rect.offset_x, 0, rect.width, rect.height],
+                true,
+            )?;
+        }
         if let Some(p) = profile {
             p.stamp(encoder, 7);
         }

@@ -3,6 +3,7 @@ use crate::math::{surface_frame, Vec3};
 use crate::scene::{BoxInstance, BoxPhysics, LineLightInstance, SphereInstance, SpherePhysics};
 
 pub struct PlanetScene {
+    pub rocket: bool,
     pub lake: Option<super::lake::LakeSurface>,
     pub ring: Option<super::orbit::OrbitalRing>,
     pub collider_roles: Vec<crate::scene::PhysicsColliderRole>,
@@ -23,6 +24,7 @@ impl PlanetScene {
         let position = ring.spawn_inside(super::player_shape::RADIUS);
         let up = Vec3::body_up(position, body_center);
         Self {
+            rocket: false,
             lake: None,
             ring: Some(ring),
             collider_roles: Vec::new(),
@@ -52,6 +54,7 @@ impl PlanetScene {
         let boxes = authored.boxes;
 
         Self {
+            rocket: false,
             lake: None,
             ring: None,
             collider_roles: vec![crate::scene::PhysicsColliderRole::StaticWall; boxes.len()],

@@ -1,6 +1,13 @@
 //! Game-authored launch data exported from the same specification as the web host.
 use serde::Deserialize;
 
+#[derive(Clone)]
+pub struct RocketFrame {
+    pub state: [f64; 20],
+    pub columns: [[f64; 3]; 3],
+    pub seconds: f64,
+}
+
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RocketAuthoring {

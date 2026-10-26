@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Ordinary native Rocket owner: docs/native-rocket-gameplay-2026-10-26.md.
+GameRocket uses common Flight + real source Pad at120Hz, strict accepted snapshots,
+pause/inactive/stall cutoff and shared Rust attitude.256actual JS commands match
+1e-12; Rust controls7PASS, native111PASS/22ignored. Browser still uses JS controls:
+WASM export/consumption is pending, not completed single-source control parity.
+
 Native Rocket contacts: docs/native-rocket-pad-contacts-2026-10-26.md. Actual
 typed Jolt5 source-hull/finite-pad owner, mass updates/CCD/translation DOFs and
 f64 pad adapter now run against seven real WASM reference cases. Shared native

@@ -39,6 +39,9 @@ pub struct GamePlayer {
 }
 impl GamePlayer {
     pub fn new(scene: &ActiveScene) -> Result<Option<Self>, String> {
+        if scene.kind() == crate::scene::GameSceneKind::Rocket {
+            return Ok(None);
+        }
         #[cfg(not(feature = "native-jolt"))]
         {
             let _ = scene;

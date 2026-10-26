@@ -21,11 +21,18 @@ fn finite3(v: Vec3) -> bool {
 /// `fovScale = tan(radians(fov)*0.5)`. Positive Y row matches that flip under
 /// WebGPU NDC (+Y up → top of top-left framebuffer). Obsolete native packets
 /// used a negative raster Y; do not restore that.
-pub fn projection(
+pub fn projection(basis: CameraBasis, fov_degrees: f64, aspect: f64) -> Result<[f32; 16], String> {
+    projection_with_far(basis, fov_degrees, aspect, FAR)
+}
+pub fn projection_with_far(
     basis: CameraBasis,
     fov_degrees: f64,
     aspect: f64,
+    far: f64,
 ) -> Result<[f32; 16], String> {
+    if !far.is_finite() || far <= NEAR {
+        return Err("Invalid projection far plane".into());
+    }
     if !fov_degrees.is_finite() || !(fov_degrees > 0.0) || !(fov_degrees < 180.0) {
         return Err("Invalid character FOV".into());
     }
@@ -56,10 +63,10 @@ pub fn projection(
     for i in 0..3 {
         m[i * 4] = (2.0 * right[i] / (scale * aspect)) as f32;
         m[i * 4 + 1] = (2.0 * up[i] / scale) as f32;
-        m[i * 4 + 2] = (forward[i] * FAR / (FAR - NEAR)) as f32;
+        m[i * 4 + 2] = (forward[i] * far / (far - NEAR)) as f32;
         m[i * 4 + 3] = forward[i] as f32;
     }
-    m[14] = (-NEAR * FAR / (FAR - NEAR)) as f32;
+    m[14] = (-NEAR * far / (far - NEAR)) as f32;
     if !m.iter().all(|v| v.is_finite()) {
         return Err("Nonfinite character projection".into());
     }
