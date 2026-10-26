@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Shared Planet authoring2026-10-26: docs/native-planet-authoring-2026-10-26.md.
+Actual game factory now supplies native31props/13houseparts and render/Jolt
+geometry, with strict schema/f64local export, Node property equality, native
+physics tests and real DX12 image checked. Lake/terrain and all authored physics
+parameters remain open; this is not a substitute for native scene parity.
+
 Native checklist/HLSL gates2026-10-26: docs/native-checklist-growth-2026-10-26.md
 and docs/native-hlsl-profile-gate-2026-10-26.md. New optional rows visible with
 retained times in actual DX12 window; regular108-module HLSL emission gate checks

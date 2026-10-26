@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared authored native Planet: docs/native-planet-authoring-2026-10-26.md.
+Real JS factory/build export/strict local packet consumer replaces duplicate
+house/props. Node property equality + native Jolt tests + actual DX12 scene image;
+not Lake/terrain/full scene or physical-material parity.
+
 Native compiler/checklist gates: docs/native-hlsl-profile-gate-2026-10-26.md
 and docs/native-checklist-growth-2026-10-26.md.108-module HLSL emission with
 entry reflection, dynamic UI height/cache regression, actual20-row DX12 panel.

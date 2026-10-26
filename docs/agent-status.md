@@ -2,6 +2,17 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-planet-authoring-2026-10-26.md. Planet now consumes actual
+EngineScene factory build-exported JSON:31props/13house parts, f64localrebase,
+strict native schema/dimensions/axes/capacity; same render/Joltgeometry. Manual
+5props/solidhouse removed. Node6PASS/full1454PASS15skip; native73PASS16ignored,
+BuildOnly/alltargetsPASS. Actual DX12 Planet image/optional-ready/errors checked.
+FinalPID3164 MENU/windowed; replaced6348fromMENU. Browserflight/serveruntouched.
+Cursor9252e0f9 timedout240.978s/twofiledraft/no report; coordinator repaired/
+integrated/validated/no paidretry. Fullgoal ACTIVE. Lake not delivered: native
+terrain/water headers still disabled. Next basin/terrain/wave packet/runtime
+integration, plus remaining Lab authoring and physics-material parity. No webdeploy.
+
 NEWEST: docs/native-checklist-growth-2026-10-26.md and native-hlsl-profile-gate-
 2026-10-26.md. UI bug reproduced181->181: cached Area height clipped new stages.
 Explicit maxheight before ScrollArea fixes it,20liveDX12 rows with retainedtimes,

@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Shared native Planet authoring: docs/native-planet-authoring-2026-10-26.md.
+Actual JS factory -> build-time local f64 JSON -> validated native geometry;
+31nonplayer spheres/13house parts now replace hand-authored5props/solidbox.
+Renderer/Jolt use same imported geometry, no silent truncation. Lake/terrain/
+physical material values and Lab authoring parity remain open.
+
 Native scene dependency gate: docs/native-scene-layering-2026-10-25.md. Authored
 dimensions live in scene/player_shape.rs; pure third-person rig in camera.rs.
 Scene/camera must not import live PlayerController/Jolt. CheckOnly now builds
@@ -67,7 +73,8 @@ Repository entry points: `engine/ring.js`, `engine/world.js`, `engine/game/`,
 
 The browser has `lab-room`, `orbit`, and `earth` locations. Native now has
 lab/Earth/orbit scene wiring, not full feature parity. See `skills/feature-map.md`.
-Keep scene factories as the source for `native/tools/export-scenes.mjs` instead
+Keep scene factories as the source for `native/tools/export-planet-scene.mjs`
+and `native/tools/export-orbit-contract.mjs` instead
 of independent native constants. For solver policy read `skills/air-physics/SKILL.md`.
 Scenes, levels, mechanics and asset references belong to the authored game;
 solver lifecycle and generic simulation belong to the gameplay engine, not

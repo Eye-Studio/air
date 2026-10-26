@@ -9,6 +9,25 @@ fn main() {
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
+    for path in [
+        "tools/export-planet-scene.mjs",
+        "../engine/scene.js",
+        "../engine/world.js",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let planet_scene = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("planet-scene.json");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-planet-scene.mjs")
+            .arg(planet_scene)
+            .current_dir(manifest)
+            .status()
+            .expect("Node planet authoring exporter")
+            .success(),
+        "Planet authoring export failed"
+    );
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     for path in [

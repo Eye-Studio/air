@@ -3,6 +3,7 @@ use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 mod lab_room;
 pub mod orbit;
 mod planet;
+mod authoring;
 pub mod player_shape;
 
 pub use lab_room::LabRoomScene;
