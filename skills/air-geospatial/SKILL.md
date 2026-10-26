@@ -5,6 +5,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+NEWEST: `docs/global-relief-runtime-2026-10-26.md`. Actual pinned entire-planet
+ETOPO10arcminute overview now has explicit browser GPU capability, shared WGSL
+Lipschitz ray surface and native Naga24 active-variant validation. Actual16site
+WebGPU readback/reverse-disable PASS (<0.5m numerical delta, NOT source accuracy).
+Binding18/16float header/one upload; disabled64B default, no Lab work. Keep OFF
+by default until detailed LOD joins, Jolt parity, native runtime consumer and
+full-frame cost pass. Near terrain/photos remain incomplete; don't confuse the
+18km overview with requested fine surface detail or whole-feature acceptance.
+
 Newest incomplete planetary-surface checkpoint:
 `docs/planet-surface-integration-2026-10-26.md`. Pure global source addressing
 and bounded browser photo IO/upload exist; this is NOT global terrain. Single

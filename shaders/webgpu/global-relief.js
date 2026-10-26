@@ -1,0 +1,185 @@
+(function () {
+  function createGlobalReliefWGSL() {
+    return `
+// Host-owned global elevation storage. Header16 then row-major EPSG:4326 heights.
+@group(0) @binding(18) var<storage, read> globalRelief: array<f32>;
+
+const GLOBAL_RELIEF_HDR: i32 = 16;
+const GLOBAL_RELIEF_MAX_W: f32 = 4320.0;
+const GLOBAL_RELIEF_MAX_H: f32 = 2160.0;
+const GLOBAL_RELIEF_MAX_STEPS: i32 = 96;
+
+fn globalReliefIndexOk(idx: i32) -> bool {
+  return idx >= 0 && u32(idx) < arrayLength(&globalRelief);
+}
+
+fn globalReliefHeaderOk() -> bool {
+  if (!globalReliefIndexOk(GLOBAL_RELIEF_HDR - 1)) { return false; }
+  let version = globalRelief[0];
+  let enabled = globalRelief[1];
+  let w = globalRelief[2];
+  let h = globalRelief[3];
+  let minH = globalRelief[4];
+  let maxH = globalRelief[5];
+  let L = globalRelief[6];
+  if (version != version || enabled != enabled || w != w || h != h) { return false; }
+  if (minH != minH || maxH != maxH || L != L) { return false; }
+  if (abs(version - 1.0) >= 0.5 || enabled <= 0.5) { return false; }
+  if (w != floor(w) || h != floor(h)) { return false; }
+  if (w < 2.0 || w > GLOBAL_RELIEF_MAX_W || h < 2.0 || h > GLOBAL_RELIEF_MAX_H) { return false; }
+  if (!(L >= 1.0 && L <= 10000.0) || maxH < minH || minH < -12000.0 || maxH > 10000.0) { return false; }
+  if (!(abs(globalRelief[7]) <= 12000.0 && abs(globalRelief[8]) <= 12000.0)) { return false; }
+  let need = u32(GLOBAL_RELIEF_HDR) + u32(w) * u32(h);
+  return arrayLength(&globalRelief) >= need;
+}
+
+fn globalReliefEnabled() -> bool {
+  return globalReliefHeaderOk();
+}
+
+fn globalReliefReadElev(idx: i32) -> f32 {
+  if (!globalReliefIndexOk(idx)) { return 0.0; }
+  return globalRelief[idx];
+}
+
+fn globalReliefWrapX(cx: i32, width: i32) -> i32 {
+  var v = cx % width;
+  if (v < 0) { v = v + width; }
+  return v;
+}
+
+fn globalReliefTexel(cx: i32, cy: i32, width: i32, height: i32) -> f32 {
+  let yy = clamp(cy, 0, height - 1);
+  return globalReliefReadElev(GLOBAL_RELIEF_HDR + yy * width + globalReliefWrapX(cx, width));
+}
+
+fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
+  let w = globalRelief[2];
+  let h = globalRelief[3];
+  let northPole = globalRelief[7];
+  let southPole = globalRelief[8];
+  let width = i32(w);
+  let height = i32(h);
+  var lonN = lon + 180.0;
+  lonN = lonN - 360.0 * floor(lonN / 360.0);
+  if (lonN < 0.0) { lonN = lonN + 360.0; }
+  let x = lonN / 360.0 * w - 0.5;
+  let rawY = (90.0 - lat) / 180.0 * h - 0.5;
+  let y = clamp(rawY, 0.0, h - 1.0);
+  let ix = i32(floor(x));
+  let iy = i32(floor(y));
+  let fx = x - f32(ix);
+  let fy = y - f32(iy);
+  if (rawY < 0.0) {
+    let row0 = globalReliefTexel(ix, 0, width, height) * (1.0 - fx)
+      + globalReliefTexel(ix + 1, 0, width, height) * fx;
+    return northPole + (row0 - northPole) * (rawY + 0.5) * 2.0;
+  }
+  if (rawY > h - 1.0) {
+    let rowS = globalReliefTexel(ix, height - 1, width, height) * (1.0 - fx)
+      + globalReliefTexel(ix + 1, height - 1, width, height) * fx;
+    return southPole + (rowS - southPole) * (h - 0.5 - rawY) * 2.0;
+  }
+  let rowA = globalReliefTexel(ix, iy, width, height) * (1.0 - fx)
+    + globalReliefTexel(ix + 1, iy, width, height) * fx;
+  let rowB = globalReliefTexel(ix, min(height - 1, iy + 1), width, height) * (1.0 - fx)
+    + globalReliefTexel(ix + 1, min(height - 1, iy + 1), width, height) * fx;
+  return rowA * (1.0 - fy) + rowB * fy;
+}
+
+fn globalReliefRadialAltitude(pos: vec3f) -> f32 {
+  let R = uGravityBodyRadius();
+  let up = normalize(uCamPos() - uBodyCenter());
+  let d = pos - uCamPos();
+  let vertical = dot(d, up);
+  let tangent = d - up * vertical;
+  let camH = uCameraHeight() + vertical;
+  let tt = dot(tangent, tangent);
+  return (camH * (2.0 * R + camH) + tt) / (sqrt((R + camH) * (R + camH) + tt) + R);
+}
+
+fn globalReliefDirection(pos: vec3f) -> vec3f {
+  let up = normalize(uCamPos() - uBodyCenter());
+  let d = pos - uCamPos();
+  return normalize(up * (uGravityBodyRadius() + uCameraHeight()) + d);
+}
+
+fn globalReliefLatLon(dir: vec3f) -> vec2f {
+  return vec2f(degrees(asin(clamp(dir.y, -1.0, 1.0))), degrees(atan2(dir.x, dir.z)));
+}
+
+fn globalReliefField(pos: vec3f) -> f32 {
+  let ll = globalReliefLatLon(globalReliefDirection(pos));
+  return globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y);
+}
+
+fn globalReliefNormal(pos: vec3f) -> vec3f {
+  let R = uGravityBodyRadius();
+  let dir = globalReliefDirection(pos);
+  let cellAng = 3.14159265 / max(globalRelief[3], 2.0);
+  let eps = max(R * cellAng, 1.0);
+  var east = cross(vec3f(0.0, 1.0, 0.0), dir);
+  if (dot(east, east) < 1.0e-20) {
+    east = vec3f(1.0, 0.0, 0.0);
+  } else {
+    east = normalize(east);
+  }
+  let north = normalize(cross(dir, east));
+  let inv = 0.5 / eps;
+  let fe = globalReliefField(pos + east * eps);
+  let fw = globalReliefField(pos - east * eps);
+  let fieldNorth = globalReliefField(pos + north * eps);
+  let fs = globalReliefField(pos - north * eps);
+  return normalize(east * ((fe - fw) * inv) + north * ((fieldNorth - fs) * inv) + dir);
+}
+
+fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
+  let miss = vec4f(-1.0);
+  if (!globalReliefEnabled()) { return miss; }
+  let R = uGravityBodyRadius();
+  if (R < 0.5) { return miss; }
+  let maxH = globalRelief[5];
+  let L = globalRelief[6];
+  let shell = intersectGravityBodyShellRange(ro, rd, R + maxH);
+  var tEnter = max(minT, shell.x);
+  let tExit = min(maxT, shell.y);
+  if (tEnter < 0.0) { tEnter = 0.0; }
+  if (!(tEnter <= tExit)) { return miss; }
+  let rdLen = length(rd);
+  if (!(rdLen > 1.0e-12)) { return miss; }
+  var t = tEnter;
+  var f = globalReliefField(ro + rd * t);
+  if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
+    return vec4f(t, globalReliefNormal(ro + rd * t));
+  }
+  for (var i = 0; i < GLOBAL_RELIEF_MAX_STEPS; i = i + 1) {
+    let stepT = abs(f) / (L * rdLen);
+    var tNext = min(t + stepT, tExit);
+    let fNext = globalReliefField(ro + rd * tNext);
+    let tol = max(0.05, abs(tNext) * 1.0e-6);
+    if (abs(fNext) <= tol) {
+      return vec4f(tNext, globalReliefNormal(ro + rd * tNext));
+    }
+    if (f * fNext <= 0.0) {
+      let denom = fNext - f;
+      var tHit = tNext;
+      if (abs(denom) > 1.0e-30) {
+        tHit = t - f * (tNext - t) / denom;
+      }
+      tHit = clamp(tHit, tEnter, tExit);
+      return vec4f(tHit, globalReliefNormal(ro + rd * tHit));
+    }
+    if (tNext >= tExit - 1.0e-12) { return miss; }
+    t = tNext;
+    f = fNext;
+  }
+  return miss;
+}
+`;
+  }
+
+  window.EngineShaderChunks = window.EngineShaderChunks || {};
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+    createGlobalReliefWGSL,
+  });
+})();

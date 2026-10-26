@@ -570,6 +570,13 @@ view bounds, failure/retry state and actual Off/On/Off GPU acceptance limits.
 
 ## Incomplete Planetary Surface Checkpoint
 
+Newer global geometry: `docs/global-relief-runtime-2026-10-26.md`.
+`engine/terrain/global-relief.mjs` packet/slope bounds ->
+`env/browser/global-relief.mjs` pinned asset -> binding18 ->
+`shaders/webgpu/global-relief.js`, opt-in actual global ray surface. Actual
+16site WebGPU readback and reverse-disable PASS; native active Naga PASS, not
+ordinary native consumption. Detailed LOD/seams/global Jolt/FPS/photos OPEN.
+
 `docs/planet-surface-integration-2026-10-26.md`: source addressing,
 `engine/world/planet-surface-source.mjs`, browser bounded photo streaming,
 `env/browser/planet-imagery.mjs`, sRGB/mipped geographic upload. Node1515PASS,

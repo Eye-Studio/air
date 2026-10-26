@@ -167,14 +167,16 @@
       { binding: 15, visibility: stage, texture: { sampleType: 'float' } },
       { binding: 16, visibility: stage, buffer: { type: 'read-only-storage' } },
       { binding: 17, visibility: stage, buffer: { type: 'read-only-storage' } },
+      { binding: 18, visibility: stage, buffer: { type: 'read-only-storage' } },
     ];
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false } = options;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
+    if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     // Without primary water/ring hits, specular never consumes the glass output.
@@ -208,7 +210,7 @@
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
     const transportGraph = id => {
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -292,7 +294,7 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry, lineLighting });
+        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry, lineLighting, globalRelief });
         const module = await report(passLabel(passId, 'shader'), async () => {
           signal?.throwIfAborted();
           if (compilationStopped) throw new Error('Pro renderer disposed');
@@ -367,6 +369,7 @@
           { binding: 15, resource: sceneTextures.labCeilingView },
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
+          { binding: 18, resource: { buffer: sceneBuffers.globalReliefBuffer } },
         ],
       });
     }

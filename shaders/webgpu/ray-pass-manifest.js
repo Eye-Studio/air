@@ -333,7 +333,7 @@
     if (pass.status !== 'active') {
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
-    const resolvedParams={...params,rayIntersectionsOptions:{worldGeometry:params?.worldGeometry}};
+    const resolvedParams={...params,rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     return pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
   }
 

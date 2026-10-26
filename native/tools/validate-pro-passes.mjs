@@ -23,6 +23,7 @@ const rayFiles = [
   'shaders/webgpu/ray-header.js',
   'shaders/webgpu/ray-motion.js',
   'shaders/webgpu/ray-intersections.js',
+  'shaders/webgpu/global-relief.js',
   'shaders/webgpu/ray-character.js',
   'shaders/webgpu/ray-stars.js',
   'shaders/webgpu/ray-atmosphere.js',

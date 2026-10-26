@@ -104,6 +104,7 @@ const rayFiles = [
   'shaders/webgpu/ray-header.js',
   'shaders/webgpu/ray-motion.js',
   'shaders/webgpu/ray-intersections.js',
+  'shaders/webgpu/global-relief.js',
   'shaders/webgpu/ray-liquid.js',
   'shaders/webgpu/ray-liquid-sparse.js',
   'shaders/webgpu/ray-character.js',
@@ -214,6 +215,9 @@ const blitWgsl = ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL();
 const mipmapWgsl = ctx.window.EngineShaderChunks.webgpuMipmap.createMipmapWGSL();
 
 writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
+writeWgsl(join(outDir, 'global-relief-trace.wgsl'), manifest.buildRayPassWGSL(ray, 'trace', {
+  maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true,
+}));
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 const characterSurface = ctx.window.EngineCharacterShaders?.surface;
 if (typeof characterSurface !== 'string' || !characterSurface) {

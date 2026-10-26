@@ -2,6 +2,21 @@
 
 ## Current Worktree
 
+NEWEST: docs/global-relief-runtime-2026-10-26.md. REAL global overview GPU ray
+geometry now implemented, QA-only `globalRelief=1`; ordinary Earth/Orbit reach
+GPUactive/errors[]. Actual16site GPU readback+disable reverse PASS (<0.5m delta
+to same-grid CPU, not geographic accuracy). Permanent9.3MB ETOPO10min overview
+copied from primary with pinnedSHA; release allowlist includes it. No original
+465MB TIFF needed. Native active trace Naga check passes, but native consumer,
+detailed LOD/joins/Jolt global support/FPS remain OPEN. Do not promote to main
+as completed. FullNode1526PASS15skip1541total.
+Cursorcbf4ab92 completed333.125s/twofiles/reviewed/corrections/GPU
+checked; no live workers. Older indirect candidate still isolated untouched.
+QA1570324445 returned to MENU after GPU acceptance; native31248 MENU
+and HTTPS15260 preserved. See evidence folder. Full goal ACTIVE; next real
+planetary work is detailed residency + unified physical/render surface, not
+another source-only download or fake quad. Public91e64074 unchanged.
+
 NEWEST PRIORITY: whole-planet terrain/photo streaming, explicitly requested by
 user. Read docs/planet-surface-integration-2026-10-26.md FIRST. Incomplete source/
 browser imagery integration; NOT global terrain, NOT production accepted. Full

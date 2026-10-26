@@ -65,7 +65,7 @@ function makeHarness() {
   const lod = window.EngineCharacterRayLod;
   const triCapacity = lod.MAX_TRIS * lod.FLOATS_PER_TRI;
   const shadowBase = triCapacity + 24 * 8;
-  assert.equal(writes.length, 2, 'constructor initializes terrain and water only');
+  assert.equal(writes.length, 3, 'constructor initializes disabled terrain, water and global relief headers');
   writes.length = 0;
   return { sceneBuffers, writes, triCapacity, shadowBase, lod };
 }

@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Global relief2026-10-26: docs/global-relief-runtime-2026-10-26.md. Opt-in browser
+actual global ETOPO overview ray geometry/16site GPU readback/reverse control
+PASS; shared active-variant Naga validation PASS. This does NOT close detailed
+planetary LOD/photos/Jolt/native runtime/FPS gates. Keep production default OFF
+until accepted; original full objective and all earlier unmet gates retained.
+
 Native solver controls2026-10-26: docs/native-path-settings-2026-10-26.md.
 Ray/Path settings now reach existing optional graph;134nativePASS/alltargets/
 build and ordinary DX12 on/off/on image/timings pass. Path7.815s compile/~6.4ms

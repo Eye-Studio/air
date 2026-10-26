@@ -6,6 +6,7 @@ export const TERRAIN_RELEASE_ROOT = 'assets/world/terrain';
 export const TERRAIN_RELEASE_FILES = Object.freeze([
   'patches/earth-spawn-z14.json', 'patches/earth-spawn-z14.mesh.bin',
   'regions/earth-spawn/region.json', 'ATTRIBUTION.txt',
+  'global/relief-10min.airdem', 'global/relief-10min.json', 'global/provenance.json',
   ...[8191, 8192, 8193].flatMap(x => [7114, 7115, 7116]
     .map(y => `regions/earth-spawn/14/${x}/${y}.png`)),
 ]);
@@ -51,4 +52,14 @@ export async function assertTerrainReleaseAssets(root) {
     verify(bytes, entry.sha256, key);
   }
   await read('ATTRIBUTION.txt', 65536);
+  const global = JSON.parse(await read('global/relief-10min.json', 65536));
+  if (global.version !== 1 || global.file !== 'relief-10min.airdem'
+    || global.width !== 2160 || global.height !== 1080 || global.verticalCrs !== 3855
+    || global.sha256 !== '28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b') {
+    throw new Error('Unsupported global relief release manifest');
+  }
+  const globalBytes = await read('global/relief-10min.airdem', 10 * 1024 * 1024);
+  if (globalBytes.length !== global.bytes) throw new Error('Global relief release size');
+  verify(globalBytes, global.sha256, global.file);
+  await read('global/provenance.json', 65536);
 }

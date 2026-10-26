@@ -23,7 +23,7 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8 }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -73,6 +73,19 @@
     });
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
+    const globalReliefBuffer = device.createBuffer({
+      size: globalRelief ? (16 + 2160 * 1080) * 4 : 64,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      label: 'global-relief',
+    });
+    device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
+    function uploadGlobalRelief(packet) {
+      if (!(packet instanceof Float32Array) || packet.length !== 16 + 2160 * 1080
+        || packet.byteLength > globalReliefBuffer.size || packet[0] !== 1 || packet[1] !== 1
+        || packet[2] !== 2160 || packet[3] !== 1080 || packet[6] < 1
+        || !packet.every(Number.isFinite)) throw RangeError('Global relief GPU packet');
+      device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+    }
 
     function setScene(frame, scene, gpuPlan = null) {
       frame.sphereCount = scene.sphereCount;
@@ -232,6 +245,8 @@
       get terrainBuffer() { return terrainBuffer; },
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },
+      globalReliefBuffer,
+      uploadGlobalRelief,
       setScene,
       dispose() {
         sphereBuffer.destroy();
@@ -240,6 +255,7 @@
         characterBuffer.destroy();
         terrainBuffer.destroy();
         waterBuffer.destroy();
+        globalReliefBuffer.destroy();
       },
     };
   }

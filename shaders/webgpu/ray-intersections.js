@@ -1,7 +1,8 @@
 (function () {
-  function createRayIntersectionsWGSL({worldGeometry=true}={}) {
+  function createRayIntersectionsWGSL({worldGeometry=true,globalRelief=false}={}) {
     if(typeof worldGeometry!=='boolean')throw TypeError('intersection worldGeometry must be boolean');
-    const source=`
+    if(typeof globalRelief!=='boolean')throw TypeError('intersection globalRelief must be boolean');
+    let source=`
 fn intersectSphere(ro: vec3f, rd: vec3f, center: vec3f, radius: f32) -> f32 {
   let oc = ro - center;
   let a = dot(rd, rd);
@@ -1190,6 +1191,31 @@ fn intersectOrbitalTube(ro: vec3f, rd: vec3f) -> f32 {
   return intersectOrbitalTorus(ro, rd);
 }
 `;
+    if (globalRelief && worldGeometry) {
+      const rangeStart = source.indexOf('  let range = intersectGravityBodyShellRange(ro, rd, uGravityBodyRadius());', source.indexOf('fn intersectGravityBodyHit('));
+      const rangeEnd = source.indexOf('  let terrainMinT = terrainExplicitRayMinT(ro);', rangeStart);
+      if (rangeStart < 0 || rangeEnd < rangeStart) throw Error('Global relief integration anchor');
+      const sphere = source.slice(rangeStart, rangeEnd).replace('var sphereT = -1.0;', '');
+      source = source.slice(0, rangeStart) + `
+  var sphereT = -1.0;
+  var globalNormal = vec3f(0.0);
+  let usesGlobalRelief = globalReliefEnabled();
+  if (usesGlobalRelief) {
+    let relief = intersectGlobalRelief(ro, rd, 0.01, 1.0e12);
+    if (relief.x > 0.01 && !gravityBodySphereRootMasked(ro, rd, relief.x)) {
+      sphereT = relief.x;
+      globalNormal = relief.yzw;
+    }
+  } else {
+${sphere}
+  }
+` + source.slice(rangeEnd);
+      const begin = source.indexOf('fn intersectGravityBodyHit('), end = source.indexOf('fn intersectGravityBody(', begin);
+      const body = source.slice(begin, end).replace('var isTerrain = 0.0;', 'var isTerrain = select(0.0, 1.0, usesGlobalRelief);')
+        .replace('var n = vec3f(0.0);', 'var n = globalNormal;');
+      source = source.slice(0, begin) + body + source.slice(end);
+      source = window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL() + source;
+    }
     if(worldGeometry)return source;
     // Mirror existing constant-radius early returns before dependency pruning.
     let local=source;

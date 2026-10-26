@@ -101,6 +101,7 @@ window.addEventListener('air:return-to-menu', () => {
   sceneLifetime.abort();
   planetImagery?.dispose();
   document.getElementById('planetImageryStatus')?.remove();
+  document.getElementById('globalReliefStatus')?.remove();
   try{rocketWorld?.dispose();}catch(error){console.error('Rocket scene teardown failed:',error);}
   rocketWorld=null;
   document.exitPointerLock?.();
@@ -1441,6 +1442,7 @@ async function initRHI() {
       && new URLSearchParams(location.search).get('glassSkyStage') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    globalRelief: new URLSearchParams(location.search).get('globalRelief') === '1' && sceneMode !== 'lab-room',
     lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,
@@ -3366,6 +3368,16 @@ async function boot() {
     await bootRunStep('Boot · starting');
     await initRHI();
     if (sceneClosed) return;
+    if (sceneMode !== 'lab-room' && new URLSearchParams(location.search).get('globalRelief') === '1') {
+      const status = document.createElement('div'); status.id = 'globalReliefStatus';
+      status.style.cssText = 'position:fixed;right:12px;bottom:115px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
+      status.textContent = 'ETOPO global relief: loading verified overview'; document.body.append(status);
+      window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal }).then(result => {
+        if (sceneClosed) return;
+        rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
+        status.textContent = 'ETOPO global relief: GPU active / 10 arcminute overview / collision parity pending';
+      }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
+    }
     if (sceneMode !== 'lab-room' && window.EnginePlanetImagery) {
       const status = document.createElement('div'); status.id = 'planetImageryStatus';
       status.style.cssText = 'position:fixed;right:12px;bottom:90px;max-width:440px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
