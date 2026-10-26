@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+DX12 live acceptance: docs/dx12-hlsl-struct-array-2026-10-26.md. Verify actual
+backend title/log and optional-ready marker, not base-only HUD. HLSL array-of-
+struct generation needs separate regression; WGSL validity misses this failure.
+Native Orbit reflection startup now checked after local Naga+HAL fixes; cold
+9s stages and whole-game/native scene/menu parity remain open.
+
 Resolved reproduced DX12 ordering defect: docs/dx12-storage-uav-barrier-2026-10-26.md.
 Tiny producer/copy/copy witness failed upstream; local HAL UAV barrier patch
 passes with omitted-producer controls. Full atmosphere identity and seven-case

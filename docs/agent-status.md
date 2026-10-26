@@ -2,6 +2,17 @@
 
 ## Current Worktree
 
+NEWEST ordinary DX12: docs/dx12-hlsl-struct-array-2026-10-26.md. Renderer honors
+standard WGPU_BACKEND/compiler env; automatic default unchanged. Live Orbit
+exposed Naga24 array-of-struct HLSL write_value_type failure after HAL fix.
+One-line local Naga named-type writer patch; actual glass/specular all ready,
+Earth/stars/glass/actor image inspected/no ERROR/Validation.69testsPASS16ignored,
+alltargetsPASS, seven-case Vulkan/DX12 HDRPASS after both patches.
+Final nativePID3804 left MENU/windowed1280x800; old3828/30676 intentionally
+closed from menus to relink. Rediscover window via Computer Use before acting.
+Browser flight/server untouched. No web deploy, no FPS/fastcold/allscene acceptance.
+Fullgoal ACTIVE; next native missing scenes/menu parity and cold-stage latency.
+
 NEWEST FIX: docs/dx12-storage-uav-barrier-2026-10-26.md. Local wgpu-hal24.0.4
 override fixes same-state UAV texture barrier omission (write-only->read-only).
 Independent Codex Planck source review closed; coordinator actual GPU chain

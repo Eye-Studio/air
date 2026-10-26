@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary DX12/HLSL: docs/dx12-hlsl-struct-array-2026-10-26.md. Standard wgpu
+environment selection now works in renderer; default auto unchanged. Pinned
+Naga24 storage-array temporary uses named-type-aware writer, preserving common
+WGSL/ABI. Actual reflection pipelines/startup checked, not full visual parity.
+
 DX12 barrier fix: docs/dx12-storage-uav-barrier-2026-10-26.md. Native vendor
 wgpu-hal24.0.4 override emits same-state UAV barriers for tracked storage-image
 transitions, including write-only->read-only. Do not substitute CPU waits or

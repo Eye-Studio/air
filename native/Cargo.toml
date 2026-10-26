@@ -20,6 +20,8 @@ native-jolt = ["dep:joltc-sys"]
 # wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.
 # Keep the patch reproducible and scoped; see vendor/wgpu-hal/AIR-PATCH.md.
 wgpu-hal = { path = "vendor/wgpu-hal" }
+# HLSL storage arrays may contain named structs, not only scalar/vector types.
+naga = { path = "vendor/naga" }
 
 [dependencies]
 air_physics = { package = "physics_wasm", path = "../physics_wasm" }

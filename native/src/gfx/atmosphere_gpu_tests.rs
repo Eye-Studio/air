@@ -46,6 +46,39 @@ fn storage_copy_diagnostic_is_valid_wgsl() {
 }
 
 #[test]
+#[cfg(target_os = "windows")]
+fn hlsl_storage_array_of_named_structs() {
+    use wgpu::naga;
+    let module = naga::front::wgsl::parse_str(
+        r#"
+struct Leg { position:vec3f, weight:f32, }
+struct Pixel { legs:array<Leg,3>, }
+@group(0) @binding(0) var<storage,read_write> pixels:array<Pixel>;
+@compute @workgroup_size(1)
+fn main() {
+  var pixel:Pixel;
+  pixel.legs[0].position=vec3f(1.0,2.0,3.0);
+  pixel.legs[0].weight=0.5;
+  pixels[0]=pixel;
+}
+"#,
+    )
+    .unwrap();
+    let info = naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::all(),
+    )
+    .validate(&module)
+    .unwrap();
+    let mut hlsl = String::new();
+    naga::back::hlsl::Writer::new(&mut hlsl, &Default::default())
+        .write(&module, &info, None)
+        .unwrap();
+    assert!(hlsl.contains("RWByteAddressBuffer"));
+    assert!(hlsl.contains("main"));
+}
+
+#[test]
 #[ignore = "Explicit native GPU producer/consumer ordering witness"]
 fn native_storage_image_chain_gpu() {
     let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {

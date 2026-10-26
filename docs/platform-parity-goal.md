@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Ordinary DX12 HLSL2026-10-26: docs/dx12-hlsl-struct-array-2026-10-26.md.
+Env-selected real window exposed/fixed Naga storage-array named type failure;
+glass/specular ready and Orbit image/errors checked.69regulartests/alltargets/
+cross-backend HDRPASS. Native scene/menu parity and fast compile still open.
+
 DX12 storage ordering2026-10-26: docs/dx12-storage-uav-barrier-2026-10-26.md.
 Actual missing HAL UAV barrier fixed in pinned local dependency; minimal chain
 FAIL->PASS, original atmospherePASS, seven-case Vulkan/DX12 all-pixel HDRPASS.

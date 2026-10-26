@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Native DX12 HLSL named arrays: docs/dx12-hlsl-struct-array-2026-10-26.md.
+Pinned Naga one-line codegen fix, ordinary env-selected host, real reflection
+startup/image, regular HLSL regression and cross-backend HDR proof; no web changes.
+
 DX12 storage image ordering: docs/dx12-storage-uav-barrier-2026-10-26.md.
 Pinned local HAL fix, before/after GPU witness, ordinary single-submit atmosphere
 and all-pixel Vulkan/DX12 HDR checks. Native-only; ordinary window/full parity open.

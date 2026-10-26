@@ -64,10 +64,7 @@ pub struct GpuRenderer {
 impl GpuRenderer {
     pub async fn new(window: Arc<Window>) -> Result<(Self, UiLayer), String> {
         let size = window.inner_size();
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::all(),
-            ..Default::default()
-        });
+        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::from_env_or_default());
 
         let surface = instance
             .create_surface(window.clone())
