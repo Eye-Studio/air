@@ -2,6 +2,21 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-rigid-pro-2026-10-26.md. Native loader actual cookedRocket
+9040tri/sourceUVs/indices/material/ownership checks; coordinator normal f32square
+under/overflow hardening. Exact web rigid-pro-surface WGSL export, Cargo416B/MRT
+validation/HLSL gate. Generic RigidPass immutable per-view frames, actual texture
+identity alias guards incl.clones, target/viewport/owner guards before encoder.
+Actual Vulkan2.15s/DX12Dxc2.32s GPU sourceatlas/images/two models inONEdrawsubmit/
+depthocclusion/motion80flags/logfocus/rejection-only no-mutation PASS; reviewed
+PNGs tracked docs/evidence/native-rigid-pro-2026-10-26. Not fullshadergraph/FPS.
+FullNode1477PASS15skip/1492total; native100PASS21ignored. CodexLeibniz loaderonly
+isolatedrustc7PASS/reviewed/closed; coordinator export/pass/GPU/tests/docs.
+NO ordinary Rocket menu/nativeflight yet. NEXT wire game-owned common authored
+launch data/shared Rustkernel/modelpass/controls/follow/FX; do not duplicate web
+physics or pretend this offscreen asset gate is scene delivery. Native31596MENU,
+windowed/browserflight/HTTPS15260/dist unchanged. No publicdeploy/fullgoal ACTIVE.
+
 NEWEST: docs/line-shadow-controls-and-cost-2026-10-26.md. Fixed shared analytic
 line shadows ignoring globalOFF; exact-zero sphere/box visibility skips later
 queries, no sampling/radiance change. Actual13RGB/callcount cases+2detected mutants

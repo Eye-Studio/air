@@ -5,6 +5,14 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Native generic rigid Pro prerequisite: docs/native-rigid-pro-2026-10-26.md.
+Strict real cooker-packet loader, exact shared rigid-pro-surface.mjs export,
+416B capture/32B vertices/CW/three MRTs. Full Rocket9040triangles+source atlas
+render on Vulkan/DX12, two immutable histories in one submission/depth/flags/log
+focus checked. No visor heuristic; ordinary Rocket scene/flight still OPEN.
+Source texture URI is an FBX loader token, not a trustworthy resolved disk path;
+the game must supply its explicit reviewed asset mapping.
+
 Raster demand: docs/character-raster-demand-2026-10-26.md. Fresh posed bounds
 fused into skinning; homogeneous conservative per-eye rejection before raster
 upload only. Ray BVH/shadows/reflections continue. Projected-shadow bypass and

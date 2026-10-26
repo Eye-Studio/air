@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native rigid Pro prerequisite: docs/native-rigid-pro-2026-10-26.md. Strict
+cooked mesh admission, byte-identical web surface export, immutable native pass,
+actual Rocket/atlas Vulkan+DX12 images and two-view/depth/motion GPU gates.
+Ordinary Rocket flight/menu/FX integration remains absent, not delivered here.
+
 Line-light control/cost: docs/line-shadow-controls-and-cost-2026-10-26.md.
 Shared global shadow gate and zero-only query short circuit; Vulkan/DX12 controls
 and actual native toggle image. Retained full-mesh continuous integral GPU gate;

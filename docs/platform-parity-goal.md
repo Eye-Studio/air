@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native rigid Pro prerequisite2026-10-26: docs/native-rigid-pro-2026-10-26.md.
+Actual imported9040triangle Rocket/source atlas renders through exact web WGSL
+in native Vulkan/DX12. Strict loader, immutable two-view frame capture, existing
+metric-depth occlusion and motion/log-focus outputs verified. Native100PASS,
+Node1477PASS15skip. This does NOT close ordinary native Rocket menu/launch/
+thrust/steering/plume/smoke/follow/staging/mission or full graphics/XR gates.
+
 Line-light controls/cost2026-10-26:
 docs/line-shadow-controls-and-cost-2026-10-26.md. Shared analytic branch now
 honors global shadow disable and skips only exact-zero later queries.13GPU cases

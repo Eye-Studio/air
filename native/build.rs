@@ -129,6 +129,7 @@ fn main() {
     validate_atomic_wgsl(manifest);
     validate_mipmap_wgsl(manifest);
     validate_character_wgsl(manifest);
+    validate_rigid_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
     if env::var_os("CARGO_FEATURE_NATIVE_JOLT").is_some() {
@@ -216,6 +217,24 @@ fn struct_location_count(module: &naga::Module, name: &str) -> (u32, Vec<u32>) {
         })
         .collect::<Vec<_>>();
     (*span, locations)
+}
+
+fn validate_rigid_wgsl(manifest: &Path) {
+    for path in ["../shaders/webgpu/rigid-pro-surface.mjs", "../shaders/webgpu/rigid-surface.mjs"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let source = std::fs::read_to_string(manifest.join("shaders/generated/rigid-pro.wgsl"))
+        .expect("shared rigid Pro source");
+    let module = naga::front::wgsl::parse_str(&source).expect("parse shared rigid Pro");
+    naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::default())
+        .validate(&module).expect("validate shared rigid Pro");
+    for (name, stage) in [("vsMain",naga::ShaderStage::Vertex),("fsMain",naga::ShaderStage::Fragment)] {
+        assert!(module.entry_points.iter().any(|e|e.name==name&&e.stage==stage));
+    }
+    assert_eq!(struct_location_count(&module,"Frame").0,416,"shared rigid uniform ABI");
+    assert_eq!(struct_location_count(&module,"Vertex").1,vec![0,1,2]);
+    assert_eq!(struct_location_count(&module,"ProOutput").1,vec![0,1,2]);
+    println!("cargo:warning=Validated shared rigid Pro WGSL/416B uniform/three MRTs (no GPU execution)");
 }
 
 fn validate_character_wgsl(manifest: &Path) {

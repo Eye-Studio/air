@@ -5,6 +5,7 @@ mod lab_room;
 mod lake;
 pub mod orbit;
 mod planet;
+pub(crate) mod rigid_asset;
 pub mod player_shape;
 pub(crate) mod surface_packets;
 

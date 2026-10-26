@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native rigid Pro: docs/native-rigid-pro-2026-10-26.md. Same web WGSL bytes,
+build-validated416B Frame, immutable per-view UBOs; Rgba16/32/16 metric MRTs.
+Require distinct sampled scene-hit texture by actual wgpu identity, including
+cloned handles; reject owner/viewport/format/size/usage before encoder mutation.
+Actual source Rocket + two pre-submit captures/occlusion/motion/focus GPU-tested
+on Vulkan/DX12. Not an ordinary native scene or full ray/optical integration.
+
 Explicit native asset demand: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 DecodedSceneTextures takes SceneTextureRequirements, not ordered world/lab bools;
 WORLD/LAB/CHARACTER_ONLY/ALL or named profile-derived fields. Actual asset family/
