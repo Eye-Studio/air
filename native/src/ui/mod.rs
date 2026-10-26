@@ -237,6 +237,16 @@ pub fn draw_settings(
         .default_height(520.0)
         .show(ctx, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
+                ui.heading("Метод рендера");
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut settings.render_solver, crate::settings::RenderSolver::Ray, "Ray: прямой свет");
+                    ui.selectable_value(&mut settings.render_solver, crate::settings::RenderSolver::Path, "Path: непрямой свет");
+                });
+                if settings.render_solver == crate::settings::RenderSolver::Path {
+                    ui.label("Экспериментальный: 4 вторичных луча, непрозрачные поверхности до 80 м, без линейных ламп. Может снизить FPS.");
+                    ui.label("Проход готовится в фоне; состояние indirect видно в списке шейдеров справа.");
+                }
+                ui.separator();
                 ui.heading("Камера");
                 ui.add(egui::Slider::new(&mut settings.fov, 25.0..=150.0).text("FOV"));
                 ui.add(

@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native solver selection: docs/native-path-settings-2026-10-26.md. Typed Settings
+must apply to FrameState AFTER scene presets; existing scheduler owns optional
+Indirect readiness. Default Ray/off must skip actual dispatch; compiled pass
+reuse is in-process, not persistent cache. Actual DX12 on/off/on checked.
+
 Native shared Rocket plume: docs/rocket-shared-plume-2026-10-26.md. Exact browser
 metric-depth WGSL,96B camera/48B bounded512 instance packet, HDR after rigid and
 before optics; preserve FX alpha ZERO/ONE, sample distinct metric hit not FX.

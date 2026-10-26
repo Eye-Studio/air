@@ -1,5 +1,13 @@
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RenderSolver {
+    #[default]
+    Ray,
+    Path,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
+    pub render_solver: RenderSolver,
     pub fov: f32,
     pub aperture: f32,
     pub exposure: f32,
@@ -32,6 +40,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            render_solver: RenderSolver::Ray,
             fov: 120.0,
             aperture: 0.06,
             exposure: 1.0,

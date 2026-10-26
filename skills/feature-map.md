@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native solver host selection: docs/native-path-settings-2026-10-26.md.
+Settings/UI/FrameState/optional graph wired,134nativePASS, actual DX12 on/off/on
+image/timings/reuse checked. Heavy noisy Path remains experimental; GI quality,
+character indirect and universal compile/performance targets remain open.
+
 Native character sun visibility:
 docs/native-character-sun-visibility-2026-10-26.md. Shared native OBB kernel,
 live Jolt spheres, smooth body/sphere coverage;133nativePASS/192browser oracle

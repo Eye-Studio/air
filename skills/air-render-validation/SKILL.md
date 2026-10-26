@@ -3,6 +3,10 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Path UI/runtime: docs/native-path-settings-2026-10-26.md. Solver belongs in
+profile labels so120frame medians do not mix modes. Actual DX12 Ray0/Path~6.4ms/
+Ray0 indirect and one-compile reuse checked; noisy output is NOT quality accepted.
+
 Actor sun visibility: docs/native-character-sun-visibility-2026-10-26.md.
 Actual192 browser CPU oracle cases and DX12/Vulkan production slot35 checks
 prove host visibility, not GPU image or GI. Keep ordinary captures separate.

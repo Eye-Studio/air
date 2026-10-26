@@ -127,6 +127,13 @@ impl Default for FrameState {
 }
 
 impl FrameState {
+    pub fn apply_solver_settings(&mut self, settings: &crate::settings::Settings) {
+        self.render_solver_mode = match settings.render_solver {
+            crate::settings::RenderSolver::Ray => 0.,
+            crate::settings::RenderSolver::Path => 1.,
+        };
+    }
+
     pub fn apply_atmosphere_settings(&mut self, settings: &crate::settings::Settings) {
         self.enable_atmosphere = if settings.enable_atmosphere { 1.0 } else { 0.0 };
         self.atmosphere_density = settings.atmosphere_density;

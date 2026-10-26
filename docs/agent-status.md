@@ -2,6 +2,22 @@
 
 ## Current Worktree
 
+NEWEST: docs/native-path-settings-2026-10-26.md. Typed native RenderSolver Ray/
+Path in Settings/UI -> FrameState after presets -> existing optional scheduler.
+Default Ray preserved; warning describes4rays/opaque<80m/no linear lamps. Solver
+added to profile labels to avoid mixed120frame windows.134nativePASS24ignored,
+alltargets/buildPASS. Actual31248 WINDOWED DX12 Planet ready -> UI Path compile
+7815ms -> noisy image/indirect6.37..6.44ms -> Ray0ms -> Path reuses pipeline with
+ONE compile occurrence -> Ray -> MENU, left OPEN. Prior14452 closed only MENU.
+No ERROR/panic/validation. Captures and exact stage vectors in linked doc.
+HTTPS15260/QA1570324445 MENU/public tab untouched; no worker/tool session live.
+This closes host solver-selection wiring only, NOT GI quality/performance:
+severe noise,6.4ms extra,7.8s compile, late raster actor gets no Path indirect.
+Next improve shared indirect reuse/filtering/cost based on measured evidence;
+do not enable it globally or add fake ambient. No Vulkan/M4/XR proof this stage.
+Native-only commit needs no website deployment; verified public91e64074 unchanged.
+Full goal ACTIVE, all original gates retained. No paid worker for tiny wiring.
+
 NEWEST: docs/native-character-sun-visibility-2026-10-26.md. Native actor sun now
 queries roof/walls, CURRENT physics spheres and smooth body eclipse in localf64;
 slot35 no longer receives sun through house. Camera reuses native OBB slab kernel.

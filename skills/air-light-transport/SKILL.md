@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Native Path now exposed: docs/native-path-settings-2026-10-26.md. Actual DX12
+indirect7.815s compile/6.37..6.44ms group, severe noise and no late-raster actor
+GI. Host wiring works, production-quality indirect does NOT. Keep opt-in/Ray
+default; improve shared reuse/filtering/cost rather than globally enabling it.
+
 Native actor sunlight/interior diagnosis:
 docs/native-character-sun-visibility-2026-10-26.md. Host must include current
 scene blockers, not only body eclipse. Default Ray/AmbientOff has no diffuse

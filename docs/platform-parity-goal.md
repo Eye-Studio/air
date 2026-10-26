@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native solver controls2026-10-26: docs/native-path-settings-2026-10-26.md.
+Ray/Path settings now reach existing optional graph;134nativePASS/alltargets/
+build and ordinary DX12 on/off/on image/timings pass. Path7.815s compile/~6.4ms
+indirect/severe noise/no actor GI FAIL desired quality/performance acceptance.
+Ray remains default, efficient shared GI and all full-goal gates remain OPEN.
+
 Native character sun visibility2026-10-26:
 docs/native-character-sun-visibility-2026-10-26.md. Host now uses house OBBs,
 live physics spheres and smooth body eclipse, not planet-only sun.133nativePASS,

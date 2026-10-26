@@ -1,5 +1,36 @@
 use super::uniforms::{write_uniforms, FrameState, ViewState};
 #[test]
+fn solver_settings_survive_scene_presets_and_gate_optional_indirect() {
+    use super::pro_frame::FrameOptions;
+    use crate::settings::{RenderSolver, Settings};
+    let mut settings = Settings::default();
+    let mut frame = FrameState::default();
+    assert_eq!(settings.render_solver, RenderSolver::Ray);
+    assert_eq!(Settings::lab_defaults().render_solver, RenderSolver::Ray);
+    for lab in [false, true] {
+        for solver in [RenderSolver::Path, RenderSolver::Ray, RenderSolver::Path] {
+            settings.render_solver = solver;
+            if lab {
+                frame.apply_lab_scene();
+            } else {
+                frame.apply_planet_scene();
+            }
+            frame.apply_solver_settings(&settings);
+            assert_eq!(
+                frame.render_solver_mode,
+                if solver == RenderSolver::Path { 1. } else { 0. }
+            );
+            for lines in [0., 1., 2.] {
+                frame.line_light_count = lines;
+                assert_eq!(
+                    FrameOptions::from_frame(&frame).indirect,
+                    solver == RenderSolver::Path && lines == 0.
+                );
+            }
+        }
+    }
+}
+#[test]
 fn atmosphere_thickness_matches_production_browser_dimensionless_default() {
     let output = std::process::Command::new("node")
         .arg(concat!(

@@ -514,6 +514,7 @@ impl GpuRenderer {
         self.frame_state.sun_intensity = settings.sun_intensity;
         self.frame_state.enable_sun = if settings.enable_sun { 1.0 } else { 0.0 };
         self.frame_state.apply_atmosphere_settings(settings);
+        self.frame_state.apply_solver_settings(settings);
         self.frame_state.enable_reflections = if settings.enable_reflections {
             1.0
         } else {
@@ -958,12 +959,13 @@ impl GpuRenderer {
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
-                "{} {}x{} warming={} reflections={} revision={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
                 self.is_ray_warming_up(),
                 settings.enable_reflections,
+                settings.render_solver,
                 self.graph.as_ref().map_or(0, |g| g.revision())
             )
         } else {
