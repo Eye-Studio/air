@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+DX12 barrier fix: docs/dx12-storage-uav-barrier-2026-10-26.md. Native vendor
+wgpu-hal24.0.4 override emits same-state UAV barriers for tracked storage-image
+transitions, including write-only->read-only. Do not substitute CPU waits or
+duplicate passes. Remove override only after GPU chain/HDR parity gates pass
+with replacement backend. Vulkan/Metal code and shared shader ABI unchanged.
+
 Upload-admission candidate: docs/character-upload-admission-2026-10-26.md.
 Size-aware probe predicts cold allocations and bypasses disabled/oversized/idle-
 fragmented pools. It is NOT a reservation; only the current synchronous mono

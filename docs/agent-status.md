@@ -2,6 +2,17 @@
 
 ## Current Worktree
 
+NEWEST FIX: docs/dx12-storage-uav-barrier-2026-10-26.md. Local wgpu-hal24.0.4
+override fixes same-state UAV texture barrier omission (write-only->read-only).
+Independent Codex Planck source review closed; coordinator actual GPU chain
+FAIL before / PASS after, Vulkan chainPASS, original DX12 atmospherePASS.
+Seven-case all-pixel Vulkan/DX12 HDR PASS max.001953125, fivecases exact.
+All-targetsPASS/regular68PASS16ignored. No quality/shader/submission changes.
+Supersedes "unproven Output cause" below for this reproduced defect. Do not
+continue duplicate-submit/wait/formula workaround experiments. Ordinary native
+window/M4/XR/allscene parity remain OPEN; fullgoal ACTIVE. No window restart,
+browser build, server or web deploy. Runtime/source evidence in linked doc.
+
 LATEST follow-up: dx12-output-isolation-2026-10-25.md, Submission Discrimination.
 Unchanged Output + focus work after readback, including existing pipeline/bindings.
 No-wait repeated Output in SAME submit stillFAIL; separate submits PASS twice,

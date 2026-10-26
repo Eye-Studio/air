@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+DX12 storage image ordering: docs/dx12-storage-uav-barrier-2026-10-26.md.
+Pinned local HAL fix, before/after GPU witness, ordinary single-submit atmosphere
+and all-pixel Vulkan/DX12 HDR checks. Native-only; ordinary window/full parity open.
+
 Upload admission experiment: docs/character-upload-admission-2026-10-26.md.
 Cold-capacity-aware probe/bypass, early mono host guard, deferred CPU counters
 and live no-recompile A/B. Tests/runtime wiring pass; performance not accepted.

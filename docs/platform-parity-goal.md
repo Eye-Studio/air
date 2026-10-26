@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+DX12 storage ordering2026-10-26: docs/dx12-storage-uav-barrier-2026-10-26.md.
+Actual missing HAL UAV barrier fixed in pinned local dependency; minimal chain
+FAIL->PASS, original atmospherePASS, seven-case Vulkan/DX12 all-pixel HDRPASS.
+No ordinary-window/FPS/full-scene/XR parity acceptance implied. Full goal unchanged.
+
 Upload admission2026-10-26: docs/character-upload-admission-2026-10-26.md.
 Size-aware preflight/early mono guard and live A/B are diagnostic-only/default
 OFF.1Hz RAF reproduced with admission OFF; no FPS or all-platform acceptance.

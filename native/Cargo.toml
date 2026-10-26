@@ -16,6 +16,11 @@ cc = "1"
 # stays buildable without CMake/libclang. Not the game/settings default yet.
 native-jolt = ["dep:joltc-sys"]
 
+[patch.crates-io]
+# wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.
+# Keep the patch reproducible and scoped; see vendor/wgpu-hal/AIR-PATCH.md.
+wgpu-hal = { path = "vendor/wgpu-hal" }
+
 [dependencies]
 air_physics = { package = "physics_wasm", path = "../physics_wasm" }
 bytemuck = { version = "1", features = ["derive"] }

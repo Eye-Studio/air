@@ -45,6 +45,139 @@ fn storage_copy_diagnostic_is_valid_wgsl() {
     .unwrap();
 }
 
+#[test]
+#[ignore = "Explicit native GPU producer/consumer ordering witness"]
+fn native_storage_image_chain_gpu() {
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("dx12") => wgpu::Backends::DX12,
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let ctx = GpuCtx::boot(backend);
+    let device = &ctx.device;
+    let queue = &ctx.queue;
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let writer = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("storage-chain-writer"),
+        source: wgpu::ShaderSource::Wgsl(
+            r#"
+@group(0) @binding(0) var image: texture_storage_2d<rgba16float, write>;
+@compute @workgroup_size(8,8)
+fn main(@builtin(global_invocation_id) gid:vec3u) {
+  if(any(gid.xy>=textureDimensions(image))) {return;}
+  textureStore(image,vec2i(gid.xy),vec4f(f32(gid.x+1u),f32(gid.y+1u),0.5,1.0));
+}
+"#
+            .into(),
+        ),
+    });
+    let copier = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("storage-chain-copy"),
+        source: wgpu::ShaderSource::Wgsl(STORAGE_COPY_DIAGNOSTIC.into()),
+    });
+    let make_pipeline = |module: &wgpu::ShaderModule| {
+        device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("storage-chain"),
+            layout: None,
+            module,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        })
+    };
+    let writer = make_pipeline(&writer);
+    let copier = make_pipeline(&copier);
+    // Exercise both reuse and fresh allocation on the same device, partial groups,
+    // and poison before every submit so stale or omitted work cannot pass.
+    for allocation in 0..4 {
+        let images = ["producer", "middle", "consumer"].map(|label| {
+            pro_resources::image(
+                device,
+                label,
+                WIDTH,
+                HEIGHT,
+                wgpu::TextureFormat::Rgba16Float,
+            )
+            .unwrap()
+        });
+        let views = images
+            .each_ref()
+            .map(|image| image.create_view(&Default::default()));
+        let writer_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("storage-chain-writer"),
+            layout: &writer.get_bind_group_layout(0),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&views[0]),
+            }],
+        });
+        let copy_groups = [0, 1].map(|i| {
+            device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("storage-chain-copy"),
+                layout: &copier.get_bind_group_layout(0),
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::TextureView(&views[i]),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: wgpu::BindingResource::TextureView(&views[i + 1]),
+                    },
+                ],
+            })
+        });
+        for frame in 0..5 {
+            for image in &images {
+                queue.write_texture(
+                    image.as_image_copy(),
+                    &vec![0; (WIDTH * HEIGHT * 8) as usize],
+                    wgpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(WIDTH * 8),
+                        rows_per_image: Some(HEIGHT),
+                    },
+                    image.size(),
+                );
+            }
+            let mut encoder = device.create_command_encoder(&Default::default());
+            // Final iteration deliberately omits the producer as a negative control.
+            if frame != 4 {
+                let mut pass = encoder.begin_compute_pass(&Default::default());
+                pass.set_pipeline(&writer);
+                pass.set_bind_group(0, &writer_group, &[]);
+                pass.dispatch_workgroups(WIDTH.div_ceil(8), HEIGHT.div_ceil(8), 1);
+            }
+            for group in &copy_groups {
+                let mut pass = encoder.begin_compute_pass(&Default::default());
+                pass.set_pipeline(&copier);
+                pass.set_bind_group(0, group, &[]);
+                pass.dispatch_workgroups(WIDTH.div_ceil(8), HEIGHT.div_ceil(8), 1);
+            }
+            queue.submit([encoder.finish()]);
+            let pixels = finite_rgba(&read_bytes(device, queue, &images[2], 8), "storage chain");
+            for (i, pixel) in pixels.iter().enumerate() {
+                let expected = if frame == 4 {
+                    [0.; 4]
+                } else {
+                    [
+                        (i as u32 % WIDTH + 1) as f32,
+                        (i as u32 / WIDTH + 1) as f32,
+                        0.5,
+                        1.,
+                    ]
+                };
+                assert_eq!(
+                    *pixel, expected,
+                    "allocation{allocation} frame{frame} pixel{i}"
+                );
+            }
+        }
+    }
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    println!("storage image chain: 16 positive and 4 omitted-producer controls PASS");
+}
+
 fn read_bytes(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -235,8 +368,10 @@ impl GpuCtx {
             backends: backend,
             ..Default::default()
         };
-        if let Ok(directory) = std::env::var("AIR_DXC_DIRECTORY") {
-            assert_eq!(backend, wgpu::Backends::DX12);
+        if let Some(directory) = std::env::var("AIR_DXC_DIRECTORY")
+            .ok()
+            .filter(|_| backend == wgpu::Backends::DX12)
+        {
             let directory = std::path::Path::new(&directory);
             let dxc = directory.join("dxcompiler.dll");
             let dxil = directory.join("dxil.dll");
@@ -819,4 +954,71 @@ fn native_planet_atmosphere_gpu() {
         max_abs_diff(&orbit_on, &orbit_legacy) > 0.005,
         "Orbit limb thickness=1 vs 100000 too similar: on={o_mean:?} legacy={o_legacy:?}"
     );
+}
+
+#[test]
+#[ignore = "Explicit Vulkan/DX12 per-pixel HDR parity; requires both GPU backends"]
+fn native_atmosphere_cross_backend_gpu() {
+    assert!(
+        std::env::var("AIR_GPU_OUTPUT_REPEAT_MODE")
+            .unwrap_or_default()
+            .is_empty(),
+        "Parity must run the ordinary single-submit frame"
+    );
+    let body = Vec3::new(0., -BODY_RADIUS, 0.);
+    let (origin, _, _, _) = surface_frame(body, BODY_RADIUS, 23., 0.);
+    let up = Vec3::body_up(origin, body);
+    let surface_eye = origin.add(up.scale(1.65));
+    let orbit_eye = origin.add(up.scale(400_000.));
+    let surface = planet_view(
+        surface_eye,
+        body,
+        BODY_RADIUS,
+        &ball_camera_basis(surface_eye, body, 0., 78., 0.),
+    );
+    let orbit = planet_view(
+        orbit_eye,
+        body,
+        BODY_RADIUS,
+        &ball_camera_basis(orbit_eye, body, 90., -8., 0.),
+    );
+    let mut reference = Vec::new();
+    for backend in [wgpu::Backends::VULKAN, wgpu::Backends::DX12] {
+        let mut gpu = GpuCtx::boot(backend);
+        for (i, (view, enabled, scale)) in [
+            (&surface, 1., THICKNESS_OK),
+            (&surface, 0., THICKNESS_OK),
+            (&surface, 1., THICKNESS_OK),
+            (&orbit, 1., THICKNESS_OK),
+            (&orbit, 0., THICKNESS_OK),
+            (&orbit, 1., THICKNESS_LEGACY),
+            (&orbit, 1., THICKNESS_OK),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let (_, pixels) = gpu.render(&frame_for(enabled, scale), view, "cross-backend HDR");
+            if backend == wgpu::Backends::VULKAN {
+                reference.push(pixels);
+            } else {
+                for (pixel, (actual, expected)) in pixels.iter().zip(&reference[i]).enumerate() {
+                    for channel in 0..4 {
+                        let error = (actual[channel] - expected[channel]).abs();
+                        let tolerance = 0.002 + 0.002 * expected[channel].abs();
+                        assert!(error <= tolerance,
+                            "case{i} pixel{pixel} channel{channel}: DX12={} Vulkan={} error={error} tolerance={tolerance}",actual[channel],expected[channel]);
+                    }
+                }
+                println!(
+                    "cross-backend case{i} max HDR error={}",
+                    max_abs_diff(&pixels, &reference[i])
+                );
+            }
+        }
+        assert!(
+            gpu.output_identity_errors.is_empty(),
+            "{:?}",
+            gpu.output_identity_errors
+        );
+    }
 }

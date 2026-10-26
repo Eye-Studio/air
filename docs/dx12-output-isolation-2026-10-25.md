@@ -68,6 +68,11 @@ settings rather than spending unbounded turns on an unproven backend workaround.
 
 ## Copy Controls (2026-10-26)
 
+RESOLVED FOLLOW-UP: docs/dx12-storage-uav-barrier-2026-10-26.md records the
+wgpu-hal UAV barrier fix and actual before/after chain/full HDR checks.
+The historical hypotheses and failed experiments below are not current blockers
+for that reproduced defect. Ordinary native visual/all-feature parity is separate.
+
 `AIR_GPU_OUTPUT_COPY_DIAGNOSTICS=1` enables test-only controls AFTER capturing
 the original failing Output pixels. Raw GPU texture copy, a minimal storage
 compute copy, and two copies using the actual Output group0/group1 layouts all

@@ -38,6 +38,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Resolved reproduced DX12 ordering defect: docs/dx12-storage-uav-barrier-2026-10-26.md.
+Tiny producer/copy/copy witness failed upstream; local HAL UAV barrier patch
+passes with omitted-producer controls. Full atmosphere identity and seven-case
+per-pixel Vulkan/DX12 HDR pass. No ordinary-window/FPS/all-scene acceptance yet.
+Historical Output speculation below is superseded for this specific defect.
+
 DX12 Output controls: docs/dx12-output-isolation-2026-10-25.md, Copy Controls.
 Poison/read exact bytes, retain original failed image/assertions. Raw/minimal/
 production-layout gid+view copies pass while complex Output fails. One entry
