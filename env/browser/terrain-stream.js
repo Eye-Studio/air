@@ -2,7 +2,7 @@
   'use strict';
   const ROOT = '/assets/world/terrain/regions/earth-spawn';
 
-  function requiredPoints({ spheres, sceneObjects }) {
+  function requiredPoints({ spheres, sceneObjects, physicsInterest }) {
     const result = [];
     function corners(center, half, axes) {
       for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
@@ -16,11 +16,13 @@
       }
     }
     const axes = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }];
-    for (const sphere of spheres) {
+    for (const index of physicsInterest?.sphereIndices || spheres.keys()) {
+      const sphere = spheres[index];
       const r = sphere.radius;
       corners(sphere.pos, { x: r, y: r, z: r }, axes);
     }
-    for (const object of sceneObjects) {
+    for (const index of physicsInterest?.objectIndices || sceneObjects.keys()) {
+      const object = sceneObjects[index];
       if (object.type === 'box') corners(object.center, object.half, [object.axisX, object.axisY, object.axisZ]);
     }
     return result;
@@ -28,12 +30,14 @@
 
   function requiredFootprints(args, reference) {
     const footprints = [];
-    for (const sphere of args.spheres) {
+    for (const index of args.physicsInterest?.sphereIndices || args.spheres.keys()) {
+      const sphere = args.spheres[index];
       const local = reference.worldToLocal(sphere.pos);
       footprints.push({ minX: local.x - sphere.radius, maxX: local.x + sphere.radius,
         minZ: local.z - sphere.radius, maxZ: local.z + sphere.radius });
     }
-    for (const object of args.sceneObjects) {
+    for (const index of args.physicsInterest?.objectIndices || args.sceneObjects.keys()) {
+      const object = args.sceneObjects[index];
       if (object.type !== 'box') continue;
       const points = requiredPoints({ spheres: [], sceneObjects: [object] }).map(p => reference.worldToLocal(p));
       footprints.push({ minX: Math.min(...points.map(p => p.x)), maxX: Math.max(...points.map(p => p.x)),
@@ -42,9 +46,10 @@
     return footprints;
   }
 
-  function constrainMotion(apis, spheres, before, terrain) {
+  function constrainMotion(apis, spheres, before, terrain, physicsInterest) {
     let blocked = 0;
     for (let i = 0; i < spheres.length; i++) {
+      if (physicsInterest && !physicsInterest.sphereIndices.includes(i)) continue;
       const sphere = spheres[i];
       const result = apis.EngineTerrainLatticeResidency.constrainMotion(terrain, before[i], sphere.pos, sphere.radius);
       if (result.fraction >= 1) continue;
@@ -88,37 +93,53 @@
     return manifest;
   }
 
-  async function create({ apis, body, initialPatch, fetch: fetchPort, crypto }) {
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(new Error('terrain region timeout')), 20000);
-    let manifest;
-    try { manifest = await loadRegion(fetchPort, abort.signal); }
-    finally { clearTimeout(timer); }
-    const port = apis.EngineTerrainBrowserTilePort.create({
-      rootUrl: ROOT, fetch: fetchPort, crypto,
-      decode: apis.EngineTerrainNumericPng.decode,
-      expectedSha: ({ z, x, y }) => manifest.tiles[`${z}/${x}/${y}.png`]?.sha256,
-    });
-    const tiles = apis.EngineTerrainTileResidency.create({ loadTile: port.loadTile, maxBytes: 4 * 1024 * 1024, concurrency: 2 });
-    const sampler = apis.EngineTerrariumSampler.create({ getTile: tiles.get, zoom: manifest.region.zoom });
-    const stream = apis.EngineTerrainLatticeResidency.create({
-      initialPatch, collection: apis.EngineTerrainPatchCollection,
-      async makePatch({ offsetEast, offsetSouth, signal }) {
-        const heightGrid = apis.EngineTerrainHeightGrid;
-        const factory = await heightGrid.createGeographicPatchAsync({
-          world: apis.EngineWorld, body,
-          lat: initialPatch.anchor.lat, lon: initialPatch.anchor.lon,
-          halfExtent: initialPatch.grid.halfExtent, spacing: initialPatch.grid.spacing,
-          lattice: { frame: initialPatch.frame, anchorHeight: initialPatch.anchor.height,
-            offsetEast, offsetSouth },
-          sampleHeight: (lat, lon, sampleSignal) => sampler.sample({ lat, lon, signal: sampleSignal }),
-          signal,
-        });
-        const encoded = heightGrid.encodeMeshBinary(factory.mesh);
-        const descriptor = apis.EngineTerrainRegionalStream.buildManifest(factory, encoded, body, heightGrid);
-        return apis.EngineTerrainRuntimePatch.load(descriptor, encoded.buffer, { heightGrid });
-      },
-    });
+  async function create({ apis, body, initialPatch, fetch: fetchPort, crypto, globalRelief }) {
+    let tiles = null;
+    let stream;
+    if (globalRelief) {
+      if (initialPatch.verticalDatum.input !== 'egm2008-orthometric') {
+        throw new Error('global terrain requires an EGM2008 initial surface');
+      }
+      stream = apis.EngineTerrainRegionalStream.create({
+        world: apis.EngineWorld, heightGrid: apis.EngineTerrainHeightGrid,
+        runtime: apis.EngineTerrainRuntimePatch, body, initialPatch,
+        halfExtent: initialPatch.grid.halfExtent, spacing: initialPatch.grid.spacing,
+        verticalDatum: apis.EngineTerrainHeightGrid.EGM2008_VERTICAL_DATUM,
+        cellAddressing: 'cube-sphere', terrainCell: apis.EngineTerrainCell,
+        sampleHeight: (lat, lon) => globalRelief.sampleHeight(lat, lon),
+      });
+    } else {
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(new Error('terrain region timeout')), 20000);
+      let manifest;
+      try { manifest = await loadRegion(fetchPort, abort.signal); }
+      finally { clearTimeout(timer); }
+      const port = apis.EngineTerrainBrowserTilePort.create({
+        rootUrl: ROOT, fetch: fetchPort, crypto,
+        decode: apis.EngineTerrainNumericPng.decode,
+        expectedSha: ({ z, x, y }) => manifest.tiles[`${z}/${x}/${y}.png`]?.sha256,
+      });
+      tiles = apis.EngineTerrainTileResidency.create({ loadTile: port.loadTile, maxBytes: 4 * 1024 * 1024, concurrency: 2 });
+      const sampler = apis.EngineTerrariumSampler.create({ getTile: tiles.get, zoom: manifest.region.zoom });
+      stream = apis.EngineTerrainLatticeResidency.create({
+        initialPatch, collection: apis.EngineTerrainPatchCollection,
+        async makePatch({ offsetEast, offsetSouth, signal }) {
+          const heightGrid = apis.EngineTerrainHeightGrid;
+          const factory = await heightGrid.createGeographicPatchAsync({
+            world: apis.EngineWorld, body,
+            lat: initialPatch.anchor.lat, lon: initialPatch.anchor.lon,
+            halfExtent: initialPatch.grid.halfExtent, spacing: initialPatch.grid.spacing,
+            lattice: { frame: initialPatch.frame, anchorHeight: initialPatch.anchor.height,
+              offsetEast, offsetSouth },
+            sampleHeight: (lat, lon, sampleSignal) => sampler.sample({ lat, lon, signal: sampleSignal }),
+            signal,
+          });
+          const encoded = heightGrid.encodeMeshBinary(factory.mesh);
+          const descriptor = apis.EngineTerrainRegionalStream.buildManifest(factory, encoded, body, heightGrid);
+          return apis.EngineTerrainRuntimePatch.load(descriptor, encoded.buffer, { heightGrid });
+        },
+      });
+    }
     let published = 0;
     let rejectedToken = null;
     let error = null;
@@ -154,7 +175,7 @@
         for (const point of requiredPoints) {
           if (!candidate.patch.queryWorld(point)) throw new Error('live actor outside next terrain patch');
         }
-        apis.EngineTerrainGpuPacket.packCollection(candidate.patch.patches, renderOrigin);
+        apis.EngineTerrainGpuPacket.packCollection(candidate.patch.patches || [candidate.patch], renderOrigin);
         validated = true;
         transaction = adapter.prepareTerrainPatch({ ...physicsArgs, terrainPatch: candidate.patch });
         transaction.commit();
@@ -187,7 +208,7 @@
 
     return {
       request(args) {
-        const result = stream.request({ ...args,
+        const result = stream.request(globalRelief ? args : { ...args,
           requiredFootprints: args.occupants ? requiredFootprints(args.occupants, initialPatch) : args.requiredFootprints });
         requestFailure = result.status === 'failed' ? String(result.error?.message || result.error) : null;
         return result;
@@ -195,14 +216,17 @@
       publish,
       retryFailed() { error = null; requestFailure = null; rejectedToken = null; stream.retryFailed(); },
       captureMotion(spheres) { return spheres.map(sphere => ({ ...sphere.pos })); },
-      constrainMotion(spheres, before, terrain) {
-        const blocked = constrainMotion(apis, spheres, before, terrain);
+      constrainMotion(spheres, before, terrain, physicsInterest) {
+        const blocked = constrainMotion(apis, spheres, before, terrain, physicsInterest);
         boundaryWaits += blocked;
         return blocked;
       },
-      stats: () => ({ ...stream.stats(), tiles: tiles.stats(), published, error: error || requestFailure || stream.stats().error,
+      stats: () => ({ ...stream.stats(), tiles: tiles?.stats() || null,
+        source: globalRelief ? 'global-egm2008' : 'regional-terrarium',
+        ...(globalRelief ? { residentCount: 1, desiredCount: 1 } : {}),
+        published, error: error || requestFailure || stream.stats().error,
         retryAttempts, deferredRebase, boundaryWaits }),
-      dispose() { stream.dispose(); tiles.dispose(); },
+      dispose() { stream.dispose(); tiles?.dispose(); },
     };
   }
 

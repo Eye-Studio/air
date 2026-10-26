@@ -12,3 +12,4 @@ import './global-relief.mjs';
 import './geographic-view.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});
+window.EngineBrowserModules.ready();

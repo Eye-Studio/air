@@ -827,6 +827,8 @@ let sceneMode = ACTIVE_SCENE;
 let terrainPatch = null;
 let planetImagery = null;
 let terrainStream = null;
+let terrainPhysicsInterest;
+let globalReliefPayload = null;
 let terrainHudNextTime = 0;
 let waterBodies = [];
 let authoredWaterBodies = [];
@@ -910,6 +912,12 @@ function updateTerrainDebugHud() {
     } : null,
     terrainActivation,
     terrainStream: terrainStream?.stats() || null,
+    terrainPhysicsInterest: terrainPhysicsInterest ? {
+      activeSpheres: terrainPhysicsInterest.sphereIndices.length,
+      totalSpheres: spheres.length,
+      activeObjects: terrainPhysicsInterest.objectIndices.length,
+      totalObjects: sceneObjects.length,
+    } : null,
   };
   const el = document.getElementById('terrainDebugHud');
   document.getElementById('terrainRetryBtn')?.classList.toggle('hidden',
@@ -934,6 +942,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
         apis: window, initialPatch: terrainPatch,
         body: { center: gravityBody.center, radius: gravityBody.radius },
         fetch: window.fetch.bind(window), crypto: window.crypto,
+        globalRelief: globalReliefPayload?.relief,
       });
     }
     terrainActivation.error = null;
@@ -977,7 +986,25 @@ async function prepareGameplayScene() {
       console.error('[terrain] asset loader missing; using base Earth sphere floor');
     } else {
       try {
-        loadedPatch = await loader.loadDefaultEarthSpawn({
+        if (new URLSearchParams(location.search).get('globalRelief') === '1') {
+          globalReliefPayload = await window.EngineGlobalRelief.load({
+            radius: gravityBody.radius, signal: sceneLifetime.signal,
+          });
+          const heightGrid = window.EngineTerrainHeightGrid;
+          const body = { center: gravityBody.center, radius: gravityBody.radius };
+          const factory = await heightGrid.createGeographicPatchAsync({
+            world: window.EngineWorld, body,
+            lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
+            halfExtent: 512, spacing: 16,
+            verticalDatum: heightGrid.EGM2008_VERTICAL_DATUM,
+            sampleHeight: (lat, lon) => globalReliefPayload.relief.sampleHeight(lat, lon),
+            signal: sceneLifetime.signal,
+          });
+          const encoded = heightGrid.encodeMeshBinary(factory.mesh);
+          loadedPatch = window.EngineTerrainRuntimePatch.load(
+            window.EngineTerrainRegionalStream.buildManifest(factory, encoded, body, heightGrid),
+            encoded.buffer, { heightGrid });
+        } else loadedPatch = await loader.loadDefaultEarthSpawn({
           manifestUrl: DEFAULT_EARTH_TERRAIN_MANIFEST,
           fetch: typeof fetch === 'function' ? fetch.bind(globalThis) : undefined,
           crypto: globalThis.crypto,
@@ -988,6 +1015,7 @@ async function prepareGameplayScene() {
         loadedPatch = null;
         terrainActivation.status = 'error';
         terrainActivation.error = String(error?.message || error);
+        if (new URLSearchParams(location.search).get('globalRelief') === '1') throw error;
         console.error('[terrain] DEM asset load failed; using existing base Earth (no misplaced DEM props)', error);
       }
     }
@@ -1127,6 +1155,7 @@ async function prepareGameplayScene() {
           apis: window, initialPatch: terrainPatch,
           body: { center: gravityBody.center, radius: gravityBody.radius },
           fetch: window.fetch.bind(window), crypto: window.crypto,
+          globalRelief: globalReliefPayload?.relief,
         });
       } catch (error) {
         terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
@@ -1863,6 +1892,14 @@ function render(timeMs) {
     flatGravity: !!gravityBody.flatGravity,
     terrainPatch,
   };
+  if (ACTIVE_SCENE === 'earth' && terrainPatch) {
+    terrainPhysicsInterest = window.EnginePhysicsInterest.select({
+      focus: player.pos, bodyCenter: gravityBody.center,
+      spheres, sceneObjects, playerIndex: PLAYER_INDEX,
+      enterRadius: 160, exitRadius: 192, previous: terrainPhysicsInterest,
+    });
+    physicsArgs.physicsInterest = terrainPhysicsInterest;
+  }
   if (terrainStream) {
     const requiredPoints = window.EngineBrowserTerrainStream.requiredPoints(physicsArgs);
     terrainStream.request({ focus: player.pos, requiredPoints, occupants: physicsArgs });
@@ -1887,9 +1924,9 @@ function render(timeMs) {
     ? spheres.map(sphere => ({ ...sphere.pos })) : null;
   const physicsResult = physicsEngine.stepPlayer(physicsArgs);
   if (terrainMotion) {
-    if (terrainStream) terrainStream.constrainMotion(spheres, terrainMotion, terrainPatch);
+    if (terrainStream) terrainStream.constrainMotion(spheres, terrainMotion, terrainPatch, terrainPhysicsInterest);
     else {
-      const blocked = window.EngineBrowserTerrainStream.constrainMotion(window, spheres, terrainMotion, terrainPatch);
+      const blocked = window.EngineBrowserTerrainStream.constrainMotion(window, spheres, terrainMotion, terrainPatch, terrainPhysicsInterest);
       terrainActivation.boundaryWaits = (terrainActivation.boundaryWaits || 0) + blocked;
     }
   }
@@ -3363,6 +3400,8 @@ async function boot() {
   bootRunStep.setPlan(window.EngineBootProgress.BOOT_PLAN_WEBGPU + (precisionQA ? 1 : 0));
   setBootLoaderVisible(true);
   try {
+    await window.EngineBrowserModules.wait({ signal: sceneLifetime.signal });
+    if (sceneClosed) return;
     await bootRunStep('Boot · terrain/scene', () => prepareGameplayScene());
     if (sceneClosed) return;
     await bootRunStep('Boot · starting');
@@ -3372,7 +3411,8 @@ async function boot() {
       const status = document.createElement('div'); status.id = 'globalReliefStatus';
       status.style.cssText = 'position:fixed;right:12px;bottom:115px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
       status.textContent = 'ETOPO global relief: loading verified overview'; document.body.append(status);
-      window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal }).then(result => {
+      (globalReliefPayload ? Promise.resolve(globalReliefPayload)
+        : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal })).then(result => {
         if (sceneClosed) return;
         rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
         status.textContent = 'ETOPO global relief: GPU active / 10 arcminute overview / collision parity pending';

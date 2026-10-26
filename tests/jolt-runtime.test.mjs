@@ -125,6 +125,41 @@ test('real Jolt WASM falling sphere settles on ground', async () => {
   adapter.destroy();
 });
 
+test('real Jolt interest preserves source slots, pauses distant bodies and reactivates saved velocity', async () => {
+  const Jolt = await (await import('jolt-physics')).default();
+  const adapter = loadAdapterScript(Jolt);
+  const player = makePlayer();
+  const dormant = makePlayer(); dormant.pos.x = 1000; dormant.vel.x = 2;
+  const active = makePlayer(); active.pos.x = 3; active.vel.x = 1;
+  const spheres = [player, dormant, active];
+  const boxes = [floorBox(2000), { ...floorBox(1), center: { x: 1000, y: -0.5, z: 0 } }];
+  let physicsInterest = { sphereIndices: [0, 2], objectIndices: [0] };
+  const saved = JSON.stringify(dormant);
+  const args = () => stepArgs(player, spheres, boxes, { physicsInterest, g: 0 });
+  try {
+    const desc = adapter.describeColliders(args());
+    assert.deepEqual(Array.from(desc.colliders.filter(c => c.type === 'sphere'), c => c.index), [0, 2]);
+    assert.equal(desc.colliders.filter(c => c.role === 'scene').length, 1);
+    for (let i = 0; i < 10; i++) adapter.stepBody(args());
+    assert.equal(JSON.stringify(dormant), saved);
+    assert.ok(active.pos.x > 3.1);
+    const activeX = active.pos.x;
+    const beforeKey = adapter.sceneGeometryKey(args());
+    physicsInterest = { sphereIndices: [0, 1, 2], objectIndices: [0, 1] };
+    assert.notEqual(adapter.sceneGeometryKey(args()), beforeKey);
+    adapter.stepBody(args());
+    assert.ok(dormant.pos.x > 1000, 'resumed source slot1 velocity');
+    assert.ok(active.pos.x > activeX, 'source slot2 survived membership rebuild');
+    assert.ok(dormant.vel.x > 1.9);
+    assert.throws(() => adapter.stepBody(stepArgs(player, spheres, boxes, {
+      physicsInterest: { sphereIndices: [2], objectIndices: [] },
+    })), /retain player/);
+    assert.throws(() => adapter.sceneGeometryKey(stepArgs(player, spheres, boxes, {
+      physicsInterest: { sphereIndices: [0, 2, 2], objectIndices: [] },
+    })), /sorted unique/);
+  } finally { adapter.destroy(); }
+});
+
 test('oriented box blocks sphere and supports grounding', async () => {
   const initJolt = (await import('jolt-physics')).default;
   const Jolt = await initJolt();

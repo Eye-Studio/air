@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Global surface + physical residency: docs/global-terrain-publication-2026-10-26.md.
+Ordinary browser opt-in initial scene/globalGPU/localmesh share ETOPO; bounded
+source-indexed physics interest, host/Jolt20atomic swaps6km +contacts at1e12.
+Module readiness latch fixes observed import race. Default regional, detailed
+LOD/native/FPS gates OPEN; full Node1565PASS15skip/buildPASS.
+
 Native solver host selection: docs/native-path-settings-2026-10-26.md.
 Settings/UI/FrameState/optional graph wired,134nativePASS, actual DX12 on/off/on
 image/timings/reuse checked. Heavy noisy Path remains experimental; GI quality,

@@ -5,6 +5,14 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Planetary physical residency: docs/global-terrain-publication-2026-10-26.md.
+physicsInterest carries sorted source sphere/object indices; player retained,
+dormant poses/velocities frozen, sparse Jolt slots preserve contact identity.
+Fingerprint membership; filter terrain coverage AND boundary guards with the
+same selection. Global mode uses actual20Jolt swaps/6km/1e12 +90contact steps
+per swap within8mm. Existing shared transaction owns rollback/rebase deferral;
+do not compact arrays or silently remove support for still-active props.
+
 Rocket debug refill/lever/E: docs/rocket-controls-dem-2026-10-26.md. Capacities
 belong to original attached IDs and split on jettison; validate refill candidate,
 never reset kinematics/time. Shared throttle lever minimum5%,40%/s, E remembers

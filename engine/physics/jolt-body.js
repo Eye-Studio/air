@@ -20,6 +20,26 @@
   const terrainIds = new WeakMap();
   let nextTerrainId = 1;
 
+  function activeIndices(args) {
+    const interest = args.physicsInterest;
+    if (interest == null) return null;
+    function indices(value, count, name) {
+      if (!Array.isArray(value)) throw new Error(`physicsInterest.${name} must be an array`);
+      let previous = -1;
+      for (const index of value) {
+        if (!Number.isInteger(index) || index <= previous || index >= count) {
+          throw new Error(`physicsInterest.${name} requires sorted unique source indices`);
+        }
+        previous = index;
+      }
+      return value;
+    }
+    const sphereIndices = indices(interest.sphereIndices, args.spheres?.length || 0, 'sphereIndices');
+    const objectIndices = indices(interest.objectIndices, args.sceneObjects?.length || 0, 'objectIndices');
+    if (!sphereIndices.includes(args.playerIndex)) throw new Error('physicsInterest must retain player');
+    return { sphereIndices, objectIndices };
+  }
+
   function terrainGeometryKey(args) {
     const patch = args.terrainPatch;
     if (!patch) return '|terrain:none';
@@ -173,8 +193,10 @@
     orbitalRing = null,
     ringShell = null,
     terrainPatch = null,
+    physicsInterest = null,
   }) {
     const colliders = [];
+    const interest = activeIndices({ spheres, sceneObjects, playerIndex, physicsInterest });
     const player = spheres[playerIndex];
     const needsPlanetGround = !terrainPatch && (includePlanetGround != null
       ? !!includePlanetGround
@@ -209,7 +231,8 @@
         friction: 0.9,
       });
     }
-    for (const obj of sceneObjects) {
+    for (const objectIndex of interest?.objectIndices || sceneObjects.keys()) {
+      const obj = sceneObjects[objectIndex];
       if (obj?.type !== 'box') continue;
       colliders.push({
         type: 'box',
@@ -226,6 +249,7 @@
       });
     }
     for (let i = 0; i < spheres.length; i++) {
+      if (interest && !interest.sphereIndices.includes(i)) continue;
       const s = spheres[i];
       colliders.push({
         type: 'sphere',
@@ -264,6 +288,9 @@
    * Prefer caller revisions; otherwise fingerprint geometry (not dynamic world positions).
    */
   function sceneGeometryKey(args) {
+    const interest = activeIndices(args);
+    const interestKey = interest
+      ? `|interest:s${interest.sphereIndices.join(',')}:o${interest.objectIndices.join(',')}` : '';
     const terrainKey = terrainGeometryKey(args);
     const ring = resolveOrbitalRing(args);
     const ringKey = ring
@@ -272,7 +299,7 @@
     if (args.sceneRevision != null || args.colliderRevision != null) {
       const player = args.player || args.spheres?.[args.playerIndex];
       const planet = !args.terrainPatch && shouldIncludePlanetGround(args, player) ? 1 : 0;
-      return `rev:${args.sceneRevision ?? 0}|col:${args.colliderRevision ?? 0}|n:${args.spheres?.length || 0}|pg:${planet}|fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}${ringKey}${terrainKey}`;
+      return `rev:${args.sceneRevision ?? 0}|col:${args.colliderRevision ?? 0}|n:${args.spheres?.length || 0}|pg:${planet}|fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}${ringKey}${interestKey}${terrainKey}`;
     }
     const objs = args.sceneObjects || [];
     const player = args.player || args.spheres?.[args.playerIndex];
@@ -288,7 +315,7 @@
       const s = spheres[i];
       key += `|s${i}:r${(+s.radius).toFixed(4)},m${(+s.mass).toFixed(4)}`;
     }
-    return key + terrainKey;
+    return key + interestKey + terrainKey;
   }
 
   function resolveGravity(args) {
@@ -1037,7 +1064,8 @@
       destroyBodies(state.sphereBodies, state.sphereIds);
       state.sphereBodies = new Array(args.spheres.length);
       state.sphereIds = new Array(args.spheres.length);
-      for (let i = 0; i < args.spheres.length; i++) {
+      const interest = activeIndices(args);
+      for (const i of interest?.sphereIndices || args.spheres.keys()) {
         addDynamicSphere(args.spheres[i], i, args.playerIndex);
       }
       state.dynamicRebuildCount += 1;

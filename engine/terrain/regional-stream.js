@@ -591,6 +591,7 @@
       request,
       peekReady,
       consumeReady,
+      retryFailed() { failedKey = null; failedError = null; },
       dispose,
       stats,
     };

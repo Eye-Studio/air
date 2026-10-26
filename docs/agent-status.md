@@ -12,6 +12,18 @@ read-only; do not edit/reset it. Prior chronology is archived in
 
 ## Current Geographic Work
 
+Latest: docs/global-terrain-publication-2026-10-26.md. Ordinary browser Earth
+globalRelief=1 initial scene + local meshes + globalGPU now share ONE EGM2008
+source. Source-index physics interest enter160/exit192, sparse real Jolt slots,
+same terrain coverage/guards. Actual host/Jolt20swaps6km/1e12 +90contact steps
+each within8mm pass; global default still OFF. Full Node1565PASS15skip1580total,
+build PASS. Browser reached ownership/waits0; daylight1000m Sahara image is flat
+and NOT detailed-terrain acceptance. Fixed observed ESM readiness race with
+explicit bounded/abortable latch; historical old-bundle error remains in logs.
+QA restored clean MENU. Codex Erdos01a17951 reviewed/integrated/closed.
+Next: detailed global LOD/joins/source residency, native consumers and foreground
+GPU/performance; do not repeat foundation work or call overview full detail.
+
 New source checkpoint: `docs/planet-global-cells-2026-10-26.md`. Cursor worker
 terrain-global-cells-20261026-v1-7e571825 completed/reviewed/integrated (no live
 worker). Pure cube-sphere address + explicit regional stream EGM2008/cell mode.

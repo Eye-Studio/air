@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual browser integration: `docs/global-terrain-publication-2026-10-26.md`.
+Earth globalRelief=1 now authors initial props and streamed local meshes from
+the SAME global EGM2008 source as GPU overview; no duplicate source download.
+Actual host/Jolt20reanchors6km + contacts pass. Physical interest preserves
+source indices; GPU/frame-cost, detailed LOD and native global consumer remain
+OPEN. Default remains regional; never call this18km source detailed terrain.
+
 Global cell foundation: `docs/planet-global-cells-2026-10-26.md`.
 Body-fixed cube-sphere keys/center anchors, explicit regional-controller mode,
 honest EGM2008 provenance and antipodal coverage rejection. All DEM iteration
