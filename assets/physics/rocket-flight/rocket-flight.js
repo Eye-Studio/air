@@ -129,6 +129,15 @@ export class RocketFlight {
         return this;
     }
     /**
+     * Debug-only mass addition; does not advance, reset or snap the flight state.
+     */
+    refill_propellant() {
+        const ret = wasm.rocketflight_refill_propellant(this.__wbg_ptr);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Returns an independently owned coasting body, not a second alias to parent.
      * The caller authors aerodynamics for each post-separation body separately.
      * @param {number} id
@@ -355,6 +364,15 @@ export function physics_step_planet_local(dt, g, earth_radius, up_x, up_y, up_z,
 }
 
 /**
+ * A motor idles at 5%; below that threshold S cuts it off instead of stalling.
+ * @returns {number}
+ */
+export function rocket_min_throttle() {
+    const ret = wasm.rocket_min_throttle();
+    return ret;
+}
+
+/**
  * Basis: exactly forward3, right3, up3. Controls: exactly pitch, yaw, throttle.
  * Returns owned forward3, right3, up3, throttle, angular_speed (radians/s).
  * All inputs must be finite; ranges and basis admission follow the shared kernel.
@@ -376,6 +394,34 @@ export function step_rocket_attitude(basis, controls, dt, max_angular_speed) {
     var v3 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
     return v3;
+}
+
+/**
+ * Keyboard lever: 40 percentage points per second, independent of frame rate.
+ * @param {number} current
+ * @param {number} axis
+ * @param {number} dt
+ * @returns {number}
+ */
+export function step_rocket_throttle(current, axis, dt) {
+    const ret = wasm.step_rocket_throttle(current, axis, dt);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0];
+}
+
+/**
+ * @param {number} current
+ * @param {number} remembered
+ * @returns {number}
+ */
+export function toggle_rocket_throttle(current, remembered) {
+    const ret = wasm.toggle_rocket_throttle(current, remembered);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0];
 }
 function __wbg_get_imports() {
     const import0 = {

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rocket W/S/E/refuel and native real DEM: docs/rocket-controls-dem-2026-10-26.md.
+One shared Rust lever/refill implementation, owned capacities; native actual
+asset-backed scene+mission+renderer/Jolt path.125native/53Rust/1500NodePASS,
+actual DX12/web controls/images checked,1e12m DEM contacts pass. Stages disabled,
+global terrain/imagery/streaming/edge continuity and full performance still open.
+
 Common Rocket effects: docs/rocket-shared-plume-2026-10-26.md. Rust bounded state,
 owned WASM packets, ordinary native/web integration + byte-identical metric WGSL.
 47Rust/124native/1496NodePASS; actual DX12/Vulkan HDR/occlusion/alpha + ordinary

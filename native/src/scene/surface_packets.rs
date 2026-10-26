@@ -4,6 +4,32 @@ pub(crate) mod contract {
     include!(concat!(env!("OUT_DIR"), "/surface-contract.rs"));
 }
 use contract::{terrain as t, water as w};
+use crate::math::Vec3;
+
+/// Same two-triangle lattice used by GPU intersection and the Jolt heightfield.
+pub(crate) fn ground_clearance(p: &[f32], point: Vec3) -> Option<(f64, Vec3)> {
+    let v = |i| Vec3::new(p[i] as f64, p[i + 1] as f64, p[i + 2] as f64);
+    let up = v(t::HDR_UP_X);
+    let delta = point.sub(v(t::HDR_ORIGIN_X));
+    let cells = p[t::HDR_CELLS] as usize;
+    let x = (delta.dot(v(t::HDR_EAST_X)) - p[t::HDR_MIN_X] as f64) / p[t::HDR_SPACING] as f64;
+    let z = (delta.dot(v(t::HDR_SOUTH_X)) - p[t::HDR_MIN_Z] as f64) / p[t::HDR_SPACING] as f64;
+    if !(0.0..=cells as f64).contains(&x) || !(0.0..=cells as f64).contains(&z) {
+        return None;
+    }
+    let i = (x.floor() as usize).min(cells - 1);
+    let j = (z.floor() as usize).min(cells - 1);
+    let u = x - i as f64;
+    let v = z - j as f64;
+    let n = t::HEADER_FLOATS + j * (cells + 1) + i;
+    let [a, b, c, d] = [p[n], p[n + 1], p[n + cells + 1], p[n + cells + 2]].map(f64::from);
+    let height = if u + v <= 1. {
+        a * (1. - u - v) + b * u + c * v
+    } else {
+        b * (1. - v) + c * (1. - u) + d * (u + v - 1.)
+    };
+    Some((delta.dot(up) - height, up))
+}
 
 const fn contiguous(x: usize, y: usize, z: usize, limit: usize) {
     assert!(

@@ -1,10 +1,11 @@
 use crate::constants::BODY_RADIUS;
-use crate::math::{surface_frame, Vec3};
+use crate::math::Vec3;
 use crate::scene::{BoxInstance, BoxPhysics, LineLightInstance, SphereInstance, SpherePhysics};
 
 pub struct PlanetScene {
     pub rocket: bool,
     pub lake: Option<super::lake::LakeSurface>,
+    pub terrain: Option<super::earth::EarthTerrain>,
     pub ring: Option<super::orbit::OrbitalRing>,
     pub collider_roles: Vec<crate::scene::PhysicsColliderRole>,
     pub render_origin: Vec3,
@@ -26,6 +27,7 @@ impl PlanetScene {
         Self {
             rocket: false,
             lake: None,
+            terrain: None,
             ring: Some(ring),
             collider_roles: Vec::new(),
             render_origin: position
@@ -43,19 +45,14 @@ impl PlanetScene {
     pub fn default_spawn() -> Self {
         let body_center = Vec3::new(0.0, -BODY_RADIUS, 0.0);
         let body_radius = BODY_RADIUS;
-        let authored = super::authoring::planet_geometry();
-        let (origin, up, _, _) = surface_frame(
-            body_center,
-            body_radius,
-            authored.latitude,
-            authored.longitude,
-        );
-        let render_origin = origin.add(up.scale(authored.eye_height));
+        let (authored, relative_origin, terrain) = super::earth::shared();
+        let render_origin = body_center.add(relative_origin);
         let boxes = authored.boxes;
 
         Self {
             rocket: false,
             lake: None,
+            terrain: Some(terrain),
             ring: None,
             collider_roles: vec![crate::scene::PhysicsColliderRole::StaticWall; boxes.len()],
             render_origin,
@@ -67,6 +64,23 @@ impl PlanetScene {
             box_physics: authored.box_physics,
             line_lights: Vec::new(),
         }
+    }
+
+    pub fn terrain_packet(&self) -> Option<&[f32]> {
+        self.terrain
+            .as_ref()
+            .map(|t| t.terrain.as_slice())
+            .or_else(|| self.lake.as_ref().map(|t| t.terrain.as_slice()))
+    }
+    pub fn surface_player_center(&self) -> Option<Vec3> {
+        self.terrain
+            .as_ref()
+            .map(|t| t.player_center)
+            .or_else(|| self.lake.as_ref().map(|t| t.player_center))
+    }
+    pub fn ground_clearance(&self, relative: Vec3) -> Option<(f64, Vec3)> {
+        self.terrain_packet()
+            .and_then(|p| super::surface_packets::ground_clearance(p, relative))
     }
 }
 
@@ -91,6 +105,14 @@ mod tests {
             house.axis_y[2] as f64,
         );
         let floor = center.sub(up.scale(house.half[1] as f64));
-        assert!((floor.sub(scene.body_center).length() - scene.body_radius).abs() < 1e-4);
+        let clearance = scene
+            .ground_clearance(floor.sub(scene.render_origin))
+            .unwrap()
+            .0;
+        assert!(
+            clearance.abs() < 0.002,
+            "house floor must lie on DEM, clearance={clearance}"
+        );
+        assert!(floor.sub(scene.body_center).length() - scene.body_radius > 300.);
     }
 }

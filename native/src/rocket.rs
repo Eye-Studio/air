@@ -27,6 +27,7 @@ pub struct GameRocket {
     fault: bool,
     plume: RocketPlume,
     ground_radius: f64,
+    remembered_throttle: f64,
 }
 fn vector(a: [f64; 3]) -> Vec3 {
     Vec3::new(a[0], a[1], a[2])
@@ -97,15 +98,56 @@ impl GameRocket {
                 state,
                 columns,
                 seconds: 0.,
+                fuel_kg: authored.components.chunks_exact(6).map(|c| c[2]).sum(),
                 plume_particles: Vec::new(),
             },
             fault: false,
             plume,
             ground_radius: vector(authored.contact.origin).norm(),
+            remembered_throttle: 0.,
         })
     }
     pub fn snapshot(&self) -> RocketFrame {
         self.accepted.clone()
+    }
+    pub fn adjust_throttle(&mut self, axis: f64, dt: f64) -> Result<(), String> {
+        let next=air_physics::rocket_controls_api::step_rocket_throttle(self.throttle, axis, dt)?;
+        self.set_throttle_demand(next)?;
+        if axis > 0. && self.throttle > 0. {
+            self.running = true;
+        }
+        Ok(())
+    }
+    pub fn set_throttle_demand(&mut self,value:f64)->Result<(),String> {
+        let value=air_physics::rocket_controls_api::step_rocket_throttle(value,0.,0.)?;
+        if self.throttle>0. {self.remembered_throttle=self.throttle;}
+        self.throttle=value;Ok(())
+    }
+    pub fn toggle_engine(&mut self) -> Result<(), String> {
+        if self.throttle > 0. {
+            self.remembered_throttle = self.throttle;
+        }
+        self.throttle = air_physics::rocket_controls_api::toggle_rocket_throttle(
+            self.throttle,
+            self.remembered_throttle,
+        )?;
+        if self.throttle > 0. {
+            self.running = true;
+        }
+        Ok(())
+    }
+    pub fn refill_propellant(&mut self) -> Result<(), String> {
+        if self.fault {
+            return Err("Rocket session faulted".into());
+        }
+        self.flight.refill_propellant()?;
+        self.accepted.fuel_kg = self.flight.components().chunks_exact(6).map(|c| c[2]).sum();
+        self.accepted.state = self
+            .flight
+            .snapshot()?
+            .try_into()
+            .map_err(|_| "Rocket snapshot ABI")?;
+        Ok(())
     }
     pub fn advance(
         &mut self,
@@ -220,6 +262,7 @@ impl GameRocket {
                 array(self.attitude.up.scale(-1.)),
             ],
             seconds: self.ticks as f64 * self.step,
+            fuel_kg: self.flight.components().chunks_exact(6).map(|c| c[2]).sum(),
             plume_particles: self.plume.particles([0.; 3])?,
         };
         Ok(())
@@ -229,6 +272,21 @@ impl GameRocket {
 #[cfg(all(test, feature = "native-jolt"))]
 mod tests {
     use super::*;
+    #[test]
+    fn keyboard_throttle_engine_toggle_and_refill_keep_flight_live() {
+        let mut game=GameRocket::new().unwrap();
+        game.adjust_throttle(1.,0.1).unwrap();assert!((game.throttle-0.09).abs()<1e-12);
+        assert!(game.running);game.advance(0.1,0.,0.,false,true).unwrap();
+        let before=game.snapshot();assert!(before.fuel_kg<200000.);
+        game.toggle_engine().unwrap();assert_eq!(game.throttle,0.);assert!(game.running);
+        game.advance(0.,0.,0.,false,true).unwrap();assert_eq!(game.snapshot().state[13],0.);
+        assert_eq!(game.snapshot().seconds,before.seconds);
+        game.toggle_engine().unwrap();assert!((game.throttle-0.09).abs()<1e-12);
+        let position=game.snapshot().state[..10].to_vec();
+        game.refill_propellant().unwrap();assert_eq!(game.snapshot().fuel_kg,200000.);
+        assert_eq!(game.snapshot().state[..10],position);
+        game.adjust_throttle(-1.,0.25).unwrap();assert_eq!(game.throttle,0.);
+    }
     #[test]
     fn shared_controls_match_actual_js_reference() {
         let script = r#"import {stepRocketControls} from './engine/game/rocket-flight-controls.mjs';

@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Native DEM scene inputs: docs/rocket-controls-dem-2026-10-26.md. Ordinary Earth/
+Rocket now use actual shared asset-loader+runtime patch, strict Node filesystem
+port/SHA/no fallback, same scene/mission/terrain GPU+Jolt inputs. Height363.82m
+matches web; real native1e12 translation contacts/jump/rebase tested. Keep f64
+body-relative render origin and local float packet. This is ONE512m local DEM,
+not global imagery/LOD/streaming or seam acceptance; never close those gates.
+
 Read `docs/world-geospatial.md` for APIs, provider research, current limits and
 future Sun/Moon contracts; follow `docs/engine-layer-contract.md` for dependency
 direction. For significant bounded implementation/review, use the economical

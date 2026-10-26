@@ -22,9 +22,13 @@ pub struct InputState {
     last_cursor: Option<(f64, f64)>,
     camera_toggle: bool,
     jump_pressed: bool,
+    engine_toggle: bool,
 }
 
 impl InputState {
+    pub fn take_engine_toggle(&mut self) -> bool {
+        std::mem::take(&mut self.engine_toggle)
+    }
     pub fn filtered_keys(&self, omit: &[KeyCode]) -> Self {
         let mut input = Self::default();
         input.keys = self
@@ -48,6 +52,7 @@ impl InputState {
         ]
     }
     pub fn end_frame(&mut self) {
+        self.engine_toggle = false;
         self.mouse_delta = (0.0, 0.0);
         self.scroll_y = 0.0;
     }
@@ -102,6 +107,7 @@ impl InputState {
                             self.keys.insert(code);
                             match code {
                                 KeyCode::KeyC => self.camera_toggle = true,
+                                KeyCode::KeyE => self.engine_toggle = true,
                                 KeyCode::Space => self.jump_pressed = true,
                                 KeyCode::Tab => self.tab_pressed = true,
                                 KeyCode::KeyM => self.m_pressed = true,

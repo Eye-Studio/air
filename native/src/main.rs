@@ -290,6 +290,8 @@ impl App {
                                 KeyCode::ArrowLeft,
                                 KeyCode::ArrowRight,
                                 KeyCode::Space,
+                                KeyCode::KeyW,
+                                KeyCode::KeyS,
                             ]);
                         }
                         if rocket.following {
@@ -325,6 +327,15 @@ impl App {
                             .window
                             .as_ref()
                             .is_some_and(|window| window.has_focus());
+                    if self.input.take_engine_toggle()&&active {
+                        self.input.keys.remove(&KeyCode::Space);
+                        self.input.keys.remove(&KeyCode::KeyW);
+                        if let Err(error)=rocket.toggle_engine() {self.gameplay_error=Some(error);}
+                    }
+                    if active&&rocket.steering&&frame_dt<=0.25 {
+                        let axis=f64::from(self.input.is_down(KeyCode::KeyW) as u8)-f64::from(self.input.is_down(KeyCode::KeyS) as u8);
+                        if let Err(error)=rocket.adjust_throttle(axis,frame_dt) {self.gameplay_error=Some(error);}
+                    }
                     if let Err(error) = rocket.advance(
                         frame_dt,
                         pitch,
@@ -411,7 +422,7 @@ impl App {
         let mut rocket_ui = self
             .rocket
             .as_ref()
-            .map(|r| (r.running, r.throttle, r.following, r.distance, r.steering));
+            .map(|r| (r.running, r.throttle, r.following, r.distance, r.steering,false,false));
         let physics_status = self
             .player
             .as_ref()
@@ -488,14 +499,20 @@ impl App {
                                 egui::Window::new("Ракета").default_pos([12.,130.]).resizable(false).show(ctx,|ui|{
                                     if ui.button(if values.0 {"Пауза"}else{"Запуск / продолжить"}).clicked(){values.0=!values.0;}
                                     ui.add(egui::Slider::new(&mut values.1,0.0..=1.0).text("Тяга"));
-                                    if ui.button("Отсечка тяги").clicked(){values.1=0.;}
+                                    if values.1<air_physics::rocket_controls_api::rocket_min_throttle() {values.1=0.;}
+                                    if ui.button(if values.1>0. {"Выключить двигатель · E"} else {"Включить двигатель · E"}).clicked() {values.6=true;}
                                     ui.checkbox(&mut values.2,"Следить за ракетой · C");
                                     ui.add_enabled(values.2,egui::Slider::new(&mut values.3,40.0..=2000.0).text("Дистанция, м"));
-                                    ui.checkbox(&mut values.4,"Стрелки: наклон; пробел: полная тяга");
+                                    ui.checkbox(&mut values.4,"Ракета: W/S — тяга; стрелки — наклон; пробел — 100%");
+                                    ui.label("Минимальная тяга 5%; ниже — двигатель выключен. Сними флажок для камеры.");
+                                    if ui.button("Заправить до 100% (тест)").clicked() {values.5=true;}
+                                    ui.add_enabled(false,egui::Button::new("Отделение ступеней: недоступно"));
+                                    ui.label("Модель пока не разделена на ступени; кнопок/клавиш отделения нет.");
                                     ui.label(format!("Время {:.1} с\nВысота {:.1} м\nСкорость {:.1} м/с\nОрбита: {}",frame.seconds,frame.state[15],(frame.state[4].powi(2)+frame.state[5].powi(2)+frame.state[6].powi(2)).sqrt(),frame.state[19]==1.));
                                     let smoke=frame.plume_particles.iter().filter(|p|p.smoke).count();
                                     let flame=frame.plume_particles.len()-smoke;
                                     ui.label(format!("Частицы: пламя {flame} · дым {smoke}"));
+                                    ui.label(format!("Топливо: {:.1} кг",frame.fuel_kg));
                                     ui.label("Разделение ступеней ещё в работе");
                                 });
                             }
@@ -568,9 +585,14 @@ impl App {
         if let (Some(values), Some(rocket)) = (rocket_ui, self.rocket.as_mut()) {
             request_camera_toggle |= values.2 != rocket.following;
             rocket.running = values.0;
-            rocket.throttle = values.1;
+            if let Err(error)=rocket.set_throttle_demand(values.1){self.gameplay_error=Some(error);}
             rocket.distance = values.3;
             rocket.steering = values.4;
+            if values.6 {
+                self.input.keys.remove(&KeyCode::Space);self.input.keys.remove(&KeyCode::KeyW);
+                if let Err(error)=rocket.toggle_engine(){self.gameplay_error=Some(error);}
+            }
+            if values.5 {if let Err(error)=rocket.refill_propellant(){self.gameplay_error=Some(error);}}
         }
         if request_camera_toggle {
             self.toggle_camera();

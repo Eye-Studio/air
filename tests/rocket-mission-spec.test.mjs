@@ -97,5 +97,21 @@ test('actual browser mission host uses shared assets/camera/pad and can manually
     assert.ok(step);step.click();
     const status=dom.window.document.querySelector('pre').textContent;assert.match(status,/Время 1\.00 с/);assert.match(status,/Огонь: да/);
     assert.deepEqual(errors,[]);
+    const fuelText=()=>dom.window.document.querySelector('pre').textContent;
+    const refill=dom.window.document.querySelector('#rocketRefuel');assert.ok(refill);
+    refill.click();assert.match(fuelText(),/Топливо 200000\.0 кг/);assert.match(fuelText(),/Время 1\.00 с/);
+    const stage=dom.window.document.querySelector('#rocketStageSeparation');assert.equal(stage.disabled,true);
+    Object.defineProperty(dom.window.document,'hasFocus',{value:()=>true,configurable:true});
+    Object.defineProperty(dom.window.document,'hidden',{value:false,configurable:true});
+    dom.window.document.querySelector('#rocketEngineToggle').click();
+    const key=(type,code,repeat=false)=>dom.window.dispatchEvent(new dom.window.KeyboardEvent(type,{code,repeat,bubbles:true,cancelable:true}));
+    world.advance(0);key('keydown','KeyW');world.advance(100);world.advance(200);key('keyup','KeyW');
+    assert.ok(Number(dom.window.document.querySelector('#rocketThrottle').value)>5,'held W increases thrust');
+    key('keydown','KeyE');key('keyup','KeyE');assert.equal(dom.window.document.querySelector('#rocketThrottle').value,'0');
+    const engine=dom.window.document.querySelector('#rocketEngineToggle');assert.match(engine.textContent,/Включить/);
+    key('keydown','KeyE');key('keydown','KeyE',true);key('keyup','KeyE');assert.match(engine.textContent,/Выключить/);
+    assert.ok(Number(dom.window.document.querySelector('#rocketThrottle').value)>5,'E restores previous throttle; repeat does not toggle twice');
+    key('keydown','KeyS');for(let ms=300;ms<=600;ms+=100)world.advance(ms);key('keyup','KeyS');
+    assert.equal(dom.window.document.querySelector('#rocketThrottle').value,'0','S crosses minimum into cutoff');
   }finally{try{world?.dispose();}finally{dom.window.close();Object.assign(globalThis,previous);}}
 });

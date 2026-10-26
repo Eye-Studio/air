@@ -79,6 +79,7 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
       alive();if(typeof ignited!=='boolean')throw TypeError('Ignition requires a boolean');
       main.set_ignited(id,ignited?1:0);return publish();
     },
+    refillPropellant(){alive();main.refill_propellant();return publish();},
     separate(id,relativeVelocity,aerodynamic){
       alive();if(children.has(id))throw RangeError('Component already detached');
       const child=main.separate(id,new Float64Array(relativeVelocity),new Float64Array(aerodynamic));

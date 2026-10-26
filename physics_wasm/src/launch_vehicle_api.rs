@@ -34,6 +34,8 @@ pub struct RocketFlight {
     body: CentralBody,
     vehicle: Vehicle,
     aero: AeroModel,
+    // Authored capacities belong only to this owner's currently attached IDs.
+    propellant_capacities: Vec<(u32, f64)>,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
@@ -82,6 +84,7 @@ impl RocketFlight {
         let mut result = Self {
             body,
             aero: aero(aerodynamic)?,
+            propellant_capacities: stages.iter().map(|c| (c.id, c.fuel_kg)).collect(),
             vehicle: Vehicle {
                 pos: Vec3::new(state[0], state[1], state[2]),
                 vel: Vec3::new(state[3], state[4], state[5]),
@@ -114,6 +117,22 @@ impl RocketFlight {
         }
         let mut candidate = self.vehicle.clone();
         candidate.throttle = throttle;
+        self.validate_state(&candidate)?;
+        self.vehicle = candidate;
+        Ok(())
+    }
+
+    /// Debug-only mass addition; does not advance, reset or snap the flight state.
+    pub fn refill_propellant(&mut self) -> Result<(), String> {
+        self.validate_state(&self.vehicle)?;
+        if self.propellant_capacities.len() != self.vehicle.components.len() {
+            return Err("invalid propellant capacity ownership".into());
+        }
+        let mut candidate = self.vehicle.clone();
+        for component in &mut candidate.components {
+            let capacity = self.propellant_capacity(component.id)?;
+            component.fuel_kg = capacity;
+        }
         self.validate_state(&candidate)?;
         self.vehicle = candidate;
         Ok(())
@@ -185,6 +204,7 @@ impl RocketFlight {
         }
         let id = component_id(id)?;
         let child_aero = aero(aerodynamic)?;
+        let capacity = self.propellant_capacity(id)?;
         let mut candidate = self.vehicle.clone();
         let debris = flight::jettison(
             &mut candidate,
@@ -195,6 +215,7 @@ impl RocketFlight {
         let mut child = Self {
             body: self.body,
             aero: child_aero,
+            propellant_capacities: vec![(id, capacity)],
             vehicle: Vehicle {
                 pos: debris.pos,
                 vel: debris.vel,
@@ -207,6 +228,7 @@ impl RocketFlight {
         child.validate()?;
         self.validate_state(&candidate)?;
         self.vehicle = candidate;
+        self.propellant_capacities.retain(|(attached_id, _)| *attached_id != id);
         Ok(child)
     }
 
@@ -264,6 +286,9 @@ impl RocketFlight {
 mod tests {
     use super::*;
     fn vehicle() -> RocketFlight {
+        vehicle_with_fuel(20.0, 20.0)
+    }
+    fn vehicle_with_fuel(first: f64, second: f64) -> RocketFlight {
         let r: f64 = 6_771_000.0;
         let mu: f64 = 3.986004418e14;
         RocketFlight::new(
@@ -282,7 +307,8 @@ mod tests {
                 0.0,
             ],
             &[
-                10.0, 100.0, 20.0, 1000.0, 300.0, 1.0, 20.0, 100.0, 20.0, 1000.0, 300.0, 1.0,
+                10.0, 100.0, first, 1000.0, 300.0, 1.0,
+                20.0, 100.0, second, 1000.0, 300.0, 1.0,
             ],
             &[0.0, 0.0, 0.0],
         )
@@ -304,6 +330,123 @@ mod tests {
         assert_eq!(before[14], 0.0);
         v.advance(0.5).unwrap();
         assert!(v.snapshot().unwrap()[10] < before[10]);
+    }
+    #[test]
+    fn refill_restores_authored_fuel_and_mass_without_changing_flight_state() {
+        let mut v = vehicle_with_fuel(13.0, 37.0);
+        let full = v.vehicle.clone();
+        let full_mass = v.snapshot().unwrap()[10];
+        v.set_throttle(0.75).unwrap();
+        v.set_direction(1.0, 2.0, 3.0).unwrap();
+        v.set_ignited(20.0, 0.0).unwrap();
+        v.advance(0.5).unwrap();
+        let before = v.snapshot().unwrap();
+        assert!(before[10] < full_mass);
+        let mut expected = v.vehicle.clone();
+        for (component, authored) in expected.components.iter_mut().zip(&full.components) {
+            component.fuel_kg = authored.fuel_kg;
+        }
+        v.refill_propellant().unwrap();
+        assert_eq!(v.vehicle, expected);
+        let after = v.snapshot().unwrap();
+        assert_eq!(after[10], full_mass);
+        assert!(after[10] > before[10]);
+        assert_eq!(&after[..10], &before[..10]);
+        assert_eq!(&after[15..], &before[15..]);
+        let components = v.components();
+        v.refill_propellant().unwrap();
+        assert_eq!(v.snapshot().unwrap(), after);
+        assert_eq!(v.components(), components);
+    }
+    #[test]
+    fn separated_owners_refill_only_their_original_attached_capacities() {
+        let mut parent = vehicle_with_fuel(13.0, 37.0);
+        let full_mass = parent.snapshot().unwrap()[10];
+        parent.set_throttle(1.0).unwrap();
+        parent.advance(0.5).unwrap();
+        let mut child = parent.separate(10.0, &[3.0, 0.0, 0.0], &[0.0; 3]).unwrap();
+        assert_eq!(parent.propellant_capacities, vec![(20, 37.0)]);
+        assert_eq!(child.propellant_capacities, vec![(10, 13.0)]);
+        assert!(parent.components()[2] < 37.0);
+        assert!(child.components()[2] < 13.0);
+        let child_before = child.vehicle.clone();
+        let parent_pose = parent.snapshot().unwrap()[..10].to_vec();
+        parent.refill_propellant().unwrap();
+        assert_eq!(child.vehicle, child_before);
+        assert_eq!(parent.components()[2], 37.0);
+        assert_eq!(&parent.snapshot().unwrap()[..10], parent_pose.as_slice());
+        let parent_after = parent.vehicle.clone();
+        let mut expected_child = child_before;
+        expected_child.components[0].fuel_kg = 13.0;
+        child.refill_propellant().unwrap();
+        assert_eq!(child.vehicle, expected_child);
+        assert_eq!(parent.vehicle, parent_after);
+        assert_eq!(parent.snapshot().unwrap()[10] + child.snapshot().unwrap()[10], full_mass);
+        assert!(parent.separate(10.0, &[0.0; 3], &[0.0; 3]).is_err());
+        assert_eq!(parent.propellant_capacities, vec![(20, 37.0)]);
+        assert_eq!(parent.vehicle, parent_after);
+        child.refill_propellant().unwrap();
+        parent.refill_propellant().unwrap();
+        assert_eq!(child.vehicle, expected_child);
+        assert_eq!(parent.vehicle, parent_after);
+    }
+    #[test]
+    fn refill_does_not_invent_fuel_for_zero_capacity_or_empty_owners() {
+        let mut v = vehicle_with_fuel(0.0, 37.0);
+        v.set_throttle(1.0).unwrap();
+        v.advance(0.5).unwrap();
+        v.refill_propellant().unwrap();
+        assert_eq!(v.components()[2], 0.0);
+        assert_eq!(v.components()[8], 37.0);
+        v.separate(10.0, &[0.0; 3], &[0.0; 3]).unwrap();
+        v.separate(20.0, &[0.0; 3], &[0.0; 3]).unwrap();
+        let before = v.vehicle.clone();
+        v.refill_propellant().unwrap();
+        assert_eq!(v.vehicle, before);
+        assert!(v.propellant_capacities.is_empty());
+    }
+    #[test]
+    fn refill_of_depleted_engines_preserves_ignition_and_does_not_coast_or_advance() {
+        let mut v = vehicle_with_fuel(0.001, 0.002);
+        v.set_throttle(1.0).unwrap();
+        v.advance(0.5).unwrap();
+        assert!(v.vehicle.components.iter().all(|c| c.fuel_kg == 0.0));
+        assert_eq!(v.snapshot().unwrap()[13], 0.0);
+        let mut expected = v.vehicle.clone();
+        expected.components[0].fuel_kg = 0.001;
+        expected.components[1].fuel_kg = 0.002;
+        v.refill_propellant().unwrap();
+        assert_eq!(v.vehicle, expected);
+        assert_eq!(v.snapshot().unwrap()[13], 1.0);
+        v.refill_propellant().unwrap();
+        assert_eq!(v.vehicle, expected);
+    }
+    #[test]
+    fn invalid_refill_setup_or_candidate_diagnostics_leave_owner_unchanged() {
+        for case in 0..6 {
+            let mut v = vehicle();
+            v.set_throttle(1.0).unwrap();
+            v.advance(0.5).unwrap();
+            match case {
+                0 => v.vehicle.components[0].dry_kg = -1.0,
+                1 => v.vehicle.vel = Vec3::new(1e200, 0.0, 0.0),
+                2 => { v.propellant_capacities.pop(); }
+                3 => v.propellant_capacities[0].1 = f64::INFINITY,
+                4 => v.propellant_capacities[0].0 = 20,
+                _ => {
+                    // Empty engines hide overflowing flow until the refill candidate.
+                    v.vehicle.components[0].fuel_kg = 0.0;
+                    v.vehicle.components[0].thrust_n = 1e308;
+                    v.vehicle.components[0].isp_sec = 1e-308;
+                    assert!(v.snapshot().is_ok());
+                }
+            }
+            let before = v.vehicle.clone();
+            let capacities = v.propellant_capacities.clone();
+            assert!(v.refill_propellant().is_err(), "case {case}");
+            assert_eq!(v.vehicle, before, "case {case}");
+            assert_eq!(v.propellant_capacities, capacities, "case {case}");
+        }
     }
     #[test]
     fn invalid_controls_and_fractional_ids_leave_the_owner_unchanged() {
@@ -389,6 +532,15 @@ mod tests {
 }
 
 impl RocketFlight {
+    fn propellant_capacity(&self, id: u32) -> Result<f64, String> {
+        let mut entries = self.propellant_capacities.iter().filter(|(owner_id, _)| *owner_id == id);
+        let capacity = entries.next().ok_or("missing authored propellant capacity")?.1;
+        if entries.next().is_some() || !capacity.is_finite() || capacity < 0.0 {
+            return Err("invalid authored propellant capacity".into());
+        }
+        Ok(capacity)
+    }
+
     fn validate_state(&self, candidate: &Vehicle) -> Result<(), String> {
         flight::orbit_diagnostic(&self.body, candidate.pos, candidate.vel).map_err(String::from)?;
         flight::engine_effects(&self.body, candidate).map_err(String::from)?;

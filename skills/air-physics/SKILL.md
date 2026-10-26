@@ -5,6 +5,13 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Rocket debug refill/lever/E: docs/rocket-controls-dem-2026-10-26.md. Capacities
+belong to original attached IDs and split on jettison; validate refill candidate,
+never reset kinematics/time. Shared throttle lever minimum5%,40%/s, E remembers
+demand; motor cutoff is not session pause. Actual native Jolt now consumes same
+DEM as renderer; unobstructed test spawn differs from authored in-house spawn.
+53Rust/125nativePASS, real1e12m DEM contact/rebase/jump gates; global tiles open.
+
 Shared Rocket effects state: docs/rocket-shared-plume-2026-10-26.md. Rust bounded
 f64 plume state + owned WASM adapter now feed ordinary web AND native. Air controls
 smoke birth, NOT vacuum flame. GameRocket updates after accepted Flight/Jolt ticks;

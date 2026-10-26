@@ -11,6 +11,14 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Rocket controls/native local DEM2026-10-26: docs/rocket-controls-dem-2026-10-26.md.
+W/S40%/s minimum5%, E motor toggle/no coast pause, owned-capacity debug refill,
+clear disabled-stage UI. Native Earth/Rocket real shared DEM/factory/mission/
+terrain render+Jolt,363.82m initial height parity.125native/53Rust/1500NodePASS,
+actual native DX12 and local browser controls/images;1e12m contacts checked.
+ONE512m DEM is not global relief/imagery/streaming/seam or full scene/FPS parity.
+No completion of stage/payload/water/cloud/XR or any other retained goal gate.
+
 Rocket shared effects2026-10-26: docs/rocket-shared-plume-2026-10-26.md. Ordinary
 web/native flame/smoke now share Rust state and exact billboard WGSL; actual
 DX12/Vulkan GPU + native/world and browser images/cutoff verified.47Rust,

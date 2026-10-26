@@ -2,6 +2,25 @@
 
 ## Current Worktree
 
+NEWEST: docs/rocket-controls-dem-2026-10-26.md. Ordinary Rocket W/S lever40%/s,
+minimum5%/zero, E remembered-demand motor toggle (no coast pause), single clear
+button, debug original-capacity refill; native+web share Rust/WASM. Stages
+explicitly disabled pending actual model partitioning. Native Earth/Rocket now
+consume actual permanent DEM loader/factory/GPU/Jolt inputs, initial height363.82m
+matches web (not25m sphere). Common terrain camera/Jolt path, no cosmetic offset.
+Rust53PASS/native125PASS23ignored/alltargets+buildPASS/Node1500PASS15skip1515total;
+final affected10PASS, actual local web E/refill/image/errors[] and native DX12
+E/burn/refill/DEM/image/errors0 verified. Translated1e12m DEM Jolt walk131.88m,
+jump.433m/two rebuilds/gap<5mm. Sky instant W didn't span a frame, no native held
+input image claim; actual controller/DOM held tests pass. Cursor89ea84af timed
+out360.931s with host draft only/no retry; coordinator finished. Codex Raman API
+11tests delivered/reviewed/closed. No live workers/tool sessions. Final14396
+DX12 WINDOWED MENU, QA1570324445 MENU, HTTPS15260 currentdist, public tab untouched
+this stage (prior Browsec alert). Current changes ready for commit/promotion.
+Native DEM remains ONE512m tile, not global/streamed/seamless relief. Full goal
+ACTIVE: stage/payload art/gameplay, global terrain/imagery, all rendering/water/
+clouds/XR/FPS gates remain. Do not restart failed worker or reintroduce height25.
+
 NEWEST: docs/rocket-shared-plume-2026-10-26.md. Common Rust visual state/WASM now
 feeds ordinary web and native Rocket; exact shared metric-depth billboard WGSL
 after rigid/before optics, alpha preserved. Cursorb689caf9 completed123.068s/two

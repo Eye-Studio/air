@@ -6,6 +6,7 @@ pub struct RocketFrame {
     pub state: [f64; 20],
     pub columns: [[f64; 3]; 3],
     pub seconds: f64,
+    pub fuel_kg: f64,
     pub plume_particles: Vec<air_physics::rocket_plume::PlumeParticle>,
 }
 
@@ -72,11 +73,7 @@ fn relative_asset(path: &str) -> bool {
 }
 impl RocketAuthoring {
     pub fn shared() -> Self {
-        Self::parse(include_str!(concat!(
-            env!("OUT_DIR"),
-            "/rocket-mission.json"
-        )))
-        .expect("build-exported Rocket mission contract")
+        super::earth::rocket()
     }
     pub fn flight(&self) -> Result<air_physics::launch_vehicle_api::RocketFlight, String> {
         air_physics::launch_vehicle_api::RocketFlight::new(
@@ -165,7 +162,13 @@ mod tests {
         let mut flight = data.flight().unwrap();
         let before = flight.snapshot().unwrap();
         assert!((before[10] - 233000.).abs() < 1e-8);
-        assert!((before[15] - 25.).abs() < 1e-7);
+        let expected_height =
+            data.state[..3].iter().map(|v| v * v).sum::<f64>().sqrt() - data.body[0];
+        assert!((before[15] - expected_height).abs() < 1e-7);
+        assert!(
+            before[15] > 300.,
+            "must use real DEM rather than bare sphere"
+        );
         assert_eq!(data.step, 1. / 120.);
         flight.set_throttle(1.).unwrap();
         for _ in 0..120 {

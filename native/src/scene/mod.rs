@@ -1,6 +1,7 @@
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 
 mod authoring;
+mod earth;
 mod lab_room;
 mod lake;
 pub mod orbit;
@@ -255,13 +256,15 @@ impl ActiveScene {
                     camera.yaw = 90.;
                     camera.pitch = -5.;
                 }
-                if let Some(lake) = &s.lake {
-                    let up = Vec3::body_up(s.render_origin, s.body_center);
-                    camera.pos = s
-                        .render_origin
-                        .add(lake.player_center)
-                        .add(up.scale(player_shape::HEIGHT * 0.82 - player_shape::RADIUS));
-                    camera.pitch = -12.;
+                if !s.rocket {
+                    if let Some(player_center) = s.surface_player_center() {
+                        let up = Vec3::body_up(s.render_origin, s.body_center);
+                        camera.pos = s
+                            .render_origin
+                            .add(player_center)
+                            .add(up.scale(player_shape::HEIGHT * 0.82 - player_shape::RADIUS));
+                        camera.pitch = -12.;
+                    }
                 }
                 camera
             }

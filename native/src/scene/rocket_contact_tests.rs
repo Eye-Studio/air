@@ -1,5 +1,5 @@
-use crate::scene::rocket_authoring::RocketAuthoring;
 use crate::physics::jolt::rocket_pad::{source_contact_cloud, RocketPadContacts};
+use crate::scene::rocket_authoring::RocketAuthoring;
 #[test]
 fn rocket_pad_corrects_shared_flight_and_bypasses_orbit_exactly() {
     let authored = RocketAuthoring::shared();
@@ -38,7 +38,19 @@ fn rocket_pad_corrects_shared_flight_and_bypasses_orbit_exactly() {
     }
     let resting = flight.snapshot().unwrap();
     // Source pivot is 22.5m above source bottom, not the 25m authored initial clearance.
-    assert!((resting[15] - 22.5).abs() < 0.01, "{}", resting[15]);
+    let pad_altitude = authored
+        .contact
+        .origin
+        .iter()
+        .map(|v| v * v)
+        .sum::<f64>()
+        .sqrt()
+        - authored.body[0];
+    assert!(
+        (resting[15] - pad_altitude - 22.5).abs() < 0.01,
+        "{}",
+        resting[15]
+    );
     flight.set_throttle(1.).unwrap();
     for _ in 0..120 {
         let before = flight.snapshot().unwrap();

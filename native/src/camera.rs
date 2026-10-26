@@ -165,11 +165,7 @@ impl Camera {
         }
 
         if let ActiveScene::Planet(s) = scene {
-            if let Some((clearance, up)) = s
-                .lake
-                .as_ref()
-                .and_then(|lake| lake.ground_clearance(self.pos.sub(s.render_origin)))
-            {
+            if let Some((clearance, up)) = s.ground_clearance(self.pos.sub(s.render_origin)) {
                 if clearance < 0.2 {
                     self.pos = self.pos.add(up.scale(0.2 - clearance));
                 }
@@ -210,11 +206,7 @@ impl Camera {
                         self.pos = centerline.add(tube_offset.normalize().scale(max_distance));
                     }
                 }
-                if let Some((clearance, up)) = p
-                    .lake
-                    .as_ref()
-                    .and_then(|lake| lake.ground_clearance(self.pos.sub(p.render_origin)))
-                {
+                if let Some((clearance, up)) = p.ground_clearance(self.pos.sub(p.render_origin)) {
                     if clearance < 0.2 {
                         self.pos = self.pos.add(up.scale(0.2 - clearance));
                     }

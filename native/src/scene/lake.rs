@@ -40,29 +40,7 @@ impl LakeSurface {
 
     /// Signed height above the exact packed triangle lattice (not the analytic sphere).
     pub fn ground_clearance(&self, relative_point: Vec3) -> Option<(f64, Vec3)> {
-        let p = &self.terrain;
-        let v = |offset| Vec3::new(p[offset] as f64, p[offset + 1] as f64, p[offset + 2] as f64);
-        let up = v(t::HDR_UP_X);
-        let delta = relative_point.sub(v(t::HDR_ORIGIN_X));
-        let cells = p[t::HDR_CELLS] as usize;
-        let x = (delta.dot(v(t::HDR_EAST_X)) - p[t::HDR_MIN_X] as f64) / p[t::HDR_SPACING] as f64;
-        let z = (delta.dot(v(t::HDR_SOUTH_X)) - p[t::HDR_MIN_Z] as f64) / p[t::HDR_SPACING] as f64;
-        if !(0.0..=cells as f64).contains(&x) || !(0.0..=cells as f64).contains(&z) {
-            return None;
-        }
-        let i = (x.floor() as usize).min(cells - 1);
-        let j = (z.floor() as usize).min(cells - 1);
-        let u = x - i as f64;
-        let v = z - j as f64;
-        let n = t::HEADER_FLOATS + j * (cells + 1) + i;
-        let [h00, h10, h01, h11] =
-            [p[n], p[n + 1], p[n + cells + 1], p[n + cells + 2]].map(f64::from);
-        let height = if u + v <= 1. {
-            h00 * (1. - u - v) + h10 * u + h01 * v
-        } else {
-            h10 * (1. - v) + h01 * (1. - u) + h11 * (u + v - 1.)
-        };
-        Some((delta.dot(up) - height, up))
+        super::surface_packets::ground_clearance(&self.terrain, relative_point)
     }
 }
 
@@ -119,6 +97,7 @@ impl PlanetScene {
         Self {
             rocket: false,
             lake: Some(lake),
+            terrain: None,
             ring: None,
             collider_roles: vec![super::PhysicsColliderRole::StaticWall; authored.boxes.len()],
             render_origin: origin.add(up.scale(authored.eye_height)),

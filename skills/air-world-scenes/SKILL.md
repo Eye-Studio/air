@@ -5,6 +5,13 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Shared Rocket controls/real DEM inputs: docs/rocket-controls-dem-2026-10-26.md.
+W/S lever40%/s, min5%, E toggles remembered demand without pausing coast; original
+authored-capacity debug refill retains pose/velocity/time and detached ownership.
+Single E button replaces jargon cutoff; stages disabled with actual reason.
+Native Earth/Rocket now share loaded DEM/factory/mission, not missing terrainPatch.
+Initial363.82m parity closes the prior25m-site mismatch, NOT global world parity.
+
 Rocket flame/smoke now connected in ordinary native and web via common Rust
 visual state and same WGSL: docs/rocket-shared-plume-2026-10-26.md. Follow flight,
 cutoff, images/errors and actual DX12/Vulkan gates pass; shader row rocketPlume.

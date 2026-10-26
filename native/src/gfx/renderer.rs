@@ -479,20 +479,21 @@ impl GpuRenderer {
                 profile.capabilities().primary_water,
             );
         }
-        if let Some(lake) = lake {
+        let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
+        if let Some(terrain)=terrain {
             self.scene_buffers
-                .upload_terrain(&self.device, &self.queue, &lake.terrain)?;
-            self.scene_buffers.upload_water(&self.queue, &lake.water)?;
+                .upload_terrain(&self.device, &self.queue, terrain)?;
         } else {
-            use crate::scene::surface_packets::contract::{terrain, water};
+            use crate::scene::surface_packets::contract::terrain;
             self.scene_buffers.upload_terrain(
                 &self.device,
                 &self.queue,
                 &[0.; terrain::HEADER_FLOATS],
             )?;
-            self.scene_buffers
-                .upload_water(&self.queue, &[0.; water::HEADER_FLOATS])?;
         }
+        if let Some(lake)=lake {self.scene_buffers.upload_water(&self.queue,&lake.water)?;}
+        else {use crate::scene::surface_packets::contract::water;
+            self.scene_buffers.upload_water(&self.queue,&[0.;water::HEADER_FLOATS])?;}
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);

@@ -9,6 +9,17 @@ fn main() {
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
+    for path in ["tools/export-earth-scene.mjs","tools/earth-terrain-assets.mjs",
+        "../engine/terrain/asset-loader.js","../engine/terrain/runtime-patch.js",
+        "../engine/terrain/height-grid.js","../engine/terrain/gpu-packet.js",
+        "../assets/world/terrain/patches/earth-spawn-z14.json",
+        "../assets/world/terrain/patches/earth-spawn-z14.mesh.bin"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let earth_scene=PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory")).join("earth-scene.json");
+    assert!(Command::new("node").arg("tools/export-earth-scene.mjs").arg(earth_scene)
+        .current_dir(manifest).status().expect("Node DEM Earth exporter").success(),
+        "DEM Earth export failed (no silent sphere fallback)");
     for path in [
         "tools/export-rocket-mission.mjs",
         "../engine/game/rocket-mission-spec.mjs",

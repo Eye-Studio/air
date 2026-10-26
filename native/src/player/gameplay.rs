@@ -94,14 +94,18 @@ impl GamePlayer {
                 ActiveScene::Planet(p) => p.ring,
                 _ => None,
             };
-            let lake = match scene {
-                ActiveScene::Planet(p) => p.lake.as_ref(),
+            let surface_player = match scene {
+                ActiveScene::Planet(p) => p.surface_player_center(),
+                _ => None,
+            };
+            let terrain = match scene {
+                ActiveScene::Planet(p) => p.terrain_packet(),
                 _ => None,
             };
             let position = if let ActiveScene::LabRoom(lab) = scene {
                 lab.render_origin.add(lab.player_center)
-            } else if let Some(lake) = lake {
-                scene.render_origin().add(lake.player_center)
+            } else if let Some(center) = surface_player {
+                scene.render_origin().add(center)
             } else if let Some(ring) = ring {
                 ring.spawn_inside(RADIUS)
             } else if let Some((center, radius)) = body {
@@ -159,9 +163,8 @@ impl GamePlayer {
                 scene_revision: 1,
             };
             let mut world = JoltWorld::create()?;
-            if let Some(lake) = lake {
+            if let Some(p) = terrain {
                 use crate::scene::surface_packets::contract::terrain as t;
-                let p = &lake.terrain;
                 let vector =
                     |offset| [p[offset] as f64, p[offset + 1] as f64, p[offset + 2] as f64];
                 // Terrain and props share the authored render anchor, not the player spawn.
@@ -552,16 +555,37 @@ mod tests {
             };
             p.body_center = p.body_center.add(translation);
             p.render_origin = p.render_origin.add(translation);
+            // This locomotion fixture starts on an unobstructed DEM sample;
+            // the authored game spawn is inside the house and must hit its walls.
+            let d=p.terrain_packet().unwrap();
+            use crate::scene::surface_packets::contract::terrain as t;
+            let v=|i|Vec3::new(d[i] as f64,d[i+1] as f64,d[i+2] as f64);
+            let up=v(t::HDR_UP_X);
+            let sample=v(t::HDR_ORIGIN_X).add(v(t::HDR_EAST_X).scale(-25.))
+                .add(v(t::HDR_SOUTH_X).scale(-25.)).add(up.scale(30.));
+            let gap=p.ground_clearance(sample).unwrap().0;
+            p.terrain.as_mut().unwrap().player_center=sample.sub(up.scale(gap-RADIUS));
             let (center, radius) = (p.body_center, p.body_radius);
             let mut player = GamePlayer::new(&scene).unwrap().unwrap();
             let altitude = |position: Vec3| position.sub(center).length() - radius;
+            let terrain_gap = |player: &GamePlayer, position: Vec3, radius: f64| {
+                player
+                    .world
+                    .terrain_support(
+                        crate::physics::jolt::Vec3f64::new(position.x, position.y, position.z),
+                        radius,
+                    )
+                    .unwrap()
+                    .0
+            };
             for _ in 0..240 {
                 player
                     .advance(1. / 120., 0., [0., 0.], false, true, false)
                     .unwrap();
             }
             assert!(player.controller.grounded);
-            assert!((altitude(player.position) - RADIUS).abs() < 0.004);
+            assert!(terrain_gap(&player, player.position, RADIUS).abs() < 0.004);
+            assert!(!player.world.planet_ground_included());
             let base = altitude(player.position);
             player
                 .advance(1. / 120., 0., [0., 0.], false, true, true)
@@ -583,25 +607,26 @@ mod tests {
             assert!(player.controller.grounded);
             let start = player.position;
             let rebuilds = player.world.rebuild_count();
+            // Walk away from the actual house wall, staying inside the 512m DEM.
             for _ in 0..3600 {
                 player
-                    .advance(1. / 120., 0., [1., 0.], true, true, false)
+                    .advance(1. / 120., 0., [-1., 0.], true, true, false)
                     .unwrap();
             }
-            assert!(player.position.sub(start).length() > 120.);
+            assert!(player.position.sub(start).length() > 120.,"DEM travel {}",player.position.sub(start).length());
             assert!(
                 player.world.rebuild_count() > rebuilds,
                 "must exercise local origin refresh"
             );
             assert!(
-                (altitude(player.position) - RADIUS).abs() < 0.005,
+                terrain_gap(&player, player.position, RADIUS).abs() < 0.005,
                 "radial surface rest {}",
                 altitude(player.position)
             );
             let snapshot = player.snapshot();
             assert!(snapshot.character.up.dot(player.up()) > 0.999999);
             assert!(snapshot.character.forward.dot(snapshot.character.up).abs() < 1e-9);
-            assert!(altitude(snapshot.character.feet).abs() < 0.005);
+            assert!(terrain_gap(&player, snapshot.character.feet, 0.).abs() < 0.005);
             assert_eq!(snapshot.spheres.len(), scene.to_gpu().sphere_count as usize);
             println!(
                 "planet translation {:?}, jump {:.4}m, travel {:.3}m, rest {:.6}m, rebuilds {}",

@@ -148,6 +148,10 @@ export function createRocketFlightSession({runtime, onAdvance = null} = {}) {
       controls = {pitch: controls.pitch, yaw: controls.yaw, throttle: 0};
       step(0); // Publish engine cutoff immediately without advancing physical time.
     },
+    refillPropellant(){
+      alive();if(typeof owned.refillPropellant!=='function')throw Error('Rocket runtime lacks refilling');
+      accepted=owned.refillPropellant();return publish();
+    },
     deactivate,
 
     tick(nowMs, {active = true} = {}) {

@@ -54,12 +54,83 @@ pub fn step_rocket_attitude(
     ])
 }
 
+/// A motor idles at 5%; below that threshold S cuts it off instead of stalling.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn rocket_min_throttle() -> f64 {
+    0.05
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn toggle_rocket_throttle(current: f64, remembered: f64) -> Result<f64, String> {
+    if [current, remembered]
+        .iter()
+        .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+    {
+        return Err("Engine toggle requires throttle values0..1".into());
+    }
+    Ok(if current > 0. {
+        0.
+    } else {
+        remembered.max(rocket_min_throttle())
+    })
+}
+
+/// Keyboard lever: 40 percentage points per second, independent of frame rate.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn step_rocket_throttle(current: f64, axis: f64, dt: f64) -> Result<f64, String> {
+    if !current.is_finite()
+        || !(0.0..=1.0).contains(&current)
+        || !axis.is_finite()
+        || !(-1.0..=1.0).contains(&axis)
+        || !dt.is_finite()
+        || !(0.0..=0.25).contains(&dt)
+    {
+        return Err("Throttle requires current0..1/axis-1..1/dt0..0.25".into());
+    }
+    if axis == 0. || dt == 0. {
+        return Ok(current);
+    }
+    let base = if axis > 0. && current < rocket_min_throttle() {
+        rocket_min_throttle()
+    } else {
+        current
+    };
+    let next = (base + axis * dt * 0.4).clamp(0., 1.);
+    Ok(if next < rocket_min_throttle() {
+        0.
+    } else {
+        next
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const PAD: [f64; 9] = [0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0];
     const MAX_W: f64 = 0.25;
+
+    #[test]
+    fn throttle_ignition_cutoff_and_frame_rate_independence() {
+        let mut a = 0.;
+        let mut b = 0.;
+        for _ in 0..120 {
+            a = step_rocket_throttle(a, 1., 1. / 120.).unwrap();
+        }
+        for _ in 0..60 {
+            b = step_rocket_throttle(b, 1., 1. / 60.).unwrap();
+        }
+        assert!((a - b).abs() < 1e-12);
+        assert!((a - 0.45).abs() < 1e-12);
+        assert_eq!(step_rocket_throttle(0.05, -1., 0.01).unwrap(), 0.);
+        assert_eq!(step_rocket_throttle(0.9, 1., 0.25).unwrap(), 1.);
+        assert_eq!(step_rocket_throttle(0., 1., 0.).unwrap(), 0.);
+        assert_eq!(step_rocket_throttle(0.8, 0., 0.1).unwrap(), 0.8);
+        for bad in [f64::NAN, f64::INFINITY, -1., 2.] {
+            assert!(step_rocket_throttle(bad, 1., 0.1).is_err());
+            assert!(step_rocket_throttle(0.5, 1., bad).is_err());
+        }
+    }
 
     #[test]
     fn packets_match_direct_kernel_exactly_over_repeated_steps() {
@@ -92,10 +163,17 @@ mod tests {
             assert_eq!(
                 packet,
                 vec![
-                    a.forward.x, a.forward.y, a.forward.z,
-                    a.right.x, a.right.y, a.right.z,
-                    a.up.x, a.up.y, a.up.z,
-                    direct.throttle, direct.angular_speed,
+                    a.forward.x,
+                    a.forward.y,
+                    a.forward.z,
+                    a.right.x,
+                    a.right.y,
+                    a.right.z,
+                    a.up.x,
+                    a.up.y,
+                    a.up.z,
+                    direct.throttle,
+                    direct.angular_speed,
                 ]
             );
             basis = packet[..9].to_vec();
@@ -133,9 +211,12 @@ mod tests {
     #[test]
     fn invalid_ranges_and_bases_reach_kernel_validation() {
         for controls in [
-            [1.01, 0.0, 0.0], [-1.01, 0.0, 0.0],
-            [0.0, 1.01, 0.0], [0.0, -1.01, 0.0],
-            [0.0, 0.0, -0.01], [0.0, 0.0, 1.01],
+            [1.01, 0.0, 0.0],
+            [-1.01, 0.0, 0.0],
+            [0.0, 1.01, 0.0],
+            [0.0, -1.01, 0.0],
+            [0.0, 0.0, -0.01],
+            [0.0, 0.0, 1.01],
         ] {
             assert!(step_rocket_attitude(&PAD, &controls, 0.1, MAX_W).is_err());
         }
@@ -156,14 +237,12 @@ mod tests {
 
     #[test]
     fn zero_dt_and_boundary_controls_preserve_packet_contract() {
-        let packet = step_rocket_attitude(
-            &PAD, &[1.0, -1.0, 1.0], 0.0, std::f64::consts::PI,
-        ).unwrap();
+        let packet =
+            step_rocket_attitude(&PAD, &[1.0, -1.0, 1.0], 0.0, std::f64::consts::PI).unwrap();
         assert_eq!(&packet[..9], &PAD);
         assert_eq!(&packet[9..], &[1.0, 0.0]);
-        let active = step_rocket_attitude(
-            &PAD, &[-1.0, 1.0, 0.0], 1.0, std::f64::consts::PI,
-        ).unwrap();
+        let active =
+            step_rocket_attitude(&PAD, &[-1.0, 1.0, 0.0], 1.0, std::f64::consts::PI).unwrap();
         assert!(active.iter().all(|v| v.is_finite()));
         assert_eq!(active[9], 0.0);
         assert!((active[10] - std::f64::consts::PI).abs() <= 1e-12);
