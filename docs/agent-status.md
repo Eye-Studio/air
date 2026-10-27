@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+LATEST LinuxQA PASS: docs/world-data-deployment-2026-10-27.md, Actual Linux.
+94a0570a work branch, existing Deploy dispatched ONCE world_data_only=true:
+run40464478207/job122056502981 fsaint-vps-2 SUCCESS. Actual small image/npm-ci,
+non-root hardlink/health, Nginx proxy marker and volume restart checked. Cleanup
+logs confirm QA fake-only containers/volume/network/image removed. build-push/
+deploy SKIPPED, no Telegram/main/public change; DO NOT rerun this successful QA.
+Full1850NodePASS15skip +focused7verifier pass (two new test-only guards).
+SoleHTTPS21684/current d5ebab5 frontend; no native/browser restart. No live
+workers/jobs. Next audit release scope/provenance then normal main promotion;
+finer DEM/native/global quality/FPS/admission defer UX/full goal remain OPEN.
+
 NEW package/proxy candidate: docs/world-data-deployment-2026-10-27.md. Separate
 non-root Node image, no host port, owned stable volume/CPU+RAM bounds, frontend
 proxy +health dependency, public SHA/PNG gate, manual world_data_only QA mode.

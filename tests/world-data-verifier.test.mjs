@@ -153,3 +153,23 @@ test('rejects plain HTTP, credentials, query and hash before any fetch', async (
     }), /plain HTTPS/);
   }
 });
+
+test('oversized IHDR dimensions are refused before decoding or allocation', async () => {
+  const bytes = pngBytes();
+  bytes.writeUInt32BE(0x1000000, 16);
+  await assert.rejects(verifyWorldDataRelease(SITE, { prepare: true,
+    fetcher: async url => url.pathname === META
+      ? jsonResponse(200, { status: 'ready', key: KEY, root: ROOT,
+        entry: { file: FILE, bytes: bytes.length, sha256: sha(bytes) } })
+      : pngResponse(bytes),
+  }), /PNG dimensions/);
+});
+
+test('pending responses and an unresponsive fetch cannot escape the deadline', async () => {
+  await assert.rejects(verifyWorldDataRelease(SITE, { prepare: true, maxWaitMs: 20, pollIntervalMs: 5,
+    fetcher: async () => jsonResponse(202, { status: 'preparing', root: ROOT, key: KEY }),
+  }), /deadline|timeout/);
+  await assert.rejects(verifyWorldDataRelease(SITE, { maxWaitMs: 10,
+    fetcher: () => new Promise(() => {}),
+  }), /timeout/);
+});

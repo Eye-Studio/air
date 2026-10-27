@@ -71,3 +71,27 @@ verifier --prepare on trusted localhost returned ready imagery/12/4952/779,
 473961B/SHAbee62962e8c95806f4bd4f6ca7895b424813526c8b5552d4b19072fc6b8ad1fc.
 This reuses permanent bytes; no browser/native restart or new GPU compilation.
 Frontend remains cleand5ebab5. Runner execution/public promotion follow below.
+
+## Actual Linux Container Acceptance
+
+Source94a0570a pushed to work branch. Dispatched the EXISTING Deploy workflow
+once with world_data_only=true; exact run40464478207, job122056502981 on
+fsaint-vps-2 completed SUCCESS. Build-push and deploy were SKIPPED, so no main
+promotion, public change or Telegram deployment card. Do not rerun this success.
+
+Actual logs show minimal image npm-ci/build, non-root hard-link write assertion,
+healthy data container, real nginx -t success and an actual request through
+the proxy returning the data-only404marker. The fake marker survived container
+restart. Cleanup output confirms both named containers, the fake-data volume,
+network and QA image tag removed; no geographic data volume was touched.
+Run: https://github.com/Eye-Studio/air/actions/runs/40464478207
+
+Two additional focused verifier controls now pass: oversized IHDR is rejected
+before decoder allocation, and pending/unresponsive fetches cannot escape the
+deadline. Verifier focused7PASS; earlier full1850PASS15skip remains the full
+suite evidence for production source (the later changes are tests only).
+
+Public deployment remains OPEN. Next is a source/release-scope audit and clean
+frontend/host provenance before normal main promotion; this isolated QA is NOT
+public availability or whole-planet/native/quality/FPS acceptance. Admission
+defer/retry UX and finer shared DEM remain required by the original full goal.

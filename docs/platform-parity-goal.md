@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+World-data service package: docs/world-data-deployment-2026-10-27.md. Isolated
+Linux QA40464478207 SUCCESS for94a0570a verifies non-root container, owned volume,
+actual Nginx route and restart persistence; full1850NodePASS15skip. Normal deploy
+SKIPPED: public availability/release-scope audit still OPEN. Do not infer fine
+global DEM/native/quality/FPS or full-goal completion from service plumbing.
+
 Planet data admission: docs/planet-data-admission-2026-10-27.md. Persistent
 rate/storage/free-space guards and complete immutable output publication now
 execute under the single-writer local host;1841NodePASS15skip +new Moscow

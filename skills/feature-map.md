@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+World-data sidecar: docs/world-data-deployment-2026-10-27.md. Separate Node22
+non-root runtime, stable owned volume/no host port/resource bounds +Nginx proxy.
+Actual Linux QA40464478207 SUCCESS: health, hardlink write, proxy marker, restart
+persistence, disposable fake-only cleanup. No public promotion/Telegram. Full
+1850NodePASS15skip, verifier7focused. Public scope/provenance audit next.
+
 Planet data admission: docs/planet-data-admission-2026-10-27.md. Persistent
 preparation rate +total-root/free-space guard before isolated cooks; existing
 verified assets still readable. Atomic no-replacement complete-file publication
