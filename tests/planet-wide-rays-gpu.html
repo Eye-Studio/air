@@ -10,7 +10,9 @@ const out=document.getElementById('result'), canvas=document.getElementById('cov
 const params=new URLSearchParams(location.search), orbit=params.get('view')==='orbit';
 const W=Number(params.get('width')||256),H=Number(params.get('height')||192);
 if(![W,H].every(n=>Number.isInteger(n)&&n>=16&&n<=1024)||W*H>600000)throw Error('Bounded view size');
-const lat=orbit?23:46.5,lon=orbit?0:9.5,height=orbit?10000000:4500,fov=orbit?55:120,aspect=1689/1268;
+const lat=Number(params.get('lat')??(orbit?23:46.5)),lon=Number(params.get('lon')??(orbit?0:9.5));
+const height=orbit?10000000:4500,fov=orbit?55:120,aspect=1689/1268;
+if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>80||Math.abs(lon)>180)throw Error('Bounded geographic fixture coordinates');
 const unit=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);},dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const up=[Math.cos(lat*RAD)*Math.sin(lon*RAD),Math.sin(lat*RAD),Math.cos(lat*RAD)*Math.cos(lon*RAD)];
 const east=[Math.cos(lon*RAD),0,-Math.sin(lon*RAD)],north=[-Math.sin(lat*RAD)*Math.sin(lon*RAD),Math.cos(lat*RAD),-Math.sin(lat*RAD)*Math.cos(lon*RAD)];
@@ -97,7 +99,7 @@ results[i]=vec4f(primary,shifted,residual,globalReliefField(vec3f(0)));
     rootChecks.push({x,y,gpu,reference:ref,error:ref.t>=0&&gpu>=0?Math.abs(gpu-ref.t):null});
   }
   const calls=Array.from({length:N},(_,i)=>debugValues[i*8+3]).sort((a,b)=>a-b);
-  out.textContent=JSON.stringify({status:!misses&&!unexpectedHits&&!errors.length?'PASS':'FAIL',view:orbit?'orbit':'alps',projectionMode,W,H,fov,height,
+  out.textContent=JSON.stringify({status:!misses&&!unexpectedHits&&!errors.length?'PASS':'FAIL',view:orbit?'orbit':'geographic',lat,lon,projectionMode,W,H,fov,height,
     control:params.get('control'),version:packet[0],guaranteedBodyPixels:guaranteed,falsePrimaryMisses:misses,alsoMissedBySkyClip:skyClipMisses,unexpectedHits,maxResidual,examples,rootChecks,errors,
     primaryFieldEvaluations:{median:calls[Math.floor(N*.5)],p95:calls[Math.floor(N*.95)],max:calls[N-1]},
     scope:'Actual production scalar WGSL/RHI and ordinary point/ETOPO source fields over whole view; inner-sphere classification guarantees body crossings, f64 roots for selected failures; not materials, secondary shadows or FPS acceptance'},null,2);

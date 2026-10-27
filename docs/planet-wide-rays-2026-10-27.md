@@ -65,8 +65,39 @@ native runtime and worldwide/polar acceptance are separate gates.
 Cursor review `planet-streak-material-review-20261027-v1-44083994` timed out
 after121.36s without a report or edits; no paid retry. Codex Laplace found the
 directional/spatial double-reduction bug; the coordinator fixed it and executed
-the actual-loop regression plus unsafe mutation. Subsequent source review and
-final runtime results must be recorded before publication acceptance.
+the actual-loop regression plus unsafe mutation. Final scoped belt/kind/budget
+review found no additional blocker; source/math only, no worker runtime claim.
+The worker was closed. No live agents remain.
+
+Final full Node suite:2029total/2014PASS/15skip/0fail,41.098s. Cargo offline
+check returned0/52warnings; assembly also passes. Existing native runtime,
+fine source production and frame performance remain unverified here.
+
+Orbit10000km/256x192:49072guaranteed crossings, no misses/errors; median17/
+p9529/max450field evaluations. Existing distance-relative tolerance yields
+up to14.892m field residual/17.789m along-ray error in selected roots, not a
+metre-accuracy claim from orbit. The image/material gate is separate.
+
+## Ordinary Runtime Is NOT Accepted
+
+Local build125.6s, revision09aaf7b5381ebfc178d4d37973e7246fbce8d5e3,
+app.f9d8cc04c3.js/character.5af082dd15.js, built13:02:52.587Z. Build metadata
+is dirty=true because the geographic QA/evidence changed during the build;
+production shader sources were already committed. Do not label it a clean
+release or alter that manifest to hide its state.
+
+The existing ordinary Earth Alps tab executes this bundle. Trace compiled
+13720ms; directPrepare started13:03:46.015Z and was still pending when Boot
+core passes elapsed226.3s. It finally completed263819ms at13:08:09.836Z;
+resolve26ms/output127ms, atmosphere started13:08:09.990Z and was still pending
+at Boot365.1s. This fails cold-loading acceptance. No completed
+ordinary image, ready atmosphere or frame-time/FPS acceptance. Do NOT promote
+this candidate to main just because the dedicated ray fixture passes. Public
+7ed5a94c remains unchanged; no new deployment or Telegram cards were sent.
+Do not reload/navigate the compiling tab to run more fixtures. Preserve its
+handle until the driver settles, then record its actual final stage timings.
+The next architecture step must isolate primary visibility/sky integration
+work rather than merely move the same huge dependency closure to atmosphere.
 
 Reproduce with the existing trusted server, without opening another server:
 `node tools/stage-point-field-qa.mjs`, then

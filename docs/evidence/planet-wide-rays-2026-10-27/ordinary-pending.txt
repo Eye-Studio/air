@@ -1,0 +1,18 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1
+	2 container
+		3 image glcanvas
+		4 container bootLoader
+			5 progress indicator Description: Loading, Value: 33, ID: bootLoaderPie
+			19 text 33%
+			20 text Boot phase 8/24
+			21 text Pro Render · core passes · 381.3s
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Шар, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		18 text Terrain DEM: active · collider=awaiting-first-jolt-step · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=23.00000/0.00000 · EGM2008=341.3m · relief=35/12|terrain/16/2880/1072 · camera-relief=actor
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1

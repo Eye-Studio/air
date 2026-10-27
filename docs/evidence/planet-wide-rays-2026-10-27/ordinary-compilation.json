@@ -1,0 +1,56 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-27T13:03:32.295Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (13720 ms)",
+    "timestamp": "2026-10-27T13:03:46.015Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-27T13:03:46.015Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (263819 ms)",
+    "timestamp": "2026-10-27T13:08:09.836Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-27T13:08:09.836Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (26 ms)",
+    "timestamp": "2026-10-27T13:08:09.860Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-27T13:08:09.860Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (127 ms)",
+    "timestamp": "2026-10-27T13:08:09.988Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-27T13:08:09.990Z",
+    "url": "https://localhost:4173/app.f9d8cc04c3.js"
+  }
+]

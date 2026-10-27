@@ -5,11 +5,10 @@
   shaders/FPS/world/game layers. Never mark complete for one geographic gate.
 - Work only C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl dirty, READ ONLY.
-- Previous goal turn PROGRESS: independent camera point fields/main promotion.
-  Current PROGRESS: actual public delivery/data/scene verification, rejected
-  cold-cost sky experiment, byte-identical normal defaults restored and rebuilt.
-- Main/public7ed5a94c; work source bca35c82 (subsequent docs-only checkpoint may
-  advance HEAD). No uncommitted production edits or active workers.
+- Current PROGRESS: same-planet whole-view point-ray candidate09aaf7b5.
+  Numeric GPU gates pass; ordinary cold-loading FAIL, NOT promoted to main.
+- Main/public7ed5a94c; latest actual method/evidence/limits in
+  docs/planet-wide-rays-2026-10-27.md. No live workers; full goal stays ACTIVE.
 
 ## Public Release And Data
 - Deploy40495913822 SUCCESS: build122161186138/deploy122163723154.
@@ -56,12 +55,20 @@
 
 ## Local Runtime And Safety
 - Sole trusted HTTPS server PID23480/port4173/0.0.0.0. No extra terminal/server
-  or native restart. Current clean default-restoring bca35c82 dist127.9s,
-  app.dbcc377369.js/character.5af082dd15.js, built12:09:39.378Z, trusted HTTPS PASS.
-- Chrome browser3 / existing plumeTab1570324445 now LOCAL LANDING after normal
-  menu exit, no active game render. Reuse; don't reload compiling scenes.
-- No live build/test/CI wait or agents. Earlier local fixture errors11:41..11:42
-  were repaired QA failures, not public errors. Keep timestamps/source scoped.
+  or native restart. Current09aaf7b5 dist125.6s/app.f9d8cc04c3.js, built13:02:52Z,
+  dirty=true from QA/evidence edits during build; NOT a clean accepted release.
+- Chrome browser3 / existing plumeTab1570324445 ordinary LOCAL Earth Alps:
+  /ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1
+  Trace13.72s; directPrepare263.819s completed13:08:09.836Z; resolve26ms/
+  output127ms; atmosphere started13:08:09.990Z, pending at Boot365.1s.
+  DO NOT reload/navigate during driver compilation. Record eventual duration,
+  actual image/errors; cold-load gate already FAIL. No new release/Telegram.
+- Node2014PASS/15skip/2029total41.098s. Cargo/assembly return0, not native GPU.
+  Real production196608ray coverage0miss; admission median40/p9568/max251;
+  canonical49152 with1024ceiling0miss; orbit49072guaranteed0miss. No FPS claim.
+- Cursor44083994 timed out121.36s/no report/no retry. Codex Laplace found unsafe
+  directional/spatial double reduction; fixed + actual-loop mutant executed;
+  final scoped review no further blocker. Worker closed. No live build/test/CI.
 - Preserve ALL ignored assets/world source/cooked packs before archiving;
   permanent geodata is NOT disposable cache.
 - Canonical skills/feature map updated, personal copies refreshed. Follow bounded
