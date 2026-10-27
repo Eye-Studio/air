@@ -49,7 +49,11 @@ export async function verifyPublicBmngPyramidRelease(site, { fetch = globalThis.
           throw Error(`Public BMNG pyramid redirect: ${file}`);
         }
         const declared = response.headers.get('content-length');
-        if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) !== expected.bytes)) {
+        // Fetch decodes gzip/br/deflate, while Content-Length describes wire bytes.
+        const encoding = response.headers.get('content-encoding')?.trim().toLowerCase();
+        const identity = !encoding || encoding === 'identity';
+        if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) <= 0
+          || (identity ? Number(declared) !== expected.bytes : Number(declared) > limit))) {
           throw Error(`Public BMNG pyramid size: ${file}`);
         }
         reader = response.body.getReader();
