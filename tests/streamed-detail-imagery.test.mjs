@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 
 const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
 const view = { latitude: 35.68, longitude: 139.76, height: 4500 };
@@ -33,6 +34,70 @@ test('ordinary planetary detail can request arbitrary coordinates beyond the fix
   assert.ok(calls.some(url => url.endsWith('.json')));
   assert.ok(calls.some(url => url.includes('.png?sha256=')));
   pack.dispose(); assert.equal(closed, images.length);
+});
+
+test('one prepared fine tile cannot suppress missing neighbors in the planetary view', async () => {
+  const tile = worldcoverOutputTileAt(46.5, 9.5, 12);
+  const entry = { latitude: 46.5, longitude: 9.5, zoom: 12, key: tile.key,
+    file: `tiles/12/${tile.x}/${tile.y}.png`, bytes: bytes.length, sha256 };
+  const calls = [];
+  let closed = 0;
+  const pack = createStreamedDetailPack({
+    catalog: { version: 1, status: 'partial-source-integration', tiles: [entry] },
+    fetch: async url => {
+      calls.push(url);
+      if (url.endsWith('.json')) {
+        const [, zoom, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+        const key = `imagery/${zoom}/${x}/${y}`;
+        return json({ status: 'ready', root: ROOT, key,
+          entry: { key, file: `tiles/${zoom}/${x}/${y}.png`, bytes: bytes.length, sha256 } });
+      }
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+    },
+    decode: async () => ({ width: 512, height: 512, close() { closed++; } }),
+  });
+  const span = tile.bounds.lonMax - tile.bounds.lonMin;
+  const latitude = (tile.bounds.latMin + tile.bounds.latMax) / 2;
+  const v = { latitude, longitude: tile.bounds.lonMax, height: 4500,
+    footprintBounds: { latMin: latitude - span / 4, latMax: latitude + span / 4,
+      lonMin: tile.bounds.lonMax - span / 4, lonMax: tile.bounds.lonMax + span / 4 } };
+  const plan = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+  assert.equal(plan.streamed, true, 'prepared coverage is not complete view coverage');
+  assert.equal(plan.tiles.length, 2);
+  assert.equal(plan.tiles.filter(item => item.prepared).length, 1);
+  const images = await pack.load(plan, new AbortController().signal);
+  assert.deepEqual(images.map(item => item.tile.key), plan.tiles.map(item => item.tile.key));
+  assert.equal(calls.filter(url => url.endsWith('.json')).length, 1, 'request only the missing neighbor');
+  assert.ok(calls.some(url => url.startsWith('/assets/world/imagery/esa-worldcover-2021/annual-v2/')));
+  assert.ok(calls.some(url => url.startsWith(ROOT)));
+  assert.equal(pack.stats().streamed.resident, 2);
+  pack.dispose(); assert.equal(closed, 2);
+});
+
+test('complete prepared detail stays offline instead of requesting the same source again', () => {
+  const pack = createStreamedDetailPack({ fetch: () => assert.fail('complete prepared region must not use service') });
+  const v = { latitude: 46.5, longitude: 9.5, height: 4500 };
+  const plan = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+  assert.ok(plan);
+  assert.notEqual(plan.streamed, true);
+  assert.ok(plan.tiles.some(item => item.tile.zoom === 12));
+  pack.dispose();
+});
+
+test('streamed neighbors retain genuine prepared parents for nodata within eight layers', () => {
+  const pack = createStreamedDetailPack();
+  const v = { latitude: 46.51611328125, longitude: 9.51416015625, height: 4500,
+    footprintBounds: { latMin: 46.48102018453496, latMax: 46.551170162547805,
+      lonMin: 9.446559776854315, lonMax: 9.581760535645685 } };
+  const plan = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+  assert.equal(plan.streamed, true);
+  assert.ok(plan.tiles.length <= 8);
+  assert.ok(plan.tiles.some(item => item.prepared && item.tile.zoom < plan.zoom));
+  assert.ok(plan.tiles.some(item => item.prepared && item.tile.zoom > plan.zoom));
+  assert.ok(plan.tiles.some(item => !item.prepared && item.tile.zoom === plan.zoom));
+  assert.equal(new Set(plan.tiles.map(item => item.tile.key)).size, plan.tiles.length);
+  assert.deepEqual(plan.tiles.map(item => item.tile.zoom), plan.tiles.map(item => item.tile.zoom).sort((a, b) => a - b));
+  pack.dispose();
 });
 
 test('unavailable host disables subsequent dynamic requests while keeping prepared regions', async () => {

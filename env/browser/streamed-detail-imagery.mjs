@@ -42,14 +42,28 @@ export function createStreamedDetailPack(options = {}) {
   return {
     plan(parent, view) {
       const local = prepared.plan(parent, view);
-      if (local || unavailable || view.allowDetail === false) return local;
+      if (unavailable || view.allowDetail === false) return local;
+      const localTiles = new Map(local?.tiles.map(item => [item.tile.key, item]) || []);
       for (let maximumZoom = 14; maximumZoom >= 8; maximumZoom--) {
         const demand = planDetailImageryDemand({ ...view, maximumZoom });
         if (!demand) return null;
         const catalog = { tiles: demand.tiles.map(({ tile, latitude, longitude, zoom }) =>
           ({ key: tile.key, latitude, longitude, zoom, file: `tiles/${zoom}/${tile.x}/${tile.y}.png` })) };
         const plan = planPlanetDetail(parent, view, catalog);
-        if (plan) return { ...plan, key: `stream/${plan.key}`, streamed: true };
+        if (plan) {
+          if (plan.tiles.every(item => localTiles.has(item.tile.key))) return local;
+          const children = plan.tiles.map(item => localTiles.has(item.tile.key)
+            ? { ...localTiles.get(item.tile.key), prepared: true } : item);
+          // Retain genuine prepared detail/parents for source nodata within eight layers.
+          const childKeys = new Set(children.map(item => item.tile.key));
+          const extra = [...localTiles.values()].filter(item => !childKeys.has(item.tile.key)
+              && item.tile.zoom <= plan.zoom + 1)
+            .sort((a, b) => b.tile.zoom - a.tile.zoom).slice(0, 8 - children.length)
+            .map(item => ({ ...item, prepared: true }));
+          return { ...plan, key: `stream/${plan.key}`, streamed: true,
+            tiles: [...extra, ...children].sort((a, b) => a.tile.zoom - b.tile.zoom
+              || a.tile.y - b.tile.y || a.tile.x - b.tile.x) };
+        }
       }
       return null;
     },
@@ -58,6 +72,7 @@ export function createStreamedDetailPack(options = {}) {
       const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(210000)]);
       const tiles = [];
       for (const item of plan.tiles) {
+        if (item.prepared) { tiles.push(item); continue; }
         const { zoom, x, y, key } = item.tile;
         for (;;) {
           job.throwIfAborted();
@@ -80,7 +95,11 @@ export function createStreamedDetailPack(options = {}) {
           await pause(job);
         }
       }
-      return streamed.load({ ...plan, tiles }, job);
+      // Keep the selected geographic order while loading each immutable source root.
+      const localImages = await prepared.load({ ...plan, tiles: tiles.filter(item => item.prepared) }, job);
+      const remoteImages = await streamed.load({ ...plan, tiles: tiles.filter(item => !item.prepared) }, job);
+      const images = new Map([...localImages, ...remoteImages].map(item => [item.tile.key, item]));
+      return tiles.map(item => images.get(item.tile.key));
     },
     source: prepared.source,
     dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); },

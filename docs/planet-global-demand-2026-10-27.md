@@ -100,3 +100,31 @@ Next is public world-data hosting with bounded storage/network admission and
 permanent volume, then finer shared DEM and runtime/native quality. Do not
 replace this with manual additions to the finite region catalog. Full original
 goal stays ACTIVE; neither whole-planet detail nor platform parity is complete.
+
+## Prepared Coverage Must Not Disable Global Demand
+
+2026-10-27 follow-up: `createStreamedDetailPack.plan` formerly returned any
+non-null prepared plan before checking view demand. A single prepared fine tile
+therefore suppressed all missing neighbors, even in an ordinary planetary view.
+The adapter now compares the required geographic tile keys with prepared keys.
+Complete prepared coverage remains offline; partial coverage requests only
+missing keys. Mixed loads use their original immutable source roots, restore
+coarse-to-fine geographic order and share the existing sixteen-image LRU.
+Prepared finer children and nodata parents fill remaining slots within the
+unchanged eight-layer/1024-square atlas budget. This changes planet material
+residency, not the spherical height field, coordinates or collision ownership.
+
+`tests/streamed-detail-imagery.test.mjs` exercises a real neighboring-tile
+address pair with one prepared child: exactly one service metadata request,
+both source roots, ordered two-image output and disposal. The real annual Alps
+footprint requires five missing LOD11 keys, retaining prepared LOD10/11/12
+within eight slots. Node2044total/2029pass/15skip/0fail42.235s after this change.
+This is source/host verification, not ordinary GPU-image or public acceptance.
+
+Ordinary pre-change Alps4500m image is visibly soft while DOF is OFF. Source
+review by Codex Einstein found no missing uniform/binding or half-precision UV
+route; altitude-only explicit mip selection remains an approximation, not a
+proven cause of the whole defect. No Cursor retry: the preceding bounded
+softness-audit job timed out136.093s without findings or changes. Do not claim
+the new demand fix alone solves source nodata, photographic quality, native
+parity or foreground FPS. Main/public remains7ed5a94c pending runtime gates.

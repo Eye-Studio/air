@@ -29,6 +29,9 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 - Global day/night imagery is a distant parent. Detailed photos require real
   source resolution, bounded residency, mip/LOD/seam handling and provenance;
   changing zoom or adding normal maps does not create finer terrain/data.
+- A nonempty prepared catalog is not complete view coverage. Compare required
+  tile keys before skipping on-demand acquisition; mixed source roots retain
+  coarse-to-fine order and the shared residency budget. See global-demand ref.
 - Predownloaded sources/cooked packs are permanent `assets/world/` data, NOT
   disposable caches. Preserve ignored binaries before worktree archival. Track
   SHA, source license and attribution; no proprietary Earth-cache scraping when
