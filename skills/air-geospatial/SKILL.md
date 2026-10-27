@@ -13,10 +13,11 @@ sites each overlap/far pass plus1685NodePASS15skip/Naga/build. Ordinary image/
 FPS/default activation/orbit/native/poles remain OPEN; do not confuse this
 candidate with the user's requested normal whole-planet result.
 
-Current delivery: docs/imagery-distribution-2026-10-27.md.9da is publicly deployed
-but its CI probe failed on encoded Content-Length. Scoped main fix75e6bb67
-retains decoded size/SHA limits;13tests and actual public v3 probe pass,
-CI40433355654 pending. Do not restart terminal9da or call this visual/FPS proof.
+Current delivery: docs/imagery-distribution-2026-10-27.md.75e6bb67 PUBLIC/
+CI40433355654 SUCCESS; exact HTTPS UI/bundles/all7photo indexes/nine samples
+checked. It fixes encoded Content-Length vs decoded size, preserving SHA and
+budgets (13tests). No visual/FPS/default-terrain/native acceptance implied.
+Do not restart terminal9da or successful75e6; actual cache log still open.
 Ordinary factory uses v3 height LOD; local200km z6/4photos/Jolt/errors[] checked.
 Child Docker stage retains base inputs; local hardlinks/prod aliases avoid
 duplicating677MB. Actual cache reuse/foregroundFPS/native remain OPEN. Older

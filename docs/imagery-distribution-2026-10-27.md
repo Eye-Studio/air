@@ -2,6 +2,14 @@
 
 ## Current Delivery And HTTP Compression
 
+Final75e6bb6708be67aa94e271e934ab6bfe2d9ca82d PUBLIC VERIFIED.
+CI40433355654 SUCCESS: build121956102003 ended01:37:30Z,
+deploy121957133599 ended01:38:02Z. Actual HTTPS exact revision/UI/bundles and
+v3 all7indexes/nine JPEG samples PASS. builtAt01:36:57.567Z,
+app.9716cc718e.js. CI v2/ETOPO gates also passed. Build duration3m8s is not
+proof of specific layer cache reuse until completed logs are inspected.
+This supersedes earlier pending status below; don't rerun the success job.
+
 Runtime9da933a5d00bac10612232df72870ea251679aa3 is public. CI40428402159 finished: image build
 121939822040 SUCCESS at01:27:02Z, deploy121953728148 FAILED at01:27:40Z in
 the public v3 verifier. Actual public exact9da/UI/bundles and v2/ETOPO samples

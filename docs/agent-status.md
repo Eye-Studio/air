@@ -23,6 +23,15 @@ this successful deployment or send Telegram test cards.
 
 ## Current Integration
 
+LATEST VERIFIED: main75e6bb6708be67aa94e271e934ab6bfe2d9ca82d PUBLIC.
+CI40433355654 SUCCESS: build121956102003 finished01:37:30Z,
+deploy121957133599 finished01:38:02Z. Actual public exact revision/UI/bundles
+and v3 all7indexes/nine sample probe PASS; builtAt01:36:57.567Z,
+app.9716cc718e.js. Its CI also passed v2/ETOPO public gates. This supersedes
+the pending lines below. Do not poll/restart this completed successful run.
+Build took3m8s, but actual layer-cache log still uninspected; don't claim it.
+Full goal and candidate rendering image/FPS/default/native gates stay OPEN.
+
 LATEST delivery correction:9da CI40428402159 is TERMINAL FAILURE at public
 v3 probe (build121939822040 SUCCESS finished01:27:02Z; deploy121953728148
 failed01:27:40Z). Public EXACT9da/UI/bundles and v2/ETOPO samples pass.
