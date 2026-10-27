@@ -1,5 +1,13 @@
 # Current Agent Handoff
 
+Generic detail actual runtime: cleanfbef8cb9 build133.1s/app.635903f70c.js,
+strict trusted HTTPS verified. Same QA tab now Tokyo35.68/139.76 camera4500m,
+automatic4newLOD11tiles/city+river image/Jolt15.3m/waits0/atmosphere ready/errors[].
+Reflections compiling, no full-pass/FPS claim. Evidence planet-global-demand/
+tokyo-first.png/.txt. Single HTTPS server replaced15260->33024 with permanent
+on-demand-v2 root. No native restart. Shared16bitmap LRU correction +20location
+test added AFTER that build; final tests/build/runtime next. No public deploy.
+
 New generic detail demand candidate: docs/planet-global-demand-2026-10-27.md.
 Arbitrary coords -> bounded ERP demand -> Node worker/permanent verified assets
 -> same-origin polling adapter -> SAME planetary atlas/material. Actual Tokyo

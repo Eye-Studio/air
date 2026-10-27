@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Catalog-independent geographic demand: docs/planet-global-demand-2026-10-27.md.
+Arbitrary coordinate planner, isolated bounded permanent-data cooker and browser
+polling adapter now execute locally; actual Tokyo (outside fixture) ordinary
+planetary city/river image,4LOD11tiles/Jolt/errors[] checked. Shared16bitmap
+budget corrected after first build. Public hosting/admission, native consumers,
+finer shared DEM, global quality/FPS and all original gates remain OPEN.
+
 Annual runtime965f7993: docs/planet-annual-pyramid-2026-10-27.md Actual Local.
 Clean build/strict localHTTPS/all14PNG +ordinary Alps full-ready/errors[] pass.
 Hard left tile edge absent, remaining nodata/softness and over-coarse LOD10

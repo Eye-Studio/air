@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Generic geographic detail demand: docs/planet-global-demand-2026-10-27.md.
+Pure demand -> bounded isolated Node cooker/permanent SHA assets -> same-origin
+polling -> SAME planetary material/atlas. Ordinary local Tokyo automatically
+loads4LOD11tiles outside the finite fixture catalog, image/Jolt/errors[] checked.
+No new shader or floating plane. Shared16bitmap LRU,8tile demand/16job queue.
+Public host/admission/native/finer DEM/global quality/FPS remain OPEN.
+
 Annual photo pyramid/footprint candidate: docs/planet-annual-pyramid-2026-10-27.md.
 Real2021/2020nodata fallback and bounded COG overviews prepare14PNG/7.93MB;
 pure footprint planner includes visible neighbors/coarse layers,8layer budget,

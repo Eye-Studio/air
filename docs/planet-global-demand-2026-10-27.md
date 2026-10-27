@@ -61,3 +61,25 @@ nodata/halos, progressively refinable demand prioritization, finer DEM/shared
 physics and native consumers remain OPEN. Current data is still ETOPO60s and
 NASA500m fallback, with10m WorldCover where actually acquired. No whole-planet
 quality, public deployment, native parity or foreground FPS completion claim.
+
+## First Ordinary Runtime
+
+Cleanfbef8cb9 build133.1s/app.635903f70c.js/builtAt
+2026-10-27T06:20:28.352Z passes trusted HTTPS revision/bundle/UI verifier.
+Existing HTTPS server15260 was replaced ONCE by33024, same4173/0.0.0.0/TLS,
+with permanent on-demand root; no native restart or extra application tab.
+Actual HTTPS metadata and PNG200 returned the exact Tokyo483473B/SHA above.
+
+Ordinary Earth at35.68/139.76, camera4500m, automatically acquired four new
+LOD11tiles and displayed the city/river photo on the planetary surface. Actor
+Jolt EGM2008=15.3m/waits0, atmosphere ready, current errors[]. See
+docs/evidence/planet-global-demand-2026-10-27/tokyo-first.png/.txt.
+Reflections compiling at capture, automatedRAF~1004ms: not full-ready/FPS
+acceptance. This demonstrates generic runtime acquisition beyond the fixture,
+NOT whole-planet fine terrain, native parity or finished photographic quality.
+
+Post-build review found two independent loader caches could double the old
+bitmap budget. The prepared/streamed paths now share one16image LRU with root-
+qualified keys. Added20location eviction/disposal test passes; final clean build
+and runtime of that memory-budget correction follow separately.
+Final source Node1796PASS/15skip/1811total38.811s (including new shared-LRU test).

@@ -34,8 +34,9 @@ function pause(signal) {
 /** Same planetary atlas/material, but geographic demand is not limited to the fixture catalog. */
 export function createStreamedDetailPack(options = {}) {
   const fetchPort = options.fetch || globalThis.fetch;
-  const prepared = createPlanetDetailPack(options);
-  const streamed = createPlanetDetailPack({ ...options, root: ROOT });
+  const residentCache = new Map();
+  const prepared = createPlanetDetailPack({ ...options, residentCache });
+  const streamed = createPlanetDetailPack({ ...options, root: ROOT, residentCache });
   const lifetime = new AbortController();
   let unavailable = false;
   return {

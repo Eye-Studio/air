@@ -44,10 +44,11 @@ export async function composePlanetDetail(plan, parents, details, signal) {
 
 export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
-  catalog = preparation, crypto = globalThis.crypto, root = ROOT } = {}) {
+  catalog = preparation, crypto = globalThis.crypto, root = ROOT, residentCache = new Map() } = {}) {
   if (catalog.version !== 1 || catalog.status !== 'partial-source-integration'
     || !Array.isArray(catalog.tiles) || catalog.tiles.length > 64) throw Error('Detailed imagery catalog');
-  const resident = new Map(), lifetime = new AbortController();
+  if (!(residentCache instanceof Map)) throw Error('Detailed imagery resident cache');
+  const resident = residentCache, lifetime = new AbortController();
   let disposed = false;
   return {
     plan: (parent, view) => planPlanetDetail(parent, view, catalog),
@@ -55,7 +56,8 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
       const details = [];
       for (const { tile, entry } of plan.tiles) {
         signal.throwIfAborted(); lifetime.signal.throwIfAborted();
-        let image = resident.get(tile.key);
+        const residentKey = `${root}/${tile.key}`;
+        let image = resident.get(residentKey);
         if (!image) {
           if (entry.file !== `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`
             || !Number.isSafeInteger(entry.bytes) || entry.bytes < 1 || entry.bytes > 2 * 1024 * 1024
@@ -84,9 +86,9 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
           if (disposed || abort.aborted || image.width !== 512 || image.height !== 512) {
             image.close?.(); throw Error('Detailed imagery decode cancelled/dimensions');
           }
-          resident.set(tile.key, image);
+          resident.set(residentKey, image);
         }
-        resident.delete(tile.key); resident.set(tile.key, image);
+        resident.delete(residentKey); resident.set(residentKey, image);
         while (resident.size > 16) {
           const oldest = resident.keys().next().value;
           resident.get(oldest).close?.(); resident.delete(oldest);

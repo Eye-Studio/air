@@ -72,3 +72,28 @@ test('sky-facing and orbit views never generate service demand', () => {
   assert.equal(pack.plan(parent, { ...view, height: 200000 }), null);
   pack.dispose();
 });
+
+test('prepared and streamed paths share the original sixteen-bitmap residency budget', async () => {
+  let closed = 0;
+  const pack = createStreamedDetailPack({
+    catalog: { version: 1, status: 'partial-source-integration', tiles: [] },
+    fetch: async url => {
+      if (url.endsWith('.json')) {
+        const [, zoom, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+        const key = `imagery/${zoom}/${x}/${y}`;
+        return json({ status: 'ready', root: ROOT, key,
+          entry: { key, file: `tiles/${zoom}/${x}/${y}.png`, bytes: bytes.length, sha256 } });
+      }
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+    },
+    decode: async () => ({ width: 512, height: 512, close() { closed++; } }),
+  });
+  for (let i = 0; i < 20; i++) {
+    const v = { latitude: 10, longitude: -170 + i * 17, height: 4500 };
+    const plan = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+    await pack.load(plan, new AbortController().signal);
+  }
+  assert.equal(pack.stats().streamed.resident, 16);
+  assert.equal(closed, 4);
+  pack.dispose(); assert.equal(closed, 20);
+});
