@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+GLO-30 ordinary actor activation: docs/planet-point-demand-2026-10-27.md.
+Load first point field BEFORE authored placement/Jolt, then use existing atomic
+generation switches. Never replace active detailed support with a coarse parent
+on IO failure. Real3point-region/360contact steps at1e12 pass, maxgap8.84mm;
+render/collider radial difference6.17mm. Far-camera detail/native still open.
+
 Fine planetary generation switch: docs/planet-relief-publication-2026-10-27.md.
 Stage new source, actor-covering mesh, replacement regional sampler and GPU
 buffer; pre-step publish must defer pending rebase and recheck LIVE actors.

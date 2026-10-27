@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Coordinate-driven planetary point relief: docs/planet-point-demand-2026-10-27.md.
+Ordinary Earth acquires verified GLO-30 before placement/Jolt; global phased
+cross-degree mosaic, shared data queue/admission, atomic existing v3 radial
+field, immutable owned assets and HTTPS release gate. Actual3region/360step
+Jolt and2020test suite pass. Far-camera30m/native/public activation remain open;
+historical research-only limitations below do not describe this new candidate.
+
 Point heights in actual planetary intersections: docs/point-relief-integration-
 2026-10-27.md. v3 keeps existing binding18/v1-v2 parents; CPU blend, commonWGSL
 height/normal/rays, RHI128B frame updates and rollback. ActualAlps control first

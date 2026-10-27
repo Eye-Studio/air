@@ -67,11 +67,24 @@ These source changes are not evidence that production has already updated.
 - Shader assembly passes; it is not pipeline execution or a speed measurement.
 - Trusted local HTTPS release probe passes against the actual running server:
   default23/0 receipt, licence, pinned1052676bytes and point geometry verified.
+- Clean72804bd5 browser build124.2s, app.0d92785b04.js /
+  character.470263a3c6.js, built2026-10-27T10:49:20.060Z. Trusted HTTPS revision,
+  HTML references, bundle bytes and declared UI assets PASS.
+- Ordinary Earth at spawn55.74/37.62, free camera1500m: actual city/river
+  photograph on planetary surface, GLO-30 GPU source, point region16/3481/548,
+  EGM2008=129.4m, Jolt geographic collider/waits0, atmosphere ready, errors[].
+  Two ESA LOD12 layers acquired. No separate floating terrain quad in checked
+  overhead image. Reflections still compiling; automated cadence about1Hz is
+  NOT a controlled FPS result. Actor camera132.1m inside authored dark house
+  retains the preexisting lighting defect, so image quality is NOT accepted.
+  Actor screenshot/DOM: `docs/evidence/planet-point-demand-2026-10-27/`.
+- Offline Cargo/generated WGSL/Naga check passes8.00s/52warnings; no native
+  GPU execution or native point-source activation is claimed.
 
 ## Open Acceptance
 
-Clean ordinary browser startup/image is still required.
-Far free-camera fine30m residency is NOT
+Ordinary full-quality image/foreground performance and public activation remain
+required. Far free-camera fine30m residency is NOT
 implemented: it retains the separate ETOPO camera layer and detailed imagery.
 Missing source degrees, oceans and unsupported fine poles use genuine parent
 data. Whole-planet fine coverage is on demand, not a downloaded global30m pack.

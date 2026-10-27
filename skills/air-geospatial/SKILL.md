@@ -54,7 +54,7 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | Permanent-volume/rate admission and complete immutable publication | `docs/planet-data-admission-2026-10-27.md` |
 | Data service image/proxy/owned volume and HTTPS release gates | `docs/world-data-deployment-2026-10-27.md` |
 | Incremental release scope and Windows metadata replacement | `docs/planet-release-audit-2026-10-27.md` |
-| Finer GLO-30 discovery (point raster/non-square, not integrated) | `docs/copernicus-dem-discovery-2026-10-27.md` |
+| Historical GLO-30 source discovery (point raster/non-square) | `docs/copernicus-dem-discovery-2026-10-27.md` |
 | Point-grid contract/bounded native windows and integration gates | `docs/copernicus-window-2026-10-27.md` |
 | Shared point-field descriptor/local angular precision and actual GPU kernel evidence | `docs/point-height-field-2026-10-27.md` |
 | v3 shared radial field, origin-only RHI updates and real ray acceptance | `docs/point-relief-integration-2026-10-27.md` |

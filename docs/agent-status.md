@@ -5,7 +5,7 @@
   native parity, architecture, shaders and FPS. Do not narrow or mark complete.
 - Work here: C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl is dirty, READ ONLY.
-- Source checkpoint10a24095 pushed to codex/rocket-world-release-20261025.
+- Source checkpoint72804bd5 pushed to codex/rocket-world-release-20261025.
   Detailed prior handoff archived in docs/agent-status-before-v3-2026-10-27.md.
   Read routed milestone references, not the whole chronology, by default.
 
@@ -52,9 +52,13 @@
   one ETOPO key. See docs/planet-point-demand-2026-10-27.md for exact methods,
   assets, licence and evidence. No floating quad or coarse-GPU/fine-CPU split.
 - Final suite2020total/2005PASS/15skip38.265s; actual3region/360stepJolt PASS.
-- Next: clean build, trusted local endpoint verification and ordinary browser
-  image/console acceptance, then normal public release gates. Source edits are
-  NOT public activation. Far-camera point residency and native consumption,
+- Clean72804bd5 build124.2s and trusted local HTTPS revision/bundles/UI PASS.
+  Ordinary Moscow55.74/37.62 free1500m: GLO-30 GPU129.4m, actual photo/river,
+  twoLOD12 layers, Jolt collider/waits0, atmosphere ready/errors[]. Reflections
+  still compiling; actor view retains preexisting dark house/lighting defect.
+  NOT full-quality/FPS/public acceptance. Cargo/Naga PASS8s/52warnings.
+- Next: far-camera point residency, ordinary full-quality/performance and normal
+  public release gates. Source edits are NOT public activation. Native consumption,
   whole-planet fine quality and controlled foreground FPS remain OPEN.
 - Read docs/copernicus-window-2026-10-27.md and point-relief integration first.
   GLO-30 is point DSM, EGM2008/WGS84 source, separate X/Y posting; Air remains
@@ -67,9 +71,10 @@
 - Sole trusted HTTPS server PID23480, port4173/0.0.0.0; restarted once after
   ownership verification. Final shared queue/notices loaded; trusted HTTPS
   default23/0 point endpoint/pinned1052676bytes/licence/geometry PASS.
-  Existing dist remains clean10a24095 pending rebuild. No native restart.
-- Chrome browser3, existing plumeTab1570324445 now local ordinary Tokyo Earth:
-  https://localhost:4173/ground/?scene=earth&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1
+  Existing dist clean72804bd5. No native restart.
+- Chrome browser3, existing plumeTab1570324445 now local ordinary Moscow Earth:
+  https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=55.74&geoLon=37.62&geoHeight=1500&geoSun=1
+  Actor mode selected after overhead photo check; dark authored house visible.
   Reuse it, do not reload compiling scenes. CUA docs after compaction first.
   Expected earlier negative-control error08:59:14 is not a current app error.
 - No live build/test exec sessions remain. Previous native window not restarted
