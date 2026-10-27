@@ -34,13 +34,19 @@ test('every active plain pass preserves default=true and forwards explicit false
   let affected = 0;
   for (const { id, status } of manifest.listRayPasses()) {
     if (status !== 'active') continue;
-    const full = manifest.buildRayPassWGSL(ray, id, { maxSpheres: 32 });
-    assert.equal(full, manifest.buildRayPassWGSL(ray, id, { maxSpheres: 32, lineLighting: true }), id);
+    const options = { maxSpheres: 32, pruneStageFunctions: false };
+    const full = manifest.buildRayPassWGSL(ray, id, options);
+    assert.equal(full, manifest.buildRayPassWGSL(ray, id, { ...options, lineLighting: true }), id);
+    assert.equal(manifest.buildRayPassWGSL(ray,id,{maxSpheres:32}),
+      manifest.buildRayPassWGSL(ray,id,{maxSpheres:32,lineLighting:true}),id+' selected default');
     if (!full.includes('fn shadeLineLights(')) continue;
     affected++;
-    const reduced = manifest.buildRayPassWGSL(ray, id, { maxSpheres: 32, lineLighting: false });
+    const reduced = manifest.buildRayPassWGSL(ray, id, { ...options, lineLighting: false });
     assert.ok(reduced.includes(ray.createRayLineLightShadingWGSL(false)), id);
     for (const name of heavyNames) assert.ok(!reduced.includes(`fn ${name}(`), `${id}: ${name}`);
+    const selected=manifest.buildRayPassWGSL(ray,id,{maxSpheres:32,lineLighting:false});
+    for(const name of heavyNames)assert.ok(!selected.includes(`fn ${name}(`),`${id}: selected ${name}`);
+    if(selected.includes('fn shadeLineLights('))assert.ok(selected.includes(ray.createRayLineLightShadingWGSL(false)),id+' selected stub');
     for (const value of invalid) {
       assert.throws(() => manifest.buildRayPassWGSL(ray, id, { lineLighting: value }), /must be boolean/, id);
     }

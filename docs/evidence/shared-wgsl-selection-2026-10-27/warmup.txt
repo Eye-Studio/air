@@ -1,0 +1,27 @@
+Actual core-graph GPU warmup and empty-actor HDR frame checks.
+AIR_GPU_BACKEND=vulkan or dx12:
+cargo test --offline --manifest-path native/Cargo.toml --bin gl-native gfx::ray_init::gpu_tests::actorless_native_warmup_gpu -- --ignored --exact --nocapture
+
+Vulkan NVIDIA GeForce RTX 3060 Ti, driver617.42:
+WorldDry actors=None: total4596ms, textures3660.8142ms, trace518.8934ms,
+directPrepare62.8863ms, atmosphere50.8658ms, output110.0304ms; all rows ready.
+WorldDry actors=Astronaut (resource demand, not drawn actor): total5829ms,
+textures5243.374ms, character133.5636ms, trace116.9848ms,
+directPrepare65.1848ms, atmosphere52.4859ms, output32.7017ms; all rows ready.
+test gfx::ray_init::gpu_tests::actorless_native_warmup_gpu ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 10.70s
+
+Dx12 NVIDIA GeForce RTX 3060 Ti, driver32.0.16.1742:
+Configured policy Some(DXC), legacy=false; not a separate HAL/DLL-load audit.
+WorldDry actors=None: total15527ms, textures3686.6982ms, trace947.421ms,
+directPrepare4205.9573ms, atmosphere2655.4369ms, output175.4717ms; all rows ready.
+WorldDry actors=Astronaut (resource demand, not drawn actor): total12270ms,
+textures5235.1329ms, character163.4022ms, trace597.4418ms,
+directPrepare2267.2936ms, atmosphere1662.3873ms, output98.7947ms; all rows ready.
+test gfx::ray_init::gpu_tests::actorless_native_warmup_gpu ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 28.23s
+
+The test checks finite/nonempty HDR output and identical empty-actor frames
+between resource requests. No real character image, global fine field,
+all-optional-pass execution, cold-cache speedup or whole-frame FPS proof.
+All durations are observed wall readiness, not per-frame GPU timings.

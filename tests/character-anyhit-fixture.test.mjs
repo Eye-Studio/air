@@ -101,6 +101,7 @@ test('fixture exports identical GPU shader from a source archive without Git', a
   try {
     for(const path of [
       'shaders/webgpu/ray-character.js',
+      'shaders/webgpu/wgsl-module-selector.js',
       'shaders/webgpu/ray-glass-transport-builder.js',
       'engine/character/shadow-bvh.mjs',
       'tools/fixtures/character-bvh-original-dc33e7f.wgsl',

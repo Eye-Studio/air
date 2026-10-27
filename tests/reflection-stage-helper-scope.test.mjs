@@ -15,6 +15,7 @@ import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-second
 import { validateCharacterAnyHitTraversal } from '../tools/character-anyhit-fixture.mjs';
 
 const context = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js', import.meta.url), 'utf8'), context);
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8'), context);
 const { selectStageHelperSource: select, stageHelperRanges: ranges, removeStageWrappers } = context.window.EngineGlassTransportBuilder;
 const names = source => Array.from(ranges(source), r => r.name);

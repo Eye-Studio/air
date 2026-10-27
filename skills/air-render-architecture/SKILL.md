@@ -5,8 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Shared parser/primary pass selection: docs/shared-wgsl-selection-2026-10-27.md.
+EngineWgslModuleSelector owns six generic helpers; glass exports identity aliases
+only. Load shared owner before feature builders on BOTH hosts/fixtures. Six
+single-entry compute passes trim unreachable funcs; preserve monolithic and
+continuation INPUTS. All retained text/globals exact, no ABI change.1713Node/
+15skip/Naga + native Vulkan/DX12 core warmup/capture pass; no FPS/cold-start claim.
+
 Atmosphere pass closure: docs/relief-query-profile-2026-10-27.md. Shared manifest
-uses existing fail-closed module selector ONLY after assembling atmosphere;
+historically used fail-closed module selector only for assembled atmosphere;
 85918/200fn ->42686/77fn, global99554/221->53533/95. Retained functions/globals
 unchanged, no ABI change. Do not prune transport inputs before continuation
 builders consume wrappers. Source shrink is not measured compile/FPS gain.

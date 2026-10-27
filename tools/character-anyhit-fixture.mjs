@@ -64,6 +64,7 @@ export async function buildCharacterAnyHitFixture(root, { missControl=false, nea
   root=resolve(root);
   const helpers={window:{}};
   vm.createContext(helpers);
+  vm.runInContext(readFileSync(resolve(root,'shaders/webgpu/wgsl-module-selector.js'),'utf8'),helpers);
   vm.runInContext(readFileSync(resolve(root,'shaders/webgpu/ray-glass-transport-builder.js'),'utf8'),helpers);
   const functionRange=(source,name)=>helpers.window.EngineGlassTransportBuilder.functionRange(source,name);
   const selectedText=readFileSync(resolve(root,relative),'utf8');

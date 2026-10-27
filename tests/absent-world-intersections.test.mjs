@@ -54,8 +54,12 @@ test('absent-world projector rejects invalid flags and guard/function-boundary d
 test('all active passes forward the same capability as the published header',async()=>{
   const x=await loadRayTransport('direct');
   for(const id of ['trace','direct','glass','specular','glossy','indirect','atmosphere','resolve','output']){
-    const source=x.manifest.buildRayPassWGSL(x.ray,id,{maxSpheres:4,worldGeometry:false});
-    assert.match(source,/fn uGravityBodyRadius\(\) -> f32 \{ return 0.0; \}/,id);
+    const options={maxSpheres:4,worldGeometry:false};
+    const assembled=x.manifest.buildRayPassWGSL(x.ray,id,{...options,pruneStageFunctions:false});
+    const source=x.manifest.buildRayPassWGSL(x.ray,id,options);
+    assert.match(assembled,/fn uGravityBodyRadius\(\) -> f32 \{ return 0.0; \}/,id);
+    if(source.includes('fn uGravityBodyRadius('))
+      assert.match(source,/fn uGravityBodyRadius\(\) -> f32 \{ return 0.0; \}/,id);
     if(source.includes('fn intersectGravityBodyHit(')){
       assert.doesNotMatch(x.builder.functionRange(source,'intersectGravityBodyHit').text,/intersectTerrain|intersectGravityBodyShellRange/);
     }

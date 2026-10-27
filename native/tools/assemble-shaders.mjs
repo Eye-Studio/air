@@ -149,6 +149,7 @@ load('shaders/webgpu/character.js');
 
 // Shared continuation / tile / lighting builders (browser load order).
 const transportModules = [
+  'shaders/webgpu/wgsl-module-selector.js',
   'shaders/webgpu/ray-glass-transport-builder.js',
   'shaders/webgpu/ray-lighting-stage-builder.js',
   'shaders/webgpu/ray-glass-tile.js',

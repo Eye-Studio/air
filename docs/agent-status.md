@@ -3,6 +3,11 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Newest progress: docs/shared-wgsl-selection-2026-10-27.md. Generic selector
+extracted from glass, six helpers exact to c29ed279; primary six compute passes
+trim functions while transport inputs/multi-entry remain complete.1713NodePASS/
+15skip/Naga; actual Vulkan/DX12 core warmup/capture PASS, not FPS/cold-start.
+Codex Harvey extraction completed/reviewed/closed; no live workers.
 Current progress: docs/relief-query-profile-2026-10-27.md. Actual4225-ray
 timestamp harness sees scalar/projected equal2.031616ms medians in noisyP8run,
 so no API speedup claim. Primary atmosphere now submits only its exact reachable

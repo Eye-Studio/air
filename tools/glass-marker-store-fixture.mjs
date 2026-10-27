@@ -24,6 +24,7 @@ export async function selectedGlassSource(root) {
   }
   vm.createContext(context);
   load('engine/water/wave-model.js');
+  load('shaders/webgpu/wgsl-module-selector.js');
   const files = readdirSync(resolve(root, 'shaders/webgpu')).filter(n => n.startsWith('ray-')
     && n.endsWith('.js') && n !== 'ray-pass-manifest.js').sort();
   for (const file of [...files, 'ray-pass-manifest.js']) load(`shaders/webgpu/${file}`);

@@ -325,6 +325,9 @@
     return fn(...args);
   }
 
+  // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
+  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'output', 'outputDof', 'indirect', 'atmosphere']);
+
   function buildRayPassWGSL(ray, passId, params) {
     const pass = PASSES[passId];
     if (!pass) {
@@ -335,9 +338,9 @@
     }
     const resolvedParams={...params,rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
-    if (passId === 'atmosphere' && params?.pruneStageFunctions !== false) {
-      const select = window.EngineGlassTransportBuilder?.selectStageModuleSource;
-      if (typeof select !== 'function') throw new Error('Shared atmosphere module selector missing');
+    if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
+      const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
+      if (typeof select !== 'function') throw new Error('Shared primary module selector missing');
       return select(source, pass.entryPoints.compute);
     }
     return source;
@@ -356,7 +359,7 @@
 
   function finalizeStageGraph(transport, params) {
     if (params?.pruneStageFunctions === false) return transport;
-    const select = window.EngineGlassTransportBuilder?.selectStageModuleSource;
+    const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
     if (typeof select !== 'function') throw new Error('Shared stage module selector missing');
     return { ...transport, files: Object.fromEntries(Object.entries(transport.files)
       .map(([file, source]) => [file, select(source, transport.manifest.entryPoint)])) };

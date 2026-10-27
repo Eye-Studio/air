@@ -160,6 +160,7 @@ function loadAssemblerContext() {
     'shaders/webgpu/ray-glossy-entry.js',
     'shaders/webgpu/ray-indirect-entry.js',
     'shaders/webgpu/ray-effects-atmos-entry.js',
+    'shaders/webgpu/wgsl-module-selector.js',
     'shaders/webgpu/ray-glass-transport-builder.js',
     'shaders/webgpu/ray-lighting-stage-builder.js',
     'shaders/webgpu/ray-glass-tile.js',

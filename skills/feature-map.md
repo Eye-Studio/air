@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Generic WGSL ownership and compute closures:
+docs/shared-wgsl-selection-2026-10-27.md. Six syntax helpers now owned outside
+glass; browser/native/fixture loaders explicit. Trace/resolve/output/outputDof/
+indirect/atmosphere trim exact function closure; generator inputs remain full.
+1713NodePASS15skip/Naga + actual Vulkan/DX12 core warmup/capture controls pass.
+No cold-cache or full-frame FPS improvement proved by source size/readiness.
+
 Real ETOPO timestamp harness and atmosphere source closure:
 docs/relief-query-profile-2026-10-27.md. Three separate same-ray64wide kernels,
 3warmups/9rotating rounds/rawGPU ns + poisoned root/normal readback. Scalar vs
