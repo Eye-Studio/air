@@ -52,6 +52,72 @@ function harness(options = {}) {
   return { host, requests, published, images, statuses };
 }
 
+test('explicit retry recovers a latched missing child without discarding verified bitmaps', async () => {
+  const missing = imageryWindowAt(23, 0, 7).tiles[0].tile;
+  let unavailable = true, clears = 0;
+  const calls = [];
+  const h = harness({ indexedPack: { entry: async tile => ({
+    root: '/assets/world/imagery/test-pack', file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+    bytes: jpeg.length, sha256: createHash('sha256').update(jpeg).digest('hex') }), clear: () => clears++ },
+    fetch: async url => {
+      calls.push(url);
+      return unavailable && url.split('?')[0].endsWith(`/${missing.x}/${missing.y}.jpg`)
+        ? new Response('', { status: 404 }) : new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } });
+    } });
+  for (let i = 0; i < 2; i++) { h.host.update(position()); await h.host.settled(); }
+  assert.equal(h.host.stats().failedWindows, 1);
+  assert.equal(h.host.stats().coverageMask, 14);
+  const count = calls.length, accepted = h.images.slice();
+  for (let i = 0; i < 100; i++) h.host.update(position());
+  assert.equal(calls.length, count, 'no per-frame retries after the failure budget');
+  unavailable = false;
+  assert.equal(h.host.retry(), true);
+  assert.equal(h.host.stats().coverageMask, 14, 'accepted coverage stays visible during retry');
+  h.host.update(position()); await h.host.settled();
+  assert.equal(calls.length, count + 1, 'only the missing child is read again');
+  assert.equal(h.host.stats().coverageMask, 15);
+  assert.equal(h.host.stats().failedWindows, 0);
+  assert.equal(clears, 0);
+  assert.ok(accepted.every(image => image.closed === 0));
+  h.host.dispose(); assert.equal(clears, 1);
+  assert.throws(() => h.host.retry(), /disposed/);
+});
+
+test('retry cannot reset the source underneath live IO or start its own request', async () => {
+  let release, reopened = 0;
+  const gate = new Promise(resolve => { release = resolve; });
+  const h = harness({ detailPack: { plan: () => null, retry: () => reopened++ },
+    fetch: async () => { await gate; return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }); } });
+  h.host.update(position());
+  assert.equal(h.host.retry(), false); assert.equal(reopened, 0);
+  release(); await h.host.settled();
+  assert.equal(h.host.retry(), true); assert.equal(reopened, 1);
+  assert.equal(h.host.stats().pending, false);
+  assert.equal(h.host.stats().coverageMask, 15);
+  h.host.dispose();
+});
+
+test('retry refreshes a complete fallback atlas when the detailed source recovers', async () => {
+  let loads = 0, unavailable = true;
+  const h = harness({ detailPack: {
+    plan: parentPlan => ({ ...parentPlan, key: 'detail/recoverable', parentPlan }),
+    load: async () => { loads++; return []; },
+    stats: () => ({ unavailable }), retry: () => { unavailable = false; },
+  }, composeDetail: async () => ({ width: 1024, height: 1024, close() {} }) });
+  h.host.update(position()); await h.host.settled();
+  assert.equal(h.host.stats().sourceUnavailable, true);
+  assert.equal(h.host.stats().coverageMask, 15);
+  assert.equal(h.host.stats().failedWindows, 0, 'fallback succeeded despite unavailable remote source');
+  for (let i = 0; i < 100; i++) h.host.update(position());
+  assert.equal(loads, 1);
+  assert.equal(h.host.retry(), true);
+  assert.equal(h.host.stats().sourceUnavailable, false);
+  h.host.update(position()); await h.host.settled();
+  assert.equal(loads, 2, 'same-key complete coverage cannot suppress the explicit source retry');
+  assert.equal(h.requests.length, 4, 'verified parent tiles remain cached');
+  h.host.dispose();
+});
+
 test('permanent children publish before remote IO and preserve parent coverage on failure', async () => {
   const plan = imageryWindowAt(46.5, 9.5, 7);
   const entries = {};

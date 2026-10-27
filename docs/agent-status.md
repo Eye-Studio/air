@@ -7,12 +7,38 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn PROGRESS: live relief migration, committed/pushed8f0a0989.
-  Current PROGRESS: ordinary clear startup + safe lazy cloud banks, real Lab
-  OFF/ON/OFF/ON without errors/recompile, actual normal Moscow planet image.
+- Previous goal turn PROGRESS: shared browser planetary scene ownership,
+  committed/pushedbddf37bc. Current PROGRESS: explicit imagery/service retry
+  with accepted-cache preservation and outdoor localized recovery controls.
   Speed/image/full-ready/native/public gates still OPEN; full goal ACTIVE.
 
 ## Current Result And Next Action
+
+- Current candidate: `docs/planet-data-retry-2026-10-27.md`. Explicit retry
+  reopens imagery failed-window and service404 admission, keeps bitmaps/atlas,
+  refuses live IO and refreshes complete same-key prepared fallback. Outdoor
+  localized button includes Orbit/camera errors. Focused31 PASS; full2129total/
+  2128PASS/1skip/0fail before two final added host/UI tests. Native check0.37s
+  PASS52existing warnings. Build124.6s/app.0a25fd11e7.js PASS, trustedHTTPS
+  build-info exactly matches,20:41:31Z dirty basebddf37bc.
+- CURRENT SAME Browser3/plumeTab1570324445 URL is ordinary Orbit with geographic
+  camera: `https://localhost:4173/ground/?scene=orbit&geoLat=55.74&geoLon=37.62&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1`.
+  New app.0a25fd11e7.js now RENDERING Moscow city/river/bridges on planet,
+  ESA10m/LOD12/two prepared layers +NASA parent ready, console errors[].
+  Image SOFT, no finalquality pass. ETOPO primary HUD does not prove cameraGLO30;
+  need effective-field evidence + mountainous oblique view. Saved orbit-moscow
+  evidence in planet-data-retry ref. Fresh successful admission is NOT a live
+  retry interaction test. Reflection pipelines continue (glassPrepare began
+  20:44:12Z). Do NOT rebuild served dist or restart this compiler.
+  RAF~1005ms/partialGPU~91ms +separate P5/525MHz/9%/26.42W not full-readyFPS.
+  Next: explicit effective-field status/GPU acceptance, finish same compiler,
+  controlled framecost/softness and the real unresolved shader cold-cost split.
+- Previous intermediate Orbit compilation FINISHED: glassPrepare174.370s,
+  specularSolar134.622s; full base done20:35:15Z. Saved orbit-ready evidence.
+  Bright actor/dark tube/latched photo404 FAIL visual acceptance. Exited cleanly
+  to menu BEFORE rebuilding this time. It is no longer the current live job.
+
+## Prior Scene Ownership Checkpoint
 
 - User redirected this continuation to PLANET-wide terrain/photos, not the
   pending specular compile split. Current candidate:
@@ -24,15 +50,14 @@
   final build142.4s/app.4e79a31a13.js PASS. No native/public acceptance.
   Codex Plato native read-only audit completed: production missing binding18,
   relief source capability and photo atlas residency; agent closed.
-- CURRENT Browser3/plumeTab1570324445 is ordinary ORBIT at
+- Historical Browser3/plumeTab1570324445 ordinary ORBIT was at
   `https://localhost:4173/ground/?scene=orbit&framePerf=1&gpuPassPerf=1`,
   intermediate app.0e82b642ec.js (same relief change, predates final photo pack).
   Frames continue, ETOPO overview active, grey actor image while glassPrepare
   still compiles (started20:25:53Z, live20:29Z). No console errors. Photo owner
   latched index404 during served-dist rebuild; final HTTP level6/column6/95=200,
   not recovered runtime. Final build now COMPLETE; don't build again during QA.
-  Save/reuse SAME live compiler until terminal, then load final ordinary Orbit
-  with geographic camera or Rocket, and verify actual fine/photos/errors/FPS.
+  This job is now terminal, see the CURRENT section above for its successor.
   Evidence path in scene-ownership ref. Previous Moscow state below is HISTORICAL.
 
 - Read `docs/cloud-bank-startup-2026-10-27.md`. Ordinary browser now selects
@@ -52,7 +77,7 @@
 - Actual Lab bank gate: pending->active, OFF, cachedON=ZERO new compiler logs,
   continued frames/errors[]. Captures in linked reference. No visible cloud
   optics claim for an indoor room; RAF~1Hz means no controlled FPS acceptance.
-- Actual normal `scene=earth` (NO qa) is CURRENTLY RUNNING in existing Browser3/
+- Historical normal `scene=earth` (NO qa) ran in existing Browser3/
   plumeTab1570324445 at spawn55.74/37.62, geoHeight4500, framePerf/gpuPassPerf.
   Frames show actual Moscow city/river photos on the planet, GLO30/Jolt
   129.4m/waits0, atmosphere ready, base reflections NOW ready/optional idle.

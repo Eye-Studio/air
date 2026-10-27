@@ -1,5 +1,6 @@
 (function () {
   const entries = [
+    ['Retry geographic data', 'Повторить загрузку геоданных', 'Retry geographic data'],
     ['Clouds: off.', 'Облака выключены.', 'Clouds: off.'],
     ['Clouds: off; finishing the current shader.', 'Облака выключены; завершается текущий шейдер.', 'Clouds: off; finishing the current shader.'],
     ['Clouds requested: preparing shaders. The scene continues without clouds.', 'Облака запрошены: готовятся шейдеры. Сцена пока работает без облаков.', 'Clouds requested: preparing shaders. The scene continues without clouds.'],

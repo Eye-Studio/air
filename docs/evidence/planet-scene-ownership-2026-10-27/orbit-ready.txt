@@ -1,0 +1,67 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=orbit&framePerf=1&gpuPassPerf=1".
+0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=orbit&framePerf=1&gpuPassPerf=1
+	1 container
+		2 image glcanvas
+		3 container hudTop
+			4 button ← Меню, ID: backToMenuBtn
+			5 button -, ID: fovMinusBtn
+			6 button +, ID: fovPlusBtn
+			7 button Шар, ID: cameraModeToggle
+			8 button Настройки, ID: settingsBtn
+		9 container cameraHud
+			26 text Aperture f/1.1 / 21.1 mm
+			27 text ISO 360
+			28 text Focal 23 mm
+			29 text Height 199.9 km
+			30 text Ball 0.0 km/h
+			31 text Free 0.0 km/h
+			32 text Meter HDR 0.000715
+		16 container fpsHud
+			33 text FPS 1.0
+			34 text Sim cap ∞
+			35 text Ray 1.0
+		20 container clockHud
+			36 text 27.10.2026 23:23:51
+			37 text Time x1.00
+		38 text framePerf visibility=visible focus=true
+RAF interval ms  med=1005.10 p95=1009.31 n=120
+CPU total ms  med=22.00 p95=118.72 n=120
+CPU sim/player/char ms  med=8.85 p95=42.47 n=120
+CPU character subset ms  med=6.10 p95=21.96 n=120
+CPU packet ms  med=8.50 p95=35.35 n=120
+CPU present encode-submit ms  med=3.90 p95=23.76 n=120
+GPU frame ms  med=81.20 p95=202.98 n=120
+Scene present interval ms  med=1005.25 p95=1030.73 n=120
+counts raf=729 cpuFrames=728 scene=728 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=728 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=7.75 p95=30.60 n=120
+CPU ray mesh subset ms  med=0.20 p95=1.31 n=120
+CPU present begin ms  med=0.10 p95=0.31 n=120
+CPU present scene-upload ms  med=2.00 p95=11.98 n=120
+CPU present views ms  med=1.60 p95=6.29 n=120
+CPU present finish-submit ms  med=0.20 p95=0.50 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=1.40 p95=4.93 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=1.40 p95=4.93 n=120
+CPU character present upload subset ms  med=1.30 p95=4.32 n=120
+CPU character present upload-write subset ms  med=1.30 p95=4.02 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=0.82 p95=2.23 n=120
+GPU direct-tiled-light-transport ms  med=1.64 p95=5.77 n=120
+GPU pro-atmosphere ms  med=0.13 p95=1.38 n=120
+GPU pro-output ms  med=0.20 p95=1.31 n=120
+GPU beginRenderPass ms  med=0.39 p95=1.05 n=120
+GPU post-pass-0 ms  med=0.20 p95=2.10 n=120
+GPU post-tile-max-0 ms  med=0.13 p95=0.40 n=120
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.07 n=120
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=120
+GPU glass-tiled-light-transport ms  med=74.02 p95=180.09 n=120
+GPU specular-tiled-light-transport ms  med=2.69 p95=14.56 n=120
+		24 text Planet relief GPU active / NOAA ETOPO 2022 / 10 arcminute overview / collision parity pending
+		25 text NASA imagery · source 500 m · unavailable imagery-window/6/95/31: 4 imagery children unavailable: Imagery index HTTP 404; previous surface retained
+
+The focused UI element is 0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=orbit&framePerf=1&gpuPassPerf=1

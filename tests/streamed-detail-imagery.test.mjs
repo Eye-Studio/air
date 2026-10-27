@@ -132,7 +132,14 @@ test('unavailable host disables subsequent dynamic requests while keeping prepar
   for (let i = 0; i < 100; i++) assert.equal(pack.plan(parent, view), null);
   const alps = { latitude: 46.5, longitude: 9.5, height: 4500 };
   assert.ok(pack.plan(imageryWindowAt(alps.latitude, alps.longitude, 7), alps));
-  assert.equal(calls, 1); pack.dispose();
+  assert.equal(calls, 1);
+  pack.retry(); assert.equal(pack.stats().unavailable, false);
+  const restored = pack.plan(parent, view);
+  assert.equal(restored.streamed, true);
+  assert.equal(calls, 1, 'retry only reopens admission, not IO');
+  await assert.rejects(pack.load(restored, new AbortController().signal), /host unavailable/);
+  assert.equal(calls, 2);
+  pack.dispose(); assert.throws(() => pack.retry(), /abort/i);
 });
 
 test('invalid service identity cannot reach the bitmap decoder', async () => {

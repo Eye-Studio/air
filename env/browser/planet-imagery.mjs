@@ -25,6 +25,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   const lifetime = new AbortController();
   let desired = null, activeKey = '', pending = null, pendingKey = '', pendingAbort = null, disposed = false;
   let activeMask = 0;
+  let refreshRequested = false;
   const abort = () => dispose();
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) dispose();
@@ -236,7 +237,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
       return;
     }
-    if ((activeKey === plan.key && activeMask === 15) || (failures.get(plan.key) || 0) >= 2) return;
+    if ((!refreshRequested && activeKey === plan.key && activeMask === 15) || (failures.get(plan.key) || 0) >= 2) return;
+    refreshRequested = false;
     const controller = new AbortController(); pendingAbort = controller; pendingKey = plan.key;
     pending = load(plan, controller.signal).catch(error => {
       if (!disposed && !controller.signal.aborted) {
@@ -256,7 +258,19 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     indexedPack?.clear?.();
     detailPack?.dispose?.();
   }
-  return Object.freeze({ update, dispose, settled: () => pending || Promise.resolve(), stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size, pending: !!pending }) });
+  function retry() {
+    if (disposed) throw Error('Planet imagery disposed');
+    // Do not reopen a breaker underneath an in-flight job or duplicate its IO.
+    if (pending) return false;
+    detailPack?.retry?.();
+    failures.clear();
+    refreshRequested = true;
+    return true;
+  }
+  return Object.freeze({ update, dispose, retry, settled: () => pending || Promise.resolve(),
+    stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size,
+      pending: !!pending, failedWindows: failures.size,
+      sourceUnavailable: detailPack?.stats?.().unavailable === true }) });
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,
   createIndexedPack: createIndexedImageryPack, createGlobalPack: createGlobalImageryPack,

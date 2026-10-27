@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Explicit resident-data recovery: `docs/planet-data-retry-2026-10-27.md`.
+  Reset BOTH imagery failed-window admission and service404 breaker, preserve
+  valid bitmaps/accepted atlas, refuse pending/disposed retries. A full fallback
+  atlas still needs explicit same-key refresh after provider recovery. Outdoor
+  retry UI includes Orbit; this is not initial-fatal-boot reconstruction.
+
 - Scene ownership: `docs/planet-scene-ownership-2026-10-27.md`. Earth/Rocket/Orbit
   default to planetary relief. Rocket's initial contact/pad frame stays fixed;
   sphere/box migration must NOT move it. Orbit camera explicitly has no ground

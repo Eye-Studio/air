@@ -936,6 +936,20 @@ function placeAboveSurfaceForGameplay(nearPoint, heightAboveSurface, center, rad
   };
 }
 
+let terrainRetryInProgress = false;
+function updateTerrainRetryButton() {
+  const button = document.getElementById('terrainRetryBtn');
+  if (!button) return;
+  const imagery = planetImagery?.stats();
+  const failed = terrainStream?.stats().error || planetReliefStream?.stats().error
+    || planetCameraRelief?.stats().error || terrainActivation.error
+    || imagery?.failedWindows || imagery?.sourceUnavailable;
+  button.classList.toggle('hidden', ACTIVE_SCENE === 'lab-room' || !failed);
+  button.disabled = terrainRetryInProgress || !!imagery?.pending;
+  const locale = window.EngineSettingsLocale;
+  button.textContent = locale.translate('Retry geographic data', locale.getLanguage());
+}
+
 function updateTerrainDebugHud() {
   window.__glDebug = {
     ...(window.__glDebug || {}),
@@ -963,9 +977,7 @@ function updateTerrainDebugHud() {
     } : null,
   };
   const el = document.getElementById('terrainDebugHud');
-  document.getElementById('terrainRetryBtn')?.classList.toggle('hidden',
-    ACTIVE_SCENE !== 'earth' || !(terrainStream?.stats().error || planetReliefStream?.stats().error
-      || planetCameraRelief?.stats().error || terrainActivation.error));
+  updateTerrainRetryButton();
   if (el) {
     el.hidden = ACTIVE_SCENE !== 'earth' && ACTIVE_SCENE !== 'lake';
     const own = terrainActivation.colliderOwnership;
@@ -987,8 +999,10 @@ function updateTerrainDebugHud() {
 
 document.getElementById('terrainRetryBtn')?.addEventListener('click', async event => {
   const button = event.currentTarget;
+  terrainRetryInProgress = true;
   button.disabled = true;
   try {
+    planetImagery?.retry();
     planetReliefStream?.retry();
     planetCameraRelief?.retry();
     if (terrainStream) terrainStream.retryFailed();
@@ -1003,7 +1017,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
     terrainActivation.error = null;
   } catch (error) {
     terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
-  } finally { button.disabled = false; updateTerrainDebugHud(); }
+  } finally { terrainRetryInProgress = false; button.disabled = false; updateTerrainDebugHud(); }
 });
 
 function updatePhysicsBackendStatus(text = null, active = null) {
@@ -2379,6 +2393,7 @@ function render(timeMs) {
     planetImagery.update({ latitude: planetViewInterest.lat, longitude: planetViewInterest.lon,
       height: planetViewInterest.distance, footprintBounds, allowDetail: footprintBounds !== null });
   }
+  updateTerrainRetryButton();
   const terrainSample = terrainProviderLayer.lastSample;
   if (terrainProviderPreview && terrainSample?.objectUrl) {
     if (terrainProviderPreview.src !== terrainSample.objectUrl) {

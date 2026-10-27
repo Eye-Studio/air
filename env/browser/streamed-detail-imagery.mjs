@@ -122,6 +122,10 @@ export function createStreamedDetailPack(options = {}) {
       }
     },
     source: prepared.source,
+    retry() {
+      lifetime.signal.throwIfAborted();
+      unavailable = false;
+    },
     dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); },
     stats: () => ({ unavailable, prepared: prepared.stats(), streamed: streamed.stats() }),
   };

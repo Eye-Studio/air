@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Planet data retry: docs/planet-data-retry-2026-10-27.md. Explicit joint relief/
+photo/provider recovery, retained verified bitmaps and complete-fallback refresh;
+busy/disposed/100-frame no-storm controls and outdoor localized button. Host
+checks do not prove ordinary GPU/image/public/native acceptance.
+
 Planetary scene ownership: docs/planet-scene-ownership-2026-10-27.md.
 Earth/Rocket/Orbit browser defaults share relief, fixed launchpad support and
 independent camera demand. Orbit alone has no planetary actor protection;
