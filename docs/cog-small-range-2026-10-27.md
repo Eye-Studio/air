@@ -39,3 +39,26 @@ added/executed those controls. No worker runtime/performance claim.
 Actual ordinary-view fine tiles12/4311/989,12/4311/990,12/4312/990; clean build,
 ordinary planet quality and no-error check; service release, foreground FPS,
 native consumers and all original platform/world/water/rocket/VR requirements.
+
+## Clean Candidate And Fine Resume
+
+2dfb91cd clean browser build126.9s/app.3e592d78ff.js/character.54044c39b5.js,
+built2026-10-27T15:38:12.130Z; strict trusted HTTPS release verifier PASS.
+Ordinary Alps4500m actually retains partial5/8detail on failed neighbor metadata,
+Jolt341.3m/waits0/atmosphere ready, current console errors[]. Reflections still
+compiling and image remains soft: NOT full quality or performance acceptance.
+
+Actual fine12/4311/990 first cold service attempt exceeded the cook deadline.
+Explicit resumed preparation completed66510ms: reuses4949629verified2021bytes,
+zero2021transfer;2020reuses1317040/transfers2597099bytes11requests. Output434174B,
+SHA16ab2f39dd22b3af15f9f905b1f5f77c60f32ec7c4b5d51f1c0470d87ff48ad0,
+nodata0; actual HTTPS GET bytes/SHA/ETag PASS. Fine12/4311/989 then completed
+2275ms with zero new transfer,461540B,
+SHA7018d8490be63e110a9e6506868e4dbc816086a28bd6c1608bf2a9557d77009b,
+nodata0. Fine12/4312/990 then hit180s deadline; completed verified source pieces
+remain permanent. Session10483 terminal, do not mistake it for a live worker.
+
+Remaining service issue: failed job records do not automatically retry or
+rediscover an externally completed immutable tile. Do not equate PNG200 with
+metadata200. Resumable background cooking/status lifecycle still needs a bounded
+design; silently raising budgets or retrying whole source files is not accepted.
