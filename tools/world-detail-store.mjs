@@ -84,6 +84,7 @@ export function createWorldDetailStore({ root, cook = cookDetailInWorker,
   }
   const jobs = createJobs({
     readPrepared: key => readPrepared(addressFor(key)),
+    refreshFailed: key => readPrepared(addressFor(key)),
     prepare: (key, signal) => cook(addressFor(key), root, signal),
     admission, maxJobs, deadlineMs,
   });

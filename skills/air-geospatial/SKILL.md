@@ -32,6 +32,9 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 - A nonempty prepared catalog is not complete view coverage. Compare required
   tile keys before skipping on-demand acquisition; mixed source roots retain
   coarse-to-fine order and the shared residency budget. See global-demand ref.
+- Failed metadata may reconcile a subsequently verified immutable asset through
+  the imagery-only read port; this must not restart cooking or consume admission.
+  Keep ready metadata, actual PNG integrity and ordinary image gates separate.
 - Predownloaded sources/cooked packs are permanent `assets/world/` data, NOT
   disposable caches. Preserve ignored binaries before worktree archival. Track
   SHA, source license and attribution; no proprietary Earth-cache scraping when

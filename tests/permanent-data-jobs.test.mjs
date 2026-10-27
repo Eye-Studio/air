@@ -99,6 +99,58 @@ test('warm disk reuse skips admission and prepare; asset never enqueues', async 
   jobs.dispose();
 });
 
+test('opt-in failed refresh discovers verified external publication without recooking', async () => {
+  let entry = null, reads = 0, prepares = 0, claims = 0, release;
+  const jobs = createPermanentDataJobs({
+    readPrepared: async () => null,
+    prepare: async () => { prepares++; throw Error('provider timeout'); },
+    admission: { claim: async () => { claims++; return { allowed: true }; } },
+    refreshFailed: async () => { reads++; await new Promise(resolve => { release = resolve; }); return entry; },
+  });
+  await jobs.request('tile'); await settled(jobs);
+  const first = jobs.request('tile'), duplicate = jobs.request('tile');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(reads, 1, 'concurrent refreshes coalesce');
+  release(); assert.equal((await first).status, 'failed'); assert.equal((await duplicate).status, 'failed');
+  entry = { key: 'tile', sha256: 'verified' };
+  const next = jobs.request('tile'); await new Promise(resolve => setImmediate(resolve)); release();
+  assert.deepEqual((await next).entry, entry);
+  assert.equal((await jobs.request('tile')).status, 'ready');
+  assert.equal(prepares, 1); assert.equal(claims, 1); assert.equal(reads, 2);
+  jobs.dispose();
+});
+
+test('failed refresh rejects corrupt publication and cannot publish after disposal', async () => {
+  let release;
+  const jobs = createPermanentDataJobs({ readPrepared: async () => null,
+    prepare: async () => { throw Error('offline'); }, admission: { claim: async () => ({ allowed: true }) },
+    refreshFailed: async () => { throw Error('integrity'); } });
+  await jobs.request('bad'); await settled(jobs);
+  assert.match((await jobs.request('bad')).error, /integrity/); jobs.dispose();
+  const late = createPermanentDataJobs({ readPrepared: async () => null,
+    prepare: async () => { throw Error('offline'); }, admission: { claim: async () => ({ allowed: true }) },
+    refreshFailed: () => new Promise(resolve => { release = resolve; }) });
+  await late.request('late'); await settled(late);
+  const pending = late.request('late'); await new Promise(resolve => setImmediate(resolve));
+  late.dispose(); release({ key: 'late' }); await assert.rejects(pending, /disposed/);
+  assert.equal(late.stats().states[0].status, 'failed');
+});
+
+test('shared domains route failed refresh only to the opting-in provider', async () => {
+  const shared = createSharedPermanentDataJobs();
+  let ready = false, reads = 0;
+  const ports = { readPrepared: async () => null, prepare: async () => { throw Error('offline'); },
+    admission: { claim: async () => ({ allowed: true }) } };
+  const images = shared.register('imagery', { ...ports,
+    refreshFailed: async key => { reads++; return ready ? { key } : null; } });
+  const terrain = shared.register('terrain', ports);
+  await images.request('imagery/one'); await terrain.request('terrain/one'); await settled(shared);
+  ready = true;
+  assert.equal((await images.request('imagery/one')).status, 'ready');
+  assert.equal((await terrain.request('terrain/one')).status, 'failed');
+  assert.equal(reads, 1); shared.dispose();
+});
+
 test('a deadline during verification cannot publish ready, nor can an asset finish after disposal', async () => {
   let prepared = false;
   const jobs = createPermanentDataJobs({ deadlineMs: 5,

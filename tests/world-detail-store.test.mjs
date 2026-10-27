@@ -80,6 +80,23 @@ test('corrupt persistent bytes fail closed without overwriting permanent data', 
   assert.equal(calls, 0);
 });
 
+test('failed metadata reconciles later verified publication without a restart or second admission', async t => {
+  let cooks = 0, claims = 0;
+  const { root, store } = await fixture(t, {
+    admission: { claim: async () => { claims++; return { allowed: true }; } },
+    cook: async () => { cooks++; throw Error('source timed out'); },
+  });
+  await store.request(12, 4312, 990); await settled(store);
+  assert.equal((await store.request(12, 4312, 990)).status, 'failed');
+  const receipt = await prepared(detailTileAddress(12, 4312, 990), root);
+  await writeFile(join(root, receipt.file), Buffer.alloc(receipt.bytes, 7));
+  assert.match((await store.request(12, 4312, 990)).error, /integrity/);
+  await prepared(detailTileAddress(12, 4312, 990), root);
+  const ready = await store.request(12, 4312, 990);
+  assert.equal(ready.status, 'ready'); assert.equal(ready.entry.sha256, receipt.sha256);
+  assert.equal(cooks, 1); assert.equal(claims, 1);
+});
+
 test('deadline and disposal abort the active cooker without an automatic retry', async t => {
   const { store } = await fixture(t, { deadlineMs: 10, cook: async (_a, _r, signal) => {
     await new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));

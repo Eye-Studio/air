@@ -62,3 +62,29 @@ Remaining service issue: failed job records do not automatically retry or
 rediscover an externally completed immutable tile. Do not equate PNG200 with
 metadata200. Resumable background cooking/status lifecycle still needs a bounded
 design; silently raising budgets or retrying whole source files is not accepted.
+
+## Read-Only Failed Status Reconciliation
+
+`tools/permanent-data-jobs.mjs` has an optional `refreshFailed` port. Only the
+imagery domain opts in through `world-detail-store.mjs`; shared queues route
+the port per domain. Concurrent reads coalesce. It may publish ready only after
+the existing immutable receipt/byte/SHA verifier succeeds. It never requeues a
+cook, claims admission, raises a deadline or alters terrain-domain failure rules.
+Corruption remains failed; disposal prevents late publication. No automatic
+download retry was introduced. Twenty-five targeted queue/store/HTTP controls
+and full2054total/2039pass/15skip/0fail41.404s pass.
+
+Actual last fine12/4312/990 resume completed34132ms,437476B,
+SHA78a48911be0cc1b1331261f743dde8c914b5e682c28b1fbb74c02ee65e171eb5,
+nodata142;2021reuses9972485bytes/zero transfer,2020reuses6568219/transfers1511629.
+Thus all three initially missing fine tiles for this measured view are prepared.
+This is coordinate-driven demand, not a new hardcoded catalog region.
+
+The sole local HTTPS service was updated once to load the code (oldPID23480,
+newNode20824/hiddenlauncher16468, same4173/0.0.0.0/certificate). Actual metadata
+GET now ready200 and actual PNG GET length/SHA match for all three keys:
+12/4311/989461540B,12/4311/990434174B,12/4312/990437476B. No new server port,
+terminal window, security change or native restart. Live cold-failure-to-ready
+reconciliation is fixture-verified; the updated live service's warm reads are
+separate evidence, not proof of that specific transition in production.
+Ordinary all-eight-layer image/full-pass acceptance remains open.

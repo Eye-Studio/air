@@ -16,12 +16,16 @@ export function createPermanentDataJobs({
   admission,
   maxJobs = 16,
   deadlineMs = 210000,
+  refreshFailed,
 } = {}) {
   if (typeof readPrepared !== 'function' || typeof prepare !== 'function') {
     throw TypeError('Permanent data job ports');
   }
   if (!admission || typeof admission.claim !== 'function') {
     throw TypeError('Permanent data admission port');
+  }
+  if (refreshFailed !== undefined && typeof refreshFailed !== 'function') {
+    throw TypeError('Permanent data failed-refresh port');
   }
   if (!Number.isInteger(maxJobs) || maxJobs < 1 || maxJobs > 64
     || !Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 240000) {
@@ -119,7 +123,25 @@ export function createPermanentDataJobs({
       if (disposed) return Promise.reject(disposedError());
       key = assertKey(key);
       const previous = jobs.get(key);
-      if (previous) return previous.check.then(() => snapshot(previous));
+      if (previous) return previous.check.then(async () => {
+        if (previous.status === 'failed' && refreshFailed) {
+          // Read-only reconciliation: never requeue a failed cook or claim admission.
+          previous.refresh ??= (async () => {
+            try {
+              const entry = await refreshFailed(key);
+              if (disposed) throw disposedError();
+              if (entry) {
+                previous.entry = entry;
+                previous.status = 'ready';
+                previous.error = undefined;
+              }
+            } catch (error) { failJob(previous, disposed ? disposedError() : error); }
+          })().finally(() => { previous.refresh = null; });
+          await previous.refresh;
+        }
+        if (disposed) throw disposedError();
+        return snapshot(previous);
+      });
       if (!admit()) return Promise.resolve({ status: 'busy', key });
       const job = { key, status: 'checking' };
       jobs.set(key, job);
@@ -180,13 +202,15 @@ export function createSharedPermanentDataJobs(options = {}) {
   const queue = createPermanentDataJobs({ ...options,
     readPrepared: key => portsFor(key).readPrepared(key),
     prepare: (key, signal) => portsFor(key).prepare(key, signal),
+    refreshFailed: key => portsFor(key).refreshFailed?.(key),
     admission: { claim: key => portsFor(key).admission.claim(key) },
   });
   return {
     register(name, ports) {
       if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,23}$/.test(name) || domains.size >= 16
         || domains.has(name) || typeof ports?.readPrepared !== 'function' || typeof ports.prepare !== 'function'
-        || typeof ports.admission?.claim !== 'function') throw TypeError('Permanent data domain ports');
+        || typeof ports.admission?.claim !== 'function'
+        || (ports.refreshFailed !== undefined && typeof ports.refreshFailed !== 'function')) throw TypeError('Permanent data domain ports');
       domains.set(name, ports);
       return queue;
     },
