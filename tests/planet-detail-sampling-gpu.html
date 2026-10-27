@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8"><title>Planet detail material sampling</title>
+<style>body{background:#171b20;color:#ddd;font:14px monospace;padding:20px}pre{white-space:pre-wrap}canvas{max-width:90vw;height:auto;image-rendering:auto}</style>
+<h1>Actual Planet Detail Atlas And GPU Material Sampling</h1>
+<pre id="result">Loading actual Alps imagery through the production host...</pre>
+<canvas id="atlas" width="1024" height="1024"></canvas>
+<script src="../engine/world.js"></script>
+<script src="../shaders/webgpu/mipmap.js"></script>
+<script src="../shaders/webgpu/ray-scene.js"></script>
+<script src="../rhi/webgpu-textures.js"></script>
+<script type="module">
+import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
+import { createGlobalImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
+import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
+import { createGeographicView } from '../env/browser/geographic-view.mjs';
+const report = document.querySelector('#result');
+let device, textures, host, lastStatus = '';
+const resources = [];
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw Error('No WebGPU adapter');
+  device = await adapter.requestDevice();
+  const errors = [];
+  device.addEventListener('uncapturederror', event => errors.push(event.error.message));
+  textures = await window.EngineWebGPUTextures.createWebGPUSceneTextures(device,
+    { surfaceImagery: true, limitBitmapForTexture: async bitmap => bitmap });
+  let material = window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
+  material = material.slice(material.indexOf('fn sampleGroundTexture('), material.indexOf('fn sampleNightTexture('));
+  const module = device.createShaderModule({ code: `
+struct Params { terrainTile: vec4f, cameraHeight: f32 };
+@group(0) @binding(0) var<uniform> u: Params;
+@group(0) @binding(1) var groundSampler: sampler;
+@group(0) @binding(2) var groundTexture: texture_2d<f32>;
+@group(0) @binding(3) var terrainTexture: texture_2d<f32>;
+@group(0) @binding(4) var<storage,read> points: array<vec4f>;
+@group(0) @binding(5) var<storage,read_write> colors: array<vec4f>;
+fn uGravityBodyRadius()->f32 { return 6371000.; }
+fn uCameraHeight()->f32 { return u.cameraHeight; }
+fn uFov()->f32 { return 55.; }
+fn uResolution()->vec2f { return vec2f(845.,638.); }
+${material}
+@compute @workgroup_size(8) fn main(@builtin(global_invocation_id) id:vec3u) {
+  if (id.x < arrayLength(&points)) { colors[id.x] = vec4f(sampleGroundTexture(points[id.x].xyz),1.); }
+}` });
+  const diagnostics = await module.getCompilationInfo();
+  if (diagnostics.messages.some(message => message.type === 'error')) throw Error(JSON.stringify(diagnostics.messages));
+  const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+  const buffer = (size, usage) => { const b = device.createBuffer({ size, usage }); resources.push(b); return b; };
+  const uniform = buffer(32, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+  const input = buffer(1024, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const output = buffer(1024, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
+  const staging = buffer(1024, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+  const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+    {binding:0,resource:{buffer:uniform}},{binding:1,resource:textures.sampler},
+    {binding:2,resource:textures.groundTextureView},{binding:3,resource:textures.terrainTextureView},
+    {binding:4,resource:{buffer:input}},{binding:5,resource:{buffer:output}}] });
+  const linear = byte => { const c = byte / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
+  async function execute(bounds, height) {
+    device.queue.writeBuffer(uniform, 0, new Float32Array([...bounds, height, 0, 0, 0]));
+    const encoder = device.createCommandEncoder(), pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(8); pass.end();
+    encoder.copyBufferToBuffer(output, 0, staging, 0, 1024); device.queue.submit([encoder.finish()]);
+    await staging.mapAsync(GPUMapMode.READ);
+    const result = new Float32Array(staging.getMappedRange().slice(0)); staging.unmap(); return result;
+  }
+  let accepted = null;
+  host = createPlanetImagery({ indexedPack: createGlobalImageryPack(), detailPack: createStreamedDetailPack(),
+    onStatus: text => { lastStatus = text; report.textContent = text; },
+    async onTile(sample) {
+      if (sample.source?.sourceResolutionMeters !== 10) return;
+      const canvas = document.querySelector('#atlas'), context = canvas.getContext('2d', { colorSpace: 'srgb' });
+      context.drawImage(sample.image, 0, 0);
+      const pixels = context.getImageData(0, 0, 1024, 1024).data;
+      const b = sample.bounds, normals = new Float32Array(256), reference = [];
+      for (let i = 0; i < 64; i++) {
+        const x = 64 + (i % 8) * 128, y = 64 + Math.floor(i / 8) * 128;
+        const lat = (b.latMax - (y + .5) / 1024 * (b.latMax - b.latMin)) * Math.PI / 180;
+        const lon = (b.lonMin + (x + .5) / 1024 * (b.lonMax - b.lonMin)) * Math.PI / 180;
+        normals.set([Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon),0],i*4);
+        reference.push([0,1,2].map(c => linear(pixels[(y*1024+x)*4+c])));
+      }
+      await textures.updateSurfaceImagery(sample); device.queue.writeBuffer(input, 0, normals);
+      const actual = await execute(textures.terrainTileUniform, 4500);
+      const coarse = await execute(textures.terrainTileUniform, 1e12);
+      const disabled = await execute([0,0,0,0], 4500);
+      let maxError = 0, coarseChanged = 0, disabledChanged = 0;
+      for (let i = 0; i < 64; i++) for (let c = 0; c < 3; c++) {
+        const expected = reference[i][c], error = Math.abs(actual[i*4+c] - expected);
+        if (!Number.isFinite(actual[i*4+c])) throw Error('Non-finite production sample');
+        maxError = Math.max(maxError, error);
+        if (Math.abs(coarse[i*4+c] - expected) > .03) coarseChanged++;
+        if (Math.abs(disabled[i*4+c] - expected) > .03) disabledChanged++;
+      }
+      if (maxError > .03 || coarseChanged < 32 || disabledChanged < 32) throw Error(JSON.stringify({maxError,coarseChanged,disabledChanged}));
+      accepted = { zoom: sample.zoom, bounds: b, maxLinearError: maxError,
+        samples: 64, channels: 192, coarseChanged, disabledChanged };
+    } });
+  const body = { radius:6371000,center:{x:0,y:0,z:0} }, world = window.EngineWorld;
+  const view = createGeographicView('?geoLat=46.5&geoLon=9.5&geoHeight=4500', world, body);
+  host.update({ latitude:46.5,longitude:9.5,height:4500,
+    footprintBounds: world.surfaceViewFootprint(view.eye, view, body, { fovDegrees:55,aspect:1689/1277 }) });
+  await host.settled();
+  if (!accepted) throw Error(`No actual detailed atlas was validated: ${lastStatus}`);
+  if (errors.length) throw Error(errors.join('\n'));
+  report.textContent = JSON.stringify({status:'PASS',...accepted,errors,
+    scope:'Real source atlas/compositor/RHI/production material sampler. Not full-scene lighting, optics, native, foreground FPS or whole-planet detail.'},null,2);
+} catch (error) { report.textContent = `FAIL ${error.stack || error}`; console.error(error); }
+finally { host?.dispose(); resources.forEach(buffer => buffer.destroy()); textures?.dispose(); device?.destroy(); }
+</script>

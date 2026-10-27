@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual fine-photo material isolation: docs/planet-detail-sampling-2026-10-27.md.
+Production host/compositor/uploader/mip sampler,64actual GPU points/192channels,
+coarse-mip/disabled-child controls. Center DEM/projection explains approximately
+11display pixels per10m atlas texel in checked Alps view, not full blur diagnosis.
+Ordinary trace/post image, finer data, native and foreground FPS remain open.
+
 Cooperative atmosphere candidate: docs/atmosphere-cooperative-2026-10-27.md.
 Canonical-formula lifting, four rays/64lanes, no twelve-layer frame allocation,
 portable Pro segment module/Naga; actual72component real-terrain equivalence.

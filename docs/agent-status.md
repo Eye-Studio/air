@@ -5,9 +5,9 @@
   browser/native/VR, water, rocket, FPS and all original acceptance gates.
 - Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl;
   primary C:/Users/f-sai/dev/gl dirty READ ONLY.
-- Previous goal turn PROGRESS: bounded transfer/cold cook/resume/clean build.
-  Current PROGRESS: verified failed-status reconciliation, final fine tile,
-  actual HTTPS metadata+PNG and ordinary8layer publication. Goal stays ACTIVE.
+- Previous goal turn PROGRESS: failed-status reconciliation/all8layers in scene.
+  Current PROGRESS: actual source-atlas/GPU material sampling isolation with
+  negative controls and measured DEM/source footprint. Goal stays ACTIVE.
 - Main/public remains7ed5a94cc1dfa13ba893d8ab43cee184ce619c95;
   CI40495913822 SUCCESS. No new deployment/Telegram, no pending release.
 
@@ -35,8 +35,15 @@
   actual HTTPS metadata ready200 and actual PNG size/SHA match. No live cooker.
 - Failed metadata issue fixed by imagery-only coalesced immutable disk/SHA refresh;
   never requeues/downloads/claims admission. Generic and terrain rules unchanged.
-- NEXT: image remains soft/blocky even with8layers. Check actual composed detail
-  atlas -> production GPU samples independently before blaming atmosphere/AA.
+- Actual atlas -> production RHI/mip/material64GPU samples/192channels PASS,
+  max linear error0.003172; wrong-mip169/disabled-child136changed, errors[].
+  docs/planet-detail-sampling-2026-10-27.md; final QA run repeated PASS.
+- Center actual DEM2434.156m, clearance2065.844m; half-NDC nadir approximation
+  0.842m/display pixel vs9.544m/atlas texel =>11.33display pixels per texel.
+  This is a source-resolution contribution, NOT sole full-frame blur diagnosis.
+- NEXT: full primary trace addresses/post image still not isolated. Use existing
+  actual trace/point-field fixtures to compare real hit material against atlas;
+  do not rerun the passed sampler gate as if it proved whole scene quality.
   Source10m cannot imply street/submeter detail. Cold preparation still may need
   bounded background resume design; it is NOT solved by readonly status refresh.
 - Read docs/planet-global-demand-2026-10-27.md for fix/tests/range evidence.
@@ -48,9 +55,9 @@
 ## Runtime And Processes
 - Sole trusted HTTPS server newNode20824/hiddenlauncher16468/4173/0.0.0.0;
   replaced old23480once to load server code, no new port/cert/security/native
-  change. Browser3/plumeTab1570324445 currently ordinary Earth diagnostic query
-  cooperativeAtmosphere=1&framePerf=1&gpuPassPerf=1, Alps46.5/9.5/4500m.
-- Last observed atmosphere ready, reflections compiling/idle/idle, Jolt341.3m,
+  change. Browser3/plumeTab1570324445 now /tests/planet-detail-sampling-gpu.html,
+  PASS/raw atlas displayed; old ordinary scene exited normally to menu first.
+- Last ordinary observation atmosphere ready/reflections compiling, Jolt341.3m,
   actor23/0 point2880/1072 and camera3032/696. Candidate reports real ESA8layers,
   LOD12/current errors[]. Image soft. Do NOT reload while GPU compile live;
   exit normally to menu first to stop future jobs, let started compilation drain.
