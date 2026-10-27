@@ -1,6 +1,21 @@
 # Current Agent Handoff
 
 ## Scope And Workspace
+- Latest goal turn PROGRESS: actual immutable-header GPU/count/mutation gates,
+  but compile-cost candidate was NOT promoted; normal source restored.
+  Read docs/relief-header-cache-2026-10-27.md before resuming anything.
+- Existing tab1570324445 is now /tests/relief-header-cache-gpu.html: numeric PASS,
+  cached Direct prepare production comparison last observed COMPILING/results[].
+  Windows Computer Use stopped for current-URL policy enforcement; NO later UI
+  action/restart/bypass. Revalidate SAME job on restored authorized browser
+  surface; observation gap is not proof of termination. No duplicate compile.
+- Cursor5de48c74 terminal timed_out181.352s/exit1/no edits/report; no paid retry.
+- New cache candidate lives ONLY in tests/helpers; shader/global ABI/defaults
+  unchanged. Native Naga20.50s/52existing warnings passed for candidate, GPU768
+  exact components/256vs2208instrumented checks/negative96/errors[]; not speedup.
+- Final source Node2085total/2070pass/15skip/0fail42.140s; restored ordinary
+  Cargo/Naga8.22s/52existing warnings PASS. No live test/build/worker; existing
+  browser compiler last observed pending and must NOT be called terminal.
 - Full goal ACTIVE: docs/platform-parity-goal.md. Keep world/game/render/physics,
   browser/native/VR, water, rocket, FPS and all original acceptance gates.
 - Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl;
@@ -79,8 +94,8 @@
   PASS/raw atlas + static post result; old scene exited normally to menu first.
 - Latest local DIRTY build app.ba0800b601.js/character.49fa8562a6.js147.0s,
   basea85ae698/built17:02:22.248Z. Captured ORDINARY Tokyo4500m, then exited
-  normally via Menu; existing tab is now MENU, not the sampling page or live
-  scene. Saved docs/evidence/planet-photo-grid-2026-10-27/. Already-started
+  normally via Menu (BEFORE latest header QA tab described above).
+  Saved docs/evidence/planet-photo-grid-2026-10-27/. Already-started
   optional compilation may drain; do not force reload to interrupt it.
   Later Swiss research release-exclusion filter not yet applied to dist.
 - 9e10df7f common-grid/429/provenance checkpoint pushed to working branch;

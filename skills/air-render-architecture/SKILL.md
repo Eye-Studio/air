@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Unaccepted header memoization: docs/relief-header-cache-2026-10-27.md.
+Readonly binding18 allows invocation-private valid/invalid state; actual GPU
+768components exact,256vs2208instrumented checks. Cost still unproven; candidate
+is TEST-ONLY, ordinary defaults restored. Never treat call counts as FPS/compile
+improvement or restart the existing pending compiler after an observation gap.
+
 Cooperative atmosphere candidate: docs/atmosphere-cooperative-2026-10-27.md.
 Four rays/64lanes, shared2Ddispatch/local12sample optics, canonical equations.
 Raw segment is NOT a final image; separate final compositor preserves F16/glow.

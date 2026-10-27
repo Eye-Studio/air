@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><title>Planet relief header cache verification</title>
+<style>body{background:#172029;color:#e7edf2;font:15px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Relief Header: Invocation-Local Validation</h1>
+<pre id="result">Loading real planetary fields...</pre>
+<button id="compile" disabled>Measure Production Compilation</button><pre id="compilation"></pre>
+<script src="../shaders/webgpu/global-relief.js"></script>
+<script src="../shaders/webgpu/ray-intersections.js"></script>
+<script type="module">
+import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { createPointReliefLoader } from '../env/browser/point-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
+import { createReliefHeaderCacheCandidate } from './helpers/relief-header-cache-candidate.mjs';
+const out=document.querySelector('#result'), compileButton=document.querySelector('#compile');
+const compilation=document.querySelector('#compilation'), R=6371000, N=32;
+const lat=46.5*Math.PI/180,lon=9.5*Math.PI/180;
+const up=[Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon)];
+const eye=up.map(x=>x*(R+4500)), frame={bodyCenter:[0,0,0],renderOrigin:eye};
+const codeFunction=(source,name)=>{
+  const start=source.indexOf(`fn ${name}(`);if(start<0)throw Error(`Missing ${name}`);
+  let end=source.indexOf('{',start)+1,depth=1;
+  while(depth&&end<source.length){if(source[end]==='{')depth++;if(source[end]==='}')depth--;end++;}
+  if(depth)throw Error('Unbalanced production function');return source.slice(start,end);
+};
+let device, loader; const buffers=[];
+try{
+  const actor=await loadGlobalRelief({radius:R,detail:{lat:23,lon:0,point:true}});
+  if(!actor.relief.pointField)throw Error('Real actor point field unavailable');
+  loader=createPointReliefLoader();
+  const camera=await loader.load(actor.relief.parentRelief,{lat:46.5,lon:9.5,radius:R,required:true});
+  const dual=composeReliefInterests(actor.overview,actor.relief,camera,{radius:R});
+  const variants=[['overview',actor.overview.gpuPacket(R)],['fine',actor.relief.parentRelief.gpuPacket(R)],
+    ['point',actor.relief.gpuPacket(R,frame)],['dual',dual.gpuPacket(R,frame)]];
+  const disabled=variants[3][1].slice();disabled[1]=0;
+  const invalid=variants[3][1].slice();invalid[0]=99;
+  variants.push(['disabled',disabled],['bad-version',invalid],['truncated',new Float32Array(16)],
+    ['valid-after-invalid',variants[3][1]]);
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  device=await adapter.requestDevice();const errors=[];
+  device.addEventListener('uncapturederror',event=>errors.push(event.error.message));device.pushErrorScope('validation');
+  const chunks=window.EngineShaderChunks.webgpuRay;
+  let relief=createReliefHeaderCacheCandidate(chunks.createGlobalReliefWGSL());
+  const enabled=codeFunction(relief,'globalReliefEnabled');
+  const marker='fn globalReliefHeaderOk() -> bool {';
+  if(!relief.includes(marker)||!enabled.includes('globalReliefHeaderState'))throw Error('Actual policy changed');
+  relief=relief.replace(marker,marker+'\n headerChecks += 1u;');
+  const intersections=chunks.createRayIntersectionsWGSL();
+  const shell=intersections.slice(intersections.indexOf('fn intersectGravityBodyShellRange('),intersections.indexOf('// Multipatch atlas'));
+  const prefix=`var<private> headerChecks:u32;
+@group(0) @binding(0) var<storage,read_write> results:array<vec4f>;
+@group(0) @binding(1) var<uniform> settings:vec4f;
+fn uGravityBodyRadius()->f32{return 6371000.;}fn uCameraHeight()->f32{return 4500.;}
+fn uCamPos()->vec3f{return vec3f(0.);}fn uBodyCenter()->vec3f{return vec3f(${eye.map(x=>-x).join(',')});}
+${shell}`;
+  const entry=`@compute @workgroup_size(32) fn main(@builtin(global_invocation_id) id:vec3u){
+if(id.x>=32u){return;}var bits=0u;
+for(var query=0u;query<8u;query++){if(globalReliefEnabled()){bits|=1u<<query;}}
+var field=0.;var distance=-1.;
+if(settings.x>.5){let p=vec3f(f32(id.x)*.2,0.,0.);
+field=globalReliefField(p);distance=intersectGlobalReliefDistance(p,vec3f(${up.map(x=>-x).join(',')}),.01,10000000.);}
+results[id.x]=vec4f(f32(bits),f32(headerChecks),field,distance);
+}`;
+  const make=async source=>{
+    const module=device.createShaderModule({code:prefix+source+entry});
+    const failures=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+    if(failures.length)throw Error(failures.map(m=>m.message).join('\n'));
+    return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+  };
+  const cached=await make(relief);
+  const oracle=await make(relief.replace(enabled,'fn globalReliefEnabled() -> bool { return globalReliefHeaderOk(); }'));
+  const mutant=await make(relief.replace(enabled,'fn globalReliefEnabled() -> bool { return false; }'));
+  const allocate=(size,usage)=>{const buffer=device.createBuffer({size,usage});buffers.push(buffer);return buffer;};
+  const storage=allocate(Math.max(...variants.map(([,p])=>p.byteLength)),GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+  const output=allocate(N*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+  const settings=allocate(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  const readback=allocate(N*16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+  const capture=async(pipeline,packet,valid)=>{
+    device.queue.writeBuffer(storage,0,packet);device.queue.writeBuffer(settings,0,new Float32Array([valid?1:0,0,0,0]));
+    const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+      {binding:0,resource:{buffer:output}},{binding:1,resource:{buffer:settings}},
+      {binding:18,resource:{buffer:storage,size:packet.byteLength}}]});
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+    pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(1);pass.end();
+    encoder.copyBufferToBuffer(output,0,readback,0,N*16);device.queue.submit([encoder.finish()]);
+    await readback.mapAsync(GPUMapMode.READ);const values=new Float32Array(readback.getMappedRange().slice(0));readback.unmap();return values;
+  };
+  let exactComponents=0,uncachedChecks=0,cachedChecks=0,mutantChanged=0;
+  for(const [name,packet]of variants){
+    const valid=!['disabled','bad-version','truncated'].includes(name);
+    const a=await capture(cached,packet,valid),b=await capture(oracle,packet,valid);
+    for(let i=0;i<N;i++){
+      if(a[i*4]!== (valid?255:0)||a[i*4+1]!==1||b[i*4+1]!== (valid?9:8))throw Error(`Policy/count mismatch ${name}/${i}`);
+      cachedChecks+=a[i*4+1];uncachedChecks+=b[i*4+1];
+      for(const component of [0,2,3]){if(Object.is(a[i*4+component],b[i*4+component]))exactComponents++;else throw Error(`Numeric difference ${name}/${i}/${component}`);}
+    }
+  }
+  const control=await capture(cached,variants[3][1],true),changed=await capture(mutant,variants[3][1],true);
+  for(let i=0;i<control.length;i++)if(!Object.is(control[i],changed[i]))mutantChanged++;
+  if(!mutantChanged)throw Error('Vacuous negative control');
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  if(errors.length)throw Error(errors.join('\n'));
+  out.textContent=JSON.stringify({status:'PASS',variants:variants.map(([name])=>name),invocations:variants.length*N,
+    exactComponents,cachedChecks,uncachedChecks,mutantChanged,errors,
+    scope:'Actual shared header/field/root, real ETOPO/GLO30, reused buffer and repeated dispatch. Not whole-scene compile/FPS/native proof.'},null,2);
+  compileButton.disabled=false;
+}catch(error){out.textContent=JSON.stringify({status:'FAIL',error:error.stack||String(error)},null,2);}
+finally{loader?.dispose();for(const buffer of buffers)buffer.destroy();device?.destroy();}
+
+compileButton.addEventListener('click',async()=>{
+  compileButton.disabled=true;let compiler;const results=[];
+  try{
+    const response=await fetch('./relief-header-production.json');if(!response.ok)throw Error('Production source fixture unavailable');
+    const data=await response.json();const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+    compiler=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});
+    const errors=[];compiler.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+    const contracts=data.contracts;
+    const scene=compiler.createBindGroupLayout({entries:contracts.sceneLayout});
+    const shade=compiler.createBindGroupLayout({entries:contracts.layouts.shade});
+    const continuation=compiler.createBindGroupLayout({entries:[
+      {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+      {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]});
+    const layout=compiler.createPipelineLayout({bindGroupLayouts:[scene,shade,continuation]});
+    for(const kind of ['cached','oracle']){
+      compilation.textContent=JSON.stringify({status:'COMPILING',kind,results},null,2);
+      const start=performance.now(),module=compiler.createShaderModule({code:data[kind]});
+      const failures=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+      if(failures.length)throw Error(failures.map(m=>m.message).join('\n'));
+      const semanticMs=performance.now()-start;
+      await compiler.createComputePipelineAsync({layout,compute:{module,entryPoint:data.entryPoint}});
+      results.push({kind,bytes:data[kind].length,semanticMs,totalMs:performance.now()-start});
+    }
+    if(errors.length)throw Error(errors.join('\n'));
+    compilation.textContent=JSON.stringify({status:'PASS',params:data.params,results,errors,
+      scope:'Exact production source/layout pipeline creation. Driver cache state uncontrolled; no ordinary startup/FPS claim.'},null,2);
+  }catch(error){compilation.textContent=JSON.stringify({status:'FAIL',results,error:error.stack||String(error)},null,2);}
+  finally{compiler?.destroy();}
+});
+</script>

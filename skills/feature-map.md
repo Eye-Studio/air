@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+TEST-ONLY relief header candidate: docs/relief-header-cache-2026-10-27.md.
+Actual immutable-field/header/root GPU controls pass768components exactly;
+startup cost unaccepted, ordinary global-relief source unchanged. Browser URL
+policy stopped further UI this turn; revalidate the same QA job, don't duplicate.
+
 Planetary photo grid/admission recovery: docs/planet-photo-grid-2026-10-27.md.
 Common ERP addressing decouples planetary residency from ESA preparation limits;
 ordinary photo host retains actual provider provenance and one bounded429busy
