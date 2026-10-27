@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+NEW source prep candidate: docs/copernicus-window-2026-10-27.md. Pure point-grid
+30/90 source/sampler +bounded native-window cooker, actual513Alps/Moscow1.05MB
+each/SHA/minmax/deltas/center checked; resume0range bytes (HEAD still validates).
+Kierkegaard61tests caught NaN posting, fixed/reviewed/closed. Full1918NodePASS
+15skip/1933total37.641s +12focused after research-exclusion test. Permanent
+copernicus-dem-30m assets retained; excluded from Docker/public. NOT enabled
+in renderer/Jolt/native: next shared point-field descriptor/precision/bounds,
+cross-degree halos and licence gate. Do not reuse old fine10800scale.
+Main deploy40466452787/job122062912689 still confirmed IN_PROGRESS at frontend
+build, live API log download404 is not failure. No restart/extra Telegram.
+Full goal ACTIVE; finer terrain/native/global quality/FPS all remain OPEN.
+
 LIVE NORMAL DEPLOY: main fast-forward promoteda80c8b4dc208c7f237e1919ac35e8938a92c3491.
 Exact run40466452787/build job122062912689 fsaint-vps-2 confirmed IN_PROGRESS,
 active Build & push frontend. Normal start card sent ONCE. Poll SAME run/job;

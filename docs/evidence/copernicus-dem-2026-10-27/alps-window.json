@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "complete-source-window",
+  "recipe": "copernicus-point-native-float32le-window-v1",
+  "key": "Copernicus_DSM_COG_10_N46_00_E009_00_DEM/1544-1544-513",
+  "file": "windows/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/1544-1544-513.bin",
+  "bytes": 1052676,
+  "sha256": "3ba151ea24fc682662c4afb92112403b8598c0642c43c47599c11c59036af515",
+  "width": 513,
+  "height": 513,
+  "dataType": "float32-le",
+  "grid": "PixelIsPoint",
+  "origin": [
+    9.428888888888888,
+    46.57111111111111
+  ],
+  "step": [
+    0.0002777777777777778,
+    -0.0002777777777777778
+  ],
+  "horizontalCrs": 4326,
+  "verticalCrs": 3855,
+  "verticalDatum": "EGM2008",
+  "units": "metres",
+  "minimum": 1232.16162109375,
+  "maximum": 3299.3857421875,
+  "maximumNeighborDelta": [
+    88.185791015625,
+    79.507080078125
+  ],
+  "source": {
+    "horizontalCrs": 4326,
+    "verticalCrs": 3855,
+    "verticalDatum": "EGM2008",
+    "grid": "PixelIsPoint",
+    "dataType": "Float32",
+    "units": "metres",
+    "model": "DSM",
+    "documentation": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html",
+    "productHandbook": "https://dataspace.copernicus.eu/sites/default/files/media/files/2024-06/geo1988-copernicusdem-spe-002_producthandbook_i5.0.pdf",
+    "licenseInformation": "https://registry.opendata.aws/copernicus-dem/",
+    "publicationRequiresAttributionReview": true,
+    "id": "Copernicus_DSM_COG_10_N46_00_E009_00_DEM",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif",
+    "resolution": 30,
+    "window": [
+      1544,
+      1544,
+      2057,
+      2057
+    ],
+    "sourceBytes": 42078066,
+    "etag": "\"5526905b76b3785cdcefd6ed9a40d991\"",
+    "transferred": 7485980,
+    "requests": 6,
+    "cachedBytes": 2485164,
+    "ranges": 13
+  },
+  "limits": [
+    "Source preparation only; not enabled for rendering or collision",
+    "Cross-degree window/halo acquisition is not yet implemented",
+    "Publication requires licence/attribution gate and shared field validation"
+  ]
+}

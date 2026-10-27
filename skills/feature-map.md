@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Finer DEM preparation only: docs/copernicus-window-2026-10-27.md. Pure30/90
+point-grid source/sampler +bounded native float32 window cooker; real513Alps/
+Moscow pinned/SHA/gradients/center/resume verified. Not a render plane; not yet
+shared CPU/Jolt/GPU/native field. Research data excluded from public/context.
+Full1918NodePASS15skip +12focused; descriptor/precision/halos/licence gates OPEN.
+
 World-data sidecar: docs/world-data-deployment-2026-10-27.md. Separate Node22
 non-root runtime, stable owned volume/no host port/resource bounds +Nginx proxy.
 Actual Linux QA40464478207 SUCCESS: health, hardlink write, proxy marker, restart

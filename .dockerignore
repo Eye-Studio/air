@@ -11,6 +11,8 @@ native/target
 assets/world/terrain/global/tiles-60s
 assets/world/terrain/global/*.tif
 assets/world/terrain/global/*.tif.*
+assets/world/terrain/copernicus-dem
+assets/world/terrain/copernicus-dem-*
 assets/world/imagery/nasa-bmng-august/source
 assets/world/imagery/nasa-bmng-august/tiles
 assets/world/imagery/nasa-bmng-august/tiles-lod
