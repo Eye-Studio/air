@@ -99,23 +99,27 @@ function validateCatalog(catalog) {
   return prepared;
 }
 
-/** 2x2 ERP window centered so the interest lies in the middle longitudinal half. */
+/** Two-tile extent, quarter-tile center buckets: reuse residency without edge-grid over-coarsening. */
 function windowAt(latitude, longitude, zoom) {
   const rows = 2 ** zoom;
   const cols = rows * 2;
   const step = 180 / rows;
+  const bucket = step * .25;
   const lon = wrapLon(longitude);
-  const x = mod(Math.floor((lon + 180) / step - 0.5), cols);
-  const y = Math.max(0, Math.min(rows - 2, Math.floor((90 - latitude) / step - 0.5)));
+  const x = mod(Math.floor((lon + 180) / bucket), cols * 4);
+  const y = Math.min(rows * 4 - 1, Math.max(0, Math.floor((90 - latitude) / bucket)));
+  let lonMin = -180 + (x + .5) * bucket - step;
+  if (lonMin < -180) lonMin += 360;
+  const latMin = Math.max(-90, Math.min(90 - 2 * step, 90 - (y + .5) * bucket - step));
   return {
     zoom,
     x,
     y,
     bounds: {
-      latMin: 90 - (y + 2) * step,
-      latMax: 90 - y * step,
-      lonMin: -180 + x * step,
-      lonMax: -180 + (x + 2) * step,
+      latMin,
+      latMax: latMin + 2 * step,
+      lonMin,
+      lonMax: lonMin + 2 * step,
     },
   };
 }
@@ -168,7 +172,8 @@ export function planPlanetDetail(parentPlan, view, catalog) {
     .sort((a, b) => b - a);
 
   for (const zoom of levels) {
-    const window = windowAt(view.latitude, view.longitude, zoom);
+    const window = windowAt(footprint ? .5 * (footprint.latMin + footprint.latMax) : view.latitude,
+      footprint ? .5 * (footprint.lonMin + footprint.lonMax) : view.longitude, zoom);
     if (!coversInterest(window, view, footprint)) continue;
     const tiles = collectLayers(prepared, window);
     if (tiles.length === 0) continue;

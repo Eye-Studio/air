@@ -46,7 +46,8 @@ test('center outside prepared tile still keeps neighboring visible detail', () =
   assert.equal(plan.tiles[0].tile.key, prepared.key);
   assert.equal(plan.tiles[0].entry.key, prepared.key);
   assert.ok(plan.bounds.lonMin <= prepared.bounds.lonMin);
-  assert.ok(plan.bounds.lonMax >= prepared.bounds.lonMax);
+  assert.ok(plan.bounds.lonMax > prepared.bounds.lonMin,
+    'the visible part of the neighboring source must remain resident, not necessarily its entire tile');
 });
 
 test('coarse parent plus fine child overlap sort coarse to fine', () => {

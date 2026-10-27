@@ -110,3 +110,21 @@ uncontrolled clocks/scheduling. This is NOT a matched FPS regression/win.
 Native window/server were not restarted. Full original goal remains active.
 Global detailed streaming and finer DEM are still required beyond these two
 prepared regions; do not redefine the user's planetary request around them.
+
+## Sub-Tile Window Regression
+
+The planner now centers its unchanged two-tile extent in quarter-source-tile
+buckets, using the footprint midpoint when present. Longitude buckets wrap,
+and polar windows clamp as a whole. Atlas1024 and maximum8layers are unchanged;
+this changes residency selection, not terrain, geometry, shading or collision.
+Executed comparison against965f7993 with the exact footprint above selects
+LOD11 instead of10 and retains imagery/12/4312/989 (five layers instead of four).
+Independent placement tests cover the real footprint, bucket reuse/crossing,
+date wrap and poles. Full Node1775PASS/15skip/1790total35.091s.
+No new image or FPS acceptance is implied by these tests.
+
+Planetary scope is explicit: this is a prerequisite correction, NOT completion
+of detailed imagery for Earth. The14tile catalog/two regions remain a bounded
+fixture. Next production requirement is geographic addressing and bounded
+on-demand availability beyond that catalog, followed by finer shared DEM and
+real arbitrary-location traversal. No floating photo/terrain planes are allowed.

@@ -1,5 +1,13 @@
 # Current Agent Handoff
 
+Latest clarification: detailed relief/photos are required FOR THE WHOLE PLANET,
+not two regions. Current change fixes quarter-tile atlas placement only:
+exact965f7993 negative control LOD10 ->11, fine12retained, same1024/8budgets.
+Full1775NodePASS15skip/1790total35.091s. Independent Codex Hilbert tests reviewed,
+worker closed. Runtime image/build not yet checked for this placement change.
+Global on-demand detailed coverage/finer shared DEM remain required; do not
+expand hardcoded fixtures and call them the planetary feature.
+
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
