@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Point heights in actual planetary intersections: docs/point-relief-integration-
+2026-10-27.md. v3 keeps existing binding18/v1-v2 parents; CPU blend, commonWGSL
+height/normal/rays, RHI128B frame updates and rollback. ActualAlps control first
+failed69rays, fixed directional conservative stepping/v3ceiling; capacity-tail
+RHI control caught another bug. Source/Jolt/native/public activation still OPEN.
+
 Shared planetary point-field/precision: docs/point-height-field-2026-10-27.md.
 Owned non-square point samples and128B camera-relative spherical frame; shared
 binding-free WGSL actual144GPUcases PASS (max0.0000611cell),74focusedNodePASS.

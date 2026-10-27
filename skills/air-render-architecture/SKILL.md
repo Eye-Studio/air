@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Planet point-field v3: docs/point-relief-integration-2026-10-27.md. Binding18
+retains v1/v2 parent, appends40float descriptor/128B local frame +point samples.
+RHI metadata and buffer commit/rollback together; origin changes update128B,
+not the whole height map. Shader array length is CAPACITY, not used length.
+Shared point sampler uses named storage, not storage-pointer arguments rejected
+by wgpu24/Naga. Ordinary data/Jolt/native/public activation remains OPEN.
+
 Shared parser/primary pass selection: docs/shared-wgsl-selection-2026-10-27.md.
 EngineWgslModuleSelector owns six generic helpers; glass exports identity aliases
 only. Load shared owner before feature builders on BOTH hosts/fixtures. Six

@@ -74,14 +74,40 @@
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     let globalReliefBuffer = device.createBuffer({
-      size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7) * 4 : 64,
+      size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 40 + 1025 * 1025) * 4 : 64,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
     let reliefTransaction = null;
     let reliefDisposed = false;
+    let pointFrameOffset = 0, pointFrameTemplate = null;
     function validateGlobalRelief(packet) {
+      if (packet instanceof Float32Array && packet[0] === 3) {
+        const d = packet[15];
+        if (!Number.isInteger(d) || d < 16 + 2160 * 1080 || d + 40 > packet.length
+          || ![1, 2].includes(packet[d]) || packet[d + 2] !== d + 40
+          || packet.byteLength > globalReliefBuffer.size || !packet.every(Number.isFinite)) throw RangeError('Global relief GPU packet');
+        const f = packet.subarray(d + 4, d + 36), width = f[7], height = f[11];
+        if (![width, height].every(n => Number.isInteger(n) && n >= 3 && n <= 1025)
+          || packet.length !== d + 40 + width * height || f[28] !== 1 || f[29] !== 3855
+          || !(f[3] >= 100000 && f[15] >= 1 && f[15] <= Math.min(width - 1, height - 1) / 2)
+          || !(f[18] > 0 && f[19] < 0) || f[22] < -12000 || f[23] > 10000 || f[22] > f[23]
+          || !(packet[d + 3] >= 1 && packet[d + 3] <= packet[6] && packet[6] <= 10000)
+          || !(packet[d + 36] > 0) || packet[d + 37] !== 0 || packet[d + 38] !== 0 || packet[d + 39] !== 0
+          || packet[4] > f[22] || packet[5] < f[23]) throw RangeError('Global relief GPU packet');
+        const dot = (a, b) => f[a] * f[b] + f[a + 1] * f[b + 1] + f[a + 2] * f[b + 2];
+        if ([4, 8, 12].some(i => Math.abs(dot(i, i) - 1) > 1e-5)
+          || [[4, 8], [4, 12], [8, 12]].some(([a, b]) => Math.abs(dot(a, b)) > 1e-5)
+          || f[16] !== (width - 1) / 2 || f[17] !== (height - 1) / 2
+          || Math.abs(f[20] ** 2 + f[21] ** 2 - 1) > 1e-5 || f[21] <= 0
+          || f[24] < 0 || f[25] < 0 || [26, 27, 30, 31].some(i => f[i] !== 0)) throw RangeError('Global relief GPU packet');
+        const parent = packet.slice(0, d);
+        parent[0] = packet[d]; parent[15] = packet[d + 1]; parent[6] = packet[d + 3];
+        validateGlobalRelief(parent);
+        if (packet.subarray(d + 40).some(value => value < f[22] || value > f[23])) throw RangeError('Global relief GPU packet');
+        return;
+      }
       const coarseSize = 16 + 2160 * 1080;
       const descriptor = coarseSize + 602 * 602;
       const fine = packet instanceof Float32Array && (packet.length === descriptor || packet.length === descriptor + 7 + 602 * 602)
@@ -106,11 +132,16 @@
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+      pointFrameOffset = packet[0] === 3 ? packet[15] + 4 : 0;
+      pointFrameTemplate = pointFrameOffset ? packet.slice(pointFrameOffset, pointFrameOffset + 32) : null;
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
+      const previousFrameOffset = pointFrameOffset, previousFrameTemplate = pointFrameTemplate;
+      const candidateFrameOffset = packet[0] === 3 ? packet[15] + 4 : 0;
+      const candidateFrameTemplate = candidateFrameOffset ? packet.slice(candidateFrameOffset, candidateFrameOffset + 32) : null;
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         label: 'global-relief-candidate' });
@@ -122,8 +153,10 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; committed = false; },
+        commit() { check(); globalReliefBuffer = candidate; pointFrameOffset = candidateFrameOffset;
+          pointFrameTemplate = candidateFrameTemplate; committed = true; },
+        rollback() { check(); globalReliefBuffer = previous; pointFrameOffset = previousFrameOffset;
+          pointFrameTemplate = previousFrameTemplate; committed = false; },
         dispose() {
           if (closed) return;
           closed = true;
@@ -135,7 +168,19 @@
       return transaction;
     }
 
+    function updateGlobalReliefPointFrame(frame) {
+      if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      if (!pointFrameOffset) return false;
+      if (!(frame instanceof Float32Array) || frame.length !== 32 || !frame.every(Number.isFinite)
+        || frame.some((value, i) => i >= 3 && value !== pointFrameTemplate[i])) throw RangeError('Global relief point frame');
+      if (frame[0] === pointFrameTemplate[0] && frame[1] === pointFrameTemplate[1] && frame[2] === pointFrameTemplate[2]) return false;
+      device.queue.writeBuffer(globalReliefBuffer, pointFrameOffset * 4, frame);
+      pointFrameTemplate = frame.slice();
+      return true;
+    }
+
     function setScene(frame, scene, gpuPlan = null) {
+      if (pointFrameOffset) updateGlobalReliefPointFrame(scene.globalReliefPointFrame);
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;
@@ -296,6 +341,7 @@
       get globalReliefBuffer() { return globalReliefBuffer; },
       uploadGlobalRelief,
       prepareGlobalRelief,
+      updateGlobalReliefPointFrame,
       setScene,
       dispose() {
         reliefTransaction?.dispose();

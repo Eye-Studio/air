@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+LATEST candidate: docs/point-relief-integration-2026-10-27.md. v3 radial CPU/GPU
+field retaining old parents, RHI transaction metadata/128B origin writes,
+physical point normal scale and same shared kernel on browser/native. Actual
+RHI GPU225Alps+225Moscow over REAL verifiedETOPO60s PASS, maxroot0.37285/0.08038m,
+normal0.00652/0.000473; no misses/errors. InitialAlps69miss control retained,
+fixed directional safe rate/v3ceiling512; wgpu24storageptr rejection fixed too.
+Full1949NodePASS15skip/1964total36.398s; Cargo+NagaPASS9.71s52warnings. Cursor
+365f9572 completed134.072s/4tests reviewed/integrated. No live worker/native
+restart; HTTPS4173 sole server unchanged. Ordinary generic30m source loader,
+actor/mesh/Jolt publication, camera point residency/native upload NOT activated.
+Dirty local build126.3s BEFORE final fixes is not final runtime evidence.
+PUBLIC a80c8b4d run40466452787/deploy122094564369 now SUCCESS; exact public UI/
+bundle/SHA verified +world-data ready/Moscow473961B pinnedSHA accepted. Do not
+restart/send extra Telegram. Full original goal stays ACTIVE. Public browser
+startup/current candidate clean build remain separate from these data gates.
+
 LATEST point-field milestone: docs/point-height-field-2026-10-27.md. Owned
 non-square point-grid CPU sampler +128B camera-relative sphere frame +small
 binding-free WGSL kernel. ActualGPU144cases PASS (0.0000611cell maximum), same

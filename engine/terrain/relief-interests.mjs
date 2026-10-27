@@ -1,3 +1,4 @@
+import { createPointRelief } from './point-relief.mjs';
 const FINE_SIZE = 602;
 const BLEND = .5;
 const wrap = value => ((value % 360) + 360) % 360;
@@ -41,6 +42,10 @@ function requireV1FinePacket(packet, detail, label) {
 
 /** Compose primary actor fine relief with a second camera window over the same overview. */
 export function composeReliefInterests(overview, primary, camera, { radius } = {}) {
+  if (primary?.pointField) {
+    const parent = composeReliefInterests(overview, primary.parentRelief, camera, { radius });
+    return parent === primary.parentRelief ? primary : createPointRelief(parent, primary.pointField, { radius });
+  }
   requireField(primary, 'primary');
   const primaryDetail = primary.detail;
   const cameraDetail = camera?.detail;

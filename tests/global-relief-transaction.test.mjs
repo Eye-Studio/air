@@ -3,6 +3,44 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { createPointRelief } from '../engine/terrain/point-relief.mjs';
+
+function pointRelief(parentPacket) {
+  const size = 5, bytes = new Uint8Array(size * size * 4), view = new DataView(bytes.buffer);
+  for (let i = 0; i < size * size; i++) view.setFloat32(i * 4, 100 + i, true);
+  const field = createPointHeightField(bytes, { width: size, height: size, origin: [37.5, 55.8],
+    step: [1 / 2400, -1 / 3600], grid: 'PixelIsPoint', dataType: 'float32-le',
+    horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 1 });
+  const parent = { coverage: 'global', verticalCrs: 3855, sampleHeight: () => 100,
+    gpuPacket: () => parentPacket.slice() };
+  return { field, relief: createPointRelief(parent, field, { radius: 6371000 }) };
+}
+
+test('point relief validates before allocation, rebases only128B, and preserves owner through rollback', () => {
+  const { owner, packet, writes, allocations } = setup();
+  const { field, relief } = pointRelief(packet), candidate = relief.gpuPacket(6371000);
+  const d = candidate[15];
+  for (const [index, value] of [[15, NaN], [d + 2, 0], [d + 11, 1026], [d + 32, 0],
+    [d + 33, 0], [d + 8, 5], [d + 20, 77], [d + 40, 20000]]) {
+    const changed = candidate.slice(), before = allocations.length; changed[index] = value;
+    assert.throws(() => owner.prepareGlobalRelief(changed), /GPU packet/);
+    assert.equal(allocations.length, before);
+  }
+  const transaction = owner.prepareGlobalRelief(candidate); transaction.commit(); transaction.dispose();
+  const frame = field.frame({ radius: 6371000, bodyCenter: [0, 0, 0], renderOrigin: [1000, 2000, 3000] });
+  assert.equal(owner.updateGlobalReliefPointFrame(frame), true);
+  assert.equal(writes.at(-1).offset, (d + 4) * 4); assert.equal(writes.at(-1).data.byteLength, 128);
+  assert.equal(owner.updateGlobalReliefPointFrame(frame), false);
+  const poisoned = frame.slice(); poisoned[7] = 7;
+  assert.throws(() => owner.updateGlobalReliefPointFrame(poisoned), /point frame/);
+  const coarse = owner.prepareGlobalRelief(packet); coarse.commit(); coarse.rollback(); coarse.dispose();
+  const moved = frame.slice(); moved[0] += 10;
+  assert.equal(owner.updateGlobalReliefPointFrame(moved), true);
+  owner.uploadGlobalRelief(packet);
+  assert.equal(owner.updateGlobalReliefPointFrame(moved), false);
+  owner.dispose();
+});
 
 function setup() {
   const writes = [], allocations = [];

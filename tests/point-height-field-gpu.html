@@ -47,13 +47,13 @@ try {
   const code = POINT_HEIGHT_FIELD_WGSL + `
 struct Query { frame: PointHeightFrame, position: vec4f }
 @group(0) @binding(0) var<storage, read> queries: array<Query>;
-@group(0) @binding(1) var<storage, read> heights: array<f32>;
+@group(0) @binding(1) var<storage, read> pointHeightValues: array<f32>;
 @group(0) @binding(2) var<storage, read_write> results: array<vec4f>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= arrayLength(&queries)) { return; }
   let query = queries[id.x];
   let uv = pointHeightCoordinate(query.frame, query.position.xyz);
-  results[id.x] = vec4f(uv, pointHeightSample(&heights, 0u, query.frame, uv));
+  results[id.x] = vec4f(uv, pointHeightSample(0u, query.frame, uv));
 }`;
   device.pushErrorScope('validation');
   const module = device.createShaderModule({ code });

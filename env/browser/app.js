@@ -3008,6 +3008,9 @@ function render(timeMs) {
     characterTris,
     terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
     terrainPatches: terrainPatch?.patches,
+    globalReliefPointFrame: globalReliefPayload?.relief?.pointField?.frame({ radius: gravityBody.radius,
+      bodyCenter: [gravityBody.center.x, gravityBody.center.y, gravityBody.center.z],
+      renderOrigin: [renderOrigin.x, renderOrigin.y, renderOrigin.z] }),
     waterBodies: waterDiagnosticMode === 0 ? waterBodies
       : waterBodies.map(body => ({ ...body, diagnosticMode: waterDiagnosticMode })),
     renderOrigin,

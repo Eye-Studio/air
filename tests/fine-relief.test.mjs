@@ -80,7 +80,7 @@ test('ordinary RHI accepts bounded fine packets and rejects malformed uploads be
     assert.throws(()=>buffers.uploadGlobalRelief(invalid),/GPU packet/);
   }
   assert.equal(writes.length,before);
-  assert.equal(buffers.globalReliefBuffer.size,fine.byteLength + (7 + FINE_SIZE ** 2) * 4);
+  assert.equal(buffers.globalReliefBuffer.size,fine.byteLength + (7 + FINE_SIZE ** 2 + 40 + 1025 ** 2) * 4);
   const cameraPlan = fineReliefPlan(-32.6,-70);
   const dual = composeReliefInterests(base,
     createFineRelief(base,fixture(plan),{...plan,radius:R}),

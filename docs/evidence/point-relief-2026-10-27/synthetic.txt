@@ -1,0 +1,19 @@
+Browser tab: 1570324445, Title: "Planet point relief ray acceptance", URL: "https://localhost:4173/tests/point-relief-gpu.html?site=synthetic".
+0 AXWebArea Planet point relief ray acceptance, URL: localhost:4173/tests/point-relief-gpu.html?site=synthetic
+	1 heading Planetary Point Relief: Actual Ray Intersections, Value: 1
+		2 text Planetary Point Relief: Actual Ray Intersections
+	3 text {
+  "status": "PASS",
+  "site": "synthetic",
+  "rays": 225,
+  "packetVersion": 3,
+  "maximumDistanceError": 0.05000673655740684,
+  "misses": 0,
+  "invalidNormals": 0,
+  "parentBound": 1.000100016593933,
+  "localBound": 1.5080426931381226,
+  "errors": [],
+  "scope": "Actual production planetary intersection WGSL versus CPU first roots; not ordinary scene/FPS/native runtime acceptance"
+}
+
+The focused UI element is 0 AXWebArea Planet point relief ray acceptance, URL: localhost:4173/tests/point-relief-gpu.html?site=synthetic

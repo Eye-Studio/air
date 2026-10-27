@@ -4,6 +4,8 @@ import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global
 import { createFineRelief, fineReliefPlan, FINE_SIZE } from '../engine/terrain/fine-relief.mjs';
 import { encodeReliefTile, TILE_SIZE } from '../engine/terrain/relief-tile.mjs';
 import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 
 const R = 6371000;
 const overview = () => decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
@@ -21,6 +23,27 @@ function fineAt(lat, lon, amp = 1, base = overview()) {
   const plan = fineReliefPlan(lat, lon);
   return createFineRelief(base, fixture(plan, amp), { ...plan, radius: R });
 }
+
+test('camera composition retains actor point heights and wraps the complete v2 parent', () => {
+  const base = overview(), actor = fineAt(46.5, 9.5, 1, base), camera = fineAt(-32.6, -70, 1.2, base);
+  const bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
+  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 3000 + i, true);
+  const field = createPointHeightField(bytes, { width: 9, height: 9, origin: [9.499, 46.501],
+    step: [1 / 3600, -1 / 3600], grid: 'PixelIsPoint', dataType: 'float32-le',
+    horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
+  const primary = createPointRelief(actor, field, { radius: R });
+  const composed = composeReliefInterests(base, primary, camera, { radius: R });
+  assert.equal(composed.pointField, field);
+  assert.equal(composed.parentRelief.gpuPacket(R)[0], 2);
+  const packet = composed.gpuPacket(R), d = packet[15];
+  assert.equal(packet[0], 3); assert.equal(packet[d], 2);
+  assert.equal(packet[d + 1], composed.parentRelief.gpuPacket(R)[15]);
+  for (const lat of [46.5, 46.5004, 46.4994]) for (const lon of [9.5, 9.5004, 9.4994]) {
+    assert.equal(composed.sampleHeight(lat, lon), primary.sampleHeight(lat, lon));
+  }
+  assert.equal(composed.sampleHeight(-32.6, -70), camera.sampleHeight(-32.6, -70));
+  assert.equal(composeReliefInterests(base, primary, actor, { radius: R }), primary);
+});
 
 test('absent or matching detail returns primary unchanged; polar topology stays open', () => {
   const base = overview(), primary = fineAt(46.5, 9.5, 1, base);

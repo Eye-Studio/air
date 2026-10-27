@@ -23,14 +23,16 @@ const omega = Number(wgsl.match(/GLOBAL_RELIEF_OVERRELAX: f32 = ([\d.]+);/)[1]);
 function trace(field, { L = 1, maxT = 10, relaxed = omega, budget = steps, unsafe = false } = {}) {
   let calls = 0;
   let source = body;
-  if (unsafe) source = source.replace('if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0',
-    'if (false && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0');
+  const certificate = 'if (globalRelief[0] != 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0';
+  assert.ok(source.includes(certificate), 'negative control must mutate the actual certificate');
+  if (unsafe) source = source.replace(certificate, 'if (false && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0');
   const context = {
     GLOBAL_RELIEF_MAX_STEPS: budget, GLOBAL_RELIEF_OVERRELAX: relaxed,
     globalRelief: [1, 1, 2, 2, -12000, 10000, L],
     globalReliefEnabled: () => true, uGravityBodyRadius: () => 6371000,
     intersectGravityBodyShellRange: () => ({ x: 0, y: maxT }),
     globalReliefField: t => { calls++; return field(t); },
+    globalReliefTraceSample: t => { calls++; return { x: field(t), y: L, z: 1e30 }; },
     globalReliefNormal: () => 1, vec4f: (t, normal = 0) => ({ t, normal }),
     min: Math.min, max: Math.max, abs: Math.abs, length: Math.abs,
     clamp: (x, lo, hi) => Math.min(hi, Math.max(lo, x)),

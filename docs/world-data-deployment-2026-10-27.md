@@ -95,3 +95,20 @@ Public deployment remains OPEN. Next is a source/release-scope audit and clean
 frontend/host provenance before normal main promotion; this isolated QA is NOT
 public availability or whole-planet/native/quality/FPS acceptance. Admission
 defer/retry UX and finer shared DEM remain required by the original full goal.
+
+## Public Acceptance
+
+Normal main releasea80c8b4dc208c7f237e1919ac35e8938a92c3491 completed SUCCESS:
+run40466452787, build122062912689, deploy122094564369. Do not restart it or send
+extra Telegram cards. Reverified actual public HTTPS locally with
+`node tools/verify-web-release.mjs https://airengine.tech/ a80c8b4dc208c7f237e1919ac35e8938a92c3491`:
+exact revision, landing/game references, all declared bundles/UI asset bytes
+and SHA accepted. Public app.789cd6b2c3.js/character.848330df2d.js,
+builtAt2026-10-27T08:45:18.714Z. No certificate bypass.
+
+`verify-world-data-release.mjs https://airengine.tech/` returns ready. Actual
+`--prepare` returns ready imagery/12/4952/779,473961B, pinned SHA
+bee62962e8c95806f4bd4f6ca7895b424813526c8b5552d4b19072fc6b8ad1fc. Public service
+and prepared bytes are now accepted, superseding the pending status above.
+This is not ordinary public GPU quality/FPS, native parity or global fine DEM
+acceptance; broader source coverage and admission defer/retry UX remain open.

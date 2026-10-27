@@ -11,7 +11,7 @@ const files = ['tests/global-relief-gpu.html', 'tests/global-relief-oblique-gpu.
   'engine/terrain/global-relief.mjs', 'engine/terrain/fine-relief.mjs',
   'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs',
   'engine/terrain/relief-interests.mjs', 'engine/terrain/relief-camera-residency.mjs'];
-files.push('engine/terrain/etopo-source.mjs');
+files.push('engine/terrain/etopo-source.mjs', 'engine/terrain/relief-interests.mjs', 'engine/terrain/point-relief.mjs');
 const pack = 'assets/world/terrain/global/tiles-60s';
 files.push(`${pack}/manifest.json`);
 for (const [x, y] of [[37, 8], [37, 9], [38, 8], [38, 9], [39, 8], [39, 9],

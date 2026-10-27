@@ -1,0 +1,24 @@
+Browser tab: 1570324445, Title: "Planet point relief ray acceptance", URL: "https://localhost:4173/tests/point-relief-gpu.html?site=moscow".
+1 AXWebArea Planet point relief ray acceptance, URL: localhost:4173/tests/point-relief-gpu.html?site=moscow
+	2 heading Planetary Point Relief: Actual Ray Intersections, Value: 1
+		3 text Planetary Point Relief: Actual Ray Intersections
+	4 text {
+  "status": "PASS",
+  "site": "moscow",
+  "rays": 225,
+  "packetVersion": 3,
+  "bufferBytes": 16433184,
+  "usedBytes": 11833716,
+  "actualRhiOwner": true,
+  "parent": "verified ETOPO60s + global overview",
+  "maximumDistanceError": 0.08037131758464966,
+  "maximumNormalError": 0.0004726111317898326,
+  "misses": 0,
+  "invalidNormals": 0,
+  "parentBound": 1.5026527643203735,
+  "localBound": 2.3771889209747314,
+  "errors": [],
+  "scope": "Actual production planetary intersection WGSL versus CPU first roots; not ordinary scene/FPS/native runtime acceptance"
+}
+
+The focused UI element is 1 AXWebArea Planet point relief ray acceptance, URL: localhost:4173/tests/point-relief-gpu.html?site=moscow

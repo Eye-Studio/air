@@ -1,6 +1,46 @@
 (function () {
+  function createPointHeightFieldWGSL(storageName = 'pointHeightValues') {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(storageName)) throw TypeError('Point height storage identifier');
+    return `
+struct PointHeightFrame {
+  anchor: vec4f, east: vec4f, north: vec4f, up: vec4f,
+  grid: vec4f, projection: vec4f, gradient: vec4f, contract: vec4f,
+}
+fn pointHeightCoordinate(frame: PointHeightFrame, position: vec3f) -> vec2f {
+  let q = position - frame.anchor.xyz;
+  let x = dot(q, frame.east.xyz);
+  let y = dot(q, frame.north.xyz);
+  let z = frame.anchor.w + dot(q, frame.up.xyz);
+  let s = frame.projection.x;
+  let c = frame.projection.y;
+  let h = c * z - s * y;
+  if (h <= 0.0) { return vec2f(-1e20); }
+  let correction = x * x / (sqrt(h * h + x * x) + h);
+  return frame.grid.xy + vec2f(atan2(x, h), atan2(y - s * correction, z + c * correction)) * frame.grid.zw;
+}
+fn pointHeightSample(offset: u32,
+  frame: PointHeightFrame, coordinate: vec2f) -> vec2f {
+  let size = vec2u(u32(frame.east.w), u32(frame.north.w));
+  if (any(size < vec2u(3u)) || any(size > vec2u(1025u))) { return vec2f(0.0); }
+  let count = size.x * size.y;
+  let available = arrayLength(&${storageName});
+  if (offset > available || count > available - offset) { return vec2f(0.0); }
+  let last = vec2f(size - vec2u(1u));
+  if (any(coordinate < vec2f(0.0)) || any(coordinate > last)) { return vec2f(0.0); }
+  let a = vec2u(floor(coordinate));
+  let b = min(a + vec2u(1u), size - vec2u(1u));
+  let f = fract(coordinate);
+  let rowA = mix(${storageName}[offset + a.y * size.x + a.x], ${storageName}[offset + a.y * size.x + b.x], f.x);
+  let rowB = mix(${storageName}[offset + b.y * size.x + a.x], ${storageName}[offset + b.y * size.x + b.x], f.x);
+  let edge = min(coordinate, last - coordinate);
+  let weight = smoothstep(vec2f(0.0), vec2f(frame.up.w), edge);
+  return vec2f(mix(rowA, rowB, f.y), weight.x * weight.y);
+}
+`;
+  }
   function createGlobalReliefWGSL() {
     return `
+${createPointHeightFieldWGSL('globalRelief')}
 // Header16 + global EPSG:4326 heights + optional bounded fine residency.
 @group(0) @binding(18) var<storage, read> globalRelief: array<f32>;
 
@@ -25,24 +65,41 @@ fn globalReliefHeaderOk() -> bool {
   let L = globalRelief[6];
   if (version != version || enabled != enabled || w != w || h != h) { return false; }
   if (minH != minH || maxH != maxH || L != L) { return false; }
-  if ((version != 1.0 && version != 2.0) || enabled <= 0.5) { return false; }
+  if ((version != 1.0 && version != 2.0 && version != 3.0) || enabled <= 0.5) { return false; }
   if (w != floor(w) || h != floor(h)) { return false; }
   if (w < 2.0 || w > GLOBAL_RELIEF_MAX_W || h < 2.0 || h > GLOBAL_RELIEF_MAX_H) { return false; }
   if (!(L >= 1.0 && L <= 10000.0) || maxH < minH || minH < -12000.0 || maxH > 10000.0) { return false; }
   if (!(abs(globalRelief[7]) <= 12000.0 && abs(globalRelief[8]) <= 12000.0)) { return false; }
   let need = u32(GLOBAL_RELIEF_HDR) + u32(w) * u32(h);
   if (arrayLength(&globalRelief) < need) { return false; }
+  var parentVersion = version;
+  var cameraPointer = globalRelief[15];
+  var parentEnd = arrayLength(&globalRelief);
+  if (version == 3.0) {
+    let raw = globalRelief[15];
+    if (!(raw >= f32(need) && raw == floor(raw) && raw <= f32(arrayLength(&globalRelief)))) { return false; }
+    let d = u32(raw);
+    if (arrayLength(&globalRelief) - d < 40u) { return false; }
+    parentVersion = globalRelief[d]; cameraPointer = globalRelief[d + 1u]; parentEnd = d;
+    let fw = globalRelief[d + 11u]; let fh = globalRelief[d + 15u];
+    if (!(fw >= 3.0 && fw <= 1025.0 && fw == floor(fw) && fh >= 3.0 && fh <= 1025.0 && fh == floor(fh))) { return false; }
+    if (globalRelief[d + 2u] != f32(d + 40u) || globalRelief[d + 32u] != 1.0 || globalRelief[d + 33u] != 3855.0
+      || !(globalRelief[d + 3u] >= 1.0 && globalRelief[d + 3u] <= L) || !(globalRelief[d + 36u] > 0.0)
+      || arrayLength(&globalRelief) < d + 40u + u32(fw) * u32(fh)) { return false; }
+  }
+  if (parentVersion != 1.0 && parentVersion != 2.0) { return false; }
   let fineOffset = globalRelief[9];
-  if (fineOffset == 0.0) { return version == 1.0; }
+  if (fineOffset == 0.0) { return parentVersion == 1.0 && cameraPointer == 0.0 && (version != 3.0 || parentEnd == need); }
   let primaryOk = fineOffset == f32(need) && globalRelief[10] == 602.0
     && globalRelief[11] >= 0.0 && globalRelief[11] < 72.0 && globalRelief[11] == floor(globalRelief[11])
     && globalRelief[12] >= 1.0 && globalRelief[12] <= 33.0 && globalRelief[12] == floor(globalRelief[12])
     && globalRelief[13] == 0.5 && globalRelief[14] == 10800.0
     && arrayLength(&globalRelief) >= need + 602u * 602u;
   if (!primaryOk) { return false; }
-  if (version == 1.0) { return globalRelief[15] == 0.0; }
+  if (parentVersion == 1.0) { return cameraPointer == 0.0 && (version != 3.0 || parentEnd == need + 602u * 602u); }
   let descriptor = need + 602u * 602u;
-  if (globalRelief[15] != f32(descriptor) || arrayLength(&globalRelief) < descriptor + 7u + 602u * 602u) { return false; }
+  if (cameraPointer != f32(descriptor) || parentEnd < descriptor + 7u + 602u * 602u
+    || (version == 3.0 && parentEnd != descriptor + 7u + 602u * 602u)) { return false; }
   return globalRelief[descriptor] == f32(descriptor + 7u) && globalRelief[descriptor + 1u] == 602.0
     && globalRelief[descriptor + 2u] >= 0.0 && globalRelief[descriptor + 2u] < 72.0
     && globalRelief[descriptor + 2u] == floor(globalRelief[descriptor + 2u])
@@ -135,14 +192,14 @@ fn globalReliefPrimaryHeight(lat: f32, lon: f32) -> f32 {
 }
 
 fn globalReliefCameraCoordinate(lat: f32, lon: f32) -> vec2f {
-  let descriptor = u32(globalRelief[15]);
+  let descriptor = globalReliefCameraDescriptor();
   var east = lon + 180.0 - globalRelief[descriptor + 2u] * 5.0;
   east = east - 360.0 * floor(east / 360.0);
   return vec2f(east, 90.0 - globalRelief[descriptor + 3u] * 5.0 - lat);
 }
 
 fn globalReliefCameraHeight(lat: f32, lon: f32, coarse: f32) -> f32 {
-  let descriptor = u32(globalRelief[15]);
+  let descriptor = globalReliefCameraDescriptor();
   let coordinate = globalReliefCameraCoordinate(lat, lon);
   if (any(coordinate <= vec2f(0.0)) || any(coordinate >= vec2f(10.0))) { return coarse; }
   let edges = min(coordinate, vec2f(10.0) - coordinate);
@@ -157,7 +214,7 @@ fn globalReliefCameraHeight(lat: f32, lon: f32, coarse: f32) -> f32 {
 }
 
 fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
-  if (globalRelief[0] != 2.0) { return globalReliefPrimaryHeight(lat, lon); }
+  if (globalReliefParentVersion() != 2.0) { return globalReliefPrimaryHeight(lat, lon); }
   let coordinate = globalReliefFineCoordinate(lat, lon);
   let outsideLon = select(min(coordinate.x - 10.0, 360.0 - coordinate.x), 0.0, coordinate.x <= 10.0);
   let outsideLat = max(max(-coordinate.y, coordinate.y - 10.0), 0.0);
@@ -179,6 +236,33 @@ fn globalReliefRadialAltitude(pos: vec3f) -> f32 {
   return (camH * (2.0 * R + camH) + tt) / (sqrt((R + camH) * (R + camH) + tt) + R);
 }
 
+fn globalReliefParentVersion() -> f32 {
+  if (globalRelief[0] == 3.0) { return globalRelief[u32(globalRelief[15])]; }
+  return globalRelief[0];
+}
+fn globalReliefCameraDescriptor() -> u32 {
+  if (globalRelief[0] == 3.0) { return u32(globalRelief[u32(globalRelief[15]) + 1u]); }
+  return u32(globalRelief[15]);
+}
+fn globalReliefPointVector(offset: u32) -> vec4f {
+  return vec4f(globalRelief[offset], globalRelief[offset + 1u], globalRelief[offset + 2u], globalRelief[offset + 3u]);
+}
+fn globalReliefPointFrame() -> PointHeightFrame {
+  let f = u32(globalRelief[15]) + 4u;
+  return PointHeightFrame(globalReliefPointVector(f), globalReliefPointVector(f + 4u),
+    globalReliefPointVector(f + 8u), globalReliefPointVector(f + 12u), globalReliefPointVector(f + 16u),
+    globalReliefPointVector(f + 20u), globalReliefPointVector(f + 24u), globalReliefPointVector(f + 28u));
+}
+fn globalReliefPointSample(pos: vec3f) -> vec2f {
+  let frame = globalReliefPointFrame();
+  return pointHeightSample(u32(globalRelief[u32(globalRelief[15]) + 2u]), frame,
+    pointHeightCoordinate(frame, pos));
+}
+fn globalReliefPointDistance(pos: vec3f) -> f32 {
+  let d = u32(globalRelief[15]);
+  return length(pos - globalReliefPointVector(d + 4u).xyz) - globalRelief[d + 36u];
+}
+
 fn globalReliefDirection(pos: vec3f) -> vec3f {
   let up = normalize(uCamPos() - uBodyCenter());
   let d = pos - uCamPos();
@@ -191,7 +275,24 @@ fn globalReliefLatLon(dir: vec3f) -> vec2f {
 
 fn globalReliefField(pos: vec3f) -> f32 {
   let ll = globalReliefLatLon(globalReliefDirection(pos));
-  return globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y);
+  var height = globalReliefSampleHeight(ll.x, ll.y);
+  if (globalRelief[0] == 3.0) {
+    let sample = globalReliefPointSample(pos);
+    height = mix(height, sample.x, sample.y);
+  }
+  return globalReliefRadialAltitude(pos) - height;
+}
+
+fn globalReliefTraceSample(pos: vec3f) -> vec3f {
+  if (globalRelief[0] == 3.0) {
+    let distance = globalReliefPointDistance(pos);
+    if (distance > 1.0) {
+      let ll = globalReliefLatLon(globalReliefDirection(pos));
+      return vec3f(globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y),
+        globalRelief[u32(globalRelief[15]) + 3u], distance);
+    }
+  }
+  return vec3f(globalReliefField(pos), globalRelief[6], 1e30);
 }
 
 fn globalReliefNormal(pos: vec3f) -> vec3f {
@@ -200,13 +301,17 @@ fn globalReliefNormal(pos: vec3f) -> vec3f {
   let ll = globalReliefLatLon(dir);
   let primaryCoordinate = globalReliefFineCoordinate(ll.x, ll.y);
   var fineWeight = globalReliefFineWeight(primaryCoordinate);
-  if (globalRelief[0] == 2.0 && fineWeight <= 0.0
+  if (globalReliefParentVersion() == 2.0 && fineWeight <= 0.0
     && (any(primaryCoordinate < vec2f(0.0)) || any(primaryCoordinate > vec2f(10.0)))) {
     fineWeight = globalReliefFineWeight(globalReliefCameraCoordinate(ll.x, ll.y));
   }
   let gridHeight = select(globalRelief[3], 10800.0, fineWeight > 0.0);
   let cellAng = 3.14159265 / max(gridHeight, 2.0);
-  let eps = max(R * cellAng, 1.0);
+  var eps = max(R * cellAng, 1.0);
+  if (globalRelief[0] == 3.0 && globalReliefPointDistance(pos) <= 1.0) {
+    let pointFrame = globalReliefPointFrame();
+    eps = max(1.0, R * min(1.0 / abs(pointFrame.grid.w), pointFrame.projection.y / abs(pointFrame.grid.z)));
+  }
   var east = cross(vec3f(0.0, 1.0, 0.0), dir);
   if (dot(east, east) < 1.0e-20) {
     east = vec3f(1.0, 0.0, 0.0);
@@ -228,7 +333,6 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
   let R = uGravityBodyRadius();
   if (R < 0.5) { return miss; }
   let maxH = globalRelief[5];
-  let L = globalRelief[6];
   let shell = intersectGravityBodyShellRange(ro, rd, R + maxH);
   var tEnter = max(minT, shell.x);
   let tExit = min(maxT, shell.y);
@@ -236,21 +340,36 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
   if (!(tEnter <= tExit)) { return miss; }
   let rdLen = length(rd);
   if (!(rdLen > 1.0e-12)) { return miss; }
+  // Ray angular momentum is constant along a straight ray. Before the first
+  // surface root r >= R+minHeight, so this bounds its tangential speed without
+  // applying the worst terrain slope to the radial component as well.
+  var tangentSpeed = 0.0;
+  if (globalRelief[0] == 3.0) {
+    let bodyRayOrigin = normalize(uCamPos() - uBodyCenter()) * (R + uCameraHeight()) + ro - uCamPos();
+    tangentSpeed = min(rdLen, length(cross(bodyRayOrigin, rd)) / (R + globalRelief[4]));
+  }
+  let stepLimit = select(GLOBAL_RELIEF_MAX_STEPS, 512, globalRelief[0] == 3.0);
   var t = tEnter;
-  var f = globalReliefField(ro + rd * t);
+  var trace = globalReliefTraceSample(ro + rd * t);
+  var f = trace.x;
   var retryConservative = false;
   if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
     return t;
   }
-  for (var i = 0; i < GLOBAL_RELIEF_MAX_STEPS; i = i + 1) {
-    let rate = L * rdLen;
-    let stepT = abs(f) / rate * select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative);
+  for (var i = 0; i < stepLimit; i = i + 1) {
+    var rate = trace.y * rdLen;
+    if (globalRelief[0] == 3.0) {
+      rate = min(rate, rdLen + sqrt(max(0.0, trace.y * trace.y - 1.0)) * tangentSpeed);
+    }
+    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative || globalRelief[0] == 3.0);
+    let stepT = min(abs(f) / rate * factor, trace.z / rdLen);
     var tNext = min(t + stepT, tExit);
-    let fNext = globalReliefField(ro + rd * tNext);
+    let nextTrace = globalReliefTraceSample(ro + rd * tNext);
+    let fNext = nextTrace.x;
     // Equal-sign endpoint exclusion balls must overlap to certify the whole
     // enlarged segment. Otherwise retry the original safe step, not a root
     // bracket that could have jumped over an earlier terrain intersection.
-    if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+    if (globalRelief[0] != 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
       && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
       retryConservative = true;
       continue;
@@ -272,6 +391,7 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
     if (tNext >= tExit - 1.0e-12) { return miss; }
     t = tNext;
     f = fNext;
+    trace = nextTrace;
   }
   return miss;
 }
@@ -284,8 +404,10 @@ fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
 `;
   }
 
-  window.EngineShaderChunks = window.EngineShaderChunks || {};
-  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+  const root = typeof window === 'undefined' ? globalThis : window;
+  root.EngineShaderChunks = root.EngineShaderChunks || {};
+  root.EngineShaderChunks.webgpuRay = Object.assign(root.EngineShaderChunks.webgpuRay || {}, {
     createGlobalReliefWGSL,
+    createPointHeightFieldWGSL,
   });
 })();

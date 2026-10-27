@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><title>Planet point relief ray acceptance</title>
+<style>body{background:#172029;color:#e7edf2;font:16px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Planetary Point Relief: Actual Ray Intersections</h1><pre id="result">Loading...</pre>
+<script src="../shaders/webgpu/global-relief.js"></script>
+<script src="../shaders/webgpu/ray-intersections.js"></script>
+<script src="../engine/terrain/gpu-packet.js"></script>
+<script src="../engine/water/gpu-packet.js"></script>
+<script src="../rhi/webgpu-scene-buffers.js"></script>
+<script type="module">
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { createPointRelief } from '../engine/terrain/point-relief.mjs';
+import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+const output = document.getElementById('result'), R = 6371000, RAD = Math.PI / 180;
+const site = new URLSearchParams(location.search).get('site') || 'synthetic';
+const position = (lat, lon, r) => [r * Math.cos(lat * RAD) * Math.sin(lon * RAD), r * Math.sin(lat * RAD), r * Math.cos(lat * RAD) * Math.cos(lon * RAD)];
+let device, terrainOwner; const buffers = [];
+try {
+  let bytes, metadata;
+  if (site === 'synthetic') {
+    const size = 129; bytes = new Uint8Array(size * size * 4); const view = new DataView(bytes.buffer);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) view.setFloat32(4 * (y * size + x),
+      100 + 250 * Math.exp(-((x - 58) ** 2 + (y - 75) ** 2) / 400), true);
+    metadata = { width: size, height: size, origin: [37.5, 55.8], step: [1 / 2400, -1 / 3600],
+      grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' };
+  } else {
+    if (!['alps', 'moscow'].includes(site)) throw Error('Unknown QA site');
+    const prefix = './data/point-relief/' + site;
+    const responses = await Promise.all([fetch(prefix + '.json'), fetch(prefix + '.bin')]);
+    if (responses.some(r => !r.ok)) throw Error('Actual prepared point fixture unavailable');
+    metadata = await responses[0].json(); bytes = new Uint8Array(await responses[1].arrayBuffer());
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+    if (digest !== metadata.sha256) throw Error('Actual fixture SHA mismatch');
+  }
+  const field = createPointHeightField(bytes, metadata, { blendCells: Math.min(32, (metadata.width - 1) / 2) });
+  const realParent = site !== 'synthetic' && new URLSearchParams(location.search).get('parent') !== 'constant';
+  const parent = realParent ? (await loadGlobalRelief({ radius: R,
+    detail: { lat: field.center[1], lon: field.center[0] } })).relief
+    : decodeGlobalRelief(encodeGlobalRelief(2160, 1080, new Float32Array(2160 * 1080).fill(100)));
+  const relief = createPointRelief(parent, field, { radius: R });
+  const eye = position(field.center[1], field.center[0], R + 10000);
+  const packet = relief.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: eye });
+  const cases = [], expected = [];
+  function heightAt(t, direction) {
+    const p = eye.map((v, i) => v + direction[i] * t), r = Math.hypot(...p);
+    return r - R - relief.sampleHeight(Math.asin(p[1] / r) / RAD, Math.atan2(p[0], p[2]) / RAD);
+  }
+  for (let y = -1; y <= 13; y++) for (let x = -1; x <= 13; x++) {
+    const phi = field.center[1] + ((y / 12 - .5) * (field.height - 1)) * field.step[1];
+    const lambda = field.center[0] + ((x / 12 - .5) * (field.width - 1)) * field.step[0];
+    const target = position(phi, lambda, R + relief.sampleHeight(phi, lambda));
+    let d = target.map((v, i) => v - eye[i]), length = Math.hypot(...d); d = d.map(v => Math.fround(v / length));
+    cases.push(0, 0, 0, 0, ...d, 0);
+    // Independent f64 conservative reference: no fixed-stride scan that might
+    // skip a thin first surface, no support-ball or directional GPU shortcut.
+    let a = 0, t = 0, root;
+    const conservativeRate = packet[6] * Math.hypot(...d);
+    for (let i = 0; i < 8192 && t <= 40000; i++) {
+      const f = heightAt(t, d);
+      if (Math.abs(f) < 1e-5) { root = t; break; }
+      if (f < 0) {
+        let b = t;
+        for (let j = 0; j < 40; j++) { const m = (a + b) / 2; if (heightAt(m, d) > 0) a = m; else b = m; }
+        root = (a + b) / 2; break;
+      }
+      a = t; t += f / conservativeRate * .999;
+    }
+    if (root === undefined) throw Error('CPU conservative first-root reference did not converge');
+    expected.push(root);
+  }
+  const adapter = await navigator.gpu?.requestAdapter(); if (!adapter) throw Error('No WebGPU adapter');
+  device = await adapter.requestDevice(); const errors = [];
+  device.addEventListener('uncapturederror', e => errors.push(e.error.message)); device.pushErrorScope('validation');
+  const ray = window.EngineShaderChunks.webgpuRay, intersection = ray.createRayIntersectionsWGSL();
+  const shell = intersection.slice(intersection.indexOf('fn intersectGravityBodyShellRange('), intersection.indexOf('// Multipatch atlas'));
+  const code = `@group(0) @binding(2) var<uniform> camera: vec4f;
+fn uGravityBodyRadius()->f32{return 6371000.;} fn uCameraHeight()->f32{return camera.w;}
+fn uCamPos()->vec3f{return vec3f(0.);} fn uBodyCenter()->vec3f{return camera.xyz;}
+${shell}\n${ray.createGlobalReliefWGSL()}
+struct RayCase { origin:vec4f, direction:vec4f }
+@group(0) @binding(0) var<storage,read> cases:array<RayCase>;
+@group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
+ if(id.x>=arrayLength(&cases)){return;}
+ results[id.x]=intersectGlobalRelief(cases[id.x].origin.xyz,cases[id.x].direction.xyz,.01,40000.);
+}`;
+  const module = device.createShaderModule({ code });
+  const messages = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
+  if (messages.length) throw Error(messages.map(m => m.message).join('\n'));
+  const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+  const make = (data, usage) => { const b = device.createBuffer({ size: typeof data === 'number' ? data : data.byteLength, usage });
+    buffers.push(b); if (typeof data !== 'number') device.queue.writeBuffer(b, 0, data); return b; };
+  const input = make(new Float32Array(cases), GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const results = make(expected.length * 16, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
+  const settings = make(new Float32Array([...eye.map(v => -v), 10000]), GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+  terrainOwner = window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { maxSpheres: 1, globalRelief: true });
+  terrainOwner.uploadGlobalRelief(packet);
+  const exactFrame = field.frame({ radius: R, bodyCenter: [0, 0, 0], renderOrigin: eye });
+  const movedFrame = exactFrame.slice(); movedFrame[0] += 1;
+  terrainOwner.updateGlobalReliefPointFrame(movedFrame); terrainOwner.updateGlobalReliefPointFrame(exactFrame);
+  const terrain = terrainOwner.globalReliefBuffer;
+  const readback = make(expected.length * 16, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+  const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [input, results, settings]
+    .map((buffer, binding) => ({ binding, resource: { buffer } })).concat([{ binding: 18, resource: { buffer: terrain } }]) });
+  const encoder = device.createCommandEncoder(), pass = encoder.beginComputePass();
+  pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(Math.ceil(expected.length / 64)); pass.end();
+  encoder.copyBufferToBuffer(results, 0, readback, 0, expected.length * 16); device.queue.submit([encoder.finish()]);
+  await readback.mapAsync(GPUMapMode.READ); const data = new Float32Array(readback.getMappedRange().slice(0)); readback.unmap();
+  const validation = await device.popErrorScope(); if (validation) errors.push(validation.message);
+  let maximumDistanceError = 0, maximumNormalError = 0, misses = 0, invalidNormals = 0;
+  const unit = v => { const length = Math.hypot(...v); return v.map(n => n / length); };
+  const worldField = p => { const r = Math.hypot(...p); return r - R
+    - relief.sampleHeight(Math.asin(p[1] / r) / RAD, Math.atan2(p[0], p[2]) / RAD); };
+  for (let i = 0; i < expected.length; i++) {
+    if (data[i * 4] < 0) { misses++; continue; }
+    maximumDistanceError = Math.max(maximumDistanceError, Math.abs(data[i * 4] - expected[i]));
+    const n = Math.hypot(...data.subarray(i * 4 + 1, i * 4 + 4));
+    if (!(Math.abs(n - 1) < .001)) invalidNormals++;
+    const p = eye.map((v, k) => v + cases[i * 8 + 4 + k] * data[i * 4]);
+    const radial = unit(p), east = unit([radial[2], 0, -radial[0]]);
+    const north = [radial[1] * east[2] - radial[2] * east[1], radial[2] * east[0] - radial[0] * east[2], radial[0] * east[1] - radial[1] * east[0]];
+    const eps = Math.max(1, R * RAD * Math.min(Math.abs(field.step[1]), Math.cos(field.center[1] * RAD) * field.step[0]));
+    const derivative = axis => (worldField(p.map((v, k) => v + axis[k] * eps)) - worldField(p.map((v, k) => v - axis[k] * eps))) / (2 * eps);
+    const de = derivative(east), dn = derivative(north);
+    const normal = unit(radial.map((v, k) => v + east[k] * de + north[k] * dn));
+    maximumNormalError = Math.max(maximumNormalError, Math.hypot(...normal.map((v, k) => v - data[i * 4 + k + 1])));
+  }
+  const result = { status: !misses && !invalidNormals && maximumDistanceError < .5 && maximumNormalError < .025 && !errors.length ? 'PASS' : 'FAIL',
+    site, rays: expected.length, packetVersion: packet[0], bufferBytes: terrain.size, usedBytes: packet.byteLength,
+    actualRhiOwner: true, parent: realParent ? 'verified ETOPO60s + global overview' : 'constant stress control',
+    maximumDistanceError, maximumNormalError, misses, invalidNormals,
+    parentBound: packet[packet[15] + 3], localBound: packet[6], errors,
+    scope: 'Actual production planetary intersection WGSL versus CPU first roots; not ordinary scene/FPS/native runtime acceptance' };
+  output.textContent = JSON.stringify(result, null, 2); if (result.status !== 'PASS') console.error(result);
+} catch (error) { output.textContent = 'FAIL\n' + error.stack; console.error(error); }
+finally { terrainOwner?.dispose(); for (const b of buffers) b.destroy(); device?.destroy(); }
+</script>
