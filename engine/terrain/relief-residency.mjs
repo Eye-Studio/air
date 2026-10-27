@@ -1,12 +1,14 @@
 import { fineReliefPlan } from './fine-relief.mjs';
 
-const keyOf = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
+const defaultKeyOf = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
 
 /** Stages source generations; the host supplies IO, mesh and GPU adapters. */
-export function createReliefResidency({ initial, load, build, disposeLoader }) {
+export function createReliefResidency({ initial, load, build, disposeLoader,
+  planInterest = fineReliefPlan, keyOf = defaultKeyOf, initialKey } = {}) {
+  if (typeof planInterest !== 'function' || typeof keyOf !== 'function') throw TypeError('Relief interest planner');
   let current = initial, ready = null, loading = null, pending = null;
   let generation = 0, disposed = false, error = null, failedKey = null;
-  let currentKey = keyOf(initial.payload.relief.detail);
+  let currentKey = initialKey ?? keyOf(initial.payload.relief.detail), previousPlan = null;
   function discardReady() { ready?.stream.dispose(); ready = null; }
   function start() {
     if (disposed || loading || !pending) return;
@@ -36,7 +38,8 @@ export function createReliefResidency({ initial, load, build, disposeLoader }) {
   return Object.freeze({
     request({ lat, lon }) {
       if (disposed) throw Error('Relief residency disposed');
-      const key = keyOf(fineReliefPlan(lat, lon));
+      const interest = planInterest(lat, lon, previousPlan);
+      const key = keyOf(interest); previousPlan = interest;
       if (key === currentKey) {
         if (loading || pending || ready) {
           generation++; loading?.controller.abort(); pending = null; discardReady();
@@ -49,7 +52,7 @@ export function createReliefResidency({ initial, load, build, disposeLoader }) {
       if (failedKey === key) return 'failed';
       generation++; loading?.controller.abort(); discardReady();
       failedKey = null; error = null;
-      pending = { key, geo: { lat, lon }, generation, controller: new AbortController() };
+      pending = { key, geo: { lat, lon, interest }, generation, controller: new AbortController() };
       start();
       return 'loading';
     },

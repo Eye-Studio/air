@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createReliefResidency } from '../engine/terrain/relief-residency.mjs';
 import { fineReliefPlan } from '../engine/terrain/fine-relief.mjs';
+import { pointReliefPlan } from '../engine/terrain/point-relief-demand.mjs';
 
 const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 function snapshot(lon) {
@@ -29,6 +30,25 @@ function setup(options = {}) {
     } }, onPublish(value) { calls.push('host'); state.visible = value; args.terrainPatch = value.patch; } };
   return { initial, residency, state, publication, calls };
 }
+
+test('point-region interest publishes inside one unchanged5degree ETOPO parent', async () => {
+  const start = pointReliefPlan(46.5, 9.5);
+  let received;
+  const { residency, publication } = setup({
+    initialKey: start.key,
+    planInterest: (lat, lon, previous) => pointReliefPlan(lat, lon, previous),
+    keyOf: point => point?.key ?? 'none',
+    load: async options => { received = options.interest; return options.lon; },
+  });
+  assert.equal(residency.request({ lat: 46.5, lon: 9.5 }), 'resident');
+  assert.equal(residency.request({ lat: 46.5, lon: 9.6 }), 'loading');
+  await settle();
+  assert.equal(received.key, pointReliefPlan(46.5, 9.6).key);
+  assert.equal(residency.publish(publication), true);
+  assert.equal(residency.stats().currentKey, received.key);
+  assert.deepEqual(fineReliefPlan(46.5, 9.5), fineReliefPlan(46.5, 9.6));
+  residency.dispose();
+});
 
 test('source, GPU and collision publish only together and old residency retires afterward', async () => {
   const { initial, residency, state, publication, calls } = setup();

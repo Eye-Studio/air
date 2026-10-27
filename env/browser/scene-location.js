@@ -16,7 +16,8 @@
     };
     const global = scene !== 'lab-room' && flag('globalRelief', defaultOn);
     const fine = global && scene === 'earth' && flag('fineRelief', defaultOn);
-    return Object.freeze({ global, fine });
+    const point = fine && flag('pointRelief', defaultOn);
+    return Object.freeze({ global, fine, point });
   }
   function parse(search, { scene, rocketMission = false } = {}) {
     const params = new URLSearchParams(search);

@@ -42,6 +42,12 @@ on:
       - 'tools/world-detail-http.mjs'
       - 'tools/world-detail-cook-worker.mjs'
       - 'tools/world-data-server.mjs'
+      - 'tools/permanent-data-jobs.mjs'
+      - 'tools/point-relief-store.mjs'
+      - 'tools/point-relief-http.mjs'
+      - 'tools/point-relief-worker.mjs'
+      - 'tools/prepare-point-relief-region.mjs'
+      - 'tools/verify-point-relief-release.mjs'
       - 'tools/verify-world-data-release.mjs'
       - 'tools/cook-worldcover-tile.mjs'
       - 'tools/prepare-worldcover-detail.mjs'
@@ -342,6 +348,7 @@ jobs:
           node tools/verify-bmng-release.mjs "https://${PUBLIC_DOMAIN}/"
           node tools/verify-bmng-pyramid-release.mjs "https://${PUBLIC_DOMAIN}/"
           node tools/verify-world-data-release.mjs "https://${PUBLIC_DOMAIN}/" --prepare
+          node tools/verify-point-relief-release.mjs "https://${PUBLIC_DOMAIN}/" --prepare
 
       - name: Notify Telegram (deployed)
         continue-on-error: true

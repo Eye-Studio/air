@@ -3,10 +3,12 @@ WORKDIR /app
 COPY deploy/world-data/package.json deploy/world-data/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY engine/world/worldcover-source.mjs ./engine/world/
+COPY engine/terrain/copernicus-source.mjs engine/terrain/point-height-field.mjs engine/terrain/point-relief-demand.mjs ./engine/terrain/
 COPY tools/replace-file.mjs tools/immutable-asset.mjs tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs ./tools/
 COPY tools/world-detail-admission.mjs tools/world-detail-store.mjs tools/world-detail-http.mjs tools/world-detail-cook-worker.mjs tools/world-data-server.mjs ./tools/
+COPY tools/point-relief-http.mjs tools/point-relief-store.mjs tools/point-relief-worker.mjs tools/prepare-point-relief-region.mjs tools/permanent-data-jobs.mjs ./tools/
 RUN mkdir -p /data/world-detail && chown node:node /data/world-detail
-ENV HOST=0.0.0.0 PORT=8080 AIR_WORLD_DETAIL_ROOT=/data/world-detail
+ENV HOST=0.0.0.0 PORT=8080 AIR_WORLD_DETAIL_ROOT=/data/world-detail AIR_WORLD_POINT_ROOT=/data/world-detail/_terrain/copernicus-dem-30m
 USER node
 VOLUME ["/data/world-detail"]
 EXPOSE 8080

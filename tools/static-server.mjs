@@ -2,12 +2,21 @@ import { createServer } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { createReadStream, existsSync, statSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, relative, isAbsolute } from 'node:path';
+import { createSharedPermanentDataJobs } from './permanent-data-jobs.mjs';
 
 const root = resolve(process.argv[2] || process.cwd());
 const port = Number(process.argv[3] || 4173);
 const host = process.argv[4] || '127.0.0.1';
 const pfx = process.env.AIR_TLS_PFX;
 let detailHandler = null;
+let pointHandler = null;
+const dataJobs = createSharedPermanentDataJobs();
+if (process.env.AIR_WORLD_POINT_ROOT) {
+  const { createPointReliefStore } = await import('./point-relief-store.mjs');
+  const { createPointReliefHandler } = await import('./point-relief-http.mjs');
+  pointHandler = createPointReliefHandler(createPointReliefStore({ root: process.env.AIR_WORLD_POINT_ROOT,
+    createJobs: ports => dataJobs.register('terrain', ports) }));
+}
 if (process.env.AIR_WORLD_DETAIL_ROOT) {
   const { createWorldDetailStore } = await import('./world-detail-store.mjs');
   const { createWorldDetailHandler } = await import('./world-detail-http.mjs');
@@ -16,7 +25,8 @@ if (process.env.AIR_WORLD_DETAIL_ROOT) {
   const admission = createDetailAdmission({ root,
     maxStorageBytes: Number(process.env.AIR_WORLD_DETAIL_MAX_GIB || 8) * 1024 ** 3,
     maxPreparations: Number(process.env.AIR_WORLD_DETAIL_PREPARATIONS_PER_HOUR || 12) });
-  detailHandler = createWorldDetailHandler(createWorldDetailStore({ root, admission }));
+  detailHandler = createWorldDetailHandler(createWorldDetailStore({ root, admission,
+    createJobs: ports => dataJobs.register('imagery', ports) }));
 }
 
 const mimeTypes = new Map([
@@ -73,6 +83,7 @@ function resolveVendorJolt(urlPath) {
 }
 
 const handler = async (req, res) => {
+  if (pointHandler && await pointHandler(req, res)) return;
   if (detailHandler && await detailHandler(req, res)) return;
   const vendorJolt = resolveVendorJolt(req.url || '/');
   const filePath = vendorJolt || safePath(req.url || '/');
@@ -98,6 +109,7 @@ const handler = async (req, res) => {
 const server = pfx
   ? createSecureServer({ pfx: readFileSync(pfx), passphrase: process.env.AIR_TLS_PASSWORD || '' }, handler)
   : createServer(handler);
+server.on('close', () => dataJobs.dispose());
 server.listen(port, host, () => {
   console.log(`Static server: ${pfx ? 'https' : 'http'}://${host}:${port}/`);
 });

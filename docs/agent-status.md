@@ -47,14 +47,15 @@
   reflections compiling, not controlled FPS. Evidence in the point-relief directory.
 
 ## Next Required Integration
-- Ordinary scene does NOT acquire/activate Copernicus30m yet. New v3 works in
-  actual planetary GPU tests, not as a completed public fine-terrain feature.
-- Implement bounded generic source demand/loading and transactional actor/
-  mesh/Jolt activation of the SAME radial sampler. No floating quad or CPU-only
-  detailed collider under coarse GPU geometry. Existing ETOPO ownership must
-  not prevent30m window changes within the same5degree parent key.
-- Cross-degree source halos, licence/public distribution, camera-owned point
-  residency, native upload/consumer and ordinary quality/FPS remain OPEN.
+- Current candidate implements ordinary Earth GLO-30 coordinate demand before
+  prop/Jolt creation, cross-degree cooking and transactional movement within
+  one ETOPO key. See docs/planet-point-demand-2026-10-27.md for exact methods,
+  assets, licence and evidence. No floating quad or coarse-GPU/fine-CPU split.
+- Final suite2020total/2005PASS/15skip38.265s; actual3region/360stepJolt PASS.
+- Next: clean build, trusted local endpoint verification and ordinary browser
+  image/console acceptance, then normal public release gates. Source edits are
+  NOT public activation. Far-camera point residency and native consumption,
+  whole-planet fine quality and controlled foreground FPS remain OPEN.
 - Read docs/copernicus-window-2026-10-27.md and point-relief integration first.
   GLO-30 is point DSM, EGM2008/WGS84 source, separate X/Y posting; Air remains
   spherical. Fine poles unsupported, retain genuine parent. Do not reuse10800.
@@ -63,8 +64,10 @@
   oceans/nodata and defer/retry admission UX still require real fallback.
 
 ## Runtime And Safety
-- Sole trusted HTTPS server PID21548, port4173/0.0.0.0; revalidated this turn.
-  Existing dist now clean10a24095. No extra server/terminal or native restart.
+- Sole trusted HTTPS server PID23480, port4173/0.0.0.0; restarted once after
+  ownership verification. Final shared queue/notices loaded; trusted HTTPS
+  default23/0 point endpoint/pinned1052676bytes/licence/geometry PASS.
+  Existing dist remains clean10a24095 pending rebuild. No native restart.
 - Chrome browser3, existing plumeTab1570324445 now local ordinary Tokyo Earth:
   https://localhost:4173/ground/?scene=earth&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1
   Reuse it, do not reload compiling scenes. CUA docs after compaction first.

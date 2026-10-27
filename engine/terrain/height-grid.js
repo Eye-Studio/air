@@ -639,7 +639,16 @@
   async function createGeographicPatchAsync(opts) {
     if (typeof opts?.sampleHeight !== 'function') throw new Error('EngineTerrainHeightGrid: sampleHeight callback required');
     const check = () => { if (opts.signal?.aborted) throw opts.signal.reason || new Error('terrain build aborted'); };
-    const yieldControl = opts.yieldControl || (() => new Promise((resolve) => setTimeout(resolve, 0)));
+    let nextTaskYield = 0;
+    const yieldControl = opts.yieldControl || (async () => {
+      const now = () => globalThis.performance?.now?.() ?? Date.now();
+      if (now() < nextTaskYield) return;
+      // Dense meshes must yield by CPU budget, not pay an OS timer for every
+      // tiny row/batch. The first task yield still admits queued cancellation.
+      if (typeof globalThis.scheduler?.yield === 'function') await globalThis.scheduler.yield();
+      else await new Promise(resolve => setTimeout(resolve, 0));
+      nextTaskYield = now() + 4;
+    });
     const wait = async (promise) => {
       if (!opts.signal) return await promise;
       let onAbort;

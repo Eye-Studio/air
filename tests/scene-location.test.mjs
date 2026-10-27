@@ -68,19 +68,24 @@ test('ordinary Earth enables shared global/fine relief without URL flags; other 
   const { parse, reliefPolicy } = api();
   const enabled = reliefPolicy('', earth);
   assert.equal(enabled.global, true); assert.equal(enabled.fine, true);
+  assert.equal(enabled.point, true);
   assert.ok(Object.isFrozen(enabled));
   assert.equal(parse('?spawnLat=23&spawnLon=0', earth).latDeg, 23);
   for (const options of [{ scene: 'lab-room' }, { scene: 'orbit' }, { scene: 'lake' },
     { scene: 'earth', rocketMission: true }]) {
     const policy = reliefPolicy('', options);
     assert.equal(policy.global, false); assert.equal(policy.fine, false);
+    assert.equal(policy.point, false);
   }
   assert.equal(reliefPolicy('?globalRelief=1', {scene:'lab-room'}).global, false);
   assert.equal(reliefPolicy('?globalRelief=1', {scene:'orbit'}).global, true);
   assert.equal(reliefPolicy('?globalRelief=0', earth).fine, false);
   assert.equal(reliefPolicy('?fineRelief=0', earth).global, true);
   assert.equal(reliefPolicy('?fineRelief=0', earth).fine, false);
-  for (const search of ['?globalRelief=2', '?fineRelief=', '?fineRelief=1&fineRelief=1']) {
+  assert.equal(reliefPolicy('?fineRelief=0', earth).point, false);
+  assert.equal(reliefPolicy('?pointRelief=0', earth).fine, true);
+  assert.equal(reliefPolicy('?pointRelief=0', earth).point, false);
+  for (const search of ['?globalRelief=2', '?fineRelief=', '?fineRelief=1&fineRelief=1', '?pointRelief=2', '?pointRelief=1&pointRelief=1']) {
     assert.throws(() => reliefPolicy(search, earth), /Scene location/);
   }
 });

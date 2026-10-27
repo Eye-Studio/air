@@ -1021,7 +1021,8 @@ async function prepareGameplayScene() {
           globalReliefPayload = await window.EngineGlobalRelief.load({
             radius: gravityBody.radius, signal: sceneLifetime.signal,
               detail: planetReliefPolicy.fine
-                ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0 } : undefined,
+                ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
+                  point: planetReliefPolicy.point } : undefined,
           });
           const initialRelief = globalReliefPayload.relief;
           const heightGrid = window.EngineTerrainHeightGrid;
@@ -1029,7 +1030,7 @@ async function prepareGameplayScene() {
           const factory = await heightGrid.createGeographicPatchAsync({
             world: window.EngineWorld, body,
             lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
-            halfExtent: 512, spacing: 16,
+            halfExtent: 512, spacing: initialRelief.pointField ? 4 : 16,
             verticalDatum: heightGrid.EGM2008_VERTICAL_DATUM,
             sampleHeight: (lat, lon) => initialRelief.sampleHeight(lat, lon),
             signal: sceneLifetime.signal,
@@ -1195,6 +1196,7 @@ async function prepareGameplayScene() {
           planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
             body: { center: gravityBody.center, radius: gravityBody.radius },
             initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
+            pointDetail: planetReliefPolicy.point,
             fetch: window.fetch.bind(window), crypto: window.crypto });
           planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
             initial: globalReliefPayload, radius: gravityBody.radius,
@@ -1959,7 +1961,7 @@ function render(timeMs) {
           } })) {
         forceResetAccumulation = true; terrainHudNextTime = 0;
         const status = document.getElementById('globalReliefStatus');
-        if (status) status.textContent = `ETOPO GPU active / ${globalReliefPayload.source} / shared collision source`;
+        if (status) status.textContent = `Planet relief GPU active / ${globalReliefPayload.source} / shared collision source${globalReliefPayload.sourceNotice ? ' / ' + globalReliefPayload.sourceNotice : ''}`;
       }
     }
     terrainStream.request({ focus: player.pos, requiredPoints, occupants: physicsArgs });
@@ -3490,13 +3492,13 @@ async function boot() {
     if (sceneClosed) return;
     if (planetReliefPolicy.global) {
       const status = document.createElement('div'); status.id = 'globalReliefStatus';
-      status.style.cssText = 'position:fixed;right:12px;bottom:115px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
+      status.style.cssText = 'position:fixed;right:12px;bottom:115px;max-width:min(700px,calc(100vw - 24px));padding:6px;background:#111b;color:#ddd;font:11px/1.35 monospace;pointer-events:none;z-index:20';
       status.textContent = 'ETOPO global relief: loading verified overview'; document.body.append(status);
       (globalReliefPayload ? Promise.resolve(globalReliefPayload)
         : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal })).then(result => {
         if (sceneClosed) return;
         rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
-          status.textContent = `ETOPO GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}`;
+          status.textContent = `Planet relief GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}${result.sourceNotice ? ' / ' + result.sourceNotice : ''}`;
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
     }
     if (sceneMode !== 'lab-room' && window.EnginePlanetImagery) {

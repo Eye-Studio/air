@@ -5,6 +5,7 @@ import { Worker } from 'node:worker_threads';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 import { ANNUAL_RECIPE } from './cook-worldcover-tile.mjs';
 import { createDetailAdmission } from './world-detail-admission.mjs';
+import { createPermanentDataJobs } from './permanent-data-jobs.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -49,16 +50,10 @@ export function cookDetailInWorker(address, root, signal) {
 
 /** Permanent assets plus a bounded, deduplicated preparation queue. No HTTP policy here. */
 export function createWorldDetailStore({ root, cook = cookDetailInWorker,
-  maxJobs = 16, deadlineMs = 210000, admission } = {}) {
+  maxJobs = 16, deadlineMs = 210000, admission, createJobs = createPermanentDataJobs } = {}) {
   if (typeof root !== 'string' || !root || typeof cook !== 'function') throw TypeError('Detail store ports');
-  if (!Number.isInteger(maxJobs) || maxJobs < 1 || maxJobs > 64
-    || !Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 240000) throw RangeError('Detail store budget');
   root = resolve(root);
   admission ??= createDetailAdmission({ root });
-  if (typeof admission.claim !== 'function') throw TypeError('Detail admission port');
-  const jobs = new Map(), lifetime = new AbortController();
-  let running = false, disposed = false;
-
   async function readPrepared(address) {
     const { tile } = address;
     const file = `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`;
@@ -80,71 +75,24 @@ export function createWorldDetailStore({ root, cook = cookDetailInWorker,
       key: tile.key, file, bytes: bytes.length, sha256: receipt.sha256 };
   }
 
-  function snapshot(job) {
-    return { status: job.status, key: job.address.tile.key,
-      ...(job.entry ? { entry: job.entry } : {}), ...(job.error ? { error: job.error } : {}) };
+  function addressFor(key) {
+    const match = key.match(/^imagery\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})$/);
+    if (!match) throw RangeError('Detailed imagery key');
+    const address = detailTileAddress(+match[1], +match[2], +match[3]);
+    if (address.tile.key !== key) throw RangeError('Detailed imagery canonical key');
+    return address;
   }
-
-  async function pump() {
-    if (running || disposed) return;
-    running = true;
-    try {
-      for (const job of jobs.values()) {
-        if (disposed) break;
-        if (job.status !== 'queued') continue;
-        job.status = 'preparing';
-        const deadline = new AbortController();
-        const timer = setTimeout(() => deadline.abort(Error('Detail preparation deadline')), deadlineMs);
-        const signal = AbortSignal.any([lifetime.signal, deadline.signal]);
-        try {
-          const allowed = await admission.claim();
-          signal.throwIfAborted();
-          if (!allowed.allowed) throw Error(`Detail preparation admission: ${allowed.reason}`);
-          await cook(job.address, root, signal);
-          signal.throwIfAborted();
-          job.entry = await readPrepared(job.address);
-          if (!job.entry) throw Error('Detail cooker produced no verified asset');
-          job.status = 'ready';
-        } catch (error) { job.status = 'failed'; job.error = error.message; }
-        finally { clearTimeout(timer); }
-      }
-    } finally { running = false; }
-  }
-
-  function admit() {
-    if (jobs.size < maxJobs) return true;
-    for (const [key, job] of jobs) {
-      if (job.status === 'ready' || job.status === 'failed') { jobs.delete(key); return true; }
-    }
-    return false;
-  }
-
+  const jobs = createJobs({
+    readPrepared: key => readPrepared(addressFor(key)),
+    prepare: (key, signal) => cook(addressFor(key), root, signal),
+    admission, maxJobs, deadlineMs,
+  });
   return {
-    request(zoom, x, y) {
-      if (disposed) return Promise.reject(Error('Detail store disposed'));
-      const address = detailTileAddress(zoom, x, y), key = address.tile.key;
-      const previous = jobs.get(key);
-      if (previous) return previous.check.then(() => snapshot(previous));
-      if (!admit()) return Promise.resolve({ status: 'busy', key });
-      const job = { address, status: 'checking' };
-      jobs.set(key, job);
-      job.check = (async () => {
-        try {
-          job.entry = await readPrepared(address);
-          if (disposed) throw Error('Detail store disposed');
-          job.status = job.entry ? 'ready' : 'queued';
-        } catch (error) { job.status = 'failed'; job.error = error.message; }
-      })();
-      return job.check.then(() => { void pump(); return snapshot(job); });
-    },
+    request(zoom, x, y) { return jobs.request(detailTileAddress(zoom, x, y).tile.key); },
     async asset(zoom, x, y) {
-      const address = detailTileAddress(zoom, x, y);
-      const entry = await readPrepared(address);
-      if (!entry) return null;
-      return { entry, path: join(root, entry.file) };
+      const entry = await jobs.asset(detailTileAddress(zoom, x, y).tile.key);
+      return entry ? { entry, path: join(root, entry.file) } : null;
     },
-    stats: () => ({ jobs: jobs.size, running, disposed,
-      states: [...jobs.values()].map(snapshot) }),
-    dispose() { disposed = true; lifetime.abort(Error('Detail store disposed')); },
+    stats: jobs.stats, dispose: jobs.dispose,
   };
 }

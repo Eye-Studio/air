@@ -2,12 +2,17 @@ import { decodeGlobalRelief } from '../../engine/terrain/global-relief.mjs';
 import { loadFineRelief, createFineReliefLoader } from './fine-relief.mjs';
 import { createReliefResidency } from '../../engine/terrain/relief-residency.mjs';
 import { createReliefCameraResidency } from '../../engine/terrain/relief-camera-residency.mjs';
+import { fineReliefPlan } from '../../engine/terrain/fine-relief.mjs';
+import { pointReliefPlan } from '../../engine/terrain/point-relief-demand.mjs';
+import { createPointReliefLoader } from './point-relief.mjs';
+import { COPERNICUS_GLO30_NOTICE, COPERNICUS_GLO30_DISCLAIMER } from '../../engine/terrain/copernicus-source.mjs';
+const POINT_NOTICE = `${COPERNICUS_GLO30_NOTICE} / ${COPERNICUS_GLO30_DISCLAIMER}`;
 
 const ROOT = '/assets/world/terrain/global';
 const SHA = '28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b';
 const SIZE = 9331232;
 
-export async function loadGlobalRelief({ fetch: fetchPort = globalThis.fetch,
+async function loadBaseRelief({ fetch: fetchPort = globalThis.fetch,
   crypto = globalThis.crypto, signal, radius, detail } = {}) {
   const abort = new AbortController();
   const stop = () => abort.abort(signal?.reason);
@@ -44,12 +49,42 @@ export async function loadGlobalRelief({ fetch: fetchPort = globalThis.fetch,
     reader?.releaseLock(); clearTimeout(timer); signal?.removeEventListener('abort', stop);
   }
 }
+
+export async function loadGlobalRelief(options = {}) {
+  const base = await loadBaseRelief(options);
+  if (!options.detail?.point) return base;
+  const loader = createPointReliefLoader({ fetch: options.fetch, crypto: options.crypto });
+  try {
+    const relief = await loader.load(base.relief, { ...options.detail,
+      radius: options.radius, signal: options.signal });
+    return Object.freeze({ ...base, relief, packet: relief.gpuPacket(options.radius),
+      pointStatus: loader.stats(), source: relief.pointField
+        ? 'Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent' : base.source,
+      sourceNotice: relief.pointField ? POINT_NOTICE : null });
+  } finally { loader.dispose(); }
+}
+
 export function createPlanetReliefStream({ apis, body, initial, fetch = globalThis.fetch,
-  crypto = globalThis.crypto }) {
+  crypto = globalThis.crypto, pointDetail = false }) {
   const loader = createFineReliefLoader({ fetch, crypto });
+  // First activation occurs BEFORE authored placement/Jolt construction. A late
+  // coarse-to-DSM upgrade would otherwise bury actors and static scene props.
+  const pointEnabled = pointDetail && !!initial.payload.relief.pointField;
+  const pointLoader = pointEnabled ? createPointReliefLoader({ fetch, crypto }) : null;
   const h = apis.EngineTerrainHeightGrid;
-  return createReliefResidency({ initial, disposeLoader: () => loader.dispose(),
-    load: options => loader.load(initial.payload.overview, { ...options, radius: body.radius }),
+  const fineKey = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
+  const keyOf = interest => `${fineKey(interest?.fine)}|${interest?.point?.key ?? 'none'}`;
+  return createReliefResidency({ initial,
+    ...(pointEnabled ? {
+      initialKey: keyOf({ fine: initial.payload.relief.detail, point: initial.payload.relief.pointRegion }),
+      planInterest: (lat, lon, previous) => ({ fine: fineReliefPlan(lat, lon),
+        point: pointReliefPlan(lat, lon, previous?.point) }), keyOf,
+    } : {}),
+    disposeLoader: () => { loader.dispose(); pointLoader?.dispose(); },
+    async load(options) {
+      const parent = await loader.load(initial.payload.overview, { ...options, radius: body.radius });
+      return pointLoader ? pointLoader.load(parent, { ...options, plan: options.interest?.point, radius: body.radius, required: true }) : parent;
+    },
     async build(relief, { lat, lon, signal }) {
       const factory = await h.createGeographicPatchAsync({ world: apis.EngineWorld,
         body, lat, lon, halfExtent: initial.patch.grid.halfExtent,
@@ -63,7 +98,9 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
       const stream = await apis.EngineBrowserTerrainStream.create({ apis, body,
         initialPatch: patch, globalRelief: relief, fetch, crypto });
       return { patch, stream, payload: Object.freeze({ overview: initial.payload.overview,
-        relief, packet: relief.gpuPacket(body.radius), source: relief.detail
+        sourceNotice: relief.pointField ? POINT_NOTICE : null,
+        relief, packet: relief.gpuPacket(body.radius), source: relief.pointField
+          ? 'Copernicus GLO-30 DSM / moving shared EGM2008 field + ETOPO parent' : relief.detail
           ? 'NOAA ETOPO 2022 / moving 60 arcsecond window + global overview'
           : 'NOAA ETOPO 2022 / 10 arcminute overview' }) };
     },

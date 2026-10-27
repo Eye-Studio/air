@@ -1,4 +1,7 @@
 // Source geometry/radiometry only. Host acquisition and planetary publication are separate.
+export const COPERNICUS_GLO30_NOTICE = 'produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved';
+export const COPERNICUS_GLO30_LICENSE_URL = 'https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf';
+export const COPERNICUS_GLO30_DISCLAIMER = 'The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30';
 export const COPERNICUS_SOURCE = Object.freeze({
   horizontalCrs: 4326, verticalCrs: 3855, verticalDatum: 'EGM2008',
   grid: 'PixelIsPoint', dataType: 'Float32', units: 'metres', model: 'DSM',
