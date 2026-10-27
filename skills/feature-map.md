@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planetary regional-photo composition:
+docs/planet-regional-runtime-2026-10-28.md. Ordinary coordinate/view demand,
+real global parents, one atlas/material, source-root identities and shared16
+bitmaps. Actual fine-photo/GPU sampler64samples PASS; no ordinary/native/public
+or whole-planet high-resolution acceptance from this bounded QA.
+
 Regional photographic provider ingress:
 docs/planet-regional-provider-2026-10-28.md. Same ERP/material target, explicit
 provider/recipe/provenance, isolated same-origin backend and shared admission.

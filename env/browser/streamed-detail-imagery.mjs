@@ -1,6 +1,8 @@
 import { createPlanetDetailPack } from './planet-detail-imagery.mjs';
 import { planPlanetDetail } from '../../engine/world/detail-imagery-plan.mjs';
 import { planDetailImageryDemand } from '../../engine/world/detail-imagery-demand.mjs';
+import { selectImageryProvider, SWISSIMAGE } from '../../engine/world/imagery-provider-policy.mjs';
+import { SWISSIMAGE_SOURCE } from '../../engine/world/swissimage-source.mjs';
 
 const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
 
@@ -31,12 +33,41 @@ function pause(signal, milliseconds = 3000) {
   });
 }
 
+async function readyEntry({ root, item, signal, fetchPort, wait, onUnavailable, validate = () => true }) {
+  const { zoom, x, y, key } = item.tile;
+  for (;;) {
+    signal.throwIfAborted();
+    const response = await fetchPort(`${root}/tiles/${zoom}/${x}/${y}.json`,
+      { signal, cache: 'no-store', credentials: 'omit' });
+    if (![200, 202, 429].includes(response.status)) {
+      await response.body?.cancel();
+      if (response.status === 404) {
+        onUnavailable(); throw Error('Detailed imagery host unavailable; planetary parents retained');
+      }
+      throw Error(`Detailed imagery host HTTP ${response.status}`);
+    }
+    const state = await readState(response);
+    if (state.root !== root || state.key !== key) throw Error('Detailed imagery host address mismatch');
+    if (response.status === 200) {
+      if (state.status !== 'ready' || state.entry?.key !== key || !validate(state.entry)) {
+        throw Error('Detailed imagery host readiness/provenance mismatch');
+      }
+      return { ...item, entry: state.entry };
+    }
+    if (response.status === 429 ? state.status !== 'busy'
+      : !['queued', 'preparing', 'checking'].includes(state.status)) throw Error('Detailed imagery host state mismatch');
+    const retryAfter = response.headers.get('retry-after');
+    await wait(signal, /^\d{1,4}$/.test(retryAfter ?? '')
+      ? Math.min(30000, Math.max(3000, Number(retryAfter) * 1000)) : 3000);
+  }
+}
+
 /** Same planetary atlas/material, but geographic demand is not limited to the fixture catalog. */
-export function createStreamedDetailPack(options = {}) {
+function createWorldcoverDetailPack(options = {}) {
   const fetchPort = options.fetch || globalThis.fetch;
   const waitForRetry = options.waitForRetry || pause;
   if (typeof waitForRetry !== 'function') throw TypeError('Detail retry wait port');
-  const residentCache = new Map();
+  const residentCache = options.residentCache || new Map();
   const prepared = createPlanetDetailPack({ ...options, residentCache });
   const streamed = createPlanetDetailPack({ ...options, root: ROOT, residentCache });
   const lifetime = new AbortController();
@@ -76,37 +107,8 @@ export function createStreamedDetailPack(options = {}) {
         const tiles = [];
         for (const item of plan.tiles) {
           if (item.prepared) { tiles.push(item); continue; }
-          const { zoom, x, y, key } = item.tile;
-          for (;;) {
-            job.throwIfAborted();
-            const response = await fetchPort(`${ROOT}/tiles/${zoom}/${x}/${y}.json`,
-              { signal: job, cache: 'no-store', credentials: 'omit' });
-            if (response.status === 404) {
-              await response.body?.cancel(); unavailable = true;
-              throw Error('Detailed imagery host unavailable; prepared planetary parents retained');
-            }
-            if (response.status !== 200 && response.status !== 202 && response.status !== 429) {
-              await response.body?.cancel(); throw Error(`Detailed imagery host HTTP ${response.status}`);
-            }
-            const state = await readState(response);
-            if (state.root !== ROOT || state.key !== key) throw Error('Detailed imagery host address mismatch');
-            if (response.status === 429) {
-              if (state.status !== 'busy') throw Error('Detailed imagery host busy mismatch');
-              const retryAfter = response.headers.get('retry-after');
-              const delay = /^\d{1,4}$/.test(retryAfter ?? '')
-                ? Math.min(30000, Math.max(3000, Number(retryAfter) * 1000)) : 3000;
-              // Busy is admission backpressure, not a failed source/cook. The
-              // existing view deadline and cancellation still bound this wait.
-              await waitForRetry(job, delay);
-              continue;
-            }
-            if (response.status === 200) {
-              if (state.status !== 'ready' || state.entry?.key !== key) throw Error('Detailed imagery host readiness mismatch');
-              tiles.push({ ...item, entry: state.entry }); break;
-            }
-            if (!['queued', 'preparing', 'checking'].includes(state.status)) throw Error('Detailed imagery host state mismatch');
-            await waitForRetry(job, 3000);
-          }
+          tiles.push(await readyEntry({ root: ROOT, item, signal: job, fetchPort,
+            wait: waitForRetry, onUnavailable: () => { unavailable = true; } }));
         }
         // Keep the selected geographic order while loading each immutable source root.
         const localImages = await prepared.load({ ...plan, tiles: tiles.filter(item => item.prepared) }, job);
@@ -128,5 +130,90 @@ export function createStreamedDetailPack(options = {}) {
     },
     dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); },
     stats: () => ({ unavailable, prepared: prepared.stats(), streamed: streamed.stats() }),
+  };
+}
+
+/** Regional photos refine the same planetary material, never a separate surface. */
+export function createStreamedDetailPack(options = {}) {
+  const residentCache = new Map();
+  const fallback = createWorldcoverDetailPack({ ...options, residentCache });
+  const provider = SWISSIMAGE;
+  const regional = createPlanetDetailPack({ ...options, residentCache,
+    root: provider.baseUrl, source: SWISSIMAGE_SOURCE });
+  const fetchPort = options.fetch || globalThis.fetch;
+  const wait = options.waitForRetry || pause;
+  const lifetime = new AbortController(), failed = new Set();
+  let unavailable = false;
+
+  function sourceFor(plan, details) {
+    const sources = [...new Map(details.filter(item => item.entry?.coveredPixels !== 0)
+      .map(item => [item.source?.id || item.source?.label,
+      item.source]).filter(([, source]) => source)).values()];
+    if (!sources.length) return fallback.source;
+    return { label: sources.map(source => source.label).join(' + '), sources,
+      sourceResolutionMeters: Math.min(...sources.map(source => source.sourceResolutionMeters)),
+      attribution: sources.map(source => source.attribution).join('; '),
+      license: sources.map(source => source.license).filter(Boolean).join('; '),
+      atlasMetresPerPixel: (plan.bounds.latMax - plan.bounds.latMin) * Math.PI / 180 * 6371000 / plan.height };
+  }
+
+  return {
+    source: fallback.source, sourceFor,
+    plan(parent, view) {
+      const base = fallback.plan(parent, view);
+      if (unavailable || view.allowDetail === false || !Number.isFinite(view.metresPerPixel)
+        || selectImageryProvider(view)?.id !== provider.id) return base;
+      // Reserve four of eight compositor layers for genuine coarse photo parents.
+      for (let maximumZoom = provider.maxZoom; maximumZoom >= provider.minZoom; maximumZoom--) {
+        const demand = planDetailImageryDemand({ ...view, provider, maximumZoom, maxTiles: 4 });
+        if (!demand) continue;
+        const catalog = { tiles: demand.tiles.map(({ tile, latitude, longitude, zoom }) =>
+          ({ key: tile.key, latitude, longitude, zoom, file: `tiles/${zoom}/${tile.x}/${tile.y}.png` })) };
+        const fine = planPlanetDetail(parent, view, catalog);
+        if (!fine) continue;
+        const key = `${provider.id}/${fine.key}`;
+        if (failed.has(key)) return base;
+        const parents = [...(base?.tiles || [])].filter(item =>
+          item.tile.bounds.latMin < fine.bounds.latMax && item.tile.bounds.latMax > fine.bounds.latMin
+          && item.tile.bounds.lonMin < fine.bounds.lonMax && item.tile.bounds.lonMax > fine.bounds.lonMin)
+          .sort((a, b) => b.tile.zoom - a.tile.zoom).slice(0, 8 - fine.tiles.length)
+          .sort((a, b) => a.tile.zoom - b.tile.zoom);
+        return { ...fine, key, regional: true, source: regional.source,
+          fallbackPlan: base && { ...base, tiles: parents },
+          tiles: [...parents.map(item => ({ ...item, fallback: true })), ...fine.tiles] };
+      }
+      return base;
+    },
+    async load(plan, signal) {
+      if (!plan.regional) return fallback.load(plan, signal);
+      const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(210000)]);
+      let parents = [];
+      if (plan.fallbackPlan?.tiles.length) {
+        try { parents = await fallback.load(plan.fallbackPlan, job); }
+        catch { job.throwIfAborted(); }
+      }
+      try {
+        const tiles = [];
+        for (const item of plan.tiles.filter(item => !item.fallback)) {
+          tiles.push(await readyEntry({ root: provider.baseUrl, item, signal: job, fetchPort, wait,
+            onUnavailable: () => { unavailable = true; },
+            validate: entry => entry.source?.id === SWISSIMAGE_SOURCE.id
+              && entry.source?.attribution === SWISSIMAGE_SOURCE.attribution
+              && Number.isSafeInteger(entry.coveredPixels)
+              && entry.coveredPixels >= 0 && entry.coveredPixels <= 512 ** 2 }));
+        }
+        return [...parents, ...await regional.load({ ...plan, tiles }, job)];
+      } catch (error) {
+        signal.throwIfAborted(); lifetime.signal.throwIfAborted();
+        failed.add(plan.key);
+        while (failed.size > 64) failed.delete(failed.values().next().value);
+        if (!parents.length) throw error;
+        return parents;
+      }
+    },
+    retry() { lifetime.signal.throwIfAborted(); failed.clear(); unavailable = false; fallback.retry(); },
+    dispose() { lifetime.abort(); fallback.dispose(); regional.dispose(); },
+    stats: () => ({ ...fallback.stats(), regionalUnavailable: unavailable,
+      regionalFailures: failed.size, regional: regional.stats() }),
   };
 }

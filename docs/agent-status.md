@@ -14,6 +14,31 @@
 
 ## Current Result And Next Action
 
+- NEW CURRENT: `docs/planet-regional-runtime-2026-10-28.md`. Browser ordinary
+  factory now chooses regional photos by coordinates/mpp over genuine global
+  parents, one atlas/material, eight layers/shared16bitmaps. Pure planner task
+  by Codex Heisenberg integrated/reviewed; worker closed, no paid Cursor retry.
+  Full Node/Naga2181total/2180PASS/1skip/0fail; streaming21PASS after poll
+  consolidation. Local build143.3s, app ea876ae4b9/module fba12cb7d6, dirty
+  e200057c including unchanged parked builder experiments; NOT clean release.
+- Actual existing-tab HTTPS GPU gate `planet-detail-sampling-gpu.html?regional=1`
+  PASS64samples/192channels/maxerror0.018094, actual Swiss tile + WorldCover +
+  NASA, atlas1.193m N-S. Static production post0differences/256halfcomponents,
+  uncaptured GPU errors empty. Source attribution/loaded fallback truthful.
+  Evidence includes full AX and actual atlas image. One fine tile/explicit
+  QA footprint does NOT accept whole-planet detail or ordinary clearance LOD.
+- Same listener33588/4173 retained. Existing tab1570324445 ordinary Earth at
+  Alps4500m/Moscow actor reached first frames: actual GLO30 camera-point active,
+  actor Jolt mesh and atmosphere ready, WorldCover10m/LOD12 selected. Image is
+  soft, not quality accepted; reflections still compiling at first inspection.
+  Automated RAF~1Hz/early GPU~67ms NOT foreground FPS. No other tab/server/
+  visible terminal/native restart/deployment.
+  NEXT: inspect ordinary image/source status and terminal readiness; address
+  actual terrain footprint/optical LOD and full-view acquisition before claiming
+  fine quality. Keep original goal/native/public/FPS gates OPEN.
+
+- PREVIOUS SOURCE CHECKPOINT (the metadata-only browser statements below are
+  historical, superseded by the composition gate above):
 - CURRENT: `docs/planet-fine-photo-2026-10-28.md`. DO NOT repeat prior failed
   full cooks: actual source now works. Paced pooled HEAD+3ranges reproduces a
   stale connection timeout; fresh connections pass SAME ranges. Swiss fetch

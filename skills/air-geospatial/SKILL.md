@@ -11,6 +11,13 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Ordinary planetary regional-photo selection/composition:
+  `docs/planet-regional-runtime-2026-10-28.md`. Coordinates and requested ground
+  footprint select real sources; one atlas/material, eight layers, shared16
+  bitmaps. Preserve source-root identity, actual installed attribution, nodata
+  fallback and cancellation. Actual source/compositor/GPU material gate passes;
+  ordinary quality, reference-sphere LOD, native/public/FPS remain separate.
+
 - Fine photographic provider ingress and transport limits:
   `docs/planet-regional-provider-2026-10-28.md`. Swiss source/backend contracts
   are NOT ordinary browser integration or global submeter coverage. COG block
@@ -19,8 +26,9 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   publish a partial catalog. Actual fine cook/local HTTPS now PASS:
   `docs/planet-fine-photo-2026-10-28.md`. Fresh Node preparation connections avoid
   the paced pooled-socket failure; accept actual clamped RGB8 and isolate shared
-  job domains independently of public imagery keys. Browser/native/public
-  integration remains OPEN. Never claim fine detail from nominal source labels.
+  job domains independently of public imagery keys. Browser selection/material
+  integration now has the separate successor reference above; native/public
+  and ordinary quality remain OPEN. Never claim fine detail from source labels.
 
 - Planetary stream recovery and truthful installed-point status:
   `docs/planet-relief-recovery-2026-10-28.md`. Camera ownership must not depend

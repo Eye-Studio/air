@@ -120,7 +120,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   async function load(plan, jobSignal) {
     if (plan.parentPlan) {
-      const source = detailPack.source;
+      const source = plan.source || detailPack.source;
       const label = source?.label || 'Detailed photos';
       const resolution = Number.isFinite(source?.sourceResolutionMeters)
         ? `source ${source.sourceResolutionMeters} m` : 'source resolution unspecified';
@@ -138,18 +138,23 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
         } finally { parent.close?.(); }
       }
       const details = await detailPack.load(plan, jobSignal);
+      const installedSource = detailPack.sourceFor?.(plan, details) || source;
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
       const image = await composeDetail(plan, parents, details, jobSignal);
       try {
         if (image.width !== 1024 || image.height !== 1024) throw Error('Detailed imagery atlas dimensions');
         if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-        await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: detailPack.source });
+        await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: installedSource });
         if (!disposed && desired?.key === plan.key) {
           activeKey = plan.key; activeMask = 15;
           const coverage = details.length < plan.tiles.length
             ? `partial ${details.length}/${plan.tiles.length} layers; missing detail unavailable`
             : `${details.length} prepared layers`;
-          status(`${label} · ${resolution} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${source?.license ? ' · ' + source.license : ''}`, true);
+          const installedResolution = Number.isFinite(installedSource?.sourceResolutionMeters)
+            ? `nominal source ${installedSource.sourceResolutionMeters} m` : 'source resolution unspecified';
+          const posting = Number.isFinite(installedSource?.atlasMetresPerPixel)
+            ? ` · atlas ${installedSource.atlasMetresPerPixel.toFixed(2)} m/px N-S` : '';
+          status(`${installedSource?.label || label} · ${installedResolution}${posting} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${installedSource?.license ? ' · ' + installedSource.license : ''}`, true);
         }
       } finally { image.close?.(); }
       return;

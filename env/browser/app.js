@@ -2399,7 +2399,9 @@ function render(timeMs) {
       ? window.EngineWorld.surfaceViewFootprint(viewCamPos, renderBasis, gravityBody,
         { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height) }) : null;
     planetImagery.update({ latitude: planetViewInterest.lat, longitude: planetViewInterest.lon,
-      height: planetViewInterest.distance, footprintBounds, allowDetail: footprintBounds !== null });
+      height: planetViewInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
+      metresPerPixel: 2 * Math.max(planetViewInterest.distance, 0.01)
+        * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
   }
   updateTerrainRetryButton();
   const terrainSample = terrainProviderLayer.lastSample;

@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
+import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+import { SWISSIMAGE_SOURCE } from '../engine/world/swissimage-source.mjs';
+
+const ROOT = '/world-data/imagery-detail/swissimage-v1';
+const bytes = Buffer.from('regional-photo-test');
+const sha256 = createHash('sha256').update(bytes).digest('hex');
+const view = { latitude: 46.502, longitude: 9.5, height: 300, metresPerPixel: 1.3 };
+const parent = imageryWindowAt(view.latitude, view.longitude, 7);
+const json = state => new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } });
+
+function fixture({ fail = false, corruptSource = false, busy = false } = {}) {
+  const calls = [], delays = [];
+  let closes = 0, waiting = busy;
+  const pack = createStreamedDetailPack({
+    catalog: { version: 1, status: 'partial-source-integration', tiles: [] },
+    fetch: async url => {
+    calls.push(url);
+    if (!url.endsWith('.json')) return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+    if (fail && url.startsWith(ROOT)) return new Response('', { status: 502 });
+    const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+    const root = url.slice(0, url.indexOf('/tiles/')), key = `imagery/${z}/${x}/${y}`;
+    if (waiting && root === ROOT) {
+      waiting = false;
+      return new Response(JSON.stringify({ status: 'busy', root, key }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '90' } });
+    }
+    return json({ status: 'ready', root, key, entry: { key, file: `tiles/${z}/${x}/${y}.png`,
+      bytes: bytes.length, sha256, coveredPixels: 512 ** 2,
+      source: { ...SWISSIMAGE_SOURCE, ...(corruptSource ? { id: 'wrong-provider' } : {}) } } });
+  }, decode: async () => ({ width: 512, height: 512, close() { closes++; } }),
+  waitForRetry: async (signal, delay) => { signal.throwIfAborted(); delays.push(delay); } });
+  return { pack, calls, delays, closes: () => closes };
+}
+
+test('ordinary coordinates refine the same planetary atlas with real parents below regional photos', async () => {
+  const f = fixture(), plan = f.pack.plan(parent, view);
+  assert.equal(plan.regional, true);
+  assert.equal(plan.parentPlan, parent);
+  assert.equal(plan.width, 1024);
+  assert.ok(plan.tiles.length <= 8);
+  assert.ok(plan.tiles.filter(item => !item.fallback).length <= 4);
+  assert.ok(plan.tiles.some(item => item.fallback));
+  const images = await f.pack.load(plan, new AbortController().signal);
+  assert.equal(images.length, plan.tiles.length);
+  const fineIndex = images.findIndex(item => item.source.id === 'swissimage');
+  assert.ok(fineIndex > 0, 'genuine global imagery precedes fine imagery for transparent pixels');
+  assert.ok(images.slice(0, fineIndex).every(item => item.source.id !== 'swissimage'));
+  const source = f.pack.sourceFor(plan, images);
+  assert.match(source.label, /SWISSIMAGE/);
+  assert.match(source.attribution, /swisstopo/);
+  assert.ok(source.atlasMetresPerPixel > source.sourceResolutionMeters, 'nominal source is not output resolution');
+  assert.ok(f.calls.some(url => url.startsWith(ROOT)));
+  f.pack.dispose(); assert.equal(f.closes(), images.length);
+});
+
+test('regional failure retains genuine global photos and never labels them Swiss', async () => {
+  const f = fixture({ fail: true }), plan = f.pack.plan(parent, view);
+  const images = await f.pack.load(plan, new AbortController().signal);
+  assert.ok(images.length > 0);
+  assert.ok(images.every(item => item.source.id !== 'swissimage'));
+  assert.doesNotMatch(f.pack.sourceFor(plan, images).label, /SWISSIMAGE/);
+  assert.equal(f.pack.stats().regionalFailures, 1);
+  assert.notEqual(f.pack.plan(parent, view).regional, true, 'no frame-by-frame failed cook retry');
+  f.pack.retry(); assert.equal(f.pack.plan(parent, view).regional, true);
+  f.pack.dispose();
+});
+
+test('regional provenance mismatch cannot publish or decode the regional photo', async () => {
+  const f = fixture({ corruptSource: true }), plan = f.pack.plan(parent, view);
+  const images = await f.pack.load(plan, new AbortController().signal);
+  assert.ok(images.every(item => item.source.id !== 'swissimage'));
+  assert.equal(f.calls.filter(url => url.startsWith(ROOT) && url.includes('.png')).length, 0);
+  f.pack.dispose();
+});
+
+test('regional admission honors bounded backpressure', async () => {
+  const f = fixture({ busy: true }), plan = f.pack.plan(parent, view);
+  await f.pack.load(plan, new AbortController().signal);
+  assert.deepEqual(f.delays, [30000]);
+  f.pack.dispose();
+});
+
+test('camera cancellation never installs fallback photos for the abandoned view', async () => {
+  const f = fixture(), plan = f.pack.plan(parent, view), abort = new AbortController();
+  abort.abort(new Error('camera moved'));
+  await assert.rejects(f.pack.load(plan, abort.signal), /camera moved/);
+  assert.equal(f.pack.stats().regionalFailures, 0);
+  f.pack.dispose();
+});
+
+test('provider selection is coordinate/footprint driven, not tied to a scene or fixed demonstration', () => {
+  const f = fixture();
+  for (const v of [{ ...view, longitude: 37.62 }, { ...view, metresPerPixel: 10 },
+    { ...view, allowDetail: false }, { ...view, height: 200001 }]) {
+    const plan = f.pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+    assert.notEqual(plan?.regional, true);
+  }
+  assert.equal(f.calls.length, 0, 'planning has no IO');
+  f.pack.dispose();
+});
+
+test('same ERP tile key in two providers remains two distinct decoded sources', async () => {
+  const f = fixture();
+  const v = { ...view, height: 4500, metresPerPixel: 7.9,
+    footprintBounds: { latMin: 46.49, latMax: 46.51, lonMin: 9.48, lonMax: 9.52 } };
+  const plan = f.pack.plan(parent, v);
+  assert.equal(plan.regional, true);
+  const images = await f.pack.load(plan, new AbortController().signal);
+  const keys = new Map();
+  let sharedKey = false;
+  for (const image of images) {
+    const previous = keys.get(image.tile.key);
+    if (previous && previous.source.id !== image.source.id) {
+      sharedKey = true; assert.notEqual(previous.image, image.image);
+    }
+    keys.set(image.tile.key, image);
+  }
+  assert.equal(sharedKey, true);
+  assert.ok(f.pack.stats().regional.resident <= 16);
+  const count = new Set(images.map(item => item.image)).size;
+  f.pack.dispose(); assert.equal(f.closes(), count);
+});
+
+test('fully nodata regional receipt is never advertised as installed fine photography', () => {
+  const f = fixture();
+  const plan = f.pack.plan(parent, view);
+  const source = f.pack.sourceFor(plan, [{ source: SWISSIMAGE_SOURCE, entry: { coveredPixels: 0 } }]);
+  assert.doesNotMatch(source.label, /SWISSIMAGE/);
+  f.pack.dispose();
+});

@@ -11,7 +11,7 @@ const WORLDCOVER = Object.freeze({
   attribution: '\u00a9 ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium',
 });
 
-const SWISSIMAGE = Object.freeze({
+export const SWISSIMAGE = Object.freeze({
   id: 'swissimage-v1',
   label: 'SWISSIMAGE',
   baseUrl: '/world-data/imagery-detail/swissimage-v1',

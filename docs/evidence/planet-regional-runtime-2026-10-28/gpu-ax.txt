@@ -1,0 +1,113 @@
+Browser tab: 1570324445, Title: "Planet detail material sampling", URL: "https://localhost:4173/tests/planet-detail-sampling-gpu.html?regional=1".
+1 AXWebArea Planet detail material sampling, URL: localhost:4173/tests/planet-detail-sampling-gpu.html?regional=1
+	2 heading Actual Planet Detail Atlas And GPU Material Sampling, Value: 1
+		3 text Actual Planet Detail Atlas And GPU Material Sampling
+	6 text {
+  "status": "PASS",
+  "zoom": 15,
+  "bounds": {
+    "latMin": 46.49620056152344,
+    "latMax": 46.50718688964844,
+    "lonMin": 9.494247436523438,
+    "lonMax": 9.505233764648438
+  },
+  "source": {
+    "label": "ESA WorldCover + SWISSIMAGE",
+    "sources": [
+      {
+        "year": 2021,
+        "version": "v200",
+        "projection": "EPSG:4326",
+        "sourceResolutionMeters": 10,
+        "pixelSizeDegrees": 0.00008333333333333333,
+        "baseUrl": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021",
+        "bands": [
+          "B02",
+          "B03",
+          "B04",
+          "B08"
+        ],
+        "bandNames": [
+          "blue",
+          "green",
+          "red",
+          "nir"
+        ],
+        "sampleType": "uint16",
+        "scale": 0.0001,
+        "offset": 0,
+        "nodata": 0,
+        "nominalRawRange": [
+          0,
+          10000
+        ],
+        "latitudeCoverage": [
+          -60,
+          83
+        ],
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+        "citationUrl": "https://doi.org/10.5281/zenodo.7254221",
+        "documentation": [
+          "https://esa-worldcover.org/en/data-access",
+          "https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites"
+        ],
+        "recipe": {
+          "id": "worldcover2021-bgrnir-reflectance-srgb-v1",
+          "gain": 1,
+          "white": 1,
+          "rgbBandIndices": [
+            2,
+            1,
+            0
+          ],
+          "alpha": "all-rgb-zero-transparent",
+          "display": "clamp-linear-0-1-then-iec-srgb-round-uint8"
+        },
+        "label": "ESA WorldCover",
+        "years": [
+          2021,
+          2020
+        ]
+      },
+      {
+        "id": "swissimage",
+        "label": "SWISSIMAGE",
+        "projection": "EPSG:2056",
+        "sourceResolutionMeters": 0.1,
+        "acquisitionResolutionMeters": [
+          0.1,
+          0.25
+        ],
+        "attribution": "Federal Office of Topography swisstopo",
+        "license": "swisstopo-OGD",
+        "licenseUrl": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+        "productUrl": "https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10",
+        "thirdPartyNotice": "Centers of 20 large lakes can include Planet material; preserve product-specific attribution."
+      }
+    ],
+    "sourceResolutionMeters": 0.1,
+    "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium; Federal Office of Topography swisstopo",
+    "license": "CC-BY-4.0; swisstopo-OGD",
+    "atlasMetresPerPixel": 1.1929921386254174
+  },
+  "samplingHeight": 1,
+  "maxLinearError": 0.018093648360025166,
+  "samples": 64,
+  "channels": 192,
+  "coarseChanged": 166,
+  "disabledChanged": 167,
+  "post": {
+    "exactHalfComponents": 256,
+    "staticDifferences": 0,
+    "forcedDofDifferences": 191,
+    "forcedHistoryDifferences": 192,
+    "scope": "Production post, actual photo colors, DOF off/zero velocity/35% shutter/poisoned CoC and history. Not ordinary camera/history generation or full image."
+  },
+  "errors": [],
+  "scope": "Real source atlas/compositor/RHI/production material sampler. Not full-scene lighting, optics, native, foreground FPS or whole-planet detail."
+}
+	5 image atlas
+
+The focused UI element is 1 AXWebArea Planet detail material sampling, URL: localhost:4173/tests/planet-detail-sampling-gpu.html?regional=1

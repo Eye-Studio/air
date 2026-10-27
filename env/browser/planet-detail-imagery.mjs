@@ -100,7 +100,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
           const oldest = resident.keys().next().value;
           resident.get(oldest).close?.(); resident.delete(oldest);
         }
-        details.push({ tile, image });
+        details.push({ tile, image, source, entry });
       }
       return details;
     },

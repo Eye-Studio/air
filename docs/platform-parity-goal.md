@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Planetary regional composition: docs/planet-regional-runtime-2026-10-28.md.
+Coordinate-driven browser source selection and shared atlas/material implemented;
+actual source/GPU sampler gate PASS. Ordinary image/clearance LOD, neighboring
+cold acquisition, whole-planet quality, native/public/FPS remain OPEN.
+
 Real regional fine-photo ingress: docs/planet-fine-photo-2026-10-28.md. Two
 actual source COGs produce a verified512-square/all-covered ERP asset, delivered
 through trusted local HTTPS. Source-specific paced-connection/RGB8 and shared
