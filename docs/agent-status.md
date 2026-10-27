@@ -3,6 +3,17 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Newest acceptance: docs/planet-annual-pyramid-2026-10-27.md Actual Local.
+Clean965f7993/app.9baaf0cae4.js131.5s, strict HTTPS +all14PNG/7.93MB exactSHA,
+raw sources excluded. Ordinary same Alps4500m now LOD10/4layers, atmosphere+
+reflections READY/Jolt/no waits/errors[]. Former left single-tile edge absent,
+but nodata patches +softness still QUALITY FAIL. Grid-aligned window forces
+over-coarse LOD10 despite fitting a less rigid window; finest12NOT resident.
+Next: quantized sub-tile window/virtual pages and real terrain-aware footprint,
+then global detailed-data streaming/finer DEM, not more hardcoded tiny regions.
+No FPS win: automated RAF1003.70ms/GPU81.95ms,p95132.28 uncontrolled.965f7993
+PUSHED work branch, main75e6 unchanged. No server/native restart. Chrome same
+tab1570324445 remains Alps4500m; saved image/HUD/evidence. No live workers/jobs.
 Newest PROGRESS: docs/planet-annual-pyramid-2026-10-27.md.14real ESA annual-v2
 PNG/7.93MB, overview-aware cooking +2020 only under2021nodata. Alps output
 missing1569->896, Andes49450->40735, not all gaps fixed. Footprint/neighbor

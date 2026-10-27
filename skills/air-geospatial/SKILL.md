@@ -65,9 +65,11 @@ ordinary image/console/performance evidence. Missing assets are explicit skips.
 Build, ready HUD, downloaded files and narrow GPU samples are separate gates.
 
 Global parent is NASA500m / ETOPO60arcseconds, NOT city/street detail. The
-two prepared ESA10m photo tiles now execute in ordinary Earth; image quality
-FAILS at source-color edges/nodata parent patches. See runtime reference;
-coherent ESA parent pyramid/visible-footprint residency remain necessary.
+prepared ESA annual-v2 pyramid now executes in ordinary Earth (14tiles/two
+regions). The former left hard boundary is absent in the checked view, but
+nodata/softness and over-coarse grid-window LOD still FAIL quality. See annual
+reference; quantized sub-tile centering/virtual pages and broader streaming
+remain necessary. This is not global10m coverage or native acceptance.
 Fine poles, screen-footprint/oblique LOD, finer imagery, full native consumption,
 ordinary quality and foreground FPS remain open. The authored indoor Earth
 start has mismatched actor/world lighting; do not fix it by altering terrain

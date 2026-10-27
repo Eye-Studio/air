@@ -81,3 +81,32 @@ Open: all-region data acquisition/streaming, photographic source gaps,
 cross-degree source halos, polar/source coverage, exact projected footprint,
 finer DEM/mesh/Jolt agreement, native consumers, foreground FPS and ALL original
 engine/game/water/XR requirements. Full objective remains ACTIVE.
+
+## Actual Local Acceptance
+
+Clean965f7993 build131.5s/app.9baaf0cae4.js, builtAt
+2026-10-27T05:44:56.656Z. Strict trusted local HTTPS revision/HTML/bundles/UI
+passes; all14prepared PNGs exactly match7930198B/pinned SHA. Source ranges
+remain absent from dist. Source commit pushed to work branch, main unchanged.
+
+Same ordinary Alps view as the previous capture, no detail flag: atmosphere/
+reflections READY, actor Jolt2391.4m/no waits, ESA LOD10/four prepared layers,
+current-build errors[]. Evidence docs/evidence/planet-annual-pyramid-2026-10-27/.
+The former hard single-tile boundary on the left is no longer visible in this
+view. Remaining nodata patches and overall softness are STILL QUALITY FAILS,
+not accepted whole-planet detail. No publication/performance claim.
+
+Exact production-reference footprint at4500m/FOV120/aspect1690/1275 spans
+lat46.481020..46.551170, lon9.446560..9.581761. Current grid-aligned2x2window
+falls to atlasLOD10, retaining9/538/123,9/539/123,10/1078/247,11/2156/494;
+finest12is NOT resident in this capture. Grid placement over-coarsens some
+otherwise-sized footprints; investigate quantized sub-tile atlas centering or
+proper virtual pages, not a fake source-resolution label. Reference-sphere
+footprints also overestimate range over elevated mountains. Both are IO/LOD
+limits, not changes to terrain height or collider support.
+
+Final114samples show automated RAF~1003.70ms and GPU81.95ms/p95132.28 with
+uncontrolled clocks/scheduling. This is NOT a matched FPS regression/win.
+Native window/server were not restarted. Full original goal remains active.
+Global detailed streaming and finer DEM are still required beyond these two
+prepared regions; do not redefine the user's planetary request around them.

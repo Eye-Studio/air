@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Annual runtime965f7993: docs/planet-annual-pyramid-2026-10-27.md Actual Local.
+Clean build/strict localHTTPS/all14PNG +ordinary Alps full-ready/errors[] pass.
+Hard left tile edge absent, remaining nodata/softness and over-coarse LOD10
+FAIL quality; no FPS win, no new main deployment, no native/finerDEM completion.
+Global detail streaming remains required; two regions do not satisfy planet scope.
+
 Annual parent/footprint candidate2026-10-27: docs/planet-annual-pyramid-2026-10-27.md.
 Actual14ESA PNGs/7.93MB with overview/2020fallback, pure visible-overlap planner
 and production-reference footprint,1768NodePASS15skip. Ordinary quality/build/

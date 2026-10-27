@@ -5,6 +5,9 @@ Real2021/2020nodata fallback and bounded COG overviews prepare14PNG/7.93MB;
 pure footprint planner includes visible neighbors/coarse layers,8layer budget,
 same-level composite edges.1768NodePASS15skip; ordinary quality/build/public
 acceptance separate. Two prepared regions only; global/finerDEM/native OPEN.
+Actual clean965f build/local HTTPS14PNG +ordinary full-ready Alps checked:
+left hard edge absent, nodata/softness still QUALITY FAIL. Grid forcesLOD10
+and excludes finest12; sub-tile window/virtual-page investigation next.
 
 Same-material detail runtime candidate: docs/planet-detail-runtime-2026-10-27.md.
 Ordinary Earth host can blend verified prepared ESA PNGs over real NASA parents
