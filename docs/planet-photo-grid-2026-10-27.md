@@ -90,6 +90,9 @@ directLighting29.571s/directSolarVisibility25.159s/directSolarLighting18.585s.
 AutomatedRAF~1005ms and mixed-readyGPU~87..99ms are NOT controlled foreground
 FPS or a speedup. Evidence: `docs/evidence/planet-photo-grid-2026-10-27/`.
 No native GPU/runtime or Docker-image execution was performed this checkpoint.
+Code checkpoint9e10df7f is pushed to the working branch, not main/production.
+After capture, exited normally to the existing game menu to stop future scene
+work; no extra tab/server/native restart or forced Chrome reload was used.
 
 ## Open Limits And Next Work
 

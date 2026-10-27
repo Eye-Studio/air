@@ -78,10 +78,13 @@
   change. Browser3/plumeTab1570324445 now /tests/planet-detail-sampling-gpu.html,
   PASS/raw atlas + static post result; old scene exited normally to menu first.
 - Latest local DIRTY build app.ba0800b601.js/character.49fa8562a6.js147.0s,
-  basea85ae698/built17:02:22.248Z. Existing tab now ORDINARY Tokyo4500m, not
-  the sampling page. Saved docs/evidence/planet-photo-grid-2026-10-27/.
-  Do NOT reload during reflection compilation; leave normally to menu first.
+  basea85ae698/built17:02:22.248Z. Captured ORDINARY Tokyo4500m, then exited
+  normally via Menu; existing tab is now MENU, not the sampling page or live
+  scene. Saved docs/evidence/planet-photo-grid-2026-10-27/. Already-started
+  optional compilation may drain; do not force reload to interrupt it.
   Later Swiss research release-exclusion filter not yet applied to dist.
+- 9e10df7f common-grid/429/provenance checkpoint pushed to working branch;
+  main/public unchanged. No extra deploy/Telegram. No live worker/cook/test/build.
 - Last ordinary observation atmosphere ready/reflections compiling, Jolt341.3m,
   actor23/0 point2880/1072 and camera3032/696. Candidate reports real ESA8layers,
   LOD12/current errors[]. Image soft. Do NOT reload while GPU compile live;
