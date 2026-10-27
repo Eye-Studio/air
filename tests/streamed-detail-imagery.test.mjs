@@ -84,6 +84,30 @@ test('complete prepared detail stays offline instead of requesting the same sour
   pack.dispose();
 });
 
+test('failed neighboring service keeps prepared detail but cancellation never publishes it', async () => {
+  let decodeCount = 0;
+  const pack = createStreamedDetailPack({ fetch: async url => url.endsWith('.json')
+    ? new Response('', { status: 502 })
+    : new Response(bytes, { headers: { 'Content-Type': 'image/png' } }),
+    decode: async () => { decodeCount++; return { width: 512, height: 512, close() {} }; },
+    catalog: { version: 1, status: 'partial-source-integration', tiles: [{
+      latitude: 46.5, longitude: 9.5, zoom: 12,
+      key: 'imagery/12/4312/989', file: 'tiles/12/4312/989.png', bytes: bytes.length, sha256 }] },
+  });
+  const v = { latitude: 46.5, longitude: 9.5, height: 4500,
+    footprintBounds: { latMin: 46.49, latMax: 46.51, lonMin: 9.49, lonMax: 9.52 } };
+  const plan = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+  assert.equal(plan.streamed, true);
+  const images = await pack.load(plan, new AbortController().signal);
+  assert.ok(images.length > 0 && images.length < plan.tiles.length);
+  assert.ok(images.every(image => plan.tiles.some(item => item.prepared && item.tile.key === image.tile.key)));
+  assert.equal(decodeCount, images.length);
+  const controller = new AbortController(); controller.abort(Error('camera moved'));
+  await assert.rejects(pack.load(plan, controller.signal), /camera moved/);
+  assert.equal(decodeCount, images.length);
+  pack.dispose();
+});
+
 test('streamed neighbors retain genuine prepared parents for nodata within eight layers', () => {
   const pack = createStreamedDetailPack();
   const v = { latitude: 46.51611328125, longitude: 9.51416015625, height: 4500,

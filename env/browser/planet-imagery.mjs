@@ -141,7 +141,10 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
         await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: detailPack.source });
         if (!disposed && desired?.key === plan.key) {
           activeKey = plan.key; activeMask = 15;
-          status(`ESA WorldCover · source 10 m · LOD ${plan.zoom} · ${details.length} prepared layers · NASA under remaining nodata · CC-BY 4.0`);
+          const coverage = details.length < plan.tiles.length
+            ? `partial ${details.length}/${plan.tiles.length} layers; missing detail unavailable`
+            : `${details.length} prepared layers`;
+          status(`ESA WorldCover · source 10 m · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata · CC-BY 4.0`);
         }
       } finally { image.close?.(); }
       return;

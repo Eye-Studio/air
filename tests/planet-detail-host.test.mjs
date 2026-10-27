@@ -40,12 +40,12 @@ test('PNG host verifies bytes/SHA/dimensions and owns bounded bitmap disposal', 
 });
 
 function host(detailPack, composeDetail) {
-  const events = [], jpeg = new Uint8Array([255, 216, 255, 217]);
+  const events = [], statuses = [], jpeg = new Uint8Array([255, 216, 255, 217]);
   const h = createPlanetImagery({ detailPack, composeDetail, localManifest: { tiles: {} },
     fetch: async () => new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }),
     decode: async () => bitmap(512), compose: async () => bitmap(1024),
-    onTile: sample => events.push(sample), onStatus() {} });
-  return { h, events };
+    onTile: sample => events.push(sample), onStatus: text => statuses.push(text) });
+  return { h, events, statuses };
 }
 test('parent publishes before detail; stable detail does not recompose every frame', async () => {
   let release, loads = 0, compositions = 0, disposed = 0;
@@ -67,6 +67,16 @@ test('detail failure falls back to real parent without retry storms or stale pub
   h.update(view); await h.settled();
   h.update(view); await h.settled(); h.update(view); await h.settled();
   assert.equal(loads, 1); assert.equal(events.length, 1); assert.equal(events[0].zoom, 7); h.dispose();
+});
+
+test('partial real detail publication reports missing layers rather than full readiness', async () => {
+  const pack = { plan: p => ({ ...planPlanetDetail(p, view, preparation), tiles: [{}, {}] }),
+    load: async () => [{ tile: preparation.tiles[0], image: bitmap(512) }], dispose() {} };
+  const { h, events, statuses } = host(pack, async () => bitmap(1024));
+  h.update(view); await h.settled();
+  assert.equal(events.length, 2);
+  assert.match(statuses.at(-1), /partial 1\/2 layers; missing detail unavailable/);
+  h.dispose();
 });
 test('release includes only pinned detail PNGs, not source ranges or unknown files', () => {
   const root = 'assets/world/imagery/esa-worldcover-2021/annual-v2';

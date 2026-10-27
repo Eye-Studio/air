@@ -70,36 +70,44 @@ export function createStreamedDetailPack(options = {}) {
     async load(plan, signal) {
       if (!plan.streamed) return prepared.load(plan, signal);
       const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(210000)]);
-      const tiles = [];
-      for (const item of plan.tiles) {
-        if (item.prepared) { tiles.push(item); continue; }
-        const { zoom, x, y, key } = item.tile;
-        for (;;) {
-          job.throwIfAborted();
-          const response = await fetchPort(`${ROOT}/tiles/${zoom}/${x}/${y}.json`,
-            { signal: job, cache: 'no-store', credentials: 'omit' });
-          if (response.status === 404) {
-            await response.body?.cancel(); unavailable = true;
-            throw Error('Detailed imagery host unavailable; prepared planetary parents retained');
+      try {
+        const tiles = [];
+        for (const item of plan.tiles) {
+          if (item.prepared) { tiles.push(item); continue; }
+          const { zoom, x, y, key } = item.tile;
+          for (;;) {
+            job.throwIfAborted();
+            const response = await fetchPort(`${ROOT}/tiles/${zoom}/${x}/${y}.json`,
+              { signal: job, cache: 'no-store', credentials: 'omit' });
+            if (response.status === 404) {
+              await response.body?.cancel(); unavailable = true;
+              throw Error('Detailed imagery host unavailable; prepared planetary parents retained');
+            }
+            if (response.status !== 200 && response.status !== 202) {
+              await response.body?.cancel(); throw Error(`Detailed imagery host HTTP ${response.status}`);
+            }
+            const state = await readState(response);
+            if (state.root !== ROOT || state.key !== key) throw Error('Detailed imagery host address mismatch');
+            if (response.status === 200) {
+              if (state.status !== 'ready' || state.entry?.key !== key) throw Error('Detailed imagery host readiness mismatch');
+              tiles.push({ ...item, entry: state.entry }); break;
+            }
+            if (!['queued', 'preparing', 'checking'].includes(state.status)) throw Error('Detailed imagery host state mismatch');
+            await pause(job);
           }
-          if (response.status !== 200 && response.status !== 202) {
-            await response.body?.cancel(); throw Error(`Detailed imagery host HTTP ${response.status}`);
-          }
-          const state = await readState(response);
-          if (state.root !== ROOT || state.key !== key) throw Error('Detailed imagery host address mismatch');
-          if (response.status === 200) {
-            if (state.status !== 'ready' || state.entry?.key !== key) throw Error('Detailed imagery host readiness mismatch');
-            tiles.push({ ...item, entry: state.entry }); break;
-          }
-          if (!['queued', 'preparing', 'checking'].includes(state.status)) throw Error('Detailed imagery host state mismatch');
-          await pause(job);
         }
+        // Keep the selected geographic order while loading each immutable source root.
+        const localImages = await prepared.load({ ...plan, tiles: tiles.filter(item => item.prepared) }, job);
+        const remoteImages = await streamed.load({ ...plan, tiles: tiles.filter(item => !item.prepared) }, job);
+        const images = new Map([...localImages, ...remoteImages].map(item => [item.tile.key, item]));
+        return tiles.map(item => images.get(item.tile.key));
+      } catch (error) {
+        // Cancellation must never publish an old view. Provider failure can retain real detail.
+        signal.throwIfAborted(); lifetime.signal.throwIfAborted();
+        const tiles = plan.tiles.filter(item => item.prepared);
+        if (!tiles.length) throw error;
+        return prepared.load({ ...plan, tiles }, signal);
       }
-      // Keep the selected geographic order while loading each immutable source root.
-      const localImages = await prepared.load({ ...plan, tiles: tiles.filter(item => item.prepared) }, job);
-      const remoteImages = await streamed.load({ ...plan, tiles: tiles.filter(item => !item.prepared) }, job);
-      const images = new Map([...localImages, ...remoteImages].map(item => [item.tile.key, item]));
-      return tiles.map(item => images.get(item.tile.key));
     },
     source: prepared.source,
     dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); },

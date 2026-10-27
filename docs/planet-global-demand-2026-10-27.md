@@ -128,3 +128,15 @@ proven cause of the whole defect. No Cursor retry: the preceding bounded
 softness-audit job timed out136.093s without findings or changes. Do not claim
 the new demand fix alone solves source nodata, photographic quality, native
 parity or foreground FPS. Main/public remains7ed5a94c pending runtime gates.
+
+Actual subsequent ordinary candidate startup requests missing neighbors but
+the local service returns502; bounded direct cooker reproduction times out.
+HEAD requests to both2021/2020 sources separately return200 in under600ms,
+so total source unavailability is not established; range/cook diagnosis remains
+open. The initial candidate then retained only NASA, exposing an additional
+failure-path regression. The adapter now retains only actual prepared members
+of the same requested window on provider failure, never on camera/lifetime
+cancellation. Host status explicitly says partial X/Y rather than implying
+complete detailed coverage. With no prepared members the error still propagates.
+New cancellation/retention/status controls and full Node2046total/2031pass/
+15skip/0fail40.163s pass. Updated ordinary build/image acceptance remains open.
