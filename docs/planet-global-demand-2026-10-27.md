@@ -149,3 +149,9 @@ is smaller persisted exact ranges with unchanged ETag/SHA and total admission
 budgets, then real cooking and ordinary image verification. A first diagnostic
 used a separate streamed-annual-v2/source root and was stopped; its source
 receipts/ranges are retained and ignored, not deleted or treated as production.
+
+The smaller-range fix now completes the actual previously failing tile in
+155443ms; PNG548643bytes verified through HTTPS. See
+`cog-small-range-2026-10-27.md` for exact source/transfer/SHA/test evidence.
+This does not prove the whole ordinary view, metadata failure-lifecycle reset,
+photographic quality, native runtime or foreground performance.

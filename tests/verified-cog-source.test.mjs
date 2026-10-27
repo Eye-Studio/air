@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename } from 'node:path';
 import { openVerifiedCogSource } from '../tools/verified-cog-source.mjs';
@@ -69,13 +70,103 @@ test('large compressed blocks split into bounded immutable HTTP ranges', async t
     if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': String(size), etag } });
     const [, low, high] = /bytes=(\d+)-(\d+)/.exec(options.headers.Range).map(Number);
     const length = high - low + 1;
-    assert.ok(length <= 4 * 1024 * 1024); calls.push(length);
+    assert.ok(length <= 256 * 1024); calls.push(length);
     return new Response(new Uint8Array(length).fill(7), { status: 206,
       headers: { etag, 'content-range': `bytes ${low}-${high}/${size}` } });
   };
   const source = await openVerifiedCogSource({ url, directory, fetch, maxBytes: size });
   const [result] = await source.fetch([{ offset: 0, length: size }]);
   assert.equal(result.byteLength, size); assert.ok(new Uint8Array(result).every(value => value === 7));
-  assert.equal(calls.length, 2); assert.equal(source.stats().transferred, size);
+  assert.equal(calls.length, 21); assert.equal(source.stats().transferred, size);
   await source.close();
+});
+
+test('verified legacy large ranges remain usable without redownloading or rewriting', async t => {
+  const directory = await fixture(t), size = 4 * 1024 * 1024, file = `0-${size}.bin`;
+  const bytes = new Uint8Array(size).fill(19);
+  const manifest = { version: 1, url, etag, sourceBytes: size, ranges: {
+    [`0:${size}`]: { file, bytes: size, sha256: createHash('sha256').update(bytes).digest('hex') },
+  } };
+  await writeFile(join(directory, file), bytes);
+  const original = JSON.stringify(manifest);
+  await writeFile(join(directory, 'manifest.json'), original);
+  const fetch = async (_url, options) => {
+    assert.equal(options.method, 'HEAD', 'legacy range must not be requested');
+    return new Response(null, { headers: { 'content-length': String(size), etag } });
+  };
+  const source = await openVerifiedCogSource({ url, directory, fetch });
+  assert.deepEqual(new Uint8Array((await source.fetch([{ offset: 0, length: size }]))[0]), bytes);
+  assert.equal(source.stats().requests, 0);
+  assert.equal(source.stats().cachedBytes, size);
+  await source.close();
+  assert.equal(await readFile(join(directory, 'manifest.json'), 'utf8'), original);
+});
+
+test('completed small pieces survive a later failed transfer and resume with the same identity', async t => {
+  const directory = await fixture(t), piece = 256 * 1024, size = piece * 2 + 17;
+  const calls = [];
+  let fail = true;
+  const fetch = async (_url, options) => {
+    if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': String(size), etag } });
+    const [, low, high] = /bytes=(\d+)-(\d+)/.exec(options.headers.Range).map(Number);
+    calls.push(low);
+    if (low === piece && fail) throw Error('transfer interrupted');
+    return new Response(new Uint8Array(high - low + 1).fill(23), { status: 206,
+      headers: { etag, 'content-range': `bytes ${low}-${high}/${size}` } });
+  };
+  const first = await openVerifiedCogSource({ url, directory, fetch });
+  await assert.rejects(first.fetch([{ offset: 0, length: size }]), /interrupted/);
+  await first.close(); fail = false;
+  const second = await openVerifiedCogSource({ url, directory, fetch });
+  const [result] = await second.fetch([{ offset: 0, length: size }]);
+  assert.ok(new Uint8Array(result).every(value => value === 23));
+  assert.equal(second.stats().cachedBytes, piece);
+  assert.deepEqual(calls, [0, piece, piece, piece * 2]);
+  await second.close();
+});
+
+test('mixed legacy and new ranges reconstruct nonconstant bytes in exact order', async t => {
+  const directory = await fixture(t), legacy = 4 * 1024 * 1024, size = legacy + 300003;
+  const bytes = Uint8Array.from({ length: size }, (_, i) => (i ^ (i >>> 18) ^ (i >>> 8)) & 255);
+  const file = `0-${legacy}.bin`, old = bytes.subarray(0, legacy), calls = [];
+  await writeFile(join(directory, file), old);
+  await writeFile(join(directory, 'manifest.json'), JSON.stringify({ version: 1, url, etag,
+    sourceBytes: size, ranges: { [`0:${legacy}`]: { file, bytes: legacy,
+      sha256: createHash('sha256').update(old).digest('hex') } } }));
+  const fetch = async (_url, options) => {
+    if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': String(size), etag } });
+    const [, low, high] = /bytes=(\d+)-(\d+)/.exec(options.headers.Range).map(Number);
+    calls.push([low, high]);
+    return new Response(bytes.slice(low, high + 1), { status: 206,
+      headers: { etag, 'content-range': `bytes ${low}-${high}/${size}` } });
+  };
+  const source = await openVerifiedCogSource({ url, directory, fetch });
+  assert.deepEqual(new Uint8Array((await source.fetch([{ offset: 0, length: size }]))[0]), bytes);
+  assert.deepEqual(calls, [[legacy, legacy + 262143], [legacy + 262144, size - 1]]);
+  assert.equal(source.stats().cachedBytes, legacy);
+  await source.close();
+});
+
+test('split transfers stop on cancellation and on the original aggregate budgets', async t => {
+  for (const mode of ['abort', 'bytes', 'requests']) {
+    const directory = await fixture(t), controller = new AbortController();
+    const piece = 256 * 1024, size = piece * 2 + 1;
+    let calls = 0;
+    const fetch = async (_url, options) => {
+      if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': String(size), etag } });
+      calls++;
+      if (mode === 'abort' && calls === 2) controller.abort(Error('view changed'));
+      options.signal.throwIfAborted();
+      const [, low, high] = /bytes=(\d+)-(\d+)/.exec(options.headers.Range).map(Number);
+      return new Response(new Uint8Array(high - low + 1), { status: 206,
+        headers: { etag, 'content-range': `bytes ${low}-${high}/${size}` } });
+    };
+    const source = await openVerifiedCogSource({ url, directory, fetch,
+      maxBytes: mode === 'bytes' ? piece : size, maxRequests: mode === 'requests' ? 1 : 128 });
+    await assert.rejects(source.fetch([{ offset: 0, length: size }], controller.signal),
+      mode === 'abort' ? /view changed/ : /budget/);
+    assert.equal(calls, mode === 'abort' ? 2 : 1);
+    assert.equal(source.stats().transferred, piece);
+    await source.close();
+  }
 });

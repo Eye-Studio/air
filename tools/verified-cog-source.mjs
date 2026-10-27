@@ -6,6 +6,7 @@ import { replaceFile } from './replace-file.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const RANGE_LIMIT = 4 * 1024 * 1024;
+const TRANSFER_PIECE = 256 * 1024;
 
 async function json(path, value) {
   await writeFile(path + '.tmp', JSON.stringify(value, null, 2) + '\n');
@@ -96,14 +97,19 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
           if (!Number.isSafeInteger(slice.length) || slice.length < 1 || slice.length > 10 * 1024 * 1024
             || !Number.isSafeInteger(slice.offset) || slice.offset < 0 || slice.offset + slice.length > size)
             throw RangeError('COG range budget');
-          if (slice.length <= RANGE_LIMIT) output.push(await read(slice, jobSignal));
-          else {
-            // Large compressed TIFF blocks still use bounded network/persistent range pieces.
+          if (slice.length <= TRANSFER_PIECE || manifest.ranges[`${slice.offset}:${slice.length}`]) {
+            output.push(await read(slice, jobSignal));
+          } else {
+            // Persist small transfers; reuse verified legacy pieces without downloading them again.
             const bytes = new Uint8Array(slice.length);
-            for (let offset = 0; offset < slice.length; offset += RANGE_LIMIT) {
+            for (let offset = 0; offset < slice.length;) {
+              const legacyLength = Math.min(RANGE_LIMIT, slice.length - offset);
+              const length = manifest.ranges[`${slice.offset + offset}:${legacyLength}`]
+                ? legacyLength : Math.min(TRANSFER_PIECE, slice.length - offset);
               const piece = await read({ offset: slice.offset + offset,
-                length: Math.min(RANGE_LIMIT, slice.length - offset) }, jobSignal);
+                length }, jobSignal);
               bytes.set(new Uint8Array(piece), offset);
+              offset += length;
             }
             output.push(bytes.buffer);
           }
