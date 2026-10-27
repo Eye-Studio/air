@@ -4,18 +4,44 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
-import { createPointRelief } from '../engine/terrain/point-relief.mjs';
+import { createPointRelief, composePointReliefCamera } from '../engine/terrain/point-relief.mjs';
 
-function pointRelief(parentPacket) {
+function pointRelief(parentPacket, origin = [37.5, 55.8]) {
   const size = 5, bytes = new Uint8Array(size * size * 4), view = new DataView(bytes.buffer);
   for (let i = 0; i < size * size; i++) view.setFloat32(i * 4, 100 + i, true);
-  const field = createPointHeightField(bytes, { width: size, height: size, origin: [37.5, 55.8],
+  const field = createPointHeightField(bytes, { width: size, height: size, origin,
     step: [1 / 2400, -1 / 3600], grid: 'PixelIsPoint', dataType: 'float32-le',
     horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 1 });
   const parent = { coverage: 'global', verticalCrs: 3855, sampleHeight: () => 100,
     gpuPacket: () => parentPacket.slice() };
   return { field, relief: createPointRelief(parent, field, { radius: 6371000 }) };
 }
+
+test('dual-point RHI validates both descriptors, rebases256B and atomically restores frame ownership', () => {
+  const { owner, packet, writes, allocations } = setup();
+  const a = pointRelief(packet).relief, b = pointRelief(packet, [9.5, 46.5]).relief;
+  const dual = composePointReliefCamera(a, b, { radius: 6371000 });
+  const candidate = dual.gpuPacket(6371000), d = candidate[15], c = candidate[d + 37];
+  for (const [index, value] of [[d + 37, c + 1], [d + 38, 0], [d + 39, .5], [c + 2, 0], [c + 32, 0], [c + 40, 20000]]) {
+    const malformed = candidate.slice(), count = allocations.length; malformed[index] = value;
+    assert.throws(() => owner.prepareGlobalRelief(malformed), /GPU packet/);
+    assert.equal(allocations.length, count);
+  }
+  owner.uploadGlobalRelief(candidate);
+  const frames = dual.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1000, 2000, 3000] });
+  const before = writes.length;
+  assert.equal(owner.updateGlobalReliefPointFrame(frames), true);
+  assert.equal(writes.length, before + 2);
+  assert.deepEqual(writes.slice(-2).map(w => [w.offset, w.data.byteLength]), [[(d + 4) * 4, 128], [(c + 4) * 4, 128]]);
+  assert.equal(owner.updateGlobalReliefPointFrame(frames), false);
+  const bad = frames.slice(); bad[0] += 1; bad[39] += 1;
+  assert.throws(() => owner.updateGlobalReliefPointFrame(bad), /point frame/);
+  assert.equal(writes.length, before + 2, 'malformed second frame must not partially rebase actor');
+  const single = owner.prepareGlobalRelief(a.gpuPacket(6371000)); single.commit(); single.rollback(); single.dispose();
+  const moved = frames.slice(); moved[0] += 10; moved[32] += 10;
+  assert.equal(owner.updateGlobalReliefPointFrame(moved), true);
+  owner.dispose();
+});
 
 test('point relief validates before allocation, rebases only128B, and preserves owner through rollback', () => {
   const { owner, packet, writes, allocations } = setup();

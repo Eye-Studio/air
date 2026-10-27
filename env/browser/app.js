@@ -2049,7 +2049,8 @@ function render(timeMs) {
     ? window.EngineWorld.surfaceViewInterest(viewCamPos, renderBasis.forward, gravityBody) : null;
   if (planetCameraRelief) {
     planetCameraRelief.request({ primary: globalReliefPayload,
-      lat: planetViewInterest.lat, lon: planetViewInterest.lon });
+      lat: planetViewInterest.lat, lon: planetViewInterest.lon, distance: planetViewInterest.distance,
+      metresPerPixel: 2 * planetViewInterest.distance * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
     if (planetCameraRelief.publish(packet => rhi.prepareGlobalRelief(packet))) {
       forceResetAccumulation = true;
     }
@@ -3010,7 +3011,9 @@ function render(timeMs) {
     characterTris,
     terrainPatch: terrainPatch?.patches?.[0] || terrainPatch,
     terrainPatches: terrainPatch?.patches,
-    globalReliefPointFrame: globalReliefPayload?.relief?.pointField?.frame({ radius: gravityBody.radius,
+    globalReliefPointFrame: planetCameraRelief ? planetCameraRelief.pointFrames({
+      bodyCenter: [gravityBody.center.x, gravityBody.center.y, gravityBody.center.z],
+      renderOrigin: [renderOrigin.x, renderOrigin.y, renderOrigin.z] }) : globalReliefPayload?.relief?.pointFrames?.({
       bodyCenter: [gravityBody.center.x, gravityBody.center.y, gravityBody.center.z],
       renderOrigin: [renderOrigin.x, renderOrigin.y, renderOrigin.z] }),
     waterBodies: waterDiagnosticMode === 0 ? waterBodies

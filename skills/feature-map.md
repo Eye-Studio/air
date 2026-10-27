@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Independent point-camera residency: docs/planet-point-camera-2026-10-27.md.
+Shared v4 field protects actor support, GPU mask/normal/trace, same-parent point
+transitions, footprint demand, two-frame transactional RHI/rebase.675actualGPU
+rays pass numerical gates. New ordinary scene/FPS/native/public still separate.
+
 Coordinate-driven planetary point relief: docs/planet-point-demand-2026-10-27.md.
 Ordinary Earth acquires verified GLO-30 before placement/Jolt; global phased
 cross-degree mosaic, shared data queue/admission, atomic existing v3 radial

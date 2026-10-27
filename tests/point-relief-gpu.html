@@ -9,6 +9,7 @@
 <script type="module">
 import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
 import { createPointRelief } from '../engine/terrain/point-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
 import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 const output = document.getElementById('result'), R = 6371000, RAD = Math.PI / 180;
@@ -32,12 +33,35 @@ try {
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
     if (digest !== metadata.sha256) throw Error('Actual fixture SHA mismatch');
   }
-  const field = createPointHeightField(bytes, metadata, { blendCells: Math.min(32, (metadata.width - 1) / 2) });
+  let field = createPointHeightField(bytes, metadata, { blendCells: Math.min(32, (metadata.width - 1) / 2) });
   const realParent = site !== 'synthetic' && new URLSearchParams(location.search).get('parent') !== 'constant';
-  const parent = realParent ? (await loadGlobalRelief({ radius: R,
-    detail: { lat: field.center[1], lon: field.center[0] } })).relief
-    : decodeGlobalRelief(encodeGlobalRelief(2160, 1080, new Float32Array(2160 * 1080).fill(100)));
-  const relief = createPointRelief(parent, field, { radius: R });
+  const parentResult = realParent ? await loadGlobalRelief({ radius: R,
+    detail: { lat: field.center[1], lon: field.center[0] } }) : null;
+  const parent = parentResult?.relief
+    ?? decodeGlobalRelief(encodeGlobalRelief(2160, 1080, new Float32Array(2160 * 1080).fill(100)));
+  let relief = createPointRelief(parent, field, { radius: R });
+  const dual = new URLSearchParams(location.search).get('camera') === 'dual';
+  if (dual) {
+    if (!realParent) throw Error('Dual camera acceptance requires actual sources and ETOPO parents');
+    const otherSite = site === 'alps' ? 'moscow' : 'alps', prefix = './data/point-relief/' + otherSite;
+    const responses = await Promise.all([fetch(prefix + '.json'), fetch(prefix + '.bin')]);
+    if (responses.some(r => !r.ok)) throw Error('Actor point fixture missing');
+    const actorMetadata = await responses[0].json(), actorBytes = new Uint8Array(await responses[1].arrayBuffer());
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', actorBytes)), b => b.toString(16).padStart(2, '0')).join('');
+    if (digest !== actorMetadata.sha256) throw Error('Actor fixture SHA mismatch');
+    const actorField = createPointHeightField(actorBytes, actorMetadata);
+    const actorParent = await loadGlobalRelief({ radius: R, detail: { lat: actorField.center[1], lon: actorField.center[0] } });
+    const actor = createPointRelief(actorParent.relief, actorField, { radius: R });
+    relief = composeReliefInterests(actorParent.overview, actor, relief, { radius: R });
+    // CPU support preservation is an independent precondition, not inferred
+    // from a successful camera-ray readback far from the actor.
+    for (const [x, y] of [[0, 0], [256, 256], [512, 512], [0, 256], [512, 256]]) {
+      const lat = actorField.center[1] + (y - 256) * actorField.step[1];
+      const lon = actorField.center[0] + (x - 256) * actorField.step[0];
+      if (relief.sampleHeight(lat, lon) !== actor.sampleHeight(lat, lon)) throw Error('Camera modified actor support');
+    }
+    if (new URLSearchParams(location.search).get('focus') === 'actor') field = actorField;
+  }
   const eye = position(field.center[1], field.center[0], R + 10000);
   const packet = relief.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: eye });
   const cases = [], expected = [];
@@ -95,7 +119,7 @@ struct RayCase { origin:vec4f, direction:vec4f }
   const settings = make(new Float32Array([...eye.map(v => -v), 10000]), GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
   terrainOwner = window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { maxSpheres: 1, globalRelief: true });
   terrainOwner.uploadGlobalRelief(packet);
-  const exactFrame = field.frame({ radius: R, bodyCenter: [0, 0, 0], renderOrigin: eye });
+  const exactFrame = relief.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: eye });
   const movedFrame = exactFrame.slice(); movedFrame[0] += 1;
   terrainOwner.updateGlobalReliefPointFrame(movedFrame); terrainOwner.updateGlobalReliefPointFrame(exactFrame);
   const terrain = terrainOwner.globalReliefBuffer;
@@ -126,7 +150,8 @@ struct RayCase { origin:vec4f, direction:vec4f }
     maximumNormalError = Math.max(maximumNormalError, Math.hypot(...normal.map((v, k) => v - data[i * 4 + k + 1])));
   }
   const result = { status: !misses && !invalidNormals && maximumDistanceError < .5 && maximumNormalError < .025 && !errors.length ? 'PASS' : 'FAIL',
-    site, rays: expected.length, packetVersion: packet[0], bufferBytes: terrain.size, usedBytes: packet.byteLength,
+    site, dual, focus: new URLSearchParams(location.search).get('focus') || 'camera',
+    rays: expected.length, packetVersion: packet[0], bufferBytes: terrain.size, usedBytes: packet.byteLength,
     actualRhiOwner: true, parent: realParent ? 'verified ETOPO60s + global overview' : 'constant stress control',
     maximumDistanceError, maximumNormalError, misses, invalidNormals,
     parentBound: packet[packet[15] + 3], localBound: packet[6], errors,

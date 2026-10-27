@@ -74,15 +74,39 @@
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     let globalReliefBuffer = device.createBuffer({
-      size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 40 + 1025 * 1025) * 4 : 64,
+      size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 2 * (40 + 1025 * 1025)) * 4 : 64,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
     let reliefTransaction = null;
     let reliefDisposed = false;
-    let pointFrameOffset = 0, pointFrameTemplate = null;
+    let pointFrames = [];
+    function packetPointFrames(packet) {
+      if (packet[0] !== 3 && packet[0] !== 4) return [];
+      const offsets = [packet[15] + 4];
+      if (packet[0] === 4) offsets.push(packet[packet[15] + 37] + 4);
+      return offsets.map(offset => ({ offset, template: packet.slice(offset, offset + 32) }));
+    }
     function validateGlobalRelief(packet) {
+      if (packet instanceof Float32Array && packet[0] === 4) {
+        const d = packet[15], c = packet[d + 37], moat = packet[d + 38], actorBound = packet[d + 39];
+        if (!Number.isInteger(d) || d < 16 + 2160 * 1080 || !Number.isInteger(c)
+          || c < d + 40 || c + 40 > packet.length || packet.byteLength > globalReliefBuffer.size
+          || !Number.isInteger(moat) || moat < 1 || moat > 64 || !(actorBound >= 1 && actorBound <= packet[6])
+          || packet[c] !== packet[d] || packet[c + 1] !== packet[d + 1] || packet[c + 3] !== packet[d + 3]
+          || packet[c + 2] !== c + 40) {
+          throw RangeError('Global relief GPU packet');
+        }
+        const primary = packet.slice(0, c);
+        primary[0] = 3; primary[6] = actorBound; primary[d + 37] = primary[d + 38] = primary[d + 39] = 0;
+        validateGlobalRelief(primary);
+        const camera = new Float32Array(d + packet.length - c);
+        camera.set(packet.subarray(0, d)); camera.set(packet.subarray(c), d);
+        camera[0] = 3; camera[d + 2] = d + 40;
+        validateGlobalRelief(camera);
+        return;
+      }
       if (packet instanceof Float32Array && packet[0] === 3) {
         const d = packet[15];
         if (!Number.isInteger(d) || d < 16 + 2160 * 1080 || d + 40 > packet.length
@@ -132,16 +156,13 @@
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
-      pointFrameOffset = packet[0] === 3 ? packet[15] + 4 : 0;
-      pointFrameTemplate = pointFrameOffset ? packet.slice(pointFrameOffset, pointFrameOffset + 32) : null;
+      pointFrames = packetPointFrames(packet);
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
-      const previousFrameOffset = pointFrameOffset, previousFrameTemplate = pointFrameTemplate;
-      const candidateFrameOffset = packet[0] === 3 ? packet[15] + 4 : 0;
-      const candidateFrameTemplate = candidateFrameOffset ? packet.slice(candidateFrameOffset, candidateFrameOffset + 32) : null;
+      const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         label: 'global-relief-candidate' });
@@ -153,10 +174,8 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrameOffset = candidateFrameOffset;
-          pointFrameTemplate = candidateFrameTemplate; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrameOffset = previousFrameOffset;
-          pointFrameTemplate = previousFrameTemplate; committed = false; },
+        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
+        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
         dispose() {
           if (closed) return;
           closed = true;
@@ -170,17 +189,25 @@
 
     function updateGlobalReliefPointFrame(frame) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
-      if (!pointFrameOffset) return false;
-      if (!(frame instanceof Float32Array) || frame.length !== 32 || !frame.every(Number.isFinite)
-        || frame.some((value, i) => i >= 3 && value !== pointFrameTemplate[i])) throw RangeError('Global relief point frame');
-      if (frame[0] === pointFrameTemplate[0] && frame[1] === pointFrameTemplate[1] && frame[2] === pointFrameTemplate[2]) return false;
-      device.queue.writeBuffer(globalReliefBuffer, pointFrameOffset * 4, frame);
-      pointFrameTemplate = frame.slice();
-      return true;
+      if (!pointFrames.length) return false;
+      // Validate EVERY frame before writing either one: malformed camera state
+      // cannot leave the actor frame partially rebased.
+      if (!(frame instanceof Float32Array) || frame.length !== pointFrames.length * 32 || !frame.every(Number.isFinite)
+        || frame.some((value, i) => i % 32 >= 3 && value !== pointFrames[Math.floor(i / 32)].template[i % 32])) {
+        throw RangeError('Global relief point frame');
+      }
+      let changed = false;
+      for (let i = 0; i < pointFrames.length; i++) {
+        const entry = pointFrames[i], part = frame.subarray(i * 32, i * 32 + 32);
+        if (part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
+        device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
+        entry.template = part.slice(); changed = true;
+      }
+      return changed;
     }
 
     function setScene(frame, scene, gpuPlan = null) {
-      if (pointFrameOffset) updateGlobalReliefPointFrame(scene.globalReliefPointFrame);
+      if (pointFrames.length) updateGlobalReliefPointFrame(scene.globalReliefPointFrame);
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
       frame.lineLightCount = scene.lineLightCount || 0;

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Dual point interests v4: docs/planet-point-camera-2026-10-27.md. Same binding18,
+two bounded descriptors/samples,20635844B enabled capacity/64B disabled. Both
+128B frame templates share buffer commit/rollback; validate all before writing.
+Frame producer must follow actual camera composition, not just actor payload.
+675actualGPU rays pass numeric gates; ordinary/native/FPS/public are separate.
+
 Planet point-field v3: docs/point-relief-integration-2026-10-27.md. Binding18
 retains v1/v2 parent, appends40float descriptor/128B local frame +point samples.
 RHI metadata and buffer commit/rollback together; origin changes update128B,

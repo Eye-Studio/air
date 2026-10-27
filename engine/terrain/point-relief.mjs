@@ -49,6 +49,8 @@ export function createPointRelief(parent, field, { radius } = {}) {
   packet[descriptor + 36] = supportRadius;
   packet.set(samples, dataOffset);
   return Object.freeze({ ...parent, parentRelief: parent, pointField: field,
+    pointBounds: Object.freeze({ delta, supportRadius }),
+    pointFrames: frame => field.frame({ radius, ...frame }),
     sampleHeight(lat, lon) {
       const original = parent.sampleHeight(lat, lon), sample = field.sample(lat, lon);
       return sample ? original + (sample.height - original) * sample.weight : original;
@@ -57,6 +59,57 @@ export function createPointRelief(parent, field, { radius } = {}) {
       if (bodyRadius !== radius) throw RangeError('Point relief radius changed');
       const result = packet.slice();
       if (frame) result.set(field.frame({ radius, ...frame }), descriptor + 4);
+      return result;
+    },
+  });
+}
+
+/** A second visual point window must not modify actor-owned point support. */
+export function composePointReliefCamera(primary, camera, { radius, moatCells = 16 } = {}) {
+  if (!primary?.pointField || !camera?.pointField || primary.cameraPointField || camera.cameraPointField
+    || !Number.isInteger(moatCells) || moatCells < 1 || moatCells > 64) throw TypeError('Point relief camera fields/moat');
+  const parent = primary.parentRelief, actor = primary.pointField, field = camera.pointField;
+  if (actor === field) return primary;
+  // Bound the camera delta against the ACTUAL composed coarse parent, not a
+  // different ETOPO window retained by its source loader.
+  const cameraLayer = createPointRelief(parent, field, { radius });
+  const a = primary.gpuPacket(radius), b = cameraLayer.gpuPacket(radius);
+  const d = a[15], c = a.length, cameraDescriptor = b[15];
+  const packet = new Float32Array(c + b.length - cameraDescriptor);
+  packet.set(a); packet.set(b.subarray(cameraDescriptor), c);
+  packet[0] = 4; packet[d + 37] = c; packet[d + 38] = moatCells; packet[d + 39] = a[6];
+  packet[c + 2] = c + POINT_RELIEF_DESCRIPTOR_FLOATS;
+  packet[4] = Math.min(a[4], b[4]); packet[5] = Math.max(a[5], b[5]);
+  const inner = radius + packet[4];
+  const cosine = Math.cos((Math.abs(actor.center[1])
+    + ((actor.height - 1) / 2 + moatCells) * Math.abs(actor.step[1])) * RAD);
+  const moatSlope = 1.5 * cameraLayer.pointBounds.delta / (moatCells * inner)
+    * Math.hypot(1 / (actor.step[0] * RAD * cosine), 1 / (Math.abs(actor.step[1]) * RAD));
+  const slope = Math.sqrt(Math.max(0, a[6] ** 2 - 1)) + Math.sqrt(Math.max(0, b[6] ** 2 - 1))
+    + Math.sqrt(Math.max(0, a[d + 3] ** 2 - 1)) + moatSlope;
+  packet[6] = Math.fround(Math.hypot(1, slope) * 1.0002);
+  if (!(packet[6] >= 1 && packet[6] <= 10000 && cosine > 0)) throw RangeError('Point relief camera trace bounds');
+  const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  function mask(lat, lon) {
+    const [x, y] = actor.coordinate(lat, lon);
+    return smooth(Math.hypot(Math.max(-x, x - actor.width + 1, 0),
+      Math.max(-y, y - actor.height + 1, 0)) / moatCells);
+  }
+  function pointFrames(frame) {
+    const result = new Float32Array(64);
+    result.set(actor.frame({ radius, ...frame })); result.set(field.frame({ radius, ...frame }), 32);
+    return result;
+  }
+  return Object.freeze({ ...primary, cameraPointField: field, pointFrames,
+    sampleHeight(lat, lon) {
+      const height = primary.sampleHeight(lat, lon), sample = field.sample(lat, lon);
+      if (!sample) return height;
+      return height + (sample.height - parent.sampleHeight(lat, lon)) * sample.weight * mask(lat, lon);
+    },
+    gpuPacket(bodyRadius, frame) {
+      if (bodyRadius !== radius) throw RangeError('Point relief radius changed');
+      const result = packet.slice();
+      if (frame) { const frames = pointFrames(frame); result.set(frames.subarray(0, 32), d + 4); result.set(frames.subarray(32), c + 4); }
       return result;
     },
   });

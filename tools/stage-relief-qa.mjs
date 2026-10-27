@@ -7,7 +7,8 @@ const files = ['tests/global-relief-gpu.html', 'tests/global-relief-oblique-gpu.
   'tests/relief-gpu-benchmark.mjs', 'tests/relief-benchmark-stats.mjs',
   'shaders/webgpu/ray-intersections.js', 'engine/terrain/gpu-packet.js',
   'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js',
-  'env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs',
+  'env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs', 'env/browser/point-relief.mjs',
+  'engine/terrain/point-relief-demand.mjs', 'engine/terrain/point-height-field.mjs', 'engine/terrain/copernicus-source.mjs',
   'engine/terrain/global-relief.mjs', 'engine/terrain/fine-relief.mjs',
   'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs',
   'engine/terrain/relief-interests.mjs', 'engine/terrain/relief-camera-residency.mjs'];

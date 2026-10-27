@@ -47,6 +47,16 @@
   reflections compiling, not controlled FPS. Evidence in the point-relief directory.
 
 ## Next Required Integration
+- Previous goal turn PROGRESS: real coordinate-driven point source, Jolt,
+  clean ordinary/browser endpoint evidence and pushed72804bd5. Current turn
+  adds independent camera point residency/v4; route
+  docs/planet-point-camera-2026-10-27.md. Actual675GPUrays/no misses/errors,
+  RHI256B frames/rollback and actor-support controls PASS. Full2010PASS/15skip/
+  2025total37.534s; assembly and Cargo/Naga PASS8.49s/52warnings.
+- Next immediate gate: clean new build and ordinary Earth with Moscow actor /
+  remote camera, actual point publication/imagery/errors/image. Public source
+  remains a80c8b4d, no new release dispatched yet. Cursor147137a0 timed out
+  181.152s with no changes/report; no paid retry. Coordinator closure tests pass.
 - Current candidate implements ordinary Earth GLO-30 coordinate demand before
   prop/Jolt creation, cross-degree cooking and transactional movement within
   one ETOPO key. See docs/planet-point-demand-2026-10-27.md for exact methods,
@@ -57,7 +67,7 @@
   twoLOD12 layers, Jolt collider/waits0, atmosphere ready/errors[]. Reflections
   still compiling; actor view retains preexisting dark house/lighting defect.
   NOT full-quality/FPS/public acceptance. Cargo/Naga PASS8s/52warnings.
-- Next: far-camera point residency, ordinary full-quality/performance and normal
+- Next after camera runtime: ordinary full-quality/performance and normal
   public release gates. Source edits are NOT public activation. Native consumption,
   whole-planet fine quality and controlled foreground FPS remain OPEN.
 - Read docs/copernicus-window-2026-10-27.md and point-relief integration first.
@@ -72,9 +82,9 @@
   ownership verification. Final shared queue/notices loaded; trusted HTTPS
   default23/0 point endpoint/pinned1052676bytes/licence/geometry PASS.
   Existing dist clean72804bd5. No native restart.
-- Chrome browser3, existing plumeTab1570324445 now local ordinary Moscow Earth:
-  https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=55.74&geoLon=37.62&geoHeight=1500&geoSun=1
-  Actor mode selected after overhead photo check; dark authored house visible.
+- Chrome browser3, existing plumeTab1570324445 now on local landing after GPU
+  fixtures completed. QA overlay sources staged over old dist; clean rebuild
+  is required before calling it a new ordinary runtime.
   Reuse it, do not reload compiling scenes. CUA docs after compaction first.
   Expected earlier negative-control error08:59:14 is not a current app error.
 - No live build/test exec sessions remain. Previous native window not restarted

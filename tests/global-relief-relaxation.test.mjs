@@ -23,7 +23,7 @@ const omega = Number(wgsl.match(/GLOBAL_RELIEF_OVERRELAX: f32 = ([\d.]+);/)[1]);
 function trace(field, { L = 1, maxT = 10, relaxed = omega, budget = steps, unsafe = false } = {}) {
   let calls = 0;
   let source = body;
-  const certificate = 'if (globalRelief[0] != 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0';
+  const certificate = 'if (globalRelief[0] < 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0';
   assert.ok(source.includes(certificate), 'negative control must mutate the actual certificate');
   if (unsafe) source = source.replace(certificate, 'if (false && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0');
   const context = {

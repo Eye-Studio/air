@@ -4,6 +4,9 @@ import { createReliefCameraResidency } from '../engine/terrain/relief-camera-res
 import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { createFineRelief, fineReliefPlan } from '../engine/terrain/fine-relief.mjs';
 import { encodeReliefTile, TILE_SIZE } from '../engine/terrain/relief-tile.mjs';
+import { createPointRelief } from '../engine/terrain/point-relief.mjs';
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { pointReliefPlan } from '../engine/terrain/point-relief-demand.mjs';
 
 const radius = 6371000;
 const overview = decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
@@ -19,6 +22,42 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; });
   return { promise, resolve, reject }; };
 const request = (owner, primary = initial, lat = -32.6, lon = -70) => owner.request({ primary, lat, lon });
+
+test('camera acquires a second point window inside the SAME coarse key, preserves actor and restores frames', async () => {
+  const point = (lat, lon, value) => {
+    const plan = pointReliefPlan(lat, lon), bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
+    for (let i = 0; i < 81; i++) view.setFloat32(i * 4, value, true);
+    const field = createPointHeightField(bytes, { width: 9, height: 9, origin: [lon - 4 / 3600, lat + 4 / 3600],
+      step: [1 / 3600, -1 / 3600], grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
+    return Object.freeze({ ...createPointRelief(initial.relief, field, { radius }), pointRegion: plan });
+  };
+  const actor = point(46.5, 9.5, 200), camera = point(46.5, 9.7, 600);
+  const primary = { ...initial, relief: actor, packet: actor.gpuPacket(radius) }, before = primary.packet.slice();
+  const frame = { bodyCenter: [0, 0, 0], renderOrigin: [10, 20, 30] };
+  const calls = []; let installed;
+  const owner = createReliefCameraResidency({ initial: primary, radius,
+    load: async (overview, options) => { calls.push(options); return camera; } });
+  assert.equal(request(owner, primary, 46.5, 9.5), 'resident');
+  assert.equal(owner.pointFrames(frame).length, 32);
+  assert.equal(request(owner, primary, 46.5, 9.7), 'loading'); await tick();
+  assert.equal(calls.length, 1); assert.equal(calls[0].point.key, camera.pointRegion.key);
+  assert.equal(owner.publish(() => ({ commit() { throw Error('GPU failed'); }, rollback() {}, dispose() {} })), false);
+  assert.equal(owner.pointFrames(frame).length, 32, 'failed publication retains original frame owner');
+  owner.retry(); request(owner, primary, 46.5, 9.7); await tick();
+  assert.equal(owner.publish(packet => ({ commit() { installed = packet; }, rollback() {}, dispose() {} })), true);
+  assert.equal(installed[0], 4); assert.equal(owner.pointFrames(frame).length, 64);
+  assert.deepEqual(primary.packet, before);
+  request(owner, primary, 46.5, 9.5); owner.publish(packet => ({ commit() { installed = packet; }, rollback() {}, dispose() {} }));
+  assert.equal(installed, primary.packet); assert.equal(owner.pointFrames(frame).length, 32);
+  assert.equal(owner.request({ primary, lat: 46.5, lon: 9.7, distance: 100000 }), 'resident');
+  assert.throws(() => owner.request({ primary, lat: 46.5, lon: 9.7, distance: NaN }), /distance/);
+  assert.equal(owner.request({ primary, lat: 46.5, lon: 9.7, distance: 1e6, metresPerPixel: 20 }), 'loading',
+    'telephoto can require point detail despite a large slant distance');
+  assert.equal(owner.request({ primary, lat: 46.5, lon: 9.7, metresPerPixel: 34 }), 'loading', 'pixel hysteresis retains interest');
+  assert.equal(owner.request({ primary, lat: 46.5, lon: 9.7, metresPerPixel: 40 }), 'resident');
+  assert.throws(() => owner.request({ primary, lat: 46.5, lon: 9.7, metresPerPixel: -1 }), /footprint/);
+  owner.dispose();
+});
 
 test('camera updates GPU only once, protects actor packet, restores primary on return', async () => {
   let calls = 0, commits = 0, disposed = 0, installed;

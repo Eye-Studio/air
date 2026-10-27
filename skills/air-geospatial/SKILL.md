@@ -59,6 +59,7 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | Shared point-field descriptor/local angular precision and actual GPU kernel evidence | `docs/point-height-field-2026-10-27.md` |
 | v3 shared radial field, origin-only RHI updates and real ray acceptance | `docs/point-relief-integration-2026-10-27.md` |
 | Global GLO-30 demand, cross-degree cooking, actor/Jolt activation and release gate | `docs/planet-point-demand-2026-10-27.md` |
+| Independent point camera interest, protected actor support, screen demand and v4 | `docs/planet-point-camera-2026-10-27.md` |
 
 ## Verification And Limits
 

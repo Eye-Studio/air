@@ -109,9 +109,14 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
 export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.fetch,
   crypto = globalThis.crypto }) {
   const loader = createFineReliefLoader({ fetch, crypto });
+  const pointLoader = initial.relief.pointField ? createPointReliefLoader({ fetch, crypto }) : null;
   return createReliefCameraResidency({ initial, radius,
-    load: (overview, options) => loader.load(overview, options),
-    disposeLoader: () => loader.dispose() });
+    async load(overview, options) {
+      const parent = await loader.load(overview, options);
+      return pointLoader && options.point ? pointLoader.load(parent, {
+        ...options, plan: options.point, radius, required: true }) : parent;
+    },
+    disposeLoader: () => { loader.dispose(); pointLoader?.dispose(); } });
 }
 if (typeof window !== 'undefined') window.EngineGlobalRelief = Object.freeze({
   load: loadGlobalRelief, createStream: createPlanetReliefStream,

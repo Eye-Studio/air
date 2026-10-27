@@ -2,11 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
-import { createPointRelief, POINT_RELIEF_DESCRIPTOR_FLOATS } from '../engine/terrain/point-relief.mjs';
+import { createPointRelief, composePointReliefCamera, POINT_RELIEF_DESCRIPTOR_FLOATS } from '../engine/terrain/point-relief.mjs';
 
 const R = 6371000;
 const RAD = Math.PI / 180;
 const parent = () => decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
+
+test('dual point fields preserve all actor support, expose real camera heights and own two rebased frames', () => {
+  const base = parent(), actorField = pointField({ width: 9, height: 9, step: [1 / 3600, -1 / 3600], value: () => 300 });
+  const cameraField = pointField({ width: 129, height: 129,
+    origin: [actorField.center[0] - 64 / 3600, actorField.center[1] + 64 / 3600],
+    step: [1 / 3600, -1 / 3600], value: (x, y) => 500 + x + y });
+  const actor = createPointRelief(base, actorField, { radius: R });
+  const camera = createPointRelief(base, cameraField, { radius: R });
+  const dual = composePointReliefCamera(actor, camera, { radius: R });
+  for (let y = 0; y <= 8; y++) for (let x = 0; x <= 8; x++) {
+    const lat = actorField.center[1] + (y - 4) / -3600, lon = actorField.center[0] + (x - 4) / 3600;
+    assert.equal(dual.sampleHeight(lat, lon), actor.sampleHeight(lat, lon));
+  }
+  const lat = actorField.center[1], lon = actorField.center[0] + 35 / 3600;
+  assert.ok(Math.abs(dual.sampleHeight(lat, lon) - cameraField.sample(lat, lon).height) < 1e-7);
+  assert.equal(dual.sampleHeight(0, 0), base.sampleHeight(0, 0));
+  const raw = dual.gpuPacket(R), d = raw[15], c = raw[d + 37];
+  assert.equal(raw[0], 4); assert.equal(c, actor.gpuPacket(R).length);
+  assert.equal(raw[c + 2], c + 40); assert.equal(raw[d + 38], 16);
+  assert.ok(raw[6] >= raw[d + 39]); assert.equal(raw[d + 39], actor.gpuPacket(R)[6]);
+  const frame = { bodyCenter: [1e12, -1e12, 1e12], renderOrigin: [1e12 + 100, -1e12 + 200, 1e12 - 300] };
+  const frames = dual.pointFrames(frame), rebased = dual.gpuPacket(R, frame);
+  assert.equal(frames.length, 64);
+  assert.deepEqual(rebased.subarray(d + 4, d + 36), frames.subarray(0, 32));
+  assert.deepEqual(rebased.subarray(c + 4, c + 36), frames.subarray(32));
+  frames.fill(0); assert.notEqual(dual.pointFrames(frame)[3], 0);
+  assert.throws(() => composePointReliefCamera(dual, camera, { radius: R }), /fields/);
+  assert.throws(() => dual.gpuPacket(R + 1), /radius/);
+});
 
 function pointField({
   width = 9, height = 7, origin = [37.5, 55.8], step = [1 / 2400, -1 / 3600],

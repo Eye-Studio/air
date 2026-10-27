@@ -65,7 +65,7 @@ fn globalReliefHeaderOk() -> bool {
   let L = globalRelief[6];
   if (version != version || enabled != enabled || w != w || h != h) { return false; }
   if (minH != minH || maxH != maxH || L != L) { return false; }
-  if ((version != 1.0 && version != 2.0 && version != 3.0) || enabled <= 0.5) { return false; }
+  if ((version != 1.0 && version != 2.0 && version != 3.0 && version != 4.0) || enabled <= 0.5) { return false; }
   if (w != floor(w) || h != floor(h)) { return false; }
   if (w < 2.0 || w > GLOBAL_RELIEF_MAX_W || h < 2.0 || h > GLOBAL_RELIEF_MAX_H) { return false; }
   if (!(L >= 1.0 && L <= 10000.0) || maxH < minH || minH < -12000.0 || maxH > 10000.0) { return false; }
@@ -75,7 +75,7 @@ fn globalReliefHeaderOk() -> bool {
   var parentVersion = version;
   var cameraPointer = globalRelief[15];
   var parentEnd = arrayLength(&globalRelief);
-  if (version == 3.0) {
+  if (version == 3.0 || version == 4.0) {
     let raw = globalRelief[15];
     if (!(raw >= f32(need) && raw == floor(raw) && raw <= f32(arrayLength(&globalRelief)))) { return false; }
     let d = u32(raw);
@@ -86,20 +86,34 @@ fn globalReliefHeaderOk() -> bool {
     if (globalRelief[d + 2u] != f32(d + 40u) || globalRelief[d + 32u] != 1.0 || globalRelief[d + 33u] != 3855.0
       || !(globalRelief[d + 3u] >= 1.0 && globalRelief[d + 3u] <= L) || !(globalRelief[d + 36u] > 0.0)
       || arrayLength(&globalRelief) < d + 40u + u32(fw) * u32(fh)) { return false; }
+    if (version == 4.0) {
+      let rawCamera = globalRelief[d + 37u];
+      let actorEnd = d + 40u + u32(fw) * u32(fh);
+      if (rawCamera != f32(actorEnd) || arrayLength(&globalRelief) < actorEnd + 40u) { return false; }
+      let c = actorEnd;
+      let cw = globalRelief[c + 11u]; let ch = globalRelief[c + 15u];
+      if (!(cw >= 3.0 && cw <= 1025.0 && cw == floor(cw) && ch >= 3.0 && ch <= 1025.0 && ch == floor(ch))
+        || globalRelief[c + 2u] != f32(c + 40u) || globalRelief[c + 32u] != 1.0 || globalRelief[c + 33u] != 3855.0
+        || globalRelief[c] != parentVersion || globalRelief[c + 1u] != cameraPointer || globalRelief[c + 3u] != globalRelief[d + 3u]
+        || !(globalRelief[c + 36u] > 0.0) || arrayLength(&globalRelief) < c + 40u + u32(cw) * u32(ch)
+        || globalRelief[c + 37u] != 0.0 || globalRelief[c + 38u] != 0.0 || globalRelief[c + 39u] != 0.0
+        || !(globalRelief[d + 38u] >= 1.0 && globalRelief[d + 38u] <= 64.0 && globalRelief[d + 38u] == floor(globalRelief[d + 38u]))
+        || !(globalRelief[d + 39u] >= globalRelief[d + 3u] && globalRelief[d + 39u] <= L)) { return false; }
+    }
   }
   if (parentVersion != 1.0 && parentVersion != 2.0) { return false; }
   let fineOffset = globalRelief[9];
-  if (fineOffset == 0.0) { return parentVersion == 1.0 && cameraPointer == 0.0 && (version != 3.0 || parentEnd == need); }
+  if (fineOffset == 0.0) { return parentVersion == 1.0 && cameraPointer == 0.0 && (version < 3.0 || parentEnd == need); }
   let primaryOk = fineOffset == f32(need) && globalRelief[10] == 602.0
     && globalRelief[11] >= 0.0 && globalRelief[11] < 72.0 && globalRelief[11] == floor(globalRelief[11])
     && globalRelief[12] >= 1.0 && globalRelief[12] <= 33.0 && globalRelief[12] == floor(globalRelief[12])
     && globalRelief[13] == 0.5 && globalRelief[14] == 10800.0
     && arrayLength(&globalRelief) >= need + 602u * 602u;
   if (!primaryOk) { return false; }
-  if (parentVersion == 1.0) { return cameraPointer == 0.0 && (version != 3.0 || parentEnd == need + 602u * 602u); }
+  if (parentVersion == 1.0) { return cameraPointer == 0.0 && (version < 3.0 || parentEnd == need + 602u * 602u); }
   let descriptor = need + 602u * 602u;
   if (cameraPointer != f32(descriptor) || parentEnd < descriptor + 7u + 602u * 602u
-    || (version == 3.0 && parentEnd != descriptor + 7u + 602u * 602u)) { return false; }
+    || (version >= 3.0 && parentEnd != descriptor + 7u + 602u * 602u)) { return false; }
   return globalRelief[descriptor] == f32(descriptor + 7u) && globalRelief[descriptor + 1u] == 602.0
     && globalRelief[descriptor + 2u] >= 0.0 && globalRelief[descriptor + 2u] < 72.0
     && globalRelief[descriptor + 2u] == floor(globalRelief[descriptor + 2u])
@@ -237,30 +251,45 @@ fn globalReliefRadialAltitude(pos: vec3f) -> f32 {
 }
 
 fn globalReliefParentVersion() -> f32 {
-  if (globalRelief[0] == 3.0) { return globalRelief[u32(globalRelief[15])]; }
+  if (globalRelief[0] >= 3.0) { return globalRelief[u32(globalRelief[15])]; }
   return globalRelief[0];
 }
 fn globalReliefCameraDescriptor() -> u32 {
-  if (globalRelief[0] == 3.0) { return u32(globalRelief[u32(globalRelief[15]) + 1u]); }
+  if (globalRelief[0] >= 3.0) { return u32(globalRelief[u32(globalRelief[15]) + 1u]); }
   return u32(globalRelief[15]);
 }
 fn globalReliefPointVector(offset: u32) -> vec4f {
   return vec4f(globalRelief[offset], globalRelief[offset + 1u], globalRelief[offset + 2u], globalRelief[offset + 3u]);
 }
-fn globalReliefPointFrame() -> PointHeightFrame {
-  let f = u32(globalRelief[15]) + 4u;
+fn globalReliefPointFrameAt(descriptor: u32) -> PointHeightFrame {
+  let f = descriptor + 4u;
   return PointHeightFrame(globalReliefPointVector(f), globalReliefPointVector(f + 4u),
     globalReliefPointVector(f + 8u), globalReliefPointVector(f + 12u), globalReliefPointVector(f + 16u),
     globalReliefPointVector(f + 20u), globalReliefPointVector(f + 24u), globalReliefPointVector(f + 28u));
 }
+fn globalReliefPointFrame() -> PointHeightFrame {
+  return globalReliefPointFrameAt(u32(globalRelief[15]));
+}
+fn globalReliefPointSampleAt(descriptor: u32, pos: vec3f) -> vec2f {
+  let frame = globalReliefPointFrameAt(descriptor);
+  return pointHeightSample(u32(globalRelief[descriptor + 2u]), frame, pointHeightCoordinate(frame, pos));
+}
 fn globalReliefPointSample(pos: vec3f) -> vec2f {
-  let frame = globalReliefPointFrame();
-  return pointHeightSample(u32(globalRelief[u32(globalRelief[15]) + 2u]), frame,
-    pointHeightCoordinate(frame, pos));
+  return globalReliefPointSampleAt(u32(globalRelief[15]), pos);
+}
+fn globalReliefPointDistanceAt(d: u32, pos: vec3f) -> f32 {
+  return length(pos - globalReliefPointVector(d + 4u).xyz) - globalRelief[d + 36u];
 }
 fn globalReliefPointDistance(pos: vec3f) -> f32 {
-  let d = u32(globalRelief[15]);
-  return length(pos - globalReliefPointVector(d + 4u).xyz) - globalRelief[d + 36u];
+  return globalReliefPointDistanceAt(u32(globalRelief[15]), pos);
+}
+fn globalReliefPointActorMask(pos: vec3f) -> f32 {
+  let frame = globalReliefPointFrame();
+  let coordinate = pointHeightCoordinate(frame, pos);
+  let last = vec2f(frame.east.w, frame.north.w) - vec2f(1.0);
+  let moat = globalRelief[u32(globalRelief[15]) + 38u];
+  let outside = min(max(max(-coordinate, coordinate - last), vec2f(0.0)), vec2f(moat));
+  return smoothstep(0.0, moat, length(outside));
 }
 
 fn globalReliefDirection(pos: vec3f) -> vec3f {
@@ -276,16 +305,28 @@ fn globalReliefLatLon(dir: vec3f) -> vec2f {
 fn globalReliefField(pos: vec3f) -> f32 {
   let ll = globalReliefLatLon(globalReliefDirection(pos));
   var height = globalReliefSampleHeight(ll.x, ll.y);
-  if (globalRelief[0] == 3.0) {
+  if (globalRelief[0] >= 3.0) {
+    let parentHeight = height;
     let sample = globalReliefPointSample(pos);
     height = mix(height, sample.x, sample.y);
+    if (globalRelief[0] == 4.0) {
+      let camera = globalReliefPointSampleAt(u32(globalRelief[u32(globalRelief[15]) + 37u]), pos);
+      height += (camera.x - parentHeight) * camera.y * globalReliefPointActorMask(pos);
+    }
   }
   return globalReliefRadialAltitude(pos) - height;
 }
 
 fn globalReliefTraceSample(pos: vec3f) -> vec3f {
-  if (globalRelief[0] == 3.0) {
-    let distance = globalReliefPointDistance(pos);
+  if (globalRelief[0] >= 3.0) {
+    var distance = globalReliefPointDistance(pos);
+    if (globalRelief[0] == 4.0) {
+      let cameraDistance = globalReliefPointDistanceAt(u32(globalRelief[u32(globalRelief[15]) + 37u]), pos);
+      if (distance <= 1.0 && cameraDistance > 1.0) {
+        return vec3f(globalReliefField(pos), globalRelief[u32(globalRelief[15]) + 39u], cameraDistance);
+      }
+      distance = min(distance, cameraDistance);
+    }
     if (distance > 1.0) {
       let ll = globalReliefLatLon(globalReliefDirection(pos));
       return vec3f(globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y),
@@ -308,9 +349,16 @@ fn globalReliefNormal(pos: vec3f) -> vec3f {
   let gridHeight = select(globalRelief[3], 10800.0, fineWeight > 0.0);
   let cellAng = 3.14159265 / max(gridHeight, 2.0);
   var eps = max(R * cellAng, 1.0);
-  if (globalRelief[0] == 3.0 && globalReliefPointDistance(pos) <= 1.0) {
+  if (globalRelief[0] >= 3.0 && globalReliefPointDistance(pos) <= 1.0) {
     let pointFrame = globalReliefPointFrame();
     eps = max(1.0, R * min(1.0 / abs(pointFrame.grid.w), pointFrame.projection.y / abs(pointFrame.grid.z)));
+  }
+  if (globalRelief[0] == 4.0) {
+    let cameraDescriptor = u32(globalRelief[u32(globalRelief[15]) + 37u]);
+    if (globalReliefPointDistanceAt(cameraDescriptor, pos) <= 1.0) {
+      let pointFrame = globalReliefPointFrameAt(cameraDescriptor);
+      eps = min(eps, max(1.0, R * min(1.0 / abs(pointFrame.grid.w), pointFrame.projection.y / abs(pointFrame.grid.z))));
+    }
   }
   var east = cross(vec3f(0.0, 1.0, 0.0), dir);
   if (dot(east, east) < 1.0e-20) {
@@ -344,11 +392,11 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
   // surface root r >= R+minHeight, so this bounds its tangential speed without
   // applying the worst terrain slope to the radial component as well.
   var tangentSpeed = 0.0;
-  if (globalRelief[0] == 3.0) {
+  if (globalRelief[0] >= 3.0) {
     let bodyRayOrigin = normalize(uCamPos() - uBodyCenter()) * (R + uCameraHeight()) + ro - uCamPos();
     tangentSpeed = min(rdLen, length(cross(bodyRayOrigin, rd)) / (R + globalRelief[4]));
   }
-  let stepLimit = select(GLOBAL_RELIEF_MAX_STEPS, 512, globalRelief[0] == 3.0);
+  let stepLimit = select(GLOBAL_RELIEF_MAX_STEPS, 512, globalRelief[0] >= 3.0);
   var t = tEnter;
   var trace = globalReliefTraceSample(ro + rd * t);
   var f = trace.x;
@@ -358,10 +406,10 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
   }
   for (var i = 0; i < stepLimit; i = i + 1) {
     var rate = trace.y * rdLen;
-    if (globalRelief[0] == 3.0) {
+    if (globalRelief[0] >= 3.0) {
       rate = min(rate, rdLen + sqrt(max(0.0, trace.y * trace.y - 1.0)) * tangentSpeed);
     }
-    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative || globalRelief[0] == 3.0);
+    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative || globalRelief[0] >= 3.0);
     let stepT = min(abs(f) / rate * factor, trace.z / rdLen);
     var tNext = min(t + stepT, tExit);
     let nextTrace = globalReliefTraceSample(ro + rd * tNext);
@@ -369,7 +417,7 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
     // Equal-sign endpoint exclusion balls must overlap to certify the whole
     // enlarged segment. Otherwise retry the original safe step, not a root
     // bracket that could have jumped over an earlier terrain intersection.
-    if (globalRelief[0] != 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+    if (globalRelief[0] < 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
       && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
       retryConservative = true;
       continue;
