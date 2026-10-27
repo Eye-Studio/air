@@ -1,0 +1,88 @@
+import { createPlanetDetailPack } from './planet-detail-imagery.mjs';
+import { planPlanetDetail } from '../../engine/world/detail-imagery-plan.mjs';
+import { planDetailImageryDemand } from '../../engine/world/detail-imagery-demand.mjs';
+
+const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+
+async function readState(response) {
+  if (!response.headers.get('content-type')?.startsWith('application/json')) throw Error('Detail service response type');
+  const reader = response.body.getReader(), parts = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      size += value.length;
+      if (size > 16384 || parts.length >= 256) throw Error('Detail service response budget');
+      parts.push(value);
+    }
+  } catch (error) { await reader.cancel(error).catch(() => {}); throw error; }
+  finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size); let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.length; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function pause(signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, 3000);
+    signal.addEventListener('abort', abort, { once: true });
+    if (signal.aborted) abort();
+  });
+}
+
+/** Same planetary atlas/material, but geographic demand is not limited to the fixture catalog. */
+export function createStreamedDetailPack(options = {}) {
+  const fetchPort = options.fetch || globalThis.fetch;
+  const prepared = createPlanetDetailPack(options);
+  const streamed = createPlanetDetailPack({ ...options, root: ROOT });
+  const lifetime = new AbortController();
+  let unavailable = false;
+  return {
+    plan(parent, view) {
+      const local = prepared.plan(parent, view);
+      if (local || unavailable || view.allowDetail === false) return local;
+      for (let maximumZoom = 14; maximumZoom >= 8; maximumZoom--) {
+        const demand = planDetailImageryDemand({ ...view, maximumZoom });
+        if (!demand) return null;
+        const catalog = { tiles: demand.tiles.map(({ tile, latitude, longitude, zoom }) =>
+          ({ key: tile.key, latitude, longitude, zoom, file: `tiles/${zoom}/${tile.x}/${tile.y}.png` })) };
+        const plan = planPlanetDetail(parent, view, catalog);
+        if (plan) return { ...plan, key: `stream/${plan.key}`, streamed: true };
+      }
+      return null;
+    },
+    async load(plan, signal) {
+      if (!plan.streamed) return prepared.load(plan, signal);
+      const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(210000)]);
+      const tiles = [];
+      for (const item of plan.tiles) {
+        const { zoom, x, y, key } = item.tile;
+        for (;;) {
+          job.throwIfAborted();
+          const response = await fetchPort(`${ROOT}/tiles/${zoom}/${x}/${y}.json`,
+            { signal: job, cache: 'no-store', credentials: 'omit' });
+          if (response.status === 404) {
+            await response.body?.cancel(); unavailable = true;
+            throw Error('Detailed imagery host unavailable; prepared planetary parents retained');
+          }
+          if (response.status !== 200 && response.status !== 202) {
+            await response.body?.cancel(); throw Error(`Detailed imagery host HTTP ${response.status}`);
+          }
+          const state = await readState(response);
+          if (state.root !== ROOT || state.key !== key) throw Error('Detailed imagery host address mismatch');
+          if (response.status === 200) {
+            if (state.status !== 'ready' || state.entry?.key !== key) throw Error('Detailed imagery host readiness mismatch');
+            tiles.push({ ...item, entry: state.entry }); break;
+          }
+          if (!['queued', 'preparing', 'checking'].includes(state.status)) throw Error('Detailed imagery host state mismatch');
+          await pause(job);
+        }
+      }
+      return streamed.load({ ...plan, tiles }, job);
+    },
+    source: prepared.source,
+    dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); },
+    stats: () => ({ unavailable, prepared: prepared.stats(), streamed: streamed.stats() }),
+  };
+}

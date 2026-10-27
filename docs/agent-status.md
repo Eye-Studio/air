@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+New generic detail demand candidate: docs/planet-global-demand-2026-10-27.md.
+Arbitrary coords -> bounded ERP demand -> Node worker/permanent verified assets
+-> same-origin polling adapter -> SAME planetary atlas/material. Actual Tokyo
+outside14tile catalog cook9.2s/483473B/SHA verified.20focused +1795full NodePASS,
+15skip. Cursor d156b764 terminal timed_out241s/no files/no paid retry.
+Build/HTTP/ordinary scene next. Local service opt-in via AIR_WORLD_DETAIL_ROOT;
+start-web-https supplies on-demand-v2 permanent root. Public service NOT enabled:
+needs deployment/persistent volume/disk+network admission first. Whole planet,
+finer DEM/native/quality/FPS remain open; full goal ACTIVE.
+
 Latest local check ef80625d clean build131.3s/app.311aa993da.js, strict HTTPS
 revision/UI verified using system CAs. Same ordinary Alps now LOD11/5layers,
 Jolt2391.4m/no waits/atmosphere ready/current errors[]. Image still soft/nodata,

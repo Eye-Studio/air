@@ -1,0 +1,63 @@
+# Geographic Detail On Demand
+
+## Scope And Contracts
+
+Previous goal turn made progress: reviewed footprint placement and actual local
+LOD10->11 evidence were committed/pushed; it did not finish whole-planet data.
+This change removes the finite region catalog as the only detail admission path.
+
+`engine/world/detail-imagery-demand.mjs` derives canonical ERP addresses from
+arbitrary latitude/longitude and an optional visible footprint. Height caps
+zoom14/13/12/11, at most8tiles, date wrap, half-open bounds and source coverage
+are explicit. No source availability is invented. Outside WorldCover[-60,83),
+or when no bounded footprint fits, the real NASA parent remains.
+
+`env/browser/streamed-detail-imagery.mjs` preserves existing prepared regions,
+then plans on-demand addresses beyond them. The existing1024atlas, planetary
+material, composition, cancellation and parent-first publication are unchanged.
+Metadata responses are capped16KiB; preparation is polled every3s under a210s
+job deadline. The existing PNG reader enforces512dimensions,2MiB and SHA256.
+Absent service disables further dynamic requests for that scene lifetime;
+other failures retain the parent's existing no-frame-retry policy.
+
+`tools/world-detail-store.mjs` is the Node host port: one isolated worker cook,
+16admitted jobs, deduplication,210s deadline, bounded settled-state residency,
+permanent receipts/PNG verification, no overwrite of foreign assets. Failures
+are retained until bounded state eviction; they are not automatically retried.
+Successful disk data survives process restart. Source ranges/receipts/PNGs in
+`assets/world/imagery/esa-worldcover-2021/on-demand-v2/` are PERMANENT ignored
+assets, not a disposable cache. Preserve before worktree archival.
+
+`tools/world-detail-http.mjs` serves versioned same-origin metadata/PNGs at
+`/world-data/imagery-detail/worldcover-annual-v2/tiles/<z>/<x>/<y>.json|png`.
+202+Retry-After means queued/preparing;429 means admission full; failures are
+explicit. HEAD never prepares, PNG GET never starts work. Paths are canonical,
+no arbitrary URL/proxy/CORS bypass, and provider/filesystem errors are redacted.
+The static HTTPS server opts in only with `AIR_WORLD_DETAIL_ROOT`; normal local
+`tools/start-web-https.ps1` supplies the permanent root, `-DisableWorldDetail`
+disables it. Public production must NOT enable this unmetered cooker without
+disk/network admission, persistent volume, deployment/proxy and monitoring.
+
+## Evidence And Limits
+
+Cursor global-detail-demand-20261027-v1-d156b764 timed out241.075s, no changes,
+no report and no paid retry. Coordinator implemented/reviewed the source.
+20focused tests cover demand addresses, seams/limits, real adapter protocol,
+poll cancellation, unavailable-host fallback, queue deduplication/concurrency,
+corrupt disk assets, deadline, HTTP routing and no-preparation HEAD/PNG.
+Full Node1795PASS/15skip/1810total36.457s.
+
+Actual isolated cooker demand35.68/139.76 z12, OUTSIDE the prepared catalog,
+completed9.2s and produced imagery/12/7276/1236,483473B,
+SHA25674db210d9311fe610924fb27bdc1a596fb4cd4c0d3586b8835ce287feddd74ad.
+Source and receipt are retained at the permanent root. This is an executed
+generic demand, not a newly hardcoded runtime region or whole-world download.
+First CLI probe exposed inherited --input-type flags in worker_threads; worker
+now has isolated execArgv and the real demand succeeded. No hidden paid retry.
+
+Build, ordinary runtime imagery and actual HTTP acceptance follow separately.
+Public host/proxy integration, globally absent source tiles/oceans/poles, source
+nodata/halos, progressively refinable demand prioritization, finer DEM/shared
+physics and native consumers remain OPEN. Current data is still ETOPO60s and
+NASA500m fallback, with10m WorldCover where actually acquired. No whole-planet
+quality, public deployment, native parity or foreground FPS completion claim.

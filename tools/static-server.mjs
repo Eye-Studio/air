@@ -7,6 +7,12 @@ const root = resolve(process.argv[2] || process.cwd());
 const port = Number(process.argv[3] || 4173);
 const host = process.argv[4] || '127.0.0.1';
 const pfx = process.env.AIR_TLS_PFX;
+let detailHandler = null;
+if (process.env.AIR_WORLD_DETAIL_ROOT) {
+  const { createWorldDetailStore } = await import('./world-detail-store.mjs');
+  const { createWorldDetailHandler } = await import('./world-detail-http.mjs');
+  detailHandler = createWorldDetailHandler(createWorldDetailStore({ root: process.env.AIR_WORLD_DETAIL_ROOT }));
+}
 
 const mimeTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -61,7 +67,8 @@ function resolveVendorJolt(urlPath) {
   return null;
 }
 
-const handler = (req, res) => {
+const handler = async (req, res) => {
+  if (detailHandler && await detailHandler(req, res)) return;
   const vendorJolt = resolveVendorJolt(req.url || '/');
   const filePath = vendorJolt || safePath(req.url || '/');
   if (!filePath) {

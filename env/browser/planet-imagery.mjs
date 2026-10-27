@@ -1,7 +1,8 @@
 import { imageryTileUrl, imageryZoomForHeight, SOURCE_METADATA } from '../../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../../engine/world/planet-imagery-window.mjs';
 import { createIndexedImageryPack, createGlobalImageryPack } from './indexed-imagery-pack.mjs';
-import { createPlanetDetailPack, composePlanetDetail } from './planet-detail-imagery.mjs';
+import { composePlanetDetail } from './planet-detail-imagery.mjs';
+import { createStreamedDetailPack } from './streamed-detail-imagery.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 export async function composeImageryWindow(plan, tiles) {
@@ -252,4 +253,4 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,
   createIndexedPack: createIndexedImageryPack, createGlobalPack: createGlobalImageryPack,
-  createDetailPack: createPlanetDetailPack });
+  createDetailPack: createStreamedDetailPack });

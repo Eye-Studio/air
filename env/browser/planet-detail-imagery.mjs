@@ -44,7 +44,7 @@ export async function composePlanetDetail(plan, parents, details, signal) {
 
 export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
-  catalog = preparation, crypto = globalThis.crypto } = {}) {
+  catalog = preparation, crypto = globalThis.crypto, root = ROOT } = {}) {
   if (catalog.version !== 1 || catalog.status !== 'partial-source-integration'
     || !Array.isArray(catalog.tiles) || catalog.tiles.length > 64) throw Error('Detailed imagery catalog');
   const resident = new Map(), lifetime = new AbortController();
@@ -61,7 +61,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
             || !Number.isSafeInteger(entry.bytes) || entry.bytes < 1 || entry.bytes > 2 * 1024 * 1024
             || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw Error('Detailed imagery entry');
           const abort = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(20000)]);
-          const response = await fetchPort(`${ROOT}/${entry.file}?sha256=${entry.sha256}`,
+          const response = await fetchPort(`${root}/${entry.file}?sha256=${entry.sha256}`,
             { signal: abort, cache: 'force-cache', credentials: 'omit' });
           if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) {
             await response.body?.cancel(); throw Error(`Detailed imagery HTTP ${response.status}`);

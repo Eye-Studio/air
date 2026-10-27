@@ -2,7 +2,8 @@
 param(
     [string]$Address = '192.168.2.80',
     [int]$Port = 4173,
-    [string]$TlsDirectory = "$env:LOCALAPPDATA\Air\tls"
+    [string]$TlsDirectory = "$env:LOCALAPPDATA\Air\tls",
+    [switch]$DisableWorldDetail
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -21,8 +22,15 @@ $dist = Join-Path $root 'dist'
 if (!(Test-Path -LiteralPath (Join-Path $dist 'index.html'))) { throw 'Run npm run build before starting HTTPS.' }
 Copy-Item -LiteralPath $public -Destination (Join-Path $dist 'air-lan.cer') -Force
 $previousPfx = $env:AIR_TLS_PFX
+$previousDetailRoot = $env:AIR_WORLD_DETAIL_ROOT
 $env:AIR_TLS_PFX = $pfx
+if (!$DisableWorldDetail) {
+    $env:AIR_WORLD_DETAIL_ROOT = Join-Path $root 'assets/world/imagery/esa-worldcover-2021/on-demand-v2'
+} else { $env:AIR_WORLD_DETAIL_ROOT = $null }
 try {
     & node (Join-Path $PSScriptRoot 'static-server.mjs') $dist $Port $Address
     if ($LASTEXITCODE -ne 0) { throw "HTTPS server exited with code $LASTEXITCODE" }
-} finally { $env:AIR_TLS_PFX = $previousPfx }
+} finally {
+    $env:AIR_TLS_PFX = $previousPfx
+    $env:AIR_WORLD_DETAIL_ROOT = $previousDetailRoot
+}
