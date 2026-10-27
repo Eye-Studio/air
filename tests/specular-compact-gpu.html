@@ -2,7 +2,8 @@
 <body><pre id="status">Running compact Specular comparison...</pre><script type="module">
 const status=document.getElementById('status');let device;
 try{
- const f=await(await fetch('/.air-agents/specular-compact-fixture.json')).json();
+ const split=new URLSearchParams(location.search).get('solarVisibility')==='1';
+ const f=await(await fetch(split?'/tests/specular-solar-visibility-fixture.json':'/.air-agents/specular-compact-fixture.json')).json();
  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
  device=await adapter.requestDevice();const errors=[];device.addEventListener('uncapturederror',e=>errors.push(String(e.error)));
  const layout=device.createBindGroupLayout({entries:[
@@ -21,7 +22,8 @@ try{
   group.push(await device.createComputePipelineAsync({layout:pipelineLayout,compute:{module,entryPoint:'specularMain'}}));
  }pipelines.push(group);}
  const count=f.width*f.height,bytes=count*16,results=[];
- const sequence=[0,1,2,3,4],variants=[{kind:0,sequence},{kind:1,sequence},
+ const sequences=f.sequences||[[0,1,2,3,4],[0,1,2,3,4]],sequence=sequences[1];
+ const variants=[{kind:0,sequence:sequences[0]},{kind:1,sequence},
   ...sequence.map(omit=>({kind:1,sequence:sequence.filter(i=>i!==omit),omit}))];
  for(const variant of variants){
   const scratch=device.createBuffer({size:8*f.strides[variant.kind],usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
@@ -48,7 +50,8 @@ try{
       {binding:0,resource:{buffer:scratch}},{binding:1,resource:texture.createView()},
       {binding:2,resource:{buffer:hits}},{binding:3,resource:{buffer:output}},{binding:4,resource:{buffer:tile}},{binding:5,resource:{buffer:secondary}}];
      const group=device.createBindGroup({layout,entries:bindings});
-     const pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(w/8),Math.ceil(h/8),[2,3].includes(index)?4:1);pass.end();
+     const lighting=f.lightingStages?.[variant.kind]||[2,3];
+     const pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(w/8),Math.ceil(h/8),lighting.includes(index)?4:1);pass.end();
     }
     encoder.copyBufferToBuffer(output,0,read,0,bytes);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
     frames.push(new Float32Array(read.getMappedRange()).slice());read.unmap();
@@ -65,7 +68,7 @@ try{
  }
  for(let n=2;n<results.length;n++)if(!results[n].some((values,frame)=>values.some((v,i)=>!Number.isFinite(v)||Math.abs(v-results[0][frame][i])>1e-5)))throw Error(`Missing-stage control ${n-2} not detected`);
  await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
- status.textContent=`PASS ${f.frames.length*count} pixels / ${words} RGBA words; max error ${maxError}; 5 omission controls rejected; partial tiles and reused poisoned scratch.\n${f.scope}`;
+ status.textContent=`PASS ${f.frames.length*count} pixels / ${words} RGBA words; max error ${maxError}; ${sequence.length} omission controls rejected; partial tiles and reused poisoned scratch.\n${f.scope}`;
 }catch(error){status.textContent='FAIL '+error.stack;console.error(error);}
 finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});device.destroy();}}
 </script></body></html>

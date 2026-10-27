@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+REJECTED Specular compiler splits: docs/specular-solar-splits-2026-10-28.md.
+Six/seven-stage actual numeric checks pass but total149.74s/141.72s is no
+demonstrated win versus recent133.60s. Tools-only; ordinary WGSL unchanged.
+Sky alone97.21s identifies the next cooperative-quadrature target; no FPS claim.
+
 Planet data retry: docs/planet-data-retry-2026-10-27.md. Explicit joint relief/
 photo/provider recovery, retained verified bitmaps and complete-fallback refresh;
 busy/disposed/100-frame no-storm controls and outdoor localized button. Host

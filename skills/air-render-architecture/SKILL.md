@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Rejected Specular six/seven-stage trials: `docs/specular-solar-splits-2026-10-28.md`.
+Actual149.74s/141.72s totals do not improve recent133.60s ordinary baseline;
+numeric168components exact and omission controls pass, not a speedup. Pure
+transforms moved to tools/candidates, ordinary graph/source remains unchanged.
+Do NOT rerun completed jobs. Next target is cooperative secondary sky quadrature,
+not still more passes around the same nested atmosphere closure.
+
 Lazy cloud banks: docs/cloud-bank-startup-2026-10-27.md. Ordinary clear startup,
 one compilerTail across private clear/full banks, shared layout/stride ABI,
 catch up optional demand before publish ONLY on a real frame boundary. Pending

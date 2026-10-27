@@ -1,0 +1,6 @@
+Browser tab: 1570324445, Title: "Specular Compact GPU", URL: "https://localhost:4173/tests/specular-compact-gpu.html?solarVisibility=1".
+1 AXWebArea Specular Compact GPU, URL: localhost:4173/tests/specular-compact-gpu.html?solarVisibility=1
+	2 text PASS 42 pixels / 168 RGBA words; max error 0; 6 omission controls rejected; partial tiles and reused poisoned scratch.
+Actual compact Specular five versus six stage entries/shade math; deterministic geometry and shadow inputs, partial tiles and reused poison scratch, not real terrain visibility or full scene equivalence.
+
+The focused UI element is 1 AXWebArea Specular Compact GPU, URL: localhost:4173/tests/specular-compact-gpu.html?solarVisibility=1

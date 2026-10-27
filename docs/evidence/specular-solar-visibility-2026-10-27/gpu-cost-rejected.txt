@@ -1,0 +1,34 @@
+Browser tab: 1570324445, Title: "Production atmosphere compiler shape", URL: "https://localhost:4173/tests/production-compile-gpu.html?profile=specular-visibility".
+1 AXWebArea Production atmosphere compiler shape, URL: localhost:4173/tests/production-compile-gpu.html?profile=specular-visibility
+	2 heading Production Pipeline Compilation, Value: 1
+		3 text Production Pipeline Compilation
+	4 text {
+  "status": "PASS",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true,
+    "cloudTransport": false,
+    "pruneStageFunctions": false
+  },
+  "results": [
+    {
+      "id": "specular-solar-visibility",
+      "bytes": 72027,
+      "semanticMs": 20,
+      "totalMs": 35758.69999998808
+    },
+    {
+      "id": "specular-solar-lighting",
+      "bytes": 72989,
+      "semanticMs": 17.900000035762787,
+      "totalMs": 113982.5
+    }
+  ],
+  "errors": [],
+  "scope": "Candidate Specular visibility/color split of actual clear-cloud planetary production source; all terrain retained and record strides unchanged. Driver cache/foreground uncontrolled; not ordinary startup, numeric equivalence or FPS proof."
+}
+
+The focused UI element is 1 AXWebArea Production atmosphere compiler shape, URL: localhost:4173/tests/production-compile-gpu.html?profile=specular-visibility

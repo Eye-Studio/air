@@ -7,12 +7,41 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn PROGRESS: shared browser planetary scene ownership,
-  committed/pushedbddf37bc. Current PROGRESS: explicit imagery/service retry
-  with accepted-cache preservation and outdoor localized recovery controls.
+- Previous goal turn PROGRESS: geographic data retry, committed/pushed803688da.
+  Current PROGRESS: actual numeric/cost Specular six/seven-stage trials;
+  both fail speed gate, moved OUT of production, next cost owner identified.
   Speed/image/full-ready/native/public gates still OPEN; full goal ACTIVE.
 
 ## Current Result And Next Action
+
+- Read `docs/specular-solar-splits-2026-10-28.md`. COMPLETE/REJECTED actual
+  six-stage149.7412s and seven-stage141.7165s totals versus recent original
+  133.603s/134.622s (older169.165s). Sky alone97.2146s, visibility35.7587s,
+  color8.7432s. These are uncontrolled observations, NO reliable speedup.
+  Both dry GPU numeric42pixels/168components exact0;6/7omission controls reject.
+  Wet/full sources Naga only; no wet numeric or ordinary candidate image claim.
+- BOTH pure candidate transforms now ONLY tools/candidates/specular-solar-splits.mjs.
+  Ordinary ray-lighting-stage-builder.js tracked source UNCHANGED to803688da;
+  no new runtime pass/ABI/feature setting. Isolation preserves exact four
+  measured source SHAs. Do NOT repeat completed rejected trials.
+- Final isolated full2137total/2136PASS/1skip/0fail51.382s with actualNaga;
+  focused19PASS +ordinary pass assembly PASS. No game rebuild/deploy/Telegram.
+  Codex Lorentz independent source audit completed/no findings/closed; review
+  predates sky candidate and is NOT performance/visual acceptance.
+- CURRENT Browser3/plumeTab1570324445 is MENU at
+  `https://localhost:4173/ground/` (app.0a25fd11e7.js), no live GPU compiler.
+  All real QA jobs terminal, results saved. Same sole trustedHTTPS4173 server;
+  no new tabs/servers/native restart/visible terminals.
+- NEXT bounded implementation: cooperative SECONDARY sky callbacks over actual
+  compact tile leaves, using canonical atmosphere quadrature/resolved-sky math.
+  Not more passes containing unchanged nested12x4 code. Preserve skip/tails,
+  camera body clipping/sun-depth, ordered reduction/stars/ring terms and Beer
+  ownership; actual ray/poisoned tile numeric and total-cost gates BEFORE host
+  admission. Existing primary G-buffer protocol is NOT valid for wet leaves.
+  Also keep planetary effective-field/mountain-view/quality/native/public gates
+  active; all original full-goal requirements remain intact.
+
+## Prior Planet Retry Checkpoint
 
 - Current candidate: `docs/planet-data-retry-2026-10-27.md`. Explicit retry
   reopens imagery failed-window and service404 admission, keeps bitmaps/atlas,
@@ -21,7 +50,7 @@
   2128PASS/1skip/0fail before two final added host/UI tests. Native check0.37s
   PASS52existing warnings. Build124.6s/app.0a25fd11e7.js PASS, trustedHTTPS
   build-info exactly matches,20:41:31Z dirty basebddf37bc.
-- CURRENT SAME Browser3/plumeTab1570324445 URL is ordinary Orbit with geographic
+- Historical same Browser3/plumeTab1570324445 URL was ordinary Orbit with geographic
   camera: `https://localhost:4173/ground/?scene=orbit&geoLat=55.74&geoLon=37.62&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1`.
   New app.0a25fd11e7.js now RENDERING Moscow city/river/bridges on planet,
   ESA10m/LOD12/two prepared layers +NASA parent ready, console errors[].

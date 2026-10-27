@@ -3,8 +3,9 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { buildSplitLightingFixture } from './split-lighting-fixture.mjs';
+import { splitSpecularSolarVisibility, splitSpecularSkyStage } from './candidates/specular-solar-splits.mjs';
 
-export async function buildSpecularCompactFixture() {
+export async function buildSpecularCompactFixture({ solarVisibility = false, skySplit = false } = {}) {
   const { builder, source, lightingBuilder, ray, manifest, tileWGSL } = await loadRayTransport('specular');
   const { builder: selector } = await loadRayTransport('glass');
   const raw = builder.generateSpecularContinuations(source, { primaryWater: false });
@@ -34,9 +35,12 @@ fn traceScene(ro:vec3f,rd:vec3f)->Hit{
 }
 `;
   const names = ['reflectionMixFactor', 'specularStagePrepare', 'specularStageExpand', 'specularLightLeaf',
-    'specularSolarLight', 'shadeInternal', 'shadeLocalInternal', 'shadeSolarInternal', 'specularStageMix', 'specularStageReflectionColor',
+    'specularSolarLight', 'specularSolarVisibilityLight', 'specularSkyLight', 'shadeSolarVisibility',
+    'shadeInternal', 'shadeLocalInternal', 'shadeSolarInternal', 'specularStageMix', 'specularStageReflectionColor',
     'specularCompactMix', 'specularCompactReflectionColor'];
-  const shaders = [full, compact].map((graph, variant) => Object.entries(graph.files).map(([_file, code]) => {
+  const candidate = solarVisibility ? splitSpecularSolarVisibility(compact, selector.functionRange) : null;
+  const graphs = solarVisibility ? [compact, skySplit ? splitSpecularSkyStage(candidate, selector.functionRange) : candidate] : [full, compact];
+  const shaders = graphs.map(graph => Object.entries(graph.files).map(([_file, code]) => {
     const helpers = names.filter(name => code.includes(`fn ${name}(`)).map(name => {
       let fn = builder.functionRange(code, name).text;
       if (name === 'specularStageExpand') {
@@ -51,8 +55,9 @@ fn traceScene(ro:vec3f,rd:vec3f)->Hit{
       }
       return fn;
     }).join('\n');
-    let prefix = prelude;
-    if (variant) {
+    let prefix = prelude.replace(/struct SpecularContinuationLeaf\s*\{[^}]*\}/,
+      code.match(/struct SpecularContinuationLeaf\s*\{[^}]*\}/)[0]);
+    if (graph.manifest.recordType === 'SpecularCompactPixel') {
       const declaration = code.match(/struct SpecularCompactPixel\s*\{[^}]*\}/)?.[0];
       if (!declaration) throw Error('Compact fixture declaration missing');
       prefix = prefix.replace('@group(0) @binding(0)', `${declaration}\n@group(0) @binding(0)`)
@@ -86,9 +91,13 @@ fn traceScene(ro:vec3f,rd:vec3f)->Hit{
     }
     return [...new Uint32Array(values.buffer)];
   };
-  return { shaders, strides: [1024, compact.manifest.bytesPerPixel], width, height,
+  return { shaders, strides: graphs.map(graph => graph.manifest.bytesPerPixel), width, height,
+    ...(solarVisibility ? { sequences: graphs.map(graph => Object.keys(graph.files).map((_, i) => i)),
+      lightingStages: [[2, 3], skySplit ? [2, 3, 4, 5] : [2, 3, 4]] } : {}),
     frames: [0, 1].map(frame => ({ primary: createHits(frame, false), secondary: createHits(frame, true) })),
-    scope: 'Actual five Specular stage entries and shade/mix bodies; deterministic primary/secondary geometry, no water expansion, partial tiles and reused poison scratch, not full scene equivalence.' };
+    scope: solarVisibility
+      ? `Actual compact Specular five versus ${skySplit ? 'seven' : 'six'} stage entries/shade math; deterministic geometry and shadow inputs, partial tiles and reused poison scratch, not real terrain visibility or full scene equivalence.`
+      : 'Actual five Specular stage entries and shade/mix bodies; deterministic primary/secondary geometry, no water expansion, partial tiles and reused poison scratch, not full scene equivalence.' };
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   writeFileSync(process.argv[2], JSON.stringify(await buildSpecularCompactFixture()), { flag: 'wx' });
