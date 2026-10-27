@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Detailed-photo runtime2026-10-27: docs/planet-detail-runtime-2026-10-27.md.
+Clean6f39 local ordinary Earth actually consumes prepared ESA10m over NASA
+in existing material/atlas, full-ready/Jolt/errors[];1755NodePASS15skip.
+Image QUALITY FAIL at source-color/nodata transitions. ESA parent pyramid,
+visible-footprint residency/wider coverage/native/finerDEM/FPS/public delivery
+remain OPEN. Main75e6 unchanged; no original requirement reduced.
+
 Finer-photo preparation2026-10-27: docs/worldcover-detail-source-2026-10-27.md.
 Actual public ESA10m RGBNIR ranged crops -> ERP PNG with alpha and pinned
 decoded identity, Alps/Andes/resume verified. Only2prepared tiles, not full10m

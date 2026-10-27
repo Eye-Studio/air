@@ -57,3 +57,33 @@ possible cross-source radiometric/color transitions, no native detail consumer
 or finer DEM. The original whole-planet/all-platform/performance/game goal is
 ACTIVE. This source change is not proof of visible10m detail everywhere or a
 new production deployment.
+
+## Actual Local Acceptance
+
+Clean6f39dc43 build128.8s/app.6ba8b4d829.js, builtAt
+2026-10-27T05:18:58.488Z, dirty=false. Strict trusted local HTTPS revision/
+HTML/bundles/UI verification passed. Both prepared PNGs came from local HTTPS
+with exact pinned size/SHA. Raw COG source directory is absent from dist.
+No extra server or native restart; existing Chrome tab reused.
+
+Ordinary Earth (no detail enable flag) at actor46.5/9.5 and free view
+46.51611328125/9.51416015625,4500m reached ESA10m/1of4prepared children,
+Jolt2391.4m/no waits and atmosphere/reflections READY. Current-build errors[];
+actual image+HUD: docs/evidence/planet-detail-runtime-2026-10-27/alps.*.
+This proves actual same-surface consumption, NOT final image quality.
+The image FAILS quality acceptance: source-color boundary is visible and
+nodata reveals very coarse green NASA patches. Do not publish this as a
+finished whole-planet detail solution. Need a coherent ESA parent pyramid
+and wider prepared footprint, not an exposure tweak or wider fake geometry.
+Current admission also considers prepared center-tile membership rather than
+the full visible footprint; leaving that tile can drop still-visible detail.
+
+Actual CPU numeric composite used real NASA parent JPEGs and ESA PNG at1024
+square:1048576opaque pixels,64batches. Node batch median4.5763ms,p955.2321ms,
+max10.263ms. This is NOT browser frame/GPU/FPS. Actual browser remains roughly
+1Hz RAF and rolling GPU73.73ms/p95158.63 at final capture; clocks/scheduling
+uncontrolled, no performance win claimed. Final full Node1755PASS/15skip/
+1770total38.331s, including adjacent detail-edge regression. No new WGSL.
+Native detail integration, actual container/public delivery and all broader
+quality/performance/physics/game gates remain OPEN. Source6f39dc43 pushed
+to work branch; main remains75e6bb67, no production deployment this checkpoint.

@@ -1,0 +1,60 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=earth&spawnLat=46.5&spawnLon=9.5&geoLat=46.51611328125&geoLon=9.51416015625&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=earth&spawnLat=46.5&spawnLon=9.5&geoLat=46.51611328125&geoLon=9.51416015625&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			34 text Aperture f/4.7 / 1.5 mm
+			35 text ISO 105
+			36 text Focal 7 mm
+			37 text Height 4.50 km
+			38 text Ball 0.2 km/h
+			39 text Free 0.0 km/h
+			40 text Meter HDR 0.159
+		23 container fpsHud
+			41 text FPS 1.0
+			42 text Sim cap ∞
+			43 text Ray 1.0
+		44 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=46.50000/9.50000 · EGM2008=2391.4m · atmosphere=ready · reflections=ready/idle/idle · relief=37/8 · camera-relief=actor
+		28 container clockHud
+			45 text 27.10.2026 08:19:32
+			46 text Time x1.00
+		47 text framePerf visibility=visible focus=true
+RAF interval ms  med=1004.95 p95=1009.50 n=120
+CPU total ms  med=3.40 p95=13.75 n=120
+CPU sim/player/char ms  med=2.35 p95=9.64 n=120
+CPU character subset ms  med=0.00 p95=0.00 n=120
+CPU packet ms  med=0.30 p95=2.00 n=120
+CPU present encode-submit ms  med=0.65 p95=2.19 n=120
+GPU frame ms  med=73.73 p95=158.63 n=120
+Scene present interval ms  med=1004.20 p95=1017.17 n=120
+counts raf=133 cpuFrames=132 scene=132 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU ray mesh subset ms  med=0.00 p95=0.00 n=120
+CPU present begin ms  med=0.10 p95=0.30 n=120
+CPU present scene-upload ms  med=0.30 p95=1.23 n=120
+CPU present views ms  med=0.10 p95=0.41 n=120
+CPU present finish-submit ms  med=0.20 p95=0.61 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.00 n=120
+CPU character present encode subset ms  med=0.00 p95=0.00 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+GPU pro-trace ms  med=21.17 p95=43.74 n=120
+GPU direct-tiled-light-transport ms  med=20.71 p95=30.22 n=120
+GPU pro-atmosphere ms  med=18.61 p95=36.64 n=120
+GPU pro-output ms  med=1.51 p95=4.33 n=120
+GPU post-pass-0 ms  med=0.92 p95=3.01 n=120
+GPU beginRenderPass ms  med=1.11 p95=3.67 n=120
+GPU post-tile-max-0 ms  med=0.33 p95=1.58 n=120
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.17 n=120
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=100
+GPU glass-tiled-light-transport ms  med=10.42 p95=25.60 n=35
+GPU specular-tiled-light-transport ms  med=15.20 p95=59.37 n=35
+		32 text ETOPO GPU active / NOAA ETOPO 2022 / 60 arcsecond window + global overview / shared collision source
+		33 text Planet imagery · ESA WorldCover 10 m · 1/4 prepared children · NASA parent under nodata · CC-BY 4.0
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=earth&spawnLat=46.5&spawnLon=9.5&geoLat=46.51611328125&geoLon=9.51416015625&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1

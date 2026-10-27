@@ -5,6 +5,9 @@ Ordinary Earth host can blend verified prepared ESA PNGs over real NASA parents
 into existing1024atlas; pure linear/opaque compositor,16row cancellable batches.
 No mesh/pass/binding added.27focused host/core regressions pass; ordinary image/
 build/full suite/publication/FPS/native gates separate. Only2prepared tiles.
+Follow-up clean6f39 build/localHTTPS + ordinary ESA10m/Jolt/full-ready/errors[]
+verified; final1755NodePASS15skip. Actual image QUALITY FAIL at color boundaries
+and coarse nodata patches. Main unchanged; ESA parent pyramid/footprint next.
 
 Actual10m photograph preparation: docs/worldcover-detail-source-2026-10-27.md.
 Public ESA annual RGBNIR, pure geographic/reflectance helpers, immutable bounded

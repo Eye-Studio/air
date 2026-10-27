@@ -63,7 +63,10 @@ asset/datum/seam checks, Jolt contacts, actual GPU precision/ray tests, and
 ordinary image/console/performance evidence. Missing assets are explicit skips.
 Build, ready HUD, downloaded files and narrow GPU samples are separate gates.
 
-Current source detail is NASA500m / ETOPO60arcseconds, NOT city/street detail.
+Global parent is NASA500m / ETOPO60arcseconds, NOT city/street detail. The
+two prepared ESA10m photo tiles now execute in ordinary Earth; image quality
+FAILS at source-color edges/nodata parent patches. See runtime reference;
+coherent ESA parent pyramid/visible-footprint residency remain necessary.
 Fine poles, screen-footprint/oblique LOD, finer imagery, full native consumption,
 ordinary quality and foreground FPS remain open. The authored indoor Earth
 start has mismatched actor/world lighting; do not fix it by altering terrain

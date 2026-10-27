@@ -3,6 +3,17 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Latest acceptance: docs/planet-detail-runtime-2026-10-27.md Actual Local.
+Clean6f39dc43/app.6ba8b4d829.js build128.8s/HTTPSverified; PNGs exactSHA,
+raw sources excluded. Actual ordinary Alps4500m ESA10m1/4/Jolt2391.4m/no waits/
+atmosphere+reflections READY/errors[]. Image QUALITY FAIL: visible source-color
+edge and coarse green NASA under nodata. Need coherent ESA parent pyramid/
+wider footprint and visible-footprint residency (currently center membership).
+Do NOT publish as completed planet. Browser RAF~1Hz/GPU73.73ms uncontrolled,
+NO FPS win. Real Node1024composite64batches med4.576ms/p955.232ms,max10.263ms,
+not frame/GPU. Final1755NodePASS15skip/1770total38.331s.6f39 PUSHED work branch;
+main75e6 unchanged. Current server15260 serves this clean6f39 dist; native31248
+preserved. Chrome tab1570324445 now Alps4500m; evidence saved, no extra tabs.
 Current candidate: docs/planet-detail-runtime-2026-10-27.md. Same Earth atlas/
 material, ESA detail composited over real NASA (opaque linear result),16row
 cancellable browser batches, PNG budgets/hash, coarse-first publication and
@@ -12,7 +23,7 @@ coordinator fixed ClampedArray support/inner allocations/adjacent detail seams.
 Full1754PASS15skip35.758s plus14focused after added adjacent-edge regression;
 build/ordinary image and publication remain to verify. Only2source
 tiles prepared, NOT a complete10m planet, no finer DEM/native consumer.
-Newest PROGRESS: docs/worldcover-detail-source-2026-10-27.md. Actual ESA10m
+Previous turn PROGRESS: docs/worldcover-detail-source-2026-10-27.md. Actual ESA10m
 photography: pure WorldCover/ERP helpers, bounded immutable COG preparation,
 linear resample/alpha PNG and pinned decoded SHA. Real Alps+Andes(two COGs at
 longitude-70) cook/resume succeeded; npm prepare:imagery-detail verifies2tiles.
