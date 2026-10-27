@@ -57,7 +57,7 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
       return 'loading';
     },
     publish({ physicsArgs, requiredPoints, renderOrigin, adapter, prepareGpu,
-      validatePatch, onPublish }) {
+      validatePatch, onPublish, prepareActivation }) {
       if (disposed || !ready) return false;
       const candidate = ready;
       const anchor = adapter.getAnchor?.(), player = physicsArgs.player;
@@ -75,7 +75,10 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
       try {
         validatePatch(candidate.patch, renderOrigin);
         gpu = prepareGpu(candidate.payload.packet);
-        physics = adapter.prepareTerrainPatch({ ...physicsArgs, terrainPatch: candidate.patch });
+        const firstPoint = !previous.payload.relief.pointField && candidate.payload.relief.pointField;
+        if (firstPoint && typeof prepareActivation !== 'function') throw Error('First point relief requires live surface migration');
+        physics = firstPoint ? prepareActivation(candidate, previous)
+          : adapter.prepareTerrainPatch({ ...physicsArgs, terrainPatch: candidate.patch });
         physics.commit();
         gpu.commit();
         onPublish(candidate);

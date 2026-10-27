@@ -1,0 +1,29 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?qa=planet-shadows&pointBootstrap=defer&spawnLat=55.74&spawnLon=37.62&framePerf=1&gpuPassPerf=1".
+0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&pointBootstrap=defer&spawnLat=55.74&spawnLon=37.62&framePerf=1&gpuPassPerf=1
+	1 container
+		2 image glcanvas
+		3 container bootLoader
+			4 progress indicator Description: Loading, Value: 33, ID: bootLoaderPie
+			19 text 33%
+			20 text Boot phase 8/24
+			21 text Pro Render · core passes · 299.4s
+		8 container hudTop
+			9 button ← Меню, ID: backToMenuBtn
+			10 button -, ID: fovMinusBtn
+			11 button +, ID: fovPlusBtn
+			12 button Шар, ID: cameraModeToggle
+			13 button Настройки, ID: settingsBtn
+		17 text Terrain DEM: active · collider=awaiting-first-jolt-step · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=55.74000/37.62000 · EGM2008=128.1m · relief=43/6|none · camera-relief=actor
+		18 text framePerf visibility=visible focus=true
+RAF interval ms  n=0
+CPU total ms  n=0
+CPU sim/player/char ms  n=0
+CPU character subset ms  n=0
+CPU packet ms  n=0
+CPU present encode-submit ms  n=0
+GPU frame ms  n=0 (async pending)
+Scene present interval ms  n=0
+counts raf=0 cpuFrames=0 scene=0 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+
+The focused UI element is 0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&pointBootstrap=defer&spawnLat=55.74&spawnLon=37.62&framePerf=1&gpuPassPerf=1

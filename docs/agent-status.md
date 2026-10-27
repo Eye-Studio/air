@@ -7,22 +7,40 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn NO PROGRESS: source inspection/status only. Current
-  PROGRESS: remote camera point demand after ETOPO fallback, source retry
-  recovery,675actualGPU rays,2097NodePASS1skip plus added OFF control/build.
+- Previous goal turn PROGRESS: camera fallback + retry, committed/pushedb373ef48.
+  Current PROGRESS: late actor/house/Jolt source migration implemented, actual
+  translated Jolt/GPU-rejection rollback and2110Node tests; ordinary GPU startup
+  still fails cost gate (core pending299.4s). Full goal remains ACTIVE.
 
 ## Current Result And Next Action
 
-- Current geographic step: `docs/planet-fallback-camera-2026-10-27.md`.
-  ETOPO-only startup can now demand remote camera GLO30 via explicit policy;
-  complete actor rectangle remains protected, no actor/Jolt movement. Actual
-  Alps/camera/actor/reverse675GPU rays PASS/errors[],2097NodePASS1skip. Nearby overlap
-  and late first actor migration remain OPEN, not solved by removing guards.
-  Explicit terrain Retry now also resets source404 circuit breaker, retaining
-  verified samples. Build PASS125.5s/trustedHTTPS, app.9d3e6b8e03.js, dirty
-  d5431538 base. Public/ordinary image/FPS gates remain open; QA overlay restaged.
-  Existing tab is fresh menu, no live build/QA compiler. Cursor7e7ecae6 failed
-  ECONNRESET/7.75s/no changes; no paid retry. Codex Wegener audit closed.
+- Current geographic step: `docs/planet-live-relief-migration-2026-10-27.md`.
+  First actor point activates through4m mesh + shared f64 pose/clearance migration
+  + separately staged whole Jolt world + existing atomic GPU/host publication.
+  House boxes share explicit surfaceAnchor, controller vector identities and
+  velocity retained, history reset. Failure restores old generation, stale
+  rollback validates solver BEFORE host poses. Point/camera source retries kept.
+- Real actual-data ETOPO404->restoredGLO30/actor/static/Jolt and injectedGPUfail
+  pass3publications/360steps at1e12m, gap7.82mm/radial6.18mm. Stage~300ms is
+  one-time SYNCHRONOUS STALL, not smoothness/FPS acceptance. Final2110Node/
+  2109PASS/1skip/0fail55.952s, assembly PASS. Full native integration absent.
+- Ordinary intermediate build126.5s/app.1f34e16839.js: ETOPO128.1m active but
+  core33% pending299.4s/RAF0/errors[]. Captured actual AX; NOT an ordinary
+  migration/image/FPS pass. Existing menu button exited immediately. Already
+  submitted compilation may still drain; do not infer terminal from menu or
+  restart same job. Logs show DirectPrepare224.050s, atmosphere submitted;
+  post-abort HUD device-lost (reason unknown, not driver-crash evidence).
+- Final build PASS127.2s/19:14:32Z, dirtyb373ef48 base, app.38f6e1006a.js /
+  character.984065b045.js. Trusted HTTPS matches; same tab returned clean menu,
+  no new scene initialization. Native checkPASS8.31s/52existing warnings.
+- Next critical path is shader startup, not another terrain fixture: coherent
+  cloud-free startup/runtime cloud upgrade through one compiler queue, then
+  actual first-point ordinary scene/image/FPS. Do not rerun completed cold cost
+  controls, start another heavy scene, or publish this as verified production.
+- Cursor3d05b005 timedout181.445s/exit1/no edits/no report, no paid retry. Codex
+  Turing review found stale rollback bug, fixed+regression, agent closed.
+- Previous camera step `docs/planet-fallback-camera-2026-10-27.md`:675GPU rays
+  PASS; same v3 transport consumed by new first-actor step, no WGSL/ABI changes.
 
 - Read `docs/cloud-capability-2026-10-27.md` first. cloudTransport=false removes
   only disabled clouds from the common graph. Full/default source unchanged;
@@ -44,7 +62,7 @@
   equal, zero-budget defaults also exact, shadow/scattering mutants detected.
   These are not speedup claims. No496->512 production ABI change was made.
 
-## Verification And Runtime
+## Earlier Verification And Runtime
 
 - Final full Node with actual `AIR_WGSL_VALIDATOR`:2093total/2092pass/1skip/
   0fail44.371s. Includes clear Direct/Glass/Specular/Glossy + atmosphere Naga.
@@ -80,9 +98,9 @@
 - Actual atlas/GPU sampler192channels and static post256half components pass;
   source10m contributes visible softness, not proven sole full-frame blur cause.
   `docs/planet-detail-sampling-2026-10-27.md`. No blind sharpening as data detail.
-- Initial point fallback still disables subsequent point capability for that
-  scene. Need SAFE first activation for live authored props/actor support, not
-  blind removal of guards that can bury them. See photo-grid reference.
+- Initial actor fallback dependency now has full migration implementation and
+  real solver rollback evidence; ordinary verification still waits on shader
+  startup. Do not bypass that failure or claim the whole planet finished.
 - Swiss source/cook/projection/fetch +proj4 dependency are UNCOMMITTED unfinished
   candidate. Partial ranged sources permanent; actual cook timed out, no final
   Swiss PNG/runtime. Do not resume country downloads instead of actual planet.

@@ -76,6 +76,24 @@ test('GPU commit failure restores CPU, source and collision without retiring liv
   residency.dispose();
 });
 
+test('first point generation requires an explicit whole-surface migration transaction', async () => {
+  const { residency, publication, state, initial, calls } = setup({ build: async lon => {
+    const candidate = snapshot(lon); candidate.payload.relief.pointField = {}; return candidate;
+  } });
+  residency.request({ lat: 46.5, lon: 14.5 }); await settle();
+  assert.equal(residency.publish(publication), false);
+  assert.match(residency.stats().error, /requires live surface migration/);
+  assert.equal(state.visible.payload, initial.payload); assert.equal(state.visible.patch, initial.patch);
+  assert.deepEqual(calls, ['host']);
+  publication.prepareActivation = (candidate, previous) => {
+    assert.equal(previous.payload, initial.payload);
+    return { commit() { calls.push('migration'); }, rollback() {}, dispose() {} };
+  };
+  assert.equal(residency.publish(publication), true);
+  assert.deepEqual(calls, ['host', 'migration', 'gpu', 'host']);
+  residency.dispose();
+});
+
 test('failed host publication also restores both committed adapters', async () => {
   const { initial, residency, state, publication } = setup();
   residency.request({ lat: 46.5, lon: 14.5 }); await settle();

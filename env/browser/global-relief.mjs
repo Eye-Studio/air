@@ -5,6 +5,7 @@ import { createReliefCameraResidency } from '../../engine/terrain/relief-camera-
 import { fineReliefPlan } from '../../engine/terrain/fine-relief.mjs';
 import { pointReliefPlan } from '../../engine/terrain/point-relief-demand.mjs';
 import { createPointReliefLoader } from './point-relief.mjs';
+import { prepareReliefMigration } from '../../engine/terrain/relief-migration.mjs';
 import { COPERNICUS_GLO30_NOTICE, COPERNICUS_GLO30_DISCLAIMER } from '../../engine/terrain/copernicus-source.mjs';
 const POINT_NOTICE = `${COPERNICUS_GLO30_NOTICE} / ${COPERNICUS_GLO30_DISCLAIMER}`;
 
@@ -67,9 +68,7 @@ export async function loadGlobalRelief(options = {}) {
 export function createPlanetReliefStream({ apis, body, initial, fetch = globalThis.fetch,
   crypto = globalThis.crypto, pointDetail = false }) {
   const loader = createFineReliefLoader({ fetch, crypto });
-  // First activation occurs BEFORE authored placement/Jolt construction. A late
-  // coarse-to-DSM upgrade would otherwise bury actors and static scene props.
-  const pointEnabled = pointDetail && !!initial.payload.relief.pointField;
+  const pointEnabled = pointDetail;
   const pointLoader = pointEnabled ? createPointReliefLoader({ fetch, crypto }) : null;
   const h = apis.EngineTerrainHeightGrid;
   const fineKey = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
@@ -89,7 +88,8 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
     async build(relief, { lat, lon, signal }) {
       const factory = await h.createGeographicPatchAsync({ world: apis.EngineWorld,
         body, lat, lon, halfExtent: initial.patch.grid.halfExtent,
-        spacing: initial.patch.grid.spacing, verticalDatum: h.EGM2008_VERTICAL_DATUM,
+        spacing: relief.pointField ? Math.min(4, initial.patch.grid.spacing) : initial.patch.grid.spacing,
+        verticalDatum: h.EGM2008_VERTICAL_DATUM,
         sampleHeight: (phi, lambda) => relief.sampleHeight(phi, lambda), signal });
       signal.throwIfAborted();
       const encoded = h.encodeMeshBinary(factory.mesh);
@@ -123,4 +123,4 @@ export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.f
 }
 if (typeof window !== 'undefined') window.EngineGlobalRelief = Object.freeze({
   load: loadGlobalRelief, createStream: createPlanetReliefStream,
-  createCameraStream: createPlanetCameraRelief });
+  createCameraStream: createPlanetCameraRelief, prepareMigration: prepareReliefMigration });

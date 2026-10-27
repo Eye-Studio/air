@@ -11,10 +11,17 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Late first actor GLO30 now requires a full surface/world transaction:
+  `docs/planet-live-relief-migration-2026-10-27.md`. Stage4m mesh, sphere/prop
+  poses and new Jolt on copies; GPU/physics/host publish together, rollback
+  solver BEFORE poses. Preserve f64 clearance/velocity and shared house anchors.
+  Actual translated Jolt/rollback passes; ~300ms one-time cost is NOT accepted
+  smoothness. Ordinary/native/public and broader attachment policies are OPEN.
+
 - Initial ETOPO fallback must not permanently suppress remote camera point IO.
   See `docs/planet-fallback-camera-2026-10-27.md`: explicit scene policy, v3 over
   composed parent, complete actor-rectangle disjointness (date seam/edges), exact
-  primary restore. Nearby overlap/first actor migration remain OPEN. Explicit
+  primary restore. Camera-only overlap remains guarded until actor migration. Explicit
   retry must reset source circuit breakers as well as residency failed keys.
 
 - World domain follows `docs/engine-layer-contract.md`; game consumes world,

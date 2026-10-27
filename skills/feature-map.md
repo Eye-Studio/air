@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+First actor point activation after ETOPO fallback:
+docs/planet-live-relief-migration-2026-10-27.md. Shared pose/clearance migration,
+explicit rigid house anchor, staged whole Jolt world and atomic GPU/host swap.
+Real translated Jolt360steps + GPU-rejection rollback PASS, one-time~300ms not
+free. Ordinary/native/public/FPS/memory/attachment policy gates remain OPEN.
+
 Planet ETOPO fallback recovery: docs/planet-fallback-camera-2026-10-27.md.
 Explicit camera policy permits remote GLO30 despite startup fallback; v3 over
 shared parent, complete actor rectangle/date seam protected, exact restore.

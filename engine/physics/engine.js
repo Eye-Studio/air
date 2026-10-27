@@ -31,6 +31,73 @@
     };
     let preferredBackend = 'jolt';
     let activeBackend = 'js';
+    let worldEpoch = 0;
+    let pendingWorldGeneration = null;
+
+    function retirePendingWorldGeneration() {
+      pendingWorldGeneration?.dispose();
+    }
+
+    /** Stage on owned copies; a terrain refinement must never destroy the live solver first. */
+    function prepareWorldGeneration(args) {
+      if (!canUseJolt() || !jolt.module || !args?.terrainPatch) {
+        throw Error('World generation requires live Jolt and terrain');
+      }
+      if (pendingWorldGeneration) throw Error('World generation already pending');
+      const previous = jolt.body, epoch = worldEpoch;
+      const copyVector = value => {
+        if (!value || !['x', 'y', 'z'].every(axis => Number.isFinite(value[axis]))) {
+          throw TypeError('World generation finite vector');
+        }
+        return { x: value.x, y: value.y, z: value.z };
+      };
+      const next = { ...args, dt: 0, locoDelta: null,
+        spheres: args.spheres.map(sphere => ({ ...sphere, pos: copyVector(sphere.pos),
+          vel: copyVector(sphere.vel), ...(sphere.prevPos ? { prevPos: copyVector(sphere.prevPos) } : {}) })),
+        sceneObjects: args.sceneObjects.map(object => ({ ...object,
+          ...(object.center ? { center: copyVector(object.center) } : {}) })),
+      };
+      if (!Number.isInteger(args.playerIndex) || !next.spheres[args.playerIndex]) {
+        throw RangeError('World generation player index');
+      }
+      next.player = next.spheres[args.playerIndex];
+      let staged = window.EngineJoltBody.createJoltBodyAdapter(jolt.module);
+      try {
+        const result = staged.stepBody(next);
+        if (!result?.terrainOwned) throw Error('World generation terrain ownership missing');
+        for (const sphere of next.spheres) { copyVector(sphere.pos); copyVector(sphere.vel); }
+      } catch (failure) {
+        staged.destroy(); throw failure;
+      }
+      let status = 'staged', disposed = false;
+      const transaction = {
+        args: next,
+        get status() { return status; },
+        commit() {
+          if (disposed || status !== 'staged' || pendingWorldGeneration !== transaction
+            || worldEpoch !== epoch || jolt.body !== previous) throw Error('World generation stale or closed');
+          jolt.body = staged; status = 'committed';
+        },
+        rollback() {
+          if (disposed || !['staged', 'committed'].includes(status)) throw Error('World generation rollback closed');
+          if (status === 'committed') {
+            if (jolt.body !== staged || worldEpoch !== epoch) throw Error('World generation rollback stale');
+            jolt.body = previous;
+          }
+          status = 'rolledback';
+        },
+        dispose() {
+          if (disposed) return;
+          disposed = true;
+          if (pendingWorldGeneration === transaction) pendingWorldGeneration = null;
+          if (status === 'committed') previous.destroy();
+          else staged.destroy();
+          staged = null;
+        },
+      };
+      pendingWorldGeneration = transaction;
+      return transaction;
+    }
 
     function backendOrder() {
       if (preferredBackend === 'js') return ['js'];
@@ -144,6 +211,7 @@
     }
 
     function setBackendMode(mode) {
+      retirePendingWorldGeneration();
       preferredBackend = mode;
     }
 
@@ -152,6 +220,8 @@
     }
 
     function stepPlayer(args) {
+      retirePendingWorldGeneration();
+      worldEpoch++;
       const {
         player,
         playerUp,
@@ -312,6 +382,7 @@
       bootWasm,
       loadJolt,
       stepPlayer,
+      prepareWorldGeneration,
       joltModuleUrl: JOLT_MODULE_URL,
     };
   }

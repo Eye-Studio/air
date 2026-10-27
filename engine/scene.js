@@ -176,7 +176,8 @@
     const winW = 1.0;
     const winH = 0.8;
     const winY = 1.55;
-    const add = (...args) => sceneObjects.push(createLocalBox(tools, ...args));
+    const surfaceAnchor = tools.localSurfacePoint(centerE, 0, centerN);
+    const add = (...args) => sceneObjects.push({ ...createLocalBox(tools, ...args), surfaceAnchor });
 
     add('house.front.left', centerE - (width + doorW) * 0.25, height * 0.5, frontN, (width - doorW) * 0.25, height * 0.5, wall * 0.5, wallColor);
     add('house.front.right', centerE + (width + doorW) * 0.25, height * 0.5, frontN, (width - doorW) * 0.25, height * 0.5, wall * 0.5, wallColor);

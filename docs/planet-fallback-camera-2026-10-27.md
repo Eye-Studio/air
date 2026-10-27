@@ -68,6 +68,11 @@ release or a deployment. QA overlay was restaged after building.
 
 ## Remaining Work
 
+The first-actor bootstrap guard described below is superseded by the explicit
+world/pose transaction in `docs/planet-live-relief-migration-2026-10-27.md`.
+Its real solver gates pass; ordinary scene/public/native acceptance is still
+open. Preserve this camera-only evidence as a historical independent gate.
+
 This is a step toward arbitrary planetary detail, not its completion. Nearby
 overlapping camera point windows are intentionally withheld after fallback.
 Late first actor point activation remains guarded: it needs a rollback-capable

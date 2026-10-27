@@ -1,0 +1,43 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?qa=planet-shadows&pointBootstrap=defer&spawnLat=55.74&spawnLon=37.62&framePerf=1&gpuPassPerf=1".
+0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&pointBootstrap=defer&spawnLat=55.74&spawnLon=37.62&framePerf=1&gpuPassPerf=1
+	1 container
+		19 container Description: Выбор сцены, ID: sceneMenu
+			20 heading GROUND, Value: 1
+				21 text GROUND
+			22 text Выберите место, с которого начнётся ваша история
+			23 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
+				24 text ЗЕМЛЯ
+				25 text Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
+			26 button РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК) Запуск с Земли; разделение ступеней ещё в разработке
+				27 text РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК)
+				28 text Запуск с Земли; разделение ступеней ещё в разработке
+			29 button ОРБИТА Старт внутри стеклянного тора на высоте 200 км
+				30 text ОРБИТА
+				31 text Старт внутри стеклянного тора на высоте 200 км
+			32 button ОЗЕРО (В РАЗРАБОТКЕ) Остров, волны и преломление; каустика и шторм ещё в работе
+				33 text ОЗЕРО (В РАЗРАБОТКЕ)
+				34 text Остров, волны и преломление; каустика и шторм ещё в работе
+			35 button ЛАБОРАТОРНЫЙ ЗАЛ Помещение с паркетом, штукатуркой и потолочными лампами
+				36 text ЛАБОРАТОРНЫЙ ЗАЛ
+				37 text Помещение с паркетом, штукатуркой и потолочными лампами
+			38 button СТАКАН (GPU-ПРОТОТИП) Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+				39 text СТАКАН (GPU-ПРОТОТИП)
+				40 text Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+			41 container Меню игры
+				42 button НАСТРОЙКИ, ID: menuSettingsBtn
+				43 link Description: ВЫЙТИ В AIR ENGINE, Value: localhost:4173/, ID: leaveGroundBtn
+			44 text Держись за поверхность.
+		17 text Terrain DEM: active · collider=awaiting-first-jolt-step · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=55.74000/37.62000 · EGM2008=128.1m · relief=43/6|none · camera-relief=actor
+		45 text framePerf visibility=visible focus=true
+RAF interval ms  n=0
+CPU total ms  n=0
+CPU sim/player/char ms  n=0
+CPU character subset ms  n=0
+CPU packet ms  n=0
+CPU present encode-submit ms  n=0
+GPU frame ms  unavailable (device-lost)
+Scene present interval ms  n=0
+counts raf=0 cpuFrames=0 scene=0 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+CPU/RAF wall times; GPU timestamps unavailable or pending
+
+The focused UI element is 23 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м

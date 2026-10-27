@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Late first actor relief migration: docs/planet-live-relief-migration-2026-10-27.md.
+ETOPO->GLO30 source,4m mesh, actor/static poses and new Jolt stage as one
+rollback-capable GPU/physics/host generation. Actual translated real Jolt and
+rejected-GPU rollback pass360steps; one-time~300ms cost is not accepted FPS.
+Ordinary image/final package/public/native/attachment policy and full goal OPEN.
+
 Planet fallback recovery: docs/planet-fallback-camera-2026-10-27.md. Explicit
 camera policy enables remote GLO30 after ETOPO-only startup; protected actor
 rectangle/date edges unchanged, existing v3 transport, actual225GPU rays PASS,

@@ -5,6 +5,14 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Late first point activation: docs/planet-live-relief-migration-2026-10-27.md.
+Facade prepareWorldGeneration stages separate owned-copy Jolt world/dt0,
+one transaction, retains old until host/GPU acceptance. Shared f64 clearance
+migration includes poses/prev poses/static anchors, unchanged velocity. Reject
+stale rollback BEFORE touching host poses. Actual ETOPO404->GLO30 restored,
+GPU-rejection rollback and360contact steps at1e12 PASS; ~300ms one-time staging,
+ordinary/native/public/memory/FPS and airborne/stacking policy remain OPEN.
+
 GLO-30 ordinary actor activation: docs/planet-point-demand-2026-10-27.md.
 Load first point field BEFORE authored placement/Jolt, then use existing atomic
 generation switches. Never replace active detailed support with a coarse parent

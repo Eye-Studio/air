@@ -14,6 +14,8 @@ const forceGlossyPass = precisionQA
   && new URLSearchParams(location.search).get('glossyPass') === 'full';
 const forceIndirectPass = precisionQA
   && new URLSearchParams(location.search).get('indirectPass') === 'full';
+const deferInitialPoint = precisionQA
+  && new URLSearchParams(location.search).get('pointBootstrap') === 'defer';
 const precisionQAFrameTimes = [];
 let precisionQATurnTarget = 1;
 let precisionQATurnAge = 0;
@@ -1022,7 +1024,7 @@ async function prepareGameplayScene() {
             radius: gravityBody.radius, signal: sceneLifetime.signal,
               detail: planetReliefPolicy.fine
                 ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
-                  point: planetReliefPolicy.point } : undefined,
+                  point: planetReliefPolicy.point && !deferInitialPoint } : undefined,
           });
           const initialRelief = globalReliefPayload.relief;
           const heightGrid = window.EngineTerrainHeightGrid;
@@ -1958,6 +1960,15 @@ function render(timeMs) {
       if (terrainActivation.colliderOwnership === 'jolt-geographic-terrain-mesh'
         && planetReliefStream.publish({ physicsArgs, requiredPoints, renderOrigin: viewCamPos,
           adapter: physicsEngine.jolt.body,
+          prepareActivation: (candidate, previous) => window.EngineGlobalRelief.prepareMigration({
+            body: gravityBody, previous: previous.payload.relief, next: candidate.payload.relief,
+            physicsArgs: { ...physicsArgs, terrainPatch: candidate.patch },
+            prepareWorld: nextArgs => {
+              const points = window.EngineBrowserTerrainStream.requiredPoints(nextArgs);
+              if (points.some(point => !candidate.patch.queryWorld(point))) throw Error('Migrated actors outside relief mesh');
+              return physicsEngine.prepareWorldGeneration(nextArgs);
+            },
+          }),
           prepareGpu: packet => rhi.prepareGlobalRelief(packet),
           validatePatch: (patch, origin) => window.EngineTerrainGpuPacket.packCollection([patch], origin),
           onPublish(snapshot) {
@@ -1965,6 +1976,7 @@ function render(timeMs) {
             terrainPatch = snapshot.patch; physicsArgs.terrainPatch = snapshot.patch;
           } })) {
         forceResetAccumulation = true; terrainHudNextTime = 0;
+        motionHistory?.resetAll();
         const status = document.getElementById('globalReliefStatus');
         if (status) status.textContent = `Planet relief GPU active / ${globalReliefPayload.source} / shared collision source${globalReliefPayload.sourceNotice ? ' / ' + globalReliefPayload.sourceNotice : ''}`;
       }
