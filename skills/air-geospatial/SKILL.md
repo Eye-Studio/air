@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Two-interest candidate: docs/planet-camera-relief-2026-10-27.md. GPU-only camera
+residency protects the actor/Jolt primary rectangle EXACTLY; v2 binding18 has
+one appended fine window and a smooth Euclidean moat. Serial cancelled IO,
+eight camera tiles, explicit retry, no per-frame packet copies.48actualGPU
+sites each overlap/far pass plus1685NodePASS15skip/Naga/build. Ordinary image/
+FPS/default activation/orbit/native/poles remain OPEN; do not confuse this
+candidate with the user's requested normal whole-planet result.
+
 Current integration: docs/imagery-distribution-2026-10-27.md. Base80ec public
 CI40421268585/HTTPS/photos4/4 verified. Ordinary factory NOW uses v3 height LOD;
 local200km selectedz6/4photos/Jolt/errors[];1677NodePASS15skip. New child Docker

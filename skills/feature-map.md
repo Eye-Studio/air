@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Independent camera/actor planetary detail candidate:
+docs/planet-camera-relief-2026-10-27.md. Shared v2 field, exact protected actor
+support, camera IO owner, GPU transaction and actual48site overlap/far checks.
+1685NodePASS15skip/Naga/build; ordinary image/FPS/defaults/native still open.
+
 Current photo delivery: docs/imagery-distribution-2026-10-27.md.80ec PUBLIC
 verified; new ordinary v3 factory/child stage/deduplicated v2 compatibility/
 dual public probes integrated, local200km z6/4photos PASS. Next release/CI/

@@ -6,6 +6,7 @@ import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global
 import { fineReliefPlan, createFineRelief, FINE_SIZE } from '../engine/terrain/fine-relief.mjs';
 import { encodeReliefTile, decodeReliefTile, reliefTileAt, TILE_SIZE } from '../engine/terrain/relief-tile.mjs';
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
 
 const R = 6371000;
 const parent = () => decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
@@ -79,9 +80,21 @@ test('ordinary RHI accepts bounded fine packets and rejects malformed uploads be
     assert.throws(()=>buffers.uploadGlobalRelief(invalid),/GPU packet/);
   }
   assert.equal(writes.length,before);
-  assert.equal(buffers.globalReliefBuffer.size,fine.byteLength);
+  assert.equal(buffers.globalReliefBuffer.size,fine.byteLength + (7 + FINE_SIZE ** 2) * 4);
+  const cameraPlan = fineReliefPlan(-32.6,-70);
+  const dual = composeReliefInterests(base,
+    createFineRelief(base,fixture(plan),{...plan,radius:R}),
+    createFineRelief(base,fixture(cameraPlan),{...cameraPlan,radius:R}),{radius:R}).gpuPacket(R);
+  buffers.uploadGlobalRelief(dual);
+  const afterDual = writes.length, offset = dual[15];
+  for (const [index,value] of [[0,3],[15,offset-1],[offset,offset],[offset+1,601],
+    [offset+2,72],[offset+3,0],[offset+4,1],[offset+5,1080],[offset+6,0]]) {
+    const invalid = dual.slice(); invalid[index]=value;
+    assert.throws(()=>buffers.uploadGlobalRelief(invalid),/GPU packet/);
+  }
+  assert.equal(writes.length,afterDual);
   buffers.uploadGlobalRelief(base.gpuPacket(R));
-  assert.equal(writes.length,before+1,'return to overview disables stale tail');
+  assert.equal(writes.length,afterDual+1,'return to overview disables stale tail');
   buffers.dispose();
 });
 

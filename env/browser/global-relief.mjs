@@ -1,6 +1,7 @@
 import { decodeGlobalRelief } from '../../engine/terrain/global-relief.mjs';
 import { loadFineRelief, createFineReliefLoader } from './fine-relief.mjs';
 import { createReliefResidency } from '../../engine/terrain/relief-residency.mjs';
+import { createReliefCameraResidency } from '../../engine/terrain/relief-camera-residency.mjs';
 
 const ROOT = '/assets/world/terrain/global';
 const SHA = '28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b';
@@ -68,5 +69,13 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
     },
   });
 }
+export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.fetch,
+  crypto = globalThis.crypto }) {
+  const loader = createFineReliefLoader({ fetch, crypto });
+  return createReliefCameraResidency({ initial, radius,
+    load: (overview, options) => loader.load(overview, options),
+    disposeLoader: () => loader.dispose() });
+}
 if (typeof window !== 'undefined') window.EngineGlobalRelief = Object.freeze({
-  load: loadGlobalRelief, createStream: createPlanetReliefStream });
+  load: loadGlobalRelief, createStream: createPlanetReliefStream,
+  createCameraStream: createPlanetCameraRelief });

@@ -108,6 +108,7 @@ window.addEventListener('air:return-to-menu', () => {
   sceneLifetime.abort();
   if (planetReliefStream) planetReliefStream.dispose();
   else terrainStream?.dispose();
+  planetCameraRelief?.dispose();
   planetImagery?.dispose();
   document.getElementById('planetImageryStatus')?.remove();
   document.getElementById('globalReliefStatus')?.remove();
@@ -840,6 +841,7 @@ let terrainStream = null;
 let terrainPhysicsInterest;
 let globalReliefPayload = null;
 let planetReliefStream = null;
+let planetCameraRelief = null;
 let terrainHudNextTime = 0;
 let waterBodies = [];
 let authoredWaterBodies = [];
@@ -924,6 +926,7 @@ function updateTerrainDebugHud() {
     terrainActivation,
     terrainStream: terrainStream?.stats() || null,
     planetReliefStream: planetReliefStream?.stats() || null,
+    planetCameraRelief: planetCameraRelief?.stats() || null,
     terrainPhysicsInterest: terrainPhysicsInterest ? {
       activeSpheres: terrainPhysicsInterest.sphereIndices.length,
       totalSpheres: spheres.length,
@@ -933,7 +936,8 @@ function updateTerrainDebugHud() {
   };
   const el = document.getElementById('terrainDebugHud');
   document.getElementById('terrainRetryBtn')?.classList.toggle('hidden',
-    ACTIVE_SCENE !== 'earth' || !(terrainStream?.stats().error || planetReliefStream?.stats().error || terrainActivation.error));
+    ACTIVE_SCENE !== 'earth' || !(terrainStream?.stats().error || planetReliefStream?.stats().error
+      || planetCameraRelief?.stats().error || terrainActivation.error));
   if (el) {
     el.hidden = ACTIVE_SCENE !== 'earth' && ACTIVE_SCENE !== 'lake';
     const own = terrainActivation.colliderOwnership;
@@ -948,6 +952,8 @@ function updateTerrainDebugHud() {
     if (transport) el.textContent += ` · atmosphere=${transport.atmosphereReady ? 'ready' : 'loading'} · reflections=${transport.base}/${transport.glossy}/${transport.indirect}`;
     const reliefStatus = planetReliefStream?.stats();
     if (reliefStatus) el.textContent += ` · relief=${reliefStatus.currentKey}${reliefStatus.loadingKey ? ` -> ${reliefStatus.loadingKey}` : ''}${reliefStatus.error ? ` · ${reliefStatus.error}` : ''}`;
+    const cameraRelief = planetCameraRelief?.stats();
+    if (cameraRelief) el.textContent += ` · camera-relief=${cameraRelief.residentKey ?? 'actor'}${cameraRelief.loadingKey ? ` -> ${cameraRelief.loadingKey}` : ''}${cameraRelief.error ? ` · ${cameraRelief.error}` : ''}`;
   }
 }
 
@@ -956,6 +962,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
   button.disabled = true;
   try {
     planetReliefStream?.retry();
+    planetCameraRelief?.retry();
     if (terrainStream) terrainStream.retryFailed();
     else if (ACTIVE_SCENE === 'earth' && terrainPatch) {
       terrainStream = await window.EngineBrowserTerrainStream.create({
@@ -1184,6 +1191,9 @@ async function prepareGameplayScene() {
           planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
             body: { center: gravityBody.center, radius: gravityBody.radius },
             initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
+            fetch: window.fetch.bind(window), crypto: window.crypto });
+          planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
+            initial: globalReliefPayload, radius: gravityBody.radius,
             fetch: window.fetch.bind(window), crypto: window.crypto });
         }
       } catch (error) {
@@ -2029,6 +2039,13 @@ function render(timeMs) {
     Object.assign(freeCamPos, rocketFollowView.position);
   }
   const headlamp = playerCtrl.getHeadlampState(player.pos, playerUp, renderBasis, playerLightEnabled);
+  if (planetCameraRelief) {
+    const geo = window.EngineWorld.worldToGeodetic(viewCamPos, gravityBody);
+    planetCameraRelief.request({ primary: globalReliefPayload, lat: geo.lat, lon: geo.lon });
+    if (planetCameraRelief.publish(packet => rhi.prepareGlobalRelief(packet))) {
+      forceResetAccumulation = true;
+    }
+  }
 
   const framePacket = window.EngineFramePacket.createFramePacket();
   window.EngineFramePacket.applyAudioFromPhysics(framePacket, physicsResult);

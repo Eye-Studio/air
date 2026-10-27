@@ -74,7 +74,7 @@
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     let globalReliefBuffer = device.createBuffer({
-      size: globalRelief ? (16 + 2160 * 1080 + 602 * 602) * 4 : 64,
+      size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7) * 4 : 64,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
@@ -83,13 +83,21 @@
     let reliefDisposed = false;
     function validateGlobalRelief(packet) {
       const coarseSize = 16 + 2160 * 1080;
-      const fine = packet instanceof Float32Array && packet.length === coarseSize + 602 * 602
+      const descriptor = coarseSize + 602 * 602;
+      const fine = packet instanceof Float32Array && (packet.length === descriptor || packet.length === descriptor + 7 + 602 * 602)
         && packet[9] === coarseSize && packet[10] === 602
         && Number.isInteger(packet[11]) && packet[11] >= 0 && packet[11] < 72
         && Number.isInteger(packet[12]) && packet[12] >= 1 && packet[12] <= 33
-        && packet[13] === .5 && packet[14] === 10800 && packet[15] === 0;
-      if (!(packet instanceof Float32Array) || !(packet.length === coarseSize && packet[9] === 0 || fine)
-        || packet.byteLength > globalReliefBuffer.size || packet[0] !== 1 || packet[1] !== 1
+        && packet[13] === .5 && packet[14] === 10800;
+      const single = packet instanceof Float32Array && packet[0] === 1 && packet[15] === 0
+        && (packet.length === coarseSize && packet[9] === 0 || fine && packet.length === descriptor);
+      const dual = fine && packet[0] === 2 && packet[15] === descriptor && packet.length === descriptor + 7 + 602 * 602
+        && packet[descriptor] === descriptor + 7 && packet[descriptor + 1] === 602
+        && Number.isInteger(packet[descriptor + 2]) && packet[descriptor + 2] >= 0 && packet[descriptor + 2] < 72
+        && Number.isInteger(packet[descriptor + 3]) && packet[descriptor + 3] >= 1 && packet[descriptor + 3] <= 33
+        && packet[descriptor + 4] === .5 && packet[descriptor + 5] === 10800 && packet[descriptor + 6] === .5;
+      if (!(packet instanceof Float32Array) || !(single || dual)
+        || packet.byteLength > globalReliefBuffer.size || packet[1] !== 1
         || packet[2] !== 2160 || packet[3] !== 1080 || packet[6] < 1 || packet[6] > 10000
         || packet[4] < -12000 || packet[5] > 10000 || packet[4] > packet[5]
         || !packet.every(Number.isFinite)) throw RangeError('Global relief GPU packet');

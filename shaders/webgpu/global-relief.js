@@ -24,7 +24,7 @@ fn globalReliefHeaderOk() -> bool {
   let L = globalRelief[6];
   if (version != version || enabled != enabled || w != w || h != h) { return false; }
   if (minH != minH || maxH != maxH || L != L) { return false; }
-  if (abs(version - 1.0) >= 0.5 || enabled <= 0.5) { return false; }
+  if ((version != 1.0 && version != 2.0) || enabled <= 0.5) { return false; }
   if (w != floor(w) || h != floor(h)) { return false; }
   if (w < 2.0 || w > GLOBAL_RELIEF_MAX_W || h < 2.0 || h > GLOBAL_RELIEF_MAX_H) { return false; }
   if (!(L >= 1.0 && L <= 10000.0) || maxH < minH || minH < -12000.0 || maxH > 10000.0) { return false; }
@@ -32,12 +32,23 @@ fn globalReliefHeaderOk() -> bool {
   let need = u32(GLOBAL_RELIEF_HDR) + u32(w) * u32(h);
   if (arrayLength(&globalRelief) < need) { return false; }
   let fineOffset = globalRelief[9];
-  if (fineOffset == 0.0) { return true; }
-  return fineOffset == f32(need) && globalRelief[10] == 602.0
+  if (fineOffset == 0.0) { return version == 1.0; }
+  let primaryOk = fineOffset == f32(need) && globalRelief[10] == 602.0
     && globalRelief[11] >= 0.0 && globalRelief[11] < 72.0 && globalRelief[11] == floor(globalRelief[11])
     && globalRelief[12] >= 1.0 && globalRelief[12] <= 33.0 && globalRelief[12] == floor(globalRelief[12])
-    && globalRelief[13] == 0.5 && globalRelief[14] == 10800.0 && globalRelief[15] == 0.0
-    && arrayLength(&globalRelief) == need + 602u * 602u;
+    && globalRelief[13] == 0.5 && globalRelief[14] == 10800.0
+    && arrayLength(&globalRelief) >= need + 602u * 602u;
+  if (!primaryOk) { return false; }
+  if (version == 1.0) { return globalRelief[15] == 0.0; }
+  let descriptor = need + 602u * 602u;
+  if (globalRelief[15] != f32(descriptor) || arrayLength(&globalRelief) < descriptor + 7u + 602u * 602u) { return false; }
+  return globalRelief[descriptor] == f32(descriptor + 7u) && globalRelief[descriptor + 1u] == 602.0
+    && globalRelief[descriptor + 2u] >= 0.0 && globalRelief[descriptor + 2u] < 72.0
+    && globalRelief[descriptor + 2u] == floor(globalRelief[descriptor + 2u])
+    && globalRelief[descriptor + 3u] >= 1.0 && globalRelief[descriptor + 3u] <= 33.0
+    && globalRelief[descriptor + 3u] == floor(globalRelief[descriptor + 3u])
+    && globalRelief[descriptor + 4u] == 0.5 && globalRelief[descriptor + 5u] == 10800.0
+    && globalRelief[descriptor + 6u] == 0.5;
 }
 
 fn globalReliefEnabled() -> bool {
@@ -107,7 +118,7 @@ fn globalReliefFineWeight(coordinate: vec2f) -> f32 {
   return weights.x * weights.y;
 }
 
-fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
+fn globalReliefPrimaryHeight(lat: f32, lon: f32) -> f32 {
   let coarse = globalReliefCoarseHeight(lat, lon);
   if (globalRelief[9] == 0.0) { return coarse; }
   let coordinate = globalReliefFineCoordinate(lat, lon);
@@ -120,6 +131,40 @@ fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
   let rowA = mix(globalReliefReadElev(offset), globalReliefReadElev(offset + 1), f.x);
   let rowB = mix(globalReliefReadElev(offset + 602), globalReliefReadElev(offset + 603), f.x);
   return mix(coarse, mix(rowA, rowB, f.y), weight);
+}
+
+fn globalReliefCameraCoordinate(lat: f32, lon: f32) -> vec2f {
+  let descriptor = u32(globalRelief[15]);
+  var east = lon + 180.0 - globalRelief[descriptor + 2u] * 5.0;
+  east = east - 360.0 * floor(east / 360.0);
+  return vec2f(east, 90.0 - globalRelief[descriptor + 3u] * 5.0 - lat);
+}
+
+fn globalReliefCameraHeight(lat: f32, lon: f32, coarse: f32) -> f32 {
+  let descriptor = u32(globalRelief[15]);
+  let coordinate = globalReliefCameraCoordinate(lat, lon);
+  if (any(coordinate <= vec2f(0.0)) || any(coordinate >= vec2f(10.0))) { return coarse; }
+  let edges = min(coordinate, vec2f(10.0) - coordinate);
+  let weights = smoothstep(vec2f(0.0), vec2f(0.5), edges);
+  let cell = coordinate * 60.0 + vec2f(0.5);
+  let ij = vec2i(floor(cell));
+  let f = fract(cell);
+  let offset = i32(globalRelief[descriptor]) + ij.y * 602 + ij.x;
+  let rowA = mix(globalReliefReadElev(offset), globalReliefReadElev(offset + 1), f.x);
+  let rowB = mix(globalReliefReadElev(offset + 602), globalReliefReadElev(offset + 603), f.x);
+  return mix(coarse, mix(rowA, rowB, f.y), weights.x * weights.y);
+}
+
+fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
+  if (globalRelief[0] != 2.0) { return globalReliefPrimaryHeight(lat, lon); }
+  let coordinate = globalReliefFineCoordinate(lat, lon);
+  let outsideLon = select(min(coordinate.x - 10.0, 360.0 - coordinate.x), 0.0, coordinate.x <= 10.0);
+  let outsideLat = max(max(-coordinate.y, coordinate.y - 10.0), 0.0);
+  let mask = smoothstep(0.0, 0.5, length(vec2f(outsideLon, outsideLat)));
+  // Camera detail is zero throughout the primary actor-owned support.
+  if (mask <= 0.0) { return globalReliefPrimaryHeight(lat, lon); }
+  let coarse = globalReliefCoarseHeight(lat, lon);
+  return coarse + (globalReliefCameraHeight(lat, lon, coarse) - coarse) * mask;
 }
 
 fn globalReliefRadialAltitude(pos: vec3f) -> f32 {
@@ -152,7 +197,12 @@ fn globalReliefNormal(pos: vec3f) -> vec3f {
   let R = uGravityBodyRadius();
   let dir = globalReliefDirection(pos);
   let ll = globalReliefLatLon(dir);
-  let fineWeight = globalReliefFineWeight(globalReliefFineCoordinate(ll.x, ll.y));
+  let primaryCoordinate = globalReliefFineCoordinate(ll.x, ll.y);
+  var fineWeight = globalReliefFineWeight(primaryCoordinate);
+  if (globalRelief[0] == 2.0 && fineWeight <= 0.0
+    && (any(primaryCoordinate < vec2f(0.0)) || any(primaryCoordinate > vec2f(10.0)))) {
+    fineWeight = globalReliefFineWeight(globalReliefCameraCoordinate(ll.x, ll.y));
+  }
   let gridHeight = select(globalRelief[3], 10800.0, fineWeight > 0.0);
   let cellAng = 3.14159265 / max(gridHeight, 2.0);
   let eps = max(R * cellAng, 1.0);

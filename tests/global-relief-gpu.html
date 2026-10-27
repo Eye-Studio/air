@@ -11,9 +11,11 @@
 <script type="module">
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 import { createFineReliefLoader } from '../env/browser/fine-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
 const report = document.querySelector('#result');
 const R = 6371000, H = 200000;
 const fineMode = new URLSearchParams(location.search).get('fine');
+const interests = new URLSearchParams(location.search).get('interests');
 const detail = fineMode === 'alps' ? { lat:46.5, lon:9.5 }
   : fineMode === 'date' ? { lat:0, lon:179.99 } : undefined;
 const sites = [[0,0],[0,180],[0,-180],[23,0],[46.5,9.5],[28,86.9],[-32.6,-70],
@@ -30,7 +32,23 @@ try {
   const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw Error('No WebGPU adapter');
   device = await adapter.requestDevice();
   const errors=[]; device.addEventListener('uncapturederror', e=>errors.push(e.error.message));
-  const { overview, relief, packet } = await loadGlobalRelief({ radius:R, detail });
+  const initial = await loadGlobalRelief({ radius:R, detail });
+  const { overview } = initial;
+  let { relief, packet } = initial;
+  if (interests) {
+    if (fineMode !== 'alps') throw Error('Two-interest test requires fine=alps');
+    const loader = createFineReliefLoader();
+    try {
+      const camera = await loader.load(overview, { radius:R,
+        ...(interests === 'overlap' ? {lat:46.5,lon:14.5} : {lat:-32.6,lon:-70}) });
+      relief = composeReliefInterests(overview, initial.relief, camera, {radius:R});
+      packet = relief.gpuPacket(R);
+      sites.push([-32.6,-70],[-31,-69],[46.5,14.5],[45,15.25],
+        [50.125,15.125],[50.25,15.25],[50.375,15.375],[49.75,15.25]);
+      if (!sites.some(([lat,lon]) => Math.abs(relief.sampleHeight(lat,lon)
+        - initial.relief.sampleHeight(lat,lon)) > 10)) throw Error('Vacuous camera detail control');
+    } finally { loader.dispose(); }
+  }
   const rays = new Float32Array(sites.length * 8);
   const expected = sites.map(([lat,lon],i)=>{
     const p=lat*Math.PI/180,l=lon*Math.PI/180;
@@ -84,6 +102,25 @@ struct RayCase { origin:vec4f, direction:vec4f };
   }
   const data=await capture();
   const heightData=await capture(heightPipeline,heightGroup);
+  let maxFineNormalError=0;
+  if (interests === 'far') {
+    const unit = v => { const n=Math.hypot(...v); return v.map(x=>x/n); };
+    for (const site of [[46.5,9.5],[-32.6,-70]]) {
+      const i=sites.findIndex(([lat,lon])=>lat===site[0]&&lon===site[1]);
+      const p=Array.from(rays.slice(i*8,i*8+3),(v,k)=>v+rays[i*8+4+k]*data[i*4]);
+      const dir=unit(p),east=unit([dir[2],0,-dir[0]]);
+      const north=[dir[1]*east[2]-dir[2]*east[1],dir[2]*east[0]-dir[0]*east[2],dir[0]*east[1]-dir[1]*east[0]];
+      const eps=R*Math.PI/10800;
+      const field=q=>{const d=unit(q); return Math.hypot(...q)-R-relief.sampleHeight(
+        Math.asin(d[1])*180/Math.PI,Math.atan2(d[0],d[2])*180/Math.PI);};
+      const derivative=axis=>(field(p.map((v,k)=>v+axis[k]*eps))-field(p.map((v,k)=>v-axis[k]*eps)))/(2*eps);
+      const de=derivative(east),dn=derivative(north);
+      const expectedNormal=unit(dir.map((v,k)=>v+east[k]*de+north[k]*dn));
+      const delta=Math.hypot(...expectedNormal.map((v,k)=>v-data[i*4+1+k]));
+      maxFineNormalError=Math.max(maxFineNormalError,delta);
+      if(delta>.02)throw Error(`Fine normal ${site} differs from CPU fine stencil: ${delta}`);
+    }
+  }
   let maxHeightError=0;
   sites.forEach(([lat,lon],i)=>{
     const delta=Math.abs(heightData[i*4]-relief.sampleHeight(lat,lon));
@@ -132,19 +169,23 @@ struct RayCase { origin:vec4f, direction:vec4f };
     } finally { loader.dispose(); owner.dispose(); }
   }
   if(detail) {
+    device.queue.writeBuffer(global,0,new Float32Array([1]));
     device.queue.writeBuffer(global,9*4,new Float32Array([0]));
+    device.queue.writeBuffer(global,15*4,new Float32Array([0]));
     const coarseAgain=await capture(heightPipeline,heightGroup);
     sites.forEach((site,i)=>{
       if(Math.abs(coarseAgain[i*4]-heightData[i*4+1])>.00001)throw Error(`Fine disable retained detail at ${site}`);
     });
     device.queue.writeBuffer(global,9*4,new Float32Array([packet[9]]));
+    device.queue.writeBuffer(global,15*4,new Float32Array([packet[15]]));
+    device.queue.writeBuffer(global,0,new Float32Array([packet[0]]));
   }
   device.queue.writeBuffer(global,4,new Float32Array([0]));
   const disabled=await capture();
   if(sites.some((_,i)=>disabled[i*4]!==-1))throw Error('Disabled global packet did not return miss');
   if(errors.length)throw Error(errors.join('\n'));
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)));
-  report.textContent=`PASS ${sites.length} real GPU sites + sampled heights + fine/global disabled reverse controls${transactionProof}\nFine=${fineMode||'off'} maxHeightError=${maxHeightError}m\nWGSL SHA256 ${Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')}\nL=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0\n${rows.join('\n')}`;
+  report.textContent=`PASS ${sites.length} real GPU sites + sampled heights + fine/global disabled reverse controls${transactionProof}\nFine=${fineMode||'off'} interests=${interests||'off'} maxHeightError=${maxHeightError}m fineNormalError=${maxFineNormalError}\nWGSL SHA256 ${Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')}\nL=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0\n${rows.join('\n')}`;
   [global,input,output,readback].forEach(b=>b.destroy());device.destroy();
 } catch(error){report.textContent=`FAIL ${error.stack||error}`;device?.destroy();console.error(error);}
 </script>

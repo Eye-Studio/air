@@ -23,6 +23,21 @@ this successful deployment or send Telegram test cards.
 
 ## Current Integration
 
+NEW UNPUBLISHED candidate: docs/planet-camera-relief-2026-10-27.md.
+Two independent actor/camera fine windows, protected actor field, shared v2
+binding18, serial camera loader and ordinary app wiring.1685NodePASS15skip,
+actualGPU48sites each overlap/far + rollback/disable controls PASS; Naga and
+dirty local build149.4s/app.fa7551180b PASS. Ordinary actor46.5/9.5 +
+Jolt2391m/waits0 and camera-32.6/-70/200km resident21/24/NASA z6/4photos/
+atmosphere ready/errors[] verified. Image has black peripheral artifacts and
+soft detail; cold compile long, automated RAF~1Hz/GPU68-70ms/reflections still
+compiling: NOT visual/FPS acceptance. Later camera normal fine-stencil fix
+passes farGPU oracle/error.000182; post-fix ordinary image OPEN.
+Defaults remain OFF, orbit/native/poles/foregroundFPS open. Do not claim this
+is finished or deployed. Previous turn only restated scope (no progress);
+this continuation implements/tests authoritative changes. Existing9da CI below
+was re-polled live/in_progress; don't cancel it with another main push.
+
 Runtime9da933a5d00bac10612232df72870ea251679aa3 pushed MAIN+release branch.
 Clean build PASS130.5s/app.dd0dd4d2bb.js, builtAt2026-10-27T00:42:45.989Z.
 Trusted localHTTPS exact revision/UI/bundles, both v2/v3 data probes and ETOPO

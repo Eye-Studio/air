@@ -27,13 +27,13 @@ function host() {
     orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
     sceneMode: 'lab-room', forceWorldGeometry: false,
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
-    framePerf: null, planetImagery: null, planetReliefStream: null, terrainStream: null,
+    framePerf: null, planetImagery: null, planetReliefStream: null, planetCameraRelief: null, terrainStream: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
   vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
-    setTerrainOwners(owner, child) { planetReliefStream = owner; terrainStream = child; } };`, context);
+    setTerrainOwners(owner, child, camera = null) { planetReliefStream = owner; terrainStream = child; planetCameraRelief = camera; } };`, context);
   return { ...context, listeners, tasks, calls, cleanups, resolveRhi };
 }
 
@@ -82,10 +82,11 @@ test('return with a live renderer detaches it immediately and disposes exactly o
 
 test('menu exit disposes the planetary residency owner once, not its child stream twice', () => {
   const state = host();
-  let owner = 0, child = 0;
-  state.api.setTerrainOwners({ dispose() { owner++; } }, { dispose() { child++; } });
+  let owner = 0, child = 0, camera = 0;
+  state.api.setTerrainOwners({ dispose() { owner++; } }, { dispose() { child++; } }, { dispose() { camera++; } });
   state.listeners.get('air:return-to-menu')();
   state.listeners.get('air:return-to-menu')();
   assert.equal(owner, 1);
   assert.equal(child, 0);
+  assert.equal(camera, 1);
 });

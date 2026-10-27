@@ -8,12 +8,14 @@ const files = ['tests/global-relief-gpu.html', 'shaders/webgpu/global-relief.js'
   'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js',
   'env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs',
   'engine/terrain/global-relief.mjs', 'engine/terrain/fine-relief.mjs',
-  'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs'];
+  'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs',
+  'engine/terrain/relief-interests.mjs', 'engine/terrain/relief-camera-residency.mjs'];
 files.push('engine/terrain/etopo-source.mjs');
 const pack = 'assets/world/terrain/global/tiles-60s';
 files.push(`${pack}/manifest.json`);
 for (const [x, y] of [[37, 8], [37, 9], [38, 8], [38, 9], [39, 8], [39, 9],
-  [71, 17], [71, 18], [0, 17], [0, 18], [1, 17], [1, 18]]) {
+  [71, 17], [71, 18], [0, 17], [0, 18], [1, 17], [1, 18],
+  [21, 24], [21, 25], [22, 24], [22, 25]]) {
   files.push(`${pack}/${x}/${y}.airtile`);
 }
 // QA overlay only; npm build deliberately replaces dist. This is not a
