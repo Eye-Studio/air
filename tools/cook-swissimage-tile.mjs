@@ -56,7 +56,7 @@ export function sampleSwissWindow(
 ) {
   const width = window[2] - window[0],
     height = window[3] - window[1];
-  if (!(raster instanceof Uint8Array) || raster.length !== width * height * 3)
+  if (!(raster instanceof Uint8Array || raster instanceof Uint8ClampedArray) || raster.length !== width * height * 3)
     throw Error('Swiss RGB window');
   if (!Number.isFinite(easting) || !Number.isFinite(northing))
     throw Error('Swiss sample coordinate');
@@ -173,7 +173,7 @@ async function readCrop(item, indices, positions, metresPerPixel, options) {
     if ((x1 - x0) * (y1 - y0) > 1200000) throw Error('Swiss decoded pixel budget');
     onProgress({ phase: 'source-raster', id: item.id, overview, window });
     const raster = await image.readRGB({ window, interleave: true, signal });
-    onProgress({ phase: 'source-decoded', id: item.id, bytes: raster.byteLength, ...source.stats() });
+    onProgress({ phase: 'source-decoded', id: item.id, bytes: raster.byteLength, arrayType: raster.constructor.name, ...source.stats() });
     return {
       raster,
       window,

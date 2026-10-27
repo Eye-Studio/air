@@ -84,6 +84,8 @@ test('linear RGB sampling honors PixelIsArea centers, nodata coverage and source
     nodata: null,
   };
   assert.deepEqual(sampleSwissWindow(window, 1000.5, 1999.5), [1, 0, 0, 1]);
+  assert.deepEqual(sampleSwissWindow({ ...window, raster: new Uint8ClampedArray(window.raster) }, 1000.5, 1999.5),
+    [1, 0, 0, 1], 'GeoTIFF JPEG readRGB returns clamped RGB8 as well as Uint8Array');
   assert.deepEqual(sampleSwissWindow(window, 1001, 1999), [0.5, 0.5, 0.5, 1]);
   assert.deepEqual(sampleSwissWindow(window, 1000, 2000), [1, 0, 0, 1]);
   assert.deepEqual(sampleSwissWindow(window, 999.99, 2000), [0, 0, 0, 0]);

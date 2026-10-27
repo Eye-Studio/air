@@ -1,0 +1,21 @@
+{"phase":"http-start","id":1,"method":"HEAD","elapsedMs":0.4609999999999985}
+{"phase":"http-headers","id":1,"status":200,"length":"52944876","elapsedMs":104.18730000000001}
+{"phase":"range-start","id":1,"slices":[{"offset":0,"length":1024}],"elapsedMs":105.8077}
+{"phase":"range-complete","id":1,"bytes":1024,"elapsedMs":107.0768}
+{"phase":"range-start","id":2,"slices":[{"offset":192,"length":1024}],"elapsedMs":107.3583}
+{"phase":"range-complete","id":2,"bytes":1024,"elapsedMs":108.00189999999999}
+{"phase":"range-start","id":3,"slices":[{"offset":840,"length":1024}],"elapsedMs":108.4244}
+{"phase":"range-complete","id":3,"bytes":1024,"elapsedMs":109.0234}
+{"phase":"range-start","id":4,"slices":[{"offset":1240,"length":1024}],"elapsedMs":109.11149999999999}
+{"phase":"range-complete","id":4,"bytes":1024,"elapsedMs":109.73889999999999}
+{"phase":"range-start","id":5,"slices":[{"offset":1640,"length":1024}],"elapsedMs":109.82119999999999}
+{"phase":"range-complete","id":5,"bytes":1024,"elapsedMs":110.3831}
+{"phase":"raster-start","width":1250,"height":1250,"window":[37,614,256,768],"elapsedMs":110.60619999999999}
+{"phase":"range-start","id":6,"slices":[{"offset":19680,"length":4}],"elapsedMs":113.3576}
+{"phase":"range-complete","id":6,"bytes":4,"elapsedMs":113.7189}
+{"phase":"range-start","id":7,"slices":[{"offset":19780,"length":4}],"elapsedMs":113.8069}
+{"phase":"range-complete","id":7,"bytes":4,"elapsedMs":114.05649999999999}
+{"phase":"range-start","id":8,"slices":[{"offset":417059,"length":24311}],"elapsedMs":114.0956}
+{"phase":"range-complete","id":8,"bytes":24311,"elapsedMs":116.3842}
+{"phase":"raster-complete","bytes":101178,"sourceBytes":52944876,"etag":"\"bf455233c812c9446a2af1142e86b75b-2\"","transferred":0,"requests":0,"cachedBytes":37896,"ranges":43,"elapsedMs":128.40300000000002}
+{ phase: 'png', ms: 138.42239999999998 }

@@ -7,33 +7,43 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn PROGRESS: planetary stream recovery/status a6a8d8df,
-  ordinary new Earth activation and evidence a3ce626a pushed.
-  Current PROGRESS: regional provider ingress and bounded COG reader lifecycle,
-  actual failed acquisition/phase controls, no fine-photo completion claim.
+- Previous goal turn PROGRESS: provider ingress/failure evidence f6604f88 pushed.
+  Current PROGRESS: actual fine photograph acquisition and trusted local HTTPS
+  verified; paced-connection, clamped RGB8 and shared-provider routing fixed.
   Speed/image/full-ready/native/public gates still OPEN; full goal ACTIVE.
 
 ## Current Result And Next Action
 
-- CURRENT SOURCE WORK: `docs/planet-regional-provider-2026-10-28.md`. Swiss
-  metadata/discovery/cooker/backend/proxy/dependency contracts added above global
-  imagery; provider policy is metadata-only, NOT ordinary browser integration.
-  Shared COG reader opt-in8KiB blocks and stop-queued-reads-on-failure; actual
-  byte/ETag/range/budget guards retained, WorldCover default block mode OFF.
-  Final full2162total/2161PASS/1skip/0fail52.120s includes small-page/progress/
-  shared-grid changes; focused20/37/19checks pass. All test/probe handles are
-  TERMINAL. Codex Euclid policy worker completed/closed, no Cursor retry.
-- ACTUAL fine-source cook attempts64K/16K/8K/2m FAILED; none produced a real
-  completed tile. Isolated8K/16K controls sometimes succeed but are not a fix.
-  Final15s phase probe TERMINAL: discovery2.037s/two sources, metadata reaches
-  source-raster4.063s/overview3/window[37,614,582,1250], abort15.013s. Trace exact
-  raster slices/body/decode boundary next; DO NOT loop identical full cooks or
-  return to shader splitting. Keep global10m photos, finalquality, protected
-  fallback-actor overlap, native/public/FPS and all original full-goal gates OPEN.
-- No game rebuild, HTTPS-server restart, native-window restart, public/main
-  promotion or Telegram message during this provider slice. Runtime remains
-  app.76d9c7e361.js/a6a8d8df below. Actual ordinary base reflection compilation
-  is now TERMINAL/ready (specularSolar130.762s/compose47ms), no live compiler.
+- CURRENT: `docs/planet-fine-photo-2026-10-28.md`. DO NOT repeat prior failed
+  full cooks: actual source now works. Paced pooled HEAD+3ranges reproduces a
+  stale connection timeout; fresh connections pass SAME ranges. Swiss fetch
+  now sends Connection:close while preserving TLS/If-Match/ranges/pacing/budgets.
+  Actual JPEG returns Uint8ClampedArray; importer accepts it with unsigned RGB8
+  validation. Shared queue domains are scoped independently of public tile keys.
+- REAL output: two2025COGs -> imagery/15/34497/7918,512square/612864B/all262144
+  pixels covered, no nodata; SHA92b6b3e40c76198ded5d0a6393317f66345b55a8a1a1295da0fad725381f6340.
+  Inspected actual photograph and cached real JPEG decode. Assets at
+  assets/world/imagery/swissimage/v1/ plus immutable prepared PNG/receipt import
+  into on-demand-v2/_imagery/swissimage-v1/. Preserve BOTH ignored trees.
+  Target minimum-axis posting0.821m/north1.19m is NOT0.1m delivered imagery.
+- Trusted local HTTPS regional metadata HEAD/GET200,PNG200/SHA/dimensions/alpha,
+  conditional304 PASS; pinned existing Copernicus1052676B probe still passes.
+  Source/backend gate only, NOT ordinary game frame with Swiss photos. Browser
+  provider policy remains metadata-only; global10m path still served by old app.
+- All real probe/test handles TERMINAL. Final full Node/Naga2168total/2167PASS/
+  1skip/0fail54.920s; focused32PASS. No new paid Cursor or Codex worker needed
+  for these bounded diagnostics/fixes. Preserve parked dirty shader experiments.
+- CURRENT Browser3/plumeTab1570324445 is MENU after clean exit from ready Earth.
+  No live GPU compiler. Same HTTPS4173/0.0.0.0/trusted cert, listener33588 with
+  hidden launcher26408. Replaced20824->23268->33588 to activate provider then fix
+  actual queue-routing bug. No parallel server, new tab, native restart, game
+  rebuild, public/main promotion or Telegram card. Served app remains76d9c7e361.
+- NEXT: coordinate/view-directed regional demand above genuine global parents
+  using ONE compositor/atlas/material and shared residency budget. Do not put
+  a Swiss PNG into ESA's namespace, force an authored coordinate or add a plane.
+  Need real ordinary image/LOD/nodata/attribution/cancellation gates, then native/
+  public/FPS plus protected fallback-actor overlap. Whole-planet/game/full-goal
+  requirements remain intact. Do NOT return to shader experiments as default.
 
 ## Previous Ordinary Planet Checkpoint (Still Served)
 

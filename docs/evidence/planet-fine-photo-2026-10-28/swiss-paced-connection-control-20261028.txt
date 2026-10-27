@@ -1,0 +1,44 @@
+{
+  mode: 'pooled',
+  low: null,
+  status: 200,
+  bytes: 0,
+  ms: 183.66219999999998
+}
+{ mode: 'pooled', low: 409600, status: 206, bytes: 8192, ms: 1906.763 }
+{
+  mode: 'pooled',
+  low: 417792,
+  status: 206,
+  bytes: 8192,
+  ms: 1944.8883999999998
+}
+{ mode: 'pooled', low: 532480, error: 'TimeoutError', ms: 7007.8087 }
+{
+  mode: 'close',
+  low: null,
+  status: 200,
+  bytes: 0,
+  ms: 95.47719999999936
+}
+{
+  mode: 'close',
+  low: 409600,
+  status: 206,
+  bytes: 8192,
+  ms: 1998.9241000000002
+}
+{
+  mode: 'close',
+  low: 417792,
+  status: 206,
+  bytes: 8192,
+  ms: 2014.0722000000005
+}
+{
+  mode: 'close',
+  low: 532480,
+  status: 206,
+  bytes: 8192,
+  ms: 2016.8424999999988
+}

@@ -1,0 +1,15 @@
+{"phase":"discovery","key":"imagery/15/34497/7918"}
+{"phase":"projection","sources":2}
+{"phase":"source-metadata","id":"swissimage-dop10_2025_2758-1152"}
+{"phase":"source-raster","id":"swissimage-dop10_2025_2758-1152","overview":3,"window":[37,614,582,1250]}
+{"phase":"source-decoded","id":"swissimage-dop10_2025_2758-1152","bytes":1039860,"sourceBytes":52944876,"etag":"\"bf455233c812c9446a2af1142e86b75b-2\"","transferred":49152,"requests":6,"cachedBytes":184948,"ranges":49}
+file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/tools/cook-swissimage-tile.mjs:60
+    throw Error('Swiss RGB window');
+          ^
+
+Error: Swiss RGB window
+    at sampleSwissWindow (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/tools/cook-swissimage-tile.mjs:60:11)
+    at cookSwissimageTile (file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/tools/cook-swissimage-tile.mjs:281:17)
+    at async file:///C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/tools/cook-swissimage-tile.mjs:341:7
+
+Node.js v24.14.1

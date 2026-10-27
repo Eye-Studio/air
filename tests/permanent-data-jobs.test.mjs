@@ -60,6 +60,39 @@ async function settled(jobs) {
   assert.equal(jobs.stats().running, false);
 }
 
+test('providers with the same public imagery key cannot read or deduplicate each other', async () => {
+  const key = 'imagery/15/34497/7918', shared = createSharedPermanentDataJobs();
+  const global = memoryPorts({ seed: [[key, { key, source: 'global' }]] });
+  const regional = memoryPorts({ seed: [[key, { key, source: 'regional' }]] });
+  const images = shared.register('imagery', global), swiss = shared.register('swissimage', regional);
+  assert.equal((await images.asset(key)).source, 'global');
+  assert.equal((await swiss.asset(key)).source, 'regional');
+  const values = await Promise.all([images.request(key), swiss.request(key)]);
+  assert.equal(values[0].key, key); assert.equal(values[1].key, key);
+  assert.equal(values[0].entry.source, 'global'); assert.equal(values[1].entry.source, 'regional');
+  assert.equal(shared.stats().jobs, 2);
+  assert.equal(global.counters().claims, 0); assert.equal(regional.counters().claims, 0);
+  shared.dispose();
+});
+
+test('cold duplicate geographic keys cook independently but retain the one-worker global budget', async () => {
+  const shared = createSharedPermanentDataJobs();
+  const entries = new Map(), claims = []; let active = 0, maximum = 0;
+  const domain = name => shared.register(name, {
+    readPrepared: async key => entries.get(name + '/' + key) ?? null,
+    prepare: async key => { active++; maximum = Math.max(maximum, active);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      entries.set(name + '/' + key, { key, source: name }); active--; },
+    admission: { claim: async key => { claims.push([name, key]); return { allowed: true }; } },
+  });
+  const images = domain('imagery'), swiss = domain('swissimage'), key = 'imagery/same';
+  await images.request(key); await swiss.request(key); await settled(shared);
+  assert.equal(maximum, 1); assert.deepEqual(claims, [['imagery', key], ['swissimage', key]]);
+  assert.equal((await images.request(key)).entry.source, 'imagery');
+  assert.equal((await swiss.request(key)).entry.source, 'swissimage');
+  shared.dispose();
+});
+
 test('rejects invalid ports, budgets and keys', () => {
   assert.throws(() => createPermanentDataJobs({}), TypeError);
   assert.throws(() => createPermanentDataJobs({

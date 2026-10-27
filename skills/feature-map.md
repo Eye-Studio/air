@@ -3,9 +3,11 @@
 Regional photographic provider ingress:
 docs/planet-regional-provider-2026-10-28.md. Same ERP/material target, explicit
 provider/recipe/provenance, isolated same-origin backend and shared admission.
-Actual COG/STAC body failures motivate opt-in bounded blocks and small pages;
-queued source reads stop after failure. Browser integration and actual fine
-photograph acceptance are OPEN; don't confuse source policy with delivered data.
+Actual source tile/local trusted HTTPS now PASS; successor
+docs/planet-fine-photo-2026-10-28.md. Fresh paced Node connections, clamped RGB8
+and correctly scoped shared queues; actual512square PNG612864B/all pixels
+covered/SHA verified. Browser/native/public integration and whole-planet quality
+remain OPEN; don't confuse source policy/data ingress with a game frame.
 
 Planet surface stream ownership/recovery:
 docs/planet-relief-recovery-2026-10-28.md. Camera detail independent of regional

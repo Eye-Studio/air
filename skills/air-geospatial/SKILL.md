@@ -16,9 +16,11 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   are NOT ordinary browser integration or global submeter coverage. COG block
   mode is opt-in8KiB for Swiss; preserve identity/budgets and reject queued
   reads after failure. Small STAC pages must finish bounded pagination, not
-  publish a partial catalog. Actual fine cook still FAILS; last phase is raster
-  transfer/decode, no completed real PNG. Do not loop full cooks without new
-  evidence. Never claim fine detail from nominal source labels.
+  publish a partial catalog. Actual fine cook/local HTTPS now PASS:
+  `docs/planet-fine-photo-2026-10-28.md`. Fresh Node preparation connections avoid
+  the paced pooled-socket failure; accept actual clamped RGB8 and isolate shared
+  job domains independently of public imagery keys. Browser/native/public
+  integration remains OPEN. Never claim fine detail from nominal source labels.
 
 - Planetary stream recovery and truthful installed-point status:
   `docs/planet-relief-recovery-2026-10-28.md`. Camera ownership must not depend

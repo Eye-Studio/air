@@ -1,5 +1,11 @@
 # Fine Photographs On The Planet: Provider Ingress
 
+Current executed successor: `docs/planet-fine-photo-2026-10-28.md`. Real tile
+acquisition and local trusted HTTPS now PASS after fresh preparation connections,
+clamped RGB8 support and shared-provider queue scoping. The failures below are
+historical evidence, NOT the current acquisition outcome. Browser integration
+and whole-planet quality remain open.
+
 ## Scope
 
 The preceding goal turn made progress: ordinary Earth acquired actual camera

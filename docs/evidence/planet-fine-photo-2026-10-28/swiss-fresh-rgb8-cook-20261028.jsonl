@@ -1,0 +1,10 @@
+{"phase":"discovery","key":"imagery/15/34497/7918"}
+{"phase":"projection","sources":2}
+{"phase":"source-metadata","id":"swissimage-dop10_2025_2758-1152"}
+{"phase":"source-raster","id":"swissimage-dop10_2025_2758-1152","overview":3,"window":[37,614,582,1250]}
+{"phase":"source-decoded","id":"swissimage-dop10_2025_2758-1152","bytes":1039860,"arrayType":"Uint8ClampedArray","sourceBytes":52944876,"etag":"\"bf455233c812c9446a2af1142e86b75b-2\"","transferred":0,"requests":0,"cachedBytes":234100,"ranges":49}
+{"phase":"source-metadata","id":"swissimage-dop10_2025_2758-1151"}
+{"phase":"source-raster","id":"swissimage-dop10_2025_2758-1151","overview":3,"window":[54,0,585,141]}
+{"phase":"source-decoded","id":"swissimage-dop10_2025_2758-1151","bytes":224613,"arrayType":"Uint8ClampedArray","sourceBytes":54210911,"etag":"\"da5d3997f3851dc008bd543383ab44a5-2\"","transferred":81920,"requests":10,"cachedBytes":106496,"ranges":10}
+{"phase":"publication","coveredPixels":262144}
+{"phase":"complete","file":"tiles/15/34497/7918.png","bytes":612864,"coveredPixels":262144}

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { createWorldDetailStore, detailTileAddress } from '../tools/world-detail-store.mjs';
 import { SWISSIMAGE_SOURCE, SWISSIMAGE_RECIPE, swissimageOutputTileAt } from '../engine/world/swissimage-source.mjs';
 import { createWorldDetailHandler } from '../tools/world-detail-http.mjs';
+import { createSharedPermanentDataJobs } from '../tools/permanent-data-jobs.mjs';
 
 const provider = 'swissimage-v1', rootUrl = '/world-data/imagery-detail/swissimage-v1';
 const tile = swissimageOutputTileAt(46.5, 9.5, 18);
@@ -32,7 +33,12 @@ test('regional store retains provider provenance and never treats WorldCover rec
     coveredPixels: 512 ** 2 };
   await writeFile(path.replace('.png', '.json'), JSON.stringify(receipt));
   let cooks = 0;
-  const store = createWorldDetailStore({ root, provider, cook() { cooks++; throw Error('not admitted'); } });
+  const shared = createSharedPermanentDataJobs();
+  const global = createWorldDetailStore({ root: join(root, 'global'),
+    createJobs: ports => shared.register('imagery', ports) });
+  t.after(() => global.dispose());
+  const store = createWorldDetailStore({ root, provider, cook() { cooks++; throw Error('not admitted'); },
+    createJobs: ports => shared.register('swissimage', ports) });
   t.after(() => store.dispose());
   const ready = await store.request(tile.zoom, tile.x, tile.y);
   assert.equal(ready.status, 'ready'); assert.equal(cooks, 0);

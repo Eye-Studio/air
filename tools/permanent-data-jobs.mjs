@@ -194,16 +194,17 @@ export function createPermanentDataJobs({
 /** One preparation/concurrency budget across independent geographic domains. */
 export function createSharedPermanentDataJobs(options = {}) {
   const domains = new Map();
-  const portsFor = key => {
-    const ports = domains.get(key.split('/')[0]);
+  const route = key => {
+    const split = key.indexOf('/');
+    const ports = domains.get(key.slice(0, split));
     if (!ports) throw RangeError('Unknown permanent data domain');
-    return ports;
+    return { ports, key: key.slice(split + 1) };
   };
   const queue = createPermanentDataJobs({ ...options,
-    readPrepared: key => portsFor(key).readPrepared(key),
-    prepare: (key, signal) => portsFor(key).prepare(key, signal),
-    refreshFailed: key => portsFor(key).refreshFailed?.(key),
-    admission: { claim: key => portsFor(key).admission.claim(key) },
+    readPrepared: key => { const item = route(key); return item.ports.readPrepared(item.key); },
+    prepare: (key, signal) => { const item = route(key); return item.ports.prepare(item.key, signal); },
+    refreshFailed: key => { const item = route(key); return item.ports.refreshFailed?.(item.key); },
+    admission: { claim: key => { const item = route(key); return item.ports.admission.claim(item.key); } },
   });
   return {
     register(name, ports) {
@@ -212,7 +213,16 @@ export function createSharedPermanentDataJobs(options = {}) {
         || typeof ports.admission?.claim !== 'function'
         || (ports.refreshFailed !== undefined && typeof ports.refreshFailed !== 'function')) throw TypeError('Permanent data domain ports');
       domains.set(name, ports);
-      return queue;
+      const scopedKey = key => assertKey(`${name}/${assertKey(key)}`);
+      // Provider identity belongs to the queue, not the geographic tile schema.
+      // Two providers may legitimately serve the same public imagery address.
+      return Object.freeze({
+        request(key) {
+          return queue.request(scopedKey(key)).then(state => ({ ...state, key }));
+        },
+        asset(key) { return queue.asset(scopedKey(key)); },
+        stats: queue.stats, dispose: queue.dispose,
+      });
     },
     stats: queue.stats, dispose: queue.dispose,
   };

@@ -11,6 +11,13 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Real regional fine-photo ingress: docs/planet-fine-photo-2026-10-28.md. Two
+actual source COGs produce a verified512-square/all-covered ERP asset, delivered
+through trusted local HTTPS. Source-specific paced-connection/RGB8 and shared
+provider queue fixes have controls. Coordinate-driven browser composition,
+global fallback, final imagery quality, native/public and FPS are still OPEN;
+this does not complete whole-planet fine photographs.
+
 Lazy ordinary cloud capability: docs/cloud-bank-startup-2026-10-27.md. Clear/full
 banks share one compiler queue/layout ABI, preserve game requested settings,
 catch late optional demand, publish only on real frames, drain on disposal.
