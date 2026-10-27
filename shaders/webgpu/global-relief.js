@@ -7,7 +7,8 @@
 const GLOBAL_RELIEF_HDR: i32 = 16;
 const GLOBAL_RELIEF_MAX_W: f32 = 4320.0;
 const GLOBAL_RELIEF_MAX_H: f32 = 2160.0;
-const GLOBAL_RELIEF_MAX_STEPS: i32 = 96;
+const GLOBAL_RELIEF_MAX_STEPS: i32 = 192;
+const GLOBAL_RELIEF_OVERRELAX: f32 = 1.5;
 
 fn globalReliefIndexOk(idx: i32) -> bool {
   return idx >= 0 && u32(idx) < arrayLength(&globalRelief);
@@ -237,13 +238,24 @@ fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
   if (!(rdLen > 1.0e-12)) { return miss; }
   var t = tEnter;
   var f = globalReliefField(ro + rd * t);
+  var retryConservative = false;
   if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
     return vec4f(t, globalReliefNormal(ro + rd * t));
   }
   for (var i = 0; i < GLOBAL_RELIEF_MAX_STEPS; i = i + 1) {
-    let stepT = abs(f) / (L * rdLen);
+    let rate = L * rdLen;
+    let stepT = abs(f) / rate * select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative);
     var tNext = min(t + stepT, tExit);
     let fNext = globalReliefField(ro + rd * tNext);
+    // Equal-sign endpoint exclusion balls must overlap to certify the whole
+    // enlarged segment. Otherwise retry the original safe step, not a root
+    // bracket that could have jumped over an earlier terrain intersection.
+    if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+      && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
+      retryConservative = true;
+      continue;
+    }
+    retryConservative = false;
     let tol = max(0.05, abs(tNext) * 1.0e-6);
     if (abs(fNext) <= tol) {
       return vec4f(tNext, globalReliefNormal(ro + rd * tNext));

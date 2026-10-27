@@ -74,7 +74,11 @@ const {
 
 let authoredSceneLocation = null;
 let authoredSceneLocationError = null;
+let planetReliefPolicy = { global: false, fine: false };
 try {
+  planetReliefPolicy = window.EngineSceneLocation.reliefPolicy(location.search, {
+    scene: ACTIVE_SCENE, rocketMission,
+  });
   authoredSceneLocation = window.EngineSceneLocation.parse(location.search, {
     scene: ACTIVE_SCENE, rocketMission,
   });
@@ -1013,10 +1017,10 @@ async function prepareGameplayScene() {
       console.error('[terrain] asset loader missing; using base Earth sphere floor');
     } else {
       try {
-        if (new URLSearchParams(location.search).get('globalRelief') === '1') {
+        if (planetReliefPolicy.global) {
           globalReliefPayload = await window.EngineGlobalRelief.load({
             radius: gravityBody.radius, signal: sceneLifetime.signal,
-              detail: new URLSearchParams(location.search).get('fineRelief') === '1'
+              detail: planetReliefPolicy.fine
                 ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0 } : undefined,
           });
           const initialRelief = globalReliefPayload.relief;
@@ -1045,7 +1049,7 @@ async function prepareGameplayScene() {
         loadedPatch = null;
         terrainActivation.status = 'error';
         terrainActivation.error = String(error?.message || error);
-        if (new URLSearchParams(location.search).get('globalRelief') === '1') throw error;
+        if (planetReliefPolicy.global) throw error;
         console.error('[terrain] DEM asset load failed; using existing base Earth (no misplaced DEM props)', error);
       }
     }
@@ -1187,7 +1191,7 @@ async function prepareGameplayScene() {
           fetch: window.fetch.bind(window), crypto: window.crypto,
           globalRelief: globalReliefPayload?.relief,
         });
-        if (globalReliefPayload?.overview && new URLSearchParams(location.search).get('fineRelief') === '1') {
+        if (globalReliefPayload?.overview && planetReliefPolicy.fine) {
           planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
             body: { center: gravityBody.center, radius: gravityBody.radius },
             initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
@@ -1510,7 +1514,7 @@ async function initRHI() {
       && new URLSearchParams(location.search).get('glassSkyStage') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
-    globalRelief: new URLSearchParams(location.search).get('globalRelief') === '1' && sceneMode !== 'lab-room',
+    globalRelief: planetReliefPolicy.global,
     lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,
@@ -3476,7 +3480,7 @@ async function boot() {
     await bootRunStep('Boot · starting');
     await initRHI();
     if (sceneClosed) return;
-    if (sceneMode !== 'lab-room' && new URLSearchParams(location.search).get('globalRelief') === '1') {
+    if (planetReliefPolicy.global) {
       const status = document.createElement('div'); status.id = 'globalReliefStatus';
       status.style.cssText = 'position:fixed;right:12px;bottom:115px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
       status.textContent = 'ETOPO global relief: loading verified overview'; document.body.append(status);

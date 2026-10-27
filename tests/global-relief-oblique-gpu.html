@@ -13,11 +13,16 @@ import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
 const report = document.querySelector('#result');
 const R = 6371000;
 const H = 200000;
-const FOVY = 70 * Math.PI / 180;
+const wide = new URLSearchParams(location.search).get('wide') === '1';
+const FOVY = (wide ? 120 : 70) * Math.PI / 180;
 const ASPECT = 4 / 3;
-const GRID = 9;
+const GRID = wide ? 65 : 9;
 const RAY_ERR_M = 5;
 const single = new URLSearchParams(location.search).get('single') === '1';
+const budget = new URLSearchParams(location.search).get('budget');
+const conservative = new URLSearchParams(location.search).get('conservative') === '1';
+const frameProjection = new URLSearchParams(location.search).get('frame') === '1';
+if (budget && !['96','192','384'].includes(budget)) throw Error('Unsupported diagnostic trace budget');
 const ALPS = { lat: 46.5, lon: 9.5 };
 const ANDES = { lat: -32.6, lon: -70 };
 
@@ -161,7 +166,8 @@ try {
   if (hypot3(right) < 1e-12) right = cross(forward, [1, 0, 0]);
   right = unit(right);
   const camUp = unit(cross(right, forward));
-  const tanHalfY = Math.tan(FOVY * 0.5);
+  // Production proScreenUv spans [-.5,.5], not canonical NDC [-1,1].
+  const tanHalfY = Math.tan(FOVY * 0.5) * (frameProjection ? .5 : 1);
   const tanHalfX = tanHalfY * ASPECT;
   const siteCount = GRID * GRID;
   const rays = new Float32Array(siteCount * 8);
@@ -191,13 +197,24 @@ try {
   const shell = intersections.slice(
     intersections.indexOf('fn intersectGravityBodyShellRange('),
     intersections.indexOf('// Multipatch atlas'));
+  let traceSource = ray.createGlobalReliefWGSL();
+  if (budget) {
+    if (!/const GLOBAL_RELIEF_MAX_STEPS: i32 = \d+;/.test(traceSource)) throw Error('Trace budget anchor');
+    traceSource = traceSource.replace(/const GLOBAL_RELIEF_MAX_STEPS: i32 = \d+;/,
+      `const GLOBAL_RELIEF_MAX_STEPS: i32 = ${budget};`);
+  }
+  if (conservative) {
+    if (!traceSource.includes('const GLOBAL_RELIEF_OVERRELAX: f32 = 1.5;')) throw Error('Relaxation control anchor');
+    traceSource = traceSource.replace('const GLOBAL_RELIEF_OVERRELAX: f32 = 1.5;',
+      'const GLOBAL_RELIEF_OVERRELAX: f32 = 1.0;');
+  }
   const code = `
 fn uGravityBodyRadius()->f32{return 6371000.;}
 fn uCameraHeight()->f32{return 200000.;}
 fn uCamPos()->vec3f{return vec3f(0.,0.,0.);}
 fn uBodyCenter()->vec3f{return vec3f(${bc[0]},${bc[1]},${bc[2]});}
 ${shell}
-${ray.createGlobalReliefWGSL()}
+${traceSource}
 struct RayCase { origin:vec4f, direction:vec4f };
 @group(0) @binding(0) var<storage,read> cases:array<RayCase>;
 @group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
@@ -243,6 +260,8 @@ struct RayCase { origin:vec4f, direction:vec4f };
 
   let maxRayError = 0;
   let maxNormalError = 0;
+  let misses = 0;
+  const failed = [];
   const rows = [];
   for (let i = 0; i < siteCount; i++) {
     const t = data[i * 4];
@@ -255,18 +274,23 @@ struct RayCase { origin:vec4f, direction:vec4f };
     maxNormalError = Math.max(maxNormalError, nErr);
     const hit = add(camPos, scale(dirs[i], t));
     const outward = dot(n, unit(sub(hit, bodyCenter)));
+    if (!(t > 0)) misses++;
     if (!(t > 0) || !Number.isFinite(t) || rayErr > RAY_ERR_M
-      || !n.every(Number.isFinite) || Math.abs(nLen - 1) > 0.05 || !(outward > 0) || nErr > 0.05) {
-      throw Error(`Site ${i}: t=${t} expected=${exp.t} rayErr=${rayErr} nLen=${nLen} outward=${outward} nErr=${nErr}`);
+      || !n.every(Number.isFinite) || Math.abs(nLen - 1) > 0.05 || !(outward > 0) || (!wide && nErr > 0.05)) {
+      failed.push(`Site ${i}: t=${t} expected=${exp.t} rayErr=${rayErr} nLen=${nLen} outward=${outward} nErr=${nErr}`);
     }
-    rows.push(`${String(i).padStart(2)} t=${t.toFixed(2)} rayErr=${rayErr.toFixed(3)}m nErr=${nErr.toFixed(5)}`);
+    if (!wide || i < 16) rows.push(`${String(i).padStart(2)} t=${t.toFixed(2)} rayErr=${rayErr.toFixed(3)}m nErr=${nErr.toFixed(5)}`);
   }
+  if (failed.length) throw Error(`${failed.length}/${siteCount} failed, misses=${misses}, maxRayError=${maxRayError}m; FOV=${wide ? 120 : 70}\n${failed.slice(0, 12).join('\n')}`);
   if (errors.length) throw Error(errors.join('\n'));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)));
   const sha = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
   report.textContent = [
     `PASS ${siteCount} oblique GPU rays vs independent f64 radial-height roots`,
     `single=${single ? 1 : 0} primary=Alps46.5/9.5 camera=${single ? 'off' : 'Andes-32.6/-70'}`,
+    `FOV=${wide ? 120 : 70} grid=${GRID} misses=${misses}; wide normal check=finite/unit/outward only`,
+    `trace budget=${budget || 'production'}`,
+    `projection=${frameProjection ? 'production half-NDC' : 'canonical NDC'} step=${conservative ? 'conservative' : 'production'}`,
     `maxRayError=${maxRayError}m maxNormalError=${maxNormalError} sites=${siteCount}`,
     `WGSL SHA256 ${sha}`,
     `L=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0`,

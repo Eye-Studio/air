@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Current surface candidate: docs/planet-surface-convergence-2026-10-27.md.
+Old96-step trace misses35/4225 actual-frame rays; certified enlarged steps
+plus192 evaluations give0misses. Normal Earth now enables global/fine by
+default in candidate; Lab/lake/orbit/rocket defaults unchanged.1693NodePASS/
+15skip/Naga; fresh ordinary image/performance/publication remain pending.
+Keep real half-NDC projection distinct from canonical FOV in GPU fixtures.
+
 Two-interest candidate: docs/planet-camera-relief-2026-10-27.md. GPU-only camera
 residency protects the actor/Jolt primary rectangle EXACTLY; v2 binding18 has
 one appended fine window and a smooth Euclidean moat. Serial cancelled IO,

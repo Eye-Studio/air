@@ -11,13 +11,14 @@ const policy = { window: {} };
 vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
-async function start({ requested = 'cpu', rocketMission = false, search = '' } = {}) {
+async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room' } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     document: { getElementById: () => diagnosticToggle },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
     labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
-    sceneMode: 'lab-room', forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
+    sceneMode, planetReliefPolicy: { global: sceneMode === 'earth' && !rocketMission },
+    forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
     reflectionBlurMethod: 0, forceIndirectPass: false, sceneLifetime: new AbortController(),
     characterShadowBackendSelect: { value: requested }, characterShadowBackendStatus: status, rocketMission,
     bootRunStep() {}, updateRHIStatus() {}, resize() {}, syncCharacterMeshToRHI() {},
@@ -39,6 +40,14 @@ test('actual browser init passes persisted actor GPU choice as typed RHI capabil
     assert.equal(options.characterGpuRefit, requested === 'gpu');
     assert.match(status.textContent, requested === 'gpu' ? /GPU/ : /CPU/);
   }
+});
+
+test('actual browser RHI admits Earth relief but not unrelated scene defaults', async () => {
+  assert.equal((await start({ sceneMode: 'earth' })).options.globalRelief, true);
+  for (const sceneMode of ['lab-room', 'lake', 'orbit']) {
+    assert.equal((await start({ sceneMode })).options.globalRelief, false);
+  }
+  assert.equal((await start({ sceneMode: 'earth', rocketMission: true })).options.globalRelief, false);
 });
 
 test('asynchronous GPU fallback resets accumulation and refreshes the actual owner status', async () => {

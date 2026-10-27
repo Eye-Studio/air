@@ -1,0 +1,20 @@
+Browser tab: 1570324445, Title: "Air global relief oblique GPU acceptance", URL: "https://localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&budget=96&conservative=1".
+1 AXWebArea Air global relief oblique GPU acceptance, URL: localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&budget=96&conservative=1
+	2 heading Global relief: oblique GPU intersections, Value: 1
+		3 text Global relief: oblique GPU intersections
+	4 text FAIL Error: 35/4225 failed, misses=35, maxRayError=370867.7930938074m; FOV=120
+Site 65: t=-1 expected=360188.73382885754 rayErr=360189.73382885754 nLen=1.7320508075688772 outward=1.0422812297624007 nErr=0.7779681628099813
+Site 195: t=-1 expected=354216.76622502535 rayErr=354217.76622502535 nLen=1.7320508075688772 outward=1.0422812298085242 nErr=0.7537232288139137
+Site 585: t=-1 expected=339959.485208148 rayErr=339960.485208148 nLen=1.7320508075688772 outward=1.0422812307881555 nErr=0.7347507162235545
+Site 975: t=-1 expected=329416.7304369479 rayErr=329417.7304369479 nLen=1.7320508075688772 outward=1.0422812332486973 nErr=0.7417710135778222
+Site 1040: t=-1 expected=327413.5322496911 rayErr=327414.5322496911 nLen=1.7320508075688772 outward=1.0422812338203287 nErr=0.7533292137599054
+Site 1106: t=-1 expected=319002.43837666675 rayErr=319003.43837666675 nLen=1.7320508075688772 outward=1.0422812362500629 nErr=0.7390330301797412
+Site 1300: t=-1 expected=323441.6704625532 rayErr=323442.6704625532 nLen=1.7320508075688772 outward=1.042281236600326 nErr=0.724900835778441
+Site 2080: t=-1 expected=315420.00804697955 rayErr=315421.00804697955 nLen=1.7320508075688772 outward=1.0422812498051341 nErr=0.6991849652086001
+Site 3250: t=-1 expected=334660.0857246176 rayErr=334661.0857246176 nLen=1.7320508075688772 outward=1.0422812805615431 nErr=0.7593634446826019
+Site 3381: t=-1 expected=331754.35644751793 rayErr=331755.35644751793 nLen=1.7320508075688772 outward=1.0422812870275493 nErr=0.7390129226583354
+Site 3446: t=-1 expected=333605.0339474558 rayErr=333606.0339474558 nLen=1.7320508075688772 outward=1.042281288986684 nErr=0.7670669271139373
+Site 3510: t=-1 expected=343067.21938739275 rayErr=343068.21938739275 nLen=1.7320508075688772 outward=1.0422812882815513 nErr=0.7731203636858004
+    at https://localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&budget=96&conservative=1:284:28
+
+The focused UI element is 1 AXWebArea Air global relief oblique GPU acceptance, URL: localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&budget=96&conservative=1

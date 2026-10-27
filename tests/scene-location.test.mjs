@@ -51,7 +51,6 @@ test('empty missing duplicate NaN infinite out-of-range and mode gates fail clos
     '?spawnLat=0&spawnLon=Infinity&globalRelief=1',
     '?spawnLat=90.1&spawnLon=0&globalRelief=1',
     '?spawnLat=-90.1&spawnLon=0&globalRelief=1',
-    '?spawnLat=23&spawnLon=0',
     '?spawnLat=23&spawnLon=0&globalRelief=',
     '?spawnLat=23&spawnLon=0&globalRelief=0',
     '?spawnLat=23&spawnLon=0&globalRelief=1&globalRelief=1',
@@ -63,4 +62,25 @@ test('empty missing duplicate NaN infinite out-of-range and mode gates fail clos
   assert.throws(() => parse(ok, { scene: 'lake' }), reject);
   assert.throws(() => parse(ok, { scene: 'earth', rocketMission: true }), reject);
   assert.throws(() => parse(ok, {}), reject);
+});
+
+test('ordinary Earth enables shared global/fine relief without URL flags; other defaults unchanged', () => {
+  const { parse, reliefPolicy } = api();
+  const enabled = reliefPolicy('', earth);
+  assert.equal(enabled.global, true); assert.equal(enabled.fine, true);
+  assert.ok(Object.isFrozen(enabled));
+  assert.equal(parse('?spawnLat=23&spawnLon=0', earth).latDeg, 23);
+  for (const options of [{ scene: 'lab-room' }, { scene: 'orbit' }, { scene: 'lake' },
+    { scene: 'earth', rocketMission: true }]) {
+    const policy = reliefPolicy('', options);
+    assert.equal(policy.global, false); assert.equal(policy.fine, false);
+  }
+  assert.equal(reliefPolicy('?globalRelief=1', {scene:'lab-room'}).global, false);
+  assert.equal(reliefPolicy('?globalRelief=1', {scene:'orbit'}).global, true);
+  assert.equal(reliefPolicy('?globalRelief=0', earth).fine, false);
+  assert.equal(reliefPolicy('?fineRelief=0', earth).global, true);
+  assert.equal(reliefPolicy('?fineRelief=0', earth).fine, false);
+  for (const search of ['?globalRelief=2', '?fineRelief=', '?fineRelief=1&fineRelief=1']) {
+    assert.throws(() => reliefPolicy(search, earth), /Scene location/);
+  }
 });

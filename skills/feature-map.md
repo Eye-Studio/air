@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planet convergence/default Earth candidate:
+docs/planet-surface-convergence-2026-10-27.md. Shared certified over-relaxation,
+negative thin-surface control and4225 actual-frame GPU roots (old35miss/new0).
+Normal Earth global/fine policy unified across loader/Jolt/RHI; other scene
+defaults unchanged. Fresh ordinary build/image/performance/publication OPEN.
+
 Independent camera/actor planetary detail candidate:
 docs/planet-camera-relief-2026-10-27.md. Shared v2 field, exact protected actor
 support, camera IO owner, GPU transaction and actual48site overlap/far checks.

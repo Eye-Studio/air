@@ -149,7 +149,7 @@ test('IIFE exports createGlobalReliefWGSL with required ABI symbols', () => {
   assert.match(wgsl, /fn intersectGlobalRelief\(ro: vec3f, rd: vec3f, minT: f32, maxT: f32\) -> vec4f/);
   assert.match(wgsl, /@group\(0\) @binding\(18\) var<storage, read> globalRelief: array<f32>/);
   assert.match(wgsl, /intersectGravityBodyShellRange/);
-  assert.match(wgsl, /GLOBAL_RELIEF_MAX_STEPS: i32 = 96/);
+  assert.match(wgsl, /GLOBAL_RELIEF_MAX_STEPS: i32 = 192/);
   assert.doesNotMatch(wgsl, /fixed.?step|sphere fallback|inflate/i);
   assert.equal(loadWGSL(), wgsl);
 });
