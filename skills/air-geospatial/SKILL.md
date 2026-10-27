@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Distance-query refactor: docs/planet-distance-query-2026-10-27.md. Shared root
+solver now has scalar and normal-bearing wrappers; atmosphere/visibility retain
+masking and explicit terrain without global normal sampling.4225actualGPU
+roots bit-identical/zero misses;1695NodePASS15skip/Naga. No measured FPS gain.
+Ordinary dark house is an authored indoor start plus unmatched actor/world
+lighting, not proof of displaced terrain. Interior quality remains OPEN.
+
 Current surface candidate: docs/planet-surface-convergence-2026-10-27.md.
 Old96-step trace misses35/4225 actual-frame rays; certified enlarged steps
 plus192 evaluations give0misses. Normal Earth now enables global/fine by
@@ -24,7 +31,7 @@ Current delivery: docs/imagery-distribution-2026-10-27.md.75e6bb67 PUBLIC/
 CI40433355654 SUCCESS; exact HTTPS UI/bundles/all7photo indexes/nine samples
 checked. It fixes encoded Content-Length vs decoded size, preserving SHA and
 budgets (13tests). No visual/FPS/default-terrain/native acceptance implied.
-Do not restart terminal9da or successful75e6; actual cache log still open.
+Do not restart terminal9da or successful75e6; actual cache log is inspected.
 Ordinary factory uses v3 height LOD; local200km z6/4photos/Jolt/errors[] checked.
 Child Docker stage retains base inputs; local hardlinks/prod aliases avoid
 duplicating677MB. Actual cache reuse/foregroundFPS/native remain OPEN. Older

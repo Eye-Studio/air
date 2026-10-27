@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const scope = { window: {} };
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/global-relief.js', import.meta.url), 'utf8'), scope);
 const wgsl = scope.window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL();
-const start = wgsl.indexOf('fn intersectGlobalRelief('), open = wgsl.indexOf('{', start);
+const start = wgsl.indexOf('fn intersectGlobalReliefDistance('), open = wgsl.indexOf('{', start);
 let depth = 1, end = open + 1;
 while (depth && end < wgsl.length) {
   if (wgsl[end] === '{') depth++;
@@ -38,7 +38,7 @@ function trace(field, { L = 1, maxT = 10, relaxed = omega, budget = steps, unsaf
   };
   vm.runInNewContext(`function intersectGlobalRelief(ro, rd, minT, maxT) ${source}
     result=intersectGlobalRelief(0,1,0,${maxT});`, context);
-  return { ...context.result, calls };
+  return { t: context.result, calls };
 }
 
 test('certified enlarged steps find the first thin surface; unsafe mutation skips it', () => {

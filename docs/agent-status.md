@@ -23,7 +23,9 @@ CI also passed v2/ETOPO probes. Do NOT rerun successful75e6 or terminal9da.
 9da deployed but its CI failed because gzip Content-Length823 was compared
 to decoded1735bytes.75e6 fixes that check while preserving size/SHA/budgets.
 The browser loader was already decoded-size/SHA correct.
-Build3m8s is not specific layer-cache evidence; completed log still uninspected.
+Completed build log121956102003 inspected: terrain#22/base#26/pyramid#32
+ACTUALLY CACHED; nginx#47 executes/passes. Selected records/raw-log SHA are
+docs/evidence/planet-surface-2026-10-27/release-cache.json.
 See docs/imagery-distribution-2026-10-27.md. No extra Telegram test cards.
 
 ## Current Surface Candidate
@@ -52,8 +54,21 @@ Full Node1693PASS15skip1708total; native offline Naga/Cargo check PASS;
 default pass assembly PASS. Ordinary black patches persisted with atmosphere,
 shadows AND post effects off. Original UI values restored. Actual widened
 GPU root test now isolates a real convergence defect, not guessed lighting.
-Fresh ordinary default-Earth build/image/FPS/publication are NEXT gates.
+Clean37590220 build PASS130s/app.cbababfc19.js/builtAt02:21:47.948Z;
+trusted local HTTPS exact revision/UI/bundles PASS, no QA overlay in dist.
+Ordinary Alps/Andes200km without enable flags: previous peripheral black
+fragments absent, current-build console errors empty; raw ordinary-fixed files
+are saved. Unflagged default Sahara Earth also reached all-ready/Jolt/no waits/
+NASA4of4; initial image is dark authored house interior, not accepted quality.
+Confucius source review confirms indoor spawn/no double elevation found and
+independent bright character ambient versus world Ray/AmbientOff.
 Do not declare the whole image fixed or100FPS from point tests.
+
+Next checked change: docs/planet-distance-query-2026-10-27.md. Global scalar
+root helper avoids four normal field samples for distance queries, same body
+masking/explicit terrain priority. Actual4225GPU roots bit-identical/zero misses;
+1695NodePASS15skip/CargoNaga/default assembly PASS. No measured speedup claimed.
+Worker Confucius complete/closed, no source edits; no paid Cursor retries.
 
 ## Handles And Runtime
 
@@ -61,16 +76,15 @@ No live workers. Cursor review relief-artifact-review-20261027-v1-52f78509
 TIMED_OUT181.201s with EMPTY report/no changes; no paid retry. Earlier
 Cursor core/oblique and Codex Pasteur tests completed and reviewed.
 Native31248 remains open/windowed (old binary); HTTPS15260 still serves dist.
-Chrome browser3/tab1570324445/plumeTab reused. Current tab local radial/far
-GPU fixture; inspect result, save, optionally check overlap, return menu.
+Chrome browser3/tab1570324445/plumeTab reused. Current tab ordinary local
+GPU oblique fixture (completed); ordinary Earth teardown/menu/landing passed.
 Browser tab API works. Native Chrome getApp(window459560) previously triggered
 policy stop because URL could not be identified; never bypass/retry native
 Chrome control to force foreground. Automated RAF~1Hz + GPU P8/210MHz/405MHz
 are NOT controlled foreground timing. Use actual image/console/pass evidence.
 
-Dist runtime is still clean378fe90c/app.827a07fa7d.js plus33file source QA
-overlay. New convergence/default changes need committed clean build BEFORE
-ordinary validation. No duplicate servers or visible terminals. Existing full
+Dist runtime is clean37590220/app.cbababfc19.js, no source QA overlay.
+No duplicate servers or visible terminals. Existing full
 test/native check sessions should be collected, not left running.
 
 ## Permanent Assets And Remaining Scope

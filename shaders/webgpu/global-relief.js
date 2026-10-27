@@ -222,8 +222,8 @@ fn globalReliefNormal(pos: vec3f) -> vec3f {
   return normalize(east * ((fe - fw) * inv) + north * ((fieldNorth - fs) * inv) + dir);
 }
 
-fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
-  let miss = vec4f(-1.0);
+fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {
+  let miss = -1.0;
   if (!globalReliefEnabled()) { return miss; }
   let R = uGravityBodyRadius();
   if (R < 0.5) { return miss; }
@@ -240,7 +240,7 @@ fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
   var f = globalReliefField(ro + rd * t);
   var retryConservative = false;
   if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
-    return vec4f(t, globalReliefNormal(ro + rd * t));
+    return t;
   }
   for (var i = 0; i < GLOBAL_RELIEF_MAX_STEPS; i = i + 1) {
     let rate = L * rdLen;
@@ -258,7 +258,7 @@ fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
     retryConservative = false;
     let tol = max(0.05, abs(tNext) * 1.0e-6);
     if (abs(fNext) <= tol) {
-      return vec4f(tNext, globalReliefNormal(ro + rd * tNext));
+      return tNext;
     }
     if (f * fNext <= 0.0) {
       let denom = fNext - f;
@@ -267,13 +267,19 @@ fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
         tHit = t - f * (tNext - t) / denom;
       }
       tHit = clamp(tHit, tEnter, tExit);
-      return vec4f(tHit, globalReliefNormal(ro + rd * tHit));
+      return tHit;
     }
     if (tNext >= tExit - 1.0e-12) { return miss; }
     t = tNext;
     f = fNext;
   }
   return miss;
+}
+
+fn intersectGlobalRelief(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> vec4f {
+  let t = intersectGlobalReliefDistance(ro, rd, minT, maxT);
+  if (t < 0.0) { return vec4f(-1.0); }
+  return vec4f(t, globalReliefNormal(ro + rd * t));
 }
 `;
   }

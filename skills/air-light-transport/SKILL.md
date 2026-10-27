@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Planet scalar intersection: docs/planet-distance-query-2026-10-27.md. Distance
+and normal-bearing relief queries use the identical certified root solver;
+scalar body adapter preserves masking/local terrain priority without computing
+global normals.4225actualGPU roots bit-identical;96assembled-body CPU calls.
+No whole-frame performance claim. Ordinary dark house/bright actor still needs
+consistent sky/interior transport; do not diagnose it as bad terrain from image.
+
 Runtime08c4d702/public CI40412903483 now includes the clear-air convention
 below. Exact HTTPS/bundles/data and actual public Himalaya HDR.720/Jolt/errors[]
 verified; missing photos/soft image/background1FPS still fail full acceptance.

@@ -1214,6 +1214,17 @@ ${sphere}
       const body = source.slice(begin, end).replace('var isTerrain = 0.0;', 'var isTerrain = select(0.0, 1.0, usesGlobalRelief);')
         .replace('var n = vec3f(0.0);', 'var n = globalNormal;');
       source = source.slice(0, begin) + body + source.slice(end);
+      // Visibility/atmosphere queries need the same nearest root and masking,
+      // but not the four extra height samples used to reconstruct its normal.
+      const distanceBody = body.replace('fn intersectGravityBodyHit(', 'fn intersectGravityBodyDistanceHit(')
+        .replace('let relief = intersectGlobalRelief(ro, rd, 0.01, 1.0e12);',
+          'let relief = vec4f(intersectGlobalReliefDistance(ro, rd, 0.01, 1.0e12), vec3f(0.0));');
+      if (distanceBody === body || distanceBody.includes('let relief = intersectGlobalRelief('))
+        throw Error('Global relief distance integration anchor');
+      const distanceAnchor = 'fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {\n  return intersectGravityBodyHit(ro, rd).t;\n}';
+      if (!source.includes(distanceAnchor)) throw Error('Gravity body distance wrapper anchor');
+      source = source.replace(distanceAnchor,
+        distanceBody + 'fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {\n  return intersectGravityBodyDistanceHit(ro, rd).t;\n}');
       source = window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL() + source;
     }
     if(worldGeometry)return source;

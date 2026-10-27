@@ -218,9 +218,11 @@ ${traceSource}
 struct RayCase { origin:vec4f, direction:vec4f };
 @group(0) @binding(0) var<storage,read> cases:array<RayCase>;
 @group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
+@group(0) @binding(2) var<storage,read_write> distances:array<f32>;
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
  if(id.x>=arrayLength(&cases)){return;}
  results[id.x]=intersectGlobalRelief(cases[id.x].origin.xyz,cases[id.x].direction.xyz,.01,1e9);
+ distances[id.x]=intersectGlobalReliefDistance(cases[id.x].origin.xyz,cases[id.x].direction.xyz,.01,1e9);
 }`;
   const module = device.createShaderModule({ code });
   const info = await module.getCompilationInfo();
@@ -238,11 +240,14 @@ struct RayCase { origin:vec4f, direction:vec4f };
   const input = upload(rays);
   const output = device.createBuffer({ size: siteCount * 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
   const readback = device.createBuffer({ size: siteCount * 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const distances = device.createBuffer({ size: siteCount * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const distanceReadback = device.createBuffer({ size: siteCount * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
   const group = device.createBindGroup({
     layout: pipeline.getBindGroupLayout(0),
     entries: [
       { binding: 0, resource: { buffer: input } },
       { binding: 1, resource: { buffer: output } },
+      { binding: 2, resource: { buffer: distances } },
       { binding: 18, resource: { buffer: global } },
     ],
   });
@@ -253,10 +258,14 @@ struct RayCase { origin:vec4f, direction:vec4f };
   pass.dispatchWorkgroups(siteCount);
   pass.end();
   encoder.copyBufferToBuffer(output, 0, readback, 0, siteCount * 16);
+  encoder.copyBufferToBuffer(distances, 0, distanceReadback, 0, siteCount * 4);
   device.queue.submit([encoder.finish()]);
   await readback.mapAsync(GPUMapMode.READ);
   const data = new Float32Array(readback.getMappedRange().slice(0));
   readback.unmap();
+  await distanceReadback.mapAsync(GPUMapMode.READ);
+  const distanceData = new Float32Array(distanceReadback.getMappedRange().slice(0));
+  distanceReadback.unmap();
 
   let maxRayError = 0;
   let maxNormalError = 0;
@@ -265,6 +274,7 @@ struct RayCase { origin:vec4f, direction:vec4f };
   const rows = [];
   for (let i = 0; i < siteCount; i++) {
     const t = data[i * 4];
+    if (distanceData[i] !== t) throw Error(`Distance-only root mismatch at ${i}: ${distanceData[i]} vs ${t}`);
     const n = [data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
     const nLen = hypot3(n);
     const exp = expected[i];
@@ -292,11 +302,12 @@ struct RayCase { origin:vec4f, direction:vec4f };
     `trace budget=${budget || 'production'}`,
     `projection=${frameProjection ? 'production half-NDC' : 'canonical NDC'} step=${conservative ? 'conservative' : 'production'}`,
     `maxRayError=${maxRayError}m maxNormalError=${maxNormalError} sites=${siteCount}`,
+    `distance-only roots: ${siteCount}/${siteCount} bit-identical to normal-bearing query`,
     `WGSL SHA256 ${sha}`,
     `L=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0`,
     ...rows,
   ].join('\n');
-  [global, input, output, readback].forEach(b => b.destroy());
+  [global, input, output, readback, distances, distanceReadback].forEach(b => b.destroy());
   device.destroy();
 } catch (error) {
   report.textContent = `FAIL ${error.stack || error}`;

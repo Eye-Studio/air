@@ -2,6 +2,13 @@
 
 ## Current Delivery And HTTP Compression
 
+Completed75e6 build log121956102003 has now been downloaded and inspected
+(36915bytes/SHA9a9c0daf...). Terrain#22, base imagery#26 and pyramid#32 RUN
+stages are ACTUALLY CACHED; nginx#47 executes and passes syntax/config tests.
+Selected original records and raw-log hash:
+`docs/evidence/planet-surface-2026-10-27/release-cache.json`. This supersedes
+the older uninspected-cache note below; no job was restarted.
+
 Final75e6bb6708be67aa94e271e934ab6bfe2d9ca82d PUBLIC VERIFIED.
 CI40433355654 SUCCESS: build121956102003 ended01:37:30Z,
 deploy121957133599 ended01:38:02Z. Actual HTTPS exact revision/UI/bundles and

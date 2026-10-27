@@ -1,0 +1,20 @@
+{
+  "revision": "75e6bb6708be67aa94e271e934ab6bfe2d9ca82d",
+  "run": 40433355654,
+  "job": 121956102003,
+  "rawLogBytes": 36915,
+  "rawLogSha256": "9a9c0daf98299faebd136489a8e927c06a2d798d4932fe8c952b9856bb480a6e",
+  "inspectedRecords": [
+    "2026-10-27T01:34:31.9858390Z #22 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs",
+    "2026-10-27T01:34:31.9858874Z #22 CACHED",
+    "2026-10-27T01:34:31.9864383Z #26 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows",
+    "2026-10-27T01:34:31.9865266Z #26 CACHED",
+    "2026-10-27T01:34:40.4153901Z #32 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows",
+    "2026-10-27T01:34:40.4156611Z #32 CACHED",
+    "2026-10-27T01:37:05.2505888Z #47 [stage-6 6/6] RUN nginx -t",
+    "2026-10-27T01:37:05.4191339Z #47 0.320 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok",
+    "2026-10-27T01:37:05.6493443Z #47 0.321 nginx: configuration file /etc/nginx/nginx.conf test is successful",
+    "2026-10-27T01:37:05.6494322Z #47 DONE 0.4s"
+  ],
+  "scope": "Actually downloaded completed build log: three source/data stages cached and nginx -t executed. Not shader/GPU/image/FPS acceptance."
+}
