@@ -58,8 +58,9 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     try {
       const manifest=await manifestReady;
       if(controller.signal.aborted)throw controller.signal.reason;
-      const entry=indexedPack && tile.zoom === 7
+      const entry=indexedPack
         ? await indexedPack.entry(tile, controller.signal) : manifest.tiles?.[tile.key];
+      if(indexedPack&&!entry)throw Error('Permanent imagery level unavailable');
       const file=`${tile.zoom}/${tile.x}/${tile.y}.jpg`;
       if(entry&&(entry.file!==file||!/^[a-f0-9]{64}$/.test(entry.sha256)))throw Error('Invalid permanent imagery entry');
       const response = await fetchPort(entry?`${entry.root || assetRoot}/${file}?sha256=${entry.sha256}`:imageryTileUrl(tile), { signal: controller.signal, cache: 'force-cache', credentials: 'omit' });
@@ -118,7 +119,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     const manifest = await manifestReady;
     const available = [], online = [];
     plan.tiles.forEach(({ tile }, i) => {
-      (resident.has(tile.key) || manifest.tiles?.[tile.key] || (indexedPack && tile.zoom === 7) ? available : online).push(i);
+      (resident.has(tile.key) || manifest.tiles?.[tile.key] || indexedPack ? available : online).push(i);
     });
     // Read permanent/cached children before waiting on an unreliable remote source.
     const errors = [];
@@ -177,7 +178,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   function update({ latitude, longitude, height }) {
     if (disposed) return;
-    if (height > 1000000) {
+    if (height > (indexedPack?.maximumHeight ?? 1000000)) {
       desired = null;
       pendingAbort?.abort(Error('Imagery overview selected'));
       if (activeKey && !pending) {
@@ -185,9 +186,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       }
       return;
     }
-    // The permanent pack has source-resolution z7 only. GPU mips filter its
-    // bounded camera window; the existing global texture covers the rest.
-    const plan = imageryWindowAt(latitude, longitude, indexedPack ? 7 : Math.max(1, imageryZoomForHeight(height)));
+    const plan = imageryWindowAt(latitude, longitude, indexedPack
+      ? (indexedPack.zoomForHeight?.(height) ?? 7) : Math.max(1, imageryZoomForHeight(height)));
     desired = plan;
     if (pending) {
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));

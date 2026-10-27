@@ -7,7 +7,8 @@
 <script src="../rhi/webgpu-textures.js"></script>
 <script type="module">
 import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
-import { createGlobalImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
+import { createGlobalImageryPack, createIndexedImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
+import { BMNG_PYRAMID } from '../engine/world/bmng-pyramid-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 const report=document.querySelector('#result'); let device,host,textures;
 try {
@@ -93,6 +94,27 @@ ${source}
       globalChecks.push(result);
     }finally{packedHost.dispose();}
   }
+  const pyramidChecks=[];
+  if(new URLSearchParams(location.search).get('pyramid')==='1'){
+    const identity=BMNG_PYRAMID;if(!identity)throw Error('Pyramid root not pinned');
+    const pack=createIndexedImageryPack({root:identity.root,expectedManifest:identity,maximumHeight:10000000});
+    let expectedZoom=7,result;
+    const pyramidHost=createPlanetImagery({indexedPack:pack,fetch:(url,options)=>{
+      if(!url.startsWith('/assets/'))throw Error('Pyramid must never request WMS');return fetch(url,options);
+    },onTile:async sample=>{
+      if(sample.zoom!==expectedZoom||sample.coverageMask!==15)throw Error(`Pyramid selected wrong level/coverage ${sample.zoom}`);
+      result=await check(sample,`Actual pyramid z${expectedZoom}`);
+    }});
+    try{
+      for(const [height,zoom] of [[20000,7],[200000,6],[400000,5],[800000,4],[1600000,3],[3200000,2],[6400000,1]]){
+        expectedZoom=zoom;result=null;
+        pyramidHost.update({latitude:28,longitude:86.9,height});await pyramidHost.settled();
+        if(!result)throw Error(`Pyramid z${zoom} did not publish`);
+        if(pack.stats().levels>2||pack.stats().columns>4||pyramidHost.stats().resident>8)throw Error('Pyramid residency budget exceeded');
+        pyramidChecks.push(result);
+      }
+    }finally{pyramidHost.dispose();}
+  }
   const alpsPlan=imageryWindowAt(46.5,9.5,7);
   const allAssets=await (await fetch('/assets/world/imagery/nasa-blue-marble/manifest.json')).json();
   const alpsEntries=Object.fromEntries([1,2].map(i=>{
@@ -121,7 +143,7 @@ ${source}
   await staging.mapAsync(GPUMapMode.READ);const disabled=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
   for(let i=0;i<8;i++)for(let c=0;c<3;c++)if(Math.abs(disabled[i*4+c]-linear([92,88,82][c]))>.001)throw Error('Disabled atlas did not restore linear-sRGB global fallback');
   if(errors.length)throw Error(errors.join('\n'));
-  report.textContent=`PASS\n${nasa}\n${globalChecks.join('\n')}\n${partial}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
+  report.textContent=`PASS\n${nasa}\n${globalChecks.join('\n')}\n${pyramidChecks.join('\n')}\n${partial}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
   [uniform,input,output,staging].forEach(b=>b.destroy());host.dispose();textures.dispose();device.destroy();
 }catch(error){report.textContent=`FAIL ${error.stack||error}`;host?.dispose();textures?.dispose();device?.destroy();console.error(error);}
 </script>

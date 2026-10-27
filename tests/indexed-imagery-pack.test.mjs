@@ -46,7 +46,7 @@ test('global indexed pack lazily loads bounded columns across poles/date line an
   assert.equal(requests[1].init.cache, 'force-cache');
   await pack.entry(imageryTileAt(90, -180, 7));
   assert.equal(requests.length, 5, 'evicted column is revalidated');
-  pack.clear(); assert.deepEqual(pack.stats(), { columns: 0, rootReady: false });
+  pack.clear(); assert.deepEqual(pack.stats(), { columns: 0, levels: 0, rootReady: false });
 });
 
 test('partial global generations and foreign paths reject without tile IO', async () => {
@@ -78,7 +78,8 @@ test('metadata budgets, cancellation and unsupported zoom never start unbounded 
   const h = fixture(), abort = new AbortController(); abort.abort(Error('cancelled'));
   await assert.rejects(h.pack.entry(imageryTileAt(0, 0, 7), abort.signal), /cancelled/);
   assert.equal(await h.pack.entry(imageryTileAt(0, 0, 6)), null);
-  assert.equal(h.requests.length, 0);
+  assert.equal(h.requests.length, 1, 'catalog determines whether the level exists');
+  h.pack.clear();
   h.files.set(`${root}/manifest.json`, Buffer.alloc(65537, 32));
   await assert.rejects(h.pack.entry(imageryTileAt(0, 0, 7)), /budget/);
 });

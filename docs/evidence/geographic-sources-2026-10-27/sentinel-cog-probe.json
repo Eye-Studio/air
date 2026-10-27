@@ -1,0 +1,39 @@
+{
+  "id": "S2A_45RVL_20241028_0_L2A",
+  "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/R/VL/2024/10/S2A_45RVL_20241028_0_L2A/TCI.tif",
+  "width": 10980,
+  "height": 10980,
+  "origin": [
+    399960,
+    3100020,
+    0
+  ],
+  "spacing": [
+    10,
+    -10,
+    0
+  ],
+  "geoKeys": {
+    "GTModelTypeGeoKey": 1,
+    "GTRasterTypeGeoKey": 1,
+    "GTCitationGeoKey": "WGS 84 / UTM zone 45N",
+    "GeogCitationGeoKey": "WGS 84",
+    "GeogAngularUnitsGeoKey": 9102,
+    "ProjectedCSTypeGeoKey": 32645,
+    "ProjLinearUnitsGeoKey": 9001
+  },
+  "compression": 8,
+  "bits": {
+    "0": 8,
+    "1": 8,
+    "2": 8
+  },
+  "samples": 3,
+  "center8x8": {
+    "sampleCount": 192,
+    "min": 4,
+    "max": 39
+  },
+  "cloudPercent": 19.24632,
+  "scope": "Actual anonymous COG metadata and small center pixel read; not global mosaic, georeferenced Air integration or cloud-free proof"
+}

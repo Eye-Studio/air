@@ -16,6 +16,7 @@ export const TERRAIN_RELEASE_FILES = Object.freeze([
 
 export function includeReleaseAsset(relativePath) {
   const path = relativePath.replaceAll('\\', '/');
+  if (/^assets\/world\/imagery\/nasa-bmng-august\/tiles-lod(?:\/|$)/.test(path)) return false;
   if (/^assets\/world\/imagery\/nasa-bmng-august\/source(?:\/|$)/.test(path)) return false;
   if (/^assets\/world\/imagery\/nasa-bmng-august\/tiles(?:\/|$)/.test(path)) return includeBmngReleaseAsset(path);
   if (path === TERRAIN_RELEASE_ROOT) return true;

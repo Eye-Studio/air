@@ -1,4 +1,6 @@
 import { BMNG_PACK } from '../../engine/world/bmng-source.mjs';
+import { BMNG_PYRAMID_RECIPE } from '../../engine/world/bmng-pyramid-source.mjs';
+import { imageryZoomForHeight } from '../../engine/world/planet-surface-source.mjs';
 
 const LIMIT = 65536;
 const SHA = /^[a-f0-9]{64}$/;
@@ -39,50 +41,77 @@ async function readJson(fetchPort, url, signal, expected) {
 }
 
 // Root metadata stays small; the owner supplies cancellation and bounds IO.
-export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.fetch, maxColumns = 4, expectedManifest } = {}) {
+export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.fetch, maxColumns = 4, expectedManifest,
+  maximumHeight = 1000000 } = {}) {
   if (typeof root !== 'string' || !/^\/assets\/[a-zA-Z0-9/_-]+$/.test(root)) throw Error('Imagery pack root');
   if (typeof fetchPort !== 'function' || !Number.isInteger(maxColumns) || maxColumns < 2 || maxColumns > 8) throw Error('Imagery index residency');
+  if (!Number.isFinite(maximumHeight) || maximumHeight < 1 || maximumHeight > 10000000) throw Error('Imagery height budget');
   let manifest = null;
-  const columns = new Map();
+  const columns = new Map(), levels = new Map();
+  function validateColumns(value, zoom) {
+    if (Object.keys(value.columns || {}).length !== 2 ** (zoom + 1)) throw Error('Incomplete imagery level');
+    for (let x = 0; x < 2 ** (zoom + 1); x++) {
+      const entry = value.columns[`${zoom}/${x}`];
+      if (!entryValid(entry, `columns/${zoom}/${x}.json`) || entry.bytes > LIMIT) throw Error('Invalid imagery column entry');
+    }
+  }
   async function getManifest(signal) {
     if (manifest) return manifest;
     const url = `${root}/manifest.json${expectedManifest ? `?sha256=${expectedManifest.sha256}` : ''}`;
     const value = await readJson(fetchPort, url, signal, expectedManifest);
-    if (value.version !== 2 || value.status !== 'complete' || value.zoom !== 7 || value.tileSize !== 512
-      || value.recipe !== 'bmng-erp7-linear-bilinear-v1' || !SHA.test(value.sourceSha256)
-      || Object.keys(value.columns || {}).length !== 256) throw Error('Incomplete global imagery index');
-    for (let x = 0; x < 256; x++) {
-      const entry = value.columns[`7/${x}`];
-      if (!entryValid(entry, `columns/7/${x}.json`) || entry.bytes > LIMIT) throw Error('Invalid imagery column entry');
-    }
+    if (value.status !== 'complete' || value.tileSize !== 512 || !SHA.test(value.sourceSha256)) throw Error('Incomplete global imagery index');
+    if (value.version === 2 && value.zoom === 7 && value.recipe === BMNG_PACK.recipe) validateColumns(value, 7);
+    else if (value.version === 3 && value.minZoom === 1 && value.maxZoom === 7
+      && value.recipe === BMNG_PYRAMID_RECIPE && value.baseManifestSha256 === BMNG_PACK.sha256) {
+      if (Object.keys(value.levels || {}).length !== 7) throw Error('Incomplete imagery pyramid');
+      for (let z = 1; z <= 7; z++) if (!entryValid(value.levels[z], `levels/${z}.json`) || value.levels[z].bytes > LIMIT) throw Error('Invalid imagery level entry');
+    } else throw Error('Incomplete global imagery index');
     signal?.throwIfAborted();
     manifest = value;
     return manifest;
   }
+  async function level(zoom, catalog, signal) {
+    if (catalog.version === 2) return catalog;
+    let value = levels.get(zoom);
+    if (!value) {
+      const expected = catalog.levels[zoom];
+      value = await readJson(fetchPort, `${root}/${expected.file}?sha256=${expected.sha256}`, signal, expected);
+      if (value.version !== 1 || value.zoom !== zoom) throw Error('Invalid imagery level');
+      validateColumns(value, zoom);
+    }
+    signal?.throwIfAborted();
+    levels.delete(zoom); levels.set(zoom, value);
+    while (levels.size > 2) levels.delete(levels.keys().next().value);
+    return value;
+  }
   async function entry(tile, signal) {
     signal?.throwIfAborted();
-    if (tile.zoom !== 7) return null;
-    const { x, y } = tile;
-    if (!Number.isInteger(x) || x < 0 || x >= 256 || !Number.isInteger(y) || y < 0 || y >= 128
-      || tile.key !== `imagery/7/${x}/${y}`) throw Error('Imagery index coordinates');
+    const { x, y, zoom } = tile;
+    if (!Number.isInteger(zoom) || zoom < 1 || zoom > 7) return null;
+    if (!Number.isInteger(x) || x < 0 || x >= 2 ** (zoom + 1) || !Number.isInteger(y) || y < 0 || y >= 2 ** zoom
+      || tile.key !== `imagery/${zoom}/${x}/${y}`) throw Error('Imagery index coordinates');
     const catalog = await getManifest(signal);
-    let column = columns.get(x);
+    if (catalog.version === 2 && zoom !== 7) return null;
+    const index = await level(zoom, catalog, signal), columnKey = `${zoom}/${x}`;
+    let column = columns.get(columnKey);
     if (!column) {
-      const expected = catalog.columns[`7/${x}`];
+      const expected = index.columns[columnKey];
       const value = await readJson(fetchPort, `${root}/${expected.file}?sha256=${expected.sha256}`, signal, expected);
-      if (value.version !== 1 || Object.keys(value.tiles || {}).length !== 128) throw Error('Invalid imagery column');
-      for (let row = 0; row < 128; row++) {
-        if (!entryValid(value.tiles[`imagery/7/${x}/${row}`], `7/${x}/${row}.jpg`)) throw Error('Invalid imagery tile entry');
+      if (value.version !== 1 || Object.keys(value.tiles || {}).length !== 2 ** zoom) throw Error('Invalid imagery column');
+      for (let row = 0; row < 2 ** zoom; row++) {
+        if (!entryValid(value.tiles[`imagery/${zoom}/${x}/${row}`], `${zoom}/${x}/${row}.jpg`)) throw Error('Invalid imagery tile entry');
       }
       column = value.tiles;
     }
     signal?.throwIfAborted();
-    columns.delete(x); columns.set(x, column);
+    columns.delete(columnKey); columns.set(columnKey, column);
     while (columns.size > maxColumns) columns.delete(columns.keys().next().value);
     return Object.freeze({ ...column[tile.key], root });
   }
-  return Object.freeze({ entry, stats: () => ({ columns: columns.size, rootReady: !!manifest }),
-    clear: () => { columns.clear(); manifest = null; } });
+  return Object.freeze({ entry, maximumHeight,
+    zoomForHeight: height => (manifest?.version === 3 || expectedManifest?.minZoom === 1) ? Math.max(1, imageryZoomForHeight(height)) : 7,
+    stats: () => ({ columns: columns.size, levels: levels.size, rootReady: !!manifest }),
+    clear: () => { columns.clear(); levels.clear(); manifest = null; } });
 }
 
 export function createGlobalImageryPack(options = {}) {

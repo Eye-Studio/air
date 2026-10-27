@@ -5,6 +5,17 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Candidate multilevel photo residency: docs/planet-imagery-pyramid-2026-10-27.md.
+Version3 hierarchical indexes, <=2level/4column caches, linear-light parents:
+43688tiles/967641715B COMPLETE/full SHA+base-provenance verified. Actual56GPU
+samples across7height-selected levels pass/max.001880,216parent color channels
+pass/max12bytes. PID23480 FINISHED; don't restart. Existing factory stays v2;
+v3 distribution/ordinary-view/FPS/public/native gates OPEN. Preserve base
+stage cache: its bmng-source.mjs is unchanged; new pins are separate module.
+Finer-source primary research and actual anonymous10m Sentinel COG probe:
+docs/geographic-imagery-sources-2026-10-27.md. Not an integrated global mosaic;
+retain masks/projection/provenance and provider licensing/fair-use constraints.
+
 Whole-planet photography preparation: docs/global-bmng-2026-10-27.md.
 Eight actual NASA August500m GeoTIFFs/2422801564bytes are permanent locally;
 global32768tile/677237400B pack is COMPLETE/full SHA verified. Ordinary web

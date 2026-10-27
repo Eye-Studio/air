@@ -12,6 +12,25 @@ don't reread chronology unless needed. Latest continuation was PROGRESS.
 
 ## Current Public Release
 
+Latest LOCAL candidate progress: docs/planet-imagery-pyramid-2026-10-27.md.
+Cooker23480/session23501 FINISHED normally, no live source acquisition/cook.
+43688tiles/967641715logical bytes in ignored PERMANENT tiles-lod, root1735B/
+6c8df0166ea5... pinned engine/world/bmng-pyramid-source.mjs. Full SHA/header/
+base-provenance PASS;216actual parent-color channels max12bytes;56actualGPU
+samples across levels7..1/20km..6400km max.001880/errors0 PASS. Don't recook.
+Default factory STILL v2; v3 candidate excluded from release copies. Next:
+child Docker data stage, reproducible build prep, retain v2 compatibility,
+ordinary view and exact public delivery. Keep package.json/base stage inputs
+unchanged (bmng-source.mjs preserved), avoid another2.4GB download/coldbasecook.
+Full1660PASS15skip; earlier candidate build PASS74.4s/bdebbb99dirty/app.87f6d6d885.js.
+QA overlay is ONLY59 selected actual files, not production distribution;
+clean build must remove it. Browser now localMENU, server/native preserved.
+Cursor bf68f37e
+COMPLETED147.535s/exit0/4tests, reviewed/integrated; no paid retry.
+Actual anonymous10m Sentinel COG probe/source constraints documented in
+docs/geographic-imagery-sources-2026-10-27.md, NOT a new global mosaic.
+Do not cancel current80ec CI with an unaccepted runtime push. Full goal ACTIVE.
+
 Latest LOCAL progress: docs/global-bmng-2026-10-27.md Latest Integration.
 All8 NASA500m raw sources permanent/2422801564B; cooker32236 FINISHED normally.
 32768JPEGs/677237400B all headers/SHA verified; root42055B/6a3081af4b4d... pins

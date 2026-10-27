@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Photo pyramid candidate: docs/planet-imagery-pyramid-2026-10-27.md. Pure linear
+four-child filter, resumable hard-linked base+parents, hierarchical2level/4column
+LRU/validator.43688tiles complete/full SHA;56actualGPU level samples pass,
+factory stillv2, v3 distribution/ordinary/FPS/public OPEN. Cooker23480 DONE.
+Finer source
+research/actual10m COG access: docs/geographic-imagery-sources-2026-10-27.md.
+
 Global NASA photo source/cook/index consumer: docs/global-bmng-2026-10-27.md.
 All8 raw quarters acquired,32768tile pack complete/full SHA verified. Ordinary
 web uses pinned indexed LRU;32actualGPU samples/ordinary Himalaya4/4 pass,
