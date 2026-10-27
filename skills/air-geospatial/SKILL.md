@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Planetary stream recovery and truthful installed-point status:
+  `docs/planet-relief-recovery-2026-10-28.md`. Camera ownership must not depend
+  on regional actor chunks; retry reconstructs missing owners without replacing
+  live owners or Rocket contact frames. Resident demand keys are NOT proof of
+  active camera point data. Protected fallback-actor overlap remains OPEN.
+
 - Explicit resident-data recovery: `docs/planet-data-retry-2026-10-27.md`.
   Reset BOTH imagery failed-window admission and service404 breaker, preserve
   valid bitmaps/accepted atlas, refuse pending/disposed retries. A full fallback

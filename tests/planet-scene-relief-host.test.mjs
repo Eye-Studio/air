@@ -9,8 +9,8 @@ const start = boot.indexOf('    if (planetReliefPolicy.global) {');
 const end = boot.indexOf('    if (window.EngineCharacterReady) {', start);
 assert.ok(start >= 0 && end > start);
 const initialization = boot.slice(start, end);
-const actorStart = source.indexOf('        if (globalReliefPayload?.overview && planetReliefPolicy.fine) {');
-const actorEnd = source.indexOf('      } catch (error) {', actorStart);
+const actorStart = source.indexOf('function ensurePlanetReliefStreams() {');
+const actorEnd = source.indexOf('let terrainRetryInProgress = false;', actorStart);
 assert.ok(actorStart >= 0 && actorEnd > actorStart);
 const actorInitialization = source.slice(actorStart, actorEnd);
 
@@ -18,7 +18,8 @@ test('Rocket keeps the mission primary immutable while Earth retains transaction
   for (const rocketMission of [false, true]) {
     const calls = [];
     const scope = vm.createContext({
-      rocketMission, globalReliefPayload: { overview: {}, relief: {} },
+      rocketMission, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
+      globalReliefPayload: { overview: {}, relief: {} },
       planetReliefPolicy: { fine: true, point: true }, gravityBody: { center: {}, radius: 6371000 },
       terrainPatch: {}, terrainStream: {}, planetReliefStream: null, planetCameraRelief: null,
       window: { fetch() {}, crypto: {}, EngineGlobalRelief: {
@@ -26,11 +27,12 @@ test('Rocket keeps the mission primary immutable while Earth retains transaction
         createCameraStream(options) { calls.push(['camera', options]); return 'camera'; },
       } },
     });
-    vm.runInContext(actorInitialization, scope);
+    vm.runInContext(actorInitialization + '\nensurePlanetReliefStreams(); ensurePlanetReliefStreams();', scope);
     assert.equal(scope.planetReliefStream, rocketMission ? null : 'actor');
     assert.equal(scope.planetCameraRelief, 'camera');
-    assert.equal(calls.at(-1)[1].pointDetail, true);
-    assert.equal(calls.at(-1)[1].protectPrimary, undefined, 'ground scenes keep default exact primary protection');
+    assert.equal(calls[0][1].pointDetail, true);
+    assert.equal(calls[0][1].protectPrimary, true, 'ground scenes keep exact primary protection');
+    assert.equal(calls.length, rocketMission ? 1 : 2, 'owners are not recreated');
   }
 });
 
@@ -40,7 +42,8 @@ async function host({ sceneMode = 'orbit', existing = null, closed = false, reje
   const camera = {};
   const scope = vm.createContext({
     planetReliefPolicy: { global: true, fine: true, point: true },
-    sceneMode, globalReliefPayload: sceneMode === 'earth' ? payload : null,
+    sceneMode, ACTIVE_SCENE: sceneMode, rocketMission: false, terrainStream: null,
+    planetReliefStream: null, globalReliefPayload: sceneMode === 'earth' ? payload : null,
     planetCameraRelief: existing, sceneClosed: closed, forceResetAccumulation: false,
     sceneLifetime: new AbortController(), gravityBody: { radius: 6371000 },
     document: { createElement() { return { style: {} }; }, body: { append(value) { elements.push(value); } } },
@@ -57,7 +60,7 @@ async function host({ sceneMode = 'orbit', existing = null, closed = false, reje
       },
     },
   });
-  vm.runInContext(initialization, scope);
+  vm.runInContext(actorInitialization + '\n' + initialization, scope);
   await new Promise(resolve => setImmediate(resolve));
   return { scope, calls, elements, payload, camera };
 }
@@ -91,4 +94,50 @@ test('closed scenes and failed planetary loads do not publish packets or create 
     assert.equal(calls.some(call => call[0] === 'upload' || call[0] === 'camera'), false);
     if (options.rejected) assert.match(elements[0].textContent, /fixture unavailable/);
   }
+});
+
+test('camera owner survives unavailable regional chunks and actor ownership is recovered later', () => {
+  const calls = [];
+  const scope = vm.createContext({
+    rocketMission: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
+    globalReliefPayload: { overview: {}, relief: {} },
+    planetReliefPolicy: { fine: true, point: true }, gravityBody: { center: {}, radius: 6371000 },
+    terrainPatch: {}, terrainStream: null, planetReliefStream: null, planetCameraRelief: null,
+    window: { fetch() {}, crypto: {}, EngineGlobalRelief: {
+      createStream() { calls.push('actor'); return {}; },
+      createCameraStream() { calls.push('camera'); return {}; },
+    } },
+  });
+  vm.runInContext(actorInitialization + '\nensurePlanetReliefStreams();', scope);
+  assert.deepEqual(calls, ['camera']);
+  const camera = scope.planetCameraRelief;
+  scope.terrainStream = {};
+  vm.runInContext('ensurePlanetReliefStreams(); ensurePlanetReliefStreams();', scope);
+  assert.deepEqual(calls, ['camera', 'actor']);
+  assert.equal(scope.planetCameraRelief, camera);
+  scope.sceneClosed = true; scope.planetCameraRelief = null;
+  vm.runInContext('ensurePlanetReliefStreams()', scope);
+  assert.deepEqual(calls, ['camera', 'actor']);
+});
+
+test('a failed camera constructor is recoverable without discarding the resident surface', () => {
+  let fails = true;
+  const payload = { overview: {}, relief: {} }, stream = {};
+  const scope = vm.createContext({
+    rocketMission: false, sceneClosed: false, ACTIVE_SCENE: 'earth', sceneMode: 'earth',
+    globalReliefPayload: payload, planetReliefPolicy: { fine: true, point: true },
+    gravityBody: { center: {}, radius: 6371000 }, terrainPatch: {}, terrainStream: stream,
+    planetReliefStream: null, planetCameraRelief: null,
+    window: { fetch() {}, crypto: {}, EngineGlobalRelief: {
+      createStream() { return {}; },
+      createCameraStream() { if (fails) throw Error('temporary camera initialization failure'); return {}; },
+    } },
+  });
+  vm.runInContext(actorInitialization, scope);
+  assert.throws(() => vm.runInContext('ensurePlanetReliefStreams()', scope), /temporary camera/);
+  assert.equal(scope.globalReliefPayload, payload); assert.equal(scope.terrainStream, stream);
+  fails = false;
+  vm.runInContext('ensurePlanetReliefStreams()', scope);
+  assert.ok(scope.planetCameraRelief); assert.ok(scope.planetReliefStream);
+  assert.equal(scope.globalReliefPayload, payload); assert.equal(scope.terrainStream, stream);
 });

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Planet surface stream ownership/recovery:
+docs/planet-relief-recovery-2026-10-28.md. Camera detail independent of regional
+actor chunks, idempotent boot/retry reconstruction and actual installed-point
+status. Focused19PASS/fullNode exit0. Old-build ordinary Alps shows sloped
+photographic planet terrain but remains soft; new-build/runtime/native/public
+and coherent protected-fallback-actor coverage are still OPEN.
+
 REJECTED Specular compiler splits: docs/specular-solar-splits-2026-10-28.md.
 Six/seven-stage actual numeric checks pass but total149.74s/141.72s is no
 demonstrated win versus recent133.60s. Tools-only; ordinary WGSL unchanged.

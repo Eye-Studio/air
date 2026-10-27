@@ -97,8 +97,15 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       retryLoader?.(); error = null; failedKey = undefined;
     },
     pointFrames(frame) { return residentField.pointFrames?.(frame) ?? null; },
-    stats() { return { residentKey, desiredKey, loadingKey: loading?.key ?? null,
-      readyKey: ready?.key ?? null, generation, error, disposed }; },
+    stats() {
+      const cameraPoint = residentField.cameraPointField
+        ?? (residentField.pointField !== primary.relief.pointField ? residentField.pointField : null);
+      return { residentKey, desiredKey, loadingKey: loading?.key ?? null,
+        readyKey: ready?.key ?? null, generation, error, disposed,
+        primaryPointActive: !!primary.relief.pointField,
+        cameraPointActive: !!cameraPoint,
+        cameraPointCenter: cameraPoint ? [...cameraPoint.center] : null };
+    },
     dispose() {
       if (disposed) return;
       disposed = true; invalidate(); disposeLoader?.();

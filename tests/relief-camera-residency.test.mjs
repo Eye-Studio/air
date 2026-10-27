@@ -89,9 +89,14 @@ test('camera acquires a second point window inside the SAME coarse key, preserve
   owner.retry(); request(owner, primary, 46.5, 9.7); await tick();
   assert.equal(owner.publish(packet => ({ commit() { installed = packet; }, rollback() {}, dispose() {} })), true);
   assert.equal(installed[0], 4); assert.equal(owner.pointFrames(frame).length, 64);
+  assert.equal(owner.stats().primaryPointActive, true);
+  assert.equal(owner.stats().cameraPointActive, true);
+  assert.deepEqual(owner.stats().cameraPointCenter, camera.pointField.center);
   assert.deepEqual(primary.packet, before);
   request(owner, primary, 46.5, 9.5); owner.publish(packet => ({ commit() { installed = packet; }, rollback() {}, dispose() {} }));
   assert.equal(installed, primary.packet); assert.equal(owner.pointFrames(frame).length, 32);
+  assert.equal(owner.stats().cameraPointActive, false);
+  assert.equal(owner.stats().cameraPointCenter, null);
   assert.equal(owner.request({ primary, lat: 46.5, lon: 9.7, distance: 100000 }), 'resident');
   assert.throws(() => owner.request({ primary, lat: 46.5, lon: 9.7, distance: NaN }), /distance/);
   assert.equal(owner.request({ primary, lat: 46.5, lon: 9.7, distance: 1e6, metresPerPixel: 20 }), 'loading',
@@ -134,6 +139,24 @@ test('explicit camera point policy OFF does not acquire same-parent point detail
   assert.equal(owner.request({ primary: initial, lat: 46.5, lon: 9.7, metresPerPixel: 1 }), 'resident');
   await tick(); assert.equal(loads, 0); owner.dispose();
   assert.throws(() => createReliefCameraResidency({ initial, radius, pointDetail: 'yes' }), /policy/);
+});
+
+test('loaded but protected camera point data is not reported as active terrain', async () => {
+  const bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
+  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 2300, true);
+  const field = createPointHeightField(bytes, { width: 9, height: 9,
+    origin: [9.7 - 4 / 3600, 46.5 + 4 / 3600], step: [1 / 3600, -1 / 3600],
+    grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
+  const camera = createPointRelief(initial.relief, field, { radius });
+  const owner = createReliefCameraResidency({ initial, radius, pointDetail: true, load: async () => camera });
+  assert.equal(request(owner, initial, 46.5, 9.7), 'loading'); await tick();
+  assert.equal(owner.publish(() => ({ commit() {}, dispose() {} })), true);
+  assert.ok(owner.stats().residentKey.includes('terrain/'));
+  assert.equal(owner.stats().cameraPointActive, false, 'resident demand key is not proof of installed point data');
+  assert.equal(owner.stats().primaryPointActive, false);
+  assert.equal(owner.stats().cameraPointCenter, null);
+  assert.equal(owner.pointFrames({}), null);
+  owner.dispose();
 });
 
 test('camera updates GPU only once, protects actor packet, restores primary on return', async () => {

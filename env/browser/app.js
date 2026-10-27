@@ -936,6 +936,23 @@ function placeAboveSurfaceForGameplay(nearPoint, heightAboveSurface, center, rad
   };
 }
 
+function ensurePlanetReliefStreams() {
+  if (sceneClosed || !globalReliefPayload?.overview || !planetReliefPolicy.fine) return;
+  // Remote view detail does not depend on the local actor/Jolt chunk stream.
+  if (!planetCameraRelief) planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
+    initial: globalReliefPayload, radius: gravityBody.radius,
+    pointDetail: planetReliefPolicy.point, protectPrimary: sceneMode !== 'orbit',
+    fetch: window.fetch.bind(window), crypto: window.crypto });
+  // Rocket's launch/contact frame is immutable for the mission lifetime.
+  if (ACTIVE_SCENE === 'earth' && terrainStream && !rocketMission && !planetReliefStream) {
+    planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
+      body: { center: gravityBody.center, radius: gravityBody.radius },
+      initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
+      pointDetail: planetReliefPolicy.point,
+      fetch: window.fetch.bind(window), crypto: window.crypto });
+  }
+}
+
 let terrainRetryInProgress = false;
 function updateTerrainRetryButton() {
   const button = document.getElementById('terrainRetryBtn');
@@ -993,7 +1010,7 @@ function updateTerrainDebugHud() {
     const reliefStatus = planetReliefStream?.stats();
     if (reliefStatus) el.textContent += ` · relief=${reliefStatus.currentKey}${reliefStatus.loadingKey ? ` -> ${reliefStatus.loadingKey}` : ''}${reliefStatus.error ? ` · ${reliefStatus.error}` : ''}`;
     const cameraRelief = planetCameraRelief?.stats();
-    if (cameraRelief) el.textContent += ` · camera-relief=${cameraRelief.residentKey ?? 'actor'}${cameraRelief.loadingKey ? ` -> ${cameraRelief.loadingKey}` : ''}${cameraRelief.error ? ` · ${cameraRelief.error}` : ''}`;
+    if (cameraRelief) el.textContent += ` · camera-relief=${cameraRelief.residentKey ?? 'actor'}${cameraRelief.loadingKey ? ` -> ${cameraRelief.loadingKey}` : ''} · camera-point=${cameraRelief.cameraPointActive ? 'active' : 'none'}${cameraRelief.error ? ` · ${cameraRelief.error}` : ''}`;
   }
 }
 
@@ -1005,6 +1022,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
     planetImagery?.retry();
     planetReliefStream?.retry();
     planetCameraRelief?.retry();
+    ensurePlanetReliefStreams();
     if (terrainStream) terrainStream.retryFailed();
     else if (ACTIVE_SCENE === 'earth' && terrainPatch) {
       terrainStream = await window.EngineBrowserTerrainStream.create({
@@ -1014,6 +1032,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
         globalRelief: globalReliefPayload?.relief,
       });
     }
+    ensurePlanetReliefStreams();
     terrainActivation.error = null;
   } catch (error) {
     terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
@@ -1224,25 +1243,14 @@ async function prepareGameplayScene() {
     updatePhysicsBackendStatus('Jolt terrain mesh', true);
     if (ACTIVE_SCENE === 'earth') {
       try {
+        ensurePlanetReliefStreams();
         terrainStream = await window.EngineBrowserTerrainStream.create({
           apis: window, initialPatch: terrainPatch,
           body: { center: gravityBody.center, radius: gravityBody.radius },
           fetch: window.fetch.bind(window), crypto: window.crypto,
           globalRelief: globalReliefPayload?.relief,
         });
-        if (globalReliefPayload?.overview && planetReliefPolicy.fine) {
-          // The launch pad/contact frame remains fixed for the mission lifetime.
-          // Camera detail still streams independently, preserving this support.
-          if (!rocketMission) planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
-            body: { center: gravityBody.center, radius: gravityBody.radius },
-            initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
-            pointDetail: planetReliefPolicy.point,
-            fetch: window.fetch.bind(window), crypto: window.crypto });
-          planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
-            initial: globalReliefPayload, radius: gravityBody.radius,
-            pointDetail: planetReliefPolicy.point,
-            fetch: window.fetch.bind(window), crypto: window.crypto });
-        }
+        ensurePlanetReliefStreams();
       } catch (error) {
         terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
         console.error('[terrain] retaining resident DEM; regional streaming unavailable', error);
@@ -3562,14 +3570,7 @@ async function boot() {
         if (sceneClosed) return;
         rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
         globalReliefPayload = result;
-        if (!planetCameraRelief && planetReliefPolicy.fine) {
-          planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
-            initial: result, radius: gravityBody.radius,
-            pointDetail: planetReliefPolicy.point,
-            // Orbit has no planet-surface actors; the torus uses its own shell.
-            protectPrimary: sceneMode !== 'orbit',
-            fetch: window.fetch.bind(window), crypto: window.crypto });
-        }
+        ensurePlanetReliefStreams();
           status.textContent = `Planet relief GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}${result.sourceNotice ? ' / ' + result.sourceNotice : ''}`;
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
     }

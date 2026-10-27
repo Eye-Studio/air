@@ -14,6 +14,36 @@
 
 ## Current Result And Next Action
 
+- USER PRIORITY NOW: whole-planet terrain/photos, not secondary-sky experiments.
+  Current PROGRESS: `docs/planet-relief-recovery-2026-10-28.md`. Implemented
+  idempotent independent camera/actor owner recovery in app.js; retry reconstructs
+  missing owners; actual installed-point status distinguishes protected discard.
+  Focused19PASS; full Node+Naga dot reporter exit0. Not yet built/runtime accepted.
+  Codex Newton read-only review completed/closed. No paid Cursor retry.
+- CURRENT Browser3/plumeTab1570324445 is ordinary EARTH at
+  `https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1`.
+  Still previous app.0a25fd11e7.js. Actor Moscow/Jolt129.4m and camera Alps
+  point3032/696/photos10m LOD11/eightlayers. Mouse-drag oblique image shows
+  slopes/photos but SOFT, not finalquality. Saved baseline/evidence in new ref.
+  Reflections temporarily OFF for geography isolation, restore after check.
+  Actual specularSolarLighting started21:59:56Z; do not rebuild served dist or
+  interrupt/restart live compiler. Sole HTTPS4173 unchanged; no native restart.
+- NEXT: finish same live compiler, build new owner/status source once safe,
+  ordinary actual camera-point/recovery gate, then protected actor overlap,
+  photo sharpness/view-LOD and native/public/full-goal gates. Do not return to
+  shader splitting as the default task after this explicit user redirection.
+
+## Parked Shader Work (Historical, Not Current Planet Task)
+
+- HEAD17118e45 adds the diagnostic shared secondary-sky factory. Subsequent
+  segment/resolve/numeric/native probe work is DIRTY and NOT runtime admitted.
+  Four-ray combined and segmented PSOs fail D3D12 E_OUTOFMEMORY; exact split
+  Vulkan probe fails NVIDIA NVVM compilation3/device lost. Empty smoke and
+  controlled legacy pipeline pass. No numeric acceptance for candidate.
+  One-ray-group source variant is unverified; preserve but do not publish it
+  as a fix or silently continue it instead of the planet task. Cursor job
+  secondary-sky-controlled-fixture-20261028-v1-ba68b15a terminal timeout241.185s,
+  draft only/no paid retry. See dirty tools/specular-cooperative-sky-fixture.mjs.
 - Read `docs/specular-solar-splits-2026-10-28.md`. COMPLETE/REJECTED actual
   six-stage149.7412s and seven-stage141.7165s totals versus recent original
   133.603s/134.622s (older169.165s). Sky alone97.2146s, visibility35.7587s,
@@ -28,7 +58,7 @@
   focused19PASS +ordinary pass assembly PASS. No game rebuild/deploy/Telegram.
   Codex Lorentz independent source audit completed/no findings/closed; review
   predates sky candidate and is NOT performance/visual acceptance.
-- CURRENT Browser3/plumeTab1570324445 is MENU at
+- Historical pre-redirection Browser3/plumeTab1570324445 was MENU at
   `https://localhost:4173/ground/` (app.0a25fd11e7.js), no live GPU compiler.
   All real QA jobs terminal, results saved. Same sole trustedHTTPS4173 server;
   no new tabs/servers/native restart/visible terminals.
