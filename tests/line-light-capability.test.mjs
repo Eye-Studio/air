@@ -101,7 +101,7 @@ test('host options default to true, strictly validate booleans, and forward scen
   }
   assert.match(host, /createWebGPUProRenderPipelines\(device, \{[^}]*\blineLighting,/);
   assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief \}\)/);
-  assert.match(pipelines, /buildRayPassWGSL\(ray, passId, \{ maxSpheres, worldGeometry, lineLighting, globalRelief \}\)/);
+  assert.match(pipelines, /buildRayPassWGSL\(ray, passId, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief \}\)/);
   const app = read('env/browser/app.js');
   const expression = app.match(/lineLighting: (sceneObjects\.some\([^\n]+\)),/);
   assert.ok(expression, 'app derives capability from scene object types');

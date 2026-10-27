@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Dry-world primary sky owner: docs/primary-sky-ownership-2026-10-27.md.
+Explicit worldGeometry=true/primaryWater=false moves ONLY primary sky from
+compact Direct prepare to existing terminal atmosphere. Preserve RGBA16F
+quantization before glow, reconstruct outside medium guard, reject custom
+graphs omitting atmosphere. Lab/wet/default/secondary/monolithic unchanged.
+Actual32GPU controlled cases/three mutants pass; ordinary/native/cost open.
+
 Dual point interests v4: docs/planet-point-camera-2026-10-27.md. Same binding18,
 two bounded descriptors/samples,20635844B enabled capacity/64B disabled. Both
 128B frame templates share buffer commit/rollback; validate all before writing.

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary-sky ownership candidate: docs/primary-sky-ownership-2026-10-27.md.
+Dry-world Pro only; getPrimarySkyColor physical source remains unchanged.
+Its new atmosphere consumer must retain pre-glow half-float rounding and run
+even when scattering is disabled. Secondary sky/water/Lab remain untouched.
+Controlled GPU equivalence does not prove full sky optics or frame cost.
+
 Primary atmospheric segment: docs/atmosphere-primary-segment-2026-10-27.md.
 Only staged primary G-buffer opts into known endpoint, eliminating ONE repeated
 view-body query, not12solar tests. Sky/DOF/secondary paths retain body clipping.

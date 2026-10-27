@@ -1,0 +1,21 @@
+Browser tab: 1570324445, Title: "Primary sky ownership GPU", URL: "https://localhost:4173/tests/primary-sky-owner-gpu.html".
+1 AXWebArea Primary sky ownership GPU, URL: localhost:4173/tests/primary-sky-owner-gpu.html
+	2 heading Primary Sky Ownership: GPU Controls, Value: 1
+		3 text Primary Sky Ownership: GPU Controls
+	4 text {
+  "status": "PASS",
+  "cases": 32,
+  "exactHalfFloatComponents": 128,
+  "differences": [
+    0,
+    0,
+    33,
+    12,
+    49
+  ],
+  "skyAndEffectsCountErrors": [],
+  "errors": [],
+  "scope": "Actual production atmosphere entry/effects with controlled external sky/scattering and real half-float staging; not full physical sky, ordinary image, performance or native acceptance"
+}
+
+The focused UI element is 1 AXWebArea Primary sky ownership GPU, URL: localhost:4173/tests/primary-sky-owner-gpu.html

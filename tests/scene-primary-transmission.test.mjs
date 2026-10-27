@@ -254,6 +254,14 @@ test('opaque scene never generates/compiles glass, waits only for required refle
   await pipelines.stopCompilation();
 });
 
+test('dry-world sky owner rejects a custom graph that omits the terminal atmosphere pass', async () => {
+  const state = host(), owner = await state.create({ worldGeometry: true, primaryWater: false });
+  assert.throws(() => owner.getDispatchOrder({ midPassIds: ['specular'] }), /requires the atmosphere/);
+  assert.deepEqual(Array.from(owner.getDispatchOrder({ midPassIds: ['specular', 'atmosphere'] })),
+    ['trace', 'direct', 'specular', 'atmosphere', 'output']);
+  await owner.stopCompilation();
+});
+
 test('default and explicit transmission preserve the entire existing pass family', async () => {
   for (const options of [{}, { primaryTransmission: true }]) {
     const state = host(), pipelines = await state.create(options);

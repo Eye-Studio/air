@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primary sky stage ownership: docs/primary-sky-ownership-2026-10-27.md.
+Explicit dry-world gate/shared host profiles, Direct prepare112->19reachable
+functions, existing atmosphere consumer/half rounding/glow preserved.32actual
+GPU cases and three mutants pass; ordinary/native/total-cost acceptance open.
+
 Independent point-camera residency: docs/planet-point-camera-2026-10-27.md.
 Shared v4 field protects actor support, GPU mask/normal/trace, same-parent point
 transitions, footprint demand, two-frame transactional RHI/rebase.675actualGPU

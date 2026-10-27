@@ -71,7 +71,7 @@ const stageBuiltins = new Set(('if for while switch f32 i32 u32 bool '
   + 'vec2f vec3f vec4f vec2u vec3u vec4u vec2i vec3i vec4i '
   + 'select mix clamp min max abs length normalize dot cross sqrt inverseSqrt '
   + 'refract reflect pow exp exp2 log log2 sin cos tan atan atan2 acos asin '
-  + 'floor ceil fract round trunc sign smoothstep step saturate '
+  + 'floor ceil fract round trunc sign smoothstep step saturate quantizeToF16 '
   + 'textureLoad textureStore textureDimensions arrayLength bitcast').split(' '));
 
 function removeStageWrappers(source, names) {

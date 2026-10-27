@@ -206,7 +206,7 @@
         { fn: 'createRayProGBufferLoadWGSL' },
         ...SKY_STACK,
         { fn: 'createRayProEffectsAtmosWGSL' },
-        { fn: 'createRayEffectsAtmosEntryWGSL' },
+        { fn: 'createRayEffectsAtmosEntryWGSL', args: ['primarySkyDeferred'] },
       ],
     },
     output: {
@@ -328,6 +328,12 @@
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
   const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'output', 'outputDof', 'indirect', 'atmosphere']);
 
+  // Only dry world profiles guarantee a terminal atmosphere pass on both
+  // hosts. Lab and water/underwater topologies retain the original sky owner.
+  function primarySkyDeferred(params) {
+    return params?.worldGeometry === true && params?.primaryWater === false;
+  }
+
   function buildRayPassWGSL(ray, passId, params) {
     const pass = PASSES[passId];
     if (!pass) {
@@ -336,7 +342,7 @@
     if (pass.status !== 'active') {
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
-    const resolvedParams={...params,rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
+    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
@@ -400,7 +406,8 @@
       buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater }));
     const lighting = window.EngineLightingStageBuilder;
     const split = lighting.splitSolarVisibility(lighting.splitLightingStage(graph, 'direct'), 'direct');
-    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split) : split, params);
+    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
+      { primarySkyDeferred: primarySkyDeferred(params) }) : split, params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {

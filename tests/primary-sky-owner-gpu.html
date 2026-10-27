@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8"><title>Primary sky ownership GPU</title>
+<style>body{background:#172029;color:#e7edf2;font:16px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Primary Sky Ownership: GPU Controls</h1><pre id="result">Loading...</pre>
+<script src="../shaders/webgpu/ray-effects-atmos-entry.js"></script>
+<script src="../shaders/webgpu/ray-pro-effects-atmos.js"></script>
+<script type="module">
+const out=document.getElementById('result'), W=8,H=4,N=W*H, buffers=[],textures=[];
+let device;
+try {
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  device=await adapter.requestDevice();const errors=[];device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+  const ray=window.EngineShaderChunks.webgpuRay;
+  const effects=ray.createRayProEffectsAtmosWGSL().replace('fn applyProEffectsAtmos(', 'fn productionEffects(');
+  const prelude=`
+struct Case { sky:vec4f, base:vec4f, flags:vec4f, }
+struct Hit { t:f32, emission:f32, isRing:f32, normal:vec3f, color:vec3f, }
+struct Uniforms { params0:vec4f, lightColor:vec4f, atmosphereParams:vec4f, }
+const u=Uniforms(vec4f(0,0,2,0),vec4f(1,1,1,0),vec4f(0,0,1,0));
+@group(0) @binding(0) var<storage,read> cases:array<Case>;
+@group(0) @binding(1) var fxTemp:texture_storage_2d<rgba16float,read>;
+@group(0) @binding(2) var fxColor:texture_storage_2d<rgba16float,write>;
+@group(0) @binding(3) var<storage,read_write> counts:array<atomic<u32>>;
+var<private> current:u32;
+fn proPixelCoord(gid:vec3u)->vec2i{current=gid.y*8u+gid.x;return vec2i(gid.xy);}
+fn proScreenUv(pixel:vec2i,dims:vec2u)->vec2f{return (vec2f(pixel)+.5)/vec2f(dims);}
+fn proCameraRay(uv:vec2f,j:vec2f,t:f32)->vec3f{return normalize(vec3f(uv-.5,1));}
+fn uCamPos()->vec3f{return vec3f(0);}
+fn waterContains(p:vec3f)->bool{return cases[current].flags.w>0.5;}
+fn loadPrimaryHit(pixel:vec2i)->Hit{let c=cases[current];return Hit(c.flags.x,c.flags.y,c.flags.z,vec3f(0,1,0),c.base.xyz);}
+fn getPrimarySkyColor(rd:vec3f)->vec3f{atomicAdd(&counts[current*2u],1u);return cases[current].sky.xyz;}
+fn integrateAtmosphereToResolvedSurface(rd:vec3f,t:f32)->vec4f{return vec4f(.03,.04,.08,.2);}
+fn atmosphereVolumeToSurface(rd:vec3f,t:f32)->vec4f{return vec4f(.03,.04,.08,.2);}
+fn integrateClouds(rd:vec3f,t:f32)->vec4f{return vec4f(.06,.04,.02,.3);}
+${effects}
+fn applyProEffectsAtmos(rd:vec3f,h:Hit,c:vec3f,d:f32,resolved:bool)->vec3f{
+ atomicAdd(&counts[current*2u+1u],1u);return productionEffects(rd,h,c,d,resolved);
+}
+`;
+  const original=ray.createRayEffectsAtmosEntryWGSL(false).replace('textureDimensions(gbufHit0)','textureDimensions(fxTemp)');
+  const moved=ray.createRayEffectsAtmosEntryWGSL(true).replace('textureDimensions(gbufHit0)','textureDimensions(fxTemp)');
+  const variants=[original,moved,moved.replace('color = quantizeToF16(getPrimarySkyColor(rd));','color = vec3f(0.0);'),
+    moved.replace('quantizeToF16(getPrimarySkyColor(rd))','getPrimarySkyColor(rd)'),
+    moved.replace('color = applyProEffectsAtmos(rd, hit, color, hit.t, true);',
+      'color = applyProEffectsAtmos(rd, hit, color, hit.t, true); color = applyProEffectsAtmos(rd, hit, color, hit.t, true);')];
+  const input=new Float32Array(N*12);
+  for(let i=0;i<N;i++){
+    const k=i*12, sky=[1.0004,.3333,9.999,0.5003][i%4];
+    input.set([sky,sky,sky,0,.12+i*.05,.25,.4,0,i%3===0?-1:i%2===0?2000:2,i%5===0?2:0,i%7===0?1:0,i%8===0?1:0],k);
+  }
+  const buffer=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const data=buffer(input.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(data,0,input);
+  const counts=buffer(N*8,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+  const makeTex=usage=>{const t=device.createTexture({size:[W,H],format:'rgba16float',usage});textures.push(t);return t;};
+  const staged=makeTex(GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING);
+  const result=makeTex(GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC);
+  const readback=buffer(H*256+N*8,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const seedCode=`struct Case{sky:vec4f,base:vec4f,flags:vec4f,}
+@group(0) @binding(0) var<storage,read> cases:array<Case>;
+@group(0) @binding(1) var seedOutput:texture_storage_2d<rgba16float,write>;
+@group(0) @binding(2) var<uniform> mode:vec4u;
+@compute @workgroup_size(8,8) fn seed(@builtin(global_invocation_id) id:vec3u){if(id.x>=8u||id.y>=4u){return;}
+let c=cases[id.y*8u+id.x];var color=c.base.xyz;if(c.flags.x<0.0){color=select(c.sky.xyz,vec3f(0),mode.x>0u);}textureStore(seedOutput,vec2i(id.xy),vec4f(color,1));}`;
+  const seedModule=device.createShaderModule({code:seedCode});
+  const seedErrors=(await seedModule.getCompilationInfo()).messages.filter(m=>m.type==='error');
+  if(seedErrors.length)throw Error(seedErrors.map(m=>m.message).join('\n'));
+  const seed=await device.createComputePipelineAsync({layout:'auto',compute:{module:seedModule,entryPoint:'seed'}});
+  const mode=buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  const seedGroup=device.createBindGroup({layout:seed.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:data}},{binding:1,resource:staged.createView()},{binding:2,resource:{buffer:mode}}]});
+  const rows=[];
+  for(let i=0;i<variants.length;i++){
+    const module=device.createShaderModule({code:prelude+variants[i]});
+    const messages=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');if(messages.length)throw Error(messages.map(m=>m.message).join('\n'));
+    const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'atmosphereMain'}});
+    const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:data}},{binding:1,resource:staged.createView()},{binding:2,resource:result.createView()},{binding:3,resource:{buffer:counts}}]});
+    device.queue.writeBuffer(mode,0,new Uint32Array([i?1:0,0,0,0]));
+    const encoder=device.createCommandEncoder();encoder.clearBuffer(counts);
+    for(const [p,g]of[[seed,seedGroup],[pipeline,group]]){const pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,g);pass.dispatchWorkgroups(1);pass.end();}
+    encoder.copyTextureToBuffer({texture:result},{buffer:readback,bytesPerRow:256},[W,H]);encoder.copyBufferToBuffer(counts,0,readback,H*256,N*8);device.queue.submit([encoder.finish()]);
+    await readback.mapAsync(GPUMapMode.READ);const raw=readback.getMappedRange().slice(0);readback.unmap();
+    const pixels=new Uint16Array(N*4),view=new Uint16Array(raw,0,H*256/2);for(let y=0;y<H;y++)pixels.set(view.subarray(y*128,y*128+W*4),y*W*4);
+    rows.push({pixels,counts:new Uint32Array(raw,H*256,N*2)});
+  }
+  const mismatch=row=>row.pixels.reduce((n,v,i)=>n+(v!==rows[0].pixels[i]?1:0),0);
+  const differences=rows.map(mismatch), countErrors=[];
+  for(let i=0;i<N;i++)if(rows[1].counts[i*2]!==Number(input[i*12+8]<0)||rows[1].counts[i*2+1]!==Number(input[i*12+11]<.5))countErrors.push(i);
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  out.textContent=JSON.stringify({status:differences[1]===0&&differences.slice(2).every(n=>n>0)&&!countErrors.length&&!errors.length?'PASS':'FAIL',
+    cases:N,exactHalfFloatComponents:N*4,differences,skyAndEffectsCountErrors:countErrors,errors,
+    scope:'Actual production atmosphere entry/effects with controlled external sky/scattering and real half-float staging; not full physical sky, ordinary image, performance or native acceptance'},null,2);
+}catch(e){out.textContent='FAIL\n'+e.stack;console.error(e);}finally{for(const b of buffers)b.destroy();for(const t of textures)t.destroy();device?.destroy();}
+</script>

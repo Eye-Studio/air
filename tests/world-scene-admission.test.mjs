@@ -43,5 +43,5 @@ test('RHI and all Pro shader families receive the same world capability', () => 
   assert.match(pipelines, /typeof worldGeometry !== 'boolean'/);
   assert.match(rhi, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?worldGeometry,/);
   assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief \}\)/);
-  assert.match(pipelines, /buildRayPassWGSL\(ray, passId, \{ maxSpheres, worldGeometry, lineLighting, globalRelief \}\)/);
+  assert.match(pipelines, /buildRayPassWGSL\(ray, passId, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief \}\)/);
 });

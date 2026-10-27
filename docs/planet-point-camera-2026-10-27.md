@@ -113,3 +113,12 @@ was in_progress at Build & push frontend when checked. world-data-check skipped
 as expected for normal production path. No repeat dispatch or Telegram test.
 Inspect THIS handle for completion, then trusted public web/data verifier and
 ordinary public GPU startup. Publishing source is not completed deployment.
+
+Update: run40495913822 build122161186138 and deploy122163723154 SUCCESS.
+Trusted public HTTPS verifier accepts exact7ed5a94c HTML/bundles/UI, built
+2026-10-27T11:27:28.366Z, app.5160e47b97.js/character.5af082dd15.js.
+Actual public point metadata/licence/default23/0 binary1052676B and pinnedSHA
+c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1 PASS.
+No extra Telegram network-test cards or repeated deployment were sent.
+Ordinary public browser startup is under separate verification, not inferred
+from deployment or the trusted file/data verifiers.

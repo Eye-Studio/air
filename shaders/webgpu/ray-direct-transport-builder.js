@@ -377,7 +377,8 @@ function createTiledDirectTransport(base) {
     ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-compose.wgsl'], 'direct');
 }
 
-function compactOpaqueDirectTransport(graph) {
+function compactOpaqueDirectTransport(graph, { primarySkyDeferred = false } = {}) {
+  if (typeof primarySkyDeferred !== 'boolean') throw TypeError('primarySkyDeferred must be boolean');
   const files = graph?.files;
   const names = ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-solar-visibility.wgsl',
     'direct-solar-lighting.wgsl', 'direct-compose.wgsl'];
@@ -391,7 +392,7 @@ function compactOpaqueDirectTransport(graph) {
   const ordinary = '  if (hit.t < 0.0 || hit.isRing > 0.5) { return; }\n';
   const bodies = [
     `  var color = vec3f(0.0);
-  if (hit.t < 0.0) { color = getPrimarySkyColor(rd); }
+  if (hit.t < 0.0) { color = ${primarySkyDeferred ? 'vec3f(0.0)' : 'getPrimarySkyColor(rd)'}; }
   else if (hit.isRing > 0.5) { color = hit.color; }
   directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0);`,
     ordinary + '  directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);',
@@ -416,7 +417,7 @@ function compactOpaqueDirectTransport(graph) {
   const types = { vec3f: { size: 12, alignment: 16 }, f32: { size: 4, alignment: 4 } };
   const compactLayout = layout([{ name: 'color', type: 'vec3f' }, { name: 'solarVisibility', type: 'f32' }], types);
   return { ...graph, files: output, manifest: { ...graph.manifest,
-    recordType: 'DirectCompactPixel', bytesPerPixel: compactLayout.stride,
+    recordType: 'DirectCompactPixel', primarySkyDeferred, bytesPerPixel: compactLayout.stride,
     layouts: { ...graph.manifest.layouts, DirectCompactPixel: compactLayout },
     memoryExamples: graph.manifest.memoryExamples.map(({ width, height }) => ({ width, height,
       bytes: width * height * compactLayout.stride, MiB: width * height * compactLayout.stride / 1048576 })),

@@ -5,16 +5,18 @@
   native parity, architecture, shaders and FPS. Do not narrow or mark complete.
 - Work here: C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl is dirty, READ ONLY.
-- Source checkpoint7ed5a94c pushed to work branch AND normally fast-forwarded
-  to main. Clean local runtime verified; new public deployment pending below.
+- Public source7ed5a94c normally fast-forwarded to main and deployed. Work branch
+  has a separately verified primary-sky-ownership candidate; do not confuse it
+  with the current public runtime. Primary dev/gl remains READ ONLY.
   Detailed prior handoff archived in docs/agent-status-before-v3-2026-10-27.md.
   Read routed milestone references, not the whole chronology, by default.
 
 ## Public Release Accepted
-- NEW live Deploy40495913822 for7ed5a94cc1dfa13ba893d8ab43cee184ce619c95;
-  build122161186138 on fsaint-vps-2 in_progress at Build & push frontend.
-  One normal push, no redispatch/Telegram tests. Inspect THIS handle next.
-  Previous completed public runtime remains a80c8b4d until exact public proof.
+- Deploy40495913822 for7ed5a94c: build122161186138 +deploy122163723154 SUCCESS.
+  Trusted public revision/HTML/bundles/UI and point metadata/licence/default
+  23/0 pinned1052676B PASS. Built11:27:28.366Z/app.5160e47b97.js/character.5af082dd15.js.
+  No live release wait; do not restart or send extra Telegram test cards.
+  Ordinary public browser scene is currently being checked separately.
 - Main a80c8b4dc208c7f237e1919ac35e8938a92c3491 is deployed: run40466452787,
   build122062912689, deploy122094564369 SUCCESS. NO live release wait remains.
   Do not restart/redispatch or send extra Telegram test cards.
@@ -52,6 +54,17 @@
   reflections compiling, not controlled FPS. Evidence in the point-relief directory.
 
 ## Next Required Integration
+- Previous turn PROGRESS: independent camera GLO-30/v4, actual GPU/ordinary
+  activation and main promotion. Current turn proves public deployment/data
+  and adds dry-world primary-sky ownership candidate. See
+  docs/primary-sky-ownership-2026-10-27.md. Full2013PASS/15skip/2028total37.210s,
+  Cargo/Naga PASS7.81s/52warnings. Actual32controlledGPU cases128half-float
+  components exact; omitted sky/rounding/double effects mutants detected.
+- Next immediate gates: finish ordinary public7ed scene capture, clean new sky
+  candidate build and actual stage compile/image. Dry Direct prepare emitted
+  source70015->17232chars/functions112->19, NOT a measured startup/FPS win yet.
+  Lab/wet/default/secondary sky unchanged. Codex Bacon source review completed/
+  closed, no edits; flagged half rounding/glow/medium/custom-graph traps.
 - Previous goal turn PROGRESS: real coordinate-driven point source, Jolt,
   clean ordinary/browser endpoint evidence and pushed72804bd5. Current turn
   adds independent camera point residency/v4; route
@@ -63,8 +76,7 @@
   camera with FOV55 acquired NEW point3032/696, actor3481/548/Jolt/waits0 held.
   ESA5LOD11/photos, atmosphere ready/errors[], saved image/DOM. No floating
   square in checked overhead view; soft/nodata/full-quality still NOT accepted.
-- Next immediate gate: inspect live40495913822, then exact public web+point
-  data verifiers and ordinary public scene. Cursor147137a0 timed out
+- Previous worker Cursor147137a0 timed out
   181.152s with no changes/report; no paid retry. Coordinator closure tests pass.
 - Current candidate implements ordinary Earth GLO-30 coordinate demand before
   prop/Jolt creation, cross-degree cooking and transactional movement within
@@ -91,8 +103,11 @@
   ownership verification. Final shared queue/notices loaded; trusted HTTPS
   default23/0 point endpoint/pinned1052676bytes/licence/geometry PASS.
   Existing dist clean7ed5a94c. No native restart. No live build/test processes.
-- Chrome browser3, existing plumeTab1570324445 ordinary local Moscow/Alps;
-  FOV55 set via UI. Reuse after normal menu teardown for public verification.
+- Chrome browser3, existing plumeTab1570324445 now public Earth Sahara actor /
+  Alps4500m camera, query scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1.
+  Last checked core passes compiling79.5s. Do not reload compiling scenes.
+  Earlier QA-control errors at11:41..11:42 belong to the repaired local fixture,
+  NOT public scene errors; compare timestamps/source before reporting.
   Cold compile is still BAD: directPrepare86s/atmosphere40s, optional glass85s/
   solar92s. Automated1Hz is NOT FPS acceptance; full compilation evidence in
   docs/evidence/planet-point-camera-2026-10-27/ordinary-compilation.json.

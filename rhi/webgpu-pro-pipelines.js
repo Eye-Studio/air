@@ -296,7 +296,7 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry, lineLighting, globalRelief });
+        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief });
         const module = await report(passLabel(passId, 'shader'), async () => {
           signal?.throwIfAborted();
           if (compilationStopped) throw new Error('Pro renderer disposed');
@@ -412,6 +412,9 @@
       const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect });
       if (options.midPassIds) {
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
+        if (worldGeometry && !primaryWater && !options.midPassIds.includes('atmosphere')) {
+          throw new Error('Dry world primary sky requires the atmosphere pass');
+        }
         return { passes: ['trace', 'direct', ...effective(options.midPassIds), outputPassId], atmosphereInput: 'fxTemp' };
       }
       if (hasReflectionPasses({ skipGlossy, skipIndirect })) {
