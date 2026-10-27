@@ -7,9 +7,9 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn PROGRESS: geographic data retry, committed/pushed803688da.
-  Current PROGRESS: actual numeric/cost Specular six/seven-stage trials;
-  both fail speed gate, moved OUT of production, next cost owner identified.
+- Previous direct scope-confirmation turn was NO PROGRESS beyond source review.
+  Current PROGRESS: independent planetary stream recovery and truthful point
+  status, scoped checkpoint a6a8d8df pushed, actual new ordinary Earth activation.
   Speed/image/full-ready/native/public gates still OPEN; full goal ACTIVE.
 
 ## Current Result And Next Action
@@ -18,19 +18,24 @@
   Current PROGRESS: `docs/planet-relief-recovery-2026-10-28.md`. Implemented
   idempotent independent camera/actor owner recovery in app.js; retry reconstructs
   missing owners; actual installed-point status distinguishes protected discard.
-  Focused19PASS; full Node+Naga dot reporter exit0. Not yet built/runtime accepted.
+  Focused19PASS; full Node+Naga dot reporter exit0. New build128.0s/ordinary
+  camera-point=active/Jolt/photos verified; finalquality/retryinteraction still OPEN.
   Codex Newton read-only review completed/closed. No paid Cursor retry.
 - CURRENT Browser3/plumeTab1570324445 is ordinary EARTH at
   `https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1`.
-  Still previous app.0a25fd11e7.js. Actor Moscow/Jolt129.4m and camera Alps
-  point3032/696/photos10m LOD11/eightlayers. Mouse-drag oblique image shows
+  NEW app.76d9c7e361.js/character.4bbf412797.js, dirty a6a8d8df built22:06:53Z.
+  Trusted HTTPS exact manifest/fivebundle bytes verified; strict release probe
+  correctly rejects dirty provenance. Actor Moscow/Jolt129.4m and camera Alps
+  point3032/696 ACTUALLY ACTIVE/photos10m LOD12/eightlayers. Mouse-drag oblique shows
   slopes/photos but SOFT, not finalquality. Saved baseline/evidence in new ref.
-  Reflections temporarily OFF for geography isolation, restore after check.
-  Actual specularSolarLighting started21:59:56Z; do not rebuild served dist or
-  interrupt/restart live compiler. Sole HTTPS4173 unchanged; no native restart.
-- NEXT: finish same live compiler, build new owner/status source once safe,
-  ordinary actual camera-point/recovery gate, then protected actor overlap,
-  photo sharpness/view-LOD and native/public/full-goal gates. Do not return to
+  Reflections restored ON. Old compiler TERMINAL22:02:11Z; clean menu exit before
+  build. NEW ordinary reflection compiler now runs; do not replace served dist
+  or restart it. Sole HTTPS4173 unchanged; no native restart. Full-ready/image
+  quality/FPS not accepted. Trusted HTTPS CPU162samples exact0/v4 pass.
+- NEXT: finish same live compiler; protected fallback-actor overlap and photo
+  sharpness/view-LOD, real ordinary failure/retry and native/public/full-goal gates.
+  Source assembly and Cargo/Naga10.44s/52existing warnings pass; public/main
+  remain clean7ed5a94c, workbranch a6a8d8df pushed. Do not return to
   shader splitting as the default task after this explicit user redirection.
 
 ## Parked Shader Work (Historical, Not Current Planet Task)

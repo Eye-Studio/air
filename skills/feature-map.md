@@ -3,9 +3,10 @@
 Planet surface stream ownership/recovery:
 docs/planet-relief-recovery-2026-10-28.md. Camera detail independent of regional
 actor chunks, idempotent boot/retry reconstruction and actual installed-point
-status. Focused19PASS/fullNode exit0. Old-build ordinary Alps shows sloped
-photographic planet terrain but remains soft; new-build/runtime/native/public
-and coherent protected-fallback-actor coverage are still OPEN.
+status. Focused19PASS/fullNode exit0; local build128s and actual new ordinary
+camera-point=active/Jolt/photos checked. Real HTTPS162CPU samples agree exactly.
+Photographic Alps remain soft; actual failure/retry, native/public/FPS and
+coherent protected-fallback-actor coverage are still OPEN.
 
 REJECTED Specular compiler splits: docs/specular-solar-splits-2026-10-28.md.
 Six/seven-stage actual numeric checks pass but total149.74s/141.72s is no

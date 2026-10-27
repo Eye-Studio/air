@@ -1,0 +1,1 @@
+{"scope":"actual trusted HTTPS source integrity and CPU composition; not GPU/FPS","actor":{"key":"terrain/16/3481/548","height":129.3966522216797},"camera":{"key":"terrain/16/3032/696","height":2434.15576171875,"minimum":1549.4945068359375,"maximum":3299.3857421875},"samplesPerRegion":81,"actorError":0,"cameraError":0,"packetVersion":4,"packetBytes":14336196}

@@ -67,10 +67,39 @@ an incomplete draft; no new paid retry was dispatched for this slice.
 
 ## Next Acceptance
 
-Build and run the new owner/HUD source after the existing compiler is terminal;
-verify actual camera point installation and recovery in ordinary Earth. Then
-address coherent fine coverage near protected fallback actors and planetary
+Address coherent fine coverage near protected fallback actors and planetary
 photographic sharpness/LOD. Source30m DSM is not bare-earth DTM; source10m
 photos do not imply submeter imagery. Global detail is on demand, not a claim
 of a locally downloaded whole-world30m pack. Native consumption, public release,
 ordinary final quality and controlled FPS remain open.
+
+## New Local Build And Ordinary Activation
+
+Source checkpoint a6a8d8df was pushed to the existing work branch. Previous
+ordinary compiler finished specularSolarLighting134.569s and specularCompose49ms
+at22:02:11Z. Reflections were restored ON and the page exited cleanly to menu
+BEFORE replacing served dist. No compiler restart/interruption.
+
+`npm run build` passes128.0s; SHA-verified ETOPO/BMNG packs are reused, not newly
+downloaded. Local manifest a6a8d8df/dirty=true/builtAt22:06:53.300Z, app.76d9c7e361.js,
+character.4bbf412797.js, styles.be87a848e6.css. HTTPS manifest and all five
+app/character/styles/landing files match local bytes and filename hashes.
+The strict release verifier correctly rejects dirty provenance; it was NOT
+weakened or represented as a public release pass. Dirty Swiss/diagnostic shader
+work remains separate from the scoped source commit. Public HTTPS still serves
+clean7ed5a94c; remote main matches it. No production deployment performed here.
+
+Actual new ordinary Earth reaches frames, Jolt129.4m and
+`camera-relief=37/8|terrain/16/3032/696 · camera-point=active`, ESA source10m/LOD12/
+eight layers. Current-page error count is zero; the retained21:49:54 driver
+error is from the earlier terminated sky test. New-build overhead/oblique
+evidence is retained separately. Image softness/full-ready/FPS and an actual
+ordinary failure-then-retry interaction remain OPEN; the latter has executed
+host-listener tests, not an injected real network failure.
+
+Actual trusted HTTPS loaders also reconstruct both Moscow and Alps point fields
+and a shared v4 packet14336196B.81samples in each region preserve actor and
+camera heights exactly (maxerrors0); Alps min1549.494507/max3299.385742m and
+center2434.155762m. `https-field-probe.txt` is real source-integrity/CPU-composition
+evidence, not a new GPU ray test. Shader assembly passes; offline Cargo/Naga
+check passes10.44s/52existing native warnings, with no native window restart.
