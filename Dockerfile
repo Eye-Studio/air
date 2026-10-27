@@ -31,6 +31,13 @@ COPY engine/world/bmng-pyramid-source.mjs ./engine/world/
 COPY tools/bmng-downsample.mjs tools/cook-bmng-pyramid.mjs tools/bmng-pyramid-pack.mjs tools/prepare-bmng-pyramid-release.mjs ./tools/
 RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
 
+FROM node-deps AS imagery-detail
+# Detailed source/recipe changes alone key these bounded photographic crops.
+COPY engine/world/worldcover-source.mjs ./engine/world/
+COPY tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs tools/prepare-worldcover-detail.mjs ./tools/
+COPY assets/world/imagery/esa-worldcover-2021/preparation.json ./assets/world/imagery/esa-worldcover-2021/
+RUN node tools/prepare-worldcover-detail.mjs
+
 FROM node-deps AS build
 ARG AIR_BUILD_REVISION
 ENV AIR_BUILD_REVISION=${AIR_BUILD_REVISION}
@@ -46,6 +53,7 @@ COPY assets ./assets
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s ./assets/world/terrain/global/tiles-60s
 COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles ./assets/world/imagery/nasa-bmng-august/tiles
 COPY --from=imagery-lod /app/assets/world/imagery/nasa-bmng-august/tiles-lod ./assets/world/imagery/nasa-bmng-august/tiles-lod
+COPY --from=imagery-detail /app/assets/world/imagery/esa-worldcover-2021/tiles ./assets/world/imagery/esa-worldcover-2021/tiles
 COPY dzin.mp3 ./
 COPY --from=wasm /app/pkg ./pkg
 

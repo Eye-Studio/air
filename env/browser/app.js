@@ -3499,6 +3499,7 @@ async function boot() {
       document.body.append(status);
       planetImagery = window.EnginePlanetImagery.create({ signal: sceneLifetime.signal,
         indexedPack: window.EnginePlanetImagery.createGlobalPack(),
+        detailPack: sceneMode === 'earth' ? window.EnginePlanetImagery.createDetailPack() : null,
         onStatus: text => { status.textContent = text; },
         async onTile(sample) {
           if (sceneClosed || !rhi?.updateSurfaceImagery) return;

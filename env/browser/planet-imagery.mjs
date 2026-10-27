@@ -1,6 +1,7 @@
 import { imageryTileUrl, imageryZoomForHeight, SOURCE_METADATA } from '../../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../../engine/world/planet-imagery-window.mjs';
 import { createIndexedImageryPack, createGlobalImageryPack } from './indexed-imagery-pack.mjs';
+import { createPlanetDetailPack, composePlanetDetail } from './planet-detail-imagery.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 export async function composeImageryWindow(plan, tiles) {
@@ -14,7 +15,8 @@ export async function composeImageryWindow(plan, tiles) {
 }
 export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none' }),
-  compose = composeImageryWindow, onTile, onStatus = () => {}, signal, maxResident = 8, localManifest, indexedPack } = {}) {
+  compose = composeImageryWindow, composeDetail = composePlanetDetail, detailPack,
+  onTile, onStatus = () => {}, signal, maxResident = 8, localManifest, indexedPack } = {}) {
   if (typeof fetchPort !== 'function' || typeof decode !== 'function' || typeof onTile !== 'function') throw TypeError('Imagery host ports required');
   if (typeof compose !== 'function') throw TypeError('Imagery compositor port required');
   if (!Number.isInteger(maxResident) || maxResident < 4 || maxResident > 32) throw RangeError('Imagery residency budget');
@@ -25,7 +27,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   const abort = () => dispose();
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) dispose();
-  const status = text => { if (!disposed) onStatus(`NASA imagery · source 500 m · ${text}`); };
+  const status = text => { if (!disposed) onStatus(text.includes('ESA')
+    ? `Planet imagery · ${text}` : `NASA imagery · source 500 m · ${text}`); };
   const assetRoot='/assets/world/imagery/nasa-blue-marble';
   const manifestReady=indexedPack?Promise.resolve({tiles:{}}):localManifest!==undefined?Promise.resolve(localManifest):(async()=>{
     const controller=new AbortController();
@@ -114,6 +117,34 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     return image;
   }
   async function load(plan, jobSignal) {
+    if (plan.parentPlan) {
+      status(`loading ESA 10 m ${plan.key} over NASA parent`);
+      const parents = [];
+      for (const { tile } of plan.parentPlan.tiles) parents.push(await cachedTile(tile, jobSignal));
+      if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+      if (activeKey !== plan.parentPlan.key || activeMask !== 15) {
+        const parent = await compose(plan.parentPlan, parents);
+        try {
+          if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+          await onTile({ ...plan.parentPlan, kind: 'satellite-imagery', image: parent,
+            coverageMask: 15, source: SOURCE_METADATA.imagery });
+          if (!disposed && desired?.key === plan.key) { activeKey = plan.parentPlan.key; activeMask = 15; }
+        } finally { parent.close?.(); }
+      }
+      const details = await detailPack.load(plan, jobSignal);
+      if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+      const image = await composeDetail(plan, parents, details, jobSignal);
+      try {
+        if (image.width !== 1024 || image.height !== 1024) throw Error('Detailed imagery atlas dimensions');
+        if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+        await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: detailPack.source });
+        if (!disposed && desired?.key === plan.key) {
+          activeKey = plan.key; activeMask = 15;
+          status(`ESA WorldCover 10 m · ${details.length}/4 prepared children · NASA parent under nodata · CC-BY 4.0`);
+        }
+      } finally { image.close?.(); }
+      return;
+    }
     status(`loading ${plan.key} · 0/4`);
     const images = new Array(4).fill(null);
     const manifest = await manifestReady;
@@ -186,8 +217,11 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       }
       return;
     }
-    const plan = imageryWindowAt(latitude, longitude, indexedPack
+    const parentPlan = imageryWindowAt(latitude, longitude, indexedPack
       ? (indexedPack.zoomForHeight?.(height) ?? 7) : Math.max(1, imageryZoomForHeight(height)));
+    const candidate = detailPack?.plan(parentPlan, { latitude, longitude, height });
+    // After a detailed-source failure, use the real parent instead of retrying each frame.
+    const plan = candidate && !failures.has(candidate.key) ? candidate : parentPlan;
     desired = plan;
     if (pending) {
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
@@ -211,8 +245,10 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     for (const image of resident.values()) image.close?.();
     resident.clear();
     indexedPack?.clear?.();
+    detailPack?.dispose?.();
   }
   return Object.freeze({ update, dispose, settled: () => pending || Promise.resolve(), stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size, pending: !!pending }) });
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,
-  createIndexedPack: createIndexedImageryPack, createGlobalPack: createGlobalImageryPack });
+  createIndexedPack: createIndexedImageryPack, createGlobalPack: createGlobalImageryPack,
+  createDetailPack: createPlanetDetailPack });

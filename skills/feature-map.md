@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Same-material detail runtime candidate: docs/planet-detail-runtime-2026-10-27.md.
+Ordinary Earth host can blend verified prepared ESA PNGs over real NASA parents
+into existing1024atlas; pure linear/opaque compositor,16row cancellable batches.
+No mesh/pass/binding added.27focused host/core regressions pass; ordinary image/
+build/full suite/publication/FPS/native gates separate. Only2prepared tiles.
+
 Actual10m photograph preparation: docs/worldcover-detail-source-2026-10-27.md.
 Public ESA annual RGBNIR, pure geographic/reflectance helpers, immutable bounded
 COG ranges,512ERP PNG+nodata and pinned decoded SHA. Real Alps/Andes crops and

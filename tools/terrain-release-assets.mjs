@@ -3,6 +3,10 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETOPO_RELEASE_FILES, verifyEtopoReleasePack } from './etopo-release-pack.mjs';
 import { includeBmngPyramidReleaseAsset } from './bmng-pyramid-pack.mjs';
+import detailPreparation from '../assets/world/imagery/esa-worldcover-2021/preparation.json' with { type: 'json' };
+
+const DETAIL_ROOT = 'assets/world/imagery/esa-worldcover-2021';
+const DETAIL_FILES = ['preparation.json', ...detailPreparation.tiles.map(tile => tile.file)];
 
 export const TERRAIN_RELEASE_ROOT = 'assets/world/terrain';
 export const TERRAIN_RELEASE_FILES = Object.freeze([
@@ -16,6 +20,11 @@ export const TERRAIN_RELEASE_FILES = Object.freeze([
 
 export function includeReleaseAsset(relativePath) {
   const path = relativePath.replaceAll('\\', '/');
+  if (path === DETAIL_ROOT) return true;
+  if (path.startsWith(`${DETAIL_ROOT}/`)) {
+    const suffix = path.slice(DETAIL_ROOT.length + 1);
+    return DETAIL_FILES.some(file => file === suffix || file.startsWith(`${suffix}/`));
+  }
   if (/^assets\/world\/imagery\/nasa-bmng-august\/tiles-lod(?:\/|$)/.test(path)) return includeBmngPyramidReleaseAsset(path);
   if (/^assets\/world\/imagery\/nasa-bmng-august\/source(?:\/|$)/.test(path)) return false;
   if (/^assets\/world\/imagery\/nasa-bmng-august\/tiles(?:\/|$)/.test(path)) return false;

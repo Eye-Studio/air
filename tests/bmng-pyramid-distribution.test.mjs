@@ -48,14 +48,14 @@ test('Docker derives pyramid from unchanged base stage and ships a single level7
   const docker = await readFile('Dockerfile', 'utf8');
   const base = docker.slice(docker.indexOf('FROM node-deps AS imagery'), docker.indexOf('FROM imagery AS imagery-lod'));
   assert.doesNotMatch(base, /pyramid|downsample/);
-  const child = docker.slice(docker.indexOf('FROM imagery AS imagery-lod'), docker.indexOf('FROM node-deps AS build'));
+  const child = docker.slice(docker.indexOf('FROM imagery AS imagery-lod')).split(/\r?\nFROM /)[0];
   assert.match(child, /RUN node tools\/prepare-bmng-pyramid-release\.mjs/);
   assert.doesNotMatch(child, /COPY (?:env|shaders|package|assets)/);
   const final = docker.slice(docker.indexOf('FROM nginx:'));
   assert.match(final, /COPY --from=imagery-lod/); assert.doesNotMatch(final, /COPY --from=imagery /);
   assert.match(final, /RUN nginx -t/);
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
-  assert.equal(pkg.scripts.prebuild, 'npm run prepare:terrain && npm run prepare:imagery');
+  assert.equal(pkg.scripts.prebuild, 'npm run prepare:terrain && npm run prepare:imagery && npm run prepare:imagery-detail');
 });
 
 test('nginx retains v2 manifest and exact level7 URLs as internal aliases, never redirects', async () => {

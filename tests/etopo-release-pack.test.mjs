@@ -71,7 +71,7 @@ test('source download fails closed on HTTP, announced overflow, truncation and c
 
 test('Docker isolates stable geodata inputs and transfers only validated cooked assets to runtime', () => {
   const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
-  const stage = docker.slice(docker.indexOf('FROM node-deps AS terrain'), docker.indexOf('FROM node-deps AS build'));
+  const stage = docker.slice(docker.indexOf('FROM node-deps AS terrain')).split(/\r?\nFROM /)[0];
   assert.match(stage, /RUN node tools\/prepare-etopo-release\.mjs/);
   assert.doesNotMatch(stage, /COPY (?:shaders|env|rhi|assets|\.) /);
   assert.match(docker, /COPY --from=terrain .*tiles-60s .*tiles-60s/);
@@ -84,7 +84,7 @@ test('Docker isolates stable geodata inputs and transfers only validated cooked 
   assert.match(ignore, /^\.air-agents$/m);
   assert.match(ignore, /^assets\/world\/terrain\/global\/tiles-60s$/m);
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.scripts.prebuild, 'npm run prepare:terrain && npm run prepare:imagery', 'fresh ordinary builds must prepare ignored assets too');
+  assert.equal(pkg.scripts.prebuild, 'npm run prepare:terrain && npm run prepare:imagery && npm run prepare:imagery-detail', 'fresh ordinary builds must prepare ignored assets too');
   assert.equal(pkg.scripts['prepare:terrain'], 'node tools/prepare-etopo-release.mjs');
 });
 

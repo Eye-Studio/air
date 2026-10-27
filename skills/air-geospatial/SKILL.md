@@ -47,7 +47,8 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | ETOPO permanent source/production distribution | `docs/etopo60s-pack-2026-10-26.md`, `docs/etopo-distribution-2026-10-27.md` |
 | NASA photos/LOD/distribution | `docs/global-bmng-2026-10-27.md`, `docs/planet-imagery-pyramid-2026-10-27.md`, `docs/imagery-distribution-2026-10-27.md` |
 | Finer imagery research (not yet integrated) | `docs/geographic-imagery-sources-2026-10-27.md` |
-| Actual10m WorldCover source/range assets/cooking (not runtime yet) | `docs/worldcover-detail-source-2026-10-27.md` |
+| Actual10m WorldCover source/range assets/cooking | `docs/worldcover-detail-source-2026-10-27.md` |
+| Same-material10m detail/NASA-parent runtime candidate | `docs/planet-detail-runtime-2026-10-27.md` |
 
 ## Verification And Limits
 

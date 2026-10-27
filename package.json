@@ -10,7 +10,7 @@
     "prepare:terrain": "node tools/prepare-etopo-release.mjs",
     "prepare:imagery": "node tools/prepare-bmng-release.mjs",
     "prepare:imagery-detail": "node tools/prepare-worldcover-detail.mjs",
-    "prebuild": "npm run prepare:terrain && npm run prepare:imagery",
+    "prebuild": "npm run prepare:terrain && npm run prepare:imagery && npm run prepare:imagery-detail",
     "build": "node tools/build.mjs"
   },
   "devDependencies": {

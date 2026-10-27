@@ -3,6 +3,15 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Current candidate: docs/planet-detail-runtime-2026-10-27.md. Same Earth atlas/
+material, ESA detail composited over real NASA (opaque linear result),16row
+cancellable browser batches, PNG budgets/hash, coarse-first publication and
+fallback/no retry storm. npm/Docker preparation + strict asset allowlist added.
+Cursor composite worker9c406a82 COMPLETED281.350s/exit0; reviewed two files,
+coordinator fixed ClampedArray support/inner allocations/adjacent detail seams.
+Full1754PASS15skip35.758s plus14focused after added adjacent-edge regression;
+build/ordinary image and publication remain to verify. Only2source
+tiles prepared, NOT a complete10m planet, no finer DEM/native consumer.
 Newest PROGRESS: docs/worldcover-detail-source-2026-10-27.md. Actual ESA10m
 photography: pure WorldCover/ERP helpers, bounded immutable COG preparation,
 linear resample/alpha PNG and pinned decoded SHA. Real Alps+Andes(two COGs at
