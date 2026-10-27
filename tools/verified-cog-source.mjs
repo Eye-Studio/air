@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeImmutableAsset } from './immutable-asset.mjs';
+import { replaceFile } from './replace-file.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const RANGE_LIMIT = 4 * 1024 * 1024;
 
 async function json(path, value) {
   await writeFile(path + '.tmp', JSON.stringify(value, null, 2) + '\n');
-  await rename(path + '.tmp', path);
+  await replaceFile(path + '.tmp', path);
 }
 
 /** Preparation-only COG source. Persist verified ranges, never silently fetch a full TIFF. */

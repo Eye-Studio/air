@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+LATEST release audit docs/planet-release-audit-2026-10-27.md. Main75e6 fetched/
+ancestor verified. Assembly PASS/Cargo+Naga PASS30.83s(52warnings), actual local
+Lab starts/image/errors[]; no controlled FPS claim. Renderer unchanged since
+d5ebab5. Cursor5c611d78 timeout151s/no report/no paid retry.
+Final suite CAUGHT Windows EPERM ledger rename; fixed bounded9attempt/470ms
+Windows replacement helper (no delete) +COG manifest reuse +Docker closure.
+Final1854NodePASS15skip/1869total35.673s. Normal main promotion/build pending;
+older LinuxQA40464478207 is successful but precedes helper change. Do not rerun
+it or send Telegram tests. Full goal stays ACTIVE, finer DEM/native/quality/FPS
+and original gates OPEN. No native restart. Same soleHTTPS21684/d5 frontend.
+
 LATEST LinuxQA PASS: docs/world-data-deployment-2026-10-27.md, Actual Linux.
 94a0570a work branch, existing Deploy dispatched ONCE world_data_only=true:
 run40464478207/job122056502981 fsaint-vps-2 SUCCESS. Actual small image/npm-ci,

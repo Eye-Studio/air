@@ -1,6 +1,7 @@
-import { mkdir, readFile, readdir, lstat, rename, writeFile, statfs } from 'node:fs/promises';
+import { mkdir, readFile, readdir, lstat, writeFile, statfs } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { replaceFile } from './replace-file.mjs';
 
 const MiB = 1024 * 1024;
 async function availableBytes(root) {
@@ -69,7 +70,7 @@ export function createDetailAdmission({ root, maxStorageBytes = 8192 * MiB,
     // Claim BEFORE starting the cooker, including failed attempts and restarts.
     const temporary = join(root, `.admission-${randomUUID()}.tmp`);
     await writeFile(temporary, JSON.stringify({ version: 1, claims: [...claims, time] }) + '\n', { flag: 'wx' });
-    await rename(temporary, ledger);
+    await replaceFile(temporary, ledger);
     return { allowed: true };
   }
 

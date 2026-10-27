@@ -36,6 +36,7 @@ on:
       - 'tools/prepare-bmng-release.mjs'
       - 'tools/verified-cog-source.mjs'
       - 'tools/immutable-asset.mjs'
+      - 'tools/replace-file.mjs'
       - 'tools/world-detail-admission.mjs'
       - 'tools/world-detail-store.mjs'
       - 'tools/world-detail-http.mjs'
