@@ -112,3 +112,11 @@ bee62962e8c95806f4bd4f6ca7895b424813526c8b5552d4b19072fc6b8ad1fc. Public service
 and prepared bytes are now accepted, superseding the pending status above.
 This is not ordinary public GPU quality/FPS, native parity or global fine DEM
 acceptance; broader source coverage and admission defer/retry UX remain open.
+
+Ordinary public browser acceptance: same reused Chrome tab at Tokyo35.68/
+139.76,4500m displays city/river photos from four automatically acquiredLOD11
+WorldCover layers, on the planet itself. Jolt active/waits0, atmosphere ready,
+no current application errors. Saved actual image/visible state in
+docs/evidence/world-data-public-2026-10-27/. Reflections were compiling at
+capture and core cold compilation exceeded55s. Automated cadence near1Hz:
+NOT a foreground FPS result or completed loading/performance requirement.

@@ -99,6 +99,14 @@ Max sampled-height error0.026275m, errors0. Raw legacy transaction evidence
 records the common WGSL SHA. This validates unused tail capacity on v1 as well
 as retaining old disable/rollback behavior, not only the new v3 test path.
 
+Clean source10a24095 build131.8s, app.1289143719.js/character.7f40d39fc0.js,
+built2026-10-27T09:27:34.483Z. Strict HTTPS local manifest/bundles/UI acceptance
+passes. Ordinary Earth Tokyo4500m shows same city/river surface photos, active
+Jolt mesh/waits0, atmosphere ready and no current application errors; saved
+ordinary-tokyo image/state. This is backward ordinary-scene acceptance only:
+the generic30m source loader is not yet active, reflections still compiling,
+and the automated1Hz cadence does not establish FPS or improved cold startup.
+
 GPU controls are not a rendered ordinary scene, Jolt stepping, native GPU
 execution, public data availability, measured FPS or full-goal completion.
 Next: bounded generic source loader + transactional actor/mesh/Jolt activation;

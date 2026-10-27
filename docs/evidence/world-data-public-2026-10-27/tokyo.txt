@@ -1,0 +1,30 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?scene=earth&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1".
+1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			33 text Aperture f/4.4 / 1.6 mm
+			34 text ISO 103
+			35 text Focal 7 mm
+			36 text Height 4.50 km
+			37 text Ball 0.0 km/h
+			38 text Free 0.0 km/h
+			39 text Meter HDR 0.142
+		23 container fpsHud
+			40 text FPS 1.5
+			41 text Sim cap ∞
+			42 text Ray 1.0
+		43 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12 · camera-relief=63/10
+		28 container clockHud
+			44 text 27.10.2026 12:26:22
+			45 text Time x1.00
+		31 text ETOPO GPU active / NOAA ETOPO 2022 / 60 arcsecond window + global overview / shared collision source
+		32 text Planet imagery · ESA WorldCover · source 10 m · LOD 11 · 4 prepared layers · NASA under remaining nodata · CC-BY 4.0
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1
