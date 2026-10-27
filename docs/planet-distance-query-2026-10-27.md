@@ -27,6 +27,11 @@ unused normal work: no measured whole-frame speedup is claimed.
 - Full Node suite: 1695 pass, 15 skip, 1710 total, 35.5 seconds.
 - Offline native Cargo/Naga check passes, 9.1 seconds; default pass assembly
   passes. These are not native runtime execution or performance evidence.
+- Clean559d1cbb web build passes in130.9s, app.399a9f6f3f.js,
+  builtAt02:47:35.775Z. Exact local HTTPS/UI/bundle verification passes using
+  `node --use-system-ca tools/verify-web-release.mjs https://localhost:4173/ 559d1cbb3bf25ccc5d29f199fa6bfc0cc4b7e586`.
+  Default Node trust failed; system-CA verification succeeds without disabling
+  certificate checks. Clean build removes the temporary source QA overlay.
 - Existing Chrome/RTX3060Ti local HTTPS GPU fixture:
   `tests/global-relief-oblique-gpu.html?wide=1&frame=1`, 4225 production-projection
   rays, no misses, max f64-oracle ray delta 1.775338486m. Every scalar root is

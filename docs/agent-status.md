@@ -83,7 +83,11 @@ policy stop because URL could not be identified; never bypass/retry native
 Chrome control to force foreground. Automated RAF~1Hz + GPU P8/210MHz/405MHz
 are NOT controlled foreground timing. Use actual image/console/pass evidence.
 
-Dist runtime is clean37590220/app.cbababfc19.js, no source QA overlay.
+Dist runtime clean559d1cbb/app.399a9f6f3f.js, builtAt02:47:35.775Z,
+build130.9s and trusted HTTPS exact revision/UI/bundles PASS. QA overlay removed
+by clean build. Current existing tab loading Earth with ONLY camera23N/0E/
+200km/day diagnostic options; default relief active, no enable flags. Capture
+image/current errors/readiness before acceptance. No foreground timing claim.
 No duplicate servers or visible terminals. Existing full
 test/native check sessions should be collected, not left running.
 

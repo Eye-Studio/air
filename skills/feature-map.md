@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planet distance query: docs/planet-distance-query-2026-10-27.md. Scalar shared
+root solver/body adapter preserves masking and explicit terrain without global
+normal evaluation.4225GPU bit-identical roots/zero misses;1695NodePASS15skip/
+Naga. Full-frame speedup NOT measured. Ordinary default Earth is data-ready but
+starts inside a dark house; actor/world lighting agreement remains open.
+
 Planet convergence/default Earth candidate:
 docs/planet-surface-convergence-2026-10-27.md. Shared certified over-relaxation,
 negative thin-surface control and4225 actual-frame GPU roots (old35miss/new0).
@@ -11,10 +17,11 @@ docs/planet-camera-relief-2026-10-27.md. Shared v2 field, exact protected actor
 support, camera IO owner, GPU transaction and actual48site overlap/far checks.
 1685NodePASS15skip/Naga/build; ordinary image/FPS/defaults/native still open.
 
-Current photo delivery: docs/imagery-distribution-2026-10-27.md.80ec PUBLIC
-verified; new ordinary v3 factory/child stage/deduplicated v2 compatibility/
-dual public probes integrated, local200km z6/4photos PASS. Next release/CI/
-nginx/cache/visual/FPS/native gates OPEN; full goal unchanged.
+Current photo delivery: docs/imagery-distribution-2026-10-27.md.75e6 PUBLIC/
+CI40433355654 SUCCESS, v3 factory/child stage/deduplicated v2 compatibility/
+dual public probes delivered. Actual terrain/base/pyramid Docker cache reuse
+and nginx test inspected; exact HTTPS assets/indexes/samples checked.
+Visual/FPS/native gates OPEN; full goal unchanged.
 
 Photo pyramid candidate: docs/planet-imagery-pyramid-2026-10-27.md. Pure linear
 four-child filter, resumable hard-linked base+parents, hierarchical2level/4column

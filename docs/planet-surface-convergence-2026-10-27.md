@@ -75,8 +75,13 @@ after181.201s with no report or changes. No paid retry. The diagnosis and fix
 above were implemented/verified by the coordinator, not attributed to it.
 
 Targeted loop/location/RHI-admission/teardown tests pass; offline native Naga
-check passes. Full Node1693passed/15skipped/1708total. Fresh ordinary
-default-Earth build/image remain pending. Do not call source assembly, clean build or GPU point checks a visual
+check passes. Full Node1693passed/15skipped/1708total. Clean37590220 build
+and ordinary Alps/Andes image checked: former peripheral black fragments are
+absent and current-build console errors empty. Default Sahara Earth reaches
+all-ready/Jolt/no waits/NASA4of4 but starts inside a dark authored house, so
+whole-image acceptance remains open. Follow-up scalar query checks and
+lighting diagnosis: docs/planet-distance-query-2026-10-27.md.
+Do not call source assembly, clean build or GPU point checks a visual
 or foreground-performance pass. Main remains75e6bb67 until release acceptance.
 
 The existing automatic browser session runs RAF near1Hz while GPU is P8/
