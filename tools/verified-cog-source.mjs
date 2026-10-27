@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
+import { writeImmutableAsset } from './immutable-asset.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const RANGE_LIMIT = 4 * 1024 * 1024;
@@ -80,13 +81,7 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
       signal?.throwIfAborted(); jobSignal?.throwIfAborted();
     } catch (error) { await reader.cancel(error).catch(() => {}); throw error; }
     finally { reader.releaseLock(); }
-    // Unknown partial files are preserved, not overwritten as if trusted cache.
-    try { await writeFile(join(directory, file), bytes, { flag: 'wx' }); }
-    catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      const previous = await readFile(join(directory, file));
-      if (previous.length !== bytes.length || hash(previous) !== hash(bytes)) throw Error('COG foreign existing range');
-    }
+    await writeImmutableAsset(join(directory, file), bytes);
     manifest.ranges[key] = { file, bytes: length, sha256: hash(bytes) };
     await json(path, manifest);
     return bytes.buffer;

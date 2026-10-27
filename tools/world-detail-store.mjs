@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 import { ANNUAL_RECIPE } from './cook-worldcover-tile.mjs';
+import { createDetailAdmission } from './world-detail-admission.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -48,11 +49,13 @@ export function cookDetailInWorker(address, root, signal) {
 
 /** Permanent assets plus a bounded, deduplicated preparation queue. No HTTP policy here. */
 export function createWorldDetailStore({ root, cook = cookDetailInWorker,
-  maxJobs = 16, deadlineMs = 210000 } = {}) {
+  maxJobs = 16, deadlineMs = 210000, admission } = {}) {
   if (typeof root !== 'string' || !root || typeof cook !== 'function') throw TypeError('Detail store ports');
   if (!Number.isInteger(maxJobs) || maxJobs < 1 || maxJobs > 64
     || !Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 240000) throw RangeError('Detail store budget');
   root = resolve(root);
+  admission ??= createDetailAdmission({ root });
+  if (typeof admission.claim !== 'function') throw TypeError('Detail admission port');
   const jobs = new Map(), lifetime = new AbortController();
   let running = false, disposed = false;
 
@@ -94,6 +97,9 @@ export function createWorldDetailStore({ root, cook = cookDetailInWorker,
         const timer = setTimeout(() => deadline.abort(Error('Detail preparation deadline')), deadlineMs);
         const signal = AbortSignal.any([lifetime.signal, deadline.signal]);
         try {
+          const allowed = await admission.claim();
+          signal.throwIfAborted();
+          if (!allowed.allowed) throw Error(`Detail preparation admission: ${allowed.reason}`);
           await cook(job.address, root, signal);
           signal.throwIfAborted();
           job.entry = await readPrepared(job.address);

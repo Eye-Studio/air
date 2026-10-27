@@ -34,6 +34,8 @@ on:
       - 'tools/bmng-release-pack.mjs'
       - 'tools/prepare-bmng-release.mjs'
       - 'tools/verified-cog-source.mjs'
+      - 'tools/immutable-asset.mjs'
+      - 'tools/world-detail-*.mjs'
       - 'tools/cook-worldcover-tile.mjs'
       - 'tools/prepare-worldcover-detail.mjs'
       - 'tools/verify-bmng-release.mjs'

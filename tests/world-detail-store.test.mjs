@@ -56,11 +56,14 @@ test('deduplicates concurrent demand, serializes CPU cooks and persists verified
 
 test('full pending queue rejects new demand and repeated failures do not auto-retry', async t => {
   let release, calls = 0;
+  let started;
+  const cooking = new Promise(resolve => { started = resolve; });
   const { store } = await fixture(t, { maxJobs: 1, cook: async () => {
-    calls++; await new Promise(resolve => { release = resolve; }); throw Error('provider absent');
+    calls++; await new Promise(resolve => { release = resolve; started(); }); throw Error('provider absent');
   } });
   await store.request(12, 4312, 989);
   assert.equal((await store.request(12, 4313, 989)).status, 'busy');
+  await cooking;
   release(); await settled(store);
   assert.equal((await store.request(12, 4312, 989)).status, 'failed');
   assert.equal((await store.request(12, 4312, 989)).status, 'failed');
@@ -84,4 +87,22 @@ test('deadline and disposal abort the active cooker without an automatic retry',
   await store.request(12, 4312, 989); await settled(store);
   assert.match((await store.request(12, 4312, 989)).error, /deadline/);
   store.dispose(); await assert.rejects(store.request(12, 4312, 989), /disposed/);
+});
+
+test('admission refuses preparation before the cooker touches network or disk', async t => {
+  let cooks = 0, claims = 0;
+  const { store } = await fixture(t, { admission: { claim: async () => {
+    claims++; return { allowed: false, reason: 'storage' };
+  } }, cook: async () => { cooks++; } });
+  await store.request(12, 4312, 989); await settled(store);
+  assert.match((await store.request(12, 4312, 989)).error, /admission: storage/);
+  assert.equal(cooks, 0); assert.equal(claims, 1);
+});
+
+test('permanent verified assets remain readable when all new preparation is refused', async t => {
+  const { root, store } = await fixture(t, { admission: { claim: () => assert.fail('existing asset consumed admission') },
+    cook: () => assert.fail('existing asset recooked') });
+  await prepared(detailTileAddress(12, 4312, 989), root);
+  assert.equal((await store.request(12, 4312, 989)).status, 'ready');
+  assert.ok(await store.asset(12, 4312, 989));
 });

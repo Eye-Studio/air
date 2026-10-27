@@ -1,10 +1,11 @@
 import { GeoTIFF } from 'geotiff';
 import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
-import { resolve, join, dirname } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openVerifiedCogSource } from './verified-cog-source.mjs';
+import { writeImmutableAsset } from './immutable-asset.mjs';
 import { WORLDCOVER_SOURCE, worldcoverTileAt, worldcoverOutputTileAt,
   worldcoverPixelToLinearRgba, srgbEncodeLinear } from '../engine/world/worldcover-source.mjs';
 
@@ -101,12 +102,7 @@ async function readWorldcoverCrop(group, { sourceRoot, texelDegrees, year, deadl
 }
 
 async function immutable(path, bytes) {
-  await mkdir(dirname(path), { recursive: true });
-  try { await writeFile(path, bytes, { flag: 'wx' }); }
-  catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-    if (sha(await readFile(path)) !== sha(bytes)) throw Error(`Foreign WorldCover output: ${path}`);
-  }
+  await writeImmutableAsset(path, bytes);
 }
 
 export async function cookWorldcoverTile({ latitude, longitude, zoom = 12,
@@ -174,8 +170,7 @@ export async function cookWorldcoverTile({ latitude, longitude, zoom = 12,
     || previous.rgbaSha256 && previous.rgbaSha256 !== receipt.rgbaSha256
     || JSON.stringify(previous.tile) !== JSON.stringify(tile))) throw Error('WorldCover receipt generation mismatch');
   if (!previous) {
-    await writeFile(receiptPath + '.tmp', JSON.stringify(receipt, null, 2) + '\n');
-    await rename(receiptPath + '.tmp', receiptPath);
+    await writeImmutableAsset(receiptPath, Buffer.from(JSON.stringify(receipt, null, 2) + '\n'));
   }
   return receipt;
 }

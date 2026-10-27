@@ -11,7 +11,12 @@ let detailHandler = null;
 if (process.env.AIR_WORLD_DETAIL_ROOT) {
   const { createWorldDetailStore } = await import('./world-detail-store.mjs');
   const { createWorldDetailHandler } = await import('./world-detail-http.mjs');
-  detailHandler = createWorldDetailHandler(createWorldDetailStore({ root: process.env.AIR_WORLD_DETAIL_ROOT }));
+  const { createDetailAdmission } = await import('./world-detail-admission.mjs');
+  const root = process.env.AIR_WORLD_DETAIL_ROOT;
+  const admission = createDetailAdmission({ root,
+    maxStorageBytes: Number(process.env.AIR_WORLD_DETAIL_MAX_GIB || 8) * 1024 ** 3,
+    maxPreparations: Number(process.env.AIR_WORLD_DETAIL_PREPARATIONS_PER_HOUR || 12) });
+  detailHandler = createWorldDetailHandler(createWorldDetailStore({ root, admission }));
 }
 
 const mimeTypes = new Map([

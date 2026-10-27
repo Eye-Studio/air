@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+LATEST backend: docs/planet-data-admission-2026-10-27.md. Persistent12starts/hour,
+8GiB root/320MiB headroom/512MiB free preflight, no geodata eviction. Complete
+hard-link publication for ranges/PNG/receipts.1841NodePASS15skip/1856total34.921s.
+Independent Socrates41tests reviewed/closed. New HTTPS Moscow cook3.079s/473961B
+SHA verified +warm Tokyo/Moscow leave ledger unchanged. Single server replaced
+33024->25396, same trusted4173/root. Frontend remains cleand5ebab5, no rebuild/
+browser/native restart needed for these host-only changes. Docker daemon absent;
+NO container build/public deploy. Next service container/proxy/owned volume and
+admission defer UX, finer DEM/native/global quality. Single-writer contract,
+not hard OS quota/multi-process lease; full goal ACTIVE. No live worker/build.
+
 FINAL current local:d5ebab5 clean130.9s/app.b79a536a6d.js, strict trusted HTTPS
 revision/UI +all5on-demand PNG/2766404B exactSHA pass. Final ordinary Tokyo
 4500m4LOD11/Jolt15.3m/no waits/atmosphere ready/errors[] and city/river image

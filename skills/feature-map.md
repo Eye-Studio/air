@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planet data admission: docs/planet-data-admission-2026-10-27.md. Persistent
+preparation rate +total-root/free-space guard before isolated cooks; existing
+verified assets still readable. Atomic no-replacement complete-file publication
+for source ranges/PNG/receipts.1841NodePASS15skip +real HTTPS new Moscow/warm
+reads checked. Single-writer only; container/public integration remains OPEN.
+
 Generic geographic detail demand: docs/planet-global-demand-2026-10-27.md.
 Pure demand -> bounded isolated Node cooker/permanent SHA assets -> same-origin
 polling -> SAME planetary material/atlas. Ordinary local Tokyo automatically

@@ -51,6 +51,7 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | Same-material10m detail/NASA-parent runtime candidate | `docs/planet-detail-runtime-2026-10-27.md` |
 | Coherent annual parents/real nodata fallback/footprint candidate | `docs/planet-annual-pyramid-2026-10-27.md` |
 | Catalog-independent geographic demand/Node cooker/browser protocol | `docs/planet-global-demand-2026-10-27.md` |
+| Permanent-volume/rate admission and complete immutable publication | `docs/planet-data-admission-2026-10-27.md` |
 
 ## Verification And Limits
 

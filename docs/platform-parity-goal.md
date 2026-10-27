@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Planet data admission: docs/planet-data-admission-2026-10-27.md. Persistent
+rate/storage/free-space guards and complete immutable output publication now
+execute under the single-writer local host;1841NodePASS15skip +new Moscow
+HTTPS/SHA/warm-read controls pass. Public service deployment/deferred retry UX,
+finer DEM/native/global quality/FPS and ALL original requirements remain OPEN.
+
 Catalog-independent geographic demand: docs/planet-global-demand-2026-10-27.md.
 Arbitrary coordinate planner, isolated bounded permanent-data cooker and browser
 polling adapter now execute locally; actual Tokyo (outside fixture) ordinary
