@@ -211,15 +211,13 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     return assembleCooperativePass(baseSource, capabilities);
   }
 
-  function createAtmosphereCooperativeCompositePassWGSL(baseSource, capabilities) {
-    if (capabilities?.clouds !== false || capabilities?.primarySkyDeferred !== true) {
-      throw TypeError('Clear-air compositor requires explicit clouds=false and deferred primary sky');
-    }
+  function createAtmosphereResolvedSkyWGSL(functionName = 'getPrimarySkyColorResolved') {
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(functionName)) throw TypeError('Resolved sky function name');
     const root = window.EngineShaderChunks.webgpuRay;
     const range = window.EngineWgslModuleSelector.functionRange;
     let sky = range(root.createRaySkyWGSL(), 'getSkyColorInternal').text;
     const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {');
-    sky = beforeSky + 'fn getPrimarySkyColorResolved(rd: vec3f, atmosphere: vec4f, skyQueries: vec2f) -> vec3f {' + afterSky;
+    sky = beforeSky + `fn ${functionName}(rd: vec3f, atmosphere: vec4f, skyQueries: vec2f) -> vec3f {` + afterSky;
     const [beforeBody, afterBody] = splitOnce(sky, '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);');
     sky = beforeBody + '  let bodyBlockRay = skyQueries.x;' + afterBody;
     const [beforeSun, afterSun] = splitOnce(sky, '    let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);');
@@ -232,6 +230,16 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
   }`;
     const [beforeClouds, afterClouds] = splitOnce(sky, cloudBlock);
     sky = beforeClouds + afterClouds;
+    return sky;
+  }
+
+  function createAtmosphereCooperativeCompositePassWGSL(baseSource, capabilities) {
+    if (capabilities?.clouds !== false || capabilities?.primarySkyDeferred !== true) {
+      throw TypeError('Clear-air compositor requires explicit clouds=false and deferred primary sky');
+    }
+    const root = window.EngineShaderChunks.webgpuRay;
+    const range = window.EngineWgslModuleSelector.functionRange;
+    const sky = createAtmosphereResolvedSkyWGSL();
     const effects = range(root.createRayProEffectsAtmosWGSL(), 'applyProEffectsAtmos').text;
     const [, glow] = splitOnce(effects, '  let lum =');
     const helpers = sky + `
@@ -263,5 +271,6 @@ fn atmosphereCooperativeStoreResult(index: u32, atmosphereLayer: vec4f) {
     createAtmosphereQuadratureWGSL, createAtmosphereCooperativeEntryWGSL,
     createAtmosphereCooperativeSegmentPassWGSL, getAtmosphereCooperativeDispatch,
     createAtmosphereCooperativeCompositePassWGSL,
+    createAtmosphereResolvedSkyWGSL,
   });
 })();

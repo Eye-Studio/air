@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Cooperative secondary sky API candidate:
+`docs/specular-cooperative-sky-2026-10-28.md`. Shared compact-tile callback
+factory uses existing leaf.color/384B records and64lane ordered quadrature;
+explicit dry/clear capability, no ordinary admission until GPU/cost/scene gates.
+
 Rejected Specular six/seven-stage trials: `docs/specular-solar-splits-2026-10-28.md`.
 Actual149.74s/141.72s totals do not improve recent133.60s ordinary baseline;
 numeric168components exact and omission controls pass, not a speedup. Pure
