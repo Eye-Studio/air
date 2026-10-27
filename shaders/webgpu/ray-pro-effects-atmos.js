@@ -1,10 +1,16 @@
 (function () {
   function createRayProEffectsAtmosWGSL() {
     return `
-fn applyProEffectsAtmos(rd: vec3f, hit1: Hit, baseColor: vec3f, atmosphereDist: f32) -> vec3f {
+fn applyProEffectsAtmos(rd: vec3f, hit1: Hit, baseColor: vec3f, atmosphereDist: f32, primarySegmentResolved: bool) -> vec3f {
   var color = baseColor;
   if (hit1.t > 0.0 && u.atmosphereParams.z > 0.5 && hit1.isRing < 0.5) {
-    let atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
+    var atmosphereLayer: vec4f;
+    if (primarySegmentResolved) {
+      // The primary G-buffer already records the closest surface from uCamPos.
+      atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit1.t);
+    } else {
+      atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
+    }
     color = color * (1.0 - atmosphereLayer.a) + atmosphereLayer.rgb;
     if (atmosphereDist > 900.0) {
       let cloudLayer = integrateClouds(rd, atmosphereDist);

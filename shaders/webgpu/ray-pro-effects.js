@@ -14,7 +14,7 @@ fn applyProEffects(camPos: vec3f, rd: vec3f, uv: vec2f, hit1: Hit, baseColor: ve
   } else {
     color = applyProEffectsReflect(camPos, rd, uv, hit1, baseColor);
   }
-  return applyProEffectsAtmos(rd, hit1, color, atmosphereDist);
+  return applyProEffectsAtmos(rd, hit1, color, atmosphereDist, false);
 }
 `;
   }

@@ -27,5 +27,7 @@ test('historical transport oracle admits exact reviewed solar math without hidin
   assert.match(restored,/sunDirIntensity\.w\*2\.20/);
   assert.notEqual(restoreSolarEnergyHistory(current.replace('segmentScatter * solarIrradiance',
     'segmentScatter * 2.0 * solarIrradiance')),restored);
+  assert.notEqual(restoreSolarEnergyHistory(current.replace('pathEnd <= pathStart','pathEnd < pathStart')),restored);
+  assert.notEqual(restoreSolarEnergyHistory(current.replace('surfaceDist > 0.0','surfaceDist > 1.0')),restored);
   assert.throws(()=>restoreSolarEnergyHistory(current+current),/duplicate/);
 });

@@ -1,0 +1,22 @@
+Browser tab: 1570324445, Title: "Primary atmosphere segment GPU gate", URL: "https://localhost:4173/tests/atmosphere-segment-gpu.html".
+1 AXWebArea Primary atmosphere segment GPU gate, URL: localhost:4173/tests/atmosphere-segment-gpu.html
+	2 heading Resolved primary atmosphere segment, Value: 1
+		3 text Resolved primary atmosphere segment
+	4 text PASS 12 actual shared-WGSL segment cases vs analytic slab
+Nine equivalent cases bit-identical; resolved view queries0; solar occlusion retained
+Unknown/aggregate-distance negative controls differ as required
+WGSL SHA256 1a3751502310b6923482c54c01620eaa0a63bdae14053d33a527007c2a0150e3 / errors0
+0: legacy/resolved length=1000/1000m; view/sun queries=1,0,12,12
+1: legacy/resolved length=10000/10000m; view/sun queries=1,0,12,12
+2: legacy/resolved length=100000/100000m; view/sun queries=1,0,12,12
+3: legacy/resolved length=800/800m; view/sun queries=1,0,12,12
+4: legacy/resolved length=1000/1000m; view/sun queries=1,0,12,12
+5: legacy/resolved length=0/0m; view/sun queries=0,0,0,0
+6: legacy/resolved length=0/0m; view/sun queries=0,0,0,0
+7: legacy/resolved length=0/0m; view/sun queries=0,0,0,0
+8: legacy/resolved length=1000/1000m; view/sun queries=1,0,12,12
+9: legacy/resolved length=250/1000m; view/sun queries=1,0,12,12
+10: legacy/resolved length=250/0m; view/sun queries=1,0,12,0
+11: legacy/resolved length=250/0m; view/sun queries=1,0,12,0
+
+The focused UI element is 1 AXWebArea Primary atmosphere segment GPU gate, URL: localhost:4173/tests/atmosphere-segment-gpu.html

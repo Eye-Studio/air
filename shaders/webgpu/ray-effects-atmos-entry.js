@@ -14,7 +14,7 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   // Half-float log distance can jump tens of kilometres at orbital distances.
   var color = staged.rgb;
   if (!waterContains(uCamPos())) {
-    color = applyProEffectsAtmos(rd, hit, color, hit.t);
+    color = applyProEffectsAtmos(rd, hit, color, hit.t, true);
   }
   textureStore(fxColor, pixel, vec4f(color, 1.0));
 }

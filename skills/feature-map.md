@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Known-primary atmospheric segment:
+docs/atmosphere-primary-segment-2026-10-27.md. Exact G-buffer endpoint avoids
+ONE view-body query;12solar queries and unknown/DOF/secondary clipping retained.
+12actualGPU analytic/count cases/1698NodePASS15skip/Naga; no measured speedup.
+
 Planet distance query: docs/planet-distance-query-2026-10-27.md. Scalar shared
 root solver/body adapter preserves masking and explicit terrain without global
 normal evaluation.4225GPU bit-identical roots/zero misses;1695NodePASS15skip/

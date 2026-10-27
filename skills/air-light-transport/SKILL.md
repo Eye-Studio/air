@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary atmospheric segment: docs/atmosphere-primary-segment-2026-10-27.md.
+Only staged primary G-buffer opts into known endpoint, eliminating ONE repeated
+view-body query, not12solar tests. Sky/DOF/secondary paths retain body clipping.
+12actualGPU analytic/count controls,9equivalent bit-identical cases,1698Node/
+15skip/Naga pass; image/FPS/startup remain separate. Preserve old emitter SHAs.
+
 Planet scalar intersection: docs/planet-distance-query-2026-10-27.md. Distance
 and normal-bearing relief queries use the identical certified root solver;
 scalar body adapter preserves masking/local terrain priority without computing

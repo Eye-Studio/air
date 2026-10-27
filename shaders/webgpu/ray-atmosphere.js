@@ -27,7 +27,7 @@ fn opticalDepthToSun(pos: vec3f, sunDir: vec3f, atmosphereRadius: f32, scaleHeig
   return od;
 }
 
-fn integrateAtmosphere(rd: vec3f, maxDist: f32) -> vec4f {
+fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool) -> vec4f {
   if (u.atmosphereParams.z < 0.5) {
     return vec4f(0.0);
   }
@@ -42,9 +42,12 @@ fn integrateAtmosphere(rd: vec3f, maxDist: f32) -> vec4f {
   if (maxDist > 0.0) {
     pathEnd = min(pathEnd, maxDist);
   }
-  let bodyHit = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);
-  if (bodyHit > 0.0) {
-    pathEnd = min(pathEnd, bodyHit);
+  if (pathEnd <= pathStart) { return vec4f(0.0); }
+  if (traceBody) {
+    let bodyHit = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);
+    if (bodyHit > 0.0) {
+      pathEnd = min(pathEnd, bodyHit);
+    }
   }
   let path = max(pathEnd - pathStart, 0.0);
   if (path <= 0.0001) {
@@ -80,6 +83,15 @@ fn integrateAtmosphere(rd: vec3f, maxDist: f32) -> vec4f {
   }
   let alpha = 1.0 - clamp(dot(transView, vec3f(0.299, 0.587, 0.114)), 0.0, 1.0);
   return vec4f(scatter, alpha);
+}
+
+fn integrateAtmosphere(rd: vec3f, maxDist: f32) -> vec4f {
+  return integrateAtmosphereSegment(rd, maxDist, true);
+}
+
+fn integrateAtmosphereToResolvedSurface(rd: vec3f, surfaceDist: f32) -> vec4f {
+  if (!(surfaceDist > 0.0)) { return vec4f(0.0); }
+  return integrateAtmosphereSegment(rd, surfaceDist, false);
 }
 `;
   }

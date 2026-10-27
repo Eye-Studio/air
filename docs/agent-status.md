@@ -5,6 +5,11 @@
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
 Latest continuation is PROGRESS: actual planetary ray misses reproduced and
 fixed in candidate, normal Earth policy activated there, not goal completion.
+Newest: docs/atmosphere-primary-segment-2026-10-27.md. Only primary G-buffer
+skips redundant view-body ray.12actualGPU analytic/count cases and1698NodePASS/
+15skip/Naga pass; no measured speedup. Cursor review completed101.573s/exit0/
+no edits, confirms DOF/secondary counterexamples stay on conservative route.
+Geospatial SKILL condensed; old chronology preserved in dated docs archive.
 Prior turn verified a live Cursor job before native Computer Use stopped;
 it was not permission to restart that worker or bypass URL safety.
 
@@ -80,6 +85,8 @@ Chrome browser3/tab1570324445/plumeTab reused. Current tab ordinary local
 Earth camera23N/0E/200km/day (no relief enable flags), atmosphere ready/photos4of4/
 Joltresident/no waits, reflections compiling at capture. Current errors[];
 distance-ordinary evidence saved. Image soft/not final quality accepted.
+Final live AX after capture: reflections=ready/idle/idle, atmosphere=ready;
+same scene/data still resident. Tab marked handoff. Remote candidate nowa3e367cd.
 Earlier Earth teardown/menu/landing passed.
 Browser tab API works. Native Chrome getApp(window459560) previously triggered
 policy stop because URL could not be identified; never bypass/retry native
