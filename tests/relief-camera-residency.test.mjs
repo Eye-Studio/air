@@ -59,6 +59,40 @@ test('camera acquires a second point window inside the SAME coarse key, preserve
   owner.dispose();
 });
 
+test('ETOPO startup can acquire remote camera point detail without changing actor support', async () => {
+  const lat = -32.6, lon = -70, bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
+  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 2300, true);
+  const field = createPointHeightField(bytes, { width: 9, height: 9,
+    origin: [lon - 4 / 3600, lat + 4 / 3600], step: [1 / 3600, -1 / 3600],
+    grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
+  const camera = createPointRelief(distant.relief, field, { radius });
+  const before = initial.packet.slice(); let calls = 0, installed;
+  const owner = createReliefCameraResidency({ initial, radius, pointDetail: true,
+    load: async (base, options) => {
+      calls++; assert.equal(options.point.key, pointReliefPlan(lat, lon).key); return camera;
+    } });
+  assert.equal(request(owner), 'loading'); await tick();
+  assert.equal(owner.publish(packet => ({ commit() { installed = packet; }, dispose() {} })), true);
+  assert.equal(installed[0], 3);
+  assert.equal(owner.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1e12, 0, 0] }).length, 32);
+  assert.deepEqual(initial.packet, before);
+  assert.equal(calls, 1);
+  // Flying high restores the exact primary packet, not a resampled substitute.
+  assert.equal(owner.request({ primary: initial, lat: 46.5, lon: 9.5, distance: 1e6 }), 'ready');
+  owner.publish(packet => ({ commit() { installed = packet; }, dispose() {} }));
+  assert.equal(installed, initial.packet); assert.equal(owner.pointFrames({}), null);
+  owner.dispose();
+});
+
+test('explicit camera point policy OFF does not acquire same-parent point detail', async () => {
+  let loads = 0;
+  const owner = createReliefCameraResidency({ initial, radius, pointDetail: false,
+    load: async () => { loads++; throw Error('point IO must not start'); } });
+  assert.equal(owner.request({ primary: initial, lat: 46.5, lon: 9.7, metresPerPixel: 1 }), 'resident');
+  await tick(); assert.equal(loads, 0); owner.dispose();
+  assert.throws(() => createReliefCameraResidency({ initial, radius, pointDetail: 'yes' }), /policy/);
+});
+
 test('camera updates GPU only once, protects actor packet, restores primary on return', async () => {
   let calls = 0, commits = 0, disposed = 0, installed;
   const before = initial.packet.slice();
@@ -95,6 +129,23 @@ test('primary publication cancels stale camera load and serializes replacement',
   assert.equal(installed[11], next.relief.detail.x);
   assert.equal(installed[12], next.relief.detail.y);
   assert.equal(owner.stats().error, null); owner.dispose();
+});
+
+test('camera retry reopens its source adapter but cannot revive a disposed scene', async () => {
+  let unavailable = true, loads = 0, retries = 0;
+  const owner = createReliefCameraResidency({ initial, radius,
+    load: async () => { loads++; if (unavailable) throw Error('source offline'); return distant.relief; },
+    retryLoader() { retries++; unavailable = false; },
+  });
+  request(owner); await tick();
+  assert.equal(request(owner), 'failed');
+  assert.equal(loads, 1);
+  owner.retry(); request(owner); await tick();
+  assert.equal(owner.publish(() => ({ commit() {}, dispose() {} })), true);
+  assert.equal(loads, 2); assert.equal(retries, 1);
+  owner.dispose();
+  assert.throws(() => owner.retry(), /disposed/);
+  assert.equal(retries, 1);
 });
 
 test('transfer and GPU failures are bounded until explicit retry; rollback/dispose run', async () => {

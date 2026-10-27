@@ -45,6 +45,35 @@ test('camera composition retains actor point heights and wraps the complete v2 p
   assert.equal(composeReliefInterests(base, primary, actor, { radius: R }), primary);
 });
 
+test('first camera-only point support is disjoint from the entire fallback actor rectangle', () => {
+  const base = overview(), primary = fineAt(0, 179.5, 1, base);
+  const before = primary.gpuPacket(R);
+  const pointAt = (lat, lon) => {
+    lon = ((lon + 180) % 360 + 360) % 360 - 180;
+    const bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
+    for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 3000, true);
+    const field = createPointHeightField(bytes, { width: 9, height: 9,
+      origin: [lon - 4 / 3600, lat + 4 / 3600], step: [1 / 3600, -1 / 3600],
+      grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
+    return createPointRelief(primary, field, { radius: R });
+  };
+  const west = primary.detail.x * 5 - 180, north = 90 - primary.detail.y * 5;
+  for (const [lat, lon] of [[0, 179.5], [0, -179.5], [north, west],
+    [north - 10, west + 10], [north - 5, west - .0005]]) {
+    assert.equal(composeReliefInterests(base, primary, pointAt(lat, lon), { radius: R }), primary,
+      'overlapping support, including seam/boundary crossings, is withheld');
+  }
+  const composed = composeReliefInterests(base, primary, pointAt(46.5, 9.5), { radius: R });
+  assert.equal(composed.sampleHeight(46.5, 9.5), 3000);
+  assert.equal(composed.gpuPacket(R)[0], 3);
+  for (const east of [0, .1, 5, 9.9, 10]) for (const south of [0, .1, 5, 9.9, 10]) {
+    assert.equal(composed.sampleHeight(north - south, west + east), primary.sampleHeight(north - south, west + east));
+  }
+  assert.deepEqual(primary.gpuPacket(R), before);
+  assert.equal(composeReliefInterests(base, base, pointAt(46.5, 9.5), { radius: R }), base,
+    'no declared protected coverage fails closed');
+});
+
 test('absent or matching detail returns primary unchanged; polar topology stays open', () => {
   const base = overview(), primary = fineAt(46.5, 9.5, 1, base);
   assert.equal(composeReliefInterests(base, primary, base, { radius: R }), primary);

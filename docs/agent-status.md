@@ -7,12 +7,22 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn PROGRESS: header lifetime/GPU gates, not a startup fix.
-  Current PROGRESS: terminal cost evidence rejects both header-cache and dynamic
-  loop candidates; implemented explicit shared cloud capability + RHI admission,
-  actual production GPU pipelines, portable Naga stages and source tests.
+- Previous goal turn NO PROGRESS: source inspection/status only. Current
+  PROGRESS: remote camera point demand after ETOPO fallback, source retry
+  recovery,675actualGPU rays,2097NodePASS1skip plus added OFF control/build.
 
 ## Current Result And Next Action
+
+- Current geographic step: `docs/planet-fallback-camera-2026-10-27.md`.
+  ETOPO-only startup can now demand remote camera GLO30 via explicit policy;
+  complete actor rectangle remains protected, no actor/Jolt movement. Actual
+  Alps/camera/actor/reverse675GPU rays PASS/errors[],2097NodePASS1skip. Nearby overlap
+  and late first actor migration remain OPEN, not solved by removing guards.
+  Explicit terrain Retry now also resets source404 circuit breaker, retaining
+  verified samples. Build PASS125.5s/trustedHTTPS, app.9d3e6b8e03.js, dirty
+  d5431538 base. Public/ordinary image/FPS gates remain open; QA overlay restaged.
+  Existing tab is fresh menu, no live build/QA compiler. Cursor7e7ecae6 failed
+  ECONNRESET/7.75s/no changes; no paid retry. Codex Wegener audit closed.
 
 - Read `docs/cloud-capability-2026-10-27.md` first. cloudTransport=false removes
   only disabled clouds from the common graph. Full/default source unchanged;

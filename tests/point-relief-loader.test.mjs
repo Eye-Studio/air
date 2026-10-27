@@ -42,6 +42,29 @@ test('absent service retains the genuine parent and disables request storms for 
   await assert.rejects(loader.load(parent, { lat: 90, lon: 0, radius, required: true }), /retain the live surface/);
   assert.equal(calls, 1); assert.equal(loader.stats().unavailable, true); loader.dispose();
 });
+test('explicit retry recovers a restored service without automatic requests or losing resident data', async () => {
+  let offline = true, calls = 0;
+  const loader = createPointReliefLoader({ crypto: webcrypto, fetch: async url => {
+    calls++;
+    if (offline) return new Response('', { status: 404 });
+    return url.endsWith('.bin') ? asset() : ready();
+  } });
+  assert.equal(await loader.load(parent, { plan, radius }), parent);
+  offline = false;
+  assert.equal(await loader.load(parent, { plan, radius }), parent);
+  assert.equal(calls, 1, 'service restoration alone must not cause request storms');
+  loader.retry();
+  assert.deepEqual(loader.stats(), { status: 'idle', error: null, unavailable: false, resident: 0 });
+  const restored = await loader.load(parent, { plan, radius, required: true });
+  assert.equal(restored.sampleHeight(plan.latitude, plan.longitude), 200);
+  assert.equal(calls, 3);
+  loader.retry();
+  assert.equal((await loader.load(parent, { plan, radius, required: true })).pointField, restored.pointField);
+  assert.equal(calls, 3, 'explicit retry retains verified immutable samples');
+  loader.dispose();
+  assert.throws(() => loader.retry(), /disposed/);
+});
+
 test('foreign metadata, wrong geometry and corrupted bytes never publish a point field', async () => {
   for (const [change, data] of [[{ file: '../escape.bin' }], [{ key: 'terrain/16/0/81' }],
     [{ width: 1025 }], [{ origin: [0, 0] }], [{ minimum: -999 }], [{ verticalCrs: 0 }], [{}, bytes.slice(4)],

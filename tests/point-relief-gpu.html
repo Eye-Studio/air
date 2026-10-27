@@ -40,8 +40,9 @@ try {
   const parent = parentResult?.relief
     ?? decodeGlobalRelief(encodeGlobalRelief(2160, 1080, new Float32Array(2160 * 1080).fill(100)));
   let relief = createPointRelief(parent, field, { radius: R });
-  const dual = new URLSearchParams(location.search).get('camera') === 'dual';
-  if (dual) {
+  const cameraMode = new URLSearchParams(location.search).get('camera');
+  const dual = cameraMode === 'dual', fallback = cameraMode === 'fallback';
+  if (dual || fallback) {
     if (!realParent) throw Error('Dual camera acceptance requires actual sources and ETOPO parents');
     const otherSite = site === 'alps' ? 'moscow' : 'alps', prefix = './data/point-relief/' + otherSite;
     const responses = await Promise.all([fetch(prefix + '.json'), fetch(prefix + '.bin')]);
@@ -51,14 +52,24 @@ try {
     if (digest !== actorMetadata.sha256) throw Error('Actor fixture SHA mismatch');
     const actorField = createPointHeightField(actorBytes, actorMetadata);
     const actorParent = await loadGlobalRelief({ radius: R, detail: { lat: actorField.center[1], lon: actorField.center[0] } });
-    const actor = createPointRelief(actorParent.relief, actorField, { radius: R });
+    const actor = fallback ? actorParent.relief : createPointRelief(actorParent.relief, actorField, { radius: R });
+    const actorPacket = actor.gpuPacket(R);
     relief = composeReliefInterests(actorParent.overview, actor, relief, { radius: R });
+    if (fallback && (!relief.pointField || relief.gpuPacket(R)[0] !== 3)) throw Error('Fallback camera point not installed');
     // CPU support preservation is an independent precondition, not inferred
     // from a successful camera-ray readback far from the actor.
     for (const [x, y] of [[0, 0], [256, 256], [512, 512], [0, 256], [512, 256]]) {
       const lat = actorField.center[1] + (y - 256) * actorField.step[1];
       const lon = actorField.center[0] + (x - 256) * actorField.step[0];
       if (relief.sampleHeight(lat, lon) !== actor.sampleHeight(lat, lon)) throw Error('Camera modified actor support');
+    }
+    if (fallback) {
+      const detail = actor.detail;
+      for (const east of [0, 1e-9, .25, 5, 9.75, 10]) for (const south of [0, .25, 5, 9.75, 10]) {
+        const lat = 90 - detail.y * 5 - south, lon = detail.x * 5 - 180 + east;
+        if (relief.sampleHeight(lat, lon) !== actor.sampleHeight(lat, lon)) throw Error('Fallback camera modified protected rectangle');
+      }
+      if (actor.gpuPacket(R).some((value, i) => value !== actorPacket[i])) throw Error('Actor packet mutated');
     }
     if (new URLSearchParams(location.search).get('focus') === 'actor') field = actorField;
   }
@@ -150,7 +161,7 @@ struct RayCase { origin:vec4f, direction:vec4f }
     maximumNormalError = Math.max(maximumNormalError, Math.hypot(...normal.map((v, k) => v - data[i * 4 + k + 1])));
   }
   const result = { status: !misses && !invalidNormals && maximumDistanceError < .5 && maximumNormalError < .025 && !errors.length ? 'PASS' : 'FAIL',
-    site, dual, focus: new URLSearchParams(location.search).get('focus') || 'camera',
+    site, dual, fallback, focus: new URLSearchParams(location.search).get('focus') || 'camera',
     rays: expected.length, packetVersion: packet[0], bufferBytes: terrain.size, usedBytes: packet.byteLength,
     actualRhiOwner: true, parent: realParent ? 'verified ETOPO60s + global overview' : 'constant stress control',
     maximumDistanceError, maximumNormalError, misses, invalidNormals,

@@ -47,6 +47,20 @@ export function composeReliefInterests(overview, primary, camera, { radius } = {
     const actor = parent === primary.parentRelief ? primary : createPointRelief(parent, primary.pointField, { radius });
     return camera?.pointField ? composePointReliefCamera(actor, camera, { radius }) : actor;
   }
+  if (camera?.pointField) {
+    const parent = composeReliefInterests(overview, primary, camera.parentRelief, { radius });
+    // A first camera-only DSM must not change the ETOPO support of any authored
+    // actor/prop. Protect the complete actor window, including the date seam.
+    if (!primary?.detail) return parent;
+    requireDetail(primary.detail, 'primary');
+    const field = camera.pointField;
+    const halfLon = (field.width - 1) * Math.abs(field.step[0]) / 2;
+    const halfLat = (field.height - 1) * Math.abs(field.step[1]) / 2;
+    const lonDelta = Math.abs(wrap(field.center[0] - (primary.detail.x * 5 - 175) + 180) - 180);
+    const latDelta = Math.abs(field.center[1] - (85 - primary.detail.y * 5));
+    if (!(lonDelta > 5 + halfLon + 1e-9 || latDelta > 5 + halfLat + 1e-9)) return parent;
+    return createPointRelief(parent, field, { radius });
+  }
   requireField(primary, 'primary');
   const primaryDetail = primary.detail;
   const cameraDetail = camera?.detail;

@@ -5,7 +5,9 @@ import { pointReliefPlan } from './point-relief-demand.mjs';
 const keyOf = detail => detail ? `${detail.x}/${detail.y}` : null;
 
 /** GPU-only camera interest. The host must install each new actor packet first. */
-export function createReliefCameraResidency({ initial, radius, load, disposeLoader }) {
+export function createReliefCameraResidency({ initial, radius, load, disposeLoader, retryLoader,
+  pointDetail = !!initial.relief.pointField }) {
+  if (typeof pointDetail !== 'boolean') throw TypeError('Camera point relief policy');
   let primary = initial, residentKey = null, desiredKey = null;
   let loading = null, pending = null, ready = null;
   let generation = 0, disposed = false, error = null, failedKey;
@@ -49,7 +51,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       if (!Number.isFinite(distance) || distance < 0) throw RangeError('Camera relief view distance');
       if (metresPerPixel !== null && !(Number.isFinite(metresPerPixel) && metresPerPixel >= 0)) throw RangeError('Camera relief pixel footprint');
       const pointVisible = metresPerPixel === null ? distance <= 50000 : metresPerPixel <= (previousPoint ? 36 : 30);
-      const point = primary.relief.pointField && pointVisible ? pointReliefPlan(lat, lon, previousPoint) : null;
+      const point = pointDetail && pointVisible ? pointReliefPlan(lat, lon, previousPoint) : null;
       previousPoint = point;
       const fineKey = primary.relief.detail && keyOf(plan) !== keyOf(primary.relief.detail) ? keyOf(plan) : null;
       const pointKey = point && point.key !== primary.relief.pointRegion?.key ? point.key : null;
@@ -88,7 +90,10 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
         return false;
       } finally { transaction?.dispose(); }
     },
-    retry() { error = null; failedKey = undefined; },
+    retry() {
+      if (disposed) throw Error('Camera relief residency disposed');
+      retryLoader?.(); error = null; failedKey = undefined;
+    },
     pointFrames(frame) { return residentField.pointFrames?.(frame) ?? null; },
     stats() { return { residentKey, desiredKey, loadingKey: loading?.key ?? null,
       readyKey: ready?.key ?? null, generation, error, disposed }; },

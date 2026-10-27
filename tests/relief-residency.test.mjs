@@ -121,6 +121,24 @@ test('moving back to resident data cancels pending candidates, and failed IO wai
   assert.throws(() => residency.request({ lat: 46.5, lon: 14.5 }), /disposed/);
 });
 
+test('explicit retry resets the source adapter before admitting another generation', async () => {
+  let unavailable = true, retries = 0, loads = 0;
+  const { residency, publication } = setup({
+    load: async options => { loads++; if (unavailable) throw Error('source offline'); return options.lon; },
+    retryLoader() { retries++; unavailable = false; },
+  });
+  residency.request({ lat: 46.5, lon: 14.5 }); await settle();
+  assert.equal(residency.request({ lat: 46.5, lon: 14.5 }), 'failed');
+  assert.equal(loads, 1);
+  residency.retry();
+  assert.equal(retries, 1);
+  residency.request({ lat: 46.5, lon: 14.5 }); await settle();
+  assert.equal(residency.publish(publication), true);
+  residency.dispose();
+  assert.throws(() => residency.retry(), /disposed/);
+  assert.equal(retries, 1);
+});
+
 test('publication defers for a pending rebase and discards meshes no longer covering actors', async () => {
   const { initial, residency, state, publication } = setup();
   residency.request({ lat: 46.5, lon: 14.5 }); await settle();

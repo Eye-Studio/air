@@ -3,7 +3,7 @@ import { fineReliefPlan } from './fine-relief.mjs';
 const defaultKeyOf = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
 
 /** Stages source generations; the host supplies IO, mesh and GPU adapters. */
-export function createReliefResidency({ initial, load, build, disposeLoader,
+export function createReliefResidency({ initial, load, build, disposeLoader, retryLoader,
   planInterest = fineReliefPlan, keyOf = defaultKeyOf, initialKey } = {}) {
   if (typeof planInterest !== 'function' || typeof keyOf !== 'function') throw TypeError('Relief interest planner');
   let current = initial, ready = null, loading = null, pending = null;
@@ -97,7 +97,10 @@ export function createReliefResidency({ initial, load, build, disposeLoader,
       previous.stream.dispose();
       return true;
     },
-    retry() { failedKey = null; error = null; },
+    retry() {
+      if (disposed) throw Error('Relief residency disposed');
+      retryLoader?.(); failedKey = null; error = null;
+    },
     stats() { return { currentKey, loadingKey: loading?.key ?? null,
       readyKey: ready?.key ?? null, generation, error, disposed }; },
     dispose() {

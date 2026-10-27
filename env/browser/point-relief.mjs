@@ -103,6 +103,10 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
         return parent;
       }
     },
+    retry() {
+      if (lifetime.signal.aborted) throw Error('Point relief loader disposed');
+      unavailable = false; error = null; status = 'idle';
+    },
     stats: () => ({ status, error, unavailable, resident: cache.size }),
     dispose() { lifetime.abort(Error('Point relief loader disposed')); cache.clear(); },
   };

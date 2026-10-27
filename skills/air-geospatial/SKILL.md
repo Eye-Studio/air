@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Initial ETOPO fallback must not permanently suppress remote camera point IO.
+  See `docs/planet-fallback-camera-2026-10-27.md`: explicit scene policy, v3 over
+  composed parent, complete actor-rectangle disjointness (date seam/edges), exact
+  primary restore. Nearby overlap/first actor migration remain OPEN. Explicit
+  retry must reset source circuit breakers as well as residency failed keys.
+
 - World domain follows `docs/engine-layer-contract.md`; game consumes world,
   world supplies shared simulation/render inputs. Keep host IO in adapters.
 - Air axes: +Y north, +Z Greenwich, +X90E. Adapt ECEF/GeoJSON explicitly;

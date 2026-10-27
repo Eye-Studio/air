@@ -1200,6 +1200,7 @@ async function prepareGameplayScene() {
             fetch: window.fetch.bind(window), crypto: window.crypto });
           planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
             initial: globalReliefPayload, radius: gravityBody.radius,
+            pointDetail: planetReliefPolicy.point,
             fetch: window.fetch.bind(window), crypto: window.crypto });
         }
       } catch (error) {

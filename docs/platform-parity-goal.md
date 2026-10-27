@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Planet fallback recovery: docs/planet-fallback-camera-2026-10-27.md. Explicit
+camera policy enables remote GLO30 after ETOPO-only startup; protected actor
+rectangle/date edges unchanged, existing v3 transport, actual225GPU rays PASS,
+2097NodePASS/1skip. Source404 retry recovery fixed. Late actor activation,
+nearby overlap, ordinary quality/FPS/native/public and whole-goal gates OPEN.
+
 Explicit cloud capability: docs/cloud-capability-2026-10-27.md. Shared strict
 source/RHI exclusion + pre-frame admission, Naga stages and actual production
 pipeline creation are checked. Ordinary default remains full pending safe lazy

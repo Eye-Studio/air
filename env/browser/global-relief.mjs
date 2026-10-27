@@ -81,6 +81,7 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
         point: pointReliefPlan(lat, lon, previous?.point) }), keyOf,
     } : {}),
     disposeLoader: () => { loader.dispose(); pointLoader?.dispose(); },
+    retryLoader: () => pointLoader?.retry(),
     async load(options) {
       const parent = await loader.load(initial.payload.overview, { ...options, radius: body.radius });
       return pointLoader ? pointLoader.load(parent, { ...options, plan: options.interest?.point, radius: body.radius, required: true }) : parent;
@@ -107,15 +108,17 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
   });
 }
 export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.fetch,
-  crypto = globalThis.crypto }) {
+  crypto = globalThis.crypto, pointDetail = !!initial.relief.pointField }) {
+  if (typeof pointDetail !== 'boolean') throw TypeError('Camera point relief policy');
   const loader = createFineReliefLoader({ fetch, crypto });
-  const pointLoader = initial.relief.pointField ? createPointReliefLoader({ fetch, crypto }) : null;
-  return createReliefCameraResidency({ initial, radius,
+  const pointLoader = pointDetail ? createPointReliefLoader({ fetch, crypto }) : null;
+  return createReliefCameraResidency({ initial, radius, pointDetail,
     async load(overview, options) {
       const parent = await loader.load(overview, options);
       return pointLoader && options.point ? pointLoader.load(parent, {
         ...options, plan: options.point, radius, required: true }) : parent;
     },
+    retryLoader: () => pointLoader?.retry(),
     disposeLoader: () => { loader.dispose(); pointLoader?.dispose(); } });
 }
 if (typeof window !== 'undefined') window.EngineGlobalRelief = Object.freeze({

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planet ETOPO fallback recovery: docs/planet-fallback-camera-2026-10-27.md.
+Explicit camera policy permits remote GLO30 despite startup fallback; v3 over
+shared parent, complete actor rectangle/date seam protected, exact restore.
+Actual225GPU rays pass; explicit404 source retry wired through both residencies.
+Near overlap/first actor migration/ordinary image/FPS/native/public remain OPEN.
+
 Explicit shared cloud capability: docs/cloud-capability-2026-10-27.md.
 Full default unchanged; false excludes disabled cloud graph and RHI rejects
 enabled layers before frame mutation. Actual clear pipelines86.343s/20.228s,
