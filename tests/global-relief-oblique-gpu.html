@@ -1,0 +1,283 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Air global relief oblique GPU acceptance</title>
+<style>body{background:#181b20;color:#ddd;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Global relief: oblique GPU intersections</h1><pre id="result">Loading verified ETOPO data...</pre>
+<script src="../shaders/webgpu/global-relief.js"></script>
+<script src="../shaders/webgpu/ray-intersections.js"></script>
+<script type="module">
+import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { createFineReliefLoader } from '../env/browser/fine-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
+
+const report = document.querySelector('#result');
+const R = 6371000;
+const H = 200000;
+const FOVY = 70 * Math.PI / 180;
+const ASPECT = 4 / 3;
+const GRID = 9;
+const RAY_ERR_M = 5;
+const single = new URLSearchParams(location.search).get('single') === '1';
+const ALPS = { lat: 46.5, lon: 9.5 };
+const ANDES = { lat: -32.6, lon: -70 };
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const hypot3 = a => Math.hypot(a[0], a[1], a[2]);
+const unit = a => { const n = hypot3(a); if (!(n > 0)) throw Error('zero vector'); return scale(a, 1 / n); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const latLonDir = (lat, lon) => {
+  const p = lat * Math.PI / 180, l = lon * Math.PI / 180;
+  return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)];
+};
+
+/** Independent f64 radial-altitude field root; does not reuse WGSL marching. */
+function createCpuOracle({ bodyCenter, camPos, cameraHeight, radius, sampleHeight, maxHeight, lipschitz }) {
+  const up = unit(sub(camPos, bodyCenter));
+  function radialAltitude(pos) {
+    const d = sub(pos, camPos);
+    const vertical = dot(d, up);
+    const tangent = sub(d, scale(up, vertical));
+    const camH = cameraHeight + vertical;
+    const tt = dot(tangent, tangent);
+    return (camH * (2 * radius + camH) + tt) / (Math.sqrt((radius + camH) * (radius + camH) + tt) + radius);
+  }
+  function direction(pos) {
+    return unit(add(scale(up, radius + cameraHeight), sub(pos, camPos)));
+  }
+  function latLon(dir) {
+    return [Math.asin(Math.max(-1, Math.min(1, dir[1]))) * 180 / Math.PI,
+      Math.atan2(dir[0], dir[2]) * 180 / Math.PI];
+  }
+  function field(pos) {
+    const dir = direction(pos);
+    const ll = latLon(dir);
+    return radialAltitude(pos) - sampleHeight(ll[0], ll[1]);
+  }
+  function shellRange(ro, rd, shellR) {
+    const oc = sub(ro, bodyCenter);
+    const a = dot(rd, rd);
+    const b = 2 * dot(oc, rd);
+    const c = dot(oc, oc) - shellR * shellR;
+    const disc = b * b - 4 * a * c;
+    if (!(disc >= 0) || !(a > 0)) return null;
+    const s = Math.sqrt(disc);
+    return [( -b - s) / (2 * a), ( -b + s) / (2 * a)];
+  }
+  function normal(pos) {
+    const dir = direction(pos);
+    const ll = latLon(dir);
+    const eps = Math.max(radius * Math.PI / (single ? 1080 : 10800), 1);
+    let east = cross([0, 1, 0], dir);
+    east = hypot3(east) < 1e-20 ? [1, 0, 0] : unit(east);
+    const north = unit(cross(dir, east));
+    const fe = field(add(pos, scale(east, eps)));
+    const fw = field(sub(pos, scale(east, eps)));
+    const fn = field(add(pos, scale(north, eps)));
+    const fs = field(sub(pos, scale(north, eps)));
+    const inv = 0.5 / eps;
+    return unit(add(add(scale(east, (fe - fw) * inv), scale(north, (fn - fs) * inv)), dir));
+  }
+  function intersect(ro, rd) {
+    const range = shellRange(ro, rd, radius + maxHeight);
+    if (!range) throw Error('CPU shell miss');
+    let tEnter = Math.max(0.01, range[0]);
+    const tExit = Math.min(1e12, range[1]);
+    if (!(tEnter <= tExit)) throw Error('CPU empty shell interval');
+    const rdLen = hypot3(rd);
+    const L = Math.max(1, lipschitz);
+    const fine = Math.max(5, radius * 1e-6);
+    let t = tEnter;
+    let f = field(add(ro, scale(rd, t)));
+    if (Math.abs(f) <= Math.max(0.05, Math.abs(t) * 1e-6)) {
+      const p = add(ro, scale(rd, t));
+      return { t, normal: normal(p), pos: p };
+    }
+    for (let i = 0; i < 4096; i++) {
+      const step = Math.min(Math.max(Math.abs(f) / (L * rdLen), fine), Math.max(fine, (tExit - t) || fine));
+      let tNext = Math.min(t + step, tExit);
+      if (!(tNext > t)) tNext = Math.min(t + fine, tExit);
+      const fNext = field(add(ro, scale(rd, tNext)));
+      if (f * fNext <= 0) {
+        let lo = t, hi = tNext, flo = f, fhi = fNext;
+        for (let k = 0; k < 80; k++) {
+          const mid = 0.5 * (lo + hi);
+          const fm = field(add(ro, scale(rd, mid)));
+          if (Math.abs(fm) <= Math.max(0.05, Math.abs(mid) * 1e-6) || (hi - lo) < 1e-3) {
+            const p = add(ro, scale(rd, mid));
+            return { t: mid, normal: normal(p), pos: p };
+          }
+          if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+        }
+        const mid = 0.5 * (lo + hi);
+        const p = add(ro, scale(rd, mid));
+        return { t: mid, normal: normal(p), pos: p };
+      }
+      if (tNext >= tExit - 1e-9) throw Error('CPU march exited shell without root');
+      t = tNext;
+      f = fNext;
+    }
+    throw Error('CPU march budget');
+  }
+  return { field, intersect, normal, up };
+}
+
+let device;
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw Error('No WebGPU adapter');
+  device = await adapter.requestDevice();
+  const errors = [];
+  device.addEventListener('uncapturederror', e => errors.push(e.error.message));
+
+  const initial = await loadGlobalRelief({ radius: R, detail: ALPS });
+  const { overview } = initial;
+  let relief = initial.relief;
+  let packet = initial.packet;
+  let loader;
+  if (!single) {
+    loader = createFineReliefLoader();
+    try {
+      const camera = await loader.load(overview, { radius: R, lat: ANDES.lat, lon: ANDES.lon });
+      relief = composeReliefInterests(overview, initial.relief, camera, { radius: R });
+      packet = relief.gpuPacket(R);
+      if (!Array.from({ length: 5 }, (_, i) => {
+        const lat = ANDES.lat + (i - 2) * 0.2;
+        return Math.abs(relief.sampleHeight(lat, ANDES.lon) - initial.relief.sampleHeight(lat, ANDES.lon));
+      }).some(d => d > 10)) throw Error('Vacuous Andes camera detail control');
+    } finally {
+      loader.dispose();
+      loader = undefined;
+    }
+  }
+
+  const worldCam = scale(latLonDir(ANDES.lat, ANDES.lon), R + H);
+  const bodyCenter = scale(worldCam, -1);
+  const camPos = [0, 0, 0];
+  const forward = unit(sub(bodyCenter, camPos));
+  let right = cross(forward, [0, 1, 0]);
+  if (hypot3(right) < 1e-12) right = cross(forward, [1, 0, 0]);
+  right = unit(right);
+  const camUp = unit(cross(right, forward));
+  const tanHalfY = Math.tan(FOVY * 0.5);
+  const tanHalfX = tanHalfY * ASPECT;
+  const siteCount = GRID * GRID;
+  const rays = new Float32Array(siteCount * 8);
+  const dirs = [];
+  for (let j = 0; j < GRID; j++) {
+    for (let i = 0; i < GRID; i++) {
+      const ndcX = ((i + 0.5) / GRID) * 2 - 1;
+      const ndcY = ((j + 0.5) / GRID) * 2 - 1;
+      const dir = unit(add(add(forward, scale(right, ndcX * tanHalfX)), scale(camUp, ndcY * tanHalfY)));
+      const f32dir = dir.map(v => Math.fround(v));
+      const idx = j * GRID + i;
+      rays.set([0, 0, 0, 0, f32dir[0], f32dir[1], f32dir[2], 0], idx * 8);
+      dirs.push(f32dir);
+    }
+  }
+
+  const oracle = createCpuOracle({
+    bodyCenter, camPos, cameraHeight: H, radius: R,
+    sampleHeight: (lat, lon) => relief.sampleHeight(lat, lon),
+    maxHeight: packet[5], lipschitz: packet[6],
+  });
+  const expected = dirs.map(rd => oracle.intersect(camPos, rd));
+
+  const bc = bodyCenter.map(v => Math.fround(v));
+  const ray = window.EngineShaderChunks.webgpuRay;
+  const intersections = ray.createRayIntersectionsWGSL();
+  const shell = intersections.slice(
+    intersections.indexOf('fn intersectGravityBodyShellRange('),
+    intersections.indexOf('// Multipatch atlas'));
+  const code = `
+fn uGravityBodyRadius()->f32{return 6371000.;}
+fn uCameraHeight()->f32{return 200000.;}
+fn uCamPos()->vec3f{return vec3f(0.,0.,0.);}
+fn uBodyCenter()->vec3f{return vec3f(${bc[0]},${bc[1]},${bc[2]});}
+${shell}
+${ray.createGlobalReliefWGSL()}
+struct RayCase { origin:vec4f, direction:vec4f };
+@group(0) @binding(0) var<storage,read> cases:array<RayCase>;
+@group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
+@compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
+ if(id.x>=arrayLength(&cases)){return;}
+ results[id.x]=intersectGlobalRelief(cases[id.x].origin.xyz,cases[id.x].direction.xyz,.01,1e9);
+}`;
+  const module = device.createShaderModule({ code });
+  const info = await module.getCompilationInfo();
+  const failures = info.messages.filter(m => m.type === 'error');
+  if (failures.length) throw Error(failures.map(m => m.message).join('\n'));
+  const pipeline = await device.createComputePipelineAsync({
+    layout: 'auto', compute: { module, entryPoint: 'main' },
+  });
+  const upload = data => {
+    const b = device.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(b, 0, data);
+    return b;
+  };
+  const global = upload(packet);
+  const input = upload(rays);
+  const output = device.createBuffer({ size: siteCount * 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const readback = device.createBuffer({ size: siteCount * 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const group = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: input } },
+      { binding: 1, resource: { buffer: output } },
+      { binding: 18, resource: { buffer: global } },
+    ],
+  });
+  const encoder = device.createCommandEncoder();
+  const pass = encoder.beginComputePass();
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, group);
+  pass.dispatchWorkgroups(siteCount);
+  pass.end();
+  encoder.copyBufferToBuffer(output, 0, readback, 0, siteCount * 16);
+  device.queue.submit([encoder.finish()]);
+  await readback.mapAsync(GPUMapMode.READ);
+  const data = new Float32Array(readback.getMappedRange().slice(0));
+  readback.unmap();
+
+  let maxRayError = 0;
+  let maxNormalError = 0;
+  const rows = [];
+  for (let i = 0; i < siteCount; i++) {
+    const t = data[i * 4];
+    const n = [data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
+    const nLen = hypot3(n);
+    const exp = expected[i];
+    const rayErr = Math.abs(t - exp.t);
+    const nErr = hypot3(sub(unit(n), exp.normal));
+    maxRayError = Math.max(maxRayError, rayErr);
+    maxNormalError = Math.max(maxNormalError, nErr);
+    const hit = add(camPos, scale(dirs[i], t));
+    const outward = dot(n, unit(sub(hit, bodyCenter)));
+    if (!(t > 0) || !Number.isFinite(t) || rayErr > RAY_ERR_M
+      || !n.every(Number.isFinite) || Math.abs(nLen - 1) > 0.05 || !(outward > 0) || nErr > 0.05) {
+      throw Error(`Site ${i}: t=${t} expected=${exp.t} rayErr=${rayErr} nLen=${nLen} outward=${outward} nErr=${nErr}`);
+    }
+    rows.push(`${String(i).padStart(2)} t=${t.toFixed(2)} rayErr=${rayErr.toFixed(3)}m nErr=${nErr.toFixed(5)}`);
+  }
+  if (errors.length) throw Error(errors.join('\n'));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)));
+  const sha = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
+  report.textContent = [
+    `PASS ${siteCount} oblique GPU rays vs independent f64 radial-height roots`,
+    `single=${single ? 1 : 0} primary=Alps46.5/9.5 camera=${single ? 'off' : 'Andes-32.6/-70'}`,
+    `maxRayError=${maxRayError}m maxNormalError=${maxNormalError} sites=${siteCount}`,
+    `WGSL SHA256 ${sha}`,
+    `L=${packet[6]} / ${packet[2]}x${packet[3]} EGM2008 / errors=0`,
+    ...rows,
+  ].join('\n');
+  [global, input, output, readback].forEach(b => b.destroy());
+  device.destroy();
+} catch (error) {
+  report.textContent = `FAIL ${error.stack || error}`;
+  device?.destroy();
+  console.error(error);
+}
+</script>
+

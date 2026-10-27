@@ -13,13 +13,14 @@ sites each overlap/far pass plus1685NodePASS15skip/Naga/build. Ordinary image/
 FPS/default activation/orbit/native/poles remain OPEN; do not confuse this
 candidate with the user's requested normal whole-planet result.
 
-Current integration: docs/imagery-distribution-2026-10-27.md. Base80ec public
-CI40421268585/HTTPS/photos4/4 verified. Ordinary factory NOW uses v3 height LOD;
-local200km selectedz6/4photos/Jolt/errors[];1677NodePASS15skip. New child Docker
-stage retains base inputs; local v2 hardlink URLs/prod nginx aliases avoid
-duplicating677MB. Both v2/v3 probes gate CI. Actual new CI/nginx/cache/public/
-foregroundFPS/native acceptance remains OPEN. Older candidate paragraphs below
-are historical; don't use their old factory=v2 statement as current behavior.
+Current delivery: docs/imagery-distribution-2026-10-27.md.9da is publicly deployed
+but its CI probe failed on encoded Content-Length. Scoped main fix75e6bb67
+retains decoded size/SHA limits;13tests and actual public v3 probe pass,
+CI40433355654 pending. Do not restart terminal9da or call this visual/FPS proof.
+Ordinary factory uses v3 height LOD; local200km z6/4photos/Jolt/errors[] checked.
+Child Docker stage retains base inputs; local hardlinks/prod aliases avoid
+duplicating677MB. Actual cache reuse/foregroundFPS/native remain OPEN. Older
+candidate paragraphs below are historical; factory=v2 is no longer current.
 
 Candidate multilevel photo residency: docs/planet-imagery-pyramid-2026-10-27.md.
 Version3 hierarchical indexes, <=2level/4column caches, linear-light parents:

@@ -59,6 +59,24 @@ automatic transfer retry storm, and menu exit disposes both owners once.
 
 ## Open Gates
 
+Clean candidate378fe90c built133.6s/app.827a07fa7d.js,
+builtAt2026-10-27T01:29:22.932Z. Trusted local HTTPS exact revision/UI/bundles,
+all7photo level indexes/nine samples and ETOPO manifest/eight samples pass.
+The subsequent source QA overlay is additive and must not be mistaken for a
+new clean production build. No new local server or native window was started.
+
+Independent Cursor worker `relief-oblique-gpu-20261027-v1-fc4f31ee` completed
+210.457s/exit0. Reviewed fixture `tests/global-relief-oblique-gpu.html` compares
+81actualGPU oblique rays (Andes200km/70degree VFOV) to f64 bracketed roots.
+All hit; maximum distance error0.714887m, normal-vector error0.0000772.
+Evidence `gpu-oblique.txt`. This narrows the peripheral-artifact investigation;
+it does NOT prove arbitrary grazing rays, secondary-light visibility or the
+full rendered image. The worker's single-window CPU normal stencil was
+corrected to use the coarse grid for its actual no-camera control.
+That control also passes81GPU rays (maxray0.632244m), recorded in
+`gpu-oblique-single.txt`. Latest full suite including the independent HTTP
+compression-verifier fix is1687passed/15skipped/1702total.
+
 The ordinary actor-Alps/camera-Andes scene DID start: actor37/8 and Jolt
 2391.4m/waits0 stayed resident while camera21/24 and NASA z6/4photos became
 ready; atmosphere ready, browser errors empty. Actual screenshot and HUD are

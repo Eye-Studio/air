@@ -1,0 +1,92 @@
+Browser tab: 1570324445, Title: "Air global relief oblique GPU acceptance", URL: "https://localhost:4173/tests/global-relief-oblique-gpu.html".
+1 AXWebArea Air global relief oblique GPU acceptance, URL: localhost:4173/tests/global-relief-oblique-gpu.html
+	2 heading Global relief: oblique GPU intersections, Value: 1
+		3 text Global relief: oblique GPU intersections
+	4 text PASS 81 oblique GPU rays vs independent f64 radial-height roots
+single=0 primary=Alps46.5/9.5 camera=Andes-32.6/-70
+maxRayError=0.7148866624338552m maxNormalError=0.00007714160086007198 sites=81
+WGSL SHA256 cc61745988c250bd108385f16aa6f0d182f90785d802c86d3b99f153474d4181
+L=4.999180316925049 / 2160x1080 EGM2008 / errors=0
+ 0 t=293308.56 rayErr=0.118m nErr=0.00000
+ 1 t=269610.97 rayErr=0.035m nErr=0.00001
+ 2 t=251594.64 rayErr=0.328m nErr=0.00001
+ 3 t=239101.66 rayErr=0.280m nErr=0.00002
+ 4 t=231425.88 rayErr=0.058m nErr=0.00002
+ 5 t=235308.31 rayErr=0.405m nErr=0.00004
+ 6 t=250747.34 rayErr=0.249m nErr=0.00000
+ 7 t=268121.13 rayErr=0.602m nErr=0.00001
+ 8 t=292218.66 rayErr=0.204m nErr=0.00000
+ 9 t=280454.00 rayErr=0.715m nErr=0.00002
+10 t=255160.63 rayErr=0.713m nErr=0.00002
+11 t=236641.80 rayErr=0.270m nErr=0.00004
+12 t=222926.91 rayErr=0.336m nErr=0.00002
+13 t=218475.45 rayErr=0.267m nErr=0.00005
+14 t=220842.42 rayErr=0.341m nErr=0.00005
+15 t=236109.70 rayErr=0.536m nErr=0.00000
+16 t=254564.20 rayErr=0.085m nErr=0.00001
+17 t=279342.00 rayErr=0.410m nErr=0.00001
+18 t=270838.16 rayErr=0.383m nErr=0.00001
+19 t=245217.91 rayErr=0.100m nErr=0.00001
+20 t=225653.89 rayErr=0.500m nErr=0.00004
+21 t=210592.64 rayErr=0.339m nErr=0.00003
+22 t=205625.45 rayErr=0.180m nErr=0.00004
+23 t=208851.67 rayErr=0.658m nErr=0.00003
+24 t=224583.70 rayErr=0.427m nErr=0.00001
+25 t=244661.39 rayErr=0.469m nErr=0.00001
+26 t=269773.03 rayErr=0.622m nErr=0.00001
+27 t=266121.75 rayErr=0.605m nErr=0.00002
+28 t=238936.50 rayErr=0.310m nErr=0.00003
+29 t=218697.83 rayErr=0.059m nErr=0.00002
+30 t=205497.98 rayErr=0.307m nErr=0.00003
+31 t=197915.09 rayErr=0.228m nErr=0.00001
+32 t=202622.52 rayErr=0.255m nErr=0.00003
+33 t=216687.28 rayErr=0.375m nErr=0.00001
+34 t=238411.27 rayErr=0.312m nErr=0.00000
+35 t=263945.97 rayErr=0.436m nErr=0.00001
+36 t=265361.84 rayErr=0.534m nErr=0.00000
+37 t=236927.75 rayErr=0.437m nErr=0.00001
+38 t=216090.64 rayErr=0.587m nErr=0.00002
+39 t=200941.44 rayErr=0.465m nErr=0.00001
+40 t=195412.33 rayErr=0.185m nErr=0.00004
+41 t=201262.11 rayErr=0.377m nErr=0.00001
+42 t=213950.67 rayErr=0.413m nErr=0.00000
+43 t=236325.41 rayErr=0.276m nErr=0.00000
+44 t=262002.05 rayErr=0.633m nErr=0.00000
+45 t=266496.91 rayErr=0.190m nErr=0.00001
+46 t=238844.19 rayErr=0.389m nErr=0.00001
+47 t=217917.33 rayErr=0.204m nErr=0.00001
+48 t=203324.05 rayErr=0.468m nErr=0.00001
+49 t=198827.81 rayErr=0.038m nErr=0.00002
+50 t=203271.97 rayErr=0.104m nErr=0.00004
+51 t=216513.52 rayErr=0.340m nErr=0.00002
+52 t=238440.58 rayErr=0.273m nErr=0.00000
+53 t=264013.31 rayErr=0.107m nErr=0.00001
+54 t=272258.81 rayErr=0.537m nErr=0.00001
+55 t=244676.45 rayErr=0.172m nErr=0.00001
+56 t=224249.47 rayErr=0.044m nErr=0.00003
+57 t=210351.20 rayErr=0.096m nErr=0.00005
+58 t=204282.08 rayErr=0.318m nErr=0.00005
+59 t=210160.05 rayErr=0.273m nErr=0.00001
+60 t=222662.75 rayErr=0.503m nErr=0.00003
+61 t=244545.22 rayErr=0.420m nErr=0.00001
+62 t=269882.97 rayErr=0.185m nErr=0.00000
+63 t=282421.00 rayErr=0.473m nErr=0.00001
+64 t=254904.47 rayErr=0.205m nErr=0.00002
+65 t=235576.47 rayErr=0.469m nErr=0.00001
+66 t=221026.78 rayErr=0.561m nErr=0.00005
+67 t=218198.13 rayErr=0.076m nErr=0.00003
+68 t=223513.94 rayErr=0.107m nErr=0.00001
+69 t=233065.64 rayErr=0.414m nErr=0.00008
+70 t=253803.30 rayErr=0.349m nErr=0.00000
+71 t=279403.88 rayErr=0.691m nErr=0.00001
+72 t=294816.03 rayErr=0.272m nErr=0.00002
+73 t=268725.78 rayErr=0.130m nErr=0.00001
+74 t=249752.23 rayErr=0.151m nErr=0.00004
+75 t=236304.28 rayErr=0.004m nErr=0.00001
+76 t=231579.94 rayErr=0.154m nErr=0.00002
+77 t=238454.94 rayErr=0.158m nErr=0.00001
+78 t=249665.61 rayErr=0.189m nErr=0.00006
+79 t=268732.03 rayErr=0.532m nErr=0.00001
+80 t=292326.22 rayErr=0.060m nErr=0.00003
+
+The focused UI element is 1 AXWebArea Air global relief oblique GPU acceptance, URL: localhost:4173/tests/global-relief-oblique-gpu.html

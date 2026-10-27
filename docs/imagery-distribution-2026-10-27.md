@@ -1,6 +1,29 @@
 # Global Imagery Pyramid Delivery
 
-## Publication Checkpoint
+## Current Delivery And HTTP Compression
+
+Runtime9da933a5d00bac10612232df72870ea251679aa3 is public. CI40428402159 finished: image build
+121939822040 SUCCESS at01:27:02Z, deploy121953728148 FAILED at01:27:40Z in
+the public v3 verifier. Actual public exact9da/UI/bundles and v2/ETOPO samples
+pass. The v3 root is correctly deployed, but Caddy gzip gives Content-Length823
+and Fetch decodes to1735bytes with the pinned6c8df016... SHA. The verifier
+mistook compressed wire length for decoded asset length. Browser index IO
+already validates decoded size/SHA and was not affected by that exact check.
+
+Fix `tools/verify-bmng-pyramid-release.mjs` checks exact Content-Length only
+for identity encoding; compressed declared size still has a wire budget,
+and all decoded stream size/SHA/deadline/redirect checks remain enforced.
+13targeted tests include gzip/br/deflate, corrupt/truncated/overflow bodies
+and wire-budget failures. Fixed probe passes actual public root/all7indexes/
+nine photographs. This is an executed HTTP data check, not an image/FPS claim.
+
+Scoped main fix75e6bb6708be67aa94e271e934ab6bfe2d9ca82d changes ONLY verifier
+and its tests; unpublished camera rendering is deliberately excluded. New
+CI40433355654/build121956102003 started01:34:22Z on fsaint-vps-2 and is live.
+Poll that exact handle; do not rerun terminal9da or send Telegram test cards.
+Success notification and actual new cache behavior are not yet accepted.
+
+## Earlier Local Checkpoint
 
 Runtime9da933a5d00bac10612232df72870ea251679aa3 pushed main+release branch.
 Clean build PASS130.5s/app.dd0dd4d2bb.js, builtAt2026-10-27T00:42:45.989Z.

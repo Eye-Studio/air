@@ -23,6 +23,32 @@ this successful deployment or send Telegram test cards.
 
 ## Current Integration
 
+LATEST delivery correction:9da CI40428402159 is TERMINAL FAILURE at public
+v3 probe (build121939822040 SUCCESS finished01:27:02Z; deploy121953728148
+failed01:27:40Z). Public EXACT9da/UI/bundles and v2/ETOPO samples pass.
+Actual v3 root has gzip Content-Length823 but decoded1735/SHA6c8df016...
+correct. Verifier incorrectly compared compressed vs decoded lengths. Fixed
+verifier preserves decoded size/SHA/transfer bounds,13targetedtests PASS and
+actual public v3 all7indexes/nine samples PASS. Browser index reader was
+already decoded-size/SHA correct; this is not a runtime loader change.
+
+Scoped fix75e6bb6708be67aa94e271e934ab6bfe2d9ca82d pushed MAIN (ONLY verifier
+and its tests, NO candidate rendering); same patch d7bb050f on branch then
+main fix merged without reset. NEW CI40433355654 live/in_progress,
+build121956102003 on fsaint-vps-2 started01:34:22Z. Poll THIS SHA/run now,
+do NOT poll/restart terminal9da. Do not assume notification delivered yet.
+
+Candidate378fe90c pushed release branch ONLY, clean-built133.6s,
+app.827a07fa7d.js/builtAt01:29:22.932Z; trusted local exact release + v3/ETOPO
+sample probes PASS. Dist now has33file additive source QA overlay again.
+Independent Cursor oblique fixture completed/accepted:81GPU rays all hit,
+maxdistance.714887m/maxnormal.0000772; CPU single-control stencil repaired.
+No active worker remains. Single-window control also81GPU PASS/maxray.632244m;
+both raw reports saved. Chrome tab1570324445 is public clean menu, no GPU scene.
+Latest full Node suite1687PASS15skip1702total. Source QA overlay remains in
+dist; runtime bundle itself is the clean378fe90c build. Preserve server15260
+and native31248. Main fix and renderer candidate are separate releases.
+
 NEW UNPUBLISHED candidate: docs/planet-camera-relief-2026-10-27.md.
 Two independent actor/camera fine windows, protected actor field, shared v2
 binding18, serial camera loader and ordinary app wiring.1685NodePASS15skip,
