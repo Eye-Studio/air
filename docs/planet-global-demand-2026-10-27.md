@@ -140,3 +140,12 @@ cancellation. Host status explicitly says partial X/Y rather than implying
 complete detailed coverage. With no prepared members the error still propagates.
 New cancellation/retention/status controls and full Node2046total/2031pass/
 15skip/0fail40.163s pass. Updated ordinary build/image acceptance remains open.
+
+Range diagnosis: actual2021 S3 HEAD200346ms; GET206 headers1436ms for
+bytes110873482-114930141, then30s body deadline. Independent curl15s received
+only801542/4056660bytes; a262144byte range from the same offset completed206
+in6.627s. This is slow bulk transfer, not a missing source. Next transport gate
+is smaller persisted exact ranges with unchanged ETag/SHA and total admission
+budgets, then real cooking and ordinary image verification. A first diagnostic
+used a separate streamed-annual-v2/source root and was stopped; its source
+receipts/ranges are retained and ignored, not deleted or treated as production.

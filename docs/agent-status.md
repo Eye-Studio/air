@@ -1,75 +1,64 @@
 # Current Agent Handoff
 
 ## Scope And Workspace
-- Full goal ACTIVE: docs/platform-parity-goal.md, rocket/VR/water/native parity,
-  shaders/FPS/world/game layers. Never mark complete for one geographic gate.
-- Work only C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
-  Primary C:/Users/f-sai/dev/gl dirty, READ ONLY.
-- Previous turn PROGRESS: whole-view point rays09aaf7b5; cold-loading FAIL.
-- Previous kernel checkpoint37943317: real72GPUcomponents/Naga/2021NodePASS.
-- Current PROGRESS: final compositor108half components exact/three mutants,
-  shared manifest and diagnostic browser integration/lazy cloud fallback.
-  Node2026PASS/Naga, ordinary opt-in build/runtime acceptance still pending.
-- Main/public7ed5a94c; latest actual method/evidence/limits in
-  docs/planet-wide-rays-2026-10-27.md and docs/atmosphere-cooperative-2026-10-27.md.
-  No live workers; full goal stays ACTIVE. No new public release/Telegram.
+- Full goal ACTIVE: docs/platform-parity-goal.md. Keep world/game/render/physics,
+  browser/native/VR, water, rocket, FPS and all original acceptance gates.
+- Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl;
+  primary C:/Users/f-sai/dev/gl dirty READ ONLY.
+- Previous goal reply was NO PROGRESS (scope restatement). Current turn PROGRESS:
+  real image diagnosis, demand/failure-path fixes, GPU cached-query controls.
+- Main/public remains7ed5a94cc1dfa13ba893d8ab43cee184ce619c95;
+  CI40495913822 SUCCESS. No new deployment/Telegram, no pending release.
 
-## Public Release And Data
-- Deploy40495913822 SUCCESS: build122161186138/deploy122163723154.
-  NO live release wait; never redispatch or send extra Telegram test cards.
-- Exact trusted HTTPS revision/landing/game/bundles/UI PASS for7ed5a94c,
-  built2026-10-27T11:27:28.366Z, app.5160e47b97.js/character.5af082dd15.js.
-- Public point service licence/metadata/default23/0 pinned1052676B PASS.
-  Actual Alps3032/696 binary1052676B SHAa1135440cb499a25a4aad275c42752f53a9e6ca17ba0058e5d38da3159d0fb1e
-  matches permanent local source (1549.4945..3299.3857m).
-- Ordinary PUBLIC actor23/0 point2880/1072/Jolt341.3m/waits0 and cameraAlps4500m
-  point3032/696/ESA5LOD11/atmosphere ready/no new errors checked. Reflections
-  compiling, automated1Hz: NOT foreground FPS/full-ready acceptance.
-- Image has soft/nodata transitions and thin dark streaks: QUALITY FAIL, cause
-  unproven. Evidence docs/evidence/planet-point-public-2026-10-27/.
-  Methods/provenance: docs/planet-point-demand-2026-10-27.md and
-  docs/planet-point-camera-2026-10-27.md.
+## Current Source Checkpoints
+- 20796fb3 fills missing planet imagery neighbors despite partial prepared catalog.
+- 28ecd623 reuses diagnostic atmosphere sky queries; actual GPU27cases/108half
+  exact, errors[], five mutants change21/8/54/6/3components. Default unchanged.
+- 48f19e8f retains actual prepared detail on provider failure, never cancellation;
+  partial X/Y status, unchanged8layer/16bitmap budgets. Native runtime not proven.
+- Full Node2046total/2031pass/15skip/0fail40.163s. Assembly PASS; atmosphere
+  Cargo/Naga52existing warnings PASS, not native GPU or performance acceptance.
 
-## Accepted Shared Geography Contracts
-- v3 actor point and v4 independent camera retain SAME spherical radial field;
-  actor/mesh/Jolt/GPU transaction, camera protects actor support, no floating quad.
-- Camera screen demand30m/pixel enter/36retain, independent of old5degree key;
-  permanent cross-degree1arcsecond DSM lattice. Real missing sources/poles/
-  oceans retain genuine parent; not a predownloaded global30m pack.
-- Same binding18/two40float descriptors; RHI20635844B enabled/64B disabled.
-  Two128B frames/buffer metadata commit/rollback together, origin writes256B max.
-- Actual675GPUrays pass numerical gates; Jolt3regions/360steps at1e12 maxgap8.84mm,
-  render/collider difference6.17mm. Not whole-view/native/FPS acceptance.
-- Older chronology: docs/agent-status-before-v3-2026-10-27.md and routed refs.
+## Next Immediate Planet Work
+- Demand early-return bug reproduced/fixed; actual Alps candidate requests missing
+  keys. Local service502 currently prevents complete detailed photo publication.
+- Root cause narrowed to slow range BODY transfer, not source HEAD availability:
+  2021/2020 HEAD200 under600ms;4.056MB range gets206headers1.4s but30s timeout.
+  Independent curl15s only801542bytes;256KiB exact range completes6.627s.
+- Next inspect tools/verified-cog-source.mjs and its tests: smaller persisted exact
+  range transfers, preserving ETag/SHA, old verified ranges and admission budgets.
+  Then actual cooker -> same HTTPS endpoint -> ordinary image. No blind retry.
+- Read docs/planet-global-demand-2026-10-27.md for fix/tests/range evidence.
+  Retention48f is NOT yet ordinary-runtime verified; do not publish as accepted.
+- Pre-change Alps4500m image very soft, DOF OFF. Independent Codex Einstein
+  found no missing uniforms/bindings/half-UV route. Altitude-only material mip
+  footprint remains approximation, not established cause of all softness.
 
-## Rejected Sky Candidate
-- docs/primary-sky-ownership-2026-10-27.md: isolated dry primary sky moved from
-  Direct prepare to atmosphere: direct31ms/atmosphere213s FAILED total cold cost.
-  Not published; internal opt-in only. Do not automatically re-enable it.
-- New cooperative compositor has a diagnostic browser path; raw segment is NOT
-  the scene. Cloud fallback preserves features, not performance. Native frame
-  scheduling/ordinary image/cold cost/FPS still open; defaults unchanged.
+## Runtime And Processes
+- Sole trusted HTTPS server PID23480/4173/0.0.0.0; no extra server/terminal/native
+  restart. Browser3/plumeTab1570324445 currently ordinary Earth diagnostic query
+  cooperativeAtmosphere=1&framePerf=1&gpuPassPerf=1, Alps46.5/9.5/4500m.
+- Last observed atmosphere ready, reflections compiling/idle/idle, Jolt341.3m,
+  actor23/0 point2880/1072 and camera3032/696. Candidate reports detailHTTP502,
+  previousNASA retained. Do NOT reload while optional GPU compilation is live;
+  exit normally to menu first to stop future jobs, let started compilation drain.
+- Current dist is dirty d020 build130.4s, app.4e68986a7a.js,
+  character.86954c1e59.js, built15:14:14.902Z; includes20796+query reuse but NOT
+  retention48f. Clean rebuild needed. No clean-release claim.
+- Automated RAF~1005ms despite visible/focus; low GPU clocks previouslyP8.
+  Actual timestamps are not controlled foreground FPS; no speedup claim.
+- Cooker diagnostics99511 stopped,50410/5294 terminal timeouts; curl5061 terminal.
+  No live worker agents. Node tests79554 terminal; build98884 terminal.
 
-## Local Runtime And Safety
-- Sole trusted HTTPS server PID23480/port4173/0.0.0.0. No extra terminal/server
-  or native restart. Current09aaf7b5 dist125.6s/app.f9d8cc04c3.js, built13:02:52Z,
-  dirty=true from QA/evidence edits during build; NOT a clean accepted release.
-- Chrome browser3 / existing plumeTab1570324445 now cooperative QA page:
-  /tests/atmosphere-cooperative-gpu.html (real=1 test also executed). No live game
-  rendering; old scene exited normally to menu before QA, no browser restart.
-  Ordinary trace13.72s/directPrepare263.819s/atmosphere111.885s/glassPrepare195.55s.
-  Actual Alps point3032/696/ESA5LOD12/atmos ready image soft/blocky, not accepted.
-- Node2026PASS/15skip/2041total37.463s; Cargo/Naga52warnings pass; NOT native GPU.
-  Real production196608ray coverage0miss; admission median40/p9568/max251;
-  canonical49152 with1024ceiling0miss; orbit49072guaranteed0miss. No FPS claim.
-- Cursor44083994 timed out121.36s/no report/no retry. Codex Laplace found unsafe
-  directional/spatial double reduction; fixed + actual-loop mutant executed;
-  final scoped review no further blocker. Worker closed. No live build/test/CI.
-- Cursor3c3cf6b3 timed out151.174s; scoped unit-test draft salvaged/reviewed/run,
-  no final worker report or paid retry. Godel reviewed final compositor source,
-  no finding; closed. See reference for opt-in/capability and cloud fallback gates.
-- Preserve ALL ignored assets/world source/cooked packs before archiving;
-  permanent geodata is NOT disposable cache.
-- Canonical skills/feature map updated, personal copies refreshed. Follow bounded
-  workflow: about1/3Codex assignments/restCursor, no paid automatic retries.
-  Cursor147137a0 timed out181.152s with no result; never retry as if it were live.
+## Durable Contracts And Coordination
+- Planet is one spherical radial field; real GLO30 actor/camera + ETOPO parent,
+  Jolt/CPU/mesh/GPU publication transaction; no floating terrain plane.
+- Global parentNASA500m/ETOPO60s, finer data on demand, not global predownloaded
+  10m photos/30m DEM. Preserve ALL assets/world sources/cooked data on archival.
+  Extra diagnostic streamed-annual-v2/source retained/ignored, not production.
+- Cursor softness audit8fea2e14 timed out136.093s/no report/changes; no retry.
+  Codex Einstein read-only source review completed/closed; no worker GPU claim.
+- Canonical geospatial skill updated/refreshed. Keep bounded delegation roughly
+  one-thirdCodex/restCursor; don't spawn for quota or restart failed paid jobs.
+- Cooperative/cloud/native scheduling and cold compile/performance remain open;
+  docs/atmosphere-cooperative-2026-10-27.md. Full goal remains ACTIVE.
