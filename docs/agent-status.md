@@ -5,11 +5,16 @@
   native parity, architecture, shaders and FPS. Do not narrow or mark complete.
 - Work here: C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl is dirty, READ ONLY.
-- Source checkpoint72804bd5 pushed to codex/rocket-world-release-20261025.
+- Source checkpoint7ed5a94c pushed to work branch AND normally fast-forwarded
+  to main. Clean local runtime verified; new public deployment pending below.
   Detailed prior handoff archived in docs/agent-status-before-v3-2026-10-27.md.
   Read routed milestone references, not the whole chronology, by default.
 
 ## Public Release Accepted
+- NEW live Deploy40495913822 for7ed5a94cc1dfa13ba893d8ab43cee184ce619c95;
+  build122161186138 on fsaint-vps-2 in_progress at Build & push frontend.
+  One normal push, no redispatch/Telegram tests. Inspect THIS handle next.
+  Previous completed public runtime remains a80c8b4d until exact public proof.
 - Main a80c8b4dc208c7f237e1919ac35e8938a92c3491 is deployed: run40466452787,
   build122062912689, deploy122094564369 SUCCESS. NO live release wait remains.
   Do not restart/redispatch or send extra Telegram test cards.
@@ -53,9 +58,13 @@
   docs/planet-point-camera-2026-10-27.md. Actual675GPUrays/no misses/errors,
   RHI256B frames/rollback and actor-support controls PASS. Full2010PASS/15skip/
   2025total37.534s; assembly and Cargo/Naga PASS8.49s/52warnings.
-- Next immediate gate: clean new build and ordinary Earth with Moscow actor /
-  remote camera, actual point publication/imagery/errors/image. Public source
-  remains a80c8b4d, no new release dispatched yet. Cursor147137a0 timed out
+- Clean7ed5a94c build124.2s/app.21875e9f61.js/character.5af082dd15.js; trusted
+  local HTTPS revision/bundles/UI PASS. Ordinary Moscow actor / Alps10000m
+  camera with FOV55 acquired NEW point3032/696, actor3481/548/Jolt/waits0 held.
+  ESA5LOD11/photos, atmosphere ready/errors[], saved image/DOM. No floating
+  square in checked overhead view; soft/nodata/full-quality still NOT accepted.
+- Next immediate gate: inspect live40495913822, then exact public web+point
+  data verifiers and ordinary public scene. Cursor147137a0 timed out
   181.152s with no changes/report; no paid retry. Coordinator closure tests pass.
 - Current candidate implements ordinary Earth GLO-30 coordinate demand before
   prop/Jolt creation, cross-degree cooking and transactional movement within
@@ -81,10 +90,12 @@
 - Sole trusted HTTPS server PID23480, port4173/0.0.0.0; restarted once after
   ownership verification. Final shared queue/notices loaded; trusted HTTPS
   default23/0 point endpoint/pinned1052676bytes/licence/geometry PASS.
-  Existing dist clean72804bd5. No native restart.
-- Chrome browser3, existing plumeTab1570324445 now on local landing after GPU
-  fixtures completed. QA overlay sources staged over old dist; clean rebuild
-  is required before calling it a new ordinary runtime.
+  Existing dist clean7ed5a94c. No native restart. No live build/test processes.
+- Chrome browser3, existing plumeTab1570324445 ordinary local Moscow/Alps;
+  FOV55 set via UI. Reuse after normal menu teardown for public verification.
+  Cold compile is still BAD: directPrepare86s/atmosphere40s, optional glass85s/
+  solar92s. Automated1Hz is NOT FPS acceptance; full compilation evidence in
+  docs/evidence/planet-point-camera-2026-10-27/ordinary-compilation.json.
   Reuse it, do not reload compiling scenes. CUA docs after compaction first.
   Expected earlier negative-control error08:59:14 is not a current app error.
 - No live build/test exec sessions remain. Previous native window not restarted

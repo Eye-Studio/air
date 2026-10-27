@@ -71,9 +71,45 @@ executed the narrow closure checks locally after the worker was terminal.
 
 ## Open Acceptance
 
-Clean ordinary new-source camera/actor publication, images, current errors,
-foreground performance, public sidecar activation and release remain to verify.
+Clean ordinary camera/actor publication and image were executed below;
+full-quality image, foreground performance, public sidecar activation and
+release remain to verify.
 Permanent source/cooked files are preserved. One bounded camera field is not
 whole-visible-planet fine residency; source gaps, oceans and fine poles retain
 genuine parents. The original multi-platform/water/shader/game goal remains
 active, including known dark authored house and native parity limitations.
+
+## Ordinary Runtime And Release
+
+Clean7ed5a94cc1dfa13ba893d8ab43cee184ce619c95 build124.2s,
+app.21875e9f61.js / character.5af082dd15.js, built2026-10-27T11:17:31.992Z.
+Trusted local HTTPS revision/bundles/HTML/UI bytes PASS.
+
+Ordinary scene: spawn55.74/37.62 (Moscow), camera46.5/9.5 (Alps),10000m,
+geoSun1. Original FOV120 correctly retained ETOPO camera37/8: estimated
+footprint too coarse for point detail. Changed FOV to55 THROUGH actual settings;
+camera acquired/prepared/published terrain/16/3032/696 while actor retained
+terrain/16/3481/548, Jolt geographic collider/waits0 and EGM2008=129.4m.
+Actual five ESA LOD11 photo layers, atmosphere ready/errors[]. Screenshot and
+DOM saved as ordinary-alps.png/txt. Checked view has no floating square;
+soft/nodata photo transitions and ordinary quality remain NOT accepted.
+
+Actual camera binary1052676B, SHA
+a1135440cb499a25a4aad275c42752f53a9e6ca17ba0058e5d38da3159d0fb1e,
+min1549.4945068359375m/max3299.3857421875m. Permanent source/cooked data stay
+under assets/world/terrain/copernicus-dem-30m/regions/16/3032/696.
+
+Cold ordinary compilation remains a REAL OPEN defect, not solved by these
+geographic changes: directPrepare86.010s, atmosphere40.400s, directLighting
+15.083s, directSolarVisibility9.288s, directSolarLighting8.698s. Optional glass
+prepare85.250s and solar91.849s were also observed. Raw current-tab logs saved
+in ordinary-compilation.json; entries retain their original timestamps/URLs.
+Automation cadence near1Hz and mixed readiness are NOT a foreground FPS result.
+Do not interpret passing Naga or675rays as acceptable cold loading/frame cost.
+
+7ed5a94c fast-forwarded normally to main, no force or primary checkout edits.
+One existing Deploy run40495913822 is live; build122161186138 on fsaint-vps-2
+was in_progress at Build & push frontend when checked. world-data-check skipped
+as expected for normal production path. No repeat dispatch or Telegram test.
+Inspect THIS handle for completion, then trusted public web/data verifier and
+ordinary public GPU startup. Publishing source is not completed deployment.
