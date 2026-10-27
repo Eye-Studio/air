@@ -128,3 +128,14 @@ of detailed imagery for Earth. The14tile catalog/two regions remain a bounded
 fixture. Next production requirement is geographic addressing and bounded
 on-demand availability beyond that catalog, followed by finer shared DEM and
 real arbitrary-location traversal. No floating photo/terrain planes are allowed.
+
+Clean ef80625d local build131.3s/app.311aa993da.js/builtAt
+2026-10-27T06:00:49.154Z passes strict trusted HTTPS revision/bundle/UI checks
+using Node's system CA store (no TLS bypass). Existing ordinary Alps tab now
+reports LOD11/five layers, actor Jolt2391.4m/no waits, atmosphere ready and no
+current-build console errors. Evidence alps-window-placement.png/.txt in the
+same evidence directory. Reflections were still compiling at capture; this is
+NOT full-pass acceptance. Image remains soft with residual source nodata:
+quality NOT accepted, global coverage NOT complete. Automated RAF1003.75ms /
+GPU76.84ms with50samples is uncontrolled and not a performance comparison.
+Work branch only; no main/production deployment or native restart.

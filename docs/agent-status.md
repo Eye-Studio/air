@@ -1,5 +1,12 @@
 # Current Agent Handoff
 
+Latest local check ef80625d clean build131.3s/app.311aa993da.js, strict HTTPS
+revision/UI verified using system CAs. Same ordinary Alps now LOD11/5layers,
+Jolt2391.4m/no waits/atmosphere ready/current errors[]. Image still soft/nodata,
+QUALITY NOT accepted. Reflections compiling at capture, not full-ready/FPS gate.
+Saved alps-window-placement.png/.txt in annual evidence. Work branch pushed;
+no main deploy/server/native restart. QA tab retained for continuation.
+
 Latest clarification: detailed relief/photos are required FOR THE WHOLE PLANET,
 not two regions. Current change fixes quarter-tile atlas placement only:
 exact965f7993 negative control LOD10 ->11, fine12retained, same1024/8budgets.
