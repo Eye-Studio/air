@@ -19,7 +19,8 @@ async function stage(file) {
   }
 }
 for (const file of ['tests/planet-detail-sampling-gpu.html', 'engine/world.js',
-  'shaders/webgpu/mipmap.js', 'shaders/webgpu/ray-scene.js', 'rhi/webgpu-textures.js',
+  'shaders/webgpu/mipmap.js', 'shaders/webgpu/ray-scene.js', 'shaders/webgpu/post.js',
+  'tests/helpers/static-photo-post-gpu.mjs', 'rhi/webgpu-textures.js',
   'env/browser/planet-imagery.mjs', 'env/browser/streamed-detail-imagery.mjs',
   'env/browser/geographic-view.mjs']) await stage(file);
 console.log(`Staged ${staged.size} exact planet imagery QA sources; no server or tab created`);

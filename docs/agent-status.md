@@ -5,9 +5,9 @@
   browser/native/VR, water, rocket, FPS and all original acceptance gates.
 - Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl;
   primary C:/Users/f-sai/dev/gl dirty READ ONLY.
-- Previous goal turn PROGRESS: failed-status reconciliation/all8layers in scene.
-  Current PROGRESS: actual source-atlas/GPU material sampling isolation with
-  negative controls and measured DEM/source footprint. Goal stays ACTIVE.
+- Previous goal turn PROGRESS: actual atlas/GPU sampler isolation/DEM footprint.
+  Current PROGRESS: static production post256half components exact + controls;
+  actual regional submeter STAC/COG metadata discovery. Goal stays ACTIVE.
 - Main/public remains7ed5a94cc1dfa13ba893d8ab43cee184ce619c95;
   CI40495913822 SUCCESS. No new deployment/Telegram, no pending release.
 
@@ -41,9 +41,16 @@
 - Center actual DEM2434.156m, clearance2065.844m; half-NDC nadir approximation
   0.842m/display pixel vs9.544m/atlas texel =>11.33display pixels per texel.
   This is a source-resolution contribution, NOT sole full-frame blur diagnosis.
-- NEXT: full primary trace addresses/post image still not isolated. Use existing
-  actual trace/point-field fixtures to compare real hit material against atlas;
-  do not rerun the passed sampler gate as if it proved whole scene quality.
+- Static production post with real photo colors/DOF0/zero motion/shutter35%,
+  CoC32and magenta history poison:256half components exact. ForcedDOF/history
+  each change192components. Errors[]. Does not prove ordinary history/camera.
+- NEXT: genuine finer source integration rather than blind sharpening. Actual
+  unauthenticated SWISSIMAGE STAC at46.5/9.5 found2025COG0.1m delivery/2mvariant,
+  existing verified loader decodes EPSG2056/RGB3x8 metadata/six overviews. NOT
+  world/runtime integration or global submeter coverage. Read
+  docs/swissimage-provider-discovery-2026-10-27.md for exact source/terms/gates.
+- Full primary trace addresses/ordinary post history still not isolated; existing
+  trace/point fixtures can test actual hit material, not another generic sampler.
   Source10m cannot imply street/submeter detail. Cold preparation still may need
   bounded background resume design; it is NOT solved by readonly status refresh.
 - Read docs/planet-global-demand-2026-10-27.md for fix/tests/range evidence.
@@ -56,7 +63,7 @@
 - Sole trusted HTTPS server newNode20824/hiddenlauncher16468/4173/0.0.0.0;
   replaced old23480once to load server code, no new port/cert/security/native
   change. Browser3/plumeTab1570324445 now /tests/planet-detail-sampling-gpu.html,
-  PASS/raw atlas displayed; old ordinary scene exited normally to menu first.
+  PASS/raw atlas + static post result; old scene exited normally to menu first.
 - Last ordinary observation atmosphere ready/reflections compiling, Jolt341.3m,
   actor23/0 point2880/1072 and camera3032/696. Candidate reports real ESA8layers,
   LOD12/current errors[]. Image soft. Do NOT reload while GPU compile live;
@@ -70,6 +77,8 @@
   9878cold/93641resume terminal SUCCESS,10483neighbor terminal timeout.
   24861lastresume terminal SUCCESS;25861HTTPS3tile verification terminal PASS.
   No live worker agents. Build81269/test53622 terminal PASS;59891latestNode PASS.
+- Swiss metadata18244initial terminal timeout; final read completed successfully
+  and reuses persisted ranges. No live metadata/cooker job; no new server.
 
 ## Durable Contracts And Coordination
 - Planet is one spherical radial field; real GLO30 actor/camera + ETOPO parent,

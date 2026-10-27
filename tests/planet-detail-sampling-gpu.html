@@ -7,12 +7,14 @@
 <script src="../engine/world.js"></script>
 <script src="../shaders/webgpu/mipmap.js"></script>
 <script src="../shaders/webgpu/ray-scene.js"></script>
+<script src="../shaders/webgpu/post.js"></script>
 <script src="../rhi/webgpu-textures.js"></script>
 <script type="module">
 import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
 import { createGlobalImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
 import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
 import { createGeographicView } from '../env/browser/geographic-view.mjs';
+import { verifyStaticPhotoPost } from './helpers/static-photo-post-gpu.mjs';
 const report = document.querySelector('#result');
 let device, textures, host, lastStatus = '';
 const resources = [];
@@ -81,6 +83,7 @@ ${material}
       }
       await textures.updateSurfaceImagery(sample); device.queue.writeBuffer(input, 0, normals);
       const actual = await execute(textures.terrainTileUniform, 4500);
+      const post = await verifyStaticPhotoPost(device, output);
       const coarse = await execute(textures.terrainTileUniform, 1e12);
       const disabled = await execute([0,0,0,0], 4500);
       let maxError = 0, coarseChanged = 0, disabledChanged = 0;
@@ -93,7 +96,7 @@ ${material}
       }
       if (maxError > .03 || coarseChanged < 32 || disabledChanged < 32) throw Error(JSON.stringify({maxError,coarseChanged,disabledChanged}));
       accepted = { zoom: sample.zoom, bounds: b, maxLinearError: maxError,
-        samples: 64, channels: 192, coarseChanged, disabledChanged };
+        samples: 64, channels: 192, coarseChanged, disabledChanged, post };
     } });
   const body = { radius:6371000,center:{x:0,y:0,z:0} }, world = window.EngineWorld;
   const view = createGeographicView('?geoLat=46.5&geoLon=9.5&geoHeight=4500', world, body);

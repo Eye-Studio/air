@@ -57,6 +57,7 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | Actual10m WorldCover source/range assets/cooking | `docs/worldcover-detail-source-2026-10-27.md` |
 | Slow COG bodies, bounded256KiB persistence/legacy reuse and actual cook | `docs/cog-small-range-2026-10-27.md` |
 | Real photo atlas/GPU sampling isolation and source resolution vs terrain clearance | `docs/planet-detail-sampling-2026-10-27.md` |
+| Actual regional submeter source discovery, Swiss CRS/licence/COG gates (not integrated) | `docs/swissimage-provider-discovery-2026-10-27.md` |
 | Same-material10m detail/NASA-parent runtime candidate | `docs/planet-detail-runtime-2026-10-27.md` |
 | Coherent annual parents/real nodata fallback/footprint candidate | `docs/planet-annual-pyramid-2026-10-27.md` |
 | Catalog-independent geographic demand/Node cooker/browser protocol | `docs/planet-global-demand-2026-10-27.md` |

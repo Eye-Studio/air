@@ -53,3 +53,17 @@ oracle or a claim that every observed blur artifact has one cause. Finer
 original data is required for genuine finer geographic detail; sharpening or
 upsampling cannot create it. Source mosaic/radiometry, ordinary ray/post path,
 finer imagery coverage and fast/full-quality rendering remain open.
+
+## Static Production Post Gate
+
+The same real64sample colors now feed the unmodified production post factory
+through `tests/helpers/static-photo-post-gpu.mjs`, preserving GPU half conversion
+without a CPU half encoder. DOF0/zero center and tile velocities/shutter35%,
+CoC32poison and magenta previous/history textures: all256half-float components
+match input exactly. Forced DOF3changes192components; forced history alpha0
+changes192. Errors[]. This executes actual controls rather than source matching.
+It does not prove ordinary camera motion/history generation, full image, tone
+mapping or presentation/upscale. It gives no basis to change the stationary
+post filter just to hide missing source detail. An initial reserved WGSL `target`
+in the test packer was caught on GPU and corrected to `photoTarget`; production
+shader code was not implicated. Stager now copies21exact files; final GPU PASS.
