@@ -1,0 +1,115 @@
+Browser tab: 1570324445, Title: "Air global relief oblique GPU acceptance", URL: "https://localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&bench=1".
+1 AXWebArea Air global relief oblique GPU acceptance, URL: localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&bench=1
+	2 heading Global relief: oblique GPU intersections, Value: 1
+		3 text Global relief: oblique GPU intersections
+	4 text PASS 4225 oblique GPU rays vs independent f64 radial-height roots
+single=0 primary=Alps46.5/9.5 camera=Andes-32.6/-70
+FOV=120 grid=65 misses=0; wide normal check=finite/unit/outward only
+trace budget=production
+projection=production half-NDC step=production
+maxRayError=1.7753384860698134m maxNormalError=0.0001702312249809896 sites=4225
+distance-only roots: 4225/4225 bit-identical to normal-bearing query
+WGSL SHA256 f14f7c0844eef3595ce375aa88576637db382888eb1d9204a68a2f8895996fe7
+L=4.999180316925049 / 2160x1080 EGM2008 / errors=0
+ 0 t=363536.59 rayErr=0.701m nErr=0.00001
+ 1 t=357035.81 rayErr=0.467m nErr=0.00000
+ 2 t=350894.06 rayErr=0.650m nErr=0.00002
+ 3 t=344828.72 rayErr=0.907m nErr=0.00001
+ 4 t=339457.00 rayErr=0.940m nErr=0.00001
+ 5 t=334595.00 rayErr=0.452m nErr=0.00000
+ 6 t=329852.88 rayErr=0.409m nErr=0.00000
+ 7 t=324872.81 rayErr=0.771m nErr=0.00005
+ 8 t=320437.91 rayErr=0.929m nErr=0.00002
+ 9 t=316119.94 rayErr=0.302m nErr=0.00001
+10 t=312064.91 rayErr=0.634m nErr=0.00001
+11 t=308104.06 rayErr=0.686m nErr=0.00000
+12 t=304481.34 rayErr=0.461m nErr=0.00001
+13 t=300998.75 rayErr=0.176m nErr=0.00000
+14 t=297551.69 rayErr=0.251m nErr=0.00000
+15 t=294197.59 rayErr=0.397m nErr=0.00001
+GPU BENCHMARK (not FPS)
+{
+  "schema": 1,
+  "scope": "isolated real-ETOPO root queries, NOT full-frame FPS or engine before/after",
+  "shaderSha256": "b0409bc147eac67863fc2fcc492debe7d5100f94dd4f5e85af6ede9dd4ff2ece",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "workgroupSize": 64,
+  "rays": 4225,
+  "warmupsPerKind": 3,
+  "roundsPerKind": 9,
+  "dispatchesPerSample": 1,
+  "timestampUnit": "nanoseconds",
+  "pipelineWallClockScope": "observed async creation, cache state unknown",
+  "kernels": [
+    {
+      "name": "benchDistance",
+      "observedPipelineCreateMs": 341.2000000178814,
+      "maxRootDeltaM": 0,
+      "medianNs": 2031616,
+      "p95Ns": 2621440,
+      "minNs": 786432,
+      "maxNs": 2621440,
+      "madNs": 589824,
+      "samplesNs": [
+        851968,
+        2031616,
+        786432,
+        2097152,
+        786432,
+        2031616,
+        786432,
+        2621440,
+        2424832
+      ]
+    },
+    {
+      "name": "benchProjectedHit",
+      "observedPipelineCreateMs": 620.6999999880791,
+      "maxRootDeltaM": 0,
+      "medianNs": 2031616,
+      "p95Ns": 2686976,
+      "minNs": 786432,
+      "maxNs": 2686976,
+      "madNs": 262144,
+      "samplesNs": [
+        2621440,
+        1769472,
+        2621440,
+        1769472,
+        2031616,
+        1835008,
+        786432,
+        2031616,
+        2686976
+      ]
+    },
+    {
+      "name": "benchNormal",
+      "observedPipelineCreateMs": 1113.199999988079,
+      "maxRootDeltaM": 0,
+      "medianNs": 2883584,
+      "p95Ns": 4128768,
+      "minNs": 2621440,
+      "maxNs": 4128768,
+      "madNs": 262144,
+      "samplesNs": [
+        2883584,
+        4128768,
+        2621440,
+        4128768,
+        2621440,
+        3473408,
+        3473408,
+        2686976,
+        2883584
+      ]
+    }
+  ]
+}
+
+The focused UI element is 1 AXWebArea Air global relief oblique GPU acceptance, URL: localhost:4173/tests/global-relief-oblique-gpu.html?wide=1&frame=1&bench=1

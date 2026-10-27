@@ -3,6 +3,12 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Current progress: docs/relief-query-profile-2026-10-27.md. Actual4225-ray
+timestamp harness sees scalar/projected equal2.031616ms medians in noisyP8run,
+so no API speedup claim. Primary atmosphere now submits only its exact reachable
+closure (85918/200fn->42686/77fn;global99554/221->53533/95), not new math.
+1703NodePASS15skip/Naga/default assembly; Vulkan13x9controls PASS3.08s.
+Cursor protocol review66bd3224 COMPLETE76.763s/exit0/no edits/no paid retry.
 Latest continuation is PROGRESS: actual planetary ray misses reproduced and
 fixed in candidate, normal Earth policy activated there, not goal completion.
 Newest: docs/atmosphere-primary-segment-2026-10-27.md. Only primary G-buffer

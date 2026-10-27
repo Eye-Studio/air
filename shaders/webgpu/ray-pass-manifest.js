@@ -334,7 +334,13 @@
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
     const resolvedParams={...params,rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
-    return pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    if (passId === 'atmosphere' && params?.pruneStageFunctions !== false) {
+      const select = window.EngineGlassTransportBuilder?.selectStageModuleSource;
+      if (typeof select !== 'function') throw new Error('Shared atmosphere module selector missing');
+      return select(source, pass.entryPoints.compute);
+    }
+    return source;
   }
 
   function listRayPasses() {

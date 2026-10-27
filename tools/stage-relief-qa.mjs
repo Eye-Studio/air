@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const files = ['tests/global-relief-gpu.html', 'tests/global-relief-oblique-gpu.html', 'shaders/webgpu/global-relief.js',
+  'tests/relief-gpu-benchmark.mjs', 'tests/relief-benchmark-stats.mjs',
   'shaders/webgpu/ray-intersections.js', 'engine/terrain/gpu-packet.js',
   'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js',
   'env/browser/global-relief.mjs', 'env/browser/fine-relief.mjs',

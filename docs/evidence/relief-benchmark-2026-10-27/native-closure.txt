@@ -1,0 +1,16 @@
+Explicit production WorldDry atmosphere gate after exact function closure.
+AIR_GPU_BACKEND=vulkan or dx12:
+cargo test --offline --manifest-path native/Cargo.toml --bin gl-native gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu -- --ignored --exact --nocapture
+
+Vulkan NVIDIA GeForce RTX 3060 Ti:
+orbit limb witnesses meanRGB on=[0.070666716, 0.083643205, 0.096727684] off=[0.107634716, 0.107634716, 0.107634716] legacy=[0.074252136, 0.08771117, 0.107759915]; max|on-off|=3.691406e-1 max|on-legacy|=3.691406e-1
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 3.08s
+
+Dx12 NVIDIA GeForce RTX 3060 Ti:
+orbit limb witnesses meanRGB on=[0.070666716, 0.083643205, 0.096727684] off=[0.107634716, 0.107634716, 0.107634716] legacy=[0.074252136, 0.08771117, 0.107759915]; max|on-off|=3.691406e-1 max|on-legacy|=3.691406e-1
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 58.63s
+
+13x9 controlled scene inputs, not fine global terrain. Test/pipeline durations,
+not frame time; cache state uncontrolled. Existing native window NOT restarted.

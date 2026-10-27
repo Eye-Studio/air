@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Atmosphere pass closure: docs/relief-query-profile-2026-10-27.md. Shared manifest
+uses existing fail-closed module selector ONLY after assembling atmosphere;
+85918/200fn ->42686/77fn, global99554/221->53533/95. Retained functions/globals
+unchanged, no ABI change. Do not prune transport inputs before continuation
+builders consume wrappers. Source shrink is not measured compile/FPS gain.
+
 Solar units/clear-air transport: docs/solar-energy-2026-10-27.md. Shared pure
 header chunk, no new pass/binding/texture; numeric fixtures must consume the
 actual factory. Historical emitter hashes stay unchanged via exact reviewed

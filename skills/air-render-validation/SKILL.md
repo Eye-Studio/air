@@ -68,6 +68,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Relief timestamp protocol: docs/relief-query-profile-2026-10-27.md. Optional
+bench=1 measures real4225rays with rotating3kernels/3warmups/9rounds, GPU ns,
+poison/final root+normal readback. Scalar/projected medians equal in observed
+noisy P8 run: NO API speedup or frame-FPS claim. Keep raw samples/cache limits.
+
 Atmosphere readiness gate: docs/world-base-atmosphere-2026-10-26.md. Capture
 actual atmosphere=ready while reflections still compiling, then full-ready;
 otherwise an exposure A/B compares different transport. Bind9 must read direct
