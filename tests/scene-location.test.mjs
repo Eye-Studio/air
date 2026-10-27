@@ -64,15 +64,22 @@ test('empty missing duplicate NaN infinite out-of-range and mode gates fail clos
   assert.throws(() => parse(ok, {}), reject);
 });
 
-test('ordinary Earth enables shared global/fine relief without URL flags; other defaults unchanged', () => {
+test('Earth, Rocket and Orbit enable the same planetary relief without URL flags', () => {
   const { parse, reliefPolicy } = api();
   const enabled = reliefPolicy('', earth);
   assert.equal(enabled.global, true); assert.equal(enabled.fine, true);
   assert.equal(enabled.point, true);
   assert.ok(Object.isFrozen(enabled));
   assert.equal(parse('?spawnLat=23&spawnLon=0', earth).latDeg, 23);
-  for (const options of [{ scene: 'lab-room' }, { scene: 'orbit' }, { scene: 'lake' },
-    { scene: 'earth', rocketMission: true }]) {
+  for (const options of [{ scene: 'orbit' }, { scene: 'earth', rocketMission: true }]) {
+    const policy = reliefPolicy('', options);
+    assert.equal(policy.global, true); assert.equal(policy.fine, true);
+    assert.equal(policy.point, true);
+    assert.equal(reliefPolicy('?globalRelief=0', options).global, false);
+    assert.equal(reliefPolicy('?fineRelief=0', options).fine, false);
+    assert.equal(reliefPolicy('?pointRelief=0', options).point, false);
+  }
+  for (const options of [{ scene: 'lab-room' }, { scene: 'lake' }]) {
     const policy = reliefPolicy('', options);
     assert.equal(policy.global, false); assert.equal(policy.fine, false);
     assert.equal(policy.point, false);

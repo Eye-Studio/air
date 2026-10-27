@@ -7,7 +7,7 @@
   }
   function reliefPolicy(search, { scene, rocketMission = false } = {}) {
     const params = new URLSearchParams(search);
-    const defaultOn = scene === 'earth' && !rocketMission;
+    const defaultOn = scene === 'earth' || scene === 'orbit';
     const flag = (key, fallback) => {
       if (!params.has(key)) return fallback;
       const value = once(params, key);
@@ -15,7 +15,7 @@
       return value === '1';
     };
     const global = scene !== 'lab-room' && flag('globalRelief', defaultOn);
-    const fine = global && scene === 'earth' && flag('fineRelief', defaultOn);
+    const fine = global && (scene === 'earth' || scene === 'orbit') && flag('fineRelief', defaultOn);
     const point = fine && flag('pointRelief', defaultOn);
     return Object.freeze({ global, fine, point });
   }

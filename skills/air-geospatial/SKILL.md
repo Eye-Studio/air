@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Scene ownership: `docs/planet-scene-ownership-2026-10-27.md`. Earth/Rocket/Orbit
+  default to planetary relief. Rocket's initial contact/pad frame stays fixed;
+  sphere/box migration must NOT move it. Orbit camera explicitly has no ground
+  primary to protect; Earth/Rocket retain exact primary/Jolt support. Lake
+  basin composition/native binding18/ordinary new image acceptance remain OPEN.
+
 - Late first actor GLO30 now requires a full surface/world transaction:
   `docs/planet-live-relief-migration-2026-10-27.md`. Stage4m mesh, sphere/prop
   poses and new Jolt on copies; GPU/physics/host publish together, rollback

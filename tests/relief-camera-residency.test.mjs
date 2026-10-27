@@ -23,6 +23,49 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
   return { promise, resolve, reject }; };
 const request = (owner, primary = initial, lat = -32.6, lon = -70) => owner.request({ primary, lat, lon });
 
+test('actorless Orbit upgrades an overview to real fine relief and restores the parent at a pole', async () => {
+  const primary = { overview, relief: overview, packet: overview.gpuPacket(radius) };
+  const original = primary.packet.slice();
+  let loads = 0, installed;
+  const owner = createReliefCameraResidency({ initial: primary, radius,
+    protectPrimary: false, pointDetail: false,
+    load: async (base, options) => {
+      assert.equal(base, overview); assert.equal(options.point, null); loads++;
+      return distant.relief;
+    } });
+  assert.equal(request(owner, primary), 'loading'); await tick();
+  assert.equal(owner.publish(packet => ({ commit() { installed = packet; }, dispose() {} })), true);
+  assert.deepEqual(installed, distant.packet);
+  assert.equal(installed[10], 602, 'real fine window, not overview-only publication');
+  assert.deepEqual(primary.packet, original);
+  assert.equal(request(owner, primary), 'resident'); assert.equal(loads, 1);
+  assert.equal(request(owner, primary, 90, 0), 'ready');
+  owner.publish(packet => ({ commit() { installed = packet; }, dispose() {} }));
+  assert.equal(installed, primary.packet);
+  owner.dispose();
+});
+
+test('actorless camera can install point detail even inside the ordinary protected actor rectangle', async () => {
+  const lat = 46.5, lon = 9.5, bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
+  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 2400, true);
+  const field = createPointHeightField(bytes, { width: 9, height: 9,
+    origin: [lon - 4 / 3600, lat + 4 / 3600], step: [1 / 3600, -1 / 3600],
+    grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
+  const camera = createPointRelief(initial.relief, field, { radius });
+  let installed;
+  const owner = createReliefCameraResidency({ initial, radius, protectPrimary: false, pointDetail: true,
+    load: async () => camera });
+  assert.equal(request(owner, initial, lat, lon), 'loading'); await tick();
+  owner.publish(packet => ({ commit() { installed = packet; }, dispose() {} }));
+  assert.deepEqual(installed, camera.gpuPacket(radius));
+  assert.equal(owner.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1e12, 0, 0] }).length, 32);
+  assert.equal(owner.request({ primary: initial, lat, lon, metresPerPixel: 40 }), 'ready');
+  owner.publish(packet => ({ commit() { installed = packet; }, dispose() {} }));
+  assert.equal(installed, initial.packet); assert.equal(owner.pointFrames({}), null);
+  owner.dispose();
+  assert.throws(() => createReliefCameraResidency({ initial, radius, protectPrimary: 0 }), /protection policy/);
+});
+
 test('camera acquires a second point window inside the SAME coarse key, preserves actor and restores frames', async () => {
   const point = (lat, lon, value) => {
     const plan = pointReliefPlan(lat, lon), bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);

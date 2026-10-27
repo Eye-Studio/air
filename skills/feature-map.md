@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planetary scene ownership: docs/planet-scene-ownership-2026-10-27.md.
+Earth/Rocket/Orbit browser defaults share relief, fixed launchpad support and
+independent camera demand. Orbit alone has no planetary actor protection;
+ground scenes preserve physics exactly. Native source audit identifies missing
+production binding18/packet owner/photo residency; no native parity claim.
+
 Ordinary clear startup/lazy clouds: docs/cloud-bank-startup-2026-10-27.md.
 Two private pipeline banks, one compiler queue, shared resources/layouts,
 optional-demand catch-up, real-frame publication and truthful localized status.

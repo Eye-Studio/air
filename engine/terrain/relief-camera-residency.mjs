@@ -6,8 +6,9 @@ const keyOf = detail => detail ? `${detail.x}/${detail.y}` : null;
 
 /** GPU-only camera interest. The host must install each new actor packet first. */
 export function createReliefCameraResidency({ initial, radius, load, disposeLoader, retryLoader,
-  pointDetail = !!initial.relief.pointField }) {
+  pointDetail = !!initial.relief.pointField, protectPrimary = true }) {
   if (typeof pointDetail !== 'boolean') throw TypeError('Camera point relief policy');
+  if (typeof protectPrimary !== 'boolean') throw TypeError('Camera primary protection policy');
   let primary = initial, residentKey = null, desiredKey = null;
   let loading = null, pending = null, ready = null;
   let generation = 0, disposed = false, error = null, failedKey;
@@ -25,8 +26,8 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
           signal: job.controller.signal });
         job.controller.signal.throwIfAborted();
         if (disposed || job.generation !== generation) return;
-        const composed = composeReliefInterests(job.primary.overview,
-          job.primary.relief, field, { radius });
+        const composed = protectPrimary ? composeReliefInterests(job.primary.overview,
+          job.primary.relief, field, { radius }) : field;
         ready = { key: job.key, primary: job.primary, generation: job.generation,
           field: composed, packet: composed.gpuPacket(radius) };
       } catch (failure) {
@@ -53,7 +54,8 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       const pointVisible = metresPerPixel === null ? distance <= 50000 : metresPerPixel <= (previousPoint ? 36 : 30);
       const point = pointDetail && pointVisible ? pointReliefPlan(lat, lon, previousPoint) : null;
       previousPoint = point;
-      const fineKey = primary.relief.detail && keyOf(plan) !== keyOf(primary.relief.detail) ? keyOf(plan) : null;
+      const fineKey = (!protectPrimary || primary.relief.detail)
+        && keyOf(plan) !== keyOf(primary.relief.detail) ? keyOf(plan) : null;
       const pointKey = point && point.key !== primary.relief.pointRegion?.key ? point.key : null;
       const key = pointKey ? `${fineKey ?? 'actor'}|${pointKey}` : fineKey;
       desiredKey = key;

@@ -108,11 +108,11 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
   });
 }
 export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.fetch,
-  crypto = globalThis.crypto, pointDetail = !!initial.relief.pointField }) {
+  crypto = globalThis.crypto, pointDetail = !!initial.relief.pointField, protectPrimary = true }) {
   if (typeof pointDetail !== 'boolean') throw TypeError('Camera point relief policy');
   const loader = createFineReliefLoader({ fetch, crypto });
   const pointLoader = pointDetail ? createPointReliefLoader({ fetch, crypto }) : null;
-  return createReliefCameraResidency({ initial, radius, pointDetail,
+  return createReliefCameraResidency({ initial, radius, pointDetail, protectPrimary,
     async load(overview, options) {
       const parent = await loader.load(overview, options);
       return pointLoader && options.point ? pointLoader.load(parent, {

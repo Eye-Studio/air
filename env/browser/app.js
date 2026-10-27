@@ -1217,7 +1217,9 @@ async function prepareGameplayScene() {
           globalRelief: globalReliefPayload?.relief,
         });
         if (globalReliefPayload?.overview && planetReliefPolicy.fine) {
-          planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
+          // The launch pad/contact frame remains fixed for the mission lifetime.
+          // Camera detail still streams independently, preserving this support.
+          if (!rocketMission) planetReliefStream = window.EngineGlobalRelief.createStream({ apis: window,
             body: { center: gravityBody.center, radius: gravityBody.radius },
             initial: { payload: globalReliefPayload, patch: terrainPatch, stream: terrainStream },
             pointDetail: planetReliefPolicy.point,
@@ -3544,6 +3546,15 @@ async function boot() {
         : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal })).then(result => {
         if (sceneClosed) return;
         rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
+        globalReliefPayload = result;
+        if (!planetCameraRelief && planetReliefPolicy.fine) {
+          planetCameraRelief = window.EngineGlobalRelief.createCameraStream({
+            initial: result, radius: gravityBody.radius,
+            pointDetail: planetReliefPolicy.point,
+            // Orbit has no planet-surface actors; the torus uses its own shell.
+            protectPrimary: sceneMode !== 'orbit',
+            fetch: window.fetch.bind(window), crypto: window.crypto });
+        }
           status.textContent = `Planet relief GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}${result.sourceNotice ? ' / ' + result.sourceNotice : ''}`;
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
     }
@@ -3553,7 +3564,8 @@ async function boot() {
       document.body.append(status);
       planetImagery = window.EnginePlanetImagery.create({ signal: sceneLifetime.signal,
         indexedPack: window.EnginePlanetImagery.createGlobalPack(),
-        detailPack: sceneMode === 'earth' ? window.EnginePlanetImagery.createDetailPack() : null,
+        detailPack: sceneMode === 'earth' || sceneMode === 'orbit'
+          ? window.EnginePlanetImagery.createDetailPack() : null,
         onStatus: text => { status.textContent = text; },
         async onTile(sample) {
           if (sceneClosed || !rhi?.updateSurfaceImagery) return;

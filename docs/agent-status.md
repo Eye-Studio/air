@@ -14,6 +14,27 @@
 
 ## Current Result And Next Action
 
+- User redirected this continuation to PLANET-wide terrain/photos, not the
+  pending specular compile split. Current candidate:
+  `docs/planet-scene-ownership-2026-10-27.md`. Browser Rocket/Orbit relief defaults
+  enabled; Rocket primary fixed for mission contacts, independent protected
+  camera. Orbit adopts overview then actorless camera fine/point demand.
+  Focused18host/data tests PASS; full2126total/2125PASS/1skip/0fail before the
+  final photo-admission assertion+one extra host test. Native check9.32s PASS;
+  final build142.4s/app.4e79a31a13.js PASS. No native/public acceptance.
+  Codex Plato native read-only audit completed: production missing binding18,
+  relief source capability and photo atlas residency; agent closed.
+- CURRENT Browser3/plumeTab1570324445 is ordinary ORBIT at
+  `https://localhost:4173/ground/?scene=orbit&framePerf=1&gpuPassPerf=1`,
+  intermediate app.0e82b642ec.js (same relief change, predates final photo pack).
+  Frames continue, ETOPO overview active, grey actor image while glassPrepare
+  still compiles (started20:25:53Z, live20:29Z). No console errors. Photo owner
+  latched index404 during served-dist rebuild; final HTTP level6/column6/95=200,
+  not recovered runtime. Final build now COMPLETE; don't build again during QA.
+  Save/reuse SAME live compiler until terminal, then load final ordinary Orbit
+  with geographic camera or Rocket, and verify actual fine/photos/errors/FPS.
+  Evidence path in scene-ownership ref. Previous Moscow state below is HISTORICAL.
+
 - Read `docs/cloud-bank-startup-2026-10-27.md`. Ordinary browser now selects
   cloudTransport from settings and lazyCloudTransport=true. Private clear/full
   banks share one compilerTail/layouts/stride ABI; requested optional passes
