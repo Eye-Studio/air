@@ -189,3 +189,33 @@ test('dispatch covers partial rows exactly once and stays within FullHD/4K devic
     assert.throws(() => dispatch(...values), /dimensions|overflow|group limit/);
   }
 });
+
+test('clear-air compositor retains final sky/glow and half rounding without nested air/cloud functions', async () => {
+  const { ray, manifest } = await loadRayTransport('direct');
+  const params = { maxSpheres: 32, worldGeometry: true, globalRelief: true, primaryWater: false, primarySkyDeferred: true };
+  const base = manifest.buildRayPassWGSL(ray, 'atmosphere', params);
+  const capabilities = { ...params, clouds: false };
+  const source = ray.createAtmosphereCooperativeCompositePassWGSL(base, capabilities);
+  assert.match(source, /fn atmosphereMain\(/);
+  assert.match(source, /@workgroup_size\(16, 4, 1\)/);
+  assert.doesNotMatch(source, /fn atmosphereLegacyMain|fn getPrimarySkyColor\(|fn integrateAtmosphereSegment|fn integrateClouds/);
+  assert.match(source, /quantizeToF16\(getPrimarySkyColorResolved\(rd, atmosphereLayer\)\)/);
+  assert.match(source, /color = color \* \(1.0 - atmosphereLayer.a\) \+ atmosphereLayer.rgb/);
+  assert.match(source, /color = color \+ u.lightColor.xyz \* glow/);
+  assert.match(source, /textureStore\(fxColor, pixel, vec4f\(color, 1.0\)\)/);
+  for (const invalid of [{...capabilities, clouds:true},{...capabilities,primarySkyDeferred:false},{...capabilities,primaryWater:true}]) {
+    assert.throws(() => ray.createAtmosphereCooperativeCompositePassWGSL(base,invalid),/clear-air|Clear-air|dry-world/);
+  }
+});
+
+test('shared manifest defers direct primary sky only when the matching cooperative compositor is requested', async () => {
+  const {ray,manifest}=await loadRayTransport('direct');
+  const params={maxSpheres:32,worldGeometry:true,primaryWater:false,globalRelief:true,cooperativeAtmosphere:true};
+  const graph=manifest.buildDirectTransportWGSL(ray,params);
+  assert.equal(graph.manifest.primarySkyDeferred,true);
+  assert.doesNotMatch(graph.files['direct-prepare.wgsl'],/fn getSkyColorInternal|fn integrateAtmosphere/);
+  assert.match(manifest.buildRayPassWGSL(ray,'atmosphere',params),/@workgroup_size\(16, 4, 1\)/);
+  assert.match(manifest.buildRayPassWGSL(ray,'atmosphere',{...params,cooperativeAtmosphere:false,primarySkyDeferred:true}),/@workgroup_size\(8, 8\)/);
+  for(const invalid of [{...params,primaryWater:true},{...params,worldGeometry:false},{...params,cooperativeAtmosphere:1}])
+    assert.throws(()=>manifest.buildDirectTransportWGSL(ray,invalid),/boolean|dry-world/);
+});

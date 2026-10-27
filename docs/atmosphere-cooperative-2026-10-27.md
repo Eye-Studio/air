@@ -2,7 +2,8 @@
 
 ## Status And Scope
 
-Shared kernel/prototype, NOT enabled in the ordinary game. The full platform,
+Ordinary defaults remain unchanged. A diagnostic browser integration now
+exists below; native frame integration is still open. The full platform,
 geography, optics, water and performance goal remains active. Main/public is
 still7ed5a94c; no release or Telegram notification was sent for this candidate.
 
@@ -87,14 +88,39 @@ builder test draft. Coordinator reviewed/integrated it, added portable/alpha
 checks and executed tests. No paid retry or invented worker runtime acceptance.
 GPU compilation caught reserved WGSL `active`; renamed before final acceptance.
 
-## Next Integration Gates
+## Diagnostic Composite Integration
 
-Compose clear-air sky/surface/glow from this result without reintroducing the
-old nested integration closure. Preserve pre-glow RGBA16F primary-sky rounding,
-known-hit clipping, water/ring policy and the current physical solar equations.
-Separate clouds by actual scene capability/lazy stage; do not silently disable
-clouds/water, compile their heavy closures when unused, or move them wholesale
-to another large module. Keep secondary sky/DOF/transmission semantics distinct.
-Wire shared stage metadata, resource lifetimes, stereo dispatch and browser/
-native scheduling together, then check real full-ready image, console, total
-cold startup and foreground GPU time before promoting to main.
+The same factory now builds `createAtmosphereCooperativeCompositePassWGSL`:
+canonical sky is supplied the computed air layer; surface attenuation and the
+original glow tail follow. Deferred sky is quantized toF16 BEFORE glow. Dry
+world, clouds=false and deferred-primary capabilities are explicit/rejected
+when absent. No nested legacy atmosphere/cloud integration in this closure.
+
+Shared manifest `cooperativeAtmosphere:true` defers compact Direct primary sky
+and emits this final compositor. Browser options require both framePerf=1 and
+cooperativeAtmosphere=1 and reject Lab/wet topologies. Ordinary unset remains
+unchanged. `webgpu-frame-targets.js` uses shared2Ddispatch only for this variant;
+legacy/cloud fallback retains8x8. Same group1texture/input ownership is used;
+no new persistent frame target. Native export also validates the compositor
+through Naga, but does NOT change native frame scheduling.
+
+When clouds are requested, the browser lazily compiles `atmosphereClouds`
+using the canonical deferred-sky legacy pass. Until ready the base clear-air
+image remains visible with compilation reported. The planner switches only
+after readiness, preserving litColor/fxTemp input aliases. Cloud failure is
+reported once, no automatic retry; normal disposal does not report a failure.
+This preserves cloud semantics, NOT their compile performance. A cooperative
+cloud implementation remains required; the legacy fallback is not an endpoint.
+
+Actual GPU final-composite fixture:27cases/108half-float components exactly
+equal; sky/surface/rings/emission/disabled air and2Dtail groups, errors[].
+Missing-sky/no-half/double-effects mutations change21/8/54components.
+This uses canonical air/sky/effects with controlled geometry/stars, not a real
+game image. Godel source-only independent review found no concrete compositor
+regression; worker closed, no worker GPU/performance claim.
+
+Node2041total/2026PASS/15skip/0fail37.463s; Cargo/Naga pass52existing warnings.
+Behavior tests execute the actual host planner/encoder for cloud readiness,
+stereo input ownership and cooperative/legacy workgroup shapes. Real browser
+base/full-ready image, total cold startup, cloud toggle, foreground GPU time,
+native runtime and all remaining full-goal gates stay OPEN before promotion.

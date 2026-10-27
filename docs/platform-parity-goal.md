@@ -12,8 +12,9 @@ target, not an immediate certification target. This goal is not complete.
 ## Acceptance gates
 
 Cooperative atmosphere prototype: docs/atmosphere-cooperative-2026-10-27.md.
-Real72component GPU equivalence/shared segment export/Naga pass. Final sky/
-surface/cloud composition, host scheduling, total cold cost and FPS remain OPEN.
+Real72component kernel/108half-component compositor GPU gates/export/Naga pass.
+Diagnostic browser host integration written; actual scene/cloud/native frame,
+total cold cost and FPS remain OPEN. Ordinary defaults unchanged.
 
 World-data service package: docs/world-data-deployment-2026-10-27.md. Isolated
 Linux QA40464478207 SUCCESS for94a0570a verifies non-root container, owned volume,

@@ -336,7 +336,14 @@
     }
     // Experimental assembly only: ordinary cold compilation regressed when
     // both integrations were inlined into one atmosphere module.
-    return params?.primarySkyDeferred === true && params?.worldGeometry === true && params?.primaryWater === false;
+    if (params?.cooperativeAtmosphere !== undefined && typeof params.cooperativeAtmosphere !== 'boolean') {
+      throw TypeError('cooperativeAtmosphere must be boolean');
+    }
+    if (params?.cooperativeAtmosphere === true && (params?.worldGeometry !== true || params?.primaryWater !== false)) {
+      throw TypeError('Cooperative atmosphere requires dry-world capabilities');
+    }
+    return (params?.primarySkyDeferred === true || params?.cooperativeAtmosphere === true)
+      && params?.worldGeometry === true && params?.primaryWater === false;
   }
 
   function buildRayPassWGSL(ray, passId, params) {
@@ -349,6 +356,10 @@
     }
     const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
+      return ray.createAtmosphereCooperativeCompositePassWGSL(source,
+        { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });
+    }
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
       if (typeof select !== 'function') throw new Error('Shared primary module selector missing');

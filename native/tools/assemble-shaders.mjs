@@ -226,6 +226,11 @@ writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
     manifest.buildRayPassWGSL(ray, 'atmosphere', {
       maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true, primaryWater: false,
     }), { worldGeometry: true, primaryWater: false }));
+writeWgsl(join(outDir, 'atmosphere-composite-cooperative.wgsl'),
+  ctx.window.EngineShaderChunks.webgpuRay.createAtmosphereCooperativeCompositePassWGSL(
+    manifest.buildRayPassWGSL(ray, 'atmosphere', {
+      maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true, primaryWater: false, primarySkyDeferred: true,
+    }), { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true }));
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 const characterSurface = ctx.window.EngineCharacterShaders?.surface;
 if (typeof characterSurface !== 'string' || !characterSurface) {

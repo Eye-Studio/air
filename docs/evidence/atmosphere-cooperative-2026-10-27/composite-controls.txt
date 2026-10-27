@@ -1,0 +1,20 @@
+Browser tab: 1570324445, Title: "Cooperative atmosphere compositor GPU", URL: "https://localhost:4173/tests/atmosphere-composite-gpu.html".
+1 AXWebArea Cooperative atmosphere compositor GPU, URL: localhost:4173/tests/atmosphere-composite-gpu.html
+	2 heading Cooperative Atmosphere: Final HDR Composition, Value: 1
+		3 text Cooperative Atmosphere: Final HDR Composition
+	4 text {
+  "status": "PASS",
+  "cases": 27,
+  "exactHalfFloatComponents": 108,
+  "differences": [
+    0,
+    0,
+    21,
+    8,
+    54
+  ],
+  "errors": [],
+  "scope": "Actual canonical clear-air/sky/effects and generated cooperative compositor, controlled geometry/stars and genuine half-float staging; sky/surface/rings/emission/disabled air, 2D/tail groups and three negative mutations. Not real game image, cloud/wet/native runtime or FPS."
+}
+
+The focused UI element is 1 AXWebArea Cooperative atmosphere compositor GPU, URL: localhost:4173/tests/atmosphere-composite-gpu.html

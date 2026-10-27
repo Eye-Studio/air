@@ -424,9 +424,16 @@
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
-          pass.setBindGroup(1, passId === 'atmosphere' && plan.atmosphereInput === 'litColor'
-            ? proBufferBindGroups.atmosphereDirect : proBufferBindGroups[passId]);
-          pass.dispatchWorkgroups(wgX, wgY);
+          const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
+          pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
+            ? proBufferBindGroups.atmosphereDirect : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]);
+          if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
+            const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
+              viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);
+            pass.dispatchWorkgroups(grid.groupsX, grid.groupsY, grid.groupsZ);
+          } else {
+            pass.dispatchWorkgroups(wgX, wgY);
+          }
           pass.end();
         }
       },

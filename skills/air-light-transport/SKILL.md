@@ -7,8 +7,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 Cooperative clear-air quadrature: docs/atmosphere-cooperative-2026-10-27.md.
 Same12view/four-sun samples, physical equations and exact real72component GPU
-control; parallel solar queries with ordered reduction. Prototype only: sky/
-surface/glow/cloud composition and host frame/cold-cost acceptance remain open.
+control; parallel solar queries with ordered reduction. Final clear-air sky/
+surface/glow compositor also passes108half components/three negative mutations.
+Diagnostic browser path only; cloud performance/native/runtime/FPS remain open.
 
 Rejected/OFF primary-sky ownership candidate: docs/primary-sky-ownership-2026-10-27.md.
 Color equivalence passed but atmosphere213s FAILED cold-cost acceptance;

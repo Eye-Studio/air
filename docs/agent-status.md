@@ -6,8 +6,10 @@
 - Work only C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl dirty, READ ONLY.
 - Previous turn PROGRESS: whole-view point rays09aaf7b5; cold-loading FAIL.
-- Current PROGRESS: cooperative atmosphere kernel/shared segment export, real
-  GPU72component equality, Naga/2021NodePASS. NOT ordinary host integration.
+- Previous kernel checkpoint37943317: real72GPUcomponents/Naga/2021NodePASS.
+- Current PROGRESS: final compositor108half components exact/three mutants,
+  shared manifest and diagnostic browser integration/lazy cloud fallback.
+  Node2026PASS/Naga, ordinary opt-in build/runtime acceptance still pending.
 - Main/public7ed5a94c; latest actual method/evidence/limits in
   docs/planet-wide-rays-2026-10-27.md and docs/atmosphere-cooperative-2026-10-27.md.
   No live workers; full goal stays ACTIVE. No new public release/Telegram.
@@ -44,9 +46,9 @@
 - docs/primary-sky-ownership-2026-10-27.md: isolated dry primary sky moved from
   Direct prepare to atmosphere: direct31ms/atmosphere213s FAILED total cold cost.
   Not published; internal opt-in only. Do not automatically re-enable it.
-- New cooperative kernel isolates clear-air samples without nested terrain
-  queries or a12layer frame buffer, but still needs final sky/glow/cloud and
-  browser/native scheduling integration. Raw segment output is NOT the scene.
+- New cooperative compositor has a diagnostic browser path; raw segment is NOT
+  the scene. Cloud fallback preserves features, not performance. Native frame
+  scheduling/ordinary image/cold cost/FPS still open; defaults unchanged.
 
 ## Local Runtime And Safety
 - Sole trusted HTTPS server PID23480/port4173/0.0.0.0. No extra terminal/server
@@ -57,15 +59,15 @@
   rendering; old scene exited normally to menu before QA, no browser restart.
   Ordinary trace13.72s/directPrepare263.819s/atmosphere111.885s/glassPrepare195.55s.
   Actual Alps point3032/696/ESA5LOD12/atmos ready image soft/blocky, not accepted.
-- Node2021PASS/15skip/2036total42.010s; Cargo/Naga52warnings pass; NOT native GPU.
+- Node2026PASS/15skip/2041total37.463s; Cargo/Naga52warnings pass; NOT native GPU.
   Real production196608ray coverage0miss; admission median40/p9568/max251;
   canonical49152 with1024ceiling0miss; orbit49072guaranteed0miss. No FPS claim.
 - Cursor44083994 timed out121.36s/no report/no retry. Codex Laplace found unsafe
   directional/spatial double reduction; fixed + actual-loop mutant executed;
   final scoped review no further blocker. Worker closed. No live build/test/CI.
 - Cursor3c3cf6b3 timed out151.174s; scoped unit-test draft salvaged/reviewed/run,
-  no final worker report or paid retry. New cooperative module is not wired into
-  final sky/surface/glow/cloud composition; see its reference before integration.
+  no final worker report or paid retry. Godel reviewed final compositor source,
+  no finding; closed. See reference for opt-in/capability and cloud fallback gates.
 - Preserve ALL ignored assets/world source/cooked packs before archiving;
   permanent geodata is NOT disposable cache.
 - Canonical skills/feature map updated, personal copies refreshed. Follow bounded

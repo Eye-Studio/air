@@ -1517,6 +1517,10 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     globalRelief: planetReliefPolicy.global,
+    cooperativeAtmosphere: new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'
+      && (sceneMode !== 'lab-room' || forceWorldGeometry)
+      && waterBodies.length === 0 && !forcePrimaryTransmission,
     lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,

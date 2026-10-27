@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8"><title>Cooperative atmosphere compositor GPU</title>
+<style>body{background:#172029;color:#e7edf2;font:15px monospace;padding:20px}pre{white-space:pre-wrap}</style>
+<h1>Cooperative Atmosphere: Final HDR Composition</h1><pre id="result">Starting...</pre>
+<script src="../shaders/webgpu/wgsl-module-selector.js"></script><script src="../shaders/webgpu/ray-header.js"></script>
+<script src="../shaders/webgpu/ray-atmosphere.js"></script><script src="../shaders/webgpu/ray-sky.js"></script>
+<script src="../shaders/webgpu/ray-pro-effects-atmos.js"></script><script src="../shaders/webgpu/ray-effects-atmos-entry.js"></script>
+<script src="../shaders/webgpu/ray-atmosphere-cooperative.js"></script>
+<script type="module">
+const out=document.querySelector('#result'),buffers=[],textures=[],W=9,H=3,N=W*H;let device;
+try{
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');device=await adapter.requestDevice();
+  const errors=[];device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+  const ray=window.EngineShaderChunks.webgpuRay;
+  const common=`
+struct Case{params:vec4f,flags:vec4f,base:vec4f,sky:vec4f}
+struct Hit{t:f32,normal:vec3f,color:vec3f,emission:f32,isRing:f32}
+struct Frame{sunDirIntensity:vec4f,atmosphereParams:vec4f,atmosphereColor:vec4f,params0:vec4f,lightColor:vec4f}
+var<private> u:Frame;var<private> current:Case;
+@group(0) @binding(0) var<storage,read> cases:array<Case>;
+@group(1) @binding(0) var gbufHit0:texture_storage_2d<rgba32float,read>;
+@group(1) @binding(5) var fxColor:texture_storage_2d<rgba16float,write>;
+@group(1) @binding(9) var fxTemp:texture_storage_2d<rgba16float,read>;
+const BODY_ATMOSPHERE_THICKNESS=100000.;const BODY_ATMOSPHERE_SCALE_HEIGHT=8500.;const SURFACE_RAY_BIAS=2.;
+fn uResolution()->vec2f{return vec2f(9.,3.);}fn uCamPos()->vec3f{return vec3f(0.,0.,10.);}
+fn uBodyCenter()->vec3f{return vec3f(0.);}fn uGravityBodyRadius()->f32{return 6371000.;}
+fn uSkyRotation()->f32{return 0.;}fn uAperture()->f32{return .1;}fn uGlowStrength()->f32{return 1.;}
+fn rotateY(v:vec3f,a:f32)->vec3f{return v;}fn getStarField(rd:vec3f)->vec3f{return current.sky.xyz;}
+fn sunVisibilityFromCamera(d:vec3f)->f32{return 0.;}fn sunVisibilityFromScene(d:vec3f)->f32{return 1.;}
+fn sunInCameraFrame(d:vec3f)->f32{return 0.;}fn orbitalRingSkyGlow(d:vec3f,p:vec3f)->vec3f{return vec3f(0.);}
+fn heightAboveGravityBody(p:vec3f)->f32{return 0.;}fn waterContains(p:vec3f)->bool{return false;}
+fn intersectGravityBody(p:vec3f,d:vec3f)->f32{return select(select(-1.,1.,current.flags.y>.5),current.params.y,d.z>0.);}
+fn intersectGravityBodyShellRange(p:vec3f,d:vec3f,r:f32)->vec2f{return select(vec2f(0.),current.params.zw,d.z>0.);}
+fn integrateClouds(d:vec3f,t:f32)->vec4f{return vec4f(0.);}
+fn proPixelCoord(id:vec3u)->vec2i{return vec2i(id.xy);}
+fn proScreenUv(p:vec2i,d:vec2u)->vec2f{return vec2f(p);}
+fn proCameraRay(uv:vec2f,j:vec2f,d:f32)->vec3f{return vec3f(0.,0.,1.);}
+fn loadPrimaryHit(p:vec2i)->Hit{
+  current=cases[u32(p.y)*9u+u32(p.x)];u.sunDirIntensity=vec4f(0.,0.,-1.,current.flags.w);
+  u.atmosphereParams=vec4f(0.,.004,current.flags.x,1.);u.atmosphereColor=vec4f(1.,0.,0.,0.);
+  u.params0=vec4f(0.,0.,current.flags.z,0.);u.lightColor=vec4f(.8,.7,.6,0.);
+  return Hit(current.params.x,vec3f(1.,0.,0.),vec3f(.7,.4,.2),current.base.w,current.sky.w);
+}
+${ray.createSolarUnitsWGSL()}
+${ray.createRayAtmosphereWGSL()}
+${ray.createRaySkyWGSL()}
+${ray.createRayProEffectsAtmosWGSL()}
+`;
+  const baseline=common+ray.createRayEffectsAtmosEntryWGSL(true);
+  const candidate=ray.createAtmosphereCooperativeCompositePassWGSL(baseline,
+    {worldGeometry:true,primaryWater:false,clouds:false,primarySkyDeferred:true});
+  const noSky=candidate.replace('color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer));','color = vec3f(0.0);');
+  const noHalf=candidate.replace('quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer))','getPrimarySkyColorResolved(rd, atmosphereLayer)');
+  const effect='color = applyCooperativeAtmosphereEffects(rd, hit, color, atmosphereLayer);';
+  const doubled=candidate.replace(effect,effect+effect);
+  const input=new Float32Array(N*16);
+  for(let i=0;i<N;i++){
+    const t=i%3===0?-1:2000,sky=i===3?1.0004:[.3333,9.999,.5003,1.0004][i%4];
+    input.set([t,i%8===0?500:-1,0,10000,i===3?0:Number(i%5!==0),Number(i%6===0),i===3?64:2,i%4===0?0:36,
+      .12+i*.05,.25,.4,i%5===0?2:0,sky,sky,sky,Number(t>0&&i%7===0)],i*16);
+  }
+  const buffer=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const data=buffer(input.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(data,0,input);
+  const texture=(format,usage)=>{const t=device.createTexture({size:[W,H],format,usage});textures.push(t);return t;};
+  const staged=texture('rgba16float',GPUTextureUsage.STORAGE_BINDING),result=texture('rgba16float',GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC);
+  const hit=texture('rgba32float',GPUTextureUsage.STORAGE_BINDING);
+  const seedCode=`struct Case{params:vec4f,flags:vec4f,base:vec4f,sky:vec4f}
+@group(0) @binding(0) var<storage,read> cases:array<Case>;
+@group(0) @binding(1) var outputTex:texture_storage_2d<rgba16float,write>;
+@compute @workgroup_size(8,8) fn seed(@builtin(global_invocation_id) id:vec3u){if(id.x>=9u||id.y>=3u){return;}
+let c=cases[id.y*9u+id.x];textureStore(outputTex,vec2i(id.xy),vec4f(select(c.base.xyz,vec3f(0.),c.params.x<0.),1.));}`;
+  const compile=async(code,entryPoint,layout='auto')=>{const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
+    const errors=info.messages.filter(m=>m.type==='error');if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
+    return device.createComputePipelineAsync({layout,compute:{module,entryPoint}});};
+  const seed=await compile(seedCode,'seed');const seedGroup=device.createBindGroup({layout:seed.getBindGroupLayout(0),entries:
+    [{binding:0,resource:{buffer:data}},{binding:1,resource:staged.createView()}]});
+  const sceneLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}}]});
+  const targetLayout=device.createBindGroupLayout({entries:[[0,'read-only','rgba32float'],[5,'write-only','rgba16float'],[9,'read-only','rgba16float']]
+    .map(([binding,access,format])=>({binding,visibility:GPUShaderStage.COMPUTE,storageTexture:{access,format}}))});
+  const layout=device.createPipelineLayout({bindGroupLayouts:[sceneLayout,targetLayout]});
+  const scene=device.createBindGroup({layout:sceneLayout,entries:[{binding:0,resource:{buffer:data}}]});
+  const target=device.createBindGroup({layout:targetLayout,entries:[{binding:0,resource:hit.createView()},{binding:5,resource:result.createView()},{binding:9,resource:staged.createView()}]});
+  const readback=buffer(H*256,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),rows=[];
+  for(const [i,code] of [baseline,candidate,noSky,noHalf,doubled].entries()){
+    const pipeline=await compile(code,'atmosphereMain',layout),encoder=device.createCommandEncoder();
+    let pass=encoder.beginComputePass();pass.setPipeline(seed);pass.setBindGroup(0,seedGroup);pass.dispatchWorkgroups(2,1);pass.end();
+    pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,scene);pass.setBindGroup(1,target);
+    if(i===0)pass.dispatchWorkgroups(2,1);else{const grid=ray.getAtmosphereCooperativeDispatch(W,H);pass.dispatchWorkgroups(grid.groupsX,grid.groupsY);}
+    pass.end();encoder.copyTextureToBuffer({texture:result},{buffer:readback,bytesPerRow:256},[W,H]);device.queue.submit([encoder.finish()]);
+    await readback.mapAsync(GPUMapMode.READ);const raw=new Uint16Array(readback.getMappedRange().slice(0));readback.unmap();
+    const values=new Uint16Array(N*4);for(let y=0;y<H;y++)values.set(raw.subarray(y*128,y*128+W*4),y*W*4);rows.push(values);
+  }
+  const differences=rows.map(row=>row.reduce((sum,value,i)=>sum+Number(value!==rows[0][i]),0));
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  out.textContent=JSON.stringify({status:differences[1]===0&&differences.slice(2).every(n=>n>0)&&!errors.length?'PASS':'FAIL',
+    cases:N,exactHalfFloatComponents:N*4,differences,errors,
+    scope:'Actual canonical clear-air/sky/effects and generated cooperative compositor, controlled geometry/stars and genuine half-float staging; sky/surface/rings/emission/disabled air, 2D/tail groups and three negative mutations. Not real game image, cloud/wet/native runtime or FPS.'},null,2);
+}catch(error){out.textContent='FAIL\n'+error.stack;console.error(error);}finally{for(const b of buffers)b.destroy();for(const t of textures)t.destroy();device?.destroy();}
+</script>

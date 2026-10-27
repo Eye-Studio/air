@@ -153,7 +153,7 @@ fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local
 
   // Shared browser/native segment module. This writes scattering/transmission,
   // not the final lit scene; a host must not replace its compositor with it.
-  function createAtmosphereCooperativeSegmentPassWGSL(baseSource, capabilities) {
+  function assembleCooperativePass(baseSource, capabilities, composite = null) {
     const selector = window.EngineWgslModuleSelector;
     if (typeof baseSource !== 'string') throw TypeError('Atmosphere base module required');
     if (capabilities?.worldGeometry !== true || capabilities?.primaryWater !== false) {
@@ -182,17 +182,73 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
   let rd = proCameraRay(proScreenUv(pixel, textureDimensions(gbufHit0)), vec2f(0.0), 0.0);
   return vec4f(rd, select(hit.t, -2.0, hit.isRing > 0.5));
 }
-fn atmosphereCooperativeStoreResult(index: u32, color: vec4f) {
+`;
+    const store = composite?.store || `fn atmosphereCooperativeStoreResult(index: u32, color: vec4f) {
   textureStore(fxColor, atmosphereCooperativePixel(index), color);
+}`;
+    let entry = createAtmosphereCooperativeEntryWGSL();
+    let entryPoint = 'atmosphereCooperativeMain';
+    if (composite) {
+      const original = selector.functionRange(baseSource, 'atmosphereMain');
+      baseSource = baseSource.slice(0, original.start) + original.text.replace('fn atmosphereMain(', 'fn atmosphereLegacyMain(')
+        + baseSource.slice(original.end);
+      entry = entry.replace('fn atmosphereCooperativeMain(', 'fn atmosphereMain(');
+      entryPoint = 'atmosphereMain';
+    }
+    return selector.selectStageModuleSource(baseSource + quadrature + callbacks + store
+      + (composite?.helpers || '') + entry, entryPoint);
+  }
+
+  function createAtmosphereCooperativeSegmentPassWGSL(baseSource, capabilities) {
+    return assembleCooperativePass(baseSource, capabilities);
+  }
+
+  function createAtmosphereCooperativeCompositePassWGSL(baseSource, capabilities) {
+    if (capabilities?.clouds !== false || capabilities?.primarySkyDeferred !== true) {
+      throw TypeError('Clear-air compositor requires explicit clouds=false and deferred primary sky');
+    }
+    const root = window.EngineShaderChunks.webgpuRay;
+    const range = window.EngineWgslModuleSelector.functionRange;
+    let sky = range(root.createRaySkyWGSL(), 'getSkyColorInternal').text;
+    const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {');
+    sky = beforeSky + 'fn getPrimarySkyColorResolved(rd: vec3f, atmosphere: vec4f) -> vec3f {' + afterSky;
+    const [beforeAtmosphere, afterAtmosphere] = splitOnce(sky, '  let atmosphere = integrateAtmosphere(rd, -1.0);\n');
+    sky = beforeAtmosphere + afterAtmosphere;
+    const cloudBlock = `  if (allowClouds > 0.5) {
+    let clouds = integrateClouds(rd, -1.0);
+    sky = sky * (1.0 - clouds.a) + clouds.rgb;
+  }`;
+    const [beforeClouds, afterClouds] = splitOnce(sky, cloudBlock);
+    sky = beforeClouds + afterClouds;
+    const effects = range(root.createRayProEffectsAtmosWGSL(), 'applyProEffectsAtmos').text;
+    const [, glow] = splitOnce(effects, '  let lum =');
+    const helpers = sky + `
+fn applyCooperativeAtmosphereEffects(rd: vec3f, hit1: Hit, baseColor: vec3f, atmosphereLayer: vec4f) -> vec3f {
+  var color = baseColor;
+  if (hit1.t > 0.0 && u.atmosphereParams.z > 0.5 && hit1.isRing < 0.5) {
+    color = color * (1.0 - atmosphereLayer.a) + atmosphereLayer.rgb;
+  }
+  let lum =${glow}
+`;
+    const store = `
+fn atmosphereCooperativeStoreResult(index: u32, atmosphereLayer: vec4f) {
+  let pixel = atmosphereCooperativePixel(index);
+  let hit = loadPrimaryHit(pixel);
+  let rd = proCameraRay(proScreenUv(pixel, textureDimensions(gbufHit0)), vec2f(0.0), 0.0);
+  var color = textureLoad(fxTemp, pixel).rgb;
+  if (hit.t < 0.0) { color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer)); }
+  // This module requires a dry-world capability, not a runtime water bypass.
+  color = applyCooperativeAtmosphereEffects(rd, hit, color, atmosphereLayer);
+  textureStore(fxColor, pixel, vec4f(color, 1.0));
 }
 `;
-    return selector.selectStageModuleSource(baseSource + quadrature + callbacks
-      + createAtmosphereCooperativeEntryWGSL(), 'atmosphereCooperativeMain');
+    return assembleCooperativePass(baseSource, capabilities, { store, helpers });
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
     createAtmosphereQuadratureWGSL, createAtmosphereCooperativeEntryWGSL,
     createAtmosphereCooperativeSegmentPassWGSL, getAtmosphereCooperativeDispatch,
+    createAtmosphereCooperativeCompositePassWGSL,
   });
 })();

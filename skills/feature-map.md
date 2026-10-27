@@ -1,9 +1,10 @@
 # Air Feature And Implementation Map
 
-Cooperative atmosphere prototype: docs/atmosphere-cooperative-2026-10-27.md.
+Cooperative atmosphere candidate: docs/atmosphere-cooperative-2026-10-27.md.
 Canonical-formula lifting, four rays/64lanes, no twelve-layer frame allocation,
 portable Pro segment module/Naga; actual72component real-terrain equivalence.
-Raw scattering output is not the final atmosphere compositor or host integration.
+Raw output is not the scene. Final clear-air F16/glow compositor108GPUcomponent
+gate and diagnostic browser planner/encoder exist; ordinary/native runtime open.
 
 Whole-view planetary ray candidate: docs/planet-wide-rays-2026-10-27.md.
 Same spherical field, angular support admission, local bilinear derivative

@@ -30,6 +30,7 @@
     glossy: 'glossy',
     indirect: 'indirect',
     atmosphere: 'atmosphere',
+    atmosphereClouds: 'atmosphere',
     output: 'finish',
     outputDof: 'finish',
   };
@@ -172,7 +173,9 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false } = options;
+    if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
+    if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw TypeError('Cooperative atmosphere requires a dry world');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -212,7 +215,7 @@
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
     const transportGraph = id => {
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -296,7 +299,12 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, passId, { maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief });
+        const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
+        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
+          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief,
+          cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
+          primarySkyDeferred: cooperativeAtmosphere,
+        });
         const module = await report(passLabel(passId, 'shader'), async () => {
           signal?.throwIfAborted();
           if (compilationStopped) throw new Error('Pro renderer disposed');
@@ -304,7 +312,7 @@
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
-        const entryPoint = stage ? owner[1].entry : PASSES[passId].entryPoints.compute;
+        const entryPoint = stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         const descriptor = {
@@ -409,7 +417,9 @@
       const { skipGlossy = false, skipIndirect = false } = options;
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       const outputPassId = options.outputPassId || 'output';
-      const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect });
+      const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect })
+        .map(id => id === 'atmosphere' && cooperativeAtmosphere && options.clouds === true && pipelines.atmosphereClouds
+          ? 'atmosphereClouds' : id);
       if (options.midPassIds) {
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
         if (transportGraphs.direct?.manifest.primarySkyDeferred === true && !options.midPassIds.includes('atmosphere')) {
@@ -421,7 +431,7 @@
         return { passes: ['trace', 'direct', ...effective(reflectionPassOrder), outputPassId], atmosphereInput: 'fxTemp' };
       }
       if (worldGeometry && pipelines.atmosphere) {
-        return { passes: ['trace', 'direct', 'atmosphere', outputPassId], atmosphereInput: 'litColor' };
+        return { passes: ['trace', 'direct', ...effective(['atmosphere']), outputPassId], atmosphereInput: 'litColor' };
       }
       return { passes: ['trace', 'direct', 'resolve', outputPassId], atmosphereInput: null };
     }
@@ -430,6 +440,7 @@
 
     return {
       pipelines,
+      cooperativeAtmosphere,
       stopCompilation() {
         compilationStopped = true;
         return Promise.allSettled(Object.values(compilePromises));

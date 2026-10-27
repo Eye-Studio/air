@@ -272,9 +272,11 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
+    if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
+    if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw new TypeError('Cooperative atmosphere requires a dry world');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
@@ -428,6 +430,7 @@
       glassSkyStage,
       worldGeometry,
       globalRelief,
+      cooperativeAtmosphere,
       lineLighting,
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
@@ -447,6 +450,14 @@
     let reflectionFailure = null;
     const reportedReflectionFailures = new WeakSet();
     let disposePromise = null;
+    let cloudAtmospherePromise = null;
+
+    function ensureCloudAtmosphere() {
+      if (!cooperativeAtmosphere || cloudAtmospherePromise) return;
+      cloudAtmospherePromise = proPipelines.compilePass('atmosphereClouds').catch(error => {
+        if (!disposed) console.error('Cloud atmosphere compile failed:', error);
+      });
+    }
 
     function ensureReflectionPasses({ skipGlossy = !glossyRequested, skipIndirect = !indirectRequested, retryFailed = false } = {}) {
       if (disposed) return Promise.reject(new Error('Renderer disposed'));
@@ -772,6 +783,7 @@
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
         refitPublication = null;
         frame.sphereCount = 0;
         frame.boxCount = 0;
@@ -834,6 +846,7 @@
             }
           }
           const proDispatch = {
+            clouds: frame.cloudLayer?.enabled === true,
             // A rigid-only late layer does not need the actor's SSR snapshot.
             deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
             // The preliminary image supplies reflections/depth; optics run after the mesh.
