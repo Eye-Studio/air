@@ -412,7 +412,7 @@
       const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect });
       if (options.midPassIds) {
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
-        if (worldGeometry && !primaryWater && !options.midPassIds.includes('atmosphere')) {
+        if (transportGraphs.direct?.manifest.primarySkyDeferred === true && !options.midPassIds.includes('atmosphere')) {
           throw new Error('Dry world primary sky requires the atmosphere pass');
         }
         return { passes: ['trace', 'direct', ...effective(options.midPassIds), outputPassId], atmosphereInput: 'fxTemp' };

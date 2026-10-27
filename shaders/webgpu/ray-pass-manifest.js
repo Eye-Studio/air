@@ -331,7 +331,12 @@
   // Only dry world profiles guarantee a terminal atmosphere pass on both
   // hosts. Lab and water/underwater topologies retain the original sky owner.
   function primarySkyDeferred(params) {
-    return params?.worldGeometry === true && params?.primaryWater === false;
+    if (params?.primarySkyDeferred !== undefined && typeof params.primarySkyDeferred !== 'boolean') {
+      throw TypeError('primarySkyDeferred must be boolean');
+    }
+    // Experimental assembly only: ordinary cold compilation regressed when
+    // both integrations were inlined into one atmosphere module.
+    return params?.primarySkyDeferred === true && params?.worldGeometry === true && params?.primaryWater === false;
   }
 
   function buildRayPassWGSL(ray, passId, params) {

@@ -5,7 +5,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Primary-sky ownership candidate: docs/primary-sky-ownership-2026-10-27.md.
+Rejected/OFF primary-sky ownership candidate: docs/primary-sky-ownership-2026-10-27.md.
+Color equivalence passed but atmosphere213s FAILED cold-cost acceptance;
+normal profiles restored byte-identical, internal experiment opt-in only.
 Dry-world Pro only; getPrimarySkyColor physical source remains unchanged.
 Its new atmosphere consumer must retain pre-glow half-float rounding and run
 even when scattering is disabled. Secondary sky/water/Lab remain untouched.

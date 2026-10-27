@@ -122,3 +122,14 @@ c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1 PASS.
 No extra Telegram network-test cards or repeated deployment were sent.
 Ordinary public browser startup is under separate verification, not inferred
 from deployment or the trusted file/data verifiers.
+
+Ordinary PUBLIC7ed scene executed: actor23/0 stayed on point2880/1072/Jolt
+341.3m/waits0, cameraAlps4500m independently acquired point3032/696 with
+fiveESA LOD11layers; atmosphere ready, reflections compiling, no new application
+errors after public startup. Saved docs/evidence/planet-point-public-2026-10-27/.
+Actual public Alps1052676B SHAa1135440cb499a25a4aad275c42752f53a9e6ca17ba0058e5d38da3159d0fb1e,
+1549.4945..3299.3857m matches the local verified source. Public image still has
+soft/nodata patches and thin dark streaks: QUALITY NOT accepted. Do not infer
+the streak cause without a matched whole-view ray control. Background~1Hz is
+not foreground FPS. This supersedes the earlier pending public startup gate,
+not the full-quality/native/global-coverage/performance gates.

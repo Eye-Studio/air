@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-function host({ failPipelineOnce = null, shaderWork, pipelineWork } = {}) {
+function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky = false } = {}) {
   const built = [], modules = [], groups = [];
   const pipelineAttempts = [];
   const stages = name => (name === 'direct' ? ['Prepare', 'Lighting', 'Compose']
@@ -26,7 +26,7 @@ function host({ failPipelineOnce = null, shaderWork, pipelineWork } = {}) {
     manifest['build' + name + 'TransportWGSL'] = () => {
       built.push(id);
       return { files: Object.fromEntries(list.map(stage => [stage.file, 'fixture:' + stage.id])),
-        manifest: { bytesPerPixel: 16 } };
+        manifest: { bytesPerPixel: 16, primarySkyDeferred: id === 'direct' && deferredSky } };
     };
   }
   manifest.getGlassTransportStages = () => manifest.GLASS_TRANSPORT_STAGES;
@@ -255,7 +255,7 @@ test('opaque scene never generates/compiles glass, waits only for required refle
 });
 
 test('dry-world sky owner rejects a custom graph that omits the terminal atmosphere pass', async () => {
-  const state = host(), owner = await state.create({ worldGeometry: true, primaryWater: false });
+  const state = host({ deferredSky: true }), owner = await state.create({ worldGeometry: true, primaryWater: false });
   assert.throws(() => owner.getDispatchOrder({ midPassIds: ['specular'] }), /requires the atmosphere/);
   assert.deepEqual(Array.from(owner.getDispatchOrder({ midPassIds: ['specular', 'atmosphere'] })),
     ['trace', 'direct', 'specular', 'atmosphere', 'output']);

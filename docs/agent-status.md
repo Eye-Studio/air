@@ -6,7 +6,7 @@
 - Work here: C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl is dirty, READ ONLY.
 - Public source7ed5a94c normally fast-forwarded to main and deployed. Work branch
-  has a separately verified primary-sky-ownership candidate; do not confuse it
+  has a REJECTED/OFF primary-sky experiment with normal defaults restored; do not confuse it
   with the current public runtime. Primary dev/gl remains READ ONLY.
   Detailed prior handoff archived in docs/agent-status-before-v3-2026-10-27.md.
   Read routed milestone references, not the whole chronology, by default.
@@ -16,7 +16,9 @@
   Trusted public revision/HTML/bundles/UI and point metadata/licence/default
   23/0 pinned1052676B PASS. Built11:27:28.366Z/app.5160e47b97.js/character.5af082dd15.js.
   No live release wait; do not restart or send extra Telegram test cards.
-  Ordinary public browser scene is currently being checked separately.
+  Ordinary public Sahara actor/Alps4500m camera/point3032/696/photo5LOD11/Jolt/
+  atmosphere ready/no new errors checked; image softness/thin dark streaks
+  still QUALITY FAIL, reflected chain compiling/automated1Hz NOT FPS proof.
 - Main a80c8b4dc208c7f237e1919ac35e8938a92c3491 is deployed: run40466452787,
   build122062912689, deploy122094564369 SUCCESS. NO live release wait remains.
   Do not restart/redispatch or send extra Telegram test cards.
@@ -60,11 +62,16 @@
   docs/primary-sky-ownership-2026-10-27.md. Full2013PASS/15skip/2028total37.210s,
   Cargo/Naga PASS7.81s/52warnings. Actual32controlledGPU cases128half-float
   components exact; omitted sky/rounding/double effects mutants detected.
-- Next immediate gates: finish ordinary public7ed scene capture, clean new sky
-  candidate build and actual stage compile/image. Dry Direct prepare emitted
-  source70015->17232chars/functions112->19, NOT a measured startup/FPS win yet.
-  Lab/wet/default/secondary sky unchanged. Codex Bacon source review completed/
-  closed, no edits; flagged half rounding/glow/medium/custom-graph traps.
+- Sky9c8c484e clean134.5s/HTTPS PASS; ordinary actual directPrepare31ms BUT
+  atmosphere213060ms. Cold-cost acceptance FAILED; not published to main.
+  Automatic activation removed, internal opt-in only/no game setting.
+  verify-primary-sky-defaults.mjs proves24normal modules byte-identical to
+  actual7ed5a94c factories. Final2013PASS/15skip/2028total39.728s,
+  Cargo/Naga11.24s/52warnings. Bacon completed/closed, no edits.
+- Next: clean default-restoring build (not another candidate deployment), then
+  split atmospheric lighting work rather than merging entire sky geometry.
+  Geographic whole-view precision/black streaks/star-like specks also need a
+  matched ordinary-data ray oracle, not just the old local225ray fixtures.
 - Previous goal turn PROGRESS: real coordinate-driven point source, Jolt,
   clean ordinary/browser endpoint evidence and pushed72804bd5. Current turn
   adds independent camera point residency/v4; route
@@ -102,10 +109,10 @@
 - Sole trusted HTTPS server PID23480, port4173/0.0.0.0; restarted once after
   ownership verification. Final shared queue/notices loaded; trusted HTTPS
   default23/0 point endpoint/pinned1052676bytes/licence/geometry PASS.
-  Existing dist clean7ed5a94c. No native restart. No live build/test processes.
-- Chrome browser3, existing plumeTab1570324445 now public Earth Sahara actor /
-  Alps4500m camera, query scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1.
-  Last checked core passes compiling79.5s. Do not reload compiling scenes.
+  Existing dist9c8c484e REJECTED cold-cost candidate pending default rebuild.
+  No native restart. No live test/build processes before the restoring build.
+- Chrome browser3, existing plumeTab1570324445 now local LANDING after normal
+  scene/menu exit. No active game render; reuse the tab.
   Earlier QA-control errors at11:41..11:42 belong to the repaired local fixture,
   NOT public scene errors; compare timestamps/source before reporting.
   Cold compile is still BAD: directPrepare86s/atmosphere40s, optional glass85s/

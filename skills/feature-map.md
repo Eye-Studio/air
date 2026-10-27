@@ -1,6 +1,7 @@
 # Air Feature And Implementation Map
 
-Primary sky stage ownership: docs/primary-sky-ownership-2026-10-27.md.
+REJECTED/OFF primary sky stage ownership: docs/primary-sky-ownership-2026-10-27.md.
+Ordinary direct31ms but atmosphere213s; default24modules byte-identical to7ed.
 Explicit dry-world gate/shared host profiles, Direct prepare112->19reachable
 functions, existing atmosphere consumer/half rounding/glow preserved.32actual
 GPU cases and three mutants pass; ordinary/native/total-cost acceptance open.

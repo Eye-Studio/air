@@ -1,0 +1,30 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1".
+1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		20 container cameraHud
+			37 text Aperture f/4.6 / 1.5 mm
+			38 text ISO 106
+			39 text Focal 7 mm
+			40 text Height 4.50 km
+			41 text Ball 0.0 km/h
+			42 text Free 0.0 km/h
+			43 text Meter HDR 0.152
+		28 container fpsHud
+			44 text FPS 42.0
+			45 text Sim cap ∞
+			46 text Ray 57.2
+		47 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=23.00000/0.00000 · EGM2008=341.3m · atmosphere=ready · reflections=compiling/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=37/8|terrain/16/3032/696
+		33 container clockHud
+			48 text 27.10.2026 14:47:10
+			49 text Time x1.00
+		19 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		36 text Planet imagery · ESA WorldCover · source 10 m · LOD 11 · 5 prepared layers · NASA under remaining nodata · CC-BY 4.0
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1
