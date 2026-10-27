@@ -9,6 +9,10 @@ New independent DEM discovery while building: docs/copernicus-dem-discovery-
 2026-10-27.md. Actual anonymous8x8 GLO30 Alps/Moscow reads confirm point-raster
 and high-latitude non-square grid; permanent ranges retained, NOT integrated.
 Full original goal remains ACTIVE; finer DEM/native/quality/FPS all OPEN.
+Local backend updated ONCE21684->21548 to load Windows replacement helper;
+same trusted4173/permanent root/d5 frontend. Actual Moscow verifier473961B/SHA
+still passes. Latest exact run40466452787 poll remains IN_PROGRESS at frontend
+build, not a failed/stopped job. Preserve this run; no extra deployment dispatch.
 
 LATEST release audit docs/planet-release-audit-2026-10-27.md. Main75e6 fetched/
 ancestor verified. Assembly PASS/Cargo+Naga PASS30.83s(52warnings), actual local
@@ -19,7 +23,7 @@ Windows replacement helper (no delete) +COG manifest reuse +Docker closure.
 Final1854NodePASS15skip/1869total35.673s. Normal main promotion/build pending;
 older LinuxQA40464478207 is successful but precedes helper change. Do not rerun
 it or send Telegram tests. Full goal stays ACTIVE, finer DEM/native/quality/FPS
-and original gates OPEN. No native restart. Same soleHTTPS21684/d5 frontend.
+and original gates OPEN. No native restart. SoleHTTPS now21548/d5 frontend.
 
 LATEST LinuxQA PASS: docs/world-data-deployment-2026-10-27.md, Actual Linux.
 94a0570a work branch, existing Deploy dispatched ONCE world_data_only=true:

@@ -68,3 +68,5 @@ IN_PROGRESS at Build & push frontend. It has sent its single normal start card;
 do not dispatch/restart it or send manual test messages. Sidecar build/deploy/
 strict public HTTPS gates are still pending, so the public release is NOT yet
 accepted. Poll this exact run/job. Work branch docs may advance independently.
+Local backend21684->21548 updated to load the replacement helper; actual trusted
+HTTPS Moscow size/SHA/PNG verifier still passes. Frontend d5 remains unchanged.
