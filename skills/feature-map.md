@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Real ETOPO timestamp harness and atmosphere source closure:
+docs/relief-query-profile-2026-10-27.md. Three separate same-ray64wide kernels,
+3warmups/9rotating rounds/rawGPU ns + poisoned root/normal readback. Scalar vs
+projected equal in noisy observed run; no API speedup established. Production
+atmosphere removes unreachable funcs (200->77,global221->95), bodies/ABI intact.
+
 Known-primary atmospheric segment:
 docs/atmosphere-primary-segment-2026-10-27.md. Exact G-buffer endpoint avoids
 ONE view-body query;12solar queries and unknown/DOF/secondary clipping retained.
