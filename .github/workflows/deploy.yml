@@ -34,6 +34,12 @@ on:
       - 'tools/bmng-release-pack.mjs'
       - 'tools/prepare-bmng-release.mjs'
       - 'tools/verify-bmng-release.mjs'
+      - 'tools/bmng-downsample.mjs'
+      - 'tools/cook-bmng-pyramid.mjs'
+      - 'tools/bmng-pyramid-pack.mjs'
+      - 'tools/prepare-bmng-pyramid-release.mjs'
+      - 'tools/bmng-compatibility.mjs'
+      - 'tools/verify-bmng-pyramid-release.mjs'
       - 'assets/**'
       - 'physics_wasm/**'
       - 'dzin.mp3'
@@ -268,6 +274,7 @@ jobs:
           node tools/verify-web-release.mjs "https://${PUBLIC_DOMAIN}/" "$EXPECTED_REVISION"
           node tools/verify-etopo-release.mjs "https://${PUBLIC_DOMAIN}/"
           node tools/verify-bmng-release.mjs "https://${PUBLIC_DOMAIN}/"
+          node tools/verify-bmng-pyramid-release.mjs "https://${PUBLIC_DOMAIN}/"
 
       - name: Notify Telegram (deployed)
         continue-on-error: true

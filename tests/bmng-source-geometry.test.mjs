@@ -44,6 +44,6 @@ test('raw photographic archives and working checkpoints never leak into web rele
     assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/${suffix}`), false);
   }
   for (const suffix of ['tiles', 'tiles/7', 'tiles/7/1', 'tiles/7/1/2.jpg', 'tiles/columns', 'tiles/columns/7']) {
-    assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/${suffix}`), true);
+    assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/${suffix}`), false, 'v2 paths are generated compatibility links, not duplicate copies');
   }
 });

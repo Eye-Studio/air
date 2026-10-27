@@ -24,14 +24,17 @@ test('pyramid generation is resumable, leaves complete roots intact and rejects 
   } finally { await rm(root, { recursive: true }); }
 });
 
-test('unknown candidate files are preserved and an incomplete pyramid cannot enter release copies', async () => {
+test('unknown candidate files are preserved and release traversal excludes working checkpoints', async () => {
   const root = await mkdtemp(join(tmpdir(), 'air-pyramid-foreign-'));
   try {
     await writeFile(join(root, 'user-data.bin'), 'preserve');
     await assert.rejects(beginBmngPyramid(root), /Unknown/);
     assert.equal(await readFile(join(root, 'user-data.bin'), 'utf8'), 'preserve');
-    for (const suffix of ['', '/manifest.json', '/7/0/0.jpg', '/rows/6/0.json']) {
+    for (const suffix of ['/rows', '/rows/6/0.json', '/1/04/0.jpg', '/7/256/0.jpg']) {
       assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/tiles-lod${suffix}`), false);
+    }
+    for (const suffix of ['', '/manifest.json', '/levels', '/columns/7', '/7/0/0.jpg']) {
+      assert.equal(includeReleaseAsset(`assets/world/imagery/nasa-bmng-august/tiles-lod${suffix}`), true);
     }
   } finally { await rm(root, { recursive: true }); }
 });

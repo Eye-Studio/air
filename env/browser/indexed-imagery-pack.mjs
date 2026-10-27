@@ -1,5 +1,5 @@
 import { BMNG_PACK } from '../../engine/world/bmng-source.mjs';
-import { BMNG_PYRAMID_RECIPE } from '../../engine/world/bmng-pyramid-source.mjs';
+import { BMNG_PYRAMID, BMNG_PYRAMID_RECIPE } from '../../engine/world/bmng-pyramid-source.mjs';
 import { imageryZoomForHeight } from '../../engine/world/planet-surface-source.mjs';
 
 const LIMIT = 65536;
@@ -115,5 +115,6 @@ export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.f
 }
 
 export function createGlobalImageryPack(options = {}) {
-  return createIndexedImageryPack({ ...options, root: BMNG_PACK.root, expectedManifest: BMNG_PACK });
+  return createIndexedImageryPack({ ...options, root: BMNG_PYRAMID.root, expectedManifest: BMNG_PYRAMID,
+    maximumHeight: 10000000 });
 }

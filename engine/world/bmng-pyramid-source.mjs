@@ -1,6 +1,6 @@
 export const BMNG_PYRAMID_RECIPE = 'bmng-erp1-7-linear-area-jpeg90-v1';
 
-// Candidate level pyramid; ordinary release selection remains on BMNG_PACK.
+// Whole-planet level pyramid; level7 bytes preserve the original base pack.
 export const BMNG_PYRAMID = Object.freeze({
   root: '/assets/world/imagery/nasa-bmng-august/tiles-lod',
   bytes: 1735,

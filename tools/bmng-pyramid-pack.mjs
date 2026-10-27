@@ -6,6 +6,19 @@ import { BMNG_PYRAMID, BMNG_PYRAMID_RECIPE } from '../engine/world/bmng-pyramid-
 import { assertBmngJpegHeader } from './bmng-release-pack.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+export function includeBmngPyramidReleaseAsset(relativePath) {
+  const path = relativePath.replaceAll('\\', '/'), root = 'assets/world/imagery/nasa-bmng-august/tiles-lod';
+  if (path === root) return true;
+  if (!path.startsWith(root + '/')) return false;
+  const suffix = path.slice(root.length + 1);
+  if (['manifest.json', 'base-manifest.json', 'levels', 'columns'].includes(suffix)) return true;
+  if (/^levels\/[1-7]\.json$/.test(suffix) || /^columns\/[1-7]$/.test(suffix) || /^[1-7]$/.test(suffix)) return true;
+  const column = /^columns\/([1-7])\/(0|[1-9]\d*)\.json$/.exec(suffix);
+  if (column) return Number(column[2]) < 2 ** (Number(column[1]) + 1);
+  const tile = /^([1-7])\/(0|[1-9]\d*)(?:\/(0|[1-9]\d*)\.jpg)?$/.exec(suffix);
+  return !!tile && Number(tile[2]) < 2 ** (Number(tile[1]) + 1)
+    && (tile[3] === undefined || Number(tile[3]) < 2 ** Number(tile[1]));
+}
 function assertEntry(entry, file, limit) {
   if (entry?.file !== file || !Number.isInteger(entry.bytes) || entry.bytes <= 0 || entry.bytes > limit
     || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw Error(`Invalid pyramid entry ${file}`);

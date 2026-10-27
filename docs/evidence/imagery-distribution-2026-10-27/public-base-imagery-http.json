@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "manifestSha256": "6a3081af4b4dfaac248a42dc119ed5d21fbd15d890da7396309e3a34d393800f",
+  "samples": [
+    {
+      "file": "7/0/0.jpg",
+      "bytes": 15314,
+      "sha256": "b5d151935efafe94e2e6f3a00c2c42207f29981afe6d7b341b3364fbbad4270a"
+    },
+    {
+      "file": "7/255/127.jpg",
+      "bytes": 15628,
+      "sha256": "1d050ed6eaa82080efec6f41408dcb49f3095100dc3a517722a1bcdbe80610b0"
+    },
+    {
+      "file": "7/0/64.jpg",
+      "bytes": 7825,
+      "sha256": "8bcca10d34d1d3bb7bb69e2ed6d44a45eaa3b45c2ddb2bf6ddedd7e454e8d0c7"
+    },
+    {
+      "file": "7/255/64.jpg",
+      "bytes": 7781,
+      "sha256": "db1f3d54f4f900b49b903fc9856389c7174c94db6ef7526fd82bb5bce802a734"
+    },
+    {
+      "file": "7/134/30.jpg",
+      "bytes": 70732,
+      "sha256": "98a4801d70dfc33a6ddd6dad39e891f6f24775b5e44cb459792b3e7242c70279"
+    },
+    {
+      "file": "7/189/44.jpg",
+      "bytes": 74237,
+      "sha256": "a065aed67054bb43242a96564c3547212e1c309d7bb8b0455098a8f073c50242"
+    },
+    {
+      "file": "7/248/96.jpg",
+      "bytes": 66645,
+      "sha256": "1790db41da2f44392cdea881541852540de67ca864421c1e81682dc9bd87fcec"
+    },
+    {
+      "file": "7/128/63.jpg",
+      "bytes": 7781,
+      "sha256": "db1f3d54f4f900b49b903fc9856389c7174c94db6ef7526fd82bb5bce802a734"
+    }
+  ],
+  "scope": "Pinned manifest, column indexes and eight global HTTP samples; all32768 verified in image build, not exhaustively over HTTP"
+}

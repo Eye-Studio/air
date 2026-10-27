@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Current photo delivery: docs/imagery-distribution-2026-10-27.md.80ec PUBLIC
+verified; new ordinary v3 factory/child stage/deduplicated v2 compatibility/
+dual public probes integrated, local200km z6/4photos PASS. Next release/CI/
+nginx/cache/visual/FPS/native gates OPEN; full goal unchanged.
+
 Photo pyramid candidate: docs/planet-imagery-pyramid-2026-10-27.md. Pure linear
 four-child filter, resumable hard-linked base+parents, hierarchical2level/4column
 LRU/validator.43688tiles complete/full SHA;56actualGPU level samples pass,

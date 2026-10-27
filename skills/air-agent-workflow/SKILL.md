@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest confirmed public runtime80ec143c/CI40421268585 SUCCESS:
+docs/imagery-distribution-2026-10-27.md. Exact public UI/bundles, photo root/
+eight tiles, ETOPO samples + ordinary4/4 checked; no finished quality/FPS claim.
+Next v3 release has new child stage and dual public probes; verify its own
+CI/public bytes, don't rerun80ec or send extra Telegram tests. Base preparation
+inputs/package.json remain unchanged; actual cache reuse needs CI evidence.
+
 Latest public runtime08c4d702: docs/solar-energy-2026-10-27.md, Public Release.
 CI40412903483 SUCCESS, actual terrain preparation CACHED on shader change;
 exact public revision/bundles/pack + ordinary startup checked. Data release9a

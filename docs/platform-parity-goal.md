@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Imagery delivery2026-10-27: docs/imagery-distribution-2026-10-27.md.80ec public
+CI40421268585/strict HTTPS/ordinary4photos verified. New v3 ordinary height LOD,
+source-keyed child Docker stage and deduplicated v2 compatibility integrated;
+local200km z6/4photos and1677NodePASS15skip. New CI/nginx/cache/public/visual/
+FPS/native and all original requirements remain OPEN. No goal scope reduced.
+
 Global imagery integration2026-10-27: docs/global-bmng-2026-10-27.md.
 All32768NASA500m tiles complete/SHA verified, ordinary web pinned bounded
 photo windows,32actualGPU geographic samples and Himalaya4/4/Jolt pass.

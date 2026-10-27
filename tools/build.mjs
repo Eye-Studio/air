@@ -9,6 +9,8 @@ import { assertWebRuntimeInputs } from './web-runtime-inputs.mjs';
 import { assertOrbitalRenderDimensions } from './orbital-render-dimensions.mjs';
 import { assertTerrainReleaseAssets, includeReleaseAsset } from './terrain-release-assets.mjs';
 import { verifyBmngReleasePack } from './bmng-release-pack.mjs';
+import { prepareBmngPyramidRelease } from './prepare-bmng-pyramid-release.mjs';
+import { createBmngCompatibility } from './bmng-compatibility.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -196,6 +198,7 @@ async function main() {
   await assertOrbitalRenderDimensions(root);
   await assertTerrainReleaseAssets(root);
   await verifyBmngReleasePack(join(root, 'assets/world/imagery/nasa-bmng-august/tiles'));
+  await prepareBmngPyramidRelease({ root: join(root, 'assets/world/imagery/nasa-bmng-august') });
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 
@@ -253,6 +256,7 @@ async function main() {
     const ok = await copyIfExists(from, to, fromRel !== 'dzin.mp3');
     report(ok ? `Copy ${fromRel}` : `Skip missing ${fromRel}`);
   }
+  await createBmngCompatibility(join(dist, 'assets/world/imagery/nasa-bmng-august'));
 
   const joltFrom = join(root, 'node_modules', 'jolt-physics', 'dist');
   const joltTo = join(dist, 'vendor', 'jolt-physics', 'dist');

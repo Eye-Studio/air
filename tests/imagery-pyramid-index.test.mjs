@@ -1,13 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createIndexedImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
+import { createIndexedImageryPack, createGlobalImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
 import { imageryTileAt } from '../engine/world/planet-surface-source.mjs';
 import { BMNG_PACK } from '../engine/world/bmng-source.mjs';
 import { BMNG_PYRAMID_RECIPE } from '../engine/world/bmng-pyramid-source.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const root = '/assets/world/imagery/nasa-bmng-august/tiles-lod';
+test('ordinary global factory selects the pyramid level before any IO and after cache retirement', () => {
+  const pack = createGlobalImageryPack({ fetch: () => assert.fail('height selection is pure') });
+  for (const [height, zoom] of [[20000, 7], [200000, 6], [1000000, 4], [6400000, 1]]) assert.equal(pack.zoomForHeight(height), zoom);
+  assert.equal(pack.maximumHeight, 10000000); assert.equal(pack.stats().rootReady, false);
+  pack.clear(); assert.equal(pack.zoomForHeight(200000), 6);
+});
 function fixture() {
   const files = new Map(), requests = [], levels = {};
   const put = (file, value) => {

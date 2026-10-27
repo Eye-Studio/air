@@ -25,6 +25,12 @@ COPY tools/acquire-bmng-global.mjs tools/cook-bmng-global.mjs tools/bmng-release
 COPY assets/world/imagery/nasa-bmng-august/source-manifest.json ./assets/world/imagery/nasa-bmng-august/
 RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
 
+FROM imagery AS imagery-lod
+# Inherit the pinned source/base stage unchanged; derive only missing levels.
+COPY engine/world/bmng-pyramid-source.mjs ./engine/world/
+COPY tools/bmng-downsample.mjs tools/cook-bmng-pyramid.mjs tools/bmng-pyramid-pack.mjs tools/prepare-bmng-pyramid-release.mjs ./tools/
+RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
+
 FROM node-deps AS build
 ARG AIR_BUILD_REVISION
 ENV AIR_BUILD_REVISION=${AIR_BUILD_REVISION}
@@ -39,18 +45,20 @@ COPY tools ./tools
 COPY assets ./assets
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s ./assets/world/terrain/global/tiles-60s
 COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles ./assets/world/imagery/nasa-bmng-august/tiles
+COPY --from=imagery-lod /app/assets/world/imagery/nasa-bmng-august/tiles-lod ./assets/world/imagery/nasa-bmng-august/tiles-lod
 COPY dzin.mp3 ./
 COPY --from=wasm /app/pkg ./pkg
 
 # Validate the complete package, then keep immutable geographic bytes out of
 # the changing frontend layer. The final image receives them from terrain.
-RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s /app/dist/assets/world/imagery/nasa-bmng-august/tiles
+RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s /app/dist/assets/world/imagery/nasa-bmng-august/tiles /app/dist/assets/world/imagery/nasa-bmng-august/tiles-lod
 
 FROM nginx:1.27-alpine
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s /usr/share/nginx/html/assets/world/terrain/global/tiles-60s
-COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles /usr/share/nginx/html/assets/world/imagery/nasa-bmng-august/tiles
+COPY --from=imagery-lod /app/assets/world/imagery/nasa-bmng-august/tiles-lod /usr/share/nginx/html/assets/world/imagery/nasa-bmng-august/tiles-lod
 COPY --from=build /app/dist /usr/share/nginx/html
+RUN nginx -t
 
 EXPOSE 80

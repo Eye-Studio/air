@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "manifestSha256": "6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7",
+  "samples": [
+    {
+      "zoom": 1,
+      "x": 0,
+      "y": 0,
+      "file": "1/0/0.jpg",
+      "bytes": 46135,
+      "sha256": "392eae51497019a42c7547e504a6f93534d18b2b1bc7d792c6a6ced468e3a0f3"
+    },
+    {
+      "zoom": 2,
+      "x": 7,
+      "y": 3,
+      "file": "2/7/3.jpg",
+      "bytes": 40608,
+      "sha256": "8d857bd6c2be809eca52f9491945b2aa02893bdd9b9999ce6563b8692abe818f"
+    },
+    {
+      "zoom": 3,
+      "x": 0,
+      "y": 0,
+      "file": "3/0/0.jpg",
+      "bytes": 24351,
+      "sha256": "eaca26aedf22d7e964fde0023b146d93c2c8d3754f5f11addc2660a65bc06718"
+    },
+    {
+      "zoom": 4,
+      "x": 31,
+      "y": 15,
+      "file": "4/31/15.jpg",
+      "bytes": 49442,
+      "sha256": "a5245d3eecf44a16bdbe1e6b952c39019813c7a43e0ae3d536fe368971fe0903"
+    },
+    {
+      "zoom": 5,
+      "x": 0,
+      "y": 0,
+      "file": "5/0/0.jpg",
+      "bytes": 10416,
+      "sha256": "107efe2c42f5fb420eba02cd356ce85909e607b5a05a59e76d214838fa54fa7d"
+    },
+    {
+      "zoom": 6,
+      "x": 127,
+      "y": 63,
+      "file": "6/127/63.jpg",
+      "bytes": 20706,
+      "sha256": "06b44927ad62d3f133c610bb29c146b09575e46afa367edaf024b67590c32805"
+    },
+    {
+      "zoom": 7,
+      "x": 0,
+      "y": 0,
+      "file": "7/0/0.jpg",
+      "bytes": 15314,
+      "sha256": "b5d151935efafe94e2e6f3a00c2c42207f29981afe6d7b341b3364fbbad4270a"
+    },
+    {
+      "zoom": 7,
+      "x": 189,
+      "y": 44,
+      "file": "7/189/44.jpg",
+      "bytes": 74237,
+      "sha256": "a065aed67054bb43242a96564c3547212e1c309d7bb8b0455098a8f073c50242"
+    },
+    {
+      "zoom": 7,
+      "x": 248,
+      "y": 96,
+      "file": "7/248/96.jpg",
+      "bytes": 66645,
+      "sha256": "1790db41da2f44392cdea881541852540de67ca864421c1e81682dc9bd87fcec"
+    }
+  ],
+  "scope": "Pinned v3 root, all seven level indexes, sampled column indexes and nine geographic JPEG samples; not exhaustive global HTTP verification or GPU/FPS proof"
+}

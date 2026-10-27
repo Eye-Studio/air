@@ -1,0 +1,67 @@
+# Global Imagery Pyramid Delivery
+
+## Prior Public Delivery Confirmed
+
+Runtime80ec143ce635323e9ab78559367175915ee6b661 CI40421268585 SUCCESS.
+Build121916017398 on fsaint-vps-2:23:39:52Z..00:26:28Z; deploy121933150655
+finished2026-10-27T00:27:03Z. Exact public revision/UI/bundles, v2 pinned root/
+eight geographic JPEGs and ETOPO root/eight samples independently pass.
+Actual public Himalaya28N86.9E/200km has4/4photos, Jolt6772.3m/waits0,
+relief52/11/atmosphere ready, errors[]. Reflections still compiling/~1Hz
+automation: NOT foreground performance or finished geographic quality.
+Tracked public-v2* and public-base* evidence is in the directory below.
+
+## Shared Data And Build Contracts
+
+The ordinary global factory now uses pinned BMNG_PYRAMID. It selects1..7 by
+height and retains the same bounded atlas, image cache and metadata LRU; no new
+GPU shader/pass/texture is introduced. Height is a heuristic, NOT a complete
+screen-footprint/oblique-view or multi-interest LOD policy. Source remains500m.
+
+tools/prepare-bmng-pyramid-release.mjs first validates/reuses the whole complete
+v3 pack; otherwise prepares the pinned base, derives parents and validates all
+43688headers/lengths/SHA/base identity. tools/build.mjs invokes it BEFORE
+deleting old dist. package.json/base imagery stage inputs are unchanged from
+80ec, so this feature does not invalidate raw/base preparation cache keys.
+Actual server cache reuse is a separate CI evidence gate.
+
+Docker imagery-lod inherits imagery and copies only new pyramid pins/recipe/
+helper inputs. It prepares the immutable data once, removes generated row
+checkpoints, and final nginx receives that separate967MBlogical data layer.
+Frontend build validates/copies approved v3 assets, never source TIFFs/rows.
+Raw originals and all local cooked packs remain PERMANENT assets, not deleted.
+
+v2 compatibility is deliberate: local static builds create33024exclusive
+hard links from v3 level7/column indexes plus the pinned42KBbase manifest.
+Production nginx internally aliases exactly those legacy URLs to the v3 data
+and base-manifest; it does not duplicate677MB or issue external redirects.
+Unknown paths404. The final image executes nginx -t before publication; this
+has NOT been executed locally without a working Docker runtime.
+
+tools/verify-bmng-pyramid-release.mjs verifies trusted HTTPS/no credentials,
+bounded exact bytes+SHA with30s deadlines, all seven level indexes and nine
+geographic JPEG probes. v2 and v3 public checks gate the same existing
+deployment success card. No extra Telegram connectivity-test messages.
+
+## Evidence And Open Gates
+
+Node1677PASS/15skip/1692total and pass assembly PASS. Independent Codex agent
+Zeno/01a17ab7-6446-7572-9dd4-2599609828fd delivered ONLY public verifier/tests,
+11/11PASS, coordinator reviewed, agent closed. No network/renderer work delegated
+or savings invented. Integration adds actual full-pack reuse/mtime proof,
+exclusive link/preservation tests, base-stage isolation and nginx route tests.
+Those nginx tests inspect source, NOT executed nginx. CI nginx -t/public HTTP
+must independently prove the deployed host behavior.
+
+Local integrated dirty706851be build PASS127s/app.09b7e5c8f4.js; trusted local
+v2 root/eight samples and v3 root/all7levels/nine samples PASS. Actual ordinary
+Himalaya200km selected6/94/21,4/4photos, Jolt/atmosphere and console errors[].
+Screenshot shows visible mountain chains/lakes, still limited by500m source.
+Automated~1Hz/GPUmedian~84ms are NOT a controlled foreground benchmark or a
+performance improvement. Evidence docs/evidence/imagery-distribution-2026-10-27.
+
+Native photo/DEM consumer, finer imagery/masks/projection, global detailed
+terrain default/poles/far-camera residency, full visual quality/FPS and every
+other original goal requirement remain OPEN. This is a delivery milestone,
+not completion of the engine goal. Final clean build, next commit/CI/public
+revision and actual cache behavior must be recorded before release acceptance.

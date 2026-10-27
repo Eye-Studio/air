@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Current integration: docs/imagery-distribution-2026-10-27.md. Base80ec public
+CI40421268585/HTTPS/photos4/4 verified. Ordinary factory NOW uses v3 height LOD;
+local200km selectedz6/4photos/Jolt/errors[];1677NodePASS15skip. New child Docker
+stage retains base inputs; local v2 hardlink URLs/prod nginx aliases avoid
+duplicating677MB. Both v2/v3 probes gate CI. Actual new CI/nginx/cache/public/
+foregroundFPS/native acceptance remains OPEN. Older candidate paragraphs below
+are historical; don't use their old factory=v2 statement as current behavior.
+
 Candidate multilevel photo residency: docs/planet-imagery-pyramid-2026-10-27.md.
 Version3 hierarchical indexes, <=2level/4column caches, linear-light parents:
 43688tiles/967641715B COMPLETE/full SHA+base-provenance verified. Actual56GPU
