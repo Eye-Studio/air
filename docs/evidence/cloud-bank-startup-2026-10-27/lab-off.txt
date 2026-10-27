@@ -1,0 +1,171 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?qa=lab-front&framePerf=1&gpuPassPerf=1".
+0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=lab-front&framePerf=1&gpuPassPerf=1
+	1 container
+		2 image glcanvas
+		8 container hudTop
+			9 button ← Меню, ID: backToMenuBtn
+			10 button -, ID: fovMinusBtn
+			11 button +, ID: fovPlusBtn
+			12 button Free view, ID: cameraModeToggle
+			13 button Настройки, ID: settingsBtn
+		14 container cameraHud
+			160 text Aperture f/5.6 / 4.1 mm
+			161 text ISO 100
+			162 text Focal 23 mm
+			163 text Height 6.15 m
+			164 text Ball 0.0 km/h
+			165 text Free 0.0 km/h
+		21 container fpsHud
+			166 text FPS 1.0
+			167 text Sim cap ∞
+			168 text Ray 1.0
+		25 container clockHud
+			169 text 24.09.2026 12:00:00
+			170 text Time x1.00
+		42 container Description: Настройки движка, ID: controls
+			43 container
+				44 heading Настройки, Value: 2
+					45 text Настройки
+				46 text Графика, камера, освещение и мир
+				47 button Закрыть, ID: closeSettingsBtn
+				48 pop up button (collapsed, settable) Description: Язык интерфейса, Value: Русский, ID: settingsLanguage, Secondary Actions: Expand
+					49 menu
+						50 (selected) Русский
+						51 English
+			52 tab group Разделы настроек
+				53 button Система
+				54 button Мир и физика
+				55 button Камера
+				56 button Свет и атмосфера
+				57 button Рендеринг
+				58 button Эффекты
+				59 button Сравнение
+			71 container СОЛНЦЕ
+				72 text СОЛНЦЕ
+				73 container
+					74 checkbox (settable, integer) Description: Солнечный свет Выключено, Value: 0, ID: enableSun
+					75 text Солнечный свет Выключено
+				76 container
+					77 text Высота солнца над горизонтом
+					78 slider (settable, integer) Высота солнца над горизонтом 28 °, Value: 28, ID: sunElevation
+					79 text 28 °
+				80 container
+					81 text Направление солнца по горизонту
+					82 slider (settable, integer) Направление солнца по горизонту 135 °, Value: 135, ID: sunAzimuth
+					83 text 135 °
+				84 container
+					85 text Яркость солнца
+					86 slider (settable, integer) Яркость солнца 36 ×, Value: 36, ID: sunIntensity
+					87 text 36 ×
+				88 text Высота задаёт положение над горизонтом, азимут — направление по горизонту. Солнце освещает сцену параллельными лучами.
+			89 container АТМОСФЕРА
+				90 text АТМОСФЕРА
+				91 container
+					92 checkbox (settable, integer) Description: Атмосфера Выключено, Value: 0, ID: enableAtmosphere
+					93 text Атмосфера Выключено
+				94 container
+					95 text Плотность атмосферы
+					96 slider (settable, integer) Плотность атмосферы 100 %, Value: 100, ID: atmosphereDensity
+					97 text 100 %
+				98 container
+					99 text Толщина атмосферы
+					100 slider (settable, integer) Толщина атмосферы 100 %, Value: 100, ID: atmosphereThickness
+					101 text 100 %
+				102 container
+					103 text Цвет атмосферы: красный
+					104 slider (settable, integer) Цвет атмосферы: красный 38 %, Value: 38, ID: atmosphereR
+					105 text 38 %
+				106 container
+					107 text Цвет атмосферы: зелёный
+					108 slider (settable, integer) Цвет атмосферы: зелёный 62 %, Value: 62, ID: atmosphereG
+					109 text 62 %
+				110 container
+					111 text Цвет атмосферы: синий
+					112 slider (settable, integer) Цвет атмосферы: синий 100 %, Value: 100, ID: atmosphereB
+					113 text 100 %
+				114 text Атмосфера рассеивает свет. Плотность и толщина задаются относительно базовых значений; 100% толщины соответствует примерно 100 км.
+			115 container ОБЛАЧНЫЙ СЛОЙ
+				116 text ОБЛАЧНЫЙ СЛОЙ
+				117 container
+					118 checkbox (settable, integer) Description: Облачный слой Выключено, Value: 0, ID: enableCloudLayer
+					119 text Облачный слой Выключено
+				171 text Облака выключены.
+				121 container
+					122 text Нижняя граница облаков
+					123 slider (settable, integer) Нижняя граница облаков 1 800 м, Value: 1800, ID: cloudLayerBottom
+					124 text 1 800 м
+				125 container
+					126 text Верхняя граница облаков
+					127 slider (settable, integer) Верхняя граница облаков 12 000 м, Value: 12000, ID: cloudLayerTop
+					128 text 12 000 м
+				129 container
+					130 text Плотность облаков
+					131 slider (settable, integer) Плотность облаков 100 %, Value: 100, ID: cloudLayerDensity
+					132 text 100 %
+			133 container ЛОКАЛЬНЫЙ СВЕТ
+				134 text ЛОКАЛЬНЫЙ СВЕТ
+				135 container
+					136 text Яркость света
+					137 slider (settable, integer) Яркость света 0 ×, Value: 0, ID: lightIntensity
+					138 text 0 ×
+				139 container
+					140 text Цвет света: красный
+					141 slider (settable, integer) Цвет света: красный 100 %, Value: 100, ID: lightR
+					142 text 100 %
+				143 container
+					144 text Цвет света: зелёный
+					145 slider (settable, integer) Цвет света: зелёный 96 %, Value: 96, ID: lightG
+					146 text 96 %
+				147 container
+					148 text Цвет света: синий
+					149 slider (settable, integer) Цвет света: синий 84 %, Value: 84, ID: lightB
+					150 text 84 %
+			151 container ФОНОВОЕ ОСВЕЩЕНИЕ
+				152 text ФОНОВОЕ ОСВЕЩЕНИЕ
+				153 container
+					154 text Модель фонового света
+					155 pop up button (collapsed, settable) Модель фонового света, Value: Равномерный свет, ID: ambientMethod, Secondary Actions: Expand
+						156 menu
+							157 Выключено
+							158 (selected) Равномерный свет
+							159 Свет неба и земли
+		172 text framePerf visibility=visible focus=true
+RAF interval ms  med=1003.40 p95=1008.52 n=120
+CPU total ms  med=17.90 p95=29.08 n=120
+CPU sim/player/char ms  med=5.70 p95=12.63 n=120
+CPU character subset ms  med=5.50 p95=11.93 n=120
+CPU packet ms  med=7.55 p95=14.23 n=120
+CPU present encode-submit ms  med=3.75 p95=6.92 n=120
+GPU frame ms  med=53.35 p95=149.68 n=120
+Scene present interval ms  med=1003.10 p95=1020.40 n=120
+counts raf=151 cpuFrames=150 scene=150 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=150 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=6.90 p95=13.43 n=120
+CPU ray mesh subset ms  med=0.20 p95=0.40 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=1.90 p95=3.42 n=120
+CPU present views ms  med=1.60 p95=3.72 n=120
+CPU present finish-submit ms  med=0.10 p95=0.30 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=1.40 p95=3.42 n=120
+CPU character present history subset ms  med=0.00 p95=0.10 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=1.40 p95=3.33 n=120
+CPU character present upload subset ms  med=1.30 p95=3.14 n=120
+CPU character present upload-write subset ms  med=1.30 p95=3.14 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=1.38 p95=5.12 n=120
+GPU direct-tiled-light-transport ms  med=18.81 p95=44.37 n=120
+GPU specular-tiled-light-transport ms  med=24.77 p95=83.30 n=120
+GPU pro-atmosphere ms  med=0.66 p95=4.13 n=120
+GPU pro-output ms  med=3.54 p95=8.47 n=120
+GPU beginRenderPass ms  med=1.64 p95=6.23 n=120
+GPU post-pass-0 ms  med=0.46 p95=3.48 n=120
+GPU post-tile-max-0 ms  med=0.20 p95=1.17 n=63
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.13 n=63
+		29 link Value: localhost:4173/, Description: Precision QA: fixed daylight / camera / objects. Return to game; scene seed 0x414952; primary glass: scene demand
+		30 text Warming up frame-time sample...
+
+The focused UI element is 118 checkbox (settable, integer) Description: Облачный слой Выключено, Value: 0, ID: enableCloudLayer

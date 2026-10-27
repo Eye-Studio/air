@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary clear startup/lazy clouds: docs/cloud-bank-startup-2026-10-27.md.
+Two private pipeline banks, one compiler queue, shared resources/layouts,
+optional-demand catch-up, real-frame publication and truthful localized status.
+OFF/ON/drain/falsey errors/cooperative startup have source lifecycle controls;
+actual image/startup/FPS/native/public acceptance remains separate.
+
 First actor point activation after ETOPO fallback:
 docs/planet-live-relief-migration-2026-10-27.md. Shared pose/clearance migration,
 explicit rigid house anchor, staged whole Jolt world and atomic GPU/host swap.

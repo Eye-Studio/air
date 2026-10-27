@@ -7,53 +7,52 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous goal turn PROGRESS: camera fallback + retry, committed/pushedb373ef48.
-  Current PROGRESS: late actor/house/Jolt source migration implemented, actual
-  translated Jolt/GPU-rejection rollback and2110Node tests; ordinary GPU startup
-  still fails cost gate (core pending299.4s). Full goal remains ACTIVE.
+- Previous goal turn PROGRESS: live relief migration, committed/pushed8f0a0989.
+  Current PROGRESS: ordinary clear startup + safe lazy cloud banks, real Lab
+  OFF/ON/OFF/ON without errors/recompile, actual normal Moscow planet image.
+  Speed/image/full-ready/native/public gates still OPEN; full goal ACTIVE.
 
 ## Current Result And Next Action
 
-- Current geographic step: `docs/planet-live-relief-migration-2026-10-27.md`.
-  First actor point activates through4m mesh + shared f64 pose/clearance migration
-  + separately staged whole Jolt world + existing atomic GPU/host publication.
-  House boxes share explicit surfaceAnchor, controller vector identities and
-  velocity retained, history reset. Failure restores old generation, stale
-  rollback validates solver BEFORE host poses. Point/camera source retries kept.
-- Real actual-data ETOPO404->restoredGLO30/actor/static/Jolt and injectedGPUfail
-  pass3publications/360steps at1e12m, gap7.82mm/radial6.18mm. Stage~300ms is
-  one-time SYNCHRONOUS STALL, not smoothness/FPS acceptance. Final2110Node/
-  2109PASS/1skip/0fail55.952s, assembly PASS. Full native integration absent.
-- Ordinary intermediate build126.5s/app.1f34e16839.js: ETOPO128.1m active but
-  core33% pending299.4s/RAF0/errors[]. Captured actual AX; NOT an ordinary
-  migration/image/FPS pass. Existing menu button exited immediately. Already
-  submitted compilation may still drain; do not infer terminal from menu or
-  restart same job. Logs show DirectPrepare224.050s, atmosphere submitted;
-  post-abort HUD device-lost (reason unknown, not driver-crash evidence).
-- Final build PASS127.2s/19:14:32Z, dirtyb373ef48 base, app.38f6e1006a.js /
-  character.984065b045.js. Trusted HTTPS matches; same tab returned clean menu,
-  no new scene initialization. Native checkPASS8.31s/52existing warnings.
-- Next critical path is shader startup, not another terrain fixture: coherent
-  cloud-free startup/runtime cloud upgrade through one compiler queue, then
-  actual first-point ordinary scene/image/FPS. Do not rerun completed cold cost
-  controls, start another heavy scene, or publish this as verified production.
-- Cursor3d05b005 timedout181.445s/exit1/no edits/no report, no paid retry. Codex
-  Turing review found stale rollback bug, fixed+regression, agent closed.
-- Previous camera step `docs/planet-fallback-camera-2026-10-27.md`:675GPU rays
-  PASS; same v3 transport consumed by new first-actor step, no WGSL/ABI changes.
-
-- Read `docs/cloud-capability-2026-10-27.md` first. cloudTransport=false removes
-  only disabled clouds from the common graph. Full/default source unchanged;
-  no shader pass/resource/frame ABI added. RHI rejects ON before frame mutation.
-- Observed clear-profile pipeline creation: Direct prepare86.343s, atmosphere
-  20.228s/errors[]. Useful direction, STILL TOO SLOW. Driver cache/foreground
-  uncontrolled; not ordinary startup/FPS/native-image acceptance.
-- Ordinary game/native profiles STILL USE FULL CLOUD CAPABILITY. Do not simply
-  select false in Earth: the user can enable clouds in settings. Next implement
-  a coherent lazy capability upgrade through ONE compiler queue, retain clear
-  rendering while pending, publish at frame boundaries, preserve all view/
-  relief/transport resources, and drain old/new compile jobs before destruction.
-  Then real OFF/ON/OFF, startup, image/console/GPU/FPS and native gates.
+- Read `docs/cloud-bank-startup-2026-10-27.md`. Ordinary browser now selects
+  cloudTransport from settings and lazyCloudTransport=true. Private clear/full
+  banks share one compilerTail/layouts/stride ABI; requested optional passes
+  catch up before publish ONLY on a real scene frame. Generated-only frames
+  postpone the swap/history reset. Game requested clouds remain untouched.
+- OFF pauses queued target jobs and drains in-flight work; later ON reuses them.
+  Falsey failures latch until explicit OFF/ON. Disposal drains both banks.
+  Eager full cooperative profiles require legacy atmosphereClouds before core
+  readiness. UI reports pending versus actual in RU/EN; host path sample count
+  resets once after publication. No WGSL equations/pass ABI changed.
+- Current final buildPASS128.1s,19:50:25Z, DIRTY base8f0a0989,
+  app.0c5c54c808.js/character.984065b045.js/styles.be87a848e6.css. TrustedHTTPS
+  matches. Full Node/Naga2121total/2120PASS/1skip/0fail56.536s; assembly PASS,
+  native check8.10s/52existing warnings. These are not native runtime parity.
+- Actual Lab bank gate: pending->active, OFF, cachedON=ZERO new compiler logs,
+  continued frames/errors[]. Captures in linked reference. No visible cloud
+  optics claim for an indoor room; RAF~1Hz means no controlled FPS acceptance.
+- Actual normal `scene=earth` (NO qa) is CURRENTLY RUNNING in existing Browser3/
+  plumeTab1570324445 at spawn55.74/37.62, geoHeight4500, framePerf/gpuPassPerf.
+  Frames show actual Moscow city/river photos on the planet, GLO30/Jolt
+  129.4m/waits0, atmosphere ready, base reflections NOW ready/optional idle.
+  2ESA10m/LOD12layers + NASA nodata fallback, errors[]. Image SOFT, not quality
+  accepted; partial-readyGPU~93..101ms/P5 570MHz/8% utilization, RAF~1004ms are
+  NOT foreground/full-ready FPS. Follow SAME live scene; do not restart it.
+- Separate fixed precision QA forced reflection warmup316s before first frame.
+  That explicit diagnostic barrier was not removed. Clear core observed
+  DirectPrepare69.5s/atmosphere17.1s, GlassPrepare156s remains BAD. QA and normal
+  boot timings are not interchangeable; no universal seconds/100FPS claim.
+- Full-base image/log saved; no further base compiler known pending. Next:
+  actual SpecularSolarLighting cost169.165s (compose49ms); inspect possible
+  visibility/color split. Manifest has no Specular solar visibility stage;
+  existing splitter ONLY Direct/stride160/offset140, do not copy ABI blindly.
+  Also obtain honest foreground cost, reduce Direct/Glass cold cost, finish
+  late actor visual/release-scope audit/public/native acceptance.
+  All source migration evidence is in `docs/planet-live-relief-migration-2026-10-27.md`.
+- Codex Parfit found frame-generation/history and eager-cooperative gaps; both
+  fixed + regression, agent closed. Cursor5e6824e6 timedout181.124s, stdout AND
+  stderr EMPTY/no edits; no paid retry. Recurring empty timeouts now require a
+  bounded non-model provider health/auth check before any further paid dispatch.
 - Do NOT rerun rejected candidates: existing header job completed279.180s vs
   217.335s oracle. Dynamic12x4 uniform loops completed258.831s Direct and115.862s
   atmosphere. Both remain test-only/OFF. Evidence and ABI audit:
@@ -76,10 +75,10 @@
   build-info matches. Not a clean release; unfinished Swiss files remain dirty.
   Swiss raw/candidate assets are excluded by the verified release filter.
 - Sole local trusted HTTPS server Node20824/launcher16468,4173/0.0.0.0. No new
-  server/port/cert/security/native-window restart. No live coordinator build,
-  test, worker, cooker or QA compiler. All observed comparison jobs terminal.
-- Existing Browser3/plumeTab1570324445 now `https://localhost:4173/ground/`,
-  fresh MENU from latest build, no scene/GPU initialization. Reuse, no new tab.
+  server/port/cert/security/native-window restart. Coordinator build/test and
+  workers are terminal; CURRENT browser reflection job may remain live above.
+- Existing Browser3/plumeTab1570324445 current state is ABOVE, not this earlier
+  menu checkpoint. Reuse, no new tab.
   A previous Windows native-UI URL-policy stop was not bypassed; later known-URL
   browser-extension reads worked and all old job results were saved normally.
 
@@ -88,7 +87,7 @@
 - Whole-planet target is one shared spherical radial field, never a floating
   plane: GLO30 actor/camera + ETOPO parent, atomic CPU/mesh/Jolt/GPU publication.
   Global parents NASA500m/ETOPO60s; finer data on demand, not global submeter.
-- Latest ordinary Tokyo4500m showed real city/river, ESA4LOD12photos and GLO30
+- Earlier ordinary Tokyo4500m showed real city/river, ESA4LOD12photos and GLO30
   actor/Jolt14.3m/waits0/errors[]. All four PNGs +1052676B point binary pass
   trusted HTTPS/SHA. Image soft; full-ready/FPS still unaccepted. See
   `docs/planet-photo-grid-2026-10-27.md`. Last ordinary cold cost207.754s/93.077s.

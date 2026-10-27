@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky = false } = {}) {
+function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky = false, cloudStrideMismatch = false } = {}) {
   const built = [], modules = [], groups = [];
   const pipelineAttempts = [];
   const stages = name => (name === 'direct' ? ['Prepare', 'Lighting', 'Compose']
@@ -17,16 +17,17 @@ function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky =
     PRO_RENDER_OPTIONAL_ORDER: ['outputDof'],
     PASSES: Object.fromEntries(['trace', 'resolve', 'output', 'indirect', 'atmosphere', 'outputDof']
       .map(id => [id, { entryPoints: { compute: id + 'Main' } }])),
-    buildRayPassWGSL: (_, id) => 'fixture:' + id,
+    buildRayPassWGSL: (_, id, options) => 'fixture:' + id + ':clouds=' + options.cloudTransport,
   };
   for (const name of ['Glass', 'Specular', 'Direct', 'Glossy']) {
     const id = name.toLowerCase();
     const list = stages(id);
     manifest[id.toUpperCase() + '_TRANSPORT_STAGES'] = list;
-    manifest['build' + name + 'TransportWGSL'] = () => {
+    manifest['build' + name + 'TransportWGSL'] = (_, options) => {
       built.push(id);
-      return { files: Object.fromEntries(list.map(stage => [stage.file, 'fixture:' + stage.id])),
-        manifest: { bytesPerPixel: 16, primarySkyDeferred: id === 'direct' && deferredSky } };
+      return { files: Object.fromEntries(list.map(stage => [stage.file, 'fixture:' + stage.id + ':clouds=' + options.cloudTransport])),
+        manifest: { bytesPerPixel: cloudStrideMismatch && options.cloudTransport ? 32 : 16,
+          primarySkyDeferred: id === 'direct' && deferredSky } };
     };
   }
   manifest.getGlassTransportStages = () => manifest.GLASS_TRANSPORT_STAGES;
@@ -36,7 +37,7 @@ function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky =
     createBindGroup: descriptor => { groups.push(descriptor); return descriptor; },
     createShaderModule: descriptor => {
       modules.push(descriptor.label);
-      return { getCompilationInfo: async () => {
+      return { code: descriptor.code, getCompilationInfo: async () => {
         await shaderWork?.(descriptor);
         return { messages: [] };
       } };
@@ -65,6 +66,128 @@ function gate() {
   return { promise, resolve };
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
+
+async function cloudState(owner, expected) {
+  for (let i = 0; i < 100; i++) {
+    if (owner.getCloudTransportStatus().state === expected) return;
+    await tick();
+  }
+  assert.equal(owner.getCloudTransportStatus().state, expected, JSON.stringify(owner.getCloudTransportStatus()));
+}
+
+test('cloud variant stays private, serializes with clear optional jobs and preserves layout identity', async () => {
+  const blocked = gate(); let active = 0, maximum = 0;
+  const state = host({ pipelineWork: async descriptor => {
+    active++; maximum = Math.max(active, maximum);
+    try {
+      if (descriptor.label === 'pro-trace-pipeline' && descriptor.compute.module.code.endsWith('clouds=true')) await blocked.promise;
+    } finally { active--; }
+  } });
+  const owner = await state.create({ cloudTransport: false });
+  const clear = owner.pipelines, layout = clear.trace.layout;
+  assert.ok(clear.trace.compute.module.code.endsWith('clouds=false'));
+  owner.setCloudTransportDemand(true); await tick();
+  assert.equal(owner.cloudTransport, false); assert.equal(owner.pipelines, clear);
+  assert.equal(owner.publishCloudTransport(), false);
+  const dof = owner.ensureOutputDof();
+  blocked.resolve(); await dof; await cloudState(owner, 'prepared');
+  assert.equal(owner.pipelines, clear, 'ready bank is not visible before a frame boundary');
+  assert.equal(owner.publishCloudTransport(), true);
+  assert.equal(owner.cloudTransport, true); assert.notEqual(owner.pipelines, clear);
+  assert.equal(owner.pipelines.trace.layout, layout);
+  assert.equal(owner.hasOutputDof(), true);
+  assert.equal(owner.pipelines.outputDof.compute.module.code.endsWith('clouds=true'), true);
+  assert.equal(maximum, 1, 'one device compiler queue across both variants');
+  owner.setCloudTransportDemand(false);
+  assert.equal(owner.cloudTransport, true, 'OFF uses uniforms without recompiling a prepared capability');
+  await owner.stopCompilation();
+});
+
+test('cloud OFF pauses queued work, drains active work and reuses it on explicit ON', async () => {
+  const blocked = gate(), full = [];
+  const state = host({ pipelineWork: async descriptor => {
+    if (!descriptor.compute.module.code.endsWith('clouds=true')) return;
+    full.push(descriptor.label);
+    if (descriptor.label === 'pro-trace-pipeline') await blocked.promise;
+  } });
+  const owner = await state.create({ cloudTransport: false });
+  owner.setCloudTransportDemand(true); await tick();
+  owner.setCloudTransportDemand(false); blocked.resolve();
+  await cloudState(owner, 'idle');
+  assert.deepEqual(full, ['pro-trace-pipeline']);
+  assert.equal(owner.publishCloudTransport(), false); assert.equal(owner.cloudTransport, false);
+  for (let i = 0; i < 20; i++) owner.setCloudTransportDemand(false);
+  assert.deepEqual(full, ['pro-trace-pipeline']);
+  owner.setCloudTransportDemand(true); await cloudState(owner, 'prepared');
+  assert.equal(full.filter(id => id === 'pro-trace-pipeline').length, 1);
+  assert.equal(owner.publishCloudTransport(), true);
+  await owner.stopCompilation();
+});
+
+test('falsey cloud compiler failures latch until an explicit OFF/ON instead of retrying every frame', async () => {
+  let fail = true, attempts = 0;
+  const state = host({ pipelineWork: descriptor => {
+    if (descriptor.label === 'pro-trace-pipeline' && descriptor.compute.module.code.endsWith('clouds=true')) {
+      attempts++; if (fail) { fail = false; throw false; }
+    }
+  } });
+  const owner = await state.create({ cloudTransport: false });
+  owner.setCloudTransportDemand(true); await cloudState(owner, 'error');
+  assert.equal(owner.getCloudTransportStatus().error, 'false');
+  for (let i = 0; i < 100; i++) owner.setCloudTransportDemand(true);
+  await tick(); assert.equal(attempts, 1); assert.equal(owner.publishCloudTransport(), false);
+  owner.setCloudTransportDemand(false); owner.setCloudTransportDemand(true);
+  await cloudState(owner, 'prepared'); assert.equal(attempts, 2);
+  assert.equal(owner.publishCloudTransport(), true); await owner.stopCompilation();
+});
+
+test('cloud publication rechecks late optional demand even after preparation completed', async () => {
+  const state = host(), owner = await state.create({ cloudTransport: false });
+  owner.setCloudTransportDemand(true); await cloudState(owner, 'prepared');
+  const dof = owner.ensureOutputDof();
+  assert.equal(owner.publishCloudTransport(), false, 'missing new optional pipeline must postpone the swap');
+  await dof; await cloudState(owner, 'prepared');
+  assert.equal(owner.publishCloudTransport(), true); assert.equal(owner.hasOutputDof(), true);
+  await owner.stopCompilation();
+});
+
+test('disposal drains both banks and never admits queued variant work or a late publication', async () => {
+  const blocked = gate(), full = [];
+  const state = host({ pipelineWork: async descriptor => {
+    if (!descriptor.compute.module.code.endsWith('clouds=true')) return;
+    full.push(descriptor.label); await blocked.promise;
+  } });
+  const owner = await state.create({ cloudTransport: false });
+  owner.setCloudTransportDemand(true); await tick();
+  const optional = assert.rejects(owner.compilePass('indirect'), /disposed/);
+  let retired = false;
+  const retirement = owner.stopCompilation().then(() => { retired = true; });
+  await tick(); assert.equal(retired, false);
+  blocked.resolve(); await Promise.all([retirement, optional]);
+  assert.deepEqual(full, ['pro-trace-pipeline']);
+  assert.equal(owner.cloudTransport, false); assert.equal(owner.publishCloudTransport(), false);
+  assert.throws(() => owner.setCloudTransportDemand(true), /disposed/);
+});
+
+test('cloud variants reject transport stride drift and include cooperative cloud atmosphere before publication', async () => {
+  const mismatch = host({ cloudStrideMismatch: true });
+  const rejected = await mismatch.create({ cloudTransport: false });
+  rejected.setCloudTransportDemand(true); await cloudState(rejected, 'error');
+  assert.match(rejected.getCloudTransportStatus().error, /storage stride/);
+  assert.equal(rejected.publishCloudTransport(), false); assert.equal(rejected.cloudTransport, false);
+  await rejected.stopCompilation();
+  const state = host(), owner = await state.create({ cloudTransport: false, cooperativeAtmosphere: true, primaryWater: false });
+  owner.setCloudTransportDemand(true); await cloudState(owner, 'prepared');
+  assert.equal(owner.publishCloudTransport(), true);
+  assert.ok(owner.pipelines.atmosphereClouds);
+  await owner.stopCompilation();
+  const eager = host(), full = await eager.create({ cloudTransport: true, cooperativeAtmosphere: true, primaryWater: false });
+  assert.ok(full.pipelines.atmosphereClouds, 'initial full cooperative capability must already own legacy cloud atmosphere');
+  full.setCloudTransportDemand(true);
+  assert.equal(full.getCloudTransportStatus().state, 'ready'); await full.stopCompilation();
+  const failed = host({ failPipelineOnce: 'pro-atmosphereClouds-pipeline' });
+  await assert.rejects(failed.create({ cloudTransport: true, cooperativeAtmosphere: true, primaryWater: false }), /transient pipeline failure/);
+});
 
 test('core leaf compilation is serial and abort drops queued modules before driver submission', async () => {
   const blocked = gate(), controller = new AbortController();

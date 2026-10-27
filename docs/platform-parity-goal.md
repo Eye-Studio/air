@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Lazy ordinary cloud capability: docs/cloud-bank-startup-2026-10-27.md. Clear/full
+banks share one compiler queue/layout ABI, preserve game requested settings,
+catch late optional demand, publish only on real frames, drain on disposal.
+Host lifecycle controls pass; real scene/image/startup/FPS/native/public OPEN.
+
 Late first actor relief migration: docs/planet-live-relief-migration-2026-10-27.md.
 ETOPO->GLO30 source,4m mesh, actor/static poses and new Jolt stage as one
 rollback-capable GPU/physics/host generation. Actual translated real Jolt and

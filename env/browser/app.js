@@ -480,9 +480,31 @@ atmosphereBSlider.addEventListener('input', () => {
 });
 enableCloudLayerCheckbox.addEventListener('change', () => {
   cloudLayer.enabled = enableCloudLayerCheckbox.checked;
+  updateCloudTransportStatus();
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
+let observedCloudCapability = false;
+function updateCloudTransportStatus() {
+  const element = document.getElementById('cloudTransportStatus');
+  if (!element) return;
+  const status = rhi?.getReflectionCompilationStatus?.().clouds;
+  const capable = status?.capable === true;
+  if (capable !== observedCloudCapability) {
+    observedCloudCapability = capable;
+    forceResetAccumulation = true;
+    lastRayCamState = null;
+  }
+  const key = !cloudLayer.enabled ? status?.state === 'compiling'
+    ? 'Clouds: off; finishing the current shader.' : 'Clouds: off.'
+    : status?.state === 'error' ? 'Cloud shaders failed. Turn clouds off and on to retry.'
+    : status?.capable ? 'Clouds: active.'
+    : 'Clouds requested: preparing shaders. The scene continues without clouds.';
+  const locale = window.EngineSettingsLocale;
+  const text = locale.translate(key, locale.getLanguage());
+  if (element.textContent !== text) element.textContent = text;
+  element.title = status?.error ?? '';
+}
 cloudLayerBottomSlider.addEventListener('input', () => {
   cloudLayer.bottom = parseFloat(cloudLayerBottomSlider.value);
   if (cloudLayer.top <= cloudLayer.bottom + 250) {
@@ -1520,6 +1542,8 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     globalRelief: planetReliefPolicy.global,
+    cloudTransport: cloudLayer.enabled === true,
+    lazyCloudTransport: true,
     cooperativeAtmosphere: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'
       && (sceneMode !== 'lab-room' || forceWorldGeometry)
@@ -1609,6 +1633,7 @@ characterShadowBackendSelect.addEventListener('change', () => {
   updateCharacterShadowBackendStatus();
 });
 document.getElementById('controls').addEventListener('air:settings-language', updateCharacterShadowBackendStatus);
+document.getElementById('controls').addEventListener('air:settings-language', updateCloudTransportStatus);
 
 async function syncCharacterMeshToRHI() {
   const layer = playerCtrl.characterLayer;
@@ -1751,6 +1776,7 @@ function syncFreeCameraAngles() {
 }
 
 function render(timeMs) {
+  updateCloudTransportStatus();
   if (sceneClosed) return;
   requestAnimationFrame(render);
   const rafNow = framePerf ? performance.now() : 0;

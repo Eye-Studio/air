@@ -186,7 +186,8 @@
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     // Match native: a world's base image already contains its atmosphere.
-    const corePassOrder = worldGeometry ? [...PRO_RENDER_CORE_ORDER, 'atmosphere'] : PRO_RENDER_CORE_ORDER.slice();
+    const corePassOrder = worldGeometry ? [...PRO_RENDER_CORE_ORDER, 'atmosphere',
+      ...(cloudTransport && cooperativeAtmosphere ? ['atmosphereClouds'] : [])] : PRO_RENDER_CORE_ORDER.slice();
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
@@ -202,11 +203,20 @@
       });
     }
 
-    const pipelines = {};
+    const makeBank = enabled => ({ cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, paused: false });
+    const banks = new Map([[cloudTransport, makeBank(cloudTransport)]]);
+    let activeBank = banks.get(cloudTransport);
+    let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let compilerTail = Promise.resolve();
-    const compilePromises = {};
-    const transportGraphs = {};
+    let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
+    const requireBankOpen = bank => {
+      signal?.throwIfAborted();
+      if (compilationStopped) throw new Error('Pro renderer disposed');
+      if (bank.paused) {
+        const error = new Error('Cloud transport preparation deferred'); error.name = 'AbortError'; throw error;
+      }
+    };
     const transports = {
       direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
       glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
@@ -214,11 +224,17 @@
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
-    const transportGraph = id => {
+    const transportGraph = (id, bank = activeBank) => {
+      const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
+      }
+      for (const other of banks.values()) {
+        if (other.transportGraphs[id] && other.transportGraphs[id].manifest.bytesPerPixel !== graph.manifest.bytesPerPixel) {
+          throw new Error(`${id} cloud variant changed transport storage stride`);
+        }
       }
       return transportGraphs[id] = graph;
     };
@@ -257,9 +273,9 @@
       return suffix ? `${label} · ${suffix}` : label;
     }
 
-    async function compilePass(passId, options = {}) {
-      signal?.throwIfAborted();
-      if (compilationStopped) throw new Error('Pro renderer disposed');
+    async function compilePass(passId, options = {}, bank = activeBank) {
+      requireBankOpen(bank);
+      const { pipelines, compilePromises } = bank;
       if (!primaryTransmission && (passId === 'glass' || stageOwner(passId)?.[0] === 'glass')) {
         throw new Error('Primary transmission is absent from this scene');
       }
@@ -275,8 +291,8 @@
       };
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
-          transportGraph(passId);
-          for (const stage of transports[passId].stages) await compilePass(stage.id, options);
+          transportGraph(passId, bank);
+          for (const stage of transports[passId].stages) await compilePass(stage.id, options, bank);
           pipelines[passId] = pipelines[transports[passId].stages.at(-1).id];
           return pipelines[passId];
         })();
@@ -294,36 +310,32 @@
       // Only leaf shaders enter the queue: transport families await their
       // children and must not hold the compiler slot while doing so.
       compilePromises[passId] = compilerTail.then(async () => {
-        signal?.throwIfAborted();
-        if (compilationStopped) throw new Error('Pro renderer disposed');
+        requireBankOpen(bank);
         const started = performance.now();
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
-        const code = stage ? transportGraph(owner[0]).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
-          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport,
+        const code = stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
+          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
         });
         const module = await report(passLabel(passId, 'shader'), async () => {
-          signal?.throwIfAborted();
-          if (compilationStopped) throw new Error('Pro renderer disposed');
+          requireBankOpen(bank);
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
         const entryPoint = stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
-        signal?.throwIfAborted();
-        if (compilationStopped) throw new Error('Pro renderer disposed');
+        requireBankOpen(bank);
         const descriptor = {
           label: `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
           compute: { module, entryPoint },
         };
         const pipeline = await report(passLabel(passId, 'pipeline'), () => {
-          signal?.throwIfAborted();
-          if (compilationStopped) throw new Error('Pro renderer disposed');
+          requireBankOpen(bank);
           return device.createComputePipelineAsync
             ? device.createComputePipelineAsync(descriptor)
             : Promise.resolve(device.createComputePipeline(descriptor));
@@ -346,6 +358,47 @@
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     });
+
+    const requiredCloudPasses = () => [...new Set([...corePassOrder,
+      ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
+      ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])];
+
+    function setCloudTransportDemand(enabled) {
+      if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
+      if (compilationStopped) throw new Error('Pro renderer disposed');
+      const previousDemand = cloudDemand;
+      cloudDemand = enabled;
+      if (enabled && !previousDemand) cloudFailure = null;
+      if (activeBank.cloudTransport) return;
+      if (!banks.has(true)) banks.set(true, makeBank(true));
+      const target = banks.get(true);
+      target.paused = !enabled;
+      if (!enabled) { cloudReady = false; return; }
+      if (cloudUpgrade || cloudReady || cloudFailure) return;
+      cloudUpgrade = (async () => {
+        // Demand can grow while optional clear passes finish. Catch up before
+        // publication; never expose a half-prepared cross-variant render graph.
+        do {
+          for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true }, target);
+          requireBankOpen(target);
+        } while (requiredCloudPasses().some(id => !target.pipelines[id]));
+        cloudReady = true;
+      })().catch(error => {
+        if (error?.name !== 'AbortError' && !compilationStopped && !signal?.aborted) cloudFailure = { error };
+      }).finally(() => { cloudUpgrade = null; });
+    }
+
+    function publishCloudTransport() {
+      if (compilationStopped || !cloudDemand || !cloudReady || activeBank.cloudTransport) return false;
+      const target = banks.get(true);
+      if (requiredCloudPasses().some(id => !target.pipelines[id])) {
+        cloudReady = false; setCloudTransportDemand(true); return false;
+      }
+      activeBank = target;
+      ({ pipelines, transportGraphs } = activeBank);
+      cloudReady = false;
+      return true;
+    }
 
     async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
@@ -440,12 +493,20 @@
     function getDispatchOrder(options = {}) { return getDispatchPlan(options).passes; }
 
     return {
-      pipelines,
+      get pipelines() { return pipelines; },
       cooperativeAtmosphere,
-      cloudTransport,
+      get cloudTransport() { return activeBank.cloudTransport; },
+      setCloudTransportDemand,
+      publishCloudTransport,
+      getCloudTransportStatus() {
+        return Object.freeze({ capable: activeBank.cloudTransport, requested: cloudDemand,
+          state: activeBank.cloudTransport ? 'ready' : cloudFailure ? 'error' : cloudReady ? 'prepared'
+            : cloudUpgrade ? 'compiling' : 'idle',
+          error: cloudFailure ? String(cloudFailure.error?.message ?? cloudFailure.error) : null });
+      },
       stopCompilation() {
         compilationStopped = true;
-        return Promise.allSettled(Object.values(compilePromises));
+        return Promise.allSettled([cloudUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       corePassOrder: corePassOrder.slice(),
       reflectionPassOrder: reflectionPassOrder.slice(),

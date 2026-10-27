@@ -5,11 +5,19 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Lazy cloud banks: docs/cloud-bank-startup-2026-10-27.md. Ordinary clear startup,
+one compilerTail across private clear/full banks, shared layout/stride ABI,
+catch up optional demand before publish ONLY on a real frame boundary. Pending
+effective cloud clone must not mutate game settings; generated frames cannot
+consume the history reset. Cooperative full requires legacy cloud compositor
+before readiness. OFF pauses queued target work, disposal drains both banks;
+actual image/cost/native/public remain separate gates.
+
 Cloud capability: docs/cloud-capability-2026-10-27.md. Explicit strict
 cloudTransport=false removes only disabled clouds from shared graph/RHI; true
 default is unchanged, no ABI/pass added. GPU pipeline86.343s/20.228s suggests
-direction, not startup/FPS acceptance. Ordinary game stays full until coherent
-runtime upgrades/one-queue teardown are implemented; never silently drop ON.
+direction, not startup/FPS acceptance. Browser now uses the lazy banks above;
+native remains full-capability. Never silently drop a requested ON feature.
 
 Unaccepted header memoization: docs/relief-header-cache-2026-10-27.md.
 Readonly binding18 allows invocation-private valid/invalid state; actual GPU

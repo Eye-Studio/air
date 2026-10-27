@@ -1,5 +1,10 @@
 (function () {
   const entries = [
+    ['Clouds: off.', 'Облака выключены.', 'Clouds: off.'],
+    ['Clouds: off; finishing the current shader.', 'Облака выключены; завершается текущий шейдер.', 'Clouds: off; finishing the current shader.'],
+    ['Clouds requested: preparing shaders. The scene continues without clouds.', 'Облака запрошены: готовятся шейдеры. Сцена пока работает без облаков.', 'Clouds requested: preparing shaders. The scene continues without clouds.'],
+    ['Clouds: active.', 'Облака работают.', 'Clouds: active.'],
+    ['Cloud shaders failed. Turn clouds off and on to retry.', 'Ошибка шейдеров облаков. Выключите и включите облака для повтора.', 'Cloud shaders failed. Turn clouds off and on to retry.'],
     ['Settings', 'Настройки', 'Settings'], ['Close', 'Закрыть', 'Close'],
     ['RHI, camera, lighting and render quality', 'Графика, камера, освещение и мир', 'Graphics, camera, lighting and world'],
     ['System', 'Система', 'System'], ['World', 'Мир и физика', 'World and physics'],

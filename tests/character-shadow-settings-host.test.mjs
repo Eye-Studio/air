@@ -17,7 +17,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
     document: { getElementById: () => diagnosticToggle },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
     labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
-    sceneMode, planetReliefPolicy: { global: sceneMode === 'earth' && !rocketMission },
+    sceneMode, cloudLayer: { enabled: false }, planetReliefPolicy: { global: sceneMode === 'earth' && !rocketMission },
     forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
     reflectionBlurMethod: 0, forceIndirectPass: false, sceneLifetime: new AbortController(),
     characterShadowBackendSelect: { value: requested }, characterShadowBackendStatus: status, rocketMission,

@@ -7,6 +7,7 @@ import { setImmediate as tick } from 'node:timers/promises';
 const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf('let renderWidth = 1;'));
 const init = app.slice(app.indexOf('async function initRHI()'), app.indexOf('async function syncCharacterMeshToRHI()'));
+const cloudStatus = app.match(/function updateCloudTransportStatus\(\) \{[\s\S]*?\n\}/)[0];
 
 function host() {
   const listeners = new Map(), tasks = [], calls = [], cleanups = [];
@@ -25,14 +26,14 @@ function host() {
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
     orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
-    sceneMode: 'lab-room', forceWorldGeometry: false, planetReliefPolicy: { global: false, fine: false },
+    sceneMode: 'lab-room', cloudLayer: { enabled: false }, observedCloudCapability: false, forceWorldGeometry: false, planetReliefPolicy: { global: false, fine: false },
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
     framePerf: null, planetImagery: null, planetReliefStream: null, planetCameraRelief: null, terrainStream: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
-  vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
+  vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
     setTerrainOwners(owner, child, camera = null) { planetReliefStream = owner; terrainStream = child; planetCameraRelief = camera; } };`, context);
   return { ...context, listeners, tasks, calls, cleanups, resolveRhi };
 }

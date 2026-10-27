@@ -116,7 +116,7 @@ function frameHost(partial) {
       setScene: (_frame, scene) => events.push(scene.characterShadowBvh ? 'upload:cpu-full-mesh' : 'upload:other'),
     },
     gpuTimer: { wrapEncoder: raw => raw, beginEncoder: () => events.push('timer:begin'), cancelActive: () => events.push('timer:cancel') },
-    primaryWater: true, primaryTransmission: true, worldGeometry: true, lineLighting: true, cloudTransport: true,
+    primaryWater: true, primaryTransmission: true, worldGeometry: true, lineLighting: true, cloudTransport: true, lazyCloudTransport: false,
     device: { createCommandEncoder: () => ({}) },
     targets: { beginFrame: () => events.push('targets:begin') },
     characterPass: null, rigidPass: null, rocketPlumePass: null, overlayViews: [],

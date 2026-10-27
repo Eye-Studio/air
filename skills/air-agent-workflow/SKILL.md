@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Provider health circuit breaker2026-10-27: repeated Cursor181s timeouts with
+EMPTY stdout/stderr (latest5e6824e6,3d05b005) produced no work. Before any new
+paid Cursor dispatch, diagnose auth/network/CLI health with bounded NON-MODEL
+checks; a different task key is not a cure for a failing provider. No automatic
+paid retry. Continue useful coordinator/Codex work and record real outcomes.
+
 Latest confirmed public runtime80ec143c/CI40421268585 SUCCESS:
 docs/imagery-distribution-2026-10-27.md. Exact public UI/bundles, photo root/
 eight tiles, ETOPO samples + ordinary4/4 checked; no finished quality/FPS claim.

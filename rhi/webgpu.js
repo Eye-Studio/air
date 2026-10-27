@@ -272,10 +272,11 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
+    if (typeof lazyCloudTransport !== 'boolean') throw TypeError('lazyCloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw new TypeError('Cooperative atmosphere requires a dry world');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -656,6 +657,7 @@
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
         return Object.freeze({
           atmosphereReady: Boolean(proPipelines.pipelines.atmosphere),
+          clouds: proPipelines.getCloudTransportStatus?.() ?? null,
           base: state(reflectionFailure, reflectionCompilePromise, proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true })),
           glossy: state(optionalJobs.glossy.failure, optionalJobs.glossy.promise, proPipelines.hasGlossyPass()),
           indirect: state(optionalJobs.indirect.failure, optionalJobs.indirect.promise, proPipelines.hasIndirectPass()),
@@ -778,7 +780,7 @@
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
         }
-        if (!cloudTransport && nextFrame.cloudLayer?.enabled) {
+        if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled) {
           throw new Error('Scene requires cloud transport; recreate the renderer with that capability');
         }
         if (!primaryTransmission && ((nextFrame.gravityBodyRadius ?? 6371000) > 0.5 || nextFrame.waterBodies?.length)) {
@@ -788,6 +790,18 @@
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (lazyCloudTransport) {
+          proPipelines.setCloudTransportDemand(frame.cloudLayer?.enabled === true);
+          if (!frame.skipSceneRender && proPipelines.publishCloudTransport()) {
+            frame.frameAlpha = 1;
+            frame.resetMotionBlur = true;
+          }
+          if (!proPipelines.cloudTransport && frame.cloudLayer?.enabled === true) {
+            // The game retains its requested object. Only this frame packet is
+            // effective-OFF until every view can use the prepared full graph.
+            frame.cloudLayer = { ...frame.cloudLayer, enabled: false };
+          }
+        }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
         refitPublication = null;
         frame.sphereCount = 0;

@@ -59,16 +59,17 @@ test('RHI forwards cloud capability to every shader family and rejects enabled c
   assert.match(host, /typeof cloudTransport !== 'boolean'/);
   assert.match(pipelines, /typeof cloudTransport !== 'boolean'/);
   assert.match(host, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?cloudTransport,/);
-  assert.match(pipelines, /transports\[id\]\.build\(ray, \{[^\n]+cloudTransport \}\)/);
-  assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{[\s\S]*?cloudTransport,/);
-  const start = host.indexOf('if (!cloudTransport && nextFrame.cloudLayer?.enabled)');
+  assert.match(pipelines, /transports\[id\]\.build\(ray, \{[^\n]+cloudTransport: bank.cloudTransport \}\)/);
+  assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{[\s\S]*?cloudTransport: bank.cloudTransport,/);
+  const start = host.indexOf('if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled)');
   const end = host.indexOf('if (!primaryTransmission', start);
   assert.ok(start > 0 && end > start && end < host.indexOf('frame = nextFrame;', end));
-  const guard = new Function('nextFrame', 'cloudTransport', host.slice(start, end));
+  const guard = new Function('nextFrame', 'cloudTransport', 'lazyCloudTransport = false', host.slice(start, end));
   guard({}, false);
   guard({ cloudLayer: { enabled: false } }, false);
   guard({ cloudLayer: { enabled: true } }, true);
   assert.throws(() => guard({ cloudLayer: { enabled: true } }, false), /requires cloud transport/);
+  guard({ cloudLayer: { enabled: true } }, false, true);
 });
 
 const validator = process.env.AIR_WGSL_VALIDATOR;

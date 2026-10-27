@@ -42,7 +42,11 @@ test('closing shader admission prevents pipeline submission after shader validat
     PASSES: { trace: { entryPoints: { compute: 'main' } } },
     ensurePipelineLayout: () => ({}),
   };
-  vm.runInNewContext(`let compilationStopped = false, compilerTail = Promise.resolve();\n${source.slice(start, end)}\nthis.compile = compilePass; this.stop = () => { compilationStopped = true; };`, context);
+  vm.runInNewContext(`let compilationStopped = false, compilerTail = Promise.resolve();
+    const activeBank = { pipelines, compilePromises, cloudTransport: true };
+    const requireBankOpen = () => { if (compilationStopped) throw Error('Pro renderer disposed'); };
+    ${source.slice(start, end)}
+    this.compile = compilePass; this.stop = () => { compilationStopped = true; };`, context);
   const compilation = context.compile('trace');
   await validationEntered;
   context.stop();

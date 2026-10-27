@@ -68,6 +68,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Cloud bank lifecycle: docs/cloud-bank-startup-2026-10-27.md. Test private-ready
+versus published state, late DOF/reflection demand, OFF/ON/stop drain, falsey
+failure latch, identical layout handles and stride mutation. Presenter captures
+skipSceneRender separately: only real scene frames may publish/reset history.
+Initial full cooperative cloud readiness is distinct from clear->full upgrade.
+Mock queue/Node/Naga are not real GPU/image/FPS or native/public acceptance.
+
 When saving browser AX evidence, request a full snapshot with disableDiffing:true.
 An unchanged-tree diff is not a capture of the previously observed result. Label
 any necessary transcript from tool output as such; do not rerun a long accepted/
