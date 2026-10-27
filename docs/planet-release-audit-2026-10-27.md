@@ -59,3 +59,12 @@ Public defaults bound new preparation to12/hour/8GiB, not unlimited capacity;
 deferred retry/UX and native data consumers remain open. Native parity, water,
 full performance/VR and all original goal gates remain ACTIVE. Incremental
 publication must not be announced as completion of those features.
+
+## Main Promotion In Progress
+
+a80c8b4dc208c7f237e1919ac35e8938a92c3491 fast-forward pushed to main once.
+Normal Deploy run40466452787, build job122062912689 on fsaint-vps-2 is confirmed
+IN_PROGRESS at Build & push frontend. It has sent its single normal start card;
+do not dispatch/restart it or send manual test messages. Sidecar build/deploy/
+strict public HTTPS gates are still pending, so the public release is NOT yet
+accepted. Poll this exact run/job. Work branch docs may advance independently.

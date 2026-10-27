@@ -1,0 +1,40 @@
+{
+  "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif",
+  "width": 3600,
+  "height": 3600,
+  "origin": [
+    9,
+    47,
+    0
+  ],
+  "resolution": [
+    0.0002777777777777778,
+    -0.0002777777777777778,
+    0
+  ],
+  "keys": {
+    "GTModelTypeGeoKey": 2,
+    "GTRasterTypeGeoKey": 2,
+    "GeographicTypeGeoKey": 4326,
+    "GeogCitationGeoKey": "WGS 84",
+    "GeogAngularUnitsGeoKey": 9102,
+    "GeogSemiMajorAxisGeoKey": 6378137,
+    "GeogInvFlatteningGeoKey": 298.257223563
+  },
+  "bits": 32,
+  "format": 3,
+  "nodata": null,
+  "levels": 4,
+  "sampleType": "Float32Array",
+  "sampleMin": 2434.15576171875,
+  "sampleMax": 2610.812744140625,
+  "samples": 64,
+  "stats": {
+    "sourceBytes": 42078066,
+    "etag": "\"5526905b76b3785cdcefd6ed9a40d991\"",
+    "transferred": 2488236,
+    "requests": 7,
+    "cachedBytes": 0,
+    "ranges": 7
+  }
+}

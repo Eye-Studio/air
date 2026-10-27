@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+LIVE NORMAL DEPLOY: main fast-forward promoteda80c8b4dc208c7f237e1919ac35e8938a92c3491.
+Exact run40466452787/build job122062912689 fsaint-vps-2 confirmed IN_PROGRESS,
+active Build & push frontend. Normal start card sent ONCE. Poll SAME run/job;
+DO NOT restart/dispatch or send Telegram tests. Sidecar/deploy/public HTTPS
+acceptance still pending; do not claim site updated. Release audit doc routes.
+New independent DEM discovery while building: docs/copernicus-dem-discovery-
+2026-10-27.md. Actual anonymous8x8 GLO30 Alps/Moscow reads confirm point-raster
+and high-latitude non-square grid; permanent ranges retained, NOT integrated.
+Full original goal remains ACTIVE; finer DEM/native/quality/FPS all OPEN.
+
 LATEST release audit docs/planet-release-audit-2026-10-27.md. Main75e6 fetched/
 ancestor verified. Assembly PASS/Cargo+Naga PASS30.83s(52warnings), actual local
 Lab starts/image/errors[]; no controlled FPS claim. Renderer unchanged since

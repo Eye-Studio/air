@@ -54,6 +54,7 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | Permanent-volume/rate admission and complete immutable publication | `docs/planet-data-admission-2026-10-27.md` |
 | Data service image/proxy/owned volume and HTTPS release gates | `docs/world-data-deployment-2026-10-27.md` |
 | Incremental release scope and Windows metadata replacement | `docs/planet-release-audit-2026-10-27.md` |
+| Finer GLO-30 discovery (point raster/non-square, not integrated) | `docs/copernicus-dem-discovery-2026-10-27.md` |
 
 ## Verification And Limits
 
