@@ -1,0 +1,187 @@
+/** Shared pure planet-detail residency planner; no IO, DOM, or host deps. */
+
+import { worldcoverOutputTileAt } from './worldcover-source.mjs';
+
+const MAX_CATALOG = 64;
+const MAX_LAYERS = 8;
+const ATLAS = 1024;
+
+function finite(value, name) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${name} must be a finite number`);
+  }
+}
+
+function wrapLon(lon) {
+  return ((lon % 360) + 540) % 360 - 180;
+}
+
+function mod(value, divisor) {
+  return ((value % divisor) + divisor) % divisor;
+}
+
+function unwrapLon(lon, center) {
+  let x = lon - center;
+  x = ((x + 180) % 360 + 360) % 360 - 180;
+  return center + x;
+}
+
+function lonCenter(bounds) {
+  return 0.5 * (bounds.lonMin + bounds.lonMax);
+}
+
+function containsPoint(bounds, lat, lon) {
+  if (!(lat >= bounds.latMin && lat <= bounds.latMax)) return false;
+  const lonU = unwrapLon(lon, lonCenter(bounds));
+  return lonU >= bounds.lonMin && lonU <= bounds.lonMax;
+}
+
+function normalizedLonSpan(bounds, center) {
+  const lo = unwrapLon(bounds.lonMin, center);
+  let hi = unwrapLon(bounds.lonMax, center);
+  if (hi <= lo) hi += 360;
+  const span = bounds.lonMax - bounds.lonMin;
+  if (span > 0 && hi - lo + 1e-12 < span) hi = lo + span;
+  return { lo, hi };
+}
+
+function coversBounds(window, footprint) {
+  if (!(window.latMin <= footprint.latMin && window.latMax >= footprint.latMax)) {
+    return false;
+  }
+  const center = lonCenter(window);
+  const foot = normalizedLonSpan(footprint, center);
+  return window.lonMin <= foot.lo && window.lonMax >= foot.hi;
+}
+
+function boundsOverlap(window, tileBounds) {
+  if (!(window.latMin < tileBounds.latMax && tileBounds.latMin < window.latMax)) {
+    return false;
+  }
+  const center = lonCenter(window);
+  const tile = normalizedLonSpan(tileBounds, center);
+  return window.lonMin < tile.hi && tile.lo < window.lonMax;
+}
+
+function validateFootprint(bounds) {
+  if (!bounds || typeof bounds !== 'object') throw new TypeError('footprintBounds');
+  const { latMin, latMax, lonMin, lonMax } = bounds;
+  finite(latMin, 'footprint latMin');
+  finite(latMax, 'footprint latMax');
+  finite(lonMin, 'footprint lonMin');
+  finite(lonMax, 'footprint lonMax');
+  if (!(latMin < latMax) || latMin < -90 || latMax > 90) {
+    throw new RangeError('footprint latitude bounds');
+  }
+  const span = lonMax - lonMin;
+  if (!(span > 0) || span > 360) throw new RangeError('footprint longitude span');
+  return bounds;
+}
+
+function validateCatalog(catalog) {
+  if (!catalog || !Array.isArray(catalog.tiles)) {
+    throw new TypeError('Detailed imagery catalog tiles');
+  }
+  if (catalog.tiles.length > MAX_CATALOG) {
+    throw new RangeError('Detailed imagery catalog budget');
+  }
+  const prepared = [];
+  for (const entry of catalog.tiles) {
+    if (!entry || typeof entry !== 'object') throw new TypeError('Detailed imagery entry');
+    const tile = worldcoverOutputTileAt(entry.latitude, entry.longitude, entry.zoom);
+    if (entry.key !== tile.key) throw new Error('Detailed imagery malformed key');
+    const expectedFile = `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`;
+    if (entry.file != null && entry.file !== expectedFile) {
+      throw new Error('Detailed imagery malformed address');
+    }
+    prepared.push({ tile, entry });
+  }
+  return prepared;
+}
+
+/** 2x2 ERP window centered so the interest lies in the middle longitudinal half. */
+function windowAt(latitude, longitude, zoom) {
+  const rows = 2 ** zoom;
+  const cols = rows * 2;
+  const step = 180 / rows;
+  const lon = wrapLon(longitude);
+  const x = mod(Math.floor((lon + 180) / step - 0.5), cols);
+  const y = Math.max(0, Math.min(rows - 2, Math.floor((90 - latitude) / step - 0.5)));
+  return {
+    zoom,
+    x,
+    y,
+    bounds: {
+      latMin: 90 - (y + 2) * step,
+      latMax: 90 - y * step,
+      lonMin: -180 + x * step,
+      lonMax: -180 + (x + 2) * step,
+    },
+  };
+}
+
+function coversInterest(window, view, footprint) {
+  if (footprint) return coversBounds(window.bounds, footprint);
+  return containsPoint(window.bounds, view.latitude, view.longitude);
+}
+
+function collectLayers(prepared, window) {
+  const seen = new Set();
+  const layers = [];
+  for (const item of prepared) {
+    // One finer source level still supplies proper2x2 downsampling into this atlas.
+    if (item.tile.zoom > window.zoom + 1) continue;
+    if (!boundsOverlap(window.bounds, item.tile.bounds)) continue;
+    if (seen.has(item.tile.key)) continue;
+    seen.add(item.tile.key);
+    layers.push(item);
+  }
+  layers.sort((a, b) => a.tile.zoom - b.tile.zoom
+    || a.tile.y - b.tile.y
+    || a.tile.x - b.tile.x
+    || (a.tile.key < b.tile.key ? -1 : a.tile.key > b.tile.key ? 1 : 0));
+  return layers;
+}
+
+/**
+ * Plan a bounded 1024 ERP detail atlas over prepared WorldCover tiles.
+ * Returns null when height is out of range or no admissible prepared coverage.
+ * Does not claim whole-world residency.
+ */
+export function planPlanetDetail(parentPlan, view, catalog) {
+  if (!view || typeof view !== 'object') throw new TypeError('view');
+  finite(view.latitude, 'latitude');
+  finite(view.longitude, 'longitude');
+  if (view.latitude < -90 || view.latitude > 90) {
+    throw new RangeError('latitude must be in [-90, 90]');
+  }
+  if (!Number.isFinite(view.height) || view.height < 0 || view.height > 20000) {
+    return null;
+  }
+  const footprint = view.footprintBounds == null
+    ? null
+    : validateFootprint(view.footprintBounds);
+  const prepared = validateCatalog(catalog);
+  if (prepared.length === 0) return null;
+
+  const levels = [...new Set(prepared.map(item => item.tile.zoom))]
+    .sort((a, b) => b - a);
+
+  for (const zoom of levels) {
+    const window = windowAt(view.latitude, view.longitude, zoom);
+    if (!coversInterest(window, view, footprint)) continue;
+    const tiles = collectLayers(prepared, window);
+    if (tiles.length === 0) continue;
+    if (tiles.length > MAX_LAYERS) continue;
+    return {
+      key: `worldcover-window/${zoom}/${window.x}/${window.y}/${parentPlan.key}`,
+      zoom,
+      width: ATLAS,
+      height: ATLAS,
+      bounds: window.bounds,
+      tiles,
+      parentPlan,
+    };
+  }
+  return null;
+}

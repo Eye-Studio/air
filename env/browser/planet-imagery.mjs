@@ -140,7 +140,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
         await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: detailPack.source });
         if (!disposed && desired?.key === plan.key) {
           activeKey = plan.key; activeMask = 15;
-          status(`ESA WorldCover 10 m · ${details.length}/4 prepared children · NASA parent under nodata · CC-BY 4.0`);
+          status(`ESA WorldCover · source 10 m · LOD ${plan.zoom} · ${details.length} prepared layers · NASA under remaining nodata · CC-BY 4.0`);
         }
       } finally { image.close?.(); }
       return;
@@ -207,7 +207,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       image.close?.();
     }
   }
-  function update({ latitude, longitude, height }) {
+  function update(view) {
+    const { latitude, longitude, height } = view;
     if (disposed) return;
     if (height > (indexedPack?.maximumHeight ?? 1000000)) {
       desired = null;
@@ -219,7 +220,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     }
     const parentPlan = imageryWindowAt(latitude, longitude, indexedPack
       ? (indexedPack.zoomForHeight?.(height) ?? 7) : Math.max(1, imageryZoomForHeight(height)));
-    const candidate = detailPack?.plan(parentPlan, { latitude, longitude, height });
+    const candidate = detailPack?.plan(parentPlan, view);
     // After a detailed-source failure, use the real parent instead of retrying each frame.
     const plan = candidate && !failures.has(candidate.key) ? candidate : parentPlan;
     desired = plan;

@@ -1,29 +1,13 @@
-import preparation from '../../assets/world/imagery/esa-worldcover-2021/preparation.json' with { type: 'json' };
-import { worldcoverOutputTileAt, WORLDCOVER_SOURCE } from '../../engine/world/worldcover-source.mjs';
+import preparation from '../../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
+import { WORLDCOVER_SOURCE } from '../../engine/world/worldcover-source.mjs';
+import { planPlanetDetail as planDetail } from '../../engine/world/detail-imagery-plan.mjs';
 import { composeGeographicImagery } from '../../engine/world/imagery-composite.mjs';
 
-const ROOT = '/assets/world/imagery/esa-worldcover-2021';
-const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
+const ROOT = '/assets/world/imagery/esa-worldcover-2021/annual-v2';
 
 export function planPlanetDetail(parentPlan, view, catalog = preparation) {
-  if (!Number.isFinite(view.height) || view.height < 0 || view.height > 20000) return null;
-  const entry = catalog.tiles.find(item => worldcoverOutputTileAt(view.latitude, view.longitude, item.zoom).key === item.key);
-  if (!entry) return null;
-  const zoom = entry.zoom, rows = 2 ** zoom, cols = rows * 2, step = 180 / rows;
-  const lon = mod(view.longitude + 180, 360) - 180;
-  const x = mod(Math.floor((lon + 180) / step - .5), cols);
-  const y = Math.max(0, Math.min(rows - 2, Math.floor((90 - view.latitude) / step - .5)));
-  const bounds = { latMin: 90 - (y + 2) * step, latMax: 90 - y * step,
-    lonMin: -180 + x * step, lonMax: -180 + (x + 2) * step };
-  const tiles = [];
-  for (let row = 0; row < 2; row++) for (let col = 0; col < 2; col++) {
-    const tile = worldcoverOutputTileAt(bounds.latMax - (row + .5) * step,
-      bounds.lonMin + (col + .5) * step, zoom);
-    const prepared = catalog.tiles.find(item => item.key === tile.key);
-    if (prepared) tiles.push({ tile, entry: prepared });
-  }
-  return { key: `worldcover-window/${zoom}/${x}/${y}/${parentPlan.key}`, zoom,
-    width: 1024, height: 1024, bounds, tiles, parentPlan };
+  if (view.allowDetail === false) return null;
+  return planDetail(parentPlan, view, catalog);
 }
 
 async function imagePixels(image) {
@@ -103,7 +87,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
           resident.set(tile.key, image);
         }
         resident.delete(tile.key); resident.set(tile.key, image);
-        while (resident.size > 8) {
+        while (resident.size > 16) {
           const oldest = resident.keys().next().value;
           resident.get(oldest).close?.(); resident.delete(oldest);
         }
@@ -111,7 +95,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
       }
       return details;
     },
-    source: WORLDCOVER_SOURCE,
+    source: Object.freeze({ ...WORLDCOVER_SOURCE, years: [2021, 2020], attribution: preparation.attribution }),
     dispose() {
       if (disposed) return;
       disposed = true; lifetime.abort();

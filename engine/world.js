@@ -236,6 +236,28 @@
     return { lat: surface.lat, lon: surface.lon, distance, target: 'surface' };
   }
 
+  // Nine reference-body rays bound a near-ground IO footprint, not curved-horizon visibility.
+  function surfaceViewFootprint(position, basis, body, { fovDegrees, aspect }) {
+    if (!Number.isFinite(fovDegrees) || fovDegrees <= 0 || fovDegrees >= 179
+      || !Number.isFinite(aspect) || aspect <= 0) throw new RangeError('view footprint projection');
+    const center = surfaceViewInterest(position, basis.forward, body);
+    if (center.target !== 'surface') return null;
+    const scale = .5 * Math.tan(fovDegrees * Math.PI / 360);
+    let latMin = Infinity, latMax = -Infinity, lonMin = Infinity, lonMax = -Infinity;
+    for (const y of [-1, 0, 1]) for (const x of [-1, 0, 1]) {
+      const ray = {};
+      for (const axis of ['x', 'y', 'z']) ray[axis] = basis.forward[axis]
+        + x * aspect * scale * basis.right[axis] + y * scale * basis.up[axis];
+      const point = surfaceViewInterest(position, ray, body);
+      if (point.target !== 'surface') return null;
+      const lon = center.lon + normalizeLongitude(point.lon - center.lon);
+      latMin = Math.min(latMin, point.lat); latMax = Math.max(latMax, point.lat);
+      lonMin = Math.min(lonMin, lon); lonMax = Math.max(lonMax, lon);
+    }
+    return latMin < latMax && lonMin < lonMax && lonMax - lonMin < 180
+      ? { latMin, latMax, lonMin, lonMax } : null;
+  }
+
   function geographicFrame(coordinates, body) {
     const geo = validateGeodetic(coordinates);
     const lat = geo.lat * Math.PI / 180;
@@ -298,6 +320,7 @@
     latLonToWorld,
     worldToGeodetic,
     surfaceViewInterest,
+    surfaceViewFootprint,
     gpsCoordinatesToGeodetic,
     geographicFrame,
     worldToENU,

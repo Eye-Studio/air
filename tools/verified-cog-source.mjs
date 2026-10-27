@@ -96,7 +96,22 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
     fetch(slices, jobSignal) {
       const task = tail.then(async () => {
         const output = [];
-        for (const slice of slices) output.push(await read(slice, jobSignal));
+        for (const slice of slices) {
+          if (!Number.isSafeInteger(slice.length) || slice.length < 1 || slice.length > 10 * 1024 * 1024
+            || !Number.isSafeInteger(slice.offset) || slice.offset < 0 || slice.offset + slice.length > size)
+            throw RangeError('COG range budget');
+          if (slice.length <= RANGE_LIMIT) output.push(await read(slice, jobSignal));
+          else {
+            // Large compressed TIFF blocks still use bounded network/persistent range pieces.
+            const bytes = new Uint8Array(slice.length);
+            for (let offset = 0; offset < slice.length; offset += RANGE_LIMIT) {
+              const piece = await read({ offset: slice.offset + offset,
+                length: Math.min(RANGE_LIMIT, slice.length - offset) }, jobSignal);
+              bytes.set(new Uint8Array(piece), offset);
+            }
+            output.push(bytes.buffer);
+          }
+        }
         return output;
       });
       tail = task.catch(() => {});

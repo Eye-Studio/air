@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Annual photo pyramid/footprint candidate: docs/planet-annual-pyramid-2026-10-27.md.
+Real2021/2020nodata fallback and bounded COG overviews prepare14PNG/7.93MB;
+pure footprint planner includes visible neighbors/coarse layers,8layer budget,
+same-level composite edges.1768NodePASS15skip; ordinary quality/build/public
+acceptance separate. Two prepared regions only; global/finerDEM/native OPEN.
+
 Same-material detail runtime candidate: docs/planet-detail-runtime-2026-10-27.md.
 Ordinary Earth host can blend verified prepared ESA PNGs over real NASA parents
 into existing1024atlas; pure linear/opaque compositor,16row cancellable batches.

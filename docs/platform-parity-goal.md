@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Annual parent/footprint candidate2026-10-27: docs/planet-annual-pyramid-2026-10-27.md.
+Actual14ESA PNGs/7.93MB with overview/2020fallback, pure visible-overlap planner
+and production-reference footprint,1768NodePASS15skip. Ordinary quality/build/
+distribution/FPS/native remain to verify. Still only two detailed regions,
+not whole-world10m or finerDEM. All original requirements remain ACTIVE.
+
 Detailed-photo runtime2026-10-27: docs/planet-detail-runtime-2026-10-27.md.
 Clean6f39 local ordinary Earth actually consumes prepared ESA10m over NASA
 in existing material/atlas, full-ready/Jolt/errors[];1755NodePASS15skip.

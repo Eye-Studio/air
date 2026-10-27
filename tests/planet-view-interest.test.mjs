@@ -71,3 +71,20 @@ test('invalid directions are rejected without poisoning residency coordinates', 
     assert.throws(() => world.surfaceViewInterest({ x: 0, y: 0, z: body.radius + 10 }, forward, body), /direction/);
   }
 });
+
+test('production half-NDC footprint contains independently traced corner rays', () => {
+  const frame = world.geographicFrame({ lat: 46.5, lon: 9.5, height: 4500 }, body);
+  const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z }, right: frame.east, up: frame.north };
+  const fovDegrees = 120, aspect = 1.3;
+  const bounds = world.surfaceViewFootprint(frame.origin, basis, body, { fovDegrees, aspect });
+  assert.ok(bounds);
+  const scale = Math.tan(Math.PI / 3);
+  for (const x of [-.5, .5]) for (const y of [-.5, .5]) {
+    const ray = {};
+    for (const axis of ['x', 'y', 'z']) ray[axis] = basis.forward[axis] + x * aspect * scale * basis.right[axis] + y * scale * basis.up[axis];
+    const point = world.surfaceViewInterest(frame.origin, ray, body);
+    assert.ok(point.lat >= bounds.latMin - 1e-10 && point.lat <= bounds.latMax + 1e-10);
+    assert.ok(point.lon >= bounds.lonMin - 1e-10 && point.lon <= bounds.lonMax + 1e-10);
+  }
+  assert.equal(world.surfaceViewFootprint(frame.origin, { ...basis, forward: frame.up }, body, { fovDegrees, aspect }), null);
+});

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "recipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+  "parentZoom": 9,
+  "detailZooms": [10, 11, 12],
+  "regions": [
+    { "latitude": 46.5, "longitude": 9.5 },
+    { "latitude": -32.6, "longitude": -70 }
+  ]
+}

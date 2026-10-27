@@ -43,6 +43,17 @@ test('50% linear detail over parent encodes to 188, not 128', () => {
   }
 });
 
+test('coarse pyramid layer is not mistaken for a same-level edge neighbor', () => {
+  const parent = solid(2, 2, 0, 0, 0), coarse = solid(512, 512, 80, 80, 80);
+  const fine = solid(512, 512, 255, 255, 255);
+  fine.bounds = { latMin: 4, latMax: 6, lonMin: 4, lonMax: 6 };
+  const out = composeGeographicImagery({ width: 1, height: 1,
+    bounds: { latMin: 4.9, latMax: 5.1, lonMin: 4, lonMax: 4.002 },
+    parents: [parent], details: [coarse, fine] });
+  assert.ok(out[0] >= 80 && out[0] <= 82, `fine edge must fade over coarse parent, got${out[0]}`);
+  assert.equal(out[3], 255);
+});
+
 test('detail nodata alpha preserves opaque parent', () => {
   const parent = solid(2, 2, 40, 80, 120, 255);
   const detail = solid(2, 2, 255, 0, 0, 0);
@@ -165,7 +176,7 @@ test('malformed dimensions, bounds, budgets and data reject', () => {
   }));
   assert.throws(() => composeGeographicImagery({
     width: 2, height: 2, bounds: { ...BOUNDS }, parents: [ok],
-    details: [ok, ok, ok, ok, ok],
+    details: Array(9).fill(ok),
   }));
   assert.throws(() => composeGeographicImagery({
     width: 2, height: 2, bounds: { ...BOUNDS },

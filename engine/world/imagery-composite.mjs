@@ -65,7 +65,7 @@ function validateLayer(layer, label) {
 
 function validateLayerList(list, label, required) {
   if (!Array.isArray(list)) throw new TypeError(`${label} must be an array`);
-  if (list.length > MAX_LAYERS || (required && list.length < 1)) {
+  if (list.length > (required ? MAX_LAYERS : 8) || (required && list.length < 1)) {
     throw new RangeError(`${label} count budget`);
   }
   return list.map((layer, i) => validateLayer(layer, `${label}[${i}]`));
@@ -218,6 +218,9 @@ export function composeGeographicImagery({
   const targetBounds = validateBounds(bounds, 'target');
   const parentLayers = validateLayerList(parents, 'parents', true);
   const detailLayers = validateLayerList(details, 'details', false);
+  for (const layer of detailLayers) layer.neighbors = detailLayers.filter(other =>
+    Math.abs(other.bounds.lonSpan / other.width - layer.bounds.lonSpan / layer.width) < 1e-12
+    && Math.abs(other.bounds.latSpan / other.height - layer.bounds.latSpan / layer.height) < 1e-12);
   finiteNumber(edgeFeatherTexels, 'edgeFeatherTexels');
   if (edgeFeatherTexels < 0) throw new RangeError('edgeFeatherTexels');
 
@@ -240,8 +243,8 @@ export function composeGeographicImagery({
       for (let d = 0; d < detailLayers.length; d++) {
         const detail = detailLayers[d];
         if (!containsInclusive(detail.bounds, lat, lon)) continue;
-        sampleBilinear(detail, lat, lon, detailRgb, cov, null, detailLayers);
-        const w = cov[0] * edgeFeather(detail, lat, lon, edgeFeatherTexels, detailLayers);
+        sampleBilinear(detail, lat, lon, detailRgb, cov, null, detail.neighbors);
+        const w = cov[0] * edgeFeather(detail, lat, lon, edgeFeatherTexels, detail.neighbors);
         if (w <= 0) continue;
         r = r * (1 - w) + detailRgb[0] * w;
         g = g * (1 - w) + detailRgb[1] * w;

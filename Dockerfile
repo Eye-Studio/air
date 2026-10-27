@@ -35,7 +35,7 @@ FROM node-deps AS imagery-detail
 # Detailed source/recipe changes alone key these bounded photographic crops.
 COPY engine/world/worldcover-source.mjs ./engine/world/
 COPY tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs tools/prepare-worldcover-detail.mjs ./tools/
-COPY assets/world/imagery/esa-worldcover-2021/preparation.json ./assets/world/imagery/esa-worldcover-2021/
+COPY assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json ./assets/world/imagery/esa-worldcover-2021/annual-v2/
 RUN node tools/prepare-worldcover-detail.mjs
 
 FROM node-deps AS build
@@ -53,7 +53,7 @@ COPY assets ./assets
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s ./assets/world/terrain/global/tiles-60s
 COPY --from=imagery /app/assets/world/imagery/nasa-bmng-august/tiles ./assets/world/imagery/nasa-bmng-august/tiles
 COPY --from=imagery-lod /app/assets/world/imagery/nasa-bmng-august/tiles-lod ./assets/world/imagery/nasa-bmng-august/tiles-lod
-COPY --from=imagery-detail /app/assets/world/imagery/esa-worldcover-2021/tiles ./assets/world/imagery/esa-worldcover-2021/tiles
+COPY --from=imagery-detail /app/assets/world/imagery/esa-worldcover-2021/annual-v2/tiles ./assets/world/imagery/esa-worldcover-2021/annual-v2/tiles
 COPY dzin.mp3 ./
 COPY --from=wasm /app/pkg ./pkg
 

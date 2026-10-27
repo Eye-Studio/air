@@ -62,3 +62,20 @@ test('serial transfer budgets, closed lifetime and invalid slices are enforced',
   await source.close(); await assert.rejects(source.fetch([{ offset: 0, length: 16 }]), /closed/);
   assert.equal(host.calls.length, 2);
 });
+
+test('large compressed blocks split into bounded immutable HTTP ranges', async t => {
+  const directory = await fixture(t), size = 5 * 1024 * 1024 + 13, calls = [];
+  const fetch = async (_url, options) => {
+    if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': String(size), etag } });
+    const [, low, high] = /bytes=(\d+)-(\d+)/.exec(options.headers.Range).map(Number);
+    const length = high - low + 1;
+    assert.ok(length <= 4 * 1024 * 1024); calls.push(length);
+    return new Response(new Uint8Array(length).fill(7), { status: 206,
+      headers: { etag, 'content-range': `bytes ${low}-${high}/${size}` } });
+  };
+  const source = await openVerifiedCogSource({ url, directory, fetch, maxBytes: size });
+  const [result] = await source.fetch([{ offset: 0, length: size }]);
+  assert.equal(result.byteLength, size); assert.ok(new Uint8Array(result).every(value => value === 7));
+  assert.equal(calls.length, 2); assert.equal(source.stats().transferred, size);
+  await source.close();
+});

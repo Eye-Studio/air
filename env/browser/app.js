@@ -2325,8 +2325,11 @@ function render(timeMs) {
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
   if (planetImagery) {
+    const footprintBounds = planetViewInterest.distance <= 20000
+      ? window.EngineWorld.surfaceViewFootprint(viewCamPos, renderBasis, gravityBody,
+        { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height) }) : null;
     planetImagery.update({ latitude: planetViewInterest.lat, longitude: planetViewInterest.lon,
-      height: planetViewInterest.distance });
+      height: planetViewInterest.distance, footprintBounds, allowDetail: footprintBounds !== null });
   }
   const terrainSample = terrainProviderLayer.lastSample;
   if (terrainProviderPreview && terrainSample?.objectUrl) {

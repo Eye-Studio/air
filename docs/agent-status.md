@@ -3,6 +3,16 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Newest PROGRESS: docs/planet-annual-pyramid-2026-10-27.md.14real ESA annual-v2
+PNG/7.93MB, overview-aware cooking +2020 only under2021nodata. Alps output
+missing1569->896, Andes49450->40735, not all gaps fixed. Footprint/neighbor
+planner,9reference rays with production projection,8detail/16bitmap budget,
+same-level edge taps/feather; same existing atlas, no new shader/pass/geometry.
+Full1768NodePASS15skip/1783total35.295s; build/ordinary image pending.
+Cursor planner4592d558 timed out301.115s with drafts/no report; coordinator
+repaired impossible duplicate-layer test, reviewed/integrated; NO paid retry.
+No live workers. Previous goal turn was PROGRESS (actual in-game10m consumption
+and diagnosed quality failure), not completed planet. Full scope retained.
 Latest acceptance: docs/planet-detail-runtime-2026-10-27.md Actual Local.
 Clean6f39dc43/app.6ba8b4d829.js build128.8s/HTTPSverified; PNGs exactSHA,
 raw sources excluded. Actual ordinary Alps4500m ESA10m1/4/Jolt2391.4m/no waits/
