@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Cooperative atmosphere kernel/prototype: docs/atmosphere-cooperative-2026-10-27.md.
+Four rays/64lanes, workgroup-local12sample optics, same canonical equations;
+shared Pro segment export/Naga, NOT ordinary host integration or a final image.
+Do not replace atmosphereMain with its raw scattering/opacity output.
+
 REJECTED cold-cost primary sky candidate: docs/primary-sky-ownership-2026-10-27.md.
 OFF by default, internal assembly opt-in only. Automatic direct31ms came with
 atmosphere213s; no startup win.24normal modules byte-identical to7ed after

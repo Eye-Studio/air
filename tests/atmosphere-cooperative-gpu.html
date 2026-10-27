@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><title>Cooperative atmosphere GPU gate</title>
+<style>body{background:#172029;color:#e7edf2;font:15px monospace;padding:20px}pre{white-space:pre-wrap}</style>
+<h1>Cooperative Clear-Air Quadrature</h1><pre id="result">Starting...</pre>
+<script src="../shaders/webgpu/wgsl-module-selector.js"></script>
+<script src="../shaders/webgpu/ray-header.js"></script>
+<script src="../shaders/webgpu/ray-atmosphere.js"></script>
+<script src="../shaders/webgpu/ray-atmosphere-cooperative.js"></script>
+<script src="../shaders/webgpu/global-relief.js"></script>
+<script src="../shaders/webgpu/ray-intersections.js"></script>
+<script src="../engine/terrain/gpu-packet.js"></script><script src="../engine/water/gpu-packet.js"></script>
+<script src="../rhi/webgpu-scene-buffers.js"></script>
+<script type="module">
+const report=document.querySelector('#result'),buffers=[];let device,terrainOwner;
+const real=new URLSearchParams(location.search).get('real')==='1';
+try{
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  device=await adapter.requestDevice();const errors=[];device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+  // Resolved distance, body distance, shell entry/exit; enabled, solar block,
+  // varying density scale and illumination. N=18 exercises a partial group.
+  const cases=[
+    [1000,1000,0,1000,1,0,0,36], [10000,10000,0,10000,1,0,0,36],
+    [100000,100000,0,100000,1,0,0,36], [1000,1000,100,900,1,0,0,36],
+    [1000,1000,-500,3000,1,0,0,36], [1000,1000,1,-1,1,0,0,36],
+    [1000,1000,2000,3000,1,0,0,36], [1000,1000,0,1000,0,0,0,36],
+    [1000,1000,0,1000,1,1,0,36], [1000,250,0,1000,1,0,0,36],
+    [-1,250,0,1000,1,0,0,36], [0,250,0,1000,1,0,0,36],
+    [1000,1000,0,1000,1,0,120,36],[-1,-1,100,20000,1,0,6000,36],
+    [5000,5000,0,8000,1,1,300,5],[1000,1000,0,1000,1,0,20,0],
+    [-1,-1,0,60000,1,0,800,120],
+    [-2,-1,0,1000,1,0,0,36],
+  ];
+  const ray=window.EngineShaderChunks.webgpuRay;
+  let geometry,rayData,extraEntries=[];
+  if(real){
+    report.textContent='Loading actual point/ETOPO sources...';
+    const {loadGlobalRelief}=await import('../env/browser/global-relief.mjs');
+    const {composeReliefInterests}=await import('../engine/terrain/relief-interests.mjs');
+    const R=6371000,rad=Math.PI/180,lat=46.5*rad,lon=9.5*rad;
+    const up=[Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon)];
+    const east=[Math.cos(lon),0,-Math.sin(lon)],north=[-Math.sin(lat)*Math.sin(lon),Math.cos(lat),-Math.sin(lat)*Math.cos(lon)];
+    const eye=up.map(x=>x*(R+4500)),frame={bodyCenter:[0,0,0],renderOrigin:eye};
+    const actor=await loadGlobalRelief({radius:R,detail:{lat:23,lon:0,point:true}});
+    const camera=await loadGlobalRelief({radius:R,detail:{lat:46.5,lon:9.5,point:true}});
+    if(!actor.relief.pointField||!camera.relief.pointField)throw Error('Real point fields unavailable');
+    const relief=composeReliefInterests(actor.overview,actor.relief,camera.relief,{radius:R});
+    terrainOwner=window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,{maxSpheres:1,globalRelief:true});
+    terrainOwner.uploadGlobalRelief(relief.gpuPacket(R,frame));terrainOwner.updateGlobalReliefPointFrame(relief.pointFrames(frame));
+    extraEntries=[{binding:18,resource:{buffer:terrainOwner.globalReliefBuffer}}];
+    const vector=v=>'vec3f('+v.map(x=>Number(x).toPrecision(12)).join(',')+')';
+    const intersections=ray.createRayIntersectionsWGSL();
+    const shell=window.EngineWgslModuleSelector.functionRange(intersections,'intersectGravityBodyShellRange').text;
+    geometry=`fn uCamPos()->vec3f{return vec3f(0.);}fn uBodyCenter()->vec3f{return ${vector(eye.map(x=>-x))};}
+fn uGravityBodyRadius()->f32{return 6371000.;}fn uCameraHeight()->f32{return 4500.;}
+${shell}\n${ray.createGlobalReliefWGSL()}
+fn heightAboveGravityBody(pos:vec3f)->f32{return globalReliefRadialAltitude(pos);}
+fn intersectGravityBody(ro:vec3f,rd:vec3f)->f32{
+  let solar=dot(rd,normalize(u.sunDirIntensity.xyz))>.9999;
+  atomicAdd(&queryCounts[currentIndex*2u+select(0u,1u,solar)],1u);
+  return intersectGlobalReliefDistance(ro,rd,.01,40000000.);
+}
+fn fixtureSun()->vec3f{return ${vector(up)}*select(1.,-1.,current.flags.y>.5);}`;
+    rayData=cases.map((_,i)=>{
+      const x=(i%5-2)*.3,y=(Math.floor(i/5)-1)*.3;
+      const d=up.map((v,k)=>-v+east[k]*x+north[k]*y),n=Math.hypot(...d);return [...d.map(v=>v/n),cases[i][0]===-2?-2:-1];
+    });
+  }else{
+    rayData=cases.map(c=>[0,0,1,c[0]]);
+    geometry=`fn uCamPos()->vec3f{return vec3f(0.,0.,10.);}fn uBodyCenter()->vec3f{return vec3f(0.);}
+fn uGravityBodyRadius()->f32{return 6371000.;}
+fn heightAboveGravityBody(pos:vec3f)->f32{return current.flags.z*abs(pos.z)/1000.;}
+fn intersectGravityBody(ro:vec3f,rd:vec3f)->f32{
+  if(rd.z>0.){atomicAdd(&queryCounts[currentIndex*2u],1u);return current.params.y;}
+  atomicAdd(&queryCounts[currentIndex*2u+1u],1u);return select(-1.,1.,current.flags.y>0.5);
+}
+fn intersectGravityBodyShellRange(ro:vec3f,rd:vec3f,radius:f32)->vec2f{
+  return select(vec2f(0.,2400.),current.params.zw,rd.z>0.);
+}
+fn fixtureSun()->vec3f{return vec3f(0.,0.,-1.);}`;
+  }
+  const common=`
+struct Frame {sunDirIntensity:vec4f,atmosphereParams:vec4f,atmosphereColor:vec4f}
+struct Case {params:vec4f,flags:vec4f,ray:vec4f}
+var<private> u:Frame;var<private> current:Case;var<private> currentIndex:u32;
+@group(0) @binding(0) var<storage,read> cases:array<Case>;
+@group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
+@group(0) @binding(2) var<storage,read_write> queryCounts:array<atomic<u32>>;
+const BODY_ATMOSPHERE_THICKNESS=100000.;const BODY_ATMOSPHERE_SCALE_HEIGHT=8500.;const SURFACE_RAY_BIAS=2.;
+${geometry}
+fn atmosphereCooperativeQueryCount()->u32{return arrayLength(&cases);}
+fn atmosphereCooperativeGroupWidth()->u32{return 2u;}
+fn atmosphereCooperativeQueryAt(index:u32)->vec4f{
+  currentIndex=index;current=cases[index];u.sunDirIntensity=vec4f(fixtureSun(),current.flags.w);
+  u.atmosphereParams=vec4f(0.,0.,current.flags.x,1.);u.atmosphereColor=vec4f(1.,0.,0.,0.);
+  return current.ray;
+}
+fn atmosphereCooperativeStoreResult(index:u32,value:vec4f){results[index]=value;}
+${ray.createSolarUnitsWGSL()}
+`;
+  const legacy=common+ray.createRayAtmosphereWGSL()+`
+@compute @workgroup_size(1) fn legacyMain(@builtin(global_invocation_id) id:vec3u){
+  if(id.x>=arrayLength(&cases)){return;}let q=atmosphereCooperativeQueryAt(id.x);
+  var color:vec4f;if(q.w == -2.){color=vec4f(0.);}else if(q.w>0.){color=integrateAtmosphereToResolvedSurface(q.xyz,q.w);}
+  else{color=integrateAtmosphere(q.xyz,-1.);}atmosphereCooperativeStoreResult(id.x,color);
+}`;
+  const candidate=common+ray.createAtmosphereQuadratureWGSL()+ray.createAtmosphereCooperativeEntryWGSL();
+  async function compile(code,entryPoint){
+    const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+    if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.filter(m=>m.type==='error').map(m=>m.message).join('\n'));
+    const start=performance.now();const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
+    return {pipeline,compileMs:performance.now()-start,entryPoint};
+  }
+  report.textContent='Compiling cooperative kernel...';
+  const next=await compile(candidate,'atmosphereCooperativeMain');
+  report.textContent='Cooperative compiled in '+next.compileMs.toFixed(1)+'ms; compiling reference...';
+  const old=await compile(legacy,'legacyMain');
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const data=new Float32Array(cases.flatMap((c,i)=>[...c,...rayData[i]])),N=cases.length;
+  const input=make(data.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(input,0,data);
+  async function execute(compiled,groups,mutant){
+    const output=make(N*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+    const counts=make(N*8,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+    const read=make(N*24,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+    const group=device.createBindGroup({layout:compiled.pipeline.getBindGroupLayout(0),entries:[input,output,counts].map((buffer,binding)=>({binding,resource:{buffer}})).concat(extraEntries)});
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(compiled.pipeline);pass.setBindGroup(0,group);
+    if(compiled.entryPoint==='atmosphereCooperativeMain'){
+      const grid=ray.getAtmosphereCooperativeDispatch(8,Math.ceil(N/8),device.limits.maxComputeWorkgroupsPerDimension);
+      pass.dispatchWorkgroups(grid.groupsX,grid.groupsY,grid.groupsZ);
+    }
+    else pass.dispatchWorkgroups(groups);pass.end();
+    encoder.copyBufferToBuffer(output,0,read,0,N*16);encoder.copyBufferToBuffer(counts,0,read,N*16,N*8);device.queue.submit([encoder.finish()]);
+    await read.mapAsync(GPUMapMode.READ);const bytes=read.getMappedRange().slice(0);read.unmap();
+    return {values:new Float32Array(bytes,0,N*4),counts:new Uint32Array(bytes,N*16,N*2)};
+  }
+  device.pushErrorScope('validation');const reference=await execute(old,N),actual=await execute(next,Math.ceil(N/4));
+  const mismatch=[],countMismatch=[];let maxAbsoluteError=0;
+  for(let i=0;i<N*4;i++){
+    const a=actual.values[i],b=reference.values[i];maxAbsoluteError=Math.max(maxAbsoluteError,Math.abs(a-b));
+    if(!Number.isFinite(a)||Math.abs(a-b)>2e-6+Math.abs(b)*.00002)mismatch.push({index:i,a,b});
+  }
+  for(let i=0;i<N*2;i++)if(actual.counts[i]!==reference.counts[i])countMismatch.push({index:i,actual:actual.counts[i],reference:reference.counts[i]});
+  // A deliberate lost-shadow mutation must change actual GPU output.
+  const mutation=real?'lost-scattering':'lost-solar-shadow';
+  const unsafeSource=real?candidate.replace('if (optics.illuminated != 0u)','if (false)'):candidate.replace('if (blocked <= 0.0)', 'if (true)');
+  const unsafe=await compile(unsafeSource, 'atmosphereCooperativeMain');
+  const unsafeResult=await execute(unsafe,Math.ceil(N/4));let detected=0;
+  for(let i=0;i<N*4;i++)if(Math.abs(unsafeResult.values[i]-reference.values[i])>2e-6+Math.abs(reference.values[i])*.00002)detected++;
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  report.textContent=JSON.stringify({status:!mismatch.length&&!countMismatch.length&&detected>0&&!errors.length?'PASS':'FAIL',real,
+    cases:N,components:N*4,maxAbsoluteError,mismatch,countMismatch,mutation,mutationComponents:detected,
+    compileMs:{legacy:old.compileMs,cooperative:next.compileMs},errors,
+    scope:real?'Actual point/ETOPO WGSL/RHI binding and atmosphere equations, controlled view rays including partial workgroup and skipped ring protocol. Isolated module compilation, not whole scene/native/FPS acceptance.':'Actual canonical atmosphere equations vs cooperative kernel; controlled intersections/density, solar visibility counts, partial groups and skipped ring protocol. Not actual terrain compiler cost, scene image, native parity or FPS.'},null,2);
+}catch(error){report.textContent='FAIL\n'+error.stack;console.error(error);}finally{terrainOwner?.dispose();for(const b of buffers)b.destroy();device?.destroy();}
+</script>

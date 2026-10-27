@@ -165,6 +165,7 @@ fn main() {
     validate_rigid_wgsl(manifest);
     validate_plume_wgsl(manifest);
     validate_global_relief_wgsl(manifest);
+    validate_cooperative_atmosphere_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
     if env::var_os("CARGO_FEATURE_NATIVE_JOLT").is_some() {
@@ -254,6 +255,18 @@ fn struct_location_count(module: &naga::Module, name: &str) -> (u32, Vec<u32>) {
         })
         .collect::<Vec<_>>();
     (*span, locations)
+}
+
+fn validate_cooperative_atmosphere_wgsl(manifest: &Path) {
+    let source = std::fs::read_to_string(manifest.join("shaders/generated/atmosphere-segment-cooperative.wgsl"))
+        .expect("read cooperative atmosphere segment");
+    let module = naga::front::wgsl::parse_str(&source).expect("parse cooperative atmosphere segment");
+    naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::all())
+        .validate(&module).expect("validate cooperative atmosphere segment");
+    assert!(module.entry_points.iter().any(|e| e.name == "atmosphereCooperativeMain" && e.workgroup_size == [16, 4, 1]));
+    assert!(module.global_variables.iter().any(|(_, v)| v.name.as_deref() == Some("globalRelief")
+        && v.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 18)));
+    println!("cargo:warning=Validated shared cooperative atmosphere segment (not native frame integration)");
 }
 
 fn validate_global_relief_wgsl(manifest: &Path) {

@@ -162,6 +162,7 @@ load('shaders/webgpu/ray-pass-manifest.js');
 load('rhi/webgpu-pro-pipelines.js');
 
 const ray = ctx.window.EngineShaderChunks.webgpuRay;
+load('shaders/webgpu/ray-atmosphere-cooperative.js');
 const manifest = ctx.window.EngineRayPassManifest;
 if (!ray?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
   throw new Error('Failed to load webgpu ray shader chunks or pass manifest');
@@ -220,6 +221,11 @@ writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeWgsl(join(outDir, 'global-relief-trace.wgsl'), manifest.buildRayPassWGSL(ray, 'trace', {
   maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true,
 }));
+writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
+  ctx.window.EngineShaderChunks.webgpuRay.createAtmosphereCooperativeSegmentPassWGSL(
+    manifest.buildRayPassWGSL(ray, 'atmosphere', {
+      maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true, primaryWater: false,
+    }), { worldGeometry: true, primaryWater: false }));
 writeFileSync(join(outDir, 'liquid-interface.wgsl'), ray.createRayLiquidWGSL());
 const characterSurface = ctx.window.EngineCharacterShaders?.surface;
 if (typeof characterSurface !== 'string' || !characterSurface) {

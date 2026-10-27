@@ -1,5 +1,17 @@
 /** Cooperative clear-air quadrature from the canonical atmosphere equations. */
 (function () {
+  function getAtmosphereCooperativeDispatch(width, height, maxGroups = 65535) {
+    if (![width, height, maxGroups].every(value => Number.isSafeInteger(value) && value > 0)) {
+      throw RangeError('Positive integer atmosphere dimensions/device limit required');
+    }
+    const queryCount = width * height;
+    if (!Number.isSafeInteger(queryCount) || queryCount > 0xffffffff) throw RangeError('Atmosphere query index overflow');
+    const groupsX = Math.ceil(width / 4);
+    const groupsY = Math.ceil(Math.ceil(queryCount / 4) / groupsX);
+    if (groupsX > maxGroups || groupsY > maxGroups) throw RangeError('Atmosphere dispatch exceeds device group limit');
+    return Object.freeze({ groupsX, groupsY, groupsZ: 1, queryCount });
+  }
+
   function splitOnce(source, marker) {
     const index = source.indexOf(marker);
     if (index < 0 || source.indexOf(marker, index + marker.length) >= 0) {
@@ -70,20 +82,25 @@ fn atmosphereSampleOptics(density: f32, stepLen: f32, odSun: f32, parameters: At
   }
 
   function createAtmosphereCooperativeEntryWGSL() {
+    const integration = window.EngineWgslModuleSelector.functionRange(
+      window.EngineShaderChunks.webgpuRay.createRayAtmosphereWGSL(), 'integrateAtmosphereSegment').text;
+    const [, afterAlpha] = splitOnce(integration, '  let alpha =');
+    const [alphaExpression] = splitOnce(afterAlpha, '\n  return vec4f(scatter, alpha);');
     return `
 var<workgroup> atmospherePaths: array<vec2f, 4>;
 var<workgroup> atmosphereSamples: array<AtmosphereSampleOptics, 48>;
-// Host supplies queryCount/queryAt/storeResult; four rays share one64-lane
+// Host supplies queryCount/groupWidth/queryAt/storeResult; four rays share one64-lane
 // group. No per-frame twelve-layer visibility buffer or nested terrain loop.
 @compute @workgroup_size(16, 4, 1)
 fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_id) local: vec3u) {
-  let index = group.x * 4u + local.y;
-  let active = index < atmosphereCooperativeQueryCount();
+  let groupsPerRow = max(1u, atmosphereCooperativeGroupWidth());
+  let index = (group.y * groupsPerRow + group.x) * 4u + local.y;
+  let inBounds = index < atmosphereCooperativeQueryCount();
   var query = vec4f(0.0);
-  if (active) { query = atmosphereCooperativeQueryAt(index); }
+  if (inBounds) { query = atmosphereCooperativeQueryAt(index); }
   if (local.x == 12u) {
     var path = vec2f(0.0);
-    if (active) {
+    if (inBounds && query.w != -2.0) {
       path = atmosphereQuadratureRange(query.xyz, query.w, -1.0);
       if (path.y > 0.0 && query.w <= 0.0) {
         let up = normalize(uCamPos() - uBodyCenter());
@@ -93,9 +110,10 @@ fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local
     }
     atmospherePaths[local.y] = path;
   }
+
   workgroupBarrier();
   let path = atmospherePaths[local.y];
-  if (local.x < 12u && active && path.y > 0.0) {
+  if (local.x < 12u && inBounds && path.y > 0.0) {
     let rd = query.xyz;
     let sunDir = normalize(u.sunDirIntensity.xyz);
     let thickness = max(BODY_ATMOSPHERE_THICKNESS * u.atmosphereColor.x, 0.1);
@@ -111,7 +129,7 @@ fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local
       atmosphereDensity(pos, BODY_ATMOSPHERE_SCALE_HEIGHT), path.y / 12.0, od, atmosphereQuadratureParameters(rd));
   }
   workgroupBarrier();
-  if (local.x == 0u && active) {
+  if (local.x == 0u && inBounds) {
     var color = vec4f(0.0);
     if (path.y > 0.0) {
       var transView = vec3f(1.0);
@@ -124,7 +142,7 @@ fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local
         }
         transView = transView * optics.transmittance;
       }
-      let alpha = 1.0 - clamp(dot(transView, vec3f(0.299, 0.587, 0.114)), 0.0, 1.0);
+      let alpha =${alphaExpression}
       color = vec4f(scatter, alpha);
     }
     atmosphereCooperativeStoreResult(index, color);
@@ -133,8 +151,48 @@ fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local
 `;
   }
 
+  // Shared browser/native segment module. This writes scattering/transmission,
+  // not the final lit scene; a host must not replace its compositor with it.
+  function createAtmosphereCooperativeSegmentPassWGSL(baseSource, capabilities) {
+    const selector = window.EngineWgslModuleSelector;
+    if (typeof baseSource !== 'string') throw TypeError('Atmosphere base module required');
+    if (capabilities?.worldGeometry !== true || capabilities?.primaryWater !== false) {
+      throw TypeError('Cooperative primary atmosphere requires explicit dry-world capabilities');
+    }
+    for (const name of ['atmosphereMain', 'loadPrimaryHit', 'proCameraRay', 'proPixelCoord']) {
+      selector.functionRange(baseSource, name);
+    }
+    let quadrature = createAtmosphereQuadratureWGSL();
+    const density = selector.functionRange(quadrature, 'atmosphereDensity');
+    quadrature = quadrature.slice(0, density.start) + quadrature.slice(density.end);
+    const callbacks = `
+fn atmosphereCooperativeQueryCount() -> u32 {
+  return u32(uResolution().x) * u32(uResolution().y);
+}
+fn atmosphereCooperativeGroupWidth() -> u32 {
+  return max(1u, (u32(uResolution().x) + 3u) / 4u);
+}
+fn atmosphereCooperativePixel(index: u32) -> vec2i {
+  let width = u32(uResolution().x);
+  return proPixelCoord(vec3u(index % width, index / width, 0u));
+}
+fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
+  let pixel = atmosphereCooperativePixel(index);
+  let hit = loadPrimaryHit(pixel);
+  let rd = proCameraRay(proScreenUv(pixel, textureDimensions(gbufHit0)), vec2f(0.0), 0.0);
+  return vec4f(rd, select(hit.t, -2.0, hit.isRing > 0.5));
+}
+fn atmosphereCooperativeStoreResult(index: u32, color: vec4f) {
+  textureStore(fxColor, atmosphereCooperativePixel(index), color);
+}
+`;
+    return selector.selectStageModuleSource(baseSource + quadrature + callbacks
+      + createAtmosphereCooperativeEntryWGSL(), 'atmosphereCooperativeMain');
+  }
+
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
     createAtmosphereQuadratureWGSL, createAtmosphereCooperativeEntryWGSL,
+    createAtmosphereCooperativeSegmentPassWGSL, getAtmosphereCooperativeDispatch,
   });
 })();

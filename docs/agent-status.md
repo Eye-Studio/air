@@ -5,10 +5,12 @@
   shaders/FPS/world/game layers. Never mark complete for one geographic gate.
 - Work only C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl.
   Primary C:/Users/f-sai/dev/gl dirty, READ ONLY.
-- Current PROGRESS: same-planet whole-view point-ray candidate09aaf7b5.
-  Numeric GPU gates pass; ordinary cold-loading FAIL, NOT promoted to main.
+- Previous turn PROGRESS: whole-view point rays09aaf7b5; cold-loading FAIL.
+- Current PROGRESS: cooperative atmosphere kernel/shared segment export, real
+  GPU72component equality, Naga/2021NodePASS. NOT ordinary host integration.
 - Main/public7ed5a94c; latest actual method/evidence/limits in
-  docs/planet-wide-rays-2026-10-27.md. No live workers; full goal stays ACTIVE.
+  docs/planet-wide-rays-2026-10-27.md and docs/atmosphere-cooperative-2026-10-27.md.
+  No live workers; full goal stays ACTIVE. No new public release/Telegram.
 
 ## Public Release And Data
 - Deploy40495913822 SUCCESS: build122161186138/deploy122163723154.
@@ -40,35 +42,30 @@
 
 ## Rejected Sky Candidate
 - docs/primary-sky-ownership-2026-10-27.md: isolated dry primary sky moved from
-  Direct prepare to atmosphere; physical sky/secondary/water/Lab unchanged.
-- Narrow32GPUcases/128half components exact, three mutants detected; Naga pass.
-  BUT ordinary9c8c484e direct31ms / atmosphere213060ms FAILED total cold cost.
-  Not published. Do not re-enable automatically or call it an optimization.
-- Internal assembly opt-in only, no game setting/browser/native ordinary flag.
-  verify-primary-sky-defaults.mjs proves24normal modules byte-identical to7ed.
-- Final2013NodePASS/15skip/2028total39.728s; Cargo/Naga11.24s/52warnings.
-  No native GPU image/cost claim. Bacon Codex review completed/closed; no edits.
-- Next architecture must split atmospheric light visibility/integration work,
-  not merge all reachable geometry into one heavy module. Preserve world clipping.
-  Whole-view geography streak/star-like-speck oracle also needed; old225local
-  rays do not prove actual wide-view geometry.
+  Direct prepare to atmosphere: direct31ms/atmosphere213s FAILED total cold cost.
+  Not published; internal opt-in only. Do not automatically re-enable it.
+- New cooperative kernel isolates clear-air samples without nested terrain
+  queries or a12layer frame buffer, but still needs final sky/glow/cloud and
+  browser/native scheduling integration. Raw segment output is NOT the scene.
 
 ## Local Runtime And Safety
 - Sole trusted HTTPS server PID23480/port4173/0.0.0.0. No extra terminal/server
   or native restart. Current09aaf7b5 dist125.6s/app.f9d8cc04c3.js, built13:02:52Z,
   dirty=true from QA/evidence edits during build; NOT a clean accepted release.
-- Chrome browser3 / existing plumeTab1570324445 ordinary LOCAL Earth Alps:
-  /ground/?scene=earth&spawnLat=23&spawnLon=0&geoLat=46.5&geoLon=9.5&geoHeight=4500&geoSun=1
-  Trace13.72s; directPrepare263.819s completed13:08:09.836Z; resolve26ms/
-  output127ms; atmosphere started13:08:09.990Z, pending at Boot365.1s.
-  DO NOT reload/navigate during driver compilation. Record eventual duration,
-  actual image/errors; cold-load gate already FAIL. No new release/Telegram.
-- Node2014PASS/15skip/2029total41.098s. Cargo/assembly return0, not native GPU.
+- Chrome browser3 / existing plumeTab1570324445 now cooperative QA page:
+  /tests/atmosphere-cooperative-gpu.html (real=1 test also executed). No live game
+  rendering; old scene exited normally to menu before QA, no browser restart.
+  Ordinary trace13.72s/directPrepare263.819s/atmosphere111.885s/glassPrepare195.55s.
+  Actual Alps point3032/696/ESA5LOD12/atmos ready image soft/blocky, not accepted.
+- Node2021PASS/15skip/2036total42.010s; Cargo/Naga52warnings pass; NOT native GPU.
   Real production196608ray coverage0miss; admission median40/p9568/max251;
   canonical49152 with1024ceiling0miss; orbit49072guaranteed0miss. No FPS claim.
 - Cursor44083994 timed out121.36s/no report/no retry. Codex Laplace found unsafe
   directional/spatial double reduction; fixed + actual-loop mutant executed;
   final scoped review no further blocker. Worker closed. No live build/test/CI.
+- Cursor3c3cf6b3 timed out151.174s; scoped unit-test draft salvaged/reviewed/run,
+  no final worker report or paid retry. New cooperative module is not wired into
+  final sky/surface/glow/cloud composition; see its reference before integration.
 - Preserve ALL ignored assets/world source/cooked packs before archiving;
   permanent geodata is NOT disposable cache.
 - Canonical skills/feature map updated, personal copies refreshed. Follow bounded

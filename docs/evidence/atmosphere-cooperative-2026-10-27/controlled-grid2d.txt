@@ -1,0 +1,23 @@
+Browser tab: 1570324445, Title: "Cooperative atmosphere GPU gate", URL: "https://localhost:4173/tests/atmosphere-cooperative-gpu.html".
+1 AXWebArea Cooperative atmosphere GPU gate, URL: localhost:4173/tests/atmosphere-cooperative-gpu.html
+	2 heading Cooperative Clear-Air Quadrature, Value: 1
+		3 text Cooperative Clear-Air Quadrature
+	4 text {
+  "status": "PASS",
+  "real": false,
+  "cases": 18,
+  "components": 72,
+  "maxAbsoluteError": 0,
+  "mismatch": [],
+  "countMismatch": [],
+  "mutation": "lost-solar-shadow",
+  "mutationComponents": 6,
+  "compileMs": {
+    "legacy": 27.5,
+    "cooperative": 50
+  },
+  "errors": [],
+  "scope": "Actual canonical atmosphere equations vs cooperative kernel; controlled intersections/density, solar visibility counts, partial groups and skipped ring protocol. Not actual terrain compiler cost, scene image, native parity or FPS."
+}
+
+The focused UI element is 1 AXWebArea Cooperative atmosphere GPU gate, URL: localhost:4173/tests/atmosphere-cooperative-gpu.html

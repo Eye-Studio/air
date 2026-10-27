@@ -1,0 +1,23 @@
+Browser tab: 1570324445, Title: "Cooperative atmosphere GPU gate", URL: "https://localhost:4173/tests/atmosphere-cooperative-gpu.html?real=1".
+1 AXWebArea Cooperative atmosphere GPU gate, URL: localhost:4173/tests/atmosphere-cooperative-gpu.html?real=1
+	2 heading Cooperative Clear-Air Quadrature, Value: 1
+		3 text Cooperative Clear-Air Quadrature
+	4 text {
+  "status": "PASS",
+  "real": true,
+  "cases": 17,
+  "components": 68,
+  "maxAbsoluteError": 0,
+  "mismatch": [],
+  "countMismatch": [],
+  "mutation": "lost-scattering",
+  "mutationComponents": 39,
+  "compileMs": {
+    "legacy": 20908.19999998808,
+    "cooperative": 11471.09999999404
+  },
+  "errors": [],
+  "scope": "Actual point/ETOPO WGSL/RHI binding and atmosphere equations, 17 controlled view rays including partial workgroup. Isolated module compilation, not whole scene/native/FPS acceptance."
+}
+
+The focused UI element is 1 AXWebArea Cooperative atmosphere GPU gate, URL: localhost:4173/tests/atmosphere-cooperative-gpu.html?real=1

@@ -11,6 +11,10 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Cooperative atmosphere prototype: docs/atmosphere-cooperative-2026-10-27.md.
+Real72component GPU equivalence/shared segment export/Naga pass. Final sky/
+surface/cloud composition, host scheduling, total cold cost and FPS remain OPEN.
+
 World-data service package: docs/world-data-deployment-2026-10-27.md. Isolated
 Linux QA40464478207 SUCCESS for94a0570a verifies non-root container, owned volume,
 actual Nginx route and restart persistence; full1850NodePASS15skip. Normal deploy
