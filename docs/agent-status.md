@@ -77,7 +77,10 @@ TIMED_OUT181.201s with EMPTY report/no changes; no paid retry. Earlier
 Cursor core/oblique and Codex Pasteur tests completed and reviewed.
 Native31248 remains open/windowed (old binary); HTTPS15260 still serves dist.
 Chrome browser3/tab1570324445/plumeTab reused. Current tab ordinary local
-GPU oblique fixture (completed); ordinary Earth teardown/menu/landing passed.
+Earth camera23N/0E/200km/day (no relief enable flags), atmosphere ready/photos4of4/
+Joltresident/no waits, reflections compiling at capture. Current errors[];
+distance-ordinary evidence saved. Image soft/not final quality accepted.
+Earlier Earth teardown/menu/landing passed.
 Browser tab API works. Native Chrome getApp(window459560) previously triggered
 policy stop because URL could not be identified; never bypass/retry native
 Chrome control to force foreground. Automated RAF~1Hz + GPU P8/210MHz/405MHz
@@ -87,7 +90,9 @@ Dist runtime clean559d1cbb/app.399a9f6f3f.js, builtAt02:47:35.775Z,
 build130.9s and trusted HTTPS exact revision/UI/bundles PASS. QA overlay removed
 by clean build. Current existing tab loading Earth with ONLY camera23N/0E/
 200km/day diagnostic options; default relief active, no enable flags. Capture
-image/current errors/readiness before acceptance. No foreground timing claim.
+is saved, optional readiness/foreground performance still OPEN. No FPS claim.
+Source+evidence559d1cbb and docs1639350d pushed to remote candidate branch;
+main/public stays75e6bb67 (no production deployment for this candidate yet).
 No duplicate servers or visible terminals. Existing full
 test/native check sessions should be collected, not left running.
 

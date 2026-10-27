@@ -32,6 +32,13 @@ unused normal work: no measured whole-frame speedup is claimed.
   `node --use-system-ca tools/verify-web-release.mjs https://localhost:4173/ 559d1cbb3bf25ccc5d29f199fa6bfc0cc4b7e586`.
   Default Node trust failed; system-CA verification succeeds without disabling
   certificate checks. Clean build removes the temporary source QA overlay.
+- Ordinary clean build at `?scene=earth&geoLat=23&geoLon=0&geoHeight=200000&geoSun=1`
+  renders NASA Sahara surface, ETOPO35/12, Jolt resident/zero waits and4of4photos.
+  Atmosphere ready, reflections still compiling at capture; current-build errors
+  empty. `distance-ordinary.{png,txt}` and `distance-ordinary-errors.json` in the
+  same evidence folder. View is visibly soft, NOT accepted final image quality.
+  These options move/light the diagnostic camera, not enable terrain or move
+  the actor. Automated1FPS remains unsuitable for foreground performance.
 - Existing Chrome/RTX3060Ti local HTTPS GPU fixture:
   `tests/global-relief-oblique-gpu.html?wide=1&frame=1`, 4225 production-projection
   rays, no misses, max f64-oracle ray delta 1.775338486m. Every scalar root is
