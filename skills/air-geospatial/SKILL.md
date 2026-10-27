@@ -11,6 +11,15 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Fine photographic provider ingress and transport limits:
+  `docs/planet-regional-provider-2026-10-28.md`. Swiss source/backend contracts
+  are NOT ordinary browser integration or global submeter coverage. COG block
+  mode is opt-in8KiB for Swiss; preserve identity/budgets and reject queued
+  reads after failure. Small STAC pages must finish bounded pagination, not
+  publish a partial catalog. Actual fine cook still FAILS; last phase is raster
+  transfer/decode, no completed real PNG. Do not loop full cooks without new
+  evidence. Never claim fine detail from nominal source labels.
+
 - Planetary stream recovery and truthful installed-point status:
   `docs/planet-relief-recovery-2026-10-28.md`. Camera ownership must not depend
   on regional actor chunks; retry reconstructs missing owners without replacing

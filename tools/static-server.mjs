@@ -10,6 +10,7 @@ const host = process.argv[4] || '127.0.0.1';
 const pfx = process.env.AIR_TLS_PFX;
 let detailHandler = null;
 let pointHandler = null;
+let regionalHandler = null;
 const dataJobs = createSharedPermanentDataJobs();
 if (process.env.AIR_WORLD_POINT_ROOT) {
   const { createPointReliefStore } = await import('./point-relief-store.mjs');
@@ -27,6 +28,9 @@ if (process.env.AIR_WORLD_DETAIL_ROOT) {
     maxPreparations: Number(process.env.AIR_WORLD_DETAIL_PREPARATIONS_PER_HOUR || 12) });
   detailHandler = createWorldDetailHandler(createWorldDetailStore({ root, admission,
     createJobs: ports => dataJobs.register('imagery', ports) }));
+  regionalHandler = createWorldDetailHandler(createWorldDetailStore({ root: join(root, '_imagery', 'swissimage-v1'),
+    provider: 'swissimage-v1', admission, createJobs: ports => dataJobs.register('swissimage', ports) }),
+  { root: '/world-data/imagery-detail/swissimage-v1' });
 }
 
 const mimeTypes = new Map([
@@ -85,6 +89,7 @@ function resolveVendorJolt(urlPath) {
 const handler = async (req, res) => {
   if (pointHandler && await pointHandler(req, res)) return;
   if (detailHandler && await detailHandler(req, res)) return;
+  if (regionalHandler && await regionalHandler(req, res)) return;
   const vendorJolt = resolveVendorJolt(req.url || '/');
   const filePath = vendorJolt || safePath(req.url || '/');
   if (!filePath) {

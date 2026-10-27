@@ -1,0 +1,12 @@
+{"request":1,"path":"/api/stac/v1/collections/ch.swisstopo.swissimage-dop10/items","range":null,"status":200,"headersMs":483.9634}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at new DOMException (node:internal/per_context/domexception:76:18)
+    at Timeout._onTimeout (node:internal/abort_controller:154:9)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+
+Node.js v24.14.1

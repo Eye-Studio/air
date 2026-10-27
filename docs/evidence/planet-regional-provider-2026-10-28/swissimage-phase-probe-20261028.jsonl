@@ -1,0 +1,5 @@
+{"phase":"discovery","key":"imagery/15/34497/7918","elapsedMs":0.5100999999999942}
+{"phase":"projection","sources":2,"elapsedMs":2036.6728999999998}
+{"phase":"source-metadata","id":"swissimage-dop10_2025_2758-1152","elapsedMs":2258.2622}
+{"phase":"source-raster","id":"swissimage-dop10_2025_2758-1152","overview":3,"window":[37,614,582,1250],"elapsedMs":4062.9235000000003}
+{"phase":"stopped","error":"TimeoutError","message":"The operation was aborted due to timeout","elapsedMs":15012.5864}

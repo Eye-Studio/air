@@ -7,12 +7,35 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent `assets/world/` data on archival.
-- Previous direct scope-confirmation turn was NO PROGRESS beyond source review.
-  Current PROGRESS: independent planetary stream recovery and truthful point
-  status, scoped checkpoint a6a8d8df pushed, actual new ordinary Earth activation.
+- Previous goal turn PROGRESS: planetary stream recovery/status a6a8d8df,
+  ordinary new Earth activation and evidence a3ce626a pushed.
+  Current PROGRESS: regional provider ingress and bounded COG reader lifecycle,
+  actual failed acquisition/phase controls, no fine-photo completion claim.
   Speed/image/full-ready/native/public gates still OPEN; full goal ACTIVE.
 
 ## Current Result And Next Action
+
+- CURRENT SOURCE WORK: `docs/planet-regional-provider-2026-10-28.md`. Swiss
+  metadata/discovery/cooker/backend/proxy/dependency contracts added above global
+  imagery; provider policy is metadata-only, NOT ordinary browser integration.
+  Shared COG reader opt-in8KiB blocks and stop-queued-reads-on-failure; actual
+  byte/ETag/range/budget guards retained, WorldCover default block mode OFF.
+  Final full2162total/2161PASS/1skip/0fail52.120s includes small-page/progress/
+  shared-grid changes; focused20/37/19checks pass. All test/probe handles are
+  TERMINAL. Codex Euclid policy worker completed/closed, no Cursor retry.
+- ACTUAL fine-source cook attempts64K/16K/8K/2m FAILED; none produced a real
+  completed tile. Isolated8K/16K controls sometimes succeed but are not a fix.
+  Final15s phase probe TERMINAL: discovery2.037s/two sources, metadata reaches
+  source-raster4.063s/overview3/window[37,614,582,1250], abort15.013s. Trace exact
+  raster slices/body/decode boundary next; DO NOT loop identical full cooks or
+  return to shader splitting. Keep global10m photos, finalquality, protected
+  fallback-actor overlap, native/public/FPS and all original full-goal gates OPEN.
+- No game rebuild, HTTPS-server restart, native-window restart, public/main
+  promotion or Telegram message during this provider slice. Runtime remains
+  app.76d9c7e361.js/a6a8d8df below. Actual ordinary base reflection compilation
+  is now TERMINAL/ready (specularSolar130.762s/compose47ms), no live compiler.
+
+## Previous Ordinary Planet Checkpoint (Still Served)
 
 - USER PRIORITY NOW: whole-planet terrain/photos, not secondary-sky experiments.
   Current PROGRESS: `docs/planet-relief-recovery-2026-10-28.md`. Implemented
@@ -29,10 +52,10 @@
   point3032/696 ACTUALLY ACTIVE/photos10m LOD12/eightlayers. Mouse-drag oblique shows
   slopes/photos but SOFT, not finalquality. Saved baseline/evidence in new ref.
   Reflections restored ON. Old compiler TERMINAL22:02:11Z; clean menu exit before
-  build. NEW ordinary reflection compiler now runs; do not replace served dist
-  or restart it. Sole HTTPS4173 unchanged; no native restart. Full-ready/image
+  build. NEW ordinary reflection compiler also finished; exit to menu before
+  served-dist replacement. Sole HTTPS4173 unchanged; no native restart. Final image
   quality/FPS not accepted. Trusted HTTPS CPU162samples exact0/v4 pass.
-- NEXT: finish same live compiler; protected fallback-actor overlap and photo
+- Then-next: protected fallback-actor overlap and photo
   sharpness/view-LOD, real ordinary failure/retry and native/public/full-goal gates.
   Source assembly and Cargo/Naga10.44s/52existing warnings pass; public/main
   remain clean7ed5a94c, workbranch a6a8d8df pushed. Do not return to

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { mkdir, access, constants } from 'node:fs/promises';
-import { resolve, relative, isAbsolute } from 'node:path';
+import { resolve, relative, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createWorldDetailStore } from './world-detail-store.mjs';
 import { createDetailAdmission } from './world-detail-admission.mjs';
@@ -10,9 +10,11 @@ import { createPointReliefStore } from './point-relief-store.mjs';
 import { createSharedPermanentDataJobs } from './permanent-data-jobs.mjs';
 
 /** Data-only listener; no static files, arbitrary paths, or render-loop work. */
-export function createWorldDataServer(store, { pointStore = null } = {}) {
+export function createWorldDataServer(store, { pointStore = null, regionalStore = null } = {}) {
   const handle = createWorldDetailHandler(store);
   const handlePoint = pointStore ? createPointReliefHandler(pointStore) : null;
+  const handleRegional = regionalStore ? createWorldDetailHandler(regionalStore,
+    { root: '/world-data/imagery-detail/swissimage-v1' }) : null;
   const server = createServer(async (req, res) => {
     try {
       if (req.url === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -22,6 +24,7 @@ export function createWorldDataServer(store, { pointStore = null } = {}) {
       }
       if (await handle(req, res)) return;
       if (handlePoint && await handlePoint(req, res)) return;
+      if (handleRegional && await handleRegional(req, res)) return;
       res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
       res.end('Not found');
     } catch {
@@ -33,7 +36,7 @@ export function createWorldDataServer(store, { pointStore = null } = {}) {
   server.headersTimeout = 5000;
   server.maxConnections = 64;
   server.keepAliveTimeout = 5000;
-  server.on('close', () => { store.dispose(); pointStore?.dispose(); });
+  server.on('close', () => { store.dispose(); pointStore?.dispose(); regionalStore?.dispose(); });
   return server;
 }
 
@@ -49,6 +52,8 @@ export async function startWorldDataServer(env = process.env) {
     maxPreparations: Number(env.AIR_WORLD_DETAIL_PREPARATIONS_PER_HOUR || 12) });
   const dataJobs = createSharedPermanentDataJobs();
   const store = createWorldDetailStore({ root, admission, createJobs: ports => dataJobs.register('imagery', ports) });
+  const regionalStore = createWorldDetailStore({ root: join(root, '_imagery', 'swissimage-v1'),
+    provider: 'swissimage-v1', admission, createJobs: ports => dataJobs.register('swissimage', ports) });
   let pointStore = null;
   if (env.AIR_WORLD_POINT_ROOT) {
     const pointRoot = resolve(env.AIR_WORLD_POINT_ROOT);
@@ -58,7 +63,7 @@ export async function startWorldDataServer(env = process.env) {
     await access(pointRoot, constants.R_OK | constants.W_OK);
     pointStore = createPointReliefStore({ root: pointRoot, admission, createJobs: ports => dataJobs.register('terrain', ports) });
   }
-  const server = createWorldDataServer(store, { pointStore });
+  const server = createWorldDataServer(store, { pointStore, regionalStore });
   await new Promise((resolveReady, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolveReady);

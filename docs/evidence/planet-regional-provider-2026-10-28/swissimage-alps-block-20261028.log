@@ -1,0 +1,21 @@
+{"request":1,"path":"/api/stac/v1/collections/ch.swisstopo.swissimage-dop10/items","method":"GET","range":null,"event":"start"}
+{"request":1,"status":200,"headersMs":161.77370000000002}
+{"request":2,"path":"/ch.swisstopo.swissimage-dop10/swissimage-dop10_2025_2758-1152/swissimage-dop10_2025_2758-1152_0.1_2056.tif","method":"HEAD","range":null,"event":"start"}
+{"request":2,"status":200,"headersMs":32.14019999999982}
+{"request":3,"path":"/ch.swisstopo.swissimage-dop10/swissimage-dop10_2025_2758-1152/swissimage-dop10_2025_2758-1152_0.1_2056.tif","method":"GET","range":"bytes=393216-458751","event":"start"}
+{"request":3,"status":206,"headersMs":84.86290000000008}
+{"request":4,"path":"/ch.swisstopo.swissimage-dop10/swissimage-dop10_2025_2758-1152/swissimage-dop10_2025_2758-1152_0.1_2056.tif","method":"GET","range":"bytes=458752-524287","event":"start"}
+{"request":4,"status":206,"headersMs":86.82940000000235}
+{"request":5,"path":"/ch.swisstopo.swissimage-dop10/swissimage-dop10_2025_2758-1152/swissimage-dop10_2025_2758-1152_0.1_2056.tif","method":"GET","range":"bytes=589824-655359","event":"start"}
+{"request":5,"status":206,"headersMs":89.90780000000086}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at new DOMException (node:internal/per_context/domexception:76:18)
+    at Timeout._onTimeout (node:internal/abort_controller:154:9)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+
+Node.js v24.14.1

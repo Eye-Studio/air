@@ -29,6 +29,62 @@ async function fixture(t) {
   });
   return directory;
 }
+
+test('opt-in block reads coalesce tiny TIFF metadata, preserve exact bytes and resume from disk', async t => {
+  const directory = await fixture(t), block = 4096, size = block * 3 + 17;
+  const bytes = Uint8Array.from({ length: size }, (_, i) => (i ^ (i >>> 8)) & 255), ranges = [];
+  const fetch = async (_url, options) => {
+    if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': String(size), etag } });
+    const [, low, high] = /bytes=(\d+)-(\d+)/.exec(options.headers.Range).map(Number);
+    ranges.push([low, high]); assert.equal(options.headers['If-Match'], etag);
+    return new Response(bytes.slice(low, high + 1), { status: 206,
+      headers: { etag, 'content-range': `bytes ${low}-${high}/${size}` } });
+  };
+  const source = await openVerifiedCogSource({ url, directory, fetch, readBlockBytes: block });
+  const slices = [{ offset: 14, length: 4 }, { offset: 100, length: 4 },
+    { offset: block - 3, length: 11 }, { offset: size - 7, length: 7 }];
+  const values = await source.fetch(slices);
+  slices.forEach((slice, i) => assert.deepEqual(new Uint8Array(values[i]), bytes.slice(slice.offset, slice.offset + slice.length)));
+  assert.deepEqual(ranges, [[0, block - 1], [block, block * 2 - 1], [block * 3, size - 1]]);
+  assert.equal(source.stats().transferred, block * 2 + 17);
+  await source.close();
+  const reopened = await openVerifiedCogSource({ url, directory, fetch, readBlockBytes: block });
+  await reopened.fetch(slices); assert.equal(reopened.stats().requests, 0); await reopened.close();
+  await writeFile(join(directory, `0-${block}.bin`), new Uint8Array(block));
+  const corrupt = await openVerifiedCogSource({ url, directory, fetch, readBlockBytes: block });
+  await assert.rejects(corrupt.fetch([{ offset: 18, length: 4 }]), /integrity/);
+  await corrupt.close(); assert.equal(ranges.length, 3);
+});
+
+test('block read admission charges actual transferred bytes/requests and validates options before IO', async t => {
+  const directory = await fixture(t);
+  for (const readBlockBytes of [-1, 1, 5000, 524288, Infinity, '4096']) {
+    await assert.rejects(openVerifiedCogSource({ url, directory, readBlockBytes,
+      fetch: () => { throw Error('invalid block must fail before IO'); } }), /block budget/);
+  }
+  const host = server();
+  const source = await openVerifiedCogSource({ url, directory, fetch: host.fetch,
+    readBlockBytes: 4096, maxBytes: 16 });
+  await assert.rejects(source.fetch([{ offset: 1, length: 4 }]), /budget/);
+  assert.equal(host.calls.length, 1, 'HEAD only; widened range cannot evade byte admission');
+  await source.close();
+});
+
+test('a failed transfer stops already queued TIFF reads instead of draining more network work', async t => {
+  const directory = await fixture(t);
+  let requests = 0;
+  const source = await openVerifiedCogSource({ url, directory, fetch: async (_url, options) => {
+    if (options.method === 'HEAD') return new Response(null, { headers: { 'content-length': '128', etag } });
+    requests++; throw Error('range body unavailable');
+  } });
+  const jobs = [0, 16, 32].map(offset => source.fetch([{ offset, length: 16 }]));
+  const results = await Promise.allSettled(jobs);
+  assert.ok(results.every(result => result.status === 'rejected' && /body unavailable/.test(result.reason.message)));
+  assert.equal(requests, 1);
+  await source.close();
+  await assert.rejects(source.fetch([{ offset: 0, length: 16 }]), /closed/);
+  assert.equal(requests, 1);
+});
 test('exact ranges persist with SHA and reopen without transferring them again', async t => {
   const directory = await fixture(t), host = server();
   const first = await openVerifiedCogSource({ url, directory, fetch: host.fetch });

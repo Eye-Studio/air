@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "geotiff": "3.0.5",
-    "pngjs": "7.0.0"
+    "pngjs": "7.0.0",
+    "proj4": "2.22.0"
   }
 }

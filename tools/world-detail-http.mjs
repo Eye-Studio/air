@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises';
 export const DETAIL_HTTP_ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
 
 /** Opt-in same-origin host adapter; keep disabled on public hosts without admission policy. */
-export function createWorldDetailHandler(store) {
+export function createWorldDetailHandler(store, { root = DETAIL_HTTP_ROOT } = {}) {
+  if (![DETAIL_HTTP_ROOT, '/world-data/imagery-detail/swissimage-v1'].includes(root)) throw RangeError('Detailed imagery HTTP root');
   return async function handle(req, res) {
     const path = (req.url || '').split('?')[0];
-    if (!path.startsWith(DETAIL_HTTP_ROOT + '/')) return false;
+    if (!path.startsWith(root + '/')) return false;
     function send(status, value, headers = {}) {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Air-World-Data': '1', ...headers });
@@ -18,7 +19,7 @@ export function createWorldDetailHandler(store) {
     if (req.headers['sec-fetch-site'] === 'cross-site') {
       send(403, { error: 'Same-origin data endpoint' }); return true;
     }
-    const match = path.slice(DETAIL_HTTP_ROOT.length).match(/^\/tiles\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.(json|png)$/);
+    const match = path.slice(root.length).match(/^\/tiles\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.(json|png)$/);
     if (!match) { send(400, { error: 'Invalid detail address' }); return true; }
     const [, z, x, y, format] = match;
     try {
@@ -31,7 +32,7 @@ export function createWorldDetailHandler(store) {
           : state.status === 'absent' ? 404 : state.status === 'busy' ? 429 : 202;
         const publicState = state.status === 'failed'
           ? { status: 'failed', key: state.key, error: 'Detailed imagery unavailable' } : state;
-        send(status, { ...publicState, root: DETAIL_HTTP_ROOT },
+        send(status, { ...publicState, root },
           status === 202 || status === 429 ? { 'Retry-After': '3' } : {});
       } else {
         const asset = await store.asset(+z, +x, +y);

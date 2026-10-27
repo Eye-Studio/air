@@ -15,12 +15,15 @@ async function json(path, value) {
 
 /** Preparation-only COG source. Persist verified ranges, never silently fetch a full TIFF. */
 export async function openVerifiedCogSource({ url, directory, fetch: fetchPort = globalThis.fetch,
-  signal, maxBytes = 32 * 1024 * 1024, maxRequests = 128 } = {}) {
+  signal, maxBytes = 32 * 1024 * 1024, maxRequests = 128, readBlockBytes = 0 } = {}) {
   const address = new URL(url);
   if (address.protocol !== 'https:' || address.username || address.password || address.search || address.hash)
     throw Error('COG source requires a plain HTTPS URL');
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || !Number.isSafeInteger(maxRequests) || maxRequests < 1)
     throw RangeError('COG preparation budget');
+  if (!Number.isInteger(readBlockBytes) || readBlockBytes !== 0
+    && (readBlockBytes < 4096 || readBlockBytes > TRANSFER_PIECE || (readBlockBytes & (readBlockBytes - 1)) !== 0))
+    throw RangeError('COG read block budget');
   signal?.throwIfAborted();
   const headSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)].filter(Boolean));
   const head = await fetchPort(url, { method: 'HEAD', redirect: 'error', signal: headSignal });
@@ -42,7 +45,7 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
       lastModified: head.headers.get('last-modified'), ranges: {} };
     await json(path, manifest);
   }
-  let transferred = 0, requests = 0, cachedBytes = 0, tail = Promise.resolve(), closed = false;
+  let transferred = 0, requests = 0, cachedBytes = 0, tail = Promise.resolve(), closed = false, failure = null;
   async function read({ offset, length }, jobSignal) {
     signal?.throwIfAborted(); jobSignal?.throwIfAborted();
     if (closed) throw Error('COG source closed');
@@ -92,12 +95,30 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
     get fileSize() { return size; },
     fetch(slices, jobSignal) {
       const task = tail.then(async () => {
-        const output = [];
         for (const slice of slices) {
           if (!Number.isSafeInteger(slice.length) || slice.length < 1 || slice.length > 10 * 1024 * 1024
             || !Number.isSafeInteger(slice.offset) || slice.offset < 0 || slice.offset + slice.length > size)
             throw RangeError('COG range budget');
-          if (slice.length <= TRANSFER_PIECE || manifest.ranges[`${slice.offset}:${slice.length}`]) {
+        }
+        if (closed) throw Error('COG source closed');
+        if (failure) throw failure;
+        const output = [];
+        for (const slice of slices) {
+          if (readBlockBytes && !manifest.ranges[`${slice.offset}:${slice.length}`]) {
+            // TIFF directory fields often arrive as separate 4-byte reads. Reuse
+            // immutable aligned blocks without unbounded full-file acquisition.
+            const bytes = new Uint8Array(slice.length);
+            for (let copied = 0; copied < slice.length;) {
+              const position = slice.offset + copied;
+              const offset = Math.floor(position / readBlockBytes) * readBlockBytes;
+              const length = Math.min(readBlockBytes, size - offset);
+              const block = new Uint8Array(await read({ offset, length }, jobSignal));
+              const from = position - offset, count = Math.min(length - from, slice.length - copied);
+              bytes.set(block.subarray(from, from + count), copied);
+              copied += count;
+            }
+            output.push(bytes.buffer);
+          } else if (slice.length <= TRANSFER_PIECE || manifest.ranges[`${slice.offset}:${slice.length}`]) {
             output.push(await read(slice, jobSignal));
           } else {
             // Persist small transfers; reuse verified legacy pieces without downloading them again.
@@ -116,7 +137,9 @@ export async function openVerifiedCogSource({ url, directory, fetch: fetchPort =
         }
         return output;
       });
-      tail = task.catch(() => {});
+      // GeoTIFF may enqueue several tile reads at once. One failed transfer
+      // must not drain minutes of additional network work before close returns.
+      tail = task.catch(error => { failure ??= error; });
       return task;
     },
     async close() { await tail; closed = true; },

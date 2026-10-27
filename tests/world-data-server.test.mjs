@@ -5,8 +5,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-async function listen(t, store) {
-  const server = createWorldDataServer(store);
+async function listen(t, store, options) {
+  const server = createWorldDataServer(store, options);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   return { server, base: `http://127.0.0.1:${server.address().port}` };
@@ -35,6 +35,27 @@ test('data service routes metadata and distinguishes itself from static 404 page
   assert.equal((await response.json()).status, 'queued');
   const head = await fetch(base + path, { method: 'HEAD' });
   assert.equal(head.status, 404); assert.equal(head.headers.get('x-air-world-data'), '1');
+});
+
+test('regional photos share the bounded data listener without crossing provider stores', async t => {
+  let regionalRequests = 0, globalRequests = 0, disposed = 0;
+  const { server, base } = await listen(t, { dispose() { disposed++; },
+    request: async () => { globalRequests++; return { status: 'queued', key: 'imagery/12/4952/779' }; },
+    asset: async () => null,
+  }, { regionalStore: { dispose() { disposed++; },
+    request: async () => { regionalRequests++; return { status: 'queued', key: 'imagery/18/275978/63351' }; },
+    asset: async () => null,
+  } });
+  const path = '/world-data/imagery-detail/swissimage-v1/tiles/18/275978/63351.json';
+  const head = await fetch(base + path, { method: 'HEAD' });
+  assert.equal(head.status, 404); assert.equal(regionalRequests, 0);
+  const response = await fetch(base + path);
+  assert.equal(response.status, 202);
+  assert.equal((await response.json()).root, '/world-data/imagery-detail/swissimage-v1');
+  assert.equal(regionalRequests, 1); assert.equal(globalRequests, 0);
+  assert.equal((await fetch(base + path, { method: 'POST' })).status, 405);
+  assert.equal(regionalRequests, 1);
+  await new Promise(resolve => server.close(resolve)); assert.equal(disposed, 2);
 });
 
 test('unanticipated port errors are redacted rather than crashing the listener', async t => {
