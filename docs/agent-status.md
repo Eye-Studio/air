@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+FINAL current local:d5ebab5 clean130.9s/app.b79a536a6d.js, strict trusted HTTPS
+revision/UI +all5on-demand PNG/2766404B exactSHA pass. Final ordinary Tokyo
+4500m4LOD11/Jolt15.3m/no waits/atmosphere ready/errors[] and city/river image
+checked; reflections compiling, not full-pass/FPS. tokyo-final.png/.txt saved.
+1796NodePASS/15skip/1811total38.811s. Shared16bitmap budget test passes.
+Branch pushed, main75e6 unchanged/no prod deploy. Server33024 soleHTTPS4173
+with permanent on-demand-v2 root; native preserved. No live workers/builds.
+Next: production world-data admission/storage/proxy, finer shared DEM/native,
+not more finite fixtures. Full goal ACTIVE. Reference planet-global-demand doc.
+
 Generic detail actual runtime: cleanfbef8cb9 build133.1s/app.635903f70c.js,
 strict trusted HTTPS verified. Same QA tab now Tokyo35.68/139.76 camera4500m,
 automatic4newLOD11tiles/city+river image/Jolt15.3m/waits0/atmosphere ready/errors[].

@@ -83,3 +83,20 @@ bitmap budget. The prepared/streamed paths now share one16image LRU with root-
 qualified keys. Added20location eviction/disposal test passes; final clean build
 and runtime of that memory-budget correction follow separately.
 Final source Node1796PASS/15skip/1811total38.811s (including new shared-LRU test).
+
+## Final Local Check
+
+Cleand5ebab5 build130.9s/app.b79a536a6d.js/character.848330df2d.js,
+builtAt2026-10-27T06:27:34.178Z passes strict trusted HTTPS verifier. All five
+on-demand PNGs (four newLOD11 plus the initialLOD12) total2766404B and pass
+actual metadata200/PNG200/size/SHA checks through the same TLS endpoint.
+The existing QA tab executes final source at Tokyo4500m: fourLOD11tiles,
+Jolt15.3m/waits0/atmosphere ready and current console errors[]. Final city/river
+image inspected and saved as tokyo-final.png/.txt. Reflections still compiling
+at capture; no full-pass or foreground FPS acceptance. Work branch pushed;
+main/public unchanged, native window preserved, sole HTTPS listener33024.
+
+Next is public world-data hosting with bounded storage/network admission and
+permanent volume, then finer shared DEM and runtime/native quality. Do not
+replace this with manual additions to the finite region catalog. Full original
+goal stays ACTIVE; neither whole-planet detail nor platform parity is complete.
