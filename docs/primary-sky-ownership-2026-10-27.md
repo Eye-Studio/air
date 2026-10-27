@@ -87,6 +87,12 @@ dry/global/wet/Lab profiles BYTE-IDENTICAL to actual7ed5a94c factories with
 unchanged dependencies. Final full2013PASS/15skip/2028total39.728s, Cargo/Naga
 PASS11.24s/52warnings. Clean default-restoring build follows in the handoff.
 
+Clean default-restoring bca35c82 build127.9s/app.dbcc377369.js, built
+2026-10-27T12:09:39.378Z; trusted local HTTPS revision/HTML/bundles/UI PASS.
+Repeated24module byte comparison PASS. Browser left on lightweight landing
+through normal menu exit; no extra server or native process. No new main push
+or second deployment: public7ed5a94c remains unchanged.
+
 Next design must split atmospheric light visibility/integration work itself
 rather than copy its full reachable geometry into an already heavy module.
 Preserve correct world clipping and the original shared sky formula; do not
