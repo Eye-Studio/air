@@ -1,9 +1,15 @@
 # Air Feature And Implementation Map
 
-TEST-ONLY relief header candidate: docs/relief-header-cache-2026-10-27.md.
+Explicit shared cloud capability: docs/cloud-capability-2026-10-27.md.
+Full default unchanged; false excludes disabled cloud graph and RHI rejects
+enabled layers before frame mutation. Actual clear pipelines86.343s/20.228s,
+Naga/stage/admission tests pass. Automatic startup/runtime upgrade/native image
+and total cost remain OPEN; not an ordinary game speedup yet.
+
+REJECTED relief header candidate: docs/relief-header-cache-2026-10-27.md.
 Actual immutable-field/header/root GPU controls pass768components exactly;
-startup cost unaccepted, ordinary global-relief source unchanged. Browser URL
-policy stopped further UI this turn; revalidate the same QA job, don't duplicate.
+terminal279s vs217s rejects promotion. Ordinary global-relief source unchanged.
+Job completed and evidence saved; do not restart after reading old pending logs.
 
 Planetary photo grid/admission recovery: docs/planet-photo-grid-2026-10-27.md.
 Common ERP addressing decouples planetary residency from ESA preparation limits;

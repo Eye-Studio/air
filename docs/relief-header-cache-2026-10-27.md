@@ -1,5 +1,18 @@
 # Invocation-Local Relief Header Candidate
 
+## Terminal Follow-Up
+
+The SAME existing job was re-read next goal turn and is terminal PASS, not
+pending: cached279180.2ms/oracle217334.5ms, errors[]. This provides no compile
+win; candidate remains test-only/off. Values were observed in the full tool
+response. The later completed.txt saved only an unchanged AX diff; the explicitly
+labeled completed-transcript.json transcribes the observed response, not an
+independent artifact capture. No duplicate restart was used to replace that gap.
+The later browser extension read succeeded with a known HTTPS URL; the earlier
+Windows UI stop was not bypassed. Next direction:
+docs/cloud-capability-2026-10-27.md. Historical pending observations below are
+superseded by this terminal result, not current instructions to rerun it.
+
 ## Scope And Decision
 
 Previous goal turn made concrete progress:9e10df7f/55834f84 planetary photo-grid

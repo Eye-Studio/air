@@ -1,0 +1,3 @@
+Browser tab: 1570324445, Title: "Planet relief header cache verification", URL: "https://localhost:4173/tests/relief-header-cache-gpu.html".
+There has been no change in the accessibility tree.
+The focused UI element is 0 AXWebArea Planet relief header cache verification, URL: localhost:4173/tests/relief-header-cache-gpu.html

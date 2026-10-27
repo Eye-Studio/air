@@ -5,6 +5,12 @@ edition = "2021"
 description = "Native Windows/Android/Metal host for the gl engine (wgpu RHI)"
 build = "build.rs"
 
+[[bin]]
+name = "wgsl-validate"
+path = "src/bin/wgsl-validate.rs"
+test = false
+bench = false
+
 [build-dependencies]
 naga = { version = "24", features = ["wgsl-in", "spv-out"] }
 bytemuck = "1"
@@ -24,6 +30,7 @@ wgpu-hal = { path = "vendor/wgpu-hal" }
 naga = { path = "vendor/naga" }
 
 [dependencies]
+naga = { version = "24", features = ["wgsl-in"] }
 air_physics = { package = "physics_wasm", path = "../physics_wasm" }
 bytemuck = { version = "1", features = ["derive"] }
 egui = "0.31"

@@ -22,7 +22,7 @@
     { fn: 'createRayCharacterWGSL' },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRayAtmosphereWGSL' },
-    { fn: 'createRayCloudsWGSL' },
+    { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
     { fn: 'createRaySkyWGSL' },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
@@ -48,7 +48,7 @@
 
   const SKY_STACK = [
     { fn: 'createRayAtmosphereWGSL' },
-    { fn: 'createRayCloudsWGSL' },
+    { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRaySkyWGSL' },
   ];

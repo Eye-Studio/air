@@ -1,0 +1,26 @@
+Browser tab: 1570324445, Title: "Dynamic atmosphere quadrature GPU gate", URL: "https://localhost:4173/tests/atmosphere-cooperative-gpu.html?shape=dynamic&real=1".
+1 AXWebArea Dynamic atmosphere quadrature GPU gate, URL: localhost:4173/tests/atmosphere-cooperative-gpu.html?shape=dynamic&real=1
+	2 heading Uniform-Bounded Clear-Air Quadrature, Value: 1
+		3 text Uniform-Bounded Clear-Air Quadrature
+	4 text {
+  "status": "PASS",
+  "real": true,
+  "dynamic": true,
+  "cases": 18,
+  "components": 72,
+  "maxAbsoluteError": 0,
+  "mismatch": [],
+  "countMismatch": [],
+  "zeroDefaultDifferences": 0,
+  "zeroDefaultCountDifferences": 0,
+  "mutation": "lost-scattering",
+  "mutationComponents": 39,
+  "compileMs": {
+    "legacy": 14104.59999999404,
+    "dynamic": 15993.40000000596
+  },
+  "errors": [],
+  "scope": "Actual point/ETOPO WGSL and identical quadrature with uniform12x4 loop bounds; source geometry and solar query counts preserved. Not ordinary scene/startup/native/FPS proof."
+}
+
+The focused UI element is 1 AXWebArea Dynamic atmosphere quadrature GPU gate, URL: localhost:4173/tests/atmosphere-cooperative-gpu.html?shape=dynamic&real=1

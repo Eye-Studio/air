@@ -1,0 +1,33 @@
+Browser tab: 1570324445, Title: "Production atmosphere compiler shape", URL: "https://localhost:4173/tests/production-compile-gpu.html?profile=clear-clouds".
+1 AXWebArea Production atmosphere compiler shape, URL: localhost:4173/tests/production-compile-gpu.html?profile=clear-clouds
+	2 heading Production Pipeline Compilation, Value: 1
+		3 text Production Pipeline Compilation
+	4 text {
+  "status": "PASS",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true,
+    "cloudTransport": false
+  },
+  "results": [
+    {
+      "id": "directPrepare",
+      "bytes": 71483,
+      "semanticMs": 41.79999998211861,
+      "totalMs": 86343.29999998212
+    },
+    {
+      "id": "atmosphere",
+      "bytes": 63240,
+      "semanticMs": 12.799999982118607,
+      "totalMs": 20228.09999999404
+    }
+  ],
+  "errors": [],
+  "scope": "Exact explicit cloudTransport=false production capability; original clear-air/terrain/ABI retained. Driver cache/foreground uncontrolled; not scene acceptance or a license to drop enabled clouds."
+}
+
+The focused UI element is 1 AXWebArea Production atmosphere compiler shape, URL: localhost:4173/tests/production-compile-gpu.html?profile=clear-clouds

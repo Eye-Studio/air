@@ -5,11 +5,18 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Cloud capability: docs/cloud-capability-2026-10-27.md. Explicit strict
+cloudTransport=false removes only disabled clouds from shared graph/RHI; true
+default is unchanged, no ABI/pass added. GPU pipeline86.343s/20.228s suggests
+direction, not startup/FPS acceptance. Ordinary game stays full until coherent
+runtime upgrades/one-queue teardown are implemented; never silently drop ON.
+
 Unaccepted header memoization: docs/relief-header-cache-2026-10-27.md.
 Readonly binding18 allows invocation-private valid/invalid state; actual GPU
-768components exact,256vs2208instrumented checks. Cost still unproven; candidate
-is TEST-ONLY, ordinary defaults restored. Never treat call counts as FPS/compile
-improvement or restart the existing pending compiler after an observation gap.
+768components exact,256vs2208instrumented checks. Terminal279s vs217s rejects
+promotion; candidate is TEST-ONLY. Dynamic loop bounds also rejected258.8s/
+115.9s: docs/dynamic-atmosphere-2026-10-27.md. Do not restart completed jobs or
+treat call counts as FPS/compile improvement.
 
 Cooperative atmosphere candidate: docs/atmosphere-cooperative-2026-10-27.md.
 Four rays/64lanes, shared2Ddispatch/local12sample optics, canonical equations.

@@ -68,6 +68,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+When saving browser AX evidence, request a full snapshot with disableDiffing:true.
+An unchanged-tree diff is not a capture of the previously observed result. Label
+any necessary transcript from tool output as such; do not rerun a long accepted/
+rejected compiler job merely to manufacture a replacement artifact.
+
 Relief timestamp protocol: docs/relief-query-profile-2026-10-27.md. Optional
 bench=1 measures real4225rays with rotating3kernels/3warmups/9rounds, GPU ns,
 poison/final root+normal readback. Scalar/projected medians equal in observed

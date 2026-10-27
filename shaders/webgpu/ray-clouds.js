@@ -1,5 +1,11 @@
 (function () {
-  function createRayCloudsWGSL() {
+  function createRayCloudsWGSL(cloudTransport = true) {
+    if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
+    if (!cloudTransport) return `
+fn cloudDensityAt(pos: vec3f) -> f32 { return 0.0; }
+fn cloudOpticalDepth(pos: vec3f, dir: vec3f, maxDist: f32) -> f32 { return 0.0; }
+fn integrateClouds(rd: vec3f, maxDist: f32) -> vec4f { return vec4f(0.0); }
+`;
     return `
 fn cloudHash(p: vec3f) -> f32 {
   return fract(sin(dot(p, vec3f(17.17, 113.91, 271.43))) * 43758.5453);

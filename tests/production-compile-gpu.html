@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Production atmosphere compiler shape</title>
+<style>body{background:#172029;color:#e7edf2;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Production Pipeline Compilation</h1><pre id="result">Starting...</pre>
+<script type="module">
+const out=document.querySelector('#result'),results=[];let device;
+try{
+  const profile=new URLSearchParams(location.search).get('profile');
+  if(profile!==null&&profile!=='clear-clouds')throw Error('Unknown bounded compile profile');
+  const response=await fetch(profile==='clear-clouds'?'./clear-clouds-production.json':'./dynamic-atmosphere-production.json');if(!response.ok)throw Error('Exact candidate source fixture missing');
+  const data=await response.json(),adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+  device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});
+  const errors=[];device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+  device.pushErrorScope('validation');
+  const scene=device.createBindGroupLayout({entries:data.contracts.sceneLayout});
+  const continuation=device.createBindGroupLayout({entries:[
+    {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+    {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]});
+  for(const pass of data.passes){
+    out.textContent=JSON.stringify({status:'COMPILING',id:pass.id,results},null,2);
+    const target=device.createBindGroupLayout({entries:data.contracts.layouts[pass.layout]});
+    const layout=device.createPipelineLayout({bindGroupLayouts:[scene,target,...(pass.continuation?[continuation]:[])]});
+    const start=performance.now(),module=device.createShaderModule({code:pass.code});
+    const failures=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+    if(failures.length)throw Error(failures.map(m=>m.message).join('\n'));
+    const semanticMs=performance.now()-start;
+    await device.createComputePipelineAsync({layout,compute:{module,entryPoint:pass.entryPoint}});
+    results.push({id:pass.id,bytes:pass.code.length,semanticMs,totalMs:performance.now()-start});
+  }
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  if(errors.length)throw Error(errors.join('\n'));
+  out.textContent=JSON.stringify({status:'PASS',params:data.params,results,errors,
+    scope:profile==='clear-clouds'?'Exact explicit cloudTransport=false production capability; original clear-air/terrain/ABI retained. Driver cache/foreground uncontrolled; not scene acceptance or a license to drop enabled clouds.'
+      :'Exact production candidate modules/layouts, 12x4 uniform quadrature, no terrain removed. Driver cache/foreground uncontrolled; not ordinary startup or FPS proof.'},null,2);
+}catch(error){out.textContent=JSON.stringify({status:'FAIL',results,error:error.stack||String(error)},null,2);}
+finally{device?.destroy();}
+</script>

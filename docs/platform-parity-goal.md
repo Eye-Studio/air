@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Explicit cloud capability: docs/cloud-capability-2026-10-27.md. Shared strict
+source/RHI exclusion + pre-frame admission, Naga stages and actual production
+pipeline creation are checked. Ordinary default remains full pending safe lazy
+upgrade; neither scene startup/FPS nor native runtime parity is achieved. Header
+memoization and dynamic loop bounds failed cost gates and remain test-only.
+
 Cooperative atmosphere prototype: docs/atmosphere-cooperative-2026-10-27.md.
 Real72component kernel/108half-component compositor GPU gates/export/Naga pass.
 Diagnostic browser host integration written; actual scene/cloud/native frame,

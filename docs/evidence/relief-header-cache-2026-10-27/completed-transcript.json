@@ -1,0 +1,29 @@
+{
+  "evidenceKind": "Manual transcription of the full getAXState tool response observed at the start of this goal turn; NOT an independent browser artifact capture. The subsequent completed.txt contains only an unchanged-tree diff.",
+  "tab": "1570324445",
+  "url": "https://localhost:4173/tests/relief-header-cache-gpu.html",
+  "status": "PASS",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true
+  },
+  "results": [
+    {
+      "kind": "cached",
+      "bytes": 77603,
+      "semanticMs": 2.0999999940395355,
+      "totalMs": 279180.1999999881
+    },
+    {
+      "kind": "oracle",
+      "bytes": 77485,
+      "semanticMs": 17.299999982118607,
+      "totalMs": 217334.5
+    }
+  ],
+  "errors": [],
+  "scope": "Exact production source/layout pipeline creation. Driver cache state uncontrolled; no ordinary startup/FPS claim."
+}

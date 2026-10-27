@@ -1,0 +1,32 @@
+Browser tab: 1570324445, Title: "Production atmosphere compiler shape", URL: "https://localhost:4173/tests/production-compile-gpu.html".
+1 AXWebArea Production atmosphere compiler shape, URL: localhost:4173/tests/production-compile-gpu.html
+	2 heading Production Pipeline Compilation, Value: 1
+		3 text Production Pipeline Compilation
+	4 text {
+  "status": "PASS",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true
+  },
+  "results": [
+    {
+      "id": "directPrepare",
+      "bytes": 77855,
+      "semanticMs": 29.099999994039536,
+      "totalMs": 258831
+    },
+    {
+      "id": "atmosphere",
+      "bytes": 69561,
+      "semanticMs": 14.099999994039536,
+      "totalMs": 115862.29999998212
+    }
+  ],
+  "errors": [],
+  "scope": "Exact production candidate modules/layouts, 12x4 uniform quadrature, no terrain removed. Driver cache/foreground uncontrolled; not ordinary startup or FPS proof."
+}
+
+The focused UI element is 1 AXWebArea Production atmosphere compiler shape, URL: localhost:4173/tests/production-compile-gpu.html

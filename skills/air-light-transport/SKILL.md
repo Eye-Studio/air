@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Disabled-cloud specialization: docs/cloud-capability-2026-10-27.md. Explicit
+cloudTransport=false emits only the existing disabled-layer zero results; full
+default math, clear air and terrain unchanged. RHI refuses an ON layer under
+that capability. Ordinary lazy switching/image/FPS still open; don't drop clouds
+silently or promote rejected header/dynamic-loop candidates from numeric gates.
+
 Cooperative clear-air quadrature: docs/atmosphere-cooperative-2026-10-27.md.
 Same12view/four-sun samples, physical equations and exact real72component GPU
 control; parallel solar queries with ordered reduction. Final clear-air sky/
