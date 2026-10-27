@@ -51,3 +51,22 @@ active; no planetary-completion claim.
 Cursor review planet-detail-review-20261027-v1-a69b41b7 ran181.121s and timed
 out with no report or source changes. No findings are attributed to that job
 and no paid retry was started. Coordinator diagnosed/implemented this change.
+
+## Local Build And Runtime Check
+
+Source commit2eb81b7a was pushed to codex/rocket-world-release-20261025.
+Production build completed133.1s, app.2e9889a790.js, builtAt
+2026-10-27T04:38:18.472Z. Its provenance correctly says dirty=true because
+untracked documentation/evidence existed: strict verify-web-release REJECTED
+it as an uncommitted local build. Do not relabel this as a clean release or
+promote it to main from this check.
+
+The same existing Chrome tab loaded that new local bundle at Andes200km.
+NASA z6/38/43 reached4/4, camera relief21/24, actor Alps37/8/Jolt2391.4m with
+no waits, atmosphere ready. The current-build console had no errors; existing
+FBX warnings remain (unsupported SpecularFactor and excess skin weights).
+Image/AX are docs/evidence/planet-view-interest-2026-10-27/after-runtime.*.
+Reflections were still compiling at capture, so no full-ready performance or
+whole-image acceptance. A keyboard turn was exercised but did not cross an
+atlas-key boundary; oblique selection correctness is CPU-tested, not yet
+visually proven across a runtime tile switch. No new server/native process.

@@ -11,6 +11,14 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Planet view-directed residency2026-10-27: docs/planet-view-interest-2026-10-27.md.
+Camera fine field/photos now follow reference-body view ray and slant range,
+not only camera subpoint; actor/Jolt stays independent.1718NodePASS15skip plus
+six focused controls; ordinary local NASA4/4/Jolt/atmosphere/no current errors.
+Local build dirty=true is NOT a clean release; main unchanged75e6. Near-ground
+image remains too soft with500m/60arcsecond sources, full-ready/FPS/native/
+finer data/whole-view coverage and ALL original goal requirements remain OPEN.
+
 Imagery delivery2026-10-27: docs/imagery-distribution-2026-10-27.md.80ec public
 CI40421268585/strict HTTPS/ordinary4photos verified. New v3 ordinary height LOD,
 source-keyed child Docker stage and deduplicated v2 compatibility integrated;

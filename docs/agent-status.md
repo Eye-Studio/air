@@ -8,7 +8,13 @@ NASA z6 and10km z7 both load4/4;10km image is too soft (DOF OFF), NOT accepted.
 Shared surfaceViewInterest now routes camera fine terrain and photo LOD toward
 the viewed reference-body point rather than camera subpoint; actor/Jolt stays
 separate. Six pure tests cover independent oblique targets/large centers/WGS84.
-Full Node1718PASS15skip plus all6focused tests; build/runtime pending. Cursor bounded review
+Full Node1718PASS15skip plus all6focused tests.2eb81b7a PUSHED work branch;
+build133.1s/app.2e9889a790.js is dirty=true from untracked docs/evidence, strict
+release verifier REJECTS it (not clean release). Ordinary new local Andes200km
+NASA4/4/Jolt/no waits/atmosphere ready/no current errors; reflections still
+compiling at capture, no full-ready/FPS acceptance. Existing FBX warnings.
+Keyboard turn did not cross atlas key; oblique runtime switching remains open.
+Cursor bounded review
 planet-detail-review-20261027-v1-a69b41b7 timed out181.121s/empty/no edits;
 no paid retry. Previous no-edit clarification was NO PROGRESS; current turn
 has an executed source counterexample and implementation, not completion.

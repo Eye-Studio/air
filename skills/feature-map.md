@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+View-directed planetary residency: docs/planet-view-interest-2026-10-27.md.
+Shared engine/world.js reference-body ray selects the camera fine field and
+photo window with slant-range LOD; no terrain/physics replacement. Six CPU
+controls include independent oblique sphere/WGS84 targets and1e12translation.
+Ordinary NASA4/4 at200km/z6 and10km/z7 observed before edit; near-ground image
+is NOT accepted and500m/60arcsecond source limits remain. Native/whole-view/
+foreground FPS and finer data remain OPEN; full goal unchanged.
+
 Generic WGSL ownership and compute closures:
 docs/shared-wgsl-selection-2026-10-27.md. Six syntax helpers now owned outside
 glass; browser/native/fixture loaders explicit. Trace/resolve/output/outputDof/
