@@ -88,3 +88,11 @@ terminal window, security change or native restart. Live cold-failure-to-ready
 reconciliation is fixture-verified; the updated live service's warm reads are
 separate evidence, not proof of that specific transition in production.
 Ordinary all-eight-layer image/full-pass acceptance remains open.
+
+Following ordinary Earth re-entry in the same existing tab, the actual HUD
+reports ESA LOD12/eight prepared layers, actor23/0/Jolt341.3m/waits0 and camera
+Alps3032/696, atmosphere ready/current console errors[]. The image is still
+soft/blocky; reflections compiling. This verifies full selected-view publication,
+not image quality or full-pass FPS. Next isolate actual composed detail atlas
+and GPU material sampling; do not repeat the now-passed three warm HTTP checks
+as if they were the missing visual gate. Public/main remains unchanged.
