@@ -30,6 +30,15 @@ COMPLETED147.535s/exit0/4tests, reviewed/integrated; no paid retry.
 Actual anonymous10m Sentinel COG probe/source constraints documented in
 docs/geographic-imagery-sources-2026-10-27.md, NOT a new global mosaic.
 Do not cancel current80ec CI with an unaccepted runtime push. Full goal ACTIVE.
+Candidate bae3b198689125f356b2754e3ca75a2a6fa07bdb pushed ONLY release branch,
+NOT main. Clean build PASS64.1s/app.79b38030ca.js; trusted localHTTPS exact
+revision/UI/bundles + compatiblev2 root/index/eight tiles PASS. Evidence
+imagery-pyramid-2026-10-27/clean-local-release.json + compatible-v2-http.json.
+All QA overlays (including selected v3 assets) removed by clean build; local
+dist deliberately contains only acceptedv2 assets. No live acquisition/cooker.
+Personal skills refreshed; native/server preserved. Next implement distribution
+as child of existing imagery Docker stage, don't mutate its pinned inputs or
+package.json (otherwise base cache invalidates). Keep v2 clients compatible.
 
 Latest LOCAL progress: docs/global-bmng-2026-10-27.md Latest Integration.
 All8 NASA500m raw sources permanent/2422801564B; cooker32236 FINISHED normally.

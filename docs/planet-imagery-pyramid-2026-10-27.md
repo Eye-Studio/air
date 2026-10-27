@@ -1,5 +1,15 @@
 # Global Imagery Pyramid Candidate
 
+## Clean Candidate Checkpoint
+
+bae3b198689125f356b2754e3ca75a2a6fa07bdb is committed/pushed ONLY to the release
+branch, not main; the current80ec deployment is not cancelled. Clean build
+PASS64.1s/app.79b38030ca.js. Trusted local HTTPS exact revision/UI/bundles and
+compatible v2 root/index/eight real tiles PASS, tracked clean-local-release.json
+and compatible-v2-http.json. Clean build removed every QA overlay; production
+dist still excludes v3 data. No live local acquisition/cooker remains. Skills
+refreshed, existing HTTPS server/native window preserved. Full goal ACTIVE.
+
 ## Scope And Methods
 
 The requested planet needs photographic coverage at different camera heights,
