@@ -114,3 +114,24 @@ test('actual-asset chunked streaming succeeds without Content-Length', { skip: u
   })));
   assert.equal((await verifyPublicBmngPyramidRelease(site, mock)).status, 'PASS');
 });
+
+test('decoded compressed bodies use pinned decoded size/SHA, not encoded Content-Length', { skip: unavailable }, async () => {
+  for (const encoding of ['gzip', 'br', 'deflate']) {
+    const mock = mockAssets((_, bytes) => new Response(bytes, { headers: {
+      'content-encoding': encoding, 'content-length': String(Math.ceil(bytes.length / 2)),
+    } }));
+    assert.equal((await verifyPublicBmngPyramidRelease(site, mock)).status, 'PASS');
+  }
+});
+
+test('compression does not bypass decoded integrity or transfer/wire budgets', { skip: unavailable }, async () => {
+  for (const [body, length, error] of [
+    [new Uint8Array(12), '6', /integrity/],
+    [new Uint8Array(BMNG_PYRAMID.bytes + 1), '12', /transfer budget/],
+    [new Uint8Array(12), '65537', /size/],
+    [new Uint8Array(12), 'invalid', /size/],
+  ]) {
+    await assert.rejects(verifyPublicBmngPyramidRelease(site, { fetch: async () => new Response(body,
+      { headers: { 'content-encoding': 'gzip', 'content-length': length } }) }), error);
+  }
+});
