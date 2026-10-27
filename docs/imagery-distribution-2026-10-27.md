@@ -1,5 +1,27 @@
 # Global Imagery Pyramid Delivery
 
+## Publication Checkpoint
+
+Runtime9da933a5d00bac10612232df72870ea251679aa3 pushed main+release branch.
+Clean build PASS130.5s/app.dd0dd4d2bb.js, builtAt2026-10-27T00:42:45.989Z.
+Trusted localHTTPS exact revision/UI/bundles, v3 all-level/nine-tile probe,
+compatible v2 eight-tile probe and ETOPO eight samples PASS, clean-local-*
+evidence. Four actual filesystem witnesses have same inodes/nlink2 across
+v2/v3 paths (local-hardlinks.json); no second JPEG payload copy. Docker daemon
+is unavailable locally (named pipe absent), so executed nginx -t and actual
+cache reuse remain CI gates. Source configuration tests are not that proof.
+Next inspect NEW9da CI, public exact bytes/old+new routes and ordinary scene;
+do not call a push or a transient run:null a completed/failed deployment.
+Actual new run40428402159 is IN_PROGRESS, build121939822040 on fsaint-vps-2,
+started2026-10-27T00:45:24Z. Preserve this live handle; do not restart a slow
+derived-data cook or send additional Telegram network-test cards.
+
+The completed80ec build log was actually downloaded after terminal success:
+all8sources READY by76.29s; last row128/128 at2526.1s, full32768tile verifier
+at2541.1s. This was real expensive cold generation, not merely a cache label.
+Selected original log lines are base-ci-excerpt.json. The next child stage
+must prove reuse of those unchanged base inputs before claiming avoided work.
+
 ## Prior Public Delivery Confirmed
 
 Runtime80ec143ce635323e9ab78559367175915ee6b661 CI40421268585 SUCCESS.

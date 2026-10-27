@@ -23,6 +23,17 @@ this successful deployment or send Telegram test cards.
 
 ## Current Integration
 
+Runtime9da933a5d00bac10612232df72870ea251679aa3 pushed MAIN+release branch.
+Clean build PASS130.5s/app.dd0dd4d2bb.js, builtAt2026-10-27T00:42:45.989Z.
+Trusted localHTTPS exact revision/UI/bundles, both v2/v3 data probes and ETOPO
+samples PASS; clean-local-* evidence. No QA overlays in dist. Native/server
+preserved, personal skills refreshed. NEW CI40428402159 IN_PROGRESS,
+build121939822040 on fsaint-vps-2 began2026-10-27T00:45:24Z, Build & push frontend.
+Poll SAME run with exact9da SHA via .air-agents/check-geo-deploy.mjs. Observation
+timeouts are not terminal and must NOT trigger another dispatch/push. Prior80ec is
+SUCCESS/public verified. Next validate actual new source-layer cache, nginx -t,
+public exact9da bytes + old/new photo routes + ordinary height-selected scene.
+
 docs/imagery-distribution-2026-10-27.md describes the NEW pending v3 release.
 Default global photo factory now selects seven levels by height (1..7), with
 <=2level/4column metadata and8decoded tiles. New prepare helper reuses the
@@ -43,7 +54,8 @@ HTTPS v2 eight samples and v3 root/all7indexes/nine samples PASS. Actual ordinar
 mountain/lake structures but coarse500m source and automated~1Hz/~84ms GPU
 are NOT finished visual quality or controlled foreground FPS. Latest full
 Node1677PASS15skip1692total; assembly PASS. index.html description then updated
-to honestly mention NASA500m. Final clean build/commit/publication pending.
+to honestly mention NASA500m. Clean9da build/push is recorded above; actual
+new CI/public9da acceptance is still pending.
 
 ## Permanent Assets And Limits
 
@@ -62,10 +74,8 @@ all broader water/renderer/game/platform gates remain OPEN.
 
 ## Next Steps And Handles
 
-Commit scoped integration after tests/ordinary image; clean build removes QA
-overlays, verify local exact revision and both v2/v3 HTTP. Then push main (80ec
-is terminal SUCCESS, so no active old deployment to cancel), inspect same new
-CI run, confirm source-stage CACHED and new pyramid build, then actual public
+9da is committed, clean-built, localHTTPS verified and pushed. Inspect same
+new CI run, confirm source-stage CACHED and new pyramid build, then actual public
 exact bytes/scene. Do not infer full cache/image/FPS success from green Node.
 Server15260/native31248 preserved. Chrome browser3/tab1570324445 is public
 cleanMENU, no active scene. Do not create duplicate tabs/servers/visible terminals.
