@@ -2043,9 +2043,11 @@ function render(timeMs) {
     Object.assign(freeCamPos, rocketFollowView.position);
   }
   const headlamp = playerCtrl.getHeadlampState(player.pos, playerUp, renderBasis, playerLightEnabled);
+  const planetViewInterest = planetCameraRelief || planetImagery
+    ? window.EngineWorld.surfaceViewInterest(viewCamPos, renderBasis.forward, gravityBody) : null;
   if (planetCameraRelief) {
-    const geo = window.EngineWorld.worldToGeodetic(viewCamPos, gravityBody);
-    planetCameraRelief.request({ primary: globalReliefPayload, lat: geo.lat, lon: geo.lon });
+    planetCameraRelief.request({ primary: globalReliefPayload,
+      lat: planetViewInterest.lat, lon: planetViewInterest.lon });
     if (planetCameraRelief.publish(packet => rhi.prepareGlobalRelief(packet))) {
       forceResetAccumulation = true;
     }
@@ -2323,8 +2325,8 @@ function render(timeMs) {
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
   if (planetImagery) {
-    const location = window.EngineWorld.worldToGeodetic(viewCamPos, gravityBody);
-    planetImagery.update({ latitude: location.lat, longitude: location.lon, height: cameraHeight });
+    planetImagery.update({ latitude: planetViewInterest.lat, longitude: planetViewInterest.lon,
+      height: planetViewInterest.distance });
   }
   const terrainSample = terrainProviderLayer.lastSample;
   if (terrainProviderPreview && terrainSample?.objectUrl) {

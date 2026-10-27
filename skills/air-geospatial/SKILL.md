@@ -41,6 +41,7 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 | Coordinates, GPS, providers, celestial APIs | `docs/world-geospatial.md` |
 | Global radial field/default Earth/ray convergence | `docs/planet-surface-convergence-2026-10-27.md` |
 | Independent actor/camera field/residency | `docs/planet-camera-relief-2026-10-27.md` |
+| View-directed terrain/photo interest, oblique slant-range LOD | `docs/planet-view-interest-2026-10-27.md` |
 | Shared scalar/full intersection | `docs/planet-distance-query-2026-10-27.md` |
 | DEM mesh/triangle queries/Jolt coupling | `docs/terrain-runtime-patch.md`, `docs/planet-relief-publication-2026-10-27.md` |
 | ETOPO permanent source/production distribution | `docs/etopo60s-pack-2026-10-26.md`, `docs/etopo-distribution-2026-10-27.md` |

@@ -3,6 +3,17 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Current planet work: docs/planet-view-interest-2026-10-27.md. Ordinary200km
+NASA z6 and10km z7 both load4/4;10km image is too soft (DOF OFF), NOT accepted.
+Shared surfaceViewInterest now routes camera fine terrain and photo LOD toward
+the viewed reference-body point rather than camera subpoint; actor/Jolt stays
+separate. Six pure tests cover independent oblique targets/large centers/WGS84.
+Full Node1718PASS15skip plus all6focused tests; build/runtime pending. Cursor bounded review
+planet-detail-review-20261027-v1-a69b41b7 timed out181.121s/empty/no edits;
+no paid retry. Previous no-edit clarification was NO PROGRESS; current turn
+has an executed source counterexample and implementation, not completion.
+Scoped shader release9f5e11ac remains UNPUSHED; export hardlink staging finished
+79056immutable/1033independent files. Do not confuse it with planet acceptance.
 Newest progress: docs/shared-wgsl-selection-2026-10-27.md. Generic selector
 extracted from glass, six helpers exact to c29ed279; primary six compute passes
 trim functions while transport inputs/multi-entry remain complete.1713NodePASS/

@@ -213,6 +213,29 @@
     return geo;
   }
 
+  // Residency hint only, not a terrain intersection or a physics contact.
+  function surfaceViewInterest(position, forward, body) {
+    const camera = worldToGeodetic(position, body);
+    const fallback = { lat: camera.lat, lon: camera.lon,
+      distance: Math.max(0, camera.height), target: 'camera' };
+    const { a, b } = geodeticReference(body);
+    const length = Math.hypot(forward.x, forward.y, forward.z);
+    if (!(length > 0) || !Number.isFinite(length)) throw new RangeError('view direction must be finite and nonzero');
+    if (camera.height <= 0) return fallback;
+    const local = { x: position.x - body.center.x, y: position.y - body.center.y,
+      z: position.z - body.center.z };
+    const direction = { x: forward.x / length, y: forward.y / length, z: forward.z / length };
+    const scaledOrigin = { x: local.x / a, y: local.y / b, z: local.z / a };
+    const scaledDirection = { x: direction.x / a, y: direction.y / b, z: direction.z / a };
+    const distance = intersectSphereJS(scaledOrigin, scaledDirection, { x: 0, y: 0, z: 0 }, 1);
+    if (!(distance > 0) || !Number.isFinite(distance)) return fallback;
+    // Keep the hit body-local: adding an astronomical world center loses detail.
+    const hit = { x: local.x + direction.x * distance, y: local.y + direction.y * distance,
+      z: local.z + direction.z * distance };
+    const surface = worldToGeodetic(hit, { ...body, center: { x: 0, y: 0, z: 0 } });
+    return { lat: surface.lat, lon: surface.lon, distance, target: 'surface' };
+  }
+
   function geographicFrame(coordinates, body) {
     const geo = validateGeodetic(coordinates);
     const lat = geo.lat * Math.PI / 180;
@@ -274,6 +297,7 @@
     normalizeLongitude,
     latLonToWorld,
     worldToGeodetic,
+    surfaceViewInterest,
     gpsCoordinatesToGeodetic,
     geographicFrame,
     worldToENU,
