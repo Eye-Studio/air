@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Planet point-field GPU precision</title>
+<style>body{background:#172029;color:#e7edf2;font:16px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Planet Point-Field GPU Precision</h1><pre id="result">Starting bounded numeric test...</pre>
+<script type="module">
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { POINT_HEIGHT_FIELD_WGSL } from '../shaders/webgpu/point-height-field.mjs';
+const output = document.getElementById('result');
+const RAD = Math.PI / 180, radius = 6371000;
+const position = (lat, lon, r) => [r * Math.cos(lat * RAD) * Math.sin(lon * RAD), r * Math.sin(lat * RAD), r * Math.cos(lat * RAD) * Math.cos(lon * RAD)];
+let device;
+const buffers = [];
+try {
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw Error('WebGPU adapter unavailable');
+  device = await adapter.requestDevice();
+  const errors = []; device.addEventListener('uncapturederror', e => errors.push(e.error.message));
+  const size = 513, bytes = new Uint8Array(size * size * 4), raw = new DataView(bytes.buffer);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) raw.setFloat32(4 * (y * size + x), x + 10 * y, true);
+  const cases = [], expected = [];
+  for (const lat of [-70, -10, 0, 46.5, 55.75, 80]) {
+    const field = createPointHeightField(bytes, { width: size, height: size, origin: [179.95, lat + 256 / 3600],
+      step: [1 / 2400, -1 / 3600], grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326,
+      verticalCrs: 3855, units: 'metres' });
+    const anchor = position(...[field.center[1], field.center[0]], radius);
+    for (const center of [[0, 0, 0], [149597870700, -1e10, 3e10]]) {
+      const origin = center.map((v, i) => v + anchor[i] + [400, 1500, -300][i]);
+      const frame = field.frame({ radius, bodyCenter: center, renderOrigin: origin });
+      for (const [x, y] of [[0, 0], [256, 256], [512, 512], [37.125, 300.75], [120.3, 67.1], [-2, 250]]) {
+        const phi = field.center[1] + (y - 256) * field.step[1];
+        const lambda = field.center[0] + (x - 256) * field.step[0];
+        for (const altitude of [0, 4200]) {
+          const p = position(phi, lambda, radius + altitude).map((v, i) => (center[i] - origin[i]) + v);
+          cases.push(...frame, ...p, 0);
+          expected.push({ x, y, sample: field.sample(phi, lambda) });
+        }
+      }
+    }
+  }
+  const count = expected.length;
+  const buffer = (data, usage) => { const b = device.createBuffer({ size: typeof data === 'number' ? data : data.byteLength,
+    usage }); buffers.push(b); if (typeof data !== 'number') device.queue.writeBuffer(b, 0, data); return b; };
+  const inputs = buffer(new Float32Array(cases), GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const heights = buffer(bytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const results = buffer(count * 16, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
+  const readback = buffer(count * 16, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+  const code = POINT_HEIGHT_FIELD_WGSL + `
+struct Query { frame: PointHeightFrame, position: vec4f }
+@group(0) @binding(0) var<storage, read> queries: array<Query>;
+@group(0) @binding(1) var<storage, read> heights: array<f32>;
+@group(0) @binding(2) var<storage, read_write> results: array<vec4f>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= arrayLength(&queries)) { return; }
+  let query = queries[id.x];
+  let uv = pointHeightCoordinate(query.frame, query.position.xyz);
+  results[id.x] = vec4f(uv, pointHeightSample(&heights, 0u, query.frame, uv));
+}`;
+  device.pushErrorScope('validation');
+  const module = device.createShaderModule({ code });
+  const messages = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
+  if (messages.length) throw Error(messages.map(m => m.message).join('\n'));
+  const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+  const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [inputs, heights, results]
+    .map((b, binding) => ({ binding, resource: { buffer: b } })) });
+  const encoder = device.createCommandEncoder(), pass = encoder.beginComputePass();
+  pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(Math.ceil(count / 64)); pass.end();
+  encoder.copyBufferToBuffer(results, 0, readback, 0, count * 16); device.queue.submit([encoder.finish()]);
+  await readback.mapAsync(GPUMapMode.READ);
+  const actual = new Float32Array(readback.getMappedRange().slice(0)); readback.unmap();
+  const validation = await device.popErrorScope(); if (validation) errors.push(validation.message);
+  let maximumCellError = 0, maximumHeightError = 0, maximumWeightError = 0;
+  for (let i = 0; i < count; i++) {
+    const e = expected[i], values = actual.subarray(i * 4, i * 4 + 4);
+    if (!values.every(Number.isFinite)) throw Error(`Nonfinite result ${i}`);
+    maximumCellError = Math.max(maximumCellError, Math.abs(values[0] - e.x), Math.abs(values[1] - e.y));
+    maximumWeightError = Math.max(maximumWeightError, Math.abs(values[3] - (e.sample?.weight || 0)));
+    if (e.sample?.weight > .001) maximumHeightError = Math.max(maximumHeightError, Math.abs(values[2] - e.sample.height));
+  }
+  const result = { status: maximumCellError < .003 && maximumHeightError < .04 && maximumWeightError < .0001 && !errors.length ? 'PASS' : 'FAIL',
+    cases: count, maximumCellError, maximumHeightError, maximumWeightError, errors,
+    scope: 'Actual shared WGSL numeric pipeline, not ordinary planetary runtime or FPS acceptance' };
+  output.textContent = JSON.stringify(result, null, 2);
+  if (result.status !== 'PASS') console.error('Point field precision failed', result);
+} catch (error) { output.textContent = 'FAIL\n' + error.stack; console.error(error); }
+finally { for (const b of buffers) b.destroy(); device?.destroy(); }
+</script></html>

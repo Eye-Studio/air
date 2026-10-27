@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+LATEST point-field milestone: docs/point-height-field-2026-10-27.md. Owned
+non-square point-grid CPU sampler +128B camera-relative sphere frame +small
+binding-free WGSL kernel. ActualGPU144cases PASS (0.0000611cell maximum), same
+existing Chrome tab now/tests/point-height-field-gpu.html, no errors. Actual
+Alps/Moscow bytes decode; Moscow resumed sameSHA/0range requests. Full1943PASS/
+15skip/1958total35.665s AFTER fixing3bugs found by independent Codex Nietzsche
+(15tests, reviewed/closed). Cursor ABI review7b85712f completed79.686s/no edits.
+No live worker/build; sole trustedHTTPS4173/server21548/native preserved.
+Ordinary v3 binding18 producer/RHI/sample/normal/origin+CPU/Jolt transaction and
+native upload still OPEN; do NOT claim fine terrain visible from numeric QA.
+Main run40466452787/job122062912689 confirmed live at Build & push frontend
+this turn; no restart/extra Telegram. Full original goal stays ACTIVE.
+
 NEW source prep candidate: docs/copernicus-window-2026-10-27.md. Pure point-grid
 30/90 source/sampler +bounded native-window cooker, actual513Alps/Moscow1.05MB
 each/SHA/minmax/deltas/center checked; resume0range bytes (HEAD still validates).

@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { openVerifiedCogSource } from './verified-cog-source.mjs';
 import { writeImmutableAsset } from './immutable-asset.mjs';
 import { COPERNICUS_SOURCE, copernicusTileAt, validateCopernicusImage } from '../engine/terrain/copernicus-source.mjs';
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
 
 const RECIPE = 'copernicus-point-native-float32le-window-v1';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -34,7 +35,6 @@ export async function prepareCopernicusWindow({ latitude, longitude, resolution 
     const raster = await image.readRasters({ window, interleave: true, samples: [0], signal: deadline });
     if (!(raster instanceof Float32Array) || raster.length !== size * size) throw Error('DEM decoded window format');
     const bytes = new Uint8Array(raster.length * 4), view = new DataView(bytes.buffer);
-    let minimum = Infinity, maximum = -Infinity, maximumDx = 0, maximumDy = 0;
     for (let i = 0; i < raster.length; i++) {
       const value = raster[i];
       if (geometry.nodata !== null && (Object.is(value, geometry.nodata)
@@ -43,19 +43,21 @@ export async function prepareCopernicusWindow({ latitude, longitude, resolution 
       }
       if (!Number.isFinite(value) || value < -12000 || value > 10000) throw Error('DEM source elevation invalid');
       view.setFloat32(i * 4, value, true);
-      minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);
-      if (i % size) maximumDx = Math.max(maximumDx, Math.abs(value - raster[i - 1]));
-      if (i >= size) maximumDy = Math.max(maximumDy, Math.abs(value - raster[i - size]));
     }
     const origin = [geometry.origin[0] + window[0] * geometry.resolution[0],
       geometry.origin[1] + window[1] * geometry.resolution[1]];
+    const fieldGeometry = { width: size, height: size, origin,
+      step: [geometry.resolution[0], geometry.resolution[1]], grid: 'PixelIsPoint',
+      dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' };
+    // Use the same decoder/geometry contract intended for the radial runtime field.
+    const field = createPointHeightField(bytes, fieldGeometry, { blendCells: Math.min(32, (size - 1) / 2) });
     const key = `${address.id}/${window[0]}-${window[1]}-${size}`;
     const file = `windows/${key}.bin`;
     const receipt = { version: 1, status: 'complete-source-window', recipe: RECIPE, key, file,
       bytes: bytes.length, sha256: sha(bytes), width: size, height: size, dataType: 'float32-le',
       grid: 'PixelIsPoint', origin, step: [geometry.resolution[0], geometry.resolution[1]],
       horizontalCrs: 4326, verticalCrs: 3855, verticalDatum: 'EGM2008', units: 'metres',
-      minimum, maximum, maximumNeighborDelta: [maximumDx, maximumDy],
+      minimum: field.minimum, maximum: field.maximum, maximumNeighborDelta: field.maximumNeighborDelta,
       source: { ...COPERNICUS_SOURCE, id: address.id, url: address.url, resolution, window, ...source.stats() },
       limits: ['Source preparation only; not enabled for rendering or collision',
         'Cross-degree window/halo acquisition is not yet implemented',

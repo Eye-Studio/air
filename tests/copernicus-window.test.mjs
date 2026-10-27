@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { prepareCopernicusWindow } from '../tools/prepare-copernicus-window.mjs';
 import { sampleCopernicusWindow } from '../engine/terrain/copernicus-source.mjs';
 import { includeReleaseAsset } from '../tools/terrain-release-assets.mjs';
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
 
 test('unintegrated source windows and raw ranges cannot enter the public terrain package', () => {
   for (const path of ['assets/world/terrain/copernicus-dem-30m',
@@ -57,5 +58,12 @@ for (const [name, id, originIndex, posting, digest] of [
     const center = sampleCopernicusWindow(patch, receipt.origin[1] + 256 * receipt.step[1],
       receipt.origin[0] + 256 * receipt.step[0]);
     assert.equal(center, raster[256 * 513 + 256]);
+    const field = createPointHeightField(bytes, receipt);
+    assert.equal(field.minimum, minimum); assert.equal(field.maximum, maximum);
+    assert.deepEqual(field.maximumNeighborDelta, [dx, dy]);
+    for (const [x, y] of [[0, 0], [256, 256], [512, 512], [130.25, 280.75]]) {
+      const phi = receipt.origin[1] + y * receipt.step[1], lambda = receipt.origin[0] + x * receipt.step[0];
+      assert.ok(Math.abs(field.sample(phi, lambda).height - sampleCopernicusWindow(patch, phi, lambda)) < 1e-6);
+    }
   });
 }

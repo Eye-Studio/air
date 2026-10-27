@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared planetary point-field/precision: docs/point-height-field-2026-10-27.md.
+Owned non-square point samples and128B camera-relative spherical frame; shared
+binding-free WGSL actual144GPUcases PASS (max0.0000611cell),74focusedNodePASS.
+Actual Alps/Moscow bytes/bounds and unchanged Moscow resume verified. Ordinary
+v3 binding18/CPU/Jolt/native integration remains OPEN; no floating plane added.
+
 Finer DEM preparation only: docs/copernicus-window-2026-10-27.md. Pure30/90
 point-grid source/sampler +bounded native float32 window cooker; real513Alps/
 Moscow pinned/SHA/gradients/center/resume verified. Not a render plane; not yet

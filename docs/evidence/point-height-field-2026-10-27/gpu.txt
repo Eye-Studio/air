@@ -1,0 +1,15 @@
+Browser tab: 1570324445, Title: "Planet point-field GPU precision", URL: "https://localhost:4173/tests/point-height-field-gpu.html".
+1 AXWebArea Planet point-field GPU precision, URL: localhost:4173/tests/point-height-field-gpu.html
+	2 heading Planet Point-Field GPU Precision, Value: 1
+		3 text Planet Point-Field GPU Precision
+	4 text {
+  "status": "PASS",
+  "cases": 144,
+  "maximumCellError": 0.00006103515625,
+  "maximumHeightError": 0.00043945303696091287,
+  "maximumWeightError": 0,
+  "errors": [],
+  "scope": "Actual shared WGSL numeric pipeline, not ordinary planetary runtime or FPS acceptance"
+}
+
+The focused UI element is 1 AXWebArea Planet point-field GPU precision, URL: localhost:4173/tests/point-height-field-gpu.html

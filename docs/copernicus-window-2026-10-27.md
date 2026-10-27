@@ -89,3 +89,8 @@ Derive anchor/UV phase in f64 before f32 conversion. Requires independent f32
 oracle/GPU tests, not assumption. Also avoid a steep tiny patch inflating the
 trace bound for every ray across the whole planet: spatial field admission/
 hierarchical bounds and real cost evidence are required before default use.
+
+Follow-up: this mapping and shared point-grid contract are now implemented
+and actual GPU144cases verified; see docs/point-height-field-2026-10-27.md.
+The paragraph above records the initial proposal. Ordinary radial-field v3,
+Jolt/native/public activation is still not implemented by that numeric milestone.
