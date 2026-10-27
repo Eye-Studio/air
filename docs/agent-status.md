@@ -7,7 +7,8 @@ Current progress: docs/relief-query-profile-2026-10-27.md. Actual4225-ray
 timestamp harness sees scalar/projected equal2.031616ms medians in noisyP8run,
 so no API speedup claim. Primary atmosphere now submits only its exact reachable
 closure (85918/200fn->42686/77fn;global99554/221->53533/95), not new math.
-1703NodePASS15skip/Naga/default assembly; Vulkan13x9controls PASS3.08s.
+1703NodePASS15skip/Naga/default assembly; Vulkan13x9controls PASS3.08s and
+DX12 PASS58.63s. Clean2878cf59/app.c5c7d719db.js build127s/localHTTPSverified.
 Cursor protocol review66bd3224 COMPLETE76.763s/exit0/no edits/no paid retry.
 Latest continuation is PROGRESS: actual planetary ray misses reproduced and
 fixed in candidate, normal Earth policy activated there, not goal completion.
@@ -92,17 +93,17 @@ Chrome browser3/tab1570324445/plumeTab reused. Current tab ordinary local
 Earth actorAlps46.5/9.5, cameraAndes-32.6/-70/200km/day (no enable flags).
 Atmosphere ready/photos4of4/Jolt2391.4m/no waits, camera-relief21/24;
 reflections=ready/idle/idle at final capture. Current errors[]; ordinary evidence is
-docs/evidence/atmosphere-segment-2026-10-27/. Image soft/not final quality.
+docs/evidence/relief-benchmark-2026-10-27/. Image soft/not final quality.
 Earlier Earth teardown/menu/landing passed.
 Browser tab API works. Native Chrome getApp(window459560) previously triggered
 policy stop because URL could not be identified; never bypass/retry native
 Chrome control to force foreground. Automated RAF~1Hz + GPU P8/210MHz/405MHz
 are NOT controlled foreground timing. Use actual image/console/pass evidence.
 
-Dist runtime clean5143b24b/app.3f93bc7fed.js, builtAt03:08:25.733Z,
-build134.3s and trusted HTTPS exact revision/UI/bundles PASS. QA overlay removed
+Dist runtime clean2878cf59/app.c5c7d719db.js, builtAt03:35:52.299Z,
+build127s and trusted HTTPS exact revision/UI/bundles PASS. QA overlay removed
 by clean build. Capture saved, optional readiness/foreground performance still
-OPEN. No FPS claim. Source+evidence5143b24b now local candidate;
+OPEN. No FPS claim. Source0910f28e plus index2878cf59 now local candidate;
 main/public stays75e6bb67 (no production deployment for this candidate yet).
 No duplicate servers or visible terminals. Existing full
 test/native check sessions should be collected, not left running.
@@ -127,3 +128,9 @@ Do not claim all clear-air consumers are calibrated; change requires its own
 solar-disc/extinction test and historical oracle guard. Broader next gates are
 terrain/global-root frame cost, foreground performance, source detail/LOD and
 native fine consumer; don't spend another turn repeating completed GPU gates.
+New profiling direction: scalar/projected kernels show no gain in this run;
+source closure removes dead functions only, does not reduce executed root work.
+Full-frame/pass costs and conservative spatial bounds/hierarchical terrain
+remain meaningful next performance work. Other ordinary passes are not yet
+trimmed by buildRayPassWGSL. Avoid another broad exploratory audit or false FPS
+extrapolation from4225queries. Shared selector's glass-named owner is still debt.

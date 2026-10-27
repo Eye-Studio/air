@@ -51,10 +51,13 @@ API speedup. `ray-pass-manifest.js:buildRayPassWGSL` previously submitted ALL
 assembled atmosphere functions. Now ONLY its atmosphere pass uses the existing
 fail-closed `selectStageModuleSource`, already used for transport stages.
 
-| World Field | Before Bytes/Fns | Selected Bytes/Fns |
+| World Field | Before UTF-8 Bytes/Fns | Selected UTF-8 Bytes/Fns |
 | --- | --- | --- |
-| Sphere/local terrain | 85918 / 200 | 42686 / 77 |
-| Global fine relief | 99554 / 221 | 53533 / 95 |
+| Sphere/local terrain | 85920 / 200 | 42688 / 77 |
+| Global fine relief | 99556 / 221 | 53535 / 95 |
+
+JS string lengths are85918/42686 and99554/53533 respectively; the two-byte
+difference is a retained non-ASCII comment, not a source/body change.
 
 Retained bodies and every resource declaration remain byte-identical. No new
 pass, approximation, binding or disabled effect. `pruneStageFunctions=false`
@@ -76,8 +79,25 @@ correct snapshot035ed901. DCE/store/workgroup/poison controls considered.
 Its rough p95 comment was not adopted: test explicitly uses nearest-rank n9max.
 - No new terminal windows/servers or app restart. Full goal remains active.
 
-Clean build, updated ordinary image and controlled
-foreground/full-frame performance are subsequent gates, not implied by this
-microbenchmark. Native fine-field upload, source detail/LOD, poles, interior
+Clean2878cf59 build PASS127.0s, app.c5c7d719db.js, builtAt03:35:52.299Z;
+trusted local HTTPS exact revision/UI/bundles PASS, dirty=false. Earlier local
+build was deliberately interrupted because an unstaged knowledge-index edit
+made its provenance dirty; its process tree was verified stopped before this
+single replacement build. No source failure or duplicate builder remained.
+
+Updated ordinary Alps-actor/Andes-camera200km Earth image retains the surface,
+NASA4of4/Jolt2391.4m/no waits and camera21/24. Atmosphere ready, reflections
+ready at final capture, current errors[]; ordinary.png/ordinary.txt/errors.json
+saved alongside the timing reports. No visible new black patches; image remains
+soft and is not final quality accepted. This is not a fixed-clock pixel A/B.
+
+Controlled foreground/full-frame performance remains a subsequent gate, not
+implied by this microbenchmark. Native fine-field upload, source detail/LOD, poles, interior
 lighting, water/rocket/XR and all original acceptance remain open. Main remains
 75e6bb67 until a scoped accepted production release is promoted.
+
+The generic module selector still resides in the existing glass transport
+builder, already shared by other transports. This does NOT compile GPU glass
+effects for a glass-free scene, but extracting the shared parser from that
+feature-named owner remains architecture debt. Do not repeat only API-level
+refactors and call them measured rendering speedups.
