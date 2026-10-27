@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import './stage-relief-qa.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-for (const file of ['tests/point-height-field-gpu.html', 'tests/point-relief-gpu.html', 'engine/terrain/point-height-field.mjs',
+for (const file of ['tests/point-height-field-gpu.html', 'tests/point-relief-gpu.html', 'tests/planet-wide-rays-gpu.html', 'engine/terrain/point-height-field.mjs',
   'shaders/webgpu/point-height-field.mjs', 'shaders/webgpu/global-relief.js',
   'engine/terrain/gpu-packet.js', 'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js',
   'shaders/webgpu/ray-intersections.js', 'engine/terrain/point-relief.mjs', 'engine/terrain/global-relief.mjs']) {

@@ -283,6 +283,90 @@ fn globalReliefPointDistanceAt(d: u32, pos: vec3f) -> f32 {
 fn globalReliefPointDistance(pos: vec3f) -> f32 {
   return globalReliefPointDistanceAt(u32(globalRelief[15]), pos);
 }
+fn globalReliefPointTraceDistance(d: u32, pos: vec3f) -> f32 {
+  let broad = globalReliefPointDistanceAt(d, pos);
+  if (broad > 1.0) { return broad; }
+  let frame = globalReliefPointFrameAt(d);
+  let coordinate = pointHeightCoordinate(frame, pos);
+  let last = vec2f(frame.east.w, frame.north.w) - vec2f(1.0);
+  let outside = max(max(-coordinate, coordinate - last), vec2f(0.0));
+  if (all(outside <= vec2f(0.0))) { return -1.0; }
+  let latitude = atan2(frame.projection.x, frame.projection.y) + (coordinate.y - frame.grid.y) / frame.grid.w;
+  let angular = min(outside / abs(frame.grid.zw), vec2f(1.57079632679));
+  // Cone/meridian distances bound entry to the angular support even inside
+  // its much larger broad-phase ball. Account for frame roundoff explicitly.
+  let radius = (uGravityBodyRadius() + globalRelief[4] - 4.0) * 0.9999;
+  return radius * max(sin(angular.y), max(0.0, cos(latitude) - 0.00001) * sin(angular.x)) - 2.0;
+}
+fn globalReliefIntervalProduct(a: vec2f, b: vec2f) -> vec2f {
+  let p = vec4f(a.x * b.x, a.x * b.y, a.y * b.x, a.y * b.y);
+  return vec2f(min(min(p.x, p.y), min(p.z, p.w)), max(max(p.x, p.y), max(p.z, p.w)));
+}
+fn globalReliefPointLocalTrace(d: u32, pos: vec3f, rd: vec3f, safeDistance: f32) -> vec3f {
+  let frame = globalReliefPointFrameAt(d);
+  let coordinate = pointHeightCoordinate(frame, pos);
+  let size = vec2u(u32(frame.east.w), u32(frame.north.w));
+  let last = vec2f(size - vec2u(1u));
+  let lower = clamp(floor(coordinate) - vec2f(1.0), vec2f(0.0), last - vec2f(3.0));
+  let upper = lower + vec2f(3.0);
+  if (any(coordinate - lower <= vec2f(0.125)) || any(upper - coordinate <= vec2f(0.125))) { return vec3f(-1.0, 0.0, 0.0); }
+  let first = vec2u(lower);
+  if (any(first + vec2u(3u) >= size)) { return vec3f(-1.0, 0.0, 0.0); }
+  let cosine = cos(abs(atan2(frame.projection.x, frame.projection.y)) + frame.grid.y / abs(frame.grid.w));
+  let radius = (uGravityBodyRadius() + globalRelief[4] - 4.0) * 0.9999;
+  let edge = min(coordinate - lower, upper - coordinate) / abs(frame.grid.zw);
+  let reach = radius * min(sin(edge.y), cosine * sin(edge.x)) - 2.0;
+  // A local domain cannot improve a step already certified beyond its edge.
+  // Avoid both fine-node loads and unnecessary cell-by-cell traversal there.
+  if (reach <= safeDistance) { return vec3f(-1.0, 0.0, 0.0); }
+  let data = u32(globalRelief[d + 2u]);
+  var dx = vec2f(1e30, -1e30); var dy = vec2f(1e30, -1e30); var previous = vec4f(0.0);
+  var heights = vec2f(1e30, -1e30);
+  for (var y = 0u; y < 4u; y++) {
+    let row = globalReliefPointVector(data + (first.y + y) * size.x + first.x);
+    heights = vec2f(min(heights.x, min(min(row.x, row.y), min(row.z, row.w))), max(heights.y, max(max(row.x, row.y), max(row.z, row.w))));
+    let deltaX = row.yzw - row.xyz;
+    dx = vec2f(min(dx.x, min(min(deltaX.x, deltaX.y), deltaX.z)), max(dx.y, max(max(deltaX.x, deltaX.y), deltaX.z)));
+    if (y > 0u) { let delta = row - previous; dy = vec2f(min(dy.x, min(min(delta.x, delta.y), min(delta.z, delta.w))), max(dy.y, max(max(delta.x, delta.y), max(delta.z, delta.w)))); }
+    previous = row;
+  }
+  // Bilinear derivatives lie between adjacent node differences. Bound their
+  // signed contribution along this ray, including basis/radius variation in
+  // the entire local rectangle, rather than charging its worst slope in every
+  // direction (which stalls almost-tangent rays above otherwise empty cells).
+  let span = (upper - lower) / abs(frame.grid.zw);
+  let latitude = atan2(frame.projection.x, frame.projection.y) + (coordinate.y - frame.grid.y) / frame.grid.w;
+  let cosMin = max(0.000001, cos(abs(latitude) + span.y) - 0.00001);
+  let cosMax = min(1.0, cos(max(0.0, abs(latitude) - span.y)) + 0.00001);
+  let outer = (uGravityBodyRadius() + globalRelief[5] + 4.0) * 1.0001;
+  let blendAxes = (lower < vec2f(frame.up.w)) | (upper > last - vec2f(frame.up.w));
+  if (any(blendAxes)) {
+    // The transition belt is the same radial blend, not an independent plane.
+    // Bound the local point/parent difference and the smoothstep gradient.
+    let parentSlope = sqrt(max(0.0, globalRelief[d + 3u] * globalRelief[d + 3u] - 1.0));
+    let ll = globalReliefLatLon(globalReliefDirection(pos));
+    let parentHeight = globalReliefSampleHeight(ll.x, ll.y);
+    let delta = max(abs(heights.x - parentHeight), abs(heights.y - parentHeight)) + parentSlope * outer * length(span);
+    let fineSlope = length(vec2f(max(abs(dx.x), abs(dx.y)) * frame.grid.z / cosMin,
+      max(abs(dy.x), abs(dy.y)) * abs(frame.grid.w))) / radius;
+    let blendSlope = 1.5 * delta / (frame.up.w * radius) * length(select(vec2f(0.0), abs(frame.grid.zw) / vec2f(cosMin, 1.0), blendAxes));
+    let slope = max(parentSlope, fineSlope) + blendSlope;
+    return vec3f(sqrt(1.0 + slope * slope) * 1.001, reach, 0.0);
+  }
+  let direction = globalReliefDirection(pos);
+  let east = normalize(cross(vec3f(0.0, 1.0, 0.0), direction));
+  let north = cross(direction, east);
+  let rdLen = length(rd);
+  let eastSpeed = globalReliefIntervalProduct(vec2f(dot(rd, east)) + vec2f(-1.0, 1.0) * span.x * rdLen,
+    vec2f(1.0 / (outer * cosMax), 1.0 / (radius * cosMin)));
+  let northSpeed = globalReliefIntervalProduct(vec2f(dot(rd, north)) + vec2f(-1.0, 1.0) * (span.x + span.y) * rdLen,
+    vec2f(1.0 / outer, 1.0 / radius));
+  let longitudeRate = globalReliefIntervalProduct(dx * frame.grid.z, eastSpeed);
+  let latitudeRate = globalReliefIntervalProduct(dy.yx * frame.grid.w, northSpeed);
+  let radialRate = vec2f(dot(rd, direction)) + vec2f(-1.0, 1.0) * (span.x + span.y) * rdLen;
+  let derivative = radialRate - longitudeRate.yx - latitudeRate.yx;
+  return vec3f((max(abs(derivative.x), abs(derivative.y)) * 1.001 + 0.0001 * rdLen) / rdLen, reach, 1.0);
+}
 fn globalReliefPointActorMask(pos: vec3f) -> f32 {
   let frame = globalReliefPointFrame();
   let coordinate = pointHeightCoordinate(frame, pos);
@@ -317,23 +401,47 @@ fn globalReliefField(pos: vec3f) -> f32 {
   return globalReliefRadialAltitude(pos) - height;
 }
 
-fn globalReliefTraceSample(pos: vec3f) -> vec3f {
+// w distinguishes a ray-direction bound from a spatial Lipschitz bound.
+fn globalReliefTraceSample(pos: vec3f, rd: vec3f, tangentSpeed: f32) -> vec4f {
   if (globalRelief[0] >= 3.0) {
-    var distance = globalReliefPointDistance(pos);
+    let d = u32(globalRelief[15]);
+    var distance = globalReliefPointTraceDistance(d, pos);
+    var localDescriptor = d;
     if (globalRelief[0] == 4.0) {
-      let cameraDistance = globalReliefPointDistanceAt(u32(globalRelief[u32(globalRelief[15]) + 37u]), pos);
+      let camera = u32(globalRelief[d + 37u]);
+      let cameraDistance = globalReliefPointTraceDistance(camera, pos);
       if (distance <= 1.0 && cameraDistance > 1.0) {
-        return vec3f(globalReliefField(pos), globalRelief[u32(globalRelief[15]) + 39u], cameraDistance);
+        let field = globalReliefField(pos);
+        let bound = globalRelief[d + 39u];
+        let rate = min(bound * length(rd), length(rd) + sqrt(max(0.0, bound * bound - 1.0)) * tangentSpeed);
+        let local = globalReliefPointLocalTrace(d, pos, rd, min(cameraDistance, abs(field) / rate * length(rd)));
+        if (local.x > 0.0 && local.y > 1.0) { return vec4f(field, min(bound, local.x), min(cameraDistance, local.y), local.z); }
+        return vec4f(field, bound, cameraDistance, 0.0);
       }
+      // A distant camera window has no actor moat in its entire root support.
+      // Overlapping windows retain their certified combined bound.
+      let actorFrame = globalReliefPointFrame();
+      let moat = uGravityBodyRadius() * globalRelief[d + 38u] * (1.0 / actorFrame.grid.z + 1.0 / abs(actorFrame.grid.w)) + 8.0;
+      let separate = length(globalReliefPointVector(d + 4u).xyz - globalReliefPointVector(camera + 4u).xyz)
+        > globalRelief[d + 36u] + globalRelief[camera + 36u] + moat;
+      localDescriptor = select(0u, camera, distance > 1.0 && cameraDistance <= 1.0 && separate);
       distance = min(distance, cameraDistance);
     }
     if (distance > 1.0) {
       let ll = globalReliefLatLon(globalReliefDirection(pos));
-      return vec3f(globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y),
-        globalRelief[u32(globalRelief[15]) + 3u], distance);
+      return vec4f(globalReliefRadialAltitude(pos) - globalReliefSampleHeight(ll.x, ll.y),
+        globalRelief[u32(globalRelief[15]) + 3u], distance, 0.0);
+    }
+    if (localDescriptor > 0u) {
+      let field = globalReliefField(pos);
+      let bound = globalRelief[6];
+      let rate = min(bound * length(rd), length(rd) + sqrt(max(0.0, bound * bound - 1.0)) * tangentSpeed);
+      let local = globalReliefPointLocalTrace(localDescriptor, pos, rd, abs(field) / rate * length(rd));
+      if (local.x > 0.0 && local.y > 1.0) { return vec4f(field, min(bound, local.x), local.y, local.z); }
+      return vec4f(field, bound, 1e30, 0.0);
     }
   }
-  return vec3f(globalReliefField(pos), globalRelief[6], 1e30);
+  return vec4f(globalReliefField(pos), globalRelief[6], 1e30, 0.0);
 }
 
 fn globalReliefNormal(pos: vec3f) -> vec3f {
@@ -396,9 +504,9 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
     let bodyRayOrigin = normalize(uCamPos() - uBodyCenter()) * (R + uCameraHeight()) + ro - uCamPos();
     tangentSpeed = min(rdLen, length(cross(bodyRayOrigin, rd)) / (R + globalRelief[4]));
   }
-  let stepLimit = select(GLOBAL_RELIEF_MAX_STEPS, 512, globalRelief[0] >= 3.0);
+  let stepLimit = select(GLOBAL_RELIEF_MAX_STEPS, 1024, globalRelief[0] >= 3.0);
   var t = tEnter;
-  var trace = globalReliefTraceSample(ro + rd * t);
+  var trace = globalReliefTraceSample(ro + rd * t, rd, tangentSpeed);
   var f = trace.x;
   var retryConservative = false;
   if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
@@ -406,18 +514,18 @@ fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> 
   }
   for (var i = 0; i < stepLimit; i = i + 1) {
     var rate = trace.y * rdLen;
-    if (globalRelief[0] >= 3.0) {
+    if (globalRelief[0] >= 3.0 && trace.w < 0.5) {
       rate = min(rate, rdLen + sqrt(max(0.0, trace.y * trace.y - 1.0)) * tangentSpeed);
     }
-    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative || globalRelief[0] >= 3.0);
+    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative);
     let stepT = min(abs(f) / rate * factor, trace.z / rdLen);
     var tNext = min(t + stepT, tExit);
-    let nextTrace = globalReliefTraceSample(ro + rd * tNext);
+    let nextTrace = globalReliefTraceSample(ro + rd * tNext, rd, tangentSpeed);
     let fNext = nextTrace.x;
     // Equal-sign endpoint exclusion balls must overlap to certify the whole
     // enlarged segment. Otherwise retry the original safe step, not a root
     // bracket that could have jumped over an earlier terrain intersection.
-    if (globalRelief[0] < 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+    if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
       && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
       retryConservative = true;
       continue;

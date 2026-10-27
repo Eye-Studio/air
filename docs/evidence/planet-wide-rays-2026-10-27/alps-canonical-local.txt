@@ -1,0 +1,3 @@
+Browser tab: 1570324445, Title: "Planet whole-view ray coverage", URL: "https://localhost:4173/tests/planet-wide-rays-gpu.html?projection=canonical".
+There has been no change in the accessibility tree.
+The focused UI element is 1 AXWebArea Planet whole-view ray coverage, URL: localhost:4173/tests/planet-wide-rays-gpu.html?projection=canonical

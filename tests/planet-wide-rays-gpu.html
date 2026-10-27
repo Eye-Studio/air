@@ -1,0 +1,105 @@
+<!doctype html><meta charset="utf-8"><title>Planet whole-view ray coverage</title>
+<style>body{background:#172029;color:#e7edf2;font:15px monospace;padding:20px}pre{white-space:pre-wrap}canvas{width:min(100%,1000px);image-rendering:pixelated}</style>
+<h1>Planet Whole-View Coverage</h1><pre id="result">Loading verified ordinary sources...</pre><canvas id="coverage"></canvas>
+<script src="../shaders/webgpu/global-relief.js"></script><script src="../shaders/webgpu/ray-intersections.js"></script>
+<script src="../engine/terrain/gpu-packet.js"></script><script src="../engine/water/gpu-packet.js"></script><script src="../rhi/webgpu-scene-buffers.js"></script>
+<script type="module">
+import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
+const out=document.getElementById('result'), canvas=document.getElementById('coverage'), R=6371000, RAD=Math.PI/180;
+const params=new URLSearchParams(location.search), orbit=params.get('view')==='orbit';
+const W=Number(params.get('width')||256),H=Number(params.get('height')||192);
+if(![W,H].every(n=>Number.isInteger(n)&&n>=16&&n<=1024)||W*H>600000)throw Error('Bounded view size');
+const lat=orbit?23:46.5,lon=orbit?0:9.5,height=orbit?10000000:4500,fov=orbit?55:120,aspect=1689/1268;
+const unit=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);},dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const up=[Math.cos(lat*RAD)*Math.sin(lon*RAD),Math.sin(lat*RAD),Math.cos(lat*RAD)*Math.cos(lon*RAD)];
+const east=[Math.cos(lon*RAD),0,-Math.sin(lon*RAD)],north=[-Math.sin(lat*RAD)*Math.sin(lon*RAD),Math.cos(lat*RAD),-Math.sin(lat*RAD)*Math.cos(lon*RAD)];
+const eye=up.map(v=>v*(R+height)),frame={bodyCenter:[0,0,0],renderOrigin:eye};
+const buffers=[];let device,owner;
+try{
+  const actor=await loadGlobalRelief({radius:R,detail:{lat:23,lon:0,point:true}});
+  if(!actor.relief.pointField)throw Error('Actual actor point source unavailable');
+  const camera=orbit?null:await loadGlobalRelief({radius:R,detail:{lat,lon,point:true}});
+  if(camera&&!camera.relief.pointField)throw Error('Actual camera point source unavailable');
+  const relief=camera?composeReliefInterests(actor.overview,actor.relief,camera.relief,{radius:R}):actor.relief;
+  const projectionMode=params.get('projection')==='canonical'?'canonical':'production';
+  const packet=relief.gpuPacket(R,frame),N=W*H,rays=new Float32Array(N*4),projection=Math.tan(fov*RAD/2)*(projectionMode==='production'?.5:1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const sx=((x+.5)/W*2-1)*projection*aspect,sy=(1-(y+.5)/H*2)*projection;
+    rays.set(unit(up.map((v,i)=>-v+east[i]*sx+north[i]*sy)).map(Math.fround),(y*W+x)*4);
+  }
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');device=await adapter.requestDevice();
+  const errors=[];device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+  const ray=window.EngineShaderChunks.webgpuRay,intersection=ray.createRayIntersectionsWGSL();
+  const shell=intersection.slice(intersection.indexOf('fn intersectGravityBodyShellRange('),intersection.indexOf('// Multipatch atlas'));
+  let reliefSource=ray.createGlobalReliefWGSL();
+  if(params.get('control')==='global-bound')reliefSource=reliefSource.replace('var trace = globalReliefTraceSample(ro + rd * t, rd, tangentSpeed);','var trace = vec4f(globalReliefField(ro + rd * t), globalRelief[6], 1e30, 0.);').replace('let nextTrace = globalReliefTraceSample(ro + rd * tNext, rd, tangentSpeed);','let nextTrace = vec4f(globalReliefField(ro + rd * tNext), globalRelief[6], 1e30, 0.);');
+  reliefSource=reliefSource.replace('  return miss;\n}\n\nfn intersectGlobalRelief(', '  wideTrace = vec4f(t, f, trace.y, trace.z);\n  return miss;\n}\n\nfn intersectGlobalRelief(');
+  const sampleHeader='fn globalReliefTraceSample(pos: vec3f, rd: vec3f, tangentSpeed: f32) -> vec4f {';
+  if(!reliefSource.includes(sampleHeader))throw Error('Trace instrumentation must match actual source');
+  reliefSource=reliefSource.replace('var trace = ', 'wideCalls += 1u;\n  var trace = ').replace('let nextTrace = ', 'wideCalls += 1u;\n    let nextTrace = ');
+  const code=`var<private> wideTrace:vec4f;var<private> wideCalls:u32;
+@group(0) @binding(4) var<storage,read_write> diagnostics:array<vec4f>;
+@group(0) @binding(2) var<uniform> camera:vec4f;
+@group(0) @binding(3) var<uniform> batch:vec4u;
+fn uGravityBodyRadius()->f32{return 6371000.;}fn uCameraHeight()->f32{return camera.w;}
+fn uCamPos()->vec3f{return vec3f(0);}fn uBodyCenter()->vec3f{return camera.xyz;}
+${shell}\n${reliefSource}
+@group(0) @binding(0) var<storage,read> rays:array<vec4f>;
+@group(0) @binding(1) var<storage,read_write> results:array<vec4f>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
+let i=id.x+batch.x;if(i>=batch.y){return;}let rd=rays[i].xyz;
+let primary=intersectGlobalReliefDistance(vec3f(0),rd,.01,40000000.);
+diagnostics[i*2u]=vec4f(wideTrace.xyz,f32(wideCalls));
+let dd=u32(globalRelief[15]);let cd=select(dd,u32(globalRelief[dd+37u]),globalRelief[0]==4.);
+let cp=rd*wideTrace.x;let cc=pointHeightCoordinate(globalReliefPointFrameAt(cd),cp);
+diagnostics[i*2u+1u]=vec4f(cc,globalReliefPointLocalTrace(cd,cp,rd,0.).xy);
+let shifted=intersectGlobalReliefDistance(normalize(-camera.xyz)*2.,rd,.01,40000000.);
+var residual=1e30;if(primary>=0.){residual=globalReliefField(rd*primary);}
+results[i]=vec4f(primary,shifted,residual,globalReliefField(vec3f(0)));
+}`;
+  const module=device.createShaderModule({code});const messages=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+  if(messages.length)throw Error(messages.map(m=>m.message).join('\n'));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+  const make=(data,usage)=>{const b=device.createBuffer({size:typeof data==='number'?data:data.byteLength,usage});buffers.push(b);if(typeof data!=='number')device.queue.writeBuffer(b,0,data);return b;};
+  const input=make(rays,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),result=make(N*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+  const diagnostic=make(N*32,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC),diagnosticReadback=make(N*32,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const settings=make(new Float32Array([...eye.map(v=>-v),height]),GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  const batch=make(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST),readback=make(N*16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  owner=window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,{maxSpheres:1,globalRelief:true});owner.uploadGlobalRelief(packet);
+  owner.updateGlobalReliefPointFrame(relief.pointFrames(frame));
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[input,result,settings,batch,diagnostic].map((b,binding)=>({binding,resource:{buffer:b}})).concat([{binding:18,resource:{buffer:owner.globalReliefBuffer}}])});
+  for(let begin=0;begin<N;begin+=8192){const end=Math.min(N,begin+8192);device.queue.writeBuffer(batch,0,new Uint32Array([begin,end,0,0]));
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil((end-begin)/64));pass.end();device.queue.submit([encoder.finish()]);await device.queue.onSubmittedWorkDone();}
+  const copy=device.createCommandEncoder();copy.copyBufferToBuffer(result,0,readback,0,N*16);copy.copyBufferToBuffer(diagnostic,0,diagnosticReadback,0,N*32);device.queue.submit([copy.finish()]);
+  await readback.mapAsync(GPUMapMode.READ);const values=new Float32Array(readback.getMappedRange().slice(0));readback.unmap();
+  await diagnosticReadback.mapAsync(GPUMapMode.READ);const debugValues=new Float32Array(diagnosticReadback.getMappedRange().slice(0));diagnosticReadback.unmap();
+  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+  function sphereRange(d,r,origin=eye){const a=dot(d,d),b=dot(origin,d),c=dot(origin,origin)-r*r,disc=b*b-a*c;if(disc<0)return null;const s=Math.sqrt(disc);return[(-b-s)/a,(-b+s)/a];}
+  function field(t,d){const p=eye.map((v,i)=>v+d[i]*t),r=Math.hypot(...p);return r-R-relief.sampleHeight(Math.asin(p[1]/r)/RAD,Math.atan2(p[0],p[2])/RAD);}
+  function reference(d){const bounds=sphereRange(d,R+packet[5]);if(!bounds||bounds[1]<.01)return{t:-1};let t=Math.max(.01,bounds[0]),previous=t;
+    for(let i=0;i<32768&&t<=bounds[1];i++){const f=field(t,d);if(Math.abs(f)<1e-5)return{t,iterations:i};if(f<0){let a=previous,b=t;for(let j=0;j<45;j++){const m=(a+b)/2;if(field(m,d)>0)a=m;else b=m;}return{t:(a+b)/2,iterations:i};}previous=t;t+=f/(packet[6]*Math.hypot(...d))*.999;}return{t:null};}
+  let guaranteed=0,misses=0,skyClipMisses=0,unexpectedHits=0,maxResidual=0;const examples=[];
+  canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d'),image=ctx.createImageData(W,H);
+  for(let i=0;i<N;i++){
+    const d=Array.from(rays.subarray(i*4,i*4+3)),inner=sphereRange(d,R+packet[4]),outer=sphereRange(d,R+packet[5]);
+    const mustHit=values[i*4+3]>0&&inner&&inner[1]>.01&&Math.max(.01,inner[0])<40000000;
+    const missed=values[i*4]<0,clipMiss=values[i*4+1]<0;
+    if(mustHit)guaranteed++;if(mustHit&&missed){misses++;if(clipMiss)skyClipMisses++;if(examples.length<12)examples.push({x:i%W,y:Math.floor(i/W),reference:reference(d),shiftedT:values[i*4+1],trace:Array.from(debugValues.subarray(i*8,i*8+8)),direction:d});}
+    if(!missed&&(!outer||outer[1]<.01))unexpectedHits++;
+    if(!missed)maxResidual=Math.max(maxResidual,Math.abs(values[i*4+2]));
+    const color=mustHit&&missed?[255,50,40]:missed?[0,0,0]:[35,140,200];image.data.set([...color,255],i*4);
+  }
+  ctx.putImageData(image,0,0);
+  const rootChecks=[];
+  for(const [x,y] of [[22,14],[49,103],[81,157],[128,96],[64,48],[192,48],[64,144],[192,144]]){
+    if(x>=W||y>=H)continue;const i=y*W+x,d=Array.from(rays.subarray(i*4,i*4+3)),ref=reference(d),gpu=values[i*4];
+    rootChecks.push({x,y,gpu,reference:ref,error:ref.t>=0&&gpu>=0?Math.abs(gpu-ref.t):null});
+  }
+  const calls=Array.from({length:N},(_,i)=>debugValues[i*8+3]).sort((a,b)=>a-b);
+  out.textContent=JSON.stringify({status:!misses&&!unexpectedHits&&!errors.length?'PASS':'FAIL',view:orbit?'orbit':'alps',projectionMode,W,H,fov,height,
+    control:params.get('control'),version:packet[0],guaranteedBodyPixels:guaranteed,falsePrimaryMisses:misses,alsoMissedBySkyClip:skyClipMisses,unexpectedHits,maxResidual,examples,rootChecks,errors,
+    primaryFieldEvaluations:{median:calls[Math.floor(N*.5)],p95:calls[Math.floor(N*.95)],max:calls[N-1]},
+    scope:'Actual production scalar WGSL/RHI and ordinary point/ETOPO source fields over whole view; inner-sphere classification guarantees body crossings, f64 roots for selected failures; not materials, secondary shadows or FPS acceptance'},null,2);
+}catch(error){out.textContent='FAIL\n'+error.stack;console.error(error);}finally{owner?.dispose();for(const b of buffers)b.destroy();device?.destroy();}
+</script>

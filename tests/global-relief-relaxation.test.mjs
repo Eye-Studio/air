@@ -20,23 +20,26 @@ const omega = Number(wgsl.match(/GLOBAL_RELIEF_OVERRELAX: f32 = ([\d.]+);/)[1]);
 
 // Execute the actual scalar WGSL loop as JS, not a separately maintained
 // algorithm copy. Geometry/float32 behavior remains a real-GPU acceptance gate.
-function trace(field, { L = 1, maxT = 10, relaxed = omega, budget = steps, unsafe = false } = {}) {
+function trace(field, { L = 1, maxT = 10, relaxed = omega, budget = steps, unsafe = false, directional = false, reduceDirectional = false } = {}) {
   let calls = 0;
   let source = body;
-  const certificate = 'if (globalRelief[0] < 3.0 && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0';
+  const certificate = 'if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0';
   assert.ok(source.includes(certificate), 'negative control must mutate the actual certificate');
   if (unsafe) source = source.replace(certificate, 'if (false && !retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0');
+  if (reduceDirectional) source = source.replace('&& trace.w < 0.5', '');
   const context = {
     GLOBAL_RELIEF_MAX_STEPS: budget, GLOBAL_RELIEF_OVERRELAX: relaxed,
-    globalRelief: [1, 1, 2, 2, -12000, 10000, L],
+    globalRelief: [directional ? 3 : 1, 1, 2, 2, -12000, 10000, L],
     globalReliefEnabled: () => true, uGravityBodyRadius: () => 6371000,
     intersectGravityBodyShellRange: () => ({ x: 0, y: maxT }),
     globalReliefField: t => { calls++; return field(t); },
-    globalReliefTraceSample: t => { calls++; return { x: field(t), y: L, z: 1e30 }; },
+    globalReliefTraceSample: t => { calls++; return { x: field(t), y: L, z: 1e30, w: directional ? 1 : 0 }; },
     globalReliefNormal: () => 1, vec4f: (t, normal = 0) => ({ t, normal }),
     min: Math.min, max: Math.max, abs: Math.abs, length: Math.abs,
     clamp: (x, lo, hi) => Math.min(hi, Math.max(lo, x)),
     select: (a, b, condition) => condition ? b : a,
+    normalize: x => x, uCamPos: () => 1, uBodyCenter: () => 0, uCameraHeight: () => 0,
+    cross: () => (6371000 - 12000) * .1, sqrt: Math.sqrt,
   };
   vm.runInNewContext(`function intersectGlobalRelief(ro, rd, minT, maxT) ${source}
     result=intersectGlobalRelief(0,1,0,${maxT});`, context);
@@ -51,6 +54,13 @@ test('certified enlarged steps find the first thin surface; unsafe mutation skip
 
 test('inside-solid rays retain the first exit instead of accepting an enlarged crossing', () => {
   assert.ok(Math.abs(trace(t => t - 2).t - 2) < 1e-9);
+});
+
+test('ray-direction rate is never reduced as a spatial gradient; mutant skips a thin ridge', () => {
+  const ridge = t => t <= 3 ? 4.8 - 2 * t : -1.2 + 2 * (t - 3);
+  const safe = trace(ridge, { L: 2.01, directional: true });
+  assert.ok(Math.abs(safe.t - 2.4) < .05);
+  assert.equal(trace(ridge, { L: 2.01, directional: true, reduceDirectional: true }).t, -1);
 });
 
 test('grazing conservative bound converges within budget with fewer field evaluations', () => {

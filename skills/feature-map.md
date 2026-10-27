@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Whole-view planetary ray candidate: docs/planet-wide-rays-2026-10-27.md.
+Same spherical field, angular support admission, local bilinear derivative
+intervals/transition belts and domain caps, explicit directional-rate tag.
+Actual-loop thin-ridge negative mutation catches unsafe double reduction.
+GPU coverage gates are separate from ordinary image/FPS/native acceptance.
+
 REJECTED/OFF primary sky stage ownership: docs/primary-sky-ownership-2026-10-27.md.
 Ordinary direct31ms but atmosphere213s; default24modules byte-identical to7ed.
 Explicit dry-world gate/shared host profiles, Direct prepare112->19reachable
