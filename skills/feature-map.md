@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planetary photo grid/admission recovery: docs/planet-photo-grid-2026-10-27.md.
+Common ERP addressing decouples planetary residency from ESA preparation limits;
+ordinary photo host retains actual provider provenance and one bounded429busy
+job. Real assets/planet material still required; no floating plane or invented
+global submeter coverage. DEM first-activation dependency remains OPEN.
+
 Actual fine-photo material isolation: docs/planet-detail-sampling-2026-10-27.md.
 Production host/compositor/uploader/mip sampler,64actual GPU points/192channels,
 coarse-mip/disabled-child controls. Center DEM/projection explains approximately

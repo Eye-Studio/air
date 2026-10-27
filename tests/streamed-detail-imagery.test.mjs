@@ -142,6 +142,85 @@ test('invalid service identity cannot reach the bitmap decoder', async () => {
   pack.dispose();
 });
 
+test('busy admission waits under the same view job then loads real detail, without retrying failed cooks', async () => {
+  const delays = [];
+  let requests = 0, key;
+  const pack = createStreamedDetailPack({
+    waitForRetry: async (signal, delay) => { signal.throwIfAborted(); delays.push(delay); },
+    fetch: async url => {
+      if (!url.endsWith('.json')) return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+      requests++;
+      if (requests === 1) return new Response(JSON.stringify({ status: 'busy', root: ROOT, key }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '7' } });
+      if (requests === 2) return new Response(JSON.stringify({ status: 'preparing', root: ROOT, key }),
+        { status: 202, headers: { 'Content-Type': 'application/json' } });
+      const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+      return json({ status: 'ready', root: ROOT, key,
+        entry: { key, file: `tiles/${z}/${x}/${y}.png`, bytes: bytes.length, sha256 } });
+    },
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+  const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+  const images = await pack.load(plan, new AbortController().signal);
+  assert.equal(images.length, 1);
+  assert.equal(requests, 3);
+  assert.deepEqual(delays, [7000, 3000]);
+  pack.dispose();
+
+  let failedCalls = 0;
+  const failed = createStreamedDetailPack({ fetch: async () => {
+    failedCalls++; return new Response('', { status: 502 });
+  }, waitForRetry: () => assert.fail('failed cook must not be automatically retried') });
+  await assert.rejects(failed.load(failed.plan(parent, view), new AbortController().signal), /502/);
+  assert.equal(failedCalls, 1); failed.dispose();
+});
+
+test('busy responses still require identity/state checks and bounded retry delays', async () => {
+  for (const [retry, delay] of [['0', 3000], ['9999', 30000], ['nonsense', 3000], [null, 3000]]) {
+    const controller = new AbortController(); let key, calls = 0;
+    const pack = createStreamedDetailPack({
+      fetch: async () => {
+        calls++;
+        return new Response(JSON.stringify({ status: 'busy', root: ROOT, key }), { status: 429,
+          headers: { 'Content-Type': 'application/json', ...(retry === null ? {} : { 'Retry-After': retry }) } });
+      },
+      waitForRetry: async (signal, actual) => {
+        assert.equal(actual, delay); controller.abort(Error('camera moved')); signal.throwIfAborted();
+      },
+    });
+    const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+    await assert.rejects(pack.load(plan, controller.signal), /camera moved/);
+    assert.equal(calls, 1); pack.dispose();
+  }
+  for (const malformed of [{ key: 'foreign' }, { root: '/foreign' }, { status: 'ready' }]) {
+    let key;
+    const pack = createStreamedDetailPack({ fetch: async () => new Response(JSON.stringify({
+      status: 'busy', key, root: ROOT, ...malformed,
+    }), { status: 429, headers: { 'Content-Type': 'application/json' } }),
+    waitForRetry: () => assert.fail('untrusted busy response must not enter polling') });
+    const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+    await assert.rejects(pack.load(plan, new AbortController().signal), /mismatch/);
+    pack.dispose();
+  }
+});
+
+test('real busy timer releases promptly on camera cancellation without another request', async () => {
+  const controller = new AbortController();
+  let key, calls = 0, timer;
+  const pack = createStreamedDetailPack({ fetch: async () => {
+    calls++;
+    timer = setTimeout(() => controller.abort(Error('camera moved during busy wait')), 20);
+    return new Response(JSON.stringify({ status: 'busy', root: ROOT, key }), {
+      status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '30' },
+    });
+  } });
+  try {
+    const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+    await assert.rejects(pack.load(plan, controller.signal), /camera moved during busy wait/);
+    assert.equal(calls, 1);
+  } finally { clearTimeout(timer); pack.dispose(); }
+});
+
 test('view cancellation interrupts preparation polling before another request', async () => {
   const controller = new AbortController();
   let calls = 0, plan;

@@ -44,10 +44,17 @@ export async function composePlanetDetail(plan, parents, details, signal) {
 
 export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
-  catalog = preparation, crypto = globalThis.crypto, root = ROOT, residentCache = new Map() } = {}) {
+  catalog = preparation, crypto = globalThis.crypto, root = ROOT, residentCache = new Map(),
+  source = { ...WORLDCOVER_SOURCE, label: 'ESA WorldCover', years: [2021, 2020],
+    attribution: catalog.attribution ?? preparation.attribution } } = {}) {
   if (catalog.version !== 1 || catalog.status !== 'partial-source-integration'
     || !Array.isArray(catalog.tiles) || catalog.tiles.length > 64) throw Error('Detailed imagery catalog');
   if (!(residentCache instanceof Map)) throw Error('Detailed imagery resident cache');
+  if (!source || typeof source.label !== 'string' || !source.label.trim()
+    || !Number.isFinite(source.sourceResolutionMeters) || source.sourceResolutionMeters <= 0
+    || typeof source.attribution !== 'string' || !source.attribution.trim()) {
+    throw Error('Detailed imagery source metadata');
+  }
   const resident = residentCache, lifetime = new AbortController();
   let disposed = false;
   return {
@@ -97,7 +104,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
       }
       return details;
     },
-    source: Object.freeze({ ...WORLDCOVER_SOURCE, years: [2021, 2020], attribution: preparation.attribution }),
+    source: Object.freeze({ ...source }),
     dispose() {
       if (disposed) return;
       disposed = true; lifetime.abort();

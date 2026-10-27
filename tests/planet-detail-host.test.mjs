@@ -7,6 +7,8 @@ import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { planPlanetDetail, createPlanetDetailPack } from '../env/browser/planet-detail-imagery.mjs';
 import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
 import { includeReleaseAsset } from '../tools/terrain-release-assets.mjs';
+import { planetImageryTileAt } from '../engine/world/planet-imagery-grid.mjs';
+import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
 
 const view = { latitude: 46.5, longitude: 9.5, height: 3000 };
 const parent = imageryWindowAt(view.latitude, view.longitude, 7);
@@ -83,4 +85,73 @@ test('release includes only pinned detail PNGs, not source ranges or unknown fil
   assert.equal(includeReleaseAsset(`${root}/${annual.tiles[0].file}`), true);
   for (const path of ['source', 'source/N46E009/0-1024.bin', 'tiles/12/4312/989.json', 'tiles/12/0/0.png', 'preparation.json.tmp'])
     assert.equal(includeReleaseAsset(`${root}/${path}`), false);
+  for (const path of ['', '/source/0-1024.bin', '/v1/source/native/ranges.json', '/v1/tiles/18/1/1.png']) {
+    assert.equal(includeReleaseAsset(`assets/world/imagery/swissimage${path}`), false,
+      'unfinished provider sources/tiles must not be accidentally shipped by copying assets/');
+  }
+});
+
+test('fine provider uses the same ordinary planet loader and reports its actual source, not ESA', async () => {
+  const position = { latitude: -33.8, longitude: 151.2, height: 100 };
+  const tile = planetImageryTileAt(position.latitude, position.longitude, 18);
+  const bytes = new Uint8Array([137, 80, 78, 71]);
+  const source = { label: 'Regional photo fixture', sourceResolutionMeters: .25,
+    attribution: 'Fixture author', license: 'Fixture-only' };
+  const pack = createPlanetDetailPack({ source, root: '/assets/test-provider',
+    catalog: { version: 1, status: 'partial-source-integration', tiles: [{
+      ...position, zoom: 18, key: tile.key, file: `tiles/18/${tile.x}/${tile.y}.png`,
+      bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+    }] },
+    fetch: async url => {
+      assert.ok(url.startsWith('/assets/test-provider/tiles/18/'));
+      return new Response(bytes, { headers: { 'content-type': 'image/png' } });
+    }, decode: async () => bitmap(512),
+  });
+  const { h, events, statuses } = host(pack, async plan => {
+    assert.equal(plan.zoom, 18); return bitmap(1024);
+  });
+  h.update(position); await h.settled();
+  assert.equal(events.length, 2, 'ordinary parent-first planet publication, not a separate plane');
+  assert.equal(events[1].zoom, 18);
+  assert.deepEqual(events[1].source, source);
+  assert.match(statuses.at(-1), /Planet imagery.*Regional photo fixture.*source 0\.25 m/);
+  assert.doesNotMatch(statuses.at(-1), /ESA|10 m|CC-BY/);
+  h.dispose();
+});
+
+test('ordinary planet host keeps one busy job across frames and publishes after admission recovers', async () => {
+  const position = { latitude: 35.68, longitude: 139.76, height: 4500 };
+  const root = '/world-data/imagery-detail/worldcover-annual-v2';
+  const bytes = new Uint8Array([137, 80, 78, 71]);
+  let calls = 0, release;
+  const pack = createStreamedDetailPack({
+    waitForRetry: signal => new Promise(resolve => {
+      release = () => { signal.throwIfAborted(); resolve(); };
+    }),
+    fetch: async url => {
+      if (!url.endsWith('.json')) return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+      const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+      const key = `imagery/${z}/${x}/${y}`;
+      if (++calls === 1) return new Response(JSON.stringify({ status: 'busy', root, key }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '3' } });
+      return new Response(JSON.stringify({ status: 'ready', root, key,
+        entry: { key, file: `tiles/${z}/${x}/${y}.png`, bytes: bytes.length,
+          sha256: createHash('sha256').update(bytes).digest('hex') } }),
+        { headers: { 'Content-Type': 'application/json' } });
+    }, decode: async () => bitmap(512),
+  });
+  const { h, events } = host(pack, async () => bitmap(1024));
+  h.update(position);
+  while (!release) await new Promise(resolve => setImmediate(resolve));
+  for (let frame = 0; frame < 100; frame++) h.update(position);
+  assert.equal(calls, 1);
+  assert.equal(h.stats().pending, true);
+  assert.equal(events.length, 1, 'NASA parent is visible while admission is busy');
+  release(); await h.settled();
+  assert.equal(calls, 2);
+  assert.equal(events.length, 2);
+  assert.equal(events[1].zoom, 12);
+  h.update(position); await h.settled();
+  assert.equal(calls, 2, 'stable atlas does not restart preparation per frame');
+  h.dispose();
 });

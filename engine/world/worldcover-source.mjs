@@ -1,4 +1,6 @@
 // Pure source addressing and pixel conversion; no network, TIFF, or host IO.
+import { planetImageryTileAt } from './planet-imagery-grid.mjs';
+
 export const WORLDCOVER_SOURCE = Object.freeze({
   year: 2021,
   version: 'v200',
@@ -74,25 +76,7 @@ export function worldcoverOutputTileAt(lat, lon, zoom = 12) {
   if (!Number.isInteger(zoom) || zoom < 8 || zoom > 14) {
     throw new RangeError('Output zoom must be an integer in [8, 14]');
   }
-  let longitude = lon % 360;
-  if (longitude < -180) longitude += 360;
-  if (longitude >= 180) longitude -= 360;
-  const rows = 2 ** zoom;
-  const step = 180 / rows;
-  const x = Math.min(rows * 2 - 1, Math.floor((longitude + 180) / step));
-  const y = Math.min(rows - 1, Math.floor((90 - lat) / step));
-  return {
-    key: `imagery/${zoom}/${x}/${y}`,
-    zoom,
-    x,
-    y,
-    bounds: {
-      latMin: 90 - (y + 1) * step,
-      latMax: 90 - y * step,
-      lonMin: -180 + x * step,
-      lonMax: -180 + (x + 1) * step,
-    },
-  };
+  return planetImageryTileAt(lat, lon, zoom);
 }
 
 function validatePixel(raw) {

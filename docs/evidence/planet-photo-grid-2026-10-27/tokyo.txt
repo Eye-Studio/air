@@ -1,0 +1,37 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=earth&spawnLat=35.68&spawnLon=139.76&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 48-144
+~			34 text Aperture f/4.5 / 5.1 mm
+~			35 text ISO 118
+~			41 text FPS 7.3
+~			43 text Ray 3.4
+~			45 text 27.10.2026 20:02:57
+~		47 text framePerf visibility=visible focus=true
+RAF interval ms  med=1003.90 p95=1009.44 n=87
+CPU total ms  med=3.20 p95=9.63 n=87
+CPU sim/player/char ms  med=2.00 p95=7.24 n=87
+CPU character subset ms  med=0.00 p95=0.00 n=87
+CPU packet ms  med=0.30 p95=0.90 n=87
+CPU present encode-submit ms  med=0.70 p95=2.17 n=87
+GPU frame ms  med=52.49 p95=125.50 n=87
+Scene present interval ms  med=1002.75 p95=1011.10 n=86
+counts raf=88 cpuFrames=87 scene=87 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU ray mesh subset ms  med=0.00 p95=0.00 n=87
+CPU present begin ms  med=0.10 p95=0.20 n=87
+CPU present scene-upload ms  med=0.40 p95=1.00 n=87
+CPU present views ms  med=0.10 p95=0.40 n=87
+CPU present finish-submit ms  med=0.20 p95=0.40 n=87
+CPU character present prepare subset ms  med=0.00 p95=0.00 n=87
+CPU character present encode subset ms  med=0.00 p95=0.00 n=87
+CPU character present history subset ms  med=0.00 p95=0.00 n=87
+GPU pro-trace ms  med=13.50 p95=31.92 n=87
+GPU direct-tiled-light-transport ms  med=15.86 p95=41.19 n=87
+GPU pro-atmosphere ms  med=19.27 p95=48.10 n=87
+GPU pro-output ms  med=1.44 p95=4.26 n=87
+GPU post-pass-0 ms  med=0.92 p95=2.93 n=87
+GPU beginRenderPass ms  med=1.11 p95=3.07 n=87
+GPU post-tile-max-0 ms  med=0.20 p95=1.42 n=75
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.79 n=75
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=16
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=earth&spawnLat=35.68&spawnLon=139.76&geoLat=35.68&geoLon=139.76&geoHeight=4500&geoSun=1&framePerf=1&gpuPassPerf=1

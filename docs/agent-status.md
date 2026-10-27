@@ -5,9 +5,15 @@
   browser/native/VR, water, rocket, FPS and all original acceptance gates.
 - Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl;
   primary C:/Users/f-sai/dev/gl dirty READ ONLY.
-- Previous goal turn PROGRESS: actual atlas/GPU sampler isolation/DEM footprint.
-  Current PROGRESS: static production post256half components exact + controls;
-  actual regional submeter STAC/COG metadata discovery. Goal stays ACTIVE.
+- Previous clarification-only goal turn NO PROGRESS; revalidated source.
+  Current PROGRESS: common planetary photo grid, actual source provenance and
+  bounded429admission recovery in ordinary host. Read
+  docs/planet-photo-grid-2026-10-27.md. Whole-planet scope stays ACTIVE.
+- Full Node2082total/2067pass/15skip/0fail41.950s, assembly PASS; ordinary local
+  Tokyo has GLO30/Jolt14.3m/waits0 and ESA4LOD12photos/errors[]. Image still soft,
+  reflections compiling. Cold directPrepare207.754s/atmosphere93.077s FAILED
+  latency acceptance. Next: actual default planetary cold shader cost + safe
+  first point-field activation, not more regional-source download experiments.
 - Main/public remains7ed5a94cc1dfa13ba893d8ab43cee184ce619c95;
   CI40495913822 SUCCESS. No new deployment/Telegram, no pending release.
 
@@ -23,6 +29,13 @@
   Cargo/Naga52existing warnings PASS, not native GPU or performance acceptance.
 
 ## Next Immediate Planet Work
+- Independent Codex Bohr source audit found initial-fallback DEM gate: point
+  stream/camera capability depends on initial.pointField. Safe first-activation
+  transaction for authored support remains required; do not blindly remove it.
+- Swiss source/cook/projection/fetch tests are uncommitted unfinished candidate;
+  actual cooking hit transient range timeouts, no final Swiss PNG or runtime.
+  Preserve permanent partial source assets. Do not resume regional downloads
+  instead of completing actual planet integration/global coverage.
 - Demand early-return bug fixed; actual Alps now loads all8detail layers.
 - Root cause narrowed to slow range BODY transfer, not source HEAD availability:
   2021/2020 HEAD200 under600ms;4.056MB range gets206headers1.4s but30s timeout.
@@ -64,11 +77,16 @@
   replaced old23480once to load server code, no new port/cert/security/native
   change. Browser3/plumeTab1570324445 now /tests/planet-detail-sampling-gpu.html,
   PASS/raw atlas + static post result; old scene exited normally to menu first.
+- Latest local DIRTY build app.ba0800b601.js/character.49fa8562a6.js147.0s,
+  basea85ae698/built17:02:22.248Z. Existing tab now ORDINARY Tokyo4500m, not
+  the sampling page. Saved docs/evidence/planet-photo-grid-2026-10-27/.
+  Do NOT reload during reflection compilation; leave normally to menu first.
+  Later Swiss research release-exclusion filter not yet applied to dist.
 - Last ordinary observation atmosphere ready/reflections compiling, Jolt341.3m,
   actor23/0 point2880/1072 and camera3032/696. Candidate reports real ESA8layers,
   LOD12/current errors[]. Image soft. Do NOT reload while GPU compile live;
   exit normally to menu first to stop future jobs, let started compilation drain.
-- Current dist CLEAN2dfb91cd build126.9s/app.3e592d78ff.js,
+- PREVIOUS clean baseline2dfb91cd build126.9s/app.3e592d78ff.js,
   character.54044c39b5.js, built15:38:12.130Z. Trusted HTTPS revision/HTML/
   bundles/UI verifier PASS, not image/FPS acceptance. Server source72ea38e8.
 - Automated RAF~1005ms despite visible/focus; low GPU clocks previouslyP8.

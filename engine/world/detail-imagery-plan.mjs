@@ -1,6 +1,6 @@
 /** Shared pure planet-detail residency planner; no IO, DOM, or host deps. */
 
-import { worldcoverOutputTileAt } from './worldcover-source.mjs';
+import { planetImageryTileAt } from './planet-imagery-grid.mjs';
 
 const MAX_CATALOG = 64;
 const MAX_LAYERS = 8;
@@ -88,7 +88,7 @@ function validateCatalog(catalog) {
   const prepared = [];
   for (const entry of catalog.tiles) {
     if (!entry || typeof entry !== 'object') throw new TypeError('Detailed imagery entry');
-    const tile = worldcoverOutputTileAt(entry.latitude, entry.longitude, entry.zoom);
+    const tile = planetImageryTileAt(entry.latitude, entry.longitude, entry.zoom);
     if (entry.key !== tile.key) throw new Error('Detailed imagery malformed key');
     const expectedFile = `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`;
     if (entry.file != null && entry.file !== expectedFile) {
@@ -148,7 +148,7 @@ function collectLayers(prepared, window) {
 }
 
 /**
- * Plan a bounded 1024 ERP detail atlas over prepared WorldCover tiles.
+ * Plan a bounded 1024 ERP detail atlas over prepared geographic photo tiles.
  * Returns null when height is out of range or no admissible prepared coverage.
  * Does not claim whole-world residency.
  */
@@ -179,7 +179,7 @@ export function planPlanetDetail(parentPlan, view, catalog) {
     if (tiles.length === 0) continue;
     if (tiles.length > MAX_LAYERS) continue;
     return {
-      key: `worldcover-window/${zoom}/${window.x}/${window.y}/${parentPlan.key}`,
+      key: `planet-detail-window/${zoom}/${window.x}/${window.y}/${parentPlan.key}`,
       zoom,
       width: ATLAS,
       height: ATLAS,

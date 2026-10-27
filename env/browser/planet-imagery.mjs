@@ -28,7 +28,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   const abort = () => dispose();
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) dispose();
-  const status = text => { if (!disposed) onStatus(text.includes('ESA')
+  const status = (text, detailed = false) => { if (!disposed) onStatus(detailed
     ? `Planet imagery · ${text}` : `NASA imagery · source 500 m · ${text}`); };
   const assetRoot='/assets/world/imagery/nasa-blue-marble';
   const manifestReady=indexedPack?Promise.resolve({tiles:{}}):localManifest!==undefined?Promise.resolve(localManifest):(async()=>{
@@ -119,7 +119,11 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   async function load(plan, jobSignal) {
     if (plan.parentPlan) {
-      status(`loading ESA 10 m ${plan.key} over NASA parent`);
+      const source = detailPack.source;
+      const label = source?.label || 'Detailed photos';
+      const resolution = Number.isFinite(source?.sourceResolutionMeters)
+        ? `source ${source.sourceResolutionMeters} m` : 'source resolution unspecified';
+      status(`loading ${label} ${resolution} ${plan.key} over NASA parent`, true);
       const parents = [];
       for (const { tile } of plan.parentPlan.tiles) parents.push(await cachedTile(tile, jobSignal));
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
@@ -144,7 +148,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
           const coverage = details.length < plan.tiles.length
             ? `partial ${details.length}/${plan.tiles.length} layers; missing detail unavailable`
             : `${details.length} prepared layers`;
-          status(`ESA WorldCover · source 10 m · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata · CC-BY 4.0`);
+          status(`${label} · ${resolution} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${source?.license ? ' · ' + source.license : ''}`, true);
         }
       } finally { image.close?.(); }
       return;

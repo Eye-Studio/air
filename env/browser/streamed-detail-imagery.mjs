@@ -22,10 +22,10 @@ async function readState(response) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-function pause(signal) {
+function pause(signal, milliseconds = 3000) {
   return new Promise((resolve, reject) => {
     const abort = () => { clearTimeout(timer); reject(signal.reason); };
-    const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, 3000);
+    const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, milliseconds);
     signal.addEventListener('abort', abort, { once: true });
     if (signal.aborted) abort();
   });
@@ -34,6 +34,8 @@ function pause(signal) {
 /** Same planetary atlas/material, but geographic demand is not limited to the fixture catalog. */
 export function createStreamedDetailPack(options = {}) {
   const fetchPort = options.fetch || globalThis.fetch;
+  const waitForRetry = options.waitForRetry || pause;
+  if (typeof waitForRetry !== 'function') throw TypeError('Detail retry wait port');
   const residentCache = new Map();
   const prepared = createPlanetDetailPack({ ...options, residentCache });
   const streamed = createPlanetDetailPack({ ...options, root: ROOT, residentCache });
@@ -83,17 +85,27 @@ export function createStreamedDetailPack(options = {}) {
               await response.body?.cancel(); unavailable = true;
               throw Error('Detailed imagery host unavailable; prepared planetary parents retained');
             }
-            if (response.status !== 200 && response.status !== 202) {
+            if (response.status !== 200 && response.status !== 202 && response.status !== 429) {
               await response.body?.cancel(); throw Error(`Detailed imagery host HTTP ${response.status}`);
             }
             const state = await readState(response);
             if (state.root !== ROOT || state.key !== key) throw Error('Detailed imagery host address mismatch');
+            if (response.status === 429) {
+              if (state.status !== 'busy') throw Error('Detailed imagery host busy mismatch');
+              const retryAfter = response.headers.get('retry-after');
+              const delay = /^\d{1,4}$/.test(retryAfter ?? '')
+                ? Math.min(30000, Math.max(3000, Number(retryAfter) * 1000)) : 3000;
+              // Busy is admission backpressure, not a failed source/cook. The
+              // existing view deadline and cancellation still bound this wait.
+              await waitForRetry(job, delay);
+              continue;
+            }
             if (response.status === 200) {
               if (state.status !== 'ready' || state.entry?.key !== key) throw Error('Detailed imagery host readiness mismatch');
               tiles.push({ ...item, entry: state.entry }); break;
             }
             if (!['queued', 'preparing', 'checking'].includes(state.status)) throw Error('Detailed imagery host state mismatch');
-            await pause(job);
+            await waitForRetry(job, 3000);
           }
         }
         // Keep the selected geographic order while loading each immutable source root.

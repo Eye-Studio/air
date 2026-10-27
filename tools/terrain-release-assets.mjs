@@ -21,6 +21,8 @@ export const TERRAIN_RELEASE_FILES = Object.freeze([
 
 export function includeReleaseAsset(relativePath) {
   const path = relativePath.replaceAll('\\', '/');
+  // Regional research has no verified release manifest/material integration yet.
+  if (/^assets\/world\/imagery\/swissimage(?:\/|$)/.test(path)) return false;
   if (path === DETAIL_ROOT) return true;
   if (path.startsWith(`${DETAIL_ROOT}/`)) {
     const suffix = path.slice(DETAIL_ROOT.length + 1);
