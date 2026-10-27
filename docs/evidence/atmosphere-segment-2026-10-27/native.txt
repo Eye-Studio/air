@@ -1,0 +1,18 @@
+Actual production WorldDry ProFrameGraph atmosphere controls, not CPU proxies.
+Command (each backend in AIR_GPU_BACKEND):
+cargo test --offline --manifest-path native/Cargo.toml --bin gl-native gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu -- --ignored --exact --nocapture
+
+Atmosphere GPU adapter: Vulkan NVIDIA GeForce RTX 3060 Ti
+surface witnesses meanRGB A=[0.0867873, 0.11910046, 0.18155038] off=[0.0, 0.0, 0.0] legacy=[0.0, 0.0, 0.0]; center A=[0.07086182, 0.10345459, 0.1673584, 1.0] off=[0.0, 0.0, 0.0, 1.0] legacy=[0.0, 0.0, 0.0, 1.0]; max|A-A2|=0.000000e0 max|A-off|=3.779297e-1 max|A-legacy|=3.779297e-1
+orbit limb witnesses meanRGB on=[0.070666716, 0.083643205, 0.096727684] off=[0.107634716, 0.107634716, 0.107634716] legacy=[0.074252136, 0.08771117, 0.107759915]; max|on-off|=3.691406e-1 max|on-legacy|=3.691406e-1
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 14.66s
+
+Atmosphere GPU adapter: Dx12 NVIDIA GeForce RTX 3060 Ti
+orbit limb witnesses meanRGB on=[0.070666716, 0.083643205, 0.096727684] off=[0.107634716, 0.107634716, 0.107634716] legacy=[0.074252136, 0.08771117, 0.107759915]; max|on-off|=3.691406e-1 max|on-legacy|=3.691406e-1
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 124 filtered out; finished in 68.35s
+
+These durations include test/pipeline work, not frame time. Fixture is13x9,
+uses production graph with controlled scene inputs, not full global fine terrain.
+This is NOT full native/browser scene parity or controlled whole-frame FPS.

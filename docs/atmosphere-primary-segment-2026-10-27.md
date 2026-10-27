@@ -58,7 +58,19 @@ Geospatial skill entry is now a concise invariant/router, with its full dated
 chronology preserved in `docs/geospatial-skill-history-2026-10-27.md`.
 Permanent global asset packs and all original goal gates remain intact.
 
-Clean release build, actual ordinary updated image and foreground performance
-remain separate acceptance gates. Main/public remain75e6bb67 until promoted;
+Clean5143b24b release build PASS134.3s, app.3f93bc7fed.js,
+builtAt03:08:25.733Z; exact trusted local HTTPS/UI/bundles verified. Native
+production WorldDry atmosphere control runs pass on actual RTX3060Ti Vulkan
+(14.66s) and DX12(68.35s), surface/limb/off/thickness/replay witnesses; excerpts
+in the evidence folder's native.txt. These are13x9controlled inputs, not native
+global fine terrain or whole-frame FPS.
+
+Ordinary clean Earth (actor46.5N/9.5E, camera32.6S/70W/200km/day) renders Andes
+and NASA4of4, actorJolt2391.4m/no waits and separate camera21/24; atmosphere
+ready/reflections ready at final capture. Current-build errors[]; ordinary.png/
+ordinary.txt/errors.json saved. No black peripheral fragments observed. Image
+remains soft, not fine-source/overall visual quality acceptance.
+
+Foreground performance remains a separate acceptance gate. Main/public remain75e6bb67 until promoted;
 this candidate does not close fine poles, detailed imagery, native, lighting,
 startup/FPS, water, rocket, XR or any other original goal requirement.

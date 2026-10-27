@@ -7,7 +7,8 @@ Latest continuation is PROGRESS: actual planetary ray misses reproduced and
 fixed in candidate, normal Earth policy activated there, not goal completion.
 Newest: docs/atmosphere-primary-segment-2026-10-27.md. Only primary G-buffer
 skips redundant view-body ray.12actualGPU analytic/count cases and1698NodePASS/
-15skip/Naga pass; no measured speedup. Cursor review completed101.573s/exit0/
+15skip/Naga pass, actual native WorldDry13x9 atmosphere controls Vulkan14.66s/
+DX1268.35s PASS; no measured speedup. Cursor review completed101.573s/exit0/
 no edits, confirms DOF/secondary counterexamples stay on conservative route.
 Geospatial SKILL condensed; old chronology preserved in dated docs archive.
 Prior turn verified a live Cursor job before native Computer Use stopped;
@@ -82,23 +83,20 @@ TIMED_OUT181.201s with EMPTY report/no changes; no paid retry. Earlier
 Cursor core/oblique and Codex Pasteur tests completed and reviewed.
 Native31248 remains open/windowed (old binary); HTTPS15260 still serves dist.
 Chrome browser3/tab1570324445/plumeTab reused. Current tab ordinary local
-Earth camera23N/0E/200km/day (no relief enable flags), atmosphere ready/photos4of4/
-Joltresident/no waits, reflections compiling at capture. Current errors[];
-distance-ordinary evidence saved. Image soft/not final quality accepted.
-Final live AX after capture: reflections=ready/idle/idle, atmosphere=ready;
-same scene/data still resident. Tab marked handoff. Remote candidate nowa3e367cd.
+Earth actorAlps46.5/9.5, cameraAndes-32.6/-70/200km/day (no enable flags).
+Atmosphere ready/photos4of4/Jolt2391.4m/no waits, camera-relief21/24;
+reflections=ready/idle/idle at final capture. Current errors[]; ordinary evidence is
+docs/evidence/atmosphere-segment-2026-10-27/. Image soft/not final quality.
 Earlier Earth teardown/menu/landing passed.
 Browser tab API works. Native Chrome getApp(window459560) previously triggered
 policy stop because URL could not be identified; never bypass/retry native
 Chrome control to force foreground. Automated RAF~1Hz + GPU P8/210MHz/405MHz
 are NOT controlled foreground timing. Use actual image/console/pass evidence.
 
-Dist runtime clean559d1cbb/app.399a9f6f3f.js, builtAt02:47:35.775Z,
-build130.9s and trusted HTTPS exact revision/UI/bundles PASS. QA overlay removed
-by clean build. Current existing tab loading Earth with ONLY camera23N/0E/
-200km/day diagnostic options; default relief active, no enable flags. Capture
-is saved, optional readiness/foreground performance still OPEN. No FPS claim.
-Source+evidence559d1cbb and docs1639350d pushed to remote candidate branch;
+Dist runtime clean5143b24b/app.3f93bc7fed.js, builtAt03:08:25.733Z,
+build134.3s and trusted HTTPS exact revision/UI/bundles PASS. QA overlay removed
+by clean build. Capture saved, optional readiness/foreground performance still
+OPEN. No FPS claim. Source+evidence5143b24b now local candidate;
 main/public stays75e6bb67 (no production deployment for this candidate yet).
 No duplicate servers or visible terminals. Existing full
 test/native check sessions should be collected, not left running.
@@ -116,3 +114,10 @@ Fine poles, screen-footprint/oblique LOD, orbit/native fine/photo consumers,
 whole-game quality/FPS, clouds/water/rocket/XR/platform parity and all original
 gates stay OPEN. Do not shrink goal to this geography candidate. Commit/push
 stable checked milestones; promote main only with scope/acceptance clear.
+
+Next source discrepancy to review, not fixed: ray-sky.js sunViewTransmittance
+still has betaM*0.35 while newer volume/surface sun transport uses full betaM.
+Do not claim all clear-air consumers are calibrated; change requires its own
+solar-disc/extinction test and historical oracle guard. Broader next gates are
+terrain/global-root frame cost, foreground performance, source detail/LOD and
+native fine consumer; don't spend another turn repeating completed GPU gates.
