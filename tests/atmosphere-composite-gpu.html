@@ -25,17 +25,22 @@ fn uResolution()->vec2f{return vec2f(9.,3.);}fn uCamPos()->vec3f{return vec3f(0.
 fn uBodyCenter()->vec3f{return vec3f(0.);}fn uGravityBodyRadius()->f32{return 6371000.;}
 fn uSkyRotation()->f32{return 0.;}fn uAperture()->f32{return .1;}fn uGlowStrength()->f32{return 1.;}
 fn rotateY(v:vec3f,a:f32)->vec3f{return v;}fn getStarField(rd:vec3f)->vec3f{return current.sky.xyz;}
-fn sunVisibilityFromCamera(d:vec3f)->f32{return 0.;}fn sunVisibilityFromScene(d:vec3f)->f32{return 1.;}
-fn sunInCameraFrame(d:vec3f)->f32{return 0.;}fn orbitalRingSkyGlow(d:vec3f,p:vec3f)->vec3f{return vec3f(0.);}
+fn sunVisibilityFromCamera(d:vec3f)->f32{return select(0.,1.,current.sky.x>9.&&current.params.x<0.);}
+fn sunVisibilityFromScene(d:vec3f)->f32{return 1.;}
+fn sunInCameraFrame(d:vec3f)->f32{return 1.;}fn orbitalRingSkyGlow(d:vec3f,p:vec3f)->vec3f{return vec3f(0.);}
 fn heightAboveGravityBody(p:vec3f)->f32{return 0.;}fn waterContains(p:vec3f)->bool{return false;}
-fn intersectGravityBody(p:vec3f,d:vec3f)->f32{return select(select(-1.,1.,current.flags.y>.5),current.params.y,d.z>0.);}
+fn intersectGravityBody(p:vec3f,d:vec3f)->f32{
+  if(current.sky.x>9.&&current.params.x<0.&&d.z>0.&&p.z>13.&&p.z<15.){return 1.;}
+  return select(select(-1.,1.,current.flags.y>.5),current.params.y,d.z>0.);
+}
 fn intersectGravityBodyShellRange(p:vec3f,d:vec3f,r:f32)->vec2f{return select(vec2f(0.),current.params.zw,d.z>0.);}
 fn integrateClouds(d:vec3f,t:f32)->vec4f{return vec4f(0.);}
 fn proPixelCoord(id:vec3u)->vec2i{return vec2i(id.xy);}
 fn proScreenUv(p:vec2i,d:vec2u)->vec2f{return vec2f(p);}
 fn proCameraRay(uv:vec2f,j:vec2f,d:f32)->vec3f{return vec3f(0.,0.,1.);}
 fn loadPrimaryHit(p:vec2i)->Hit{
-  current=cases[u32(p.y)*9u+u32(p.x)];u.sunDirIntensity=vec4f(0.,0.,-1.,current.flags.w);
+  current=cases[u32(p.y)*9u+u32(p.x)];
+  u.sunDirIntensity=vec4f(0.,0.,select(-1.,1.,current.sky.x>9.&&current.params.x<0.),current.flags.w);
   u.atmosphereParams=vec4f(0.,.004,current.flags.x,1.);u.atmosphereColor=vec4f(1.,0.,0.,0.);
   u.params0=vec4f(0.,0.,current.flags.z,0.);u.lightColor=vec4f(.8,.7,.6,0.);
   return Hit(current.params.x,vec3f(1.,0.,0.),vec3f(.7,.4,.2),current.base.w,current.sky.w);
@@ -48,10 +53,12 @@ ${ray.createRayProEffectsAtmosWGSL()}
   const baseline=common+ray.createRayEffectsAtmosEntryWGSL(true);
   const candidate=ray.createAtmosphereCooperativeCompositePassWGSL(baseline,
     {worldGeometry:true,primaryWater:false,clouds:false,primarySkyDeferred:true});
-  const noSky=candidate.replace('color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer));','color = vec3f(0.0);');
-  const noHalf=candidate.replace('quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer))','getPrimarySkyColorResolved(rd, atmosphereLayer)');
+  const noSky=candidate.replace('color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries));','color = vec3f(0.0);');
+  const noHalf=candidate.replace('quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries))','getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries)');
   const effect='color = applyCooperativeAtmosphereEffects(rd, hit, color, atmosphereLayer);';
   const doubled=candidate.replace(effect,effect+effect);
+  const wrongBias=candidate.replace('pos = uCamPos() + normalize(uCamPos() - uBodyCenter()) * SURFACE_RAY_BIAS;', 'pos = uCamPos();');
+  const lostDisabledClip=candidate.replace('if (query.w < 0.0)', 'if (path.y > 0.0 && query.w < 0.0)');
   const input=new Float32Array(N*16);
   for(let i=0;i<N;i++){
     const t=i%3===0?-1:2000,sky=i===3?1.0004:[.3333,9.999,.5003,1.0004][i%4];
@@ -80,7 +87,7 @@ let c=cases[id.y*9u+id.x];textureStore(outputTex,vec2i(id.xy),vec4f(select(c.bas
   const scene=device.createBindGroup({layout:sceneLayout,entries:[{binding:0,resource:{buffer:data}}]});
   const target=device.createBindGroup({layout:targetLayout,entries:[{binding:0,resource:hit.createView()},{binding:5,resource:result.createView()},{binding:9,resource:staged.createView()}]});
   const readback=buffer(H*256,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),rows=[];
-  for(const [i,code] of [baseline,candidate,noSky,noHalf,doubled].entries()){
+  for(const [i,code] of [baseline,candidate,noSky,noHalf,doubled,wrongBias,lostDisabledClip].entries()){
     const pipeline=await compile(code,'atmosphereMain',layout),encoder=device.createCommandEncoder();
     let pass=encoder.beginComputePass();pass.setPipeline(seed);pass.setBindGroup(0,seedGroup);pass.dispatchWorkgroups(2,1);pass.end();
     pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,scene);pass.setBindGroup(1,target);
@@ -93,6 +100,6 @@ let c=cases[id.y*9u+id.x];textureStore(outputTex,vec2i(id.xy),vec4f(select(c.bas
   const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
   out.textContent=JSON.stringify({status:differences[1]===0&&differences.slice(2).every(n=>n>0)&&!errors.length?'PASS':'FAIL',
     cases:N,exactHalfFloatComponents:N*4,differences,errors,
-    scope:'Actual canonical clear-air/sky/effects and generated cooperative compositor, controlled geometry/stars and genuine half-float staging; sky/surface/rings/emission/disabled air, 2D/tail groups and three negative mutations. Not real game image, cloud/wet/native runtime or FPS.'},null,2);
+    scope:'Actual canonical clear-air/sky/effects and generated cooperative compositor, controlled geometry/stars and genuine half-float staging; sky/surface/rings/emission/disabled air, 2D/tail groups, HDR and cached-query negative mutations. Not real game image, cloud/wet/native runtime or FPS.'},null,2);
 }catch(error){out.textContent='FAIL\n'+error.stack;console.error(error);}finally{for(const b of buffers)b.destroy();for(const t of textures)t.destroy();device?.destroy();}
 </script>

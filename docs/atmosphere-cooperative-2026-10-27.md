@@ -124,3 +124,27 @@ Behavior tests execute the actual host planner/encoder for cloud readiness,
 stereo input ownership and cooperative/legacy workgroup shapes. Real browser
 base/full-ready image, total cold startup, cloud toggle, foreground GPU time,
 native runtime and all remaining full-goal gates stay OPEN before promotion.
+
+## Reuse Sky Geometry Queries
+
+The diagnostic compositor now shares the existing view-clipping body result
+with sky occlusion and runs camera-to-Sun depth in lane13 through the same
+solar geometry call site as the twelve samples. Separate workgroup arrays
+avoid component-write races; both barriers remain unconditional. The original
+camera-Sun double surface bias and disabled-air star occlusion are retained.
+Raw-segment/default shader semantics remain unchanged. This removes duplicated
+geometry closures; no ordinary cold-cost or FPS gain is claimed yet.
+
+Actual updated WebGPU compositor:27cases/108half components exactly equal,
+errors[], differences[0,0,21,8,54,6,3]. Five negative mutations independently
+detect missing sky, rounding, duplicate glow, incorrect camera-Sun bias and
+lost disabled-air body occlusion. Evidence: composite-query-reuse.txt. Full
+Node2029PASS/15skip/2044total includes the separate planet-demand regression.
+Native Cargo/Naga passes52warnings, not native GPU execution.
+
+Prior ordinary d020 opt-in cold observations: atmosphere46.584s,
+directLighting23.518s/directSolarVisibility20.292s/directSolarLighting18.657s.
+These are full-stage observations, not the earlier isolated raw-kernel test.
+Alps4500m image remains too soft; DOF was confirmed OFF. Automated visible/
+focused RAF~1005ms with low GPU clocks does not establish foreground FPS.
+Ordinary query-reuse image/cloud toggle/total startup/native remain OPEN.

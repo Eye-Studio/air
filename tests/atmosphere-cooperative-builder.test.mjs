@@ -199,7 +199,10 @@ test('clear-air compositor retains final sky/glow and half rounding without nest
   assert.match(source, /fn atmosphereMain\(/);
   assert.match(source, /@workgroup_size\(16, 4, 1\)/);
   assert.doesNotMatch(source, /fn atmosphereLegacyMain|fn getPrimarySkyColor\(|fn integrateAtmosphereSegment|fn integrateClouds/);
-  assert.match(source, /quantizeToF16\(getPrimarySkyColorResolved\(rd, atmosphereLayer\)\)/);
+  assert.match(source, /quantizeToF16\(getPrimarySkyColorResolved\(rd, atmosphereLayer, skyQueries\)\)/);
+  assert.doesNotMatch(source, /fn opticalDepthToSun\(/);
+  assert.match(source, /atmosphereBodyHits\[index % 4u\]/);
+  assert.match(source, /if \(cameraSunTask\) \{ pos = uCamPos\(\) \+ normalize\(uCamPos\(\) - uBodyCenter\(\)\) \* SURFACE_RAY_BIAS/);
   assert.match(source, /color = color \* \(1.0 - atmosphereLayer.a\) \+ atmosphereLayer.rgb/);
   assert.match(source, /color = color \+ u.lightColor.xyz \* glow/);
   assert.match(source, /textureStore\(fxColor, pixel, vec4f\(color, 1.0\)\)/);

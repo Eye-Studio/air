@@ -81,7 +81,8 @@ fn atmosphereSampleOptics(density: f32, stepLen: f32, odSun: f32, parameters: At
 `;
   }
 
-  function createAtmosphereCooperativeEntryWGSL() {
+  function createAtmosphereCooperativeEntryWGSL({ skyQueries = false } = {}) {
+    if (typeof skyQueries !== 'boolean') throw TypeError('skyQueries must be boolean');
     const integration = window.EngineWgslModuleSelector.functionRange(
       window.EngineShaderChunks.webgpuRay.createRayAtmosphereWGSL(), 'integrateAtmosphereSegment').text;
     const [, afterAlpha] = splitOnce(integration, '  let alpha =');
@@ -89,6 +90,7 @@ fn atmosphereSampleOptics(density: f32, stepLen: f32, odSun: f32, parameters: At
     return `
 var<workgroup> atmospherePaths: array<vec2f, 4>;
 var<workgroup> atmosphereSamples: array<AtmosphereSampleOptics, 48>;
+${skyQueries ? 'var<workgroup> atmosphereBodyHits: array<f32, 4>;\nvar<workgroup> atmosphereSunDepths: array<f32, 4>;\n' : ''}
 // Host supplies queryCount/groupWidth/queryAt/storeResult; four rays share one64-lane
 // group. No per-frame twelve-layer visibility buffer or nested terrain loop.
 @compute @workgroup_size(16, 4, 1)
@@ -100,33 +102,39 @@ fn atmosphereCooperativeMain(@builtin(workgroup_id) group: vec3u, @builtin(local
   if (inBounds) { query = atmosphereCooperativeQueryAt(index); }
   if (local.x == 12u) {
     var path = vec2f(0.0);
+    var bodyHit = -1.0;
     if (inBounds && query.w != -2.0) {
       path = atmosphereQuadratureRange(query.xyz, query.w, -1.0);
-      if (path.y > 0.0 && query.w <= 0.0) {
+      if (${skyQueries ? 'query.w < 0.0' : 'path.y > 0.0 && query.w <= 0.0'}) {
         let up = normalize(uCamPos() - uBodyCenter());
-        let bodyHit = intersectGravityBody(uCamPos() + up * SURFACE_RAY_BIAS, query.xyz);
+        bodyHit = intersectGravityBody(uCamPos() + up * SURFACE_RAY_BIAS, query.xyz);
         path = atmosphereQuadratureRange(query.xyz, query.w, bodyHit);
       }
     }
     atmospherePaths[local.y] = path;
+${skyQueries ? '    atmosphereBodyHits[local.y] = bodyHit;\n' : ''}
   }
-
+${skyQueries ? '  if (local.x == 13u) { atmosphereSunDepths[local.y] = 0.0; }\n' : ''}
   workgroupBarrier();
   let path = atmospherePaths[local.y];
-  if (local.x < 12u && inBounds && path.y > 0.0) {
+${skyQueries ? '  let cameraSunTask = local.x == 13u && inBounds && query.w < 0.0 && query.w != -2.0 && u.atmosphereParams.z > 0.5;\n' : ''}
+  if ((local.x < 12u && inBounds && path.y > 0.0)${skyQueries ? ' || cameraSunTask' : ''}) {
     let rd = query.xyz;
     let sunDir = normalize(u.sunDirIntensity.xyz);
     let thickness = max(BODY_ATMOSPHERE_THICKNESS * u.atmosphereColor.x, 0.1);
     let fi = (f32(local.x) + 0.5) / 12.0;
-    let pos = uCamPos() + rd * (path.x + path.y * fi);
+    var pos = uCamPos() + rd * (path.x + path.y * fi);
+${skyQueries ? '    if (cameraSunTask) { pos = uCamPos() + normalize(uCamPos() - uBodyCenter()) * SURFACE_RAY_BIAS; }\n' : ''}
     let up = normalize(pos - uBodyCenter());
     let blocked = intersectGravityBody(pos + up * SURFACE_RAY_BIAS, sunDir);
     var od = -1.0;
     if (blocked <= 0.0) {
       od = atmosphereUnoccludedSunDepth(pos, sunDir, uGravityBodyRadius() + thickness, BODY_ATMOSPHERE_SCALE_HEIGHT);
     }
+${skyQueries ? '    if (cameraSunTask) { atmosphereSunDepths[local.y] = od; } else {\n' : ''}
     atmosphereSamples[local.y * 12u + local.x] = atmosphereSampleOptics(
       atmosphereDensity(pos, BODY_ATMOSPHERE_SCALE_HEIGHT), path.y / 12.0, od, atmosphereQuadratureParameters(rd));
+${skyQueries ? '    }\n' : ''}
   }
   workgroupBarrier();
   if (local.x == 0u && inBounds) {
@@ -186,7 +194,7 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     const store = composite?.store || `fn atmosphereCooperativeStoreResult(index: u32, color: vec4f) {
   textureStore(fxColor, atmosphereCooperativePixel(index), color);
 }`;
-    let entry = createAtmosphereCooperativeEntryWGSL();
+    let entry = createAtmosphereCooperativeEntryWGSL({ skyQueries: composite !== null });
     let entryPoint = 'atmosphereCooperativeMain';
     if (composite) {
       const original = selector.functionRange(baseSource, 'atmosphereMain');
@@ -211,7 +219,11 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     const range = window.EngineWgslModuleSelector.functionRange;
     let sky = range(root.createRaySkyWGSL(), 'getSkyColorInternal').text;
     const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {');
-    sky = beforeSky + 'fn getPrimarySkyColorResolved(rd: vec3f, atmosphere: vec4f) -> vec3f {' + afterSky;
+    sky = beforeSky + 'fn getPrimarySkyColorResolved(rd: vec3f, atmosphere: vec4f, skyQueries: vec2f) -> vec3f {' + afterSky;
+    const [beforeBody, afterBody] = splitOnce(sky, '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);');
+    sky = beforeBody + '  let bodyBlockRay = skyQueries.x;' + afterBody;
+    const [beforeSun, afterSun] = splitOnce(sky, '    let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);');
+    sky = beforeSun + '    let sunViewOd = skyQueries.y;' + afterSun;
     const [beforeAtmosphere, afterAtmosphere] = splitOnce(sky, '  let atmosphere = integrateAtmosphere(rd, -1.0);\n');
     sky = beforeAtmosphere + afterAtmosphere;
     const cloudBlock = `  if (allowClouds > 0.5) {
@@ -236,7 +248,8 @@ fn atmosphereCooperativeStoreResult(index: u32, atmosphereLayer: vec4f) {
   let hit = loadPrimaryHit(pixel);
   let rd = proCameraRay(proScreenUv(pixel, textureDimensions(gbufHit0)), vec2f(0.0), 0.0);
   var color = textureLoad(fxTemp, pixel).rgb;
-  if (hit.t < 0.0) { color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer)); }
+  let skyQueries = vec2f(atmosphereBodyHits[index % 4u], atmosphereSunDepths[index % 4u]);
+  if (hit.t < 0.0) { color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries)); }
   // This module requires a dry-world capability, not a runtime water bypass.
   color = applyCooperativeAtmosphereEffects(rd, hit, color, atmosphereLayer);
   textureStore(fxColor, pixel, vec4f(color, 1.0));

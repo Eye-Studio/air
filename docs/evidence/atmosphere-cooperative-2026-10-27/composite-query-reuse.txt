@@ -1,0 +1,11 @@
+Actual Chrome WebGPU, trusted https://localhost:4173/tests/atmosphere-composite-gpu.html
+2026-10-27, staged source after camera/body-query reuse.
+status PASS
+cases 27
+exactHalfFloatComponents 108
+differences [0,0,21,8,54,6,3]
+errors []
+Variants: original, candidate, no sky, missing F16 rounding, duplicate glow,
+wrong camera-Sun origin bias, lost planet occlusion when air disabled.
+Controlled geometry/stars with canonical atmosphere/sky/effects; not ordinary
+planet image, cloud/native runtime, full startup or foreground FPS acceptance.
