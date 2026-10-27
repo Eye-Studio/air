@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "recipe": "worldcover2021-erp-bilinear-linear-srgb-alpha-png-v1",
+  "status": "complete-tile",
+  "tile": {
+    "key": "imagery/12/4312/989",
+    "zoom": 12,
+    "x": 4312,
+    "y": 989,
+    "bounds": {
+      "latMin": 46.494140625,
+      "latMax": 46.5380859375,
+      "lonMin": 9.4921875,
+      "lonMax": 9.5361328125
+    }
+  },
+  "file": "tiles/12/4312/989.png",
+  "bytes": 449041,
+  "sha256": "6c63ab1a2e66342ea837112dc0e563981348185c9940805d4730351689e790e5",
+  "nodataPixels": 1569,
+  "source": {
+    "year": 2021,
+    "version": "v200",
+    "baseUrl": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021",
+    "bands": [
+      "B02",
+      "B03",
+      "B04",
+      "B08"
+    ],
+    "bandNames": [
+      "blue",
+      "green",
+      "red",
+      "nir"
+    ],
+    "sampleType": "uint16",
+    "scale": 0.0001,
+    "offset": 0,
+    "nodata": 0,
+    "nominalRawRange": [
+      0,
+      10000
+    ],
+    "latitudeCoverage": [
+      -60,
+      83
+    ],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+    "citationUrl": "https://doi.org/10.5281/zenodo.7254221",
+    "documentation": [
+      "https://esa-worldcover.org/en/data-access",
+      "https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites"
+    ],
+    "recipe": {
+      "id": "worldcover2021-bgrnir-reflectance-srgb-v1",
+      "gain": 1,
+      "white": 1,
+      "rgbBandIndices": [
+        2,
+        1,
+        0
+      ],
+      "alpha": "all-rgb-zero-transparent",
+      "display": "clamp-linear-0-1-then-iec-srgb-round-uint8"
+    }
+  },
+  "provenance": [
+    {
+      "id": "N46E009",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N46/ESA_WorldCover_10m_2021_v200_N46E009_S2RGBNIR.tif",
+      "window": [
+        5906,
+        5542,
+        6434,
+        6071
+      ],
+      "sourceBytes": 541824578,
+      "etag": "\"28e5e0abe23aa88efb6de581efd182cd-65\"",
+      "transferred": 0,
+      "requests": 0,
+      "cachedBytes": 4992584,
+      "ranges": 13
+    }
+  ],
+  "limitations": [
+    "Not whole-planet completion or runtime integration",
+    "Source-edge half-texel clamp; no cross-degree halo yet",
+    "Processed reflectance is not calibrated PBR albedo"
+  ]
+}

@@ -3,6 +3,19 @@
 ## Scope And Workspace
 
 Full goal ACTIVE; preserve ALL docs/platform-parity-goal.md requirements.
+Newest PROGRESS: docs/worldcover-detail-source-2026-10-27.md. Actual ESA10m
+photography: pure WorldCover/ERP helpers, bounded immutable COG preparation,
+linear resample/alpha PNG and pinned decoded SHA. Real Alps+Andes(two COGs at
+longitude-70) cook/resume succeeded; npm prepare:imagery-detail verifies2tiles.
+Only2selected tiles prepared, NOT complete10m world nor runtime integration.
+Ordinary renderer is unchanged NASA500m/ETOPO60s.22focusedPASS; final full1741PASS/
+15skip/1756total36.013s. Codex Anscombe completed/closed; no live
+workers. Need same planetary material/parent+alpha/LOD/runtime/distribution,
+NOT a separate plane. Source S3 lacks CORS in observed range GET; no browser
+security changes. Permanent ignored sources/tiles must survive archival.
+Added preparation-only pngjs7.0.0 to dev package/lock; existing exported9f5e
+candidate still has its ORIGINAL package/lock. Do not recopy new package inputs
+into that scoped release or rerun its snapshot-preparation script blindly.
 Current planet work: docs/planet-view-interest-2026-10-27.md. Ordinary200km
 NASA z6 and10km z7 both load4/4;10km image is too soft (DOF OFF), NOT accepted.
 Shared surfaceViewInterest now routes camera fine terrain and photo LOD toward

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "recipe": "worldcover2021-erp-bilinear-linear-srgb-alpha-png-v1",
+  "status": "complete-tile",
+  "tile": {
+    "key": "imagery/12/2503/2789",
+    "zoom": 12,
+    "x": 2503,
+    "y": 2789,
+    "bounds": {
+      "latMin": -32.607421875,
+      "latMax": -32.5634765625,
+      "lonMin": -70.0048828125,
+      "lonMax": -69.9609375
+    }
+  },
+  "file": "tiles/12/2503/2789.png",
+  "bytes": 367879,
+  "sha256": "8e7f06df1bfb3109b1fe8ab533c4786f1884e53394f0a8e95b534a9dcaf3c7d1",
+  "nodataPixels": 49450,
+  "source": {
+    "year": 2021,
+    "version": "v200",
+    "baseUrl": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021",
+    "bands": [
+      "B02",
+      "B03",
+      "B04",
+      "B08"
+    ],
+    "bandNames": [
+      "blue",
+      "green",
+      "red",
+      "nir"
+    ],
+    "sampleType": "uint16",
+    "scale": 0.0001,
+    "offset": 0,
+    "nodata": 0,
+    "nominalRawRange": [
+      0,
+      10000
+    ],
+    "latitudeCoverage": [
+      -60,
+      83
+    ],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+    "citationUrl": "https://doi.org/10.5281/zenodo.7254221",
+    "documentation": [
+      "https://esa-worldcover.org/en/data-access",
+      "https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites"
+    ],
+    "recipe": {
+      "id": "worldcover2021-bgrnir-reflectance-srgb-v1",
+      "gain": 1,
+      "white": 1,
+      "rgbBandIndices": [
+        2,
+        1,
+        0
+      ],
+      "alpha": "all-rgb-zero-transparent",
+      "display": "clamp-linear-0-1-then-iec-srgb-round-uint8"
+    }
+  },
+  "provenance": [
+    {
+      "id": "S33W071",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S33/ESA_WorldCover_10m_2021_v200_S33W071_S2RGBNIR.tif",
+      "window": [
+        11941,
+        6761,
+        12000,
+        7290
+      ],
+      "sourceBytes": 579876456,
+      "etag": "\"a55f56dbf86504e78562a7e53ea19d67-70\"",
+      "transferred": 3131170,
+      "requests": 13,
+      "cachedBytes": 0,
+      "ranges": 13
+    },
+    {
+      "id": "S33W070",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S33/ESA_WorldCover_10m_2021_v200_S33W070_S2RGBNIR.tif",
+      "window": [
+        0,
+        6761,
+        469,
+        7290
+      ],
+      "sourceBytes": 578349965,
+      "etag": "\"7829931aa201fba432e0c585ce08c909-69\"",
+      "transferred": 4336332,
+      "requests": 13,
+      "cachedBytes": 0,
+      "ranges": 13
+    }
+  ],
+  "limitations": [
+    "Not whole-planet completion or runtime integration",
+    "Source-edge half-texel clamp; no cross-degree halo yet",
+    "Processed reflectance is not calibrated PBR albedo"
+  ]
+}

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual10m photograph preparation: docs/worldcover-detail-source-2026-10-27.md.
+Public ESA annual RGBNIR, pure geographic/reflectance helpers, immutable bounded
+COG ranges,512ERP PNG+nodata and pinned decoded SHA. Real Alps/Andes crops and
+cross-degree source lookup executed; only two output tiles, NOT a whole10m pack
+or runtime/native integration. Existing ordinary source remains NASA500m.
+
 View-directed planetary residency: docs/planet-view-interest-2026-10-27.md.
 Shared engine/world.js reference-body ray selects the camera fine field and
 photo window with slant-range LOD; no terrain/physics replacement. Six CPU

@@ -9,6 +9,7 @@
     "cook:character": "node tools/character-cook.mjs",
     "prepare:terrain": "node tools/prepare-etopo-release.mjs",
     "prepare:imagery": "node tools/prepare-bmng-release.mjs",
+    "prepare:imagery-detail": "node tools/prepare-worldcover-detail.mjs",
     "prebuild": "npm run prepare:terrain && npm run prepare:imagery",
     "build": "node tools/build.mjs"
   },
@@ -20,6 +21,7 @@
     "javascript-obfuscator": "^4.1.1",
     "jpeg-js": "0.4.4",
     "jsdom": "^26.1.0",
+    "pngjs": "7.0.0",
     "three": "^0.160.0"
   },
   "dependencies": {

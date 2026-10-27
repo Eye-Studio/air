@@ -1,0 +1,19 @@
+
+> prepare:imagery-detail
+> node tools/prepare-worldcover-detail.mjs
+
+{
+  "status": "partial-source-integration",
+  "tiles": [
+    {
+      "key": "imagery/12/4312/989",
+      "bytes": 449041,
+      "rgbaSha256": "8e8cdc71f4e93a4d0e5afe2ee20be4325bfbf720453fcbcb9aadb0a21f72d997"
+    },
+    {
+      "key": "imagery/12/2503/2789",
+      "bytes": 367879,
+      "rgbaSha256": "72f1d9ed44a32b7ff2f87062fca2e157da08ed3c616a1afa4b208f1c9ff0c069"
+    }
+  ]
+}

@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Finer-photo preparation2026-10-27: docs/worldcover-detail-source-2026-10-27.md.
+Actual public ESA10m RGBNIR ranged crops -> ERP PNG with alpha and pinned
+decoded identity, Alps/Andes/resume verified. Only2prepared tiles, not full10m
+coverage. Same-material runtime/parent mask/LOD/distribution/native and finer
+DEM remain OPEN; ordinary source stillNASA500m/ETOPO60s. No goal scope reduced.
+
 Planet view-directed residency2026-10-27: docs/planet-view-interest-2026-10-27.md.
 Camera fine field/photos now follow reference-body view ray and slant range,
 not only camera subpoint; actor/Jolt stays independent.1718NodePASS15skip plus

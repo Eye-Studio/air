@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "status": "partial-source-integration",
+  "recipe": "worldcover2021-erp-bilinear-linear-srgb-alpha-png-v1",
+  "license": "CC-BY-4.0",
+  "attribution": "ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+  "coverageClaim": "Only the listed cooked tiles; not a complete 10m planet pack",
+  "tiles": [
+    {
+      "latitude": 46.5,
+      "longitude": 9.5,
+      "zoom": 12,
+      "key": "imagery/12/4312/989",
+      "file": "tiles/12/4312/989.png",
+      "bytes": 449041,
+      "sha256": "6c63ab1a2e66342ea837112dc0e563981348185c9940805d4730351689e790e5",
+      "rgbaSha256": "8e8cdc71f4e93a4d0e5afe2ee20be4325bfbf720453fcbcb9aadb0a21f72d997"
+    },
+    {
+      "latitude": -32.6,
+      "longitude": -70,
+      "zoom": 12,
+      "key": "imagery/12/2503/2789",
+      "file": "tiles/12/2503/2789.png",
+      "bytes": 367879,
+      "sha256": "8e7f06df1bfb3109b1fe8ab533c4786f1884e53394f0a8e95b534a9dcaf3c7d1",
+      "rgbaSha256": "72f1d9ed44a32b7ff2f87062fca2e157da08ed3c616a1afa4b208f1c9ff0c069"
+    }
+  ]
+}
