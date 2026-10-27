@@ -1,5 +1,14 @@
 # Current Agent Handoff
 
+NEW package/proxy candidate: docs/world-data-deployment-2026-10-27.md. Separate
+non-root Node image, no host port, owned stable volume/CPU+RAM bounds, frontend
+proxy +health dependency, public SHA/PNG gate, manual world_data_only QA mode.
+1850NodePASS15skip/1865total35.124s; runtime pkg audit0; actual Compose parsing
+pass, local daemon unavailable. Cursor6b4a3c76 terminal timeout181s/drafts reviewed
+and hardened/no retry. Local HTTPS server21684 marker+Moscow verifier passes;
+frontend staysd5ebab5/no browser/native/GPU restart. Runner QA dispatch next;
+DO NOT call source/config checks container or public acceptance. Full goal ACTIVE.
+
 LATEST backend: docs/planet-data-admission-2026-10-27.md. Persistent12starts/hour,
 8GiB root/320MiB headroom/512MiB free preflight, no geodata eviction. Complete
 hard-link publication for ranges/PNG/receipts.1841NodePASS15skip/1856total34.921s.

@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/deploy.yml'
       - 'Dockerfile'
+      - 'Dockerfile.world-data'
       - '.dockerignore'
       - 'deploy/**'
       - 'package.json'
@@ -35,7 +36,12 @@ on:
       - 'tools/prepare-bmng-release.mjs'
       - 'tools/verified-cog-source.mjs'
       - 'tools/immutable-asset.mjs'
-      - 'tools/world-detail-*.mjs'
+      - 'tools/world-detail-admission.mjs'
+      - 'tools/world-detail-store.mjs'
+      - 'tools/world-detail-http.mjs'
+      - 'tools/world-detail-cook-worker.mjs'
+      - 'tools/world-data-server.mjs'
+      - 'tools/verify-world-data-release.mjs'
       - 'tools/cook-worldcover-tile.mjs'
       - 'tools/prepare-worldcover-detail.mjs'
       - 'tools/verify-bmng-release.mjs'
@@ -49,6 +55,11 @@ on:
       - 'physics_wasm/**'
       - 'dzin.mp3'
   workflow_dispatch:
+    inputs:
+      world_data_only:
+        description: Validate the isolated world data container and proxy without deploying
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -60,6 +71,7 @@ permissions:
 
 jobs:
   build-push:
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.world_data_only }}
     runs-on: self-hosted
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
@@ -125,6 +137,12 @@ jobs:
             .
           docker push ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-frontend:${{ steps.meta.outputs.tag }}
 
+      - name: Build & push world data service
+        run: |
+          docker build -f Dockerfile.world-data \
+            -t ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-world-data:${{ steps.meta.outputs.tag }} .
+          docker push ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-world-data:${{ steps.meta.outputs.tag }}
+
       - name: Notify Telegram (build failed)
         continue-on-error: true
         if: ${{ failure() && steps.telegram_start.outputs.message_id != '' }}
@@ -176,6 +194,48 @@ jobs:
             -d "parse_mode=HTML" \
             --data-urlencode "text=${text}" \
             -d "disable_web_page_preview=true" >/dev/null
+
+  world-data-check:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.world_data_only }}
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build data image and validate proxy with isolated fake-data volume
+        run: |
+          set -eu
+          image="air-world-data-qa:${GITHUB_SHA}"
+          prefix="air-data-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker build -f Dockerfile.world-data -t "$image" .
+          docker network create "$prefix"
+          docker volume create "$prefix"
+          docker run -d --name "$prefix-data" --network "$prefix" --network-alias world-data \
+            --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --memory 768m --cpus 1 --pids-limit 64 -v "$prefix:/data/world-detail" "$image"
+          for attempt in $(seq 1 30); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' "$prefix-data")" = healthy ]; then break; fi
+            sleep 2
+          done
+          [ "$(docker inspect --format '{{.State.Health.Status}}' "$prefix-data")" = healthy ]
+          docker exec "$prefix-data" node --input-type=module -e \
+            "import {writeImmutableAsset} from './tools/immutable-asset.mjs'; if(process.getuid()===0)throw Error('root user'); await writeImmutableAsset('/data/world-detail/.qa-volume-check',Buffer.from('fake QA marker'));"
+          docker run -d --name "$prefix-proxy" --network "$prefix" --network-alias proxy \
+            --memory 128m --cpus 0.5 \
+            -v "$PWD/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine
+          docker exec "$prefix-proxy" nginx -t
+          docker exec "$prefix-data" node --input-type=module -e \
+            "let passed=false; for(let i=0;i<15;i++){try{const r=await fetch('http://proxy/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4952/779.json',{method:'HEAD',signal:AbortSignal.timeout(3000)});if(r.status===404&&r.headers.get('x-air-world-data')==='1'){passed=true;break;}}catch{} await new Promise(r=>setTimeout(r,1000));} if(!passed)throw Error('proxy route');"
+          docker restart "$prefix-data"
+          docker exec "$prefix-data" node --input-type=module -e \
+            "import {readFile} from 'node:fs/promises'; if(await readFile('/data/world-detail/.qa-volume-check','utf8')!=='fake QA marker')throw Error('volume persistence');"
+      - name: Remove only this job's disposable fake-data containers and volume
+        if: ${{ always() }}
+        run: |
+          prefix="air-data-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker rm -f "$prefix-proxy" "$prefix-data" 2>/dev/null || true
+          docker volume rm "$prefix" 2>/dev/null || true
+          docker network rm "$prefix" 2>/dev/null || true
+          docker image rm "air-world-data-qa:${GITHUB_SHA}" 2>/dev/null || true
 
   deploy:
     runs-on: self-hosted
@@ -280,6 +340,7 @@ jobs:
           node tools/verify-etopo-release.mjs "https://${PUBLIC_DOMAIN}/"
           node tools/verify-bmng-release.mjs "https://${PUBLIC_DOMAIN}/"
           node tools/verify-bmng-pyramid-release.mjs "https://${PUBLIC_DOMAIN}/"
+          node tools/verify-world-data-release.mjs "https://${PUBLIC_DOMAIN}/" --prepare
 
       - name: Notify Telegram (deployed)
         continue-on-error: true

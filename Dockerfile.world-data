@@ -1,0 +1,14 @@
+FROM node:22-bookworm-slim
+WORKDIR /app
+COPY deploy/world-data/package.json deploy/world-data/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
+COPY engine/world/worldcover-source.mjs ./engine/world/
+COPY tools/immutable-asset.mjs tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs ./tools/
+COPY tools/world-detail-admission.mjs tools/world-detail-store.mjs tools/world-detail-http.mjs tools/world-detail-cook-worker.mjs tools/world-data-server.mjs ./tools/
+RUN mkdir -p /data/world-detail && chown node:node /data/world-detail
+ENV HOST=0.0.0.0 PORT=8080 AIR_WORLD_DETAIL_ROOT=/data/world-detail
+USER node
+VOLUME ["/data/world-detail"]
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 CMD node -e "fetch('http://127.0.0.1:8080/healthz',{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "tools/world-data-server.mjs"]

@@ -36,6 +36,9 @@ function localImportSpecs(source) {
   for (const match of source.matchAll(/import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g)) {
     specs.push(match[1]);
   }
+  for (const match of source.matchAll(/new URL\(['"](\.[^'"]+\.m?js)['"],\s*import\.meta\.url\)/g)) {
+    specs.push(match[1]);
+  }
   return specs;
 }
 
@@ -148,7 +151,8 @@ test('automatic deployment covers production Docker inputs and build-tool closur
   assert.equal(patterns.includes('tools/**'), false, 'tools/** would deploy probes/agents');
 
   const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
-  for (const line of docker.split(/\r?\n/)) {
+  const dataDocker = readFileSync(new URL('../Dockerfile.world-data', import.meta.url), 'utf8');
+  for (const line of `${docker}\n${dataDocker}`.split(/\r?\n/)) {
     if (!line.startsWith('COPY ') || line.startsWith('COPY --from=')) continue;
     for (const source of line.split(/\s+/).slice(1, -1)) {
       // Docker COPY tools is build-context convenience; only the import closure is a release input.
@@ -162,6 +166,8 @@ test('automatic deployment covers production Docker inputs and build-tool closur
   assert.ok(buildEntry?.startsWith('tools/'), 'package.json build must invoke a tools entry');
   assert.match(workflow, /node tools\/verify-web-release\.mjs/);
   const dockerEntries = Array.from(docker.matchAll(/^RUN node (tools\/[^\s]+\.mjs)(?:\s|$)/gm), match => match[1]);
+  dockerEntries.push(...Array.from(dataDocker.matchAll(/^CMD \["node",\s*"(tools\/[^"]+\.mjs)"\]/gm), match => match[1]));
+  assert.ok(dockerEntries.includes('tools/world-data-server.mjs'), 'world service entry must be part of the production closure');
   assert.ok(dockerEntries.includes('tools/prepare-etopo-release.mjs'), 'geographic preparation is a production build entry');
   const workflowEntries = Array.from(workflow.matchAll(/\bnode (tools\/[^\s]+\.mjs)(?:\s|$)/gm), match => match[1]);
   assert.ok(workflowEntries.includes('tools/verify-etopo-release.mjs'));

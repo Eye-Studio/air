@@ -9,7 +9,7 @@ export function createWorldDetailHandler(store) {
     if (!path.startsWith(DETAIL_HTTP_ROOT + '/')) return false;
     function send(status, value, headers = {}) {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers });
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Air-World-Data': '1', ...headers });
       res.end(req.method === 'HEAD' ? undefined : JSON.stringify(value));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -41,7 +41,7 @@ export function createWorldDetailHandler(store) {
           res.writeHead(req.headers['if-none-match'] === etag ? 304 : 200,
             { 'Content-Type': 'image/png', 'Content-Length': asset.entry.bytes,
               'Cache-Control': 'public, max-age=31536000, immutable', ETag: etag,
-              'X-Content-Type-Options': 'nosniff' });
+              'X-Content-Type-Options': 'nosniff', 'X-Air-World-Data': '1' });
           res.end(req.method === 'HEAD' || req.headers['if-none-match'] === etag
             ? undefined : await readFile(asset.path));
         }
