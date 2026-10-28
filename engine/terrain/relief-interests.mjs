@@ -7,6 +7,37 @@ const smooth = value => {
   return t * t * (3 - 2 * t);
 };
 
+// Select a cheaper bound only where the complete published field is identical.
+// Every point of a <=distance ray lies inside this eye-centred spherical cap.
+function withCameraTraceField(result, primary, camera, radius) {
+  if (result === primary || !primary.detail || !camera || typeof camera.sampleHeight !== 'function') return result;
+  const detail = primary.detail, point = primary.pointField;
+  const supports = [{ latitude: 85 - detail.y * 5, longitude: -175 + detail.x * 5,
+    halfLat: 5 + BLEND, halfLon: 5 + BLEND }];
+  if (point) supports.push({ latitude: point.center[1], longitude: point.center[0],
+    // Covers the largest permitted actor moat, not merely the point samples.
+    halfLat: ((point.height - 1) / 2 + 64) * Math.abs(point.step[1]),
+    halfLon: ((point.width - 1) / 2 + 64) * Math.abs(point.step[0]) });
+  const wrapped = Object.freeze({ ...result,
+    traceFieldForBall(origin, distance) {
+      const r = Math.hypot(origin.x, origin.y, origin.z);
+      if (!(r > distance && distance >= 0 && Number.isFinite(distance))) return wrapped;
+      const radians = Math.PI / 180, angle = Math.asin(distance / r);
+      const latitude = Math.asin(Math.max(-1, Math.min(1, origin.y / r))) / radians;
+      const longitude = Math.atan2(origin.x, origin.z) / radians;
+      const halfLat = angle / radians;
+      const halfLon = Math.abs(latitude) + halfLat >= 90 ? 180
+        : Math.asin(Math.min(1, Math.sin(angle) / Math.cos(latitude * radians))) / radians;
+      const disjoint = supports.every(support =>
+        Math.abs(latitude - support.latitude) > halfLat + support.halfLat + 1e-9
+        || Math.abs(wrap(longitude - support.longitude + 180) - 180)
+          > halfLon + support.halfLon + 1e-9);
+      return disjoint ? camera : wrapped;
+    },
+  });
+  return wrapped;
+}
+
 function requireField(field, label) {
   if (!field || typeof field.sampleHeight !== 'function' || typeof field.gpuPacket !== 'function') {
     throw TypeError(`${label} relief field`);
@@ -45,7 +76,8 @@ export function composeReliefInterests(overview, primary, camera, { radius } = {
   if (primary?.pointField) {
     const parent = composeReliefInterests(overview, primary.parentRelief, camera?.parentRelief ?? camera, { radius });
     const actor = parent === primary.parentRelief ? primary : createPointRelief(parent, primary.pointField, { radius });
-    return camera?.pointField ? composePointReliefCamera(actor, camera, { radius }) : actor;
+    const result = camera?.pointField ? composePointReliefCamera(actor, camera, { radius }) : actor;
+    return withCameraTraceField(result, primary, camera, radius);
   }
   if (camera?.pointField) {
     const parent = composeReliefInterests(overview, primary, camera.parentRelief, { radius });
@@ -139,7 +171,7 @@ export function composeReliefInterests(overview, primary, camera, { radius } = {
     return primaryHeight + (camera.sampleHeight(lat, lon) - overview.sampleHeight(lat, lon)) * mask;
   }
 
-  return Object.freeze({
+  const result = Object.freeze({
     ...primary,
     cameraDetail: Object.freeze({ ...cameraDetail }),
     sampleHeight,
@@ -148,4 +180,5 @@ export function composeReliefInterests(overview, primary, camera, { radius } = {
       return packet.slice();
     },
   });
+  return withCameraTraceField(result, primary, camera, radius);
 }

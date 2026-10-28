@@ -14,16 +14,33 @@ export function createReliefViewRayQuery({ radius, relief, packet, maxSteps = 25
     || !Number.isFinite(maxDistance) || maxDistance < 1 || maxDistance > 50000) {
     throw RangeError('Relief view query budget');
   }
-  const minimum = packet[4], maximum = packet[5];
-  const outer = radius + maximum + .1, inner = radius + minimum - .1;
-  const bound = packet[6], slope = Math.sqrt(Math.max(0, bound * bound - 1));
   const memo = [];
+  const localPackets = new WeakMap();
   let calls = 0, samples = 0, memoHits = 0, unresolved = 0;
 
   function trace(ro, rd) {
     const r = Math.hypot(ro.x, ro.y, ro.z);
     // Distant views keep the existing reference-body addressing, not a 30km clip.
     if (r - radius > maxDistance) return undefined;
+    const field = relief.traceFieldForBall?.(ro, maxDistance) ?? relief;
+    let bounds = packet;
+    if (field !== relief) {
+      bounds = localPackets.get(field);
+      if (!bounds) {
+        if (typeof field?.sampleHeight !== 'function' || typeof field?.gpuPacket !== 'function') {
+          throw TypeError('Local relief trace field');
+        }
+        bounds = field.gpuPacket(radius);
+        if (!(bounds instanceof Float32Array) || bounds.length < 16
+          || ![bounds[4], bounds[5], bounds[6]].every(Number.isFinite)
+          || bounds[4] < packet[4] || bounds[5] > packet[5] || bounds[4] > bounds[5]
+          || bounds[6] < 1 || bounds[6] > 10000) throw RangeError('Local relief trace bounds');
+        localPackets.set(field, bounds);
+      }
+    }
+    const minimum = bounds[4], maximum = bounds[5];
+    const outer = radius + maximum + .1, inner = radius + minimum - .1;
+    const bound = bounds[6], slope = Math.sqrt(Math.max(0, bound * bound - 1));
     if (r < inner) return null;
     const along = ro.x * rd.x + ro.y * rd.y + ro.z * rd.z;
     // Perpendicular distance avoids subtracting two ~R^2 values near the limb.
@@ -45,7 +62,7 @@ export function createReliefViewRayQuery({ radius, relief, packet, maxSteps = 25
       const distance = Math.hypot(x, y, z);
       const lat = Math.asin(Math.max(-1, Math.min(1, y / distance))) / RAD;
       const lon = Math.atan2(x, z) / RAD;
-      const height = relief.sampleHeight(lat, lon); samples++;
+      const height = field.sampleHeight(lat, lon); samples++;
       if (!Number.isFinite(height) || height < minimum - .01 || height > maximum + .01) {
         throw RangeError('Relief view sample outside published bounds');
       }

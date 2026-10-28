@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Authoritative Successor Checkpoint
+
+- Previous continuation PROGRESS: actual PUBLIC b701 FOV55 partial1/6 ->6/6
+  photos/image/errors[], then reflection compiler really finished before exit.
+- IMPORTANT: budget-only bcac/989 FAILED ordinary LOCAL FOV120 (loading/idle).
+  The previous source probe omitted protected actor composition. Do NOT promote
+  those commits as a completed fix. New full-field probe reproduces BOTH fields:
+  global192 AND256 fail; successor certified local trace selection passes.
+- Read docs/planet-local-query-field-2026-10-28.md. New selector changes are
+  tested/source-only; full Node/Naga dot reporter exit0 after identity repair,
+  focused20PASS, actual source/CPU/photo-plan gate PASS. No new main deployment.
+- Current local dist is still dirtybcac/app51474fa059, NOT new selector. Existing
+  localhost tab1570324445 last seen with reflections compiling; its menu OFF
+  request did NOT suppress compilation. Do not claim reflections-disabled.
+- Browser REPL reset; known tab still inventoried but getTab reports unattached
+  debugger twice. No restart/new tab/native window workaround. Preserve live
+  compiler until a genuine readiness observation is possible. Next: final build
+  and ordinary FOV120 new-selector image/demand acceptance, then scoped release.
+- Earlier checkpoints below are history where superseded by this section.
+
 ## Scope And Workspace
 
 - Full original goal ACTIVE: docs/platform-parity-goal.md. Do not narrow it to

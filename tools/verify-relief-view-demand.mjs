@@ -9,6 +9,7 @@ import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 import { createReliefViewRayQuery } from '../engine/terrain/relief-view-query.mjs';
 import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
 
 /** Read-only reproduction with actual prepared ETOPO/GLO30, never cooks substitutes. */
 export async function verifyReliefViewDemand({ measure = false } = {}) {
@@ -25,6 +26,18 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
   if (bytes.length !== metadata.bytes
     || createHash('sha256').update(bytes).digest('hex') !== metadata.sha256) throw Error('Point source integrity');
   const relief = createPointRelief(parent.relief, createPointHeightField(bytes, metadata), { radius });
+  const actorParent = await loadGlobalRelief({ radius, detail: { lat: 55.74, lon: 37.62 },
+    fetch: async url => {
+      if (!url.startsWith('/assets/world/terrain/global/')) throw Error('Unexpected actor terrain source');
+      return new Response(await readFile(resolve(root, '.' + url)));
+    } });
+  const actorBase = resolve(root, 'assets/world/terrain/copernicus-dem-30m/regions/16/3481/548');
+  const actorMetadata = JSON.parse(await readFile(actorBase + '.json', 'utf8'));
+  const actorBytes = await readFile(actorBase + '.bin');
+  if (actorBytes.length !== actorMetadata.bytes
+    || createHash('sha256').update(actorBytes).digest('hex') !== actorMetadata.sha256) throw Error('Actor point source integrity');
+  const actor = createPointRelief(actorParent.relief, createPointHeightField(actorBytes, actorMetadata), { radius });
+  const published = composeReliefInterests(parent.overview, actor, relief, { radius });
   const scope = { window: {} };
   vm.runInNewContext(await readFile(resolve(root, 'engine/world.js'), 'utf8'), scope);
   const world = scope.window.EngineWorld, body = { radius, center: { x: 0, y: 0, z: 0 } };
@@ -32,27 +45,33 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
   const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z },
     right: frame.east, up: frame.north };
   const outcomes = [];
-  for (const maxSteps of [192, undefined]) {
-    const query = createReliefViewRayQuery({ radius, relief, packet: relief.gpuPacket(radius),
+  for (const { policy, maxSteps, field } of [
+    { policy: 'global-192', maxSteps: 192, field: { ...published, traceFieldForBall: undefined } },
+    { policy: 'global-256', maxSteps: 256, field: { ...published, traceFieldForBall: undefined } },
+    { policy: 'production-local', field: published },
+  ]) {
+    const query = createReliefViewRayQuery({ radius, relief: field, packet: published.gpuPacket(radius),
       ...(maxSteps === undefined ? {} : { maxSteps }) });
     const bounds = world.surfaceViewFootprint(frame.origin, basis, body,
       { fovDegrees: 120, aspect: 1.3, surfaceRayQuery: query });
-    outcomes.push({ policy: maxSteps ?? 'production-default', bounds, stats: query.stats() });
+    outcomes.push({ policy, bounds, stats: query.stats() });
   }
-  if (outcomes[0].bounds !== null || !outcomes[1].bounds || outcomes[1].stats.unresolved) {
-    throw Error('Expected old budget failure and production-default footprint recovery');
+  if (outcomes[0].bounds !== null || outcomes[1].bounds !== null
+    || !outcomes[2].bounds || outcomes[2].stats.unresolved) {
+    throw Error('Expected old budget failure and production-default footprint recovery: '
+      + JSON.stringify({ bound: published.gpuPacket(radius)[6], outcomes }));
   }
-  const query = createReliefViewRayQuery({ radius, relief, packet: relief.gpuPacket(radius) });
+  const query = createReliefViewRayQuery({ radius, relief: published, packet: published.gpuPacket(radius) });
   const interest = world.surfaceViewInterest(frame.origin, basis.forward, body, query);
   const pack = createStreamedDetailPack();
   let plan;
   try {
     plan = pack.plan(imageryWindowAt(interest.lat, interest.lon, 7), {
       latitude: interest.lat, longitude: interest.lon, height: interest.distance,
-      footprintBounds: outcomes[1].bounds, allowDetail: true });
+      footprintBounds: outcomes[2].bounds, allowDetail: true });
   } finally { pack.dispose(); }
   if (!plan?.streamed) throw Error('Recovered footprint must produce planetary photographic demand');
-  const footprint = outcomes[1].bounds;
+  const footprint = outcomes[2].bounds;
   for (const lat of [footprint.latMin, (footprint.latMin + footprint.latMax) / 2, footprint.latMax]) {
     for (const lon of [footprint.lonMin, (footprint.lonMin + footprint.lonMax) / 2, footprint.lonMax]) {
       if (!plan.tiles.some(({ tile }) => tile.zoom >= plan.zoom
@@ -64,7 +83,7 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
   }
   let movingCpu = null;
   if (measure) {
-    const timings = [], moving = createReliefViewRayQuery({ radius, relief, packet: relief.gpuPacket(radius) });
+    const timings = [], moving = createReliefViewRayQuery({ radius, relief: published, packet: published.gpuPacket(radius) });
     for (let i = 0; i < 72; i++) {
       const position = { ...frame.origin, x: frame.origin.x + i * .1 };
       const start = performance.now();
@@ -81,7 +100,8 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
   }
   return { scope: 'Actual planetary source/CPU demand, not browser GPU/public/FPS acceptance',
     latitude, longitude, height: 12000, fovDegrees: 120, aspect: 1.3,
-    pointSha256: metadata.sha256, outcomes,
+    pointSha256: metadata.sha256, actorPointSha256: actorMetadata.sha256,
+    publishedBound: published.gpuPacket(radius)[6], outcomes,
     photoDemand: { zoom: plan.zoom, coveredFootprintSamples: 9,
       keys: plan.tiles.map(item => item.tile.key) }, movingCpu };
 }

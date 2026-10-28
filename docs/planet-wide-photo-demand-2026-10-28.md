@@ -1,5 +1,9 @@
 # Wide Planetary Photo Demand
 
+SUPERSEDED: budget-only256 FAILED ordinary composed actor+camera acceptance.
+See docs/planet-local-query-field-2026-10-28.md. The single-field evidence below
+is historical and insufficient; do not promote bcac/989 as a completed fix.
+
 ## Reproduction And Correction
 
 Ordinary local Earth with diagnostic hostb701 reached six photographic layers

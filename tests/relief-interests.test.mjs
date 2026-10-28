@@ -24,6 +24,27 @@ function fineAt(lat, lon, amp = 1, base = overview()) {
   return createFineRelief(base, fixture(plan, amp), { ...plan, radius: R });
 }
 
+test('local trace field selection proves disjoint actor support across date wrap and poles', () => {
+  const base = overview(), primary = fineAt(0, 179.5, 1, base), camera = fineAt(-32.6, -70, 1.2, base);
+  const field = composeReliefInterests(base, primary, camera, { radius: R });
+  const before = field.gpuPacket(R);
+  const origin = (lat, lon) => {
+    const a = lat * Math.PI / 180, b = lon * Math.PI / 180, r = R + 12000;
+    return { x: r * Math.cos(a) * Math.sin(b), y: r * Math.sin(a), z: r * Math.cos(a) * Math.cos(b) };
+  };
+  assert.equal(field.traceFieldForBall(origin(-32.6, -70), 30000), camera);
+  for (const [lat, lon] of [[0, 179.5], [0, -179.5], [0, 180], [5.5, 179.5]]) {
+    assert.equal(field.traceFieldForBall(origin(lat, lon), 30000), field);
+  }
+  assert.equal(field.traceFieldForBall(origin(90, 0), 30000), camera,
+    'a polar cap is separated by latitude, not an invalid longitude range');
+  assert.equal(field.traceFieldForBall(origin(-32.6, -70), R * 2), field);
+  for (const lat of [-32.7, -32.6, -32.5]) for (const lon of [-70.1, -70, -69.9]) {
+    assert.equal(field.sampleHeight(lat, lon), camera.sampleHeight(lat, lon));
+  }
+  assert.deepEqual(field.gpuPacket(R), before, 'no shader packet or published field mutation');
+});
+
 test('camera composition retains actor point heights and wraps the complete v2 parent', () => {
   const base = overview(), actor = fineAt(46.5, 9.5, 1, base), camera = fineAt(-32.6, -70, 1.2, base);
   const bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);

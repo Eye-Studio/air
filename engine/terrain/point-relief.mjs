@@ -49,6 +49,7 @@ export function createPointRelief(parent, field, { radius } = {}) {
   packet[descriptor + 36] = supportRadius;
   packet.set(samples, dataOffset);
   return Object.freeze({ ...parent, parentRelief: parent, pointField: field,
+    traceFieldForBall: undefined,
     pointBounds: Object.freeze({ delta, supportRadius }),
     pointFrames: frame => field.frame({ radius, ...frame }),
     sampleHeight(lat, lon) {
@@ -101,6 +102,7 @@ export function composePointReliefCamera(primary, camera, { radius, moatCells = 
     return result;
   }
   return Object.freeze({ ...primary, cameraPointField: field, pointFrames,
+    traceFieldForBall: undefined,
     sampleHeight(lat, lon) {
       const height = primary.sampleHeight(lat, lon), sample = field.sample(lat, lon);
       if (!sample) return height;
