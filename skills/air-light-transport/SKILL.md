@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Dry indexed-base candidate: docs/glass-indexed-base-2026-10-28.md.
+Expand reads only its selected leg; local/solar read only legCount, not the
+528B aggregate. ABI/math/store ownership unchanged. Vulkan numeric tile/reuse
+fixture passes55,944channels; ordinary DX12 cost/reverse A2 remain OPEN.
+Prior Expand-only trial was inconclusive; never promote this as a proven win
+from source shape or numerical equivalence alone.
+
 Disabled-cloud specialization: docs/cloud-capability-2026-10-27.md. Explicit
 cloudTransport=false emits only the existing disabled-layer zero results; full
 default math, clear air and terrain unchanged. RHI refuses an ON layer under

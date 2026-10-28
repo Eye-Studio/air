@@ -494,9 +494,9 @@ function compactOpaqueGlassTransport(graph) {
     .replace('  var dist = leg.pathDist;', '  var dist = leg.pathDist;\n  var skipAtm = 0.0;')
     .replace(/\bparent\.skipAtm/g, 'skipAtm');
   const opaqueLeafInit = opaqueLeaf.replace('    parent.leaves[0] = leaf;', '').replace(/^ {4}/gm, '    ');
-  const expandMain = `${prefix}${eligibility}  let base = glassStageRecords[recordIndex].base;
-  for (var legIndex = 0u; legIndex < u32(base.legCount); legIndex++) {
-    let leg = base.legs[legIndex];
+  // Read only the active leg instead of materializing the full dry base.
+  const expandMain = `${prefix}${eligibility}  for (var legIndex = 0u; legIndex < u32(glassStageRecords[recordIndex].base.legCount); legIndex++) {
+    let leg = glassStageRecords[recordIndex].base.legs[legIndex];
 ${resolveSetup}
 ${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
     glassStageRecords[recordIndex].parents[legIndex].skipAtm = skipAtm;
@@ -505,9 +505,8 @@ ${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist =
 }`;
 
   const lightMains = ['continuationLight', 'continuationSolarLight'].map(name => `${prefix}  if (gid.z >= 3u) { return; }
-${eligibility}  let base = glassStageRecords[recordIndex].base;
-  let legIndex = gid.z;
-  if (legIndex >= u32(base.legCount)) { return; }
+${eligibility}  let legIndex = gid.z;
+  if (legIndex >= u32(glassStageRecords[recordIndex].base.legCount)) { return; }
   let leaf = glassStageRecords[recordIndex].parents[legIndex].leaf;
   glassStageRecords[recordIndex].parents[legIndex].leaf.color = ${name}(leaf, false);
 }`);

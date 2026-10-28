@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Cursor recovery2026-10-28: bounded non-model auth+models checks passed, then
+glass-indexed-base-20261028-v1-4049cdc4 completed100.529s/exit0/two permitted
+files/no violations. Coordinator reviewed and reran tests. This supersedes the
+provider breaker for this observed dispatch only; no automatic paid retries
+or promised savings. Method/gates: docs/glass-indexed-base-2026-10-28.md.
+
 Completed03release and cold-build cause:
 docs/planet-release-03e76fd3-2026-10-28.md. Run40668735083 SUCCESS/public HTTPS
 verified. Same floating Node/Rust tags resolved to NEW digests versus b701;

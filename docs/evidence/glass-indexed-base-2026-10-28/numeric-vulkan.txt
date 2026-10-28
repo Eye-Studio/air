@@ -1,0 +1,7 @@
+
+running 1 test
+Compact Glass adapter: AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "617.42", backend: Vulkan }
+PASS 55944 exact channels, two reused frames, omitted-stage controls; tile comparison=true, sky candidate=false
+test gfx::glass_compact_gpu_tests::glass_compact_tile_edges_gpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 133 filtered out; finished in 1.12s
