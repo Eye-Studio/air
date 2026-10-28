@@ -15,6 +15,8 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   `docs/planet-progressive-source-2026-10-28.md`. Global AND regional providers
   publish verified tiles before a slow neighbor, retain bounded partial data
   and reuse it on explicit retry. Preserve coarse-to-fine ordering/source roots.
+  On moving windows publish retained tiles before new edge IO, independently of
+  plan order; return geographic order and isolate corrupt retained neighbors.
   GPU/compositor publication errors must not latch a source failure; distinguish
   external camera cancellation from the internal work deadline. One atlas owner,
  16bitmaps/64metadata/64failed windows per provider, no per-frame recook loop.

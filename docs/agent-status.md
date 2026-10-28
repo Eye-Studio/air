@@ -21,7 +21,10 @@
   Ordered partial layers survive a failed neighbor and explicit retry fetches
   only missing data. Publication errors propagate unchanged, never disabling
   a healthy provider; external cancellation differs from the210s work deadline.
-- Full Node/Naga2224total/2223PASS/1skip/0fail53.114s; focused60PASS. Independent
+- Final Node/Naga2227total/2226PASS/1skip/0fail52.239s; focused63PASS. Cached
+  moving-window tiles publish before missing edge IO, preserve geographic order,
+  and survive a corrupt cached neighbor. Final browser module bundle PASS936103B.
+  Independent
   Codex Dewey test repro initially failed3regional callback cases; all11now PASS.
   Worker closed, no live agents, no blind paid Cursor retry after known breaker.
 - Actual existing-browser controlled global GPU gate PASS: four REAL matched
@@ -68,8 +71,10 @@
 - Current SAME Chrome3/plumeTab1570324445 is the PASSED source gate
   https://localhost:4173/tests/planet-detail-sampling-gpu.html?globalProgressive=1
   with exact staged new adapter. Device/host destroyed in fixture finally. No
-  active GPU compiler; can build safely. Latest ordinary served game is still
-  the previous app below, not the new adapter. Normal candidate bundle pending.
+  active GPU compiler. Normal candidate build completed at dirty c6304140,
+  app16b3acf4cc at00:47:20Z, containing the common adapter but predating final
+  cached-first refinement. Final refinement has separate module-only build PASS;
+  it is not yet a served ordinary/public/native/FPS acceptance result.
 - FINAL local app d8ed3cca56/module fede14f7af/styles be87a848e6. Source7013dbeb
   committed/pushed, normal build-tool128.5s after final per-tile/retry fixes.
   Dirty7013dbeb includes parked builder edits: NOT a clean release artifact.

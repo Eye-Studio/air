@@ -68,8 +68,14 @@ export function createProgressivePhotoSource({ root, pack, fetch: fetchPort,
       if (!Array.isArray(tiles) || tiles.length > 8) throw RangeError('Progressive photo tile budget');
       cancelSignal.throwIfAborted(); lifetime.throwIfAborted();
       const job = AbortSignal.any([signal, lifetime, AbortSignal.timeout(210000)]);
-      const images = [];
-      for (const item of tiles) {
+      const images = new Map();
+      const ordered = () => tiles.map(item => images.get(item.tile.key)).filter(Boolean);
+      const cached = tiles.filter(item => ready.has(item.tile.key));
+      const missing = tiles.filter(item => !ready.has(item.tile.key));
+      let firstError = null;
+      // The visible old side of a moving window must not wait for its new edge.
+      for (const item of [...cached, ...missing]) {
+        if (firstError && !ready.has(item.tile.key)) break;
         try {
           job.throwIfAborted();
           const cached = ready.get(item.tile.key);
@@ -78,19 +84,21 @@ export function createProgressivePhotoSource({ root, pack, fetch: fetchPort,
           const loaded = await pack.load({ tiles: [entry] }, job);
           ready.delete(item.tile.key); ready.set(item.tile.key, entry.entry);
           while (ready.size > 64) ready.delete(ready.keys().next().value);
-          images.push(...loaded);
+          for (const image of loaded) images.set(image.tile.key, image);
         } catch (error) {
           ready.delete(item.tile.key);
           cancelSignal.throwIfAborted(); lifetime.throwIfAborted();
           failed.add(key);
           while (failed.size > 64) failed.delete(failed.values().next().value);
-          return { images, error };
+          firstError ??= error;
+          if (job.aborted) break;
+          continue;
         }
         // Publication is not acquisition: GPU/compositor failures must propagate
         // unchanged, without disabling a healthy provider or discarding its data.
-        if (onProgress && images.length < tiles.length) await onProgress([...images]);
+        if (onProgress && images.size < tiles.length) await onProgress(ordered());
       }
-      return { images, error: null };
+      return { images: ordered(), error: firstError };
     },
     retry() { lifetime.throwIfAborted(); unavailable = false; failed.clear(); },
     clear() { ready.clear(); failed.clear(); },

@@ -28,6 +28,10 @@ remain separate source roots; all image packs keep the shared16-bitmap LRU.
 - Decode and publish each available tile before requesting its next missing
   neighbor. Initial prepared layers publish before remote preparation. Genuine
   global/NASA parents remain under missing coverage; no extra surface or atlas.
+- On camera movement, retained tiles publish before missing edge requests even
+  when the geographic plan lists the new edge first. Returned layers preserve
+  original plan order. A corrupt cached image does not hide a good cached
+  neighbor; acquisition stops before new requests after a retained-image fault.
 - A source failure or view-work deadline retains acquired images and exposes
   partial state/retry UI. Blocked plans reload only verified retained entries;
   they do not recook failed neighbors every frame. Explicit retry reuses ready
@@ -42,12 +46,17 @@ remain separate source roots; all image packs keep the shared16-bitmap LRU.
 
 ## Evidence
 
-Full Node/Naga:2224total/2223PASS/1skip/0fail53.114s. Focused60PASS includes
+Final Node/Naga:2227total/2226PASS/1skip/0fail52.239s. Focused63PASS includes
 global HTTP502/404 neighbor stalls, exact ordered partial retention, no repeat
 IO, explicit missing-only retry, publication errors, camera cancellation and
 deadline distinction, disposal and metadata/failure bounds. Independent worker
 initially found3failing regional publication cases; all11of its tests now pass.
 No paid Cursor retry was launched after the provider health breaker.
+The final three controls cover cached-first movement, geographic output order
+and isolation of a corrupt cached neighbor. Final browser module bundle passes
+esbuild (936103 bytes); this is not ordinary runtime acceptance. The preceding
+normal local build completed at c6304140 (dirty), app16b3acf4cc; it predates the
+last cached-first scheduling refinement and is not a clean release artifact.
 
 Reused actual local trusted-HTTPS browser tab1570324445, AFTER its ordinary
 reflection compiler finished and the scene exited to menu. No new tab/server/
