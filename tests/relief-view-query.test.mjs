@@ -75,6 +75,15 @@ test('sky/underground/limited traces never pick far-side exits; distant views ke
   assert.equal(oneStep.stats().unresolved, 1);
 });
 
+test('the finite query endpoint is reached exactly rather than approached asymptotically', () => {
+  const field = flat(0);
+  field.packet[5] = 1000;
+  const query = createReliefViewRayQuery({ ...field, maxDistance: 800 });
+  assert.equal(query({ x: 0, y: 0, z: radius + 500 }, normalized({ x: .9, y: 0, z: -.435 })), null);
+  assert.equal(query.stats().unresolved, 0);
+  assert.ok(query.stats().samples <= 3);
+});
+
 test('wide terrain footprint keeps photographic demand under a conservative slope bound', () => {
   const field = flat(6000);
   // A published regional bound covers steep terrain outside these nine rays.

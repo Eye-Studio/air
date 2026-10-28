@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Planet query step domains: docs/planet-step-domains-2026-10-28.md.
+Certified point-interior/parent-only step balls recover actual16/9 demand without
+raising the256step cap. Source/CPU/tests pass; successor ordinary/public open.
+
 Wide planetary photo demand: docs/planet-local-query-field-2026-10-28.md.
 Budget-only256 FAILED ordinary protected actor+camera composition. Successor
 uses certified local field selection over the same surface, with full actual

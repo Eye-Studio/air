@@ -2,6 +2,15 @@
 
 ## Authoritative Successor Checkpoint
 
+- NEW workbranch successor: docs/planet-step-domains-2026-10-28.md. Certified
+  per-step point-interior/parent-only balls recover actual composed16/9 demand
+  within SAME256cap (634samples),4/3 784samples. No geometry/shader/Jolt change.
+  Source/CPU/finite-endpoint/blend/date-wrap/first-root tests pass; final focused
+ 12PASS, full dot run exit0. New ordinary/build/public acceptance remains OPEN.
+- Last authoritative deployment poll:40668735083 still in_progress/build
+ 122749811021; trusted public build-info STILL b701630c. Do not claim03delivered
+  or supersede/cancel/rerun this live release. New successor stays workbranch.
+
 - CURRENT PROGRESS: new selector+status source EXECUTED ordinary local FOV120:
   FOUR photos/LOD10/38.18m, camera GLO30 active, actor Jolt/waits0, atmosphere
   ready/errors[], phaseidle. Screenshot/AX local-selector-fov120 saved.

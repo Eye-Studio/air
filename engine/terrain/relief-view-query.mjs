@@ -56,7 +56,7 @@ export function createReliefViewRayQuery({ radius, relief, packet, maxSteps = 25
     if (t > end) return null;
     // Before the first root, r >= inner. Angular momentum bounds tangential
     // speed, so a steep distant ridge does not slow a purely radial query.
-    const rate = Math.min(bound, 1 + slope * Math.min(1, impact / inner));
+    const angularRate = slope * Math.min(1, impact / inner);
     for (let i = 0; i < maxSteps; i++) {
       const x = ro.x + rd.x * t, y = ro.y + rd.y * t, z = ro.z + rd.z * t;
       const distance = Math.hypot(x, y, z);
@@ -71,7 +71,23 @@ export function createReliefViewRayQuery({ radius, relief, packet, maxSteps = 25
       // Never select a far-side exit when the camera is below the active field.
       if (residual < 0) return null;
       if (t >= end) return null;
-      const next = Math.min(end, t + residual / rate * .9999);
+      // Radial descent decreases monotonically along a straight ray. Its current
+      // value bounds every future descent, unlike the old all-angle value of1.
+      let stepBound = bound, stepAngular = angularRate, limit = Infinity;
+      const local = field.traceStepBound?.(lat, lon, distance);
+      if (local) {
+        if (!Number.isFinite(local.bound) || local.bound < 1 || local.bound > bound
+          || !Number.isFinite(local.maxStep) || local.maxStep <= 0) throw RangeError('Local relief step bounds');
+        // Near the edge use the full bound, avoiding asymptotic boundary steps.
+        if (local.maxStep >= 1) {
+          stepBound = local.bound;
+          stepAngular = Math.sqrt(Math.max(0, stepBound * stepBound - 1)) * Math.min(1, impact / inner);
+          limit = Math.min(limit, local.maxStep);
+        }
+      }
+      const rate = Math.min(stepBound, Math.max(0, -(along + t) / distance) + stepAngular);
+      if (!(rate > 0)) return null;
+      const next = Math.min(end, t + Math.min(limit, residual / rate) * .9999);
       if (!(next > t)) break;
       t = next;
     }

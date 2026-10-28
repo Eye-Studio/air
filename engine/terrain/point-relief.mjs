@@ -50,6 +50,25 @@ export function createPointRelief(parent, field, { radius } = {}) {
   packet.set(samples, dataOffset);
   return Object.freeze({ ...parent, parentRelief: parent, pointField: field,
     traceFieldForBall: undefined,
+    traceStepBound(lat, lon, distance) {
+      const [x, y] = field.coordinate(lat, lon);
+      const outsideX = Math.max(-x, x - field.width + 1, 0);
+      const outsideY = Math.max(-y, y - field.height + 1, 0);
+      if (outsideX > 0 || outsideY > 0) {
+        const latitudeGap = Math.min(Math.PI / 2, outsideY * Math.abs(field.step[1]) * RAD);
+        const longitudeGap = Math.asin(Math.cos(lat * RAD)
+          * Math.sin(Math.min(Math.PI / 2, outsideX * field.step[0] * RAD)));
+        return { bound: base[6], maxStep: distance * Math.sin(Math.max(latitudeGap, longitudeGap)) };
+      }
+      const dx = Math.min(x, field.width - 1 - x) - field.blendCells;
+      const dy = Math.min(y, field.height - 1 - y) - field.blendCells;
+      if (!(dx > 0 && dy > 0)) return null;
+      // This ball stays wholly inside weight=1, where the parent cancels out.
+      const latitudeAngle = dy * Math.abs(field.step[1]) * RAD;
+      const longitudeAngle = Math.asin(Math.cos(lat * RAD) * Math.sin(dx * field.step[0] * RAD));
+      return { bound: Math.min(bound, Math.hypot(1, fineSlope) * 1.0002),
+        maxStep: distance * Math.sin(Math.min(latitudeAngle, longitudeAngle)) };
+    },
     pointBounds: Object.freeze({ delta, supportRadius }),
     pointFrames: frame => field.frame({ radius, ...frame }),
     sampleHeight(lat, lon) {
@@ -103,6 +122,7 @@ export function composePointReliefCamera(primary, camera, { radius, moatCells = 
   }
   return Object.freeze({ ...primary, cameraPointField: field, pointFrames,
     traceFieldForBall: undefined,
+    traceStepBound: undefined,
     sampleHeight(lat, lon) {
       const height = primary.sampleHeight(lat, lon), sample = field.sample(lat, lon);
       if (!sample) return height;

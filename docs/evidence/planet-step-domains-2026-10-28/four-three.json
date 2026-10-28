@@ -1,0 +1,75 @@
+{
+  "scope": "Actual planetary source/CPU demand, not browser GPU/public/FPS acceptance",
+  "latitude": 27.9881,
+  "longitude": 86.925,
+  "height": 12000,
+  "fovDegrees": 120,
+  "aspect": 1.3333333333333333,
+  "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+  "actorPointSha256": "745da8f7fadec017e281f153a0d55f2d69ae9a1310e1a15da5c24de9de986017",
+  "publishedBound": 27.30190658569336,
+  "outcomes": [
+    {
+      "policy": "global-192",
+      "bounds": null,
+      "stats": {
+        "calls": 2,
+        "samples": 194,
+        "memoHits": 0,
+        "unresolved": 1,
+        "resident": 2
+      }
+    },
+    {
+      "policy": "global-256",
+      "bounds": null,
+      "stats": {
+        "calls": 2,
+        "samples": 258,
+        "memoHits": 0,
+        "unresolved": 1,
+        "resident": 2
+      }
+    },
+    {
+      "policy": "production-local",
+      "bounds": {
+        "latMin": 27.93506865540924,
+        "latMax": 28.03463172402355,
+        "lonMin": 86.8446472342265,
+        "lonMax": 87.00312089546185
+      },
+      "stats": {
+        "calls": 10,
+        "samples": 784,
+        "memoHits": 1,
+        "unresolved": 0,
+        "resident": 9
+      }
+    }
+  ],
+  "photoDemand": {
+    "zoom": 10,
+    "coveredFootprintSamples": 9,
+    "keys": [
+      "imagery/8/379/87",
+      "imagery/8/379/88",
+      "imagery/10/1518/352",
+      "imagery/10/1518/353"
+    ]
+  },
+  "movingCpu": {
+    "frames": 64,
+    "movementMetersPerFrame": 0.1,
+    "medianMs": 0.3491999999999962,
+    "p95Ms": 0.5529999999999973,
+    "stats": {
+      "calls": 720,
+      "samples": 56312,
+      "memoHits": 72,
+      "unresolved": 0,
+      "resident": 16
+    },
+    "scope": "Node actual-field moving nine-ray CPU query only, not browser frame cost or FPS"
+  }
+}

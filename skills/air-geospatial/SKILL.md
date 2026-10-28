@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Step-domain successor: `docs/planet-step-domains-2026-10-28.md`.
+  At fixed256cap, use parent/point-only bounds only for certified balls wholly
+  outside point support or inside weight=1; keep the full bound in blend bands.
+  Clear inherited bounds on dual-point composition. Actual composed4/3 AND16/9
+  source/CPU photo demand now pass, but new browser/public/FPS gates remain OPEN.
+
 - Wide-view demand successor: `docs/planet-local-query-field-2026-10-28.md`.
   Budget-only256 FAILED ordinary protected actor+camera composition. Reproduce
   BOTH actual fields, not just camera. Select camera trace bounds only when the
