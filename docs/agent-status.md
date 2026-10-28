@@ -14,7 +14,16 @@
 - Local HTTPS was genuinely absent; ONE hidden replacement launcher22500,
   Node7624 on0.0.0.0:4173 with existing trusted PFX. Trusted HTTPS+browser pass.
 - Codex Bacon independent local-selector review/probes PASS, closed/no edits.
-  No live agents. Scoped stable promotion is the next release action.
+  No live agents. Scoped stable promotion COMPLETED: main03e76fd3a7eb6205f7f606ee40c4d10f37e37674.
+  Normal Deploy40668735083 is CONFIRMED LIVE, build122749811021 in_progress;
+  world-data-check122749813602 skipped is expected. Do NOT rerun/cancel or
+  mistake main push for public delivery. Verify terminal CI and exact HTTPS
+  revision before declaring it delivered. Local reflection compiler remains live.
+  Job steps independently confirm fsaint-vps-2, started10:01:00Z; checkout,
+  GHCR login and normal build-start Telegram card SUCCESS. Build & push frontend
+  active since10:01:09Z, world-data service build still pending. Data-stage cache
+  reuse is not yet proven for this run; inspect its completed log later rather
+  than repeating any expensive preparation or sending extra Telegram checks.
 
 - Previous continuation PROGRESS: actual PUBLIC b701 FOV55 partial1/6 ->6/6
   photos/image/errors[], then reflection compiler really finished before exit.
