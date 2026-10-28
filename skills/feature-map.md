@@ -1,12 +1,21 @@
 # Air Feature And Implementation Map
 
+Current public planetary acceptance:
+docs/planet-public-8d41296d-2026-10-28.md. Release8d41296d/CI40681566277 SUCCESS,
+exact HTTPS checks and ordinary public FOV55->120 photograph demand/install
+execute. Same public renderer reached full-ready, final capture/errors saved.
+All four data preparation stages actually CACHED. Local16/9 acceptance is
+separate; FPS/final-global-quality/startup cost/native remain OPEN.
+Older pending-release statements below are historical, not current job status.
+
 Delivered03e76fd3: docs/planet-release-03e76fd3-2026-10-28.md. Actual87minute
 cold build came from moved Node/Rust base tags; successor uses executed pinned
 multi-platform image indexes. Verify next-run cache reuse rather than assuming.
 
 Planet query step domains: docs/planet-step-domains-2026-10-28.md.
 Certified point-interior/parent-only step balls recover actual16/9 demand without
-raising the256step cap. Source/CPU/tests pass; successor ordinary/public open.
+raising the256step cap. Source/CPU/tests/local ordinary16/9 and delivered public
+4/3 installation pass; full-ready/FPS/final-global-quality remain open.
 
 Wide planetary photo demand: docs/planet-local-query-field-2026-10-28.md.
 Budget-only256 FAILED ordinary protected actor+camera composition. Successor

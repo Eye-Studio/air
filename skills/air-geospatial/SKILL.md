@@ -11,13 +11,22 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Current public delivery/image evidence:
+  `docs/planet-public-8d41296d-2026-10-28.md`. Exact release and ordinary
+  actor-Moscow/camera-Himalayas photograph installation execute on airengine.tech:
+  FOV55 six layers, FOV120 four layers after a real demand change. This is not
+  global fine coverage,16/9 public validation, FPS or native parity. The SAME
+  public compiler subsequently reached full-ready; final capture/error log saved.
+  Do not rerun that point as a substitute for broader coverage/startup work.
+
 - Step-domain successor: `docs/planet-step-domains-2026-10-28.md`.
   At fixed256cap, use parent/point-only bounds only for certified balls wholly
   outside point support or inside weight=1; keep the full bound in blend bands.
   Clear inherited bounds on dual-point composition. Actual composed4/3 AND16/9
   source/CPU AND ordinary1280x720/FOV120 eight-photo installation now pass.
   Nonconstant/polar/submeter fixtures and independent geometry review pass;
-  public/full-ready FPS/final-quality gates remain separate and OPEN.
+  Public ordinary4/3 photograph installation now executes in the reference above;
+  full-ready FPS/final-quality/native gates remain separate and OPEN.
 
 - Wide-view demand successor: `docs/planet-local-query-field-2026-10-28.md`.
   Budget-only256 FAILED ordinary protected actor+camera composition. Reproduce
@@ -25,8 +34,9 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   entire ray ball is certified disjoint from actor fine/blend/point/moat support;
   otherwise retain published bounds. Clear selectors inherited through new point
   layers. Full-field CPU/test AND ordinary local FOV120 four-photo installation
-  pass. Actual4/3 passes but16/9 exhaustion remains OPEN. Preserve that limitation;
-  public delivery/final quality/FPS remain separate. Host restores the installed
+  pass. Selector-only16/9 exhaustion was fixed by the step-domain successor above;
+  do not treat that historical failure as a current blocker or accept budget-only
+  increases. Final quality/FPS remain separate. Host restores the installed
   atlas status after detail cancellation without refetch/upload; idle must not
   leave a permanent misleading loading label.
 

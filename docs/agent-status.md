@@ -15,6 +15,17 @@
 
 ## Delivered Release And Next Step
 
+- CURRENT continuation: ordinary public image gate now EXECUTED in SAME Chrome
+  tab1570324445 on airengine.tech (not localhost). FOV55 SIX WorldCover layers
+  at9.54m/LOD12; actual settings change toFOV120 loaded then settled FOUR layers
+  at38.18m/LOD10. Camera GLO30 active, actor Jolt/waits0, atmosphere ready.
+  Actual AX/image/logs: docs/planet-public-8d41296d-2026-10-28.md. No error-level
+  captured logs; existing FBX warnings remain. Public reflections subsequently
+  REALLY reached ready/idle/idle, final AX/JPEG/empty error log saved/inspected.
+  No viewport override. Roughly1Hz automation is NOT foreground FPS. Current tab
+  is full-ready, not a live compiler. Next: native consumer/coverage/startup work;
+  do not rerun this accepted point or treat it as whole-planet quality/FPS proof.
+
 - Latest verified public release is8d41296dcb8798155a13f2a1f08e14d4684529fa.
   Deploy40681566277 completed SUCCESS at2026-10-28T11:42:56Z; exact HTTPS
   revision/bundles/UI verifier passed. This supersedes the03delivery and NEXT
@@ -62,7 +73,7 @@
 ## Runtime And Earlier Findings
 
 - Chrome3 existing qaPlanet/tab1570324445, no new tabs/windows/native restarts:
-  https://localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
+  https://airengine.tech/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
 - One trusted HTTPS server Node7624/hidden launcher22500,0.0.0.0:4173, existing
   LAN PFX. Earlier server33588 truly absent before replacement; no cert bypass.
 - docs/planet-local-query-field-2026-10-28.md: budget-only bcac/989 FAILED full
