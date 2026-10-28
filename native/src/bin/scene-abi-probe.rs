@@ -14,6 +14,8 @@ mod math;
 mod scene;
 #[path = "../gfx/scene_buffers.rs"]
 mod scene_buffers;
+#[path = "../gfx/global_relief.rs"]
+mod global_relief;
 #[path = "../settings.rs"]
 mod settings;
 #[path = "../gfx/uniforms.rs"]
