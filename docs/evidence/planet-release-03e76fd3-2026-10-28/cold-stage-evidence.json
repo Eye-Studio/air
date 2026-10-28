@@ -1,0 +1,48 @@
+{
+  "run": 40668735083,
+  "job": 122749811021,
+  "previousRun": 40623974406,
+  "previousBases": [
+    "docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+    "docker.io/library/node:22-bookworm-slim@sha256:3ed748ce9dea62d2f0f0205cdbb6823106d9f973a6f555c402fe2575f8d6e1ae",
+    "docker.io/library/node:22-bookworm@sha256:63538dfe497cc29dfafdda25ada09b46db68a3f4cc205abf1f5d6bf0913f3384",
+    "docker.io/library/rust:1-bookworm@sha256:48b7f435b8fc6378ce43b44f15e3a47fd8919b2825f835c39bd4bd3da50af5b8"
+  ],
+  "currentBases": [
+    "docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+    "docker.io/library/node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da",
+    "docker.io/library/node:22-bookworm@sha256:78bc820a7a6148e8c48731eca18dbb9b6b2c05ac4a52138479be565f2831682d",
+    "docker.io/library/rust:1-bookworm@sha256:e9da6f6c3ed5095fd5d33bf7cdf309830a178a8147888f1b2f76d5769bd9306c"
+  ],
+  "stages": [
+    {
+      "stage": "terrain",
+      "step": "33",
+      "command": "node tools/prepare-etopo-release.mjs",
+      "seconds": 438.5,
+      "cached": false
+    },
+    {
+      "stage": "imagery",
+      "step": "34",
+      "command": "node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows",
+      "seconds": 2704.8,
+      "cached": false
+    },
+    {
+      "stage": "imagery-lod",
+      "step": "41",
+      "command": "node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows",
+      "seconds": 2291.4,
+      "cached": false
+    },
+    {
+      "stage": "imagery-detail",
+      "step": "26",
+      "command": "node tools/prepare-worldcover-detail.mjs",
+      "seconds": 128.3,
+      "cached": false
+    }
+  ],
+  "scope": "Parsed completed actual build logs; future pinned build reuse is not yet proven"
+}

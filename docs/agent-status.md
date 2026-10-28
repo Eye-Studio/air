@@ -9,23 +9,24 @@
 - Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl, branch
   codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl is dirty
   READ ONLY. Preserve permanent ignored geographic assets on archival.
-- Previous continuation PROGRESS: ordinary1280x720/FOV120 eight-photo gate and
-  independent step-domain review. Current PROGRESS: future deployment stages
-  split/tested; live release revalidated without cancellation or another push.
+- Previous continuation VERIFIED WAIT: same live03job polled with long backoff.
+  Current PROGRESS:03TERMINAL SUCCESS/public HTTPS verified, cold87minute build
+  traced to changed floating base digests; successor pins executed base images.
 
-## Live Release: Do Not Restart
+## Delivered Release And Next Step
 
 - Main03e76fd3a7eb6205f7f606ee40c4d10f37e37674 contains certified camera-field
-  selection and settled imagery status. Normal Deploy40668735083 is STILL
-  in_progress, build122749811021 on fsaint-vps-2 since10:01:00Z; combined
-  Build & push frontend step since10:01:09Z. World-data step pending.
+  selection and settled imagery status. Deploy40668735083 TERMINATED SUCCESS,
+  build122749811021/deploy122788863149. Exact public HTTPS revision/bundles/UI
+  verified; docs/planet-release-03e76fd3-2026-10-28.md. No rerun/cancellation.
 - world-data-check122749813602 skipped is EXPECTED. Checkout/GHCR login/normal
   build-start Telegram card succeeded. Live job log API404 is not failure.
-- Trusted public build-info still b701630c. No claim that03was delivered.
-  No second main push, cancellation, rerun, runner changes or Telegram tests.
-- NEXT: poll SAME job to terminal, inspect completed cache/build log and verify
-  exact public revision through tools/verify-web-release.mjs. Only then promote
-  the accepted newer step-domain source, after fresh fetch/path/ancestor checks.
+- Public is VERIFIED03e76fd3, not b701. Actual completed logs show new Node/Rust
+  digests caused cold BMNG2704.8s+pyramid2291.4s (whole job87m40s). Successor pins
+  all four external bases to the actual03digests, nine focused tests PASS.
+- NEXT: promote accepted step-domain385source with image pins and stage split,
+  after fresh fetch/path/ancestor review; verify its own CI/cache/public result.
+  Do not repeat03verification/cooks or send extra Telegram checks.
 - Future workflow candidate: docs/deploy-stage-observability-2026-10-28.md.
   Four explicit build/push steps, unchanged tags/order/notifications/security;
  8source/packaging tests PASS. It cannot change the already running03workflow.

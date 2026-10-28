@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Delivered03e76fd3: docs/planet-release-03e76fd3-2026-10-28.md. Actual87minute
+cold build came from moved Node/Rust base tags; successor uses executed pinned
+multi-platform image indexes. Verify next-run cache reuse rather than assuming.
+
 Planet query step domains: docs/planet-step-domains-2026-10-28.md.
 Certified point-interior/parent-only step balls recover actual16/9 demand without
 raising the256step cap. Source/CPU/tests pass; successor ordinary/public open.

@@ -1,4 +1,4 @@
-FROM rust:1-bookworm AS wasm
+FROM rust:1-bookworm@sha256:e9da6f6c3ed5095fd5d33bf7cdf309830a178a8147888f1b2f76d5769bd9306c AS wasm
 
 WORKDIR /app
 RUN cargo install wasm-pack --locked
@@ -7,7 +7,7 @@ COPY physics_wasm/Cargo.toml physics_wasm/Cargo.lock ./physics_wasm/
 COPY physics_wasm/src ./physics_wasm/src
 RUN cd physics_wasm && wasm-pack build --target web --release --out-dir ../pkg
 
-FROM node:22-bookworm AS node-deps
+FROM node:22-bookworm@sha256:78bc820a7a6148e8c48731eca18dbb9b6b2c05ac4a52138479be565f2831682d AS node-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev
@@ -61,7 +61,7 @@ COPY --from=wasm /app/pkg ./pkg
 # the changing frontend layer. The final image receives them from terrain.
 RUN npm run build && rm -r /app/dist/assets/world/terrain/global/tiles-60s /app/dist/assets/world/imagery/nasa-bmng-august/tiles /app/dist/assets/world/imagery/nasa-bmng-august/tiles-lod
 
-FROM nginx:1.27-alpine
+FROM nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=terrain /app/assets/world/terrain/global/tiles-60s /usr/share/nginx/html/assets/world/terrain/global/tiles-60s

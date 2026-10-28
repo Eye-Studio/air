@@ -5,12 +5,20 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Completed03release and cold-build cause:
+docs/planet-release-03e76fd3-2026-10-28.md. Run40668735083 SUCCESS/public HTTPS
+verified. Same floating Node/Rust tags resolved to NEW digests versus b701;
+actual BMNG2704.8s+pyramid2291.4s recooked. External Docker bases now pin the
+successful03digests; refresh intentionally for vendor fixes. This is not proof
+of next-run cache reuse or protection from cache eviction. Inspect real CACHED
+lines; do not infer a shader hang/registry outage from long combined steps.
+
 Deployment stage successor: docs/deploy-stage-observability-2026-10-28.md.
 Future workflow separates image build from registry push for both containers;
 preserve tags/order/fail-closed gates and existing seven Telegram steps. This
 does not alter an already running workflow or identify its bottleneck. Run
-40668735083 remains active; no second main push, cancellation or retry until
-terminal evidence. A live log404 is an observation limit, not job failure.
+40668735083 has now succeeded; live log404 was an observation limit, not failure.
+The next accepted runtime may be promoted with its own delivery/cache gates.
 
 Provider health circuit breaker2026-10-27: repeated Cursor181s timeouts with
 EMPTY stdout/stderr (latest5e6824e6,3d05b005) produced no work. Before any new
