@@ -24,7 +24,7 @@
   before cold Swiss cooks through the SAME serialized atlas publication owner.
   Final source also publishes EACH fine tile as ready, retains good fine tiles
   after a failed neighbor (metadata64/bitmaps16), and exposes regional failures
-  to the explicit retry UI. These final changes POSTDATE the served build.
+  to the explicit retry UI. Final local build below includes these changes.
 - Full Node/Naga2201total/2200PASS/1skip/0fail56.415s; focused34query/residency
   and42stream/hostPASS. Offline Cargo/Naga8.79sPASS, assemblyPASS. Existing Rust
   warnings remain. Build/Naga are NOT GPU execution or native image evidence.
@@ -46,19 +46,27 @@
 - One trusted HTTPS server4173/0.0.0.0, Node33588/hidden launcher26408, original
   LAN PFX. No new server/tab/visible terminal/native restart. All shell build/
   test/probe handles terminal; browser startup below is the only ongoing check.
-- Final local app c252d4f88f/module e24d16f4ca/styles be87a848e6. Full npm build
- 127.2s, final normal build-tool rebundle144.4s after progressive-parent addition.
-  Dirty parent38a41c24 includes parked builder edits: NOT clean release artifact.
+- FINAL local app d8ed3cca56/module fede14f7af/styles be87a848e6. Source7013dbeb
+  committed/pushed, normal build-tool128.5s after final per-tile/retry fixes.
+  Dirty7013dbeb includes parked builder edits: NOT a clean release artifact.
 - SAME Chrome browser3/plumeTab1570324445 is rendering ordinary Earth at actor
   Moscow55.74/37.62, camera Alps46.5/9.5, geoHeight2734.2 (~300m above real land),
   geoSun1/framePerf1/gpuPassPerf1. Actual camera GLO30 active, actor Jolt mesh,
   atmosphere ready, LOD16/0.60m atlas and global parents during cold preparation.
-  Console errors[]. Existing reflection compiler FINISHED base-ready at736frames.
+  Final ordinary screenshot shows real fine rock/slope details across the view,
+  source ESA+SWISSIMAGE/LOD16/0.60m N-S/eight layers, no extra floating surface,
+  console errors[]. All four z16 assets HEAD200. This is WARM recovery, not cold
+  full-view performance. Reflections now compiling in this NEW final build;
+  previous compiler really finished at736frames before menu/rebuild.
   Reuse tab; do not rebuild served dist/restart a live compiler. Revalidate via
   actual tab/console, not this historical timing. Previous4500m run finished
   atmosphere/reflections and exited cleanly to menu before this build.
-- NEXT: rebuild final per-tile source after clean menu exit, inspect ordinary
-  source/image/console, then terminal reflection readiness. Verify source
+- NEXT: verify normal Deploy40607616748 on source7013dbeb, then exact public
+  HTTPS revision/assets/data-service gates and ordinary public startup. Same
+  live job122550936488 on fsaint-vps-2 was Build & push frontend. Do NOT restart
+  deployment or send extra Telegram tests. Local warm fine-image gate passes;
+  preserve running local reflection compiler and check terminal readiness.
+  Verify source
   parents remain visible while regional data prepares. Do not repeat the passed
   fixed-footprint GPU source QA instead of ordinary acceptance. Keep actual
   camera-vs-actor field, nodata/seams, anisotropy/secondary ray cones and costs
@@ -67,11 +75,11 @@
   fell back to WorldCover after real prep succeeded for3/4tiles. Generated z16
   data is permanent under on-demand-v2/_imagery/swissimage-v1; first634543B/SHA
  2cea87ca70369a9420d5b2f7ec75f8cf2973adfc60a0fbbe424769f73b7471e8/allcovered.
-  Final per-tile source fix needs rebuild/runtime after compiler terminates.
-  Fourth missing tile16/68995/15838 explicitly admitted ONCE:202/preparing;
-  same local service handles it. Other three HEAD200. Do not duplicate cooks.
-- Remote main fetched:7ed5a94c. No new main promotion/deploy/Telegram test.
-  Workbranch last pushed38a41c24; current implementation not checkpointed yet.
+  This earlier served failure was fixed in7013dbeb and final ordinary warm image
+  now passes. No duplicate source cooks; preserve all four permanent z16 files.
+- Remote main freshly fetched/ancestor checked, fast-forward pushed ONCE from
+ 7ed5a94c to7013dbeb. Deploy40607616748 active, not yet public accepted. No manual
+  Telegram tests, no runner intervention. Runtime source and branch7013 pushed.
 
 ## Permanent Data And Parked Work
 

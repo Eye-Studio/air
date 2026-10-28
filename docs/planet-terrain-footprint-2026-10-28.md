@@ -114,7 +114,36 @@ once for the requested footprint; metadata202/preparing confirmed. This is a
 deliberate warm-recovery data check, not accepted cold full-view performance.
 Automated RAF~1Hz/partial GPU~73ms is NOT a controlled FPS result.
 
-## Open Limits
+## Final Ordinary Warm-View And Release Checkpoint
+
+Source7013dbeb was committed and pushed. After the preceding compiler really
+finished, exited to menu and rebuilt once with the normal build tool128.5s.
+Local app d8ed3cca56/module fede14f7af, dirty7013dbeb (parked builder edits still
+preserved, not included in Git promotion). Reused the SAME browser tab/server.
+All four requested z16 assets independently returned non-mutating HEAD200;
+`full-view-asset-heads.json`. This is warm recovery after deliberate preparation,
+NOT cold full-view latency acceptance.
+
+Actual final ordinary Earth at the same300m terrain clearance reached GLO30
+camera-point active, Moscow Jolt mesh active and atmosphere ready. Source status
+now shows `ESA WorldCover + SWISSIMAGE`, LOD16/atlas0.60m N-S/eight prepared
+layers. Screenshot visibly shows fine rock/slope photographic details covering
+the view on the existing planetary surface, without an additional floating
+rectangle; console errors[]. `ordinary-final-fine.png` and
+`ordinary-final-fine-ax.txt` retain actual evidence. Reflections still compiling
+at capture, automated RAF~1Hz/early GPU~72ms: no full-ready FPS or finished
+whole-world quality claim. Isotropic mips/source resolution still limit detail.
+
+Remote main was freshly fetched and ancestor-checked, then fast-forward pushed
+ONCE7ed5a94c->7013dbeb as an incremental web/data improvement. Normal Deploy
+run40607616748/job122550936488 is IN_PROGRESS on fsaint-vps-2, `Build & push
+frontend`; ordinary build also includes the world-data service. The separate
+manual fake-data-check job is skipped as expected on normal push. No manual
+Telegram messages/retries/restarts. Public acceptance requires this SAME run's
+completion, exact public HTTPS revision/assets and data-service gates; it is
+not established just by the Git push or local image.
+
+## Remaining Limits
 
 This does not create global submeter source coverage. Coarse-to-fine residency
 still must load before its accurate field can improve view interest. Unresolved
@@ -122,4 +151,4 @@ grazing or over-budget rays deliberately retain coarser planetary data rather
 than claiming a too-small footprint. The sampler's isotropic mip footprint is
 not full grazing-angle anisotropy or propagated secondary-ray cones. The same
 atlas budgets/radiometric seams remain, as do native data consumers, ordinary
-fine-source image/public acceptance, performance and the full original goal.
+fine-source cold/full-quality/public acceptance, performance and the full original goal.

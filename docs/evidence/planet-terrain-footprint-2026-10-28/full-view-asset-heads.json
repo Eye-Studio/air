@@ -1,0 +1,22 @@
+{
+  "time": "2026-10-28T00:10:41.024Z",
+  "method": "HEAD-no-preparation",
+  "rows": [
+    {
+      "key": "imagery/16/68994/15837",
+      "status": 200
+    },
+    {
+      "key": "imagery/16/68995/15837",
+      "status": 200
+    },
+    {
+      "key": "imagery/16/68994/15838",
+      "status": 200
+    },
+    {
+      "key": "imagery/16/68995/15838",
+      "status": 200
+    }
+  ]
+}
