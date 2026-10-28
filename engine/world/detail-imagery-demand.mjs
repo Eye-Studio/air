@@ -60,3 +60,16 @@ export function planDetailImageryDemand({ latitude, longitude, height, footprint
   }
   return null;
 }
+
+/** Genuine coarse photographs under fine nodata, sharing the existing eight-layer atlas. */
+export function planDetailImageryParents(plan, view) {
+  if (!plan || !Array.isArray(plan.tiles) || !Number.isInteger(plan.zoom)
+    || plan.zoom < 8 || plan.zoom > 14 || plan.tiles.length > 8) throw TypeError('Photographic parent plan');
+  if (plan.zoom === 8 || plan.tiles.length === 8) return [];
+  const demand = planDetailImageryDemand({ ...view, footprintBounds: plan.bounds,
+    maximumZoom: Math.max(8, plan.zoom - 2), maxTiles: 4 });
+  if (!demand || demand.zoom >= plan.zoom) return [];
+  const existing = new Set(plan.tiles.map(item => item.tile.key));
+  const missing = demand.tiles.filter(item => !existing.has(item.tile.key));
+  return plan.tiles.length + missing.length <= 8 ? missing : [];
+}

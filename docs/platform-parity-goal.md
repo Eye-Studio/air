@@ -11,6 +11,11 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Planetary photographic parents: `docs/planet-photo-parents-2026-10-28.md`.
+Dynamic coarse/fine hierarchy and layer-membership keys, actual CPU source gain
+and six-photo GPU recovery pass. Eight-layer/16bitmap budgets unchanged. Final
+photographic quality, ordinary/public/native/FPS are OPEN; source gaps remain.
+
 Native planetary consumers: `docs/native-planet-data-gap-2026-10-28.md`.
 Source audit confirms missing production global-relief binding18/capability,
 actual photo atlas, and independent actor/view source scheduling. Fixed native

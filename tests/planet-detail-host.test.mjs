@@ -140,6 +140,7 @@ test('ordinary planet host keeps one busy job across frames and publishes after 
         { headers: { 'Content-Type': 'application/json' } });
     }, decode: async () => bitmap(512),
   });
+  const expectedLayers = pack.plan(imageryWindowAt(position.latitude, position.longitude, 7), position).tiles.length;
   const { h, events } = host(pack, async () => bitmap(1024));
   h.update(position);
   while (!release) await new Promise(resolve => setImmediate(resolve));
@@ -148,10 +149,10 @@ test('ordinary planet host keeps one busy job across frames and publishes after 
   assert.equal(h.stats().pending, true);
   assert.equal(events.length, 1, 'NASA parent is visible while admission is busy');
   release(); await h.settled();
-  assert.equal(calls, 2);
-  assert.equal(events.length, 2);
+  assert.equal(calls, expectedLayers + 1, 'one busy response plus one request per missing photo');
+  assert.equal(events.length, expectedLayers + 1, 'NASA parent plus progressive photo publications');
   assert.equal(events[1].zoom, 12);
   h.update(position); await h.settled();
-  assert.equal(calls, 2, 'stable atlas does not restart preparation per frame');
+  assert.equal(calls, expectedLayers + 1, 'stable atlas does not restart preparation per frame');
   h.dispose();
 });

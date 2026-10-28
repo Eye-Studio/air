@@ -1,0 +1,57 @@
+{
+  "view": {
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "height": 3500,
+    "footprintBounds": {
+      "latMin": 27.97,
+      "latMax": 28.005,
+      "lonMin": 86.905,
+      "lonMax": 86.945
+    }
+  },
+  "bounds": {
+    "latMin": 27.9437255859375,
+    "latMax": 28.0316162109375,
+    "lonMin": 86.8853759765625,
+    "lonMax": 86.9732666015625
+  },
+  "fineLayers": 4,
+  "coarseLayers": 2,
+  "pixels": 262144,
+  "changed": 29513,
+  "fineNodataFilled": 21789,
+  "receipts": [
+    {
+      "key": "imagery/10/1518/352",
+      "bytes": 400507,
+      "sha256": "939be845c85dcc57ebd5845e92986c2dd9c4ae87c3056a4de546ecd561c71019"
+    },
+    {
+      "key": "imagery/10/1518/353",
+      "bytes": 437487,
+      "sha256": "bfa43047e567f52c27f47f110bdf394b24aebb938f2d98fc4bb360a07b1ba928"
+    },
+    {
+      "key": "imagery/12/6073/1410",
+      "bytes": 291054,
+      "sha256": "a5b22c9ae45e93aa35175d5aa32bd1ff5c7887f8c7e622314e5afc0f02b687e3"
+    },
+    {
+      "key": "imagery/12/6074/1410",
+      "bytes": 268863,
+      "sha256": "45886c75f502b1f5742ac622a79c8c08e8e615b9961c4fc5c10816801901a707"
+    },
+    {
+      "key": "imagery/12/6073/1411",
+      "bytes": 181026,
+      "sha256": "39b94a9c3b7828d63ab5aa64d6515394c689338293db5ec51527411f9dc6a679"
+    },
+    {
+      "key": "imagery/12/6074/1411",
+      "bytes": 172574,
+      "sha256": "54c65ed98af624dfe2adb926615b7c44bbbc325cf5431001e2f01df652c35dbc"
+    }
+  ],
+  "scope": "Actual source/planner/CPU compositor comparison, not GPU, ordinary scene, final quality or FPS."
+}

@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "zoom": 12,
+  "bounds": {
+    "latMin": 27.9437255859375,
+    "latMax": 28.0316162109375,
+    "lonMin": 86.8853759765625,
+    "lonMax": 86.9732666015625
+  },
+  "source": {
+    "label": "ESA WorldCover",
+    "sources": [
+      {
+        "year": 2021,
+        "version": "v200",
+        "projection": "EPSG:4326",
+        "sourceResolutionMeters": 10,
+        "pixelSizeDegrees": 0.00008333333333333333,
+        "baseUrl": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021",
+        "bands": [
+          "B02",
+          "B03",
+          "B04",
+          "B08"
+        ],
+        "bandNames": [
+          "blue",
+          "green",
+          "red",
+          "nir"
+        ],
+        "sampleType": "uint16",
+        "scale": 0.0001,
+        "offset": 0,
+        "nodata": 0,
+        "nominalRawRange": [
+          0,
+          10000
+        ],
+        "latitudeCoverage": [
+          -60,
+          83
+        ],
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+        "citationUrl": "https://doi.org/10.5281/zenodo.7254221",
+        "documentation": [
+          "https://esa-worldcover.org/en/data-access",
+          "https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites"
+        ],
+        "recipe": {
+          "id": "worldcover2021-bgrnir-reflectance-srgb-v1",
+          "gain": 1,
+          "white": 1,
+          "rgbBandIndices": [
+            2,
+            1,
+            0
+          ],
+          "alpha": "all-rgb-zero-transparent",
+          "display": "clamp-linear-0-1-then-iec-srgb-round-uint8"
+        },
+        "label": "ESA WorldCover",
+        "years": [
+          2021,
+          2020
+        ]
+      }
+    ],
+    "sourceResolutionMeters": 10,
+    "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+    "license": "CC-BY-4.0",
+    "atlasMetresPerPixel": 9.54393710900334
+  },
+  "samplingHeight": 4500,
+  "maxLinearError": 0.01345444947562685,
+  "samples": 64,
+  "channels": 192,
+  "datumInvariantComponents": 192,
+  "coarseChanged": 186,
+  "disabledChanged": 181,
+  "post": {
+    "exactHalfComponents": 256,
+    "staticDifferences": 0,
+    "forcedDofDifferences": 192,
+    "forcedHistoryDifferences": 185,
+    "scope": "Production post, actual photo colors, DOF off/zero velocity/35% shutter/poisoned CoC and history. Not ordinary camera/history generation or full image."
+  },
+  "recovery": {
+    "partialPublications": 2,
+    "detailPublications": 8,
+    "metadataRequests": [
+      "imagery/12/6073/1410",
+      "imagery/12/6074/1410",
+      "imagery/12/6074/1410",
+      "imagery/12/6073/1411",
+      "imagery/12/6074/1411",
+      "imagery/10/1518/352",
+      "imagery/10/1518/353"
+    ],
+    "pngRequests": [
+      "imagery/12/6073/1410",
+      "imagery/12/6074/1410",
+      "imagery/12/6073/1411",
+      "imagery/12/6074/1411",
+      "imagery/10/1518/352",
+      "imagery/10/1518/353"
+    ],
+    "ready": 6,
+    "sourceUnavailable": false,
+    "scope": "Controlled second-request failure over six REAL Himalayas fine/coarse PNGs and actual local metadata/production host/compositor/RHI/GPU sampler. Not real service failure or ordinary scene."
+  },
+  "errors": [],
+  "cooperativeTask": {
+    "yields": 512,
+    "totalFixtureMs": 7314.600000023842,
+    "scope": "Actual host task scheduler used by production photo compositor; total includes IO/GPU, not isolated CPU or frame FPS."
+  },
+  "scope": "Real source atlas/compositor/RHI/production material sampler. Not full-scene lighting, optics, native, foreground FPS or whole-planet detail."
+}

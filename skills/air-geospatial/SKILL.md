@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Global photographic parents: `docs/planet-photo-parents-2026-10-28.md`.
+  Dynamic coarse WorldCover fills fine nodata within the SAME eight-layer atlas.
+  Preserve fine-first acquisition/coarse-to-fine composition, genuine source
+  coverage and layer-membership cache identity. Actual six-photo GPU recovery
+  and CPU gap-fill pass; ordinary/public/native/final quality remain separate.
+
 - Photo composition scheduling: `docs/planet-compositor-task-2026-10-28.md`.
   Keep16-row cancellable batches, but use the host task scheduler rather than
  64nested timers per atlas. GPU colors/task count and ordinary Himalayas four

@@ -11,6 +11,10 @@ const parent = imageryWindowAt(view.latitude, view.longitude, 7);
 const bytes = Buffer.from('encoded-png-fixture');
 const sha256 = createHash('sha256').update(bytes).digest('hex');
 const json = state => new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } });
+const metadataKey = url => {
+  const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+  return `imagery/${z}/${x}/${y}`;
+};
 
 test('ordinary planetary detail can request arbitrary coordinates beyond the fixture catalog', async () => {
   const calls = [];
@@ -63,15 +67,16 @@ test('one prepared fine tile cannot suppress missing neighbors in the planetary 
       lonMin: tile.bounds.lonMax - span / 4, lonMax: tile.bounds.lonMax + span / 4 } };
   const plan = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
   assert.equal(plan.streamed, true, 'prepared coverage is not complete view coverage');
-  assert.equal(plan.tiles.length, 2);
+  assert.equal(plan.tiles.filter(item => item.tile.zoom === plan.zoom).length, 2);
   assert.equal(plan.tiles.filter(item => item.prepared).length, 1);
   const images = await pack.load(plan, new AbortController().signal);
   assert.deepEqual(images.map(item => item.tile.key), plan.tiles.map(item => item.tile.key));
-  assert.equal(calls.filter(url => url.endsWith('.json')).length, 1, 'request only the missing neighbor');
+  assert.equal(calls.filter(url => url.endsWith('.json')).length, plan.tiles.length - 1,
+    'request missing neighbor and genuine coarse parents, not the prepared fine image');
   assert.ok(calls.some(url => url.startsWith('/assets/world/imagery/esa-worldcover-2021/annual-v2/')));
   assert.ok(calls.some(url => url.startsWith(ROOT)));
-  assert.equal(pack.stats().streamed.resident, 2);
-  pack.dispose(); assert.equal(closed, 2);
+  assert.equal(pack.stats().streamed.resident, plan.tiles.length);
+  pack.dispose(); assert.equal(closed, plan.tiles.length);
 });
 
 test('complete prepared detail stays offline instead of requesting the same source again', () => {
@@ -151,11 +156,12 @@ test('invalid service identity cannot reach the bitmap decoder', async () => {
 
 test('busy admission waits under the same view job then loads real detail, without retrying failed cooks', async () => {
   const delays = [];
-  let requests = 0, key;
+  let requests = 0;
   const pack = createStreamedDetailPack({
     waitForRetry: async (signal, delay) => { signal.throwIfAborted(); delays.push(delay); },
     fetch: async url => {
       if (!url.endsWith('.json')) return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+      const key = metadataKey(url);
       requests++;
       if (requests === 1) return new Response(JSON.stringify({ status: 'busy', root: ROOT, key }),
         { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '7' } });
@@ -167,10 +173,10 @@ test('busy admission waits under the same view job then loads real detail, witho
     },
     decode: async () => ({ width: 512, height: 512, close() {} }),
   });
-  const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+  const plan = pack.plan(parent, view);
   const images = await pack.load(plan, new AbortController().signal);
-  assert.equal(images.length, 1);
-  assert.equal(requests, 3);
+  assert.equal(images.length, plan.tiles.length);
+  assert.equal(requests, plan.tiles.length + 2);
   assert.deepEqual(delays, [7000, 3000]);
   pack.dispose();
 
@@ -184,9 +190,10 @@ test('busy admission waits under the same view job then loads real detail, witho
 
 test('busy responses still require identity/state checks and bounded retry delays', async () => {
   for (const [retry, delay] of [['0', 3000], ['9999', 30000], ['nonsense', 3000], [null, 3000]]) {
-    const controller = new AbortController(); let key, calls = 0;
+    const controller = new AbortController(); let calls = 0;
     const pack = createStreamedDetailPack({
-      fetch: async () => {
+      fetch: async url => {
+        const key = metadataKey(url);
         calls++;
         return new Response(JSON.stringify({ status: 'busy', root: ROOT, key }), { status: 429,
           headers: { 'Content-Type': 'application/json', ...(retry === null ? {} : { 'Retry-After': retry }) } });
@@ -195,17 +202,16 @@ test('busy responses still require identity/state checks and bounded retry delay
         assert.equal(actual, delay); controller.abort(Error('camera moved')); signal.throwIfAborted();
       },
     });
-    const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+    const plan = pack.plan(parent, view);
     await assert.rejects(pack.load(plan, controller.signal), /camera moved/);
     assert.equal(calls, 1); pack.dispose();
   }
   for (const malformed of [{ key: 'foreign' }, { root: '/foreign' }, { status: 'ready' }]) {
-    let key;
-    const pack = createStreamedDetailPack({ fetch: async () => new Response(JSON.stringify({
-      status: 'busy', key, root: ROOT, ...malformed,
+    const pack = createStreamedDetailPack({ fetch: async url => new Response(JSON.stringify({
+      status: 'busy', key: metadataKey(url), root: ROOT, ...malformed,
     }), { status: 429, headers: { 'Content-Type': 'application/json' } }),
     waitForRetry: () => assert.fail('untrusted busy response must not enter polling') });
-    const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+    const plan = pack.plan(parent, view);
     await assert.rejects(pack.load(plan, new AbortController().signal), /mismatch/);
     pack.dispose();
   }
@@ -213,8 +219,9 @@ test('busy responses still require identity/state checks and bounded retry delay
 
 test('real busy timer releases promptly on camera cancellation without another request', async () => {
   const controller = new AbortController();
-  let key, calls = 0, timer;
-  const pack = createStreamedDetailPack({ fetch: async () => {
+  let calls = 0, timer;
+  const pack = createStreamedDetailPack({ fetch: async url => {
+    const key = metadataKey(url);
     calls++;
     timer = setTimeout(() => controller.abort(Error('camera moved during busy wait')), 20);
     return new Response(JSON.stringify({ status: 'busy', root: ROOT, key }), {
@@ -222,7 +229,7 @@ test('real busy timer releases promptly on camera cancellation without another r
     });
   } });
   try {
-    const plan = pack.plan(parent, view); key = plan.tiles[0].tile.key;
+    const plan = pack.plan(parent, view);
     await assert.rejects(pack.load(plan, controller.signal), /camera moved during busy wait/);
     assert.equal(calls, 1);
   } finally { clearTimeout(timer); pack.dispose(); }
@@ -248,8 +255,23 @@ test('sky-facing and orbit views never generate service demand', () => {
   pack.dispose();
 });
 
+test('a wider visible footprint refreshes layer membership even within one atlas bucket', () => {
+  const tile = worldcoverOutputTileAt(35.68, 139.76, 12), step = tile.bounds.lonMax - tile.bounds.lonMin;
+  const latitude = (tile.bounds.latMin + tile.bounds.latMax) / 2;
+  const longitude = tile.bounds.lonMin + step * .125;
+  const pack = createStreamedDetailPack({ catalog: { version: 1, status: 'partial-source-integration', tiles: [] } });
+  const make = width => pack.plan(imageryWindowAt(latitude, longitude, 7), {
+    latitude, longitude, height: 4500, footprintBounds: { latMin: latitude - step * .1,
+      latMax: latitude + step * .1, lonMin: longitude - step * width, lonMax: longitude + step * width } });
+  const narrow = make(.05), wider = make(.25);
+  assert.deepEqual(narrow.bounds, wider.bounds);
+  assert.notDeepEqual(narrow.tiles.map(item => item.tile.key), wider.tiles.map(item => item.tile.key));
+  assert.notEqual(narrow.key, wider.key, 'resident atlas identity includes its geographic layer membership');
+  pack.dispose();
+});
+
 test('prepared and streamed paths share the original sixteen-bitmap residency budget', async () => {
-  let closed = 0;
+  let closed = 0, decoded = 0;
   const pack = createStreamedDetailPack({
     catalog: { version: 1, status: 'partial-source-integration', tiles: [] },
     fetch: async url => {
@@ -261,7 +283,7 @@ test('prepared and streamed paths share the original sixteen-bitmap residency bu
       }
       return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
     },
-    decode: async () => ({ width: 512, height: 512, close() { closed++; } }),
+    decode: async () => { decoded++; return { width: 512, height: 512, close() { closed++; } }; },
   });
   for (let i = 0; i < 20; i++) {
     const v = { latitude: 10, longitude: -170 + i * 17, height: 4500 };
@@ -269,6 +291,7 @@ test('prepared and streamed paths share the original sixteen-bitmap residency bu
     await pack.load(plan, new AbortController().signal);
   }
   assert.equal(pack.stats().streamed.resident, 16);
-  assert.equal(closed, 4);
-  pack.dispose(); assert.equal(closed, 20);
+  assert.ok(decoded > 20, 'fine photographs and parents both participate in residency');
+  assert.equal(closed, decoded - 16);
+  pack.dispose(); assert.equal(closed, decoded);
 });

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Planetary photographic parent hierarchy:
+docs/planet-photo-parents-2026-10-28.md. Geographic coarse WorldCover under fine
+nodata, same eight-layer budget, fine-first acquisition and layer-aware keys.
+Actual six-photo GPU recovery and real CPU coverage gain pass; final quality,
+ordinary/public/native/FPS remain OPEN.
+
 Photo atlas cooperative task scheduling:
 docs/planet-compositor-task-2026-10-28.md. Production host scheduler replaces
 nested row timers; exact pixels/cancellation/error controls and384actual GPU

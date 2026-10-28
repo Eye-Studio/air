@@ -1,6 +1,6 @@
 import { createPlanetDetailPack } from './planet-detail-imagery.mjs';
 import { planPlanetDetail } from '../../engine/world/detail-imagery-plan.mjs';
-import { planDetailImageryDemand } from '../../engine/world/detail-imagery-demand.mjs';
+import { planDetailImageryDemand, planDetailImageryParents } from '../../engine/world/detail-imagery-demand.mjs';
 import { selectImageryProvider, SWISSIMAGE } from '../../engine/world/imagery-provider-policy.mjs';
 import { SWISSIMAGE_SOURCE } from '../../engine/world/swissimage-source.mjs';
 import { createProgressivePhotoSource } from './progressive-photo-source.mjs';
@@ -37,9 +37,16 @@ function createWorldcoverDetailPack(options = {}) {
               && item.tile.zoom <= plan.zoom + 1)
             .sort((a, b) => b.tile.zoom - a.tile.zoom).slice(0, 8 - children.length)
             .map(item => ({ ...item, prepared: true }));
-          const key = `stream/${plan.key}`, blocked = source.blocked(key);
-          const tiles = [...extra, ...children].sort((a, b) => a.tile.zoom - b.tile.zoom
+          const layers = [...extra, ...children];
+          const parents = planDetailImageryParents({ ...plan, tiles: layers }, view).map(item => ({
+            tile: item.tile, entry: { key: item.tile.key, latitude: item.latitude,
+              longitude: item.longitude, zoom: item.zoom,
+              file: `tiles/${item.zoom}/${item.tile.x}/${item.tile.y}.png` },
+          }));
+          const tiles = [...layers, ...parents].sort((a, b) => a.tile.zoom - b.tile.zoom
             || a.tile.y - b.tile.y || a.tile.x - b.tile.x);
+          const key = `stream/${plan.key}/layers/${tiles.map(item => item.tile.key).join(';')}`;
+          const blocked = source.blocked(key);
           const retained = blocked ? tiles.filter(item => item.prepared || source.has(item.tile.key)) : tiles;
           if (!retained.length) return local;
           return { ...plan, key: blocked ? `${key}/partial` : key, streamed: true, blocked,
@@ -58,7 +65,9 @@ function createWorldcoverDetailPack(options = {}) {
       };
       if (localImages.length && publishPartial && !plan.blocked) await publishPartial(ordered([]));
       const result = await source.load({ key: plan.key, signal: job, cancelSignal: signal,
-        tiles: plan.tiles.filter(item => !item.prepared),
+        // A cold coarse fallback must not delay the requested fine photographs.
+        // The ordered() publication above restores coarse-to-fine composition.
+        tiles: plan.tiles.filter(item => !item.prepared).sort((a, b) => b.tile.zoom - a.tile.zoom),
         onProgress: publishPartial && (images => publishPartial(ordered(images))) });
       if (result.error && !localImages.length && !result.images.length) throw result.error;
       return ordered(result.images);
