@@ -17,9 +17,10 @@
 
 - Accepted source/tests98eb5578dbaa497a8b0a5c30118003aa03056436 promoted to
   main after fresh fetch/ancestor/path review; parked WIP excluded. Normal
-  Deploy40686494013 is CONFIRMED LIVE/in_progress. Poll this same run; do not
-  rerun/cancel or claim public98until exact HTTPS checks pass. Public8d remains
-  the last verified release until that terminal/delivery gate.
+  Deploy40686494013 TERMINATED SUCCESS, build122810062817/deploy122811685876.
+  Exact public HTTPS revision98/bundles/UI PASS (saved public-web.json), all FOUR
+  data preparation RUN stages actually CACHED. Latest delivery is98, not8d.
+  New public GPU/FPS acceptance remains separate; do not redeploy/reverify8d.
 
 - Sourceb4e420f3 moves loaders/residency into engine/terrain, with explicit
   createTerrainStream port and browser-only compatibility/registration facade.
@@ -29,12 +30,14 @@
 - New normal local build dirtyb4e420f3,90.9s/appc6794efc1e/module56ab3e202e.
   Same tab now on LOCALHOST:4173, actor Jolt/waits0, camera GLO30 active,
   atmosphere ready, four installed WorldCover layers/LOD10/38.18m/photos idle.
-  Actual AX/JPEG/errors[] saved/inspected. Reflections STILL COMPILING in this
-  newer local page; preserve it. No viewport override or new server/native app.
+  Actual AX/JPEG/errors[] saved/inspected. Reflections subsequently REALLY reached
+  ready/idle/idle in this SAME page; final AX/JPEG/errors[] saved/inspected.
+  Current local page is FULL-READY, not compiling. No viewport override or new
+  server/native app. Do not repeat this accepted point as broader coverage proof.
 - This extracts shared ES modules, NOT a Rust executable bridge, binding18,
   native photo atlas or dynamic native owner. Those requirements remain open.
-  No fixed snapshot substitution or native-parity claim. Next: finish the live
-  refactor release checks, then actual native data-consumer integration.
+  No fixed snapshot substitution or native-parity claim. Next: actual native
+  data-consumer integration/coverage/startup work; release98checks are complete.
 
 ## Delivered Release And Next Step
 
@@ -49,7 +52,7 @@
   is full-ready, not a live compiler. Next: native consumer/coverage/startup work;
   do not rerun this accepted point or treat it as whole-planet quality/FPS proof.
 
-- Latest verified public release is8d41296dcb8798155a13f2a1f08e14d4684529fa.
+- Previous verified public release is8d41296dcb8798155a13f2a1f08e14d4684529fa.
   Deploy40681566277 completed SUCCESS at2026-10-28T11:42:56Z; exact HTTPS
   revision/bundles/UI verifier passed. This supersedes the03delivery and NEXT
   promotion instructions below. All four geographic preparation RUN stages

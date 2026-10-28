@@ -68,3 +68,19 @@ Accepted source/tests98eb5578dbaa497a8b0a5c30118003aa03056436 promoted to main
 after fresh remote ancestor/path review, excluding all parked shader/native
 changes. Normal Deploy40686494013 started; delivery requires its own terminal
 CI and exact public HTTPS gate. Do not infer delivery from this push.
+
+## Delivered And Settled
+
+The above pending gates subsequently executed: Deploy40686494013 completed
+SUCCESS (build122810062817/deploy122811685876; world-data-check122810064762
+skipped as expected). Exact public HTTPS revision98eb5578, declared bundles/UI
+PASS; actual verifier output public-web.json is in the evidence folder.
+Public app1664a9b23a/module56ab3e202e, builtAt2026-10-28T12:19:31.601Z.
+Completed build logs show ALL FOUR geographic preparation RUN stages CACHED.
+No restart/retry or extra Telegram check was performed.
+
+The SAME local candidate page also REALLY reached atmosphere/reflections ready
+and photos idle without reload. Saved full-ready AX/JPEG/empty error log were
+inspected. This supersedes the local live-compiler warning above, not the open
+FPS/whole-planet-quality/native gates. New public GPU execution is still distinct
+from the exact delivery check; don't substitute the older8dpublic image.
