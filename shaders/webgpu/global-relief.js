@@ -133,9 +133,10 @@ fn globalReliefReadElev(idx: i32) -> f32 {
 }
 
 fn globalReliefWrapX(cx: i32, width: i32) -> i32 {
-  var v = cx % width;
-  if (v < 0) { v = v + width; }
-  return v;
+  // Keep remainder operands nonnegative on every backend, including at ix=-1.
+  // -1-cx also stays representable when cx is the minimum signed integer.
+  if (cx < 0) { return width - 1 - ((-1 - cx) % width); }
+  return cx % width;
 }
 
 fn globalReliefTexel(cx: i32, cy: i32, width: i32, height: i32) -> f32 {

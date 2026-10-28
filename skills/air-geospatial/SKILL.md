@@ -11,6 +11,13 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Longitude seam portability: `docs/planet-longitude-seam-2026-10-28.md`.
+  Use nonnegative remainder operands in shared globalReliefWrapX, including
+  ix=-1 and minimumi32; don't negate minimumi32 or change geographic sampling.
+  Actual native Vulkan returned1695instead2159 before the fix. Fixed Vulkan/
+  DX12 production primary and browser GPU gates pass; exact public delivery,
+  native ordinary integration, whole-planet coverage and FPS stay separate.
+
 - Shared acquisition/residency boundary:
   `docs/planet-relief-host-ports-2026-10-28.md`. Actual implementations live in
   engine/terrain/{planet-relief-stream,fine-relief-loader,point-relief-loader}.mjs.

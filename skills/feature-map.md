@@ -960,3 +960,10 @@ ordinary native consumption. Detailed LOD/seams/global Jolt/FPS/photos OPEN.
 outdoor/seam/performance acceptance absent. One partial permanent500m-source
 photo seed, not global DEM geometry or native imagery. Known single-tile edge
 coverage gap; do not close whole-planet relief/photos gate from this checkpoint.
+
+Longitude seam portability: docs/planet-longitude-seam-2026-10-28.md.
+Shared WGSL globalReliefWrapX uses nonnegative remainder operands, preserving
+Euclidean wrap and minimumi32 safety. Actual Vulkan negative-index failure and
+fixed Vulkan/DX12 production primary plus browser GPU controls are recorded.
+CPU helper-body/oracle/mutant checks complement, not replace, those GPU gates.
+Native ordinary/coverage/FPS/public delivery remain separate requirements.

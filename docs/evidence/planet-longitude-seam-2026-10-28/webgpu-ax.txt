@@ -1,0 +1,26 @@
+Browser tab: 1570324445, Title: "Air global relief GPU acceptance", URL: "https://localhost:4173/tests/global-relief-gpu.html".
+0 AXWebArea Air global relief GPU acceptance, URL: localhost:4173/tests/global-relief-gpu.html
+	1 heading Global relief: real GPU readback, Value: 1
+		2 text Global relief: real GPU readback
+	3 text PASS 16 real GPU sites + sampled heights + fine/global disabled reverse controls
+Fine=off interests=off maxHeightError=0.01140136725098273m fineNormalError=0
+WGSL SHA256 3116de8d48f681fcf40e9b72e2a80a772e56ee022b0f6f4d95e9476881e7b84c
+L=1.1153181791305542 / 2160x1080 EGM2008 / errors=0
+0,0            height=-4930.83m ray error=0.198m
+0,180          height=-5303.16m ray error=0.409m
+0,-180         height=-5303.16m ray error=0.409m
+23,0           height=341.64m ray error=0.156m
+46.5,9.5       height=2064.92m ray error=0.043m
+28,86.9        height=5889.30m ray error=0.047m
+-32.6,-70      height=4284.03m ray error=0.063m
+90,0           height=-4215.31m ray error=0.489m
+90,170         height=-4215.31m ray error=0.489m
+-90,0          height=2828.70m ray error=0.075m
+-90,-170       height=2828.70m ray error=0.075m
+60,120         height=272.67m ray error=0.367m
+-40,100        height=-4190.70m ray error=0.058m
+0,-140         height=-4317.86m ray error=0.225m
+15,40          height=135.02m ray error=0.104m
+-75,30         height=3411.28m ray error=0.296m
+
+The focused UI element is 0 AXWebArea Air global relief GPU acceptance, URL: localhost:4173/tests/global-relief-gpu.html

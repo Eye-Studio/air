@@ -1,0 +1,9 @@
+
+running 1 test
+Global relief compiler: None
+Global relief adapter: AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "617.42", backend: Vulkan }
+Shared seam probe [wrap,left,right,+180,-180]: [2159.0, -5579.169, -5670.317, -5663.8564, -5663.8564]
+Production slot18 trace: 18 sites, 14 planetary rays, 14 nonflat controls, 4 tube-occlusion controls passed
+test gfx::global_relief_gpu_tests::native_global_relief_trace_gpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 127 filtered out; finished in 4.77s
