@@ -119,6 +119,7 @@ function frameHost(partial) {
     primaryWater: true, primaryTransmission: true, worldGeometry: true, lineLighting: true, cloudTransport: true, lazyCloudTransport: false,
     device: { createCommandEncoder: () => ({}) },
     targets: { beginFrame: () => events.push('targets:begin') },
+    proPipelines: { beginSkyFrame: () => events.push('sky:begin') },
     characterPass: null, rigidPass: null, rocketPlumePass: null, overlayViews: [],
   };
   vm.runInNewContext(`api = { ${capabilities} ${methods} };`, context);
@@ -129,6 +130,7 @@ test('preflight and partial encode failure discard the encoder and permit a full
   for (const partial of [false, true]) {
     const { context, api, events } = frameHost(partial);
     api.beginFrame({});
+    assert.equal(events.filter(e => e === 'sky:begin').length, 1);
     assert.throws(() => api.setScene({ characterShadowGpu: { plan: {} } }), error => {
       assert.equal(error.code, 'AIR_CHARACTER_REFIT_RETRY_CPU');
       assert.equal(error.cause.message, 'refit rejected');
@@ -143,6 +145,7 @@ test('preflight and partial encode failure discard the encoder and permit a full
     assert.equal(events.filter(e => e === 'timer:cancel').length, 1);
     assert.throws(() => api.setCharacterGpuRefitEnabled(true), /idle prepared RHI/);
     api.beginFrame({});
+    assert.equal(events.filter(e => e === 'sky:begin').length, 2);
     api.setScene({ characterShadowBvh: { authoredTriangles: true } });
     assert.ok(context.encoder);
     assert.equal(events.at(-1), 'upload:cpu-full-mesh');

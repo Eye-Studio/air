@@ -1573,6 +1573,11 @@ async function initRHI() {
     globalRelief: planetReliefPolicy.global,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
+    skyFrame: new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('skyFrame') === '1'
+      && new URLSearchParams(location.search).get('cooperativeAtmosphere') !== '1'
+      && (sceneMode !== 'lab-room' || forceWorldGeometry)
+      && waterBodies.length === 0 && !forcePrimaryTransmission,
     cooperativeAtmosphere: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'
       && (sceneMode !== 'lab-room' || forceWorldGeometry)

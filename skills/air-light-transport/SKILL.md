@@ -10,6 +10,9 @@ Derives camera transmission/visibility from canonical sky; camera betaM*.35,
 negative depth and multiplication order preserved. GPU2304components exact,
 36views/storage->uniform transition and omission/visibility mutants accepted;
 external geometry/depth controlled, NOT production frame/native/FPS acceptance.
+Browser diagnostic shared-manifest admission now exists; producer precedes all
+cached consumers and is not repeated by late output. No native host/default
+activation;55actual producer/clear+cloud modules pass native Naga validation.
 
 New measured attribution: docs/planet-primary-sky-cost-2026-10-28.md.
 Fixed Planet DirectPrepare27.07ms of~31.4ms; local.26/solar visibility2.42/

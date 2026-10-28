@@ -386,6 +386,7 @@
         }
         const wgX = Math.ceil(viewWidth / 8);
         const wgY = Math.ceil(viewHeight / 8);
+        if (!proPassOptions.outputOnly) proPipelines.encodeSkyFrame?.(encoder, sceneBindGroup);
         for (const passId of passOrder) {
           if(proPassOptions.deferOutput&&['output','outputDof'].includes(passId))continue;
           if (passId === 'direct') {

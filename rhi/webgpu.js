@@ -272,9 +272,11 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, skyFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
+    if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
+    if (skyFrame && (!worldGeometry || primaryWater || cooperativeAtmosphere)) throw TypeError('SkyFrame requires a non-cooperative dry world');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof lazyCloudTransport !== 'boolean') throw TypeError('lazyCloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
@@ -433,6 +435,7 @@
       worldGeometry,
       globalRelief,
       cooperativeAtmosphere,
+      skyFrame,
       cloudTransport,
       lineLighting,
     });
@@ -682,6 +685,7 @@
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped,rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
+          proPipelines.disposeSkyFrame();
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
@@ -815,6 +819,7 @@
         // Bookend begin: timestamps span scene/character/post/blit on this encoder.
         gpuTimer?.beginEncoder(encoder);
         targets.beginFrame(frame);
+        proPipelines.beginSkyFrame();
         characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();
       },
@@ -826,6 +831,7 @@
           || Math.fround(frame.reflectionBlurMethod) < 0.5);
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
+        proPipelines.assertSkyFrameViewAvailable(proSceneBindGroups[viewSlot]);
         overlayViews.push({
           edgeAA: frame.enableAA > 0.5,
           x: view.x || 0,
@@ -1171,6 +1177,7 @@
       // destroying it; rejection must never leave an orphaned GPU owner.
       rigidLifetime.abort();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
+      proPipelines?.disposeSkyFrame();
       try {
         await exposureMeter?.dispose();
         await refitPass?.dispose();

@@ -33,6 +33,7 @@ function host({ devicePromise, reflection = Promise.resolve(), failPost = false 
         createSceneBindGroup() {}, hasReflectionPasses: () => false,
         compileReflectionPasses: () => reflection,
         stopCompilation: () => { events.push('stop'); return Promise.allSettled([reflection]); },
+        disposeSkyFrame: () => events.push('sky'),
       }) },
     }, console: { error() {} },
   };
@@ -67,7 +68,7 @@ test('constructor failure drains background compiler before destroying its devic
   assert.deepEqual(state.events, ['configure', 'stop']);
   pending.resolve();
   await rejected;
-  assert.deepEqual(state.events, ['configure', 'stop', 'buffers', 'textures', 'unconfigure', 'destroy']);
+  assert.deepEqual(state.events, ['configure', 'stop', 'sky', 'buffers', 'textures', 'unconfigure', 'destroy']);
 });
 
 test('core compiler rejection waits for siblings, including falsey failures', async () => {

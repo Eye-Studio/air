@@ -9,6 +9,7 @@ function fixture(failingOwner) {
   const end = source.indexOf('      /**', start);
   assert.ok(start >= 0 && end > start);
   const events = [];
+  const retirement = [];
   let fail = true;
   const owner = name => ({
     async dispose() {
@@ -25,11 +26,14 @@ function fixture(failingOwner) {
     uniformBuffers: [resource('uniform')], postUniformBuffers: [resource('post')],
     blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),
     sceneTextures: resource('textures'), targets: resource('targets'),
-    emptyStatus: resource('status'), device: {...resource('device'),queue:{onSubmittedWorkDone:()=>Promise.resolve()}}, gpuTimer: null,
+    emptyStatus: resource('status'), device: {...resource('device'),queue:{onSubmittedWorkDone:async()=>{retirement.push('gpu');}}}, gpuTimer: null,
     rigidPass:null,rocketPlumePass:null,rigidPreparation:null,rocketPlumePreparation:null,rigidTextures:new Set(),
     rigidUploads:new Set(),rigidLifetime:{abort(){}},
     context: { unconfigure() {} },
-    proPipelines: { stopCompilation: () => Promise.resolve() },
+    proPipelines: {
+      stopCompilation: async () => { retirement.push('compiler'); },
+      disposeSkyFrame: () => { retirement.push('sky'); },
+    },
     postPipelines: { stopUpscaleCompilation: () => Promise.resolve() },
     reflectionCompilePromise: null, outputDofPromise: null,
     optionalJobs: { glossy: { promise: null, failure: null }, indirect: { promise: null, failure: null } },
@@ -39,7 +43,7 @@ function fixture(failingOwner) {
     let encoder = 'pending', refitPublication = {};
     globalThis.rhi = ({${source.slice(start, end)}});
     globalThis.state = () => ({disposed, encoder, refitPending, refitPublication});`, context);
-  return { events, rhi: context.rhi, state: context.state, recover() { fail = false; } };
+  return { events, retirement, rhi: context.rhi, state: context.state, recover() { fail = false; } };
 }
 
 for (const failed of ['refit', 'monitor', 'admission']) {
@@ -64,5 +68,6 @@ for (const failed of ['refit', 'monitor', 'admission']) {
       assert.equal(f.events.filter(e => e === name).length, 1, name);
     }
     assert.ok(f.events.lastIndexOf('admission') < f.events.indexOf('scene'));
+    assert.deepEqual(f.retirement, ['compiler', 'gpu', 'sky', 'compiler', 'gpu', 'sky']);
   });
 }

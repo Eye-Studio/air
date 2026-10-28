@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { setImmediate as tick } from 'node:timers/promises';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const ownerStart = source.indexOf("backend: 'webgpu'");
@@ -16,6 +17,9 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const pending = new Promise(resolve => { finish = resolve; });
   let finishUpscale;
   const upscalePending = new Promise(resolve => { finishUpscale = resolve; });
+  let finishCompiler, finishGpu;
+  const compilerPending = new Promise(resolve => { finishCompiler = resolve; });
+  const gpuPending = new Promise(resolve => { finishGpu = resolve; });
   let finishUpload,aborts=0,characterAborts=0,characterDisposals=0;
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   const finishes = {};
@@ -34,11 +38,14 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     exposureMeter: resource('meter'),
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
-    targets: resource('targets'), device: {...resource('device'),queue:{onSubmittedWorkDone:()=>Promise.resolve()}},
+    targets: resource('targets'), device: {...resource('device'),queue:{onSubmittedWorkDone:()=>{events.push('gpu:wait');return gpuPending;}}},
     rigidPass:resource('rigid'),rocketPlumePass:resource('plume'),
     rigidTextures:new Set([resource('rigid-atlas')]),rigidPreparation:null,rocketPlumePreparation:null,
     rigidUploads:new Set([uploadPending]),rigidLifetime:{abort(){aborts++;}},
-    proPipelines: { stopCompilation: () => events.push('stop') },
+    proPipelines: {
+      stopCompilation: () => { events.push('stop'); return compilerPending; },
+      disposeSkyFrame: () => events.push('sky'),
+    },
     postPipelines: { stopUpscaleCompilation: () => upscalePending },
     context: { unconfigure: () => events.push('unconfigure') },
     refitPass: null, frameAdmission: null, emptyStatus: null, refitStatusMonitor: null,
@@ -66,11 +73,18 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   await Promise.resolve();await Promise.resolve();
   assert.deepEqual(events,['stop'],'texture upload still owns atlas/device after compiler retirement');
   finishUpload();
+  await tick();
+  assert.deepEqual(events, ['stop'], 'sky resources remain live while the compiler still owns the device');
+  finishCompiler();
+  await tick();
+  assert.deepEqual(events, ['stop', 'gpu:wait'], 'sky resources remain live until submitted GPU work completes');
+  finishGpu();
   await first;
   assert.equal(aborts,1,'owned fetch lifetime aborts once');
-  assert.deepEqual(events, ['stop', 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
+  assert.deepEqual(events, ['stop', 'gpu:wait', 'sky', 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
   assert.equal(events.filter(name => name === 'device').length, 1);
+  assert.equal(events.filter(name => name === 'sky').length, 1);
 });
 }
 

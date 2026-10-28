@@ -9,8 +9,12 @@ Per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
 Shared32B producer storage(group2/0) -> consumer uniform(group0/19), distinct
 passes; never alias write/uniform in one pass or overwrite FrameUniforms.
 Consumer does not spend a ninth storage slot. Real GPU32B transition/math and
-production producer compilation pass; ordinary/native/view-slot lifecycle and
-performance admission are NOT implemented. Coordinate ownership with hosts.
+production producer compilation pass. Browser DIAGNOSTIC host integration now
+exists(framePerf=1&skyFrame=1/dry/non-cooperative): strict pre-upload slot reuse
+guard, weak relief registrations, one earlier pass and fence-before-disposal.
+Cloud variants reuse the same producer. Host tests pass;55actual shared modules
+validate in native Naga. Native scheduling and actual image/FPS admission remain
+OPEN; default is unchanged. Coordinate ownership with hosts.
 
 Native incremental Glass candidate: docs/native-incremental-glass-2026-10-28.md.
 Glass/Specular have independent owners/jobs. Glass-only Atmosphere reads Glass;

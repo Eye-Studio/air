@@ -173,7 +173,9 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, skyFrame = false } = options;
+    if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
+    if (skyFrame && (!worldGeometry || primaryWater || cooperativeAtmosphere)) throw TypeError('SkyFrame requires a non-cooperative dry world');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw TypeError('Cooperative atmosphere requires a dry world');
@@ -191,9 +193,16 @@
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
-    const sceneBindGroupLayout = device.createBindGroupLayout({
-      entries: sceneBindGroupLayoutEntries(computeStage),
-    });
+    const producerSceneLayout = device.createBindGroupLayout({ entries: sceneBindGroupLayoutEntries(computeStage) });
+    const sceneBindGroupLayout = skyFrame ? device.createBindGroupLayout({ entries: [
+      ...sceneBindGroupLayoutEntries(computeStage),
+      { binding: 19, visibility: computeStage, buffer: { type: 'uniform', minBindingSize: 32 } },
+    ] }) : producerSceneLayout;
+    const skyOutputLayout = skyFrame ? device.createBindGroupLayout({ entries: [
+      { binding: 0, visibility: computeStage, buffer: { type: 'storage', minBindingSize: 32 } },
+    ] }) : null;
+    const skyEmptyLayout = skyFrame ? device.createBindGroupLayout({ entries: [] }) : null;
+    let skyFrameOwner = null;
 
     const proBufferLayouts = {};
     const pipelineLayouts = {};
@@ -227,7 +236,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -258,6 +267,11 @@
 
     function ensurePipelineLayout(passId) {
       if (!pipelineLayouts[passId]) {
+        if (passId === 'skyFrame') {
+          return pipelineLayouts[passId] = device.createPipelineLayout({
+            bindGroupLayouts: [producerSceneLayout, skyEmptyLayout, skyOutputLayout],
+          });
+        }
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
@@ -275,6 +289,7 @@
 
     async function compilePass(passId, options = {}, bank = activeBank) {
       requireBankOpen(bank);
+      if (passId === 'skyFrame' && !skyFrame) throw new Error('SkyFrame is absent from this graph');
       const { pipelines, compilePromises } = bank;
       if (!primaryTransmission && (passId === 'glass' || stageOwner(passId)?.[0] === 'glass')) {
         throw new Error('Primary transmission is absent from this scene');
@@ -316,10 +331,13 @@
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
-        const code = stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
+        const code = passId === 'skyFrame' ? ray.createSkyFrameProducerWGSL(buildRayPassWGSL(ray, 'direct', {
+          maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: false, pruneStageFunctions: false,
+        })) : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
+          ...(skyFrame ? { skyFrame: true } : {}),
         });
         const module = await report(passLabel(passId, 'shader'), async () => {
           requireBankOpen(bank);
@@ -327,7 +345,7 @@
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
-        const entryPoint = stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        const entryPoint = passId === 'skyFrame' ? 'skyFrameMain' : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
         requireBankOpen(bank);
         const descriptor = {
           label: `pro-${passId}-pipeline`,
@@ -353,6 +371,11 @@
       return tracked();
     }
 
+    if (skyFrame) {
+      await compilePass('skyFrame');
+      skyFrameOwner = window.EngineWebGPUSkyFrame.create({ device, pipeline: pipelines.skyFrame,
+        outputLayout: skyOutputLayout, emptyLayout: skyEmptyLayout });
+    }
     await reportStage('Pro Render · core passes', async () => {
       const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
       const failure = results.find(result => result.status === 'rejected');
@@ -372,6 +395,8 @@
       if (activeBank.cloudTransport) return;
       if (!banks.has(true)) banks.set(true, makeBank(true));
       const target = banks.get(true);
+      // Solar camera data is cloud-independent and keeps the same scene ABI.
+      if (skyFrame) target.pipelines.skyFrame ||= pipelines.skyFrame;
       target.paused = !enabled;
       if (!enabled) { cloudReady = false; return; }
       if (cloudUpgrade || cloudReady || cloudFailure) return;
@@ -412,9 +437,7 @@
     }
 
     function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
-      return device.createBindGroup({
-        layout: sceneBindGroupLayout,
-        entries: [
+      const entries = [
           { binding: 0, resource: { buffer } },
           { binding: 1, resource: { buffer: sceneBuffers.sphereBuffer } },
           { binding: 2, resource: sceneTextures.sampler },
@@ -434,8 +457,14 @@
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
           { binding: 18, resource: { buffer: reliefBuffer } },
-        ],
-      });
+        ];
+      if (!skyFrameOwner) return device.createBindGroup({ layout: sceneBindGroupLayout, entries });
+      const skyBuffer = skyFrameOwner.allocate(buffer);
+      const producerSceneBindGroup = device.createBindGroup({ layout: producerSceneLayout, entries });
+      const group = device.createBindGroup({ layout: sceneBindGroupLayout,
+        entries: [...entries, { binding: 19, resource: { buffer: skyBuffer } }] });
+      skyFrameOwner.register(group, { key: buffer, producerSceneBindGroup });
+      return group;
     }
 
     function createProBufferBindGroups(proViews) {
@@ -494,6 +523,10 @@
 
     return {
       get pipelines() { return pipelines; },
+      beginSkyFrame() { skyFrameOwner?.beginFrame(); },
+      assertSkyFrameViewAvailable(group) { skyFrameOwner?.assertAvailable(group); },
+      encodeSkyFrame(encoder, group) { skyFrameOwner?.encode(encoder, group); },
+      disposeSkyFrame() { skyFrameOwner?.destroy(); },
       cooperativeAtmosphere,
       get cloudTransport() { return activeBank.cloudTransport; },
       setCloudTransportDemand,

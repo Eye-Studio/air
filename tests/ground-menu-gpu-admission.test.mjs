@@ -26,14 +26,15 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
 test('closing shader admission prevents pipeline submission after shader validation', async () => {
   const source = read('../rhi/webgpu-pro-pipelines.js');
   const start = source.indexOf('    async function compilePass(');
-  const end = source.indexOf("    await reportStage('Pro Render", start);
+  const end = source.indexOf('    if (skyFrame) {', start);
+  assert.ok(start > 0 && end > start, 'extract compilePass before awaited sky initialization');
   let validate;
   const pending = new Promise(resolve => { validate = resolve; });
   let enterValidation;
   const validationEntered = new Promise(resolve => { enterValidation = resolve; });
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
-    signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, cloudTransport: true,
+    signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, cloudTransport: true, skyFrame: false,
     performance: { now: () => 0 }, console: { info() {} },
     stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
     reportStage: (_, work) => work(), passLabel: () => 'test',

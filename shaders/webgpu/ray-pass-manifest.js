@@ -317,9 +317,11 @@
   ];
 
   function invokeChunk(ray, chunk, params) {
-    const fn = ray[chunk.fn];
+    const name = chunk.fn === 'createRaySkyWGSL' && params?.skyFrame === true
+      ? 'createSkyFrameConsumerWGSL' : chunk.fn;
+    const fn = ray[name];
     if (typeof fn !== 'function') {
-      throw new Error(`Ray shader chunk missing: ${chunk.fn}`);
+      throw new Error(`Ray shader chunk missing: ${name}`);
     }
     const args = (chunk.args || []).map((key) => params[key]);
     return fn(...args);
@@ -347,6 +349,10 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    if (params?.skyFrame !== undefined && typeof params.skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
+    if (params?.skyFrame === true && (params.worldGeometry !== true || params.primaryWater !== false || params.cooperativeAtmosphere === true)) {
+      throw TypeError('SkyFrame requires a non-cooperative dry world');
+    }
     const pass = PASSES[passId];
     if (!pass) {
       throw new Error(`Unknown ray pass: ${passId}`);

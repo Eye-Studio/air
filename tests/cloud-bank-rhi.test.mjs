@@ -12,6 +12,7 @@ function host({ lazy = true } = {}) {
     primaryWater: true, primaryTransmission: true, worldGeometry: true,
     cloudTransport: false, lazyCloudTransport: lazy,
     proPipelines: { cloudTransport: false,
+      beginSkyFrame() { events.push('sky:begin'); },
       setCloudTransportDemand(value) { events.push(['demand', value]); },
       publishCloudTransport() { events.push('publish'); this.cloudTransport = state.ready; return state.ready; } },
     ensureCloudAtmosphere() { events.push('cloudAtmosphere'); },
@@ -30,7 +31,7 @@ test('pending cloud demand renders the existing graph without mutating the game 
   context.begin(packet);
   assert.equal(desired.enabled, true); assert.notEqual(packet.cloudLayer, desired);
   assert.equal(packet.cloudLayer.enabled, false); assert.equal(packet.cloudLayer.density, .7);
-  assert.deepEqual(events, [['demand', true], 'publish', 'encoder', ['frame', false]]);
+  assert.deepEqual(events, [['demand', true], 'publish', 'encoder', ['frame', false], 'sky:begin']);
 });
 
 test('prepared clouds publish before encoder creation and invalidate optical/frame history', () => {
@@ -41,6 +42,7 @@ test('prepared clouds publish before encoder creation and invalidate optical/fra
   assert.equal(packet.cloudLayer, desired); assert.equal(packet.cloudLayer.enabled, true);
   assert.equal(packet.frameAlpha, 1); assert.equal(packet.resetMotionBlur, true); assert.equal(packet.skipSceneRender, false);
   assert.ok(events.indexOf('publish') < events.indexOf('encoder'));
+  assert.ok(events.indexOf('encoder') < events.indexOf('sky:begin'));
   const count = events.length;
   assert.throws(() => context.begin(packet), /previous frame unfinished/);
   assert.equal(events.length, count, 'a second view/frame cannot switch a graph while the encoder is open');

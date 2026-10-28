@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const { ray, manifest, builder } = await loadRayTransport('direct');
@@ -75,4 +76,50 @@ test('producer selector accepts real atomicAdd counters but rejects unknown depe
   assert.match(ray.createSkyFrameProducerWGSL(counted), /atomicAdd/);
   assert.throws(() => ray.createSkyFrameProducerWGSL(counted.replace('atomicAdd', 'inventedAtomicAdd')), /Unknown.*inventedAtomicAdd/);
   assert.equal(ray.createRaySkyWGSL, original);
+});
+
+test('shared manifest admits cached sky only for explicit supported profiles across all consumers', () => {
+  const params = { maxSpheres: 32, worldGeometry: true, primaryWater: false,
+    globalRelief: true, cloudTransport: false };
+  for (const id of ['direct', 'glass', 'specular', 'glossy', 'atmosphere', 'indirect']) {
+    const original = manifest.buildRayPassWGSL(ray, id, params);
+    assert.equal(manifest.buildRayPassWGSL(ray, id, { ...params, skyFrame: false }), original);
+    const cached = manifest.buildRayPassWGSL(ray, id, { ...params, skyFrame: true, pruneStageFunctions: false });
+    assert.match(cached, /@binding\(19\) var<uniform> skyFrameData/);
+    assert.match(cached, /skyFrameData.visibility.x \* skyFrameData.visibility.y/);
+  }
+  for (const invalid of [{ skyFrame: 1 }, { skyFrame: true, primaryWater: true },
+    { skyFrame: true, worldGeometry: false }, { skyFrame: true, cooperativeAtmosphere: true }]) {
+    assert.throws(() => manifest.buildRayPassWGSL(ray, 'direct', { ...params, ...invalid }), /SkyFrame|skyFrame/);
+  }
+  for (const family of ['Direct', 'Glass', 'Specular', 'Glossy']) {
+    const graph = manifest['build' + family + 'TransportWGSL'](ray, { ...params, skyFrame: true });
+    assert.ok(Object.values(graph.files).some(source => /skyFrameData/.test(source)));
+    assert.ok(Object.values(graph.files).every(source => !/sunVisibilityFromCamera\(sunDir\) \* sunVisibilityFromScene\(sunDir\)/.test(source)));
+  }
+});
+
+test('actual shared cached production modules validate in native Naga, not GPU acceptance', {
+  skip: !process.env.AIR_WGSL_VALIDATOR,
+}, () => {
+  const params = { maxSpheres: 32, worldGeometry: true, primaryWater: false,
+    globalRelief: true, lineLighting: false, skyFrame: true };
+  const validate = (name, source) => {
+    const result = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], { input: source, encoding: 'utf8', timeout: 30000 });
+    assert.equal(result.status, 0, name + ': ' + (result.error || result.stderr));
+  };
+  validate('producer', ray.createSkyFrameProducerWGSL(manifest.buildRayPassWGSL(ray, 'direct', {
+    ...params, skyFrame: false, cloudTransport: false, pruneStageFunctions: false,
+  })));
+  let count = 1;
+  for (const cloudTransport of [false, true]) {
+    for (const family of ['Direct', 'Glass', 'Specular', 'Glossy']) {
+      const graph = manifest['build' + family + 'TransportWGSL'](ray, { ...params, cloudTransport });
+      for (const [name, source] of Object.entries(graph.files)) { validate(name, source); count++; }
+    }
+    for (const id of ['trace', 'resolve', 'indirect', 'atmosphere', 'output', 'outputDof']) {
+      validate(id, manifest.buildRayPassWGSL(ray, id, { ...params, cloudTransport })); count++;
+    }
+  }
+  assert.equal(count, 55);
 });

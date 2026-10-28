@@ -3,9 +3,9 @@
 ## Status
 
 Shared producer/consumer factories and actual GPU numeric/usage gate exist.
-NO ordinary browser/native admission, index script loading, default change,
-gameplay image/FPS improvement or production deployment. Host scheduling,
-native exports/layouts and stereo/late-view lifetime remain OPEN.
+Browser host integration is now a DIAGNOSTIC opt-in, not a default change or
+production deployment. Native exports/layouts/scheduling, actual scene quality
+and FPS acceptance remain OPEN. See the browser host section below.
 
 This follows measured DirectPrepare27.07ms and the rejected cooperative
 full-frame61.5ms trial, not a claim that data caching is already faster.
@@ -83,3 +83,49 @@ browser/native, with admission tied to matching graph/layout/buffer owners.
 Validate real pipeline resources, OFF/ON/failure/disposal, stereo and rebasing,
 then SAME-view total GPU/image/cold-cost comparisons before ordinary promotion.
 Do not repeat completed any-hit or cooperative no-win benchmarks as if pending.
+
+## Browser Host Integration Candidate
+
+Shared ray-pass-manifest selects the consumer only for explicit skyFrame=true,
+worldGeometry=true, primaryWater=false and non-cooperative atmosphere. Default
+and explicit false source emission remain identical. Every transport family
+receives the same capability. Index loads the factory and resource owner;
+loading them does not turn the feature on. Browser app currently requires
+framePerf=1&skyFrame=1 and rejects the conflicting cooperative request.
+
+rhi/webgpu-pro-pipelines.js compiles skyFrame before cached core consumers on
+the existing serial compiler queue. Producer uses original scene layout0,
+empty layout1, output storage layout2. Consumers extend scene layout0 with
+uniform19. There is no aliased read/write view in one pass. Cloud banks share
+the cloud-independent producer pipeline, not a duplicate compile.
+
+rhi/webgpu-sky-frame.js owns one32B STORAGE|UNIFORM allocation per view-uniform
+resource. Weak registrations allow relief replacement bind groups to retire;
+old and new groups share the same per-view output, but keep their own coherent
+producer scene resources. beginFrame clears only ownership guards; no upload.
+Availability is checked BEFORE view uniform writes, then one producer compute
+pass ends before any scene consumer starts. Reusing a uniform key in the same
+frame fails closed rather than wrapping/overwriting stereo data. Late output
+does not produce again. Submitted work and compiler jobs retire before destroy.
+
+Owner, manifest and host tests cover stereo separation, repeated frame refresh,
+relief replacement, no implicit registration, no uniform-alias producer group,
+strict profile gates, cloud publication reuse, late output and disposal. These
+mock/source tests are NOT actual production GPU or native lifecycle proof.
+
+Host integration checks: full Node suite2283PASS/19skip/2302total,0failures
+52.077s, then the added native-validation test separately7PASS with
+AIR_WGSL_VALIDATOR=native/target/debug/wgsl-validate.exe. It parses/validates
+55actual modules: producer plus clear/cloud staged and atomic consumers.
+No native host resource scheduling/pipeline/dispatch acceptance follows from
+Naga. Browser npm run build PASS105.3s/app.3320cc88d0.js; it predates the final
+cloud-producer-reuse/strict-admission refinements (clear-world math unchanged).
+Existing same-tab actual game run uses that exact bundle, fixed qa=planet-shadows,
+framePerf=1&gpuPassPerf=1&gpuStagePerf=direct&skyFrame=1. Producer ready7344ms;
+final image/full-ready frame cost is not accepted until the run finishes.
+
+Codex air_platform Aristotle01a183b6-1a35-73a2-b704-4c5e795f675b implemented
+the two scoped owner/test files and updated seven integration-test mocks/guards
+in a separate bounded follow-up. Coordinator reviewed/integrated and executed
+full suite. Worker completed and closed; no additional paid Cursor retry after
+its previous empty timeout. Cursor health must be rechecked before next dispatch.

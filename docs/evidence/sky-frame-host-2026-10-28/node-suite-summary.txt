@@ -1,0 +1,9 @@
+✔ malformed pixels and invalid samples reject, including invalid NIR on nodata (0.6507ms)
+ℹ tests 2302
+ℹ suites 2
+ℹ pass 2283
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 19
+ℹ todo 0
+ℹ duration_ms 52077.107
