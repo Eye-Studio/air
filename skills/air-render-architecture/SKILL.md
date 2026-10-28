@@ -11,6 +11,10 @@ Specular retains Direct+Glass inputs; Glossy/Indirect require Specular. Admit
 both success and error only for matching request AND Arc graph owner. Invalidate
 targets/history on publication. Wiring, ordinary image and cost gates remain
 distinct; this is not a shader compile/FPS optimization by itself.
+DX12 production WorldDry Glass-only encode/binding controls now PASS559.82s;
+Lab graph regression PASS; canonical native-jolt suite141PASS/26ignored.
+Retained evidence lives under docs/evidence/native-incremental-glass-2026-10-28.
+Ordinary incremental presentation and full-feature cost remain open.
 
 Cooperative secondary sky API candidate:
 `docs/specular-cooperative-sky-2026-10-28.md`. Shared compact-tile callback

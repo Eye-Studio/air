@@ -1,0 +1,10 @@
+
+running 1 test
+Pro frame adapter: AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "32.0.16.1742", driver_info: "", backend: Dx12 }
+Lab core/reflections: 91/117 changed pixels; center [0.014389038, 0.021591187, 0.035980225, 1.0] -> [7.1992188, 4.609375, 2.3066406, 1.0]; foreign-owner and stale-revision admission passed
+Repeated unmodified base changes: 0
+Native scene composition: 149 actor pixels / 149 silhouette changes / 1218 full-BVH floor shadow changes; final Output/log focus finite
+Final optical focus retains motion at 150 actor pixels
+test gfx::pro_frame::gpu_tests::native_pro_frame_gpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 8.64s

@@ -29,11 +29,14 @@ graph remains intentional. Target owner and revision validation is unchanged.
 ## Evidence And Scope
 
 - `cargo check --offline --manifest-path native/Cargo.toml --all-targets`
-  passed before the new GPU fixture was added. This broader check exposed and
+  passed again including the new GPU fixture and owner predicate. The earlier
+  broader check exposed and
   fixed missing global-relief module imports in three standalone probes;
   those repairs are checkpointc60c9245, not a shader change.
-- Four production scheduler/progress policy tests passed; the subsequently
-  added exact owner/request predicate test still needs its execution recorded.
+- Four production scheduler/progress policy tests and the exact owner/request
+  predicate test passed in the canonical full native-jolt suite:141passed,
+  26explicitly ignored,18.78s test time. Retained raw evidence:
+  `evidence/native-incremental-glass-2026-10-28/jolt-suite.txt`.
 - Actual DX12 `native_pro_frame_gpu` passed: Lab core/specular91/117 changed
   pixels; foreign owner/stale revision rejection;149actor pixels,
   1218full-BVH shadow changes and150motion-bearing focus pixels. This guards
@@ -45,18 +48,21 @@ graph remains intentional. Target owner and revision validation is unchanged.
 - `native_glass_only_frame_gpu` exercises production WorldDry graph with Glass
   attached and Specular absent, stale-target rejection and red/blue injected
   Glass -> Atmosphere binding controls. It is an explicitly limited1x1 wiring
-  witness, not a physical transmission image or FPS test. Execution pending
-  in session77310; inspect the same handle, do not start a duplicate.
+  witness, not a physical transmission image or FPS test. DX12 execution
+  PASSED559.82s, session77310 TERMINAL exit0. This long duration is not a
+  startup optimization. Retained raw evidence:
+  `evidence/native-incremental-glass-2026-10-28/world-dx12.txt`.
 
 Raw logs are `.air-agents/incremental-glass-{check,tests,lab-gpu,world-gpu}`
-with `.out`/`.err` suffixes. Ordinary source window16500 is the OLD binary,
-currently in menu with its completed shaders retained; it does not contain
-this source candidate. Browser/private game-design/parked sky work untouched.
+with `.out`/`.err` suffixes. Old binary16500 exited normally from menu after
+these checks (unlike the first featureless run); this is not a shutdown fix.
+Canonical native-jolt candidate BuildOnly then passed9.17s. New sole process
+2192 launched for ordinary validation; revalidate window/compile state before
+input. Browser/private game-design/parked sky work untouched.
 
 ## Open Gates
 
-Record terminal WorldDry GPU result, rerun focused/full CPU checks including
-owner admission, then validate a proper native-jolt ordinary scene showing
+Validate a proper native-jolt ordinary scene showing
 Glass while Specular is still compiling. Keep this candidate off main until
 runtime acceptance. This does not lower the observed~19ms Glass GPU cost or
 the expensive individual shader compile times. Those remain separate work.

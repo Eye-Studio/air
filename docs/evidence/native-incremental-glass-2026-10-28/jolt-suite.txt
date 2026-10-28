@@ -1,0 +1,175 @@
+CMake bin:      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
+MSVC include:   C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include
+ucrt include:   C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt
+LIBCLANG_PATH:  C:\Users\f-sai\dev\gl\.air-agents\toolchains\libclang-18.1.1\libclang-18.1.1.data\platlib\clang\native
+
+running 167 tests
+test camera::blockers::tests::wall_pulls_back_but_doorway_and_small_props_do_not ... ok
+test camera::blockers::tests::coincident_anchor_is_finite_and_unmodified ... ok
+test gfx::atmosphere_gpu_tests::native_atmosphere_cross_backend_gpu ... ignored, Explicit Vulkan/DX12 per-pixel HDR parity; requires both GPU backends
+test gfx::atmosphere_gpu_tests::native_planet_atmosphere_gpu ... ignored, Explicit native planet atmosphere GPU acceptance; set AIR_GPU_BACKEND=vulkan or dx12
+test camera::blockers::tests::inside_and_rotated_obb_push_along_nearest_face ... ok
+test camera::tests::orbital_follow_camera_stays_inside_rendered_tube ... ok
+test gfx::atmosphere_gpu_tests::native_storage_image_chain_gpu ... ignored, Explicit native GPU producer/consumer ordering witness
+test character::frame::tests::f64_translation_invariant_at_earth_and_1e12 ... ok
+test character::frame::tests::center_and_asymmetric_pixels_match_pro_rays ... ok
+test character::frame::tests::projection_rejects_invalid_inputs ... ok
+test character::frame::tests::near_far_map_metric_depth ... ok
+test character::frame::tests::rotated_bases_still_invert_pro_rays ... ok
+test character::frame::tests::model_basis_det_plus_one_and_minus_z_facing ... ok
+test character::mixer::tests::animation_time_is_independent_of_frame_frequency ... ok
+test character::mixer::tests::paused_and_invalid_steps_keep_animation_time ... ok
+test character::pose::tests::shortest_quaternion_arc_and_translation ... ok
+test gfx::character_line_gpu_tests::character_line_integral_gpu ... ignored, Explicit full-mesh continuous line integral GPU gate; AIR_GPU_BACKEND required
+test gfx::character_pass::gpu_tests::native_character_surface_gpu ... ignored, Real native character MRT acceptance; set AIR_GPU_BACKEND=vulkan or dx12
+test camera::tests::right_arrow_and_mouse_turn_toward_screen_right ... ok
+test camera::tests::shift_arrow_rolls_without_yaw_in_free_mode ... ok
+test camera::tests::lab_height_is_vertical_distance_not_distance_from_scene_origin ... ok
+test gfx::frame_targets::gpu_tests::native_post_gpu ... ignored, Explicit post/tile pipeline execution on actual Vulkan or DX12
+test gfx::glass_compact_gpu_tests::glass_compact_matches_full_gpu ... ignored, Actual GPU dry/full five-stage equivalence and omitted-stage controls
+test gfx::glass_compact_gpu_tests::glass_compact_tile_edges_gpu ... ignored, Actual GPU 128/256 tile boundaries and partial tails against full-frame oracle
+test gfx::dxc_discovery::tests::sdk_version_orders_numeric_components ... ok
+test gfx::frame_profile::tests::detailed_timestamps_sum_disjoint_tiles_by_stage ... ok
+test gfx::frame_profile::tests::glass_profile_slots_do_not_shift_when_sky_is_inserted ... ok
+test gfx::frame_profile::tests::timestamp_delta_precedes_float_conversion ... ok
+test gfx::glass_compact_gpu_tests::glass_sky_production_pipelines_gpu ... ignored, Actual production WGSL pipeline validation; timings are warm-cache observations only
+test gfx::frame_profile::tests::medians_keep_groups_separate ... ok
+test gfx::glass_compact_gpu_tests::glass_sky_stage_matches_full_gpu ... ignored, Actual candidate sky/solar six-stage equivalence against canonical five-stage oracle
+test gfx::glass_storage_gpu_tests::glass_stored_composition_matches_reference ... ignored, Executes actual GPU composition against the by-value reference
+test gfx::global_relief_gpu_tests::native_global_relief_trace_gpu ... ignored, Explicit native production global-relief trace on DX12/Vulkan
+test camera::tests::follow_rig_pitch_extremes_never_put_camera_under_surface ... ok
+test gfx::native_character::tests::production_character_uniforms_respect_house_occlusion_and_sun_toggle ... ignored, requires actual GPU and cooked character; select WGPU_BACKEND
+test gfx::orbital_rib_gpu_tests::orbital_rib_filter_matches_reference_gpu ... ignored, Actual Vulkan/DX12 periodic rib-filter reference and integrated energy
+test gfx::pro_frame::gpu_tests::native_glass_only_frame_gpu ... ignored, Explicit production Glass-only graph/binding witness; AIR_GPU_BACKEND required
+test gfx::instance::tests::explicit_compilers_preserve_backend_flags_and_override_discovery ... ok
+test gfx::pro_frame::gpu_tests::native_pro_frame_gpu ... ignored, Explicit native frame GPU acceptance; set AIR_GPU_BACKEND=vulkan or dx12
+test gfx::pro_frame::lake_capture_tests::native_lake_capture_gpu ... ignored, Explicit authored Lake image capture; AIR_GPU_BACKEND/AIR_LAKE_CAPTURE_DIR required
+test gfx::pro_frame::lake_gpu_tests::native_lake_transmission_gpu ... ignored, Explicit production Lake transmission GPU gate; AIR_GPU_BACKEND required
+test gfx::instance::tests::missing_auto_pair_falls_back_but_explicit_dxc_does_not ... ok
+test gfx::pro_frame::publication_tests::glass_publishes_before_specular_and_failed_specular_does_not_block_dof ... ok
+test gfx::pro_frame::publication_tests::lab_skips_glass_and_dependent_features_wait_for_specular ... ok
+test gfx::pro_resources::gpu_tests::native_pro_images_gpu ... ignored, Explicit native GPU admission; run with AIR_GPU_BACKEND=vulkan or dx12
+test gfx::pro_transport::gpu_tests::native_direct_gpu ... ignored, Explicit native GPU acceptance; run with AIR_GPU_BACKEND=vulkan or dx12
+test gfx::ray_init::gpu_tests::actorless_native_warmup_gpu ... ignored, Real background native warmup; set AIR_GPU_BACKEND=vulkan or dx12
+test gfx::pro_frame::publication_tests::world_glass_survives_reflections_off_and_failed_glass_is_not_retried ... ok
+test gfx::pro_trace::tests::subrectangles_reject_empty_outside_and_overflow ... ok
+test gfx::rigid_pass::gpu_tests::native_rigid_rocket_gpu ... ignored, Actual imported Rocket shared Pro render, depth/motion/two-view gates; AIR_GPU_BACKEND required
+test gfx::renderer::optional_admission_tests::optional_admission_requires_the_same_request_and_graph_owner ... ok
+test gfx::rocket_plume::tests::native_rocket_plume_gpu ... ignored, Actual shared plume HDR/metric occlusion/two captures; AIR_GPU_BACKEND required
+test gfx::pro_trace::tests::actual_shared_target_contract_matches_primary ... ok
+test gfx::scene_abi_tests::existing_uniform_fields_match_frozen_writer_bit_for_bit ... ok
+test gfx::scene_abi_tests::frame_packet_initializes_the_entire_shared_layout_without_fake_motion ... ok
+test gfx::atmosphere_gpu_tests::storage_copy_diagnostic_is_valid_wgsl ... ok
+test gfx::scene_abi_tests::live_atmosphere_settings_preserve_dimensionless_units_and_lab_transition ... ok
+test gfx::scene_abi_tests::orbital_coordinates_match_browser_policy_and_keep_local_precision ... ok
+test gfx::scene_abi_tests::post_uniforms_include_shared_rect_projection_and_previous_fov ... ok
+test gfx::scene_abi_tests::solver_settings_survive_scene_presets_and_gate_optional_indirect ... ok
+test gfx::scene_buffers::surface_gpu_tests::native_surface_packets_gpu ... ignored, Explicit native surface storage/upload/rebase GPU acceptance
+test gfx::scene_abi_tests::sphere_packet_stride_and_rebasing_include_invalid_history ... ok
+test gfx::atmosphere_gpu_tests::hlsl_storage_array_of_named_structs ... ok
+test gfx::scene_abi_tests::truncated_uniform_packet_rejects_in_all_profiles - should panic ... ok
+test gfx::shader_profile::tests::enabled_terrain_requires_world_geometry_without_a_planet ... ok
+test gfx::shader_progress::tests::ready_timing_remains_after_completion ... ok
+test gfx::textures::gpu_tests::native_texture_upload_gpu ... ignored, Explicit production texture upload readback on AIR_GPU_BACKEND=vulkan or dx12
+test gfx::textures::mipmap::gpu_tests::native_mipmap_gpu ... ignored, Explicit mipmap GPU readback on AIR_GPU_BACKEND=vulkan or dx12
+test gfx::textures::mipmap::tests::full_mip_count_preserves_odd_and_one_dimensional_extents ... ok
+test camera::tests::lake_free_and_follow_cameras_can_descend_below_planet_surface ... ok
+test gfx::textures::scene_texture_demand_tests::scene_texture_requirements_none_skips_all_asset_io ... ok
+test gfx::transport_tile_plan::tests::dynamic_offset_u32_overflow_rejected ... ok
+test gfx::transport_tile_plan::tests::exact_partial_13x9_tile8 ... ok
+test gfx::transport_tile_plan::tests::independent_coverage_no_overlap ... ok
+test gfx::pro_frame::publication_tests::glass_progress_is_not_a_specular_readiness_claim ... ok
+test gfx::transport_tile_plan::tests::packed_parameters_and_alignment_zero_padding ... ok
+test gfx::transport_tile_plan::tests::rejects_zero_dims_stride_and_bad_alignment ... ok
+test gfx::transport_tile_plan::tests::scratch_size_is_max_tile_footprint ... ok
+test gfx::dxc_discovery::tests::discover_returns_none_when_empty ... ok
+test gfx::textures::character_material_tests::corrupt_character_image_rejects_instead_of_placeholder ... ok
+test gfx::dxc_discovery::tests::required_pair_rejects_relative_directory ... ok
+test gfx::dxc_discovery::tests::required_pair_supports_spaces_in_directory ... ok
+test gfx::dxc_discovery::tests::required_pair_accepts_absolute_complete_pair ... ok
+test gfx::dxc_discovery::tests::discover_prefers_packaged_exe_directory ... ok
+test physics::jolt::tests::box_convex_radius_clamped ... ok
+test physics::jolt::rocket_pad::tests::rocket_pad_source_and_frame_admission ... ok
+test physics::jolt::tests::radial_rebase_limit_keeps_curvature_under_1mm ... ok
+test gfx::instance::tests::later_sdk_root_is_used_but_explicit_directory_stays_strict ... ok
+test gfx::global_relief::tests::actual_shared_overview_is_finite_and_admitted ... ok
+test gfx::dxc_discovery::tests::discover_skips_incomplete_and_wrong_architecture ... ok
+test gfx::dxc_discovery::tests::discover_uses_unversioned_architecture_fallback ... ok
+test gfx::ray_init::tests::warmup_demand_distinguishes_same_shader_profile_actors ... ok
+test gfx::transport_tile_plan::tests::overflow_and_admission_gates ... ok
+test gfx::dxc_discovery::tests::discover_selects_newest_numeric_sdk_version ... ok
+test physics::jolt::tests::configure_radial_gravity_rejects_nonfinite ... ok
+test physics::jolt::tests::sphere_obb_separation_outside_and_inside ... ok
+test physics::jolt::tests::configure_ring_before_bodies_only_and_ring_support_signs ... ok
+test physics::jolt::tests::no_planet_ground_at_200km_orbit ... ok
+test physics::jolt::tests::validate_dt_rejects_non_positive ... ok
+test physics::jolt::tests::terrain_validation_and_exact_triangle_support ... ok
+test physics::jolt::tests::world_to_local_subtracts_before_float ... ok
+test physics::jolt::rocket_contacts::tests::rocket_contacts_admission_and_owner_cleanup ... ok
+test gfx::global_relief::tests::malformed_or_future_packets_fail_closed ... ok
+test gfx::shader_profile::tests::all_profiles_match_shared_exports_and_absence_guards ... ok
+test physics::jolt::tests::terrain_real_jolt_rotated_frame_contact ... ok
+test physics::jolt::tests::terrain_real_jolt_edge_transitions_preserve_live_bodies ... ok
+test physics::jolt::tests::real_radial_tilted_1e12_rest_fall_jump_rebase ... ok
+test player::gameplay::tests::unavailable_scene_or_feature_never_fakes_jolt_player ... ok
+test player::gameplay::tests::runtime_geometry_metadata_mismatch_is_not_silently_zipped ... ok
+test player::tests::diagonal_input_does_not_boost_speed_and_jump_cannot_repeat_in_air ... ok
+test player::tests::analog_deflection_scales_target_speed_without_changing_release_braking ... ok
+test player::tests::facing_follows_intent_on_reversal_not_velocity_inertia ... ok
+test player::gameplay::tests::real_jolt_fixed_step_matches_frame_partition_and_rejects_bad_input ... ok
+test physics::jolt::tests::real_jolt_125m_tube_rest_jump_ceiling_side_high_speed ... ok
+test rocket::tests::rocket_scene_uses_authored_camera_and_has_no_player ... ok
+test physics::jolt::tests::terrain_real_jolt_outside_fallback_contacts_and_high_altitude_coverage ... ok
+test physics::jolt::tests::real_player_contact_zeroes_bouncy_pairs_and_survives_rebase ... ok
+test scene::authoring::tests::authored_planet_is_real_house_and_nonplayer_props ... ok
+test rocket::tests::keyboard_throttle_engine_toggle_and_refill_keep_flight_live ... ok
+test scene::lab_room::tests::lab_imports_full_shared_factory_not_six_hand_authored_props ... ok
+test character::pose::tests::all_clips_match_three_reference_positions ... ok
+test scene::lake::tests::authored_lake_owns_real_heightfield_water_and_dry_spawn ... ok
+test scene::authoring::tests::malformed_authoring_is_rejected_without_truncation ... ok
+test physics::jolt::tests::terrain_real_jolt_below_planet_rest_and_rebase ... ok
+test scene::orbit::tests::generated_orbit_spawn_is_inside_shared_250m_tube ... ok
+test scene::lab_room::tests::malformed_lab_authoring_fails_without_defaulting_or_truncation ... ok
+test scene::planet::tests::house_floor_uses_radial_height_not_an_extra_global_y_offset ... ok
+test rocket::tests::game_rocket_actual_session_launch_pause_and_input_admission ... ok
+test scene::lake::tests::lake_weather_changes_only_shared_weather_fields ... ok
+test scene::rigid_asset::tests::preserves_source_order_and_uvs ... ok
+test scene::rigid_asset::tests::rejects_malformed_streams_and_indices ... ok
+test scene::rigid_asset::tests::rejects_bad_groups_components_and_bounds ... ok
+test scene::rigid_asset::tests::rejects_nonfinite_overflow_and_zero_normals ... ok
+test scene::rigid_asset::tests::rejects_material_and_mesh_content_loss ... ok
+test scene::rocket_authoring::tests::malformed_authoring_is_not_silently_repaired ... ok
+test player::gameplay::tests::authored_prop_restitution_changes_actual_jolt_bounce ... ok
+test camera::blockers::tests::actual_browser_obb_policy_matches_rotated_native_queries ... ok
+test scene::rigid_asset::tests::rejects_schema_types_and_deformation ... ok
+test scene::surface_packets::tests::repeated_rebase_uses_immutable_local_base ... ok
+test scene::surface_packets::tests::terrain_accepts_v1_v2_and_rejects_invalid_directories ... ok
+test scene::rocket_authoring::tests::shared_mission_constructs_actual_native_kernel_without_duplicate_defaults ... ok
+test scene::rigid_asset::tests::actual_rocket_has_all_9040_triangles_and_source_streams ... ok
+test scene::visibility::tests::actual_house_blocks_sun_but_clear_sky_and_night_stay_distinct ... ok
+test scene::visibility::tests::current_physics_spheres_replace_authored_positions_and_reject_partial_snapshots ... ok
+test scene::visibility::tests::visibility_is_invariant_under_large_world_translation ... ok
+test player::gameplay::tests::real_jolt_lab_rest_walk_wall_jump_free_and_snapshots ... ok
+test gfx::rocket_plume::tests::plume_state_matches_actual_js_reference ... ok
+test player::animation::tests::selection_matches_browser_sequences_and_thresholds ... ok
+test gfx::scene_abi_tests::atmosphere_thickness_matches_production_browser_dimensionless_default ... ok
+test ui::shader_checklist::tests::checklist_grows_when_optional_rows_arrive ... ok
+test scene::orbit::tests::spawn_matches_actual_browser_factory_in_translated_worlds ... ok
+test player::gameplay::tests::planet_and_lake_scene_desc_maps_authored_prop_physics ... ok
+test rocket_contact_tests::rocket_pad_corrects_shared_flight_and_bypasses_orbit_exactly ... ok
+test rocket::tests::shared_controls_match_actual_js_reference ... ok
+test player::tests::production_browser_controller_reference ... ok
+test scene::visibility::tests::actual_browser_visibility_matches_native_horizon_boxes_and_spheres ... ok
+test scene::lake::tests::malformed_or_disagreeing_lake_packets_fail_closed ... ok
+test physics::jolt::tests::real_jolt_ring_move_rebase_across_patch_no_fake_ground ... ok
+test scene::surface_packets::tests::actual_shared_js_packets_pass_native_admission ... ok
+test physics::jolt::rocket_contacts::tests::rocket_contacts_match_actual_browser_source ... ok
+test player::gameplay::tests::real_shared_lake_player_uses_authored_spawn_and_bottom_contacts ... ok
+test player::gameplay::tests::real_orbit_player_rests_and_moves_inside_shared_shell ... ok
+test player::gameplay::tests::real_planet_player_radial_rest_jump_walk_rebase_and_translation ... ok
+test character::mixer::tests::crossfades_match_three_clocks_weights_and_skinned_mesh ... ok
+test gfx::textures::character_material_tests::canonical_character_materials_match_browser_atlas_and_flip ... ok
+test gfx::hlsl_profile_tests::all_exported_native_profiles_generate_hlsl ... ok
+test gfx::textures::scene_texture_demand_tests::scene_texture_requirements_load_only_the_requested_material_families ... ok
+
+test result: ok. 141 passed; 0 failed; 26 ignored; 0 measured; 0 filtered out; finished in 18.78s
