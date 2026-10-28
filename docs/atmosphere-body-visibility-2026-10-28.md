@@ -87,6 +87,24 @@ two active scenes. Preserve the live baseline compiler. After baseline capture,
 return it to menu and run candidate QA in the other existing tab. A/B plus
 reverse control and matched clock/target settings remain OPEN.
 
+Baseline A subsequently completed at16:44:59Z. Saved fixed-a-public.png,
+fixed-a-public-ax.txt, full compile events and GPU-clock CSV. Full-ready120frame
+medians: total55.71ms, direct31.39, atmosphere10.55, trace6.88, Glass3.34,
+Specular2.03, output1.11. Actual steady sample P0/1890MHz/7001MHz. The viewport
+is1577x1221, QA fov70/f17mm, fixed date2026-09-24T09:00Z, height348.3m,
+resident actor-only point field/NASA4layers. Image is daylit, unlike the earlier
+ordinary unpaired view. No new production error was captured after baseline
+boot; dev.logs retains the TWO earlier intentional negative-test errors across
+navigations, so do not misclassify those as baseline runtime failures.
+
+DOM inspection caught a protocol mismatch before accepting B: the other tab's
+CSS viewport was1689x1277, not1577x1221. Its still-booting candidate was stopped
+through the normal menu (NOT a timeout retry); no B sample is accepted from it.
+Corrected B now uses the SAME tab1570324372 as A, at
+`/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1`, CSS1577x1221 confirmed.
+The other tab stays in menu. Wait for the current candidate compiler; do not
+reload merely because it takes minutes. Fixed B and reverse A remain OPEN.
+
 Source audit of apparent OFF reflections: app includes the orbital glass ring
 in every world scene, so primaryTransmission=true can legitimately demand
 Glass even with opaque-surface reflectionsOFF. Existing ensureReflectionPasses

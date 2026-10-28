@@ -1,0 +1,68 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/tests/public-9f78-baseline.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/public-9f78-baseline.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		24 container cameraHud
+			43 text Aperture f/5.6 / 3.1 mm
+			44 text ISO 100
+			45 text Focal 17 mm
+			46 text Height 348.3 m
+			47 text Ball 0.0 km/h
+			48 text Free 0.0 km/h
+		31 container fpsHud
+			49 text FPS 39.3
+			50 text Sim cap ∞
+			51 text Ray 40.4
+		52 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s
+		36 container clockHud
+			53 text 24.09.2026 12:00:00
+			54 text Time x1.00
+		55 text framePerf visibility=visible focus=true
+RAF interval ms  med=56.60 p95=113.41 n=120
+CPU total ms  med=16.95 p95=35.45 n=120
+CPU sim/player/char ms  med=6.10 p95=17.15 n=120
+CPU character subset ms  med=5.50 p95=16.02 n=120
+CPU packet ms  med=7.10 p95=15.83 n=120
+CPU present encode-submit ms  med=2.90 p95=5.30 n=120
+GPU frame ms  med=55.74 p95=56.16 n=120
+Scene present interval ms  med=53.65 p95=113.92 n=120
+counts raf=2773 cpuFrames=2772 scene=2772 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=2772 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=6.50 p95=15.23 n=120
+CPU ray mesh subset ms  med=0.20 p95=0.40 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=1.60 p95=2.91 n=120
+CPU present views ms  med=1.00 p95=2.20 n=120
+CPU present finish-submit ms  med=0.10 p95=0.30 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=0.90 p95=2.00 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.00 n=120
+CPU character present surface subset ms  med=0.90 p95=2.00 n=120
+CPU character present upload subset ms  med=0.80 p95=1.90 n=120
+CPU character present upload-write subset ms  med=0.80 p95=1.90 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.10 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=6.88 p95=6.95 n=120
+GPU direct-tiled-light-transport ms  med=31.39 p95=31.78 n=120
+GPU glass-tiled-light-transport ms  med=3.34 p95=3.34 n=120
+GPU specular-tiled-light-transport ms  med=2.03 p95=2.03 n=120
+GPU pro-atmosphere ms  med=10.55 p95=10.62 n=120
+GPU pro-output ms  med=1.11 p95=1.18 n=120
+GPU beginRenderPass ms  med=0.20 p95=0.26 n=120
+GPU post-pass-0 ms  med=0.00 p95=0.07 n=120
+GPU post-tile-max-0 ms  med=0.07 p95=0.07 n=120
+GPU post-tile-neighbor-0 ms  med=0.00 p95=0.07 n=120
+		23 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		40 text NASA imagery · source 500 m · ready imagery-window/7/127/47 · 4/4 · NASA BMNG permanent pack
+		41 link Description: Precision QA: fixed daylight / camera / objects. Return to game, Value: localhost:4173/
+		42 text 300 render-frame intervals: median 58.10 ms, p95 116.20 ms, mean 18.0 FPS (not GPU timestamps)
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/public-9f78-baseline.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1

@@ -1,0 +1,30 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/tests/public-9f78-baseline.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/public-9f78-baseline.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1
+	2 container
+		3 image glcanvas
+		4 container bootLoader
+			5 progress indicator Description: Loading, Value: 71, ID: bootLoaderPie
+			24 text 71%
+			25 text Boot phase 17/24
+			26 text Boot · reflection pipeline warmup · 418.8s
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Шар, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		18 text Terrain DEM: active · collider=awaiting-first-jolt-step · 512m half-extent · chunks=1/1 · waits=0 · resident · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none
+		19 text framePerf visibility=visible focus=true
+RAF interval ms  n=0
+CPU total ms  n=0
+CPU sim/player/char ms  n=0
+CPU character subset ms  n=0
+CPU packet ms  n=0
+CPU present encode-submit ms  n=0
+GPU frame ms  n=0 (async pending)
+Scene present interval ms  n=0
+counts raf=0 cpuFrames=0 scene=0 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+		23 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/tests/public-9f78-baseline.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1
