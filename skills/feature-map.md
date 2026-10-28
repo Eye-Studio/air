@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Native planetary integration gap:
+docs/native-planet-data-gap-2026-10-28.md. Exact source audit of missing relief
+binding/capability, placeholder atlas and camera/actor scheduler. Shared shader
+exports and fixed native terrain are not the production planetary data owner.
+
 Shared progressive photo-source policy:
 docs/planet-progressive-source-2026-10-28.md. One acquisition adapter for global/
 regional providers, verified per-tile publication/retention, explicit missing-only

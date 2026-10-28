@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Native planetary consumers: `docs/native-planet-data-gap-2026-10-28.md`.
+Source audit confirms missing production global-relief binding18/capability,
+actual photo atlas, and independent actor/view source scheduling. Fixed native
+Terrarium patch/static NASA parents are not browser ETOPO/GLO30/photo parity.
+Required native data-owner/transaction/ordinary Earth+Orbit gates remain OPEN.
+
 Global/regional progressive acquisition:
 docs/planet-progressive-source-2026-10-28.md. Shared per-tile policy, retained
 partial photographs, explicit missing-only retry and source/publication error

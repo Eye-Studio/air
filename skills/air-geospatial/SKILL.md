@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Native consumer gap: `docs/native-planet-data-gap-2026-10-28.md`. Normal
+  native Earth still uses a fixed Terrarium patch, Orbit no terrain, production
+  bindings stop at17 and photo atlas is a placeholder. Shared WGSL/export tests
+  are not native planetary integration. Use one actor/view data owner and the
+  shared packet/provider contracts; do not replace streaming with a static map.
+
 - Shared progressive photographic acquisition:
   `docs/planet-progressive-source-2026-10-28.md`. Global AND regional providers
   publish verified tiles before a slow neighbor, retain bounded partial data
