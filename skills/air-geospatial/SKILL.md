@@ -13,8 +13,8 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 - Photo composition scheduling: `docs/planet-compositor-task-2026-10-28.md`.
   Keep16-row cancellable batches, but use the host task scheduler rather than
- 64nested timers per atlas. GPU colors/task count pass; ordinary long-loading
-  recovery and public/FPS gates remain separate, not inferred from unit tests.
+ 64nested timers per atlas. GPU colors/task count and ordinary Himalayas four
+  photo layers pass; final quality/cold recovery/public/FPS remain separate.
 
 - Native consumer gap: `docs/native-planet-data-gap-2026-10-28.md`. Normal
   native Earth still uses a fixed Terrarium patch, Orbit no terrain, production

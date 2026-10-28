@@ -30,9 +30,9 @@ The batch size, geographic composition, source pixels, atlas/mip contracts,
 serialized publication and cancellation checks are unchanged. Scheduler
 rejections propagate as publication errors; do not poison a provider or hide
 the error by retrying a timer. This is browser host scheduling, not a new shared
-world algorithm or native implementation. The long scene delay has NOT yet
-been causally attributed solely to timers; ordinary post-change imagery must
-still be checked before claiming that delay fixed.
+world algorithm or native implementation. The long scene delay has NOT been
+causally attributed solely to timers. The successor ordinary image below proves
+publication, not a controlled latency A/B.
 
 ## Checks
 
@@ -53,5 +53,30 @@ ordinary scene/network throughput, native parity or frame-FPS result.
 
 Evidence: `docs/evidence/planet-compositor-task-2026-10-28/` contains the
 pre-change scene image/AX/compiler logs and post-change controlled GPU AX/errors.
-Ordinary post-change scene and public deployment are still OPEN. Active CI
+Ordinary successor publication is recorded below; final quality/public gates
+remain OPEN. Active CI
 40608280707 remains d26731c4, not this workbranch candidate; do not restart it.
+
+Source8035b1a0 committed/pushed to workbranch; normal build tool completed126.1s
+at01:21:52Z, app521be6c66a/module89ece52688, dirty due parked experiments. Same
+tab now runs ordinary scene=earth (no qa) at the same actor/view coordinates.
+At01:23Z core passes were still compiling, before any photo publication; do
+not replace that pending gate with fixture timings. Existing first Himalayas
+asset verifies512square/291054B/SHAa5b22c9ae45e93aa35175d5aa32bd1ff5c7887f8c7e622314e5afc0f02b687e3,
+152926covered pixels; asset availability is not ordinary browser installation.
+
+Successor ordinary scene subsequently EXECUTED at the same coordinates. Camera
+GLO30 active, Moscow Jolt mesh/waits0 retained, atmosphere ready. By55observed
+scene frames the installed atlas reported WorldCover/LOD12/9.54m N-S/four real
+prepared layers. Screenshot visibly shows photographic mountain/snow features
+on the continuous existing radial surface, no extra floating plane. Errors[].
+Files `himalayas-after-ax.txt`, `himalayas-after.png`, `himalayas-after-errors.json`.
+At capture base reflections were STILL compiling; preserve the live compiler.
+
+This view has one warm first asset from the previous failed run; other source
+preparation/data/HTTP caches also differ. Therefore55frames is NOT a controlled
+cold-load comparison with the preceding402frames. Automated~1Hz scheduling and
+GPU~99ms at mixed readiness are NOT a foreground FPS result or speedup claim.
+Soft source/nodata patches remain visible: final photographic quality FAILS.
+This establishes ordinary geographic installation outside previous regions,
+not whole-planet fine coverage, native parity, public delivery or final quality.

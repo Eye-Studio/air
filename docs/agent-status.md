@@ -24,7 +24,13 @@
   retained, atmosphere/reflections ready. Photo status still loading after402
   frames at~1Hz, image gray/soft: photographic quality FAIL. Saved image/AX/logs
   in docs/evidence/planet-compositor-task-2026-10-28. Compiler really FINISHED;
-  exited through menu before staging scheduler GPU fixture. No current compiler.
+  exited through menu before staging scheduler GPU fixture, then rebuilt and
+  launched the ordinary successor below. Its reflection compiler is now live.
+- Ordinary8035b1a0 Himalayas now installed four real WorldCover LOD12 layers,
+  atlas9.54m N-S, by55observed frames; camera GLO30 active/Moscow Jolt/waits0,
+  atmosphere ready/errors[]. Image shows actual mountain/snow photos on the
+  radial surface, not a floating plane. Soft/nodata patches still FAIL final
+  quality. One source asset was warm; no controlled cold timing/FPS win.
 - Native audit `docs/native-planet-data-gap-2026-10-28.md` confirms production
   relief binding18/capability, actual photo atlas and actor/view scheduling are
   missing. Codex Hegel source-only report reviewed; worker CLOSED, no live agents.
@@ -86,11 +92,16 @@
   error evidence. Normal build COMPLETE127.2s at00:57:53Z, dirty1c8795cf,
   app336a230aeb/module1cb5a16aae/stylesbe87a848e6. No local shell job remains.
   This includes cached-first refinement, not a clean production artifact.
-- Current SAME Chrome3/plumeTab1570324445 is the PASSED scheduler source fixture
-  https://localhost:4173/tests/planet-detail-sampling-gpu.html?globalProgressive=1
-  Device/host destroyed in finally, no active GPU compiler. Safe to build new
-  ordinary bundle, then scene=earth WITHOUT qa for Himalayas post-change check.
-  Prior QA forced all reflection warmup; it was not ordinary startup latency.
+- Scheduler candidate8035b1a0 committed/pushed workbranch. Normal build COMPLETE
+ 126.1s at01:21:52Z, dirty8035b1a0/app521be6c66a/module89ece52688. This includes
+  the new compositor; parked experiments are not accepted clean-release changes.
+- Current SAME Chrome3/plumeTab1570324445 is LIVE ordinary startup, NOT qa:
+  https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
+  First frame reached01:24:34Z; camera GLO30/four photo layers installed, source
+  capture by55frames and final109frames/errors[]. Reflections STILL compiling.
+  Do NOT rebuild dist/reload/restart its compiler. After it really finishes,
+  inspect the full-ready image, retain final quality failures and exact public
+  release boundary. Ordinary scheduler installation passes, not cold speed/FPS.
 - Earlier local app d8ed3cca56/module fede14f7af/styles be87a848e6 belongs to
   Source7013dbeb; historical ordinary evidence below, not current served app.
 - Previous same-tab ordinary Earth rendered actor
