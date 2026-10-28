@@ -34,6 +34,7 @@ fn intersectGravityBodyShellRange(ro:vec3f,rd:vec3f,radius:f32)->vec2f{
   return vec2f(0.,select(caseParams.y,caseParams.w,rd.z<0.));
 }
 ${ray.createSolarUnitsWGSL()}
+fn gravityBodyOccluded(ro:vec3f,rd:vec3f)->bool{return intersectGravityBody(ro,rd)>0.;}
 ${ray.createRayAtmosphereWGSL()}
 ${ambient.slice(0,end)}
 @group(0) @binding(0) var<storage,read> cases:array<Case>;

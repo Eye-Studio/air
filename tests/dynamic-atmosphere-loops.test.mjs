@@ -14,7 +14,7 @@ test('candidate changes loop bounds/divisors only, preserves visibility and tran
   const candidate = dynamicAtmosphereLoops(canonical);
   assert.match(candidate, /i < viewSampleCount/);
   assert.match(candidate, /i < solarSampleCount/);
-  assert.match(candidate, /let blocked = intersectGravityBody/);
+  assert.match(candidate, /let blocked = select\(-1\.0, 1\.0, gravityBodyOccluded/);
   assert.match(candidate, /let odSun = opticalDepthToSun/);
   assert.match(candidate, /transView = transView \* segmentTransmittance/);
   assert.throws(() => dynamicAtmosphereLoops(candidate), /policy changed/);

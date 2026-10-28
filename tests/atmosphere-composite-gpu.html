@@ -46,6 +46,7 @@ fn loadPrimaryHit(p:vec2i)->Hit{
   return Hit(current.params.x,vec3f(1.,0.,0.),vec3f(.7,.4,.2),current.base.w,current.sky.w);
 }
 ${ray.createSolarUnitsWGSL()}
+fn gravityBodyOccluded(ro:vec3f,rd:vec3f)->bool{return intersectGravityBody(ro,rd)>0.;}
 ${ray.createRayAtmosphereWGSL()}
 ${ray.createRaySkyWGSL()}
 ${ray.createRayProEffectsAtmosWGSL()}

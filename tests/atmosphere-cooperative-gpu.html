@@ -99,7 +99,7 @@ fn atmosphereCooperativeQueryAt(index:u32)->vec4f{
 fn atmosphereCooperativeStoreResult(index:u32,value:vec4f){results[index]=value;}
 ${ray.createSolarUnitsWGSL()}
 `;
-  const legacy=common+ray.createRayAtmosphereWGSL()+`
+  const legacy=common+`fn gravityBodyOccluded(ro:vec3f,rd:vec3f)->bool{return intersectGravityBody(ro,rd)>0.;}\n`+ray.createRayAtmosphereWGSL()+`
 @compute @workgroup_size(1) fn legacyMain(@builtin(global_invocation_id) id:vec3u){
   if(id.x>=arrayLength(&cases)){return;}let q=atmosphereCooperativeQueryAt(id.x);
   var color:vec4f;if(q.w == -2.){color=vec4f(0.);}else if(q.w>0.){color=integrateAtmosphereToResolvedSurface(q.xyz,q.w);}

@@ -1227,7 +1227,30 @@ ${sphere}
         distanceBody + 'fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {\n  return intersectGravityBodyDistanceHit(ro, rd).t;\n}');
       source = window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL() + source;
     }
-    if(worldGeometry)return source;
+    // Unbounded visibility does not need the nearest of two already opaque hits.
+    // Keep distance consumers on their original nearest-root implementation.
+    const sphereOcclusion = `
+  let range = intersectGravityBodyShellRange(ro, rd, uGravityBodyRadius());
+  if (range.x > 0.01 && !gravityBodySphereRootMasked(ro, rd, range.x)) { return true; }
+  if (range.y > 0.01 && !gravityBodySphereRootMasked(ro, rd, range.y)) { return true; }
+`;
+    const occlusion = worldGeometry ? `
+fn gravityBodyOccluded(ro: vec3f, rd: vec3f) -> bool {
+  if (uGravityBodyRadius() < 0.5) { return false; }
+${globalRelief ? `  if (globalReliefEnabled()) {
+    let t = intersectGlobalReliefDistance(ro, rd, 0.01, 1.0e12);
+    if (t > 0.01 && !gravityBodySphereRootMasked(ro, rd, t)) { return true; }
+  } else {
+${sphereOcclusion}  }
+` : sphereOcclusion}
+  let terrainMinT = terrainExplicitRayMinT(ro);
+  let terrain = intersectTerrainPatch(ro, rd, terrainMinT, 1.0e12);
+  return terrain.x > terrainMinT;
+}
+` : `
+fn gravityBodyOccluded(ro: vec3f, rd: vec3f) -> bool { return false; }
+`;
+    if(worldGeometry)return source + occlusion;
     // Mirror existing constant-radius early returns before dependency pruning.
     let local=source;
     for(const [name,next,guard,result] of [
@@ -1241,7 +1264,7 @@ ${sphere}
         throw Error('Absent-world intersection guard changed: '+name);
       local=local.slice(0,at)+result+local.slice(end);
     }
-    return local;
+    return local + occlusion;
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

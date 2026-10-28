@@ -9,7 +9,14 @@ const sha=s=>createHash('sha256').update(compact(s)).digest('hex');
 const {builder,ray}=await loadRayTransport('glass');
 const units=ray.createSolarUnitsWGSL();
 assert.equal(sha(units),frozen.unitsSha,'review changed solar units before altering the historical oracle');
-const air=ray.createRayAtmosphereWGSL();
+// Undo the independently checked any-hit query only; keep historical solar
+// coefficients and their frozen hashes unchanged.
+const anyHitQuery='let blocked = select(-1.0, 1.0, gravityBodyOccluded(pos + up * SURFACE_RAY_BIAS, sunDir));';
+const distanceQuery='let blocked = intersectGravityBody(pos + up * SURFACE_RAY_BIAS, sunDir);';
+const restoreVisibility=source=>source.replace(anyHitQuery,distanceQuery);
+const air=restoreVisibility(ray.createRayAtmosphereWGSL());
+const visibilityHelpers=[true,false].map(worldGeometry=>compact(builder.functionRange(
+  ray.createRayIntersectionsWGSL({worldGeometry}), 'gravityBodyOccluded').text));
 const segment=builder.functionRange(air,'integrateAtmosphereSegment').text;
 const wrapper=builder.functionRange(air,'integrateAtmosphere').text;
 const resolved=builder.functionRange(air,'integrateAtmosphereToResolvedSurface').text;
@@ -38,7 +45,11 @@ const originalSegment=segment
 assert.equal(sha(originalSegment),frozen.functions.integrateAtmosphere.currentSha,'segment specialization must preserve pinned solar math');
 const segmentReplacements=[[compact(wrapper),''],[compact(resolved),''],[compact(segment),compact(originalSegment)]];
 function restoreSegments(source){
-  let result=compact(source);
+  let result=compact(restoreVisibility(source)).replace(compact(anyHitQuery),compact(distanceQuery));
+  for(const helper of visibilityHelpers){
+    assert.ok(result.split(helper).length<=2,'duplicate exact any-hit helper');
+    result=result.replace(helper,'');
+  }
   for(const [current,previous] of segmentReplacements){
     assert.ok(result.split(current).length<=2,'duplicate solar segment fragment');
     result=result.replace(current,previous);

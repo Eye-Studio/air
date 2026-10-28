@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact any-hit candidate: docs/atmosphere-body-visibility-2026-10-28.md.
+gravityBodyOccluded preserves global/sphere root masking and explicit-terrain
+minimums; only unbounded atmosphere solar visibility uses it. Finite-light and
+view-distance queries stay nearest-hit. Mock-root CPU/GPU equivalence and Naga
+pass, ordinary terrain image/frame-cost/public acceptance still OPEN. Global
+lower-height sphere alone does NOT certify explicit DEM-owned geometry.
+
 Public Planet slowdown evidence: docs/planet-public-slowdown-2026-10-28.md.
 Full-ready public GPU group sample: atmosphere92.8/total125.4ms, trace5.28ms;
 visible but unfocused, NOT a remote-device/foreground FPS measurement.

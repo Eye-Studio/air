@@ -18,7 +18,10 @@ const load=(text=readFileSync(file,'utf8'))=>{
 test('absent-world projection changes only exact existing constant-radius returns',async()=>{
   const x=await loadRayTransport('direct'),create=load(),world=create(),local=create({worldGeometry:false});
   assert.equal(world,create({worldGeometry:true}));let projected=world;
-  assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(restoreOrbitalRibFilterHistory(world))).digest('hex'),
+  // The independently checked any-hit helper is additive; retain the pinned
+  // historical hash for every pre-existing intersection/helper byte.
+  const historicalWorld=world.slice(0,world.indexOf('\nfn gravityBodyOccluded('));
+  assert.equal(createHash('sha256').update(restoreOrbitalDimensionHistory(restoreOrbitalRibFilterHistory(historicalWorld))).digest('hex'),
     '22dc6426489c991751414e5e1ca3936c6d72d2c87419e7cba0002b7c36b64732',
     'exact world-enabled WGSL from release parent403b077');
   for(const [name,guard,result] of [
@@ -30,6 +33,8 @@ test('absent-world projection changes only exact existing constant-radius return
     assert.equal(x.builder.functionRange(local,name).text,expected);
     projected=projected.replace(old,expected);
   }
+  projected=projected.replace(x.builder.functionRange(world,'gravityBodyOccluded').text,
+    x.builder.functionRange(local,'gravityBodyOccluded').text);
   assert.equal(local,projected,'all other primitive/helper bytes unchanged');
   assert.match(x.builder.functionRange(local,'intersectGravityBodyHit').text,/out.t = -1.0;/);
 });
