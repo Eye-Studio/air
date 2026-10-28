@@ -2,7 +2,7 @@ const RAD = Math.PI / 180;
 const validVector = v => v && [v.x, v.y, v.z].every(Number.isFinite);
 
 /** Bounded f64 IO hints from the published radial field, not a collision solver. */
-export function createReliefViewRayQuery({ radius, relief, packet, maxSteps = 192,
+export function createReliefViewRayQuery({ radius, relief, packet, maxSteps = 256,
   maxDistance = 30000 } = {}) {
   if (!Number.isFinite(radius) || radius < 100000 || typeof relief?.sampleHeight !== 'function'
     || relief.verticalCrs !== 3855 || !(packet instanceof Float32Array)

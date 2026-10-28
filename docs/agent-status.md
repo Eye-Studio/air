@@ -14,6 +14,11 @@
 - Current PROGRESS: public322f1835 delivery/cache/data verified; actual ordinary
   public renderer ready but photographs remain loading. Added/tested passive
   photo phases to locate the blocking stage; no root-cause fix claimed.
+- Successor b701630c diagnostic release is DELIVERED/HTTPS verified, CI
+ 40623974406 SUCCESS. Current source candidate fixes a SEPARATE reproduced
+  wide-FOV demand loss: default256steps instead of192, actual GLO30 footprint
+  and real photo plan recovery. docs/planet-wide-photo-demand-2026-10-28.md.
+  Full2242PASS/1skip, ordinary candidate/public/FPS still OPEN.
 
 ## Current Candidate And Evidence
 
@@ -51,31 +56,22 @@
 
 - One trusted HTTPS server4173/0.0.0.0, Node33588/hidden launcher26408 with
   existing LAN PFX. No new servers/tabs/visible terminals/native restarts.
-- SAME Chrome3/plumeTab1570324445 now in ordinary local diagnostic candidate.
+- SAME Chrome3/plumeTab1570324445 now in ordinary PUBLIC b701 diagnostic scene.
+  Local diagnostic compiler REALLY finished before exiting normally. Local
+ 23mm had six photos/idle; FOV120 dropped to NASA/idle, no detail IO.
+  Actual-source reproduction proved one192-step corner exhausted;256 recovers.
+  Do NOT reload the currently live PUBLIC compiler. It lacks the256candidate.
   Public322 compiler REALLY finished before exiting through menu. Public photo
   status remained loading beyond1700frames; camera GLO30 active/errors empty.
-  Current local build dirty1f20c825/app3f0360492f, normal build148.5s.
-  New phases: docs/planet-photo-phases-2026-10-28.md, full2240PASS/1skip.
-  Preserve the current local compiler; inspect photos= phase in terrain HUD.
-  The older local gate below describes accepted0eb, not this live candidate.
-  Previous8035b1a0 ordinary compiler REALLY finished (reflections ready,
-  specularCompose done01:33:30Z); captured full-ready AX and exited via menu.
-  Subsequent exact-source six-photo GPU fixture finished and destroyed device,
-  THEN built new0eb925b0 and started ordinary scene. Its compiler is now LIVE.
-- Served game: dirty0eb925b0, appfa259aaa86/module810cc9f2ae, build124.0s.
-  Contains new photographic parents. Actual camera GLO30/SIX photos/9.54m N-S,
-  actor Jolt/waits0, atmosphere ready/errors[]. Photo publication captured at
- 64frames and146frames; reflections STILL compiling. Do NOT rebuild/reload it.
-  Prior ordinary actor55.74/37.62 + camera27.9881/86.925/12000datum installed
-  GLO30 camera/four WorldCover LOD12 photos/9.54m N-S, actor Jolt/waits0,
-  atmosphere/reflections ready/errors[]. Soft/nodata gaps FAIL final quality.
-  Automated~1Hz/GPU~72ms is not controlled foreground FPS or a speedup claim.
+  Local served build dirty1f20c825/app3f0360492f, normal build148.5s; it lacks
+  the new256candidate. No local compiler is live now. Earlier accepted six-photo
+  GPU/ordinary gates remain in docs/planet-photo-parents-2026-10-28.md.
+  No foreground FPS acceptance; automated~1Hz is not an engine FPS measurement.
 - Current ordinary same-tab URL:
-  https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
-  SIX layers/image/errors already checked. Do NOT use qa=planet-space: it
-  forces reflection warmup BEFORE first frame. Preserve the live compiler.
-  NEXT: inspect the instrumented ordinary local photo phases; public loading
-  fault remains OPEN. Do not repeat accepted data cooking or restart compilers.
+  https://airengine.tech/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
+  Do NOT use qa=planet-space: it forces reflection warmup BEFORE first frame.
+  NEXT: inspect public photos=stage; separate IO fault remains OPEN. Build/test
+  ordinary256candidate after preserving public compiler; no repeated data cooks.
 - Terrain-aware CPU view demand/ray-distance photo mips and shared scheduling:
   docs/planet-terrain-footprint-2026-10-28.md,
   docs/planet-progressive-source-2026-10-28.md,
@@ -91,7 +87,7 @@
   exact322f1835. Public HTTPS/web/data verified. All four expensive preparation
   RUNs actually CACHED; build208s. Reference/evidence:
   docs/planet-photo-release-322f1835-2026-10-28.md. No rerun or Telegram test.
-- Public currently VERIFIED322f1835. Predecessor history:
+- Public currently VERIFIEDb701630c, Deploy40623974406 SUCCESS. Predecessors:
 - Deploy40607616748/job122550936488 FAILED: isolated Docker imagery-detail
   COPY missed planet-imagery-grid.mjs. Fixed d267;13packaging closure tests PASS.
   Do NOT rerun immutable7013. Public prior accepted runtime is7ed5a94c.

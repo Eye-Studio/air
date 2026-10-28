@@ -75,6 +75,29 @@ test('sky/underground/limited traces never pick far-side exits; distant views ke
   assert.equal(oneStep.stats().unresolved, 1);
 });
 
+test('wide terrain footprint keeps photographic demand under a conservative slope bound', () => {
+  const field = flat(6000);
+  // A published regional bound covers steep terrain outside these nine rays.
+  field.packet[4] = -1000; field.packet[5] = 9000; field.packet[6] = 12;
+  const frame = world.geographicFrame({ lat: 27.9881, lon: 86.925, height: 12000 }, body);
+  const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z },
+    right: frame.east, up: frame.north };
+  const options = { fovDegrees: 120, aspect: 1.3 };
+  const old = createReliefViewRayQuery({ ...field, maxSteps: 192 });
+  assert.equal(world.surfaceViewFootprint(frame.origin, basis, body,
+    { ...options, surfaceRayQuery: old }), null);
+  assert.ok(old.stats().unresolved > 0);
+  const query = createReliefViewRayQuery(field);
+  const bounds = world.surfaceViewFootprint(frame.origin, basis, body,
+    { ...options, surfaceRayQuery: query });
+  assert.ok(bounds, 'one unfinished corner must not disable the whole photo layer');
+  assert.equal(query.stats().unresolved, 0);
+  assert.ok(query.stats().samples <= 9 * 256);
+  const sampled = query.stats().samples;
+  world.surfaceViewFootprint(frame.origin, basis, body, { ...options, surfaceRayQuery: query });
+  assert.equal(query.stats().samples, sampled, 'unchanged views reuse exact rays');
+});
+
 test('nonflat first root is safe under a certified global slope bound', () => {
   const packet = new Float32Array(16);
   packet.set([1, 1, 16, 8, -100, 1100, 3]);

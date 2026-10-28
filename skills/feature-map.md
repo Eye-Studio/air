@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Wide planetary photo demand: docs/planet-wide-photo-demand-2026-10-28.md.
+Bounded256-step default avoids a reproduced192-step GLO30 corner exhaustion
+that disabled all photos at FOV120; actual source/CPU plan and regression pass.
+New ordinary/public/FPS acceptance remains open.
+
 Planetary photo phases: docs/planet-photo-phases-2026-10-28.md.
 Host stats/framePerf HUD separate IO, CPU composition and GPU upload; no new
 surface, shader, request or timer. Public loading issue is not yet fixed.

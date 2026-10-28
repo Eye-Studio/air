@@ -11,6 +11,12 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Wide-view demand: `docs/planet-wide-photo-demand-2026-10-28.md`.
+  A192-step ray budget exhausted a real GLO30 corner and disabled ALL detailed
+  photos at FOV120. Default256 recovers actual footprint/photo planning within
+  the existing cap and exact16-ray memo. CPU source/regression pass; ordinary/
+  public/performance remain separate. Do not confuse this with public IO stalls.
+
 - Passive photo-phase diagnosis: `docs/planet-photo-phases-2026-10-28.md`.
   Public322f1835 reached full renderer readiness but photo publication remained
   loading. Distinguish parent IO, PNG fetch/read/hash/decode, CPU composition and

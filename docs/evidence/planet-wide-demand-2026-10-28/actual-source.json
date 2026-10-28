@@ -1,0 +1,47 @@
+{
+  "scope": "Actual planetary source/CPU demand, not browser GPU/public/FPS acceptance",
+  "latitude": 27.9881,
+  "longitude": 86.925,
+  "height": 12000,
+  "fovDegrees": 120,
+  "aspect": 1.3,
+  "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+  "outcomes": [
+    {
+      "policy": 192,
+      "bounds": null,
+      "stats": {
+        "calls": 4,
+        "samples": 499,
+        "memoHits": 0,
+        "unresolved": 1,
+        "resident": 4
+      }
+    },
+    {
+      "policy": "production-default",
+      "bounds": {
+        "latMin": 27.935068679687507,
+        "latMax": 28.034575106453893,
+        "lonMin": 86.84688614971878,
+        "lonMax": 87.0010843538173
+      },
+      "stats": {
+        "calls": 10,
+        "samples": 1412,
+        "memoHits": 1,
+        "unresolved": 0,
+        "resident": 9
+      }
+    }
+  ],
+  "photoDemand": {
+    "zoom": 10,
+    "keys": [
+      "imagery/8/379/87",
+      "imagery/8/379/88",
+      "imagery/10/1518/352",
+      "imagery/10/1518/353"
+    ]
+  }
+}
