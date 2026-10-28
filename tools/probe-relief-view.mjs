@@ -1,4 +1,4 @@
-import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { loadGlobalRelief } from '../engine/terrain/planet-relief-stream.mjs';
 import { createReliefViewRayQuery } from '../engine/terrain/relief-view-query.mjs';
 import { selectImageryProvider } from '../engine/world/imagery-provider-policy.mjs';
 import { planDetailImageryDemand } from '../engine/world/detail-imagery-demand.mjs';

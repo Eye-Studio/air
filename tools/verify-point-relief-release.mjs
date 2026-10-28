@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { pointReliefPlan, POINT_RELIEF_HTTP_ROOT as ROOT, POINT_RELIEF_REGION_RECIPE } from '../engine/terrain/point-relief-demand.mjs';
 import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
 import { COPERNICUS_GLO30_NOTICE, COPERNICUS_GLO30_DISCLAIMER, COPERNICUS_GLO30_LICENSE_URL } from '../engine/terrain/copernicus-source.mjs';
-import { readPointReliefResponse } from '../env/browser/point-relief.mjs';
+import { readPointReliefResponse } from '../engine/terrain/point-relief-loader.mjs';
 
 const SHA = 'c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1';
 export async function verifyPointReliefRelease(address, { prepare = false, fetcher = fetch,

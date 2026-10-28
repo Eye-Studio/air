@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
-import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { loadGlobalRelief } from '../engine/terrain/planet-relief-stream.mjs';
 import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
 import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 import { createReliefViewRayQuery } from '../engine/terrain/relief-view-query.mjs';
