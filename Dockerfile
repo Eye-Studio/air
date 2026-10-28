@@ -33,7 +33,7 @@ RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/image
 
 FROM node-deps AS imagery-detail
 # Detailed source/recipe changes alone key these bounded photographic crops.
-COPY engine/world/worldcover-source.mjs ./engine/world/
+COPY engine/world/worldcover-source.mjs engine/world/planet-imagery-grid.mjs ./engine/world/
 COPY tools/replace-file.mjs tools/immutable-asset.mjs tools/verified-cog-source.mjs tools/cook-worldcover-tile.mjs tools/prepare-worldcover-detail.mjs ./tools/
 COPY assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json ./assets/world/imagery/esa-worldcover-2021/annual-v2/
 RUN node tools/prepare-worldcover-detail.mjs

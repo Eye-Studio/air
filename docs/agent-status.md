@@ -61,10 +61,14 @@
   Reuse tab; do not rebuild served dist/restart a live compiler. Revalidate via
   actual tab/console, not this historical timing. Previous4500m run finished
   atmosphere/reflections and exited cleanly to menu before this build.
-- NEXT: verify normal Deploy40607616748 on source7013dbeb, then exact public
-  HTTPS revision/assets/data-service gates and ordinary public startup. Same
-  live job122550936488 on fsaint-vps-2 was Build & push frontend. Do NOT restart
-  deployment or send extra Telegram tests. Local warm fine-image gate passes;
+- RELEASE FAILURE FOUND/FIXED: Deploy40607616748/job122550936488 TERMINATED at
+  frontend imagery-detail Docker COPY closure: missing planet-imagery-grid.mjs
+  imported by worldcover-source.mjs. Deployment skipped, public untouched. Fixed
+  explicit COPY; all four data-stage closures + omission control/provenance
+ 13PASS. Source/render tests unchanged. Do NOT rerun immutable7013.
+- NEXT: push the actual Docker fix, verify its NEW normal Deploy, then exact
+  public HTTPS revision/assets/data gates and ordinary public startup. Do not
+  send extra Telegram tests. Local warm fine-image gate passes;
   preserve running local reflection compiler and check terminal readiness.
   Verify source
   parents remain visible while regional data prepares. Do not repeat the passed
@@ -78,7 +82,7 @@
   This earlier served failure was fixed in7013dbeb and final ordinary warm image
   now passes. No duplicate source cooks; preserve all four permanent z16 files.
 - Remote main freshly fetched/ancestor checked, fast-forward pushed ONCE from
- 7ed5a94c to7013dbeb. Deploy40607616748 active, not yet public accepted. No manual
+ 7ed5a94c to7013dbeb. Deploy40607616748 FAILED, not public accepted. No manual
   Telegram tests, no runner intervention. Runtime source and branch7013 pushed.
 
 ## Permanent Data And Parked Work

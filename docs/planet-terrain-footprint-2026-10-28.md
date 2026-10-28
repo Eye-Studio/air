@@ -143,6 +143,16 @@ Telegram messages/retries/restarts. Public acceptance requires this SAME run's
 completion, exact public HTTPS revision/assets and data-service gates; it is
 not established just by the Git push or local image.
 
+That exact run TERMINATED before deployment: imagery-detail Docker stage
+failed ERR_MODULE_NOT_FOUND for engine/world/planet-imagery-grid.mjs. The shared
+worldcover-source import had been updated but this isolated stage's explicit
+COPY list had not. Public deployment was skipped; existing public image stays
+unchanged. Fixed Docker COPY without widening the costly stage to all engine
+code. New geographic-docker-inputs test verifies local import closure for ALL
+four stable data stages, plus an omission control reproducing this exact fault;
+13focused packaging/provenance tests PASS. Real subsequent Docker/public gates
+must execute the fixed revision; rerunning immutable7013 would fail again.
+
 ## Remaining Limits
 
 This does not create global submeter source coverage. Coarse-to-fine residency

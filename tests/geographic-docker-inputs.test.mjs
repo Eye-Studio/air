@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
+
+const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+// These deliberately small data stages use literal, same-directory COPY inputs.
+// Package imports come from node-deps; every relative runtime import must be copied.
+function inputs(text, name) {
+  const stages = new Map();
+  let current;
+  for (const line of text.split(/\r?\n/)) {
+    const from = line.match(/^FROM (\S+) AS (\S+)$/i);
+    if (from) { current = { parent: from[1], lines: [] }; stages.set(from[2], current); }
+    else if (/^FROM /i.test(line)) current = null;
+    else current?.lines.push(line);
+  }
+  const result = new Map();
+  function visit(stageName) {
+    const stage = stages.get(stageName); if (!stage) return;
+    visit(stage.parent);
+    for (const line of stage.lines) {
+      if (!line.startsWith('COPY ')) continue;
+      assert.ok(!line.includes('--') && !/[\[\]*?\\]/.test(line), `Literal data-stage COPY required: ${line}`);
+      const words = line.slice(5).trim().split(/\s+/), destination = words.pop();
+      for (const source of words) {
+        const target = destination.endsWith('/') ? posix.join(destination, posix.basename(source)) : destination;
+        result.set(posix.normalize(target).replace(/^\.\//, ''), source);
+      }
+    }
+  }
+  visit(name); return result;
+}
+
+function requireClosure(files, entry) {
+  const seen = new Set(), queue = [entry];
+  while (queue.length) {
+    const file = queue.pop(); if (seen.has(file)) continue;
+    seen.add(file);
+    assert.ok(files.has(file), `Missing Docker data-stage module ${file}`);
+    const source = read(files.get(file));
+    for (const match of source.matchAll(/(?:from\s*|import\s*\(\s*|import\s*)['"](\.[^'"]+)['"]/g)) {
+      queue.push(posix.normalize(posix.join(posix.dirname(file), match[1])));
+    }
+  }
+  return seen;
+}
+
+for (const [stage, entry] of [
+  ['terrain', 'tools/prepare-etopo-release.mjs'],
+  ['imagery', 'tools/prepare-bmng-release.mjs'],
+  ['imagery-lod', 'tools/prepare-bmng-pyramid-release.mjs'],
+  ['imagery-detail', 'tools/prepare-worldcover-detail.mjs'],
+]) {
+  test(`${stage} Docker data preparation includes its relative module closure`, () => {
+    assert.ok(requireClosure(inputs(docker, stage), entry).size >= 3);
+  });
+}
+
+test('omitting the shared planetary grid reproduces the real CI packaging failure', () => {
+  const files = inputs(docker, 'imagery-detail');
+  files.delete('engine/world/planet-imagery-grid.mjs');
+  assert.throws(() => requireClosure(files, 'tools/prepare-worldcover-detail.mjs'), /Missing Docker.*planet-imagery-grid/);
+});
