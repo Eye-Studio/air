@@ -1,0 +1,67 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?scene=earth&framePerf=1&gpuPassPerf=1".
+0 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&framePerf=1&gpuPassPerf=1
+	1 container
+		2 image glcanvas
+		3 container hudTop
+			4 button ← Меню, ID: backToMenuBtn
+			5 button -, ID: fovMinusBtn
+			6 button +, ID: fovPlusBtn
+			7 button Шар, ID: cameraModeToggle
+			8 button Настройки, ID: settingsBtn
+		9 container cameraHud
+			27 text Aperture f/1.0 / 6.9 mm
+			28 text ISO 512
+			29 text Focal 7 mm
+			30 text Height 342.9 m
+			31 text Ball 0.0 km/h
+			32 text Free 0.0 km/h
+			33 text Meter HDR 0.000123
+		16 container fpsHud
+			34 text FPS 16.0
+			35 text Sim cap ∞
+			36 text Ray 15.0
+		37 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s
+		21 container clockHud
+			38 text 28.10.2026 18:35:24
+			39 text Time x1.00
+		40 text framePerf visibility=visible focus=true
+RAF interval ms  med=130.95 p95=255.36 n=120
+CPU total ms  med=20.45 p95=34.45 n=120
+CPU sim/player/char ms  med=7.65 p95=16.27 n=120
+CPU character subset ms  med=6.15 p95=12.50 n=120
+CPU packet ms  med=7.40 p95=14.86 n=120
+CPU present encode-submit ms  med=3.50 p95=8.14 n=120
+GPU frame ms  med=130.81 p95=138.62 n=120
+Scene present interval ms  med=130.60 p95=245.11 n=120
+counts raf=9124 cpuFrames=1468 scene=1468 fgSkip=0 throttled=0 backgroundSkip=7656 uploadBusy=0 charRaster=1468 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=6.80 p95=13.92 n=120
+CPU ray mesh subset ms  med=0.20 p95=0.40 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=1.80 p95=3.20 n=120
+CPU present views ms  med=1.50 p95=4.01 n=120
+CPU present finish-submit ms  med=0.10 p95=0.31 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=1.30 p95=3.05 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=1.30 p95=2.95 n=120
+CPU character present upload subset ms  med=1.20 p95=2.84 n=120
+CPU character present upload-write subset ms  med=1.20 p95=2.84 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=4.98 p95=7.28 n=120
+GPU direct-tiled-light-transport ms  med=27.95 p95=34.74 n=120
+GPU pro-atmosphere ms  med=82.38 p95=82.97 n=120
+GPU pro-output ms  med=1.18 p95=1.25 n=120
+GPU beginRenderPass ms  med=0.26 p95=0.26 n=120
+GPU post-pass-0 ms  med=0.07 p95=0.07 n=120
+GPU glass-tiled-light-transport ms  med=3.41 p95=3.47 n=120
+GPU specular-tiled-light-transport ms  med=10.09 p95=14.35 n=120
+GPU post-tile-max-0 ms  med=0.07 p95=0.13 n=120
+GPU post-tile-neighbor-0 ms  med=0.00 p95=0.07 n=120
+		25 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		26 text NASA imagery · source 500 m · ready imagery-window/7/127/47 · 4/4 · NASA BMNG permanent pack
+
+The focused UI element is 0 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=earth&framePerf=1&gpuPassPerf=1

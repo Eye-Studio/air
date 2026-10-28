@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Public Planet slowdown evidence: docs/planet-public-slowdown-2026-10-28.md.
+Full-ready public GPU group sample: atmosphere92.8/total125.4ms, trace5.28ms;
+visible but unfocused, NOT a remote-device/foreground FPS measurement.
+Twelve view samples repeat exact terrain solar visibility. Global relief and
+explicit DEM patches coexist: sphere visibility shortcuts must preserve local
+footprint ownership/valleys. No accepted runtime fix or culprit bisection yet.
+
 Dry indexed-base candidate: docs/glass-indexed-base-2026-10-28.md.
 Expand reads only its selected leg; local/solar read only legCount, not the
 528B aggregate. ABI/math/store ownership unchanged. Vulkan numeric tile/reuse

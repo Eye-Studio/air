@@ -41,9 +41,26 @@ also remains unmeasured.
 After the uninstrumented page reached full-ready, coordinator returned to menu
 and reused SAME Chrome tab for
 `https://airengine.tech/ground/?scene=earth&framePerf=1&gpuPassPerf=1`.
-New boot is live. Do not reload/cancel it because a shader takes a long time.
-Next: visible foreground120frame CPU/GPU pass medians after full readiness,
-then bounded control/bisection of deployed terrain/atmosphere changes. No new
+The SAME page subsequently reached atmosphere=ready and
+reflections=ready/idle/idle. Retained full HUD:
+`evidence/planet-public-slowdown-2026-10-28/public-earth-full-ready-gpu-ax.txt`.
+One observed120frame rolling window: GPU frame125.40ms, atmosphere92.80ms,
+direct tiled transport25.23ms, primary trace5.28ms, output1.25ms; CPU9.50ms.
+The page reported visibility=visible but focus=false and background skips.
+These are actual asynchronous GPU group timestamps, NOT a foreground FPS
+benchmark or a measurement of the user's remote machine. The full-ready
+sample confirms atmosphere dominates this reproduction even after compilation.
+The second saved rolling window can vary from the transcribed window above.
+
+Source inspection finds12 atmospheric view samples each requesting exact
+body/terrain solar visibility in opticalDepthToSun. This is a plausible hot
+query, not yet an isolated measured root cause. Explicit local DEM patches
+remain uploaded alongside global relief; an inner-sphere shortcut must NOT
+ignore their footprint masking/valleys. Keep the exact fallback until a
+conservative proof and GPU equivalence controls exist.
+
+Next: isolate solar-query cost and compare a conservative visibility broad
+phase, then foreground measurements and bounded deployment bisection. No new
 render fix, rollback, production deployment or exact culprit identified yet.
 User cannot supply a remote-device diagnostics screenshot right now; continue
 the local repro instead of repeating the request.
