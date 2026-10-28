@@ -63,3 +63,8 @@ docs/evidence/planet-relief-host-ports-2026-10-28/. Same tab1570324445 was reuse
 no viewport override or new server. Reflections are still compiling; do not
 reload that compiler. This closes the local data-path regression gate, not
 full-ready/performance/new-public/native acceptance. No FPS claim at1Hz RAF.
+
+Accepted source/tests98eb5578dbaa497a8b0a5c30118003aa03056436 promoted to main
+after fresh remote ancestor/path review, excluding all parked shader/native
+changes. Normal Deploy40686494013 started; delivery requires its own terminal
+CI and exact public HTTPS gate. Do not infer delivery from this push.

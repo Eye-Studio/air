@@ -15,6 +15,12 @@
 
 ## Shared Host-Port Candidate
 
+- Accepted source/tests98eb5578dbaa497a8b0a5c30118003aa03056436 promoted to
+  main after fresh fetch/ancestor/path review; parked WIP excluded. Normal
+  Deploy40686494013 is CONFIRMED LIVE/in_progress. Poll this same run; do not
+  rerun/cancel or claim public98until exact HTTPS checks pass. Public8d remains
+  the last verified release until that terminal/delivery gate.
+
 - Sourceb4e420f3 moves loaders/residency into engine/terrain, with explicit
   createTerrainStream port and browser-only compatibility/registration facade.
   Standalone tools use the engine directly; formats/math/budgets unchanged.
@@ -27,8 +33,8 @@
   newer local page; preserve it. No viewport override or new server/native app.
 - This extracts shared ES modules, NOT a Rust executable bridge, binding18,
   native photo atlas or dynamic native owner. Those requirements remain open.
-  No fixed snapshot substitution or native-parity claim. Next: scoped stable
-  release of the refactor, then actual native data-consumer integration.
+  No fixed snapshot substitution or native-parity claim. Next: finish the live
+  refactor release checks, then actual native data-consumer integration.
 
 ## Delivered Release And Next Step
 
