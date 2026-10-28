@@ -68,16 +68,20 @@
   LAN PFX. No new server/tab/visible terminal/native restart. All local shell
   handles terminal; only normal CI below is live. Existing local game reflection
   compiler FINISHED; exited cleanly to menu before changing page/staging QA.
-- Current SAME Chrome3/plumeTab1570324445 is the PASSED source gate
-  https://localhost:4173/tests/planet-detail-sampling-gpu.html?globalProgressive=1
-  with exact staged new adapter. Device/host destroyed in fixture finally. No
-  active GPU compiler. Normal candidate build completed at dirty c6304140,
-  app16b3acf4cc at00:47:20Z, containing the common adapter but predating final
-  cached-first refinement. Final refinement has separate module-only build PASS;
-  it is not yet a served ordinary/public/native/FPS acceptance result.
-- FINAL local app d8ed3cca56/module fede14f7af/styles be87a848e6. Source7013dbeb
-  committed/pushed, normal build-tool128.5s after final per-tile/retry fixes.
-  Dirty7013dbeb includes parked builder edits: NOT a clean release artifact.
+- Final1c8795cf source GPU fixture rerun PASS/errors[], saved global-final AX and
+  error evidence. Normal build COMPLETE127.2s at00:57:53Z, dirty1c8795cf,
+  app336a230aeb/module1cb5a16aae/stylesbe87a848e6. No local shell job remains.
+  This includes cached-first refinement, not a clean production artifact.
+- Current SAME Chrome3/plumeTab1570324445 is a LIVE successor game boot:
+  https://localhost:4173/ground/?qa=planet-space&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
+  IMPORTANT accidental QA parameter awaits ensureReflectionPasses BEFORE view/
+  first frame; not ordinary startup/source latency. At01:02Z glassPrepare was
+  still compiling, boot17/24 warmup93.4s, no image/camera-source acceptance yet.
+  Actual trace10.261/directPrepare69.801/atmosphere16.891s finished. Do NOT
+  rebuild dist/reload/restart this live compiler. Finish/check scene, exit menu,
+  then ordinary scene=earth without qa. Earlier ordinary Alps URL has no qa.
+- Earlier local app d8ed3cca56/module fede14f7af/styles be87a848e6 belongs to
+  Source7013dbeb; historical ordinary evidence below, not current served app.
 - Previous same-tab ordinary Earth rendered actor
   Moscow55.74/37.62, camera Alps46.5/9.5, geoHeight2734.2 (~300m above real land),
   geoSun1/framePerf1/gpuPassPerf1. Actual camera GLO30 active, actor Jolt mesh,

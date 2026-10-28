@@ -68,6 +68,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Geographic startup checks: `docs/planet-progressive-source-2026-10-28.md`.
+`qa=planet-space` forces reflection warmup BEFORE first frame; its boot time is
+not ordinary startup/source latency. Use ordinary scene selection without qa
+for that gate. Preserve a live compiler rather than reloading to repair a test URL.
+
 Cloud bank lifecycle: docs/cloud-bank-startup-2026-10-27.md. Test private-ready
 versus published state, late DOF/reflection demand, OFF/ON/stop drain, falsey
 failure latch, identical layout handles and stride mutation. Presenter captures

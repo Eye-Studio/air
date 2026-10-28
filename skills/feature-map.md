@@ -5,6 +5,8 @@ docs/planet-progressive-source-2026-10-28.md. One acquisition adapter for global
 regional providers, verified per-tile publication/retention, explicit missing-only
 retry, exact error/cancellation/deadline ownership and bounded metadata. Real
 four-photo controlled HTTP502/GPU recovery gate passes; not public/outage/FPS.
+Final cached-first source rerun and normal local bundle are separately recorded;
+successor geographic QA startup must not be confused with ordinary startup.
 
 Terrain-aware planetary demand/photo LOD:
 docs/planet-terrain-footprint-2026-10-28.md. Published field snapshot -> bounded

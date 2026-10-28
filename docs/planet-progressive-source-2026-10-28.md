@@ -76,6 +76,28 @@ source fixture `planet-detail-sampling-gpu.html?globalProgressive=1`:
  256half components; forced DOF/history192/192changed. Uncaptured errors[].
 - Full AX/error evidence: `docs/evidence/planet-progressive-source-2026-10-28/`.
 
+## Final Build And Successor Scene Check
+
+The exact final adapter1c8795cf was restaged and rerun in the same actual GPU
+fixture: PASS with unchanged numeric/control counts and errors[]. Captures
+`global-final-gpu-ax.txt` and `global-final-errors.json` distinguish it from the
+preceding source checkpoint. Normal build tool then completed127.2s, builtAt
+2026-10-28T00:57:53.427Z, app336a230aeb/module1cb5a16aae/stylesbe87a848e6.
+This is a dirty local build because unrelated parked shader experiments remain;
+it is not a clean production artifact or deployment.
+
+A successor same-tab view requests Himalayas27.9881/86.925 at datum12000m,
+while the actor stays Moscow55.74/37.62. IMPORTANT: this run accidentally uses
+`qa=planet-space`, which causes `app.js` to await `ensureReflectionPasses()`
+before applying the geographic view and requesting the first frame. Its boot
+warmup is NOT ordinary game startup latency or geographic source latency.
+Actual trace10.261s/directPrepare69.801s/atmosphere16.891s completed; the current
+live glassPrepare warmup must not be interrupted/restarted just to change URL.
+The scene image/remote camera data are still unverified. After it finishes,
+verify the image and leave through menu, then use `scene=earth` without `qa`
+for ordinary startup. Earlier ordinary Alps captures do not contain this QA
+parameter and retain their original, separately bounded acceptance scope.
+
 ## Release Boundary And Open Work
 
 The active Deploy40608280707 is STILL source d26731c4 and does NOT contain this
