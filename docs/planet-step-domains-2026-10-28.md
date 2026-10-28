@@ -53,3 +53,29 @@ then checked by the final focused run. Module esbuild assembly PASS.
 New ordinary16/9 image, full build, independent review and public/FPS acceptance
 remain OPEN. Do not reuse the predecessor's FOV120 screenshot as evidence for
 this source. Preserve the current local compiler and the one live release job.
+
+## Successor Ordinary And Review Gates
+
+The formerly open ordinary/build/review gates above NOW EXECUTED for this source.
+Normal npm build completed87.5s, dirty38528832/app0a6a08f2dc/module6a4f7cda7a.
+The preceding local compiler REALLY finished before menu exit and rebuild.
+Same existing tab was reused with a temporary1280x720viewport, confirmed from
+the actual DOM canvas1280x720 after boot, not inferred from screenshot scaling.
+FOV120/focal7mm/camera datum12km reached camera GLO30 active, actor Jolt/waits0,
+atmosphere ready, EIGHT prepared photographic layers/LOD10/38.18m N-S and idle.
+Screenshot/AX ordinary-16x9 in the evidence folder show actual planetary terrain
+with photographic content, not another plane; captured GPU errors[]. Reflection
+compilation remained live. Temporary viewport override was reset afterwards,
+without reload. New full-ready/public/FPS/final-quality gates remain OPEN.
+
+Codex validator Arendt independently reviewed both step domains, angular cap
+geometry, descent proof, endpoint ordering and dual-layer clearing: no source/
+CPU blockers. Its independent probe checked27balls/27648directions across seam,
+corner/high-latitude/pole cases, plus targeted tests and clearing. No file edits,
+browser, server, build or full-suite work delegated; worker closed. It identified
+missing committed cases rather than a production defect. Added nonconstant
+point,84degree/pole and submeter-cap regressions; final focused14PASS.
+
+Deploy40668735083 STILL in_progress/build122749811021 after this runtime gate.
+Do not promote this newer runtime or restart the existing accepted03release
+while that job remains live. Exact public source remains a separate check.

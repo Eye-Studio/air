@@ -1,0 +1,58 @@
+Browser tab: 1570324445, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			34 text Aperture f/8.1 / 0.9 mm
+			35 text ISO 97
+			36 text Focal 7 mm
+			37 text Height 12.0 km
+			38 text Ball 0.2 km/h
+			39 text Free 0.0 km/h
+			40 text Meter HDR 0.483
+		23 container fpsHud
+			41 text FPS 1.0
+			42 text Sim cap ∞
+			43 text Ray 1.0
+		44 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=55.74000/37.62000 · EGM2008=129.4m · atmosphere=ready · reflections=compiling/idle/idle · relief=43/6|terrain/16/3481/548 · camera-relief=52/11|terrain/16/4270/992 · camera-point=active · photos=idle/0.0s
+		28 container clockHud
+			45 text 28.10.2026 13:23:15
+			46 text Time x1.00
+		47 text framePerf visibility=visible focus=true
+RAF interval ms  med=1004.85 p95=1009.38 n=84
+CPU total ms  med=3.50 p95=17.46 n=84
+CPU sim/player/char ms  med=1.80 p95=14.33 n=84
+CPU character subset ms  med=0.00 p95=0.00 n=84
+CPU packet ms  med=0.40 p95=2.39 n=84
+CPU present encode-submit ms  med=0.60 p95=2.53 n=84
+GPU frame ms  med=112.46 p95=155.43 n=84
+Scene present interval ms  med=1005.40 p95=1013.57 n=83
+counts raf=85 cpuFrames=84 scene=84 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU ray mesh subset ms  med=0.00 p95=0.00 n=84
+CPU present begin ms  med=0.10 p95=0.20 n=84
+CPU present scene-upload ms  med=0.30 p95=1.30 n=84
+CPU present views ms  med=0.10 p95=0.40 n=84
+CPU present finish-submit ms  med=0.10 p95=0.68 n=84
+CPU character present prepare subset ms  med=0.00 p95=0.00 n=84
+CPU character present encode subset ms  med=0.00 p95=0.00 n=84
+CPU character present history subset ms  med=0.00 p95=0.00 n=84
+GPU pro-trace ms  med=40.99 p95=60.53 n=84
+GPU direct-tiled-light-transport ms  med=47.05 p95=66.01 n=84
+GPU pro-atmosphere ms  med=19.37 p95=28.50 n=84
+GPU pro-output ms  med=0.66 p95=0.72 n=84
+GPU post-pass-0 ms  med=0.39 p95=0.46 n=84
+GPU beginRenderPass ms  med=0.59 p95=0.98 n=84
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=56
+GPU post-tile-max-0 ms  med=0.26 p95=0.33 n=55
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.13 n=55
+		32 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		33 text Planet imagery · ESA WorldCover · nominal source 10 m · atlas 38.18 m/px N-S · LOD 10 · 8 prepared layers · NASA under remaining nodata · CC-BY-4.0
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth

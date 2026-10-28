@@ -15,7 +15,9 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   At fixed256cap, use parent/point-only bounds only for certified balls wholly
   outside point support or inside weight=1; keep the full bound in blend bands.
   Clear inherited bounds on dual-point composition. Actual composed4/3 AND16/9
-  source/CPU photo demand now pass, but new browser/public/FPS gates remain OPEN.
+  source/CPU AND ordinary1280x720/FOV120 eight-photo installation now pass.
+  Nonconstant/polar/submeter fixtures and independent geometry review pass;
+  public/full-ready FPS/final-quality gates remain separate and OPEN.
 
 - Wide-view demand successor: `docs/planet-local-query-field-2026-10-28.md`.
   Budget-only256 FAILED ordinary protected actor+camera composition. Reproduce

@@ -6,12 +6,12 @@ import { createPointRelief } from '../engine/terrain/point-relief.mjs';
 import { createReliefViewRayQuery } from '../engine/terrain/relief-view-query.mjs';
 
 const R = 6371000, RAD = Math.PI / 180;
-function fixture() {
+function fixture({ slope = 0, north = .04 } = {}) {
   const parent = decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
   const bytes = new Uint8Array(9 * 9 * 4), view = new DataView(bytes.buffer);
-  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 3000, true);
+  for (let i = 0; i < 81; i++) view.setFloat32(i * 4, 3000 + slope * (i % 9 + Math.floor(i / 9) * .3), true);
   const field = createPointHeightField(bytes, { width: 9, height: 9,
-    origin: [179.96, .04], step: [.01, -.01], grid: 'PixelIsPoint', dataType: 'float32-le',
+    origin: [179.96, north], step: [.01, -.01], grid: 'PixelIsPoint', dataType: 'float32-le',
     horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 2 });
   return createPointRelief(parent, field, { radius: R });
 }
@@ -27,7 +27,7 @@ function checkBall(field, lat, lon, expected) {
     const point = origin.map((value, i) => value + [x, y, z][i] / length * bound.maxStep * .999);
     const latitude = Math.asin(point[1] / Math.hypot(...point)) / RAD;
     const longitude = Math.atan2(point[0], point[2]) / RAD;
-    assert.equal(field.sampleHeight(latitude, longitude), expected,
+    assert.equal(field.sampleHeight(latitude, longitude), typeof expected === 'function' ? expected(latitude, longitude) : expected,
       'certified ball must not cross the point/parent blend');
   }
 }
@@ -46,6 +46,33 @@ test('blend bands and exact boundaries retain the full conservative bound', () =
   for (const [lat, lon] of [[0, 179.96], [0, 179.965], [.035, 180], [.04, 180]]) {
     assert.equal(field.traceStepBound(lat, lon, R + 5000), null);
   }
+});
+
+test('nonconstant point and near-polar balls preserve their certified domains', () => {
+  const sloped = fixture({ slope: 20 });
+  checkBall(sloped, 0, 180, (lat, lon) => sloped.pointField.sample(lat, lon).height);
+  const polar = fixture({ north: 84.04 });
+  checkBall(polar, 84, 180, 3000);
+  checkBall(polar, 90, 0, 100);
+});
+
+test('submeter interior caps use the full bound without asymptotic edge steps', () => {
+  const field = fixture(), packet = field.gpuPacket(R);
+  const lon = 179.980000001 * RAD, r = R + 5000;
+  let calls = 0;
+  const checked = { ...field, traceStepBound(...args) {
+    calls++;
+    const bound = field.traceStepBound(...args);
+    assert.ok(bound.maxStep > 0 && bound.maxStep < 1);
+    return bound;
+  } };
+  const plain = createReliefViewRayQuery({ radius: R, relief: { ...field, traceStepBound: undefined }, packet });
+  const accelerated = createReliefViewRayQuery({ radius: R, relief: checked, packet });
+  const origin = { x: r * Math.sin(lon), y: 0, z: r * Math.cos(lon) };
+  const direction = { x: -Math.sin(lon), y: 0, z: -Math.cos(lon) };
+  assert.equal(accelerated(origin, direction), plain(origin, direction));
+  assert.ok(calls > 0);
+  assert.equal(accelerated.stats().samples, plain.stats().samples);
 });
 
 test('accelerated rays agree with full-bound first roots through point blend bands', () => {

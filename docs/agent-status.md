@@ -2,6 +2,20 @@
 
 ## Authoritative Successor Checkpoint
 
+- LATEST continuation PROGRESS:38528832 ordinary browser16/9 gate PASSES.
+  Normal build87.5s/app0a6a08f2dc/module6a4f7cda7a, actual canvas1280x720,
+  FOV120/focal7mm/datum12km, camera GLO30 active, actor Jolt/waits0,
+  atmosphere ready/EIGHT photo layers/LOD10/38.18m/phaseidle/errors[].
+  ordinary-16x9 image+AX saved; temporary viewport reset. SAME local tab now
+  continues LIVE reflection compilation; do not reload/restart it.
+- Independent Codex Arendt step-domain review/probes pass, closed/no edits.
+  Added missing nonconstant/polar/submeter fixtures, final focused14PASS.
+  No live agents. See docs/planet-step-domains-2026-10-28.md successor section.
+- Release40668735083 STILL live/build122749811021. No second main push,
+  cancellation/rerun/new Telegram tests. Next: terminal release/HTTPS verification,
+  then promote the newly accepted step-domain successor, not another speculative
+  source rewrite. Full-ready FPS/whole-planet quality/native/full goal stay OPEN.
+
 - NEW workbranch successor: docs/planet-step-domains-2026-10-28.md. Certified
   per-step point-interior/parent-only balls recover actual composed16/9 demand
   within SAME256cap (634samples),4/3 784samples. No geometry/shader/Jolt change.
