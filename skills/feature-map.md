@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Photo atlas cooperative task scheduling:
+docs/planet-compositor-task-2026-10-28.md. Production host scheduler replaces
+nested row timers; exact pixels/cancellation/error controls and384actual GPU
+task yields pass. Ordinary long-loading recovery/public/FPS remain OPEN.
+
 Native planetary integration gap:
 docs/native-planet-data-gap-2026-10-28.md. Exact source audit of missing relief
 binding/capability, placeholder atlas and camera/actor scheduler. Shared shader

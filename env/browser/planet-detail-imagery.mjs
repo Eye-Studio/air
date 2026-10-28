@@ -35,7 +35,9 @@ export async function composePlanetDetail(plan, parents, details, signal) {
       bounds: { ...plan.bounds, latMax: plan.bounds.latMax - row * latStep,
         latMin: plan.bounds.latMax - (row + height) * latStep }, parents: layers, details: children });
     data.set(rows, row * plan.width * 4);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    // Reuse the host scheduler: nested timers can be clamped in occluded tabs.
+    await (globalThis.EngineBootProgress?.yieldTask?.()
+      ?? new Promise(resolve => setTimeout(resolve, 0)));
   }
   signal?.throwIfAborted();
   return createImageBitmap(new ImageData(data, plan.width, plan.height),

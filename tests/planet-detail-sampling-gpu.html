@@ -4,6 +4,7 @@
 <h1>Actual Planet Detail Atlas And GPU Material Sampling</h1>
 <pre id="result">Loading actual Alps imagery through the production host...</pre>
 <canvas id="atlas" width="1024" height="1024"></canvas>
+<script src="../env/browser/boot-progress.js"></script>
 <script src="../engine/world.js"></script>
 <script src="../shaders/webgpu/mipmap.js"></script>
 <script src="../shaders/webgpu/ray-scene.js"></script>
@@ -20,6 +21,10 @@ const regional = new URLSearchParams(location.search).has('regional');
 const globalProgressive = new URLSearchParams(location.search).has('globalProgressive');
 const samplingHeight = regional ? 1 : 4500;
 const report = document.querySelector('#result');
+const hostYield = window.EngineBootProgress.yieldTask;
+let cooperativeYields = 0;
+window.EngineBootProgress.yieldTask = () => { cooperativeYields++; return hostYield(); };
+const started = performance.now();
 let device, textures, host, lastStatus = '';
 const resources = [];
 try {
@@ -161,6 +166,8 @@ ${material}
   if (!accepted) throw Error(`No actual detailed atlas was validated: ${lastStatus}`);
   if (errors.length) throw Error(errors.join('\n'));
   report.textContent = JSON.stringify({status:'PASS',...accepted,recovery,errors,
+    cooperativeTask:{yields:cooperativeYields,totalFixtureMs:performance.now()-started,
+      scope:'Actual host task scheduler used by production photo compositor; total includes IO/GPU, not isolated CPU or frame FPS.'},
     scope:'Real source atlas/compositor/RHI/production material sampler. Not full-scene lighting, optics, native, foreground FPS or whole-planet detail.'},null,2);
 } catch (error) { report.textContent = `FAIL ${error.stack || error}`; console.error(error); }
 finally { host?.dispose(); resources.forEach(buffer => buffer.destroy()); textures?.dispose(); device?.destroy(); }

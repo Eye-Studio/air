@@ -15,6 +15,20 @@
 
 ## Current Feature And Acceptance
 
+- NEW: `docs/planet-compositor-task-2026-10-28.md`. Photo batches now reuse
+  the existing host scheduler rather than64nested timers. Three pre-fix repro
+  tests failed; final48focused/2230fullPASS+1skip, module936150B PASS. Actual
+  same-tab GPU384task yields/six atlases/5168.3ms, existing color/recovery
+  controls unchanged/errors[]. Not an A/B or ordinary delay/FPS acceptance.
+- Himalayas QA finally reached camera GLO30 active with Moscow Jolt support
+  retained, atmosphere/reflections ready. Photo status still loading after402
+  frames at~1Hz, image gray/soft: photographic quality FAIL. Saved image/AX/logs
+  in docs/evidence/planet-compositor-task-2026-10-28. Compiler really FINISHED;
+  exited through menu before staging scheduler GPU fixture. No current compiler.
+- Native audit `docs/native-planet-data-gap-2026-10-28.md` confirms production
+  relief binding18/capability, actual photo atlas and actor/view scheduling are
+  missing. Codex Hegel source-only report reviewed; worker CLOSED, no live agents.
+
 - NEW: `docs/planet-progressive-source-2026-10-28.md`. One shared acquisition
   adapter now gives GLOBAL WorldCover the per-tile publication/retention that
   only Swiss had. Ready metadata64/failures64/tiles8, shared bitmap16 unchanged.
@@ -72,14 +86,11 @@
   error evidence. Normal build COMPLETE127.2s at00:57:53Z, dirty1c8795cf,
   app336a230aeb/module1cb5a16aae/stylesbe87a848e6. No local shell job remains.
   This includes cached-first refinement, not a clean production artifact.
-- Current SAME Chrome3/plumeTab1570324445 is a LIVE successor game boot:
-  https://localhost:4173/ground/?qa=planet-space&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
-  IMPORTANT accidental QA parameter awaits ensureReflectionPasses BEFORE view/
-  first frame; not ordinary startup/source latency. At01:02Z glassPrepare was
-  still compiling, boot17/24 warmup93.4s, no image/camera-source acceptance yet.
-  Actual trace10.261/directPrepare69.801/atmosphere16.891s finished. Do NOT
-  rebuild dist/reload/restart this live compiler. Finish/check scene, exit menu,
-  then ordinary scene=earth without qa. Earlier ordinary Alps URL has no qa.
+- Current SAME Chrome3/plumeTab1570324445 is the PASSED scheduler source fixture
+  https://localhost:4173/tests/planet-detail-sampling-gpu.html?globalProgressive=1
+  Device/host destroyed in finally, no active GPU compiler. Safe to build new
+  ordinary bundle, then scene=earth WITHOUT qa for Himalayas post-change check.
+  Prior QA forced all reflection warmup; it was not ordinary startup latency.
 - Earlier local app d8ed3cca56/module fede14f7af/styles be87a848e6 belongs to
   Source7013dbeb; historical ordinary evidence below, not current served app.
 - Previous same-tab ordinary Earth rendered actor
