@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+New measured attribution: docs/planet-primary-sky-cost-2026-10-28.md.
+Fixed Planet DirectPrepare27.07ms of~31.4ms; local.26/solar visibility2.42/
+solar color1.64/compose.10. Primary MISS reaches full getPrimarySkyColor and
+atmospheric geometry. Existing cooperativeAtmosphere opt-in is under actual
+same-window C cost/image test, not promoted. Never repeat the rejected plain
+sky move or judge a tiny prepare without total atmosphere/startup cost.
+
 Exact any-hit candidate: docs/atmosphere-body-visibility-2026-10-28.md.
 gravityBodyOccluded preserves global/sphere root masking and explicit-terrain
 minimums; only unbounded atmosphere solar visibility uses it. Finite-light and
