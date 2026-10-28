@@ -1,0 +1,17 @@
+CPU-only LUT maximum absolute transmission error: 0.001317406948790234
+Legacy vertical optical-depth relative error: 0.28646928148069706
+CPU-only high-quadrature LUT physical transmission error: 0.0006453091427713886
+✔ CPU radial integral agrees with the independent analytic vertical exponential (6.993ms)
+✔ CPU table retains blocked-domain classification outside interpolation (6.9895ms)
+✔ CPU table error against its source quadrature stays below 0.2 percent absolute transmission (8.1557ms)
+✔ legacy four-sample integration error is not mislabeled as table interpolation error (0.7095ms)
+✔ higher-quadrature CPU table meets transmission budget against a dense physical reference (80.7346ms)
+✔ candidate input admission rejects invalid models, dimensions and queries (0.7172ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.7303

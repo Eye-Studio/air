@@ -13,7 +13,10 @@ Prior Expand-only trial was inconclusive; never promote this as a proven win
 from source shape or numerical equivalence alone.
 
 Next architectural research: docs/atmosphere-lut-direction-2026-10-28.md.
-Primary Hillaire/Bruneton references; proposal ONLY, no table implementation.
+Primary Hillaire/Bruneton references; no runtime table implementation.
+There is now a CPU-only diagnostic in tools/candidates with six tests: actual
+GPU/resource/runtime implementation still absent. Keep interpolation error
+separate from quadrature bias (one vertical4sample depth witness -28.6469%).
 Separate smooth optical depth from terrain/body visibility, retain arbitrary
 secondary origins and fallback integrator, and require a measured interpolation
 error budget. Camera-only sky textures are not general Glass-ray solutions.

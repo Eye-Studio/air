@@ -63,3 +63,34 @@ Resolution, precision/format, horizon mapping and acceptable error are NOT
 chosen yet. In particular raw optical depth can exceed half-float range; do
 not select R16F without a measured representation/error analysis. No startup,
 FPS or visual acceptance follows from this proposal.
+
+## Implemented CPU Experiment
+
+`tools/candidates/atmosphere-optical-depth-lut.mjs` is now a diagnostic CPU
+prototype; no renderer imports it. It computes stable double-precision radial
+height/path length, stores256x64Float32 optical depths (64KiB), and uses a
+horizon-relative cosine coordinate plus square-root height parameterization.
+Blocked spherical queries return null before interpolation; this is NOT the
+actual dynamic terrain-visibility query, which must remain separate at runtime.
+Model radius/thickness/scale height are explicit, not a global Earth texture.
+
+Actual six CPU tests in `tests/atmosphere-optical-depth-lut.test.mjs` pass;
+raw output: `evidence/atmosphere-optical-depth-2026-10-28/cpu-tests.txt`.
+The independent analytic vertical exponential validates the dense quadrature.
+For radius6371000m/thickness100000m/scaleHeight8500m, the FOUR-point vertical
+optical depth is28.6469% below the analytic value. This is one depth witness,
+not28.6% image/color error or proof that every viewing angle is wrong.
+
+At the same four-point source quadrature,8192seeded radial queries over four
+RGB/extinction cases give maximum absolute transmission interpolation error
+0.00131741. A128sample table versus16384sample integration over110structured
+altitude/grazing/zenith cases (four extinctions each) gives0.00064531. Both
+meet the declared experimental0.002absolute transmission budget on those
+fixtures. This budget is a diagnostic target, not whole-image acceptance.
+
+No WGSL table generator, resource ABI, interpolation-precision GPU check,
+terrain/eclipse integration, visual regression, measured FPS or startup gain
+exists yet. The high-quadrature table intentionally does NOT reproduce the
+biased four-point source exactly; any production adoption requires separately
+accepted physical-reference and end-to-end image/energy gates. No active
+shader code or requested atmosphere settings changed in this CPU experiment.
