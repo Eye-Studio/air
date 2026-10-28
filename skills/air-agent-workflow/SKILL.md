@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest Cursor2026-10-28 regression: body-visibility-real-geometry-v1/56e8ab07
+TIMED OUT181.184s, EMPTY stdout/stderr, no edits, after the earlier recovery.
+No paid retry; coordinator implemented and ran the fixture after terminal state.
+Do not treat the old recovery as permanent provider health. Diagnose non-model
+auth/network/CLI health again before the next paid dispatch. Evidence/outcome:
+docs/atmosphere-body-visibility-2026-10-28.md (Actual Geometry Extension).
+
 Cursor recovery2026-10-28: bounded non-model auth+models checks passed, then
 glass-indexed-base-20261028-v1-4049cdc4 completed100.529s/exit0/two permitted
 files/no violations. Coordinator reviewed and reran tests. This supersedes the

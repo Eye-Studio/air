@@ -1,0 +1,10 @@
+{
+  "scope": "Decoded JPEG: static scene regions excluding HUD, not a lossless framebuffer or whole-character/planet acceptance",
+  "width": 1577,
+  "height": 1221,
+  "pixels": 1121955,
+  "channels": 3365865,
+  "changedChannels": 0,
+  "maxChannelDelta": 0,
+  "meanAbsoluteChannelDelta": 0
+}

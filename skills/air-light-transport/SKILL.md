@@ -14,7 +14,9 @@ lower-height sphere alone does NOT certify explicit DEM-owned geometry.
 Actual synthetic geometry extension now passes7072GPU rays through real global
 roots/masks/triangle DDA, v1/v2 patches; poison/false-miss mutants reject. This
 does not prove real GLO30 v3/v4/image/FPS. Same-origin public-bundle fixed-view
-A/B is pending; QA warmup is not ordinary startup. See the linked document.
+A/B is TERMINAL NO-WIN:55.71vs55.84ms, atmosphere10.55vs10.62. Static JPEG RGB
+ROI1,121,955pixels identical. Do not rerun/relabel as a Planet-FPS fix. Direct
+31.4ms is next fixed-view stage-profile target; QA warmup is not ordinary boot.
 
 Public Planet slowdown evidence: docs/planet-public-slowdown-2026-10-28.md.
 Full-ready public GPU group sample: atmosphere92.8/total125.4ms, trace5.28ms;

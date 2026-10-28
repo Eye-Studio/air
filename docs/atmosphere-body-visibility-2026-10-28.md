@@ -1,5 +1,33 @@
 # Exact Unbounded Body Visibility Candidate
 
+## Current Verdict
+
+Fixed same-tab A/B is TERMINAL: no measurable steady-frame improvement.
+A55.71..55.77ms vs B55.84..55.90ms; Direct31.39..31.46ms, atmosphere10.55
+vs10.62ms. Both1577x1221, P0/1890..1905MHz graphics/7001MHz memory, fixed
+camera/Sun/date/objects, same actor GLO field and four NASA photo layers.
+Do NOT claim this candidate fixes Planet FPS or promote it on that basis.
+No expensive reverse run is needed to reject a positive performance claim.
+
+Saved A/B JPEGs have IDENTICAL decoded RGB in1,121,955static scene pixels
+excluding HUD (3,365,865channels, maxDelta0). This is regional screenshot
+agreement, NOT lossless framebuffer, full-character or whole-planet acceptance.
+No post-B-boot error captured. Raw B events/AX/clock and comparison JSON retained.
+Earlier ordinary23.9vs92.8ms were unpaired views/clocks: superseded as evidence
+of improvement, not as evidence of the user's original remote slowdown.
+
+Cold async compilation remained many minutes for BOTH. Observed atmosphere
+A19.761s/B16.499s, Glass solar177.975s/132.031s, Specular solar176.857s/124.088s.
+Cache/process scheduling are uncontrolled; these are not a certified cold-cache
+startup speedup. B also contains the earlier shared dry indexed-base candidate,
+so it is not a pure isolated whole-app one-change experiment.
+
+Next measurement is the existing Direct per-stage profiler, not another run of
+the completed A/B: same tab1570324372, same fixed QA and dimensions, plus
+gpuStagePerf=direct. Host diagnostics only (240query pairs); no shader code or
+public deployment change. Preserve this new live compiler. Direct31.4ms is the
+dominant group in this fixed daylight view, not necessarily every world view.
+
 ## Implementation
 
 `shaders/webgpu/ray-intersections.js` now emits `gravityBodyOccluded`.
@@ -87,7 +115,7 @@ two active scenes. Preserve the live baseline compiler. After baseline capture,
 return it to menu and run candidate QA in the other existing tab. A/B plus
 reverse control and matched clock/target settings remain OPEN.
 
-Baseline A subsequently completed at16:44:59Z. Saved fixed-a-public.png,
+Baseline A subsequently completed at16:44:59Z. Saved fixed-a-public.jpg,
 fixed-a-public-ax.txt, full compile events and GPU-clock CSV. Full-ready120frame
 medians: total55.71ms, direct31.39, atmosphere10.55, trace6.88, Glass3.34,
 Specular2.03, output1.11. Actual steady sample P0/1890MHz/7001MHz. The viewport

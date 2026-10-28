@@ -1,0 +1,68 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Free view, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			35 text Aperture f/5.6 / 3.1 mm
+			36 text ISO 100
+			37 text Focal 17 mm
+			38 text Height 348.3 m
+			39 text Ball 0.0 km/h
+			40 text Free 0.0 km/h
+		22 container fpsHud
+			41 text FPS 30.2
+			42 text Sim cap ∞
+			43 text Ray 27.2
+		44 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s
+		27 container clockHud
+			45 text 24.09.2026 12:00:00
+			46 text Time x1.00
+		47 text framePerf visibility=visible focus=true
+RAF interval ms  med=56.40 p95=113.81 n=120
+CPU total ms  med=18.70 p95=39.67 n=120
+CPU sim/player/char ms  med=6.60 p95=27.01 n=120
+CPU character subset ms  med=5.60 p95=26.50 n=120
+CPU packet ms  med=7.20 p95=19.33 n=120
+CPU present encode-submit ms  med=2.80 p95=5.70 n=120
+GPU frame ms  med=55.90 p95=56.30 n=120
+Scene present interval ms  med=51.70 p95=116.98 n=120
+counts raf=3258 cpuFrames=3257 scene=3257 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=3257 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=6.60 p95=18.52 n=120
+CPU ray mesh subset ms  med=0.20 p95=0.40 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=1.60 p95=3.10 n=120
+CPU present views ms  med=1.00 p95=2.30 n=120
+CPU present finish-submit ms  med=0.10 p95=0.30 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=0.90 p95=2.00 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=0.90 p95=2.00 n=120
+CPU character present upload subset ms  med=0.80 p95=1.90 n=120
+CPU character present upload-write subset ms  med=0.80 p95=1.90 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=6.88 p95=7.01 n=120
+GPU direct-tiled-light-transport ms  med=31.46 p95=31.85 n=120
+GPU glass-tiled-light-transport ms  med=3.34 p95=3.41 n=120
+GPU specular-tiled-light-transport ms  med=2.03 p95=2.03 n=120
+GPU pro-atmosphere ms  med=10.62 p95=10.62 n=120
+GPU pro-output ms  med=1.18 p95=1.18 n=120
+GPU beginRenderPass ms  med=0.20 p95=0.26 n=120
+GPU post-pass-0 ms  med=0.07 p95=0.07 n=120
+GPU post-tile-max-0 ms  med=0.07 p95=0.07 n=120
+GPU post-tile-neighbor-0 ms  med=0.00 p95=0.07 n=120
+		31 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		32 text NASA imagery · source 500 m · ready imagery-window/7/127/47 · 4/4 · NASA BMNG permanent pack
+		33 link Description: Precision QA: fixed daylight / camera / objects. Return to game, Value: localhost:4173/
+		34 text 300 render-frame intervals: median 57.80 ms, p95 116.30 ms, mean 17.8 FPS (not GPU timestamps)
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1
