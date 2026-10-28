@@ -11,6 +11,14 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Planet performance candidate1ebcc6be:
+docs/sky-frame-producer-2026-10-28.md. Shared exact32B camera-solar producer and
+diagnostic browser per-view scheduling are implemented. Numeric GPU ownership
+gate, host lifecycle tests, full Node suite and55native-Naga modules pass.
+Actual fixed-scene image/full-ready FPS, native host scheduling and public
+promotion remain OPEN. This is not a fix declaration for the public regression.
+Do not rerun the completed any-hit/cooperative no-win trials.
+
 Public photo hierarchy322f1835:
 docs/planet-photo-release-322f1835-2026-10-28.md. Deploy40619050885 SUCCESS;
 exact public HTTPS files and CI data probes verified. All four dataset stages
