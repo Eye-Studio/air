@@ -12,6 +12,12 @@ fixture passes55,944channels; ordinary DX12 cost/reverse A2 remain OPEN.
 Prior Expand-only trial was inconclusive; never promote this as a proven win
 from source shape or numerical equivalence alone.
 
+Next architectural research: docs/atmosphere-lut-direction-2026-10-28.md.
+Primary Hillaire/Bruneton references; proposal ONLY, no table implementation.
+Separate smooth optical depth from terrain/body visibility, retain arbitrary
+secondary origins and fallback integrator, and require a measured interpolation
+error budget. Camera-only sky textures are not general Glass-ray solutions.
+
 Disabled-cloud specialization: docs/cloud-capability-2026-10-27.md. Explicit
 cloudTransport=false emits only the existing disabled-layer zero results; full
 default math, clear air and terrain unchanged. RHI refuses an ON layer under

@@ -57,3 +57,25 @@ full-ready image/errors, matched stage/group medians, then reverse A2 using
 the preserved reference binary without reverting source. No FPS, startup,
 ordinary candidate quality or production acceptance yet. Keep off main unless
 the measured gates justify it; restore the prior production source if not.
+
+## Candidate B Observation (Reverse Pending)
+
+The candidate reached full-ready. Actual foreground image retains the astronaut,
+tube, stars and Earth, no captured ERROR. Retained candidate.png and raw stage
+windows show approximately18.65ms Glass, Expand2.480ms/local1.115ms, with
+Prepare5.85ms/solar6.48ms/Compose2.72ms and Specular1.704ms. Clock snapshot
+1905MHz/100% utilization. Compare A19.42ms/Expand3.146ms: apparent small win,
+NOT yet a verified reversible improvement or a broad FPS claim.
+
+Candidate compile observations Expand11.158s/local29.130s/solar154.82s were
+longer than A's previously used shader observations; caches were not cleared
+or controlled. No improved cold-start claim is justified by this experiment.
+
+Candidate33784 exited normally. Reference executable SHA was checked before
+launching the ONLY current process13240/window355469372. Its process name is
+glass-indexed-base-reference, NOT gl-native; generic name-only gl-native checks
+will miss it. A2 Orbit selected, live compiler. Logs
+`.air-agents/glass-indexed-base-reverse.{out,err}`. Source remains candidate;
+no code restoration or new build occurred for this reverse control. Next:
+actual A2 full-ready stage/group windows and image, then accept/reject. Do not
+duplicate the accepted B/numeric runs or restart A2 on a long compile phase.
