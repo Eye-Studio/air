@@ -10,6 +10,10 @@ fn main() {
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
     for path in ["tools/export-earth-scene.mjs","tools/earth-terrain-assets.mjs",
+        "tools/export-planet-overview.mjs",
+        "../engine/terrain/planet-relief-stream.mjs",
+        "../engine/terrain/global-relief.mjs",
+        "../assets/world/terrain/global/relief-10min.airdem",
         "../engine/terrain/asset-loader.js","../engine/terrain/runtime-patch.js",
         "../engine/terrain/height-grid.js","../engine/terrain/gpu-packet.js",
         "../assets/world/terrain/patches/earth-spawn-z14.json",

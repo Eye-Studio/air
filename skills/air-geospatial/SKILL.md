@@ -11,6 +11,13 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Native overview consumer: `docs/native-planet-overview-2026-10-28.md`.
+  Export through the shared verified loader, serialize little-endian, admit
+  v1 before replacing binding18, upload on scene installation only. Orbit is
+  the initial enabled scene; do not enable Earth/Lake/Rocket before their
+  contact field and renderer share one generation. GPU probes are not ordinary
+  native image/FPS acceptance, nor fine terrain/photo streaming parity.
+
 - Longitude seam portability: `docs/planet-longitude-seam-2026-10-28.md`.
   Use nonnegative remainder operands in shared globalReliefWrapX, including
   ix=-1 and minimumi32; don't negate minimumi32 or change geographic sampling.

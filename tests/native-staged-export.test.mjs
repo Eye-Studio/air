@@ -114,6 +114,7 @@ test('assemble --out-dir exports schemaVersion1 staged graphs without mutating r
     assert.deepEqual(stagedManifest.params, {
       maxSpheres: 32,
       worldGeometry: true,
+      globalRelief: true,
       primaryWater: true,
       lineLighting: true,
     });
@@ -222,10 +223,10 @@ test('native export contains exactly the shared stage bodies and graph metadata'
       }
     }
     assert.equal(readFileSync(join(outDir, 'ray.wgsl'), 'utf8'),
-      nativeY(manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: 32 })));
+      nativeY(manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: 32, globalRelief: true })));
     for (const pass of manifest.PRO_RENDER_PASS_ORDER) {
       assert.equal(readFileSync(join(outDir, `ray-${pass}.wgsl`), 'utf8'),
-        manifest.buildRayPassWGSL(ray, pass, {maxSpheres:32}));
+        manifest.buildRayPassWGSL(ray, pass, {maxSpheres:32, globalRelief:true}));
     }
   } finally { rmSync(outDir, { recursive: true, force: true }); }
 });

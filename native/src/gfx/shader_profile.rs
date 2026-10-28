@@ -37,7 +37,7 @@ pub struct SceneRequirements {
 
 impl SceneRequirements {
     pub fn from_frame(frame: &FrameState, buffers: &SceneBuffers) -> Self {
-        Self::from_surface_state(frame, buffers.terrain_enabled(), buffers.water_enabled())
+        Self::from_surface_state(frame, buffers.terrain_enabled() || buffers.global_relief_enabled(), buffers.water_enabled())
     }
     fn from_surface_state(frame: &FrameState, terrain_enabled: bool, water_enabled: bool) -> Self {
         Self {
@@ -104,6 +104,7 @@ impl ShaderProfile {
             .clone();
         let caps = self.capabilities();
         if profile["params"]["worldGeometry"] != caps.world_geometry
+            || profile["params"]["globalRelief"] != caps.world_geometry
             || profile["params"]["primaryWater"] != caps.primary_water
             || profile["params"]["lineLighting"] != caps.line_lighting
             || profile["params"]["maxSpheres"] != crate::constants::MAX_SPHERES

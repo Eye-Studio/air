@@ -11,6 +11,9 @@ mod ray_init;
 mod renderer;
 mod frame_profile;
 mod scene_buffers;
+mod global_relief;
+#[cfg(test)]
+mod global_relief_gpu_tests;
 mod textures;
 mod uniforms;
 mod pro_trace;

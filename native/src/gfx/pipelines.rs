@@ -58,6 +58,7 @@ pub fn create_scene_bind_group_layout(
             texture_binding(15, visibility),
             storage_binding_min(16, visibility, TERRAIN_HEADER_BYTES),
             storage_binding_min(17, visibility, WATER_SURFACE_HEADER_BYTES),
+            storage_binding_min(18, visibility, super::global_relief::HEADER_BYTES),
         ],
     })
 }
@@ -212,6 +213,10 @@ pub fn create_scene_bind_group(
             wgpu::BindGroupEntry {
                 binding: 17,
                 resource: scene_buffers.water_buffer().as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 18,
+                resource: scene_buffers.global_relief_buffer().as_entire_binding(),
             },
         ],
     })

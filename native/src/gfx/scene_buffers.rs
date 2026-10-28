@@ -25,6 +25,7 @@ pub struct SceneBuffers {
     pub terrain_buffer: wgpu::Buffer,
     /// Owned water packet. Ordinary scenes still leave it disabled until Lake integration.
     water_buffer: wgpu::Buffer,
+    global_relief: super::global_relief::GlobalReliefBuffer,
     water_enabled: bool,
     allows_water: bool,
     terrain_origins: Vec<SurfaceOrigin>,
@@ -115,6 +116,7 @@ impl SceneBuffers {
                 WATER_SURFACE_HEADER_BYTES,
             ),
             water_enabled: false,
+            global_relief: super::global_relief::GlobalReliefBuffer::new(device),
             allows_water,
             terrain_origins: Vec::new(),
             water_origin: None,
@@ -145,6 +147,13 @@ impl SceneBuffers {
     }
     pub fn water_enabled(&self) -> bool {
         self.water_enabled
+    }
+    pub(crate) fn global_relief_buffer(&self) -> &wgpu::Buffer {
+        self.global_relief.buffer()
+    }
+    pub fn global_relief_enabled(&self) -> bool { self.global_relief.enabled() }
+    pub fn upload_global_relief(&mut self, device: &wgpu::Device, data: &[f32]) -> Result<(), String> {
+        self.global_relief.replace(device, data)
     }
     pub fn allows_water(&self) -> bool {
         self.allows_water

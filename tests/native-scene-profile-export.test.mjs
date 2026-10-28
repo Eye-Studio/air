@@ -26,6 +26,7 @@ const EXPECTED_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: 32,
       worldGeometry: false,
+      globalRelief: false,
       primaryWater: false,
       lineLighting: true,
     }),
@@ -37,6 +38,7 @@ const EXPECTED_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: 32,
       worldGeometry: true,
+      globalRelief: true,
       primaryWater: false,
       lineLighting: false,
     }),
@@ -48,6 +50,7 @@ const EXPECTED_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: 32,
       worldGeometry: true,
+      globalRelief: true,
       primaryWater: true,
       lineLighting: false,
     }),
@@ -64,6 +67,7 @@ const ATOMIC_PASS_IDS = Object.freeze([
 const DEFAULT_STAGED_PARAMS = Object.freeze({
   maxSpheres: 32,
   worldGeometry: true,
+  globalRelief: true,
   primaryWater: true,
   lineLighting: true,
 });
@@ -245,7 +249,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
       assert.equal(pass.entryPoint, String(passInfos[pass.id].entryPoints.compute));
       assert.equal(
         readFileSync(join(outDir, pass.file), 'utf8'),
-        manifest.buildRayPassWGSL(ray, pass.id, { maxSpheres: 32 }),
+        manifest.buildRayPassWGSL(ray, pass.id, { maxSpheres: 32, globalRelief: true }),
       );
     }
     const atomicRs = readFileSync(join(outDir, 'ray-atomic-sources.rs'), 'utf8');

@@ -479,6 +479,12 @@ impl GpuRenderer {
                 profile.capabilities().primary_water,
             );
         }
+        // Ground scenes retain their accepted local contact generation until the
+        // native actor/view transaction can publish the same radial field.
+        let orbital_overview = matches!(scene, ActiveScene::Planet(p) if p.ring.is_some());
+        let relief = if orbital_overview { super::global_relief::overview() }
+            else { &[0.; super::global_relief::HEADER_FLOATS] };
+        self.scene_buffers.upload_global_relief(&self.device, relief)?;
         let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
         if let Some(terrain)=terrain {
             self.scene_buffers

@@ -27,6 +27,7 @@ const PROFILE_SUBDIR = 'ray-profiles';
 const DEFAULT_PARAMS = Object.freeze({
   maxSpheres: MAX_SPHERES,
   worldGeometry: true,
+  globalRelief: true,
   primaryWater: true,
   lineLighting: true,
 });
@@ -37,6 +38,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
       worldGeometry: false,
+      globalRelief: false,
       primaryWater: false,
       lineLighting: true,
     }),
@@ -46,6 +48,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
       worldGeometry: true,
+      globalRelief: true,
       primaryWater: false,
       lineLighting: false,
     }),
@@ -55,6 +58,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
       worldGeometry: true,
+      globalRelief: true,
       primaryWater: true,
       lineLighting: false,
     }),
@@ -212,7 +216,7 @@ function writeWgsl(path, source, legacyFragment = false) {
 mkdirSync(outDir, { recursive: true });
 mkdirSync(stagedDir, { recursive: true });
 
-const rayWgsl = manifest.buildRayPassWGSL(ray, 'monolithic', { maxSpheres: MAX_SPHERES });
+const rayWgsl = manifest.buildRayPassWGSL(ray, 'monolithic', DEFAULT_PARAMS);
 const postWgsl = ctx.window.EngineShaderChunks.webgpuPost.createPostWGSL(SCENE_FORMAT);
 const blitWgsl = ctx.window.EngineShaderChunks.webgpuBlit.createBlitWGSL();
 const mipmapWgsl = ctx.window.EngineShaderChunks.webgpuMipmap.createMipmapWGSL();
@@ -254,7 +258,7 @@ writeFileSync(join(outDir, 'ray-resource-contract.json'),
   `${JSON.stringify(ctx.window.EngineWebGPUProPipelines.getProResourceContracts(), null, 2)}\n`);
 
 for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
-  const passWgsl = manifest.buildRayPassWGSL(ray, passId, { maxSpheres: MAX_SPHERES });
+  const passWgsl = manifest.buildRayPassWGSL(ray, passId, DEFAULT_PARAMS);
   writeWgsl(join(outDir, `ray-${passId}.wgsl`), passWgsl);
 }
 

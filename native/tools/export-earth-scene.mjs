@@ -1,5 +1,7 @@
 import {writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {dirname,join} from 'node:path';
+import {buildPlanetOverviewPacket,serializePlanetOverviewPacket,buildPlanetOverviewSamples} from './export-planet-overview.mjs';
 import {createEngineVmHost,loadEngineScripts,loadTerrainEngine,loadEarthSpawnPatch,resolveDefaultAssetRoot} from './earth-terrain-assets.mjs';
 import {serializeEngineSceneGeometry,sceneRenderOrigin,localOffset,EYE_HEIGHT,DEFAULT_SCENE_SEED,requireSceneSeed} from './export-planet-scene.mjs';
 import {createRocketMissionSpec,ROCKET_SITE} from '../../engine/game/rocket-mission-spec.mjs';
@@ -33,5 +35,8 @@ export async function buildEarthScenePacket({sceneSeed=DEFAULT_SCENE_SEED,assetR
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(!process.argv[2])throw Error('Expected Earth scene output path');
+  const overview=await buildPlanetOverviewPacket();
   writeFileSync(process.argv[2],JSON.stringify(await buildEarthScenePacket()));
+  writeFileSync(join(dirname(process.argv[2]),'planet-overview.bin'),serializePlanetOverviewPacket(overview));
+  writeFileSync(join(dirname(process.argv[2]),'planet-overview-samples.json'),JSON.stringify(await buildPlanetOverviewSamples()));
 }
