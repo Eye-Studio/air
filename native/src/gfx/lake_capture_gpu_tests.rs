@@ -64,15 +64,17 @@ fn native_lake_capture_gpu() {
         &progress,
     ))
     .unwrap();
-    graph.attach(
-        pollster::block_on(OptionalPasses::compile(
-            &device,
-            ShaderProfile::WorldWater,
-            OptionalKind::Reflections,
-            &progress,
-        ))
-        .unwrap(),
-    );
+    for kind in [OptionalKind::Glass, OptionalKind::Specular] {
+        graph.attach(
+            pollster::block_on(OptionalPasses::compile(
+                &device,
+                ShaderProfile::WorldWater,
+                kind,
+                &progress,
+            ))
+            .unwrap(),
+        );
+    }
     const WIDTH: u32 = 161;
     const HEIGHT: u32 = 121;
     let color = pro_resources::image(

@@ -72,6 +72,171 @@ fn half(word: u16) -> f32 {
     }
 }
 
+#[test]
+#[ignore = "Explicit production Glass-only graph/binding witness; AIR_GPU_BACKEND required"]
+fn native_glass_only_frame_gpu() {
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("dx12") => wgpu::Backends::DX12,
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        _ => panic!("Set AIR_GPU_BACKEND=dx12 or vulkan"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        ..Default::default()
+    }))
+    .unwrap();
+    println!("Glass-only adapter: {:?}", adapter.get_info());
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: ProTransportPass::required_features(),
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let progress = ShaderProgress::default();
+    let mut graph = pollster::block_on(ProFrameGraph::new(
+        &device,
+        ShaderProfile::WorldDry,
+        &progress,
+    ))
+    .unwrap();
+    let scene = pro_resources::image(
+        &device,
+        "glass-only-scene",
+        1,
+        1,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "glass-only-focus",
+        1,
+        1,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut stale = graph.create_targets(&device, &scene, &focus).unwrap();
+    let old_revision = graph.revision();
+    let owner = graph.publication_owner();
+    graph.attach(
+        pollster::block_on(OptionalPasses::compile(
+            &device,
+            ShaderProfile::WorldDry,
+            OptionalKind::Glass,
+            &progress,
+        ))
+        .unwrap(),
+    );
+    assert!(graph.has(OptionalKind::Glass));
+    assert!(!graph.has(OptionalKind::Specular));
+    assert_eq!(graph.revision(), old_revision + 1);
+    assert!(std::sync::Arc::ptr_eq(&owner, &graph.publication_owner()));
+    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    let textures = SceneTextures::minimal(&device, &queue);
+    let frame = FrameState {
+        render_width: 1.,
+        render_height: 1.,
+        gravity_body_radius: 0.,
+        enable_atmosphere: 0.,
+        enable_sun: 0.,
+        aperture: 0.,
+        enable_aa: 0.,
+        glow_strength: 0.,
+        cloud_layer: [0.; 4],
+        ..Default::default()
+    };
+    let camera = ViewState {
+        orbital_coordinates: None,
+        ray_y_sign: -1.,
+        coverage_sample_index: 0,
+        resolution_width: 1.,
+        resolution_height: 1.,
+        eye_offset_x: 0.,
+        cam_pos: [0.; 3],
+        cam_yaw: 0.,
+        cam_pitch: 0.,
+        cam_roll: 0.,
+        body_center: [0.; 3],
+        camera_height: 0.,
+        render_origin: [0.; 3],
+        cam_forward: Some([0., 0., 1.]),
+        cam_right: Some([1., 0., 0.]),
+        cam_up: Some([0., 1., 0.]),
+    };
+    let view = graph
+        .trace
+        .capture_view(&device, &frame, &camera, &buffers, &textures)
+        .unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    assert!(graph
+        .encode(
+            &device,
+            &mut encoder,
+            &view,
+            &mut stale,
+            FrameOptions::default()
+        )
+        .is_err());
+    let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    assert!(targets.glass.is_some() && targets.reflection.is_none());
+    graph
+        .encode(
+            &device,
+            &mut encoder,
+            &view,
+            &mut targets,
+            FrameOptions::default(),
+        )
+        .unwrap();
+    queue.submit([encoder.finish()]);
+    finite_rgba(&read_bytes(&device, &queue, &scene, 8), "Glass-only scene");
+    // Binding witness: the production atmosphere must read Glass, not Direct.
+    let mut colors = Vec::new();
+    for rgba in [[0x3c00u16, 0, 0, 0x3c00], [0, 0, 0x3c00, 0x3c00]] {
+        let bytes: Vec<u8> = rgba.into_iter().flat_map(u16::to_le_bytes).collect();
+        queue.write_texture(
+            targets.glass.as_ref().unwrap().output().as_image_copy(),
+            &bytes,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(8),
+                rows_per_image: Some(1),
+            },
+            wgpu::Extent3d {
+                width: 1,
+                height: 1,
+                depth_or_array_layers: 1,
+            },
+        );
+        let mut encoder = device.create_command_encoder(&Default::default());
+        graph
+            .atmosphere
+            .encode(&mut encoder, &view, &targets.base_atmosphere)
+            .unwrap();
+        queue.submit([encoder.finish()]);
+        colors.push(
+            finite_rgba(
+                &read_bytes(&device, &queue, &targets._fx, 8),
+                "Glass binding",
+            )[0],
+        );
+    }
+    assert!(colors[0][0] > 0.9 && colors[0][2] < 0.01, "{colors:?}");
+    assert!(colors[1][2] > 0.9 && colors[1][0] < 0.01, "{colors:?}");
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    println!("Glass-only WorldDry encode, stale-target rejection and Glass->Atmosphere red/blue controls passed");
+}
+
 pub(super) fn finite_rgba(bytes: &[u8], label: &str) -> Vec<[f32; 4]> {
     bytes
         .chunks_exact(8)
@@ -295,16 +460,14 @@ fn native_pro_frame_gpu() {
     let optional = pollster::block_on(OptionalPasses::compile(
         &device,
         ShaderProfile::Lab,
-        OptionalKind::Reflections,
+        OptionalKind::Specular,
         &progress,
     ))
     .expect("Lab reflections compilation failed");
-    assert!(matches!(
-        &optional,
-        OptionalPasses::Reflections { glass: None, .. }
-    ));
+    assert!(matches!(&optional, OptionalPasses::Specular(_)));
     graph.attach(optional);
-    assert!(graph.has(OptionalKind::Reflections));
+    assert!(graph.has(OptionalKind::Specular));
+    assert!(!graph.has(OptionalKind::Glass));
     assert_ne!(targets.revision, graph.revision());
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let mut rejected = device.create_command_encoder(&Default::default());

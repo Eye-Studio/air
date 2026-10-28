@@ -8,8 +8,8 @@ use crate::gfx::pipelines::{create_post_pipelines, PostPipelines};
 use std::sync::mpsc;
 
 use super::pro_frame::{
-    CharacterComposition, FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph,
-    ProFrameTargets, RigidComposition,
+    next_optional_kind, CharacterComposition, FrameOptions, OptionalKind, OptionalPasses,
+    ProFrameGraph, ProFrameTargets, RigidComposition,
 };
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
@@ -23,6 +23,48 @@ use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, Vie
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
+
+fn optional_result_matches(
+    request: WarmupRequest,
+    owner: &Arc<()>,
+    current_request: WarmupRequest,
+    current_owner: Option<&Arc<()>>,
+) -> bool {
+    request == current_request && current_owner.is_some_and(|current| Arc::ptr_eq(owner, current))
+}
+
+#[cfg(test)]
+mod optional_admission_tests {
+    use super::*;
+    #[test]
+    fn optional_admission_requires_the_same_request_and_graph_owner() {
+        let request = WarmupRequest {
+            profile: ShaderProfile::WorldDry,
+            actors: SceneActors::Astronaut,
+        };
+        let old = Arc::new(());
+        let same = old.clone();
+        let replacement = Arc::new(());
+        assert!(optional_result_matches(request, &old, request, Some(&same)));
+        assert!(!optional_result_matches(
+            request,
+            &old,
+            request,
+            Some(&replacement)
+        ));
+        assert!(!optional_result_matches(request, &old, request, None));
+        let different = WarmupRequest {
+            actors: SceneActors::Rocket,
+            ..request
+        };
+        assert!(!optional_result_matches(
+            request,
+            &old,
+            different,
+            Some(&same)
+        ));
+    }
+}
 
 pub struct GpuRenderer {
     window: Arc<Window>,
@@ -43,6 +85,7 @@ pub struct GpuRenderer {
     progress: ShaderProgress,
     optional_job: Option<(
         WarmupRequest,
+        Arc<()>,
         OptionalKind,
         mpsc::Receiver<Result<OptionalPasses, String>>,
     )>,
@@ -277,7 +320,7 @@ impl GpuRenderer {
         let optional_result =
             self.optional_job
                 .as_ref()
-                .and_then(|(_, _, rx)| match rx.try_recv() {
+                .and_then(|(_, _, _, rx)| match rx.try_recv() {
                     Ok(result) => Some(result),
                     Err(mpsc::TryRecvError::Empty) => None,
                     Err(mpsc::TryRecvError::Disconnected) => {
@@ -285,8 +328,14 @@ impl GpuRenderer {
                     }
                 });
         if let Some(result) = optional_result {
-            let (request, kind, _) = self.optional_job.take().unwrap();
-            if request == self.requested_warmup {
+            let (request, owner, kind, _) = self.optional_job.take().unwrap();
+            let current_owner = self.graph.as_ref().map(|graph| graph.publication_owner());
+            if optional_result_matches(
+                request,
+                &owner,
+                self.requested_warmup,
+                current_owner.as_ref(),
+            ) {
                 match result {
                     Ok(passes) => {
                         if let Some(graph) = &mut self.graph {
@@ -343,31 +392,22 @@ impl GpuRenderer {
         let options = FrameOptions::from_frame(&self.frame_state);
         let reflections = self.frame_state.enable_reflections > 0.5
             || graph.profile.capabilities().world_geometry;
-        let next = [
-            (OptionalKind::Reflections, reflections),
-            (
-                OptionalKind::Glossy,
-                options.glossy && graph.has(OptionalKind::Reflections),
-            ),
-            (
-                OptionalKind::Indirect,
-                options.indirect && graph.has(OptionalKind::Reflections),
-            ),
-            (OptionalKind::Dof, options.dof),
-        ]
-        .into_iter()
-        .find(|(kind, enabled)| {
-            *enabled
-                && !graph.has(*kind)
-                && !self
-                    .optional_failures
+        let next = next_optional_kind(
+            graph.profile.capabilities().world_geometry,
+            reflections,
+            options,
+            |kind| graph.has(kind),
+            |kind| {
+                self.optional_failures
                     .iter()
-                    .any(|(failed, _)| failed == kind)
-        });
-        let Some((kind, _)) = next else {
+                    .any(|(failed, _)| *failed == kind)
+            },
+        );
+        let Some(kind) = next else {
             return;
         };
         let profile = graph.profile;
+        let owner = graph.publication_owner();
         let request = self.requested_warmup;
         if let Err(error) = ProFrameGraph::queue_progress(profile, Some(kind), &self.progress) {
             self.optional_failures.push((kind, error));
@@ -383,7 +423,7 @@ impl GpuRenderer {
                     pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
                 let _ = tx.send(result);
             }) {
-            Ok(_) => self.optional_job = Some((request, kind, rx)),
+            Ok(_) => self.optional_job = Some((request, owner, kind, rx)),
             Err(e) => self
                 .optional_failures
                 .push((kind, format!("Shader worker: {e}"))),
@@ -482,11 +522,18 @@ impl GpuRenderer {
         // Ground scenes retain their accepted local contact generation until the
         // native actor/view transaction can publish the same radial field.
         let orbital_overview = matches!(scene, ActiveScene::Planet(p) if p.ring.is_some());
-        let relief = if orbital_overview { super::global_relief::overview() }
-            else { &[0.; super::global_relief::HEADER_FLOATS] };
-        self.scene_buffers.upload_global_relief(&self.device, relief)?;
-        let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
-        if let Some(terrain)=terrain {
+        let relief = if orbital_overview {
+            super::global_relief::overview()
+        } else {
+            &[0.; super::global_relief::HEADER_FLOATS]
+        };
+        self.scene_buffers
+            .upload_global_relief(&self.device, relief)?;
+        let terrain = match scene {
+            ActiveScene::Planet(p) => p.terrain_packet(),
+            _ => None,
+        };
+        if let Some(terrain) = terrain {
             self.scene_buffers
                 .upload_terrain(&self.device, &self.queue, terrain)?;
         } else {
@@ -497,9 +544,13 @@ impl GpuRenderer {
                 &[0.; terrain::HEADER_FLOATS],
             )?;
         }
-        if let Some(lake)=lake {self.scene_buffers.upload_water(&self.queue,&lake.water)?;}
-        else {use crate::scene::surface_packets::contract::water;
-            self.scene_buffers.upload_water(&self.queue,&[0.;water::HEADER_FLOATS])?;}
+        if let Some(lake) = lake {
+            self.scene_buffers.upload_water(&self.queue, &lake.water)?;
+        } else {
+            use crate::scene::surface_packets::contract::water;
+            self.scene_buffers
+                .upload_water(&self.queue, &[0.; water::HEADER_FLOATS])?;
+        }
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);
@@ -765,10 +816,16 @@ impl GpuRenderer {
         } else {
             None
         };
-        let plume_frame=self.rigid.as_ref().zip(rocket).zip(rigid_frame.as_ref())
-            .map(|((rigid,pose),frame)|rigid.prepare_plume(pose,camera,scene,frame))
-            .transpose().map_err(|error| {
-                log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
+        let plume_frame = self
+            .rigid
+            .as_ref()
+            .zip(rocket)
+            .zip(rigid_frame.as_ref())
+            .map(|((rigid, pose), frame)| rigid.prepare_plume(pose, camera, scene, frame))
+            .transpose()
+            .map_err(|error| {
+                log::error!("Rocket plume preparation: {error}");
+                wgpu::SurfaceError::Other
             })?;
         let output = self.surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
@@ -846,7 +903,7 @@ impl GpuRenderer {
                             frame,
                             color: &asset.color,
                             sampler: &asset.sampler,
-                            plume:plume_frame.as_ref().map(|frame|(&asset.plume,frame)),
+                            plume: plume_frame.as_ref().map(|frame| (&asset.plume, frame)),
                         }),
                     profile_slot.and(self.frame_profile.as_ref()),
                 )

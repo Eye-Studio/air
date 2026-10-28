@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Native incremental Glass candidate: docs/native-incremental-glass-2026-10-28.md.
+Glass/Specular have independent owners/jobs. Glass-only Atmosphere reads Glass;
+Specular retains Direct+Glass inputs; Glossy/Indirect require Specular. Admit
+both success and error only for matching request AND Arc graph owner. Invalidate
+targets/history on publication. Wiring, ordinary image and cost gates remain
+distinct; this is not a shader compile/FPS optimization by itself.
+
 Cooperative secondary sky API candidate:
 `docs/specular-cooperative-sky-2026-10-28.md`. Shared compact-tile callback
 factory uses existing leaf.color/384B records and64lane ordered quadrature;

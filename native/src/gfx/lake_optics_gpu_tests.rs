@@ -95,15 +95,17 @@ fn native_lake_transmission_gpu() {
         &progress,
     ))
     .unwrap();
-    graph.attach(
-        pollster::block_on(OptionalPasses::compile(
-            &device,
-            ShaderProfile::WorldWater,
-            OptionalKind::Reflections,
-            &progress,
-        ))
-        .unwrap(),
-    );
+    for kind in [OptionalKind::Glass, OptionalKind::Specular] {
+        graph.attach(
+            pollster::block_on(OptionalPasses::compile(
+                &device,
+                ShaderProfile::WorldWater,
+                kind,
+                &progress,
+            ))
+            .unwrap(),
+        );
+    }
     const WIDTH: u32 = 33;
     const HEIGHT: u32 = 25;
     let color = pro_resources::image(
