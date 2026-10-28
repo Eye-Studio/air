@@ -18,6 +18,9 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   GPU photo footprint comes from actual ray distance. Ready global photos
   publish before cold regional preparation. Keep CPU cost, actual GPU sampling,
   ordinary image and native/public/FPS gates separate.
+  Pure-world module refactors must also update isolated Docker data-stage COPY
+  inputs: `tests/geographic-docker-inputs.test.mjs` checks all four closures and
+  reproduces the missing planetary-grid CI fault. Local web build is not Docker.
 
 - Ordinary planetary regional-photo selection/composition:
   `docs/planet-regional-runtime-2026-10-28.md`. Coordinates and requested ground

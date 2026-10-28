@@ -45,7 +45,7 @@
 
 - One trusted HTTPS server4173/0.0.0.0, Node33588/hidden launcher26408, original
   LAN PFX. No new server/tab/visible terminal/native restart. All shell build/
-  test/probe handles terminal; browser startup below is the only ongoing check.
+  test/probe handles terminal; browser reflection compiler and new CI below live.
 - FINAL local app d8ed3cca56/module fede14f7af/styles be87a848e6. Source7013dbeb
   committed/pushed, normal build-tool128.5s after final per-tile/retry fixes.
   Dirty7013dbeb includes parked builder edits: NOT a clean release artifact.
@@ -66,7 +66,10 @@
   imported by worldcover-source.mjs. Deployment skipped, public untouched. Fixed
   explicit COPY; all four data-stage closures + omission control/provenance
  13PASS. Source/render tests unchanged. Do NOT rerun immutable7013.
-- NEXT: push the actual Docker fix, verify its NEW normal Deploy, then exact
+- FIX d26731c4 pushed to workbranch AND main. NEW normal Deploy40608280707 on
+  exact d26731c4f6ffe117ba31d804d84b4f64034a751f is IN_PROGRESS, live build job
+ 122553176519 at Build & push frontend on fsaint-vps-2. No rerun of old7013.
+- NEXT: poll this SAME new normal Deploy, then exact
   public HTTPS revision/assets/data gates and ordinary public startup. Do not
   send extra Telegram tests. Local warm fine-image gate passes;
   preserve running local reflection compiler and check terminal readiness.
@@ -82,8 +85,8 @@
   This earlier served failure was fixed in7013dbeb and final ordinary warm image
   now passes. No duplicate source cooks; preserve all four permanent z16 files.
 - Remote main freshly fetched/ancestor checked, fast-forward pushed ONCE from
- 7ed5a94c to7013dbeb. Deploy40607616748 FAILED, not public accepted. No manual
-  Telegram tests, no runner intervention. Runtime source and branch7013 pushed.
+ 7ed5a94c->7013dbeb->d26731c4. Deploy40607616748 FAILED; successor40608280707
+  active, not yet public accepted. No manual Telegram tests/runner intervention.
 
 ## Permanent Data And Parked Work
 

@@ -153,6 +153,12 @@ four stable data stages, plus an omission control reproducing this exact fault;
 13focused packaging/provenance tests PASS. Real subsequent Docker/public gates
 must execute the fixed revision; rerunning immutable7013 would fail again.
 
+Fix d26731c4 was pushed to workbranch and main. Successor normal Deploy
+40608280707 on exact d26731c4f6ffe117ba31d804d84b4f64034a751f is confirmed
+IN_PROGRESS, live job122553176519 at Build & push frontend. Poll this same run;
+do not rerun the failed old revision or send manual Telegram cards. Public
+revision/data/image acceptance remains pending that actual deployment.
+
 ## Remaining Limits
 
 This does not create global submeter source coverage. Coarse-to-fine residency
