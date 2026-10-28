@@ -78,6 +78,11 @@ or controlled cold timing claimed. Preserve that live compiler.
 Public predecessor d26731c4 is now delivered and verified:
 docs/planet-terrain-release-d26731c4-2026-10-28.md. Deploy40608280707 TERMINATED
 SUCCESS; do not rerun it. New hierarchy is not yet public at this checkpoint.
+After fresh main/ancestor/path review, promoted successor322f1835 normally to
+main. New Deploy40619050885/build122588306719 is confirmed in_progress on
+fsaint-vps-2. Poll this exact job, inspect dataset cache reuse, then check actual
+public322f1835 bytes/data/ordinary behavior. Do not restart it or send manual
+Telegram cards; its normal pipeline owns the notification.
 Native still lacks the planetary data owner described in the native-gap ref.
 The full original goal and quality/coverage/ordinary/public/native/FPS gates stay
 OPEN. Neither more layers nor filled CPU pixels prove finished whole-world data.

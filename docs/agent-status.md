@@ -13,7 +13,7 @@
   Himalayas GLO30/four photos, concrete native consumer gap audit.
 - Current PROGRESS: dynamic photographic parents and layer-membership keys,
   real source/CPU/GPU AND ordinary six-layer evidence. Predecessor public d267
-  delivery now verified; new candidate promotion is next.
+  delivery verified; successor322f1835 promoted to main with a new live Deploy.
 
 ## Current Candidate And Evidence
 
@@ -68,7 +68,9 @@
   https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
   SIX layers/image/errors already checked. Do NOT use qa=planet-space: it
   forces reflection warmup BEFORE first frame. Preserve the live compiler.
-  NEXT: fresh-main ancestor check and scoped promotion; earlier CI is terminal.
+  NEXT: preserve live local compiler; poll new Deploy40619050885, then verify
+  its exact public revision/data/startup. No new source/ordinary rebuild needed
+  merely to repeat the accepted six-layer gate.
 - Terrain-aware CPU view demand/ray-distance photo mips and shared scheduling:
   docs/planet-terrain-footprint-2026-10-28.md,
   docs/planet-progressive-source-2026-10-28.md,
@@ -77,7 +79,15 @@
 
 ## Release Boundary
 
-- Main remains d26731c4f6ffe117ba31d804d84b4f64034a751f.
+- Main PROMOTED once d26731c4 ->322f18353a37ece26ba1564390053e51a0ef25d7
+  after fresh fetch/ancestor check and reviewed ahead paths. No parked native/
+  shader WIP was included. Workbranch source0eb925b0 plus acceptance docs.
+- NEW normal Deploy40619050885, build122588306719 is CONFIRMED LIVE,
+  in_progress at Build & push frontend on fsaint-vps-2, exact322f1835.
+  world-data-check122588309074 skipped is expected. Do NOT rerun/cancel or
+  push another runtime while this accepted candidate builds. Verify expensive
+  BMNG/LOD cache reuse from its terminal build log, not elapsed time alone.
+- Public currently VERIFIED d26731c4, not yet322f1835. Predecessor gates:
 - Deploy40607616748/job122550936488 FAILED: isolated Docker imagery-detail
   COPY missed planet-imagery-grid.mjs. Fixed d267;13packaging closure tests PASS.
   Do NOT rerun immutable7013. Public prior accepted runtime is7ed5a94c.
@@ -90,10 +100,10 @@
 - Live log API returned404 while job active. One browser attempt at exact job
   URL showed logged-out GitHub404, not build failure. Do not repeat that or
   inject credentials. Use authenticated API to poll SAME run to terminal state.
-- Freshly fetched main is still d26731c4 and ancestor of candidate. Reviewed
-  ahead paths contain only photo implementation/tests/docs/tools, no parked
-  native/shader experiments. Safe for one normal scoped promotion now that
-  predecessor public checks pass. New CI/public gates remain to execute.
+- Completed predecessor public logs/data receipts and exact served build-info:
+  docs/planet-terrain-release-d26731c4-2026-10-28.md. Its old live browser404
+  and log API404 were observation limitations, not terminal build failure.
+  New CI/public gates remain to execute; source push is not delivery.
 
 ## Permanent Data And Parked Work
 
