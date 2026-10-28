@@ -1,5 +1,13 @@
 # Bounded Planet Query Step Domains
 
+## Delivery Update
+
+The historical pending-release notes below are superseded: this runtime shipped
+in8d41296dcb8798155a13f2a1f08e14d4684529fa. Deploy40681566277 completed SUCCESS
+at2026-10-28T11:42:56Z. Exact public HTTPS revision, bundle and UI checks passed;
+all four geographic preparation RUN stages were CACHED in build122793289244.
+This verifies delivery, not public ordinary image/FPS or native parity.
+
 ## Successor To The Delivered Candidate
 
 Main03e76fd3 normal Deploy40668735083 is still LIVE in build122749811021;

@@ -15,6 +15,14 @@
 
 ## Delivered Release And Next Step
 
+- Latest verified public release is8d41296dcb8798155a13f2a1f08e14d4684529fa.
+  Deploy40681566277 completed SUCCESS at2026-10-28T11:42:56Z; exact HTTPS
+  revision/bundles/UI verifier passed. This supersedes the03delivery and NEXT
+  promotion instructions below. All four geographic preparation RUN stages
+  were actually CACHED in build122793289244, not inferred from duration.
+  Step-domain runtime is now delivered; public ordinary GPU/image/FPS and
+  native parity remain separate OPEN gates. Do not deploy again for this note.
+
 - Main03e76fd3a7eb6205f7f606ee40c4d10f37e37674 contains certified camera-field
   selection and settled imagery status. Deploy40668735083 TERMINATED SUCCESS,
   build122749811021/deploy122788863149. Exact public HTTPS revision/bundles/UI
