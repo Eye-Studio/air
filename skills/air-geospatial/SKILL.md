@@ -11,6 +11,15 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Shared acquisition/residency boundary:
+  `docs/planet-relief-host-ports-2026-10-28.md`. Actual implementations live in
+  engine/terrain/{planet-relief-stream,fine-relief-loader,point-relief-loader}.mjs.
+  Browser files are compatibility/adapter facades, not a second implementation.
+  Inject createTerrainStream in engine callers; only the browser wrapper chooses
+  EngineBrowserTerrainStream. Keep import-time IO/browser globals absent and
+  stage the transitive QA import closure. This is NOT a Rust executable bridge
+  or completed native data-owner integration; don't substitute fixed snapshots.
+
 - Current public delivery/image evidence:
   `docs/planet-public-8d41296d-2026-10-28.md`. Exact release and ordinary
   actor-Moscow/camera-Himalayas photograph installation execute on airengine.tech:

@@ -57,6 +57,13 @@ requires authorized SDK/toolchain/hardware; desktop Vulkan is not a console port
 
 ## Migration And Acceptance
 
+Planetary relief acquisition/residency now has a shared engine implementation
+and an explicit terrain-stream construction port; browser facade and standalone
+tools consume it. See docs/planet-relief-host-ports-2026-10-28.md. This removes
+the engine-to-browser dependency but does not make Rust execute ES modules;
+native executable/data integration remains required rather than a second port
+of the algorithms or a fixed-region snapshot presented as global streaming.
+
 Existing boundaries include `engine/game/frame-packet.js`, scene factories and
 `native/tools/export-scenes.mjs`, shared WGSL composition, browser physics facade
 and native physics adapters. `env/browser/app.js` and native host loops still

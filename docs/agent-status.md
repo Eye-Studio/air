@@ -9,9 +9,26 @@
 - Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl, branch
   codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl is dirty
   READ ONLY. Preserve permanent ignored geographic assets on archival.
-- Previous continuation VERIFIED WAIT: same live03job polled with long backoff.
-  Current PROGRESS:03TERMINAL SUCCESS/public HTTPS verified, cold87minute build
-  traced to changed floating base digests; successor pins executed base images.
+- Previous continuation PROGRESS: actual public8dplanetary image/full-ready
+  verified, not just HTTPS files. Current PROGRESS: shared terrain data host
+  boundary implemented/tested, build and normal local data/image gate pass.
+
+## Shared Host-Port Candidate
+
+- Sourceb4e420f3 moves loaders/residency into engine/terrain, with explicit
+  createTerrainStream port and browser-only compatibility/registration facade.
+  Standalone tools use the engine directly; formats/math/budgets unchanged.
+  docs/planet-relief-host-ports-2026-10-28.md.22focused dots exit0, full Node dot
+  suite exit0, independent Codex Faraday six contract tests PASS/closed.
+- New normal local build dirtyb4e420f3,90.9s/appc6794efc1e/module56ab3e202e.
+  Same tab now on LOCALHOST:4173, actor Jolt/waits0, camera GLO30 active,
+  atmosphere ready, four installed WorldCover layers/LOD10/38.18m/photos idle.
+  Actual AX/JPEG/errors[] saved/inspected. Reflections STILL COMPILING in this
+  newer local page; preserve it. No viewport override or new server/native app.
+- This extracts shared ES modules, NOT a Rust executable bridge, binding18,
+  native photo atlas or dynamic native owner. Those requirements remain open.
+  No fixed snapshot substitution or native-parity claim. Next: scoped stable
+  release of the refactor, then actual native data-consumer integration.
 
 ## Delivered Release And Next Step
 
@@ -34,21 +51,10 @@
   Step-domain runtime is now delivered; public ordinary GPU/image/FPS and
   native parity remain separate OPEN gates. Do not deploy again for this note.
 
-- Main03e76fd3a7eb6205f7f606ee40c4d10f37e37674 contains certified camera-field
-  selection and settled imagery status. Deploy40668735083 TERMINATED SUCCESS,
-  build122749811021/deploy122788863149. Exact public HTTPS revision/bundles/UI
-  verified; docs/planet-release-03e76fd3-2026-10-28.md. No rerun/cancellation.
-- world-data-check122749813602 skipped is EXPECTED. Checkout/GHCR login/normal
-  build-start Telegram card succeeded. Live job log API404 is not failure.
-- Public is VERIFIED03e76fd3, not b701. Actual completed logs show new Node/Rust
-  digests caused cold BMNG2704.8s+pyramid2291.4s (whole job87m40s). Successor pins
-  all four external bases to the actual03digests, nine focused tests PASS.
-- NEXT: promote accepted step-domain385source with image pins and stage split,
-  after fresh fetch/path/ancestor review; verify its own CI/cache/public result.
-  Do not repeat03verification/cooks or send extra Telegram checks.
-- Future workflow candidate: docs/deploy-stage-observability-2026-10-28.md.
-  Four explicit build/push steps, unchanged tags/order/notifications/security;
- 8source/packaging tests PASS. It cannot change the already running03workflow.
+- Historical cold87minute03build came from changed floating Node/Rust base
+  tags: docs/planet-release-03e76fd3-2026-10-28.md. Pinned executed indexes and
+  four explicit build/push steps shipped in8d; all data RUN stages then CACHED.
+  Never restart a live CI/compiler because an observation/log API times out.
 
 ## Accepted Workbranch Successor
 
@@ -63,9 +69,9 @@
   Same ordinary tab with DOM-confirmed canvas1280x720, FOV120/focal7mm/datum12km
   installed EIGHT photos/LOD10/38.18m, camera GLO30 active, actor Jolt/waits0,
   atmosphere ready, phaseidle/errors[]. Evidence ordinary-16x9 AX/image.
-- Temporary viewport override RESET after capture. Current local scene still
-  has LIVE reflection compilation; do not reload/restart without actual ready.
-  Full-ready FPS/final photographic quality/whole-planet coverage remain OPEN.
+- Historical temporary viewport RESET; that page later reached full-ready before
+  normal menu exit. Current candidate compiler is described above, not this one.
+  FPS/final photographic quality/whole-planet coverage remain OPEN.
 - Codex Arendt independent geometry/probes PASS, closed/no edits. No live agents.
   Cursor paid-model breaker persists: repeated EMPTY timeouts despite non-model
   health; no blind paid retry. User prefers ~one third Codex worker assignments.
@@ -73,7 +79,7 @@
 ## Runtime And Earlier Findings
 
 - Chrome3 existing qaPlanet/tab1570324445, no new tabs/windows/native restarts:
-  https://airengine.tech/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
+  https://localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
 - One trusted HTTPS server Node7624/hidden launcher22500,0.0.0.0:4173, existing
   LAN PFX. Earlier server33588 truly absent before replacement; no cert bypass.
 - docs/planet-local-query-field-2026-10-28.md: budget-only bcac/989 FAILED full

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared planetary data host ports:
+docs/planet-relief-host-ports-2026-10-28.md. Acquisition, verification, actor/view
+residency and packet production live in engine/terrain, with browser facade and
+explicit terrain-stream host port. Focused/full Node suite and normal build
+pass; native runtime bridge/owner/binding/photo integration remains OPEN.
+
 Current public planetary acceptance:
 docs/planet-public-8d41296d-2026-10-28.md. Release8d41296d/CI40681566277 SUCCESS,
 exact HTTPS checks and ordinary public FOV55->120 photograph demand/install
