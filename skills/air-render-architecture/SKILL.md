@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
+Shared32B producer storage(group2/0) -> consumer uniform(group0/19), distinct
+passes; never alias write/uniform in one pass or overwrite FrameUniforms.
+Consumer does not spend a ninth storage slot. Real GPU32B transition/math and
+production producer compilation pass; ordinary/native/view-slot lifecycle and
+performance admission are NOT implemented. Coordinate ownership with hosts.
+
 Native incremental Glass candidate: docs/native-incremental-glass-2026-10-28.md.
 Glass/Specular have independent owners/jobs. Glass-only Atmosphere reads Glass;
 Specular retains Direct+Glass inputs; Glossy/Indirect require Specular. Admit

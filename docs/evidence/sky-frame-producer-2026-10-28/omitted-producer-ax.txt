@@ -1,0 +1,8 @@
+Browser tab: 1570324372, Title: "Air per-view solar cache gate", URL: "https://localhost:4173/tests/sky-frame-gpu.html?omit=1".
+1 AXWebArea Air per-view solar cache gate, URL: localhost:4173/tests/sky-frame-gpu.html?omit=1
+	2 heading Per-view solar data: storage to uniform, Value: 1
+		3 text Per-view solar data: storage to uniform
+	4 text FAIL Error: Per-view/query count mismatch: 0,0,0,0,16,16,0,0,0
+    at https://localhost:4173/tests/sky-frame-gpu.html?omit=1:53:43
+
+The focused UI element is 1 AXWebArea Air per-view solar cache gate, URL: localhost:4173/tests/sky-frame-gpu.html?omit=1

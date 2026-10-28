@@ -5,12 +5,18 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+New exact per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
+Derives camera transmission/visibility from canonical sky; camera betaM*.35,
+negative depth and multiplication order preserved. GPU2304components exact,
+36views/storage->uniform transition and omission/visibility mutants accepted;
+external geometry/depth controlled, NOT production frame/native/FPS acceptance.
+
 New measured attribution: docs/planet-primary-sky-cost-2026-10-28.md.
 Fixed Planet DirectPrepare27.07ms of~31.4ms; local.26/solar visibility2.42/
 solar color1.64/compose.10. Primary MISS reaches full getPrimarySkyColor and
-atmospheric geometry. Existing cooperativeAtmosphere opt-in is under actual
-same-window C cost/image test, not promoted. Never repeat the rejected plain
-sky move or judge a tiny prepare without total atmosphere/startup cost.
+atmospheric geometry. Existing cooperativeAtmosphere opt-in completed its
+same-window C trial: net slowdown61.5vs55.9ms, NOT promoted. Never repeat the
+rejected trial or judge tiny prepare without total atmosphere/startup cost.
 
 Exact any-hit candidate: docs/atmosphere-body-visibility-2026-10-28.md.
 gravityBodyOccluded preserves global/sphere root masking and explicit-terrain
@@ -23,7 +29,9 @@ roots/masks/triangle DDA, v1/v2 patches; poison/false-miss mutants reject. This
 does not prove real GLO30 v3/v4/image/FPS. Same-origin public-bundle fixed-view
 A/B is TERMINAL NO-WIN:55.71vs55.84ms, atmosphere10.55vs10.62. Static JPEG RGB
 ROI1,121,955pixels identical. Do not rerun/relabel as a Planet-FPS fix. Direct
-31.4ms is next fixed-view stage-profile target; QA warmup is not ordinary boot.
+31.4ms stage profile COMPLETE. Cooperative C is also TERMINAL REJECTED:61.5ms
+vs55.9, prepare.13 but atmosphere42.8. Do not repeat either completed trial.
+SkyFrame host integration is next; QA warmup is not ordinary startup.
 
 Public Planet slowdown evidence: docs/planet-public-slowdown-2026-10-28.md.
 Full-ready public GPU group sample: atmosphere92.8/total125.4ms, trace5.28ms;

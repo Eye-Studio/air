@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>Air per-view solar cache gate</title>
+<style>body{background:#181b20;color:#ddd;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Per-view solar data: storage to uniform</h1><pre id="result">Loading fixture...</pre>
+<script type="module">
+const report=document.querySelector('#result');let device;
+try{
+ const fixture=await(await fetch('./sky-frame-fixture.json')).json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice();const errors=[];
+ device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ async function pipeline(code,entryPoint){
+  const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.map(m=>m.message).join('\n'));
+  return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
+ }
+ report.textContent='Compiling actual production producer (no scene dispatch)...';
+ const actual=await pipeline(fixture.production,'skyFrameMain');
+ const solar=device.createBuffer({size:32,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+ // The real production layout must accept the same32B output. This does not
+ // execute its terrain bindings; numerical cache math is tested below.
+ device.createBindGroup({layout:actual.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:solar}}]});
+ const producer=await pipeline(fixture.numericProducer,'skyFrameMain');
+ const reference=await pipeline(fixture.consumer,'referenceMain');
+ let consumer=fixture.consumer;const params=new URLSearchParams(location.search);
+ if(params.get('mutate')==='visibility')consumer=consumer.replace('skyFrameData.visibility.x * skyFrameData.visibility.y','skyFrameData.visibility.x');
+ const cached=await pipeline(consumer,'cachedMain');
+ const buffer=(size,usage)=>device.createBuffer({size,usage});
+ const input=buffer(80,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ const dirs=buffer(fixture.directions.length*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+ device.queue.writeBuffer(dirs,0,new Float32Array(fixture.directions.flat()));
+ const counts=buffer(12,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+ const bytes=fixture.directions.length*32,output=buffer(bytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+ const readback=buffer(bytes+36,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+ const bind=(p,group,entries)=>device.createBindGroup({layout:p.getBindGroupLayout(group),entries:entries.map(([binding,b])=>({binding,resource:{buffer:b}}))});
+ const pg=bind(producer,0,[[0,input],[2,counts]]),po=bind(producer,2,[[0,solar]]);
+ const rg=bind(reference,0,[[0,input],[1,dirs],[2,counts]]),ro=bind(reference,2,[[0,output]]);
+ const cg=bind(cached,0,[[0,input],[1,dirs],[19,solar]]),co=bind(cached,2,[[0,output]]);
+ let maxError=0,components=0;
+ for(const values of fixture.cases){
+  device.queue.writeBuffer(input,0,new Float32Array(values));
+  device.queue.writeBuffer(solar,0,new Uint32Array(8).fill(0x7fc00000));
+  device.queue.writeBuffer(output,0,new Uint32Array(bytes/4).fill(0x7fc00000));
+  const encoder=device.createCommandEncoder();encoder.clearBuffer(counts);
+  const run=(p,g,o,n)=>{const pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,g);pass.setBindGroup(2,o);pass.dispatchWorkgroups(n);pass.end();};
+  if(params.get('omit')!=='1')run(producer,pg,po,1);
+  encoder.copyBufferToBuffer(counts,0,readback,bytes,12);encoder.clearBuffer(counts);
+  run(reference,rg,ro,1);encoder.copyBufferToBuffer(counts,0,readback,bytes+12,12);encoder.clearBuffer(counts);
+  run(cached,cg,co,1);encoder.copyBufferToBuffer(counts,0,readback,bytes+24,12);
+  encoder.copyBufferToBuffer(output,0,readback,0,bytes);device.queue.submit([encoder.finish()]);
+  await readback.mapAsync(GPUMapMode.READ);const raw=readback.getMappedRange().slice(0);readback.unmap();
+  const floats=new Float32Array(raw,0,bytes/4),q=new Uint32Array(raw,bytes,9);
+  const enabled=values[6]>.5,expected=[enabled?1:0,1,1,enabled?16:0,16,16,0,0,0];
+  if(q.some((v,i)=>v!==expected[i]))throw Error('Per-view/query count mismatch: '+Array.from(q));
+  for(let i=0;i<fixture.directions.length;i++)for(let c=0;c<4;c++){
+   const a=floats[i*8+c],b=floats[i*8+4+c],delta=Math.abs(a-b);
+   if(!Number.isFinite(a)||!Number.isFinite(b)||delta>Math.max(.00002,Math.abs(a)*.000001))throw Error('Cache math/omission mismatch: '+[i,c,a,b]);
+   if(c===3&&a!==i+1)throw Error('Omitted output');maxError=Math.max(maxError,delta);components++;
+  }
+ }
+ if(errors.length)throw Error(errors.join('\n'));
+ report.textContent='PASS actual GPU32B producer/storage-to-uniform/consumer transition\nViews='+fixture.cases.length+' components='+components+' maxError='+maxError+'\nPer-view counts: solar depth0/1, camera1,scene1; reference16each, cached0\nActual production producer pipeline/layout compiled; no production scene dispatch\n'+fixture.scope+'\nerrors=0';
+ for(const b of [solar,input,dirs,counts,output,readback])b.destroy();device.destroy();
+}catch(error){report.textContent='FAIL '+(error.stack||error);console.error(error);device?.destroy();}
+</script>

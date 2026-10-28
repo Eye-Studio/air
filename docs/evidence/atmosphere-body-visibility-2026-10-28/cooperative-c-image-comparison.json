@@ -1,0 +1,7 @@
+{
+  "scope": "Decoded JPEG static scene ROI, excluding dynamic HUD, NOT full framebuffer/character acceptance",
+  "pixels": 1071065,
+  "changedChannels": 0,
+  "maxDelta": 0,
+  "meanAbsoluteDelta": 0
+}
