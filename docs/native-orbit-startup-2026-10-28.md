@@ -45,3 +45,43 @@ lighting merely to pass a startup gate. Full original goal remains open.
 
 Raw current logs: `.air-agents/native-overview-app.{out,err}`;
 live process at observation14952, window77990012. Revalidate both before input.
+
+## Terminal Optional Observation And Jolt Successor
+
+The SAME first process completed all requested optional stages: glass solar
+150.961s, glass compose26.179s, specular prepare0.061s, expand10.637s,
+lighting26.621s, solar148.641s, compose0.082s. Reflections published13:53:59Z,
+approximately788s after the original menu action. No final-quality acceptance:
+the image showed refracted Earth/space and the tube, but no astronaut because
+of the explicitly featureless build.
+
+After publication, repeated120frame DX12 windows at640x400 reported glass
+~19.09ms and specular~1.68ms (trace~0.33ms/direct~0.92ms). HUD was~45FPS.
+This is a concrete low-resolution glass cost, not a proof of100FPS or a
+controlled cross-backend comparison. The process was in the foreground.
+
+Independent Codex Singer read-only review identified the publication boundary:
+`OptionalPasses::compile` in `native/src/gfx/pro_frame.rs` retains completed
+Glass while awaiting Specular inside one Reflections result. Renderer attaches
+that single result; target creation and encoding also require the pair. Merely
+sending an early readiness message cannot display Glass. Recommended next slice:
+separate Glass and Specular jobs/owners/targets, preserve serialized compilation,
+Direct->Glass->Atmosphere output while Specular is pending, and retain published
+Glass if Specular fails. Glossy/Indirect must still require Specular. Add an
+explicit graph generation to reject stale successes AND failures, plus tests
+for demand changes, history reset, target revision and menu draining. No worker
+edits or GPU launches occurred; reviewed architecture is not implementation.
+
+The first process hung after the menu's normal Exit; no compiler stage was
+pending. It retained the executable lock and blocked the Jolt build's final
+artifact replacement. After inspecting identity/state, the coordinator stopped
+only that test process. Shutdown remains a defect, not a successful exit test.
+
+Canonical Jolt launcher initially failed local libclang discovery. Reusing the
+existing READ-ONLY primary checkout's libclang18.1.1 via explicit -LibClangPath
+resolved discovery without downloading/changing the primary tree. Canonical
+`run-native.ps1 -BuildOnly` then SUCCEEDED5.22s after the lock was released.
+New sole app process16500/window80742682, logs
+`.air-agents/native-overview-jolt-app.{out,err}`. Orbit selected; warmup live.
+Do not claim the new astronaut/image/FPS gate from a successful build alone,
+and do not restart the live successor on an observation timeout.
