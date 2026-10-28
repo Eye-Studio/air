@@ -15,7 +15,9 @@ import { createGlobalImageryPack } from '../env/browser/indexed-imagery-pack.mjs
 import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
 import { createGeographicView } from '../env/browser/geographic-view.mjs';
 import { verifyStaticPhotoPost } from './helpers/static-photo-post-gpu.mjs';
+import preparation from '../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
 const regional = new URLSearchParams(location.search).has('regional');
+const globalProgressive = new URLSearchParams(location.search).has('globalProgressive');
 const samplingHeight = regional ? 1 : 4500;
 const report = document.querySelector('#result');
 let device, textures, host, lastStatus = '';
@@ -71,11 +73,37 @@ ${material}
     const result = new Float32Array(staging.getMappedRange().slice(0)); staging.unmap(); return result;
   }
   let accepted = null;
-  host = createPlanetImagery({ indexedPack: createGlobalImageryPack(), detailPack: createStreamedDetailPack(),
+  let failNeighbor = true, detailPublications = 0;
+  const metadataRequests = [], pngRequests = [];
+  const root = '/world-data/imagery-detail/worldcover-annual-v2';
+  const catalog = new Map(preparation.tiles.map(entry => [entry.key, entry]));
+  const detailPack = createStreamedDetailPack(globalProgressive ? {
+    catalog: { version:1, status:'partial-source-integration', tiles:[] },
+    async fetch(url, options) {
+      if (!url.startsWith(root + '/tiles/')) throw Error('Unexpected QA source root');
+      const match = url.match(/\/tiles\/(\d+)\/(\d+)\/(\d+)\.(json|png)/);
+      if (!match) throw Error('Unexpected QA source address');
+      const key = `imagery/${match[1]}/${match[2]}/${match[3]}`, entry = catalog.get(key);
+      if (!entry) throw Error(`QA requires real prepared photographic tile ${key}`);
+      if (match[4] === 'json') {
+        metadataRequests.push(key);
+        if (metadataRequests.length === 2 && failNeighbor) {
+          if (!detailPublications) throw Error('Verified global image was held behind the missing neighbor');
+          return new Response('', { status:502 });
+        }
+        return new Response(JSON.stringify({status:'ready',root,key,entry}),
+          {headers:{'Content-Type':'application/json'}});
+      }
+      pngRequests.push(key);
+      return fetch(url.replace(root, '/assets/world/imagery/esa-worldcover-2021/annual-v2'), options);
+    },
+  } : {});
+  host = createPlanetImagery({ indexedPack: createGlobalImageryPack(), detailPack,
     onStatus: text => { lastStatus = text; report.textContent = text; },
     async onTile(sample) {
       if (regional ? !sample.source?.sources?.some(source => source.id === 'swissimage')
         : sample.source?.sourceResolutionMeters !== 10) return;
+      detailPublications++;
       const canvas = document.querySelector('#atlas'), context = canvas.getContext('2d', { colorSpace: 'srgb' });
       context.drawImage(sample.image, 0, 0);
       const pixels = context.getImageData(0, 0, 1024, 1024).data;
@@ -109,14 +137,30 @@ ${material}
     } });
   const body = { radius:6371000,center:{x:0,y:0,z:0} }, world = window.EngineWorld;
   const view = createGeographicView('?geoLat=46.5&geoLon=9.5&geoHeight=4500', world, body);
-  host.update(regional ? { latitude:46.502, longitude:9.5, height:4500, metresPerPixel:1.3,
+  const requested = globalProgressive ? {latitude:46.40625,longitude:9.4921875,height:1000,
+    footprintBounds:{latMin:46.20625,latMax:46.60625,lonMin:9.2921875,lonMax:9.6921875}}
+    : regional ? { latitude:46.502, longitude:9.5, height:4500, metresPerPixel:1.3,
     footprintBounds: { latMin:46.501, latMax:46.503, lonMin:9.499, lonMax:9.501 } }
     : { latitude:46.5,longitude:9.5,height:4500,
-      footprintBounds: world.surfaceViewFootprint(view.eye, view, body, { fovDegrees:55,aspect:1689/1277 }) });
+      footprintBounds: world.surfaceViewFootprint(view.eye, view, body, { fovDegrees:55,aspect:1689/1277 }) };
+  host.update(requested);
   await host.settled();
+  let recovery;
+  if (globalProgressive) {
+    if (!accepted || detailPack.stats().ready !== 1 || !host.stats().sourceUnavailable) throw Error('Global partial publication/failure not visible');
+    const partialPublications = detailPublications;
+    failNeighbor = false;
+    if (!host.retry()) throw Error('Explicit global recovery refused');
+    host.update(requested); await host.settled();
+    if (detailPack.stats().ready !== 4 || host.stats().sourceUnavailable
+      || metadataRequests.length !== 5 || pngRequests.length !== 4) throw Error('Global recovery did not reuse verified data');
+    recovery = {partialPublications,detailPublications,metadataRequests,pngRequests,
+      ready:detailPack.stats().ready,sourceUnavailable:host.stats().sourceUnavailable,
+      scope:'Controlled metadata failure over four REAL geographically matched PNGs and production host/compositor/RHI/GPU sampler. Not real service failure or ordinary scene.'};
+  }
   if (!accepted) throw Error(`No actual detailed atlas was validated: ${lastStatus}`);
   if (errors.length) throw Error(errors.join('\n'));
-  report.textContent = JSON.stringify({status:'PASS',...accepted,errors,
+  report.textContent = JSON.stringify({status:'PASS',...accepted,recovery,errors,
     scope:'Real source atlas/compositor/RHI/production material sampler. Not full-scene lighting, optics, native, foreground FPS or whole-planet detail.'},null,2);
 } catch (error) { report.textContent = `FAIL ${error.stack || error}`; console.error(error); }
 finally { host?.dispose(); resources.forEach(buffer => buffer.destroy()); textures?.dispose(); device?.destroy(); }

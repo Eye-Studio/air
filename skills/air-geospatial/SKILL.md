@@ -11,6 +11,14 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Shared progressive photographic acquisition:
+  `docs/planet-progressive-source-2026-10-28.md`. Global AND regional providers
+  publish verified tiles before a slow neighbor, retain bounded partial data
+  and reuse it on explicit retry. Preserve coarse-to-fine ordering/source roots.
+  GPU/compositor publication errors must not latch a source failure; distinguish
+  external camera cancellation from the internal work deadline. One atlas owner,
+ 16bitmaps/64metadata/64failed windows per provider, no per-frame recook loop.
+
 - Terrain-aware view demand and photo mip selection:
   `docs/planet-terrain-footprint-2026-10-28.md`. Use the published field snapshot,
   not a loaded candidate or reference-datum altitude. Bounded f64 center/corner

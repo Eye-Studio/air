@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Global/regional progressive acquisition:
+docs/planet-progressive-source-2026-10-28.md. Shared per-tile policy, retained
+partial photographs, explicit missing-only retry and source/publication error
+separation. Full/focused/controlled real-GPU gates pass; ordinary/public/native,
+cold source speed and whole-planet quality remain separate OPEN requirements.
+
 Terrain-aware imagery demand/mips: docs/planet-terrain-footprint-2026-10-28.md.
 Published field CPU view query, accepted-generation IO snapshot, half-NDC pixel
 width, actual ray-distance photo footprint and immediate global-photo fallback.

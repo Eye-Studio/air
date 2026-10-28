@@ -9,12 +9,31 @@
 - Work ONLY `C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl`, branch
   `codex/rocket-world-release-20261025`. Primary `C:/Users/f-sai/dev/gl` dirty,
   READ ONLY. Preserve ignored permanent geographic assets on archival.
-- Previous turn PROGRESS:38a41c24 pushed regional source selection/composition.
-  Current PROGRESS: terrain-aware demand, actual ray-distance photo mips and
-  progressive real global parents; evidence and implementation below.
+- Previous turn PROGRESS: terrain-aware demand/mips and ordinary fine photos,
+  plus corrected Docker packaging d26731c4 pushed to main. Current PROGRESS:
+  shared progressive GLOBAL/regional acquisition and error ownership below.
 
 ## Current Feature And Acceptance
 
+- NEW: `docs/planet-progressive-source-2026-10-28.md`. One shared acquisition
+  adapter now gives GLOBAL WorldCover the per-tile publication/retention that
+  only Swiss had. Ready metadata64/failures64/tiles8, shared bitmap16 unchanged.
+  Ordered partial layers survive a failed neighbor and explicit retry fetches
+  only missing data. Publication errors propagate unchanged, never disabling
+  a healthy provider; external cancellation differs from the210s work deadline.
+- Full Node/Naga2224total/2223PASS/1skip/0fail53.114s; focused60PASS. Independent
+  Codex Dewey test repro initially failed3regional callback cases; all11now PASS.
+  Worker closed, no live agents, no blind paid Cursor retry after known breaker.
+- Actual existing-browser controlled global GPU gate PASS: four REAL matched
+  WorldCover PNGs, second metadata request injects502. First tile published before
+  failure; explicit retry ->4ready/5metadata requests/4PNG downloads, first PNG
+  reused. Six detail publications,64samples/192channels/maxerror0.0014644,
+  datum invariant192/static post0of256differences/errors[]. This is source/
+  compositor/RHI GPU evidence, NOT real-backend outage or ordinary/public/FPS.
+- The candidate is NOT yet in main/deployment d26731c4. Do not cancel that live
+  expensive build to publish this refactor. Finish public acceptance first.
+
+- Previous terrain/mip/ordinary source checkpoint (still relevant, not rerun):
 - Read `docs/planet-terrain-footprint-2026-10-28.md`. Published relief snapshot
   -> bounded f64 center/corner IO rays -> actual slant range/full footprint ->
   half-NDC pixel demand. No movement quantization. One stable16-ray exact memo,
@@ -37,26 +56,31 @@
   stays fixed. Coarse/disabled controls166/167changed; production post static
  0differences/256halfcomponents, errors[]. Evidence path in feature reference.
   This is not whole-scene/fine-coverage/foreground FPS/native acceptance.
-- Codex Sagan wrote disjoint independent API tests, reviewed/integrated/closed.
-  No live workers. Cursor paid retry breaker remains after repeated EMPTY model
-  timeouts despite non-model checks passing. Do not launch another blind retry.
+- Earlier Codex Sagan API tests remain integrated. All workers closed. Cursor
+  non-model checks had passed but model jobs still EMPTY-timeout; no blind retry.
 
 ## Runtime And Next Action
 
 - One trusted HTTPS server4173/0.0.0.0, Node33588/hidden launcher26408, original
-  LAN PFX. No new server/tab/visible terminal/native restart. All shell build/
-  test/probe handles terminal; browser reflection compiler and new CI below live.
+  LAN PFX. No new server/tab/visible terminal/native restart. All local shell
+  handles terminal; only normal CI below is live. Existing local game reflection
+  compiler FINISHED; exited cleanly to menu before changing page/staging QA.
+- Current SAME Chrome3/plumeTab1570324445 is the PASSED source gate
+  https://localhost:4173/tests/planet-detail-sampling-gpu.html?globalProgressive=1
+  with exact staged new adapter. Device/host destroyed in fixture finally. No
+  active GPU compiler; can build safely. Latest ordinary served game is still
+  the previous app below, not the new adapter. Normal candidate bundle pending.
 - FINAL local app d8ed3cca56/module fede14f7af/styles be87a848e6. Source7013dbeb
   committed/pushed, normal build-tool128.5s after final per-tile/retry fixes.
   Dirty7013dbeb includes parked builder edits: NOT a clean release artifact.
-- SAME Chrome browser3/plumeTab1570324445 is rendering ordinary Earth at actor
+- Previous same-tab ordinary Earth rendered actor
   Moscow55.74/37.62, camera Alps46.5/9.5, geoHeight2734.2 (~300m above real land),
   geoSun1/framePerf1/gpuPassPerf1. Actual camera GLO30 active, actor Jolt mesh,
   atmosphere ready, LOD16/0.60m atlas and global parents during cold preparation.
   Final ordinary screenshot shows real fine rock/slope details across the view,
   source ESA+SWISSIMAGE/LOD16/0.60m N-S/eight layers, no extra floating surface,
   console errors[]. All four z16 assets HEAD200. This is WARM recovery, not cold
-  full-view performance. Reflections now compiling in this NEW final build;
+  full-view performance. Its reflection compiler subsequently finished;
   previous compiler really finished at736frames before menu/rebuild.
   Reuse tab; do not rebuild served dist/restart a live compiler. Revalidate via
   actual tab/console, not this historical timing. Previous4500m run finished

@@ -282,7 +282,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       return { activeKey, coverageMask: activeMask, resident: resident.size,
         pending: !!pending, failedWindows: failures.size,
         sourceUnavailable: source?.unavailable === true || source?.regionalUnavailable === true
-          || source?.regionalFailures > 0 };
+          || source?.regionalFailures > 0 || source?.failedWindows > 0 };
     } });
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,

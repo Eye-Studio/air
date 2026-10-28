@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared progressive photo-source policy:
+docs/planet-progressive-source-2026-10-28.md. One acquisition adapter for global/
+regional providers, verified per-tile publication/retention, explicit missing-only
+retry, exact error/cancellation/deadline ownership and bounded metadata. Real
+four-photo controlled HTTP502/GPU recovery gate passes; not public/outage/FPS.
+
 Terrain-aware planetary demand/photo LOD:
 docs/planet-terrain-footprint-2026-10-28.md. Published field snapshot -> bounded
 f64 view rays -> actual slant range/full footprint -> coordinate demand; actual
