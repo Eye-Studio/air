@@ -2,6 +2,20 @@
 
 ## Authoritative Successor Checkpoint
 
+- CURRENT PROGRESS: new selector+status source EXECUTED ordinary local FOV120:
+  FOUR photos/LOD10/38.18m, camera GLO30 active, actor Jolt/waits0, atmosphere
+  ready/errors[], phaseidle. Screenshot/AX local-selector-fov120 saved.
+  Build dirty6df103.6s/app07b20a051a/modulebf59c42c69. Full suite exit0;
+  source/status focused13PASS. Actual protected-field4/3 passes;16/9 still fails
+  bounded query and is OPEN. No universal-FOV/final-quality/FPS claim.
+- Browser access RESTORED through same getTab, old compiler confirmed ready,
+  exited normally before new run. CURRENT same localhost tab now has LIVE
+  reflection compilation: do not reload/restart it. This is not all-ready FPS.
+- Local HTTPS was genuinely absent; ONE hidden replacement launcher22500,
+  Node7624 on0.0.0.0:4173 with existing trusted PFX. Trusted HTTPS+browser pass.
+- Codex Bacon independent local-selector review/probes PASS, closed/no edits.
+  No live agents. Scoped stable promotion is the next release action.
+
 - Previous continuation PROGRESS: actual PUBLIC b701 FOV55 partial1/6 ->6/6
   photos/image/errors[], then reflection compiler really finished before exit.
 - IMPORTANT: budget-only bcac/989 FAILED ordinary LOCAL FOV120 (loading/idle).
@@ -18,7 +32,7 @@
   debugger twice. No restart/new tab/native window workaround. Preserve live
   compiler until a genuine readiness observation is possible. Next: final build
   and ordinary FOV120 new-selector image/demand acceptance, then scoped release.
-- Earlier checkpoints below are history where superseded by this section.
+- Earlier checkpoints below are history where superseded by CURRENT bullets.
 
 ## Scope And Workspace
 

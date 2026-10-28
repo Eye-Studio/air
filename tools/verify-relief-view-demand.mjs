@@ -12,7 +12,7 @@ import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
 
 /** Read-only reproduction with actual prepared ETOPO/GLO30, never cooks substitutes. */
-export async function verifyReliefViewDemand({ measure = false } = {}) {
+export async function verifyReliefViewDemand({ measure = false, aspect = 1.3 } = {}) {
   const root = resolve(import.meta.dirname, '..'), radius = 6371000;
   const latitude = 27.9881, longitude = 86.925;
   const parent = await loadGlobalRelief({ radius, detail: { lat: latitude, lon: longitude },
@@ -53,7 +53,7 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
     const query = createReliefViewRayQuery({ radius, relief: field, packet: published.gpuPacket(radius),
       ...(maxSteps === undefined ? {} : { maxSteps }) });
     const bounds = world.surfaceViewFootprint(frame.origin, basis, body,
-      { fovDegrees: 120, aspect: 1.3, surfaceRayQuery: query });
+      { fovDegrees: 120, aspect, surfaceRayQuery: query });
     outcomes.push({ policy, bounds, stats: query.stats() });
   }
   if (outcomes[0].bounds !== null || outcomes[1].bounds !== null
@@ -88,7 +88,7 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
       const position = { ...frame.origin, x: frame.origin.x + i * .1 };
       const start = performance.now();
       const bounds = world.surfaceViewFootprint(position, basis, body,
-        { fovDegrees: 120, aspect: 1.3, surfaceRayQuery: moving });
+        { fovDegrees: 120, aspect, surfaceRayQuery: moving });
       const elapsed = performance.now() - start;
       if (!bounds) throw Error('Moving actual-source footprint unresolved');
       if (i >= 8) timings.push(elapsed);
@@ -99,7 +99,7 @@ export async function verifyReliefViewDemand({ measure = false } = {}) {
       scope: 'Node actual-field moving nine-ray CPU query only, not browser frame cost or FPS' };
   }
   return { scope: 'Actual planetary source/CPU demand, not browser GPU/public/FPS acceptance',
-    latitude, longitude, height: 12000, fovDegrees: 120, aspect: 1.3,
+    latitude, longitude, height: 12000, fovDegrees: 120, aspect,
     pointSha256: metadata.sha256, actorPointSha256: actorMetadata.sha256,
     publishedBound: published.gpuPacket(radius)[6], outcomes,
     photoDemand: { zoom: plan.zoom, coveredFootprintSamples: 9,

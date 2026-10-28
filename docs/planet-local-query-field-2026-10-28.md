@@ -1,5 +1,43 @@
 # Certified Local Field For Planetary View Queries
 
+## Successor Ordinary Gate
+
+The new source HAS NOW EXECUTED in the ordinary local FOV120 scene. Normal
+build dirty6df13571 completed103.6s/app07b20a051a/modulebf59c42c69. Existing
+QA tab was reused only after its previous compiler really finished and menu
+exit. At48observed frames, actor Moscow Jolt/waits0, camera GLO30 active,
+atmosphere ready, FOUR WorldCover photographic layers/LOD10/38.18m N-S and
+photos=idle were installed. Actual screenshot/AX/errors[] saved as
+local-selector-fov120 in docs/evidence/planet-wide-demand-2026-10-28/.
+The image shows photographs on continuous radial terrain, not a separate plane.
+Reflections are still compiling: preserve this live instance. This is not full
+ready FPS acceptance or final photographic-quality acceptance.
+
+Codex validator Bacon independently reviewed cap proof, seam/pole handling,
+actor moat support, selector invalidation and min/max subset guards: no
+actionable findings. It ran15focused tests and independent in-memory seam/
+moat/equality/clear/subset probes, no browser/server/build/full-suite work or
+edits. Worker closed. Cursor remains under the documented paid-timeout breaker.
+
+Source probe now accepts an explicit aspect option. Full actual composed-field
+4/3 footprint passes, but16/9 still exhausts the bounded query; this is a KNOWN
+OPEN LIMIT, not hidden by claiming universal wide-FOV recovery. The default
+1.3reproduction remains unchanged and fails old global bounds as intended.
+
+Host status regression also reproduced: cancelling detail after installing its
+NASA parent left a permanent loading label although pending=false/phase=idle.
+The owner now retains the last successful publication label and restores it
+when that exact full atlas is selected again. No extra fetch/upload occurs;
+failure/availability state is still separate. New test fails before fix and
+passes afterwards. Focused13PASS and final full Node/Naga dot reporter exit0.
+
+Local HTTPS had actually stopped (no4173listener, oldPID33588 absent), not just
+timed out. Started ONE hidden standard launcher22500/Node7624, same port and
+existing trusted certificate, 0.0.0.0. Trusted Invoke-RestMethod build-info and
+actual browser load pass; no certificate bypass/new visible terminal.
+
+The historical pending statements below refer to the earlier checkpoint.
+
 ## Correction To Earlier Acceptance
 
 The bcacbc58 budget-only candidate FAILED ordinary FOV120 acceptance. The

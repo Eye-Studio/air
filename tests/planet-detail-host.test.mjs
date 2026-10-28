@@ -49,6 +49,28 @@ function host(detailPack, composeDetail) {
     onTile: sample => events.push(sample), onStatus: text => statuses.push(text) });
   return { h, events, statuses };
 }
+
+test('cancelled detail restores the installed parent status without fetching or uploading it again', async () => {
+  let started = false, loads = 0;
+  const pack = { plan: (p, v) => v.allowDetail === false ? null : planPlanetDetail(p, view, preparation),
+    load: (_plan, signal) => {
+      loads++; started = true;
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    }, dispose() {} };
+  const { h, events, statuses } = host(pack, async () => { throw Error('cancelled source cannot compose'); });
+  h.update(view);
+  while (!started) await new Promise(resolve => setImmediate(resolve));
+  assert.match(statuses.at(-1), /loading/);
+  h.update({ ...view, allowDetail: false }); await h.settled();
+  h.update({ ...view, allowDetail: false }); await h.settled();
+  assert.equal(events.length, 1);
+  assert.equal(loads, 1);
+  assert.equal(h.stats().pending, false);
+  assert.equal(h.stats().phase.kind, 'idle');
+  assert.match(statuses.at(-1), /NASA imagery.*ready.*4\/4/);
+  assert.doesNotMatch(statuses.at(-1), /loading|preparing/);
+  h.dispose();
+});
 test('parent publishes before detail; stable detail does not recompose every frame', async () => {
   let release, loads = 0, compositions = 0, disposed = 0;
   const pack = { plan: p => ({ ...planPlanetDetail(p, view, preparation) }), source: { sourceResolutionMeters: 10 },

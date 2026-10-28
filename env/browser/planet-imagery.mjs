@@ -26,13 +26,20 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   let desired = null, activeKey = '', pending = null, pendingKey = '', pendingAbort = null, disposed = false;
   let activeMask = 0;
   let refreshRequested = false;
+  let installedStatus = '', lastStatus = '';
   let transferPhase = null;
   const phase = kind => { transferPhase = { kind, since: performance.now() }; };
   const abort = () => dispose();
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) dispose();
-  const status = (text, detailed = false) => { if (!disposed) onStatus(detailed
-    ? `Planet imagery · ${text}` : `NASA imagery · source 500 m · ${text}`); };
+  const formatStatus = (text, detailed) => detailed
+    ? `Planet imagery · ${text}` : `NASA imagery · source 500 m · ${text}`;
+  const reportStatus = text => { if (!disposed) { lastStatus = text; onStatus(text); } };
+  const status = (text, detailed = false) => reportStatus(formatStatus(text, detailed));
+  const readyStatus = (text, detailed = false, report = true) => {
+    installedStatus = formatStatus(text, detailed);
+    if (report) reportStatus(installedStatus);
+  };
   const assetRoot='/assets/world/imagery/nasa-blue-marble';
   const manifestReady=indexedPack?Promise.resolve({tiles:{}}):localManifest!==undefined?Promise.resolve(localManifest):(async()=>{
     const controller=new AbortController();
@@ -139,7 +146,10 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
           phase('parent-upload');
           await onTile({ ...plan.parentPlan, kind: 'satellite-imagery', image: parent,
             coverageMask: 15, source: SOURCE_METADATA.imagery });
-          if (!disposed && desired?.key === plan.key) { activeKey = plan.parentPlan.key; activeMask = 15; }
+          if (!disposed && desired?.key === plan.key) {
+            activeKey = plan.parentPlan.key; activeMask = 15;
+            readyStatus(`ready ${activeKey} · 4/4 · ${indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS'}`, false, false);
+          }
         } finally { parent.close?.(); }
       }
       async function publishDetails(details, preparing = false) {
@@ -162,7 +172,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
               ? `nominal source ${installedSource.sourceResolutionMeters} m` : 'source resolution unspecified';
             const posting = Number.isFinite(installedSource?.atlasMetresPerPixel)
               ? ` · atlas ${installedSource.atlasMetresPerPixel.toFixed(2)} m/px N-S` : '';
-            status(`${installedSource?.label || label} · ${installedResolution}${posting} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${installedSource?.license ? ' · ' + installedSource.license : ''}`, true);
+            readyStatus(`${installedSource?.label || label} · ${installedResolution}${posting} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${installedSource?.license ? ' · ' + installedSource.license : ''}`, true);
           }
         } finally { image.close?.(); }
         phase('photo-source');
@@ -230,7 +240,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: mask, source: SOURCE_METADATA.imagery });
       if (!disposed && desired?.key === plan.key) {
         activeKey = plan.key; activeMask = mask;
-        status(`${mask === 15 ? 'ready' : 'partial'} ${plan.key} · ${images.filter(Boolean).length}/4 · ${mask === 15 ? (indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS') : 'global parent for missing children'}`);
+        readyStatus(`${mask === 15 ? 'ready' : 'partial'} ${plan.key} · ${images.filter(Boolean).length}/4 · ${mask === 15 ? (indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS') : 'global parent for missing children'}`);
       }
     } finally {
       image.close?.();
@@ -257,7 +267,11 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
       return;
     }
-    if ((!refreshRequested && activeKey === plan.key && activeMask === 15) || (failures.get(plan.key) || 0) >= 2) return;
+    if (!refreshRequested && activeKey === plan.key && activeMask === 15) {
+      if (installedStatus && lastStatus !== installedStatus) reportStatus(installedStatus);
+      return;
+    }
+    if ((failures.get(plan.key) || 0) >= 2) return;
     refreshRequested = false;
     const controller = new AbortController(); pendingAbort = controller; pendingKey = plan.key;
     pending = load(plan, controller.signal).catch(error => {

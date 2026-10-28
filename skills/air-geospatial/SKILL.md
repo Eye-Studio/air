@@ -16,7 +16,11 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
   BOTH actual fields, not just camera. Select camera trace bounds only when the
   entire ray ball is certified disjoint from actor fine/blend/point/moat support;
   otherwise retain published bounds. Clear selectors inherited through new point
-  layers. Full-field CPU/test pass; new ordinary/public/FPS acceptance is OPEN.
+  layers. Full-field CPU/test AND ordinary local FOV120 four-photo installation
+  pass. Actual4/3 passes but16/9 exhaustion remains OPEN. Preserve that limitation;
+  public delivery/final quality/FPS remain separate. Host restores the installed
+  atlas status after detail cancellation without refetch/upload; idle must not
+  leave a permanent misleading loading label.
 
 - Passive photo-phase diagnosis: `docs/planet-photo-phases-2026-10-28.md`.
   Public322f1835 reached full renderer readiness but photo publication remained
