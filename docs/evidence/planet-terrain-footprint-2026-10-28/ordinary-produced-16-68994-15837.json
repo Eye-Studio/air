@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "status": "complete-tile",
+  "recipe": "swissimage-lv95-static-wgs84-erp-linear-rgba-v1",
+  "tile": {
+    "key": "imagery/16/68994/15837",
+    "zoom": 16,
+    "x": 68994,
+    "y": 15837,
+    "bounds": {
+      "latMin": 46.4996337890625,
+      "latMax": 46.50238037109375,
+      "lonMin": 9.4976806640625,
+      "lonMax": 9.50042724609375
+    }
+  },
+  "file": "tiles/16/68994/15837.png",
+  "bytes": 634543,
+  "sha256": "2cea87ca70369a9420d5b2f7ec75f8cf2973adfc60a0fbbe424769f73b7471e8",
+  "rgbaSha256": "bb71f3ad3fafc5ab827e5a1bd5e32c5d74e323148a0495d4df473d5dbe8ba9f4",
+  "coveredPixels": 262144,
+  "nodataPixels": 0,
+  "targetMetresPerPixel": 0.4105931934221016,
+  "source": {
+    "id": "swissimage",
+    "label": "SWISSIMAGE",
+    "projection": "EPSG:2056",
+    "sourceResolutionMeters": 0.1,
+    "acquisitionResolutionMeters": [
+      0.1,
+      0.25
+    ],
+    "attribution": "Federal Office of Topography swisstopo",
+    "license": "swisstopo-OGD",
+    "licenseUrl": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+    "productUrl": "https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10",
+    "thirdPartyNotice": "Centers of 20 large lakes can include Planet material; preserve product-specific attribution."
+  },
+  "provenance": [
+    {
+      "id": "swissimage-dop10_2025_2758-1152",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2025_2758-1152/swissimage-dop10_2025_2758-1152_0.1_2056.tif",
+      "datetime": "2025-01-01T00:00:00Z",
+      "overview": 2,
+      "window": [
+        95,
+        2005,
+        636,
+        2500
+      ],
+      "sourceResolution": 0.1,
+      "sourceBytes": 52944876,
+      "etag": "\"bf455233c812c9446a2af1142e86b75b-2\"",
+      "transferred": 253952,
+      "requests": 31,
+      "cachedBytes": 237568,
+      "ranges": 31
+    },
+    {
+      "id": "swissimage-dop10_2025_2758-1151",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2025_2758-1151/swissimage-dop10_2025_2758-1151_0.1_2056.tif",
+      "datetime": "2025-01-01T00:00:00Z",
+      "overview": 2,
+      "window": [
+        108,
+        0,
+        643,
+        283
+      ],
+      "sourceResolution": 0.1,
+      "sourceBytes": 54210911,
+      "etag": "\"da5d3997f3851dc008bd543383ab44a5-2\"",
+      "transferred": 172032,
+      "requests": 21,
+      "cachedBytes": 172032,
+      "ranges": 21
+    }
+  ],
+  "limitations": [
+    "Regional Swiss coverage, not global submeter imagery",
+    "Static datum transform, no epoch correction or centimetre accuracy claim",
+    "Source-edge half-texel clamp, no cross-source pixel halo",
+    "Photographs are not calibrated PBR albedo"
+  ]
+}

@@ -31,7 +31,10 @@ fn uFov()->f32{return 60.;}
 fn uResolution()->vec2f{return vec2f(1024.);}
 ${source}
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
- if(id.x<arrayLength(&points)){result[id.x]=vec4f(sampleGroundTexture(points[id.x].xyz),1.);}
+ if(id.x<arrayLength(&points)){
+   let footprint=u.cameraHeight*tan(radians(uFov())*.5)/uResolution().y;
+   result[id.x]=vec4f(sampleGroundTexture(points[id.x].xyz,footprint),1.);
+ }
 }`;
   const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
   if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.map(m=>m.message).join('\n'));

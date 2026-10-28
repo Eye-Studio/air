@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createReliefViewRayQuery } from '../engine/terrain/relief-view-query.mjs';
+import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const radius = 6371000;
+const scope = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../engine/world.js', import.meta.url), 'utf8'), scope);
+const world = scope.window.EngineWorld, body = { radius, center: { x: 0, y: 0, z: 0 } };
+const flat = height => {
+  const relief = decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(height)));
+  return { radius, relief, packet: relief.gpuPacket(radius) };
+};
+const near = (a, b, epsilon = .051) => assert.ok(Math.abs(a - b) <= epsilon, `${a} != ${b}`);
+const normalized = v => {
+  const length = Math.hypot(v.x, v.y, v.z);
+  return { x: v.x / length, y: v.y / length, z: v.z / length };
+};
+
+test('actual radial sampler selects elevated and negative terrain, not reference datum', () => {
+  for (const height of [2434, -400]) {
+    const query = createReliefViewRayQuery(flat(height));
+    const eye = { x: 0, y: 0, z: radius + height + 300 };
+    const hit = world.surfaceViewInterest(eye, { x: 0, y: 0, z: -1 }, body, query);
+    assert.equal(hit.target, 'surface'); near(hit.distance, 300);
+    assert.ok(query.stats().samples <= 4, 'nadir is not penalized by unrelated slopes');
+  }
+});
+
+test('oblique terrain query agrees with independently specified elevated endpoint', () => {
+  const query = createReliefViewRayQuery(flat(2434));
+  const eye = world.latLonToWorld({ lat: 46.5, lon: 9.5, height: 4500 }, body);
+  const target = world.latLonToWorld({ lat: 46.502, lon: 9.505, height: 2434 }, body);
+  const direction = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z };
+  const hit = world.surfaceViewInterest(eye, direction, body, query);
+  near(hit.distance, Math.hypot(direction.x, direction.y, direction.z));
+  near(hit.lat, 46.502, 1e-6); near(hit.lon, 9.505, 1e-6);
+});
+
+test('bounded cache reuses exact rays only; submeter movement is never bucketed', () => {
+  const query = createReliefViewRayQuery(flat(2434));
+  const origin = { x: 0, y: 0, z: radius + 2500 }, direction = { x: 0, y: 0, z: -1 };
+  const first = query(origin, direction), sampled = query.stats().samples;
+  for (let i = 0; i < 100; i++) assert.equal(query(origin, direction), first);
+  assert.equal(query.stats().samples, sampled); assert.equal(query.stats().memoHits, 100);
+  near(query({ ...origin, z: origin.z + .2 }, direction), first + .2, .001);
+  assert.ok(query.stats().samples > sampled);
+  for (let i = 0; i < 40; i++) query({ ...origin, x: i }, direction);
+  assert.equal(query.stats().resident, 16);
+});
+
+test('near-surface footprint scales with real clearance, including translated worlds', () => {
+  const query = createReliefViewRayQuery(flat(2434));
+  for (const center of [{ x: 0, y: 0, z: 0 }, { x: 1e12, y: -1e12, z: 1e12 }]) {
+    const b = { ...body, center }, frame = world.geographicFrame({ lat: 46.5, lon: 9.5, height: 2734 }, b);
+    const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z }, right: frame.east, up: frame.north };
+    const options = { fovDegrees: 60, aspect: 1.3 };
+    const coarse = world.surfaceViewFootprint(frame.origin, basis, b, options);
+    const actual = world.surfaceViewFootprint(frame.origin, basis, b, { ...options, surfaceRayQuery: query });
+    assert.ok(actual);
+    const ratio = (actual.latMax - actual.latMin) / (coarse.latMax - coarse.latMin);
+    assert.ok(ratio > .10 && ratio < .12, `300m clearance, not 2734m: ${ratio}`);
+  }
+});
+
+test('sky/underground/limited traces never pick far-side exits; distant views keep analytic policy', () => {
+  const query = createReliefViewRayQuery(flat(2434));
+  assert.equal(query({ x: 0, y: 0, z: radius + 2500 }, { x: 0, y: 0, z: 1 }), null);
+  assert.equal(query({ x: 0, y: 0, z: radius + 2000 }, { x: 0, y: 0, z: -1 }), null);
+  assert.equal(query({ x: 0, y: 0, z: radius + 200000 }, { x: 0, y: 0, z: -1 }), undefined);
+  const oneStep = createReliefViewRayQuery({ ...flat(2434), maxSteps: 1 });
+  assert.equal(oneStep({ x: 0, y: 0, z: radius + 2500 }, normalized({ x: .3, y: 0, z: -1 })), null);
+  assert.equal(oneStep.stats().unresolved, 1);
+});
+
+test('nonflat first root is safe under a certified global slope bound', () => {
+  const packet = new Float32Array(16);
+  packet.set([1, 1, 16, 8, -100, 1100, 3]);
+  const relief = { verticalCrs: 3855, sampleHeight: (lat, lon) => 500 + 500 * Math.cos(lon * Math.PI / 180 * 1000) };
+  const query = createReliefViewRayQuery({ radius, relief, packet });
+  const ro = { x: -300, y: 0, z: radius + 1500 }, rd = normalized({ x: .5, y: 0, z: -1 });
+  const hit = query(ro, rd);
+  assert.ok(hit > 0);
+  const residual = t => {
+    const x = ro.x + rd.x * t, z = ro.z + rd.z * t;
+    return Math.hypot(x, z) - radius - relief.sampleHeight(0, Math.atan2(x, z) * 180 / Math.PI);
+  };
+  assert.ok(Math.abs(residual(hit)) <= .051);
+  for (let t = 0; t < hit - .2; t += .1) assert.ok(residual(t) > 0, 'no earlier root skipped');
+});
+
+test('invalid published field, budgets, directions and bounds are explicit errors', () => {
+  assert.throws(() => createReliefViewRayQuery({ ...flat(0), maxSteps: 257 }), /budget/);
+  assert.throws(() => createReliefViewRayQuery({ ...flat(0), relief: {} }), /field/);
+  const query = createReliefViewRayQuery(flat(0));
+  assert.throws(() => query({ x: NaN, y: 0, z: radius }, { x: 0, y: 0, z: -1 }), /ray/);
+  assert.throws(() => query({ x: 0, y: 0, z: radius }, { x: 0, y: 0, z: -2 }), /Normalized/);
+  const invalid = createReliefViewRayQuery({ ...flat(0), relief: { verticalCrs: 3855, sampleHeight: () => 100 } });
+  assert.throws(() => invalid({ x: 0, y: 0, z: radius + 10 }, { x: 0, y: 0, z: -1 }), /bounds/);
+});

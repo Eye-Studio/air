@@ -137,26 +137,30 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
           if (!disposed && desired?.key === plan.key) { activeKey = plan.parentPlan.key; activeMask = 15; }
         } finally { parent.close?.(); }
       }
-      const details = await detailPack.load(plan, jobSignal);
-      const installedSource = detailPack.sourceFor?.(plan, details) || source;
-      if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-      const image = await composeDetail(plan, parents, details, jobSignal);
-      try {
-        if (image.width !== 1024 || image.height !== 1024) throw Error('Detailed imagery atlas dimensions');
+      async function publishDetails(details, preparing = false) {
         if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
-        await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: installedSource });
-        if (!disposed && desired?.key === plan.key) {
-          activeKey = plan.key; activeMask = 15;
-          const coverage = details.length < plan.tiles.length
-            ? `partial ${details.length}/${plan.tiles.length} layers; missing detail unavailable`
-            : `${details.length} prepared layers`;
-          const installedResolution = Number.isFinite(installedSource?.sourceResolutionMeters)
-            ? `nominal source ${installedSource.sourceResolutionMeters} m` : 'source resolution unspecified';
-          const posting = Number.isFinite(installedSource?.atlasMetresPerPixel)
-            ? ` · atlas ${installedSource.atlasMetresPerPixel.toFixed(2)} m/px N-S` : '';
-          status(`${installedSource?.label || label} · ${installedResolution}${posting} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${installedSource?.license ? ' · ' + installedSource.license : ''}`, true);
-        }
-      } finally { image.close?.(); }
+        const installedSource = detailPack.sourceFor?.(plan, details) || source;
+        const image = await composeDetail(plan, parents, details, jobSignal);
+        try {
+          if (image.width !== 1024 || image.height !== 1024) throw Error('Detailed imagery atlas dimensions');
+          if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+          await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: installedSource });
+          if (!disposed && desired?.key === plan.key) {
+            activeKey = preparing ? `${plan.key}/parents` : plan.key; activeMask = 15;
+            const expectedLayers = plan.expectedLayerCount ?? plan.tiles.length;
+            const coverage = details.length < expectedLayers
+              ? `partial ${details.length}/${expectedLayers} layers; ${preparing ? 'preparing finer photos' : 'missing detail unavailable'}`
+              : `${details.length} prepared layers`;
+            const installedResolution = Number.isFinite(installedSource?.sourceResolutionMeters)
+              ? `nominal source ${installedSource.sourceResolutionMeters} m` : 'source resolution unspecified';
+            const posting = Number.isFinite(installedSource?.atlasMetresPerPixel)
+              ? ` · atlas ${installedSource.atlasMetresPerPixel.toFixed(2)} m/px N-S` : '';
+            status(`${installedSource?.label || label} · ${installedResolution}${posting} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${installedSource?.license ? ' · ' + installedSource.license : ''}`, true);
+          }
+        } finally { image.close?.(); }
+      }
+      const details = await detailPack.load(plan, jobSignal, images => publishDetails(images, true));
+      await publishDetails(details);
       return;
     }
     status(`loading ${plan.key} · 0/4`);
@@ -273,9 +277,13 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     return true;
   }
   return Object.freeze({ update, dispose, retry, settled: () => pending || Promise.resolve(),
-    stats: () => ({ activeKey, coverageMask: activeMask, resident: resident.size,
-      pending: !!pending, failedWindows: failures.size,
-      sourceUnavailable: detailPack?.stats?.().unavailable === true }) });
+    stats: () => {
+      const source = detailPack?.stats?.();
+      return { activeKey, coverageMask: activeMask, resident: resident.size,
+        pending: !!pending, failedWindows: failures.size,
+        sourceUnavailable: source?.unavailable === true || source?.regionalUnavailable === true
+          || source?.regionalFailures > 0 };
+    } });
 }
 if (typeof window !== 'undefined') window.EnginePlanetImagery = Object.freeze({ create: createPlanetImagery,
   createIndexedPack: createIndexedImageryPack, createGlobalPack: createGlobalImageryPack,

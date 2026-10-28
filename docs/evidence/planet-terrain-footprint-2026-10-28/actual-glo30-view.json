@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "base": "https://localhost:4173/",
+  "latitude": 46.5,
+  "longitude": 9.5,
+  "elevation": 2434.15576171875,
+  "clearance": 300,
+  "version": 3,
+  "bound": 6.697427272796631,
+  "interest": {
+    "lat": 46.499999999999986,
+    "lon": 9.5,
+    "distance": 299.96999999906876,
+    "target": "surface"
+  },
+  "referenceFootprint": {
+    "latMin": 46.492900684917,
+    "latMax": 46.5070983175441,
+    "lonMin": 9.486592234636873,
+    "lonMax": 9.513407765363127
+  },
+  "footprint": {
+    "latMin": 46.49928286690462,
+    "latMax": 46.500858985002026,
+    "lonMin": 9.49850108603107,
+    "lonMax": 9.50150976556597
+  },
+  "metresPerPixel": 0.2714541696681417,
+  "provider": "swissimage-v1",
+  "demand": {
+    "zoom": 16,
+    "tiles": [
+      "imagery/16/68994/15837",
+      "imagery/16/68995/15837",
+      "imagery/16/68994/15838",
+      "imagery/16/68995/15838"
+    ]
+  },
+  "coldMs": 1.2104999999999677,
+  "warmMs": 0.1106329999999997,
+  "stats": {
+    "calls": 1111,
+    "samples": 219,
+    "memoHits": 1102,
+    "unresolved": 0,
+    "resident": 9
+  },
+  "scope": "Actual HTTPS verified field and f64 host IO hints; not GPU/ordinary frame/FPS/native acceptance."
+}

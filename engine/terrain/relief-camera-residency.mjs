@@ -13,6 +13,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
   let loading = null, pending = null, ready = null;
   let generation = 0, disposed = false, error = null, failedKey;
   let residentField = initial.relief, previousPoint = null;
+  let viewSurface = Object.freeze({ relief: initial.relief, packet: initial.packet });
   function invalidate() {
     generation++; loading?.controller.abort(); pending = null; ready = null;
     error = null; failedKey = undefined;
@@ -46,6 +47,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       if (next !== primary) {
         // Actor/Jolt publication has already installed this primary GPU packet.
         invalidate(); primary = next; residentField = next.relief;
+        viewSurface = Object.freeze({ relief: next.relief, packet: next.packet });
         previousPoint = null; residentKey = null; desiredKey = null;
       }
       const plan = fineReliefPlan(lat, lon);
@@ -83,6 +85,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       try {
         transaction = prepareGpu(candidate.packet);
         transaction.commit(); residentKey = candidate.key; residentField = candidate.field; ready = null; error = null;
+        viewSurface = Object.freeze({ relief: candidate.field, packet: candidate.packet });
         return true;
       } catch (failure) {
         try { transaction?.rollback(); }
@@ -97,6 +100,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       retryLoader?.(); error = null; failedKey = undefined;
     },
     pointFrames(frame) { return residentField.pointFrames?.(frame) ?? null; },
+    viewSurface() { return viewSurface; },
     stats() {
       const cameraPoint = residentField.cameraPointField
         ?? (residentField.pointField !== primary.relief.pointField ? residentField.pointField : null);

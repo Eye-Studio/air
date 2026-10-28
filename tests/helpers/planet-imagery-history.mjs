@@ -40,6 +40,11 @@ export function restorePlanetImageryHistory(source) {
   assert.ok(begin >= 0 && end > begin, 'one planetary material block');
   const current = source.slice(begin, end);
   assert.equal(createHash('sha256').update(current).digest('hex'),
-    'd5bd7f5930c0a8b5d08254f93e8ca2d03c03f2a1b9ae0e2a9310d4c1f4cd9054', 'exact reviewed planetary photo block');
-  return source.slice(0, begin) + original + source.slice(end);
+    '30df6045f5eb1ea0776b3212c19aa86dd159dc91b94e4d07fb6ffde6788ff664', 'exact reviewed planetary photo block');
+  const call = compact(`// Use the actual ray segment, not the camera's height above reference datum.
+    let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
+    let groundTex = sampleGroundTexture(bodyN, photoFootprint);`);
+  const restored = source.slice(0, begin) + original + source.slice(end);
+  assert.equal(restored.split(call).length, 2, 'one reviewed ray-footprint call site');
+  return restored.replace(call, 'letgroundTex=sampleGroundTexture(bodyN);');
 }

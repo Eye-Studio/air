@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "base": "https://localhost:4173/",
+  "latitude": 46.5,
+  "longitude": 9.5,
+  "elevation": 2434.15576171875,
+  "clearance": 300,
+  "actor": [
+    55.74,
+    37.62
+  ],
+  "version": 4,
+  "bound": 17.359539031982422,
+  "interest": {
+    "lat": 46.499999999999986,
+    "lon": 9.5,
+    "distance": 299.9699999990687,
+    "target": "surface"
+  },
+  "referenceFootprint": {
+    "latMin": 46.492900684917,
+    "latMax": 46.5070983175441,
+    "lonMin": 9.486592234636873,
+    "lonMax": 9.513407765363127
+  },
+  "footprint": {
+    "latMin": 46.499282871388175,
+    "latMax": 46.50085895896752,
+    "lonMin": 9.498501071822147,
+    "lonMax": 9.501509742380335
+  },
+  "metresPerPixel": 0.2714541696681416,
+  "provider": "swissimage-v1",
+  "demand": {
+    "zoom": 16,
+    "tiles": [
+      "imagery/16/68994/15837",
+      "imagery/16/68995/15837",
+      "imagery/16/68994/15838",
+      "imagery/16/68995/15838"
+    ]
+  },
+  "coldMs": 1.8815000000000737,
+  "warmMs": 0.0855600000000004,
+  "stats": {
+    "calls": 1111,
+    "samples": 496,
+    "memoHits": 1102,
+    "unresolved": 0,
+    "resident": 9
+  },
+  "scope": "Actual HTTPS verified field and f64 host IO hints; not GPU/ordinary frame/FPS/native acceptance."
+}

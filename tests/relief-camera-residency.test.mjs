@@ -23,6 +23,28 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
   return { promise, resolve, reject }; };
 const request = (owner, primary = initial, lat = -32.6, lon = -70) => owner.request({ primary, lat, lon });
 
+test('view query snapshot follows GPU publication, never a merely loaded or rejected field', async () => {
+  const owner = createReliefCameraResidency({ initial, radius, protectPrimary: false,
+    pointDetail: false, load: async () => distant.relief });
+  const before = owner.viewSurface();
+  assert.equal(before.relief, initial.relief); assert.equal(before.packet, initial.packet);
+  assert.equal(owner.viewSurface(), before, 'stable identity enables exact-ray reuse');
+  request(owner); await tick();
+  assert.equal(owner.viewSurface(), before, 'ready is not published');
+  assert.equal(owner.publish(() => ({ commit() { throw Error('GPU rejected'); }, rollback() {}, dispose() {} })), false);
+  assert.equal(owner.viewSurface(), before, 'GPU rollback preserves CPU IO generation');
+  owner.retry(); request(owner); await tick();
+  let packet;
+  assert.equal(owner.publish(value => ({ commit() { packet = value; }, dispose() {} })), true);
+  const accepted = owner.viewSurface();
+  assert.equal(accepted.relief, distant.relief); assert.equal(accepted.packet, packet);
+  assert.notEqual(accepted, before); assert.ok(Object.isFrozen(accepted));
+  owner.request({ primary: next, lat: 46.5, lon: 14.5 });
+  assert.equal(owner.viewSurface().relief, next.relief, 'actor already installed its own primary packet');
+  assert.equal(owner.viewSurface().packet, next.packet);
+  owner.dispose();
+});
+
 test('actorless Orbit upgrades an overview to real fine relief and restores the parent at a pole', async () => {
   const primary = { overview, relief: overview, packet: overview.gpuPacket(radius) };
   const original = primary.packet.slice();

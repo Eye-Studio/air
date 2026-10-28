@@ -12,14 +12,15 @@ const view = { latitude: 46.502, longitude: 9.5, height: 300, metresPerPixel: 1.
 const parent = imageryWindowAt(view.latitude, view.longitude, 7);
 const json = state => new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } });
 
-function fixture({ fail = false, corruptSource = false, busy = false } = {}) {
+function fixture({ fail = false, corruptSource = false, busy = false, failRegionalAt = Infinity } = {}) {
   const calls = [], delays = [];
-  let closes = 0, waiting = busy;
+  let closes = 0, waiting = busy, regionalRequests = 0;
   const pack = createStreamedDetailPack({
     catalog: { version: 1, status: 'partial-source-integration', tiles: [] },
     fetch: async url => {
     calls.push(url);
     if (!url.endsWith('.json')) return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+    if (url.startsWith(ROOT) && ++regionalRequests >= failRegionalAt) return new Response('', { status: 502 });
     if (fail && url.startsWith(ROOT)) return new Response('', { status: 502 });
     const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
     const root = url.slice(0, url.indexOf('/tiles/')), key = `imagery/${z}/${x}/${y}`;
@@ -130,5 +131,40 @@ test('fully nodata regional receipt is never advertised as installed fine photog
   const plan = f.pack.plan(parent, view);
   const source = f.pack.sourceFor(plan, [{ source: SWISSIMAGE_SOURCE, entry: { coveredPixels: 0 } }]);
   assert.doesNotMatch(source.label, /SWISSIMAGE/);
+  f.pack.dispose();
+});
+
+test('verified global parents publish before any cold regional preparation request', async () => {
+  const f = fixture(), plan = f.pack.plan(parent, view);
+  let published = false;
+  await f.pack.load(plan, new AbortController().signal, async images => {
+    assert.ok(images.length > 0);
+    assert.ok(images.every(image => image.source.id !== 'swissimage'));
+    assert.ok(!f.calls.some(url => url.startsWith(ROOT)), 'cold source cannot hide ready parent imagery');
+    published = true;
+  });
+  assert.equal(published, true);
+  assert.ok(f.calls.some(url => url.startsWith(ROOT)));
+  f.pack.dispose();
+});
+
+test('one slow/failed neighbor cannot hide a verified fine photo or cause recook loops', async () => {
+  const f = fixture({ failRegionalAt: 2 });
+  const v = { ...view, height: 4500, metresPerPixel: 7.9,
+    footprintBounds: { latMin: 46.49, latMax: 46.51, lonMin: 9.48, lonMax: 9.52 } };
+  const plan = f.pack.plan(parent, v), partial = [];
+  const images = await f.pack.load(plan, new AbortController().signal, async layers => partial.push([...layers]));
+  assert.ok(partial[0].every(image => image.source.id !== 'swissimage'));
+  assert.equal(partial[1].filter(image => image.source.id === 'swissimage').length, 1,
+    'first verified fine tile publishes before waiting on its neighbor');
+  assert.equal(images.filter(image => image.source.id === 'swissimage').length, 1);
+  const retained = f.pack.plan(parent, v), count = f.calls.filter(url => url.startsWith(ROOT)).length;
+  assert.equal(retained.regional, true); assert.equal(retained.blocked, true);
+  assert.ok(retained.expectedLayerCount > retained.tiles.length, 'partial cannot be reported as complete');
+  const reloaded = await f.pack.load(retained, new AbortController().signal);
+  assert.equal(f.calls.filter(url => url.startsWith(ROOT)).length, count,
+    'failed neighbor is not requested again; bitmap/metadata reused');
+  assert.equal(reloaded.filter(image => image.source.id === 'swissimage').length, 1);
+  f.pack.retry(); assert.notEqual(f.pack.plan(parent, v).blocked, true);
   f.pack.dispose();
 });

@@ -870,6 +870,8 @@ let terrainPhysicsInterest;
 let globalReliefPayload = null;
 let planetReliefStream = null;
 let planetCameraRelief = null;
+let planetViewSurface = null;
+let planetViewRayQuery;
 let terrainHudNextTime = 0;
 let waterBodies = [];
 let authoredWaterBodies = [];
@@ -2112,12 +2114,21 @@ function render(timeMs) {
     Object.assign(freeCamPos, rocketFollowView.position);
   }
   const headlamp = playerCtrl.getHeadlampState(player.pos, playerUp, renderBasis, playerLightEnabled);
+  const viewSurface = planetCameraRelief?.viewSurface() ?? globalReliefPayload;
+  if (viewSurface !== planetViewSurface) {
+    planetViewSurface = viewSurface;
+    planetViewRayQuery = viewSurface && gravityBody.geodeticModel !== 'wgs84'
+      ? window.EngineGlobalRelief.createViewRayQuery({ radius: gravityBody.radius, ...viewSurface }) : undefined;
+  }
   const planetViewInterest = planetCameraRelief || planetImagery
-    ? window.EngineWorld.surfaceViewInterest(viewCamPos, renderBasis.forward, gravityBody) : null;
+    ? window.EngineWorld.surfaceViewInterest(viewCamPos, renderBasis.forward, gravityBody, planetViewRayQuery) : null;
+  // Production rays use half-NDC; a pixel spans tan(fov/2)/height, not twice that.
+  const planetViewMetresPerPixel = planetViewInterest
+    ? Math.max(planetViewInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) : null;
   if (planetCameraRelief) {
     planetCameraRelief.request({ primary: globalReliefPayload,
       lat: planetViewInterest.lat, lon: planetViewInterest.lon, distance: planetViewInterest.distance,
-      metresPerPixel: 2 * planetViewInterest.distance * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
+      metresPerPixel: planetViewMetresPerPixel });
     if (planetCameraRelief.publish(packet => rhi.prepareGlobalRelief(packet))) {
       forceResetAccumulation = true;
     }
@@ -2397,11 +2408,11 @@ function render(timeMs) {
   if (planetImagery) {
     const footprintBounds = planetViewInterest.distance <= 20000
       ? window.EngineWorld.surfaceViewFootprint(viewCamPos, renderBasis, gravityBody,
-        { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height) }) : null;
+        { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height),
+          surfaceRayQuery: planetViewRayQuery }) : null;
     planetImagery.update({ latitude: planetViewInterest.lat, longitude: planetViewInterest.lon,
       height: planetViewInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
-      metresPerPixel: 2 * Math.max(planetViewInterest.distance, 0.01)
-        * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
+      metresPerPixel: planetViewMetresPerPixel });
   }
   updateTerrainRetryButton();
   const terrainSample = terrainProviderLayer.lastSample;

@@ -1,7 +1,7 @@
 (function () {
   function createRaySceneWGSL() {
     return `
-fn sampleGroundTexture(normal: vec3f) -> vec3f {
+fn sampleGroundTexture(normal: vec3f, footprint: f32) -> vec3f {
   // Body-fixed Air coordinates: +Z Greenwich, +X 90E, +Y north.
   let uTex = atan2(normal.x, normal.z) / 6.2831853 + 0.5;
   let vTex = 0.5 - asin(clamp(normal.y, -1.0, 1.0)) / 3.14159265;
@@ -22,7 +22,6 @@ fn sampleGroundTexture(normal: vec3f) -> vec3f {
       let pixelUv = clamp(tuv, vec2f(0.5) / tileSize, vec2f(1.0) - vec2f(0.5) / tileSize);
       let metersPerTexel = uGravityBodyRadius() * 3.14159265 / 180.0
         * (u.terrainTile.x-u.terrainTile.w) / tileSize.y;
-      let footprint = 2.0 * max(uCameraHeight(),1.0) * tan(radians(uFov())*0.5) / max(uResolution().y,1.0);
       let lod = clamp(log2(max(footprint/max(metersPerTexel,0.001),1.0)),0.0,log2(tileSize.y));
       let child = textureSampleLevel(terrainTexture, groundSampler, pixelUv, lod);
       // Missing children are transparent. Linear mip filtering stores coverage-weighted color.
@@ -209,7 +208,9 @@ fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     let contrast = distContrast * mix(1.0, mipContrast, u.renderParams.x);
     let amp = 0.5 * (lightAlbedo - darkAlbedo) * contrast;
     let filtered = mean + sign * amp;
-    let groundTex = sampleGroundTexture(bodyN);
+    // Use the actual ray segment, not the camera's height above reference datum.
+    let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
+    let groundTex = sampleGroundTexture(bodyN, photoFootprint);
     hit.t = tBody;
     // Terrain triangle normal when terrain owns the hit; else body-radial. Planet material retained.
     hit.normal = select(bodyN, bodyHit.normal, bodyHit.isTerrain > 0.5);

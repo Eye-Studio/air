@@ -31,7 +31,7 @@ try {
   let material = window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
   material = material.slice(material.indexOf('fn sampleGroundTexture('), material.indexOf('fn sampleNightTexture('));
   const module = device.createShaderModule({ code: `
-struct Params { terrainTile: vec4f, cameraHeight: f32 };
+struct Params { terrainTile: vec4f, cameraHeight: f32, rayDistance: f32 };
 @group(0) @binding(0) var<uniform> u: Params;
 @group(0) @binding(1) var groundSampler: sampler;
 @group(0) @binding(2) var groundTexture: texture_2d<f32>;
@@ -44,7 +44,10 @@ fn uFov()->f32 { return 55.; }
 fn uResolution()->vec2f { return vec2f(845.,638.); }
 ${material}
 @compute @workgroup_size(8) fn main(@builtin(global_invocation_id) id:vec3u) {
-  if (id.x < arrayLength(&points)) { colors[id.x] = vec4f(sampleGroundTexture(points[id.x].xyz),1.); }
+  if (id.x < arrayLength(&points)) {
+    let footprint = u.rayDistance * tan(radians(uFov())*.5) / uResolution().y;
+    colors[id.x] = vec4f(sampleGroundTexture(points[id.x].xyz, footprint),1.);
+  }
 }` });
   const diagnostics = await module.getCompilationInfo();
   if (diagnostics.messages.some(message => message.type === 'error')) throw Error(JSON.stringify(diagnostics.messages));
@@ -59,8 +62,8 @@ ${material}
     {binding:2,resource:textures.groundTextureView},{binding:3,resource:textures.terrainTextureView},
     {binding:4,resource:{buffer:input}},{binding:5,resource:{buffer:output}}] });
   const linear = byte => { const c = byte / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
-  async function execute(bounds, height) {
-    device.queue.writeBuffer(uniform, 0, new Float32Array([...bounds, height, 0, 0, 0]));
+  async function execute(bounds, distance, datumHeight = 4500) {
+    device.queue.writeBuffer(uniform, 0, new Float32Array([...bounds, datumHeight, distance, 0, 0]));
     const encoder = device.createCommandEncoder(), pass = encoder.beginComputePass();
     pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.dispatchWorkgroups(8); pass.end();
     encoder.copyBufferToBuffer(output, 0, staging, 0, 1024); device.queue.submit([encoder.finish()]);
@@ -87,12 +90,14 @@ ${material}
       await textures.updateSurfaceImagery(sample); device.queue.writeBuffer(input, 0, normals);
       const actual = await execute(textures.terrainTileUniform, samplingHeight);
       const post = await verifyStaticPhotoPost(device, output);
+      const highDatum = await execute(textures.terrainTileUniform, samplingHeight, 1e12);
       const coarse = await execute(textures.terrainTileUniform, 1e12);
       const disabled = await execute([0,0,0,0], 4500);
       let maxError = 0, coarseChanged = 0, disabledChanged = 0;
       for (let i = 0; i < 64; i++) for (let c = 0; c < 3; c++) {
         const expected = reference[i][c], error = Math.abs(actual[i*4+c] - expected);
         if (!Number.isFinite(actual[i*4+c])) throw Error('Non-finite production sample');
+        if (actual[i*4+c] !== highDatum[i*4+c]) throw Error('Photo LOD incorrectly depends on reference-datum height');
         maxError = Math.max(maxError, error);
         if (Math.abs(coarse[i*4+c] - expected) > .03) coarseChanged++;
         if (Math.abs(disabled[i*4+c] - expected) > .03) disabledChanged++;
@@ -100,7 +105,7 @@ ${material}
       if (maxError > .03 || coarseChanged < 32 || disabledChanged < 32) throw Error(JSON.stringify({maxError,coarseChanged,disabledChanged}));
       accepted = { zoom: sample.zoom, bounds: b, source: sample.source, samplingHeight,
         maxLinearError: maxError,
-        samples: 64, channels: 192, coarseChanged, disabledChanged, post };
+        samples: 64, channels: 192, datumInvariantComponents: 192, coarseChanged, disabledChanged, post };
     } });
   const body = { radius:6371000,center:{x:0,y:0,z:0} }, world = window.EngineWorld;
   const view = createGeographicView('?geoLat=46.5&geoLon=9.5&geoHeight=4500', world, body);

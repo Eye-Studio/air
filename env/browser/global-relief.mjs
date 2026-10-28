@@ -6,6 +6,7 @@ import { fineReliefPlan } from '../../engine/terrain/fine-relief.mjs';
 import { pointReliefPlan } from '../../engine/terrain/point-relief-demand.mjs';
 import { createPointReliefLoader } from './point-relief.mjs';
 import { prepareReliefMigration } from '../../engine/terrain/relief-migration.mjs';
+import { createReliefViewRayQuery } from '../../engine/terrain/relief-view-query.mjs';
 import { COPERNICUS_GLO30_NOTICE, COPERNICUS_GLO30_DISCLAIMER } from '../../engine/terrain/copernicus-source.mjs';
 const POINT_NOTICE = `${COPERNICUS_GLO30_NOTICE} / ${COPERNICUS_GLO30_DISCLAIMER}`;
 
@@ -123,4 +124,5 @@ export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.f
 }
 if (typeof window !== 'undefined') window.EngineGlobalRelief = Object.freeze({
   load: loadGlobalRelief, createStream: createPlanetReliefStream,
-  createCameraStream: createPlanetCameraRelief, prepareMigration: prepareReliefMigration });
+  createCameraStream: createPlanetCameraRelief, prepareMigration: prepareReliefMigration,
+  createViewRayQuery: createReliefViewRayQuery });

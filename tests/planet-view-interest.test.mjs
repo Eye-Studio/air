@@ -88,3 +88,173 @@ test('production half-NDC footprint contains independently traced corner rays', 
   }
   assert.equal(world.surfaceViewFootprint(frame.origin, { ...basis, forward: frame.up }, body, { fovDegrees, aspect }), null);
 });
+
+// Independent quadratic oracle: no EngineWorld intersection or coordinate helpers.
+function shellDistance(origin, direction, radius) {
+  const projection = origin.x * direction.x + origin.y * direction.y + origin.z * direction.z;
+  const constant = origin.x ** 2 + origin.y ** 2 + origin.z ** 2 - radius ** 2;
+  const discriminant = projection ** 2 - constant;
+  if (discriminant < 0) return null;
+  const roots = [-projection - Math.sqrt(discriminant), -projection + Math.sqrt(discriminant)];
+  return roots.find(distance => distance >= 0) ?? null;
+}
+
+function sphericalEndpoint(origin, direction, distance) {
+  const x = origin.x + direction.x * distance;
+  const y = origin.y + direction.y * distance;
+  const z = origin.z + direction.z * distance;
+  return { lat: Math.atan2(y, Math.hypot(x, z)) * 180 / Math.PI,
+    lon: Math.atan2(x, z) * 180 / Math.PI };
+}
+
+test('terrain query selects an elevated shell using normalized body-local rays', () => {
+  const position = { x: 0, y: 0, z: body.radius + 200000 };
+  const forward = { x: 3, y: 1, z: -8 };
+  const length = Math.hypot(forward.x, forward.y, forward.z);
+  const direction = { x: forward.x / length, y: forward.y / length, z: forward.z / length };
+  const distance = shellDistance(position, direction, body.radius + 35000);
+  assert.ok(distance > 0);
+  const expected = sphericalEndpoint(position, direction, distance);
+  let calls = 0;
+  const actual = world.surfaceViewInterest(position, forward, body, (origin, ray) => {
+    calls++;
+    for (const axis of ['x', 'y', 'z']) {
+      assert.equal(origin[axis], position[axis]);
+      near(ray[axis], direction[axis], 1e-15);
+    }
+    near(Math.hypot(ray.x, ray.y, ray.z), 1, 1e-15);
+    return shellDistance(origin, ray, body.radius + 35000);
+  });
+  assert.equal(calls, 1);
+  assert.equal(actual.target, 'surface');
+  near(actual.distance, distance, 1e-6);
+  near(actual.lat, expected.lat); near(actual.lon, expected.lon);
+  const analytic = world.surfaceViewInterest(position, forward, body);
+  assert.ok(analytic.distance - actual.distance > 30000);
+});
+
+test('terrain distance reconstructs an independent oblique endpoint in the same body model', () => {
+  for (const geodeticModel of ['sphere', 'wgs84']) {
+    const earth = { ...body, geodeticModel };
+    const lat = 42 * Math.PI / 180, lon = 13 * Math.PI / 180, height = 2500;
+    const a = geodeticModel === 'wgs84' ? 6378137 : body.radius;
+    const e2 = geodeticModel === 'wgs84' ? (1 / 298.257223563) * (2 - 1 / 298.257223563) : 0;
+    const n = a / Math.sqrt(1 - e2 * Math.sin(lat) ** 2);
+    const endpoint = { x: (n + height) * Math.cos(lat) * Math.sin(lon),
+      y: (n * (1 - e2) + height) * Math.sin(lat),
+      z: (n + height) * Math.cos(lat) * Math.cos(lon) };
+    const position = { x: endpoint.x + 40000, y: endpoint.y + 70000, z: endpoint.z + 180000 };
+    const forward = { x: endpoint.x - position.x, y: endpoint.y - position.y, z: endpoint.z - position.z };
+    const distance = Math.hypot(forward.x, forward.y, forward.z);
+    const actual = world.surfaceViewInterest(position, forward, earth, () => distance);
+    assert.equal(actual.target, 'surface');
+    near(actual.lat, 42); near(actual.lon, 13); near(actual.distance, distance);
+  }
+});
+
+test('terrain queries run below datum and accept zero-distance surface contact', () => {
+  const position = { x: 0, y: 0, z: body.radius - 100 };
+  for (const distance of [400, 0]) {
+    let calls = 0;
+    const actual = world.surfaceViewInterest(position, { x: 0, y: 0, z: -7 }, body, (origin, direction) => {
+      calls++;
+      assert.equal(origin.z, body.radius - 100);
+      assert.equal(direction.z, -1);
+      return distance;
+    });
+    assert.equal(calls, 1, 'below-datum earlyout must not bypass terrain');
+    assert.equal(actual.target, 'surface');
+    near(actual.distance, distance); near(actual.lat, 0); near(actual.lon, 0);
+  }
+});
+
+test('certified terrain misses suppress analytic interest and footprint hits', () => {
+  const position = { x: 0, y: 0, z: body.radius + 10000 };
+  const basis = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
+  const actual = world.surfaceViewInterest(position, basis.forward, body, () => null);
+  assert.equal(actual.target, 'camera');
+  near(actual.distance, 10000); near(actual.lat, 0); near(actual.lon, 0);
+  assert.equal(world.surfaceViewFootprint(position, basis, body,
+    { fovDegrees: 80, aspect: 1.5, surfaceRayQuery: () => null }), null);
+  assert.equal(world.surfaceViewFootprint(position, basis, body,
+    { fovDegrees: 80, aspect: 1.5,
+      surfaceRayQuery: (origin, ray) => ray.x > 0 && ray.y > 0 ? null : shellDistance(origin, ray, body.radius + 1000) }), null);
+});
+
+test('undefined terrain result preserves the default analytic fallback', () => {
+  for (const height of [10000, -100]) {
+    const position = { x: 0, y: 0, z: body.radius + height };
+    const forward = { x: 0.2, y: 0.1, z: -1 };
+    let calls = 0;
+    const expected = world.surfaceViewInterest(position, forward, body);
+    const actual = world.surfaceViewInterest(position, forward, body, () => { calls++; return undefined; });
+    assert.equal(calls, 1);
+    assert.deepEqual(actual, expected);
+  }
+  const position = { x: 0, y: 0, z: body.radius + 10000 };
+  const basis = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
+  const options = { fovDegrees: 80, aspect: 1.5 };
+  assert.deepEqual(world.surfaceViewFootprint(position, basis, body, { ...options, surfaceRayQuery: () => undefined }),
+    world.surfaceViewFootprint(position, basis, body, options));
+});
+
+test('terrain callback preserves f64 body-local coordinates at 1e12 centers', () => {
+  const translated = { ...body, center: { x: 1e12, y: -1e12, z: 1e12 } };
+  const local = { x: 12345.125, y: -4567.25, z: body.radius + 50000.5 };
+  const position = {};
+  for (const axis of ['x', 'y', 'z']) position[axis] = translated.center[axis] + local[axis];
+  const forward = { x: 0.3, y: 0.2, z: -1 };
+  let calls = 0;
+  const actual = world.surfaceViewInterest(position, forward, translated, (origin, ray) => {
+    calls++;
+    for (const axis of ['x', 'y', 'z']) assert.equal(origin[axis], local[axis]);
+    return shellDistance(origin, ray, body.radius + 4000);
+  });
+  const length = Math.hypot(forward.x, forward.y, forward.z);
+  const direction = { x: forward.x / length, y: forward.y / length, z: forward.z / length };
+  const distance = shellDistance(local, direction, body.radius + 4000);
+  const expected = sphericalEndpoint(local, direction, distance);
+  assert.equal(calls, 1); assert.equal(actual.target, 'surface');
+  near(actual.distance, distance, 1e-7);
+  near(actual.lat, expected.lat, 1e-12); near(actual.lon, expected.lon, 1e-12);
+});
+
+test('footprint propagates terrain queries to every normalized corner ray', () => {
+  const position = { x: 0, y: 0, z: body.radius + 10000 };
+  const basis = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
+  const fovDegrees = 80, aspect = 1.5, radius = body.radius + 6000;
+  const rays = [];
+  const bounds = world.surfaceViewFootprint(position, basis, body, { fovDegrees, aspect,
+    surfaceRayQuery: (origin, ray) => {
+      for (const axis of ['x', 'y', 'z']) assert.equal(origin[axis], position[axis]);
+      near(Math.hypot(ray.x, ray.y, ray.z), 1, 1e-15);
+      rays.push({ ...ray });
+      return shellDistance(origin, ray, radius);
+    } });
+  assert.ok(bounds);
+  const scale = .5 * Math.tan(fovDegrees * Math.PI / 360);
+  const points = [];
+  for (const y of [-1, 0, 1]) for (const x of [-1, 0, 1]) {
+    const length = Math.hypot(x * aspect * scale, y * scale, -1);
+    const ray = { x: x * aspect * scale / length, y: y * scale / length, z: -1 / length };
+    assert.ok(rays.some(actual => ['x', 'y', 'z'].every(axis => Math.abs(actual[axis] - ray[axis]) < 1e-14)),
+      `missing terrain query for footprint ray ${x},${y}`);
+    points.push(sphericalEndpoint(position, ray, shellDistance(position, ray, radius)));
+  }
+  near(bounds.latMin, Math.min(...points.map(point => point.lat)), 1e-10);
+  near(bounds.latMax, Math.max(...points.map(point => point.lat)), 1e-10);
+  near(bounds.lonMin, Math.min(...points.map(point => point.lon)), 1e-10);
+  near(bounds.lonMax, Math.max(...points.map(point => point.lon)), 1e-10);
+});
+
+test('invalid terrain callback types and return values are explicitly rejected', () => {
+  const position = { x: 0, y: 0, z: body.radius + 10000 };
+  const basis = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
+  const invalidQueries = [null, false, 1, 'query', {}, [],
+    ...[NaN, -1, Infinity, -Infinity, '100', false, {}].map(value => () => value)];
+  for (const surfaceRayQuery of invalidQueries) {
+    assert.throws(() => world.surfaceViewInterest(position, basis.forward, body, surfaceRayQuery));
+    assert.throws(() => world.surfaceViewFootprint(position, basis, body,
+      { fovDegrees: 80, aspect: 1.5, surfaceRayQuery }));
+  }
+});

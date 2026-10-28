@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Terrain-aware planetary demand/photo LOD:
+docs/planet-terrain-footprint-2026-10-28.md. Published field snapshot -> bounded
+f64 view rays -> actual slant range/full footprint -> coordinate demand; actual
+ray-distance texture mips and progressive real global parent publication.
+CPU/data and generated WGSL gates are not ordinary/native/public acceptance.
+
 Planetary regional-photo composition:
 docs/planet-regional-runtime-2026-10-28.md. Ordinary coordinate/view demand,
 real global parents, one atlas/material, source-root identities and shared16

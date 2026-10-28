@@ -11,6 +11,14 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Terrain-aware view demand and photo mip selection:
+  `docs/planet-terrain-footprint-2026-10-28.md`. Use the published field snapshot,
+  not a loaded candidate or reference-datum altitude. Bounded f64 center/corner
+  queries, exact-ray caching and half-NDC pixel angles; no quantized movement.
+  GPU photo footprint comes from actual ray distance. Ready global photos
+  publish before cold regional preparation. Keep CPU cost, actual GPU sampling,
+  ordinary image and native/public/FPS gates separate.
+
 - Ordinary planetary regional-photo selection/composition:
   `docs/planet-regional-runtime-2026-10-28.md`. Coordinates and requested ground
   footprint select real sources; one atlas/material, eight layers, shared16

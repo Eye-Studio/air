@@ -52,6 +52,46 @@ function harness(options = {}) {
   return { host, requests, published, images, statuses };
 }
 
+test('progressive detail uses one publication owner and truthful parent/fine source status', async () => {
+  let finish;
+  const coarse = { label: 'verified global photos', sourceResolutionMeters: 10 };
+  const fine = { label: 'verified regional photos', sourceResolutionMeters: .1 };
+  const parentImage = { source: coarse }, fineImage = { source: fine };
+  const h = harness({ detailPack: {
+    source: fine,
+    plan: parentPlan => ({ ...parentPlan, key: 'detail/progressive', parentPlan,
+      tiles: [1, 2], zoom: 15 }),
+    async load(plan, signal, publishParents) {
+      await publishParents([parentImage]);
+      await new Promise(resolve => { finish = resolve; });
+      signal.throwIfAborted(); return [parentImage, fineImage];
+    },
+    sourceFor: (plan, images) => images.at(-1).source,
+  }, composeDetail: async () => ({ width: 1024, height: 1024, close() {} }) });
+  h.host.update(position());
+  while (!finish) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.published.length, 2, 'NASA then ready global detail while regional source is pending');
+  assert.equal(h.published.at(-1).source, coarse);
+  assert.match(h.statuses.at(-1), /verified global photos.*preparing finer photos/);
+  assert.equal(h.host.stats().activeKey, 'detail/progressive/parents');
+  finish(); await h.host.settled();
+  assert.equal(h.published.length, 3); assert.equal(h.published.at(-1).source, fine);
+  assert.equal(h.host.stats().activeKey, 'detail/progressive');
+  assert.match(h.statuses.at(-1), /verified regional photos/);
+  h.host.dispose();
+});
+
+test('partial regional failure remains visible to explicit geographic recovery UI', () => {
+  let failed = true;
+  const h = harness({ detailPack: { plan: () => null,
+    stats: () => ({ unavailable: false, regionalFailures: failed ? 1 : 0 }),
+    retry: () => { failed = false; } } });
+  assert.equal(h.host.stats().sourceUnavailable, true);
+  assert.equal(h.host.retry(), true);
+  assert.equal(h.host.stats().sourceUnavailable, false);
+  h.host.dispose();
+});
+
 test('explicit retry recovers a latched missing child without discarding verified bitmaps', async () => {
   const missing = imageryWindowAt(23, 0, 7).tiles[0].tile;
   let unavailable = true, clears = 0;

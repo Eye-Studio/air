@@ -142,7 +142,7 @@ export function createStreamedDetailPack(options = {}) {
     root: provider.baseUrl, source: SWISSIMAGE_SOURCE });
   const fetchPort = options.fetch || globalThis.fetch;
   const wait = options.waitForRetry || pause;
-  const lifetime = new AbortController(), failed = new Set();
+  const lifetime = new AbortController(), failed = new Set(), readyTiles = new Map();
   let unavailable = false;
 
   function sourceFor(plan, details) {
@@ -161,7 +161,7 @@ export function createStreamedDetailPack(options = {}) {
     source: fallback.source, sourceFor,
     plan(parent, view) {
       const base = fallback.plan(parent, view);
-      if (unavailable || view.allowDetail === false || !Number.isFinite(view.metresPerPixel)
+      if (unavailable && !readyTiles.size || view.allowDetail === false || !Number.isFinite(view.metresPerPixel)
         || selectImageryProvider(view)?.id !== provider.id) return base;
       // Reserve four of eight compositor layers for genuine coarse photo parents.
       for (let maximumZoom = provider.maxZoom; maximumZoom >= provider.minZoom; maximumZoom--) {
@@ -172,19 +172,22 @@ export function createStreamedDetailPack(options = {}) {
         const fine = planPlanetDetail(parent, view, catalog);
         if (!fine) continue;
         const key = `${provider.id}/${fine.key}`;
-        if (failed.has(key)) return base;
         const parents = [...(base?.tiles || [])].filter(item =>
           item.tile.bounds.latMin < fine.bounds.latMax && item.tile.bounds.latMax > fine.bounds.latMin
           && item.tile.bounds.lonMin < fine.bounds.lonMax && item.tile.bounds.lonMax > fine.bounds.lonMin)
           .sort((a, b) => b.tile.zoom - a.tile.zoom).slice(0, 8 - fine.tiles.length)
           .sort((a, b) => a.tile.zoom - b.tile.zoom);
-        return { ...fine, key, regional: true, source: regional.source,
+        const blocked = failed.has(key) || unavailable;
+        const children = blocked ? fine.tiles.filter(item => readyTiles.has(item.tile.key)) : fine.tiles;
+        if (blocked && !children.length) return base;
+        return { ...fine, key: blocked ? `${key}/partial` : key, regional: true, blocked,
+          source: regional.source, expectedLayerCount: parents.length + fine.tiles.length,
           fallbackPlan: base && { ...base, tiles: parents },
-          tiles: [...parents.map(item => ({ ...item, fallback: true })), ...fine.tiles] };
+          tiles: [...parents.map(item => ({ ...item, fallback: true })), ...children] };
       }
       return base;
     },
-    async load(plan, signal) {
+    async load(plan, signal, publishPartial) {
       if (!plan.regional) return fallback.load(plan, signal);
       const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(210000)]);
       let parents = [];
@@ -192,28 +195,41 @@ export function createStreamedDetailPack(options = {}) {
         try { parents = await fallback.load(plan.fallbackPlan, job); }
         catch { job.throwIfAborted(); }
       }
+      // Already verified global detail must not disappear behind a cold source cook.
+      if (parents.length && publishPartial && !plan.blocked) { job.throwIfAborted(); await publishPartial(parents); }
+      const fineImages = [];
       try {
-        const tiles = [];
-        for (const item of plan.tiles.filter(item => !item.fallback)) {
-          tiles.push(await readyEntry({ root: provider.baseUrl, item, signal: job, fetchPort, wait,
+        const children = plan.tiles.filter(item => !item.fallback);
+        for (const item of children) {
+          const cached = readyTiles.get(item.tile.key);
+          const ready = cached ? { ...item, entry: cached } : await readyEntry({ root: provider.baseUrl, item, signal: job, fetchPort, wait,
             onUnavailable: () => { unavailable = true; },
             validate: entry => entry.source?.id === SWISSIMAGE_SOURCE.id
               && entry.source?.attribution === SWISSIMAGE_SOURCE.attribution
               && Number.isSafeInteger(entry.coveredPixels)
-              && entry.coveredPixels >= 0 && entry.coveredPixels <= 512 ** 2 }));
+              && entry.coveredPixels >= 0 && entry.coveredPixels <= 512 ** 2 });
+          let images;
+          try { images = await regional.load({ ...plan, tiles: [ready] }, job); }
+          catch (error) { readyTiles.delete(item.tile.key); throw error; }
+          readyTiles.delete(item.tile.key); readyTiles.set(item.tile.key, ready.entry);
+          while (readyTiles.size > 64) readyTiles.delete(readyTiles.keys().next().value);
+          fineImages.push(...images);
+          if (publishPartial && fineImages.length < children.length) {
+            job.throwIfAborted(); await publishPartial([...parents, ...fineImages]);
+          }
         }
-        return [...parents, ...await regional.load({ ...plan, tiles }, job)];
+        return [...parents, ...fineImages];
       } catch (error) {
         signal.throwIfAborted(); lifetime.signal.throwIfAborted();
         failed.add(plan.key);
         while (failed.size > 64) failed.delete(failed.values().next().value);
-        if (!parents.length) throw error;
-        return parents;
+        if (!parents.length && !fineImages.length) throw error;
+        return [...parents, ...fineImages];
       }
     },
     retry() { lifetime.signal.throwIfAborted(); failed.clear(); unavailable = false; fallback.retry(); },
-    dispose() { lifetime.abort(); fallback.dispose(); regional.dispose(); },
+    dispose() { lifetime.abort(); fallback.dispose(); regional.dispose(); readyTiles.clear(); },
     stats: () => ({ ...fallback.stats(), regionalUnavailable: unavailable,
-      regionalFailures: failed.size, regional: regional.stats() }),
+      regionalFailures: failed.size, regionalReady: readyTiles.size, regional: regional.stats() }),
   };
 }

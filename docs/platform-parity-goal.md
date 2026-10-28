@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Terrain-aware imagery demand/mips: docs/planet-terrain-footprint-2026-10-28.md.
+Published field CPU view query, accepted-generation IO snapshot, half-NDC pixel
+width, actual ray-distance photo footprint and immediate global-photo fallback.
+Actual data/projection gates pass; full image/source coverage/native/public/FPS
+and original scope remain OPEN.
+
 Planetary regional composition: docs/planet-regional-runtime-2026-10-28.md.
 Coordinate-driven browser source selection and shared atlas/material implemented;
 actual source/GPU sampler gate PASS. Ordinary image/clearance LOD, neighboring

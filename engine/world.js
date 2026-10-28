@@ -214,17 +214,29 @@
   }
 
   // Residency hint only, not a terrain intersection or a physics contact.
-  function surfaceViewInterest(position, forward, body) {
+  function surfaceViewInterest(position, forward, body, surfaceRayQuery) {
     const camera = worldToGeodetic(position, body);
     const fallback = { lat: camera.lat, lon: camera.lon,
       distance: Math.max(0, camera.height), target: 'camera' };
     const { a, b } = geodeticReference(body);
     const length = Math.hypot(forward.x, forward.y, forward.z);
     if (!(length > 0) || !Number.isFinite(length)) throw new RangeError('view direction must be finite and nonzero');
-    if (camera.height <= 0) return fallback;
+    if (surfaceRayQuery !== undefined && typeof surfaceRayQuery !== 'function') throw new TypeError('surface ray query must be a function');
     const local = { x: position.x - body.center.x, y: position.y - body.center.y,
       z: position.z - body.center.z };
     const direction = { x: forward.x / length, y: forward.y / length, z: forward.z / length };
+    if (surfaceRayQuery) {
+      const distance = surfaceRayQuery(local, direction);
+      if (distance === null) return fallback;
+      if (distance !== undefined) {
+        if (!Number.isFinite(distance) || distance < 0) throw new RangeError('surface ray query distance');
+        const hit = { x: local.x + direction.x * distance, y: local.y + direction.y * distance,
+          z: local.z + direction.z * distance };
+        const surface = worldToGeodetic(hit, { ...body, center: { x: 0, y: 0, z: 0 } });
+        return { lat: surface.lat, lon: surface.lon, distance, target: 'surface' };
+      }
+    }
+    if (camera.height <= 0) return fallback;
     const scaledOrigin = { x: local.x / a, y: local.y / b, z: local.z / a };
     const scaledDirection = { x: direction.x / a, y: direction.y / b, z: direction.z / a };
     const distance = intersectSphereJS(scaledOrigin, scaledDirection, { x: 0, y: 0, z: 0 }, 1);
@@ -237,10 +249,10 @@
   }
 
   // Nine reference-body rays bound a near-ground IO footprint, not curved-horizon visibility.
-  function surfaceViewFootprint(position, basis, body, { fovDegrees, aspect }) {
+  function surfaceViewFootprint(position, basis, body, { fovDegrees, aspect, surfaceRayQuery }) {
     if (!Number.isFinite(fovDegrees) || fovDegrees <= 0 || fovDegrees >= 179
       || !Number.isFinite(aspect) || aspect <= 0) throw new RangeError('view footprint projection');
-    const center = surfaceViewInterest(position, basis.forward, body);
+    const center = surfaceViewInterest(position, basis.forward, body, surfaceRayQuery);
     if (center.target !== 'surface') return null;
     const scale = .5 * Math.tan(fovDegrees * Math.PI / 360);
     let latMin = Infinity, latMax = -Infinity, lonMin = Infinity, lonMax = -Infinity;
@@ -248,7 +260,7 @@
       const ray = {};
       for (const axis of ['x', 'y', 'z']) ray[axis] = basis.forward[axis]
         + x * aspect * scale * basis.right[axis] + y * scale * basis.up[axis];
-      const point = surfaceViewInterest(position, ray, body);
+      const point = surfaceViewInterest(position, ray, body, surfaceRayQuery);
       if (point.target !== 'surface') return null;
       const lon = center.lon + normalizeLongitude(point.lon - center.lon);
       latMin = Math.min(latMin, point.lat); latMax = Math.max(latMax, point.lat);
