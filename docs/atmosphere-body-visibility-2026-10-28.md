@@ -53,8 +53,21 @@ observed bundling90.8s (separate from data prebuild). Existing trusted HTTPS
 server4173 serves it; no server/native-app restart or new tab. The public game
 was returned to menu before measuring the candidate to avoid two GPU scenes.
 Existing QA tab1570324445 now runs the local candidate Earth with pass metrics.
-At16:07:50Z trace/directPrepare/resolve/output were ready and atmosphere was
-actively compiling. Do not reload or call early-core output a full-ready result.
+Atmosphere completed19.080s, directLighting36.788s, and base scene appeared
+16:09:17Z. Actual initial image/errors retained as candidate-base-ready files:
+astronaut present, environment almost black, no captured console ERROR. This
+does NOT accept the intended image; sky/interior/day-state comparison is open.
+Local settings observed: sun28deg/135deg/intensity36, atmosphere100%/100%,
+cloudsOFF, ambientOFF, reflectionsOFF (optional compilation still running).
+Later rolling atmosphere~23.9ms/total79.7ms is NOT an accepted speedup: wall
+clock/sun state differs from public baseline, other groups slowed, and RAF is
+~1second despite focus=true while optional compilation runs. Do not equate
+that HUD FPS with the timestamped GPU interval or claim a paired improvement.
+
+At16:12:19Z glassPrepare completed181.933s and glassExpand started in SAME
+tab/scene. Preserve this compiler; final reflection readiness remains OPEN.
+Raw startup events retained in candidate-compile-events.json. The remaining
+multi-minute cold compile problem is not fixed by this boolean specialization.
 
 Ordinary local image/errors, matched full-ready frame timing and reverse
 comparison remain OPEN. Public9f78af7a is unchanged; this is not yet a deployed
