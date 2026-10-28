@@ -1,0 +1,31 @@
+{
+  "revision": "322f18353a37ece26ba1564390053e51a0ef25d7",
+  "run": 40619050885,
+  "job": 122588306719,
+  "stages": [
+    {
+      "id": "15",
+      "stage": "terrain",
+      "commandLine": "2026-10-28T02:07:31.8269480Z #15 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs",
+      "cacheLine": "2026-10-28T02:07:32.0303819Z #15 CACHED"
+    },
+    {
+      "id": "19",
+      "stage": "imagery",
+      "commandLine": "2026-10-28T02:07:32.0309291Z #19 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows",
+      "cacheLine": "2026-10-28T02:07:32.0312100Z #19 CACHED"
+    },
+    {
+      "id": "32",
+      "stage": "imagery-lod",
+      "commandLine": "2026-10-28T02:07:46.5188881Z #32 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows",
+      "cacheLine": "2026-10-28T02:07:46.5190646Z #32 CACHED"
+    },
+    {
+      "id": "36",
+      "stage": "imagery-detail",
+      "commandLine": "2026-10-28T02:07:46.5202662Z #36 [imagery-detail 4/4] RUN node tools/prepare-worldcover-detail.mjs",
+      "cacheLine": "2026-10-28T02:07:46.5203717Z #36 CACHED"
+    }
+  ]
+}

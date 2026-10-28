@@ -11,9 +11,9 @@
   dirty READ ONLY. Preserve permanent ignored geographic assets on archival.
 - Previous goal turn PROGRESS: compositor host scheduling, real ordinary
   Himalayas GLO30/four photos, concrete native consumer gap audit.
-- Current PROGRESS: dynamic photographic parents and layer-membership keys,
-  real source/CPU/GPU AND ordinary six-layer evidence. Predecessor public d267
-  delivery verified; successor322f1835 promoted to main with a new live Deploy.
+- Current PROGRESS: public322f1835 delivery/cache/data verified; actual ordinary
+  public renderer ready but photographs remain loading. Added/tested passive
+  photo phases to locate the blocking stage; no root-cause fix claimed.
 
 ## Current Candidate And Evidence
 
@@ -51,7 +51,13 @@
 
 - One trusted HTTPS server4173/0.0.0.0, Node33588/hidden launcher26408 with
   existing LAN PFX. No new servers/tabs/visible terminals/native restarts.
-- SAME Chrome3/plumeTab1570324445 now in ordinary0eb925b0 scene below.
+- SAME Chrome3/plumeTab1570324445 now in ordinary local diagnostic candidate.
+  Public322 compiler REALLY finished before exiting through menu. Public photo
+  status remained loading beyond1700frames; camera GLO30 active/errors empty.
+  Current local build dirty1f20c825/app3f0360492f, normal build148.5s.
+  New phases: docs/planet-photo-phases-2026-10-28.md, full2240PASS/1skip.
+  Preserve the current local compiler; inspect photos= phase in terrain HUD.
+  The older local gate below describes accepted0eb, not this live candidate.
   Previous8035b1a0 ordinary compiler REALLY finished (reflections ready,
   specularCompose done01:33:30Z); captured full-ready AX and exited via menu.
   Subsequent exact-source six-photo GPU fixture finished and destroyed device,
@@ -68,9 +74,8 @@
   https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
   SIX layers/image/errors already checked. Do NOT use qa=planet-space: it
   forces reflection warmup BEFORE first frame. Preserve the live compiler.
-  NEXT: preserve live local compiler; poll new Deploy40619050885, then verify
-  its exact public revision/data/startup. No new source/ordinary rebuild needed
-  merely to repeat the accepted six-layer gate.
+  NEXT: inspect the instrumented ordinary local photo phases; public loading
+  fault remains OPEN. Do not repeat accepted data cooking or restart compilers.
 - Terrain-aware CPU view demand/ray-distance photo mips and shared scheduling:
   docs/planet-terrain-footprint-2026-10-28.md,
   docs/planet-progressive-source-2026-10-28.md,
@@ -82,12 +87,11 @@
 - Main PROMOTED once d26731c4 ->322f18353a37ece26ba1564390053e51a0ef25d7
   after fresh fetch/ancestor check and reviewed ahead paths. No parked native/
   shader WIP was included. Workbranch source0eb925b0 plus acceptance docs.
-- NEW normal Deploy40619050885, build122588306719 is CONFIRMED LIVE,
-  in_progress at Build & push frontend on fsaint-vps-2, exact322f1835.
-  world-data-check122588309074 skipped is expected. Do NOT rerun/cancel or
-  push another runtime while this accepted candidate builds. Verify expensive
-  BMNG/LOD cache reuse from its terminal build log, not elapsed time alone.
-- Public currently VERIFIED d26731c4, not yet322f1835. Predecessor gates:
+- Deploy40619050885/build122588306719/deploy122589452336 TERMINATED SUCCESS,
+  exact322f1835. Public HTTPS/web/data verified. All four expensive preparation
+  RUNs actually CACHED; build208s. Reference/evidence:
+  docs/planet-photo-release-322f1835-2026-10-28.md. No rerun or Telegram test.
+- Public currently VERIFIED322f1835. Predecessor history:
 - Deploy40607616748/job122550936488 FAILED: isolated Docker imagery-detail
   COPY missed planet-imagery-grid.mjs. Fixed d267;13packaging closure tests PASS.
   Do NOT rerun immutable7013. Public prior accepted runtime is7ed5a94c.
@@ -103,7 +107,7 @@
 - Completed predecessor public logs/data receipts and exact served build-info:
   docs/planet-terrain-release-d26731c4-2026-10-28.md. Its old live browser404
   and log API404 were observation limitations, not terminal build failure.
-  New CI/public gates remain to execute; source push is not delivery.
+  Successor322 delivery is verified above; source push alone is not delivery.
 
 ## Permanent Data And Parked Work
 

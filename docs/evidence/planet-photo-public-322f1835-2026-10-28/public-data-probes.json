@@ -1,0 +1,26 @@
+{
+  "revision": "322f18353a37ece26ba1564390053e51a0ef25d7",
+  "run": 40619050885,
+  "job": 122589452336,
+  "scope": "Extracted actual CI verification output, no repeated source cook",
+  "probes": [
+    {
+      "address": "https://airengine.tech/",
+      "status": "ready",
+      "prepared": true,
+      "key": "imagery/12/4952/779",
+      "bytes": 473961,
+      "sha256": "bee62962e8c95806f4bd4f6ca7895b424813526c8b5552d4b19072fc6b8ad1fc"
+    },
+    {
+      "address": "https://airengine.tech/",
+      "status": "ready",
+      "prepared": true,
+      "key": "terrain/16/2880/1072",
+      "bytes": 1052676,
+      "sha256": "c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1",
+      "minimum": 338.57464599609375,
+      "maximum": 366.58941650390625
+    }
+  ]
+}

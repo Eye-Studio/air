@@ -26,6 +26,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   let desired = null, activeKey = '', pending = null, pendingKey = '', pendingAbort = null, disposed = false;
   let activeMask = 0;
   let refreshRequested = false;
+  let transferPhase = null;
+  const phase = kind => { transferPhase = { kind, since: performance.now() }; };
   const abort = () => dispose();
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) dispose();
@@ -119,6 +121,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     return image;
   }
   async function load(plan, jobSignal) {
+    phase('parent-images');
     if (plan.parentPlan) {
       const source = plan.source || detailPack.source;
       const label = source?.label || 'Detailed photos';
@@ -129,9 +132,11 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       for (const { tile } of plan.parentPlan.tiles) parents.push(await cachedTile(tile, jobSignal));
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
       if (activeKey !== plan.parentPlan.key || activeMask !== 15) {
+        phase('parent-compose');
         const parent = await compose(plan.parentPlan, parents);
         try {
           if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+          phase('parent-upload');
           await onTile({ ...plan.parentPlan, kind: 'satellite-imagery', image: parent,
             coverageMask: 15, source: SOURCE_METADATA.imagery });
           if (!disposed && desired?.key === plan.key) { activeKey = plan.parentPlan.key; activeMask = 15; }
@@ -140,10 +145,12 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       async function publishDetails(details, preparing = false) {
         if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
         const installedSource = detailPack.sourceFor?.(plan, details) || source;
+        phase('atlas-compose');
         const image = await composeDetail(plan, parents, details, jobSignal);
         try {
           if (image.width !== 1024 || image.height !== 1024) throw Error('Detailed imagery atlas dimensions');
           if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+          phase('atlas-upload');
           await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: installedSource });
           if (!disposed && desired?.key === plan.key) {
             activeKey = preparing ? `${plan.key}/parents` : plan.key; activeMask = 15;
@@ -158,7 +165,9 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
             status(`${installedSource?.label || label} · ${installedResolution}${posting} · LOD ${plan.zoom} · ${coverage} · NASA under remaining nodata${installedSource?.license ? ' · ' + installedSource.license : ''}`, true);
           }
         } finally { image.close?.(); }
+        phase('photo-source');
       }
+      phase('photo-source');
       const details = await detailPack.load(plan, jobSignal, images => publishDetails(images, true));
       await publishDetails(details);
       return;
@@ -212,10 +221,12 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
     const mask = images.reduce((bits, image, i) => bits | (image ? 1 << i : 0), 0);
     if (!mask || (activeKey === plan.key && activeMask === mask)) return;
+    phase('atlas-compose');
     const image = await compose(plan, images);
     try {
       if (image.width !== plan.width || image.height !== plan.height) throw Error('Invalid imagery atlas dimensions');
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
+      phase('atlas-upload');
       await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: mask, source: SOURCE_METADATA.imagery });
       if (!disposed && desired?.key === plan.key) {
         activeKey = plan.key; activeMask = mask;
@@ -257,7 +268,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
         status(covered ? `partial ${plan.key} · ${covered}/4 · missing children use global parent; ${error.message}`
           : `unavailable ${plan.key}: ${error.message}; previous surface retained`);
       }
-    }).finally(() => { pending = null; pendingKey = ''; pendingAbort = null; });
+    }).finally(() => { pending = null; pendingKey = ''; pendingAbort = null; transferPhase = null; });
   }
   function dispose() {
     if (disposed) return;
@@ -279,8 +290,12 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   return Object.freeze({ update, dispose, retry, settled: () => pending || Promise.resolve(),
     stats: () => {
       const source = detailPack?.stats?.();
+      const activity = transferPhase?.kind === 'photo-source' && source?.ioPhase
+        ? source.ioPhase : transferPhase;
       return { activeKey, coverageMask: activeMask, resident: resident.size,
         pending: !!pending, failedWindows: failures.size,
+        phase: activity ? { ...activity, ageMs: Math.max(0, performance.now() - activity.since) }
+          : { kind: 'idle', ageMs: 0 },
         sourceUnavailable: source?.unavailable === true || source?.regionalUnavailable === true
           || source?.regionalFailures > 0 || source?.failedWindows > 0 };
     } });

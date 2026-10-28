@@ -970,6 +970,7 @@ function updateTerrainRetryButton() {
 }
 
 function updateTerrainDebugHud() {
+  const imageryPhase = framePerfEnabled ? planetImagery?.stats()?.phase : null;
   window.__glDebug = {
     ...(window.__glDebug || {}),
     playerSphere,
@@ -985,6 +986,7 @@ function updateTerrainDebugHud() {
       bodyRadius: terrainPatch.body?.radius ?? null,
     } : null,
     terrainActivation,
+    imageryPhase,
     terrainStream: terrainStream?.stats() || null,
     planetReliefStream: planetReliefStream?.stats() || null,
     planetCameraRelief: planetCameraRelief?.stats() || null,
@@ -1013,6 +1015,7 @@ function updateTerrainDebugHud() {
     if (reliefStatus) el.textContent += ` · relief=${reliefStatus.currentKey}${reliefStatus.loadingKey ? ` -> ${reliefStatus.loadingKey}` : ''}${reliefStatus.error ? ` · ${reliefStatus.error}` : ''}`;
     const cameraRelief = planetCameraRelief?.stats();
     if (cameraRelief) el.textContent += ` · camera-relief=${cameraRelief.residentKey ?? 'actor'}${cameraRelief.loadingKey ? ` -> ${cameraRelief.loadingKey}` : ''} · camera-point=${cameraRelief.cameraPointActive ? 'active' : 'none'}${cameraRelief.error ? ` · ${cameraRelief.error}` : ''}`;
+    if (imageryPhase) el.textContent += ` · photos=${imageryPhase.kind}/${(imageryPhase.ageMs / 1000).toFixed(1)}s${imageryPhase.key ? `/${imageryPhase.key}` : ''}${imageryPhase.totalBytes ? ` ${imageryPhase.loadedBytes}/${imageryPhase.totalBytes}B` : ''}`;
   }
 }
 

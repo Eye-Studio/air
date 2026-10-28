@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Planetary photo phases: docs/planet-photo-phases-2026-10-28.md.
+Host stats/framePerf HUD separate IO, CPU composition and GPU upload; no new
+surface, shader, request or timer. Public loading issue is not yet fixed.
+
+Public photo hierarchy322f1835:
+docs/planet-photo-release-322f1835-2026-10-28.md. Exact CI/public web/data
+verification PASS; all four dataset stages CACHED, build208s. Ordinary public
+image/FPS/native/final-quality gates remain separately OPEN.
+
 Public planetary checkpoint d26731c4:
 docs/planet-terrain-release-d26731c4-2026-10-28.md. Normal CI and exact public
 HTTPS/data receipt gates PASS. New parent/scheduler work is a separate candidate;

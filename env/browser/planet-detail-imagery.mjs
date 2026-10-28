@@ -58,7 +58,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
     throw Error('Detailed imagery source metadata');
   }
   const resident = residentCache, lifetime = new AbortController();
-  let disposed = false;
+  let disposed = false, ioPhase = null;
   return {
     plan: (parent, view) => planPlanetDetail(parent, view, catalog),
     async load(plan, signal) {
@@ -71,31 +71,40 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
           if (entry.file !== `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`
             || !Number.isSafeInteger(entry.bytes) || entry.bytes < 1 || entry.bytes > 2 * 1024 * 1024
             || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw Error('Detailed imagery entry');
-          const abort = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(20000)]);
-          const response = await fetchPort(`${root}/${entry.file}?sha256=${entry.sha256}`,
-            { signal: abort, cache: 'force-cache', credentials: 'omit' });
-          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) {
-            await response.body?.cancel(); throw Error(`Detailed imagery HTTP ${response.status}`);
-          }
-          const bytes = new Uint8Array(entry.bytes), reader = response.body.getReader();
-          let used = 0, chunks = 0;
+          const activity = { kind: 'photo-fetch', key: tile.key, since: performance.now(),
+            loadedBytes: 0, totalBytes: entry.bytes };
+          ioPhase = activity;
+          const stage = kind => { activity.kind = kind; activity.since = performance.now(); };
           try {
-            for (;;) {
-              const { value, done } = await reader.read(); if (done) break;
-              if (++chunks > 4096 || used + value.length > bytes.length) throw Error('Detailed imagery transfer budget');
-              bytes.set(value, used); used += value.length;
+            const abort = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(20000)]);
+            const response = await fetchPort(`${root}/${entry.file}?sha256=${entry.sha256}`,
+              { signal: abort, cache: 'force-cache', credentials: 'omit' });
+            if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) {
+              await response.body?.cancel(); throw Error(`Detailed imagery HTTP ${response.status}`);
             }
-          } catch (error) { await reader.cancel(error).catch(() => {}); throw error; }
-          finally { reader.releaseLock(); }
-          const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-          if (used !== bytes.length || Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== entry.sha256)
-            throw Error('Detailed imagery integrity');
-          abort.throwIfAborted();
-          image = await decode(new Blob([bytes], { type: 'image/png' }));
-          if (disposed || abort.aborted || image.width !== 512 || image.height !== 512) {
-            image.close?.(); throw Error('Detailed imagery decode cancelled/dimensions');
-          }
-          resident.set(residentKey, image);
+            stage('photo-read');
+            const bytes = new Uint8Array(entry.bytes), reader = response.body.getReader();
+            let used = 0, chunks = 0;
+            try {
+              for (;;) {
+                const { value, done } = await reader.read(); if (done) break;
+                if (++chunks > 4096 || used + value.length > bytes.length) throw Error('Detailed imagery transfer budget');
+                bytes.set(value, used); used += value.length; activity.loadedBytes = used;
+              }
+            } catch (error) { await reader.cancel(error).catch(() => {}); throw error; }
+            finally { reader.releaseLock(); }
+            stage('photo-verify');
+            const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+            if (used !== bytes.length || Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== entry.sha256)
+              throw Error('Detailed imagery integrity');
+            abort.throwIfAborted();
+            stage('photo-decode');
+            image = await decode(new Blob([bytes], { type: 'image/png' }));
+            if (disposed || abort.aborted || image.width !== 512 || image.height !== 512) {
+              image.close?.(); throw Error('Detailed imagery decode cancelled/dimensions');
+            }
+            resident.set(residentKey, image);
+          } finally { if (ioPhase === activity) ioPhase = null; }
         }
         resident.delete(residentKey); resident.set(residentKey, image);
         while (resident.size > 16) {
@@ -113,6 +122,7 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
       for (const image of resident.values()) image.close?.();
       resident.clear();
     },
-    stats: () => ({ resident: resident.size, disposed }),
+    stats: () => ({ resident: resident.size, disposed,
+      ioPhase: ioPhase && { ...ioPhase, ageMs: Math.max(0, performance.now() - ioPhase.since) } }),
   };
 }

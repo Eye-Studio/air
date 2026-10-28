@@ -11,6 +11,12 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Public photo hierarchy322f1835:
+docs/planet-photo-release-322f1835-2026-10-28.md. Deploy40619050885 SUCCESS;
+exact public HTTPS files and CI data probes verified. All four dataset stages
+actually CACHED/build208s. This is not shader-cache/FPS evidence. Public image,
+whole-planet final quality/coverage and native integration remain OPEN.
+
 Public planetary checkpoint d26731c4:
 docs/planet-terrain-release-d26731c4-2026-10-28.md. Deploy40608280707 succeeded,
 exact public revision/bundles/UI and CI ETOPO/BMNG/pyramid/photo/point probes

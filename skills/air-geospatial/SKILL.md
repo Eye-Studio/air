@@ -11,6 +11,19 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Passive photo-phase diagnosis: `docs/planet-photo-phases-2026-10-28.md`.
+  Public322f1835 reached full renderer readiness but photo publication remained
+  loading. Distinguish parent IO, PNG fetch/read/hash/decode, CPU composition and
+  GPU upload through framePerf HUD; source labels/ready bytes are not installed
+  imagery. Stats must not start IO/timers or change provider failure ownership.
+  Instrumentation is not an accepted loading fix or native/FPS evidence.
+
+- Photo hierarchy public322f1835:
+  `docs/planet-photo-release-322f1835-2026-10-28.md`. Exact CI/public HTTPS/data
+  receipts pass; all four preparation stages actually CACHED, build208s.
+  Public ordinary image/quality/FPS/native remain separate. Preserve successful
+  jobs and do not conflate data caching with renderer shader compilation.
+
 - Public terrain checkpoint d26731c4:
   `docs/planet-terrain-release-d26731c4-2026-10-28.md`. Exact CI/public HTTPS/data
   receipts pass; newer source changes are NOT in that release. BMNG preparation

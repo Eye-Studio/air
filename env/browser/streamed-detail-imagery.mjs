@@ -78,8 +78,12 @@ function createWorldcoverDetailPack(options = {}) {
       source.retry();
     },
     dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); source.clear(); },
-    stats: () => ({ unavailable: source.stats().unavailable, failedWindows: source.stats().failed,
-      ready: source.stats().ready, prepared: prepared.stats(), streamed: streamed.stats() }),
+    stats: () => {
+      const state = source.stats(), preparedState = prepared.stats(), streamedState = streamed.stats();
+      return { unavailable: state.unavailable, failedWindows: state.failed, ready: state.ready,
+        prepared: preparedState, streamed: streamedState,
+        ioPhase: streamedState.ioPhase || preparedState.ioPhase };
+    },
   };
 }
 
@@ -158,7 +162,11 @@ export function createStreamedDetailPack(options = {}) {
     },
     retry() { lifetime.signal.throwIfAborted(); source.retry(); fallback.retry(); },
     dispose() { lifetime.abort(); fallback.dispose(); regional.dispose(); source.clear(); },
-    stats: () => ({ ...fallback.stats(), regionalUnavailable: source.stats().unavailable,
-      regionalFailures: source.stats().failed, regionalReady: source.stats().ready, regional: regional.stats() }),
+    stats: () => {
+      const state = source.stats(), fallbackState = fallback.stats(), regionalState = regional.stats();
+      return { ...fallbackState, regionalUnavailable: state.unavailable,
+        regionalFailures: state.failed, regionalReady: state.ready, regional: regionalState,
+        ioPhase: regionalState.ioPhase || fallbackState.ioPhase };
+    },
   };
 }
