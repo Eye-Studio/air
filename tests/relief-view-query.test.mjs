@@ -91,6 +91,9 @@ test('wide terrain footprint keeps photographic demand under a conservative slop
   const bounds = world.surfaceViewFootprint(frame.origin, basis, body,
     { ...options, surfaceRayQuery: query });
   assert.ok(bounds, 'one unfinished corner must not disable the whole photo layer');
+  const analytic = world.surfaceViewFootprint(frame.origin, basis,
+    { ...body, radius: radius + 6000 }, options);
+  for (const key of ['latMin', 'latMax', 'lonMin', 'lonMax']) near(bounds[key], analytic[key], 1e-6);
   assert.equal(query.stats().unresolved, 0);
   assert.ok(query.stats().samples <= 9 * 256);
   const sampled = query.stats().samples;

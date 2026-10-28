@@ -40,3 +40,30 @@ TERMINATED SUCCESS; exact public HTTPS revision/bundles/UI verified, builtAt
 Same browser tab now runs that public ordinary scene. Preserve its live shader
 compiler and inspect photos=stage before replacing it. No new server/terminal/
 native instance, security setting or extra Telegram test was introduced.
+
+## Independent Review And Runtime Follow-up
+
+Codex validator Hume independently reviewed only the budget change, regression
+and actual-data probe: no concrete correctness defect found. It flagged the
+33% worst-case per-ray increase and missing independent geographic accuracy
+checks. The flat-field regression now compares all four footprint bounds with
+an analytic elevated sphere to1e-6degree; actual-source probe verifies nine
+footprint samples against fine requested tiles, not merely a non-null plan.
+The reviewer ran8focused tests and the source probe; no browser/full-suite/build
+or file edits were delegated, and the worker is closed.
+
+`node tools/verify-relief-view-demand.mjs --measure` checks72distinct moving
+positions (0.1m/frame), discards8warmup timings and records64CPU queries. The
+first execution measured median0.328ms/p95 0.504ms, zero unresolved rays and
+16memo entries. Saved moving-cpu.json is a separate actual execution. This
+isolated Node measurement is not browser CPU, GPU or FPS acceptance.
+
+Normal local bcacbc58 build completed137.4s/app51474fa059; no GPU source was
+changed by the demand fix. The current publicb701 ordinary run reached GLO30
+camera active at FOV120 but settled to NASA/idle. Without reload or compiler
+interruption, selecting FOV55 caused partial1/6 then complete6/6 real photos,
+LOD12/9.54m, photos=idle, errors[]. Saved public-b701-six-photos image/AX prove
+photographs on the continuous radial terrain, NOT a separate plane. Nodata/
+softness still fail final quality. Reflections remained compiling at capture,
+so this does not accept full ready performance. The old322 indefinite loading
+did not reproduce in this publicb701 trial; no independent IO fix is claimed.

@@ -19,6 +19,11 @@
   wide-FOV demand loss: default256steps instead of192, actual GLO30 footprint
   and real photo plan recovery. docs/planet-wide-photo-demand-2026-10-28.md.
   Full2242PASS/1skip, ordinary candidate/public/FPS still OPEN.
+- Current continuation PROGRESS: b701 public FOV120 settled NASA/idle, not a
+  reproduced IO stall. Selecting FOV55 in SAME live scene -> partial1/6 then
+  complete6/6 photographic layers/idle, actual image/errors[] saved. Independent
+  Codex Hume review complete/closed; analytic bounds and fine-coverage checks
+  added. Moving Node query median0.328/p95 0.504ms first run, NOT browser FPS.
 
 ## Current Candidate And Evidence
 
@@ -63,15 +68,16 @@
   Do NOT reload the currently live PUBLIC compiler. It lacks the256candidate.
   Public322 compiler REALLY finished before exiting through menu. Public photo
   status remained loading beyond1700frames; camera GLO30 active/errors empty.
-  Local served build dirty1f20c825/app3f0360492f, normal build148.5s; it lacks
-  the new256candidate. No local compiler is live now. Earlier accepted six-photo
+  Local served build dirtybcacbc58/app51474fa059, normal build137.4s; includes
+  the256candidate. No local compiler is live now. Earlier accepted six-photo
   GPU/ordinary gates remain in docs/planet-photo-parents-2026-10-28.md.
   No foreground FPS acceptance; automated~1Hz is not an engine FPS measurement.
 - Current ordinary same-tab URL:
   https://airengine.tech/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
   Do NOT use qa=planet-space: it forces reflection warmup BEFORE first frame.
-  NEXT: inspect public photos=stage; separate IO fault remains OPEN. Build/test
-  ordinary256candidate after preserving public compiler; no repeated data cooks.
+  Current public FOV55 has six photos/idle/errors[] but reflections STILL compiling.
+  NEXT: preserve public compiler until actual ready, then ordinary local256
+  FOV120 image/demand gate. Old322 stall not reproduced; no claimed IO repair.
 - Terrain-aware CPU view demand/ray-distance photo mips and shared scheduling:
   docs/planet-terrain-footprint-2026-10-28.md,
   docs/planet-progressive-source-2026-10-28.md,
