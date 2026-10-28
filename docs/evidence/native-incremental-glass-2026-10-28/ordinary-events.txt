@@ -1,0 +1,41 @@
+[2026-10-28T14:25:13Z INFO  gl_native::gfx::renderer] Starting shared Pro warmup: world-dry
+[2026-10-28T14:25:23Z INFO  gl_native::gfx::pro_transport] compiling directPrepare profile=world-dry
+[2026-10-28T14:25:44Z INFO  gl_native::gfx::pro_transport] ready directPrepare (20510ms)
+[2026-10-28T14:25:44Z INFO  gl_native::gfx::pro_transport] compiling directLighting profile=world-dry
+[2026-10-28T14:25:52Z INFO  gl_native::gfx::pro_transport] ready directLighting (7734ms)
+[2026-10-28T14:25:52Z INFO  gl_native::gfx::pro_transport] compiling directSolarVisibility profile=world-dry
+[2026-10-28T14:25:57Z INFO  gl_native::gfx::pro_transport] ready directSolarVisibility (5280ms)
+[2026-10-28T14:25:57Z INFO  gl_native::gfx::pro_transport] compiling directSolarLighting profile=world-dry
+[2026-10-28T14:26:02Z INFO  gl_native::gfx::pro_transport] ready directSolarLighting (5423ms)
+[2026-10-28T14:26:02Z INFO  gl_native::gfx::pro_transport] compiling directCompose profile=world-dry
+[2026-10-28T14:26:02Z INFO  gl_native::gfx::pro_transport] ready directCompose (32ms)
+[2026-10-28T14:26:02Z INFO  gl_native::gfx::pro_image_pass] compiling atmosphere profile=world-dry
+[2026-10-28T14:26:19Z INFO  gl_native::gfx::pro_image_pass] ready atmosphere (17056ms)
+[2026-10-28T14:26:19Z INFO  gl_native::gfx::pro_image_pass] compiling output profile=world-dry
+[2026-10-28T14:26:20Z INFO  gl_native::gfx::pro_image_pass] ready output (100ms)
+[2026-10-28T14:26:20Z INFO  gl_native::gfx::renderer] Shared Pro base ready: WarmupRequest { profile: WorldDry, actors: Astronaut }
+[2026-10-28T14:26:20Z INFO  gl_native::gfx::pro_transport] compiling glassPrepare profile=world-dry
+[2026-10-28T14:26:39Z INFO  gl_native::gfx::pro_transport] ready glassPrepare (19485ms)
+[2026-10-28T14:26:39Z INFO  gl_native::gfx::pro_transport] compiling glassExpand profile=world-dry
+[2026-10-28T14:26:44Z INFO  gl_native::gfx::pro_transport] ready glassExpand (4857ms)
+[2026-10-28T14:26:44Z INFO  gl_native::gfx::pro_transport] compiling glassLighting profile=world-dry
+[2026-10-28T14:26:55Z INFO  gl_native::gfx::pro_transport] ready glassLighting (10551ms)
+[2026-10-28T14:26:55Z INFO  gl_native::gfx::pro_transport] compiling glassSolarLighting profile=world-dry
+[2026-10-28T14:27:55Z INFO  gl_native::gfx::pro_transport] ready glassSolarLighting (60061ms)
+[2026-10-28T14:27:55Z INFO  gl_native::gfx::pro_transport] compiling glassCompose profile=world-dry
+[2026-10-28T14:28:02Z INFO  gl_native::gfx::pro_transport] ready glassCompose (7894ms)
+[2026-10-28T14:28:03Z INFO  gl_native::gfx::renderer] Shared Pro optional ready: Glass profile=world-dry
+[2026-10-28T14:28:03Z INFO  gl_native::gfx::pro_transport] compiling specularPrepare profile=world-dry
+[2026-10-28T14:28:03Z INFO  gl_native::gfx::pro_transport] ready specularPrepare (39ms)
+[2026-10-28T14:28:03Z INFO  gl_native::gfx::pro_transport] compiling specularExpand profile=world-dry
+[2026-10-28T14:28:07Z INFO  gl_native::gfx::pro_transport] ready specularExpand (4474ms)
+[2026-10-28T14:28:07Z INFO  gl_native::gfx::pro_transport] compiling specularLighting profile=world-dry
+[2026-10-28T14:28:16Z INFO  gl_native::gfx::pro_transport] ready specularLighting (8922ms)
+[2026-10-28T14:28:16Z INFO  gl_native::gfx::pro_transport] compiling specularSolarLighting profile=world-dry
+[2026-10-28T14:29:10Z INFO  gl_native::gfx::pro_transport] ready specularSolarLighting (54539ms)
+[2026-10-28T14:29:10Z INFO  gl_native::gfx::pro_transport] compiling specularCompose profile=world-dry
+[2026-10-28T14:29:11Z INFO  gl_native::gfx::pro_transport] ready specularCompose (51ms)
+[2026-10-28T14:29:11Z INFO  gl_native::gfx::renderer] Shared Pro optional ready: Specular profile=world-dry
+[2026-10-28T14:30:47Z INFO  gl_native::gfx::frame_profile] frame-profile GPU Орбита 640x400 warming=false reflections=true solver=Ray revision=2 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.334752, 0.949248, 19.36896, 1.700864, 0.0, 0.0, 0.05632, 0.095232, 0.031744, 0.09216, 0.009216]
+[2026-10-28T14:30:50Z INFO  gl_native::gfx::frame_profile] frame-profile GPU Орбита 640x400 warming=false reflections=true solver=Ray revision=2 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.333824, 0.950272, 19.377664, 1.701888, 0.0, 0.0, 0.05632, 0.093184, 0.031744, 0.09216, 0.009216]
+[2026-10-28T14:30:52Z INFO  gl_native::gfx::frame_profile] frame-profile GPU Орбита 640x400 warming=false reflections=true solver=Ray revision=2 n=120 trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms=[0.334848, 0.950272, 19.35616, 1.700864, 0.0, 0.0, 0.05632, 0.096256, 0.031744, 0.09216, 0.009216]

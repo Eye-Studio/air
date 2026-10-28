@@ -14,7 +14,9 @@ distinct; this is not a shader compile/FPS optimization by itself.
 DX12 production WorldDry Glass-only encode/binding controls now PASS559.82s;
 Lab graph regression PASS; canonical native-jolt suite141PASS/26ignored.
 Retained evidence lives under docs/evidence/native-incremental-glass-2026-10-28.
-Ordinary incremental presentation and full-feature cost remain open.
+Ordinary DX12/Jolt Orbit now visibly publishes Glass before pending Specular
+(14:28:03Z vs14:29:11Z), with before/after captures. WorldWater incremental
+image, native stale-result race and full-feature cost remain open; no FPS gain.
 
 Cooperative secondary sky API candidate:
 `docs/specular-cooperative-sky-2026-10-28.md`. Shared compact-tile callback

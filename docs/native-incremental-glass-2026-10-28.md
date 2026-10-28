@@ -62,7 +62,18 @@ input. Browser/private game-design/parked sky work untouched.
 
 ## Open Gates
 
-Validate a proper native-jolt ordinary scene showing
-Glass while Specular is still compiling. Keep this candidate off main until
-runtime acceptance. This does not lower the observed~19ms Glass GPU cost or
-the expensive individual shader compile times. Those remain separate work.
+Ordinary DX12/Jolt Orbit incremental-presentation gate now EXECUTED: Glass
+published14:28:03Z, Specular published14:29:11Z. An actual foreground frame
+between those events shows the astronaut, transparent tube, stars and Earth
+with specularSolarLighting still compiling. The later frame retains the scene
+after Specular publication. Both raw screenshots and event/profile logs are in
+`evidence/native-incremental-glass-2026-10-28/`. This removes approximately68s
+of unnecessary waiting for Glass in THIS launch; it does not shorten shaders.
+
+No logged ERROR was captured. Full-ready revision2 profile windows show
+Glass~22.05ms, Specular~1.70ms at640x400; HUD~39FPS. The earlier~19ms baseline
+was not a controlled clock-identical A/B, so this is neither an FPS improvement
+nor an established regression. Expensive Glass transport and compilation remain
+open. WorldWater incremental image, live stale-result race, Metal and full goal
+acceptance also remain open. Sole current app2192/window77071354 is full-ready;
+do not restart or repeat the accepted Orbit gate merely to regenerate evidence.
