@@ -11,10 +11,16 @@ target, not an immediate certification target. This goal is not complete.
 
 ## Acceptance gates
 
+Public planetary checkpoint d26731c4:
+docs/planet-terrain-release-d26731c4-2026-10-28.md. Deploy40608280707 succeeded,
+exact public revision/bundles/UI and CI ETOPO/BMNG/pyramid/photo/point probes
+verified. This is not the newer parent/scheduler candidate or proof of ordinary
+public GPU quality/FPS/native parity. Full original scope remains OPEN.
+
 Planetary photographic parents: `docs/planet-photo-parents-2026-10-28.md`.
-Dynamic coarse/fine hierarchy and layer-membership keys, actual CPU source gain
-and six-photo GPU recovery pass. Eight-layer/16bitmap budgets unchanged. Final
-photographic quality, ordinary/public/native/FPS are OPEN; source gaps remain.
+Dynamic coarse/fine hierarchy and layer-membership keys, actual CPU source gain,
+six-photo GPU recovery and ordinary six-layer installation pass. Budgets unchanged. Final
+photographic quality, public/native/FPS are OPEN; source gaps remain.
 
 Native planetary consumers: `docs/native-planet-data-gap-2026-10-28.md`.
 Source audit confirms missing production global-relief binding18/capability,

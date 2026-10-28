@@ -11,11 +11,18 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Public terrain checkpoint d26731c4:
+  `docs/planet-terrain-release-d26731c4-2026-10-28.md`. Exact CI/public HTTPS/data
+  receipts pass; newer source changes are NOT in that release. BMNG preparation
+  and pyramid took2713.5/2347.2s; verify Docker cache reuse before claiming fast
+  releases. Do not restart successful jobs or repeat Telegram/source-cook tests.
+
 - Global photographic parents: `docs/planet-photo-parents-2026-10-28.md`.
   Dynamic coarse WorldCover fills fine nodata within the SAME eight-layer atlas.
   Preserve fine-first acquisition/coarse-to-fine composition, genuine source
   coverage and layer-membership cache identity. Actual six-photo GPU recovery
-  and CPU gap-fill pass; ordinary/public/native/final quality remain separate.
+  and CPU gap-fill pass; ordinary six-layer installation executes. Public/native,
+  final quality/coverage and FPS remain separate.
 
 - Photo composition scheduling: `docs/planet-compositor-task-2026-10-28.md`.
   Keep16-row cancellable batches, but use the host task scheduler rather than

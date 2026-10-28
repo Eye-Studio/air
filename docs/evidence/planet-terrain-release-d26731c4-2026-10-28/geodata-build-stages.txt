@@ -1,0 +1,21 @@
+2026-10-28T00:22:05.8877771Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:22:07.5206614Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:22:14.4210668Z #33 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-10-28T00:22:32.6392146Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:24:02.5270073Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:24:02.8161507Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:28:44.0482073Z #33 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-10-28T00:28:51.2231079Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:28:57.6479323Z #33 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-10-28T00:29:16.4454048Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:29:22.8395746Z #33 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-10-28T00:29:41.4667026Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:29:47.8860471Z #33 [terrain 3/3] RUN node tools/prepare-etopo-release.mjs
+2026-10-28T00:29:59.6940569Z #33 DONE 474.2s
+2026-10-28T00:29:59.6942078Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T00:30:17.4468175Z #25 [imagery 4/4] RUN node tools/prepare-bmng-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles/rows
+2026-10-28T01:07:18.9538981Z #25 DONE 2713.5s
+2026-10-28T01:07:19.9111475Z #43 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
+2026-10-28T01:07:36.3267182Z #43 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
+2026-10-28T01:07:39.0577981Z #43 [imagery-lod 3/3] RUN node tools/prepare-bmng-pyramid-release.mjs && rm -r /app/assets/world/imagery/nasa-bmng-august/tiles-lod/rows
+2026-10-28T01:46:27.0033936Z #43 DONE 2347.2s

@@ -67,8 +67,17 @@ start downloads itself or silently substitute fixtures when they are absent.
 The previous8035b1a0 ordinary four-photo scene reached reflections ready before
 leaving it; `planet-compositor-task-2026-10-28/himalayas-full-ready-ax.txt` records
 that terminal compiler state. Its~1Hz RAF/GPU~72ms are not controlled FPS.
-This new six-layer source has not yet run in an ordinary game bundle or public
-release. Active Deploy40608280707 remains d26731c4; do not restart/cancel it.
+New source0eb925b0 normal build completed124.0s, local appfa259aaa86/module
+810cc9f2ae, dirty due parked experiments. Actual SAME-tab ordinary Earth then
+installed SIX WorldCover LOD12 layers/9.54m N-S, camera GLO30 active and Moscow
+Jolt mesh/waits0 retained, atmosphere ready, errors[]. Screenshot/AX inspected
+and saved as ordinary-six-layer.*, ordinary-errors.json. Soft/nodata regions
+remain; final quality FAILS. Reflections still compiling at capture, no FPS win
+or controlled cold timing claimed. Preserve that live compiler.
+
+Public predecessor d26731c4 is now delivered and verified:
+docs/planet-terrain-release-d26731c4-2026-10-28.md. Deploy40608280707 TERMINATED
+SUCCESS; do not rerun it. New hierarchy is not yet public at this checkpoint.
 Native still lacks the planetary data owner described in the native-gap ref.
 The full original goal and quality/coverage/ordinary/public/native/FPS gates stay
 OPEN. Neither more layers nor filled CPU pixels prove finished whole-world data.

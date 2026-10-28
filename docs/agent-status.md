@@ -12,7 +12,8 @@
 - Previous goal turn PROGRESS: compositor host scheduling, real ordinary
   Himalayas GLO30/four photos, concrete native consumer gap audit.
 - Current PROGRESS: dynamic photographic parents and layer-membership keys,
-  real source/CPU/GPU evidence. Full-source ordinary/public gate still needed.
+  real source/CPU/GPU AND ordinary six-layer evidence. Predecessor public d267
+  delivery now verified; new candidate promotion is next.
 
 ## Current Candidate And Evidence
 
@@ -50,21 +51,24 @@
 
 - One trusted HTTPS server4173/0.0.0.0, Node33588/hidden launcher26408 with
   existing LAN PFX. No new servers/tabs/visible terminals/native restarts.
-- SAME Chrome3/plumeTab1570324445 now at https://localhost:4173/ground/ MENU.
-  Previous ordinary shader compiler REALLY finished (reflections ready,
+- SAME Chrome3/plumeTab1570324445 now in ordinary0eb925b0 scene below.
+  Previous8035b1a0 ordinary compiler REALLY finished (reflections ready,
   specularCompose done01:33:30Z); captured full-ready AX and exited via menu.
-  Subsequent exact-source six-photo GPU fixture finished and destroyed device.
-  No active GPU compiler. Current menu is the OLD game bundle, not new parents.
-- Last served game: dirty8035b1a0, app521be6c66a/module89ece52688, built126.1s
-  at01:21:52Z. Contains compositor scheduling but NOT new photographic parents.
+  Subsequent exact-source six-photo GPU fixture finished and destroyed device,
+  THEN built new0eb925b0 and started ordinary scene. Its compiler is now LIVE.
+- Served game: dirty0eb925b0, appfa259aaa86/module810cc9f2ae, build124.0s.
+  Contains new photographic parents. Actual camera GLO30/SIX photos/9.54m N-S,
+  actor Jolt/waits0, atmosphere ready/errors[]. Photo publication captured at
+ 64frames and146frames; reflections STILL compiling. Do NOT rebuild/reload it.
   Prior ordinary actor55.74/37.62 + camera27.9881/86.925/12000datum installed
   GLO30 camera/four WorldCover LOD12 photos/9.54m N-S, actor Jolt/waits0,
   atmosphere/reflections ready/errors[]. Soft/nodata gaps FAIL final quality.
   Automated~1Hz/GPU~72ms is not controlled foreground FPS or a speedup claim.
-- NEXT: commit scoped parent candidate, normal build, ordinary same-tab URL:
+- Current ordinary same-tab URL:
   https://localhost:4173/ground/?scene=earth&spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1
-  Verify SIX layers/actual image/errors. Do NOT use qa=planet-space: it forces
-  reflection warmup BEFORE first frame. Preserve any genuinely live compiler.
+  SIX layers/image/errors already checked. Do NOT use qa=planet-space: it
+  forces reflection warmup BEFORE first frame. Preserve the live compiler.
+  NEXT: fresh-main ancestor check and scoped promotion; earlier CI is terminal.
 - Terrain-aware CPU view demand/ray-distance photo mips and shared scheduling:
   docs/planet-terrain-footprint-2026-10-28.md,
   docs/planet-progressive-source-2026-10-28.md,
@@ -77,16 +81,19 @@
 - Deploy40607616748/job122550936488 FAILED: isolated Docker imagery-detail
   COPY missed planet-imagery-grid.mjs. Fixed d267;13packaging closure tests PASS.
   Do NOT rerun immutable7013. Public prior accepted runtime is7ed5a94c.
-- Successor normal Deploy40608280707 / build122553176519 is CONFIRMED LIVE,
-  IN_PROGRESS at Build & push frontend on fsaint-vps-2, exact d26731c4.
+- Successor normal Deploy40608280707 / build122553176519 / deploy122583625775
+  TERMINATED SUCCESS on fsaint-vps-2, exact d26731c4. Actual public HTTPS web
+  verification and CI six-probe/data receipts PASS. Source-build cost: BMNG
+ 2713.5s, pyramid2347.2s, ETOPO474.2s. See new release reference, not a hang.
   world-data-check skipped is EXPECTED on normal push. No new deploy, rerun,
   cancellation, manual Telegram test or runner intervention.
 - Live log API returned404 while job active. One browser attempt at exact job
   URL showed logged-out GitHub404, not build failure. Do not repeat that or
   inject credentials. Use authenticated API to poll SAME run to terminal state.
-- Do NOT push a new runtime to main while this expensive build runs. Verify
-  its public exact revision/assets/data after success before next promotion.
-  Source push/local GPU is not production acceptance.
+- Freshly fetched main is still d26731c4 and ancestor of candidate. Reviewed
+  ahead paths contain only photo implementation/tests/docs/tools, no parked
+  native/shader experiments. Safe for one normal scoped promotion now that
+  predecessor public checks pass. New CI/public gates remain to execute.
 
 ## Permanent Data And Parked Work
 

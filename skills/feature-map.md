@@ -1,10 +1,15 @@
 # Air Feature And Implementation Map
 
+Public planetary checkpoint d26731c4:
+docs/planet-terrain-release-d26731c4-2026-10-28.md. Normal CI and exact public
+HTTPS/data receipt gates PASS. New parent/scheduler work is a separate candidate;
+ordinary public/native/FPS/final-quality gates remain OPEN.
+
 Planetary photographic parent hierarchy:
 docs/planet-photo-parents-2026-10-28.md. Geographic coarse WorldCover under fine
 nodata, same eight-layer budget, fine-first acquisition and layer-aware keys.
-Actual six-photo GPU recovery and real CPU coverage gain pass; final quality,
-ordinary/public/native/FPS remain OPEN.
+Actual six-photo GPU recovery, real CPU coverage gain and ordinary six-layer
+installation pass; final quality/public/native/FPS remain OPEN.
 
 Photo atlas cooperative task scheduling:
 docs/planet-compositor-task-2026-10-28.md. Production host scheduler replaces
