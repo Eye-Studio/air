@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Deployment stage successor: docs/deploy-stage-observability-2026-10-28.md.
+Future workflow separates image build from registry push for both containers;
+preserve tags/order/fail-closed gates and existing seven Telegram steps. This
+does not alter an already running workflow or identify its bottleneck. Run
+40668735083 remains active; no second main push, cancellation or retry until
+terminal evidence. A live log404 is an observation limit, not job failure.
+
 Provider health circuit breaker2026-10-27: repeated Cursor181s timeouts with
 EMPTY stdout/stderr (latest5e6824e6,3d05b005) produced no work. Before any new
 paid Cursor dispatch, diagnose auth/network/CLI health with bounded NON-MODEL

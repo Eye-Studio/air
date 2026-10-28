@@ -139,19 +139,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build & push frontend
+      - name: Build frontend image
         run: |
-          docker build \
+          docker build --progress=plain \
             -f Dockerfile \
             --build-arg AIR_BUILD_REVISION=${{ github.sha }} \
             -t ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-frontend:${{ steps.meta.outputs.tag }} \
             .
+
+      - name: Push frontend image
+        run: |
           docker push ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-frontend:${{ steps.meta.outputs.tag }}
 
-      - name: Build & push world data service
+      - name: Build world data image
         run: |
-          docker build -f Dockerfile.world-data \
+          docker build --progress=plain -f Dockerfile.world-data \
             -t ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-world-data:${{ steps.meta.outputs.tag }} .
+
+      - name: Push world data image
+        run: |
           docker push ghcr.io/${{ vars.GHCR_OWNER }}/${{ vars.GHCR_REPO }}-world-data:${{ steps.meta.outputs.tag }}
 
       - name: Notify Telegram (build failed)
