@@ -1,0 +1,59 @@
+Browser tab: 1570324372, Title: "Air actual body geometry gate", URL: "https://localhost:4173/tests/gravity-body-geometry-gpu.html".
+0 AXWebArea Air actual body geometry gate, URL: localhost:4173/tests/gravity-body-geometry-gpu.html
+	1 heading Body visibility: actual geometry, Value: 1
+		2 text Body visibility: actual geometry
+	3 text PASS actual shared root/mask/triangle GPU equivalence
+[
+  {
+    "scenario": "sphere-none",
+    "cases": 884,
+    "blocked": 568,
+    "clear": 316
+  },
+  {
+    "scenario": "sphere-valley",
+    "cases": 884,
+    "blocked": 545,
+    "clear": 339
+  },
+  {
+    "scenario": "sphere-peak",
+    "cases": 884,
+    "blocked": 614,
+    "clear": 270
+  },
+  {
+    "scenario": "sphere-atlas",
+    "cases": 884,
+    "blocked": 589,
+    "clear": 295
+  },
+  {
+    "scenario": "global-none",
+    "cases": 884,
+    "blocked": 526,
+    "clear": 358
+  },
+  {
+    "scenario": "global-valley",
+    "cases": 884,
+    "blocked": 482,
+    "clear": 402
+  },
+  {
+    "scenario": "global-peak",
+    "cases": 884,
+    "blocked": 502,
+    "clear": 382
+  },
+  {
+    "scenario": "global-atlas",
+    "cases": 884,
+    "blocked": 481,
+    "clear": 403
+  }
+]
+actual shared root/mask/triangle kernels; synthetic geometry, not image/FPS
+errors=0
+
+The focused UI element is 0 AXWebArea Air actual body geometry gate, URL: localhost:4173/tests/gravity-body-geometry-gpu.html

@@ -1,0 +1,10 @@
+Browser tab: 1570324372, Title: "Air actual body geometry gate", URL: "https://localhost:4173/tests/gravity-body-geometry-gpu.html?omit=1".
+1 AXWebArea Air actual body geometry gate, URL: localhost:4173/tests/gravity-body-geometry-gpu.html?omit=1
+	2 heading Body visibility: actual geometry, Value: 1
+		3 text Body visibility: actual geometry
+	4 text FAIL Error: sphere-none mismatch/omitted write case0: 4294967295,4294967295,4294967295,4294967295
+    at https://localhost:4173/tests/gravity-body-geometry-gpu.html?omit=1:36:51
+    at Array.forEach (<anonymous>)
+    at https://localhost:4173/tests/gravity-body-geometry-gpu.html?omit=1:34:17
+
+The focused UI element is 1 AXWebArea Air actual body geometry gate, URL: localhost:4173/tests/gravity-body-geometry-gpu.html?omit=1

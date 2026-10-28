@@ -38,6 +38,61 @@ not cover explicit DEM-owned valleys and footprint transitions.
   including21shared/81profile WGSL modules through Naga and all Rust targets.
   No native application or real native GPU execution from this check.
 
+## Actual Geometry Extension
+
+`tools/gravity-body-geometry-fixture.mjs` extracts the actual shared global
+root solver, footprint masking and explicit triangle DDA (not mocked results),
+and the terrain ABI constants from the canonical header. The module selector
+keeps their reachable closure. Synthetic v1 global heightfield and disabled,
+single valley/peak and v2 two-patch atlas packets cover884rays per scenario.
+Origin altitude remains separate from the6371000m body radius. Cases include
+inside/outside origins, footprint boundaries, tangent rays and nonunit rays.
+
+Actual browser GPU:7072comparisons across8scenarios PASS, errors0. Independent
+vertical up/down controls require clear/blocked results; every output starts
+poisoned and carries dispatch magic and case identity. `?omit=1` correctly
+FAILS on untouched poison; `?mutate=miss` correctly FAILS on a blocked ray.
+Retained AX evidence: real-geometry-{pass,omission,miss-mutation}-ax.txt.
+This is synthetic geometric correctness, NOT real ETOPO/GLO30 v3/v4 coverage,
+an image comparison, native GPU acceptance or a measured query/frame speedup.
+
+Reproduction on the existing trusted server:
+`node tools/gravity-body-geometry-fixture.mjs > dist/tests/gravity-body-geometry-fixture.json`
+and copy the corresponding HTML from tests into dist/tests, then open
+`/tests/gravity-body-geometry-gpu.html`. Focused fixture Node test also passes.
+
+Delegation outcome: Cursor job body-visibility-real-geometry-20261028-v1-56e8ab07
+timed out181.184s with EMPTY stdout/stderr and no edits. No paid retry. The
+coordinator implemented and executed the extension after its terminal state.
+Do not count that job as a successful worker implementation.
+
+## Fixed-View Comparison Protocol
+
+Ordinary candidate reached full reflection readiness; retained snapshot
+candidate-ordinary-full-ready-ax.txt. Its near-black initial view and variable
+RAF/GPU clocks still do NOT establish image/performance acceptance. Snapshot
+of this PC: RTX3060Ti/P5/945MHz graphics/810MHz memory/23.15W, not fixed clocks.
+
+An unmodified public baseline was staged on the SAME local HTTPS origin:
+`dist/tests/public-9f78-baseline.html`, using original public app bundle
+app.a6e727e496.js/SHA256A6E727E496FB40C3E47A668D1D2C4D15FD172384A60CD35C0FE9A2FC6C5522EC.
+Character56ab3e202e and CSSbe87a848e6 match candidate bytes. This is a local
+diagnostic copy, not a rollback or deployment. Both use the SAME local assets,
+geodata and settings. Existing `qa=planet-shadows` freezes camera/Sun/date/
+objects and waits for reflection readiness before presenting. Its startup is
+NOT ordinary startup; compare only full-ready rolling GPU groups and images.
+
+Baseline is live in tab1570324372; candidate tab1570324445 is in MENU to avoid
+two active scenes. Preserve the live baseline compiler. After baseline capture,
+return it to menu and run candidate QA in the other existing tab. A/B plus
+reverse control and matched clock/target settings remain OPEN.
+
+Source audit of apparent OFF reflections: app includes the orbital glass ring
+in every world scene, so primaryTransmission=true can legitimately demand
+Glass even with opaque-surface reflectionsOFF. Existing ensureReflectionPasses
+still starts a coupled Glass+Specular chain. Do not simply suppress the chain
+based only on enableReflections; that would remove visible transmission.
+
 ## Open Acceptance
 
 The full-suite first run exposed historical-source adapters and a mock-only

@@ -11,6 +11,10 @@ minimums; only unbounded atmosphere solar visibility uses it. Finite-light and
 view-distance queries stay nearest-hit. Mock-root CPU/GPU equivalence and Naga
 pass, ordinary terrain image/frame-cost/public acceptance still OPEN. Global
 lower-height sphere alone does NOT certify explicit DEM-owned geometry.
+Actual synthetic geometry extension now passes7072GPU rays through real global
+roots/masks/triangle DDA, v1/v2 patches; poison/false-miss mutants reject. This
+does not prove real GLO30 v3/v4/image/FPS. Same-origin public-bundle fixed-view
+A/B is pending; QA warmup is not ordinary startup. See the linked document.
 
 Public Planet slowdown evidence: docs/planet-public-slowdown-2026-10-28.md.
 Full-ready public GPU group sample: atmosphere92.8/total125.4ms, trace5.28ms;
