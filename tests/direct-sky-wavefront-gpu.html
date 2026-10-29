@@ -50,9 +50,11 @@ try{
      for(const origin of [0,7,0]){
       const extent=Math.min(width-origin,10);device.queue.writeBuffer(tile,0,new Uint32Array([origin,0,extent,height]));
       const encoder=device.createCommandEncoder();
-      for(let i=0;i<variant.stages.length;i++)if(i!==omit){const stage=variant.stages[i],pass=encoder.beginComputePass();
+      const grouped=config%2===0?encoder.beginComputePass():null;
+      for(let i=0;i<variant.stages.length;i++)if(i!==omit){const stage=variant.stages[i],pass=grouped??encoder.beginComputePass();
        pass.setPipeline(variant.pipelines[i]);pass.setBindGroup(0,scene);pass.setBindGroup(1,effects);pass.setBindGroup(2,groups[stage.readonly?1:0],[0]);
-       pass.dispatchWorkgroups(Math.ceil(extent/8),Math.ceil(height/8),stage.workgroupsZ??1);pass.end();}
+       pass.dispatchWorkgroups(Math.ceil(extent/8),Math.ceil(height/8),stage.workgroupsZ??1);if(!grouped)pass.end();}
+      grouped?.end();
       encoder.copyBufferToBuffer(scratch,0,read,0,size);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
       const all=new Float32Array(read.getMappedRange()).slice();read.unmap();
       const colors=[];for(let i=0;i<Math.min(capacity,extent*height);i++)colors.push(...all.slice(i*variant.stride/4,i*variant.stride/4+3));results.push(colors);
