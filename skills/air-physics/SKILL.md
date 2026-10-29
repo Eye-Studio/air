@@ -9,7 +9,8 @@ Scene disposal: docs/physics-scene-disposal-2026-10-29.md. Facade dispose
 retires active + pending generation once, clears body/WASM references, rejects
 closed steps and gates every late import/factory publication. Browser close
 barrier owns retirement; late terrain streams dispose without publication.
-21focused + real Jolt world/replacement gates pass, not GPU/FPS/native parity.
+21focused + real Jolt world/replacement gates pass; selective194d2eab deployed,
+exact HTTPS and ordinary publicLab image/errors/menu verified. Not FPS/native parity.
 Reentrant input/RAF/document host and pipeline reuse remain separate work.
 
 Late first point activation: docs/planet-live-relief-migration-2026-10-27.md.

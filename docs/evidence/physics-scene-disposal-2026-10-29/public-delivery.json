@@ -1,0 +1,33 @@
+{
+  "revision": "194d2eabf737c31ae4b88a867848b0fa3697dd68",
+  "dirty": false,
+  "checkedAt": "2026-10-29T11:23:30.083Z",
+  "ciRun": 40864234453,
+  "ciConclusion": "success",
+  "bundles": [
+    {
+      "name": "app.3eb01ddd3b.js",
+      "status": 200,
+      "bytes": 1684483,
+      "sha256": "3eb01ddd3b77afc4dc90961413adf226c694c310074febf27ee5cb122c85b963",
+      "filenameHashMatches": true,
+      "htmlReferenced": true
+    },
+    {
+      "name": "character.e0bea88ca2.js",
+      "status": 200,
+      "bytes": 941098,
+      "sha256": "e0bea88ca260be45a0c75e9e11a65f97635a731de018e8b87e8427cbcac69b53",
+      "filenameHashMatches": true,
+      "htmlReferenced": true
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "status": 200,
+      "bytes": 10239,
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "filenameHashMatches": true,
+      "htmlReferenced": true
+    }
+  ]
+}

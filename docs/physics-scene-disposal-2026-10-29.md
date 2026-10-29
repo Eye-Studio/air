@@ -67,3 +67,12 @@ Candidate194d2eab was pushed fast-forward to main. Deploy40864234453 is the
 specific live CI run; public exact delivery and ordinary runtime acceptance
 remain PENDING its completion. Last public verified artifact is5e765b6e.
 Do not equate a main push with completed deployment or rerun/send Telegram tests.
+
+Final delivery: Deploy40864234453 completed SUCCESS for194d2eab. Exact public
+HTTPS metadata dirty=false, HTML references and all three bundle SHA256
+filename prefixes verified; public app.3eb01ddd3b.js. Raw public-delivery.json.
+Ordinary PUBLIC Lab reached demanded stages (including final atmosphere),
+actual image/errors[] and normal menu return/errors[] in the same tab. Retained
+public-lab.* / public-menu-errors.json. Public/live accepted revision is now
+194d2eab, not5e. This is lifetime/release smoke acceptance, not FPS/cold-start
+improvement or native gameplay parity. All jobs terminal; public menu left open.

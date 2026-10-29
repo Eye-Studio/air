@@ -1,0 +1,170 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-29T11:23:45.584Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (1685 ms)",
+    "timestamp": "2026-10-29T11:23:47.269Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-29T11:23:47.269Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (243 ms)",
+    "timestamp": "2026-10-29T11:23:47.512Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-29T11:23:47.512Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (14 ms)",
+    "timestamp": "2026-10-29T11:23:47.526Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-29T11:23:47.526Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (118 ms)",
+    "timestamp": "2026-10-29T11:23:47.644Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-29T11:23:47.645Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (1305 ms)",
+    "timestamp": "2026-10-29T11:23:48.949Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-29T11:23:48.949Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (252 ms)",
+    "timestamp": "2026-10-29T11:23:49.201Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-29T11:23:49.201Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (38 ms)",
+    "timestamp": "2026-10-29T11:23:49.239Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-29T11:23:49.239Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (29 ms)",
+    "timestamp": "2026-10-29T11:23:49.269Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-29T11:23:49.436Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (37 ms)",
+    "timestamp": "2026-10-29T11:23:49.473Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-29T11:23:49.473Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (292 ms)",
+    "timestamp": "2026-10-29T11:23:49.766Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-29T11:23:49.766Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (1466 ms)",
+    "timestamp": "2026-10-29T11:23:51.232Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-29T11:23:51.232Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (383 ms)",
+    "timestamp": "2026-10-29T11:23:51.615Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-29T11:23:51.616Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (55 ms)",
+    "timestamp": "2026-10-29T11:23:51.670Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-29T11:23:51.670Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (69 ms)",
+    "timestamp": "2026-10-29T11:23:51.739Z",
+    "url": "https://airengine.tech/app.3eb01ddd3b.js"
+  }
+]
