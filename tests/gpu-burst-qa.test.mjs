@@ -46,7 +46,7 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
   let retire, rejectFence;
   const errors = [];
   const context = { gpuBurstQA: true, gpuBurstStopped: false, gpuBurstFrames: 0, GPU_BURST_FRAME_LIMIT: 2,
-    sceneClosed: false, framePerf: null, document: { getElementById: () => status }, performance: { now: () => 1 },
+    sceneClosed: false, gpuBurstSubmitted: true, framePerf: null, document: { getElementById: () => status }, performance: { now: () => 1 },
     rhi: { waitForGpu: () => { events.push('fence'); return new Promise((resolve, reject) => { retire = resolve; rejectFence = reject; }); } },
     scheduleSceneFrame: () => events.push('raf'), scheduleSceneRenderTimer: () => events.push('timer'), render() {},
     console: { error: error => errors.push(error) } };
@@ -69,4 +69,24 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(events.length, eventsBefore); assert.equal(status.textContent, statusBefore);
   assert.equal(context.gpuBurstStopped, false); assert.deepEqual(errors, []);
+  context.sceneClosed = false; context.gpuBurstSubmitted = false;
+  const framesBefore = context.gpuBurstFrames;
+  run(); await new Promise(resolve => setImmediate(resolve)); retire();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(context.gpuBurstFrames, framesBefore);
+  assert.equal(events.at(-1), 'timer');
+  assert.match(source, /gpuBurstSubmitted = !skipSceneRender/);
+});
+
+test('scene abort removes all burst controls including a later-created report', () => {
+  const start = source.indexOf("        sceneLifetime.signal.addEventListener('abort', () => {", source.indexOf("status.id = 'gpuBurstStatus'"));
+  const end = source.indexOf('        }, { once: true });', start) + '        }, { once: true });'.length;
+  assert.ok(start > 0);
+  const removed = [], signal = new AbortController();
+  vm.runInNewContext(source.slice(start, end), {
+    sceneLifetime: signal,
+    document: { getElementById: id => ({ remove: () => removed.push(id) }) },
+  });
+  signal.abort();
+  assert.deepEqual(removed, ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']);
 });

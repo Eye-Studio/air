@@ -1909,11 +1909,13 @@ function syncFreeCameraAngles() {
 function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
+  let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
     // Run only one submitted frame at a time. The microtask waits until this
     // synchronous render has submitted, not merely until the preceding frame.
     Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
       if (sceneClosed) return;
+      if (!gpuBurstSubmitted) { scheduleSceneRenderTimer(); return; }
       gpuBurstFrames++;
       const status = document.getElementById('gpuBurstStatus');
       if (status) status.textContent = `GPU burst ${gpuBurstFrames}/${GPU_BURST_FRAME_LIMIT}; diagnostic, not browser FPS`;
@@ -3377,7 +3379,7 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;framePacket.render.rigidDraw?.commit();}
+  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
@@ -3768,6 +3770,9 @@ async function boot() {
       if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
+        sceneLifetime.signal.addEventListener('abort', () => {
+          for (const id of ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']) document.getElementById(id)?.remove();
+        }, { once: true });
         status.style.cssText = 'position:fixed;top:100px;left:230px;background:#111d;color:#fff;padding:6px;font:12px monospace;z-index:50';
         status.textContent = gpuBurstManualQA ? 'GPU burst ready: manual start, not browser FPS' : 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
         if (gpuBurstManualQA) {
