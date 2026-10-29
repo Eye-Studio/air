@@ -68,6 +68,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Primary-hit demand diagnostic: docs/primary-hit-coverage-2026-10-29.md.
+Loopback +framePerf=1+primaryHitProbe=1, manual two-texture readback, no default
+GPU copies/new WGSL. Record actual frame/terrain/pipeline status and image;
+negative Ring coverage is NOT a future work-admission certificate. Node tests
+do not establish GPU/FPS acceptance. Scene abort drains mappings before targets.
+
 Demo Earth composition: docs/earth-demo-start-2026-10-29.md. Shared scene used
 the actor constants as house centre; actor now starts1.5m beyond the doorway,
 house unchanged. Actual scene/player/follow-rig OBB checks at three latitudes

@@ -20,6 +20,7 @@ function fixture(failingOwner) {
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
+    primaryReadback: null,
     lease: null,
     characterPass:null,
     exposureMeter:null,

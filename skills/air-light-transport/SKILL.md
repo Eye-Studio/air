@@ -5,17 +5,60 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Shared raw body-query result: docs/scene-body-query-result-2026-10-29.md.
-SceneTraceResult is local WGSL Hit+raw body distance; legacy APIs project Hit.
-Glass transmission/reflection reuse the exact-origin result, including the
-radius0.75 scene-MISS/positive-root counterexample. No Hit/buffer ABI or quality
-change; browser/native sources remain shared. GPU387cases/23220exact fields/
-144saved queries and poison60differences/errors[] pass. Full-relief GlassPrepare
-152.701s->94.551s in one cache-uncontrolled pair. Strict mutation-tested inverse
-preserves historical hashes. Ordinary/public/native/frame-time gates remain
-separate; this is not an Earth FPS fix or completion of the full goal.
+Exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md. Canonical
+shadeInternal guards only sunAtmosphereColor + solar addition when visibility
+equals zero; night/city tail stays outside. No epsilon/early return/ray cut.
+Actual GPU360cases/1890HDR components match old body exactly with finite
+stubbed inputs; not scene geometry/FPS/native acceptance. DirectPrepare sky
+quadrature remains the larger measured group; do not call this the whole fix.
 
-Sky body-query reuse candidate: docs/sky-body-query-reuse-2026-10-29.md.
+Monotone relief interval trial CLOSED/no demo promotion:
+docs/relief-monotone-2026-10-29.md. Actual672v3GPU roots agree/maxError0,
+but only15/30483trace samples saved (~0.049%); no total-frame win measured.
+Initial general one-sided proposal has radial/tolerance/overrelax proof gaps;
+narrow monotone candidate still lacks v4/inner-shell gates. Tools-only, default
+sources unchanged; do not rerun/integrate it to solve demo EarthFPS.
+
+Local terrain interval trial CLOSED/REJECTED: docs/local-terrain-cover-2026-10-29.md.
+One-patch closed interval proof and actual GPU18160equal roots pass, but SAME
+game OFF43.384832ms versusON43.974656ms gives no total-GPU win; Trace saves cost
+while DirectPrepare adds it. Static2218500JPEG channels identical/errors[].
+Host/index/manifest admission withdrawn; transform tools-only, no deployment.
+Do not repeat this pair or claim FPS from root/search counts.
+
+Shared raw body-query result: docs/scene-body-query-result-2026-10-29.md.
+SceneTraceResult is LOCAL WGSL Hit+raw body distance; legacy APIs project Hit.
+Glass transmission/reflection reuse that exact-origin result, including the
+radius0.75 scene-MISS/positive-root counterexample. No new Hit/buffer ABI or
+quality/settings change; browser/native sources shared. Actual GPU387cases/
+23220exact fields/144saved queries and poison60differences/errors[] pass;
+full-relief GlassPrepare152.701s->94.551s in one cache-uncontrolled pair.
+Historical hashes stay pinned via strict mutation-tested inverse. Clean
+Lab/Orbit/Earth image/menu and native check/Naga pass; public5e765b6e exact
+HTTPS delivery and ordinary Earth full-ready image/errors/menu pass. Native
+GPU parity and foreground frame-time gates remain OPEN; Earth FPS is not fixed.
+
+Secondary glass MISS review: docs/glass-secondary-miss-review-2026-10-29.md.
+For finite rays/radius>1, resolveSceneHit MISS already certifies no positive
+body distance at the exact same secondary origin/direction. Generic deletion
+is unsafe: radius0.75 counterexample is rejected by scene admission but hit by
+scalar solver. Possible explicit large-body specialization, NOT implemented
+or measured. Do not confuse this with rejected biased PRIMARY MISS shortcut.
+
+Smooth solar optical-depth candidate:
+docs/atmosphere-optical-depth-gpu-2026-10-29.md. Standalone256x64R32Float,
+manual four-load interpolation, producer32B certificate and fail-closed canonical
+consumer transform; geometry prefix unchanged/once, invalid domains/models keep
+the original smooth tail. Actual GPU table246552comparisons/errors[] and source
+mutation/Naga checks pass. Actual consumer770queries/10certificate modes pass,
+including exact fallback and one geometry query; omitted producer control fails.
+Production Specular compile100.386s baseline versus138.690s table: NO demo
+promotion, pair terminal. Candidate lives in tools/candidates, not ordinary
+shader discovery; do not repeat this pair or spend demo time on RHI integration.
+This is NOT scene/image/FPS acceptance. Never interpolate blocked sentinels or
+confuse128sample physical diagnostics with current4sample source policy.
+
+Shared sky body-query reuse: docs/sky-body-query-reuse-2026-10-29.md.
 Reuse getSkyColorInternal's exact bodyBlockRay via segment(rd,root,false),
 retaining negative/unbounded and positive clipping semantics, quadrature and
 ABI. Actual numeric GPU38cases/152bit-identical channels/36saved queries and
@@ -23,7 +66,67 @@ missing-clip control pass; external geometry controlled. Historical reflection
 hashes remain pinned. Actual fixed-view local GPU56.2299->42.4673ms/24.48%,
 same static ROI JPEG and trace/atmosphere costs; scoped errors[]. Not foreground
 FPS or public performance. Startup still minutes; clean release/native/ordinary
-view gates remain OPEN. Promote only reviewed source, not unrelated candidates.
+view gates remain OPEN. Selective main13b75371/CI40817893763 SUCCESS and exact
+public HTTPS delivery verified: docs/sky-body-root-release-2026-10-29.md.
+Clean2267tests/Naga/numeric GPU pass; ordinary public startup is still pending.
+No RHI/LUT/any-hit candidate was promoted; do not infer public FPS/native parity.
+Primary SceneTrace MISS does not certify the sky's2m-biased view ray or DOF lens
+origin. Popper's caller audit is in the same root-reuse reference; do not revive
+that unproven shortcut as an exact optimization or confuse gbufHit1 with MISS.
+
+New exact per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
+Derives camera transmission/visibility from canonical sky; camera betaM*.35,
+negative depth and multiplication order preserved. GPU2304components exact,
+36views/storage->uniform transition and omission/visibility mutants accepted;
+external geometry/depth controlled, NOT production frame/native/FPS acceptance.
+Browser diagnostic shared-manifest admission now exists; producer precedes all
+cached consumers and is not repeated by late output. No native host/default
+activation;55actual producer/clear+cloud modules pass native Naga validation.
+
+New measured attribution: docs/planet-primary-sky-cost-2026-10-28.md.
+Fixed Planet DirectPrepare27.07ms of~31.4ms; local.26/solar visibility2.42/
+solar color1.64/compose.10. Primary MISS reaches full getPrimarySkyColor and
+atmospheric geometry. Existing cooperativeAtmosphere opt-in completed its
+same-window C trial: net slowdown61.5vs55.9ms, NOT promoted. Never repeat the
+rejected trial or judge tiny prepare without total atmosphere/startup cost.
+
+Exact any-hit candidate: docs/atmosphere-body-visibility-2026-10-28.md.
+gravityBodyOccluded preserves global/sphere root masking and explicit-terrain
+minimums; only unbounded atmosphere solar visibility uses it. Finite-light and
+view-distance queries stay nearest-hit. Mock-root CPU/GPU equivalence and Naga
+pass, ordinary terrain image/frame-cost/public acceptance still OPEN. Global
+lower-height sphere alone does NOT certify explicit DEM-owned geometry.
+Actual synthetic geometry extension now passes7072GPU rays through real global
+roots/masks/triangle DDA, v1/v2 patches; poison/false-miss mutants reject. This
+does not prove real GLO30 v3/v4/image/FPS. Same-origin public-bundle fixed-view
+A/B is TERMINAL NO-WIN:55.71vs55.84ms, atmosphere10.55vs10.62. Static JPEG RGB
+ROI1,121,955pixels identical. Do not rerun/relabel as a Planet-FPS fix. Direct
+31.4ms stage profile COMPLETE. Cooperative C is also TERMINAL REJECTED:61.5ms
+vs55.9, prepare.13 but atmosphere42.8. Do not repeat either completed trial.
+SkyFrame host integration is next; QA warmup is not ordinary startup.
+
+Public Planet slowdown evidence: docs/planet-public-slowdown-2026-10-28.md.
+Full-ready public GPU group sample: atmosphere92.8/total125.4ms, trace5.28ms;
+visible but unfocused, NOT a remote-device/foreground FPS measurement.
+Twelve view samples repeat exact terrain solar visibility. Global relief and
+explicit DEM patches coexist: sphere visibility shortcuts must preserve local
+footprint ownership/valleys. No accepted runtime fix or culprit bisection yet.
+
+Dry indexed-base candidate: docs/glass-indexed-base-2026-10-28.md.
+Expand reads only its selected leg; local/solar read only legCount, not the
+528B aggregate. ABI/math/store ownership unchanged. Vulkan numeric tile/reuse
+fixture passes55,944channels; ordinary DX12 cost/reverse A2 remain OPEN.
+Prior Expand-only trial was inconclusive; never promote this as a proven win
+from source shape or numerical equivalence alone.
+
+Next architectural research: docs/atmosphere-lut-direction-2026-10-28.md.
+Primary Hillaire/Bruneton references; no runtime table implementation.
+There is now a CPU-only diagnostic in tools/candidates with six tests: actual
+GPU/resource/runtime implementation still absent. Keep interpolation error
+separate from quadrature bias (one vertical4sample depth witness -28.6469%).
+Separate smooth optical depth from terrain/body visibility, retain arbitrary
+secondary origins and fallback integrator, and require a measured interpolation
+error budget. Camera-only sky textures are not general Glass-ray solutions.
 
 Disabled-cloud specialization: docs/cloud-capability-2026-10-27.md. Explicit
 cloudTransport=false emits only the existing disabled-layer zero results; full

@@ -12,7 +12,7 @@ const USAGE = Object.freeze({
 });
 const STORAGE_TEX = USAGE.STORAGE_BINDING | USAGE.TEXTURE_BINDING;
 
-function loadTargets() {
+function loadTargets(options = {}) {
   const textures = [];
   const window = {};
   const device = {
@@ -33,6 +33,7 @@ function loadTargets() {
     GPUTextureUsage: { ...USAGE },
   });
   const targets = window.EngineWebGPUFrameTargets.createWebGPUFrameTargets({
+    ...options,
     device,
     sceneFormat: 'rgba16float',
     postBindGroupLayout: {},
@@ -71,6 +72,22 @@ function fakeEncoder() {
     },
   };
 }
+
+test('primary readback usage is opt-in and resize advances its target generation',()=>{
+ const ordinary=loadTargets();ordinary.targets.ensurePostTextures(17,3);
+ assert.throws(()=>ordinary.targets.getPrimaryReadbackTextures(),/not enabled/);
+ assert.equal(ordinary.targets.getProBufferViews().gbufHit2View.texture.descriptor.usage & USAGE.COPY_SRC,0);
+ const diagnostic=loadTargets({primaryReadback:true});diagnostic.targets.ensurePostTextures(17,3);
+ const first=diagnostic.targets.getPrimaryReadbackTextures();
+ assert.equal(first.hit0.descriptor.usage & USAGE.COPY_SRC,USAGE.COPY_SRC);
+ assert.equal(first.hit2.descriptor.usage & USAGE.COPY_SRC,USAGE.COPY_SRC);
+ diagnostic.targets.ensurePostTextures(17,3);assert.equal(diagnostic.targets.state.generation,first.generation);
+ diagnostic.targets.ensurePostTextures(18,3);
+ const next=diagnostic.targets.getPrimaryReadbackTextures();
+ assert.equal(next.generation,first.generation+1);assert.equal(next.width,18);
+ assert.notEqual(next.hit0,first.hit0);assert.equal(first.hit0.destroyed,true);
+ ordinary.targets.dispose();diagnostic.targets.dispose();
+});
 
 function fxPair(targets) {
   const views = targets.getProBufferViews();

@@ -1,0 +1,51 @@
+{
+  "scope": "one submitted full-target mono frame; not a work-admission certificate",
+  "serial": 1087,
+  "generation": 1,
+  "width": 788,
+  "height": 638,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "width": 788,
+    "height": 638
+  },
+  "stats": {
+    "pixels": 502744,
+    "validHits": 370247,
+    "miss": 132497,
+    "unknown": 0,
+    "ring": 0,
+    "water": 0,
+    "character": 16449,
+    "body": 113240,
+    "rigid": 0,
+    "ordinary": 240558,
+    "primaryGlass": 0,
+    "conservativeTransmission": 0,
+    "minDistance": 1.5065195560455322,
+    "maxDistance": 2158.928466796875
+  },
+  "context": {
+    "scene": "earth",
+    "sceneMode": "earth",
+    "cameraMode": "ball",
+    "terrainStatus": "ready",
+    "globalReliefReady": true
+  },
+  "pipelineStatus": {
+    "atmosphereReady": true,
+    "clouds": {
+      "capable": false,
+      "requested": false,
+      "state": "idle",
+      "error": null
+    },
+    "base": "ready",
+    "glossy": "idle",
+    "indirect": "idle",
+    "baseError": null,
+    "glossyError": null,
+    "indirectError": null
+  }
+}

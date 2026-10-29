@@ -23,6 +23,9 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const primaryHitDiagnostics = framePerfEnabled
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
@@ -1612,6 +1615,7 @@ async function initRHI() {
   if (sceneClosed) return;
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
+    primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
@@ -1663,6 +1667,9 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
+    signal: sceneLifetime.signal, getContext: () => ({ scene: ACTIVE_SCENE, sceneMode, cameraMode,
+      terrainStatus: terrainActivation.status, globalReliefReady: !!globalReliefPayload }) });
   updateCharacterShadowBackendStatus();
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');

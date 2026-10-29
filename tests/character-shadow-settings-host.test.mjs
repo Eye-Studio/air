@@ -14,6 +14,7 @@ vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.
 async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room' } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
+    primaryHitDiagnostics: false,
     document: { getElementById: () => diagnosticToggle },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
     labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,

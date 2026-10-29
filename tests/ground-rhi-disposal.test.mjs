@@ -30,6 +30,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    primaryReadback: null,
     lease: null,
     characterPass:{abort(){characterAborts++;},dispose(){characterDisposals++;}},
     reflectionCompilePromise: pending,
@@ -103,6 +104,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const events = [];
   const resource = { dispose() {}, destroy() {} };
   const context = {
+    primaryReadback: null,
     lease: { onDeviceLost(value) { assert.equal(value, null); }, async release({ discard }) {
       events.push(['release', discard]); } },
     characterPass: null, reflectionCompilePromise: null, optionalJobs: {}, outputDofPromise: null,
