@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Secondary glass MISS review: docs/glass-secondary-miss-review-2026-10-29.md.
+For finite rays/radius>1, resolveSceneHit MISS already certifies no positive
+body distance at the exact same secondary origin/direction. Generic deletion
+is unsafe: radius0.75 counterexample is rejected by scene admission but hit by
+scalar solver. Possible explicit large-body specialization, NOT implemented
+or measured. Do not confuse this with rejected biased PRIMARY MISS shortcut.
+
 Smooth solar optical-depth candidate:
 docs/atmosphere-optical-depth-gpu-2026-10-29.md. Standalone256x64R32Float,
 manual four-load interpolation, producer32B certificate and fail-closed canonical

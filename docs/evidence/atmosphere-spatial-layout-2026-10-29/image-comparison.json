@@ -1,0 +1,12 @@
+{
+  "roi": {
+    "x": 0,
+    "y": 180,
+    "width": 850,
+    "height": 860
+  },
+  "channels": 2193000,
+  "changed": 0,
+  "maxAbsoluteByteError": 0,
+  "scope": "Static decoded JPEG ROI only; historical baseline, not full HDR or matched current artifact proof"
+}

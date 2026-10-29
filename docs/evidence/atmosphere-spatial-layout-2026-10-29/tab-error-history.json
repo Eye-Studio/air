@@ -1,0 +1,8 @@
+[
+  {
+    "level": "error",
+    "message": "TypeError: Failed to fetch dynamically imported module: https://localhost:4173/tools/candidates/atmosphere-spatial-layout.mjs",
+    "timestamp": "2026-10-29T06:31:55.003Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  }
+]

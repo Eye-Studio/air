@@ -1,0 +1,57 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=direct&cooperativeAtmosphere=1&spatialAtmosphere=1&gpuBurst=1&gpuBurstStart=manual".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 56-68
++			72 text Aperture f/5.6 / 3.1 mm
++			73 text ISO 100
++			74 text Focal 17 mm
++			75 text Height 348.3 m
++			76 text Ball 0.0 km/h
++			77 text Free 0.0 km/h
++			78 text FPS 1.0
++			79 text Sim cap ∞
++			80 text Ray 1.0
++		81 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s
++			82 text 24.09.2026 12:00:00
++			83 text Time x1.00
++		84 text framePerf visibility=visible focus=true
+RAF interval ms  med=1008.00 p95=1009.10 n=120
+CPU total ms  med=25.70 p95=48.41 n=120
+CPU sim/player/char ms  med=11.80 p95=24.91 n=120
+CPU character subset ms  med=9.25 p95=22.54 n=120
+CPU packet ms  med=8.85 p95=19.92 n=120
+CPU present encode-submit ms  med=4.00 p95=8.62 n=120
+GPU frame ms  med=117.70 p95=167.65 n=120
+Scene present interval ms  med=1006.85 p95=1028.63 n=120
+counts raf=602 cpuFrames=601 scene=601 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=601 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=8.05 p95=18.11 n=120
+CPU ray mesh subset ms  med=0.20 p95=0.71 n=120
+CPU present begin ms  med=0.10 p95=0.20 n=120
+CPU present scene-upload ms  med=1.80 p95=4.40 n=120
+CPU present views ms  med=1.60 p95=4.63 n=120
+CPU present finish-submit ms  med=0.10 p95=0.30 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=1.30 p95=4.02 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=1.30 p95=3.93 n=120
+CPU character present upload subset ms  med=1.20 p95=3.91 n=120
+CPU character present upload-write subset ms  med=1.20 p95=3.91 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=13.30 p95=21.84 n=120
+GPU direct-stage-directPrepare ms  med=0.59 p95=0.92 n=120
+GPU direct-stage-directLighting ms  med=1.18 p95=1.64 n=120
+GPU direct-stage-directSolarVisibility ms  med=6.00 p95=9.12 n=120
+GPU direct-stage-directSolarLighting ms  med=4.29 p95=6.36 n=120
+GPU direct-stage-directCompose ms  med=0.43 p95=0.72 n=120
+GPU glass-tiled-light-transport ms  med=14.32 p95=17.17 n=120
+GPU specular-tiled-light-transport ms  med=13.34 p95=15.14 n=120
+GPU pro-atmosphere ms  med=60.10 p95=94.52 n=120
+GPU pro-output ms  med=2.56 p95=4.00 n=120
+GPU beginRenderPass ms  med=0.66 p95=0.92 n=120
+GPU post-pass-0 ms  med=0.36 p95=0.39 n=120
+GPU post-tile-max-0 ms  med=0.13 p95=0.20 n=120
+GPU post-tile-neighbor-0 ms  med=0.00 p95=0.07 n=120
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=direct&cooperativeAtmosphere=1&spatialAtmosphere=1&gpuBurst=1&gpuBurstStart=manual

@@ -44,6 +44,9 @@ Ten focused tests passed with native/target/debug/wgsl-validate.exe.
 Full Node suite after host wiring:2356PASS/28skip/2384total,0fail,51.538s.
 Two extraction-only fixtures were updated for the new boolean/statement boundary;
 their actual menu-close and relief-admission assertions remain in force.
+Build passed120.1s: revision3ca4878da495572493c92ac80aa0319bd62935ce,
+app.6ba093c5e3.js, dirty=true because unrelated preserved WIP remains. This is
+not a clean release artifact. Public96812632 is unchanged.
 
 Real GPU composite test:27cases/108exact half-float components, differences
 [0,0,21,8,54,6,3], errors[]. Original and spatial results agree; five negative
@@ -73,3 +76,35 @@ Actual game URL adds `qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=d
 Retain full demanded readiness, viewport/settings/data/clock/image/errors and
 total GPU time against the root-reuse baseline, not only the cheap prepare.
 This candidate is NOT accepted for ordinary/public/native use until that gate.
+
+## Terminal Game Result: No Demo Promotion
+
+The full game run completed on the above local bundle,1577x1221, same fixed
+view/four prepared WorldCover layers/GLO30/Jolt and demanded atmosphere and
+reflection readiness. Manual240submitted frames/120retained GPU samples:
+total46.03904ms/p9548.56873; prepare0.131072ms, atmosphere26.771456ms,
+trace7.04512ms, solar visibility2.4576ms, no timestamp truncation. First immediate
+clock sample wasP0/1890/7001; the later clocks.txt already returnedP5. Do not
+claim sustained clocks or foreground FPS from this bounded test.
+
+It did not beat the last accepted root-reuse reference42.467328ms. That older
+artifact is NOT a matched new A/B pair, so do not claim an exact universal
+regression percentage. There is no demonstrated total-frame win to justify
+demo promotion or an expensive reverse run. Spatial16 is CLOSED for demo
+promotion; do not repeat this same run. The old unchanged cooperative4trial
+also remains closed. Faster preparation alone is not the acceptance criterion.
+
+Static decoded JPEG ROI(0,180,850,860) has2193000identical RGB channels against
+the accepted root-reuse capture. This is limited historical/static evidence,
+not full HDR or whole-scene visual proof. No current-bundle GPU errors were
+logged; the only error in the raw tab history was the earlier missing QA-module
+setup failure. Normal menu exit succeeded and browser returned to clean public
+GROUND menu. All game compilers/builds/test jobs in this checkpoint are terminal.
+Public96812632 is unchanged; no native runtime or main deployment occurred.
+
+Run the staging command AFTER a normal build: the classic-script app bundle
+does not package this optional dynamic import. A first game boot lacked the
+QA module and failed before RHI creation; stage/reload corrected the fixture
+setup, not a shader problem. Do not conflate that failed setup with compiler
+timing or restart the subsequent live compiler. The module is intentionally
+not a public ordinary dependency.

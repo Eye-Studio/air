@@ -10,7 +10,10 @@ Transpose cooperative sample/ray axes,16rays/256invocations/9472Bshared storage;
 no new resource/sample policy. One explicit flag owns source AND dispatch;
 loopback fixed-QA/dry/cooperative-only, defaultsOFF, clouds retain legacy path.
 Actual GPU108half components exact and production relief module17.776s compile
-pass; full-game total GPU/image/native/public acceptance OPEN. This is distinct
+pass; full game now TERMINAL:46.039ms total/26.771ms atmosphere, no demonstrated
+win over accepted42.467ms reference (not a matched new artifact pair). Static
+ROI2193000JPEG channels identical; scoped errors[], menu exit checked. NO demo
+promotion, do not repeat spatial16 or old4ray C. Native/public acceptance OPEN. This is distinct
 from rejected ordinary4ray C, not a reason to repeat that unchanged trial or
 claim speedup from small-fixture/compile results.
 

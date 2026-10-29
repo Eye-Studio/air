@@ -1,0 +1,2 @@
+timestamp, name, pstate, clocks.current.graphics [MHz], clocks.current.memory [MHz], utilization.gpu [%], power.draw [W]
+2026/10/29 09:44:20.094, NVIDIA GeForce RTX 3060 Ti, P5, 600 MHz, 810 MHz, 73 %, 31.45 W
