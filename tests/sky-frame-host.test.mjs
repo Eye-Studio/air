@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 function host() {
-  const builds = [], buffers = [], pipelines = [], groups = [];
+  const builds = [], buffers = [], pipelines = [], groups = [], producers = [];
   const manifest = {
     PRO_RENDER_CORE_ORDER: ['trace', 'direct', 'resolve', 'output'],
     PRO_RENDER_REFLECTION_ORDER: ['glass', 'specular', 'glossy', 'indirect', 'atmosphere'],
@@ -34,14 +34,14 @@ function host() {
     createComputePipelineAsync: async descriptor => { pipelines.push(descriptor); return descriptor; },
   };
   const window = { EngineRayPassManifest: manifest, EngineShaderChunks: { webgpuRay: {
-    createSkyFrameProducerWGSL: base => 'producer:' + base,
+    createSkyFrameProducerWGSL: (base, options) => { producers.push({ base, options }); return 'producer:' + base; },
     createSkyViewLutProducerWGSL: base => 'sky-lut-producer:' + base,
   } } };
   const context = vm.createContext({ window, GPUShaderStage: { COMPUTE: 4 },
     GPUBufferUsage: { STORAGE: 128, UNIFORM: 64 }, GPUTextureUsage: { STORAGE_BINDING: 8, TEXTURE_BINDING: 4 }, performance, console: { info() {} } });
   for (const file of ['engine/render/reflection-demand.js', 'rhi/webgpu-sky-frame.js', 'rhi/webgpu-pro-pipelines.js'])
     vm.runInContext(read(file), context);
-  return { builds, buffers, pipelines, groups, create: options => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
+  return { builds, buffers, pipelines, groups, producers, create: options => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
     maxSpheres: 1, worldGeometry: true, primaryWater: false, cloudTransport: false,
     sceneBuffers: {}, sceneTextures: {}, ...options,
   }) };
@@ -102,6 +102,21 @@ test('SkyView host requires ownership and binds separate sampled/write-only text
   await assert.rejects(host().create({ skyViewLut: 1 }), /boolean/);
   const ordinary = await host().create({});
   await assert.rejects(ordinary.compilePass('skyViewLut'), /absent/);
+  owner.disposeSkyFrame();
+});
+
+test('relief certificate uses canonical producer inputs and the existing per-view ABI', async () => {
+  const state = host(), owner = await state.create({ skyFrame: true, globalRelief: true, reliefFrame: true });
+  assert.equal(state.producers.length, 1);
+  assert.equal(state.producers[0].base, 'direct:false');
+  assert.equal(state.producers[0].options.reliefFrame, true);
+  assert.ok(state.builds.filter(build => build.params.skyFrame).every(build => build.params.reliefFrame === true));
+  const group = owner.createSceneBindGroup({});
+  assert.equal(group.entries.at(-1).binding, 19);
+  assert.equal(state.buffers[0].size, 32);
+  for (const options of [{ reliefFrame: 1 }, { reliefFrame: true },
+    { reliefFrame: true, skyFrame: true }, { reliefFrame: true, globalRelief: true }])
+    await assert.rejects(host().create(options), /reliefFrame|ReliefFrame/);
   owner.disposeSkyFrame();
 });
 

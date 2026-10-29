@@ -272,11 +272,13 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, skyFrame = false, skyViewLut = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
+    if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
+    if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
     if (skyViewLut && !skyFrame) throw TypeError('SkyView LUT requires per-view SkyFrame ownership');
     if (skyFrame && (!worldGeometry || primaryWater || cooperativeAtmosphere)) throw TypeError('SkyFrame requires a non-cooperative dry world');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
@@ -439,6 +441,7 @@
       cooperativeAtmosphere,
       skyFrame,
       skyViewLut,
+      reliefFrame,
       cloudTransport,
       lineLighting,
     });

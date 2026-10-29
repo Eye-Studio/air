@@ -26,6 +26,7 @@ function host() {
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
     orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
+    precisionQA: false, framePerfEnabled: false,
     sceneMode: 'lab-room', cloudLayer: { enabled: false }, observedCloudCapability: false, forceWorldGeometry: false, planetReliefPolicy: { global: false, fine: false },
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
     framePerf: null, planetImagery: null, planetReliefStream: null, planetCameraRelief: null, terrainStream: null,

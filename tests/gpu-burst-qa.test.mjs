@@ -13,6 +13,31 @@ test('GPU burst is explicit loopback precision QA only, never ordinary scene adm
   assert.match(source, /if \(typeof rhi.waitForGpu !== 'function'\) throw Error/);
 });
 
+test('manual burst arms the existing render chain without scheduling a second chain', () => {
+  const expression = source.match(/const gpuBurstManualQA = ([^;]+);/)[1];
+  const decide = new Function('gpuBurstQA', 'location', `return ${expression}`);
+  assert.equal(decide(false, { search: '?gpuBurstStart=manual' }), false);
+  assert.equal(decide(true, { search: '?gpuBurstStart=manual' }), true);
+  assert.equal(decide(true, { search: '' }), false);
+  const start = source.indexOf("          const run = document.createElement('button');", source.indexOf('async function boot()'));
+  const marker = '          document.body.append(run);';
+  const text = source.slice(start, source.indexOf(marker, start) + marker.length);
+  let click, button, removed = 0;
+  const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
+    document: { createElement: () => ({ style: {}, addEventListener: (_, fn) => { click = fn; } }),
+      body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },
+    requestAnimationFrame: () => assert.fail('manual arm created another RAF'),
+    setTimeout: () => assert.fail('manual arm created another timer'), render: () => assert.fail('manual arm rendered synchronously') };
+  vm.runInNewContext(text, context);
+  click(); click();
+  assert.equal(context.gpuBurstStopped, false);
+  assert.equal(context.gpuBurstFrames, 0);
+  assert.equal(button.disabled, true);
+  assert.equal(removed, 1);
+  context.sceneClosed = true; context.gpuBurstStopped = true; context.gpuBurstFrames = 123;
+  click(); assert.equal(context.gpuBurstFrames, 123);
+});
+
 test('burst scheduler fences after submission, bounds work, and stops on scene closure', async () => {
   const start = source.indexOf('  if (gpuBurstQA && !gpuBurstStopped)'), end = source.indexOf('  const rafNow', start);
   const text = source.slice(start, end);

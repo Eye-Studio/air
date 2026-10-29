@@ -173,7 +173,9 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
+    if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
+    if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
     if (skyViewLut && !skyFrame) throw TypeError('SkyView LUT requires per-view SkyFrame ownership');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
@@ -247,7 +249,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, ...(reliefFrame ? { reliefFrame: true } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -344,14 +346,18 @@
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
         const producer = passId === 'skyFrame' || passId === 'skyViewLut';
-        const code = producer ? ray[passId === 'skyFrame' ? 'createSkyFrameProducerWGSL' : 'createSkyViewLutProducerWGSL'](buildRayPassWGSL(ray, 'direct', {
+        const producerBase = producer ? buildRayPassWGSL(ray, 'direct', {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: false, pruneStageFunctions: false,
-        })) : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
+        }) : null;
+        const code = producer ? ray[passId === 'skyFrame' ? 'createSkyFrameProducerWGSL' : 'createSkyViewLutProducerWGSL'](
+          producerBase, passId === 'skyFrame' ? { reliefFrame } : undefined
+        ) : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
           ...(skyFrame ? { skyFrame: true } : {}),
           skyViewLut,
+          ...(reliefFrame ? { reliefFrame: true } : {}),
         });
         const module = await report(passLabel(passId, 'shader'), async () => {
           requireBankOpen(bank);

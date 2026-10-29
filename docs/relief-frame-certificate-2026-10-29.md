@@ -1,0 +1,57 @@
+# Per-View Relief Header Certificate
+
+## Shared Method
+Opt-in `reliefFrame=true` uses the unused `SkyFrame.visibility.z` in the
+existing32B per-view buffer. The producer executes canonical
+`globalReliefHeaderOk()` against the SAME immutable binding18 generation as
+the consumers. Later stages read the certificate instead of revalidating the
+entire v1-v4 descriptor tree at every enabled query. No CPU-trusted boolean,
+private invocation cache, ray/root/height/normal cache, extra storage slot or
+new32B ABI is introduced. This is NOT the rejected invocation-private candidate.
+
+`shaders/webgpu/ray-sky-frame.js` guards canonical producer/header policy and
+the exact enabled wrapper. Manifest applies the consumer replacement BEFORE
+stage closure pruning; Trace receives uniform19 even though it has no sky
+chunk. Existing sky consumers reuse the same declaration. Passes without a
+relief query remain unchanged. Header validation disappears from the selected
+consumer closure, not from the producer. False/default emission is unchanged.
+
+Browser opt-in requires loopback precision QA, framePerf, actual global relief,
+dry world and non-cooperative atmosphere. RHI/manifest reject malformed or
+incompatible capabilities. Default/public/native admission stays unchanged.
+Existing per-view uniform identity, generation registrations, pre-upload reuse
+guard, earlier producer pass, late consumers and queue-drained destruction are
+reused. Cloud banks reuse the producer; no additional asynchronous owner.
+
+## Executed Verification
+- Final full Node suite2327PASS/23skip/2350total,0fail,48.622s; optional Naga checks run separately below. Default Pro assembly remains unchanged/passes.
+- Builder8PASS with actual Naga producer/consumer validation.
+- Integration4PASS with actual Naga clear/cloud selected modules and numeric modules; host/capability/lifecycle tests pass. Tests distinguish shader validation from GPU execution.
+- Real GPU fixture:10 real overview/fine/v2-dual-fine/v3-point/v3-dual-parent/v4-dual and invalid/recovery transitions, two alternating view slots,2560 branch comparisons. Explicit version assertions avoid mistaking a v1 parent for v2 coverage. Exactly1 producer header check plus256 oracle checks per view, zero cached checks; all32B fields preserved, errors0.
+- Omitted producer fails on first valid overview; deliberately stale certificate fails on disabled view. Raw outputs: `evidence/relief-frame-2026-10-29/gpu-{pass,omit,stale}.txt`.
+- Fixture uses the actual certificate factory/canonical validator with real stored packets and controlled external solar inputs. It is NOT physical solar transport, full-frame timing, or native scheduling acceptance.
+
+## Reproduce
+`AIR_WGSL_VALIDATOR=native/target/debug/wgsl-validate.exe node --test tests/relief-frame-builder.test.mjs tests/relief-frame-integration.test.mjs`
+
+`node tools/relief-frame-fixture.mjs --stage` stages existing assets and the
+small GPU gate into existing dist; never starts a server or browser. Use the
+existing HTTPS server at `/tests/relief-frame-gpu.html`, then `?omit=1` and
+`?stale=1` negative controls. Normal build replaces this QA overlay.
+
+## Open Acceptance
+Full scene: actual producer/consumer GPU layouts, image and fresh matched total
+GPU/compile cost versus the same current baseline, including real photo demand.
+Native per-view host activation remains separate. Never promote from smaller
+source, isolated branch agreement or passing Naga alone. This candidate is
+default-OFF and has not been deployed.
+
+For controlled clock capture use existing `gpuBurst=1&gpuBurstStart=manual`
+with local QA/framePerf. The button only arms the existing render chain, never
+adds a RAF/timer or renders synchronously. After all stages are ready, click it,
+capture NVIDIA clocks during the bounded240 frames, then save the frozen report.
+This avoids missing the ON clock while an automatic burst finishes unobserved.
+
+Bounded Codex shader worker Chandrasekhar owned factory/builder tests;
+coordinator reviewed, integrated host/manifest and executed GPU controls.
+Worker completed/closed; no automatic paid Cursor retry after earlier timeout.

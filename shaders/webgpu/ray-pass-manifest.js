@@ -351,6 +351,10 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    if (params?.reliefFrame !== undefined && typeof params.reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
+    if (params?.reliefFrame === true && (params.skyFrame !== true || params.globalRelief !== true)) {
+      throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
+    }
     if (params?.skyViewLut !== undefined && typeof params.skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
     if (params?.skyViewLut === true && params?.skyFrame !== true) throw TypeError('SkyView LUT requires per-view SkyFrame ownership');
     if (params?.skyFrame !== undefined && typeof params.skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
@@ -365,7 +369,8 @@
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
     const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
-    const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    let source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    if (params?.reliefFrame === true) source = ray.createReliefFrameConsumerWGSL(source);
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       return ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });

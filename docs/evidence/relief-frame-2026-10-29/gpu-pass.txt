@@ -1,0 +1,11 @@
+Browser tab: 1570324372, Title: "Per-view relief certificate GPU gate", URL: "https://localhost:4173/tests/relief-frame-gpu.html".
+1 AXWebArea Per-view relief certificate GPU gate, URL: localhost:4173/tests/relief-frame-gpu.html
+	2 heading Per-view relief certificate, Value: 1
+		3 text Per-view relief certificate
+	4 text PASS 10 real v1-v4/invalid transitions; two alternating view slots; 2560 branch comparisons
+overview:v1, fine:v1, dual-fine:v2, point:v3, point-dual-fine:v3, dual:v4, disabled:v4, bad-version:v99, truncated:v0, valid-after-invalid:v4
+One producer header check +256 oracle checks/view; zero cached checks. 32B fields preserved.
+Actual certificate factory and canonical GPU validator on real v1-v4 packets; controlled external solar inputs, not physical sky or whole-frame performance
+Errors 0
+
+The focused UI element is 1 AXWebArea Per-view relief certificate GPU gate, URL: localhost:4173/tests/relief-frame-gpu.html

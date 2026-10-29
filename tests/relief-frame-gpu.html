@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Per-view relief certificate GPU gate</title>
+<style>body{background:#162126;color:#dfede7;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Per-view relief certificate</h1><pre id="result">RUNNING: real planetary fields</pre>
+<script type="module">
+import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import { createPointReliefLoader } from '../env/browser/point-relief.mjs';
+import { composeReliefInterests } from '../engine/terrain/relief-interests.mjs';
+const out=document.querySelector('#result'),params=new URLSearchParams(location.search),R=6371000,N=32;
+let device,loader;const errors=[];
+try{
+ const f=await(await fetch('relief-frame-fixture.json')).json();
+ const actor=await loadGlobalRelief({radius:R,detail:{lat:55.75,lon:37.62,point:true}});
+ if(!actor.relief.pointField)throw Error('Real actor point field unavailable');
+ const second=await loadGlobalRelief({radius:R,detail:{lat:46.5,lon:9.5,point:false}});
+ const fineDual=composeReliefInterests(actor.overview,actor.relief.parentRelief,second.relief,{radius:R});
+ const pointDual=composeReliefInterests(actor.overview,actor.relief,second.relief,{radius:R});
+ loader=createPointReliefLoader();
+ const camera=await loader.load(second.relief,{lat:46.5,lon:9.5,radius:R,required:true});
+ const dual=composeReliefInterests(actor.overview,actor.relief,camera,{radius:R});
+ const frame={bodyCenter:[0,0,0],renderOrigin:[0,0,R+500]};
+ const packets=[['overview',actor.overview.gpuPacket(R),true],['fine',actor.relief.parentRelief.gpuPacket(R),true],
+  ['dual-fine',fineDual.gpuPacket(R),true],['point',actor.relief.gpuPacket(R,frame),true],
+  ['point-dual-fine',pointDual.gpuPacket(R,frame),true],['dual',dual.gpuPacket(R,frame),true]];
+ if(packets[2][1][0]!==2||packets[3][1][0]!==3||packets[5][1][0]!==4)throw Error('Real v2/v3/v4 fixture coverage missing');
+ const disabled=packets[5][1].slice();disabled[1]=0;
+ const invalid=packets[5][1].slice();invalid[0]=99;
+ packets.push(['disabled',disabled,false],['bad-version',invalid,false],['truncated',new Float32Array(16),false],
+  ['valid-after-invalid',packets[5][1],true]);
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ device.pushErrorScope('validation');
+ const pipeline=async(code,entryPoint)=>{
+  const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
+ };
+ const producer=await pipeline(f.producer,'skyFrameMain'),consumer=await pipeline(f.consumer,'checkMain');
+ const buffer=(size,usage)=>device.createBuffer({size,usage});
+ const storage=buffer(Math.max(...packets.map(([,p])=>p.byteLength)),GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+ const uniform=buffer(48,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ device.queue.writeBuffer(uniform,0,new Float32Array([0,1,0,36,1,.00465,1,1,1,.62,1,0]));
+ const certificates=Array.from({length:2},()=>buffer(32,GPUBufferUsage.STORAGE|GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC));
+ const count=buffer(4,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+ const result=buffer(N*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+ const read=buffer(N*16+36,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+ const pg1=device.createBindGroup({layout:producer.getBindGroupLayout(1),entries:[{binding:1,resource:{buffer:count}}]});
+ const cg1=device.createBindGroup({layout:consumer.getBindGroupLayout(1),entries:[
+  {binding:0,resource:{buffer:result}},{binding:1,resource:{buffer:count}}]});
+ let comparisons=0;
+ for(let index=0;index<packets.length;index++){
+  const[name,packet,valid]=packets[index],certificate=certificates[index%2];
+  device.queue.writeBuffer(storage,0,packet);device.queue.writeBuffer(count,0,new Uint32Array([0]));
+  const resource={buffer:storage,size:packet.byteLength};
+  const pg0=device.createBindGroup({layout:producer.getBindGroupLayout(0),entries:[
+   {binding:0,resource:{buffer:uniform}},{binding:18,resource}]});
+  const pg2=device.createBindGroup({layout:producer.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:certificate}}]});
+  const cg0=device.createBindGroup({layout:consumer.getBindGroupLayout(0),entries:[
+   {binding:18,resource},{binding:19,resource:{buffer:certificate,size:32}}]});
+  const encoder=device.createCommandEncoder();
+  const produce=!params.has('omit')&&!(params.has('stale')&&!valid);
+  if(produce){const p=encoder.beginComputePass();p.setPipeline(producer);p.setBindGroup(0,pg0);p.setBindGroup(1,pg1);p.setBindGroup(2,pg2);p.dispatchWorkgroups(1);p.end();}
+  const c=encoder.beginComputePass();c.setPipeline(consumer);c.setBindGroup(0,cg0);c.setBindGroup(1,cg1);c.dispatchWorkgroups(1);c.end();
+  encoder.copyBufferToBuffer(result,0,read,0,N*16);encoder.copyBufferToBuffer(count,0,read,N*16,4);
+  encoder.copyBufferToBuffer(certificate,0,read,N*16+4,32);device.queue.submit([encoder.finish()]);
+  await read.mapAsync(GPUMapMode.READ);const bytes=read.getMappedRange().slice(0);read.unmap();
+  const actual=new Uint32Array(bytes,0,N*4),checks=new Uint32Array(bytes,N*16,1)[0],cert=new Float32Array(bytes,N*16+4,8);
+  for(let i=0;i<N;i++){
+   if(actual[i*4]!==actual[i*4+1]||actual[i*4]!== (valid?255:0)||actual[i*4+2]!==Number(valid)||actual[i*4+3]!==0x414952)
+    throw Error(`${name}/view${index%2}: cached=${actual[i*4]} oracle=${actual[i*4+1]} certificate=${actual[i*4+2]}`);
+   comparisons+=8;
+  }
+  if(checks!==257||cert[0]!==1||cert[1]!==1||cert[2]!==Number(valid)||cert[3]!==0||cert[4]!==1||cert[5]!==1||cert[6]!==1||cert[7]!==0)
+   throw Error(`${name}: invalid counts/32B preservation ${checks}/${Array.from(cert)}`);
+ }
+ const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+ if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=`PASS ${packets.length} real v1-v4/invalid transitions; two alternating view slots; ${comparisons} branch comparisons\n${packets.map(([name,p])=>name+':v'+p[0]).join(', ')}\nOne producer header check +256 oracle checks/view; zero cached checks. 32B fields preserved.\n${f.scope}\nErrors ${errors.length}`;
+}catch(error){out.textContent='FAIL '+error.message;console.error(error);}
+finally{loader?.dispose?.();device?.destroy();}
+</script>

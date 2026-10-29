@@ -23,7 +23,8 @@ let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
-let gpuBurstFrames = 0, gpuBurstStopped = false;
+const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
+let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 const GPU_BURST_FRAME_LIMIT = 240;
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
@@ -1555,6 +1556,11 @@ function setBootLoaderVisible(visible) {
 async function initRHI() {
   if (sceneClosed) return;
   updateRHIStatus('starting...');
+  const reliefFrame = precisionQA && framePerfEnabled && planetReliefPolicy.global
+    && new URLSearchParams(location.search).get('reliefFrame') === '1'
+    && new URLSearchParams(location.search).get('cooperativeAtmosphere') !== '1'
+    && (sceneMode !== 'lab-room' || forceWorldGeometry)
+    && waterBodies.length === 0 && !forcePrimaryTransmission;
   rhiCreationPromise = window.createRHI(canvas, {
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
@@ -1574,6 +1580,7 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     globalRelief: planetReliefPolicy.global,
+    reliefFrame,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
     skyViewLut: new URLSearchParams(location.search).get('framePerf') === '1'
@@ -1583,7 +1590,7 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     skyFrame: new URLSearchParams(location.search).get('framePerf') === '1'
       && (new URLSearchParams(location.search).get('skyFrame') === '1'
-        || new URLSearchParams(location.search).get('skyViewLut') === '1')
+        || new URLSearchParams(location.search).get('skyViewLut') === '1' || reliefFrame)
       && new URLSearchParams(location.search).get('cooperativeAtmosphere') !== '1'
       && (sceneMode !== 'lab-room' || forceWorldGeometry)
       && waterBodies.length === 0 && !forcePrimaryTransmission,
@@ -1838,6 +1845,8 @@ function render(timeMs) {
           report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
           document.body.append(report);
         }
+        const run = document.getElementById('gpuBurstRun');
+        if (run) run.disabled = false;
         requestAnimationFrame(render);
       } else setTimeout(() => render(performance.now()), 0);
     }).catch(error => {
@@ -3674,7 +3683,18 @@ async function boot() {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
         status.style.cssText = 'position:fixed;top:100px;left:230px;background:#111d;color:#fff;padding:6px;font:12px monospace;z-index:50';
-        status.textContent = 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
+        status.textContent = gpuBurstManualQA ? 'GPU burst ready: manual start, not browser FPS' : 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
+        if (gpuBurstManualQA) {
+          const run = document.createElement('button'); run.id = 'gpuBurstRun'; run.textContent = 'Run 240 GPU frames';
+          run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
+          run.addEventListener('click', () => {
+            if (!gpuBurstStopped || sceneClosed) return;
+            gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
+            document.getElementById('gpuBurstReport')?.remove();
+            status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
+          });
+          document.body.append(run);
+        }
       }
     }
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);

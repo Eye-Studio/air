@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exact relief-certificate candidate: docs/relief-frame-certificate-2026-10-29.md.
+Reuse unused SkyFrame32B visibility.z, canonical GPU header validation against
+the same binding18 generation, then uniform19 enabled guard before stage pruning
+(including Trace). No CPU bit, private cache, root/math change or new storage
+slot. Naga+actual GPU10packet/2slot/2560branch and omitted/stale controls pass;
+full-game performance/native admission OPEN. Default/public remains OFF.
+
 Demo freeze2026-10-29: prioritize Earth FPS/NVIDIA startup and existing-scene
 stability over new features or broad rewrites. Sky-view LUT remains default-OFF:
 docs/sky-view-lut-2026-10-29.md. Shared canonical integration into per-view
