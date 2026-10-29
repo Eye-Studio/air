@@ -74,6 +74,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Dense field GPU candidate: docs/aerial-field-2026-10-30.md and its evidence.
+Actual producer+resolve owner, 992020 components, poison/omission/next-frame
+repair controls. Cheap synthetic cases are slower; sum BOTH passes and gap,
+not resolve alone. Full-scene image/totalGPU/space gates remain open. No public
+performance acceptance follows from this numeric fixture.
+
 Historical live atmospheric A/B: docs/aerial-quad-2026-10-30.md. Candidate4a
 loopback precision QA +framePerf+aerialQuad=1 compiled once and toggled the live
 pipeline, and preserves scene/data/settings. Measure fresh bounded windows,

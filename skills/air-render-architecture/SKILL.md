@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Dense aerial field candidate: docs/aerial-field-2026-10-30.md. DefaultOFF,
+loopback QA only; separate quarter-density producer/full-res resolve, local-view
+rgba32float owner, exact edge fallback, clear bank pinned across async compile.
+Exclude field stages from cloud catch-up; select by actual frame demand. Real
+GPU numeric/poison/omission/repair gates pass, but cheap cases are SLOWER. No
+full-relief/space/native acceptance or deployment; do not claim an FPS win.
+
 Adaptive surface aerial CLOSED/REJECTED: docs/aerial-quad-2026-10-30.md.
 Actual full-relief same-sceneOFF/ON/OFF:GPU40.960/42.041/41.288ms;
 Atmosphere10.945/12.255/10.945ms. Do not repeat masked-lane reuse as a speedup.

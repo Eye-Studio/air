@@ -122,6 +122,18 @@
     finish: [0, 1, 2, 3, 5, 6, 7],
   };
 
+  const AERIAL_FIELD_ENTRIES = {
+    aerialFieldProduce: [
+      { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
+      { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
+      { binding: 10, visibility: COMPUTE, storageTexture: ST('write-only', 'rgba32float') },
+    ],
+    aerialFieldResolve: [
+      ...PRO_BUFFER_LAYOUT_ENTRIES.atmosphere,
+      { binding: 10, visibility: COMPUTE, storageTexture: ST('read-only', 'rgba32float') },
+    ],
+  };
+
   const PRO_BUFFER_VIEW_KEYS = [
     'gbufHit0View',
     'gbufHit1View',
@@ -245,6 +257,9 @@
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let compilerTail = Promise.resolve();
+    let aerialFieldEnabled = false;
+    const aerialFieldLayouts = {};
+    const aerialFieldLayout = id => aerialFieldLayouts[id] ||= device.createBindGroupLayout({ entries: AERIAL_FIELD_ENTRIES[id] });
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
     const requireBankOpen = bank => {
       signal?.throwIfAborted();
@@ -290,6 +305,7 @@
     };
 
     function layoutForPass(passId) {
+      if (AERIAL_FIELD_ENTRIES[passId]) return aerialFieldLayout(passId);
       const owner = stageOwner(passId)?.[0];
       return proBufferLayouts[PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner] || owner];
     }
@@ -317,6 +333,7 @@
     }
 
     function pipelineGroupDescriptors(passId) {
+      if (AERIAL_FIELD_ENTRIES[passId]) return [sceneLayoutDescriptor, { entries: AERIAL_FIELD_ENTRIES[passId] }];
       if (passId === 'skyFrame' || passId === 'skyViewLut') {
         return [producerSceneDescriptor, skyEmptyDescriptor,
           passId === 'skyFrame' ? skyOutputDescriptor : skyViewOutputDescriptor];
@@ -372,12 +389,25 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
+        const fieldStage = passId === 'aerialFieldProduce' || passId === 'aerialFieldResolve';
+        const effectivePass = passId === 'atmosphereClouds' || fieldStage ? 'atmosphere' : passId;
         const producer = passId === 'skyFrame' || passId === 'skyViewLut';
         const producerBase = producer ? buildRayPassWGSL(ray, 'direct', {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: false, pruneStageFunctions: false,
         }) : null;
-        const code = producer ? ray[passId === 'skyFrame' ? 'createSkyFrameProducerWGSL' : 'createSkyViewLutProducerWGSL'](
+        if (fieldStage && !bank.aerialFieldGraph) {
+          const source = buildRayPassWGSL(ray, 'atmosphere', {
+            maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief,
+            cloudTransport: false, pruneStageFunctions: false,
+          });
+          const graph = window.EngineAerialField.build(source);
+          const select = window.EngineWgslModuleSelector.selectStageModuleSource;
+          bank.aerialFieldGraph = {
+            aerialFieldProduce: select(graph.producer, 'aerialFieldMain'),
+            aerialFieldResolve: select(graph.resolve, 'atmosphereMain'),
+          };
+        }
+        const code = fieldStage ? bank.aerialFieldGraph[passId] : producer ? ray[passId === 'skyFrame' ? 'createSkyFrameProducerWGSL' : 'createSkyViewLutProducerWGSL'](
           producerBase, passId === 'skyFrame' ? { reliefFrame } : undefined
         ) : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport,
@@ -388,7 +418,7 @@
           skyViewLut,
           ...(reliefFrame ? { reliefFrame: true } : {}),
         });
-        const entryPoint = passId === 'skyFrame' ? 'skyFrameMain' : passId === 'skyViewLut' ? 'skyViewLutMain' : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain' : passId === 'skyFrame' ? 'skyFrameMain' : passId === 'skyViewLut' ? 'skyViewLutMain' : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
         let pipeline;
         if (pipelineCache) {
           // Cache owns module diagnostics and pipeline creation; hits do neither again.
@@ -445,7 +475,8 @@
 
     const requiredCloudPasses = () => [...new Set([...corePassOrder,
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
-      ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])];
+      ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])]
+      .filter(id => !AERIAL_FIELD_ENTRIES[id]);
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
@@ -611,6 +642,31 @@
 
     return {
       get pipelines() { return pipelines; },
+      async prepareAerialField() {
+        if (!worldGeometry || primaryWater || cooperativeAtmosphere || skyFrame || skyViewLut || reliefFrame) {
+          throw Error('Aerial field QA requires ordinary clear dry-world atmosphere');
+        }
+        if (device.limits?.maxStorageTexturesPerShaderStage < 7) throw Error('Aerial field requires seven storage textures');
+        if (!banks.has(false)) banks.set(false, makeBank(false));
+        const bank = banks.get(false);
+        await compilePass('aerialFieldProduce', { quiet: true }, bank);
+        await compilePass('aerialFieldResolve', { quiet: true }, bank);
+        requireBankOpen(bank);
+      },
+      setAerialFieldEnabled(enabled) {
+        if (typeof enabled !== 'boolean') throw TypeError('Aerial field enabled must be boolean');
+        requireBankOpen(activeBank);
+        const clear = banks.get(false)?.pipelines;
+        if (enabled && (!clear?.aerialFieldProduce || !clear.aerialFieldResolve)) throw Error('Aerial field is not ready');
+        aerialFieldEnabled = enabled;
+      },
+      getAerialFieldRuntime(atmosphereEnabled = true, cloudsEnabled = activeBank.cloudTransport) {
+        if (!aerialFieldEnabled || cloudsEnabled || !atmosphereEnabled) return null;
+        const clear = banks.get(false)?.pipelines;
+        if (!clear?.aerialFieldProduce || !clear.aerialFieldResolve) return null;
+        return { producer: clear.aerialFieldProduce, resolve: clear.aerialFieldResolve,
+          producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };
+      },
       beginSkyFrame() { skyFrameOwner?.beginFrame(); },
       assertSkyFrameViewAvailable(group) { skyFrameOwner?.assertAvailable(group); },
       encodeSkyFrame(encoder, group) { skyFrameOwner?.encode(encoder, group); },

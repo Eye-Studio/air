@@ -682,6 +682,8 @@
         });
       },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
+      prepareAerialField() { return proPipelines.prepareAerialField(); },
+      setAerialFieldEnabled(enabled) { proPipelines.setAerialFieldEnabled(enabled); },
       get characterGpuRefitFailure() { return refitFailure; },
       getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
       setCharacterGpuRefitEnabled(enabled) {
@@ -929,6 +931,7 @@
             }
           }
           const proDispatch = {
+            atmosphereEnabled: uniformData[46] > 0.5,
             clouds: frame.cloudLayer?.enabled === true,
             // A rigid-only late layer does not need the actor's SSR snapshot.
             deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,

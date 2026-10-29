@@ -3761,6 +3761,10 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
+      if (framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
+        window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
+          prepare: () => rhi.prepareAerialField(), setEnabled: value => rhi.setAerialFieldEnabled(value) });
+      }
       if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';
