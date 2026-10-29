@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Pipeline lifetime component: docs/pipeline-cache-lifetime-2026-10-29.md.
+Exact source/entry/constants/layout + device identity, bounded LRU, pending
+reuse/failure eviction/device-loss retirement, no scene resources. Node9 and
+actual GPU independent-resource/device/loss gates pass. NOT RHI-wired/deployed
+or a startup/FPS fix: menu still reloads document and RHI destroys its device.
+Reentrant scene close/listener/physics ownership must precede real reuse.
+
 Scalar local-terrain compiler trial CLOSED/REJECTED:
 docs/terrain-distance-candidate-2026-10-29.md. Exact normal-free projection of
 canonical triangle DDA/atlas consumers passes12376 GPU root comparisons, but

@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>Air pipeline cache ownership gate</title>
+<style>body{background:#182328;color:#e1eee6;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Pipeline reuse with independent scene resources</h1><pre id="result">RUNNING</pre>
+<script src="webgpu-pipeline-cache.js"></script>
+<script type="module">
+const out=document.querySelector('#result');let device,other;
+try{
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+ device=await adapter.requestDevice();const otherAdapter=await navigator.gpu.requestAdapter();
+ if(!otherAdapter)throw Error('No second WebGPU adapter handle');
+ other=await otherAdapter.requestDevice();const errors=[];
+ for(const d of [device,other])d.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ const cache=EngineWebGPUPipelineCache.create({capacity:4});
+ const source=n=>`@group(0) @binding(0) var<storage,read_write> state:array<u32>;
+ @compute @workgroup_size(1) fn main(){state[0]=state[0]+${n}u;}`;
+ const request=n=>({code:source(n),entryPoint:'main',bindGroups:[{entries:[
+  {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}}]}]});
+ const first=cache.getCompute(device,request(7)),second=cache.getCompute(device,request(7));
+ if(first!==second)throw Error('Pending request not reused');
+ const pipeline=await first;
+ async function scene(d,p,input){
+  const buffer=d.createBuffer({size:4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+  const read=d.createBuffer({size:4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+  try{
+   d.queue.writeBuffer(buffer,0,new Uint32Array([input]));
+   const group=d.createBindGroup({layout:p.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer}}]});
+   const encoder=d.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(p);pass.setBindGroup(0,group);pass.dispatchWorkgroups(1);pass.end();
+   encoder.copyBufferToBuffer(buffer,0,read,0,4);d.queue.submit([encoder.finish()]);
+   await read.mapAsync(GPUMapMode.READ);const result=new Uint32Array(read.getMappedRange())[0];read.unmap();return result;
+  }finally{buffer.destroy();read.destroy();}
+ }
+ const a=await scene(device,pipeline,3);
+ const reused=await cache.getCompute(device,request(7));if(reused!==pipeline)throw Error('Ready pipeline not reused');
+ const b=await scene(device,reused,20);
+ const changed=await cache.getCompute(device,request(8)),c=await scene(device,changed,20);
+ const isolated=await cache.getCompute(other,request(7)),d=await scene(other,isolated,30);
+ if(a!==10||b!==27||c!==28||d!==37||changed===pipeline||isolated===pipeline)throw Error('Source/device/scene resource alias');
+ const stats=cache.snapshot(device);if(stats.hits!==2||stats.misses!==2||stats.entries!==2)throw Error('Unexpected cache receipt');
+ cache.retire(other);let rejected=false;try{cache.getCompute(other,request(7));}catch{rejected=true;}
+ if(!rejected)throw Error('Retired device admitted a new pipeline');
+ device.destroy();await device.lost;let lostRejected=false;try{cache.getCompute(device,request(7));}catch{lostRejected=true;}
+ if(!lostRejected||cache.snapshot(device).entries!==0)throw Error('Lost device cache survived');
+ if(errors.length)throw Error(errors.join('\n'));
+ out.textContent='PASS\n'+JSON.stringify({sceneResults:[a,b,c,d],pendingAndReadyReused:true,sourceAndDeviceSeparated:true,
+  retiredRejected:rejected,lostRejected,stats,errors,scope:'Actual small WebGPU dispatch/ownership gate. Not game startup, browser reload persistence, FPS or native acceptance.'},null,2);
+}catch(error){out.textContent='FAIL '+(error.stack||error);console.error(error);}
+finally{device?.destroy();other?.destroy();}
+</script>
