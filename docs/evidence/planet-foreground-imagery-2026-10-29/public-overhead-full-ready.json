@@ -1,0 +1,9 @@
+{
+  "revision": "4543ef29f3ff306ad076fea013e416c8f97e573f",
+  "scope": "Real published photo/terrain image, not foreground FPS or player-start acceptance",
+  "imagery": "Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 4 prepared layers · NASA under remaining nodata · CC-BY-4.0",
+  "terrain": "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=55.75000/37.62000 · EGM2008=139.5m · atmosphere=ready · reflections=ready/idle/idle · relief=43/6|terrain/16/3481/548 · camera-relief=actor|terrain/16/3481/547 · camera-point=active · photos=idle/0.0s",
+  "url": "https://airengine.tech/ground/?scene=earth&spawnLat=55.75&spawnLon=37.62&geoLat=55.75&geoLon=37.62&geoHeight=500&geoSun=1&framePerf=1&gpuPassPerf=1",
+  "visibility": "visible",
+  "errors": []
+}

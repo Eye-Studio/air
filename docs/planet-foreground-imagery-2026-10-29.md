@@ -51,3 +51,26 @@ photo acceptance. Build, ordinary image/public release evidence follows separate
 Codex specialist Rawls implemented the canonical world helper/tests; coordinator
 reviewed and added browser integration/actual host-to-planner test. Both tasks
 were bounded and disjoint; worker closed. No provider/token/asset substitution.
+
+## Actual Published Browser Inspection
+Revision4543ef29/app.fb927c6335.js was executed on RTX3060Ti in the existing
+Chrome tab, no QA/LUT/provider diagnostic flags. Ordinary Moscow spawn55.75,
+37.62 installed three prepared WorldCover layers atLOD14 and the shared
+GLO30/Jolt512m patch (anchorEGM2008=139.5m), with no captured errors. Initial
+indoors-first composition was poor; changing sun to85deg did not make it a useful
+surface inspection. Terrain penetration is NOT established by the HUD heights.
+Inspection evidence includes later free-camera movement, not an untouched spawn.
+
+Existing explicit free-view URL adds geoLat55.75/geoLon37.62/geoHeight500/geoSun1
+to the same ordinary Earth/spawn parameters. It changes the view/light only,
+not actor terrain placement. The actual published image shows satellite city
+streets/blocks and four prepared WorldCover layers, nominal source10m, atlas
+posting2.39m/px, NASA under nodata. Atlas posting does not imply2.39m source
+detail; the10m image is visibly soft at this view. Final atmosphere and demanded
+reflections reached ready, error log empty. Both base/reflection-pending and
+full-ready captures are under evidence/planet-foreground-imagery-2026-10-29.
+No global submeter/polar coverage, terrain-shape quality, native parity or FPS
+claim follows. RAF is~1Hz/variable clocks here, not a foreground benchmark.
+
+The shared actor/house start correction is separately tracked in
+earth-demo-start-2026-10-29.md; it was not yet present in this4543 capture.
