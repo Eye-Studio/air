@@ -5,8 +5,9 @@ User reconfirmed the three-day demo deadline: finish critical existing behavior,
 not a new feature or broad renderer rewrite. The full platform-parity goal stays
 open; the demo is a prioritized milestone, not a reduced replacement goal.
 
-1. Close the already-running Earth/NVIDIA candidate against a matched baseline:
-   full readiness, total GPU cost, image and errors. No reload of a live compiler.
+1. Address the remaining Earth/NVIDIA startup and frame-cost bottleneck against
+   the accepted release. No old candidate is still running; do not restart a
+   rejected experiment or mistake historical handoff notes for live work.
 2. Fix the demonstrated startup/performance bottleneck; reject candidates that
    merely move cost between passes or improve ground while regressing space.
 3. Smoke-test included ordinary scene routes and menu escape on the release
@@ -14,14 +15,27 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Current published runtime is6450a771 (CI40806480779 success), superseding the
-dated3328 baseline below. Public Earth outside-house composition, installed
-WorldCover imagery, GLO30/Jolt, demanded reflections/atmosphere and menu return
-have actual image/error evidence in docs/earth-demo-start-2026-10-29.md. Earth
-FPS and minute-long NVIDIA compilation are NOT accepted yet. Relief certificate
-73ae9cb8 remains diagnostic/default-OFF pending the same live full-game run;
-passing numerical GPU tests does not satisfy that gate. No shader optimization
-from this candidate has been deployed.
+Latest verified published runtime is96812632eff4c4e74ac40c384bc8008be6894bb4
+(CI40821161109 success). Exact public HTTPS bytes and ordinary Lab startup/menu
+return were accepted; Earth evidence remains scoped to parent13b75371. See
+docs/scene-menu-location-isolation-2026-10-29.md and
+docs/sky-body-root-release-2026-10-29.md. Exact sky body-root reuse is shipped;
+its24.48% local bounded GPU saving is NOT a public FPS or compile-time claim.
+Earth FPS and minute-long NVIDIA compilation remain OPEN. Relief-certificate
+and SkyView candidates finished without demo promotion; do not repeat their
+closed comparisons. The smooth optical-depth prototype is isolated and NOT
+part of the release, regardless of its standalone numerical test results.
+
+Current coordinator smoke check:55/55 tests PASS for menu GPU admission,
+teardown, scene URLs, scene-specific world/transmission admission, native shared
+shader profile exports and existing glass motion profiles. This is source/host
+contract evidence, NOT a new GPU image, performance or native runtime result.
+
+Demo execution order: startup/compilation and Earth frame cost first, then
+ordinary scene/menu regression checks, then accepted release publication and
+exact public verification. Keep each change bounded and reversible. A new LUT
+or broader renderer refactor must not displace these acceptance gates. No
+additional terminal windows, renderer instances or servers are needed.
 
 Until those gates close, defer new gameplay, VR expansion, new water/cloud
 methods and unrelated architecture work. Preserve existing requested features,
@@ -31,7 +45,7 @@ silently disabling demanded effects or lowering resolution.
 ## Findings First
 - P0: startup/NVIDIA acceptance is not established for the demo release. `docs/native-orbit-startup-2026-10-28.md` records ~273s base/~788s reflections on DX12 RTX3060Ti; dirty, featureless native build, NOT a release benchmark. Repro: ordinary Orbit selection, retain stage logs through full readiness.
 - P0: menu repaint is not compiler cancellation or successful escape. `env/browser/scene-menu.js` tracks teardown; `env/browser/app.js` closes admission/disposes pending RHI. Repro: return while compiling, then select another scene and confirm actual navigation/readiness, not merely visible cards.
-- Release baseline supplied by coordinator: public `3328bbc7` is geo-only success, NO FPS fix. Older public revisions in `docs/agent-status.md` / geo notes are historical, not the current release identity.
+- Release baseline: `96812632` is the latest verified public artifact. Older public revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
 
 ## Freeze Scope And Source Gates
 - [ ] Freeze the five existing scenes plus present experimental Rocket: `lab-room`, `orbit`, `earth`, `lake`, `glass-liquid`, `rocket` (`index.html:17-37`, `env/browser/scene-menu.js:19`). Record owner and PASS/FAIL/BLOCKED per scene.
