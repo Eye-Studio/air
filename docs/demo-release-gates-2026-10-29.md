@@ -15,7 +15,13 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published artifact is69fa106988746fbd42296d4a350ea8f0724e6b32
+Latest verified published artifact isbb42086988016cc3d4c20fe53d2b9f110210599c
+(CI40903764880 success): animation preview callbacks now belong to the active
+scene, without a duplicate listener. Clean2315tests/build, local ordinary
+Lab/menu/reentry and public exact HTTPS/Lab preview/menu/reentry/errors[] pass.
+No FPS/cold-compile/cache-integration claim. See
+docs/character-animation-ui-lifetime-2026-10-29.md.
+Parent69fa106988746fbd42296d4a350ea8f0724e6b32
 (CI40898293220 success): follow camera now considers nonplayer solid spheres,
 with native player-free mapping and near-entry/containing-anchor guards. Clean
 2312Node tests/build and7native camera tests (128actual-source cases) pass.
