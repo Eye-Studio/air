@@ -17,6 +17,9 @@ view gates remain OPEN. Selective main13b75371/CI40817893763 SUCCESS and exact
 public HTTPS delivery verified: docs/sky-body-root-release-2026-10-29.md.
 Clean2267tests/Naga/numeric GPU pass; ordinary public startup is still pending.
 No RHI/LUT/any-hit candidate was promoted; do not infer public FPS/native parity.
+Primary SceneTrace MISS does not certify the sky's2m-biased view ray or DOF lens
+origin. Popper's caller audit is in the same root-reuse reference; do not revive
+that unproven shortcut as an exact optimization or confuse gbufHit1 with MISS.
 
 New exact per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
 Derives camera transmission/visibility from canonical sky; camera betaM*.35,

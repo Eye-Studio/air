@@ -64,8 +64,10 @@ foreground/public FPS claim follows from the roughly1Hz automated RAF window.
 The subsequent Lab menu choice exposed a separate existing route bug: Earth
 spawnLat/Lon leaked into Lab and caused Boot failed before RHI. Repro/fix gates:
 docs/scene-menu-location-isolation-2026-10-29.md. Thus cross-scene acceptance is
-NOT complete despite Earth full-ready success. The old compiler is terminal;
-do not repeat the Earth start merely to gather the same evidence.
+NOT complete despite Earth full-ready success. The defect is now fixed and
+actual public Lab startup/exit verified in selective96812632; see that reference
+for its separate clean tests/build/delivery/runtime evidence. The old compiler
+is terminal; do not repeat the Earth start merely to gather the same evidence.
 
 Ordinary public Earth startup/image/menu return, actual public frame cost and
 other views/native remain separate open gates. NVIDIA full compilation still

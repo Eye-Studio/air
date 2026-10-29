@@ -64,7 +64,25 @@ Both original live compilers are terminal, and the latest view returned to menu.
 `node tools/sky-body-reuse-fixture.mjs --stage` uses the existing server and
 stages `/tests/sky-body-reuse-gpu.html` plus `?omit=1`; no new server/process.
 
-Other view/ordinary startup acceptance, clean release cost and native ordinary
-execution remain separate gates. No public release/performance is claimed yet.
+Selective13b delivery and ordinary public Earth image/full readiness/menu exit
+are now verified: docs/sky-body-root-release-2026-10-29.md. Public/foreground
+performance, other views and native ordinary execution remain separate gates.
 Do not bundle unrelated cooperative/native
 WIP or rejected LUT/header candidates into a selective production promotion.
+
+## Rejected Primary-Miss Inference
+Read-only Codex shader reviewer Popper checked all live getPrimarySkyColor
+callers: monolithic render, shade entry, full/compact Direct prepare and deferred
+atmosphere are MISS-guarded. Dormant Pro sample has the same guard but is not
+admitted by the manifest. This does NOT authorize deleting the remaining view
+query: Pro Trace originates at uCamPos(), while the sky uses
+uCamPos()+localUp*SURFACE_RAY_BIAS (2m); monolithic DOF may also use a lens offset.
+Terrain footprint masking and origin-dependent minimum t make these different
+queries. No numerical equivalence or safe restricted domain was established.
+
+gbufHit0.w owns MISS, not gbufHit1 colour; later raster replacement is not a
+certificate for the biased sky ray. The root controls stars/sun visibility and
+atmospheric clipping; cloud/solar queries are separate owners. Keep canonical
+behavior unless the EXACT origin/direction result is available or a new method
+has independent numerical/image/cost acceptance. No shortcut was implemented,
+no GPU experiment launched and no benefit claimed from this review.

@@ -34,7 +34,15 @@ Normal return to menu succeeded. Raw `local-lab-boot-after.txt`, `local-lab-read
 `local-errors.json`, `local-compile-events.json`, `local-menu-return.txt` under
 the same evidence directory. Roughly1Hz automated RAF is NOT FPS evidence.
 
-Source96812632 was pushed to main; deploy40821161109 observed IN_PROGRESS.
-Public delivery and actual fixed public route remain pending, not implied by
-local success or menu visibility. The shader/source acceptance of parent13b is
-separate; this host-only change does not alter rendering/physics formulas.
+Source96812632 was pushed to main; deploy40821161109 completed SUCCESS.
+Actual public HTTPS metadata/HTML/content-hash bundles verified05:11:07Z:
+app.1e5810ab35.js, unchanged character.e0bea88ca2.js/styles.be87a848e6.css.
+Raw public-delivery.json under the same evidence directory.
+
+The SAME public menu URL with Earth spawnLat/Lon now selects Lab with those
+keys removed, renders the actual room/actor with all demanded pipelines ready,
+and returns to menu normally; scoped current-bundle errors[]. Raw
+public-lab-ready.*, public-errors.json, public-compile-events.json and
+public-menu-return.txt. This closes the reproduced route defect, NOT other
+scene GPU/native/performance gates. Parent13b shader acceptance is separate;
+this host-only change does not alter rendering/physics formulas.

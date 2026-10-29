@@ -1,0 +1,24 @@
+{
+  "origin": "https://airengine.tech",
+  "checkedAt": "2026-10-29T05:11:07.859Z",
+  "revision": "96812632eff4c4e74ac40c384bc8008be6894bb4",
+  "dirty": false,
+  "files": {
+    "app": {
+      "name": "app.1e5810ab35.js",
+      "bytes": 1682172,
+      "sha256": "1e5810ab351e7bf406805c86ee56a500479527cc6d308f9eb603872705e1aee6"
+    },
+    "character": {
+      "name": "character.e0bea88ca2.js",
+      "bytes": 941098,
+      "sha256": "e0bea88ca260be45a0c75e9e11a65f97635a731de018e8b87e8427cbcac69b53"
+    },
+    "css": {
+      "name": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917"
+    }
+  },
+  "scope": "Exact public artifact delivery, not runtime/performance"
+}

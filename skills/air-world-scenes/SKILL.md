@@ -9,7 +9,9 @@ Scene URL ownership: docs/scene-menu-location-isolation-2026-10-29.md. Explicit
 GROUND menu selection exits fixed QA; non-Earth targets discard spawnLat/Lon
 and geoLat/Lon/Height/Sun, while Earth keeps its authored location. Preserve
 strict parsing, unrelated flags/hash and teardown ordering. Public13b Earth ->
-Lab Boot failed was actually reproduced; fixed-route GPU acceptance is separate.
+Lab Boot failed was actually reproduced. Selective96812632 now has clean2269
+tests/build and actual public corrected-URL/Lab full-ready image/errors[]/menu
+return acceptance. Other scene/native/FPS gates remain separate.
 
 Geographic free-view QA: `docs/planet-imagery-window-2026-10-26.md` and
 `env/browser/geographic-view.mjs`. Explicit geoLat/geoLon/geoHeight sets f64
