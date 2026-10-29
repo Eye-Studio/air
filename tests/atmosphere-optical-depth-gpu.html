@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><title>Smooth atmospheric optical depth GPU gate</title>
+<style>body{background:#182328;color:#e1eee6;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Smooth atmospheric optical depth</h1><pre id="result">RUNNING</pre>
+<script type="module">
+import{buildOpticalDepthTable,opticalDepth,horizonCosine}from'./atmosphere-optical-depth-oracle.mjs';
+const out=document.querySelector('#result'),flags=new URLSearchParams(location.search),errors=[];
+let device;
+try{
+ const fixture=await(await fetch('atmosphere-optical-depth-fixture.json',{cache:'no-store'})).json();
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+ const compile=async(code,entryPoint,layout)=>{
+  const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  return device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
+ };
+ const started=performance.now(),producer=await compile(fixture.producer,'odLutMain','auto');
+ const consumerLayout=device.createBindGroupLayout({entries:[
+  {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}},
+  {binding:1,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'unfilterable-float'}},
+  {binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+  {binding:3,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+ ]});
+ const consumer=await compile(fixture.consumer,'checkMain',device.createPipelineLayout({bindGroupLayouts:[consumerLayout]}));
+ const isolatedCompileMs=performance.now()-started,buffer=(size,usage)=>device.createBuffer({size,usage});
+ const model=buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ const certificate=buffer(32,GPUBufferUsage.STORAGE|GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_SRC);
+ const certificateRead=buffer(32,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+ const texture=device.createTexture({size:[256,64],format:'r32float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC});
+ const producerGroup=device.createBindGroup({layout:producer.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:model}},{binding:1,resource:texture.createView()},{binding:2,resource:{buffer:certificate}}]});
+ const tableRead=buffer(256*64*4,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+ const reports=[];let comparisons=0;
+ for(let index=0;index<fixture.models.length;index++){
+  const item=fixture.models[index],p=item.parameters;
+  out.textContent='RUNNING: '+item.name;
+  device.queue.writeBuffer(model,0,new Float32Array([p.radius,p.thickness,p.scaleHeight,item.samples]));
+  const list=item.queries.concat([[NaN,1,0,0],[0,NaN,0,0],[Infinity,1,0,0],[0,Infinity,0,0]]);
+  const queries=buffer(list.length*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+  const results=buffer(list.length*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+  const read=buffer(list.length*16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  device.queue.writeBuffer(queries,0,new Float32Array(list.flat()));
+  const group=device.createBindGroup({layout:consumerLayout,entries:[{binding:0,resource:{buffer:model}},
+   {binding:1,resource:texture.createView()},{binding:2,resource:{buffer:queries}},{binding:3,resource:{buffer:results}}]});
+  const encoder=device.createCommandEncoder();
+  if(!flags.has('omit')&&!(flags.has('stale')&&index===1)){
+   const pass=encoder.beginComputePass();pass.setPipeline(producer);pass.setBindGroup(0,producerGroup);pass.dispatchWorkgroups(32,8);pass.end();
+  }
+  encoder.copyTextureToBuffer({texture},{buffer:tableRead,bytesPerRow:1024},[256,64]);
+  encoder.copyBufferToBuffer(certificate,0,certificateRead,0,32);
+  const pass=encoder.beginComputePass();pass.setPipeline(consumer);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(list.length/64));pass.end();
+  encoder.copyBufferToBuffer(results,0,read,0,list.length*16);device.queue.submit([encoder.finish()]);
+  await tableRead.mapAsync(GPUMapMode.READ);const actualTable=new Float32Array(tableRead.getMappedRange().slice(0));tableRead.unmap();
+  await read.mapAsync(GPUMapMode.READ);const actual=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+  await certificateRead.mapAsync(GPUMapMode.READ);const certificateBytes=certificateRead.getMappedRange().slice(0);certificateRead.unmap();
+  const certificateParams=new Float32Array(certificateBytes,0,4),certificateMetadata=new Uint32Array(certificateBytes,16,4);
+  const expectedParams=[p.radius,p.thickness,p.scaleHeight,item.samples].map(Math.fround);
+  if(expectedParams.some((v,i)=>certificateParams[i]!==v)||[256,64,1,0x414f4401].some((v,i)=>certificateMetadata[i]!==v))throw Error(item.name+': absent or stale producer certificate');
+  comparisons+=8;
+  const referenceTable=buildOpticalDepthTable(p,{width:256,height:64,samples:item.samples});
+  let producerError=0,lookupError=0,maximumDepth=0;
+  for(let i=0;i<actualTable.length;i++){
+   const depth=actualTable[i];if(!Number.isFinite(depth)||depth<0)throw Error(item.name+': invalid table depth '+i);
+   maximumDepth=Math.max(maximumDepth,depth);
+   for(const extinction of fixture.extinction){producerError=Math.max(producerError,Math.abs(Math.exp(-extinction*depth)-Math.exp(-extinction*referenceTable.data[i])));comparisons++;}
+  }
+  if(producerError>fixture.producerTransmissionBudget)throw Error(item.name+': producer transmission error '+producerError);
+  for(let i=0;i<list.length;i++){
+   const[h,mu,valid]=list[i],offset=i*4;
+   if(actual[offset+1]!==valid)throw Error(item.name+': domain '+i+' actual='+actual[offset+1]);
+   if(!valid)continue;
+   const depth=opticalDepth(p,h,Math.max(mu,horizonCosine(p.radius,h)),item.referenceSamples);
+   if(!Number.isFinite(actual[offset])||actual[offset]<0||!Number.isFinite(depth))throw Error(item.name+': invalid lookup '+i);
+   for(const extinction of fixture.extinction){lookupError=Math.max(lookupError,Math.abs(Math.exp(-extinction*actual[offset])-Math.exp(-extinction*depth)));comparisons++;}
+  }
+  if(lookupError>fixture.lookupTransmissionBudget)throw Error(item.name+': lookup transmission error '+lookupError);
+  if(index===0&&maximumDepth<=65504)throw Error('Fixture did not exercise half-float overflow range');
+  reports.push({name:item.name,samples:item.samples,referenceSamples:item.referenceSamples,queries:list.length,maximumDepth,producerError,lookupError,certificateParams:[...certificateParams],certificateMetadata:[...certificateMetadata]});
+  queries.destroy();results.destroy();read.destroy();
+ }
+ await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();if(validation||errors.length)throw Error(JSON.stringify({validation:validation?.message,errors}));
+ out.textContent=JSON.stringify({status:'PASS',reports,comparisons,errors,isolatedCompileMs,scope:fixture.scope},null,2);
+}catch(error){out.textContent='FAIL: '+(error.stack||error);console.error(error);}
+finally{device?.destroy();}
+</script>

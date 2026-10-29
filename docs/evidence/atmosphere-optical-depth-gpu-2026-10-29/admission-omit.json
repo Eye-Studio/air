@@ -1,0 +1,5 @@
+{
+  "status": "FAIL",
+  "reports": [],
+  "error": "Error: valid/h0-mu0.001-cam0: incorrect lookup admission 0\n    at https://localhost:4173/tests/atmosphere-optical-depth-admission-gpu.html?omit=1:53:43"
+}

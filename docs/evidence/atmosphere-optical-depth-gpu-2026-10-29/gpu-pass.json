@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "reports": [
+    {
+      "name": "earth-current-four",
+      "samples": 4,
+      "referenceSamples": 4,
+      "queries": 8265,
+      "maximumDepth": 591414.9375,
+      "producerError": 0.0000016052502213592668,
+      "lookupError": 0.0013226157151221551
+    },
+    {
+      "name": "earth-high-quadrature",
+      "samples": 128,
+      "referenceSamples": 16384,
+      "queries": 73,
+      "maximumDepth": 583606.25,
+      "producerError": 0.00000160217863692802,
+      "lookupError": 0.0008719407239412558
+    },
+    {
+      "name": "synthetic-smaller-body",
+      "samples": 4,
+      "referenceSamples": 4,
+      "queries": 4169,
+      "maximumDepth": 137329.1875,
+      "producerError": 6.035138325477529e-7,
+      "lookupError": 0.0004061982888413085
+    }
+  ],
+  "comparisons": 246528,
+  "errors": [],
+  "isolatedCompileMs": 112.69999998807907,
+  "scope": "Standalone smooth optical-depth GPU generation/interpolation. NO scene visibility, RHI residency, image, startup or FPS acceptance"
+}

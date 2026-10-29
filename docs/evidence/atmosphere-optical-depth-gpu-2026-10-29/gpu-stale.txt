@@ -1,0 +1,8 @@
+Browser tab: 1570324372, Title: "Smooth atmospheric optical depth GPU gate", URL: "https://localhost:4173/tests/atmosphere-optical-depth-gpu.html?stale=1".
+0 AXWebArea Smooth atmospheric optical depth GPU gate, URL: localhost:4173/tests/atmosphere-optical-depth-gpu.html?stale=1
+	1 heading Smooth atmospheric optical depth, Value: 1
+		2 text Smooth atmospheric optical depth
+	3 text FAIL: Error: earth-high-quadrature: producer transmission error 0.12046714638953038
+    at https://localhost:4173/tests/atmosphere-optical-depth-gpu.html?stale=1:58:61
+
+The focused UI element is 0 AXWebArea Smooth atmospheric optical depth GPU gate, URL: localhost:4173/tests/atmosphere-optical-depth-gpu.html?stale=1

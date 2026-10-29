@@ -5,6 +5,19 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Smooth solar optical-depth candidate:
+docs/atmosphere-optical-depth-gpu-2026-10-29.md. Standalone256x64R32Float,
+manual four-load interpolation, producer32B certificate and fail-closed canonical
+consumer transform; geometry prefix unchanged/once, invalid domains/models keep
+the original smooth tail. Actual GPU table246552comparisons/errors[] and source
+mutation/Naga checks pass. Actual consumer770queries/10certificate modes pass,
+including exact fallback and one geometry query; omitted producer control fails.
+Production Specular compile100.386s baseline versus138.690s table: NO demo
+promotion, pair terminal. Candidate lives in tools/candidates, not ordinary
+shader discovery; do not repeat this pair or spend demo time on RHI integration.
+This is NOT scene/image/FPS acceptance. Never interpolate blocked sentinels or
+confuse128sample physical diagnostics with current4sample source policy.
+
 Shared sky body-query reuse: docs/sky-body-query-reuse-2026-10-29.md.
 Reuse getSkyColorInternal's exact bodyBlockRay via segment(rd,root,false),
 retaining negative/unbounded and positive clipping semantics, quadrature and

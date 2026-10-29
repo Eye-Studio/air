@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "canonical",
+      "bytes": 87994,
+      "sha256": "8405f6976edf9291168187c37eb95decf89e14e804bf29c571c2c5452b4beaf2",
+      "semanticMs": 21.69999998807907,
+      "totalMs": 100385.69999998808
+    },
+    {
+      "id": "optical-depth-lut",
+      "bytes": 90642,
+      "sha256": "f0ac7e677d8fceb8c487f84eb6ae7b66061c017578f5261f24d2647a57120c40",
+      "semanticMs": 18.69999998807907,
+      "totalMs": 138690.09999996424
+    }
+  ],
+  "errors": [],
+  "adapter": {},
+  "scope": "Actual production clear dry-world Specular solar modules, all relief and fallback retained. Driver cache uncontrolled. Compilation only, NOT ordinary startup, image or FPS acceptance."
+}

@@ -1,0 +1,2 @@
+FAIL: Error: earth-current-four: absent or stale producer certificate
+    at https://localhost:4173/tests/atmosphere-optical-depth-gpu.html?omit=1:57:128

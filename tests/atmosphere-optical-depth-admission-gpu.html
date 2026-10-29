@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>Atmosphere LUT admission GPU gate</title>
+<style>body{background:#182328;color:#e1eee6;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Canonical solar optical-depth admission</h1><pre id="result">RUNNING</pre>
+<script type="module">
+const out=document.querySelector('#result'),errors=[],reports=[],flags=new URLSearchParams(location.search);let device;
+try{
+ const data=await(await fetch('./optical-depth-admission.json',{cache:'no-store'})).json();
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+ const compile=async(code,entryPoint,layout)=>{
+  const module=device.createShaderModule({code}),messages=(await module.getCompilationInfo()).messages.filter(x=>x.type==='error');
+  if(messages.length)throw Error(messages.map(x=>x.message).join('\n'));
+  return device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
+ };
+ const buffer=(size,usage)=>device.createBuffer({size,usage});
+ const producer=await compile(data.producer,'odLutMain','auto');
+ const layout=device.createBindGroupLayout({entries:[
+  {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+  {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+  {binding:22,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'unfilterable-float'}},
+  {binding:23,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',minBindingSize:32}},
+ ]});
+ const consumer=await compile(data.consumer,'admissionMain',device.createPipelineLayout({bindGroupLayouts:[layout]}));
+ const model=buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ const certificate=buffer(32,GPUBufferUsage.STORAGE|GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ const texture=device.createTexture({size:[256,64],format:'r32float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING});
+ const queries=buffer(data.queries.length*48,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+ const resultBytes=data.queries.length*32,results=buffer(resultBytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+ const read=buffer(resultBytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+ device.queue.writeBuffer(model,0,new Float32Array([6371000,100000,8500,4]));
+ device.queue.writeBuffer(queries,0,new Float32Array(data.queries.flatMap(x=>x.values)));
+ const produceGroup=device.createBindGroup({layout:producer.getBindGroupLayout(0),entries:[
+  {binding:0,resource:{buffer:model}},{binding:1,resource:texture.createView()},{binding:2,resource:{buffer:certificate}}]});
+ const consumeGroup=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:queries}},
+  {binding:1,resource:{buffer:results}},{binding:22,resource:texture.createView()},{binding:23,resource:{buffer:certificate}}]});
+ if(!flags.has('omit')){
+  const encoder=device.createCommandEncoder();const pass=encoder.beginComputePass();pass.setPipeline(producer);pass.setBindGroup(0,produceGroup);pass.dispatchWorkgroups(32,8);pass.end();device.queue.submit([encoder.finish()]);
+ }
+ for(const mode of data.modes){
+  out.textContent='RUNNING: '+mode;
+  const bytes=new ArrayBuffer(32),params=new Float32Array(bytes,0,4),meta=new Uint32Array(bytes,16,4);
+  params.set([6371000,100000,8500,4]);meta.set([256,64,1,0x414f4401]);
+  if(mode==='absent')new Uint8Array(bytes).fill(0);
+  const parameterIndex={radius:0,thickness:1,scaleHeight:2,samples:3}[mode];if(parameterIndex!==undefined)params[parameterIndex]+=1;
+  const metaIndex={width:0,height:1,version:2,magic:3}[mode];if(metaIndex!==undefined)meta[metaIndex]+=1;
+  if(mode!=='valid')device.queue.writeBuffer(certificate,0,bytes);
+  const command=device.createCommandEncoder(),compute=command.beginComputePass();compute.setPipeline(consumer);compute.setBindGroup(0,consumeGroup);compute.dispatchWorkgroups(Math.ceil(data.queries.length/64));compute.end();command.copyBufferToBuffer(results,0,read,0,resultBytes);device.queue.submit([command.finish()]);
+  await read.mapAsync(GPUMapMode.READ);const output=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+  let lookupCount=0,maximumError=0;
+  for(let i=0;i<data.queries.length;i++){
+   const q=data.queries[i],at=i*8,cached=output[at],reference=output[at+1],lookup=mode==='valid'&&q.lookup;
+   if(output[at+4]!==1||output[at+5]!==1)throw Error(mode+'/'+q.name+': geometry query count changed');
+   if(output[at+6]!==Number(lookup))throw Error(mode+'/'+q.name+': incorrect lookup admission '+output[at+6]);
+   if(!Number.isFinite(cached)||!Number.isFinite(reference))throw Error('Nonfinite depth');
+   if(!lookup){if(cached!==reference)throw Error(mode+'/'+q.name+': fallback/sentinel changed');}
+   else for(const extinction of data.extinction)maximumError=Math.max(maximumError,Math.abs(Math.exp(-extinction*cached)-Math.exp(-extinction*reference)));
+   lookupCount+=Number(lookup);
+  }
+  if(maximumError>data.transmissionBudget)throw Error(mode+': transmission budget '+maximumError);
+  reports.push({mode,queries:data.queries.length,lookupCount,maximumError});
+ }
+ await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();if(validation)errors.push(validation.message);if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=JSON.stringify({status:'PASS',reports,errors,scope:data.scope},null,2);
+}catch(error){out.textContent=JSON.stringify({status:'FAIL',reports,error:error.stack||String(error)},null,2);}
+finally{device?.destroy();}
+</script>

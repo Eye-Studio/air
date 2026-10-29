@@ -66,6 +66,10 @@ FPS or visual acceptance follows from this proposal.
 
 ## Implemented CPU Experiment
 
+Successor GPU implementation and its separate acceptance boundaries are in
+`atmosphere-optical-depth-gpu-2026-10-29.md`. The absence statements below
+describe this earlier CPU-only checkpoint, not the current isolated prototype.
+
 `tools/candidates/atmosphere-optical-depth-lut.mjs` is now a diagnostic CPU
 prototype; no renderer imports it. It computes stable double-precision radial
 height/path length, stores256x64Float32 optical depths (64KiB), and uses a

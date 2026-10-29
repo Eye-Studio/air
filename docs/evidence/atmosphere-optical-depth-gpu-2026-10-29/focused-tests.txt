@@ -1,0 +1,34 @@
+✔ consumer retains the exact canonical geometry prefix once, before any LUT access (83.7156ms)
+✔ fallback is the exact canonical integration tail without duplicate geometry occlusion (58.6665ms)
+✔ all other canonical atmosphere functions and surrounding source remain byte-identical (55.7321ms)
+✔ consumer rejects noncanonical input rather than transforming a lookalike (51.6491ms)
+✔ changed canonical density is rejected after passing source identity (55.4984ms)
+✔ each changed canonical quadrature policy is rejected independently (50.1872ms)
+✔ explicit consumer generation leaves ordinary direct graphs unchanged and LUT-free (50.0038ms)
+✔ Naga validates transformed full direct modules, not only standalone LUT helpers (336.0361ms)
+✔ GPU fixture keeps smooth model separate from geometry and exercises manual R32 interpolation (5.3118ms)
+✔ admission fixture uses canonical shell/height and real fallback with controlled geometry (103.433ms)
+✔ actual standalone numeric consumer validates through Naga (52.2198ms)
+CPU-only LUT maximum absolute transmission error: 0.001317406948790234
+Legacy vertical optical-depth relative error: 0.28646928148069706
+CPU-only high-quadrature LUT physical transmission error: 0.0006453091427713886
+✔ CPU radial integral agrees with the independent analytic vertical exponential (6.4458ms)
+✔ CPU table retains blocked-domain classification outside interpolation (6.731ms)
+✔ CPU table error against its source quadrature stays below 0.2 percent absolute transmission (7.8912ms)
+✔ legacy four-sample integration error is not mislabeled as table interpolation error (0.4678ms)
+✔ higher-quadrature CPU table meets transmission budget against a dense physical reference (80.4053ms)
+✔ candidate input admission rejects invalid models, dimensions and queries (0.8354ms)
+✔ rejected candidate is not discovered by ordinary shader loading (49.5787ms)
+✔ optical-depth LUT factories register without changing default shader emission (64.9045ms)
+✔ model source exposes OdLutModel and shared scalar optical-depth helpers (0.2476ms)
+✔ producer is standalone r32float compute with model included and grid UV = gid/(dims-1) (0.2407ms)
+✔ sqrt height and horizon-relative cosine mapping endpoints match the CPU contract (0.3139ms)
+✔ optional Naga validation of standalone optical-depth producer via stdin (24.447ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 814.085

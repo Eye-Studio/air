@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "reports": [
+    {
+      "mode": "valid",
+      "queries": 77,
+      "lookupCount": 72,
+      "maximumError": 0.0003444424365836585
+    },
+    {
+      "mode": "absent",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "radius",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "thickness",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "scaleHeight",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "samples",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "version",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "magic",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "width",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    },
+    {
+      "mode": "height",
+      "queries": 77,
+      "lookupCount": 0,
+      "maximumError": 0
+    }
+  ],
+  "errors": [],
+  "scope": "Actual canonical optical-depth, stable shell/height and transformed consumer. Geometry responses controlled. NOT real terrain visibility, scene image, RHI ownership, compile-time or FPS acceptance."
+}
