@@ -48,8 +48,43 @@ Independent Codex reviewer Arendt found stale per-scene device observers and
 lease loss after target cleanup errors. Coordinator fixed both and added executed
 regressions, while retaining the borrowed-resource retry tests. Bounded delta
 rereview found no remaining concrete issue in those fixes, source-only. Full
-development suite2446PASS/34skip/2480total52.631s. Clean build and actual
-same-device/cache-hit/image/menu GPU checks and
-public acceptance are pending. No speedup, cold-start fix, native parity or FPS
-gain is claimed at this stage. This is not the already published604b3b66 scene
-factory release.
+development suite2446PASS/34skip/2480total52.631s before the final admission guard.
+
+## Clean Candidate And Actual Runtime
+
+V3 selective930691941a19dfb0ab6e8a08132ea107249f206d, parent604b3b66:
+13paths/2001nonasset source blobs verified/normal index preserved. Clean Node
+2348PASS/21skip/2369total51.017s; build107.1s/app.defbd7711d/dirty=false.
+Assembly/unresolved-name check passes; this is not native compilation/gameplay.
+Initial clean fixture failures were optional development SkyFrame expectations,
+not new runtime failures; fixtures now explicitly preserve both source variants.
+
+Existing local HTTPS4173/tab1570324723, actual V3 Lab OFF->ON/reflections ready,
+image/menu/Lab ON/image/menu, restored original OFF and errors[] pass. Device1
+served both leases. First release:14entries/0hits/14misses/0pending; second:
+14entries/14hits/14misses/0pending. This is actual admitted-pipeline reuse, not
+merely module-cache unit tests. `v3-sessions.json` and V3 captures/logs are under
+docs/evidence/device-session-pipeline-reuse-2026-10-29/.
+
+Earlier V2a5ec33ee/app.7eff648999 additionally ran Lab twice and Orbit twice,
+all on device1: final28entries/28hits/28misses/0pending. Five actual Glass stages
+were ready at roughly1ms each on repeat; first Prepare83.317s/Expand18.916s/
+Lighting29.455s/Solar113.667s/Compose47.077s were cache-uncontrolled cold evidence,
+NOT a controlled compiler A/B. Actual Orbit image retained existing visual
+quality concerns; this validates bindings/dispatch/readiness, not final art.
+V3 changes only the owner admission callback/test/docs from V2; no WGSL, resource
+layout, render math or default quality changed. V3 Orbit was NOT rerun: retain
+that distinction rather than mislabelling V2 evidence as V3 runtime acceptance.
+
+Both tabs returned to menus; no extra tab/server/native renderer was started.
+Timing windows include ~1Hz RAF and mixed focus/warmup, so no FPS gain is claimed.
+This does not solve first compilation, page reload compilation, Earth frame cost,
+post/raster/rigid pipeline reuse, native parity or whole-scene quality.
+
+Main fast-forward93069194 succeeded2026-10-29T17:17Z. Deploy40919830605 succeeded;
+independent HTTPS revision/bundles/UI verification confirms public app.081204214c.
+Ordinary PUBLIC Lab/menu/Lab/menu passed with ready logs, actual images, errors[]
+and the same device1. Release1:14entries/0hits/14misses/0pending; release2:
+14entries/14hits/14misses/0pending. Evidence is prefixed `public-` in the same
+folder. Both public and local tabs are now menus. This accepts delivered browser
+document/Pro reuse, not first cold compile, FPS improvement or native parity.

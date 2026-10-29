@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest primary-Glass demand review3adcc093 timed out151.492s with EMPTY stdout,
+no edits/violations despite non-model status/models passing. No paid retry or
+accepted report. Coordinator source audit/limits:
+docs/primary-glass-demand-audit-2026-10-29.md. Public930 cache acceptance is
+independent runtime evidence, not a successful delegated review.
+
 Completed03release and cold-build cause:
 docs/planet-release-03e76fd3-2026-10-28.md. Run40668735083 SUCCESS/public HTTPS
 verified. Same floating Node/Rust tags resolved to NEW digests versus b701;

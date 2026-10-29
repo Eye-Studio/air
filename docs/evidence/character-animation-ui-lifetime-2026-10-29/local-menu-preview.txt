@@ -1,0 +1,55 @@
+- dialog "Выбор сцены":
+  - generic: GROUND / AIR ENGINE
+  - paragraph: Держись за поверхность.
+- dialog "Настройки движка":
+  - heading "Настройки" [level=2]
+  - paragraph: Графика, камера, освещение и мир
+  - button "Закрыть" [active]
+  - combobox "Язык интерфейса":
+    - option "Русский" [selected]
+    - option "English"
+  - tablist "Разделы настроек":
+    - button "Система"
+    - button "Мир и физика"
+    - button "Камера"
+    - button "Свет и атмосфера"
+    - button "Рендеринг"
+    - button "Эффекты"
+    - button "Сравнение"
+  - group "Камера":
+    - generic: Камера
+    - text: Угол обзора
+    - slider "Угол обзора 120 °": "120"
+    - generic: 120 °
+    - text: Открытие диафрагмы
+    - slider "Открытие диафрагмы 15 %": "15"
+    - generic: 15 %
+    - text: Дистанция фокусировки
+    - slider "Дистанция фокусировки 6 м" [disabled]: "6"
+    - generic: 6 м
+    - checkbox "Автофокус Включено" [checked]
+    - text: Автофокус
+    - generic: Включено
+    - checkbox "Камера от третьего лица Включено" [checked]
+    - text: Камера от третьего лица
+    - generic: Включено
+    - checkbox "Камера с рук Включено" [checked]
+    - text: Камера с рук
+    - generic: Включено
+    - text: Просмотр анимации персонажа
+    - combobox "Просмотр анимации персонажа":
+      - option "Автоматически, по движению"
+      - option "Покой и дыхание"
+      - option "Бег"
+      - option "Спринт"
+      - option "Прыжок"
+      - option "Прыжок с разбега"
+      - option "Падение" [selected]
+  - group "Стереоскопия":
+    - generic: Стереоскопия
+    - checkbox "Стереоскопическое изображение Выключено"
+    - text: Стереоскопическое изображение
+    - generic: Выключено
+    - text: Расстояние между камерами
+    - slider "Расстояние между камерами 20 %": "20"
+    - generic: 20 %

@@ -1,0 +1,62 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (83317 ms)",
+    "timestamp": "2026-10-29T17:04:08.058Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (18916 ms)",
+    "timestamp": "2026-10-29T17:04:26.964Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (29455 ms)",
+    "timestamp": "2026-10-29T17:04:56.420Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (113667 ms)",
+    "timestamp": "2026-10-29T17:06:50.090Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (47077 ms)",
+    "timestamp": "2026-10-29T17:07:37.164Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (1 ms)",
+    "timestamp": "2026-10-29T17:09:19.818Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (1 ms)",
+    "timestamp": "2026-10-29T17:09:19.819Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (1 ms)",
+    "timestamp": "2026-10-29T17:09:19.820Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (1 ms)",
+    "timestamp": "2026-10-29T17:09:19.821Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (1 ms)",
+    "timestamp": "2026-10-29T17:09:19.821Z",
+    "url": "https://localhost:4173/app.7eff648999.js"
+  }
+]

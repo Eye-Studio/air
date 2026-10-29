@@ -5,17 +5,20 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Browser device/cache candidate: docs/device-session-pipeline-reuse-2026-10-29.md.
+Browser device/cache: docs/device-session-pipeline-reuse-2026-10-29.md.
 Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
 resources cached; one active loss observer. Critical borrowed-resource retirement
 failure retains lease for retry, later cleanup failure discards it. Pro-only,
-browser-only; runtime reuse and performance admission must be proved separately.
+browser-only. Public930/Deploy40919830605 and actual public Lab reentry prove
+14cachehits on device1/errors[]. V2 Orbit Glass reuse is separately versioned;
+V3 Orbit/FPS/first-cold/reload/native acceptance is NOT implied. See exact gates.
 
 Ordinary repeatable scene host: docs/scene-factory-reentry-2026-10-29.md.
 Fresh per-entry app closure, tracked boot/RHI/physics drain, serialized/cancellable
 menu admission and owner-safe metrics disposal precede device reuse. Glass keeps
-explicit full-document fallback. Source/tests are not cache hits or FPS proof;
-current RHI still destroys the device. Preserve clean release/runtime gates.
+explicit full-document fallback. This precursor alone did not provide cache
+reuse; the later document-device integration is described above. Preserve
+clean release/runtime gates; source tests are not FPS proof.
 
 Animation UI lifetime follow-up: docs/character-animation-ui-lifetime-2026-10-29.md.
 The helper change listener also needs the scene abort signal; retiring only app

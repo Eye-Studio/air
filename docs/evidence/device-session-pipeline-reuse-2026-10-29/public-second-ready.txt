@@ -1,0 +1,17 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/4.1 / 1.7 mm
+- text: ISO 106
+- text: Focal 7 mm
+- text: Height 17.6 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.121
+- text: FPS 13.8
+- text: Sim cap ∞
+- text: Ray 14.8
+- text: 29.10.2026 20:27:02
+- text: Time x1.00

@@ -1,0 +1,26 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-10-29T17:25:24.748Z",
+    "url": "https://airengine.tech/app.081204214c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=1 device=1 cache={\"entries\":14,\"hits\":0,\"misses\":14,\"retired\":false,\"layouts\":9,\"pending\":0}",
+    "timestamp": "2026-10-29T17:26:55.405Z",
+    "url": "https://airengine.tech/app.081204214c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=2 device=1",
+    "timestamp": "2026-10-29T17:26:56.346Z",
+    "url": "https://airengine.tech/app.081204214c.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=2 device=1 cache={\"entries\":14,\"hits\":14,\"misses\":14,\"retired\":false,\"layouts\":9,\"pending\":0}",
+    "timestamp": "2026-10-29T17:28:35.198Z",
+    "url": "https://airengine.tech/app.081204214c.js"
+  }
+]

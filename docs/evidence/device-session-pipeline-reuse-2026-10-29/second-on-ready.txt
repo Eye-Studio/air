@@ -1,0 +1,18 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/4.3 / 1.6 mm
+- text: ISO 116
+- text: Focal 7 mm
+- text: Height 17.6 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.121
+- text: FPS 27.4
+- text: Sim cap ∞
+- text: Ray 32.0
+- text: 29.10.2026 19:58:26
+- text: Time x1.00
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=999.30 p95=1021.17 n=87 CPU total ms med=19.80 p95=30.13 n=87 CPU sim/player/char ms med=7.50 p95=16.28 n=87 CPU character subset ms med=6.30 p95=11.99 n=87 CPU packet ms med=7.40 p95=12.82 n=87 CPU present encode-submit ms med=3.60 p95=5.54 n=87 GPU frame ms med=44.83 p95=110.26 n=85 Scene present interval ms med=992.75 p95=1020.40 n=86 counts raf=88 cpuFrames=87 scene=87 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=87 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=6.80 p95=12.23 n=87 CPU ray mesh subset ms med=0.20 p95=0.40 n=87 CPU present begin ms med=0.10 p95=0.20 n=87 CPU present scene-upload ms med=1.80 p95=2.40 n=87 CPU present views ms med=1.50 p95=3.17 n=87 CPU present finish-submit ms med=0.20 p95=0.30 n=87 CPU character present prepare subset ms med=0.00 p95=0.10 n=87 CPU character present encode subset ms med=1.30 p95=2.84 n=87 CPU character present history subset ms med=0.00 p95=0.00 n=87 CPU character present copy subset ms med=0.00 p95=0.10 n=87 CPU character present surface subset ms med=1.30 p95=2.74 n=87 CPU character present upload subset ms med=1.20 p95=2.57 n=87 CPU character present upload-write subset ms med=1.20 p95=2.47 n=87 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=87 CPU character present bind-group subset ms med=0.00 p95=0.10 n=87 CPU character present final-output subset ms med=0.00 p95=0.10 n=87 GPU pro-trace ms med=1.31 p95=4.25 n=85 GPU direct-tiled-light-transport ms med=14.02 p95=29.85 n=85 GPU specular-tiled-light-transport ms med=21.30 p95=62.61 n=85 GPU pro-atmosphere ms med=0.66 p95=2.23 n=85 GPU pro-output ms med=2.29 p95=7.72 n=85 GPU beginRenderPass ms med=1.05 p95=3.68 n=85 GPU post-pass-0 ms med=0.46 p95=5.69 n=85 GPU post-tile-max-0 ms med=0.29 p95=1.05 n=84 GPU post-tile-neighbor-0 ms med=0.07 p95=0.26 n=84 GPU exposure-meter-256-samples ms med=0.00 p95=0.00 n=1"
