@@ -324,7 +324,10 @@
       throw new Error(`Ray shader chunk missing: ${name}`);
     }
     const args = (chunk.args || []).map((key) => params[key]);
-    const source = fn(...args);
+    let source = fn(...args);
+    if (chunk.fn === 'createRayIntersectionsWGSL' && params?.localTerrainCover === true) {
+      source = ray.installLocalTerrainCoverWGSL(source);
+    }
     return chunk.fn === 'createRaySkyWGSL' && params?.skyViewLut === true
       ? ray.createSkyViewLutConsumerWGSL(source) : source;
   }
@@ -351,6 +354,8 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    if (params?.localTerrainCover !== undefined && typeof params.localTerrainCover !== 'boolean') throw TypeError('localTerrainCover must be boolean');
+    if (params?.localTerrainCover === true && params.worldGeometry !== true) throw TypeError('Local terrain cover requires world geometry');
     if (params?.spatialAtmosphere !== undefined && typeof params.spatialAtmosphere !== 'boolean') throw TypeError('spatialAtmosphere must be boolean');
     if (params?.spatialAtmosphere === true && params.cooperativeAtmosphere !== true) throw TypeError('Spatial atmosphere requires cooperative atmosphere');
     if (params?.reliefFrame !== undefined && typeof params.reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');

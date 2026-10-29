@@ -9,7 +9,8 @@ Local terrain interval candidate: docs/local-terrain-cover-2026-10-29.md.
 Same aggregate local hit first; skip body search ONLY when ONE eligible patch
 covers closed[0.01,localT] in XZ AND positive body hemisphere, with f32 margins.
 Any earlier/equal body root is masked, later roots lose. Actual GPU12376equal
-roots/610fewer shell searches; forced-cover control fails. Tools-only, NOT
+roots/610fewer shell searches; forced-cover control fails. Shared factory now
+has explicit loopback precisionQA+framePerf admission, defaultsOFF, NOT
 normal/image/FPS/native/public acceptance. Adversarial margins and full-game
 cost including miss/space overhead remain open; no ordinary admission yet.
 

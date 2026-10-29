@@ -69,3 +69,29 @@ source/dispatch contracts. Compare full demanded readiness, source provenance,
 image/errors and total GPU cost ON/OFF in the SAME artifact/settings/view,
 including certificate overhead on misses and space. Do not claim FPS from
 query counts, Naga, a build, or background RAF. No new broad architecture work.
+
+## Explicit QA Host Admission
+
+The exact same transform now lives in shared
+`shaders/webgpu/ray-local-terrain-cover.js`; the tools wrapper loads it rather
+than maintaining a duplicate algorithm. Manifest `localTerrainCover=true`
+transforms the intersections chunk before pruning for both plain and staged
+consumers. Explicit false/default are byte-identical in all checked families;
+world-free admission is rejected. No pass/buffer/layout/dispatch change.
+
+Browser RHI and compiler forward one capability to all source builders; the
+app admits it ONLY under existing loopback precisionQA plus framePerf and
+world geometry. Ordinary/local/public selections remain OFF. Native host
+admission is unchanged, not a native runtime acceptance claim.
+
+Seven focused tests pass with actual13Naga modules; full worktree suite now
+2373PASS/33skip/2406total,0fail,53.612s. Four initial full-suite failures were
+stale exact-source forwarding assertions and an extracted compiler mock's
+missing localTerrainCover variable; corrected without weakening those gates.
+Assembly/name validator passes separately. Diagnostic build117.9s PASS,
+app.5ac69af3fa/revisionfa079fb5 DIRTY includes preserved unrelated WIP and is NOT
+a clean release artifact. Only later source tests changed, not its renderer.
+
+Actual same-tab full Earth QA ON run has started; image/errors/full readiness
+and bounded total-GPU measurements remain PENDING the same live compiler.
+Do not restart because of an observation timeout or promote from source tests.

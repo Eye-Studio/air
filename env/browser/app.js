@@ -1590,6 +1590,9 @@ async function initRHI() {
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     globalRelief: planetReliefPolicy.global,
     reliefFrame,
+    localTerrainCover: precisionQA && framePerfEnabled
+      && new URLSearchParams(location.search).get('localTerrainCover') === '1'
+      && (sceneMode !== 'lab-room' || forceWorldGeometry),
     spatialAtmosphere,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
