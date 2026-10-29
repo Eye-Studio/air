@@ -26,8 +26,9 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
 test('closing shader admission prevents pipeline submission after shader validation', async () => {
   const source = read('../rhi/webgpu-pro-pipelines.js');
   const start = source.indexOf('    async function compilePass(');
-  const end = source.indexOf('    if (skyFrame) {', start);
-  assert.ok(start > 0 && end > start, 'extract compilePass before awaited sky initialization');
+  const skyStart = source.indexOf('    if (skyFrame) {', start);
+  const end = skyStart < 0 ? source.indexOf("    await reportStage('Pro Render · core passes'", start) : skyStart;
+  assert.ok(start > 0 && end > start, 'extract compilePass before graph initialization');
   let validate;
   const pending = new Promise(resolve => { validate = resolve; });
   let enterValidation;
