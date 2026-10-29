@@ -432,7 +432,7 @@
             continue;
           }
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
-          pass.setPipeline(proPipelines.getAtmospherePipeline?.(passId) ?? proPipelines.pipelines[passId]);
+          pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
           const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
           pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'

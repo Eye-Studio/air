@@ -3761,9 +3761,6 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
-      if (framePerfEnabled && new URLSearchParams(location.search).get('aerialQuad') === '1') {
-        window.EngineAerialQuadQA.create({ rhi, signal: sceneLifetime.signal });
-      }
       if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
         const status = document.createElement('div'); status.id = 'gpuBurstStatus';

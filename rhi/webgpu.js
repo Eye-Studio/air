@@ -682,8 +682,6 @@
         });
       },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
-      prepareAerialQuad() { return proPipelines.prepareAerialQuad(); },
-      setAerialQuadEnabled(enabled) { proPipelines.setAerialQuadEnabled(enabled); },
       get characterGpuRefitFailure() { return refitFailure; },
       getCharacterShadowStatus() { return refitStatusMonitor?.getSnapshot() ?? null; },
       setCharacterGpuRefitEnabled(enabled) {

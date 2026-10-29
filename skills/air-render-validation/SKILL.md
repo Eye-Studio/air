@@ -74,6 +74,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Historical live atmospheric A/B: docs/aerial-quad-2026-10-30.md. Candidate4a
+loopback precision QA +framePerf+aerialQuad=1 compiled once and toggled the live
+pipeline, and preserves scene/data/settings. Measure fresh bounded windows,
+record checkbox mode/clock samples and reverse control. This rejected masked
+quad approach slowed the actual pass; numeric equality/poison controls alone
+are not performance acceptance. No repeated full scene reload is needed for
+the same prepared variant. This rejected variant's game hooks are now removed;
+the source-only fixture remains. Keep future optional QA listeners scene-owned.
+
 Primary-hit demand diagnostic: docs/primary-hit-coverage-2026-10-29.md.
 Loopback +framePerf=1+primaryHitProbe=1, manual two-texture readback, no default
 GPU copies/new WGSL. Record actual frame/terrain/pipeline status and image;

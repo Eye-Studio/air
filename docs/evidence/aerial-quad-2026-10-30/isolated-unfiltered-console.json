@@ -1,0 +1,134 @@
+[
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-10-29T21:20:22.885Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-10-29T21:20:22.886Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-10-29T21:20:22.886Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-10-29T21:20:22.886Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-10-29T21:20:22.886Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-10-29T21:20:22.886Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-29T21:20:22.886Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-29T21:20:22.962Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-29T21:20:22.962Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-29T21:23:10.982Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-29T21:23:10.982Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-29T21:25:35.292Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-29T21:25:35.293Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-29T21:36:40.017Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-29T21:36:40.017Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  }
+]

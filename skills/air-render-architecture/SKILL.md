@@ -5,7 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Adaptive surface aerial QA: docs/aerial-quad-2026-10-30.md. DefaultOFF,
+Adaptive surface aerial CLOSED/REJECTED: docs/aerial-quad-2026-10-30.md.
+Actual full-relief same-sceneOFF/ON/OFF:GPU40.960/42.041/41.288ms;
+Atmosphere10.945/12.255/10.945ms. Do not repeat masked-lane reuse as a speedup.
+Game index/RHI/manifest admission WITHDRAWN; tools-only reproduction remains.
 2x2 depth/normal-gated reuse with homogeneous transfer rescaling and exact edge
 fallback. One heavy call site/two barriers/no new bindings. Not Direct sky or
 the rejected per-sample cooperative path. Cheap-geometry GPU overhead exists;

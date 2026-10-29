@@ -4,11 +4,13 @@ import { pathToFileURL } from 'node:url';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 
 export async function buildAerialQuadFixture() {
-  const { ray, manifest, builder } = await loadRayTransport('direct');
+  const { ray, manifest, builder, window } = await loadRayTransport('direct');
   const params = { maxSpheres: 1, worldGeometry: true, primaryWater: false,
     globalRelief: false, cloudTransport: false, lineLighting: false };
   const baseline = manifest.buildRayPassWGSL(ray, 'atmosphere', params);
-  const candidate = manifest.buildRayPassWGSL(ray, 'atmosphere', { ...params, aerialQuad: true });
+  const full = manifest.buildRayPassWGSL(ray, 'atmosphere', { ...params, pruneStageFunctions: false });
+  const candidate = window.EngineWgslModuleSelector.selectStageModuleSource(
+    window.EngineAerialQuad.extend(full), 'atmosphereMain');
   const reads = code => {
     const bodies = [...code.matchAll(/\bfn\s+(\w+)\s*\(/g)]
       .map(match => builder.functionRange(code, match[1]).text).join('\n');

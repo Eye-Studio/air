@@ -1,4 +1,4 @@
-/** Adaptive surface quadrature prototype. Transform BEFORE stage pruning.
+/** Tools-only rejected masked-lane prototype; no game admission. Transform BEFORE pruning.
  * Nearby endpoints/normals do not bound atmospheric visibility or radiance error.
  */
 (function () {
