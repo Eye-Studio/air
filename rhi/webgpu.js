@@ -272,7 +272,7 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
@@ -284,6 +284,8 @@
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof lazyCloudTransport !== 'boolean') throw TypeError('lazyCloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
+    if (typeof spatialAtmosphere !== 'boolean') throw TypeError('spatialAtmosphere must be boolean');
+    if (spatialAtmosphere && !cooperativeAtmosphere) throw TypeError('Spatial atmosphere requires cooperative atmosphere');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw new TypeError('Cooperative atmosphere requires a dry world');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
@@ -439,6 +441,7 @@
       worldGeometry,
       globalRelief,
       cooperativeAtmosphere,
+      spatialAtmosphere,
       skyFrame,
       skyViewLut,
       reliefFrame,

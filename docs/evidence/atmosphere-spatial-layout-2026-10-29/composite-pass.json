@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "cases": 27,
+  "exactHalfFloatComponents": 108,
+  "differences": [
+    0,
+    0,
+    21,
+    8,
+    54,
+    6,
+    3
+  ],
+  "errors": [],
+  "layout": "spatial16",
+  "scope": "Actual canonical clear-air/sky/effects and generated cooperative compositor, controlled geometry/stars and genuine half-float staging; sky/surface/rings/emission/disabled air, 2D/tail groups, HDR and cached-query negative mutations. Not real game image, cloud/wet/native runtime or FPS."
+}

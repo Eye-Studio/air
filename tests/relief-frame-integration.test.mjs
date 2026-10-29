@@ -42,7 +42,7 @@ test('manifest integrates certificate before stage closure selection in every cl
 test('browser admission is explicit local precision QA only and retains all topology gates', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   const start = app.indexOf('  const reliefFrame =', app.indexOf('async function initRHI()'));
-  const expression = app.slice(start, app.indexOf('  rhiCreationPromise =', start)) + '\nreliefFrame';
+  const expression = app.slice(start, app.indexOf(';', start) + 1) + '\nreliefFrame';
   const base = { precisionQA: true, framePerfEnabled: true, planetReliefPolicy: { global: true },
     location: { search: '?reliefFrame=1' }, URLSearchParams, sceneMode: 'earth', forceWorldGeometry: false,
     waterBodies: [], forcePrimaryTransmission: false };

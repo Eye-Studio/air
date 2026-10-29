@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "sha256": "55b5a9b4990d63b8431ee10552adc9ee451da8f0c3201a938b1c8484c34df48d",
+  "bytes": 71383,
+  "semanticMs": 21.69999998807907,
+  "totalMs": 17776.19999998808,
+  "errors": [],
+  "scope": "Actual full-relief clear dry-world atmospheric compositor with spatial16 workgroup layout. No sample/geometry/precision changes. Compilation only; NOT whole scene, image or FPS acceptance."
+}

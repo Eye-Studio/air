@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Spatial16 atmosphere diagnostic: docs/atmosphere-spatial-layout-2026-10-29.md.
+Transpose cooperative sample/ray axes,16rays/256invocations/9472Bshared storage;
+no new resource/sample policy. One explicit flag owns source AND dispatch;
+loopback fixed-QA/dry/cooperative-only, defaultsOFF, clouds retain legacy path.
+Actual GPU108half components exact and production relief module17.776s compile
+pass; full-game total GPU/image/native/public acceptance OPEN. This is distinct
+from rejected ordinary4ray C, not a reason to repeat that unchanged trial or
+claim speedup from small-fixture/compile results.
+
 Exact relief-certificate candidate: docs/relief-frame-certificate-2026-10-29.md.
 Reuse unused SkyFrame32B visibility.z, canonical GPU header validation against
 the same binding18 generation, then uniform19 enabled guard before stage pruning

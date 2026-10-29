@@ -173,7 +173,7 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
     if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
@@ -182,6 +182,11 @@
     if (skyFrame && (!worldGeometry || primaryWater || cooperativeAtmosphere)) throw TypeError('SkyFrame requires a non-cooperative dry world');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
+    if (typeof spatialAtmosphere !== 'boolean') throw TypeError('spatialAtmosphere must be boolean');
+    if (spatialAtmosphere && !cooperativeAtmosphere) throw TypeError('Spatial atmosphere requires cooperative atmosphere');
+    if (spatialAtmosphere && typeof window.EngineAtmosphereSpatialLayout?.getAtmosphereSpatialDispatch !== 'function') {
+      throw Error('Spatial atmosphere layout owner missing');
+    }
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw TypeError('Cooperative atmosphere requires a dry world');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
@@ -354,6 +359,7 @@
         ) : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
+          spatialAtmosphere: spatialAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
           ...(skyFrame ? { skyFrame: true } : {}),
           skyViewLut,
@@ -554,6 +560,7 @@
       encodeSkyFrame(encoder, group) { skyFrameOwner?.encode(encoder, group); },
       disposeSkyFrame() { skyFrameOwner?.destroy(); },
       cooperativeAtmosphere,
+      spatialAtmosphere,
       get cloudTransport() { return activeBank.cloudTransport; },
       setCloudTransportDemand,
       publishCloudTransport,

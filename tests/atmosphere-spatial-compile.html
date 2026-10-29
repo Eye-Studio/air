@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Spatial atmosphere compiler gate</title>
+<style>body{background:#182328;color:#e1eee6;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Production spatial atmosphere pipeline</h1><pre id="result">RUNNING</pre>
+<script type="module">
+const out=document.querySelector('#result'),errors=[];let device;
+try{
+ const data=await(await fetch('./atmosphere-spatial-compile.json',{cache:'no-store'})).json();
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});
+ device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+ out.textContent=JSON.stringify({status:'COMPILING',sha256:data.sha256,bytes:data.code.length});
+ const scene=device.createBindGroupLayout({entries:data.sceneLayout}),target=device.createBindGroupLayout({entries:data.targetLayout});
+ const layout=device.createPipelineLayout({bindGroupLayouts:[scene,target]});
+ const start=performance.now(),module=device.createShaderModule({code:data.code});
+ const messages=(await module.getCompilationInfo()).messages.filter(x=>x.type==='error');
+ if(messages.length)throw Error(messages.map(x=>x.message).join('\n'));
+ const semanticMs=performance.now()-start;
+ await device.createComputePipelineAsync({layout,compute:{module,entryPoint:'atmosphereMain'}});
+ const totalMs=performance.now()-start,validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+ if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=JSON.stringify({status:'PASS',sha256:data.sha256,bytes:data.code.length,semanticMs,totalMs,errors,scope:data.scope},null,2);
+}catch(error){out.textContent=JSON.stringify({status:'FAIL',error:error.stack||String(error)},null,2);}
+finally{device?.destroy();}
+</script>

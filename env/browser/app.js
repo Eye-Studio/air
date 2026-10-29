@@ -1561,6 +1561,15 @@ async function initRHI() {
     && new URLSearchParams(location.search).get('cooperativeAtmosphere') !== '1'
     && (sceneMode !== 'lab-room' || forceWorldGeometry)
     && waterBodies.length === 0 && !forcePrimaryTransmission;
+  const spatialAtmosphere = precisionQA && framePerfEnabled
+    && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'
+    && new URLSearchParams(location.search).get('spatialAtmosphere') === '1'
+    && (sceneMode !== 'lab-room' || forceWorldGeometry)
+    && waterBodies.length === 0 && !forcePrimaryTransmission;
+  if (spatialAtmosphere) {
+    window.EngineAtmosphereSpatialLayout = await import('../../tools/candidates/atmosphere-spatial-layout.mjs');
+    if (sceneClosed) return;
+  }
   rhiCreationPromise = window.createRHI(canvas, {
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
@@ -1581,6 +1590,7 @@ async function initRHI() {
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
     globalRelief: planetReliefPolicy.global,
     reliefFrame,
+    spatialAtmosphere,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
     skyViewLut: new URLSearchParams(location.search).get('framePerf') === '1'

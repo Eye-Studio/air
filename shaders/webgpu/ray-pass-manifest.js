@@ -351,6 +351,8 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    if (params?.spatialAtmosphere !== undefined && typeof params.spatialAtmosphere !== 'boolean') throw TypeError('spatialAtmosphere must be boolean');
+    if (params?.spatialAtmosphere === true && params.cooperativeAtmosphere !== true) throw TypeError('Spatial atmosphere requires cooperative atmosphere');
     if (params?.reliefFrame !== undefined && typeof params.reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (params?.reliefFrame === true && (params.skyFrame !== true || params.globalRelief !== true)) {
       throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
@@ -372,8 +374,14 @@
     let source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
     if (params?.reliefFrame === true) source = ray.createReliefFrameConsumerWGSL(source);
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
-      return ray.createAtmosphereCooperativeCompositePassWGSL(source,
+      const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });
+      if (params?.spatialAtmosphere === true) {
+        const transform = window.EngineAtmosphereSpatialLayout?.transformAtmosphereSpatialLayout;
+        if (typeof transform !== 'function') throw Error('Spatial atmosphere layout owner missing');
+        return transform(composite);
+      }
+      return composite;
     }
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;

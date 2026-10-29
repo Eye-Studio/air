@@ -7,6 +7,8 @@
 <script src="../shaders/webgpu/ray-atmosphere-cooperative.js"></script>
 <script type="module">
 const out=document.querySelector('#result'),buffers=[],textures=[],W=9,H=3,N=W*H;let device;
+const spatial=new URLSearchParams(location.search).get('layout')==='spatial';
+const spatialTools=spatial?await import('../tools/candidates/atmosphere-spatial-layout.mjs'):null;
 try{
   const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');device=await adapter.requestDevice();
   const errors=[];device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
@@ -52,8 +54,9 @@ ${ray.createRaySkyWGSL()}
 ${ray.createRayProEffectsAtmosWGSL()}
 `;
   const baseline=common+ray.createRayEffectsAtmosEntryWGSL(true);
-  const candidate=ray.createAtmosphereCooperativeCompositePassWGSL(baseline,
+  const ordinary=ray.createAtmosphereCooperativeCompositePassWGSL(baseline,
     {worldGeometry:true,primaryWater:false,clouds:false,primarySkyDeferred:true});
+  const candidate=spatial?spatialTools.transformAtmosphereSpatialLayout(ordinary):ordinary;
   const noSky=candidate.replace('color = quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries));','color = vec3f(0.0);');
   const noHalf=candidate.replace('quantizeToF16(getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries))','getPrimarySkyColorResolved(rd, atmosphereLayer, skyQueries)');
   const effect='color = applyCooperativeAtmosphereEffects(rd, hit, color, atmosphereLayer);';
@@ -92,7 +95,7 @@ let c=cases[id.y*9u+id.x];textureStore(outputTex,vec2i(id.xy),vec4f(select(c.bas
     const pipeline=await compile(code,'atmosphereMain',layout),encoder=device.createCommandEncoder();
     let pass=encoder.beginComputePass();pass.setPipeline(seed);pass.setBindGroup(0,seedGroup);pass.dispatchWorkgroups(2,1);pass.end();
     pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,scene);pass.setBindGroup(1,target);
-    if(i===0)pass.dispatchWorkgroups(2,1);else{const grid=ray.getAtmosphereCooperativeDispatch(W,H);pass.dispatchWorkgroups(grid.groupsX,grid.groupsY);}
+    if(i===0)pass.dispatchWorkgroups(2,1);else{const grid=spatial?spatialTools.getAtmosphereSpatialDispatch(W,H):ray.getAtmosphereCooperativeDispatch(W,H);pass.dispatchWorkgroups(grid.groupsX,grid.groupsY);}
     pass.end();encoder.copyTextureToBuffer({texture:result},{buffer:readback,bytesPerRow:256},[W,H]);device.queue.submit([encoder.finish()]);
     await readback.mapAsync(GPUMapMode.READ);const raw=new Uint16Array(readback.getMappedRange().slice(0));readback.unmap();
     const values=new Uint16Array(N*4);for(let y=0;y<H;y++)values.set(raw.subarray(y*128,y*128+W*4),y*W*4);rows.push(values);
@@ -100,7 +103,7 @@ let c=cases[id.y*9u+id.x];textureStore(outputTex,vec2i(id.xy),vec4f(select(c.bas
   const differences=rows.map(row=>row.reduce((sum,value,i)=>sum+Number(value!==rows[0][i]),0));
   const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
   out.textContent=JSON.stringify({status:differences[1]===0&&differences.slice(2).every(n=>n>0)&&!errors.length?'PASS':'FAIL',
-    cases:N,exactHalfFloatComponents:N*4,differences,errors,
+    cases:N,exactHalfFloatComponents:N*4,differences,errors,layout:spatial?'spatial16':'ordinary4',
     scope:'Actual canonical clear-air/sky/effects and generated cooperative compositor, controlled geometry/stars and genuine half-float staging; sky/surface/rings/emission/disabled air, 2D/tail groups, HDR and cached-query negative mutations. Not real game image, cloud/wet/native runtime or FPS.'},null,2);
 }catch(error){out.textContent='FAIL\n'+error.stack;console.error(error);}finally{for(const b of buffers)b.destroy();for(const t of textures)t.destroy();device?.destroy();}
 </script>

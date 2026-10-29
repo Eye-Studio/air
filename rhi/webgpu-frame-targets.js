@@ -429,7 +429,10 @@
           pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
             ? proBufferBindGroups.atmosphereDirect : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]);
           if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
-            const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
+            const dispatch = proPipelines.spatialAtmosphere
+              ? window.EngineAtmosphereSpatialLayout.getAtmosphereSpatialDispatch
+              : window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch;
+            const grid = dispatch(
               viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);
             pass.dispatchWorkgroups(grid.groupsX, grid.groupsY, grid.groupsZ);
           } else {
