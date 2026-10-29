@@ -11,9 +11,10 @@ equals zero; night/city tail stays outside. No epsilon/early return/ray cut.
 Actual GPU360cases/1890HDR components match old body exactly with finite
 stubbed inputs; not scene geometry/FPS/native acceptance. DirectPrepare sky
 quadrature remains the larger measured group; do not call this the whole fix.
-Clean02c4910c now passes2377Node/native-Naga/build plus ordinary LOCAL Earth
-required-ready/menu/Lab-reflectionsON/image/errors[]. Main pushed; CI/public
-delivery still pending. Night actor brightness/FPS/cold compilation not fixed.
+Clean02c4910c passes2377Node/native-Naga/build plus ordinary LOCAL Earth
+required-ready/menu/Lab-reflectionsON/image/errors[]. PublicDeploy40937480879
+SUCCESS/exactHTTPS/publicLab image/allrequiredready/errors[]/menu pass.
+Night actor brightness/FPS/cold compilation and native gameplay remain OPEN.
 
 Monotone relief interval trial CLOSED/no demo promotion:
 docs/relief-monotone-2026-10-29.md. Actual672v3GPU roots agree/maxError0,

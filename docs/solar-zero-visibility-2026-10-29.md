@@ -88,3 +88,19 @@ is still pending here; do not confuse pushed main with served build-info.
 Local HTTPS4173 uses02; previous e550 diagnostic build retained at
 .air-agents/dist-before-solar-zero-02c4910c. The older accepted930 artifact
 is separately preserved at .air-agents/dist-before-primary-hit-5e763483.
+
+## Public Delivery Accepted
+
+Deploy40937480879 completedSUCCESS. Independent verify-web-release checks
+confirmed exact HTTPS runtime02c4910c, app.87d554f350.js, character.257f32306f.js,
+landing/game HTML references and declared UI asset hashes. Existing public
+Chrome tab1570324720 was reloaded only from menu, then ordinary Lab reached
+base/Specular/atmosphere readiness. Actual image and errors[] captured; normal
+menu return/errors[] pass. Public diagnostic panel count0: loopback tooling
+does not appear in the ordinary public UI. Evidence prefix`public-*` in the
+same directory. No new tab/server/native app or extra Telegram test was used.
+
+This accepts delivery, shader math and scoped ordinary startup, NOT a measured
+FPS gain, first-cold compilation fix, public Earth quality or native gameplay.
+Later documentation-only main commits must not be mistaken for another
+runtime deployment; served build-info should stay02 until a new runtime release.
