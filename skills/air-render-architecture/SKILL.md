@@ -10,6 +10,10 @@ Dry/no-GI/no-forced-consumer frames may omit Specular compile/dispatch, retainin
 Glass and cloud/atmosphere consumers with the actual color-owner binding.
 Typed f32/NaN guards and pendingOFF->ON readiness are mandatory. Shared shaders
 unchanged; browser host tests are not native parity or enabled-effect FPS proof.
+Selective030eb796 is public (Deploy40881186418 SUCCESS), exact HTTPS/bundles
+and public Lab ON/full-ready/image/errors checked. Public menu-return was
+interrupted by browser-control loss; do not inherit local menu acceptance as
+public acceptance. Mandatory glass cold compilation and EarthFPS remain open.
 
 Scene callback lifetime: docs/scene-callback-retirement-2026-10-29.md.
 Browser scene listeners use its abort signal; RAF/diagnostic timer handles are

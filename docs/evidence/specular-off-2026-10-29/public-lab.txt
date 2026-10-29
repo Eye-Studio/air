@@ -1,0 +1,64 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?scene=lab-room&framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=lab-room&framePerf=1&gpuPassPerf=1
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Шар, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			28 text Aperture f/4.8 / 1.5 mm
+			29 text ISO 121
+			30 text Focal 7 mm
+			31 text Height 17.6 m
+			32 text Ball 0.0 km/h
+			33 text Free 0.0 km/h
+			34 text Meter HDR 0.118
+		23 container fpsHud
+			35 text FPS 1.0
+			36 text Sim cap ∞
+			37 text Ray 1.0
+		27 container clockHud
+			38 text 29.10.2026 16:26:21
+			39 text Time x1.00
+		40 text framePerf visibility=visible focus=true
+RAF interval ms  med=1006.90 p95=1009.10 n=38
+CPU total ms  med=29.15 p95=54.22 n=38
+CPU sim/player/char ms  med=12.60 p95=24.22 n=38
+CPU character subset ms  med=9.00 p95=16.60 n=38
+CPU packet ms  med=10.35 p95=22.24 n=38
+CPU present encode-submit ms  med=3.85 p95=9.64 n=38
+GPU frame ms  med=83.69 p95=115.22 n=38
+Scene present interval ms  med=1004.70 p95=1022.86 n=37
+counts raf=39 cpuFrames=38 scene=38 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=38 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=9.20 p95=20.99 n=38
+CPU ray mesh subset ms  med=0.30 p95=0.97 n=38
+CPU present begin ms  med=0.10 p95=0.22 n=38
+CPU present scene-upload ms  med=1.80 p95=4.44 n=38
+CPU present views ms  med=1.50 p95=5.50 n=38
+CPU present finish-submit ms  med=0.20 p95=0.63 n=38
+CPU character present prepare subset ms  med=0.10 p95=0.32 n=38
+CPU character present encode subset ms  med=1.30 p95=5.16 n=38
+CPU character present history subset ms  med=0.00 p95=0.01 n=38
+CPU character present copy subset ms  med=0.00 p95=0.10 n=38
+CPU character present surface subset ms  med=1.30 p95=5.16 n=38
+CPU character present upload subset ms  med=1.20 p95=4.95 n=38
+CPU character present upload-write subset ms  med=1.20 p95=4.86 n=38
+CPU character present uniform-write subset ms  med=0.00 p95=0.10 n=38
+CPU character present bind-group subset ms  med=0.00 p95=0.12 n=38
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=38
+GPU pro-trace ms  med=1.84 p95=4.58 n=38
+GPU direct-tiled-light-transport ms  med=19.73 p95=40.42 n=38
+GPU pro-output ms  med=4.52 p95=6.91 n=38
+GPU beginRenderPass ms  med=2.52 p95=4.87 n=38
+GPU post-pass-0 ms  med=2.72 p95=6.11 n=38
+GPU specular-tiled-light-transport ms  med=47.51 p95=58.79 n=37
+GPU pro-atmosphere ms  med=1.57 p95=3.16 n=37
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=37
+GPU post-tile-max-0 ms  med=0.92 p95=2.20 n=37
+GPU post-tile-neighbor-0 ms  med=0.20 p95=0.26 n=37
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?scene=lab-room&framePerf=1&gpuPassPerf=1

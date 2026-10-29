@@ -71,5 +71,30 @@ Compose31.368s in this cache-uncontrolled run. No claim that OFF eliminates
 necessary glass compilation. Filtered Orbit logs start13:12:30Z to exclude the
 earlier Lab ON test from the same tab's retained console history.
 
-Clean candidate030 local acceptance is complete for this scoped demand change;
-main/public delivery remains separate and pending the exact deployment check.
+Clean candidate030 local acceptance is complete for this scoped demand change.
+
+## Public Delivery
+
+Main030eb796 deployed successfully in Actions40881186418. Independent HTTPS
+verification accepted the exact revision, HTML, bundles and declared UI assets;
+public application bundle is app.ac5fda737d.js. Raw result:
+`evidence/specular-off-2026-10-29/public-delivery.json`.
+
+Ordinary public Lab reached full required readiness through Atmosphere with
+reflections ON (the existing public-origin setting, not changed by this test).
+The room, astronaut and sphere reflections were visually inspected; captured
+error log is empty. All five Specular stages really compiled. Records:
+`public-lab.txt`, `public-lab.jpg`, `public-lab-compile.json`,
+`public-lab-errors.json` in the same evidence directory. Compilation was
+cache-uncontrolled; these times do not prove cold NVIDIA startup performance.
+
+The browser connection disappeared after opening settings, before any setting
+was changed. Native window automation then stopped because it could not verify
+the current URL. Public menu-return and public OFF->ON checks are NOT accepted
+from this interrupted run. Local OFF->ON->OFF and menu acceptance above remain
+separate evidence. The public tab was left at the Lab settings view, not claimed
+to be a clean menu. No replacement browser or renderer was launched.
+
+Automated RAF remained around1Hz; no foreground FPS or speedup is claimed.
+Earth frame cost and mandatory world/glass NVIDIA compilation remain open demo
+blockers. This shipment does not justify marking the full goal complete.
