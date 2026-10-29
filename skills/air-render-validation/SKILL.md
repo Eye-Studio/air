@@ -74,6 +74,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Earth follow-sphere source witness: docs/earth-camera-sphere-review-2026-10-29.md.
+Box-only endpoint correction can leave an eye inside a nonplayer sphere after
+yaw changes; controlled draws/yaw90 prove a source gap, NOT the current public
+initial-image cause. Spawn clearance/default yaw do not reproduce that view.
+Do not accept base-only opaque-colour images while Glass still compiles, or
+silently change the decorative-prop pullback policy without runtime checks.
+
 Demo Earth composition: docs/earth-demo-start-2026-10-29.md. Shared scene used
 the actor constants as house centre; actor now starts1.5m beyond the doorway,
 house unchanged. Actual scene/player/follow-rig OBB checks at three latitudes
