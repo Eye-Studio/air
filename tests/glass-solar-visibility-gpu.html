@@ -1,0 +1,147 @@
+<!doctype html>
+<html><meta charset="utf-8"><title>Glass Solar Visibility Boundary GPU</title>
+<body><pre id="status">Running bounded numeric Glass solar visibility checks...</pre>
+<script type="module">
+const status = document.getElementById('status');
+const report = window.__glassSolarVisibilityReport = { state: 'running', results: [], errors: [] };
+let device;
+const bounded = (promise, label, milliseconds = 30000) => {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Error(`${label} timed out`)), milliseconds);
+  })]).finally(() => clearTimeout(timer));
+};
+try {
+  const url = new URL(new URLSearchParams(location.search).get('fixture') || './glass-solar-visibility-fixture.json', location.href);
+  if (url.origin !== location.origin) throw Error('Fixture must be same-origin');
+  const response = await bounded(fetch(url), 'fixture fetch');
+  if (!response.ok) throw Error(`Fixture HTTP ${response.status}; use ?fixture=/.air-agents/<fresh-file>.json`);
+  const fixture = await response.json();
+  if (fixture.version !== 1 || fixture.variants?.length !== 2) throw Error('Invalid fixture schema');
+  report.scope = fixture.scope;
+  const adapter = await bounded(navigator.gpu.requestAdapter(), 'requestAdapter');
+  if (!adapter) throw Error('No WebGPU adapter');
+  device = await bounded(adapter.requestDevice(), 'requestDevice');
+  device.addEventListener('uncapturederror', event => report.errors.push(String(event.error)));
+  device.lost.then(info => { if (info.reason !== 'destroyed') report.errors.push(`device lost: ${info.message}`); });
+  const U = GPUBufferUsage, C = GPUShaderStage.COMPUTE;
+  const layouts = [
+    device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: { type: 'uniform', minBindingSize: 64 } }] }),
+    device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, texture: { sampleType: 'float', viewDimension: '2d' } }] }),
+    device.createBindGroupLayout({ entries: [
+      { binding: 0, visibility: C, buffer: { type: 'storage' } },
+      { binding: 1, visibility: C, buffer: { type: 'uniform', minBindingSize: 16 } },
+    ] }),
+  ];
+  const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: layouts });
+  for (const v of fixture.variants) {
+    if (v.initial.length * 4 > 1024 * 1024 || v.modules.length !== 3 || v.scenarios.length > 5) throw Error('Fixture exceeds bounded budget');
+    device.pushErrorScope('validation');
+    const pipelines = [];
+    for (const module of v.modules) {
+      const shader = device.createShaderModule({ label: `stub-fixture-${v.id}-${module.id}`, code: module.code });
+      const info = await bounded(shader.getCompilationInfo(), 'shader diagnostics');
+      if (info.messages.some(m => m.type === 'error')) throw Error(JSON.stringify(info.messages));
+      pipelines.push(await bounded(device.createComputePipelineAsync({ layout: pipelineLayout,
+        compute: { module: shader, entryPoint: 'glassMain' } }), 'fixture pipeline'));
+    }
+    const uniform = device.createBuffer({ size: 64, usage: U.UNIFORM | U.COPY_DST });
+    const tile = device.createBuffer({ size: 16, usage: U.UNIFORM | U.COPY_DST });
+    const texture = device.createTexture({ size: v.textureSize, format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING });
+    device.queue.writeBuffer(tile, 0, new Uint32Array(v.tile));
+    const group0 = device.createBindGroup({ layout: layouts[0], entries: [{ binding: 0, resource: { buffer: uniform } }] });
+    const group1 = device.createBindGroup({ layout: layouts[1], entries: [{ binding: 0, resource: texture.createView() }] });
+    const colors = new Set(v.colorWords), visibility = new Set(v.visibilityWords);
+    async function run(sequence, reseed = false) {
+      const initial = new Uint32Array(v.initial);
+      if (reseed) {
+        const floats = new Float32Array(initial.buffer);
+        for (const word of visibility) floats[word] = .125;
+      }
+      const bytes = initial.byteLength;
+      const records = device.createBuffer({ size: bytes, usage: U.STORAGE | U.COPY_DST | U.COPY_SRC });
+      const read = device.createBuffer({ size: bytes, usage: U.COPY_DST | U.MAP_READ });
+      try {
+        device.queue.writeBuffer(records, 0, initial);
+        const group2 = device.createBindGroup({ layout: layouts[2], entries: [
+          { binding: 0, resource: { buffer: records } }, { binding: 1, resource: { buffer: tile } },
+        ] });
+        let encoder = device.createCommandEncoder();
+        for (const stage of sequence) {
+          if (stage === 'poison') {
+            // Submit the real producer first; queue writes then precede the real consumer.
+            device.queue.submit([encoder.finish()]);
+            for (const word of visibility) device.queue.writeBuffer(records, word * 4, new Float32Array([.875]));
+            encoder = device.createCommandEncoder();
+            continue;
+          }
+          const pass = encoder.beginComputePass();
+          pass.setPipeline(pipelines[stage]);
+          pass.setBindGroup(0, group0); pass.setBindGroup(1, group1); pass.setBindGroup(2, group2);
+          pass.dispatchWorkgroups(...v.dispatch); pass.end();
+        }
+        encoder.copyBufferToBuffer(records, 0, read, 0, bytes);
+        device.queue.submit([encoder.finish()]);
+        await bounded(read.mapAsync(GPUMapMode.READ), 'fixture readback', 15000);
+        const words = new Uint32Array(read.getMappedRange()).slice(); read.unmap();
+        return { words, initial, floats: new Float32Array(words.buffer) };
+      } finally { records.destroy(); read.destroy(); }
+    }
+    try {
+      for (const scenario of v.scenarios) {
+        device.queue.writeBuffer(uniform, 0, new Float32Array(scenario.uniform));
+        const outputs = {};
+        for (const [name, sequence] of Object.entries(v.runs)) outputs[name] = await run(sequence, name === 'reseeded');
+        let maxError = 0, bitDifferences = 0;
+        const controls = { omittedProducer: 0, omittedConsumer: 0, poisonedProducer: 0 };
+        for (const [name, result] of Object.entries(outputs)) {
+          for (let word = 0; word < result.words.length; word++) {
+            const allowedColor = name !== 'producerOnly' && colors.has(word);
+            const allowedVisibility = !['baseline', 'omittedProducer'].includes(name) && visibility.has(word);
+            if (!allowedColor && !allowedVisibility && result.words[word] !== result.initial[word]) {
+              throw Error(`${v.id}/${scenario.id}/${name}: unowned scratch write ${word}`);
+            }
+          }
+        }
+        for (const word of visibility) {
+          for (const name of ['split', 'producerOnly', 'reseeded']) {
+            const value = outputs[name].floats[word];
+            if (!Number.isFinite(value) || value < 0 || value > 1) throw Error(`Invalid produced visibility ${word}`);
+            if (outputs[name].words[word] !== outputs.split.words[word]) throw Error('Visibility depends on prior poison');
+          }
+        }
+        for (const word of colors) {
+          const a = outputs.baseline.floats[word];
+          for (const name of ['split', 'reseeded']) {
+            const b = outputs[name].floats[word], error = Math.abs(a - b);
+            if (!Number.isFinite(a) || !Number.isFinite(b) || error > 2e-6 * Math.max(1, Math.abs(a))) {
+              throw Error(`${v.id}/${scenario.id}: HDR mismatch ${word}: ${a} / ${b}`);
+            }
+            maxError = Math.max(maxError, error);
+            if (outputs.baseline.words[word] !== outputs[name].words[word]) bitDifferences++;
+          }
+          for (const [control, output] of [['omittedProducer', 'omittedProducer'],
+            ['omittedConsumer', 'producerOnly'], ['poisonedProducer', 'poisonedProducer']]) {
+            if (!Number.isFinite(outputs[output].floats[word])
+              || Math.abs(a - outputs[output].floats[word]) > 2e-6 * Math.max(1, Math.abs(a))) controls[control]++;
+          }
+        }
+        if (scenario.id === 'solar-cloud-night' && Object.values(controls).some(count => count === 0)) {
+          throw Error(`${v.id}: negative control failed to detect missing/poisoned producer or consumer`);
+        }
+        report.results.push({ variant: v.id, scenario: scenario.id, leaves: v.cases.length,
+          hdrComponents: colors.size, maxError, bitDifferences, unchangedOtherScratch: true, controls });
+      }
+    } finally { uniform.destroy(); tile.destroy(); texture.destroy(); }
+    const validation = await bounded(device.popErrorScope(), 'validation scope');
+    if (validation) throw Error(String(validation));
+  }
+  await bounded(device.queue.onSubmittedWorkDone(), 'queue completion');
+  if (report.errors.length) throw Error(report.errors.join('\n'));
+  report.state = 'pass';
+  status.textContent = 'PASS bounded solar-boundary numeric checks\n' + JSON.stringify(report, null, 2);
+} catch (error) {
+  report.state = 'fail'; report.failure = String(error.stack || error);
+  status.textContent = 'FAIL ' + report.failure; console.error(error);
+} finally { device?.destroy(); }
+</script></body></html>

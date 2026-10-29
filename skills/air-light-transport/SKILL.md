@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact Glass visibility split: docs/glass-solar-visibility-2026-10-30.md. Default
+OFF, shared producer returns original directionalShadow value; consumer retains
+cloud/solar-zero/night/city/Beer order. Scalar-only leaf@148 write, initialized
+all statuses, no stride growth. Actual controlled full/dry GPU boundary matches
+2535HDR components exactly and catches poison/omission. Fixture external physics
+are finite stubs; do not claim production transport/compile speed/sceneFPS yet.
+
 Exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md. Canonical
 shadeInternal guards only sunAtmosphereColor + solar addition when visibility
 equals zero; night/city tail stays outside. No epsilon/early return/ray cut.

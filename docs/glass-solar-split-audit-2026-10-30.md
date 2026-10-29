@@ -1,6 +1,9 @@
 # Glass Solar Compilation Boundary Audit
 
 Status: read-only decomposition, NOT implemented or performance accepted.
+Historical audit status above; the subsequent defaultOFF implementation and
+actual checks are in docs/glass-solar-visibility-2026-10-30.md. Driver timing,
+full-scene performance and promotion are still open.
 Codex specialist Russell inspected Git source pinned to clean d2145d7c,
 excluding development-only experiments. The snapshot folder is not a separate
 Git checkout: `git rev-parse HEAD` there resolves the parent development repo,

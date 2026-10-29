@@ -1636,6 +1636,8 @@ async function initRHI() {
     if (sceneClosed) return;
   }
   rhiCreationPromise = window.createRHI(canvas, {
+    glassSolarVisibilityStage: precisionQA && framePerfEnabled
+      && new URLSearchParams(location.search).get('glassSolarVisibility') === '1',
     skyWavefront: skyWavefrontRequested,
     primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,

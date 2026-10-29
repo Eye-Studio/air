@@ -1,0 +1,3 @@
+Algorithm : SHA256
+Hash      : 41E614A4EECD88C16C1D90154E66E11DC24CE5CBEDB5D3A0AD488D0BF6A40F81
+Path      : C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\.air-agents\glass-solar-visibility-v1.json

@@ -19,7 +19,8 @@ test('full production ABI matches the primary glass v2 probe protocol', () => {
   assert.equal(positive.record_stride, 3024);
   assert.equal(positive.inputs.length, positive.expected.length * 120);
   assert.equal(positive.semanticBaseWords, 100);
-  assert.equal(positive.semanticParentWords, 453);
+  // The formerly padding-only visibility word is now owned in all twelve leaves.
+  assert.equal(positive.semanticParentWords, 465);
   assert.match(positive.shader, /glassStageRecords: array<GlassContinuationPixel>/);
   assert.doesNotMatch(positive.shader, /FixtureRecord/);
   assert.ok(JSON.stringify(positive).length < 4 * 1024 * 1024);
@@ -45,7 +46,7 @@ test('reuse cases cover hit/ring thresholds, initial inactivity and changed leg 
   for (const ring of [.499999, .5, .500001]) assert.ok(phases.some(p => p[1] === ring));
   assert.deepEqual(positive.phases[0].filter(([t, r]) => t >= 0 && r > .5).map(p => p[2]), [3, 1, 2]);
   assert.ok(positive.phases.some(p => p[0][0] < 0));
-  assert.equal((positive.shader.match(/let before\d+=bitcast<u32>/g) || []).length, 553);
+  assert.equal((positive.shader.match(/let before\d+=bitcast<u32>/g) || []).length, 565);
   assert.equal((positive.shader.match(/else \{ if\(bitcast<u32>/g) || []).length, 100);
 });
 

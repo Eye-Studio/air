@@ -5,10 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Pending exact Glass solar split audit: docs/glass-solar-split-audit-2026-10-30.md.
-Read-only proposed visibility scalar boundary, not implementation or speedup.
-Preserve leaf/status/Beer/cloud/night order and verify padding ABI before use;
-coordinate generated stages/native profiler. Existing MISS sky split is NOT new.
+Exact Glass solar split: docs/glass-solar-visibility-2026-10-30.md (earlier audit
+linked there). DefaultOFF shared generator +browser/native opt-in stages.
+Scalar@148 in leaf padding/stride176; Z3dry/Z12full; old profiler slots stable,
+visibility appended6. Full2588PASS/1skip/native4PASS/Naga; actual controlled GPU
+2535HDR exact +poison/omission/ownership gates. External geometry/atmosphere
+are STUBS in numeric fixture. Real module compile/scene/nativeGPU/perf/public
+remain OPEN. Existing MISS sky split is NOT new; nested optical-depth cost stays.
 
 Dense aerial field candidate: docs/aerial-field-2026-10-30.md. DefaultOFF,
 loopback QA only; separate quarter-density producer/full-res resolve, local-view

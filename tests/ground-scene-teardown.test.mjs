@@ -65,7 +65,11 @@ test('scene abort removes real input and settings listeners and rejects late reg
 });
 
 test('all scene-owned listeners use abort lifetime, except the menu-only bootstrap', () => {
-  const declarations = app.match(/addEventListener\(/g) || [];
+  // The abort observer must not register with its own signal: that would remove
+  // it before dispatch. Its once-only cleanup is exercised by gpu-burst-qa.
+  const withoutAbortObserver = app.replace("sceneLifetime.signal.addEventListener('abort',", 'sceneAbortObserver(');
+  const declarations = withoutAbortObserver.match(/addEventListener\(/g) || [];
+  assert.equal((app.match(/sceneLifetime\.signal\.addEventListener\('abort',/g) || []).length, 1);
   assert.equal(declarations.length, 2, 'only menu-only bootstrap and scene helper register directly');
   const helper = app.slice(app.indexOf('function listenScene('), app.indexOf('let sceneFrameRequest'));
   const received = [];

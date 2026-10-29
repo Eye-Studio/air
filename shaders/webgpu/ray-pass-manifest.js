@@ -299,10 +299,17 @@
   const DRY_GLASS_SKY_TRANSPORT_STAGES = dryGlassStages(GLASS_SKY_TRANSPORT_STAGES);
   function getGlassTransportStages(params) {
     const enabled = params?.glassSkyStage === undefined ? false : params.glassSkyStage;
+    const visibility = params?.glassSolarVisibilityStage === undefined ? false : params.glassSolarVisibilityStage;
+    if (typeof visibility !== 'boolean') throw new TypeError('glassSolarVisibilityStage must be boolean');
     if (typeof enabled !== 'boolean') throw new TypeError('glassSkyStage must be boolean');
     if (enabled && params?.primaryWater !== false) throw new Error('Glass sky candidate requires explicit primaryWater=false');
-    if (params?.primaryWater === false) return enabled ? DRY_GLASS_SKY_TRANSPORT_STAGES : DRY_GLASS_TRANSPORT_STAGES;
-    return GLASS_TRANSPORT_STAGES;
+    const stages = params?.primaryWater === false
+      ? enabled ? DRY_GLASS_SKY_TRANSPORT_STAGES : DRY_GLASS_TRANSPORT_STAGES : GLASS_TRANSPORT_STAGES;
+    if (!visibility) return stages;
+    return Object.freeze(stages.flatMap(stage => stage.id === 'glassSolarLighting' ? [
+      Object.freeze({ id: 'glassSolarVisibility', file: 'glass-solar-visibility.wgsl',
+        readonly: false, workgroupsZ: stage.workgroupsZ }), stage,
+    ] : [stage]));
   }
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
@@ -431,9 +438,14 @@
       buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass');
     const compact = params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split;
-    const selectedGraph = stages === DRY_GLASS_SKY_TRANSPORT_STAGES
+    const selectedGraph = params?.glassSkyStage === true
       ? window.EngineLightingStageBuilder.splitGlassSkyStage(compact) : compact;
-    return finalizeStageGraph(selectedGraph, params);
+    const finalGraph = params?.glassSolarVisibilityStage === true
+      ? window.EngineLightingStageBuilder.splitGlassSolarVisibility(selectedGraph) : selectedGraph;
+    if (Object.keys(finalGraph.files).join() !== stages.map(stage => stage.file).join()) {
+      throw new Error('Glass generated stages do not match dispatch descriptors');
+    }
+    return finalizeStageGraph(finalGraph, params);
   }
 
   function buildSpecularTransportWGSL(ray, params) {

@@ -187,6 +187,7 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
+    const glassSolarVisibilityStage = options.glassSolarVisibilityStage === undefined ? false : options.glassSolarVisibilityStage;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, skyWavefront = false, reliefFrame = false } = options;
     if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
@@ -209,7 +210,7 @@
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
-    const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
+    const glassStages = getGlassTransportStages({primaryWater, glassSkyStage, glassSolarVisibilityStage});
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     // Match native: a world's base image already contains its atmosphere.
@@ -278,7 +279,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, skyWavefront, ...(reliefFrame ? { reliefFrame: true } : {}) });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, glassSolarVisibilityStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, skyWavefront, ...(reliefFrame ? { reliefFrame: true } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }

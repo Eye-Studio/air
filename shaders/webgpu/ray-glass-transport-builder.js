@@ -217,7 +217,7 @@ function generateGlassContinuations(source, { primaryWater = true } = {}) {
   const base = generateGlassStages(source);
   const leafFields = [
     { name: 'ro', type: 'vec3f' }, { name: 'rd', type: 'vec3f' }, { name: 'hit', type: 'Hit' },
-    ...['fullShade', 'useShaded', 'inWater', 'waterPath', 'status'].map(name => ({ name, type: 'f32' })),
+    ...['fullShade', 'useShaded', 'inWater', 'waterPath', 'status', 'solarVisibility'].map(name => ({ name, type: 'f32' })),
     { name: 'color', type: 'vec3f' },
     { name: 'weight', type: 'f32' },
   ];
@@ -254,6 +254,7 @@ fn continuationPackWaterLeaf(geo: WaterSecondaryLeaf, fullShade: f32, useShaded:
   leaf.inWater = 0.0;
   leaf.waterPath = geo.waterPath;
   leaf.status = f32(geo.status);
+  leaf.solarVisibility = 1.0;
   leaf.weight = geo.weight;
   return leaf;
 }
@@ -292,6 +293,7 @@ fn continuationExpand(leg: GlassStageLeg) -> GlassContinuationParent {
     leaf.inWater = 0.0;
     leaf.waterPath = 0.0;
     leaf.status = f32(WATER_SEC_OPAQUE);
+    leaf.solarVisibility = 1.0;
     leaf.weight = 1.0;
     parent.leaves[0] = leaf;
   }
@@ -456,6 +458,7 @@ function compactOpaqueGlassTransport(graph) {
     leaf.inWater = 0.0;
     leaf.waterPath = 0.0;
     leaf.status = f32(WATER_SEC_OPAQUE);
+    leaf.solarVisibility = 1.0;
     leaf.weight = 1.0;
     parent.leaves[0] = leaf;`;
   splitContinuationOnce(expansionPolicy, opaqueLeaf);

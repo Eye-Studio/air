@@ -59,7 +59,7 @@ test('shared opt-in descriptor selection and build agree while default/wet remai
   }
 });
 
-async function host(enabled) {
+async function host(enabled, glassSolarVisibilityStage = false, primaryWater = false) {
   const modules=[], pipelines=[], buffers=[], dispatches=[];
   const device={limits:{maxStorageBufferBindingSize:128*1024*1024,maxBufferSize:128*1024*1024},
     createBindGroupLayout:d=>d, createPipelineLayout:d=>d, createBindGroup:d=>d,
@@ -74,7 +74,7 @@ async function host(enabled) {
     vm.runInNewContext(source(file),context);
   }
   const owner=await window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device,
-    {maxSpheres:32,primaryWater:false,glassSkyStage:enabled,worldGeometry:true,lineLighting:false});
+    {maxSpheres:32,primaryWater,glassSkyStage:enabled,glassSolarVisibilityStage,worldGeometry:true,lineLighting:false});
   await owner.compilePass('glass');
   const resources=owner.createGlassTransportResources(129,129);
   let current;
@@ -102,5 +102,20 @@ test('real manifest drives matching compiler and resource stage order/depth for 
       assert.equal(dispatch.id,'pro-'+stages[i].id+'-pipeline');
       assert.equal(dispatch.size[2],stages[i].workgroupsZ??1);
     }
+  }
+});
+
+test('solar visibility candidate compiles and dispatches the actual shared dry/wet/sky stage matrix',async()=>{
+  for(const [primaryWater,glassSkyStage] of [[false,false],[false,true],[true,false]]) {
+    const data=await host(glassSkyStage,true,primaryWater);
+    const stages=Array.from(manifest.getGlassTransportStages({primaryWater,glassSkyStage,glassSolarVisibilityStage:true}));
+    assert.deepEqual(data.modules.filter(m=>m.label.startsWith('pro-glass')).map(m=>m.label),stages.map(s=>'pro-'+s.id));
+    assert.equal(data.dispatches.length,stages.length*4);
+    for(let tile=0;tile<4;tile++) for(let i=0;i<stages.length;i++) {
+      assert.equal(data.dispatches[tile*stages.length+i].id,'pro-'+stages[i].id+'-pipeline');
+      assert.equal(data.dispatches[tile*stages.length+i].size[2],stages[i].workgroupsZ??1);
+    }
+    const pipeline=data.pipelines.find(p=>p.label==='pro-glassSolarVisibility-pipeline');
+    assert.equal(pipeline.layout.bindGroupLayouts[2].entries[0].buffer.type,'storage');
   }
 });

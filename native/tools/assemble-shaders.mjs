@@ -189,6 +189,12 @@ function resolveGlassSkyStageOptIn() {
   );
 }
 const glassSkyStageOptIn = resolveGlassSkyStageOptIn();
+const glassSolarVisibilityOptIn = (() => {
+  const raw = process.env.AIR_GLASS_SOLAR_VISIBILITY_STAGE;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error('Invalid AIR_GLASS_SOLAR_VISIBILITY_STAGE; expected unset, 0, or 1');
+})();
 
 /**
  * Same params for Glass builder and stage getter.
@@ -198,6 +204,7 @@ function glassTransportParams(params = DEFAULT_PARAMS) {
   return {
     ...params,
     glassSkyStage: glassSkyStageOptIn && params.primaryWater === false,
+    glassSolarVisibilityStage: glassSolarVisibilityOptIn,
   };
 }
 

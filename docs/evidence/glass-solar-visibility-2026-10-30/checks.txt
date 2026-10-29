@@ -1,0 +1,14 @@
+✔ known sRGB transfer values, toe, and display saturation (0.1927ms)
+✔ malformed pixels and invalid samples reject, including invalid NIR on nodata (2.0055ms)
+ℹ tests 2589
+ℹ suites 2
+ℹ pass 2588
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 58259.2808
+warning: gl-native@0.1.0: Validated 22 shared staged WGSL modules (no GPU execution)
+warning: gl-native@0.1.0: Validated 84 native profile WGSL modules (no GPU execution)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.62s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 133 filtered out; finished in 0.00s

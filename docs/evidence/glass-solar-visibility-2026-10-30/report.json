@@ -1,0 +1,147 @@
+{
+  "state": "pass",
+  "results": [
+    {
+      "variant": "full",
+      "scenario": "solar-cloud-night",
+      "leaves": 126,
+      "hdrComponents": 378,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 192,
+        "omittedConsumer": 375,
+        "poisonedProducer": 192
+      }
+    },
+    {
+      "variant": "full",
+      "scenario": "reflection-main-shadows-disabled",
+      "leaves": 126,
+      "hdrComponents": 378,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 168,
+        "omittedConsumer": 375,
+        "poisonedProducer": 168
+      }
+    },
+    {
+      "variant": "full",
+      "scenario": "sun-disabled",
+      "leaves": 126,
+      "hdrComponents": 378,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 0,
+        "omittedConsumer": 360,
+        "poisonedProducer": 0
+      }
+    },
+    {
+      "variant": "full",
+      "scenario": "sun-intensity-threshold",
+      "leaves": 126,
+      "hdrComponents": 378,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 0,
+        "omittedConsumer": 360,
+        "poisonedProducer": 0
+      }
+    },
+    {
+      "variant": "full",
+      "scenario": "atmosphere-disabled",
+      "leaves": 126,
+      "hdrComponents": 378,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 192,
+        "omittedConsumer": 375,
+        "poisonedProducer": 192
+      }
+    },
+    {
+      "variant": "dry",
+      "scenario": "solar-cloud-night",
+      "leaves": 43,
+      "hdrComponents": 129,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 78,
+        "omittedConsumer": 105,
+        "poisonedProducer": 78
+      }
+    },
+    {
+      "variant": "dry",
+      "scenario": "reflection-main-shadows-disabled",
+      "leaves": 43,
+      "hdrComponents": 129,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 72,
+        "omittedConsumer": 105,
+        "poisonedProducer": 72
+      }
+    },
+    {
+      "variant": "dry",
+      "scenario": "sun-disabled",
+      "leaves": 43,
+      "hdrComponents": 129,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 0,
+        "omittedConsumer": 36,
+        "poisonedProducer": 0
+      }
+    },
+    {
+      "variant": "dry",
+      "scenario": "sun-intensity-threshold",
+      "leaves": 43,
+      "hdrComponents": 129,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 0,
+        "omittedConsumer": 36,
+        "poisonedProducer": 0
+      }
+    },
+    {
+      "variant": "dry",
+      "scenario": "atmosphere-disabled",
+      "leaves": 43,
+      "hdrComponents": 129,
+      "maxError": 0,
+      "bitDifferences": 0,
+      "unchangedOtherScratch": true,
+      "controls": {
+        "omittedProducer": 78,
+        "omittedConsumer": 105,
+        "poisonedProducer": 78
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Actual production tiled glassMain solar entries, real full/dry scratch ABI; populated prior local color. External sky, geometry visibility, atmosphere and clouds are deterministic finite stubs. Canonical Beer helper uses fixed absorption coefficients. NOT production scene, physical transport, compile-time or performance validation."
+}

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Exact Glass solar visibility candidate: docs/glass-solar-visibility-2026-10-30.md.
+Shared producer/consumer, padded leaf ABI, browser/native opt-in and evidence;
+defaultOFF, production compile/scene performance/public acceptance still OPEN.
+
 Shared planetary data host ports:
 docs/planet-relief-host-ports-2026-10-28.md. Acquisition, verification, actor/view
 residency and packet production live in engine/terrain, with browser facade and
