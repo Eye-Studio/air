@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Monotone relief interval trial CLOSED/no demo promotion:
+docs/relief-monotone-2026-10-29.md. Actual672v3GPU roots agree/maxError0,
+but only15/30483trace samples saved (~0.049%); no total-frame win measured.
+Initial general one-sided proposal has radial/tolerance/overrelax proof gaps;
+narrow monotone candidate still lacks v4/inner-shell gates. Tools-only, default
+sources unchanged; do not rerun/integrate it to solve demo EarthFPS.
+
 Local terrain interval trial CLOSED/REJECTED: docs/local-terrain-cover-2026-10-29.md.
 One-patch closed interval proof and actual GPU18160equal roots pass, but SAME
 game OFF43.384832ms versusON43.974656ms gives no total-GPU win; Trace saves cost

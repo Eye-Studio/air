@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "Actual global/fine relief roots and query counts on synthetic v3 packets; not full scene/FPS or real DEM quality",
+  "adapter": {},
+  "compileMs": [
+    5279.5,
+    5157.599999964237
+  ],
+  "summaries": [
+    {
+      "shape": "flat",
+      "cases": 224,
+      "referenceQueries": 4614,
+      "candidateQueries": 4614,
+      "certificates": 7,
+      "maxError": 0,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "shape": "ramp",
+      "cases": 224,
+      "referenceQueries": 13322,
+      "candidateQueries": 13307,
+      "certificates": 548,
+      "maxError": 0,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "shape": "ridge",
+      "cases": 224,
+      "referenceQueries": 12547,
+      "candidateQueries": 12547,
+      "certificates": 268,
+      "maxError": 0,
+      "failures": [],
+      "failureCount": 0
+    }
+  ],
+  "errors": []
+}
