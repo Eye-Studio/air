@@ -25,6 +25,17 @@ unchanged. Existing <=8 photo layers, source coverage and persistent cook/storag
 limits remain unchanged. Exact repeated ray queries retain the existing cache.
 
 ## Verification
+Build PASS97.7s, app.48173cac46.js from40d756be plus documented local WIP.
+The selective release tree was independently checked: its canonical world helper,
+imagery host block and detail planner equal the tested bytes. Exactly seven geo
+source/test/knowledge paths changed from3328bbc7; no shader/RHI/private files.
+
+Published main4543ef29f3ff306ad076fea013e416c8f97e573f: CI40802344385 build-push
+and deploy SUCCESS. Public HTTPS build-info returned this exact revision with
+builtAt2026-10-29T01:48:05.954Z. Both existing verify-web-release and
+verify-world-data-release commands passed; data ready without preparation.
+These delivery checks do not establish visible fine imagery or an FPS gain.
+
 Full `npm test`:2314 PASS/21 skipped/0 failures,2335 total,53.422s. This includes
 source/mocked contracts, not GPU image or driver compilation acceptance.
 
