@@ -5,7 +5,9 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
-Direct sky wavefront candidate: docs/direct-sky-wavefront-2026-10-29.md.
+Direct sky wavefront CLOSED/REJECTED: docs/direct-sky-wavefront-2026-10-29.md.
+Actual fixed-ground240frameGPU:45.187->45.744ms, Direct19.268->20.185ms.
+No performance promotion/default/public change. Do not repeat unchanged.
 DefaultOFF, same canonical quadrature split into setup/12independentZqueries/
 orderedcomposition;128B bounded Direct scratch, record0 tile metadata96/112,
 no additional binding/uniform ABI. Cloud bank keeps stride and canonical fallback.
