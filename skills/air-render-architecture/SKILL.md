@@ -10,6 +10,10 @@ Browser scene listeners use its abort signal; RAF/diagnostic timer handles are
 cancelled on close and late callbacks cannot render/update UI. Keep document
 settings/menu ownership separate. Host tests are not runtime/FPS acceptance;
 soft navigation/device leasing/cache integration remain separate work.
+Selective9c746472 is now public (Deploy40868078212 SUCCESS); clean2295tests,
+build/native check, localcontrols/earlyexit and publicLab image/errors/menu pass.
+Production86listeners exclude the development GPU-burst listener. No shader,
+FPS/cold-start speedup or full-light artistic acceptance claim follows.
 
 Pipeline lifetime component: docs/pipeline-cache-lifetime-2026-10-29.md.
 Exact source/entry/constants/layout + device identity, bounded LRU, pending

@@ -50,8 +50,19 @@ off, atmosphere off; this image is not full-light artistic acceptance. Warm
 pipeline-ready milliseconds and background HUD FPS are NOT cold-start/FPS
 benchmarks. Evidence in `evidence/scene-callback-retirement-2026-10-29/`.
 
-Main fast-forward push succeeded for9c746472. CI/public delivery pending;
-do not rerun a deployment or send extra Telegram network-test messages.
+Main fast-forward push succeeded for9c746472. Deploy40868078212 completed
+SUCCESS (frontend/world-data images and deploy; data-check skipped). Actual
+public HTTPS verifier confirms revision9c, HTML references, bundle contents and
+all declared UI asset hashes; app.bbe844651f.js. Local and container obfuscation
+hashes differ; each is checked against its own exact manifest, not assumed equal.
+
+Ordinary PUBLIC Lab reached all requested stages through final atmosphere,
+actual astronaut/room image, errors[] and normal menu return/errors[] in the
+same existing tab. Raw public-delivery.json/public-lab.* /public-compile.json /
+public-errors.json/public-menu.* retain the checks. Same persisted settings
+and FPS/cold-start limitations as above apply. Public menu left open, scene
+renderer and compiler closed. No deployment rerun or extra Telegram test sent.
+Latest verified public runtime is9c746472; full goal remains active.
 
 This does not cancel GPU compilation already inside the driver, reduce first
 cold shader compilation, improve measured scene FPS, implement soft scene

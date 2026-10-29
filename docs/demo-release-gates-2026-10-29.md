@@ -15,8 +15,11 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published artifact is194d2eabf737c31ae4b88a867848b0fa3697dd68
-(CI40864234453 success). Physics close/late-world publication retirement,
+Latest verified published artifact is9c746472cc5bfdcbeaeff9cf97d16e772a666678
+(CI40868078212 success). Scene listeners/queued-frame retirement, clean2295
+tests/build/native check, localcontrols/earlyexit and publicLab image/errors/menu
+pass: docs/scene-callback-retirement-2026-10-29.md. No shader/FPS/cold-start
+change. Parent194d2eab (CI40864234453 success) physics close/late-world publication retirement,
 clean tests/build/native check and ordinary publicLab image/errors/menu pass:
 docs/physics-scene-disposal-2026-10-29.md. No shader/FPS/cache-host change.
 Parent5e765b6e exact public HTTPS metadata/bundle hashes are accepted;
@@ -55,7 +58,7 @@ silently disabling demanded effects or lowering resolution.
 ## Findings First
 - P0: startup/NVIDIA acceptance is not established for the demo release. `docs/native-orbit-startup-2026-10-28.md` records ~273s base/~788s reflections on DX12 RTX3060Ti; dirty, featureless native build, NOT a release benchmark. Repro: ordinary Orbit selection, retain stage logs through full readiness.
 - P0: menu repaint is not compiler cancellation or successful escape. `env/browser/scene-menu.js` tracks teardown; `env/browser/app.js` closes admission/disposes pending RHI. Repro: return while compiling, then select another scene and confirm actual navigation/readiness, not merely visible cards.
-- Release baseline: `194d2eab` is the latest verified public artifact. Older public revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
+- Release baseline: `9c746472` is the latest verified public artifact. Older public revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
 
 ## Freeze Scope And Source Gates
 - [ ] Freeze the five existing scenes plus present experimental Rocket: `lab-room`, `orbit`, `earth`, `lake`, `glass-liquid`, `rocket` (`index.html:17-37`, `env/browser/scene-menu.js:19`). Record owner and PASS/FAIL/BLOCKED per scene.
