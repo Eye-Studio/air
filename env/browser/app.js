@@ -2409,13 +2409,14 @@ function render(timeMs) {
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
   if (planetImagery) {
-    const footprintBounds = planetViewInterest.distance <= 20000
-      ? window.EngineWorld.surfaceViewFootprint(viewCamPos, renderBasis, gravityBody,
-        { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height),
-          surfaceRayQuery: planetViewRayQuery }) : null;
-    planetImagery.update({ latitude: planetViewInterest.lat, longitude: planetViewInterest.lon,
-      height: planetViewInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
-      metresPerPixel: planetViewMetresPerPixel });
+    const detailView = window.EngineWorld.surfaceViewDetailInterest(viewCamPos, renderBasis, gravityBody,
+      { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height),
+        surfaceRayQuery: planetViewRayQuery });
+    const imageryInterest = detailView?.interest ?? planetViewInterest;
+    const footprintBounds = detailView?.bounds ?? null;
+    planetImagery.update({ latitude: imageryInterest.lat, longitude: imageryInterest.lon,
+      height: imageryInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
+      metresPerPixel: Math.max(imageryInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
   }
   updateTerrainRetryButton();
   const terrainSample = terrainProviderLayer.lastSample;

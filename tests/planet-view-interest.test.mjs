@@ -176,9 +176,9 @@ test('certified terrain misses suppress analytic interest and footprint hits', (
   near(actual.distance, 10000); near(actual.lat, 0); near(actual.lon, 0);
   assert.equal(world.surfaceViewFootprint(position, basis, body,
     { fovDegrees: 80, aspect: 1.5, surfaceRayQuery: () => null }), null);
-  assert.equal(world.surfaceViewFootprint(position, basis, body,
+  assert.ok(world.surfaceViewFootprint(position, basis, body,
     { fovDegrees: 80, aspect: 1.5,
-      surfaceRayQuery: (origin, ray) => ray.x > 0 && ray.y > 0 ? null : shellDistance(origin, ray, body.radius + 1000) }), null);
+      surfaceRayQuery: (origin, ray) => ray.x > 0 && ray.y > 0 ? null : shellDistance(origin, ray, body.radius + 1000) }));
 });
 
 test('undefined terrain result preserves the default analytic fallback', () => {
@@ -256,5 +256,131 @@ test('invalid terrain callback types and return values are explicitly rejected',
     assert.throws(() => world.surfaceViewInterest(position, basis.forward, body, surfaceRayQuery));
     assert.throws(() => world.surfaceViewFootprint(position, basis, body,
       { fovDegrees: 80, aspect: 1.5, surfaceRayQuery }));
+  }
+});
+
+test('mixed skyline retains real lower-frustum terrain even when the centre misses', () => {
+  for (const tilt of [0, -.05]) {
+    const position = { x: 0, y: 0, z: body.radius + 30 };
+    const basis = { forward: { x: 0, y: 1, z: tilt }, right: { x: 1, y: 0, z: 0 },
+      up: { x: 0, y: -tilt, z: 1 } };
+    const points = [];
+    let calls = 0, misses = 0;
+    const bounds = world.surfaceViewFootprint(position, basis, body, { fovDegrees: 80, aspect: 1.5,
+      surfaceRayQuery: (origin, ray) => {
+        calls++;
+        const distance = shellDistance(origin, ray, body.radius);
+        if (distance === null) misses++;
+        else points.push({ ...sphericalEndpoint(origin, ray, distance), distance });
+        return distance;
+      } });
+    assert.equal(calls, 15); assert.ok(misses > 0); assert.ok(bounds);
+    const nearest = Math.min(...points.map(p => p.distance));
+    const selected = points.filter(p => p.distance <= Math.min(20000, nearest * 4));
+    for (const [key, axis, extremum] of [['latMin', 'lat', Math.min], ['latMax', 'lat', Math.max],
+      ['lonMin', 'lon', Math.min], ['lonMax', 'lon', Math.max]]) {
+      near(bounds[key], extremum(...selected.map(p => p[axis])), 1e-10);
+    }
+  }
+});
+
+test('far horizon cannot inflate foreground IO; all distant, sky and line-only hits return null', () => {
+  const position = { x: 0, y: 0, z: body.radius + 100 };
+  const basis = { forward: { x: 0, y: 1, z: 0 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 0, z: 1 } };
+  const options = { fovDegrees: 80, aspect: 1.5 };
+  const query = (origin, ray) => ray.z < 0 ? shellDistance(origin, ray, body.radius) : 19999;
+  const bounds = world.surfaceViewFootprint(position, basis, body, { ...options, surfaceRayQuery: query });
+  assert.ok(bounds); assert.ok(bounds.latMax < .01, '19km horizon samples must not dominate near ground');
+  for (const surfaceRayQuery of [() => null, () => 20000.001,
+    (origin, ray) => ray.z < -.3 ? shellDistance(origin, ray, body.radius) : null]) {
+    assert.equal(world.surfaceViewFootprint(position, basis, body, { ...options, surfaceRayQuery }), null);
+  }
+  const nadir = { ...basis, forward: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 } };
+  assert.ok(world.surfaceViewFootprint(position, nadir, body, { ...options, surfaceRayQuery: () => 20000 }));
+  assert.equal(world.surfaceViewFootprint(position, { ...nadir, forward: { x: 0, y: 0, z: 1 } }, body, options), null);
+});
+
+test('near footprint unwraps dateline locally and refuses polar/global or zero-area bounds', () => {
+  for (const lon of [179.999, -179.999]) {
+    const frame = world.geographicFrame({ lat: 10, lon, height: 1000 }, body);
+    const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z }, right: frame.east, up: frame.north };
+    const bounds = world.surfaceViewFootprint(frame.origin, basis, body, { fovDegrees: 80, aspect: 1.5 });
+    assert.ok(bounds); assert.ok(bounds.lonMax - bounds.lonMin < .1);
+    assert.ok(bounds.lonMin < lon && bounds.lonMax > lon);
+  }
+  for (const lat of [-90, 90]) {
+    const frame = world.geographicFrame({ lat, lon: 0, height: 1000 }, body);
+    const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z }, right: frame.east, up: frame.north };
+    assert.equal(world.surfaceViewFootprint(frame.origin, basis, body, { fovDegrees: 80, aspect: 1.5 }), null);
+  }
+  const basis = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
+  const position = { x: 0, y: 0, z: body.radius };
+  assert.equal(world.surfaceViewFootprint(position, basis, body,
+    { fovDegrees: 80, aspect: 1.5, surfaceRayQuery: () => 0 }), null);
+});
+
+test('malformed projection and basis fail strictly even with all-sky terrain queries', () => {
+  const position = { x: 0, y: 0, z: body.radius + 10 };
+  const basis = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
+  const options = { fovDegrees: 80, aspect: 1.5, surfaceRayQuery: () => null };
+  for (const value of [NaN, Infinity, 0, -1, '80', 179]) {
+    assert.throws(() => world.surfaceViewFootprint(position, basis, body, { ...options, fovDegrees: value }));
+  }
+  for (const aspect of [NaN, Infinity, 0, -1, '1']) {
+    assert.throws(() => world.surfaceViewFootprint(position, basis, body, { ...options, aspect }));
+  }
+  for (const up of [{ x: NaN, y: 1, z: 0 }, { x: 0, y: 0, z: 0 }, basis.right]) {
+    assert.throws(() => world.surfaceViewFootprint(position, { ...basis, up }, body, options), /basis/);
+  }
+});
+
+test('detail interest exposes the nearest real foreground hit despite a distant centre', () => {
+  const position = { x: 0, y: 0, z: body.radius + 1000 };
+  const basis = { forward: { x: 0, y: 1, z: -.04 }, right: { x: 1, y: 0, z: 0 },
+    up: { x: 0, y: .04, z: 1 } };
+  const options = { fovDegrees: 80, aspect: 1.5 };
+  const length = Math.hypot(basis.forward.y, basis.forward.z);
+  const centreDistance = shellDistance(position,
+    { x: 0, y: basis.forward.y / length, z: basis.forward.z / length }, body.radius);
+  assert.ok(centreDistance > 20000, `actual centre range: ${centreDistance}`);
+
+  const points = [];
+  let calls = 0;
+  const surfaceRayQuery = (origin, ray) => {
+    calls++;
+    const distance = shellDistance(origin, ray, body.radius);
+    if (distance !== null) points.push({ ...sphericalEndpoint(origin, ray, distance), distance });
+    return distance;
+  };
+  const detail = world.surfaceViewDetailInterest(position, basis, body, { ...options, surfaceRayQuery });
+  assert.equal(calls, 15);
+  assert.ok(detail);
+  assert.deepEqual(Object.keys(detail).sort(), ['bounds', 'interest']);
+  assert.deepEqual(Object.keys(detail.interest).sort(), ['distance', 'lat', 'lon', 'target']);
+  const nearest = points.reduce((a, b) => a.distance <= b.distance ? a : b);
+  assert.ok(nearest.distance < 20000);
+  assert.equal(detail.interest.target, 'surface');
+  for (const key of ['lat', 'lon', 'distance']) near(detail.interest[key], nearest[key], 1e-10);
+  assert.ok(detail.interest.lat > 0, 'reference is real visible ground, not the camera subpoint');
+  const selected = points.filter(p => p.distance <= Math.min(20000, nearest.distance * 4));
+  for (const [key, axis, extremum] of [['latMin', 'lat', Math.min], ['latMax', 'lat', Math.max],
+    ['lonMin', 'lon', Math.min], ['lonMax', 'lon', Math.max]]) {
+    near(detail.bounds[key], extremum(...selected.map(p => p[axis])), 1e-10);
+  }
+  calls = 0;
+  const legacy = world.surfaceViewFootprint(position, basis, body, { ...options, surfaceRayQuery });
+  assert.equal(calls, 15, 'legacy wrapper adds no queries');
+  assert.deepEqual(legacy, detail.bounds, 'legacy returns identical geographic bounds');
+  const analytic = world.surfaceViewDetailInterest(position, basis, body, options);
+  for (const key of Object.keys(detail.bounds)) near(analytic.bounds[key], detail.bounds[key], 1e-10);
+  for (const key of ['lat', 'lon', 'distance']) near(analytic.interest[key], detail.interest[key], 1e-6);
+  for (const query of [() => null, () => 30000]) {
+    calls = 0;
+    const skyOptions = { ...options, surfaceRayQuery: (...args) => { calls++; return query(...args); } };
+    assert.equal(world.surfaceViewDetailInterest(position, basis, body, skyOptions), null);
+    assert.equal(calls, 15);
+    calls = 0;
+    assert.equal(world.surfaceViewFootprint(position, basis, body, skyOptions), null);
+    assert.equal(calls, 15);
   }
 });

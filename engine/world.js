@@ -248,26 +248,48 @@
     return { lat: surface.lat, lon: surface.lon, distance, target: 'surface' };
   }
 
-  // Nine reference-body rays bound a near-ground IO footprint, not curved-horizon visibility.
-  function surfaceViewFootprint(position, basis, body, { fovDegrees, aspect, surfaceRayQuery }) {
+  // Limited IO hint, NOT full visibility: only real near hits, never camera fallback.
+  // Fifteen rays and a 4:1 slant-range window keep the horizon from evicting foreground detail.
+  // The interest is the nearest accepted ray hit (slant metres), not datum height.
+  function surfaceViewDetailInterest(position, basis, body, { fovDegrees, aspect, surfaceRayQuery }) {
     if (!Number.isFinite(fovDegrees) || fovDegrees <= 0 || fovDegrees >= 179
       || !Number.isFinite(aspect) || aspect <= 0) throw new RangeError('view footprint projection');
-    const center = surfaceViewInterest(position, basis.forward, body, surfaceRayQuery);
-    if (center.target !== 'surface') return null;
+    for (const name of ['forward', 'right', 'up']) {
+      const v = basis[name];
+      if (!v || !['x', 'y', 'z'].every(axis => Number.isFinite(v[axis]))
+        || !(Math.hypot(v.x, v.y, v.z) > 0)) throw new RangeError('view footprint basis');
+    }
+    const determinant = dot3(normalize3(basis.forward),
+      cross3(normalize3(basis.right), normalize3(basis.up)));
+    if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-10) throw new RangeError('view footprint basis');
     const scale = .5 * Math.tan(fovDegrees * Math.PI / 360);
-    let latMin = Infinity, latMax = -Infinity, lonMin = Infinity, lonMax = -Infinity;
-    for (const y of [-1, 0, 1]) for (const x of [-1, 0, 1]) {
+    const hits = [];
+    for (const y of [-1, -.5, 0, .5, 1]) for (const x of [-1, 0, 1]) {
       const ray = {};
       for (const axis of ['x', 'y', 'z']) ray[axis] = basis.forward[axis]
         + x * aspect * scale * basis.right[axis] + y * scale * basis.up[axis];
       const point = surfaceViewInterest(position, ray, body, surfaceRayQuery);
-      if (point.target !== 'surface') return null;
+      if (point.target === 'surface' && point.distance <= 20000) hits.push({ ...point, x, y });
+    }
+    if (!hits.length) return null;
+    const center = hits.reduce((a, b) => a.distance <= b.distance ? a : b);
+    const nearHits = hits.filter(point => point.distance <= center.distance * 4);
+    // A line or a single contact does not define a geographic area. Do not pad it.
+    const a = nearHits[0], b = nearHits[1];
+    if (!b || !nearHits.some(c => (b.x - a.x) * (c.y - a.y) !== (b.y - a.y) * (c.x - a.x))) return null;
+    let latMin = Infinity, latMax = -Infinity, lonMin = Infinity, lonMax = -Infinity;
+    for (const point of nearHits) {
       const lon = center.lon + normalizeLongitude(point.lon - center.lon);
       latMin = Math.min(latMin, point.lat); latMax = Math.max(latMax, point.lat);
       lonMin = Math.min(lonMin, lon); lonMax = Math.max(lonMax, lon);
     }
     return latMin < latMax && lonMin < lonMax && lonMax - lonMin < 180
-      ? { latMin, latMax, lonMin, lonMax } : null;
+      ? { bounds: { latMin, latMax, lonMin, lonMax },
+        interest: { lat: center.lat, lon: center.lon, distance: center.distance, target: 'surface' } } : null;
+  }
+
+  function surfaceViewFootprint(position, basis, body, options) {
+    return surfaceViewDetailInterest(position, basis, body, options)?.bounds ?? null;
   }
 
   function geographicFrame(coordinates, body) {
@@ -332,6 +354,7 @@
     latLonToWorld,
     worldToGeodetic,
     surfaceViewInterest,
+    surfaceViewDetailInterest,
     surfaceViewFootprint,
     gpsCoordinatesToGeodetic,
     geographicFrame,
