@@ -22,5 +22,19 @@ semantics remain unchanged; no native URL layer exists to modify.
 Focused19testsPASS: actual menu callbacks and actual location parser cover Lab,
 Orbit, Lake, Glass and Rocket transitions, duplicate parameters, Earth re-entry,
 QA exit, unrelated parameters/hash, teardown ordering and no GPU menu admission.
-Clean full suite/build and real fixed-route browser acceptance remain pending.
-Do not infer a successful transition merely from visible menu cards.
+Clean release96812632 (parent13b75371) changes ONLY the menu runtime file plus
+tests/knowledge. Full clean2269PASS/19skip/2288total,0fail,46.722s; production
+build100.7s PASS/app.fded67c2a0.js/dirty=false. The existing4173 HTTPS server
+serves this exact clean revision; no additional server/native app was started.
+
+Actual local browser: fresh menu with the original Earth spawnLat/Lon -> click
+Lab -> URL contains only framePerf/gpuPassPerf/scene=lab-room -> normal boot,
+all demanded pipelines ready, actor/room image and scoped current-bundle errors[].
+Normal return to menu succeeded. Raw `local-lab-boot-after.txt`, `local-lab-ready.*`,
+`local-errors.json`, `local-compile-events.json`, `local-menu-return.txt` under
+the same evidence directory. Roughly1Hz automated RAF is NOT FPS evidence.
+
+Source96812632 was pushed to main; deploy40821161109 observed IN_PROGRESS.
+Public delivery and actual fixed public route remain pending, not implied by
+local success or menu visibility. The shader/source acceptance of parent13b is
+separate; this host-only change does not alter rendering/physics formulas.

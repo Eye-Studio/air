@@ -1,0 +1,68 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?framePerf=1&gpuPassPerf=1".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?framePerf=1&gpuPassPerf=1
+	2 container
+		3 container Description: Выбор сцены, ID: sceneMenu
+			4 heading GROUND, Value: 1
+				5 text GROUND
+			6 text Выберите место, с которого начнётся ваша история
+			7 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
+				8 text ЗЕМЛЯ
+				9 text Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
+			10 button РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК) Запуск с Земли; разделение ступеней ещё в разработке
+				11 text РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК)
+				12 text Запуск с Земли; разделение ступеней ещё в разработке
+			13 button ОРБИТА Старт внутри стеклянного тора на высоте 200 км
+				14 text ОРБИТА
+				15 text Старт внутри стеклянного тора на высоте 200 км
+			16 button ОЗЕРО (В РАЗРАБОТКЕ) Остров, волны и преломление; каустика и шторм ещё в работе
+				17 text ОЗЕРО (В РАЗРАБОТКЕ)
+				18 text Остров, волны и преломление; каустика и шторм ещё в работе
+			19 button ЛАБОРАТОРНЫЙ ЗАЛ Помещение с паркетом, штукатуркой и потолочными лампами
+				20 text ЛАБОРАТОРНЫЙ ЗАЛ
+				21 text Помещение с паркетом, штукатуркой и потолочными лампами
+			22 button СТАКАН (GPU-ПРОТОТИП) Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+				23 text СТАКАН (GPU-ПРОТОТИП)
+				24 text Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+			25 container Меню игры
+				26 button НАСТРОЙКИ, ID: menuSettingsBtn
+				27 link Description: ВЫЙТИ В AIR ENGINE, Value: localhost:4173/, ID: leaveGroundBtn
+			28 text Держись за поверхность.
+		29 text framePerf visibility=visible focus=true
+RAF interval ms  med=1004.40 p95=1008.64 n=113
+CPU total ms  med=19.90 p95=33.58 n=113
+CPU sim/player/char ms  med=7.80 p95=18.44 n=113
+CPU character subset ms  med=6.50 p95=12.82 n=113
+CPU packet ms  med=7.60 p95=16.52 n=113
+CPU present encode-submit ms  med=3.00 p95=5.34 n=113
+GPU frame ms  med=58.98 p95=72.76 n=113
+Scene present interval ms  med=1004.35 p95=1021.65 n=112
+counts raf=114 cpuFrames=113 scene=113 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=113 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=6.80 p95=15.34 n=113
+CPU ray mesh subset ms  med=0.20 p95=0.80 n=113
+CPU present begin ms  med=0.10 p95=0.20 n=113
+CPU present scene-upload ms  med=1.70 p95=3.12 n=113
+CPU present views ms  med=1.10 p95=2.16 n=113
+CPU present finish-submit ms  med=0.10 p95=0.30 n=113
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=113
+CPU character present encode subset ms  med=0.90 p95=1.78 n=113
+CPU character present history subset ms  med=0.00 p95=0.00 n=113
+CPU character present copy subset ms  med=0.00 p95=0.10 n=113
+CPU character present surface subset ms  med=0.90 p95=1.74 n=113
+CPU character present upload subset ms  med=0.80 p95=1.52 n=113
+CPU character present upload-write subset ms  med=0.80 p95=1.52 n=113
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=113
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=113
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=113
+GPU pro-trace ms  med=2.03 p95=3.24 n=113
+GPU direct-tiled-light-transport ms  med=20.51 p95=24.92 n=113
+GPU pro-output ms  med=5.11 p95=6.55 n=113
+GPU beginRenderPass ms  med=2.62 p95=4.15 n=113
+GPU post-pass-0 ms  med=2.42 p95=4.48 n=113
+GPU post-tile-max-0 ms  med=0.92 p95=1.05 n=112
+GPU post-tile-neighbor-0 ms  med=0.26 p95=0.33 n=112
+GPU specular-tiled-light-transport ms  med=21.43 p95=29.46 n=111
+GPU pro-atmosphere ms  med=1.38 p95=1.38 n=111
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.07 n=24
+
+The focused UI element is 7 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
