@@ -52,34 +52,36 @@ test('actual GBuffer producer/load source agrees with distance, flags, formats a
   assert.match(chunks.createRayProGBufferPrimaryWGSL(), /gbufHit2: texture_storage_2d<rgba16float, write>/);
   assert.match(chunks.createRayProGBufferLoadWGSL(), /unpackHitFlags\(h2.b\)/);
   assert.match(chunks.createRayProGBufferLoadWGSL(), /i32\(flags \+ 0.01\) & 64/);
+  assert.match(fs.readFileSync(new URL('shaders/webgpu/character.js', root), 'utf8'), /out.material = vec4f\(motionPx, 18.0, -1.0\)/);
+  assert.match(fs.readFileSync(new URL('shaders/webgpu/rigid-pro-surface.mjs', root), 'utf8'), /out.material=vec4f\(motion,80.0,/);
 });
 
-test('all 32 known flag combinations overlap correctly; misses never count as glass', () => {
-  const f = fixture(32, 2);
-  for (let i = 0; i < 32; i++) {
-    const flags = (i & 15) | ((i & 16) << 2);
+test('all 64 known flag combinations include post-transport raster metadata; misses never count as glass', () => {
+  const f = fixture(64, 2);
+  for (let i = 0; i < 64; i++) {
+    const flags = (i & 31) | ((i & 32) << 1);
     f.set(i, i, flags);
-    f.set(32 + i, -1, flags);
+    f.set(64 + i, -1, flags);
     const single = fixture(1, 1);
     single.set(0, i, flags);
     const s = analyze(single);
     for (const [name, bit] of [['body', 1], ['character', 2], ['ring', 4], ['water', 8], ['rigid', 64]]) {
       assert.equal(s[name], Number(Boolean(flags & bit)), `${name} for ${flags}`);
     }
-    assert.equal(s.ordinary, Number(flags === 0));
+    assert.equal(s.ordinary, Number((flags & ~16) === 0));
     assert.equal(s.primaryGlass, Number(Boolean(flags & 4)));
     assert.equal(s.conservativeTransmission, Number(Boolean(flags & 12)));
   }
   assert.deepEqual(plain(analyze(f)), {
-    pixels: 64, validHits: 32, miss: 32, unknown: 0,
-    ring: 16, water: 16, character: 16, body: 16, rigid: 16, ordinary: 1,
-    primaryGlass: 16, conservativeTransmission: 24, minDistance: 0, maxDistance: 31,
+    pixels: 128, validHits: 64, miss: 64, unknown: 0,
+    ring: 32, water: 32, character: 32, body: 32, rigid: 32, ordinary: 2,
+    primaryGlass: 32, conservativeTransmission: 48, minDistance: 0, maxDistance: 63,
   });
 });
 
 test('half subnormals, fractional/negative/unknown flags, NaNs and infinities fail closed', () => {
   const invalid = [0x0001, 0x03ff, 0x8001, 0x83ff, 0x3800, 0xbc00,
-    0x7c00, 0xfc00, 0x7c01, 0x7e00, 0xfe00, halfInteger(16), halfInteger(32), halfInteger(128)];
+    0x7c00, 0xfc00, 0x7c01, 0x7e00, 0xfe00, halfInteger(32), halfInteger(128)];
   const f = fixture(invalid.length * 2 + 3, 1);
   invalid.forEach((bits, i) => { f.set(i, 10, bits, true); f.set(i + invalid.length, -1, bits, true); });
   [NaN, Infinity, -Infinity].forEach((t, i) => f.set(invalid.length * 2 + i, t, 4));

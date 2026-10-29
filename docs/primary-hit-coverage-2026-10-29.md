@@ -8,7 +8,10 @@ certificate that a future frame can omit glass. Runtime acceptance is pending.
 - `engine/render/primary-hit-stats.js` decodes existing GBuffer `hit0.w`
   (f32 metric distance) and `hit2.b` (f16 packed flags). Ring bit4 is the
   primary Glass eligibility test; water bit8 is counted separately. Categories
-  can overlap. Nonfinite/unknown data is reported, not silently classified.
+  can overlap. Raster character18/rigid80 include post-transport metadata bit16;
+  accept that bit without treating it as geometry. Nonfinite/unknown data is
+  reported, not silently classified. An initial live capture exposed this
+  decoder omission; that partial report is not final coverage evidence.
 - `rhi/webgpu-primary-readback.js` performs exactly two padded texture copies
   on a manual request, then asynchronous mapping. Both mappings settle before
   destruction. Scene close drains this owner before target/device retirement;

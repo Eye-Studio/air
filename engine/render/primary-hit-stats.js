@@ -2,7 +2,8 @@
   'use strict';
 
   const MAX_BYTES = 64 * 1024 * 1024;
-  const KNOWN_FLAGS = 1 | 2 | 4 | 8 | 64;
+  // Raster outputs add bit16 after transport (character18, rigid80).
+  const KNOWN_FLAGS = 1 | 2 | 4 | 8 | 16 | 64;
 
   // Diagnostic-only readback layout. Each buffer includes its final padded row.
   function getLayout(width, height) {
@@ -83,7 +84,7 @@
         if (flags & 4) { stats.ring++; stats.primaryGlass++; }
         if (flags & 8) stats.water++;
         if (flags & 64) stats.rigid++;
-        if (flags === 0) stats.ordinary++;
+        if ((flags & ~16) === 0) stats.ordinary++;
         if (flags & (4 | 8)) stats.conservativeTransmission++;
       }
     }
