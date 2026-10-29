@@ -19,7 +19,7 @@ function deferred() {
 function harness(gates = {}) {
   const count = { deviceRequests: 0, deviceDestroyed: 0, runtimeCreated: 0, draws: 0,
     runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0 };
-  const listeners = {}, documentListeners = {}, raf = [], errors = [], requests = [], elements = {};
+  const listeners = {}, documentListeners = {}, raf = [], errors = [], requests = [], elements = {}, retirements = [], inputSignals = [];
   let mapped = false;
   const device = {
     lost: new Promise(() => {}), addEventListener() {},
@@ -45,7 +45,7 @@ function harness(gates = {}) {
       measurement: gates.measurement?.promise ?? null };
   } };
   const context = { configure() {}, unconfigure() { count.unconfigured++; }, getCurrentTexture: () => ({ createView: () => ({}) }) };
-  const canvas = { getContext: () => context, addEventListener() {}, clientWidth: 320, clientHeight: 200 };
+  const canvas = { getContext: () => context, addEventListener: (_type, _fn, options) => inputSignals.push(options?.signal), clientWidth: 320, clientHeight: 200 };
   const scene = {
     floorY: 0, fixedStep: 1 / 120, vessel: { pose: {} },
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
@@ -73,6 +73,7 @@ function harness(gates = {}) {
 const window = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
     removeEventListener() {}, location: { reload() {} },
+    EngineSceneMenu: { trackTeardown: job => retirements.push(job) },
     EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
   };
   vm.runInNewContext(host, {
@@ -80,12 +81,12 @@ const window = {
     window, document: {
       readyState: 'loading', body: { append() {} },
       createElement: tag => {
-        const element = { style: {}, dataset: {}, value: '256', append() {} };
+        const element = { style: {}, dataset: {}, value: '256', append() {}, remove() { this.removed = true; } };
         if (tag === 'div' || tag === 'select') elements[tag] = element;
         return element;
       },
       getElementById: () => canvas,
-      addEventListener: (type, fn) => { documentListeners[type] = fn; },
+      addEventListener: (type, fn, options) => { documentListeners[type] = fn; if (options?.signal) inputSignals.push(options.signal); },
     },
     sessionStorage: { getItem: () => 'glass-liquid' }, isSecureContext: true,
     navigator: { gpu: {
@@ -101,8 +102,49 @@ const window = {
     console: { error: error => errors.push(error) }, structuredClone, URLSearchParams,
   });
   const boot = documentListeners.DOMContentLoaded();
-  return { count, requests, errors, raf, boot, elements, hide: () => listeners.pagehide({ persisted: false }) };
+  return { count, requests, errors, raf, boot, elements, retirements, inputSignals,
+    menu: () => listeners['air:return-to-menu'](), hide: () => listeners.pagehide({ persisted: false }) };
 }
+
+test('menu exit during pending device acquisition registers retirement before it settles', async () => {
+  const device = deferred(), h = harness({ device });
+  await tick(); h.menu();
+  assert.equal(h.retirements.length, 1);
+  assert.equal(h.elements.div.removed, true);
+  let retired = false; h.retirements[0].then(() => { retired = true; });
+  await tick(); assert.equal(retired, false);
+  device.resolve(); await h.boot; await h.retirements[0];
+  assert.equal(h.count.deviceDestroyed, 1);
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.errors.length, 0);
+});
+
+test('menu exit retires late renderer and prevents its controls or frame from publishing', async () => {
+  const view = deferred(), h = harness({ view });
+  await tick(); h.menu(); view.resolve();
+  await h.boot; await h.retirements[0];
+  assert.equal(h.count.viewDisposed, 1);
+  assert.equal(h.count.unconfigured, 1);
+  assert.equal(h.elements.select, undefined);
+  assert.equal(h.raf.length, 0);
+  assert.equal(h.errors.length, 0);
+});
+
+test('menu exit removes glass UI, aborts owned input, and drains outstanding draw', async () => {
+  const draw = deferred(), h = harness({ draw });
+  await h.boot; h.raf.shift()(0); h.menu();
+  assert.equal(h.elements.div.removed, true);
+  assert.equal(h.elements.select.removed, true);
+  assert.ok(h.inputSignals.length >= 9);
+  assert.ok(h.inputSignals.every(signal => signal?.aborted));
+  await tick(); assert.equal(h.count.deviceDestroyed, 0);
+  const submitted = h.count.submits; h.raf.shift()(0);
+  assert.equal(h.count.submits, submitted);
+  draw.resolve(); await h.retirements[0];
+  assert.equal(h.count.deviceDestroyed, 1);
+  h.hide(); await tick();
+  assert.equal(h.count.deviceDestroyed, 1);
+});
 
 test('actual host stopped during adapter request never requests a device', async () => {
   const adapter = deferred(), h = harness({ adapter });

@@ -20,8 +20,11 @@ async function start() {
   document.body.append(status);
   const show = text => { status.textContent = text; };
   const life = createGlassHostLifetime();
+  let quality = null;
+  const listen = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: life.signal });
   // Teardown must observe partial GPU/fetch init; register before the first await.
   life.attachPageLifecycle(window);
+  life.attachMenuLifecycle(window, window.EngineSceneMenu, () => { status.remove(); quality?.remove(); });
   show('Стакан: загрузка общих GPU-шейдеров…');
   try {
     if (!isSecureContext || !navigator.gpu) throw new Error('Для WebGPU требуется доверенный HTTPS и поддерживающий его браузер');
@@ -86,7 +89,7 @@ async function start() {
         ...(sparseEnabled?{status:runtime.renderData.status}:{}) });
     life.own({ renderer });
     life.throwIfStopped();
-    const quality = document.createElement('select');
+    quality = document.createElement('select');
     for (const size of [256, 512, 1024]) { const option = document.createElement('option'); option.value = String(size); option.textContent = `GPU-прототип: максимум ${size}px`; quality.append(option); }
     Object.assign(quality.style, { position: 'fixed', top: '150px', left: '12px', zIndex: 30 });
     document.body.append(quality);
@@ -97,18 +100,18 @@ async function start() {
       alternate: { dx: 0, dy: 0, dragging: false },
       wheel: 0,
     };
-    document.addEventListener('keydown', e => { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); keys[e.code] = true; if (e.code === 'Space' && !e.repeat) paused = !paused; if (e.code === 'KeyR') location.reload(); });
-    document.addEventListener('keyup', e => { keys[e.code] = false; });
-    window.addEventListener('blur', () => { for (const k of Object.keys(keys)) keys[k] = false; clearGlassPointerActivity(pointers); });
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
-    canvas.addEventListener('pointerdown', e => {
+    listen(document, 'keydown', e => { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); keys[e.code] = true; if (e.code === 'Space' && !e.repeat) paused = !paused; if (e.code === 'KeyR') location.reload(); });
+    listen(document, 'keyup', e => { keys[e.code] = false; });
+    listen(window, 'blur', () => { for (const k of Object.keys(keys)) keys[k] = false; clearGlassPointerActivity(pointers); });
+    listen(canvas, 'contextmenu', e => e.preventDefault());
+    listen(canvas, 'pointerdown', e => {
       if (beginGlassPointerActivity(pointers, e.button, e.pointerId)) canvas.setPointerCapture(e.pointerId);
     });
-    canvas.addEventListener('pointerup', e => { releaseGlassPointerButton(pointers, e.button, e.pointerId); });
-    for (const event of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(event, e => {
+    listen(canvas, 'pointerup', e => { releaseGlassPointerButton(pointers, e.button, e.pointerId); });
+    for (const event of ['pointercancel', 'lostpointercapture']) listen(canvas, event, e => {
       if (e.pointerId === pointers.pointerId) clearGlassPointerActivity(pointers);
     });
-    canvas.addEventListener('pointermove', e => {
+    listen(canvas, 'pointermove', e => {
       if (e.pointerId !== pointers.pointerId) return;
       // Mouse chord releases do not always emit pointerup until the last button.
       if (!(e.buttons & 1)) releaseGlassPointerButton(pointers, 0, e.pointerId);
@@ -116,7 +119,7 @@ async function start() {
       if (pointers.primary.dragging) { pointers.primary.dx += e.movementX; pointers.primary.dy += e.movementY; }
       if (pointers.alternate.dragging) { pointers.alternate.dx += e.movementX; pointers.alternate.dy += e.movementY; }
     });
-    canvas.addEventListener('wheel', e => {
+    listen(canvas, 'wheel', e => {
       e.preventDefault();
       pointers.wheel += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1);
     }, { passive: false });

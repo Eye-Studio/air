@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Glass menu lifetime: docs/glass-menu-retirement-2026-10-29.md. Ordinary menu
+exit dispatches the same teardown event as other scenes, never a special Glass
+reload. Register host retirement before first await; next scene waits for late
+owners/pending GPU/map work. Remove Glass overlays and abort owned input on menu
+exit, preserving genuine startup diagnostics. Host tests are not GPU/runtime
+acceptance; explicit R reset remains a document-reload path.
+
 Authored Lake capture baseline: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 Actual world textures/WorldWater/shared blit,18fixed-time DX12 views/weather/status
 captures; reviewed max-storm PNGs tracked. Bottom and underwater sky are visible,

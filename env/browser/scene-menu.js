@@ -110,16 +110,11 @@
   }
 
   function returnToMenu() {
-    const experimental = sessionStorage.getItem(STORAGE_KEY) === 'glass-liquid';
     sessionStorage.removeItem(STORAGE_KEY);
     if (groundRoute) {
       const url = new URL(location.href);
       url.searchParams.delete('scene');
       history.replaceState(null, '', url.href);
-    }
-    if (experimental) {
-      location.reload();
-      return;
     }
     show();
     window.dispatchEvent(new Event('air:return-to-menu'));
