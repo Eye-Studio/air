@@ -17,6 +17,28 @@ function pointRelief(parentPacket, origin = [37.5, 55.8]) {
   return { field, relief: createPointRelief(parent, field, { radius: 6371000 }) };
 }
 
+test('atmosphere relief content identity follows active writes, commits, rollbacks and point rebases', () => {
+  const { owner, packet } = setup();
+  const version = () => owner.getAtmosphereContentVersions().relief;
+  const initial = version();
+  assert.throws(() => owner.uploadGlobalRelief(new Float32Array(1)), /GPU packet/);
+  assert.equal(version(), initial);
+  owner.uploadGlobalRelief(packet);
+  assert.notEqual(version(), initial);
+  const { field, relief } = pointRelief(packet);
+  const active = version(), tx = owner.prepareGlobalRelief(relief.gpuPacket(6371000));
+  assert.equal(version(), active, 'preparation has not changed the active resource');
+  tx.commit(); const committed = version(); assert.notEqual(committed, active);
+  tx.rollback(); assert.notEqual(version(), committed);
+  tx.commit(); tx.dispose();
+  const frames = field.frame({ radius: 6371000, bodyCenter: [0, 0, 0], renderOrigin: [10, 20, 30] });
+  const before = version(); assert.equal(owner.updateGlobalReliefPointFrame(frames), true);
+  const after = version(); assert.notEqual(after, before);
+  assert.equal(owner.updateGlobalReliefPointFrame(frames), false);
+  assert.equal(version(), after);
+  owner.dispose();
+});
+
 test('dual-point RHI validates both descriptors, rebases256B and atomically restores frame ownership', () => {
   const { owner, packet, writes, allocations } = setup();
   const a = pointRelief(packet).relief, b = pointRelief(packet, [9.5, 46.5]).relief;

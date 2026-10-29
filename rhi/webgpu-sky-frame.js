@@ -18,7 +18,25 @@
     const allocations = new Map();
     let registrations = new WeakMap();
     const produced = new Set();
+    const pending = new Map();
     let disposed = false;
+    let cachePoisoned = false;
+    const onGpuError = () => {
+      // submit() can return before asynchronous validation rejects its commands.
+      // After an uncaptured error this owner no longer trusts cached GPU contents.
+      cachePoisoned = true;
+      for (const allocation of allocations.values()) allocation.skyValid = null;
+      pending.clear();
+    };
+    if (skyViewLut) device.addEventListener?.('uncapturederror', onGpuError);
+
+    // Exact packed-f32 inputs read by the selected sky-view producer closure.
+    const skyUniformIndices = [4, 5, 6, 40, 41, 42, 43, 46, 47, 48, 56, 57, 58, 59, 89];
+
+    function sameInputs(a, b) {
+      return !!a && !!b && a.terrain === b.terrain && a.relief === b.relief
+        && a.bits.every((value, index) => value === b.bits[index]);
+    }
 
     function assertLive() {
       if (disposed) throw new Error('SkyFrame owner is disposed');
@@ -48,7 +66,8 @@
             view = texture.createView();
           }
         } catch (error) { buffer.destroy(); texture?.destroy(); throw error; }
-        allocation = { buffer, texture, view, outputGroup: null, skyOutputGroup: null };
+        allocation = { buffer, texture, view, outputGroup: null, skyOutputGroup: null,
+          skyInputs: null, skyValid: null };
         allocations.set(key, allocation);
       }
       return allocation.buffer;
@@ -95,7 +114,39 @@
 
     function beginFrame() {
       assertLive();
+      // An encoder abandoned before publication cannot establish cached contents.
+      for (const entries of pending.values()) for (const allocation of entries.keys()) allocation.skyValid = null;
+      pending.clear();
+      for (const allocation of allocations.values()) allocation.skyInputs = null;
       produced.clear();
+    }
+
+    function setSkyViewInputs(sceneBindGroup, uniforms, terrain, relief) {
+      assertAvailable(sceneBindGroup);
+      if (!skyViewLut) return;
+      const allocation = allocations.get(registrations.get(sceneBindGroup).key);
+      allocation.skyInputs = null;
+      if (!(uniforms instanceof Float32Array) || uniforms.length < 90
+        || !terrain || typeof terrain !== 'object' || !relief || typeof relief !== 'object'
+        || skyUniformIndices.some(index => !Number.isFinite(uniforms[index]))) return;
+      const words = new Uint32Array(uniforms.buffer, uniforms.byteOffset, uniforms.length);
+      allocation.skyInputs = { terrain, relief, bits: skyUniformIndices.map(index => words[index]) };
+    }
+
+    function afterSubmit(encoder) {
+      assertLive();
+      const entries = pending.get(encoder);
+      if (!entries) return;
+      for (const [allocation, inputs] of entries) allocation.skyValid = inputs;
+      pending.delete(encoder);
+    }
+
+    function abort(encoder) {
+      if (disposed) return;
+      const entries = pending.get(encoder);
+      if (!entries) return;
+      for (const allocation of entries.keys()) allocation.skyValid = null;
+      pending.delete(encoder);
     }
 
     function assertAvailable(sceneBindGroup) {
@@ -125,7 +176,10 @@
       } finally {
         pass.end();
       }
-      if (skyViewLut) {
+      const allocation = allocations.get(registration.key);
+      if (skyViewLut && (cachePoisoned || !sameInputs(allocation.skyInputs, allocation.skyValid))) {
+        // Retain no valid entry until this encoder is successfully submitted.
+        allocation.skyValid = null;
         const skyPass = encoder.beginComputePass({ label: 'pro-skyViewLut' });
         try {
           skyPass.setPipeline(skyViewLut.pipeline);
@@ -134,6 +188,9 @@
           skyPass.setBindGroup(2, registration.skyOutputGroup);
           skyPass.dispatchWorkgroups(Math.ceil(skyViewLut.width / 8), Math.ceil(skyViewLut.height / 8));
         } finally { skyPass.end(); }
+        let entries = pending.get(encoder);
+        if (!entries) pending.set(encoder, entries = new Map());
+        entries.set(allocation, allocation.skyInputs);
       }
     }
 
@@ -141,13 +198,16 @@
     function destroy() {
       if (disposed) return;
       disposed = true;
+      if (skyViewLut) device.removeEventListener?.('uncapturederror', onGpuError);
       for (const { buffer, texture } of allocations.values()) { buffer.destroy(); texture?.destroy(); }
       allocations.clear();
       registrations = new WeakMap();
       produced.clear();
+      pending.clear();
     }
 
-    return { allocate, allocateSkyView, register, beginFrame, assertAvailable, encode, destroy };
+    return { allocate, allocateSkyView, register, beginFrame, assertAvailable,
+      setSkyViewInputs, afterSubmit, abort, encode, destroy };
   }
 
   window.EngineWebGPUSkyFrame = { create };

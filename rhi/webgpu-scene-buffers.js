@@ -82,6 +82,7 @@
     let reliefTransaction = null;
     let reliefDisposed = false;
     let pointFrames = [];
+    let reliefContentVersion = Object.freeze({});
     function packetPointFrames(packet) {
       if (packet[0] !== 3 && packet[0] !== 4) return [];
       const offsets = [packet[15] + 4];
@@ -156,6 +157,7 @@
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+      reliefContentVersion = Object.freeze({});
       pointFrames = packetPointFrames(packet);
     }
     function prepareGlobalRelief(packet) {
@@ -174,8 +176,8 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
+        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; reliefContentVersion = Object.freeze({}); },
+        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; reliefContentVersion = Object.freeze({}); },
         dispose() {
           if (closed) return;
           closed = true;
@@ -201,6 +203,7 @@
         const entry = pointFrames[i], part = frame.subarray(i * 32, i * 32 + 32);
         if (part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
         device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
+        reliefContentVersion = Object.freeze({});
         entry.template = part.slice(); changed = true;
       }
       return changed;
@@ -364,6 +367,10 @@
       },
       get terrainBuffer() { return terrainBuffer; },
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
+      getAtmosphereContentVersions: () => ({
+        terrain: (terrainUploadMode === 'atlas' ? atlasUploads : terrainUploads).getContentVersion?.(),
+        relief: reliefContentVersion,
+      }),
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
       uploadGlobalRelief,

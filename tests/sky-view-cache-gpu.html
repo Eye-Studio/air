@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>Sky-view cache ownership GPU gate</title>
+<style>body{background:#162020;color:#dcebe5;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Sky-view cache ownership</h1><pre id="status">RUNNING</pre>
+<script src="sky-view-cache-owner.js"></script>
+<script type="module">
+const status=document.querySelector('#status');let device;const errors=[];
+try {
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+ device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ const layout=device.createBindGroupLayout({entries:[
+  {binding:0,visibility:4,buffer:{type:'uniform'}},{binding:1,visibility:4,buffer:{type:'read-only-storage'}},
+  {binding:2,visibility:4,buffer:{type:'storage'}}]});
+ const empty=device.createBindGroupLayout({entries:[]});
+ const metaOut=device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'storage'}}]});
+ const skyOut=device.createBindGroupLayout({entries:[{binding:0,visibility:4,storageTexture:{access:'write-only',format:'rgba16float'}}]});
+ const head=`struct Frame { v:array<vec4f,31> }; @group(0) @binding(0) var<uniform> u:Frame;
+ @group(0) @binding(1) var<storage,read> terrain:array<f32>;
+ @group(0) @binding(2) var<storage,read_write> count:atomic<u32>;`;
+ const make=async(code,out)=>device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[layout,empty,out]}),compute:{module:device.createShaderModule({code}),entryPoint:'main'}});
+ const meta=await make(head+`@group(2) @binding(0) var<storage,read_write> result:array<vec4f>; @compute @workgroup_size(1) fn main(){result[0]=u.v[10];}`,metaOut);
+ const sky=await make(head+`@group(2) @binding(0) var result:texture_storage_2d<rgba16float,write>;
+ @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) gid:vec3u){
+ if(gid.x>=16u||gid.y>=8u){return;}if(gid.x==0u&&gid.y==0u){atomicAdd(&count,1u);}
+ let value=u.v[1].x+u.v[10].x+u.v[11].z+terrain[0];
+ textureStore(result,vec2i(gid.xy),vec4f(value,f32(gid.x)*0.125,f32(gid.y)*0.125,1));}`,skyOut);
+ const reader=await device.createComputePipelineAsync({layout:'auto',compute:{module:device.createShaderModule({code:`
+ @group(0) @binding(0) var a:texture_2d<f32>;@group(0) @binding(1) var b:texture_2d<f32>;
+ @group(0) @binding(2) var<storage,read_write> result:array<vec4f>;
+ @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) p:vec3u){if(p.x>=16u||p.y>=8u){return;}
+ let i=p.y*16u+p.x;result[i*2u]=textureLoad(a,vec2i(p.xy),0);result[i*2u+1u]=textureLoad(b,vec2i(p.xy),0);}`}),entryPoint:'main'}});
+ const buffer=(size,usage)=>device.createBuffer({size,usage});
+ const uniforms=buffer(496,64|8),terrainBuffer=buffer(16,128|8),counter=buffer(4,128|4);
+ const output=buffer(4096,128|4),read=buffer(4100,1|8);
+ const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:uniforms}},
+  {binding:1,resource:{buffer:terrainBuffer}},{binding:2,resource:{buffer:counter}}]});
+ const owner=window.EngineWebGPUSkyFrame.create({device,pipeline:meta,outputLayout:metaOut,emptyLayout:empty,
+  skyViewLut:{pipeline:sky,outputLayout:skyOut,width:16,height:8}});
+ const cached={},fresh={},a={},b={};owner.allocate(a);owner.allocate(b);
+ owner.register(cached,{key:a,producerSceneBindGroup:group});owner.register(fresh,{key:b,producerSceneBindGroup:group});
+ const inputs=new Float32Array(124);let terrainVersion={},reliefVersion={},expected=0,components=0,terrainValue=1;
+ const outputGroup=device.createBindGroup({layout:reader.getBindGroupLayout(0),entries:[
+  {binding:0,resource:owner.allocateSkyView(a)},{binding:1,resource:owner.allocateSkyView(b)},{binding:2,resource:{buffer:output}}]});
+ const states=['initial','orientation','time','position','terrain','relief','abandoned','after-abandon','unchanged','missing'];
+ for(const [index,state] of states.entries()){
+  if(state==='orientation')inputs[72]=1;if(state==='time')inputs[3]=10;
+  if(state==='position'||state==='abandoned')inputs[4]+=0.25;
+  if(state==='terrain'){terrainValue=2;terrainVersion={};}if(state==='relief'){terrainValue=3;reliefVersion={};}
+  device.queue.writeBuffer(uniforms,0,inputs);device.queue.writeBuffer(terrainBuffer,0,new Float32Array([terrainValue,0,0,0]));
+  owner.beginFrame();if(state!=='missing')owner.setSkyViewInputs(cached,inputs,terrainVersion,reliefVersion);
+  const encoder=device.createCommandEncoder();owner.encode(encoder,cached);
+  if(state==='abandoned')continue;
+  owner.encode(encoder,fresh); // No input certificate: fresh production on every frame.
+  const pass=encoder.beginComputePass();pass.setPipeline(reader);pass.setBindGroup(0,outputGroup);pass.dispatchWorkgroups(2,1);pass.end();
+  encoder.copyBufferToBuffer(output,0,read,0,4096);encoder.copyBufferToBuffer(counter,0,read,4096,4);
+  device.queue.submit([encoder.finish()]);owner.afterSubmit(encoder);
+  expected+=['orientation','time','unchanged'].includes(state)?1:2;
+  await read.mapAsync(1);const mapped=read.getMappedRange(),words=new Float32Array(mapped,0,1024);
+  for(let i=0;i<128;i++)for(let c=0;c<4;c++){if(words[i*8+c]!==words[i*8+4+c])throw Error(`stale frame ${index}, pixel ${i}`);components++;}
+  const actual=new Uint32Array(mapped,4096,1)[0];read.unmap();
+  if(actual!==expected)throw Error(`dispatch count ${actual}/${expected} at ${state}`);
+ }
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(JSON.stringify(errors));owner.destroy();
+ status.textContent=`PASS ${components} exact texture components; ${expected} GPU producer dispatches.\nActual production owner: reuse, physical/terrain invalidation, abandoned encoder, metadata ordering.\nControlled shader, NOT physical atmosphere quality or game FPS. Errors 0.`;
+}catch(error){status.textContent='FAIL '+error.message;console.error(error);}finally{device?.destroy();}
+</script>

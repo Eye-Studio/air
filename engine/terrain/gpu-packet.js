@@ -494,6 +494,7 @@
     let currentRevision;
     let header = null;
     let frameOrigin = null;
+    let contentVersion = Object.freeze({});
     let fullUploads = 0;
     let headerUploads = 0;
     let bytes = 0;
@@ -514,6 +515,7 @@
         frameOrigin = nextOrigin;
         currentPatch = patch;
         currentRevision = revision;
+        contentVersion = Object.freeze({});
         fullUploads++;
         bytes += data.byteLength;
         return;
@@ -526,11 +528,17 @@
         data[HDR_ORIGIN_Z] = frameOrigin.z - renderOrigin.z;
         if (!data.every(Number.isFinite)) throw new RangeError('terrain header float32 overflow');
       }
+      const nextHeader = data.slice();
+      // Finite f32 values compare exactly with Object.is, including signed zero.
+      const changed = nextHeader.some((value, i) => !Object.is(value, header[i]));
       write(data);
+      header = nextHeader;
+      if (changed) contentVersion = Object.freeze({});
       headerUploads++;
       bytes += data.byteLength;
     }
-    return { update, stats: () => ({ fullUploads, headerUploads, bytes }) };
+    return { update, getContentVersion: () => contentVersion,
+      stats: () => ({ fullUploads, headerUploads, bytes }) };
   }
 
   /** Immutable atlas membership is cached; camera rebases upload only N headers. */
@@ -539,6 +547,7 @@
     let currentRevision = null;
     let states = [];
     let offsets = [];
+    let contentVersion = Object.freeze({});
     let fullUploads = 0;
     let headerUploads = 0;
     let bytes = 0;
@@ -559,16 +568,21 @@
         write(data, 0);
         current = patches.slice(); currentRevision = revision;
         states = nextStates; offsets = nextOffsets;
+        contentVersion = Object.freeze({});
         fullUploads++; bytes += data.byteLength;
         return;
       }
       for (let i = 0; i < states.length; i++) {
+        const previousVersion = states[i].getContentVersion();
         states[i].update(current[i], origin, revision, data => {
           write(data, offsets[i]); bytes += data.byteLength; headerUploads++;
         });
+        // Publish each accepted child change even if a later child write fails.
+        if (states[i].getContentVersion() !== previousVersion) contentVersion = Object.freeze({});
       }
     }
-    return { update, stats: () => ({ fullUploads, headerUploads, bytes }) };
+    return { update, getContentVersion: () => contentVersion,
+      stats: () => ({ fullUploads, headerUploads, bytes }) };
   }
 
   const api = {

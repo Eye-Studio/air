@@ -1,0 +1,2 @@
+- heading "Sky-view cache ownership" [level=1]
+- generic: "PASS 4608 exact texture components; 15 GPU producer dispatches. Actual production owner: reuse, physical/terrain invalidation, abandoned encoder, metadata ordering. Controlled shader, NOT physical atmosphere quality or game FPS. Errors 0."

@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exact sky-view cache lifetime: docs/sky-view-cache-2026-10-29.md. DefaultOFF,
+per-view exact f32 dependencies plus terrain content versions; validity only
+after submission, poisoned on async GPU errors. Actual owner GPU4608components
+exact/15dispatches, not gameFPS. Ordinary moving Sun invalidates exact reuse;
+do not infer a general speedup or repeat frozenQA as ordinary-frame evidence.
+
 Direct sky wavefront CLOSED/REJECTED: docs/direct-sky-wavefront-2026-10-29.md.
 Actual fixed-ground240frameGPU:45.187->45.744ms, Direct19.268->20.185ms.
 No performance promotion/default/public change. Do not repeat unchanged.

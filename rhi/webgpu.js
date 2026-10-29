@@ -904,6 +904,8 @@
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
         });
+        if (skyViewLut) proPipelines.setSkyViewInputs?.(proSceneBindGroups[viewSlot], uniformData,
+          sceneBuffers.getAtmosphereContentVersions?.());
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
         const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);
@@ -1218,7 +1220,8 @@
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); proPipelines.abortSkyFrame?.(encoder); throw error; }
+        proPipelines.afterSkyFrameSubmit?.(encoder);
         if (primaryHitDiagnostics) {
           const view = primaryViews?.length === 1 ? primaryViews[0] : null;
           primaryFrame = view && view.x === 0 && view.y === 0 && view.width === tw && view.height === th

@@ -8,13 +8,16 @@ const source = await readFile(new URL('../rhi/webgpu-sky-frame.js', import.meta.
 function fixture({ suppliedEmpty = false, sky = false } = {}) {
   const operations = [], buffers = [], groups = [], layouts = [];
   const textures = [];
+  const listeners = new Map();
   const usage = { STORAGE: 128, UNIFORM: 64 };
   const weakMaps = [];
-  const context = { window: {}, GPUBufferUsage: usage, GPUTextureUsage: { STORAGE_BINDING: 8, TEXTURE_BINDING: 4 }, WeakMap: class extends WeakMap {
+  const context = { window: {}, Float32Array, Uint32Array, GPUBufferUsage: usage, GPUTextureUsage: { STORAGE_BINDING: 8, TEXTURE_BINDING: 4 }, WeakMap: class extends WeakMap {
     constructor() { super(); weakMaps.push(this); }
   } };
   vm.runInNewContext(source, context);
   const device = {
+    addEventListener(name, listener) { listeners.set(name, listener); },
+    removeEventListener(name, listener) { if (listeners.get(name) === listener) listeners.delete(name); },
     createTexture(descriptor) {
       const view = {}, texture = { descriptor, view, destroys: 0, createView: () => view, destroy() { this.destroys++; } };
       textures.push(texture); return texture;
@@ -57,7 +60,7 @@ function fixture({ suppliedEmpty = false, sky = false } = {}) {
     return { key, buffer, scene, producer };
   }
   return { owner, encoder, view, operations, buffers, groups, layouts, pipeline, outputLayout, emptyLayout, weakMaps,
-    textures, skyPipeline, skyOutputLayout };
+    textures, skyPipeline, skyOutputLayout, listeners };
 }
 
 test('SkyView textures belong to view keys, are written in distinct passes and retire once', () => {
@@ -77,6 +80,88 @@ test('SkyView textures belong to view keys, are written in distinct passes and r
   assert.ok(f.textures.every(texture => texture.destroys === 1));
   assert.throws(() => f.owner.allocateSkyView(left.key), /disposed/);
   assert.throws(() => fixture().owner.allocateSkyView({}), /absent/);
+});
+
+test('sky LUT reuses exact submitted inputs but refreshes metadata and all physical changes', () => {
+  const f = fixture({ sky: true }), v = f.view(), uniforms = new Float32Array(124);
+  const terrain = {}, relief = {};
+  const run = (t = terrain, r = relief, submit = true) => {
+    f.owner.beginFrame();
+    f.owner.setSkyViewInputs(v.scene, uniforms, t, r);
+    const before = f.operations.filter(row => row[0] === 'begin').length;
+    f.owner.encode(f.encoder, v.scene);
+    if (submit) f.owner.afterSubmit(f.encoder);
+    return f.operations.filter(row => row[0] === 'begin').length - before;
+  };
+  assert.equal(run(), 2);
+  assert.equal(run(), 1);
+  f.owner.beginFrame();
+  let before = f.operations.filter(row => row[0] === 'begin').length;
+  f.owner.encode(f.encoder, v.scene); f.owner.afterSubmit(f.encoder);
+  assert.equal(f.operations.filter(row => row[0] === 'begin').length - before, 2,
+    'missing current-frame input certificate must recompute');
+  assert.equal(run(), 2);
+  assert.equal(run(), 1);
+  for (const index of [3, 7, 8, 9, 10, 11, 21, 39, 72, 76, 80, 104, 108]) {
+    uniforms[index]++;
+    assert.equal(run(), 1, `irrelevant uniform ${index}`);
+  }
+  for (const index of [4, 5, 6, 40, 41, 42, 43, 46, 47, 48, 56, 57, 58, 59, 89]) {
+    uniforms[index]++;
+    assert.equal(run(), 2, `physical uniform ${index}`);
+    assert.equal(run(), 1);
+  }
+  uniforms[4] = -0;
+  assert.equal(run(), 2);
+  uniforms[4] = 0;
+  assert.equal(run(), 2, 'signed zero changes packed arithmetic');
+  assert.equal(run({}, relief), 2);
+  assert.equal(run(terrain, {}), 2);
+  assert.equal(run(), 2);
+  assert.equal(run(), 1);
+  uniforms[40]++;
+  assert.equal(run(terrain, relief, false), 2);
+  assert.equal(run(), 2, 'abandoned encoder is not a cache publication');
+  uniforms[41]++;
+  assert.equal(run(terrain, relief, false), 2);
+  f.owner.abort(f.encoder);
+  f.owner.afterSubmit(f.encoder);
+  assert.equal(run(), 2, 'failed submit cannot publish validity');
+  uniforms[40] = NaN;
+  assert.equal(run(), 2);
+  assert.equal(run(), 2, 'unknown/NaN input never reuses');
+});
+
+test('sky LUT input snapshots are copied, view-local and preserve same-frame guards', () => {
+  const f = fixture({ sky: true }), a = f.view(), b = f.view(), data = new Float32Array(124);
+  const t = {}, r = {};
+  f.owner.beginFrame();
+  f.owner.setSkyViewInputs(a.scene, data, t, r);
+  data[4] = 99;
+  f.owner.setSkyViewInputs(b.scene, data, t, r);
+  f.owner.encode(f.encoder, a.scene); f.owner.encode(f.encoder, b.scene);
+  f.owner.afterSubmit(f.encoder);
+  assert.throws(() => f.owner.setSkyViewInputs(a.scene, data, t, r), /already produced/);
+  f.owner.beginFrame();
+  f.owner.setSkyViewInputs(a.scene, data, t, r);
+  f.owner.setSkyViewInputs(b.scene, data, t, r);
+  const before = f.operations.filter(row => row[0] === 'begin').length;
+  f.owner.encode(f.encoder, a.scene); f.owner.encode(f.encoder, b.scene);
+  assert.equal(f.operations.filter(row => row[0] === 'begin').length - before, 3);
+});
+
+test('asynchronous GPU rejection poisons cache reuse and retires its listener', () => {
+  const f = fixture({ sky: true }), v = f.view(), data = new Float32Array(124), t = {}, r = {};
+  const run = () => {
+    f.owner.beginFrame(); f.owner.setSkyViewInputs(v.scene, data, t, r);
+    const before = f.operations.filter(row => row[0] === 'begin').length;
+    f.owner.encode(f.encoder, v.scene); f.owner.afterSubmit(f.encoder);
+    return f.operations.filter(row => row[0] === 'begin').length - before;
+  };
+  assert.equal(run(), 2); assert.equal(run(), 1);
+  f.listeners.get('uncapturederror')({ error: Error('async validation failure') });
+  assert.equal(run(), 2); assert.equal(run(), 2);
+  f.owner.destroy(); assert.equal(f.listeners.size, 0);
 });
 
 test('distinct stereo snapshots encode separate passes with producer-only scene groups', () => {
