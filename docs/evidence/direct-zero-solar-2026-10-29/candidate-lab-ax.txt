@@ -1,0 +1,20 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/4.0 / 1.7 mm
+- text: ISO 100
+- text: Focal 7 mm
+- text: Height 17.6 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.121
+- text: FPS 52.9
+- text: Sim cap ∞
+- text: Ray 49.4
+- text: 29.10.2026 22:05:03
+- text: Time x1.00
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=16.70 p95=16.90 n=120 CPU total ms med=9.30 p95=9.71 n=120 CPU sim/player/char ms med=3.20 p95=3.50 n=120 CPU character subset ms med=2.90 p95=3.10 n=120 CPU packet ms med=4.40 p95=4.60 n=120 CPU present encode-submit ms med=1.70 p95=1.90 n=120 GPU frame ms med=7.67 p95=11.58 n=120 Scene present interval ms med=16.60 p95=17.30 n=120 counts raf=1697 cpuFrames=1696 scene=1696 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=1696 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=4.10 p95=4.30 n=120 CPU ray mesh subset ms med=0.10 p95=0.20 n=120 CPU present begin ms med=0.10 p95=0.10 n=120 CPU present scene-upload ms med=0.80 p95=1.00 n=120 CPU present views ms med=0.80 p95=0.90 n=120 CPU present finish-submit ms med=0.10 p95=0.10 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.60 p95=0.70 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 CPU character present copy subset ms med=0.00 p95=0.10 n=120 CPU character present surface subset ms med=0.60 p95=0.70 n=120 CPU character present upload subset ms med=0.50 p95=0.60 n=120 CPU character present upload-write subset ms med=0.50 p95=0.60 n=120 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=120 CPU character present bind-group subset ms med=0.00 p95=0.10 n=120 CPU character present final-output subset ms med=0.00 p95=0.10 n=120 GPU pro-trace ms med=0.26 p95=0.71 n=120 GPU direct-stage-directPrepare ms med=0.13 p95=0.42 n=120 GPU direct-stage-directLighting ms med=2.36 p95=4.37 n=120 GPU direct-stage-directSolarVisibility ms med=0.07 p95=0.34 n=120 GPU direct-stage-directSolarLighting ms med=0.07 p95=0.39 n=120 GPU direct-stage-directCompose ms med=0.13 p95=0.53 n=120 GPU pro-output ms med=0.62 p95=1.00 n=120 GPU beginRenderPass ms med=0.26 p95=0.35 n=120 GPU post-pass-0 ms med=0.07 p95=0.08 n=120 GPU post-tile-max-0 ms med=0.07 p95=0.07 n=120 GPU post-tile-neighbor-0 ms med=0.00 p95=0.07 n=120 GPU specular-tiled-light-transport ms med=3.54 p95=5.12 n=120 GPU pro-atmosphere ms med=0.07 p95=0.07 n=120"
+- button "Capture primary hit coverage"
+- generic: "{ \"scope\": \"one submitted full-target mono frame; not a work-admission certificate\", \"serial\": 1437, \"generation\": 1, \"width\": 788, \"height\": 638, \"view\": { \"x\": 0, \"y\": 0, \"width\": 788, \"height\": 638 }, \"stats\": { \"pixels\": 502744, \"validHits\": 502744, \"miss\": 0, \"unknown\": 0, \"ring\": 0, \"water\": 0, \"character\": 16430, \"body\": 0, \"rigid\": 0, \"ordinary\": 486314, \"primaryGlass\": 0, \"conservativeTransmission\": 0, \"minDistance\": 2.285667657852173, \"maxDistance\": 48.09487533569336 }, \"context\": { \"scene\": \"lab-room\", \"sceneMode\": \"lab-room\", \"cameraMode\": \"ball\", \"terrainStatus\": \"skipped\", \"globalReliefReady\": false }, \"pipelineStatus\": { \"atmosphereReady\": true, \"clouds\": { \"capable\": false, \"requested\": false, \"state\": \"idle\", \"error\": null }, \"base\": \"ready\", \"glossy\": \"idle\", \"indirect\": \"idle\", \"baseError\": null, \"glossyError\": null, \"indirectError\": null } }"

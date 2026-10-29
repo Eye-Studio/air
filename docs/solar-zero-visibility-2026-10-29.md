@@ -58,3 +58,33 @@ the guard and independently executed GPU checks.
 
 Clean build, native Naga, actual candidate scene and public delivery gates
 remain pending at this source checkpoint. No measured speedup is claimed.
+
+## Clean Candidate And Local Runtime
+
+Selective02c4910ccd1cf28bfa6e44a7a0fd0d93bf7a7ead, parent8a0aab96,
+43paths/2093nonasset blobs verified, normal development index preserved.
+Clean2377PASS/21skip/2398total49.44s; build103.8s/app.8a33f2d108.js/dirtyfalse;
+cargo check offline completed19.42s with52 existing warnings. This validates
+generated WGSL through Naga, not native GPU gameplay. Shared pass assembly
+also passed. Old frozen hashes are unchanged: tests invert only the exact
+GPU-checked guarded block, reject altered/duplicate fragments and retain
+separate mutation checks of the new production branch.
+
+Existing local Chrome tab1570324723: ordinary Earth full required base Glass
+and atmosphere ready/global DEM+Jolt+three photo layers admitted/errors[].
+Snapshot serial598/gen1/internal788x638:361582valid/141162miss/0unknown,
+14447character/120738body/226397ordinary/0Ring. Actual image retains the old
+night/overbright-actor issue; not final quality acceptance. Different random
+props, camera settling, time and clocks prevent comparison to earlier stage
+medians. Glass solar146.972s remains minutes; do not claim a cold-start fix.
+
+Earth->menu->Lab; reflectionsOFF->ON/all five Specular stages ready, image
+inspected/errors[]; Lab snapshot502744valid/0miss/0unknown/16430character.
+Original reflectionsOFF restored, finalmenu/errors[]. Local candidate evidence
+has `candidate-*` prefix in the same directory. No native app was launched.
+
+Main push02c4910c succeeded2026-10-29T19:09Z. Public delivery/CI acceptance
+is still pending here; do not confuse pushed main with served build-info.
+Local HTTPS4173 uses02; previous e550 diagnostic build retained at
+.air-agents/dist-before-solar-zero-02c4910c. The older accepted930 artifact
+is separately preserved at .air-agents/dist-before-primary-hit-5e763483.
