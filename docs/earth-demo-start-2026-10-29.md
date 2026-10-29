@@ -36,3 +36,14 @@ CI40806480779 completed SUCCESS; exact public HTTPS revision/bundles and
 world-data ready gate verified. Ordinary same-tab Moscow first-frame check
 started~02:33Z, still compiling at this checkpoint. No actual new-start image,
 NVIDIA compilation-time fix, foreground FPS or native gameplay claim yet.
+
+## Actual Published Image
+Subsequent ordinary6450a771/app.ee321965f1.js inspection in the SAME Chrome tab
+shows the actor outside the house, visible terrain/horizon and three prepared
+WorldCover layers. Atmosphere and demanded reflections reached ready; error
+log empty, then normal return to menu completed. Captures:
+evidence/earth-demo-start-2026-10-29/public-full-ready.{txt,jpg}, errors.json.
+Sun elevation85deg was retained from the explicit prior UI inspection; do not
+claim untouched default lighting. Character drift and arbitrary camera yaw
+clipping are not resolved by this authored start fix. RAF~1Hz/variable clocks
+are not a foreground FPS benchmark; minute-long NVIDIA compilation remains.
