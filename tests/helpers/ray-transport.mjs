@@ -26,5 +26,5 @@ export async function loadRayTransport(kind) {
     context.window.EngineShaderChunks.webgpuRay, kind, { maxSpheres: 32 });
   return { builder, source, lightingBuilder: context.window.EngineLightingStageBuilder, result: builder['generate' + name + 'Continuations'](source),
     tileWGSL: context.window.EngineShaderChunks.webgpuRay.createRayGlassTileWGSL(),
-    ray:context.window.EngineShaderChunks.webgpuRay,manifest:context.window.EngineRayPassManifest };
+    ray:context.window.EngineShaderChunks.webgpuRay,manifest:context.window.EngineRayPassManifest, window:context.window };
 }

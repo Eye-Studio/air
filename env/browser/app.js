@@ -23,6 +23,10 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
+const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
+let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
@@ -1874,7 +1878,37 @@ function syncFreeCameraAngles() {
 function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
-  scheduleSceneFrame();
+  let gpuBurstSubmitted = false;
+  if (gpuBurstQA && !gpuBurstStopped) {
+    // Run only one submitted frame at a time. The microtask waits until this
+    // synchronous render has submitted, not merely until the preceding frame.
+    Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
+      if (sceneClosed) return;
+      if (!gpuBurstSubmitted) { scheduleSceneRenderTimer(); return; }
+      gpuBurstFrames++;
+      const status = document.getElementById('gpuBurstStatus');
+      if (status) status.textContent = `GPU burst ${gpuBurstFrames}/${GPU_BURST_FRAME_LIMIT}; diagnostic, not browser FPS`;
+      if (gpuBurstFrames >= GPU_BURST_FRAME_LIMIT) {
+        gpuBurstStopped = true;
+        if (status) status.textContent = 'GPU burst COMPLETE: 240 bounded GPU frames; not foreground/browser FPS';
+        if (framePerf) {
+          const report = document.createElement('pre'); report.id = 'gpuBurstReport';
+          report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          document.body.append(report);
+        }
+        const run = document.getElementById('gpuBurstRun');
+        if (run) run.disabled = false;
+        scheduleSceneFrame();
+      } else scheduleSceneRenderTimer();
+    }).catch(error => {
+      if (sceneClosed) return;
+      gpuBurstStopped = true;
+      const status = document.getElementById('gpuBurstStatus');
+      if (status) status.textContent = `GPU burst FAILED: ${error.message}`;
+      if (!sceneClosed) console.error(error);
+    });
+  } else scheduleSceneFrame();
   const rafNow = framePerf ? performance.now() : 0;
   if (framePerf) framePerf.noteRaf(rafNow, document);
   if (!rhi) {
@@ -3314,7 +3348,7 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;framePacket.render.rigidDraw?.commit();}
+  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
@@ -3698,6 +3732,30 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
+      if (framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
+        window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
+          prepare: () => rhi.prepareAerialField(), setEnabled: enabled => rhi.setAerialFieldEnabled(enabled) });
+      }
+      if (gpuBurstQA) {
+        if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
+        const status = document.createElement('div'); status.id = 'gpuBurstStatus';
+        sceneLifetime.signal.addEventListener('abort', () => {
+          for (const id of ['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport']) document.getElementById(id)?.remove();
+        }, { once: true });
+        status.style.cssText = 'position:fixed;top:100px;left:230px;background:#111d;color:#fff;padding:6px;font:12px monospace;z-index:50';
+        status.textContent = gpuBurstManualQA ? 'GPU burst ready: manual start, not browser FPS' : 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
+        if (gpuBurstManualQA) {
+          const run = document.createElement('button'); run.id = 'gpuBurstRun'; run.textContent = 'Run 240 GPU frames';
+          run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
+          listenScene(run, 'click', () => {
+            if (!gpuBurstStopped || sceneClosed) return;
+            gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
+            document.getElementById('gpuBurstReport')?.remove();
+            status.textContent = 'GPU burst armed: diagnostic, not browser FPS';
+          });
+          document.body.append(run);
+        }
+      }
     }
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'

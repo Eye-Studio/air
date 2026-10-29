@@ -53,6 +53,7 @@
     let specularTransport = null;
     let directTransport = null;
     let glossyTransport = null;
+    let aerialField = null;
 
     const state = {
       canvasTextureView: null,
@@ -93,6 +94,7 @@
       specularTransport?.dispose(); specularTransport = null;
       directTransport?.dispose(); directTransport = null;
       glossyTransport?.dispose(); glossyTransport = null;
+      aerialField?.dispose(); aerialField = null;
       if (sceneTexture) sceneTexture.destroy();
       if (focusTexture) focusTexture.destroy();
       if (postTexture) postTexture.destroy();
@@ -428,6 +430,13 @@
             glossyTransport ||= proPipelines.createGlossyTransportResources(targetWidth, targetHeight);
             glossyTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glossy,
               viewWidth, viewHeight, currentViewSlot);
+            continue;
+          }
+          const fieldRuntime = passId === 'atmosphere' ? proPipelines.getAerialFieldRuntime?.(proPassOptions.atmosphereEnabled, proPassOptions.clouds) : null;
+          if (fieldRuntime) {
+            aerialField ||= window.EngineWebGPUAerialField.create({ device });
+            aerialField.encode({ encoder, runtime: fieldRuntime, sceneBindGroup, views: this.getProBufferViews(),
+              input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
