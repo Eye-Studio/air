@@ -39,7 +39,7 @@
       const used = new Set([...state.entries.values()].flatMap(entry => entry.layoutKeys));
       for (const key of state.layouts.keys()) if (!used.has(key)) state.layouts.delete(key);
     }
-    function getCompute(device, { code, entryPoint, bindGroups, constants = {} } = {}) {
+    function getCompute(device, { code, entryPoint, bindGroups, constants = {}, assertOpen } = {}) {
       const state = record(device);
       if (typeof code !== 'string' || !code || typeof entryPoint !== 'string' || !entryPoint
         || !Array.isArray(bindGroups) || bindGroups.length > (device.limits?.maxBindGroups ?? 4)) {
@@ -67,6 +67,7 @@
       const entry = { promise: null, ready: false, layoutKeys: admitted.bindGroups.map(canonical) };
       entry.promise = Promise.resolve().then(async () => {
         if (generation.retired) throw Error('Pipeline cache device is retired');
+        assertOpen?.();
         const groups = admitted.bindGroups.map(group => layout(state, device, group));
         const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: groups });
         const module = device.createShaderModule({ code });
@@ -74,6 +75,7 @@
         const errors = diagnostics.messages.filter(message => message.type === 'error');
         if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
         if (generation.retired) throw Error('Pipeline cache device is retired');
+        assertOpen?.();
         const pipeline = await device.createComputePipelineAsync({ layout: pipelineLayout,
           compute: { module, entryPoint: admitted.entryPoint, constants: admitted.constants } });
         if (generation.retired) throw Error('Pipeline cache device is retired');

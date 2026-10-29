@@ -392,7 +392,7 @@
           pipeline = await report(passLabel(passId, 'pipeline'), () => {
             requireBankOpen(bank);
             return pipelineCache.getCompute(device, { code, entryPoint,
-              bindGroups: pipelineGroupDescriptors(passId) });
+              bindGroups: pipelineGroupDescriptors(passId), assertOpen: () => requireBankOpen(bank) });
           });
         } else {
         const module = await report(passLabel(passId, 'shader'), async () => {

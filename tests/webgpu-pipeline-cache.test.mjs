@@ -75,3 +75,17 @@ test('invalid descriptors and capacities fail before compiling',()=>{
   assert.throws(()=>c.getCompute(d,request('source',extra)));
  assert.equal(d.calls.pipelines,0);
 });
+
+test('scene retirement during module validation cannot admit a new GPU pipeline', async()=>{
+ const c=cache(),d=device();let finish,entered;
+ const validation=new Promise(resolve=>{finish=resolve;});
+ const ready=new Promise(resolve=>{entered=resolve;});
+ d.createShaderModule=()=>({getCompilationInfo:()=>{entered();return validation;}});
+ let open=true;
+ const pending=c.getCompute(d,request('source',{assertOpen(){if(!open)throw Error('scene closed');}}));
+ await ready;open=false;finish({messages:[]});
+ await assert.rejects(pending,/scene closed/);
+ assert.equal(d.calls.pipelines,0);assert.equal(c.snapshot(d).entries,0);
+ open=true;await c.getCompute(d,request('source'));
+ assert.equal(d.calls.pipelines,1);
+});

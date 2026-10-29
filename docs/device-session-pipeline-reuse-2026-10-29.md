@@ -24,6 +24,10 @@ transport buffers are always newly owned. The pipeline progress stage includes
 module validation on misses; no fictitious separate shader timing is reported.
 Source assembly itself still runs to establish the exact key. Only Pro compute
 pipelines are cached; post/raster/rigid pipelines are not yet integrated.
+An owner admission callback is not part of the immutable key: it runs before a
+miss creates its module and again after diagnostics, before GPU pipeline creation.
+Thus leaving during module validation cannot start a new heavy compiler job.
+Already-submitted pipelines still drain normally and remain reusable.
 
 RHI constructor failure discards its lease after draining. A failure in critical
 refit/monitor/admission retirement deliberately retains device/resources for
