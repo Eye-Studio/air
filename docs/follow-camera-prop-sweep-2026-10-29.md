@@ -56,3 +56,43 @@ Local HTTPS was restored to accepted c15 after the draft review; unaccepted64
 artifact retained at `.air-agents/dist-follow-spheres-64ccf745-unaccepted`.
 No active browser scene was running during the artifact swap; production c15
 was never changed. Final source is pushed on development as02317610.
+
+## Corrected Clean Candidate And Local Runtime
+
+Selective69fa106988746fbd42296d4a350ea8f0724e6b32, parentc15, contains six
+reviewed paths,1990nonasset blobs verified, normal index preserved. Clean full
+Node2312PASS/21skip/2333total49.476s; build96.5s/app.63b04fbea3.js/dirty=false.
+Clean offline native camera tests7PASS including128actual-source oracle cases;
+32.58s test build/28warnings. No native game/GPU or full-parity acceptance.
+
+Ordinary local Earth reached full required Glass/Atmosphere readiness, actual
+image and errors[]; normal menu return succeeded. Actor is visible, but large
+props still crowd the initial random layout. This is NOT final composition
+acceptance or a matched before/after reproduction of the earlier image.
+Reported GlassSolarLighting107.359s/Compose33.428s remain unacceptably long;
+cache-uncontrolled, no shader/compiler speedup claim. Normal local Lab also
+reached full readiness/image/errors[], follow->free->follow and menu return
+passed without changing video settings. Evidence:
+`evidence/follow-camera-prop-sweep-2026-10-29/local-*.{txt,jpg,json}`.
+
+The scoped obstruction policy passed source/calculation and ordinary startup/
+mode/menu regression gates, not all world constraints. Main was fast-forwarded
+to69fa1069. Deploy40898293220 is separate; exact public delivery and ordinary
+public startup remain pending until checked. Local4173 serves clean69fa; rollback
+acceptedc15 is `.air-agents/dist-before-follow-spheres-v2-69fa1069`. Earlier64
+remains parked/unaccepted; do not deploy it. Full original goal remains active.
+
+## Public Delivery
+
+Deploy40898293220 completed SUCCESS for69fa106988746fbd42296d4a350ea8f0724e6b32.
+Independent HTTPS verifier accepted exact revision, HTML, bundles and UI assets:
+public app.cad7389bf1.js/character.257f32306f.js. Actual ordinary public Lab
+reached all demanded Specular/Atmosphere stages; image/errors[], follow->free->
+follow and menu return passed. Public tab left in menu; no live compiler was
+abandoned. Captures/logs/delivery receipt are in the same evidence directory.
+
+This closes the scoped release/ordinary regression gate, not a public Earth
+trajectory test, final Earth composition, native gameplay, FPS or first-compile
+performance. No parameter/quality change was used for admission. Full goal stays
+active. A separate unbuilt animation-UI lifetime fix in development is NOT part
+of this runtime, even though both touch app.js.

@@ -15,7 +15,14 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published artifact isc15c57c09020d30c24f6cd9b6e91d785897cc395
+Latest verified published artifact is69fa106988746fbd42296d4a350ea8f0724e6b32
+(CI40898293220 success): follow camera now considers nonplayer solid spheres,
+with native player-free mapping and near-entry/containing-anchor guards. Clean
+2312Node tests/build and7native camera tests (128actual-source cases) pass.
+Local Earth/Lab full-ready/image/errors/menu and public exact HTTPS/Lab full-
+ready/image/errors/free/follow/menu pass; NOT final Earth composition/FPS/native
+gameplay acceptance. See docs/follow-camera-prop-sweep-2026-10-29.md.
+Parentc15c57c09020d30c24f6cd9b6e91d785897cc395
 (CI40887757415 success): Glass menu exit now drains its lifetime instead of
 reloading the document. Clean2305tests/build, actual local Glass/menu->Lab,
 early-loading exit/re-entry/landing, exact public HTTPS/bundles and ordinary
@@ -71,7 +78,7 @@ silently disabling demanded effects or lowering resolution.
 ## Findings First
 - P0: startup/NVIDIA acceptance is not established for the demo release. `docs/native-orbit-startup-2026-10-28.md` records ~273s base/~788s reflections on DX12 RTX3060Ti; dirty, featureless native build, NOT a release benchmark. Repro: ordinary Orbit selection, retain stage logs through full readiness.
 - P0: menu repaint is not compiler cancellation or successful escape. `env/browser/scene-menu.js` tracks teardown; `env/browser/app.js` closes admission/disposes pending RHI. Repro: return while compiling, then select another scene and confirm actual navigation/readiness, not merely visible cards.
-- Release baseline: `c15c57c0` is the latest verified public artifact. Its public Glass lifecycle and exact delivery passed; this does not close the Earth/NVIDIA performance gates. Older revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
+- Release baseline: `69fa1069` is the latest verified public artifact. Its scoped camera regression and exact delivery passed; this does not close the Earth/NVIDIA performance gates. Older revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
 
 ## Freeze Scope And Source Gates
 - [ ] Freeze the five existing scenes plus present experimental Rocket: `lab-room`, `orbit`, `earth`, `lake`, `glass-liquid`, `rocket` (`index.html:17-37`, `env/browser/scene-menu.js:19`). Record owner and PASS/FAIL/BLOCKED per scene.
