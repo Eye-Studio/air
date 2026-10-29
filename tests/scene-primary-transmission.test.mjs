@@ -65,6 +65,37 @@ function gate() {
   const promise = new Promise(done => { resolve = done; });
   return { promise, resolve };
 }
+
+test('disabled dry specular compiles only required Glass and atmosphere and reads their real color owner', async () => {
+  for (const primaryTransmission of [false,true]) {
+    const state=host(),owner=await state.create({primaryTransmission,primaryWater:false,worldGeometry:true});
+    const options={skipSpecular:true,skipGlossy:true,skipIndirect:true};
+    await owner.compileReflectionPasses(options);
+    assert.ok(!state.built.includes('specular'));assert.ok(!state.built.includes('glossy'));
+    assert.equal(state.built.includes('glass'),primaryTransmission);
+    assert.equal(owner.hasReflectionPasses(options),true);
+    assert.equal(owner.hasReflectionPasses({skipGlossy:true,skipIndirect:true}),false);
+    const plan=owner.getDispatchPlan(options);
+    assert.deepEqual(Array.from(plan.passes),['trace','direct',...(primaryTransmission?['glass']:[]),'atmosphere','output']);
+    assert.equal(plan.atmosphereInput,primaryTransmission?'fxScratch':'litColor');
+    await owner.compileReflectionPasses({skipGlossy:true,skipIndirect:true});
+    assert.equal(state.built.filter(id=>id==='specular').length,1);
+    assert.equal(owner.hasReflectionPasses({skipGlossy:true,skipIndirect:true}),true);
+    assert.equal(owner.getDispatchPlan(options).passes.includes('specular'),false,'OFF still bypasses an already compiled family');
+    assert.equal(owner.getDispatchPlan({skipGlossy:true,skipIndirect:true}).passes.includes('specular'),true);
+  }
+});
+
+test('specular bypass fails closed for water, consumers, malformed demand and explicit custom graphs',async()=>{
+  const state=host(),wet=await state.create({primaryWater:true});
+  await assert.rejects(wet.compileReflectionPasses({skipSpecular:true,skipGlossy:true,skipIndirect:true}),/dry topology/);
+  const dry=await host().create({primaryWater:false});
+  for(const options of [{skipSpecular:true},{skipSpecular:null},{skipSpecular:true,skipGlossy:true}]) {
+    assert.throws(()=>dry.getDispatchPlan(options),/Specular|specular/);
+    await assert.rejects(dry.compileReflectionPasses(options),/Specular|specular/);
+  }
+  assert.throws(()=>dry.getDispatchPlan({skipSpecular:true,skipGlossy:true,skipIndirect:true,midPassIds:['atmosphere']}),/Explicit mid-pass/);
+});
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 async function cloudState(owner, expected) {

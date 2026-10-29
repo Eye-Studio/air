@@ -272,7 +272,7 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
@@ -291,6 +291,7 @@
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
+    if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
     if (typeof characterMappedUploads !== 'boolean' || typeof characterUploadAdmission !== 'boolean') throw new TypeError('Character upload capabilities must be boolean');
@@ -456,12 +457,14 @@
     let proBufferBindGroups = null;
     let outputDofPromise = null;
     let reflectionCompilePromise = null;
+    let reflectionCompileSkipSpecular = false;
     const optionalJobs = {
       glossy: { promise: null, failure: null },
       indirect: { promise: null, failure: null },
     };
     let glossyRequested = initialGlossy || forceGlossy;
     let indirectRequested = initialIndirect || forceIndirect;
+    let specularRequested = initialSpecular || primaryWater || glossyRequested || indirectRequested;
     let reflectionFailure = null;
     const reportedReflectionFailures = new WeakSet();
     let disposePromise = null;
@@ -474,20 +477,26 @@
       });
     }
 
-    function ensureReflectionPasses({ skipGlossy = !glossyRequested, skipIndirect = !indirectRequested, retryFailed = false } = {}) {
+    function ensureReflectionPasses({ skipGlossy = !glossyRequested, skipIndirect = !indirectRequested, skipSpecular = !specularRequested, retryFailed = false } = {}) {
       if (disposed) return Promise.reject(new Error('Renderer disposed'));
-      if ([skipGlossy, skipIndirect, retryFailed].some(value => typeof value !== 'boolean')) return Promise.reject(new TypeError('Reflection demand must be boolean'));
+      if ([skipGlossy, skipIndirect, skipSpecular, retryFailed].some(value => typeof value !== 'boolean')) return Promise.reject(new TypeError('Reflection demand must be boolean'));
+      if (skipSpecular && (primaryWater || !skipGlossy || !skipIndirect)) return Promise.reject(new Error('Invalid specular bypass consumers'));
       const requested = [!skipGlossy && 'glossy', !skipIndirect && 'indirect'].filter(Boolean);
       if (retryFailed) {
         reflectionFailure = null;
         for (const id of requested) optionalJobs[id].failure = null;
       }
       if (reflectionFailure) return Promise.reject(reflectionFailure.error);
-      if (proPipelines.hasReflectionPasses({ skipGlossy, skipIndirect })) {
+      if (proPipelines.hasReflectionPasses({ skipGlossy, skipIndirect, skipSpecular })) {
         return Promise.resolve();
       }
-      if (!proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true }) && !reflectionCompilePromise) {
-        reflectionCompilePromise = proPipelines.compileReflectionPasses({ skipGlossy: true, skipIndirect: true }).catch(error => {
+      // A pending OFF profile cannot satisfy an ON request made during loading.
+      if (reflectionCompilePromise && reflectionCompileSkipSpecular && !skipSpecular) {
+        return reflectionCompilePromise.then(() => ensureReflectionPasses({ skipGlossy, skipIndirect, skipSpecular, retryFailed }));
+      }
+      if (!proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular }) && !reflectionCompilePromise) {
+        reflectionCompileSkipSpecular = skipSpecular;
+        reflectionCompilePromise = proPipelines.compileReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular }).catch(error => {
           reflectionFailure = { error };
           throw error;
         }).finally(() => {
@@ -674,7 +683,7 @@
         return Object.freeze({
           atmosphereReady: Boolean(proPipelines.pipelines.atmosphere),
           clouds: proPipelines.getCloudTransportStatus?.() ?? null,
-          base: state(reflectionFailure, reflectionCompilePromise, proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true })),
+          base: state(reflectionFailure, reflectionCompilePromise, proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular: !specularRequested })),
           glossy: state(optionalJobs.glossy.failure, optionalJobs.glossy.promise, proPipelines.hasGlossyPass()),
           indirect: state(optionalJobs.indirect.failure, optionalJobs.indirect.promise, proPipelines.hasIndirectPass()),
           baseError: reflectionFailure ? String(reflectionFailure.error?.message ?? reflectionFailure.error) : null,
@@ -843,6 +852,7 @@
         glossyRequested = forceGlossy || !(Math.fround(frame.enableReflections) < 0.5
           || Math.fround(frame.reflectionBlurMethod) < 0.5);
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
+        specularRequested = glossyRequested || indirectRequested || window.EngineReflectionDemand.needsSpecular(frame, { primaryWater, forceGlossy, forceIndirect });
         const viewSlot = targets.nextViewSlot(uniformBuffers.length);
         proPipelines.assertSkyFrameViewAvailable(proSceneBindGroups[viewSlot]);
         overlayViews.push({
@@ -868,7 +878,7 @@
           if (!proBufferBindGroups) {
             proBufferBindGroups = proPipelines.createProBufferBindGroups(targets.getProBufferViews());
           }
-          if (!reflectionFailure && (!proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true })
+          if (!reflectionFailure && (!proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular: !specularRequested })
             || (glossyRequested && !proPipelines.hasGlossyPass() && !optionalJobs.glossy.failure)
             || (indirectRequested && !proPipelines.hasIndirectPass() && !optionalJobs.indirect.failure))) {
             ensureReflectionPasses().catch(reportReflectionFailure);
@@ -894,6 +904,7 @@
             viewOffsetX: Math.trunc(Math.fround(view.eyeOffsetX)),
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
+            skipSpecular: !specularRequested,
           };
           targets.dispatchProRender(
             encoder,

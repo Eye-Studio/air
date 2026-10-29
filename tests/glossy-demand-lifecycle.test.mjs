@@ -15,18 +15,23 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-function host({ failOptionalOnce = false, failIndirectOnce = false, signal } = {}) {
-  const base = deferred(), glossy = deferred(), indirect = deferred(), calls = [], warnings = [];
+function host({ failOptionalOnce = false, failIndirectOnce = false, splitSpecular = false, signal } = {}) {
+  const base = deferred(), specular = deferred(), glossy = deferred(), indirect = deferred(), calls = [], warnings = [];
   const ready = { glossy: false, indirect: false };
   let baseReady = false;
+  let specularReady = !splitSpecular;
   const context = { signal, console: { error: (...args) => warnings.push(args) }, proPipelines: {
     pipelines: { atmosphere: {} },
     hasGlossyPass: () => ready.glossy,
     hasIndirectPass: () => ready.indirect,
-    hasReflectionPasses: ({ skipGlossy, skipIndirect }) => baseReady
+    hasReflectionPasses: ({ skipGlossy, skipIndirect, skipSpecular = false }) => baseReady && (skipSpecular || specularReady)
       && (skipGlossy || ready.glossy) && (skipIndirect || ready.indirect),
     compileReflectionPasses: options => {
       assert.equal(options.skipIndirect, true, 'base compilation must exclude indirect stages');
+      if (splitSpecular) {
+        calls.push(['profile',options.skipSpecular]);
+        return (options.skipSpecular?base:specular).promise.then(()=>{baseReady=true;if(!options.skipSpecular)specularReady=true;});
+      }
       calls.push(['base', options.skipGlossy]);
       return base.promise.then(() => { baseReady = true; });
     },
@@ -41,15 +46,37 @@ function host({ failOptionalOnce = false, failIndirectOnce = false, signal } = {
     },
   } };
   vm.runInNewContext(`let disposed = false, reflectionCompilePromise = null,
-    glossyRequested = false, indirectRequested = false, reflectionFailure = null;
+    glossyRequested = false, indirectRequested = false, specularRequested = true,
+    primaryWater = false, reflectionCompileSkipSpecular = false, reflectionFailure = null;
     const optionalJobs = { glossy: { promise: null, failure: null }, indirect: { promise: null, failure: null } };
     const reportedReflectionFailures = new WeakSet();
     ${rhi.slice(start, end)}
     this.api = { ensure: ensureReflectionPasses, report: reportReflectionFailure,
       ${rhi.slice(statusStart, statusEnd)}
       close: () => { disposed = true; } };`, context);
-  return { ...context.api, base, glossy, indirect, calls, warnings };
+  return { ...context.api, base, specular, glossy, indirect, calls, warnings };
 }
+
+test('ON requested during pending OFF waits for missing specular before admitting glossy',async()=>{
+  const state=host({splitSpecular:true});
+  const off=state.ensure({skipSpecular:true});
+  const on=state.ensure({skipSpecular:false,skipGlossy:false});
+  assert.deepEqual(state.calls,[['profile',true]]);
+  state.base.resolve();await off;await tick();
+  assert.deepEqual(state.calls,[['profile',true],['profile',false]]);
+  let finished=false;on.then(()=>{finished=true;});await tick();assert.equal(finished,false);
+  state.specular.resolve();await tick();
+  assert.deepEqual(state.calls,[['profile',true],['profile',false],['optional','glossy']]);
+  state.glossy.resolve();await on;assert.equal(finished,true);
+});
+
+test('closing during pending OFF rejects queued ON without new compiler work',async()=>{
+  const state=host({splitSpecular:true});
+  const off=state.ensure({skipSpecular:true});
+  const on=state.ensure({skipSpecular:false});const rejected=assert.rejects(on,/disposed/);
+  state.close();state.base.resolve();await off;await rejected;
+  assert.deepEqual(state.calls,[['profile',true]]);
+});
 
 test('base reflection readiness does not await or start optional glossy stages', async () => {
   const state = host();

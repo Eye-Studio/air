@@ -20,10 +20,11 @@ test('actual planner preserves color ownership and switches clouds only after re
   vm.runInNewContext(read('engine/render/reflection-demand.js'),{window});
   const source = read('rhi/webgpu-pro-pipelines.js');
   const start=source.indexOf('    function getDispatchPlan('),end=source.indexOf('    function getDispatchOrder(',start);
-  const context={window,cooperativeAtmosphere:true,primaryTransmission:true,worldGeometry:true,
+  const context={window,cooperativeAtmosphere:true,primaryTransmission:true,primaryWater:false,worldGeometry:true,
     pipelines:{atmosphere:{}},transportGraphs:{direct:{manifest:{primarySkyDeferred:true}}},
     hasReflectionPasses:()=>false,reflectionPassOrder:['atmosphere']};
-  vm.runInNewContext(source.slice(start,end)+'\nthis.plan=getDispatchPlan;',context);
+  const validator=source.slice(source.indexOf('    function validateSpecularBypass('),source.indexOf('    function hasReflectionPasses('));
+  vm.runInNewContext(validator+source.slice(start,end)+'\nthis.plan=getDispatchPlan;',context);
   assert.equal(context.plan({clouds:true}).passes[2],'atmosphere');
   context.pipelines.atmosphereClouds={};
   assert.equal(context.plan({clouds:true}).passes[2],'atmosphereClouds');
@@ -34,6 +35,9 @@ test('actual planner preserves color ownership and switches clouds only after re
   assert.throws(()=>context.plan({midPassIds:[]}),/requires the atmosphere/);
   context.cooperativeAtmosphere=false;
   assert.equal(context.plan({clouds:true}).passes[2],'atmosphere');
+  context.cooperativeAtmosphere=true;context.hasReflectionPasses=()=>true;
+  const bypass=context.plan({clouds:true,skipSpecular:true,skipGlossy:true,skipIndirect:true});
+  assert.equal(bypass.passes[3],'atmosphereClouds');assert.equal(bypass.atmosphereInput,'fxScratch');
 });
 
 test('actual frame encoder uses 2D cooperative dispatch and keeps legacy/cloud 8x8 and stereo inputs', () => {
@@ -46,13 +50,14 @@ test('actual frame encoder uses 2D cooperative dispatch and keeps legacy/cloud 8
   const dispatch=vm.runInNewContext('({'+source.slice(start,end)+'}).dispatchProRender',context);
   for(const [passId,cooperative,input,expected] of [
     ['atmosphere',true,'litColor',[4,6,1]],['atmosphere',false,'fxTemp',[2,1]],['atmosphereClouds',true,'litColor',[2,1]],
+    ['atmosphereClouds',true,'fxScratch',[2,1]],
   ]){
-    const calls=[],groups={atmosphere:'staged',atmosphereDirect:'direct'};
+    const calls=[],groups={atmosphere:'staged',atmosphereDirect:'direct',atmosphereGlass:'glass'};
     const encoder={beginComputePass:()=>({setPipeline:p=>calls.push(['pipeline',p]),setBindGroup:(i,g)=>calls.push(['bind',i,g]),
       dispatchWorkgroups:(...args)=>calls.push(['dispatch',...args]),end(){}})};
     dispatch(encoder,{cooperativeAtmosphere:cooperative,pipelines:{[passId]:'shader'},getDispatchPlan:()=>({passes:[passId],atmosphereInput:input})},
       'eye-scene',groups,{viewWidth:13,viewHeight:7,viewOffsetX:13});
     assert.deepEqual(calls.find(c=>c[0]==='dispatch').slice(1),expected);
-    assert.deepEqual(calls.find(c=>c[0]==='bind'&&c[1]===1),['bind',1,input==='litColor'?'direct':'staged']);
+    assert.deepEqual(calls.find(c=>c[0]==='bind'&&c[1]===1),['bind',1,input==='litColor'?'direct':input==='fxScratch'?'glass':'staged']);
   }
 });

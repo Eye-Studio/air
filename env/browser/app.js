@@ -1663,6 +1663,7 @@ async function initRHI() {
       forceResetAccumulation = true;
       updateCharacterShadowBackendStatus();
     },
+    initialSpecular: forceGlossyPass || forceIndirectPass || !(Math.fround(enableReflections) < 0.5),
     initialGlossy: forceGlossyPass || (enableReflections && reflectionBlurMethod >= 0.5),
     forceGlossy: forceGlossyPass,
     // GI eligibility also depends on the actual per-frame packed light list.

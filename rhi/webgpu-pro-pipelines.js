@@ -454,10 +454,12 @@
       return true;
     }
 
-    async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false } = {}) {
+    async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
+      validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
       const result = [];
       for (const passId of reflectionPassOrder) {
+        if (skipSpecular && passId === 'specular') continue;
         if (skipGlossy && passId === 'glossy') continue;
         if (skipIndirect && passId === 'indirect') continue;
         result.push(await compilePass(passId, { quiet: true }));
@@ -519,30 +521,51 @@
           resource: binding === 9 ? proViews.litColorView : proViews[PRO_BUFFER_VIEW_KEYS[binding]],
         })),
       });
+      groups.atmosphereGlass = device.createBindGroup({
+        layout: proBufferLayouts.atmosphere,
+        entries: PRO_BUFFER_BINDINGS.atmosphere.map(binding => ({ binding,
+          resource: binding === 9 ? proViews.fxScratchView : proViews[PRO_BUFFER_VIEW_KEYS[binding]],
+        })),
+      });
       return groups;
     }
 
-    function hasReflectionPasses({ skipGlossy = false, skipIndirect = false } = {}) {
+    function validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular }) {
+      if (typeof skipSpecular !== 'boolean') throw new TypeError('Specular demand must be boolean');
+      if (skipSpecular && (primaryWater || !skipGlossy || !skipIndirect)) {
+        throw new Error('Specular bypass requires dry topology and no optional consumers');
+      }
+    }
+
+    function hasReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
+      validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
       return reflectionPassOrder.every((passId) => (skipGlossy && passId === 'glossy')
+        || (skipSpecular && passId === 'specular')
         || (skipIndirect && passId === 'indirect') || Boolean(pipelines[passId]));
     }
 
     function getDispatchPlan(options = {}) {
-      const { skipGlossy = false, skipIndirect = false } = options;
+      const { skipGlossy = false, skipIndirect = false, skipSpecular = false } = options;
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
+      validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
       const outputPassId = options.outputPassId || 'output';
       const effective = passIds => window.EngineReflectionDemand.foldColorPasses(passIds, { skipGlossy, skipIndirect })
         .map(id => id === 'atmosphere' && cooperativeAtmosphere && options.clouds === true && pipelines.atmosphereClouds
           ? 'atmosphereClouds' : id);
       if (options.midPassIds) {
+        if (skipSpecular) throw new Error('Explicit mid-pass plans cannot bypass specular');
         if (!primaryTransmission && options.midPassIds.includes('glass')) throw new Error('Primary transmission is absent from this scene');
         if (transportGraphs.direct?.manifest.primarySkyDeferred === true && !options.midPassIds.includes('atmosphere')) {
           throw new Error('Dry world primary sky requires the atmosphere pass');
         }
         return { passes: ['trace', 'direct', ...effective(options.midPassIds), outputPassId], atmosphereInput: 'fxTemp' };
       }
-      if (hasReflectionPasses({ skipGlossy, skipIndirect })) {
+      if (skipSpecular && hasReflectionPasses({ skipGlossy, skipIndirect, skipSpecular })) {
+        return { passes: ['trace', 'direct', ...effective([...(primaryTransmission ? ['glass'] : []), 'atmosphere']), outputPassId],
+          atmosphereInput: primaryTransmission ? 'fxScratch' : 'litColor' };
+      }
+      if (!skipSpecular && hasReflectionPasses({ skipGlossy, skipIndirect })) {
         return { passes: ['trace', 'direct', ...effective(reflectionPassOrder), outputPassId], atmosphereInput: 'fxTemp' };
       }
       if (worldGeometry && pipelines.atmosphere) {
