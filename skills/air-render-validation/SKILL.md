@@ -74,6 +74,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Local HTTPS renewal: docs/local-https-renewal-2026-10-30.md. Expired leaf blocked
+restart; new exact-address non-CA leaf generated and server restored, OS trust
+still pending approval. Use existing script/one listener, never TLS bypass or
+silent root import. A successful per-request CA check is NOT browser/Mac trust.
+
 Production-only compile probe: docs/glass-solar-production-2026-10-30.md.
 Capture actual RHI source AND explicit layouts, verify hashes, separate module
 diagnostics from pipeline creation, preserve a live compile across tool loss.
