@@ -1,0 +1,15 @@
+{
+  "scope": "Decoded static JPEG ROI, excludes dynamic HUD; not linear HDR/full image proof",
+  "width": 1577,
+  "height": 1221,
+  "roi": [
+    0,
+    180,
+    850,
+    860
+  ],
+  "channels": 2193000,
+  "meanAbsolute8bit": 0,
+  "maxAbsolute8bit": 0,
+  "changedChannels": 0
+}

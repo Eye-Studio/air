@@ -30,6 +30,10 @@ fn uBodyCenter() -> vec3f { return u.body.xyz; }
 fn uGravityBodyRadius() -> f32 { return u.body.w; }
 fn heightAboveGravityBody(p: vec3f) -> f32 { return length(p-uBodyCenter())-uGravityBodyRadius(); }
 fn intersectGravityBody(ro: vec3f, rd: vec3f) -> f32 {
+  // Solar visibility is a controlled external input in both production policies.
+  if (all(rd == normalize(u.sunDirIntensity.xyz))) {
+    return select(-1.0, 1.0, u.rangeRoot.w > 0.5);
+  }
   atomicAdd(&calls[side], 1u); return u.rangeRoot.z;
 }
 fn intersectGravityBodyShellRange(ro: vec3f, rd: vec3f, radius: f32) -> vec2f { return u.rangeRoot.xy; }

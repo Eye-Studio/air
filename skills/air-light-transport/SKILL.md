@@ -10,8 +10,10 @@ Reuse getSkyColorInternal's exact bodyBlockRay via segment(rd,root,false),
 retaining negative/unbounded and positive clipping semantics, quadrature and
 ABI. Actual numeric GPU38cases/152bit-identical channels/36saved queries and
 missing-clip control pass; external geometry controlled. Historical reflection
-hashes remain pinned. Whole-game startup/image/FPS/native/public remain OPEN;
-do not claim the tiny source removal is a measured demo performance fix.
+hashes remain pinned. Actual fixed-view local GPU56.2299->42.4673ms/24.48%,
+same static ROI JPEG and trace/atmosphere costs; scoped errors[]. Not foreground
+FPS or public performance. Startup still minutes; clean release/native/ordinary
+view gates remain OPEN. Promote only reviewed source, not unrelated candidates.
 
 New exact per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
 Derives camera transmission/visibility from canonical sky; camera betaM*.35,

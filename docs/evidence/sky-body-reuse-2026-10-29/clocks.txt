@@ -1,0 +1,7 @@
+Captured during the manually armed 240-frame GPU burst, not at idle.
+UTC time / adapter / performance state / graphics clock / memory clock / utilization / power
+2026-10-29T04:09:52Z / NVIDIA GeForce RTX 3060 Ti / P0 / 1920 MHz / 7001 MHz / 54% / 128.17 W
+2026-10-29T04:09:54Z / NVIDIA GeForce RTX 3060 Ti / P0 / 1905 MHz / 7001 MHz / 56% / 126.99 W
+2026-10-29T04:09:56Z / NVIDIA GeForce RTX 3060 Ti / P0 / 1905 MHz / 7001 MHz / 81% / 130.78 W
+2026-10-29T04:09:58Z / NVIDIA GeForce RTX 3060 Ti / P0 / 1905 MHz / 7001 MHz / 0% / 107.50 W
+Final zero-utilization observation may be after the burst ended; first three are active samples.
