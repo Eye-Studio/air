@@ -73,8 +73,8 @@ test('switching language preserves controls and exposes actual enabled states', 
   dom.window.close();
 });
 
-test('return removes scene URL and requests teardown, not recompilation/reload', () => {
-  const dom = menu('https://localhost/ground/?scene=orbit&framePerf=1');
+for (const scene of ['orbit', 'glass-liquid']) test(`${scene} return removes scene URL and requests teardown, not recompilation/reload`, () => {
+  const dom = menu(`https://localhost/ground/?scene=${scene}&framePerf=1`);
   let teardown = 0;
   dom.window.addEventListener('air:return-to-menu', () => teardown++);
   dom.window.EngineSceneMenu.returnToMenu();

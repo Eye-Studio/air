@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createGlassHostLifetime } from '../env/browser/glass-liquid-lifetime.mjs';
 import { setImmediate as tick } from 'node:timers/promises';
 
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -77,6 +78,27 @@ function menu(t, url = 'https://localhost/ground/', scene = 'orbit') {
   window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
   return { window, doc: window.document, api: window.EngineSceneMenu, calls, context };
 }
+
+test('glass menu return stays in-page and next scene waits for actual host retirement', async t => {
+  const { api, window, calls, doc } = menu(t, 'https://localhost/ground/?scene=glass-liquid', 'glass-liquid');
+  const life = createGlassHostLifetime();
+  life.attachMenuLifecycle(window, api);
+  let destroyed = 0;
+  api.returnToMenu();
+  assert.equal(life.stopped, true);
+  assert.equal(doc.body.classList.contains('menu-mode'), true);
+  assert.ok(!calls.some(([kind]) => kind === 'reload'));
+  const navigation = api.pickScene('earth');
+  await tick();
+  assert.ok(!calls.some(([kind]) => kind === 'assign'));
+  // Device acquisition may finish after the user has already left the scene.
+  life.own({ device: { destroy() { destroyed++; } } });
+  life.markInitSettled();
+  await navigation;
+  assert.equal(destroyed, 1);
+  assert.equal(calls.filter(([kind]) => kind === 'assign').length, 1);
+  assert.equal(new URL(calls.find(([kind]) => kind === 'assign')[1]).searchParams.get('scene'), 'earth');
+});
 
 test('rocket is an enabled normal menu card with explicit experimental/staging labels', t => {
   const { doc, api, window, calls } = menu(t);

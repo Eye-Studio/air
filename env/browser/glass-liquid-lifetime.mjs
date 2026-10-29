@@ -133,6 +133,17 @@ export function createGlassHostLifetime(options = {}) {
     };
   }
 
+  function attachMenuLifecycle(target, menu, onStop) {
+    if (!target?.addEventListener) return () => {};
+    const onMenu = () => {
+      const job = stop();
+      menu?.trackTeardown(job);
+      onStop?.();
+    };
+    target.addEventListener('air:return-to-menu', onMenu, { once: true });
+    return () => target.removeEventListener('air:return-to-menu', onMenu);
+  }
+
   return {
     get signal() { return controller.signal; },
     get stopped() { return stopped; },
@@ -145,6 +156,7 @@ export function createGlassHostLifetime(options = {}) {
     stop,
     shutdown: stop,
     attachPageLifecycle,
+    attachMenuLifecycle,
     isExpectedStop(error) { return stopped && isGlassHostAbortError(error); },
   };
 }
