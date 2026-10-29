@@ -1393,6 +1393,11 @@ function raySceneOcclusionDistance(ro, rd, maxDist, options = {}) {
     for (let i = 0; i < maxCount; i++) {
       if (i === ignoreSphereIndex) continue;
       const s = spheres[i];
+      if (options.skipContainingSpheres) {
+        const radius = s.radius + sphereInflate;
+        const dx = ro.x - s.pos.x, dy = ro.y - s.pos.y, dz = ro.z - s.pos.z;
+        if (dx * dx + dy * dy + dz * dz < radius * radius) continue;
+      }
       const t = intersectSphereJS(ro, rd, s.pos, s.radius + sphereInflate);
       if (t > minT && t < hitT) hitT = t;
     }
@@ -1482,7 +1487,8 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
     sphereInflate: cameraRadius,
     boxInflate: cameraRadius,
     minT: 0.05,
-    checkSpheres: false,
+    checkSpheres: true,
+    skipContainingSpheres: true,
     boxFilter: isFollowCameraBlocker,
   });
   if (terrainPatch) {

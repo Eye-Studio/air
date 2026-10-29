@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Follow-camera prop sweep: docs/follow-camera-prop-sweep-2026-10-29.md. Browser
+slot0 is the followed player; native export removes it, so native slot0 is a
+prop. Sweep inflated nonplayer spheres only from outside anchors; enclosing
+spheres must not pull a clear eye to their exit root. Preserve32-slot render
+limits and actual-source cross-host oracle; runtime/image gates stay separate.
+
 Scene URL ownership: docs/scene-menu-location-isolation-2026-10-29.md. Explicit
 GROUND menu selection exits fixed QA; non-Earth targets discard spawnLat/Lon
 and geoLat/Lon/Height/Sun, while Earth keeps its authored location. Preserve

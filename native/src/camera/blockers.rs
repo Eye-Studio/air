@@ -1,5 +1,9 @@
 //! Browser follow-camera OBB policy; all queries stay in scene-local f64 space.
-use crate::{math::Vec3, scene::BoxInstance};
+use crate::{
+    constants::MAX_SPHERES,
+    math::Vec3,
+    scene::{BoxInstance, SphereInstance},
+};
 
 pub(super) const RADIUS: f64 = 0.18;
 fn vector(v: [f32; 3]) -> Vec3 {
@@ -17,19 +21,50 @@ fn ray_box(origin: Vec3, direction: Vec3, b: &BoxInstance) -> Option<f64> {
     crate::scene::visibility::ray_box(origin, direction, b, RADIUS)
 }
 
-pub(super) fn pull_back(anchor: Vec3, desired: Vec3, boxes: &[BoxInstance]) -> Vec3 {
+pub(super) fn pull_back(
+    anchor: Vec3,
+    desired: Vec3,
+    boxes: &[BoxInstance],
+    spheres: &[SphereInstance],
+) -> Vec3 {
     let delta = desired.sub(anchor);
     let distance = delta.length();
     if distance <= 1e-5 {
         return desired;
     }
     let direction = delta.scale(1. / distance);
-    let hit = boxes
+    let mut hit = boxes
         .iter()
         .filter(|b| blocks(b))
         .filter_map(|b| ray_box(anchor, direction, b))
         .filter(|t| *t > 0.05)
         .fold(distance, f64::min);
+    // Native authoring already removes the player; slot zero is a real prop.
+    for sphere in spheres.iter().take(MAX_SPHERES) {
+        let offset = anchor.sub(vector(sphere.center));
+        let radius = sphere.radius as f64 + RADIUS;
+        let a = direction.dot(direction);
+        let b = 2. * offset.dot(direction);
+        let c = offset.dot(offset) - radius * radius;
+        // An enclosing prop must not pull an already-clear eye back inside it.
+        if c < 0. {
+            continue;
+        }
+        let discriminant = b * b - 4. * a * c;
+        if discriminant < 0. {
+            continue;
+        }
+        let root = discriminant.sqrt();
+        let near = (-b - root) / (2. * a);
+        let t = if near < 0. {
+            (-b + root) / (2. * a)
+        } else {
+            near
+        };
+        if t > 0.05 && t < hit {
+            hit = t;
+        }
+    }
     let safe = if hit < distance - 1e-4 {
         (hit - RADIUS * 1.35).min(distance).max(0.02)
     } else {
@@ -89,12 +124,12 @@ mod tests {
         let desired = Vec3::new(4., 0., 0.);
         let b = wall();
         let expected = 2. - b.half[0] as f64 - RADIUS - RADIUS * 1.35;
-        assert!((pull_back(Vec3::ZERO, desired, &[b]).x - expected).abs() < 1e-12);
+        assert!((pull_back(Vec3::ZERO, desired, &[b], &[]).x - expected).abs() < 1e-12);
         let mut b = wall();
         b.half = [0.1, 0.5, 0.5];
-        assert_eq!(pull_back(Vec3::ZERO, desired, &[b]).x, desired.x);
+        assert_eq!(pull_back(Vec3::ZERO, desired, &[b], &[]).x, desired.x);
         assert_eq!(
-            pull_back(Vec3::new(0., 0., 4.), Vec3::new(4., 0., 4.), &[wall()]).x,
+            pull_back(Vec3::new(0., 0., 4.), Vec3::new(4., 0., 4.), &[wall()], &[]).x,
             4.
         );
     }
@@ -111,7 +146,39 @@ mod tests {
     #[test]
     fn coincident_anchor_is_finite_and_unmodified() {
         let p = Vec3::new(2., 0., 0.);
-        assert_eq!(pull_back(p, p, &[wall()]).x, p.x);
+        assert_eq!(pull_back(p, p, &[wall()], &[]).x, p.x);
+    }
+
+    fn sphere(center: [f32; 3], radius: f32) -> SphereInstance {
+        SphereInstance {
+            center,
+            radius,
+            color: [1.; 3],
+            reflectivity: 0.,
+            roughness: 1.,
+            emission: 0.,
+        }
+    }
+
+    #[test]
+    fn first_exported_prop_blocks_and_enclosing_anchor_does_not_pull_eye_inside() {
+        let desired = Vec3::new(4., 0., 0.);
+        let player = sphere([0.; 3], 2.);
+        assert_eq!(pull_back(Vec3::ZERO, desired, &[], &[player]).x, desired.x);
+        let out = pull_back(Vec3::ZERO, desired, &[], &[sphere([2., 0., 0.], 0.5)]);
+        assert!((out.x - (2. - 0.5 - RADIUS - RADIUS * 1.35)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn native_sphere_capacity_matches_the_rendered_packet() {
+        let mut props: Vec<_> = (0..MAX_SPHERES + 1)
+            .map(|_| sphere([0., 100., 0.], 0.5))
+            .collect();
+        let desired = Vec3::new(4., 0., 0.);
+        props[MAX_SPHERES] = sphere([2., 0., 0.], 0.5);
+        assert_eq!(pull_back(Vec3::ZERO, desired, &[], &props).x, desired.x);
+        props[MAX_SPHERES - 1] = sphere([2., 0., 0.], 0.5);
+        assert!(pull_back(Vec3::ZERO, desired, &[], &props).x < 2.);
     }
 
     #[test]
@@ -137,14 +204,20 @@ mod tests {
             let axis = vector(b.axis_x);
             let anchor = center.sub(axis.scale(if i % 3 == 0 { 0.05 } else { 2. }));
             let desired = center.add(axis.scale(if i % 5 == 0 { 0.02 } else { 3. }));
+            let spheres = if i % 2 == 0 {
+                Vec::new()
+            } else {
+                vec![sphere(b.center, 0.75)]
+            };
             let xyz = |v: Vec3| serde_json::json!({"x":v.x,"y":v.y,"z":v.z});
             cases.push(
                 serde_json::json!({"anchor":xyz(anchor),"desired":xyz(desired),
+                "spheres":spheres.iter().map(|s|serde_json::json!({"pos":xyz(vector(s.center)),"radius":s.radius})).collect::<Vec<_>>(),
                 "box":{"type":"box","center":xyz(center),"axisX":xyz(vector(b.axis_x)),
                 "axisY":xyz(vector(b.axis_y)),"axisZ":xyz(vector(b.axis_z)),
                 "half":xyz(vector(b.half)),"materialType":b.material_type}}),
             );
-            let pulled = pull_back(anchor, desired, std::slice::from_ref(&b));
+            let pulled = pull_back(anchor, desired, std::slice::from_ref(&b), &spheres);
             expected.push(push_out(pulled, &[b]));
         }
         let script = r#"
@@ -153,15 +226,16 @@ const app=fs.readFileSync('env/browser/app.js','utf8');
 const source=(from,to)=>app.slice(app.indexOf(from),app.indexOf(to));
 const c=vm.createContext({window:{},Math});
 vm.runInContext(fs.readFileSync('engine/collisions.js','utf8'),c);
+vm.runInContext(fs.readFileSync('engine/world.js','utf8'),c);
 vm.runInContext(`const intersectBoxJS=window.EngineCollisions.intersectBoxJS;
-const PLAYER_INDEX=0,MAX_SPHERES=0,spheres=[],gravityBody={center:{},radius:1};
-const intersectSphereJS=()=>-1,terrainPatch=null;let sceneObjects=[];
+const PLAYER_INDEX=0,MAX_SPHERES=32,gravityBody={center:{},radius:1};let spheres=[];
+const intersectSphereJS=window.EngineWorld.intersectSphereJS,terrainPatch=null;let sceneObjects=[];
 function keepCameraAboveTerrain(){};`+
 source('function raySceneOcclusionDistance(', 'function enforceMinDistanceFromPoint(')+
 source('function isFollowCameraBlocker(', 'function keepCameraAboveTerrain('),c);
 const cases=JSON.parse(fs.readFileSync(0,'utf8'));
 const output=cases.map(v=>{c.fixture=v;return vm.runInContext(
-'sceneObjects=[fixture.box];resolveFollowCameraPosition(fixture.anchor,fixture.desired)',c)});
+'sceneObjects=[fixture.box];spheres=[{pos:fixture.anchor,radius:0.36},...fixture.spheres];resolveFollowCameraPosition(fixture.anchor,fixture.desired)',c)});
 process.stdout.write(JSON.stringify(output));
 "#;
         let mut command = Command::new("node");
