@@ -15,7 +15,13 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published artifact is604b3b6629dc8523f56ce0d7dcab50a73f32c93e
+Latest verified published artifact is930691941a19dfb0ab6e8a08132ea107249f206d
+(CI40919830605 success): document device lease and immutable Pro pipeline cache.
+Clean2348tests/build, local V3 Lab ON/reentry14hits and earlier V2 real Orbit
+Glass reuse; public exact HTTPS/Lab/menu/reentry14hits/device1/image/errors[]
+pass. First cold compile, Earth FPS, native and page-reload cache remain OPEN.
+See docs/device-session-pipeline-reuse-2026-10-29.md for exact version limits.
+Parent604b3b6629dc8523f56ce0d7dcab50a73f32c93e
 (CI40911626977 success): repeatable ordinary scene scopes and serialized menu
 entry, boot retirement and owner-safe metrics disposal. Clean2328tests/build,
 local Lab/early-Orbit/menu/reentry/reflection-ON/errors[] and public exact HTTPS/

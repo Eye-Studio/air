@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest bounded primary-Glass demand review3adcc093 timed out151.492s with EMPTY
+stdout/no edits despite non-model status/models passing. No paid retry/report
+acceptance. Coordinator source findings and limits are in
+docs/primary-glass-demand-audit-2026-10-29.md. Do not mistake CLI health for a
+working model executor; the existing public930 runtime is independently verified.
+
 Scene-session work2026-10-29: bounded Cursor decomposition dc19580f completed
 91.502s/no edits, but implementation874aaceb timed out241.601s with only a partial
 isolated app wrapper. Do not retry it or import that incomplete draft. Coordinator

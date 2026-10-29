@@ -10,9 +10,10 @@ Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
 resources cached; one active loss observer. Critical borrowed-resource retirement
 failure retains lease for retry, later cleanup failure discards it. Pro-only,
 browser-only. V3 actual Lab has14hits/14misses on repeated device1; V2 Orbit has
-separate real Glass reuse evidence, NOT a V3 Orbit/FPS/cold-start claim. Main930
-promotion succeeded; its CI/public gates remain pending. Retain exact evidence
-versions and old604 public baseline until those gates pass.
+separate real Glass reuse evidence, NOT a V3 Orbit/FPS/cold-start claim. Public930
+Deploy40919830605 succeeded; exact HTTPS and ordinary publicLab/menu/reentry
+also prove14cachehits on device1/errors[]. Document lifetime only, not page
+reload/disk/native cache; post/raster/rigid pipeline reuse remains open.
 
 Ordinary repeatable scene host: docs/scene-factory-reentry-2026-10-29.md.
 Fresh per-entry app closure, tracked boot/RHI/physics drain, serialized/cancellable

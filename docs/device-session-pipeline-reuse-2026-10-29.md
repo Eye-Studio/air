@@ -81,6 +81,10 @@ Timing windows include ~1Hz RAF and mixed focus/warmup, so no FPS gain is claime
 This does not solve first compilation, page reload compilation, Earth frame cost,
 post/raster/rigid pipeline reuse, native parity or whole-scene quality.
 
-Main fast-forward93069194 succeeded2026-10-29T17:17Z. Its CI and public exact
-HTTPS/ordinary runtime acceptance remain pending. Last independently accepted
-public runtime is604b3b66; do not announce this candidate as already served.
+Main fast-forward93069194 succeeded2026-10-29T17:17Z. Deploy40919830605 succeeded;
+independent HTTPS revision/bundles/UI verification confirms public app.081204214c.
+Ordinary PUBLIC Lab/menu/Lab/menu passed with ready logs, actual images, errors[]
+and the same device1. Release1:14entries/0hits/14misses/0pending; release2:
+14entries/14hits/14misses/0pending. Evidence is prefixed `public-` in the same
+folder. Both public and local tabs are now menus. This accepts delivered browser
+document/Pro reuse, not first cold compile, FPS improvement or native parity.
