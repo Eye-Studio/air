@@ -175,7 +175,7 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
-const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, skyWavefront = false, reliefFrame = false } = options;
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, skyWavefront = false, reliefFrame = false } = options;
     if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
@@ -263,7 +263,7 @@ const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmi
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, skyWavefront, ...(reliefFrame ? { reliefFrame: true } : {}) });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, skyWavefront, ...(reliefFrame ? { reliefFrame: true } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }

@@ -24,7 +24,7 @@ try{
     variant.pipelines.push(await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[g0,g1,variant.stages[i].readonly?g2read:g2]}),compute:{module,entryPoint:'directMain'}}));
    }
   }
-  for(const air of [1,0])for(const config of [0,1,2,3]){
+  for(const air of [1,0])for(const config of [0,1,2,3,4,5]){
    const width=17,height=3,eye=3,fullWidth=width+eye,capacity=config===3?5:width*height;
    const textures=Array.from({length:5},(_,i)=>device.createTexture({size:[fullWidth,height],format:i===0?'rgba32float':'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST}));
    const effects=device.createBindGroup({layout:g1,entries:textures.map((t,i)=>({binding:i,resource:t.createView()}))});
@@ -35,7 +35,7 @@ try{
    }
    for(const [i,data]of[hit0,hit1,hit2,hit3].entries())device.queue.writeTexture({texture:textures[i]},data,{bytesPerRow:fullWidth*(i===0?16:8)},[fullWidth,height]);
    const values=new Float32Array([.2,.9,.1,config===1?0:36, 1,.00465,air,config===2?0:1, 1,0,0,0,
-    config===2?-1:20000,config===1?4000:-1,config===0?1:0,0, width,height,eye,0, 1,config===1?0:1,0,0, 0,300,0,300]);
+    config===4?-1:20000,config===5?4000:-1,config===0?1:0,0, width,height,eye,0, 1,config===1?0:config===5?.3:1,0,0, 0,300,0,300]);
    device.queue.writeBuffer(frame,0,values);
    async function run(variant,omit=-1){
     const count=capacity,size=count*variant.stride;
