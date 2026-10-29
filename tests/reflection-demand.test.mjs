@@ -5,7 +5,23 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const window = {};
 new Function('window', read('engine/render/reflection-demand.js'))(window);
-const { needsIndirect, foldColorPasses } = window.EngineReflectionDemand;
+const { needsIndirect, needsSpecular, foldColorPasses } = window.EngineReflectionDemand;
+
+test('specular demand bypasses only explicitly disabled dry non-GI frames', () => {
+  for (const value of [undefined, NaN, 'NaN', Infinity, 0.5, 0.5000001, 1]) {
+    assert.equal(needsSpecular({enableReflections:value},{primaryWater:false}),true);
+  }
+  for (const value of [0, -1, false, 0.49999997]) {
+    const frame={enableReflections:value};
+    assert.equal(needsSpecular(frame,{primaryWater:false}),false);
+    assert.equal(needsSpecular(frame),true);
+    for (const option of ['forceGlossy','forceIndirect']) assert.equal(needsSpecular(frame,{primaryWater:false,[option]:true}),true);
+    assert.equal(needsSpecular({...frame,renderSolverMode:1,lineLightCount:0},{primaryWater:false}),true);
+  }
+  for(const key of ['primaryWater','forceGlossy','forceIndirect']) assert.throws(()=>needsSpecular({}, {[key]:null}),TypeError);
+  const packedHalf=new Float32Array([0.4999999999])[0];
+  assert.equal(packedHalf,.5);assert.equal(needsSpecular({enableReflections:.4999999999},{primaryWater:false}),true);
+});
 
 test('indirect demand matches packed shader policy, retaining undefined conversion domains', () => {
   assert.match(read('shaders/webgpu/ray-indirect-entry.js'), /uRenderSolverMode\(\) > 0\.5 && hit\.t < 80\.0 && lineLightCount\(\) < 1/);

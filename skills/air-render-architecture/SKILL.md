@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Explicit reflection-OFF demand: docs/specular-off-demand-2026-10-29.md.
+Dry/no-GI/no-forced-consumer frames may omit Specular compile/dispatch, retaining
+Glass and cloud/atmosphere consumers with the actual color-owner binding.
+Typed f32/NaN guards and pendingOFF->ON readiness are mandatory. Shared shaders
+unchanged; browser host tests are not native parity or enabled-effect FPS proof.
+
 Scene callback lifetime: docs/scene-callback-retirement-2026-10-29.md.
 Browser scene listeners use its abort signal; RAF/diagnostic timer handles are
 cancelled on close and late callbacks cannot render/update UI. Keep document

@@ -426,7 +426,8 @@
           pass.setBindGroup(0, sceneBindGroup);
           const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
           pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
-            ? proBufferBindGroups.atmosphereDirect : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]);
+            ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'
+              ? proBufferBindGroups.atmosphereGlass : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]);
           if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
             const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
               viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);

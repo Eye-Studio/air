@@ -7,6 +7,15 @@
     return count < 1;
   }
 
+  function needsSpecular(frame, { primaryWater = true, forceGlossy = false, forceIndirect = false } = {}) {
+    if ([primaryWater, forceGlossy, forceIndirect].some(value => typeof value !== 'boolean')) {
+      throw new TypeError('Specular capabilities must be boolean');
+    }
+    // Only an explicitly disabled, dry, non-GI path is an identity operation.
+    return primaryWater || forceGlossy || forceIndirect || needsIndirect(frame)
+      || !(Math.fround(frame.enableReflections) < 0.5);
+  }
+
   function foldColorPasses(passIds, { skipGlossy = false, skipIndirect = false } = {}) {
     if (!Array.isArray(passIds) || !passIds.every(id => typeof id === 'string')) {
       throw new TypeError('pass list must be strings');
@@ -30,5 +39,5 @@
     }
     return result;
   }
-  window.EngineReflectionDemand = Object.freeze({ needsIndirect, foldColorPasses });
+  window.EngineReflectionDemand = Object.freeze({ needsIndirect, needsSpecular, foldColorPasses });
 })();
