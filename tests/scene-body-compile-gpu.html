@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>GlassPrepare body-query compiler gate</title>
+<style>body{background:#182328;color:#e1eee6;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Production GlassPrepare pipeline compilation</h1><pre id="result">RUNNING</pre>
+<script type="module">
+const out=document.querySelector('#result'),results=[],errors=[];let device;
+try{
+ const response=await fetch('./scene-body-query-compile.json',{cache:'no-store'});if(!response.ok)throw Error('Missing exact production fixture');
+ const data=await response.json(),adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});
+ device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+ const continuation=device.createBindGroupLayout({entries:[
+  {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+  {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]});
+ for(const item of data.passes){
+  out.textContent=JSON.stringify({status:'COMPILING',id:item.id,results},null,2);
+  const scene=device.createBindGroupLayout({entries:item.sceneLayout});
+  const target=device.createBindGroupLayout({entries:data.targetLayout});
+  const layout=device.createPipelineLayout({bindGroupLayouts:[scene,target,continuation]});
+  const start=performance.now(),module=device.createShaderModule({code:item.code});
+  const messages=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+  if(messages.length)throw Error(messages.map(m=>m.message).join('\n'));
+  const semanticMs=performance.now()-start;
+  await device.createComputePipelineAsync({layout,compute:{module,entryPoint:item.entryPoint}});
+  results.push({id:item.id,bytes:item.code.length,sha256:item.sha256,semanticMs,totalMs:performance.now()-start});
+ }
+ const validation=await device.popErrorScope();if(validation)errors.push(validation.message);if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=JSON.stringify({status:'PASS',results,errors,scope:data.scope},null,2);
+}catch(error){out.textContent=JSON.stringify({status:'FAIL',results,error:error.stack||String(error)},null,2);}
+finally{device?.destroy();}
+</script>

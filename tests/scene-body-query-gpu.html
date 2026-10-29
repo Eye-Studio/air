@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Scene body query result GPU gate</title>
+<style>body{background:#182328;color:#e1eee6;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Glass query result reuse</h1><pre id="result">RUNNING</pre>
+<script type="module">
+const out=document.querySelector('#result'),errors=[];let device;
+try{
+ const data=await(await fetch('./scene-body-query-fixture.json',{cache:'no-store'})).json();
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');device=await adapter.requestDevice();
+ device.addEventListener('uncapturederror',e=>errors.push(e.error.message));device.pushErrorScope('validation');
+ const make=(size,usage)=>device.createBuffer({size,usage});
+ const input=make(data.cases.length*32,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+ device.queue.writeBuffer(input,0,new Float32Array(data.cases.flat()));
+ const rows=[];
+ for(const name of ['reference','candidate','poison']){
+  out.textContent='RUNNING: '+name;
+  const module=device.createShaderModule({code:data[name]}),messages=(await module.getCompilationInfo()).messages.filter(x=>x.type==='error');
+  if(messages.length)throw Error(messages.map(x=>x.message).join('\n'));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'bodyQueryMain'}});
+  const bytes=data.cases.length*64*4,output=make(bytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+  const read=make(bytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:output}}]});
+  const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(data.cases.length/64));pass.end();encoder.copyBufferToBuffer(output,0,read,0,bytes);device.queue.submit([encoder.finish()]);
+  await read.mapAsync(GPUMapMode.READ);rows.push(new Float32Array(read.getMappedRange().slice(0)));read.unmap();output.destroy();read.destroy();
+ }
+ let comparisons=0,savedQueries=0,poisonDifferences=0,smallRadiusWitness=false;
+ for(let i=0;i<data.cases.length;i++){
+  const base=i*64;
+  for(let c=0;c<60;c++){
+   const a=rows[0][base+c],b=rows[1][base+c];
+   if(!Number.isFinite(a)||!Number.isFinite(b)||!Object.is(a,b))throw Error('Result mismatch '+i+'/'+c+': '+a+' vs '+b);
+   comparisons++;poisonDifferences+=Number(!Object.is(a,rows[2][base+c]));
+  }
+  if(rows[0][base+60]!==rows[1][base+60]||rows[1][base+61]!==0)throw Error('Root query ownership mismatch '+i);
+  savedQueries+=rows[0][base+61];
+  if(data.cases[i][0]===.75&&data.cases[i][1]===1&&data.cases[i][2]===-1&&data.cases[i][3]===-1&&data.cases[i][4]===0){
+   if(rows[0][base]>=0||rows[1][base+23]!==1||rows[2][base+23]===1)throw Error('Small-radius counterexample not retained');
+   smallRadiusWitness=true;
+  }
+ }
+ if(!savedQueries||!poisonDifferences||!smallRadiusWitness)throw Error('Weak negative controls');
+ await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();if(validation)errors.push(validation.message);if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=JSON.stringify({status:'PASS',cases:data.cases.length,comparisons,savedQueries,poisonDifferences,smallRadiusWitness,errors,scope:data.scope},null,2);
+}catch(error){out.textContent='FAIL: '+(error.stack||error);}
+finally{device?.destroy();}
+</script>

@@ -99,7 +99,12 @@ fn intersectBox(ro: vec3f, rd: vec3f, b: BoxPrim) -> Hit {
   return hit;
 }
 
-fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+struct SceneTraceResult {
+  hit: Hit,
+  bodyDistance: f32,
+}
+
+fn traceOpaqueSceneResult(ro: vec3f, rd: vec3f, skipRing: f32) -> SceneTraceResult {
   var hit = makeHit();
 
   for (var i = 0; i < sphereCount(); i = i + 1) {
@@ -227,11 +232,16 @@ fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     hit.uv = vec2f(0.0);
     hit.sphereId = -1.0;
   }
-  return hit;
+  return SceneTraceResult(hit, tBody);
 }
 
-fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
-  var hit = traceOpaqueSceneEx(ro, rd, skipRing);
+fn traceOpaqueSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+  return traceOpaqueSceneResult(ro, rd, skipRing).hit;
+}
+
+fn traceSceneResult(ro: vec3f, rd: vec3f, skipRing: f32) -> SceneTraceResult {
+  let opaque = traceOpaqueSceneResult(ro, rd, skipRing);
+  var hit = opaque.hit;
   let water = intersectWaterSurface(ro, rd);
   if (water.x > 0.0 && (hit.t < 0.0 || water.x < hit.t)) {
     hit = makeHit();
@@ -240,7 +250,11 @@ fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
     hit.roughness = waterSurface[5];
     hit.isWater = 1.0;
   }
-  return hit;
+  return SceneTraceResult(hit, opaque.bodyDistance);
+}
+
+fn traceSceneEx(ro: vec3f, rd: vec3f, skipRing: f32) -> Hit {
+  return traceSceneResult(ro, rd, skipRing).hit;
 }
 
 fn traceScene(ro: vec3f, rd: vec3f) -> Hit {

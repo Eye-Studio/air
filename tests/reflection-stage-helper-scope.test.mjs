@@ -1,5 +1,6 @@
 import test from 'node:test';
 import { restoreSolarEnergyHistory } from './helpers/solar-energy-history.mjs';
+import { restoreSceneBodyQueryHistory } from './helpers/scene-body-query-history.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -193,7 +194,7 @@ for (const kind of ['specular', 'glossy']) {
           + '@compute @workgroup_size(8, 8)\n' + legacyMain;
       }
       const history = restoreCharacterSlabHistory(projected);
-      const normalized = restoreSolarEnergyHistory(restoreLineShadowControlHistory(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history));
+      const normalized = restoreSolarEnergyHistory(restoreSceneBodyQueryHistory(restoreLineShadowControlHistory(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history)));
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');
       assert.equal(normalized.split(currentLineWeight).length,2,'one intentional line-radiometry correction');

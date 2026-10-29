@@ -1,0 +1,18 @@
+✔ GPU fixture retains actual scene/glass functions and independent frozen baseline (60.7552ms)
+✔ actual reference/reuse/poison numeric modules validate with Naga, not a GPU result (106.9385ms)
+✔ historical oracle reverses only exact result routing, with frozen original chunks (1.1905ms)
+✔ changed root, water ownership and glass distance are not hidden by the inverse (1.4093ms)
+✔ Hit ABI and canonical body/scalar intersection math retain the frozen independent baseline (6.8757ms)
+✔ opaque result performs exactly one unconditional body query and preserves old hit selection (0.7225ms)
+✔ water replacement and legacy APIs preserve the raw distance independently of Hit (0.9067ms)
+✔ both actual glass preparation paths reuse returned roots without scalar requery or math changes (1.7515ms)
+✔ actual body solver and scene admission retain hit, miss, occluder and radius 0.75 witness (4.4145ms)
+✔ actual clear, wet and relief Glass/Direct/Specular modules validate with Naga (not GPU) (1263.6115ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1441.9569

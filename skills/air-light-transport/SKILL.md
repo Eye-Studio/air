@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared raw body-query result: docs/scene-body-query-result-2026-10-29.md.
+SceneTraceResult is LOCAL WGSL Hit+raw body distance; legacy APIs project Hit.
+Glass transmission/reflection reuse that exact-origin result, including the
+radius0.75 scene-MISS/positive-root counterexample. No new Hit/buffer ABI or
+quality/settings change; browser/native sources shared. Actual GPU387cases/
+23220exact fields/144saved queries and poison60differences/errors[] pass;
+full-relief GlassPrepare152.701s->94.551s in one cache-uncontrolled pair.
+Historical hashes stay pinned via strict mutation-tested inverse. Clean
+ordinary/public/native/frame-time gates remain OPEN; do not call Earth FPS fixed.
+
 Secondary glass MISS review: docs/glass-secondary-miss-review-2026-10-29.md.
 For finite rays/radius>1, resolveSceneHit MISS already certifies no positive
 body distance at the exact same secondary origin/direction. Generic deletion

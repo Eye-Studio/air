@@ -1,5 +1,11 @@
 # Glass Secondary MISS Query Review
 
+Successor implementation: docs/scene-body-query-result-2026-10-29.md uses a
+returned raw distance for ALL radii, not the proposed large-body specialization
+below. Numeric GPU and actual production compilation gates now pass; clean
+ordinary/public release acceptance remains separate. This review is the dated
+source reasoning, not the current implementation status.
+
 Codex shader reviewer Galileo completed source-only bounded review while the
 coordinator measured spatial16. No code/GPU/build work, no performance claim.
 
