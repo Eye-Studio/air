@@ -1,0 +1,8 @@
+Browser tab: 1570324372, Title: "Sky body-query reuse GPU gate", URL: "https://localhost:4173/tests/sky-body-reuse-gpu.html?clean=13b75371&omit=1".
+1 AXWebArea Sky body-query reuse GPU gate, URL: localhost:4173/tests/sky-body-reuse-gpu.html?clean=13b75371&omit=1
+	2 heading Sky body-query reuse, Value: 1
+		3 text Sky body-query reuse
+	4 text FAIL: Error: 0.1/0.001/0: channel0 differs
+    at https://localhost:4173/tests/sky-body-reuse-gpu.html?clean=13b75371&omit=1:34:45
+
+The focused UI element is 1 AXWebArea Sky body-query reuse GPU gate, URL: localhost:4173/tests/sky-body-reuse-gpu.html?clean=13b75371&omit=1
