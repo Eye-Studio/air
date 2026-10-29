@@ -11,17 +11,23 @@ const cloudStatus = app.match(/function updateCloudTransportStatus\(\) \{[\s\S]*
 
 function host() {
   const listeners = new Map(), tasks = [], calls = [], cleanups = [];
+  const frames = new Map(), cancelledFrames = [], cancelledTimers = [];
+  let nextFrame = 0;
   let resolveRhi;
   const pending = new Promise(resolve => { resolveRhi = resolve; });
   const context = {
-    AbortController,
+    AbortController, EventTarget, Event,
     URL, URLSearchParams, location: { search: '', href: 'https://localhost/ground/?scene=lab-room' },
     characterShadowBackendSelect: { value: 'cpu', addEventListener() {} },
     characterShadowBackendStatus: { textContent: '' }, rocketMission: false,
     window: { EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' }, EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
     document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {}, closest: () => null, addEventListener() {} }) },
     audioLayer: { dispose: () => calls.push('audio') },
-    setTimeout: callback => tasks.push(callback), console,
+    setTimeout: callback => { tasks.push(callback); return tasks.length - 1; },
+    clearTimeout: id => { cancelledTimers.push(id); },
+    requestAnimationFrame: callback => { const id = nextFrame++; frames.set(id, callback); return id; },
+    cancelAnimationFrame: id => { cancelledFrames.push(id); frames.delete(id); },
+    performance: { now: () => 123 }, render: time => calls.push(['render', time]), console,
     setBootLoaderVisible: value => calls.push(['loader', value]),
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
@@ -35,10 +41,69 @@ function host() {
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
   vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
+    scheduleSceneFrame, scheduleSceneRenderTimer, listenScene,
     setPhysicsOwner(owner) { physicsEngine = owner; },
     setTerrainOwners(owner, child, camera = null) { planetReliefStream = owner; terrainStream = child; planetCameraRelief = camera; } };`, context);
-  return { ...context, listeners, tasks, calls, cleanups, resolveRhi };
+  return { ...context, listeners, tasks, calls, cleanups, resolveRhi, frames, cancelledFrames, cancelledTimers };
 }
+
+test('scene abort removes real input and settings listeners and rejects late registration', () => {
+  const state = host(), target = new EventTarget();
+  let input = 0, settings = 0;
+  state.api.listenScene(target, 'input', () => input++, { passive: false });
+  state.api.listenScene(target, 'settings', () => settings++, true);
+  target.dispatchEvent(new Event('input')); target.dispatchEvent(new Event('settings'));
+  assert.equal(input, 1); assert.equal(settings, 1);
+  state.listeners.get('air:return-to-menu')();
+  target.dispatchEvent(new Event('input')); target.dispatchEvent(new Event('settings'));
+  state.api.listenScene(target, 'input', () => input++);
+  target.dispatchEvent(new Event('input'));
+  assert.equal(input, 1); assert.equal(settings, 1);
+});
+
+test('all scene-owned listeners use abort lifetime, except the menu-only bootstrap', () => {
+  const declarations = app.match(/addEventListener\(/g) || [];
+  assert.equal(declarations.length, 2, 'only menu-only bootstrap and scene helper register directly');
+  const helper = app.slice(app.indexOf('function listenScene('), app.indexOf('let sceneFrameRequest'));
+  const received = [];
+  const scope = vm.createContext({ sceneClosed: false, sceneLifetime: new AbortController() });
+  vm.runInContext(helper + ';this.listen = listenScene;', scope);
+  scope.listen({ addEventListener: (...args) => received.push(args) }, 'touchstart', () => {}, { passive: false });
+  assert.equal(received[0][2].passive, false);
+  assert.equal(received[0][2].signal, scope.sceneLifetime.signal);
+});
+
+test('menu exit cancels pending frame and timer including zero-valued handles', () => {
+  const state = host();
+  state.api.scheduleSceneFrame(); state.api.scheduleSceneFrame();
+  state.api.scheduleSceneRenderTimer(); state.api.scheduleSceneRenderTimer();
+  assert.equal(state.frames.size, 1); assert.equal(state.tasks.length, 1);
+  const lateFrame = state.frames.get(0), lateTimer = state.tasks[0];
+  state.listeners.get('air:return-to-menu')();
+  assert.deepEqual(state.cancelledFrames, [0]);
+  assert.deepEqual(state.cancelledTimers, [0]);
+  lateFrame(10); lateTimer();
+  state.api.scheduleSceneFrame(); state.api.scheduleSceneRenderTimer();
+  assert.equal(state.frames.size, 0); assert.equal(state.tasks.length, 1);
+  assert.ok(!state.calls.some(call => Array.isArray(call) && call[0] === 'render'));
+});
+
+test('live scene callbacks release scheduling ownership before rendering', () => {
+  const state = host();
+  state.api.scheduleSceneFrame(); state.frames.get(0)(17);
+  state.api.scheduleSceneFrame(); assert.ok(state.frames.has(1));
+  state.api.scheduleSceneRenderTimer(); state.tasks[0]();
+  state.api.scheduleSceneRenderTimer(); assert.equal(state.tasks.length, 2);
+  assert.deepEqual(state.calls.filter(call => Array.isArray(call) && call[0] === 'render'), [['render',17], ['render',123]]);
+});
+
+test('all ordinary and diagnostic render scheduling uses scene-owned handles', () => {
+  assert.equal((app.match(/requestAnimationFrame\(/g) || []).length, 1);
+  assert.ok(!app.includes('requestAnimationFrame(render)'));
+  assert.ok(!app.includes('setTimeout(() => render('));
+  assert.match(app, /function render\(timeMs\) \{\s*if \(sceneClosed\) return;\s*updateCloudTransportStatus\(\);/);
+  assert.match(app, /\}\)\.catch\(error => \{\s*if \(sceneClosed\) return;\s*gpuBurstStopped = true;/);
+});
 
 test('a closed scene cannot start RHI creation after a delayed boot step', async () => {
   const state = host();

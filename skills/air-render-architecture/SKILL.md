@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Scene callback lifetime: docs/scene-callback-retirement-2026-10-29.md.
+Browser scene listeners use its abort signal; RAF/diagnostic timer handles are
+cancelled on close and late callbacks cannot render/update UI. Keep document
+settings/menu ownership separate. Host tests are not runtime/FPS acceptance;
+soft navigation/device leasing/cache integration remain separate work.
+
 Pipeline lifetime component: docs/pipeline-cache-lifetime-2026-10-29.md.
 Exact source/entry/constants/layout + device identity, bounded LRU, pending
 reuse/failure eviction/device-loss retirement, no scene resources. Node9 and

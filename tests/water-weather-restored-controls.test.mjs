@@ -28,5 +28,5 @@ test('scene weather reads all restored form values, not a separate default state
   assert.equal(state.windSpeed, 4);
   assert.equal(state.storm, 1);
   assert.match(app, /waterWeather = readWaterWeatherControls\(\);\s*waterBodies = authoredWaterBodies\.map/);
-  assert.match(app, /input\.addEventListener\('input', \(\) => \{\s*const next = readWaterWeatherControls\(\)/);
+  assert.match(app, /listenScene\(input, 'input', \(\) => \{\s*const next = readWaterWeatherControls\(\)/);
 });

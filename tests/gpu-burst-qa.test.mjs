@@ -24,6 +24,7 @@ test('manual burst arms the existing render chain without scheduling a second ch
   const text = source.slice(start, source.indexOf(marker, start) + marker.length);
   let click, button, removed = 0;
   const context = { gpuBurstStopped: true, gpuBurstFrames: 999, sceneClosed: false, status: {},
+    listenScene: (target, ...args) => target.addEventListener(...args),
     document: { createElement: () => ({ style: {}, addEventListener: (_, fn) => { click = fn; } }),
       body: { append: value => { button = value; } }, getElementById: () => ({ remove: () => removed++ }) },
     requestAnimationFrame: () => assert.fail('manual arm created another RAF'),
@@ -42,11 +43,13 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
   const start = source.indexOf('  if (gpuBurstQA && !gpuBurstStopped)'), end = source.indexOf('  const rafNow', start);
   const text = source.slice(start, end);
   const events = [], status = {};
-  let retire;
+  let retire, rejectFence;
+  const errors = [];
   const context = { gpuBurstQA: true, gpuBurstStopped: false, gpuBurstFrames: 0, GPU_BURST_FRAME_LIMIT: 2,
     sceneClosed: false, framePerf: null, document: { getElementById: () => status }, performance: { now: () => 1 },
-    rhi: { waitForGpu: () => { events.push('fence'); return new Promise(resolve => { retire = resolve; }); } },
-    requestAnimationFrame: () => events.push('raf'), setTimeout: () => events.push('timer'), render() {}, console };
+    rhi: { waitForGpu: () => { events.push('fence'); return new Promise((resolve, reject) => { retire = resolve; rejectFence = reject; }); } },
+    scheduleSceneFrame: () => events.push('raf'), scheduleSceneRenderTimer: () => events.push('timer'), render() {},
+    console: { error: error => errors.push(error) } };
   const run = () => vm.runInNewContext(text, context);
   run(); events.push('submitted');
   await new Promise(resolve => setImmediate(resolve));
@@ -60,4 +63,10 @@ test('burst scheduler fences after submission, bounds work, and stops on scene c
   context.gpuBurstStopped = false; run(); await new Promise(resolve => setImmediate(resolve));
   const count = events.length; context.sceneClosed = true; retire(); await new Promise(resolve => setImmediate(resolve));
   assert.equal(events.length, count);
+  context.sceneClosed = false; run(); await new Promise(resolve => setImmediate(resolve));
+  const statusBefore = status.textContent, eventsBefore = events.length;
+  context.sceneClosed = true; rejectFence(Error('retired device'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(events.length, eventsBefore); assert.equal(status.textContent, statusBefore);
+  assert.equal(context.gpuBurstStopped, false); assert.deepEqual(errors, []);
 });

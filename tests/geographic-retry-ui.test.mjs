@@ -34,7 +34,7 @@ test('geographic retry is available for Orbit imagery failures, localized and di
 
 test('geographic retry reconstructs missing camera and actor streams after regional recovery', async () => {
   const ownerStart = source.indexOf('function ensurePlanetReliefStreams() {');
-  const listenerStart = source.indexOf("document.getElementById('terrainRetryBtn')?.addEventListener('click'");
+  const listenerStart = source.indexOf("listenScene(document.getElementById('terrainRetryBtn'), 'click'");
   const listenerEnd = source.indexOf('\nfunction updatePhysicsBackendStatus', listenerStart);
   assert.ok(ownerStart >= 0 && listenerStart > ownerStart && listenerEnd > listenerStart);
   const calls = [];
@@ -42,6 +42,7 @@ test('geographic retry reconstructs missing camera and actor streams after regio
   const button = { disabled: false };
   const scope = vm.createContext({
     sceneClosed: false, sceneMode: 'earth', ACTIVE_SCENE: 'earth', rocketMission: false,
+    listenScene: (target, ...args) => target.addEventListener(...args),
     globalReliefPayload: { overview: {}, relief: {} }, planetReliefPolicy: { fine: true, point: true },
     gravityBody: { center: {}, radius: 6371000 }, terrainPatch: {}, terrainStream: null,
     planetCameraRelief: null, planetReliefStream: null, planetImagery: null,
