@@ -1,0 +1,108 @@
+<!doctype html><meta charset="utf-8"><title>Adaptive aerial perspective GPU gate</title>
+<style>body{background:#172020;color:#dbe9de;padding:24px;font:14px monospace}pre{white-space:pre-wrap}</style>
+<h1>Adaptive aerial perspective</h1><pre id="status">RUNNING</pre>
+<script type="module">
+const status=document.querySelector('#status'),errors=[];let device;
+try{
+ const f=await(await fetch('aerial-quad-fixture.json')).json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ const timed=adapter.features.has('timestamp-query');
+ device=await adapter.requestDevice({requiredFeatures:timed?['timestamp-query']:[],requiredLimits:{maxStorageTexturesPerShaderStage:8}});
+ device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+ const pipeline=async(code,entryPoint='atmosphereMain')=>{
+  const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+  if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+  return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
+ };
+ status.textContent='Compiling actual baseline atmospheric module';
+ const a=await pipeline(f.baseline);status.textContent='Compiling adaptive atmospheric module';
+ const b=await pipeline(f.candidate);
+ const W=257,H=193,X=3,TW=W+X,buffer=(size,usage)=>device.createBuffer({size,usage});
+ const u=new Float32Array(124),ub=buffer(496,64|8),terrain=buffer(128,128),water=buffer(256,128);
+ const scene=pipe=>device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:f.bindings.map(binding=>({binding,resource:{buffer:binding===0?ub:binding===16?terrain:water}}))});
+ const tex=format=>device.createTexture({size:[TW,H],format,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+ const inputs=[tex('rgba32float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float')];
+ const outputs=[tex('rgba16float'),tex('rgba16float')];
+ const targets=(pipe,index)=>device.createBindGroup({layout:pipe.getBindGroupLayout(1),entries:[
+  ...inputs.slice(0,4).map((t,binding)=>({binding,resource:t.createView()})),
+  {binding:5,resource:outputs[index].createView()},{binding:9,resource:inputs[4].createView()}]});
+ const groups=[[scene(a),targets(a,0)],[scene(b),targets(b,1)]],pipes=[a,b];
+ const marker='aerialQuadLayers[quad] = integrateAtmosphereToResolvedSurface(rd, hit.t);';
+ if(f.candidate.split(marker).length!==2)throw Error('Poison control anchor drift');
+ const poison=await pipeline(f.candidate.replace(marker,'aerialQuadLayers[quad] = vec4f(3.0, 0.0, 0.0, 0.5);'));
+ pipes.push(poison);groups.push([scene(poison),targets(poison,1)]);
+ const reader=await pipeline(`@group(0) @binding(0) var a:texture_2d<f32>;@group(0) @binding(1) var b:texture_2d<f32>;
+ @group(0) @binding(2) var<storage,read_write> out:array<vec4f>;
+ @compute @workgroup_size(8,8) fn readMain(@builtin(global_invocation_id) p:vec3u){let d=textureDimensions(a);if(any(p.xy>=d)){return;}
+ let i=p.y*d.x+p.x;out[i*2u]=textureLoad(a,vec2i(p.xy),0);out[i*2u+1u]=textureLoad(b,vec2i(p.xy),0);}`,'readMain');
+ const size=TW*H*32,output=buffer(size,128|4),read=buffer(size,1|8);
+ const rg=device.createBindGroup({layout:reader.getBindGroupLayout(0),entries:[{binding:0,resource:outputs[0].createView()},
+ {binding:1,resource:outputs[1].createView()},{binding:2,resource:{buffer:output}}]});
+ const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},forward=n([0,-.35,1]),right=[1,0,0],up=n([0,1,.35]);
+ const h0=new Float32Array(TW*H*4),h1=new Uint16Array(TW*H*4),h2=h1.slice(),h3=h1.slice(),lit=h1.slice();
+ // Exactly representable half values: .25, .5, .75, 1 and -1.
+ for(let i=0;i<TW*H;i++){h1.set([0x3400,0x3800,0x3a00,0x3000],i*4);h2.set([0,0,0,0xbc00],i*4);lit.set([0x3400,0x3800,0x3a00,0x3c00],i*4);}
+ const upload=(texture,data,bytes)=>device.queue.writeTexture({texture},data,{bytesPerRow:TW*bytes},{width:TW,height:H});
+ for(const [i,data]of [[1,h1],[2,h2],[3,h3],[4,lit]])upload(inputs[i],data,8);
+ u[0]=W;u[1]=H;u[2]=X;u[7]=70;u[43]=36;u[46]=1;u[47]=1;u[48]=1;u[57]=-6371000;u[89]=6371000;u[119]=-1;
+ u.set(forward,72);u.set(right,76);u.set(up,80);
+ const cases=[['plane-day',7,60,false],['plane-sunset',350,0,false],['plane-night',7,-15,false],['depth-edges',7,20,true],['air-off',7,60,true]];
+ const reports=[];let components=0,poisonPixels=0;
+ const dispatch=(encoder,index,timestamps)=>{const pass=encoder.beginComputePass(timestamps?{timestampWrites:timestamps}:{});
+ pass.setPipeline(pipes[index]);pass.setBindGroup(0,groups[index][0]);pass.setBindGroup(1,groups[index][1]);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));pass.end();};
+ for(const [name,height,elevation,edges]of cases){
+  status.textContent='Measuring '+name;u[5]=height;u[59]=height;u[46]=name==='air-off'?0:1;
+  u.set([0,Math.sin(elevation*Math.PI/180),Math.cos(elevation*Math.PI/180)],40);
+  for(let y=0;y<H;y++)for(let x=0;x<TW;x++){
+   const px=(x-X+.5-W*.5)/H*Math.tan(70*Math.PI/360),py=-(y+.5-H*.5)/H*Math.tan(70*Math.PI/360);
+   const d=n(forward.map((v,i)=>v+right[i]*px+up[i]*py));let t=d[1]<0?-height/d[1]:-1;
+   if(edges)t=((x-X+y)&1)?5:500;
+   h0.set([0,1,0,t],(y*TW+x)*4);
+  }
+  upload(inputs[0],h0,16);device.queue.writeBuffer(ub,0,u);
+  const encoder=device.createCommandEncoder();dispatch(encoder,0);dispatch(encoder,1);
+  const pass=encoder.beginComputePass();pass.setPipeline(reader);pass.setBindGroup(0,rg);pass.dispatchWorkgroups(Math.ceil(TW/8),Math.ceil(H/8));pass.end();
+  encoder.copyBufferToBuffer(output,0,read,0,size);device.queue.submit([encoder.finish()]);await read.mapAsync(1);
+  const data=new Float32Array(read.getMappedRange());let max=0,sum=0,count=0,baselineChange=0,range=[Infinity,-Infinity];
+  for(let y=0;y<H;y++)for(let x=X;x<TW;x++)for(let c=0;c<4;c++){
+   const i=(y*TW+x)*8+c,delta=Math.abs(data[i]-data[i+4]);if(!Number.isFinite(delta))throw Error('Nonfinite '+name);
+   max=Math.max(max,delta);sum+=delta;count++;
+   baselineChange=Math.max(baselineChange,Math.abs(data[i]-[.25,.5,.75,1][c]));range[0]=Math.min(range[0],data[i]);range[1]=Math.max(range[1],data[i]);
+  }
+  read.unmap();components+=count;reports.push({name,max,mean:sum/count,components:count,baselineChange,range});
+  if(edges&&max!==0)throw Error('Exact fallback mismatch '+name+': '+max);
+  if(name==='plane-day'){
+   const e=device.createCommandEncoder();dispatch(e,2);
+   const p=e.beginComputePass();p.setPipeline(reader);p.setBindGroup(0,rg);p.dispatchWorkgroups(Math.ceil(TW/8),Math.ceil(H/8));p.end();
+   e.copyBufferToBuffer(output,0,read,0,size);device.queue.submit([e.finish()]);await read.mapAsync(1);
+   const values=new Float32Array(read.getMappedRange());for(let y=0;y<H;y++)for(let x=X;x<TW;x++){
+    const i=(y*TW+x)*8;if(Math.abs(values[i]-values[i+4])>.1)poisonPixels++;
+   }read.unmap();if(poisonPixels<100)throw Error('No meaningful shared GPU work: poison pixels '+poisonPixels);
+  }
+ }
+ let timing=null;
+ if(timed){
+  const qs=device.createQuerySet({type:'timestamp',count:4}),resolve=buffer(32,512|4),timeRead=buffer(32,1|8);
+  // Warm both implementations, preserving identical geometry and inputs.
+  u[46]=1;u[5]=7;u[59]=7;device.queue.writeBuffer(ub,0,u);
+  timing=[];
+  for(const geometry of ['checker-fallback','smooth-plane']){
+   if(geometry==='smooth-plane'){
+    for(let y=0;y<H;y++)for(let x=0;x<TW;x++){
+     const px=(x-X+.5-W*.5)/H*Math.tan(70*Math.PI/360),py=-(y+.5-H*.5)/H*Math.tan(70*Math.PI/360);
+     const d=n(forward.map((v,i)=>v+right[i]*px+up[i]*py));h0[(y*TW+x)*4+3]=d[1]<0?-7/d[1]:-1;
+    }upload(inputs[0],h0,16);
+   }
+   const samples=[[],[]];
+   for(let i=0;i<16;i++){const e=device.createCommandEncoder();dispatch(e,0);dispatch(e,1);device.queue.submit([e.finish()]);await device.queue.onSubmittedWorkDone();}
+   for(let i=0;i<24;i++){const e=device.createCommandEncoder();for(const index of i%2?[1,0]:[0,1])dispatch(e,index,{querySet:qs,beginningOfPassWriteIndex:index*2,endOfPassWriteIndex:index*2+1});
+   e.resolveQuerySet(qs,0,4,resolve,0);e.copyBufferToBuffer(resolve,0,timeRead,0,32);device.queue.submit([e.finish()]);await timeRead.mapAsync(1);
+   const times=new BigUint64Array(timeRead.getMappedRange());for(let index=0;index<2;index++)samples[index].push(Number(times[index*2+1]-times[index*2])/1e6);timeRead.unmap();}
+   const median=v=>{v.sort((a,b)=>a-b);return(v[11]+v[12])*.5;};timing.push({geometry,baseline:median(samples[0]),candidate:median(samples[1]),scope:'isolated GPU pass ms, not game FPS'});
+  }
+ }
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(JSON.stringify(errors));
+ const smoothBudget=reports.every(report=>report.max<=.005);
+ status.textContent=(smoothBudget?'PASS':'REJECT')+' fallback/finite contract; smooth-field HDR budget .005; NOT full-game quality accepted\n'+JSON.stringify({reports,components,poisonPixels,timing,scope:f.scope,errors},null,2);
+}catch(error){status.textContent='FAIL '+error.message;console.error(error);}finally{device?.destroy();}
+</script>

@@ -32,6 +32,7 @@
     indirect: 'indirect',
     atmosphere: 'atmosphere',
     atmosphereClouds: 'atmosphere',
+    atmosphereQuad: 'atmosphere',
     output: 'finish',
     outputDof: 'finish',
   };
@@ -245,6 +246,7 @@
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let compilerTail = Promise.resolve();
+    let aerialQuadEnabled = false;
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
     const requireBankOpen = bank => {
       signal?.throwIfAborted();
@@ -372,7 +374,7 @@
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
-        const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
+        const effectivePass = passId === 'atmosphereClouds' || passId === 'atmosphereQuad' ? 'atmosphere' : passId;
         const producer = passId === 'skyFrame' || passId === 'skyViewLut';
         const producerBase = producer ? buildRayPassWGSL(ray, 'direct', {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: false, pruneStageFunctions: false,
@@ -386,6 +388,7 @@
           primarySkyDeferred: cooperativeAtmosphere,
           ...(skyFrame ? { skyFrame: true } : {}),
           skyViewLut,
+          ...(passId === 'atmosphereQuad' ? { aerialQuad: true } : {}),
           ...(reliefFrame ? { reliefFrame: true } : {}),
         });
         const entryPoint = passId === 'skyFrame' ? 'skyFrameMain' : passId === 'skyViewLut' ? 'skyViewLutMain' : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
@@ -611,6 +614,20 @@
 
     return {
       get pipelines() { return pipelines; },
+      async prepareAerialQuad() {
+        if (!worldGeometry || primaryWater || cooperativeAtmosphere || skyFrame || skyViewLut || reliefFrame
+          || activeBank.cloudTransport) throw Error('Aerial quad QA requires ordinary clear dry-world atmosphere');
+        return compilePass('atmosphereQuad');
+      },
+      setAerialQuadEnabled(enabled) {
+        if (typeof enabled !== 'boolean') throw TypeError('Aerial quad enabled must be boolean');
+        if (enabled && !pipelines.atmosphereQuad) throw Error('Aerial quad is not ready');
+        aerialQuadEnabled = enabled;
+      },
+      getAtmospherePipeline(id) {
+        return id === 'atmosphere' && aerialQuadEnabled && !activeBank.cloudTransport
+          ? pipelines.atmosphereQuad : pipelines[id];
+      },
       beginSkyFrame() { skyFrameOwner?.beginFrame(); },
       assertSkyFrameViewAvailable(group) { skyFrameOwner?.assertAvailable(group); },
       encodeSkyFrame(encoder, group) { skyFrameOwner?.encode(encoder, group); },

@@ -383,6 +383,15 @@
     }
     const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     let source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    if (params?.aerialQuad !== undefined && typeof params.aerialQuad !== 'boolean') throw TypeError('aerialQuad must be boolean');
+    if (params?.aerialQuad === true) {
+      if (passId !== 'atmosphere' || params?.worldGeometry !== true || params?.primaryWater !== false
+        || resolvedParams.primarySkyDeferred || params?.cooperativeAtmosphere || params?.skyFrame
+        || params?.skyViewLut || params?.reliefFrame) throw TypeError('Aerial quad requires ordinary dry-world atmosphere');
+      const extend = window.EngineAerialQuad?.extend;
+      if (typeof extend !== 'function') throw Error('Aerial quad builder missing');
+      source = extend(source);
+    }
     if (params?.reliefFrame === true) source = ray.createReliefFrameConsumerWGSL(source);
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
