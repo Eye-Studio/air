@@ -83,3 +83,25 @@ test('point preparation failures are retained and HTTP diagnostics never expose 
   assert.equal(response.status, 502); assert.doesNotMatch(text, /private|provider-secret/);
   assert.equal((await store.request(plan.x, plan.y)).status, 'failed');
 });
+
+test('failed point metadata reconciles later verified permanent data without another preparation', async t => {
+  let claims = 0, preparations = 0;
+  const { root, store, origin } = await setup(t, {
+    admission: { async claim() { claims++; return { allowed: true }; } },
+    prepare: async () => { preparations++; throw Error('interrupted source'); },
+  });
+  const url = origin + ROOT + '/' + plan.file.replace(/\.bin$/, '.json');
+  await fetch(url);
+  for (let i = 0; i < 100 && store.stats().running; i++) await new Promise(r => setTimeout(r, 1));
+  assert.equal((await store.request(plan.x, plan.y)).status, 'failed');
+  await fixture(root);
+  const binary = join(root, plan.file), original = await readFile(binary);
+  await writeFile(binary, new Uint8Array(original.length));
+  assert.equal((await store.request(plan.x, plan.y)).status, 'failed', 'corrupt data cannot reconcile');
+  await writeFile(binary, original);
+  const response = await fetch(url), state = await response.json();
+  assert.equal(response.status, 200); assert.equal(state.status, 'ready');
+  assert.equal(state.entry.sha256, createHash('sha256').update(original).digest('hex'));
+  assert.equal(claims, 1); assert.equal(preparations, 1);
+  assert.deepEqual(await readFile(binary), original);
+});

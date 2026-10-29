@@ -11,6 +11,18 @@ this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`
 
 ## Invariants
 
+- Demo recovery2026-10-29: docs/geo-demo-readiness-2026-10-29.md. Canonical
+  photographic acquisition now lives in engine/world/progressive-photo-source.mjs;
+  browser path is an identity re-export, not a second policy. Unmarked proxy429
+  metadata/PNG retries share one cancellable<=210s budget and3..30s Retry-After.
+  Terminal failures retain explicit retry; SHA/provenance checks and public
+  admission/storage limits stay intact. Point loader tolerates proxy429; server
+  failed-job reconciliation admits only subsequently verified permanent data,
+  without recooking or new admission claims.63targeted tests pass; actual public
+  proxy/image/native acceptance remains separate. No Google token is required
+  for existing ESA10m photos/GLO30 terrain; optional tile diagnostics are not
+  the planet renderer. Fine posting/coverage is not global submeter detail.
+
 - Native overview consumer: `docs/native-planet-overview-2026-10-28.md`.
   Export through the shared verified loader, serialize little-endian, admit
   v1 before replacing binding18, upload on scene installation only. Orbit is

@@ -62,7 +62,7 @@ export function createPointReliefStore({ root, prepare = preparePointReliefInWor
       || field.maximumNeighborDelta.some((v, i) => v !== entry.maximumNeighborDelta?.[i])) throw Error('Point relief bounds mismatch');
     return entry;
   }
-  const jobs = createJobs({ readPrepared,
+  const jobs = createJobs({ readPrepared, refreshFailed: readPrepared,
     prepare: (key, signal) => prepare(fromKey(key), root, signal), admission, maxJobs, deadlineMs });
   return {
     request(x, y) { return jobs.request(pointReliefRegion(x, y).key); },

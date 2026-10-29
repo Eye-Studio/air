@@ -1,5 +1,14 @@
 # Explicit Planetary Data Recovery
 
+Bounded successor: [geo demo readiness](geo-demo-readiness-2026-10-29.md).
+Terrain now tolerates proxy-generated 429 within its existing job deadline and
+reconciles failed jobs against subsequently verified permanent assets. Neither
+change restarts failed cooks or bypasses persistent admission. Photo metadata
+and PNG proxy-429 recovery is implemented under one cancellable 210s deadline
+in `engine/world/progressive-photo-source.mjs`; the browser path is only a
+compatibility re-export. SHA/type/provenance checks and terminal explicit retry
+remain intact. Temporary-admission recovery and runtime acceptance remain open.
+
 ## Implementation
 
 `env/browser/planet-imagery.mjs` now exposes `retry()` and reports failed-window
