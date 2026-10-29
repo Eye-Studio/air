@@ -26,3 +26,13 @@ The separate size-based follow-blocker inference still excludes some small
 opaque wall segments. Do not call that broader clipping issue fixed here.
 Bounded read-only Codex physics review identified this distinction; worker
 closed. Published/GPU acceptance must be recorded after its own release.
+
+## Published Checkpoint
+Full npm test2315PASS/21skip/2336total50.550s; build PASS99.5s fromaad506b5
+with documented unrelated local WIP. Selective main6450a771 contains exactly
+four scene/test/knowledge files atop4543ef29; tested engine/scene.js bytes match
+the release. No shader/RHI/private files were promoted.
+CI40806480779 completed SUCCESS; exact public HTTPS revision/bundles and
+world-data ready gate verified. Ordinary same-tab Moscow first-frame check
+started~02:33Z, still compiling at this checkpoint. No actual new-start image,
+NVIDIA compilation-time fix, foreground FPS or native gameplay claim yet.
