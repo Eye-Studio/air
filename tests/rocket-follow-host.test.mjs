@@ -9,6 +9,7 @@ const host=readFileSync(new URL('../env/browser/rocket-world.mjs',import.meta.ur
 function cameraToggle(rocket=true){
   let click,following=false;
   const context={cameraMode:'free',
+    listenScene:(target,...args)=>target.addEventListener(...args),
     cameraModeToggle:{textContent:'',classList:{toggle(){}},addEventListener(type,fn){assert.equal(type,'click');click=fn;}},
     rocketWorld:rocket?{isFollowing:()=>following,setFollowing(value){following=value;context.updateCameraModeToggle();}}:null,
     freeCamPos:{x:0,y:0,z:0},viewCamPos:{x:10,y:20,z:30},freeCamVel:{x:1,y:2,z:3},

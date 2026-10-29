@@ -97,10 +97,11 @@ test('failed GPU owner reports exact CPU fallback and exposes its reason without
 });
 
 test('normal setting changes clear only the legacy URL override for the next entry', () => {
-  const listener = source.match(/characterShadowBackendSelect\.addEventListener\('change', \(\) => \{[\s\S]*?\n\}\);/)?.[0];
+  const listener = source.match(/listenScene\(characterShadowBackendSelect, 'change', \(\) => \{[\s\S]*?\n\}\);/)?.[0];
   assert.ok(listener);
   let change, replacement, updates = 0;
   const context = { URL, location: { href: 'https://localhost/ground/?scene=lab-room&characterGpuRefit=1&framePerf=1' },
+    listenScene: (target, ...args) => target.addEventListener(...args),
     history: { replaceState: (_state, _title, url) => { replacement = url; } },
     characterShadowBackendSelect: { addEventListener: (_name, callback) => { change = callback; } },
     updateCharacterShadowBackendStatus: () => updates++,

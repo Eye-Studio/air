@@ -98,6 +98,27 @@ let rocketWorld = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
 const sceneLifetime = new AbortController();
+function listenScene(target, type, listener, options) {
+  if (sceneClosed) return;
+  const flags = typeof options === 'boolean' ? { capture: options } : options;
+  target?.addEventListener(type, listener, { ...flags, signal: sceneLifetime.signal });
+}
+let sceneFrameRequest = null;
+let sceneRenderTimer = null;
+function scheduleSceneFrame() {
+  if (sceneClosed || sceneFrameRequest !== null) return;
+  sceneFrameRequest = requestAnimationFrame(time => {
+    sceneFrameRequest = null;
+    if (!sceneClosed) render(time);
+  });
+}
+function scheduleSceneRenderTimer() {
+  if (sceneClosed || sceneRenderTimer !== null) return;
+  sceneRenderTimer = setTimeout(() => {
+    sceneRenderTimer = null;
+    if (!sceneClosed) render(performance.now());
+  }, 0);
+}
 const rendererClosures = new WeakMap();
 function disposeSceneRhi(renderer) {
   if (!renderer) return Promise.resolve();
@@ -108,10 +129,14 @@ function disposeSceneRhi(renderer) {
   cleanup.catch(error => console.error('Scene teardown failed:', error));
   return cleanup;
 }
-window.addEventListener('air:return-to-menu', () => {
+listenScene(window, 'air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   sceneLifetime.abort();
+  if (sceneFrameRequest !== null) cancelAnimationFrame(sceneFrameRequest);
+  if (sceneRenderTimer !== null) clearTimeout(sceneRenderTimer);
+  sceneFrameRequest = null;
+  sceneRenderTimer = null;
   const previousPhysics = physicsEngine;
   physicsEngine = null;
   if (previousPhysics) {
@@ -259,7 +284,7 @@ function updateCameraModeToggle() {
     ? (rocketWorld?.isFollowing() ? 'За ракетой' : 'Free view') : 'Шар';
   cameraModeToggle.classList.toggle('active', cameraMode === 'free');
 }
-cameraModeToggle.addEventListener('click', () => {
+listenScene(cameraModeToggle, 'click', () => {
   if (rocketWorld && cameraMode === 'free' && !rocketWorld.isFollowing()) {
     rocketWorld.setFollowing(true);
     return;
@@ -295,17 +320,17 @@ updateCameraModeToggle();
 let fovMinusHold = false;
 let fovPlusHold = false;
 function bindHold(btn, setter) {
-  btn.addEventListener('mousedown', () => setter(true));
-  btn.addEventListener('mouseup', () => setter(false));
-  btn.addEventListener('mouseleave', () => setter(false));
-  btn.addEventListener('touchstart', (e) => { e.preventDefault(); setter(true); }, { passive: false });
-  btn.addEventListener('touchend', () => setter(false));
-  btn.addEventListener('touchcancel', () => setter(false));
+  listenScene(btn, 'mousedown', () => setter(true));
+  listenScene(btn, 'mouseup', () => setter(false));
+  listenScene(btn, 'mouseleave', () => setter(false));
+  listenScene(btn, 'touchstart', (e) => { e.preventDefault(); setter(true); }, { passive: false });
+  listenScene(btn, 'touchend', () => setter(false));
+  listenScene(btn, 'touchcancel', () => setter(false));
 }
 bindHold(fovMinusBtn, (v) => { fovMinusHold = v; });
 bindHold(fovPlusBtn, (v) => { fovPlusHold = v; });
-window.addEventListener('mouseup', () => { fovMinusHold = false; fovPlusHold = false; });
-window.addEventListener('touchend', () => { fovMinusHold = false; fovPlusHold = false; });
+listenScene(window, 'mouseup', () => { fovMinusHold = false; fovPlusHold = false; });
+listenScene(window, 'touchend', () => { fovMinusHold = false; fovPlusHold = false; });
 
 let computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
 let computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
@@ -435,57 +460,57 @@ let enableStereo = stereoCheckbox.checked;
 let stereoSeparation = parseFloat(stereoSepSlider.value) / 100;
 manualFocusDistSlider.disabled = autoFocus;
 
-fovSlider.addEventListener('input', () => {
+listenScene(fovSlider, 'input', () => {
   fov = parseFloat(fovSlider.value);
 });
-apertureSlider.addEventListener('input', () => {
+listenScene(apertureSlider, 'input', () => {
   aperture = (parseFloat(apertureSlider.value) / 100) * 0.4;
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-gravitySlider.addEventListener('input', () => {
+listenScene(gravitySlider, 'input', () => {
   gravityK = parseFloat(gravitySlider.value) / 100;
 });
-floorBounceSlider.addEventListener('input', () => {
+listenScene(floorBounceSlider, 'input', () => {
   floorBounceGlobal = parseFloat(floorBounceSlider.value) / 100;
 });
-objBounceSlider.addEventListener('input', () => {
+listenScene(objBounceSlider, 'input', () => {
   objBounceGlobal = parseFloat(objBounceSlider.value) / 100;
 });
-reflectionMaxDistSlider.addEventListener('input', () => {
+listenScene(reflectionMaxDistSlider, 'input', () => {
   reflectionMaxDist = parseFloat(reflectionMaxDistSlider.value);
 });
-enableSunCheckbox.addEventListener('change', () => {
+listenScene(enableSunCheckbox, 'change', () => {
   enableSun = enableSunCheckbox.checked;
 });
-sunElevationSlider.addEventListener('input', () => {
+listenScene(sunElevationSlider, 'input', () => {
   sunElevation = parseFloat(sunElevationSlider.value);
 });
-sunAzimuthSlider.addEventListener('input', () => {
+listenScene(sunAzimuthSlider, 'input', () => {
   sunAzimuth = parseFloat(sunAzimuthSlider.value);
 });
-sunIntensitySlider.addEventListener('input', () => {
+listenScene(sunIntensitySlider, 'input', () => {
   sunIntensity = parseFloat(sunIntensitySlider.value);
 });
-enableAtmosphereCheckbox.addEventListener('change', () => {
+listenScene(enableAtmosphereCheckbox, 'change', () => {
   enableAtmosphere = enableAtmosphereCheckbox.checked;
 });
-atmosphereDensitySlider.addEventListener('input', () => {
+listenScene(atmosphereDensitySlider, 'input', () => {
   atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
 });
-atmosphereThicknessSlider.addEventListener('input', () => {
+listenScene(atmosphereThicknessSlider, 'input', () => {
   atmosphereThickness = parseFloat(atmosphereThicknessSlider.value) / 100;
 });
-atmosphereRSlider.addEventListener('input', () => {
+listenScene(atmosphereRSlider, 'input', () => {
   atmosphereColor.r = parseFloat(atmosphereRSlider.value) / 100;
 });
-atmosphereGSlider.addEventListener('input', () => {
+listenScene(atmosphereGSlider, 'input', () => {
   atmosphereColor.g = parseFloat(atmosphereGSlider.value) / 100;
 });
-atmosphereBSlider.addEventListener('input', () => {
+listenScene(atmosphereBSlider, 'input', () => {
   atmosphereColor.b = parseFloat(atmosphereBSlider.value) / 100;
 });
-enableCloudLayerCheckbox.addEventListener('change', () => {
+listenScene(enableCloudLayerCheckbox, 'change', () => {
   cloudLayer.enabled = enableCloudLayerCheckbox.checked;
   updateCloudTransportStatus();
   forceResetAccumulation = true;
@@ -512,7 +537,7 @@ function updateCloudTransportStatus() {
   if (element.textContent !== text) element.textContent = text;
   element.title = status?.error ?? '';
 }
-cloudLayerBottomSlider.addEventListener('input', () => {
+listenScene(cloudLayerBottomSlider, 'input', () => {
   cloudLayer.bottom = parseFloat(cloudLayerBottomSlider.value);
   if (cloudLayer.top <= cloudLayer.bottom + 250) {
     cloudLayer.top = cloudLayer.bottom + 250;
@@ -521,18 +546,18 @@ cloudLayerBottomSlider.addEventListener('input', () => {
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-cloudLayerTopSlider.addEventListener('input', () => {
+listenScene(cloudLayerTopSlider, 'input', () => {
   cloudLayer.top = Math.max(parseFloat(cloudLayerTopSlider.value), cloudLayer.bottom + 250);
   cloudLayerTopSlider.value = String(cloudLayer.top);
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-cloudLayerDensitySlider.addEventListener('input', () => {
+listenScene(cloudLayerDensitySlider, 'input', () => {
   cloudLayer.density = parseFloat(cloudLayerDensitySlider.value) / 100;
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-enableGoogleTerrainProviderCheckbox.addEventListener('change', () => {
+listenScene(enableGoogleTerrainProviderCheckbox, 'change', () => {
   terrainProviderLayer.enabled = enableGoogleTerrainProviderCheckbox.checked;
   terrainProviderLayer.status = terrainProviderLayer.enabled ? 'Nextzen ready' : 'off';
   if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
@@ -541,7 +566,7 @@ enableGoogleTerrainProviderCheckbox.addEventListener('change', () => {
     terrainProviderPreview.removeAttribute('src');
   }
 });
-googleMapsApiKeyInput.addEventListener('input', () => {
+listenScene(googleMapsApiKeyInput, 'input', () => {
   terrainProviderLayer.apiKey = googleMapsApiKeyInput.value.trim();
   localStorage.setItem('googleMapsApiKey', terrainProviderLayer.apiKey);
   googleTerrainProvider.resetSession();
@@ -550,27 +575,27 @@ googleMapsApiKeyInput.addEventListener('input', () => {
     terrainProviderPreview.removeAttribute('src');
   }
 });
-googleMapZoomSlider.addEventListener('input', () => {
+listenScene(googleMapZoomSlider, 'input', () => {
   terrainProviderLayer.zoom = parseInt(googleMapZoomSlider.value, 10);
 });
-lightIntensitySlider.addEventListener('input', () => {
+listenScene(lightIntensitySlider, 'input', () => {
   lightIntensity = parseFloat(lightIntensitySlider.value);
 });
-lightRSlider.addEventListener('input', () => {
+listenScene(lightRSlider, 'input', () => {
   lightColor.r = parseFloat(lightRSlider.value) / 100;
 });
-lightGSlider.addEventListener('input', () => {
+listenScene(lightGSlider, 'input', () => {
   lightColor.g = parseFloat(lightGSlider.value) / 100;
 });
-lightBSlider.addEventListener('input', () => {
+listenScene(lightBSlider, 'input', () => {
   lightColor.b = parseFloat(lightBSlider.value) / 100;
 });
-pixelScaleSlider.addEventListener('input', () => {
+listenScene(pixelScaleSlider, 'input', () => {
   pixelScale = Math.max(1, Math.min(4, Math.round(parseFloat(pixelScaleSlider.value))));
   pixelScaleSlider.value = String(pixelScale);
   resize();
 });
-temporalBlendSlider.addEventListener('input', () => {
+listenScene(temporalBlendSlider, 'input', () => {
   temporalBlend = parseFloat(temporalBlendSlider.value) / 100;
   forceResetAccumulation = true;
   lastRayCamState = null;
@@ -579,47 +604,47 @@ temporalBlendSlider.addEventListener('input', () => {
   sphereMotionValid = false;
   motionHistory?.resetAll();
 });
-motionBlurSlider.addEventListener('input', () => {
+listenScene(motionBlurSlider, 'input', () => {
   motionBlur = parseFloat(motionBlurSlider.value) / 100;
 });
-glowStrengthSlider.addEventListener('input', () => {
+listenScene(glowStrengthSlider, 'input', () => {
   glowStrength = parseFloat(glowStrengthSlider.value) / 100;
 });
-lensGhostsCheckbox.addEventListener('change', () => {
+listenScene(lensGhostsCheckbox, 'change', () => {
   lensGhosts = lensGhostsCheckbox.checked;
 });
-lensStreakCheckbox.addEventListener('change', () => {
+listenScene(lensStreakCheckbox, 'change', () => {
   lensStreak = lensStreakCheckbox.checked;
 });
-manualFocusDistSlider.addEventListener('input', () => {
+listenScene(manualFocusDistSlider, 'input', () => {
   manualFocusDist = parseFloat(manualFocusDistSlider.value);
 });
-crosshairCheckbox.addEventListener('change', () => {
+listenScene(crosshairCheckbox, 'change', () => {
   showCrosshair = crosshairCheckbox.checked;
 });
-enableShadowsCheckbox.addEventListener('change', () => {
+listenScene(enableShadowsCheckbox, 'change', () => {
   enableShadows = enableShadowsCheckbox.checked;
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-shadowMethodSelect.addEventListener('change', () => {
+listenScene(shadowMethodSelect, 'change', () => {
   shadowMethod = shadowMethodValue(shadowMethodSelect.value);
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-enableReflectionsCheckbox.addEventListener('change', () => {
+listenScene(enableReflectionsCheckbox, 'change', () => {
   enableReflections = enableReflectionsCheckbox.checked;
 });
-enableSmartReflectionsCheckbox.addEventListener('change', () => {
+listenScene(enableSmartReflectionsCheckbox, 'change', () => {
   enableSmartReflections = enableSmartReflectionsCheckbox.checked;
 });
-reflectionBlurMethodSelect.addEventListener('change', () => {
+listenScene(reflectionBlurMethodSelect, 'change', () => {
   reflectionBlurMethod = reflectionBlurMethodSelect.value === 'noise' ? 1 : (reflectionBlurMethodSelect.value === 'poisson' ? 2 : 0);
 });
-enableReflectionShadowsCheckbox.addEventListener('change', () => {
+listenScene(enableReflectionShadowsCheckbox, 'change', () => {
   enableReflectionShadows = enableReflectionShadowsCheckbox.checked;
 });
-dofModeSelect.addEventListener('change', async () => {
+listenScene(dofModeSelect, 'change', async () => {
   dofMode = dofModeValue(dofModeSelect.value);
   forceResetAccumulation = true;
   lastRayCamState = null;
@@ -635,43 +660,43 @@ dofModeSelect.addEventListener('change', async () => {
     }
   }
 });
-dofNoiseResampleCheckbox.addEventListener('change', () => {
+listenScene(dofNoiseResampleCheckbox, 'change', () => {
   dofNoiseResample = dofNoiseResampleCheckbox.checked;
   forceResetAccumulation = true;
   lastRayCamState = null;
 });
-ambientMethodSelect.addEventListener('change', () => {
+listenScene(ambientMethodSelect, 'change', () => {
   ambientMethod = ambientMethodSelect.value === 'flat' ? 1 : (ambientMethodSelect.value === 'hemi' ? 2 : 0);
 });
-autoISOCheckbox.addEventListener('change', () => {
+listenScene(autoISOCheckbox, 'change', () => {
   autoISO = autoISOCheckbox.checked;
 });
-enableAACheckbox.addEventListener('change', () => {
+listenScene(enableAACheckbox, 'change', () => {
   enableAA = enableAACheckbox.checked;
 });
-autoFocusCheckbox.addEventListener('change', () => {
+listenScene(autoFocusCheckbox, 'change', () => {
   autoFocus = autoFocusCheckbox.checked;
   manualFocusDistSlider.disabled = autoFocus;
 });
-thirdPersonCheckbox.addEventListener('change', () => {
+listenScene(thirdPersonCheckbox, 'change', () => {
   thirdPerson = thirdPersonCheckbox.checked;
   forceResetAccumulation = true;
   characterAnimUI?.syncVisibility?.();
 });
-handheldCheckbox.addEventListener('change', () => {
+listenScene(handheldCheckbox, 'change', () => {
   enableHandheld = handheldCheckbox.checked;
 });
 
 // НОВОЕ: 3D UI
-stereoCheckbox.addEventListener('change', () => {
+listenScene(stereoCheckbox, 'change', () => {
   enableStereo = stereoCheckbox.checked;
   forceResetAccumulation = true;
 });
-stereoSepSlider.addEventListener('input', () => {
+listenScene(stereoSepSlider, 'input', () => {
   stereoSeparation = parseFloat(stereoSepSlider.value) / 100;
   forceResetAccumulation = true;
 });
-physicsBackendSelect.addEventListener('change', () => {
+listenScene(physicsBackendSelect, 'change', () => {
   if (!physicsEngine) return;
   if (terrainPatch) {
     physicsBackendMode = 'jolt';
@@ -686,41 +711,41 @@ physicsBackendSelect.addEventListener('change', () => {
   physicsEngine.loadJolt().then(() => updatePhysicsBackendStatus());
   updatePhysicsBackendStatus();
 });
-renderSolverSelect.addEventListener('change', () => {
+listenScene(renderSolverSelect, 'change', () => {
   renderSolverMode = renderSolverSelect.value === 'path' ? 1 : 0;
   forceResetAccumulation = true;
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
 });
-computePostSelect.addEventListener('change', () => {
+listenScene(computePostSelect, 'change', () => {
   computePostMode = computePostSelect.value === 'sharpen' ? 1 : 0;
 });
-computeSharpnessSlider.addEventListener('input', () => {
+listenScene(computeSharpnessSlider, 'input', () => {
   computeSharpness = parseFloat(computeSharpnessSlider.value) / 100;
 });
-webgpuUpscalerCheckbox.addEventListener('change', () => {
+listenScene(webgpuUpscalerCheckbox, 'change', () => {
   webgpuUpscaler = webgpuUpscalerCheckbox.checked;
   resize();
 });
-proceduralMipFilteringCheckbox.addEventListener('change', () => {
+listenScene(proceduralMipFilteringCheckbox, 'change', () => {
   proceduralMipFiltering = proceduralMipFilteringCheckbox.checked;
 });
-webgpuFrameGenCheckbox.addEventListener('change', () => {
+listenScene(webgpuFrameGenCheckbox, 'change', () => {
   webgpuFrameGen = webgpuFrameGenCheckbox.checked;
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
 });
-webgpuFrameGenModeSelect.addEventListener('change', () => {
+listenScene(webgpuFrameGenModeSelect, 'change', () => {
   webgpuFrameGenMode = webgpuFrameGenModeSelect.value === 'reproject' ? 2 : 1;
   lastRayCamState = null;
 });
-webgpuRenderFpsSelect.addEventListener('change', () => {
+listenScene(webgpuRenderFpsSelect, 'change', () => {
   webgpuRenderFps = parseFloat(webgpuRenderFpsSelect.value);
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
 });
 if (targetFpsSelect) {
-  targetFpsSelect.addEventListener('change', () => {
+  listenScene(targetFpsSelect, 'change', () => {
     targetFps = parseFloat(targetFpsSelect.value);
     localStorage.setItem('targetFps', String(targetFps));
     lastPresentTimeMs = 0;
@@ -730,7 +755,7 @@ updateWebGPUSettingsVisibility();
 
     // ==== Управление (камера: только углы, позиция = шар) ====
     const keys = {};
-    window.addEventListener('keydown', (e) => {
+    listenScene(window, 'keydown', (e) => {
       if(rocketWorld?.capturesInput(e)){keys[e.code]=false;return;}
       const key = (e.key || '').toLowerCase();
       if (!e.repeat && (e.code === 'KeyL' || key === 'l' || key === 'д')) {
@@ -747,7 +772,7 @@ updateWebGPUSettingsVisibility();
       }
       keys[e.code] = true;
     });
-    window.addEventListener('keyup', (e) => {
+    listenScene(window, 'keyup', (e) => {
       if(rocketWorld?.capturesInput(e)){keys[e.code]=false;return;}
       keys[e.code] = false;
       if (e.code === 'Space' && cameraMode === 'ball') {
@@ -832,17 +857,17 @@ let mouseDown = false;
 let lastMouseX = 0;
 let lastMouseY = 0;
 function bindCanvasInput(targetCanvas) {
-  targetCanvas.addEventListener('mousedown', (e) => {
+  listenScene(targetCanvas, 'mousedown', (e) => {
     mouseDown = true;
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
   });
 }
 bindCanvasInput(canvas);
-window.addEventListener('mouseup', () => {
+listenScene(window, 'mouseup', () => {
   mouseDown = false;
 });
-window.addEventListener('mousemove', (e) => {
+listenScene(window, 'mousemove', (e) => {
   if (!mouseDown) return;
   const dx = e.clientX - lastMouseX;
   const dy = e.clientY - lastMouseY;
@@ -891,7 +916,7 @@ let waterWeather = readWaterWeatherControls();
 for (const control of waterWeatherApi.CONTROLS) {
   const input = document.getElementById(control.id);
   input.disabled = ACTIVE_SCENE !== 'lake';
-  input.addEventListener('input', () => {
+  listenScene(input, 'input', () => {
     const next = readWaterWeatherControls();
     if (waterWeatherApi.CONTROLS.every(item => next[item.field] === waterWeather[item.field])) return;
     waterWeather = next;
@@ -1026,7 +1051,7 @@ function updateTerrainDebugHud() {
   }
 }
 
-document.getElementById('terrainRetryBtn')?.addEventListener('click', async event => {
+listenScene(document.getElementById('terrainRetryBtn'), 'click', async event => {
   const button = event.currentTarget;
   terrainRetryInProgress = true;
   button.disabled = true;
@@ -1214,7 +1239,7 @@ async function prepareGameplayScene() {
     playerCtrl,
     getThirdPerson: () => thirdPerson,
   });
-  characterAnimSelect.addEventListener('change', () => {
+  listenScene(characterAnimSelect, 'change', () => {
     playerCtrl.characterLayer?.setPreviewAnimation?.(characterAnimSelect.value || null);
   });
 
@@ -1515,7 +1540,7 @@ function resize() {
     forceResetAccumulation = true;
   }
 }
-window.addEventListener('resize', resize);
+listenScene(window, 'resize', resize);
 
 function replaceRenderCanvas() {
   const nextCanvas = document.createElement('canvas');
@@ -1630,7 +1655,7 @@ async function initRHI() {
     label.style.cssText = 'position:fixed;right:12px;top:128px;z-index:40;background:#17232a;color:#eee;padding:8px;font:12px monospace';
     const toggle = document.createElement('input');
     toggle.type = 'checkbox'; toggle.id = 'characterGpuRefitAB'; toggle.checked = true;
-    toggle.addEventListener('change', () => {
+    listenScene(toggle, 'change', () => {
       rhi.setCharacterGpuRefitEnabled(toggle.checked);
       updateCharacterShadowBackendStatus();
       framePerf.resetCharacterPhases();
@@ -1646,7 +1671,7 @@ async function initRHI() {
     label.style.cssText = 'position:fixed;right:12px;top:170px;z-index:40;background:#17232a;color:#eee;padding:8px;font:12px monospace';
     const toggle = document.createElement('input'); toggle.type = 'checkbox'; toggle.id = 'uploadAdmissionAB';
     toggle.checked = rhi.characterUploadAdmissionEnabled;
-    toggle.addEventListener('change',()=>{
+    listenScene(toggle, 'change',()=>{
       rhi.setCharacterUploadAdmissionEnabled(toggle.checked);
       framePerf.resetPresentationSamples();
     });
@@ -1672,7 +1697,7 @@ function updateCharacterShadowBackendStatus() {
   characterShadowBackendStatus.textContent = locale.translate(key, locale.getLanguage());
   characterShadowBackendStatus.title = rhi?.characterGpuRefitFailure ?? '';
 }
-characterShadowBackendSelect.addEventListener('change', () => {
+listenScene(characterShadowBackendSelect, 'change', () => {
   const url = new URL(location.href);
   if (url.searchParams.has('characterGpuRefit')) {
     url.searchParams.delete('characterGpuRefit');
@@ -1680,8 +1705,8 @@ characterShadowBackendSelect.addEventListener('change', () => {
   }
   updateCharacterShadowBackendStatus();
 });
-document.getElementById('controls').addEventListener('air:settings-language', updateCharacterShadowBackendStatus);
-document.getElementById('controls').addEventListener('air:settings-language', updateCloudTransportStatus);
+listenScene(document.getElementById('controls'), 'air:settings-language', updateCharacterShadowBackendStatus);
+listenScene(document.getElementById('controls'), 'air:settings-language', updateCloudTransportStatus);
 
 async function syncCharacterMeshToRHI() {
   const layer = playerCtrl.characterLayer;
@@ -1824,9 +1849,9 @@ function syncFreeCameraAngles() {
 }
 
 function render(timeMs) {
-  updateCloudTransportStatus();
   if (sceneClosed) return;
-  requestAnimationFrame(render);
+  updateCloudTransportStatus();
+  scheduleSceneFrame();
   const rafNow = framePerf ? performance.now() : 0;
   if (framePerf) framePerf.noteRaf(rafNow, document);
   if (!rhi) {
@@ -3670,7 +3695,7 @@ async function boot() {
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
     setBootLoaderVisible(false);
-    requestAnimationFrame(render);
+    scheduleSceneFrame();
   } catch (error) {
     if (sceneClosed) return;
     window.EngineBootProgress?.setBootProgress(0, 'Boot failed', String(error?.message || error));
@@ -3682,7 +3707,7 @@ async function boot() {
 }
 
 window.__glBrowserAppBoot = boot;
-document.addEventListener('DOMContentLoaded', () => {
+listenScene(document, 'DOMContentLoaded', () => {
   window.EngineSceneMenu?.hide();
   const backBtn = document.getElementById('backToMenuBtn');
   if (backBtn) backBtn.classList.remove('hidden');
