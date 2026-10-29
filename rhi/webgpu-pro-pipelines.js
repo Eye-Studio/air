@@ -173,6 +173,7 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
+    const pipelineCache = options.pipelineCache ?? null;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
@@ -191,9 +192,10 @@
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
-    const sceneBindGroupLayout = device.createBindGroupLayout({
+    const sceneLayoutDescriptor = {
       entries: sceneBindGroupLayoutEntries(computeStage),
-    });
+    };
+    const sceneBindGroupLayout = device.createBindGroupLayout(sceneLayoutDescriptor);
 
     const proBufferLayouts = {};
     const pipelineLayouts = {};
@@ -238,10 +240,12 @@
       }
       return transportGraphs[id] = graph;
     };
-    const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
+    const transportLayoutDescriptors = Object.fromEntries(['write', 'read'].map(key => [key, { entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
-    ] })]));
+    ] }]));
+    const transportLayouts = Object.fromEntries(Object.entries(transportLayoutDescriptors)
+      .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)]));
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -271,6 +275,14 @@
     function passLabel(passId, suffix) {
       const label = PASSES[passId]?.label || passId;
       return suffix ? `${label} · ${suffix}` : label;
+    }
+
+    function pipelineGroupDescriptors(passId) {
+      const owner = stageOwner(passId);
+      const stage = owner?.[1].stages.find(stage => stage.id === passId);
+      const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
+      return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : [])];
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
@@ -321,25 +333,35 @@
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
         });
+        const entryPoint = stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        let pipeline;
+        if (pipelineCache) {
+          // Cache owns module diagnostics and pipeline creation; hits do neither again.
+          pipeline = await report(passLabel(passId, 'pipeline'), () => {
+            requireBankOpen(bank);
+            return pipelineCache.getCompute(device, { code, entryPoint,
+              bindGroups: pipelineGroupDescriptors(passId), assertOpen: () => requireBankOpen(bank) });
+          });
+        } else {
         const module = await report(passLabel(passId, 'shader'), async () => {
           requireBankOpen(bank);
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
-        const entryPoint = stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
         requireBankOpen(bank);
         const descriptor = {
           label: `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
           compute: { module, entryPoint },
         };
-        const pipeline = await report(passLabel(passId, 'pipeline'), () => {
+        pipeline = await report(passLabel(passId, 'pipeline'), () => {
           requireBankOpen(bank);
           return device.createComputePipelineAsync
             ? device.createComputePipelineAsync(descriptor)
             : Promise.resolve(device.createComputePipeline(descriptor));
         });
+        }
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
