@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Adaptive surface aerial QA: docs/aerial-quad-2026-10-30.md. DefaultOFF,
+2x2 depth/normal-gated reuse with homogeneous transfer rescaling and exact edge
+fallback. One heavy call site/two barriers/no new bindings. Not Direct sky or
+the rejected per-sample cooperative path. Cheap-geometry GPU overhead exists;
+require full-relief same-scene total-cost/image gates before promotion. Depth
+agreement alone is not an atmospheric visibility/radiance error bound.
+
 Exact sky-view cache lifetime: docs/sky-view-cache-2026-10-29.md. DefaultOFF,
 per-view exact f32 dependencies plus terrain content versions; validity only
 after submission, poisoned on async GPU errors. Actual owner GPU4608components

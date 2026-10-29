@@ -16,6 +16,10 @@ enabled atmosphere, camera outside water, normals dot>=.9999 and distances
 within min(2m,1% of leader distance). Mixed and incomplete quads use canonical
 per-lane integration. Two unconditional workgroup barriers follow initialized
 metadata and leader production. No new GPU bindings/FrameUniforms/textures.
+The final source has ONE static integrator call site: shared leaders and exact
+fallback lanes use a combined execution mask before the second barrier. Their
+local result is retained for fallback instead of duplicating the heavy call in
+two branches. Initial two-call artifact5a840cfb is superseded for runtime QA.
 
 Homogeneous-transfer length correction rescales the leader layer per pixel.
 Ratio1 is exact identity; alpha<=1e-6 uses the linear limit without cancellation

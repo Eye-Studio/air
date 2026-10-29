@@ -27,7 +27,7 @@ try{
   ...inputs.slice(0,4).map((t,binding)=>({binding,resource:t.createView()})),
   {binding:5,resource:outputs[index].createView()},{binding:9,resource:inputs[4].createView()}]});
  const groups=[[scene(a),targets(a,0)],[scene(b),targets(b,1)]],pipes=[a,b];
- const marker='aerialQuadLayers[quad] = integrateAtmosphereToResolvedSurface(rd, hit.t);';
+ const marker='aerialQuadLayers[quad] = ownLayer;';
  if(f.candidate.split(marker).length!==2)throw Error('Poison control anchor drift');
  const poison=await pipeline(f.candidate.replace(marker,'aerialQuadLayers[quad] = vec4f(3.0, 0.0, 0.0, 0.5);'));
  pipes.push(poison);groups.push([scene(poison),targets(poison,1)]);
@@ -71,6 +71,8 @@ try{
   }
   read.unmap();components+=count;reports.push({name,max,mean:sum/count,components:count,baselineChange,range});
   if(edges&&max!==0)throw Error('Exact fallback mismatch '+name+': '+max);
+  if(name==='plane-sunset'&&baselineChange<.01)throw Error('Atmospheric activity witness failed');
+  if(name==='air-off'&&baselineChange!==0)throw Error('Disabled atmosphere changed the input');
   if(name==='plane-day'){
    const e=device.createCommandEncoder();dispatch(e,2);
    const p=e.beginComputePass();p.setPipeline(reader);p.setBindGroup(0,rg);p.dispatchWorkgroups(Math.ceil(TW/8),Math.ceil(H/8));p.end();

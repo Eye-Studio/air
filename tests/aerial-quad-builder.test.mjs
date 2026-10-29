@@ -58,8 +58,9 @@ function synchronization(s) {
   assert.equal(m.slice(0, first).match(/if \(pixelActive\)/g).length, 1);
   assert.ok(m.indexOf('if (!pixelActive) { return; }') > last);
   assert.match(m, /hit.t > 0.0\s*&& hit.isRing < 0.5 && u.atmosphereParams.z > 0.5 && !waterContains\(uCamPos\(\)\)/);
-  assert.ok(m.indexOf('if (lane == leader && share)') > first);
-  assert.ok(m.indexOf('aerialQuadLayers[quad] = integrateAtmosphereToResolvedSurface') < last);
+  assert.ok(m.indexOf('var ownLayer =') > first);
+  assert.ok(m.indexOf('ownLayer = integrateAtmosphereToResolvedSurface') < last);
+  assert.equal((m.match(/integrateAtmosphereToResolvedSurface\(/g) || []).length, 1);
   for (const [name, type, count] of [['Depth', 'f32', 64], ['Normal', 'vec3f', 64],
     ['Eligible', 'u32', 64], ['Layers', 'vec4f', 16]]) {
     assert.ok(s.includes(`var<workgroup> aerialQuad${name}: array<${type}, ${count}>;`));
@@ -108,29 +109,33 @@ test('fail closed on noncanonical, deferred, pruned, cooperative, collisions and
 // subset. This is not GPU execution or a physical atmospheric-error oracle.
 function decisions(shader, depths, normals, eligible) {
   const m = fn(shader, 'atmosphereMain');
-  const gate = m.slice(m.indexOf('  var share ='), m.indexOf('  if (lane == leader && share)'));
-  const produce = m.slice(m.indexOf('  if (lane == leader && share)'), m.lastIndexOf('  workgroupBarrier();'));
+  const gate = m.slice(m.indexOf('  var share ='), m.indexOf('  var ownLayer ='));
+  const produce = m.slice(m.indexOf('  var ownLayer ='), m.lastIndexOf('  workgroupBarrier();'));
   const consume = m.slice(m.indexOf('  var atmosphereLayer ='), m.indexOf('  let staged ='));
   const js = text => text.replace(/\bvar\b/g, 'let').replace(/\blet (?=tolerance|member)/g, 'const ')
     .replace(/\b(\d+)u\b/g, '$1').replace(/lid\.([xy]) \/ 2/g, 'Math.floor(lid.$1 / 2)');
   const indices = m.slice(m.indexOf('  let lane ='), m.indexOf('  var hit:'));
   const choose = new Function('phase', 'lid', 'aerialQuadDepth', 'aerialQuadNormal', 'aerialQuadEligible',
-    'aerialQuadLayers', 'integrateAtmosphereToResolvedSurface', 'aerialQuadRescaleLayer', 'vec4f', 'dot', 'min', 'max', 'abs', `
+    'aerialQuadLayers', 'ownLayers', 'integrateAtmosphereToResolvedSurface', 'aerialQuadRescaleLayer', 'vec4f', 'dot', 'min', 'max', 'abs', `
     ${js(indices)}
     const rd = lane, hit = {t: aerialQuadDepth[lane]};
     ${js(gate)}
-    if (phase === 'produce') { ${js(produce)} return; }
+    if (phase === 'produce') { ${js(produce)} return ownLayer; }
+    const ownLayer = ownLayers[lane];
     ${js(consume)}
     return {share, layer: atmosphereLayer};`);
   const layers = Array(16).fill('poison');
-  const calls = [], producerCalls = [], rescaleCalls = [];
+  const allCalls = [], rescaleCalls = [];
+  let ownLayers = [];
   const run = phase => depths.map((_, lane) => choose(phase, { x: lane % 8, y: Math.floor(lane / 8) },
-    depths, normals, eligible, layers, (rd, t) => {
-      (phase === 'produce' ? producerCalls : calls).push([rd, t]); return `exact-${rd}`;
+    depths, normals, eligible, layers, ownLayers, (rd, t) => {
+      allCalls.push([rd, t]); return `exact-${rd}`;
     }, (layer, ratio) => { rescaleCalls.push([lane, layer, ratio]); return layer; },
     () => 'zero', (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), Math.min, Math.max, Math.abs));
-  run('produce');
-  return { result: run('consume'), calls, producerCalls, rescaleCalls };
+  ownLayers = run('produce');
+  const result = run('consume');
+  return { result, calls: allCalls.filter(([lane]) => !result[lane].share),
+    producerCalls: allCalls.filter(([lane]) => result[lane].share), rescaleCalls };
 }
 
 test('generated gate/consumer dataflow: 16 quads, thresholds, mixed and incomplete fallbacks', () => {
@@ -169,9 +174,9 @@ test('generated gate/consumer dataflow: 16 quads, thresholds, mixed and incomple
     ['aerialQuadEligible[member] != 0u', 'true'],
     ['aerialQuadRescaleLayer(aerialQuadLayers[quad],', 'aerialQuadRescaleLayer(aerialQuadLayers[0],'],
     ['hit.t / aerialQuadDepth[leader]', '1.0'],
-    ['atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit.t);',
-      'atmosphereLayer = integrateAtmosphereToResolvedSurface(leader, hit.t);'],
-    ['aerialQuadLayers[quad] = integrateAtmosphereToResolvedSurface(rd, hit.t);', ''],
+    ['ownLayer = integrateAtmosphereToResolvedSurface(rd, hit.t);',
+      'ownLayer = integrateAtmosphereToResolvedSurface(leader, hit.t);'],
+    ['aerialQuadLayers[quad] = ownLayer;', ''],
     ['(lid.y / 2u) * 16u', '(lid.y / 2u) * 8u']]) {
     const mutant = output.replace(main, main.replace(from, to));
     assert.notEqual(mutant, output, from);

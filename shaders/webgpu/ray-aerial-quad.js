@@ -99,9 +99,11 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u,
         && abs(aerialQuadDepth[member] - aerialQuadDepth[leader]) <= tolerance;
     }
   }
-  if (lane == leader && share) {
-    aerialQuadLayers[quad] = integrateAtmosphereToResolvedSurface(rd, hit.t);
+  var ownLayer = vec4f(0.0);
+  if (aerialQuadEligible[lane] != 0u && (!share || lane == leader)) {
+    ownLayer = integrateAtmosphereToResolvedSurface(rd, hit.t);
   }
+  if (lane == leader) { aerialQuadLayers[quad] = ownLayer; }
   workgroupBarrier();
   if (!pixelActive) { return; }
   var atmosphereLayer = vec4f(0.0);
@@ -109,7 +111,7 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u,
     if (share) {
       atmosphereLayer = aerialQuadRescaleLayer(aerialQuadLayers[quad], hit.t / aerialQuadDepth[leader]);
     } else {
-      atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit.t);
+      atmosphereLayer = ownLayer;
     }
   }
   let staged = textureLoad(fxTemp, pixel);
