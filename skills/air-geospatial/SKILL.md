@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Foreground photo admission: docs/planet-foreground-imagery-2026-10-29.md.
+Use canonical world.surfaceViewDetailInterest, not centre-only range/all-ray-hit
+admission:15 real rays,20km and4x-nearest foreground window, non-degenerate area.
+Pass its actual nearest hit AND bounds to imagery planning; keeping the old
+centre height would still reject foreground. No fabricated footprint, unchanged
+physics/camera-relief, <=8 layers/coverage/cook limits.67 focused tests pass;
+ordinary/public image and performance acceptance remain separate.
+
 Read `docs/agent-status.md` for current runtime/release state; dated evidence
 below is not a permanent pending-work list. Keep detailed chronology out of
 this entrypoint. Historical notes: `docs/geospatial-skill-history-2026-10-27.md`.

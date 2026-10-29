@@ -65,6 +65,20 @@ test('near-surface footprint scales with real clearance, including translated wo
   }
 });
 
+test('published terrain supports lower-frustum detail with a certified sky centre', () => {
+  const query = createReliefViewRayQuery(flat(2434));
+  const position = { x: 0, y: 0, z: radius + 2464 };
+  const basis = { forward: { x: 0, y: 1, z: 0 }, right: { x: 1, y: 0, z: 0 },
+    up: { x: 0, y: 0, z: 1 } };
+  assert.equal(query(position, basis.forward), null);
+  const bounds = world.surfaceViewFootprint(position, basis, body,
+    { fovDegrees: 80, aspect: 1.5, surfaceRayQuery: query });
+  assert.ok(bounds);
+  assert.ok(bounds.latMin > 0 && bounds.latMax < .01);
+  assert.ok(bounds.lonMin < 0 && bounds.lonMax > 0);
+  assert.ok(query.stats().resident <= 16);
+});
+
 test('sky/underground/limited traces never pick far-side exits; distant views keep analytic policy', () => {
   const query = createReliefViewRayQuery(flat(2434));
   assert.equal(query({ x: 0, y: 0, z: radius + 2500 }, { x: 0, y: 0, z: 1 }), null);
@@ -86,15 +100,15 @@ test('the finite query endpoint is reached exactly rather than approached asympt
 
 test('wide terrain footprint keeps photographic demand under a conservative slope bound', () => {
   const field = flat(6000);
-  // A published regional bound covers steep terrain outside these nine rays.
+  // A published regional bound covers steep terrain outside the sampled rays.
   field.packet[4] = -1000; field.packet[5] = 9000; field.packet[6] = 12;
   const frame = world.geographicFrame({ lat: 27.9881, lon: 86.925, height: 12000 }, body);
   const basis = { forward: { x: -frame.up.x, y: -frame.up.y, z: -frame.up.z },
     right: frame.east, up: frame.north };
   const options = { fovDegrees: 120, aspect: 1.3 };
   const old = createReliefViewRayQuery({ ...field, maxSteps: 192 });
-  assert.equal(world.surfaceViewFootprint(frame.origin, basis, body,
-    { ...options, surfaceRayQuery: old }), null);
+  assert.ok(world.surfaceViewFootprint(frame.origin, basis, body,
+    { ...options, surfaceRayQuery: old }), 'unfinished rays do not discard valid near terrain');
   assert.ok(old.stats().unresolved > 0);
   const query = createReliefViewRayQuery(field);
   const bounds = world.surfaceViewFootprint(frame.origin, basis, body,
@@ -104,7 +118,7 @@ test('wide terrain footprint keeps photographic demand under a conservative slop
     { ...body, radius: radius + 6000 }, options);
   for (const key of ['latMin', 'latMax', 'lonMin', 'lonMax']) near(bounds[key], analytic[key], 1e-6);
   assert.equal(query.stats().unresolved, 0);
-  assert.ok(query.stats().samples <= 9 * 256);
+  assert.ok(query.stats().samples <= 15 * 256);
   const sampled = query.stats().samples;
   world.surfaceViewFootprint(frame.origin, basis, body, { ...options, surfaceRayQuery: query });
   assert.equal(query.stats().samples, sampled, 'unchanged views reuse exact rays');
