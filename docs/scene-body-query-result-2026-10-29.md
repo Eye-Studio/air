@@ -92,7 +92,20 @@ layers, astronaut outside house and opaque black visor. Orbit displayed glass/
 stars and planet background; this is smoke evidence, not final artistic or
 whole-goal quality acceptance. Automated RAF~1Hz is NOT a foreground FPS result.
 
-Candidate5e765b6e was pushed to main. CI40839637831 is the specific live Deploy
-run; last observed build-push/Build frontend image, world-data-check skipped.
-Public exact metadata/image/menu acceptance remains PENDING that CI and its own
-runtime check. Do not report this live build as a completed public deployment.
+Candidate5e765b6e was pushed to main. CI40839637831 completed SUCCESS for that
+exact revision: build-push and deploy succeeded, world-data-check skipped.
+Public HTTPS metadata reports5e765b6e/dirty=false; all three game bundles return
+200, match their filename SHA256 prefixes and are referenced by game HTML.
+The receipt is `evidence/scene-body-query-result-2026-10-29/public-delivery.json`.
+Artifact delivery is accepted; public full-ready image/menu acceptance is
+recorded separately below, not inferred from a green deployment.
+
+Ordinary PUBLIC Earth/Moscow selected through the existing menu reached
+atmosphere=ready/reflections=ready/idle/idle, GLO30/Jolt and three prepared
+WorldCover layers. Actual image and empty error logs retained in `public-earth.*`;
+normal menu return succeeded in the same tab. GlassPrepare95219ms,
+glassSolarLighting107888ms and specularSolarLighting100523ms are actual public
+stage observations, NOT a matched cold-cache comparison. Minute-long stages
+remain a demo risk. Background automation HUD~1Hz is not foreground FPS.
+The image is smoke acceptance, not final terrain/DOF/whole-scene quality.
+Public menu is left open; no live compiler, extra server or native app started.

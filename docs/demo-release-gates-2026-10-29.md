@@ -15,9 +15,16 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published runtime is96812632eff4c4e74ac40c384bc8008be6894bb4
-(CI40821161109 success). Exact public HTTPS bytes and ordinary Lab startup/menu
-return were accepted; Earth evidence remains scoped to parent13b75371. See
+Latest verified published artifact is5e765b6e6a1161b5795faafa8db6047d20df912e
+(CI40839637831 success). Exact public HTTPS metadata/bundle hashes are accepted;
+ordinary public full-ready startup/menu is a separate gate. Clean candidate
+Lab/Orbit/Earth images, readiness, empty errors and menu return passed locally.
+Public ordinary Earth/Moscow also reached full demanded readiness, actual image,
+empty error logs and normal menu return. This is smoke acceptance, NOT final
+quality or foreground FPS; public solar glass/specular stages still take~108/101s.
+Shared raw body-query reuse lowered one full-relief GlassPrepare compiler pair
+152.701s->94.551s without changed intersection math/quality; cache uncontrolled,
+NOT whole startup/FPS proof. See docs/scene-body-query-result-2026-10-29.md. Also see
 docs/scene-menu-location-isolation-2026-10-29.md and
 docs/sky-body-root-release-2026-10-29.md. Exact sky body-root reuse is shipped;
 its24.48% local bounded GPU saving is NOT a public FPS or compile-time claim.
@@ -45,7 +52,7 @@ silently disabling demanded effects or lowering resolution.
 ## Findings First
 - P0: startup/NVIDIA acceptance is not established for the demo release. `docs/native-orbit-startup-2026-10-28.md` records ~273s base/~788s reflections on DX12 RTX3060Ti; dirty, featureless native build, NOT a release benchmark. Repro: ordinary Orbit selection, retain stage logs through full readiness.
 - P0: menu repaint is not compiler cancellation or successful escape. `env/browser/scene-menu.js` tracks teardown; `env/browser/app.js` closes admission/disposes pending RHI. Repro: return while compiling, then select another scene and confirm actual navigation/readiness, not merely visible cards.
-- Release baseline: `96812632` is the latest verified public artifact. Older public revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
+- Release baseline: `5e765b6e` is the latest verified public artifact. Older public revisions in this document and historical handoff sections are not the current release identity; verify provenance again before publishing.
 
 ## Freeze Scope And Source Gates
 - [ ] Freeze the five existing scenes plus present experimental Rocket: `lab-room`, `orbit`, `earth`, `lake`, `glass-liquid`, `rocket` (`index.html:17-37`, `env/browser/scene-menu.js:19`). Record owner and PASS/FAIL/BLOCKED per scene.

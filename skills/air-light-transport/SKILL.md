@@ -13,7 +13,9 @@ quality/settings change; browser/native sources shared. Actual GPU387cases/
 23220exact fields/144saved queries and poison60differences/errors[] pass;
 full-relief GlassPrepare152.701s->94.551s in one cache-uncontrolled pair.
 Historical hashes stay pinned via strict mutation-tested inverse. Clean
-ordinary/public/native/frame-time gates remain OPEN; do not call Earth FPS fixed.
+Lab/Orbit/Earth image/menu and native check/Naga pass; public5e765b6e exact
+HTTPS delivery and ordinary Earth full-ready image/errors/menu pass. Native
+GPU parity and foreground frame-time gates remain OPEN; Earth FPS is not fixed.
 
 Secondary glass MISS review: docs/glass-secondary-miss-review-2026-10-29.md.
 For finite rays/radius>1, resolveSceneHit MISS already certifies no positive

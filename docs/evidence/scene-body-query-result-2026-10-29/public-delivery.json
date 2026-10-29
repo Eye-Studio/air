@@ -1,0 +1,14 @@
+{
+  "revision": "5e765b6e6a1161b5795faafa8db6047d20df912e",
+  "dirty": false,
+  "checkedAt": "2026-10-29T08:16:16.197Z",
+  "ciRun": 40839637831,
+  "ciConclusion": "success",
+  "jobs": {"build-push": "success", "deploy": "success", "world-data-check": "skipped"},
+  "bundles": [
+    {"name": "app.4f55703419.js", "status": 200, "bytes": 1682985, "sha256": "4f55703419b4736f990d06becfd4025369ea630a3de18e2946752782d186b369", "filenameHashMatches": true, "htmlReferenced": true},
+    {"name": "character.e0bea88ca2.js", "status": 200, "bytes": 941098, "sha256": "e0bea88ca260be45a0c75e9e11a65f97635a731de018e8b87e8427cbcac69b53", "filenameHashMatches": true, "htmlReferenced": true},
+    {"name": "styles.be87a848e6.css", "status": 200, "bytes": 10239, "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917", "filenameHashMatches": true, "htmlReferenced": true}
+  ],
+  "scope": "Public HTTPS artifact delivery only; runtime acceptance recorded separately."
+}
