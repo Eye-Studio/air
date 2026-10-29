@@ -175,11 +175,14 @@
     let characterRasterViews = 0;
     let characterCullViews = 0;
     let panelEl = null;
+    let disposed = false;
+    let disposedSnapshot = null;
+    let lastObservedDoc = null;
     let lastPanelMs = 0;
     const panelIntervalMs = options.panelIntervalMs ?? 250;
 
     function ensurePanel(doc) {
-      if (panelEl || !doc?.body) return panelEl;
+      if (disposed || panelEl || !doc?.body) return panelEl;
       const el = doc.createElement('pre');
       el.id = 'framePerfPanel';
       el.setAttribute('aria-live', 'off');
@@ -208,6 +211,7 @@
     }
 
     function snapshot(doc) {
+      if (disposed) return disposedSnapshot;
       const observedDoc = doc || (typeof document !== 'undefined' ? document : null);
       return {
         visibilityState: visibilityState(doc),
@@ -242,6 +246,8 @@
     }
 
     function maybeUpdatePanel(nowMs, doc) {
+      if (disposed) return;
+      if (doc) lastObservedDoc = doc;
       if (!panelEl) ensurePanel(doc);
       if (!panelEl) return;
       if (lastPanelMs > 0 && (nowMs - lastPanelMs) < panelIntervalMs) return;
@@ -251,6 +257,7 @@
 
     const session = {
       noteRaf(nowMs, doc) {
+        if (disposed) return;
         rafCount += 1;
         if (lastRafMs > 0) {
           const dt = nowMs - lastRafMs;
@@ -260,19 +267,23 @@
         maybeUpdatePanel(nowMs, doc);
       },
       noteThrottled(nowMs, doc) {
+        if (disposed) return;
         throttledCount += 1;
         maybeUpdatePanel(nowMs, doc);
       },
       noteBackgroundSkip(nowMs, doc) {
+        if (disposed) return;
         backgroundSkipCount += 1;
         maybeUpdatePanel(nowMs, doc);
       },
       noteUploadBusy(nowMs, doc, cpuMs) {
+        if (disposed) return;
         uploadBusyCount++;
         if (Number.isFinite(cpuMs) && cpuMs >= 0) cpuUploadDeferred.push(cpuMs);
         maybeUpdatePanel(nowMs, doc);
       },
       noteCpuFrame(sample, nowMs, doc) {
+        if (disposed) return;
         cpuFrameCount += 1;
         const raster = sample.characterPresent?.rasterViews;
         const culled = sample.characterPresent?.culledViews;
@@ -316,6 +327,7 @@
         maybeUpdatePanel(nowMs, doc);
       },
       noteGpuSample(sample) {
+        if (disposed) return;
         const ms = sample?.gpuFrameMs;
         if (!Number.isFinite(ms)) return;
         gpuFrame.push(ms);
@@ -341,6 +353,7 @@
         maybeUpdatePanel(nowMs, doc);
       },
       setGpuCapability(capability) {
+        if (disposed) return;
         gpuCapability = freezeGpuCapability(capability);
         const nowMs = typeof performance !== 'undefined' && performance.now
           ? performance.now()
@@ -349,12 +362,30 @@
         maybeUpdatePanel(nowMs, doc);
       },
       snapshot,
+      dispose() {
+        if (disposed) return;
+        const freezeSnapshot = value => {
+          if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+            for (const child of Object.values(value)) freezeSnapshot(child);
+            Object.freeze(value);
+          }
+          return value;
+        };
+        disposedSnapshot = freezeSnapshot(snapshot(lastObservedDoc));
+        disposed = true;
+        if (activeFramePerfSession === session) activeFramePerfSession = null;
+        panelEl?.remove();
+        panelEl = null;
+        lastObservedDoc = null;
+      },
       resetCharacterPhases() {
+        if (disposed) return;
         cpuShadowBvh.clear(); cpuShadowGpuInput.clear(); cpuRayMesh.clear();
         cpuCharacterPresent.clear();
         gpuPasses.delete('character-shadow-refit');
       },
       resetPresentationSamples() {
+        if (disposed) return;
         for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
           cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
         cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;

@@ -17,7 +17,7 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
     document: { addEventListener: (_, fn) => events.push(fn), body: { classList: { add() {} } } },
     window: { EngineSceneMenu: { show: () => shows++ }, createRHI: () => assert.fail('menu allocated RHI') },
   };
-  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n})();`, context);
+  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n}\ncreateSceneScope();\n})();`, context);
   context.window.__glBrowserAppBoot();
   events.forEach(fn => fn());
   assert.equal(shows, 1);

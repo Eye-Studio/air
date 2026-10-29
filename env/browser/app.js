@@ -3,6 +3,7 @@
  * Wires input/settings/RHI presentation to Game + Physics + Render + Audio engines.
  */
 (function () {
+function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && ['planet-shadows', 'planet-space', 'orbit-near', 'orbit-far', 'orbit-inside', 'lab-front', 'lab-back', 'lab-turn', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view', 'lab-light-radiometry', 'lake-surface', 'lake-underwater'].includes(precisionQAView);
@@ -26,15 +27,12 @@ const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(locati
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 const GPU_BURST_FRAME_LIMIT = 240;
-const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
-  ? window.EngineFramePerf.createFramePerfSession()
-  : null;
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
 if (selectedScene === 'glass-liquid') {
   window.__glBrowserAppBoot = function glassLiquidBoot() {};
-  return;
+  return { mode: 'glass-liquid', closed: true };
 }
 const VALID_SCENES = new Set(['earth', 'orbit', 'lab-room', 'lake']);
 
@@ -44,14 +42,21 @@ if (rawSelectedScene === 'planet') {
 
 if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
   window.__glBrowserAppBoot = function sceneMenuBoot() {};
-  document.addEventListener('DOMContentLoaded', () => {
+  const revealMenu = () => {
     document.body.classList.add('menu-mode');
     window.EngineSceneMenu?.show();
-  });
-  return;
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', revealMenu, { once: true });
+  } else revealMenu();
+  return { mode: 'menu', closed: true };
 }
 
 const ACTIVE_SCENE = selectedScene;
+const scope = { mode: ACTIVE_SCENE, closed: false, ready: null };
+const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
+  ? window.EngineFramePerf.createFramePerfSession()
+  : null;
 
 const {
   constants: WORLD_CONSTANTS,
@@ -101,6 +106,7 @@ let rhi = null;
 let rocketWorld = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
+let bootPromise = null;
 const sceneLifetime = new AbortController();
 function listenScene(target, type, listener, options) {
   if (sceneClosed) return;
@@ -136,7 +142,9 @@ function disposeSceneRhi(renderer) {
 listenScene(window, 'air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
+  scope.closed = true;
   sceneLifetime.abort();
+  if (bootPromise) window.EngineSceneMenu?.trackTeardown(bootPromise);
   if (sceneFrameRequest !== null) cancelAnimationFrame(sceneFrameRequest);
   if (sceneRenderTimer !== null) clearTimeout(sceneRenderTimer);
   sceneFrameRequest = null;
@@ -162,6 +170,7 @@ listenScene(window, 'air:return-to-menu', () => {
   document.getElementById('uploadAdmissionLabel')?.remove();
   setBootLoaderVisible(false);
   audioLayer.dispose();
+  framePerf?.dispose?.();
   updateRHIStatus('Inactive: scene closed');
   const previousRhi = rhi;
   rhi = null;
@@ -3789,11 +3798,20 @@ async function boot() {
   }
 }
 
-window.__glBrowserAppBoot = boot;
-listenScene(document, 'DOMContentLoaded', () => {
+window.__glBrowserAppBoot = () => (bootPromise ??= boot());
+const revealScene = () => {
   window.EngineSceneMenu?.hide();
   const backBtn = document.getElementById('backToMenuBtn');
   if (backBtn) backBtn.classList.remove('hidden');
-});
-window.EngineBrowserHost.createWebHost().bootApp();
+};
+if (document.readyState === 'loading') {
+  listenScene(document, 'DOMContentLoaded', revealScene, { once: true });
+} else revealScene();
+scope.ready = window.EngineBrowserHost.createWebHost().bootApp();
+return scope;
+}
+window.EngineBrowserSceneHost = window.EngineBrowserHost.createSceneHost(
+  createSceneScope, () => window.EngineSceneMenu?.whenIdle(),
+);
+window.EngineBrowserSceneHost.start().catch(error => console.error('Scene startup failed:', error));
 })();

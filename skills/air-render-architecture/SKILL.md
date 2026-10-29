@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary repeatable scene host: docs/scene-factory-reentry-2026-10-29.md.
+Fresh per-entry app closure, tracked boot/RHI/physics drain, serialized/cancellable
+menu admission and owner-safe metrics disposal precede device reuse. Glass keeps
+explicit full-document fallback. Source/tests are not cache hits or FPS proof;
+current RHI still destroys the device. Preserve clean release/runtime gates.
+
 Animation UI lifetime follow-up: docs/character-animation-ui-lifetime-2026-10-29.md.
 The helper change listener also needs the scene abort signal; retiring only app
 listeners leaves its captured player alive. Keep one selection handler, not the
