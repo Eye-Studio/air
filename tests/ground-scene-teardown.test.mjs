@@ -16,6 +16,7 @@ function host() {
   let resolveRhi;
   const pending = new Promise(resolve => { resolveRhi = resolve; });
   const context = {
+    primaryHitDiagnostics: false,
     scope: { closed: false },
     AbortController, EventTarget, Event,
     URL, URLSearchParams, location: { search: '', href: 'https://localhost/ground/?scene=lab-room' },

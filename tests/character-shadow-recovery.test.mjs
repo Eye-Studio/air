@@ -105,7 +105,7 @@ function frameHost(partial) {
   const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
   const context = {
-    disposed: false, encoder: null, frame: null, refitPass: {
+    disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false, refitPass: {
       encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },
       abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },
       invalidateOutput() { throw Error('closed owner must not be invalidated'); },

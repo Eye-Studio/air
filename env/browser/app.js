@@ -23,6 +23,9 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const primaryHitDiagnostics = framePerfEnabled
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
@@ -1630,6 +1633,7 @@ async function initRHI() {
     if (sceneClosed) return;
   }
   rhiCreationPromise = window.createRHI(canvas, {
+    primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
@@ -1694,6 +1698,9 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
+    signal: sceneLifetime.signal, getContext: () => ({ scene: ACTIVE_SCENE, sceneMode, cameraMode,
+      terrainStatus: terrainActivation.status, globalReliefReady: !!globalReliefPayload }) });
   updateCharacterShadowBackendStatus();
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');

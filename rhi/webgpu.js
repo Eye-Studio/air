@@ -272,8 +272,9 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, skyFrame = false, skyViewLut = false, reliefFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
+    if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
@@ -326,6 +327,7 @@
     }
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
+    let primaryReadback = null;
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
@@ -570,6 +572,7 @@
     } = postPipelines;
 
     targets = createWebGPUFrameTargets({
+      primaryReadback: primaryHitDiagnostics,
       device,
       context,
       canvas,
@@ -596,6 +599,11 @@
     checkOpen();
 
     let frame = null;
+    let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
+    if (primaryHitDiagnostics) {
+      primaryReadback = window.EngineWebGPUPrimaryReadback.create({ device, targets,
+        getFrame: () => primaryFrame, isClosed: () => disposed || !!signal?.aborted });
+    }
     let encoder = null;
     let refitPublication = null;
     let refitPending = false;
@@ -705,11 +713,12 @@
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
+        const primaryStopped = primaryReadback?.close();
         disposePromise = (async () => {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped,rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           proPipelines.disposeSkyFrame();
           await exposureMeter?.dispose();
@@ -758,6 +767,11 @@
           available: !!gpuTimer && !gpuTimer.disposed,
           reason: gpuTimer ? null : gpuTimingReason,
         });
+      },
+      getPrimaryHitSnapshot() {
+        if (disposed || encoder) return Promise.reject(Error('Primary snapshot requires an open idle renderer'));
+        if (!primaryReadback) return Promise.reject(Error('Primary hit diagnostics are disabled'));
+        return primaryReadback.request();
       },
       resize(canvasWidth, canvasHeight, renderWidth, renderHeight) {
         context.configure({ device, format, alphaMode: 'opaque' });
@@ -829,6 +843,7 @@
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (primaryHitDiagnostics) primaryViews = [];
         if (lazyCloudTransport) {
           proPipelines.setCloudTransportDemand(frame.cloudLayer?.enabled === true);
           if (!frame.skipSceneRender && proPipelines.publishCloudTransport()) {
@@ -926,6 +941,7 @@
             proBufferBindGroups,
             proDispatch,
           );
+          if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
           targets.markViewDrawn();
@@ -1198,6 +1214,11 @@
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
         catch (error) { exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        if (primaryHitDiagnostics) {
+          const view = primaryViews?.length === 1 ? primaryViews[0] : null;
+          primaryFrame = view && view.x === 0 && view.y === 0 && view.width === tw && view.height === th
+            ? { serial: ++primaryFrameSerial, generation: targets.state.generation, width: tw, height: th, view: { ...view } } : null;
+        }
         exposureMeter?.afterSubmit(encoder);
         characterPass?.afterSubmit?.(encoder);
         if (refitPublication) refitPass.afterSubmit(encoder);
@@ -1215,6 +1236,7 @@
       rigidLifetime.abort();
       lease?.onDeviceLost(null);
       try {
+      await primaryReadback?.close();
       await Promise.allSettled([proPipelines?.stopCompilation()]);
       proPipelines?.disposeSkyFrame();
         await exposureMeter?.dispose();

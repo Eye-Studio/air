@@ -11,6 +11,7 @@
       blitSampler,
       postUniformBuffers,
       blitUniformBuffer,
+      primaryReadback = false,
     } = options;
     // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
     const postBuffers = Array.isArray(postUniformBuffers)
@@ -19,6 +20,7 @@
     const TILE_SIZE = 16;
     let targetWidth = 0;
     let targetHeight = 0;
+    let generation = 0;
     let tileWidth = 0;
     let tileHeight = 0;
     let sceneTexture = null;
@@ -81,6 +83,7 @@
       firstPass: true,
       get targetWidth() { return targetWidth; },
       get targetHeight() { return targetHeight; },
+      get generation() { return generation; },
       get tileWidth() { return tileWidth; },
       get tileHeight() { return tileHeight; },
     };
@@ -132,6 +135,7 @@
       if (width === targetWidth && height === targetHeight && sceneTexture && postTexture) return;
       targetWidth = width;
       targetHeight = height;
+      generation++;
       tileWidth = Math.max(1, Math.ceil(width / TILE_SIZE));
       tileHeight = Math.max(1, Math.ceil(height / TILE_SIZE));
       destroyFrameTextures();
@@ -195,7 +199,8 @@
       });
       gbufHit0 = createProStorageTexture(width, height, 'rgba32float', true, GPUTextureUsage.COPY_SRC);
       gbufHit1 = createProStorageTexture(width, height, 'rgba16float');
-      gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true);
+      gbufHit2 = createProStorageTexture(width, height, 'rgba16float', true,
+        primaryReadback ? GPUTextureUsage.COPY_SRC : 0);
       gbufHit3 = createProStorageTexture(width, height, 'rgba16float', true);
       litColorTexture = createProStorageTexture(width, height, 'rgba16float');
       fxColorTexture = createProStorageTexture(width, height, 'rgba16float', true);
@@ -280,6 +285,10 @@
     }
 
     return {
+      getPrimaryReadbackTextures() {
+        if (!primaryReadback || !gbufHit0 || !gbufHit2) throw Error('Primary hit readback is not enabled/ready');
+        return { hit0: gbufHit0, hit2: gbufHit2, width: targetWidth, height: targetHeight, generation };
+      },
       copyMetricDepthForCharacter(encoder) {
         if(!rigidSceneHit0)rigidSceneHit0=device.createTexture({label:'rigid-scene-hit0',
           size:[targetWidth,targetHeight],format:'rgba32float',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});

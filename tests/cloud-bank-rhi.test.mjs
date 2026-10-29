@@ -8,7 +8,7 @@ const method = source.slice(source.indexOf('      beginFrame(nextFrame)'), sourc
 
 function host({ lazy = true } = {}) {
   const events = [], state = { ready: false };
-  const context = { disposed: false, encoder: null, frame: null,
+  const context = { disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
     primaryWater: true, primaryTransmission: true, worldGeometry: true,
     cloudTransport: false, lazyCloudTransport: lazy,
     proPipelines: { cloudTransport: false,
