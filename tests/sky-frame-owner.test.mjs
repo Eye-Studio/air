@@ -5,15 +5,20 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../rhi/webgpu-sky-frame.js', import.meta.url), 'utf8');
 
-function fixture({ suppliedEmpty = false } = {}) {
+function fixture({ suppliedEmpty = false, sky = false } = {}) {
   const operations = [], buffers = [], groups = [], layouts = [];
+  const textures = [];
   const usage = { STORAGE: 128, UNIFORM: 64 };
   const weakMaps = [];
-  const context = { window: {}, GPUBufferUsage: usage, WeakMap: class extends WeakMap {
+  const context = { window: {}, GPUBufferUsage: usage, GPUTextureUsage: { STORAGE_BINDING: 8, TEXTURE_BINDING: 4 }, WeakMap: class extends WeakMap {
     constructor() { super(); weakMaps.push(this); }
   } };
   vm.runInNewContext(source, context);
   const device = {
+    createTexture(descriptor) {
+      const view = {}, texture = { descriptor, view, destroys: 0, createView: () => view, destroy() { this.destroys++; } };
+      textures.push(texture); return texture;
+    },
     createBuffer(descriptor) {
       const buffer = { descriptor, destroys: 0, destroy() { this.destroys++; } };
       buffers.push(buffer);
@@ -32,7 +37,9 @@ function fixture({ suppliedEmpty = false } = {}) {
     queue: new Proxy({}, { get() { throw new Error('CPU upload/readback is forbidden'); } }),
   };
   const pipeline = {}, outputLayout = {}, emptyLayout = suppliedEmpty ? {} : undefined;
-  const owner = context.window.EngineWebGPUSkyFrame.create({ device, pipeline, outputLayout, emptyLayout });
+  const skyPipeline = {}, skyOutputLayout = {};
+  const owner = context.window.EngineWebGPUSkyFrame.create({ device, pipeline, outputLayout, emptyLayout,
+    skyViewLut: sky ? { pipeline: skyPipeline, outputLayout: skyOutputLayout, width: 256, height: 128 } : null });
   const encoder = {
     beginComputePass(descriptor) {
       operations.push(['begin', descriptor.label]);
@@ -49,8 +56,28 @@ function fixture({ suppliedEmpty = false } = {}) {
     owner.register(scene, { key, producerSceneBindGroup: producer });
     return { key, buffer, scene, producer };
   }
-  return { owner, encoder, view, operations, buffers, groups, layouts, pipeline, outputLayout, emptyLayout, weakMaps };
+  return { owner, encoder, view, operations, buffers, groups, layouts, pipeline, outputLayout, emptyLayout, weakMaps,
+    textures, skyPipeline, skyOutputLayout };
 }
+
+test('SkyView textures belong to view keys, are written in distinct passes and retire once', () => {
+  const f = fixture({ sky: true }), left = f.view(), right = f.view();
+  const leftView = f.owner.allocateSkyView(left.key), rightView = f.owner.allocateSkyView(right.key);
+  assert.notEqual(leftView, rightView);
+  assert.equal(f.owner.allocateSkyView(left.key), leftView);
+  assert.equal(f.textures.length, 2);
+  assert.equal(f.textures[0].descriptor.format, 'rgba16float');
+  assert.deepEqual(Array.from(f.textures[0].descriptor.size), [256, 128]);
+  f.owner.beginFrame(); f.owner.encode(f.encoder, left.scene); f.owner.encode(f.encoder, right.scene);
+  assert.deepEqual(f.operations.filter(row => row[0] === 'begin').map(row => row[1]),
+    ['pro-skyFrame', 'pro-skyViewLut', 'pro-skyFrame', 'pro-skyViewLut']);
+  assert.deepEqual(f.operations.filter(row => row[0] === 'dispatch'),
+    [['dispatch', 1], ['dispatch', 32, 16], ['dispatch', 1], ['dispatch', 32, 16]]);
+  f.owner.destroy(); f.owner.destroy();
+  assert.ok(f.textures.every(texture => texture.destroys === 1));
+  assert.throws(() => f.owner.allocateSkyView(left.key), /disposed/);
+  assert.throws(() => fixture().owner.allocateSkyView({}), /absent/);
+});
 
 test('distinct stereo snapshots encode separate passes with producer-only scene groups', () => {
   const f = fixture(), left = f.view(), right = f.view();

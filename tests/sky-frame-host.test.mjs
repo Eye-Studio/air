@@ -25,6 +25,8 @@ function host() {
   manifest.getGlassTransportStages = () => manifest.GLASS_TRANSPORT_STAGES;
   const device = {
     createBindGroupLayout: descriptor => descriptor,
+    createSampler: descriptor => descriptor,
+    createTexture: descriptor => ({ ...descriptor, createView: () => ({ descriptor }), destroy() {} }),
     createPipelineLayout: descriptor => descriptor,
     createBindGroup: descriptor => { groups.push(descriptor); return descriptor; },
     createBuffer: descriptor => { const buffer = { ...descriptor, destroyed: 0, destroy() { this.destroyed++; } }; buffers.push(buffer); return buffer; },
@@ -33,9 +35,10 @@ function host() {
   };
   const window = { EngineRayPassManifest: manifest, EngineShaderChunks: { webgpuRay: {
     createSkyFrameProducerWGSL: base => 'producer:' + base,
+    createSkyViewLutProducerWGSL: base => 'sky-lut-producer:' + base,
   } } };
   const context = vm.createContext({ window, GPUShaderStage: { COMPUTE: 4 },
-    GPUBufferUsage: { STORAGE: 128, UNIFORM: 64 }, performance, console: { info() {} } });
+    GPUBufferUsage: { STORAGE: 128, UNIFORM: 64 }, GPUTextureUsage: { STORAGE_BINDING: 8, TEXTURE_BINDING: 4 }, performance, console: { info() {} } });
   for (const file of ['engine/render/reflection-demand.js', 'rhi/webgpu-sky-frame.js', 'rhi/webgpu-pro-pipelines.js'])
     vm.runInContext(read(file), context);
   return { builds, buffers, pipelines, groups, create: options => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
@@ -83,6 +86,23 @@ test('cloud publication reuses the exact producer and retains cached consumer ad
   assert.equal(state.pipelines.filter(pipeline => pipeline.label === 'pro-skyFrame-pipeline').length, 1);
   assert.ok(state.builds.filter(build => build.params.cloudTransport === true)
     .every(build => build.params.skyFrame === true));
+});
+
+test('SkyView host requires ownership and binds separate sampled/write-only texture layouts', async () => {
+  const state = host(), owner = await state.create({ skyFrame: true, skyViewLut: true });
+  assert.deepEqual(state.pipelines.slice(0, 2).map(pipeline => pipeline.label), ['pro-skyFrame-pipeline', 'pro-skyViewLut-pipeline']);
+  const skyPipeline = state.pipelines[1];
+  assert.equal(skyPipeline.layout.bindGroupLayouts[2].entries[0].storageTexture.access, 'write-only');
+  assert.ok(!skyPipeline.layout.bindGroupLayouts[0].entries.some(entry => entry.binding >= 19));
+  const group = owner.createSceneBindGroup({});
+  assert.deepEqual(Array.from(group.entries.slice(-3), entry => entry.binding), [19, 20, 21]);
+  assert.equal(group.entries.at(-1).resource.addressModeU, 'repeat');
+  assert.ok(state.builds.filter(build => build.params.skyFrame).every(build => build.params.skyViewLut === true));
+  await assert.rejects(host().create({ skyViewLut: true }), /requires/);
+  await assert.rejects(host().create({ skyViewLut: 1 }), /boolean/);
+  const ordinary = await host().create({});
+  await assert.rejects(ordinary.compilePass('skyViewLut'), /absent/);
+  owner.disposeSkyFrame();
 });
 
 test('ordinary host has no producer, binding19, or cache allocations; malformed admission fails closed', async () => {

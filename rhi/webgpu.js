@@ -272,10 +272,12 @@
     createGpuFrameTimer,
   };
 
-  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, skyFrame = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
+  async function createWebGPURHI(canvas, { maxSpheres, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, skyFrame = false, skyViewLut = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal }) {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
+    if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
+    if (skyViewLut && !skyFrame) throw TypeError('SkyView LUT requires per-view SkyFrame ownership');
     if (skyFrame && (!worldGeometry || primaryWater || cooperativeAtmosphere)) throw TypeError('SkyFrame requires a non-cooperative dry world');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof lazyCloudTransport !== 'boolean') throw TypeError('lazyCloudTransport must be boolean');
@@ -436,6 +438,7 @@
       globalRelief,
       cooperativeAtmosphere,
       skyFrame,
+      skyViewLut,
       cloudTransport,
       lineLighting,
     });
@@ -656,6 +659,10 @@
         refitEnabled = enabled;
       },
       ensureReflectionPasses,
+      waitForGpu() {
+        if (disposed) return Promise.reject(new Error('Renderer disposed'));
+        return device.queue.onSubmittedWorkDone();
+      },
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
         return Object.freeze({

@@ -1,5 +1,11 @@
 # Geo Demo Readiness, 2026-10-29
 
+## Published Recovery Checkpoint
+- The findings below describe the pre-release investigation. Recovery is now published as `3328bbc7c64c1764ee8b2d297f1a354c623e8dc5`; it supersedes the earlier not-deployed statements, not the open visual/performance gates.
+- GitHub Actions run `40797847098` completed successfully (build-push and deploy). Public HTTPS `/build-info.json` returned that exact revision with `builtAt=2026-10-29T01:04:19.635Z` and `app.59ba015b26.js`.
+- `node tools/verify-web-release.mjs https://airengine.tech 3328bbc7c64c1764ee8b2d297f1a354c623e8dc5` and `node tools/verify-world-data-release.mjs https://airengine.tech` both exited successfully; the latter returned ready without preparation.
+- Release contains only the reviewed eleven geo source/test/documentation files. Experimental renderer changes and private story documents were not published. This is transport/persistence recovery, NOT an FPS fix or proof of visible fine detail/native parity.
+
 ## Findings And Small Fixes
 - Not a universal missing-provider problem: current public revision is `9f78af7af76e52a739c612b1112abd0b9ea558c3` (`/build-info.json`, GET this turn).
 - Non-mutating public HEAD returned 200 + `X-Air-World-Data: 1` for Moscow photo `https://airengine.tech/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4952/779.json` and DEM `https://airengine.tech/world-data/terrain-detail/copernicus-point-v1/regions/16/3481/548.json`.

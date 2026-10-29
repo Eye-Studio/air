@@ -324,7 +324,9 @@
       throw new Error(`Ray shader chunk missing: ${name}`);
     }
     const args = (chunk.args || []).map((key) => params[key]);
-    return fn(...args);
+    const source = fn(...args);
+    return chunk.fn === 'createRaySkyWGSL' && params?.skyViewLut === true
+      ? ray.createSkyViewLutConsumerWGSL(source) : source;
   }
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
@@ -349,6 +351,8 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    if (params?.skyViewLut !== undefined && typeof params.skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
+    if (params?.skyViewLut === true && params?.skyFrame !== true) throw TypeError('SkyView LUT requires per-view SkyFrame ownership');
     if (params?.skyFrame !== undefined && typeof params.skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
     if (params?.skyFrame === true && (params.worldGeometry !== true || params.primaryWater !== false || params.cooperativeAtmosphere === true)) {
       throw TypeError('SkyFrame requires a non-cooperative dry world');

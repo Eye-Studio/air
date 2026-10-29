@@ -1,0 +1,7 @@
+Browser tab: 1570324445, Title: "SkyView LUT GPU mapping", URL: "https://localhost:4173/tests/sky-view-lut-gpu.html?omit=1".
+1 AXWebArea SkyView LUT GPU mapping, URL: localhost:4173/tests/sky-view-lut-gpu.html?omit=1
+	2 heading SkyView LUT GPU mapping and filtering, Value: 1
+		3 text SkyView LUT GPU mapping and filtering
+	4 text FAIL {"maximumSample":0.75,"maximumRoundtrip":0.0000014445083289515992,"errors":[]}
+
+The focused UI element is 1 AXWebArea SkyView LUT GPU mapping, URL: localhost:4173/tests/sky-view-lut-gpu.html?omit=1

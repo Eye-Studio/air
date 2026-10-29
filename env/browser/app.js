@@ -22,6 +22,9 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
+let gpuBurstFrames = 0, gpuBurstStopped = false;
+const GPU_BURST_FRAME_LIMIT = 240;
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
   ? window.EngineFramePerf.createFramePerfSession()
   : null;
@@ -1573,8 +1576,14 @@ async function initRHI() {
     globalRelief: planetReliefPolicy.global,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
+    skyViewLut: new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('skyViewLut') === '1'
+      && new URLSearchParams(location.search).get('cooperativeAtmosphere') !== '1'
+      && (sceneMode !== 'lab-room' || forceWorldGeometry)
+      && waterBodies.length === 0 && !forcePrimaryTransmission,
     skyFrame: new URLSearchParams(location.search).get('framePerf') === '1'
-      && new URLSearchParams(location.search).get('skyFrame') === '1'
+      && (new URLSearchParams(location.search).get('skyFrame') === '1'
+        || new URLSearchParams(location.search).get('skyViewLut') === '1')
       && new URLSearchParams(location.search).get('cooperativeAtmosphere') !== '1'
       && (sceneMode !== 'lab-room' || forceWorldGeometry)
       && waterBodies.length === 0 && !forcePrimaryTransmission,
@@ -1812,7 +1821,32 @@ function syncFreeCameraAngles() {
 function render(timeMs) {
   updateCloudTransportStatus();
   if (sceneClosed) return;
-  requestAnimationFrame(render);
+  if (gpuBurstQA && !gpuBurstStopped) {
+    // Run only one submitted frame at a time. The microtask waits until this
+    // synchronous render has submitted, not merely until the preceding frame.
+    Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
+      if (sceneClosed) return;
+      gpuBurstFrames++;
+      const status = document.getElementById('gpuBurstStatus');
+      if (status) status.textContent = `GPU burst ${gpuBurstFrames}/${GPU_BURST_FRAME_LIMIT}; diagnostic, not browser FPS`;
+      if (gpuBurstFrames >= GPU_BURST_FRAME_LIMIT) {
+        gpuBurstStopped = true;
+        if (status) status.textContent = 'GPU burst COMPLETE: 240 bounded GPU frames; not foreground/browser FPS';
+        if (framePerf) {
+          const report = document.createElement('pre'); report.id = 'gpuBurstReport';
+          report.style.cssText = 'position:fixed;top:135px;left:230px;max-height:160px;max-width:700px;overflow:auto;background:#111d;color:#ddd;font:10px monospace;z-index:50';
+          report.textContent = JSON.stringify({ scope: 'bounded submitted GPU frames, not foreground FPS', frames: gpuBurstFrames, snapshot: framePerf.snapshot(document) });
+          document.body.append(report);
+        }
+        requestAnimationFrame(render);
+      } else setTimeout(() => render(performance.now()), 0);
+    }).catch(error => {
+      gpuBurstStopped = true;
+      const status = document.getElementById('gpuBurstStatus');
+      if (status) status.textContent = `GPU burst FAILED: ${error.message}`;
+      if (!sceneClosed) console.error(error);
+    });
+  } else requestAnimationFrame(render);
   const rafNow = framePerf ? performance.now() : 0;
   if (framePerf) framePerf.noteRaf(rafNow, document);
   if (!rhi) {
@@ -3635,6 +3669,12 @@ async function boot() {
     if (precisionQA) {
       await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
+      if (gpuBurstQA) {
+        if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
+        const status = document.createElement('div'); status.id = 'gpuBurstStatus';
+        status.style.cssText = 'position:fixed;top:100px;left:230px;background:#111d;color:#fff;padding:6px;font:12px monospace;z-index:50';
+        status.textContent = 'GPU burst pending: diagnostic, not browser FPS'; document.body.append(status);
+      }
     }
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'

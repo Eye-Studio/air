@@ -1,0 +1,12 @@
+Browser tab: 1570324445, Title: "SkyView LUT GPU mapping", URL: "https://localhost:4173/tests/sky-view-lut-gpu.html".
+1 AXWebArea SkyView LUT GPU mapping, URL: localhost:4173/tests/sky-view-lut-gpu.html
+	2 heading SkyView LUT GPU mapping and filtering, Value: 1
+		3 text SkyView LUT GPU mapping and filtering
+	4 text PASS actual GPU producer/storage-to-sampled transition
+Frames 16; rays 844; components 40512
+Maximum filtered error 0.0007588003222670503
+Maximum angular roundtrip error 0.0000014445083289515992
+Poles, seam, ground/orbit/remote heights. Controlled radiance, NOT physical atmosphere/game FPS.
+Errors 0
+
+The focused UI element is 1 AXWebArea SkyView LUT GPU mapping, URL: localhost:4173/tests/sky-view-lut-gpu.html
