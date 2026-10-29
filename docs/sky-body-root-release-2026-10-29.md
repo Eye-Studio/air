@@ -53,9 +53,19 @@ Build provenance is exact; differing obfuscated app hashes across environments
 are not asserted byte-identical. Previous accepted6450a771 remains the rollback
 reference. No manual Telegram test/repeated deployment was sent.
 
-Ordinary public same-tab Earth/Moscow startup was launched after those checks,
-with framePerf/gpuPassPerf and NO QA override; app.5ff77ea408 readiness/image/
-menu return are still pending. Preserve that live compiler rather than restarting.
+Ordinary public same-tab Earth/Moscow startup completed demanded atmosphere and
+reflection readiness with NO QA override. Actual actor outside house, terrain/
+photo layer and scoped errors[] captured in public-full-ready.* / public-errors.json /
+public-compile-events.json under the same evidence directory. Sun85deg and
+handheld/third-person/FOV120 were retained settings, not a default-lighting test.
+Normal menu return succeeded (public-earth-menu-return.txt); no controlled
+foreground/public FPS claim follows from the roughly1Hz automated RAF window.
+
+The subsequent Lab menu choice exposed a separate existing route bug: Earth
+spawnLat/Lon leaked into Lab and caused Boot failed before RHI. Repro/fix gates:
+docs/scene-menu-location-isolation-2026-10-29.md. Thus cross-scene acceptance is
+NOT complete despite Earth full-ready success. The old compiler is terminal;
+do not repeat the Earth start merely to gather the same evidence.
 
 Ordinary public Earth startup/image/menu return, actual public frame cost and
 other views/native remain separate open gates. NVIDIA full compilation still

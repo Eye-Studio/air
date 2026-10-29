@@ -1,0 +1,70 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?spawnLat=55.75&spawnLon=37.62&framePerf=1&gpuPassPerf=1".
+0 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?spawnLat=55.75&spawnLon=37.62&framePerf=1&gpuPassPerf=1
+	1 container
+		2 container Description: Выбор сцены, ID: sceneMenu
+			3 heading GROUND, Value: 1
+				4 text GROUND
+			5 text Выберите место, с которого начнётся ваша история
+			6 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
+				7 text ЗЕМЛЯ
+				8 text Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
+			9 button РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК) Запуск с Земли; разделение ступеней ещё в разработке
+				10 text РАКЕТА (ЭКСПЕРИМЕНТАЛЬНЫЙ ЗАПУСК)
+				11 text Запуск с Земли; разделение ступеней ещё в разработке
+			12 button ОРБИТА Старт внутри стеклянного тора на высоте 200 км
+				13 text ОРБИТА
+				14 text Старт внутри стеклянного тора на высоте 200 км
+			15 button ОЗЕРО (В РАЗРАБОТКЕ) Остров, волны и преломление; каустика и шторм ещё в работе
+				16 text ОЗЕРО (В РАЗРАБОТКЕ)
+				17 text Остров, волны и преломление; каустика и шторм ещё в работе
+			18 button ЛАБОРАТОРНЫЙ ЗАЛ Помещение с паркетом, штукатуркой и потолочными лампами
+				19 text ЛАБОРАТОРНЫЙ ЗАЛ
+				20 text Помещение с паркетом, штукатуркой и потолочными лампами
+			21 button СТАКАН (GPU-ПРОТОТИП) Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+				22 text СТАКАН (GPU-ПРОТОТИП)
+				23 text Частичная жидкость, наклон и перемещение; проливание и качество ещё в работе
+			24 container Меню игры
+				25 button НАСТРОЙКИ, ID: menuSettingsBtn
+				26 link Description: ВЫЙТИ В AIR ENGINE, Value: airengine.tech/, ID: leaveGroundBtn
+			27 text Держись за поверхность.
+		28 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · lat/lon=55.75000/37.62000 · EGM2008=139.5m · atmosphere=ready · reflections=ready/idle/idle · relief=43/6|terrain/16/3481/548 · camera-relief=actor · camera-point=none · photos=idle/0.0s
+		29 text framePerf visibility=visible focus=true
+RAF interval ms  med=1004.15 p95=1008.90 n=120
+CPU total ms  med=9.90 p95=11.61 n=120
+CPU sim/player/char ms  med=3.90 p95=4.51 n=120
+CPU character subset ms  med=2.90 p95=3.32 n=120
+CPU packet ms  med=4.40 p95=5.02 n=120
+CPU present encode-submit ms  med=1.60 p95=1.91 n=120
+GPU frame ms  med=114.10 p95=140.47 n=120
+Scene present interval ms  med=1004.30 p95=1009.21 n=120
+counts raf=778 cpuFrames=777 scene=777 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=777 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=3.70 p95=4.41 n=120
+CPU ray mesh subset ms  med=0.10 p95=0.20 n=120
+CPU present begin ms  med=0.10 p95=0.10 n=120
+CPU present scene-upload ms  med=0.70 p95=1.00 n=120
+CPU present views ms  med=0.70 p95=1.00 n=120
+CPU present finish-submit ms  med=0.10 p95=0.10 n=120
+CPU character present prepare subset ms  med=0.00 p95=0.10 n=120
+CPU character present encode subset ms  med=0.60 p95=0.80 n=120
+CPU character present history subset ms  med=0.00 p95=0.00 n=120
+CPU character present copy subset ms  med=0.00 p95=0.10 n=120
+CPU character present surface subset ms  med=0.60 p95=0.80 n=120
+CPU character present upload subset ms  med=0.60 p95=0.70 n=120
+CPU character present upload-write subset ms  med=0.50 p95=0.70 n=120
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=120
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=120
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=120
+GPU pro-trace ms  med=16.19 p95=25.57 n=120
+GPU direct-tiled-light-transport ms  med=40.53 p95=50.79 n=120
+GPU pro-atmosphere ms  med=24.28 p95=37.18 n=120
+GPU pro-output ms  med=2.42 p95=4.00 n=120
+GPU beginRenderPass ms  med=0.79 p95=1.05 n=120
+GPU post-pass-0 ms  med=0.39 p95=1.31 n=120
+GPU post-tile-max-0 ms  med=0.26 p95=0.39 n=120
+GPU post-tile-neighbor-0 ms  med=0.07 p95=0.13 n=120
+GPU glass-tiled-light-transport ms  med=14.16 p95=16.26 n=120
+GPU specular-tiled-light-transport ms  med=11.50 p95=16.39 n=120
+GPU exposure-meter-256-samples ms  med=0.00 p95=0.00 n=36
+
+The focused UI element is 6 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м

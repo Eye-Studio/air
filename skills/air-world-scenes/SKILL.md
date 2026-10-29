@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Scene URL ownership: docs/scene-menu-location-isolation-2026-10-29.md. Explicit
+GROUND menu selection exits fixed QA; non-Earth targets discard spawnLat/Lon
+and geoLat/Lon/Height/Sun, while Earth keeps its authored location. Preserve
+strict parsing, unrelated flags/hash and teardown ordering. Public13b Earth ->
+Lab Boot failed was actually reproduced; fixed-route GPU acceptance is separate.
+
 Geographic free-view QA: `docs/planet-imagery-window-2026-10-26.md` and
 `env/browser/geographic-view.mjs`. Explicit geoLat/geoLon/geoHeight sets f64
 north-up camera, not actor teleport or collider activation. geoSun=1 controls
