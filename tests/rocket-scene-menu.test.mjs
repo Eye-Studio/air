@@ -249,7 +249,7 @@ test('ordinary soft navigation waits, admits one start and permits later selecti
 });
 
 test('menu return while teardown is pending cancels the requested soft start', async t => {
-  const { api, window } = menu(t);
+  const { api, window, doc } = menu(t);
   let finish;
   api.trackTeardown(new Promise(resolve => { finish = resolve; }));
   let starts = 0;
@@ -261,6 +261,7 @@ test('menu return while teardown is pending cancels the requested soft start', a
   await pending;
   assert.equal(starts, 0);
   assert.equal(window.sessionStorage.getItem('glActiveScene'), null);
+  assert.equal(doc.getElementById('sceneExitStatus').textContent, '');
   await api.pickScene('orbit');
   assert.equal(starts, 1);
 });

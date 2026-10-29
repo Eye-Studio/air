@@ -82,21 +82,21 @@
     const status = document.getElementById('sceneExitStatus');
     returnToMenu();
     const revision = navigationRevision;
-    let completed = false;
+    let failed = false;
     link?.setAttribute('aria-busy', 'true');
     status.textContent = 'Завершаем работу GPU перед переходом…';
     try {
       await whenIdle();
       if (revision !== navigationRevision) return;
       await navigate(() => revision === navigationRevision);
-      completed = true;
     } catch (error) {
+      failed = true;
       status.textContent = 'Ошибка завершения GPU. Переход отменён, чтобы не выгружать занятое устройство.';
       console.error('Scene exit failed:', error);
     } finally {
       leaving = false;
       link?.removeAttribute('aria-busy');
-      if (completed && revision === navigationRevision) status.textContent = '';
+      if (!failed) status.textContent = '';
     }
   }
   function pickScene(sceneId) {
