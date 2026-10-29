@@ -1,7 +1,7 @@
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {buildLocalCoverFixture} from './local-terrain-cover-fixture.mjs';
 await mkdir('dist/tests',{recursive:true});
-const fixture=buildLocalCoverFixture();
+const fixture=buildLocalCoverFixture({adversarial:true});
 await writeFile('dist/tests/local-terrain-cover-fixture.json',JSON.stringify(fixture));
 // Reuse the numerical runner while preserving an independent checked-in source.
 let html=await readFile('tests/terrain-distance-gpu.html','utf8');

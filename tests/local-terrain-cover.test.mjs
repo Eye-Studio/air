@@ -56,6 +56,14 @@ test('actual Naga validates the complete numeric certificate fixture',{
   encoding:'utf8',windowsHide:true,timeout:30000});
  assert.ifError(result.error);assert.equal(result.status,0,result.stdout+result.stderr);
 });
+test('adversarial packets include rotated bases, wrong hemisphere, disjoint patches and boundary/large rays',()=>{
+ const fixture=buildLocalCoverFixture({adversarial:true});
+ assert.equal(fixture.scenarios.length,20);assert.equal(fixture.cases.length,908);
+ for(const suffix of ['-rotated','-opposite-hemisphere','-gap'])
+  assert.equal(fixture.scenarios.filter(x=>x.label.endsWith(suffix)).length,2);
+ assert.ok(fixture.cases.some(x=>x[0]===1e9));
+ assert.ok(fixture.cases.some(x=>x[0]===64.0001));
+});
 test('actual shared production consumers validate with local-cover selection',{
  skip:!process.env.AIR_WGSL_VALIDATOR,
 },async()=>{
@@ -70,29 +78,4 @@ test('actual shared production consumers validate with local-cover selection',{
     assert.ifError(result.error);assert.equal(result.status,0,`${family}/${globalRelief}/${primaryWater}: ${result.stdout}${result.stderr}`);
    }
  }finally{ray.createRayIntersectionsWGSL=original;}
-});
-test('production manifest defaults stay byte-identical and explicit capability reaches trace and continuations',async()=>{
- const {ray,manifest}=await loadRayTransport('glass');
- const params={maxSpheres:32,worldGeometry:true,primaryWater:false,globalRelief:true,cloudTransport:false};
- for(const family of ['trace','direct','glass','specular','atmosphere']){
-  assert.equal(manifest.buildRayPassWGSL(ray,family,params),
-   manifest.buildRayPassWGSL(ray,family,{...params,localTerrainCover:false}));
-  const on=manifest.buildRayPassWGSL(ray,family,{...params,localTerrainCover:true});
-  assert.match(on,/fn terrainCoversBodyInterval\(/,family);
- }
- for(const bad of [0,1,'true',null])assert.throws(()=>manifest.buildRayPassWGSL(ray,'trace',{
-  ...params,localTerrainCover:bad}),/must be boolean/);
- assert.throws(()=>manifest.buildRayPassWGSL(ray,'trace',{
-  ...params,worldGeometry:false,localTerrainCover:true}),/requires world geometry/);
-});
-test('browser admission remains precision QA only; both atomic and tiled source builders receive the capability',()=>{
- const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
- const expression=app.match(/localTerrainCover: ([\s\S]*?),\r?\n/)[1];
- const decide=new Function('precisionQA','framePerfEnabled','location','sceneMode','forceWorldGeometry',`return ${expression}`);
- for(const qa of [false,true])for(const perf of [false,true])
-  assert.equal(decide(qa,perf,{search:'?localTerrainCover=1'},'earth',false),qa&&perf);
- assert.equal(decide(true,true,{search:'?localTerrainCover=1'},'lab-room',false),false);
- assert.equal(decide(true,true,{search:''},'earth',false),false);
- const pipeline=readFileSync(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8');
- assert.equal(pipeline.split('...(localTerrainCover ? { localTerrainCover: true } : {})').length,3);
 });

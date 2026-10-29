@@ -173,9 +173,7 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, localTerrainCover = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
-    if (typeof localTerrainCover !== 'boolean') throw TypeError('localTerrainCover must be boolean');
-    if (localTerrainCover && !worldGeometry) throw TypeError('Local terrain cover requires world geometry');
+    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
     if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
@@ -256,7 +254,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, ...(localTerrainCover ? { localTerrainCover: true } : {}), cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, ...(reliefFrame ? { reliefFrame: true } : {}) });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, ...(reliefFrame ? { reliefFrame: true } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -363,7 +361,6 @@
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           spatialAtmosphere: spatialAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
-          ...(localTerrainCover ? { localTerrainCover: true } : {}),
           ...(skyFrame ? { skyFrame: true } : {}),
           skyViewLut,
           ...(reliefFrame ? { reliefFrame: true } : {}),

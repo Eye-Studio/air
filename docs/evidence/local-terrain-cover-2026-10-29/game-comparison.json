@@ -1,0 +1,38 @@
+{
+  "scope": "same artifact, fixed view, bounded GPU timestamps; not foreground FPS or exhaustive quality",
+  "roi": [
+    0,
+    180,
+    870,
+    850
+  ],
+  "width": 1577,
+  "height": 1221,
+  "components": 2218500,
+  "meanAbs": 0,
+  "maxAbs": 0,
+  "changed": 0,
+  "offGpuMs": 43.384832,
+  "onGpuMs": 43.974656,
+  "changePercent": 1.3595166163141936,
+  "clocks": {
+    "on": {
+      "pstate": "P0",
+      "graphicsMHz": 1890,
+      "memoryMHz": 7001,
+      "utilizationPercent": 67,
+      "powerW": 127.73
+    },
+    "off": {
+      "pstate": "P0",
+      "graphicsMHz": 1905,
+      "memoryMHz": 7001,
+      "utilizationPercent": 44,
+      "powerW": 130.12
+    }
+  },
+  "queryTruncated": {
+    "on": false,
+    "off": false
+  }
+}

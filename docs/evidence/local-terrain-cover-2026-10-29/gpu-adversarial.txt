@@ -1,0 +1,148 @@
+PASS exact local terrain cover
+{
+  "rows": [
+    {
+      "scenario": "sphere-none",
+      "cases": 908,
+      "hits": 586,
+      "misses": 322,
+      "saved": 0
+    },
+    {
+      "scenario": "sphere-valley",
+      "cases": 908,
+      "hits": 563,
+      "misses": 345,
+      "saved": 51
+    },
+    {
+      "scenario": "sphere-peak",
+      "cases": 908,
+      "hits": 632,
+      "misses": 276,
+      "saved": 50
+    },
+    {
+      "scenario": "sphere-atlas",
+      "cases": 908,
+      "hits": 607,
+      "misses": 301,
+      "saved": 77
+    },
+    {
+      "scenario": "global-none",
+      "cases": 908,
+      "hits": 544,
+      "misses": 364,
+      "saved": 0
+    },
+    {
+      "scenario": "global-valley",
+      "cases": 908,
+      "hits": 500,
+      "misses": 408,
+      "saved": 51
+    },
+    {
+      "scenario": "global-peak",
+      "cases": 908,
+      "hits": 520,
+      "misses": 388,
+      "saved": 50
+    },
+    {
+      "scenario": "global-atlas",
+      "cases": 908,
+      "hits": 499,
+      "misses": 409,
+      "saved": 77
+    },
+    {
+      "scenario": "sphere-valley-ridges",
+      "cases": 908,
+      "hits": 556,
+      "misses": 352,
+      "saved": 56
+    },
+    {
+      "scenario": "sphere-peak-ridges",
+      "cases": 908,
+      "hits": 632,
+      "misses": 276,
+      "saved": 50
+    },
+    {
+      "scenario": "sphere-atlas-ridges",
+      "cases": 908,
+      "hits": 603,
+      "misses": 305,
+      "saved": 81
+    },
+    {
+      "scenario": "global-valley-ridges",
+      "cases": 908,
+      "hits": 511,
+      "misses": 397,
+      "saved": 56
+    },
+    {
+      "scenario": "global-peak-ridges",
+      "cases": 908,
+      "hits": 520,
+      "misses": 388,
+      "saved": 50
+    },
+    {
+      "scenario": "global-atlas-ridges",
+      "cases": 908,
+      "hits": 506,
+      "misses": 402,
+      "saved": 81
+    },
+    {
+      "scenario": "sphere-peak-rotated",
+      "cases": 908,
+      "hits": 638,
+      "misses": 270,
+      "saved": 69
+    },
+    {
+      "scenario": "sphere-peak-opposite-hemisphere",
+      "cases": 908,
+      "hits": 571,
+      "misses": 337,
+      "saved": 0
+    },
+    {
+      "scenario": "global-peak-rotated",
+      "cases": 908,
+      "hits": 522,
+      "misses": 386,
+      "saved": 69
+    },
+    {
+      "scenario": "global-peak-opposite-hemisphere",
+      "cases": 908,
+      "hits": 529,
+      "misses": 379,
+      "saved": 0
+    },
+    {
+      "scenario": "sphere-atlas-gap",
+      "cases": 908,
+      "hits": 587,
+      "misses": 321,
+      "saved": 1
+    },
+    {
+      "scenario": "global-atlas-gap",
+      "cases": 908,
+      "hits": 517,
+      "misses": 391,
+      "saved": 1
+    }
+  ],
+  "distanceComparisons": 18160,
+  "errors": [],
+  "scope": "Actual geometry root agreement and executed body-search counts; synthetic packets, not full-scene image/FPS."
+}

@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest bounded Cursor2026-10-29 numeric review3f2a57b9 TIMED_OUT183.779s,
+no edits/violations/finished report (297progress events,0result), despite prior
+non-model status/models success. No paid retry or review-accepted claim.
+Details: docs/local-terrain-cover-2026-10-29.md. Health checks do not guarantee
+model-task completion; keep independent coordinator acceptance.
+
 Review/decomposition policy: docs/reviewer-workflow.md. Cursor roles
 air_unity_reviewer, air_unreal_reviewer, air_performance_reviewer are read-only
 technical perspectives, not claimed employment histories. Use phase=decompose

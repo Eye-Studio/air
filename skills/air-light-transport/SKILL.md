@@ -5,14 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Local terrain interval candidate: docs/local-terrain-cover-2026-10-29.md.
-Same aggregate local hit first; skip body search ONLY when ONE eligible patch
-covers closed[0.01,localT] in XZ AND positive body hemisphere, with f32 margins.
-Any earlier/equal body root is masked, later roots lose. Actual GPU12376equal
-roots/610fewer shell searches; forced-cover control fails. Shared factory now
-has explicit loopback precisionQA+framePerf admission, defaultsOFF, NOT
-normal/image/FPS/native/public acceptance. Adversarial margins and full-game
-cost including miss/space overhead remain open; no ordinary admission yet.
+Local terrain interval trial CLOSED/REJECTED: docs/local-terrain-cover-2026-10-29.md.
+One-patch closed interval proof and actual GPU18160equal roots pass, but SAME
+game OFF43.384832ms versusON43.974656ms gives no total-GPU win; Trace saves cost
+while DirectPrepare adds it. Static2218500JPEG channels identical/errors[].
+Host/index/manifest admission withdrawn; transform tools-only, no deployment.
+Do not repeat this pair or claim FPS from root/search counts.
 
 Shared raw body-query result: docs/scene-body-query-result-2026-10-29.md.
 SceneTraceResult is LOCAL WGSL Hit+raw body distance; legacy APIs project Hit.

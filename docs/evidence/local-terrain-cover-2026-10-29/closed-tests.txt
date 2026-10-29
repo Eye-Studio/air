@@ -1,0 +1,34 @@
+✔ default transmission preserves every existing stage byte and record ABI (20.7608ms)
+✔ opaque prepare differs only by the unreachable primary-water branch (0.7654ms)
+✔ production selector removes water geometry only for explicit water-free topology (179.1754ms)
+✔ water capability is independent of ring transmission and rejects later water before encoder work (1.2044ms)
+✔ ambiguous capability cannot silently remove primary water (1.0198ms)
+✔ opaque world and world-free direct graphs validate in Naga, not GPU acceptance (544.0934ms)
+✔ fresh menu exits app bootstrap without allocating a renderer (1.5019ms)
+✔ closing shader admission prevents pipeline submission after shader validation (2.2896ms)
+✔ default and true preserve the control-corrected line-light WGSL hash; false is only a canonical zero stub (1.044ms)
+✔ every active plain pass preserves default=true and forwards explicit false to both shading chunk lists (85.5272ms)
+✔ direct stage graph preserves default=true, prunes line-shadow closure, and retains headlamp/sun (704.79ms)
+✔ glass stage graph preserves default=true, prunes line-shadow closure, and retains headlamp/sun (787.0843ms)
+✔ specular stage graph preserves default=true, prunes line-shadow closure, and retains headlamp/sun (615.2251ms)
+✔ host options default to true, strictly validate booleans, and forward scene topology to staged/plain builders (1.1262ms)
+✔ actual setScene rejects nonzero counts before frame mutation, CPU/GPU refit, or upload (11.6274ms)
+✔ actual setScene allows zero/missing/nullish counts and enabled line lighting through real method (8.2847ms)
+✔ affected false stage modules validate with actual Naga, not GPU/visual/performance acceptance (720.0983ms)
+✔ local-cover preserves canonical fallback and masks, global=false (6.6257ms)
+✔ local-cover preserves canonical fallback and masks, global=true (8.3857ms)
+✔ numerical oracle preserves the canonical reference and counts actual searches (18.3512ms)
+✔ actual Naga validates the complete numeric certificate fixture (75.8045ms)
+✔ adversarial packets include rotated bases, wrong hemisphere, disjoint patches and boundary/large rays (12.8206ms)
+✔ actual shared production consumers validate with local-cover selection (1860.9385ms)
+✔ world-free renderer rejects world topology before frame mutation or encoder creation (0.7473ms)
+✔ Lab specialization cannot disable world scenes; full baseline is loopback QA only (1.8041ms)
+✔ RHI and all Pro shader families receive the same world capability (0.2882ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3083.9137

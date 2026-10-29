@@ -3,7 +3,7 @@ import {buildBodyGeometryFixture} from './gravity-body-geometry-fixture.mjs';
 import {installLocalTerrainCover} from './candidates/local-terrain-cover.mjs';
 import {functionText} from './candidates/terrain-distance.mjs';
 
-export function buildLocalCoverFixture(){
+export function buildLocalCoverFixture({adversarial=false}={}){
  const base=buildBodyGeometryFixture(),expanded=buildTerrainDistanceFixture();
  const reference=functionText(base.code,'intersectGravityBodyDistanceHit');
  let code=installLocalTerrainCover(base.code)+'\n'+reference.replace(
@@ -25,5 +25,23 @@ export function buildLocalCoverFixture(){
  results[2u*id.x+1u]=vec4u(originalSearches,candidateSearches,4321u,id.x+1u);`;
  if(code.split(before).length!==2)throw Error('Cover fixture main changed');
  code=code.replace(before,after);
+ if(adversarial){
+  for(const input of expanded.scenarios.filter(x=>x.label==='sphere-peak'||x.label==='global-peak')){
+   const terrain=[...input.terrain],angle=Math.PI/12,c=Math.fround(Math.cos(angle)),s=Math.fround(Math.sin(angle));
+   terrain.splice(13,9,c,s,0,-s,c,0,0,0,1);
+   expanded.scenarios.push({...input,label:input.label+'-rotated',terrain});
+   const opposite=[...input.terrain];opposite.splice(13,9,1,0,0,0,-1,0,0,0,-1);
+   expanded.scenarios.push({...input,label:input.label+'-opposite-hemisphere',terrain:opposite});
+  }
+  for(const input of expanded.scenarios.filter(x=>x.label==='sphere-atlas'||x.label==='global-atlas')){
+   const terrain=[...input.terrain];terrain[terrain[8]+10]=-192;terrain[terrain[9]+10]=192;
+   expanded.scenarios.push({...input,label:input.label+'-gap',terrain});
+  }
+  const cases=expanded.cases.slice(0,-2);
+  for(const x of [-64.0001,-64,-63.9999,63.9999,64,64.0001,1e7,1e9])
+   for(const dir of [[0,-1,0],[-.25,-1,0],[.25,-1,0]])
+    cases.push([x,100,0,Math.hypot(x,6371100)-6371000,...dir,0]);
+  expanded.cases=[...cases,...expanded.cases.slice(-2)];
+ }
  return {...expanded,code,scope:'Actual geometry root agreement and executed body-search counts; synthetic packets, not full-scene image/FPS.'};
 }
