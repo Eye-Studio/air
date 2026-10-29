@@ -6,6 +6,7 @@
     buildDirectTransportWGSL,
     buildGlossyTransportWGSL,
     getGlassTransportStages,
+    getDirectTransportStages,
     SPECULAR_TRANSPORT_STAGES,
     DIRECT_TRANSPORT_STAGES,
     GLOSSY_TRANSPORT_STAGES,
@@ -174,10 +175,12 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
-    const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
+const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, skyWavefront = false, reliefFrame = false } = options;
     if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
     if (typeof skyViewLut !== 'boolean') throw TypeError('skyViewLut must be boolean');
+    if (typeof skyWavefront !== 'boolean') throw TypeError('skyWavefront must be boolean');
+    if (skyWavefront) getDirectTransportStages({ skyWavefront, worldGeometry, primaryWater, skyFrame, skyViewLut, cooperativeAtmosphere });
     if (skyViewLut && !skyFrame) throw TypeError('SkyView LUT requires per-view SkyFrame ownership');
     if (typeof skyFrame !== 'boolean') throw TypeError('skyFrame must be boolean');
     if (skyFrame && (!worldGeometry || primaryWater || cooperativeAtmosphere)) throw TypeError('SkyFrame requires a non-cooperative dry world');
@@ -251,7 +254,7 @@
       }
     };
     const transports = {
-      direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
+      direct: { stages: skyWavefront ? getDirectTransportStages({ skyWavefront, worldGeometry, primaryWater, skyFrame, skyViewLut, cooperativeAtmosphere }) : DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
       glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
       specular: { stages: SPECULAR_TRANSPORT_STAGES, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
@@ -260,7 +263,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, ...(reliefFrame ? { reliefFrame: true } : {}) });
+const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, ...(skyFrame ? { skyFrame: true } : {}), skyViewLut, skyWavefront, ...(reliefFrame ? { reliefFrame: true } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -647,7 +650,7 @@
       createDirectTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
-          stages: DIRECT_TRANSPORT_STAGES, label: 'direct',
+          stages: transports.direct.stages, label: 'direct',
           recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlassTransportResources(targetWidth, targetHeight) {

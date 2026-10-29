@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><title>Direct sky wavefront GPU gate</title>
+<style>body{background:#17232a;color:#eee;font:14px monospace;padding:20px}pre{white-space:pre-wrap}</style>
+<h1>Direct Sky Wavefront</h1><pre id="result">Starting...</pre>
+<script type="module">
+const out=document.querySelector('#result');let device;const resources=[],errors=[];
+try{
+ const fixture=await(await fetch('./direct-sky-wavefront.json')).json();
+ const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
+ device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ const g0=device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'uniform',minBindingSize:112}}]});
+ const g1=device.createBindGroupLayout({entries:Array.from({length:5},(_,i)=>({binding:i,visibility:4,storageTexture:{access:i===4?'write-only':'read-only',format:i===0?'rgba32float':'rgba16float'}}))});
+ const g2=device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'storage'}},{binding:1,visibility:4,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]});
+ const g2read=device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'read-only-storage'}},{binding:1,visibility:4,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]});
+ const frame=device.createBuffer({size:112,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});resources.push(frame);
+ const scene=device.createBindGroup({layout:g0,entries:[{binding:0,resource:{buffer:frame}}]});
+ const lines=[];let compared=0,maxError=0,negativeControls=0;
+ function half(v){if(v===0)return 0;const e=Math.floor(Math.log2(v));return((e+15)<<10)|Math.round((v/2**e-1)*1024);}
+ for(const bank of fixture.banks){
+  for(const variant of [bank.baseline,bank.candidate]){
+   variant.pipelines=[];
+   for(let i=0;i<variant.shaders.length;i++){
+    const module=device.createShaderModule({code:variant.shaders[i]});const info=await module.getCompilationInfo();
+    if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+    variant.pipelines.push(await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[g0,g1,variant.stages[i].readonly?g2read:g2]}),compute:{module,entryPoint:'directMain'}}));
+   }
+  }
+  for(const air of [1,0])for(const config of [0,1,2,3]){
+   const width=17,height=3,eye=3,fullWidth=width+eye,capacity=config===3?5:width*height;
+   const textures=Array.from({length:5},(_,i)=>device.createTexture({size:[fullWidth,height],format:i===0?'rgba32float':'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST}));
+   const effects=device.createBindGroup({layout:g1,entries:textures.map((t,i)=>({binding:i,resource:t.createView()}))});
+   const hit0=new Float32Array(fullWidth*height*4),hit1=new Uint16Array(fullWidth*height*4),hit2=new Uint16Array(fullWidth*height*4),hit3=new Uint16Array(fullWidth*height*4);
+   for(let i=0;i<fullWidth*height;i++){
+    hit0[i*4+1]=1;hit0[i*4+3]=i%3===0?-1:2;
+    hit1.set([half(.2),half(.3),half(.4),0],i*4);hit2[i*4+2]=i%7===0?half(4):0;hit2[i*4+3]=0xbc00;
+   }
+   for(const [i,data]of[hit0,hit1,hit2,hit3].entries())device.queue.writeTexture({texture:textures[i]},data,{bytesPerRow:fullWidth*(i===0?16:8)},[fullWidth,height]);
+   const values=new Float32Array([.2,.9,.1,config===1?0:36, 1,.00465,air,config===2?0:1, 1,0,0,0,
+    config===2?-1:20000,config===1?4000:-1,config===0?1:0,0, width,height,eye,0, 1,config===1?0:1,0,0, 0,300,0,300]);
+   device.queue.writeBuffer(frame,0,values);
+   async function run(variant,omit=-1){
+    const count=capacity,size=count*variant.stride;
+    const scratch=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+    const read=device.createBuffer({size,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+    const tile=device.createBuffer({size:256,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    const groups=[g2,g2read].map(layout=>device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:scratch}},{binding:1,resource:{buffer:tile,size:16}}]}));
+    const poison=new Uint32Array(size/4).fill(0x7fc00000);device.queue.writeBuffer(scratch,0,poison);
+    const results=[];
+    try{
+     // Reuse exactly the same scratch across changing hit masks and partial tiles.
+     for(const origin of [0,7,0]){
+      const extent=Math.min(width-origin,10);device.queue.writeBuffer(tile,0,new Uint32Array([origin,0,extent,height]));
+      const encoder=device.createCommandEncoder();
+      for(let i=0;i<variant.stages.length;i++)if(i!==omit){const stage=variant.stages[i],pass=encoder.beginComputePass();
+       pass.setPipeline(variant.pipelines[i]);pass.setBindGroup(0,scene);pass.setBindGroup(1,effects);pass.setBindGroup(2,groups[stage.readonly?1:0],[0]);
+       pass.dispatchWorkgroups(Math.ceil(extent/8),Math.ceil(height/8),stage.workgroupsZ??1);pass.end();}
+      encoder.copyBufferToBuffer(scratch,0,read,0,size);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+      const all=new Float32Array(read.getMappedRange()).slice();read.unmap();
+      const colors=[];for(let i=0;i<Math.min(capacity,extent*height);i++)colors.push(...all.slice(i*variant.stride/4,i*variant.stride/4+3));results.push(colors);
+     }
+     return results;
+    }finally{scratch.destroy();read.destroy();tile.destroy();}
+   }
+   const reference=await run(bank.baseline),candidate=await run(bank.candidate);
+   for(let frame=0;frame<reference.length;frame++)for(let i=0;i<reference[frame].length;i++){
+    const a=reference[frame][i],b=candidate[frame][i],error=Math.abs(a-b);maxError=Math.max(maxError,error);compared++;
+    if(!Number.isFinite(a)||!Number.isFinite(b)||error>1e-5*Math.max(1,Math.abs(a)))throw Error(`Mismatch cloud=${bank.cloudTransport} air=${air} config=${config} frame=${frame} component=${i}: ${a}/${b}`);
+   }
+   if(!bank.cloudTransport&&air===1&&config===0){
+    for(const omit of [0,1,2]){const bad=await run(bank.candidate,omit);if(!bad.some((v,f)=>v.some((x,i)=>!Number.isFinite(x)||Math.abs(x-reference[f][i])>1e-5*Math.max(1,Math.abs(reference[f][i])))))throw Error('Missing stage control did not fail '+omit);negativeControls++;}
+   }
+   textures.forEach(t=>t.destroy());
+  }
+  lines.push(`cloud=${bank.cloudTransport}: PASS; actual staged entries, partial tiles, stereo offset, reused poisoned storage and undersized capacity`);out.textContent=lines.join('\n');
+ }
+ await device.queue.onSubmittedWorkDone();if(errors.length)throw Error(errors.join('\n'));
+ out.textContent=lines.join('\n')+`\nPASS ${compared} HDR components; maxError=${maxError}; ${negativeControls} missing-stage controls rejected.\n`+fixture.scope;
+}catch(error){out.textContent='FAIL '+error.stack+'\n'+errors.join('\n');console.error(error);}
+finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});resources.forEach(r=>r.destroy());device.destroy();}}
+</script>

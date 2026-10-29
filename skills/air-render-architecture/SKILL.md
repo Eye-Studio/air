@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Direct sky wavefront candidate: docs/direct-sky-wavefront-2026-10-29.md.
+DefaultOFF, same canonical quadrature split into setup/12independentZqueries/
+orderedcomposition;128B bounded Direct scratch, record0 tile metadata96/112,
+no additional binding/uniform ABI. Cloud bank keeps stride and canonical fallback.
+ActualGPU3420HDR exact/3omission controls and Naga pass, NOT real-scene/FPS/
+startup/native/public acceptance. This differs from rejected shared-memory4ray
+cooperative trials; do not enable by default before total-cost/image gates.
+
 Browser device/cache: docs/device-session-pipeline-reuse-2026-10-29.md.
 Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
 resources cached; one active loss observer. Critical borrowed-resource retirement

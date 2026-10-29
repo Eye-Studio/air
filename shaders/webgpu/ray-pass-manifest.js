@@ -270,6 +270,17 @@
     Object.freeze({ id: 'directSolarLighting', file: 'direct-solar-lighting.wgsl', readonly: false }),
     Object.freeze({ id: 'directCompose', file: 'direct-compose.wgsl', readonly: true }),
   ]);
+  function getDirectTransportStages(params) {
+    const enabled = params?.skyWavefront === undefined ? false : params.skyWavefront;
+    if (typeof enabled !== 'boolean') throw TypeError('skyWavefront must be boolean');
+    if (!enabled) return DIRECT_TRANSPORT_STAGES;
+    if (params?.worldGeometry !== true || params?.primaryWater !== false
+      || params?.skyFrame === true || params?.skyViewLut === true || params?.cooperativeAtmosphere === true
+      || params?.primarySkyDeferred === true) throw TypeError('Sky wavefront requires an ordinary dry world');
+    const stages = window.EngineDirectSkyWavefront?.STAGES;
+    if (!stages) throw Error('Shared sky wavefront builder missing');
+    return stages;
+  }
   const GLASS_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'glassPrepare', file: 'glass-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'glassExpand', file: 'glass-expand.wgsl', readonly: false }),
@@ -437,6 +448,7 @@
   }
 
   function buildDirectTransportWGSL(ray, params) {
+    getDirectTransportStages(params);
     const builder = window.EngineDirectTransportBuilder;
     if (!builder?.generateDirectContinuations || !builder?.createTiledDirectTransport) {
       throw new Error('Shared direct transport builder missing');
@@ -445,8 +457,11 @@
       buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater }));
     const lighting = window.EngineLightingStageBuilder;
     const split = lighting.splitSolarVisibility(lighting.splitLightingStage(graph, 'direct'), 'direct');
-    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
-      { primarySkyDeferred: primarySkyDeferred(params) }) : split, params);
+    const compact = params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
+      { primarySkyDeferred: primarySkyDeferred(params) }) : split;
+    const selected = params?.skyWavefront === true ? window.EngineDirectSkyWavefront.extend(compact, ray,
+      { cloudTransport: params?.cloudTransport !== false }) : compact;
+    return finalizeStageGraph(selected, params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {
@@ -467,6 +482,7 @@
   window.EngineRayPassManifest = {
     PASSES,
     DIRECT_TRANSPORT_STAGES,
+    getDirectTransportStages,
     GLASS_TRANSPORT_STAGES,
     getGlassTransportStages,
     SPECULAR_TRANSPORT_STAGES,

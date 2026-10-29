@@ -100,7 +100,7 @@ test('host options default to true, strictly validate booleans, and forward scen
     for (const value of invalid) assert.throws(() => run(value), /must be boolean/);
   }
   assert.match(host, /createWebGPUProRenderPipelines\(device, \{[^}]*\blineLighting,/);
-  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, \.\.\.\(skyFrame \? \{ skyFrame: true \} : \{\}\), skyViewLut, \.\.\.\(reliefFrame \? \{ reliefFrame: true \} : \{\}\) \}\)/);
+assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, \.\.\.\(skyFrame \? \{ skyFrame: true \} : \{\}\), skyViewLut, skyWavefront, \.\.\.\(reliefFrame \? \{ reliefFrame: true \} : \{\}\) \}\)/);
   assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{\s*maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief,/);
   const app = read('env/browser/app.js');
   const expression = app.match(/lineLighting: (sceneObjects\.some\([^\n]+\)),/);

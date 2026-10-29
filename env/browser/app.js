@@ -23,6 +23,9 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const skyWavefrontRequested = framePerfEnabled
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('skyWavefront') === '1';
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
@@ -1633,6 +1636,7 @@ async function initRHI() {
     if (sceneClosed) return;
   }
   rhiCreationPromise = window.createRHI(canvas, {
+    skyWavefront: skyWavefrontRequested,
     primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,

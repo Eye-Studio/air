@@ -1,0 +1,59 @@
+# Direct Sky Wavefront Candidate
+
+This is a default-OFF candidate addressing the measured per-miss sky cost in
+Direct Prepare, not a claimed FPS/compilation fix or another cooperative layout.
+
+## Shared Method
+
+`ray-direct-sky-wavefront.js` extends the dry tiled Direct graph with setup,
+12 independent Z optical-depth queries and ordered sky composition. The same
+12-view/four-solar quadrature, body clipping, scene/camera solar visibility,
+stars/glare/ring glow, alpha, units and subsequent surface lighting remain.
+All math is derived from canonical factories through checked unique fragments.
+There is no LUT, shared-memory reduction, workgroup barrier, sample reduction,
+previous-frame culling or proxy geometry. Global dispatches replace the nested
+per-pixel solar-query loop; the final reduction keeps the original sample order.
+
+One128B record contains the original color/visibility at0/12, ray direction/
+body distance at16/28, path at32 and12scalar depths at40. Tile-wide camera
+visibility/transmittance are owned only by invocation(0,0,0) in record0 at96/
+112, even if that pixel is not a miss. Later dispatches read this snapshot.
+Existing bounded scratch and group2 binding0 are reused; no extra storage slot
+or frame-uniform field is added. The host selects the shared8stage table with
+skySamples depth12. Inactive fields are never read before their producer.
+
+Cloud banks retain the same128B ABI/table: three new entries do no sky work,
+then the original cloud-aware prepare calculation runs. Default/water/Lab
+graphs retain their existing stages and sources. Mixed cooperative/SkyFrame/
+LUT/deferred ownership is rejected, not silently selected.
+
+Browser opt-in is loopback +framePerf=1+skyWavefront=1, with an explicit dry
+world. Ordinary/public defaults are unchanged. Shared shaders/stage metadata
+can be consumed by both hosts; native runtime scheduling is not yet enabled.
+
+## Executed Checks
+
+Codex Herschel implemented only the shared builder and its tests; coordinator
+reviewed128B ownership, added manifest/RHI/app wiring and numeric GPU gate.
+Worker closed. Actual Naga validated32production clear/cloud/relief modules
+and26fixture modules; that is not GPU pipeline execution.
+
+Actual Chrome RTX3060Ti deterministic gate:3420HDR components exact/maxError0,
+clear/cloud banks, atmosphereON/OFF, disabled sun, zero density, empty/clipped
+paths, partial tiles, stereo-offset coordinates, scratch reuse and undersized
+capacity. Omitting each of setup/samples/compose is rejected (3controls).
+Geometry/lighting boundary functions are deterministic stubs; this is not full
+terrain equivalence, images or performance. Reproduce via
+tools/direct-sky-wavefront-fixture.mjs and tests/direct-sky-wavefront-gpu.html.
+Evidence numeric-v2 under evidence/direct-sky-wavefront-2026-10-29.
+
+Initial harness requested too few storage textures; corrected to the renderer's
+device-limit policy. A second harness incorrectly emitted nonzero clouds in the
+clear reference; corrected without changing candidate equations. Preserve the
+unfiltered historical error log separately from the final passing gate.
+
+Full development suite after host/mock fixes:2522PASS/1skip/2523total54.6s with
+Naga enabled (before the later fixture-regression file). Clean production
+artifact, actual real-geometry pipeline cost, fixed-view total GPU/image A/B,
+ordinary startup and native/public gates remain OPEN. Never infer a win from
+more/smaller shaders or the deterministic numeric fixture.
