@@ -1,5 +1,33 @@
 # Demo Freeze Gates, 2026-10-29
 
+## Current Demo Priority
+User reconfirmed the three-day demo deadline: finish critical existing behavior,
+not a new feature or broad renderer rewrite. The full platform-parity goal stays
+open; the demo is a prioritized milestone, not a reduced replacement goal.
+
+1. Close the already-running Earth/NVIDIA candidate against a matched baseline:
+   full readiness, total GPU cost, image and errors. No reload of a live compiler.
+2. Fix the demonstrated startup/performance bottleneck; reject candidates that
+   merely move cost between passes or improve ground while regressing space.
+3. Smoke-test included ordinary scene routes and menu escape on the release
+   artifact. Keep web and native acceptance distinct; do not promise parity.
+4. Publish accepted changes and verify exact public artifact plus actual startup.
+   Keep the previous accepted revision available; no mixed-WIP promotion.
+
+Current published runtime is6450a771 (CI40806480779 success), superseding the
+dated3328 baseline below. Public Earth outside-house composition, installed
+WorldCover imagery, GLO30/Jolt, demanded reflections/atmosphere and menu return
+have actual image/error evidence in docs/earth-demo-start-2026-10-29.md. Earth
+FPS and minute-long NVIDIA compilation are NOT accepted yet. Relief certificate
+73ae9cb8 remains diagnostic/default-OFF pending the same live full-game run;
+passing numerical GPU tests does not satisfy that gate. No shader optimization
+from this candidate has been deployed.
+
+Until those gates close, defer new gameplay, VR expansion, new water/cloud
+methods and unrelated architecture work. Preserve existing requested features,
+shared source contracts and documented quality; do not hide a failure by
+silently disabling demanded effects or lowering resolution.
+
 ## Findings First
 - P0: startup/NVIDIA acceptance is not established for the demo release. `docs/native-orbit-startup-2026-10-28.md` records ~273s base/~788s reflections on DX12 RTX3060Ti; dirty, featureless native build, NOT a release benchmark. Repro: ordinary Orbit selection, retain stage logs through full readiness.
 - P0: menu repaint is not compiler cancellation or successful escape. `env/browser/scene-menu.js` tracks teardown; `env/browser/app.js` closes admission/disposes pending RHI. Repro: return while compiling, then select another scene and confirm actual navigation/readiness, not merely visible cards.
