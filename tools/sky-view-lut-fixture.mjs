@@ -15,7 +15,7 @@ fn integrateAtmosphere(rd: vec3f, distance: f32) -> vec4f { return vec4f(rd * 0.
   const producer = ray.createSkyViewLutProducerWGSL(common);
   const sky = `
 fn skyValue(rd: vec3f) -> vec4f {
-  let atmosphere = integrateAtmosphere(rd, -1.0);
+  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);
   return atmosphere;
 }
 fn otherSkyValue(rd: vec3f) -> vec4f {

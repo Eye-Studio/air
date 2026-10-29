@@ -1,14 +1,15 @@
 /** Approximate camera sky-view atmosphere LUT. No ordinary renderer admission. */
 (function () {
   const ATMOSPHERE_ANCHOR = '  let atmosphere = integrateAtmosphere(rd, -1.0);';
+  const RESOLVED_ANCHOR = '  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);';
   const ATMOSPHERE_SAMPLE =
     '  let atmosphere = sampleSkyViewLut(rd);';
   const NAME_COLLISION = /\b(?:skyViewLutMain|skyViewLutOutput|skyViewLutTexture|skyViewLutSampler|skyViewLutUv|skyViewLutDirection|skyViewLutHorizonTheta|sampleSkyViewLut)\b/;
   const SKY_FRAME_MARK = /\b(?:SkyFrame|skyFrameMain|skyFrameOutput|skyFrameData)\b/;
 
-  function replaceExactlyTwo(source, before, after) {
+  function replaceExactlyOnce(source, before, after) {
     const parts = source.split(before);
-    if (parts.length !== 3) throw Error('Sky view LUT policy changed: ' + before.trim());
+    if (parts.length !== 2) throw Error('Sky view LUT policy changed: ' + before.trim());
     return parts.join(after);
   }
 
@@ -78,7 +79,8 @@ fn skyViewLutMain(@builtin(global_invocation_id) gid: vec3u) {
     if (NAME_COLLISION.test(skySource) || /@group\s*\(\s*0\s*\)\s*@binding\s*\(\s*2[01]\s*\)/.test(skySource)) {
       throw Error('Sky view LUT consumer binding/name collision');
     }
-    const cached = replaceExactlyTwo(skySource, ATMOSPHERE_ANCHOR, ATMOSPHERE_SAMPLE);
+    const cached = replaceExactlyOnce(replaceExactlyOnce(skySource,
+      RESOLVED_ANCHOR, ATMOSPHERE_SAMPLE), ATMOSPHERE_ANCHOR, ATMOSPHERE_SAMPLE);
     return `
 @group(0) @binding(20) var skyViewLutTexture: texture_2d<f32>;
 @group(0) @binding(21) var skyViewLutSampler: sampler;

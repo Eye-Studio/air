@@ -6,6 +6,7 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 const { ray, manifest, builder } = await loadRayTransport('direct');
 const body = (source, name) => builder.functionRange(source, name).text;
 const ANCHOR = '  let atmosphere = integrateAtmosphere(rd, -1.0);';
+const RESOLVED_ANCHOR = '  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);';
 const SAMPLE = '  let atmosphere = sampleSkyViewLut(rd);';
 
 function directBase(extra = {}) {
@@ -46,9 +47,11 @@ test('producer closes over canonical integrateAtmosphere with storage texture an
 test('consumer substitutes exactly two unbounded atmosphere sites; sun/stars/clouds/ring stay full-res', () => {
   const original = ray.createRaySkyWGSL();
   const cached = ray.createSkyViewLutConsumerWGSL(original);
-  assert.equal((original.match(new RegExp(ANCHOR.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 2);
+  assert.equal(original.split(ANCHOR).length - 1, 1);
+  assert.equal(original.split(RESOLVED_ANCHOR).length - 1, 1);
   assert.equal((cached.split(SAMPLE).length - 1), 2);
   assert.equal((cached.split(ANCHOR).length - 1), 0);
+  assert.equal((cached.split(RESOLVED_ANCHOR).length - 1), 0);
   assert.match(cached, /@binding\(20\) var skyViewLutTexture: texture_2d<f32>/);
   assert.match(cached, /@binding\(21\) var skyViewLutSampler: sampler/);
   assert.match(cached, /fn skyViewLutUv/);
@@ -59,7 +62,7 @@ test('consumer substitutes exactly two unbounded atmosphere sites; sun/stars/clo
   assert.match(cached, /uv.y \* \(dims.y - 1\.0\) \+ 0\.5/);
   assert.match(cached, /textureSampleLevel\(skyViewLutTexture, skyViewLutSampler, sampleUv, 0\.0\)/);
   assert.doesNotMatch(after, /integrateAtmosphere\(rd, -1\.0\)/);
-  assert.equal(after, before.replaceAll(ANCHOR, SAMPLE));
+  assert.equal(after, before.replace(RESOLVED_ANCHOR, SAMPLE));
   assert.equal(body(cached, 'getDiffuseSkyColor'), body(original, 'getDiffuseSkyColor').replaceAll(ANCHOR, SAMPLE));
   assert.equal(body(cached, 'atmosphereVolumeToSurface'), body(original, 'atmosphereVolumeToSurface'));
   assert.match(body(cached, 'atmosphereVolumeToSurface'), /integrateAtmosphere\(rd, maxDist\)/);

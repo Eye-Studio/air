@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sky body-query reuse candidate: docs/sky-body-query-reuse-2026-10-29.md.
+Reuse getSkyColorInternal's exact bodyBlockRay via segment(rd,root,false),
+retaining negative/unbounded and positive clipping semantics, quadrature and
+ABI. Actual numeric GPU38cases/152bit-identical channels/36saved queries and
+missing-clip control pass; external geometry controlled. Historical reflection
+hashes remain pinned. Whole-game startup/image/FPS/native/public remain OPEN;
+do not claim the tiny source removal is a measured demo performance fix.
+
 New exact per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
 Derives camera transmission/visibility from canonical sky; camera betaM*.35,
 negative depth and multiplication order preserved. GPU2304components exact,

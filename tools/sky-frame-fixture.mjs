@@ -30,6 +30,7 @@ fn getStarField(rd:vec3f)->vec3f{return vec3f(.02,.04,.08)*(.5+.5*abs(rd.x));}
 fn sunInCameraFrame(sun:vec3f)->f32{return u.environment.w;}
 fn orbitalRingSkyGlow(rd:vec3f,ro:vec3f)->vec3f{return vec3f(.001)*max(rd.z,0.);}
 fn integrateAtmosphere(rd:vec3f,t:f32)->vec4f{return vec4f(abs(rd)*.01,.2);}
+fn integrateAtmosphereSegment(rd:vec3f,t:f32,trace:bool)->vec4f{return integrateAtmosphere(rd,t);}
 fn integrateClouds(rd:vec3f,t:f32)->vec4f{return vec4f(.02,.01,.003,.15);}
 `;
   const numericProducer = ray.createSkyFrameProducerWGSL(common + ray.createRaySkyWGSL());
