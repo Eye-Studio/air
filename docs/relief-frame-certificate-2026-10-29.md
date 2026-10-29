@@ -40,6 +40,22 @@ existing HTTPS server at `/tests/relief-frame-gpu.html`, then `?omit=1` and
 `?stale=1` negative controls. Normal build replaces this QA overlay.
 
 ## Open Acceptance
+The real full-game ON run completed on RTX3060Ti with app.6c96eeb02d at
+1577x1221, four prepared WorldCover layers, GLO30/Jolt and demanded reflection/
+atmosphere readiness. Scoped current-bundle console errors were empty. The
+manual240-frame burst retained120 samples: total GPU median54.263808ms,
+p9554.919168ms, including producer0.065536ms; Prepare25.88672ms and atmosphere
+10.616832ms. P0/1905MHz graphics/7001MHz memory were captured DURING the burst.
+Raw candidate-full-ready.*, candidate-burst.json, candidate-errors.json,
+candidate-compile-events.json and candidate-clocks.txt live in the evidence
+directory. This is NOT foreground FPS or visual equivalence acceptance.
+
+Startup is still unacceptable for the demo: recorded compile events span
+03:20:08..03:33:39Z; GlassPrepare212.403s, GlassSolar136.326s and SpecularSolar
+137.397s remain expensive. No compilation-speed improvement is claimed.
+Matched OFF run of the SAME bundle/current data started03:35:4xZ in the SAME
+tab and is pending; do not substitute the older56ms baseline or restart it.
+
 Full scene: actual producer/consumer GPU layouts, image and fresh matched total
 GPU/compile cost versus the same current baseline, including real photo demand.
 Native per-view host activation remains separate. Never promote from smaller
