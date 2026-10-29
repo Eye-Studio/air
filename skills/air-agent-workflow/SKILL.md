@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Scene-session work2026-10-29: bounded Cursor decomposition dc19580f completed
+91.502s/no edits, but implementation874aaceb timed out241.601s with only a partial
+isolated app wrapper. Do not retry it or import that incomplete draft. Coordinator
+implemented app/menu ownership; independent Codex worker implemented presenter
+retirement/tests. Details: docs/scene-factory-reentry-2026-10-29.md. A successful
+decomposition does not establish provider health for the next model task.
+
 Latest bounded Cursor2026-10-29 numeric review3f2a57b9 TIMED_OUT183.779s,
 no edits/violations/finished report (297progress events,0result), despite prior
 non-model status/models success. No paid retry or review-accepted claim.

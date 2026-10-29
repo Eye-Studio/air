@@ -34,8 +34,34 @@ closed-during-boot reentry, cancellation, creation failure/retry, actual app men
 prefix with DOM already ready/no GPU or metrics, actual menu soft/fallback
 navigation, existing GPS cleanup and actual metrics ownership. Full development
 suite2436PASS/34skip/2470total53.257s before the final plain-record refinement;
-focused rerun and clean/runtime acceptance remain pending.
+focused rerun passes, including the plain record and tracked boot barrier.
+
+Clean selective V3 candidate604b3b6629dc8523f56ce0d7dcab50a73f32c93e,
+parentbb420869, verifies1995nonasset blobs/11paths with normal index preserved.
+Node2328PASS/21skip/2349total48.042s; build95.9s/app.85ac20b696/dirty=false.
+Initial clean tests exposed two fixture assumptions (old app locals and a
+development-only sky-producer delimiter); both were corrected and rerun. A V2
+runtime exposed stale cancellation status; V3 fixes/tests it. Neither earlier
+candidate was pushed to main. No experimental shader/runtime source is included.
+
+Actual local V3 uses the existing HTTPS4173 server/tab1570324723. Fresh menu has
+no metrics panel; Lab creates one, exit removes it (DOM count0), Orbit was
+observed at17% texture loading then closed, and Lab reentry starts with fresh
+zero counters. Reentry renders the astronaut, settings preview running/auto
+works, and explicit reflections OFF->ON completes all five Specular stages;
+original OFF setting was restored. Final menu has no stale transition status,
+metrics panel or errors. V3 evidence is prefixed `v3-` under
+docs/evidence/scene-factory-reentry-2026-10-29/. Other captures there belong to
+the superseded V2 and must not substitute for V3 evidence.
+
+Main fast-forward604b3b66 succeeded2026-10-29T16:26Z. Its CI/public acceptance
+is pending; this is not a claim that the new build is already served publicly.
 
 This is a prerequisite, not GPU-device or pipeline-cache integration. The RHI
 still creates/destroys a device per scene. No cold-compile improvement, cache hit,
-FPS gain, native parity or public runtime acceptance is claimed by these tests.
+FPS gain or native parity is claimed by these tests. Browser RAF was intermittently
+around1Hz; timing windows mix focus/warmup and are not an A/B benchmark. Native
+code/shaders are unchanged and no native gameplay gate was run for this slice.
+The Node HTTPS verifier failed to fetch the local endpoint without diagnostic
+detail; browser DOM confirms the actual app.85ac20b696 bundle and local manifest
+records the candidate revision. No certificate/security setting was changed.
