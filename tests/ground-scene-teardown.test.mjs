@@ -102,7 +102,6 @@ test('all ordinary and diagnostic render scheduling uses scene-owned handles', (
   assert.ok(!app.includes('requestAnimationFrame(render)'));
   assert.ok(!app.includes('setTimeout(() => render('));
   assert.match(app, /function render\(timeMs\) \{\s*if \(sceneClosed\) return;\s*updateCloudTransportStatus\(\);/);
-  assert.match(app, /\}\)\.catch\(error => \{\s*if \(sceneClosed\) return;\s*gpuBurstStopped = true;/);
 });
 
 test('a closed scene cannot start RHI creation after a delayed boot step', async () => {

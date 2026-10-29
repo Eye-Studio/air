@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "revision": "9c746472cc5bfdcbeaeff9cf97d16e772a666678",
+  "dirty": false,
+  "builtAt": "2026-10-29T11:43:19.055Z",
+  "bundles": {
+    "app": "app.c7ed95400f.js",
+    "character": "character.e0bea88ca2.js",
+    "css": "styles.be87a848e6.css"
+  },
+  "landing": {
+    "script": "landing.d91d546fd2.js",
+    "css": "landing.00c6d53919.css"
+  },
+  "entrypoints": {
+    "landing": "/",
+    "game": "/ground/"
+  },
+  "uiAssets": {
+    "assets/ui/ground/optics-study.png": {
+      "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c",
+      "bytes": 1962188
+    },
+    "assets/ui/ground/ground-background.jpg": {
+      "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89",
+      "bytes": 244261
+    },
+    "assets/ui/ground/inter.ttf": {
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+      "bytes": 876576
+    },
+    "assets/ui/ground/oswald.ttf": {
+      "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+      "bytes": 172088
+    }
+  }
+}

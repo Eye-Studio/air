@@ -1,0 +1,3 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/".
+There has been no change in the accessibility tree.
+The focused UI element is 5 button ЗЕМЛЯ Домик, шарики и локальный рельеф; снимки планеты NASA 500 м
