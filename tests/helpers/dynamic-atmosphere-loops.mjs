@@ -24,8 +24,11 @@ export function dynamicAtmosphereLoops(source) {
     throw Error('Atmosphere policy changed');
   // Limit replacement to the actual two quadrature functions, not unrelated loops.
   const start = source.indexOf('fn opticalDepthToSun(');
-  const end = source.indexOf('fn integrateAtmosphere(rd:', start);
-  if (start < 0 || end < start) throw Error('Atmosphere quadrature functions missing');
+  // The wrapper may be pruned when sky reuses an already resolved body root.
+  const segment = source.indexOf('fn integrateAtmosphereSegment(', start);
+  const closing = source.indexOf('\n}', segment);
+  const end = closing + 2;
+  if (start < 0 || segment < start || closing < segment) throw Error('Atmosphere quadrature functions missing');
   let body = source.slice(start, end);
   for (const [before, after] of replacements) {
     if (body.split(before).length !== 2)

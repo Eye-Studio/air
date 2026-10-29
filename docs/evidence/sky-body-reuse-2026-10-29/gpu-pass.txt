@@ -1,0 +1,14 @@
+Browser tab: 1570324372, Title: "Sky body-query reuse GPU gate", URL: "https://localhost:4173/tests/sky-body-reuse-gpu.html".
+1 AXWebArea Sky body-query reuse GPU gate, URL: localhost:4173/tests/sky-body-reuse-gpu.html
+	2 heading Sky body-query reuse, Value: 1
+		3 text Sky body-query reuse
+	4 text {
+  "status": "PASS",
+  "cases": 38,
+  "comparisons": 152,
+  "savedQueries": 36,
+  "errors": [],
+  "scope": "Canonical sky/atmosphere numeric equivalence; controlled external body/shell/shadow inputs, NOT real terrain or performance"
+}
+
+The focused UI element is 1 AXWebArea Sky body-query reuse GPU gate, URL: localhost:4173/tests/sky-body-reuse-gpu.html

@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sky body-query reuse candidate: docs/sky-body-query-reuse-2026-10-29.md.
+Reuse getSkyColorInternal's exact bodyBlockRay via segment(rd,root,false),
+retaining negative/unbounded and positive clipping semantics, quadrature and
+ABI. Actual numeric GPU38cases/152bit-identical channels/36saved queries and
+missing-clip control pass; external geometry controlled. Historical reflection
+hashes remain pinned. Actual fixed-view local GPU56.2299->42.4673ms/24.48%,
+same static ROI JPEG and trace/atmosphere costs; scoped errors[]. Not foreground
+FPS or public performance. Startup still minutes; clean release/native/ordinary
+view gates remain OPEN. Promote only reviewed source, not unrelated candidates.
+
 Disabled-cloud specialization: docs/cloud-capability-2026-10-27.md. Explicit
 cloudTransport=false emits only the existing disabled-layer zero results; full
 default math, clear air and terrain unchanged. RHI refuses an ON layer under

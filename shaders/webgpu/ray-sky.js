@@ -53,7 +53,8 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
     return stars + rawSunDisk + orbitalRingSkyGlow(rd, uCamPos());
   }
 
-  let atmosphere = integrateAtmosphere(rd, -1.0);
+  // Reuse the identical body query above; positive roots clip the same segment.
+  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);
   let sunDisk = sunViewTransmittance * (disk * 12.0 + sunGlare) * u.sunDirIntensity.w;
   var sky = stars * (1.0 - atmosphere.a) + atmosphere.rgb + sunDisk;
   if (allowClouds > 0.5) {

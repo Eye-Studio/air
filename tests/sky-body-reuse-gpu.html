@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Sky body-query reuse GPU gate</title>
+<style>body{background:#182328;color:#e2eee7;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Sky body-query reuse</h1><pre id="result">RUNNING</pre>
+<script type="module">
+const out=document.querySelector('#result'),omit=new URLSearchParams(location.search).has('omit');
+let device;const errors=[];
+try{
+ const fixture=await(await fetch(`sky-body-reuse${omit?'-omit':''}.json`)).json();
+ const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+ device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+ device.pushErrorScope('validation');
+ const module=device.createShaderModule({code:fixture.source});
+ const info=await module.getCompilationInfo();
+ if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+ const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'checkMain'}});
+ const buffer=(size,usage)=>device.createBuffer({size,usage});
+ const uniform=buffer(112,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+ const calls=buffer(8,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
+ const result=buffer(32,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+ const read=buffer(40,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+ const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+  {binding:0,resource:{buffer:uniform}},{binding:1,resource:{buffer:calls}},{binding:2,resource:{buffer:result}}]});
+ let comparisons=0,savedQueries=0;
+ for(const item of fixture.cases){
+  device.queue.writeBuffer(uniform,0,new Float32Array(item.frame));
+  device.queue.writeBuffer(calls,0,new Uint32Array(2));
+  const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+  pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(1);pass.end();
+  encoder.copyBufferToBuffer(result,0,read,0,32);encoder.copyBufferToBuffer(calls,0,read,32,8);
+  device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+  const bytes=read.getMappedRange().slice(0);read.unmap();
+  const bits=new Uint32Array(bytes,0,8),count=new Uint32Array(bytes,32,2);
+  for(let channel=0;channel<4;channel++){
+   if(bits[channel]!==bits[channel+4])throw Error(`${item.name}: channel${channel} differs`);
+   comparisons++;
+  }
+  if(count[0]!==item.expectedCalls[0]||count[1]!==item.expectedCalls[1])
+   throw Error(`${item.name}: calls ${count} expected ${item.expectedCalls}`);
+  savedQueries+=count[1]-count[0];
+ }
+ await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();
+ if(validation||errors.length)throw Error(JSON.stringify({validation:validation?.message,errors}));
+ out.textContent=JSON.stringify({status:'PASS',cases:fixture.cases.length,comparisons,savedQueries,errors,
+  scope:'Canonical sky/atmosphere numeric equivalence; controlled external body/shell/shadow inputs, NOT real terrain or performance'},null,2);
+}catch(error){out.textContent='FAIL: '+(error.stack||error);console.error(error);}
+finally{device?.destroy();}
+</script>

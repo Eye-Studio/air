@@ -222,7 +222,7 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     sky = beforeBody + '  let bodyBlockRay = skyQueries.x;' + afterBody;
     const [beforeSun, afterSun] = splitOnce(sky, '    let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);');
     sky = beforeSun + '    let sunViewOd = skyQueries.y;' + afterSun;
-    const [beforeAtmosphere, afterAtmosphere] = splitOnce(sky, '  let atmosphere = integrateAtmosphere(rd, -1.0);\n');
+    const [beforeAtmosphere, afterAtmosphere] = splitOnce(sky, '  // Reuse the identical body query above; positive roots clip the same segment.\n  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);\n');
     sky = beforeAtmosphere + afterAtmosphere;
     const cloudBlock = `  if (allowClouds > 0.5) {
     let clouds = integrateClouds(rd, -1.0);
