@@ -79,6 +79,11 @@ Loopback +framePerf=1+primaryHitProbe=1, manual two-texture readback, no default
 GPU copies/new WGSL. Record actual frame/terrain/pipeline status and image;
 negative Ring coverage is NOT a future work-admission certificate. Node tests
 do not establish GPU/FPS acceptance. Scene abort drains mappings before targets.
+Actual localV2 now passes502744pixels/0unknown/0Ring,11926raster-character;
+recognize post-transport bit16(character18/rigid80). Full demanded readiness,
+errors[]/menu/panel removal pass. Night image/foregroundFPS remain unaccepted;
+no public deployment or shader optimization. Inactive marker stores already
+exist; independent review rejected reimplementing that old optimization.
 
 Ordinary Earth triage: docs/earth-runtime-triage-2026-10-29.md. Clean c15 full
 required readiness/errors[] and actual obstructed image captured; reported
