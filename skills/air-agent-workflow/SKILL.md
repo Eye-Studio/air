@@ -5,6 +5,14 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Review/decomposition policy: docs/reviewer-workflow.md. Cursor roles
+air_unity_reviewer, air_unreal_reviewer, air_performance_reviewer are read-only
+technical perspectives, not claimed employment histories. Use phase=decompose
+for bounded pre-implementation critique; incorporate worker decomposition deltas
+with the coordinator. Major milestones use all three gates serially; ordinary
+patches use only relevant review. No permanent agents/full-tree rereads/idle
+loops. Compact reports <=30lines; Codex owns decisions and runtime acceptance.
+
 Latest Cursor2026-10-28 regression: body-visibility-real-geometry-v1/56e8ab07
 TIMED OUT181.184s, EMPTY stdout/stderr, no edits, after the earlier recovery.
 No paid retry; coordinator implemented and ran the fixture after terminal state.

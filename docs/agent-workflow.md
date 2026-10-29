@@ -7,6 +7,10 @@ selection; do not choose paid models or increase effort without a task reason.
 
 ## Routing
 
+For economical Cursor Unity/Unreal/performance review and joint decomposition,
+follow docs/reviewer-workflow.md. Working specialists contribute bounded plan
+deltas; the coordinator retains scope, integration and acceptance ownership.
+
 | Role | Default executor | Work |
 | --- | --- | --- |
 | Coordinator | Main Codex thread | Architecture, ABI, frame graph, integration |

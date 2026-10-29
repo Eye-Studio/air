@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import readline from 'node:readline';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -71,6 +71,23 @@ test('delegation rejects path escape and unbounded requests', () => {
   assert.throws(() => validateRequest({ ...request, timeoutSeconds: 999999 }));
   assert.throws(() => validateRequest({ ...request, role: 'unknown' }));
   assert.deepEqual(validateRequest(request).allowedFiles, []);
+});
+
+test('reviewers support bounded joint decomposition but cannot become code executors', async () => {
+  for (const role of ['air_unity_reviewer', 'air_unreal_reviewer', 'air_performance_reviewer']) {
+    const result = validateRequest({ ...request, role, phase: 'decompose', timeoutSeconds: 90 });
+    assert.equal(result.phase, 'decompose');
+    assert.equal(result.mode, 'review');
+    assert.throws(() => validateRequest({ ...request, role, mode: 'edit', allowedFiles: ['file.js'] }), /read-only/);
+    const definition = await readFile(new URL('../.codex/agents/' + role.replaceAll('_', '-') + '.toml', import.meta.url), 'utf8');
+    assert.ok(definition.includes('name = "' + role + '"'));
+    assert.match(definition, /decomposition phase/);
+    assert.match(definition, /30 lines/);
+  }
+  assert.equal(validateRequest({ ...request, mode: 'edit', allowedFiles: ['file.js'] }).phase, 'implement');
+  for (const options of [{ phase: 'unknown' }, { phase: 'implement' },
+    { phase: 'decompose', mode: 'edit', allowedFiles: ['file.js'] }])
+    assert.throws(() => validateRequest({ ...request, ...options }), /phase|Phase/);
 });
 test('snapshot scope detects creations, modifications and deletions', () => {
   assert.deepEqual(changedFiles({ a: '1', b: '2', d: '4' }, { a: '3', c: '5', d: '4' }), ['a', 'b', 'c']);
