@@ -74,3 +74,48 @@ consumer unconditionally samples the table. Omitting only its producer on a
 space view would read stale/uninitialized contents. Demand needs a matching
 canonical consumer fallback and actual transition/image/total-cost evidence;
 no such behavior is implemented or accepted by this Glass candidate.
+
+## Reconnected Local Runtime And Main Promotion
+
+Chrome3 reconnected after the user restored Browser Use. Reused existing local
+tab1570324723; the restored previous public Lab tab1570324720 was returned to
+menu before starting another renderer. Loaded scripts confirmed the actual
+candidate app.ef32a58a8d.js, not a stale document.
+
+Ordinary Glass reached its live simulation/status and actual glass image. Menu
+exit removed its overlays and next ordinary Lab reached all demanded stages
+through Atmosphere; actual room/astronaut image inspected, errors[]. Separately,
+a repeat Glass entry was observed at "loading shared GPU shaders" and exited
+immediately to menu; re-entry then reached live simulation again. Exit from that
+running Glass to menu and then landing completed, errors[]. Captures/status/logs
+are in `evidence/glass-menu-retirement-2026-10-29/`. The file local-loading.txt
+actually contains a READY Glass status from the first run, not proof of early
+exit; the separate repeat observation establishes the early-loading test.
+
+This accepts the scoped local lifecycle change, NOT water quality/pour physics,
+cold driver timing or foreground FPS. Prototype remains at its existing256px
+maximum; no setting was changed. Background RAF again settled around1Hz, so
+status render-rate numbers are not a performance benchmark.
+
+Clean c15c57c0 was fast-forwarded to main from030eb796 after these gates.
+Exact CI/public delivery and ordinary public Glass/menu validation remain
+separate pending gates; do not claim deployment from the main push alone.
+
+## Public Acceptance
+
+Deploy40887757415 completed SUCCESS for c15c57c09020d30c24f6cd9b6e91d785897cc395.
+Independent `verify-web-release` accepted exact public HTTPS revision, HTML,
+bundles and UI assets; app.5f41ae543c.js/character.257f32306f.js. Raw result:
+`evidence/glass-menu-retirement-2026-10-29/public-delivery.json`.
+
+Ordinary public Glass reached live simulation and a captured image; exit to menu
+and then landing completed with empty error logs. Separate public Glass re-entry
+was captured at "loading shared GPU shaders" and returned immediately to menu;
+public-early-before/after.txt and public-final-errors.json record that case.
+Final public menu screenshot retained, no second renderer or native window
+automation needed. This supersedes the earlier browser-blocker/pending notes
+for this scoped release. Original full goal remains active and incomplete.
+
+Water/pour/image quality and FPS are NOT accepted by these lifecycle checks.
+The existing low-resolution prototype is unchanged. All ordinary scene compiler
+jobs from this validation are terminal; local/public tabs are left in menus.

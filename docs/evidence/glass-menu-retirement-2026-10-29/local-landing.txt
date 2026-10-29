@@ -1,0 +1,140 @@
+- link "Перейти к содержимому":
+  - /url: "#main"
+- banner:
+  - link "Air Engine":
+    - /url: /
+    - generic: air
+    - generic: ENGINE
+  - navigation "Primary":
+    - link "Оптика":
+      - /url: "#optics"
+    - link "Открытый движок":
+      - /url: "#open-engine"
+    - link "Ground":
+      - /url: /ground/
+    - button "Переключить язык на English": RU / EN
+    - generic: В разработке
+- main:
+  - region "Оптика. В реальном времени.":
+    - paragraph: AIR ENGINE / REALTIME 3D
+    - heading "Оптика. В реальном времени." [level=1]:
+      - text: Оптика.
+      - text: В реальном
+      - text: времени.
+    - paragraph:
+      - text: Первый в России реалтайм 3D-движок
+      - text: с трассировкой путей и оптической симуляцией.
+    - paragraph: Меняйте параметры камеры. Меняйте сам кадр.
+    - link "Исследовать оптику":
+      - /url: "#optics"
+      - generic: Исследовать оптику
+      - generic: ↗
+    - link "Игра Ground":
+      - /url: /ground/
+      - generic: Игра Ground
+      - generic: ↗
+    - paragraph: OPTICS STUDY / 001
+  - region "Highlights":
+    - article:
+      - paragraph: "01"
+      - heading "REALTIME" [level=2]
+      - paragraph: Изменения видны сразу
+    - article:
+      - paragraph: "02"
+      - heading "3D ENGINE" [level=2]
+      - paragraph: От технологии к игровому миру
+    - article:
+      - paragraph: "03"
+      - heading "OPEN SOON" [level=2]
+      - paragraph: Готовим открытый исходный код
+  - region "Камера — часть вашего мира.":
+    - paragraph: 01 / ДИНАМИЧЕСКАЯ ОПТИКА
+    - heading "Камера — часть вашего мира." [level=2]:
+      - text: Камера — часть
+      - text: вашего мира.
+    - paragraph:
+      - text: "Настраивайте оптику в реальном времени:"
+      - text: фокусное расстояние, диафрагму, фокус
+      - text: и выдержку. Ищите характер каждого кадра.
+    - figure "ВИЗУАЛЬНЫЙ КОНЦЕПТ / CAMERA LAB":
+      - generic: ВИЗУАЛЬНЫЙ КОНЦЕПТ / CAMERA LAB
+      - paragraph: Параметры камеры. Один мир. Разные ощущения.
+    - form "OPTICAL CAMERA":
+      - heading "OPTICAL CAMERA" [level=3]
+      - generic: Фокусное расстояние
+      - status "Фокусное расстояние 35": 35 мм
+      - slider: "35"
+      - generic: Диафрагма
+      - status "Диафрагма 18": f / 1.8
+      - slider: "18"
+      - generic: Дистанция фокуса
+      - status "Дистанция фокуса 24": 2.4 м
+      - slider: "24"
+      - generic: Выдержка
+      - status "Выдержка 120": 1 / 120 с
+      - slider: "120"
+      - paragraph: Настройка оптики в реальном времени
+      - paragraph: Иллюстративный визуальный концепт на статичном фото — не живой path tracing. Полный движок доступен в Ground.
+    - article:
+      - paragraph: "01"
+      - heading "Характер кадра" [level=3]
+      - paragraph:
+        - text: Фокусное расстояние задаёт перспективу
+        - text: и ощущение пространства.
+    - article:
+      - paragraph: "02"
+      - heading "Внимание зрителя" [level=3]
+      - paragraph:
+        - text: Диафрагма и фокус выделяют главное
+        - text: и меняют глубину резкости.
+    - article:
+      - paragraph: "03"
+      - heading "Ощущение движения" [level=3]
+      - paragraph:
+        - text: Выдержка помогает найти выразительность
+        - text: динамики и размытия.
+  - region "Готовимся открыть код.":
+    - paragraph: 02 / ОТКРЫТЫЙ ДВИЖОК
+    - heading "Готовимся открыть код." [level=2]:
+      - text: Готовимся
+      - text: открыть код.
+    - paragraph:
+      - text: Air Engine готовится стать открытым движком.
+      - text: Мы строим технологию, которую можно будет
+      - text: изучать, развивать и использовать для своих миров.
+    - list:
+      - generic: "01"
+      - heading "Развиваем движок" [level=3]
+      - paragraph: Оптика и рендеринг в реальном времени
+      - generic: "02"
+      - heading "Создаём Ground" [level=3]
+      - paragraph: Первая игра на Air Engine
+      - generic: "03"
+      - heading "Готовим открытие" [level=3]
+      - paragraph: Исходный код — следующий этап
+    - generic: В РАЗРАБОТКЕ
+    - generic: OPEN SOURCE / IN PREPARATION
+  - region "GROUND":
+    - paragraph: 03 / СОЗДАНО НА AIR ENGINE
+    - article:
+      - paragraph: НАША ПЕРВАЯ ИГРА
+      - heading "GROUND" [level=2]
+      - paragraph: Держись за поверхность.
+      - paragraph:
+        - text: Космическая инди-игра о гравитации,
+        - text: опасной орбите и возвращении на Землю.
+      - link "Открыть Ground":
+        - /url: /ground/
+        - generic: Открыть Ground
+        - generic: ↗
+      - paragraph: airengine.tech/ground
+- contentinfo:
+  - link "Air Engine":
+    - /url: /
+    - generic: air
+    - generic: ENGINE
+  - paragraph: 3D. Оптика. Реальное время.
+  - link "airengine.tech":
+    - /url: https://airengine.tech
+  - paragraph: Разрабатываем в России.
+  - paragraph: BUILDING IN THE OPEN

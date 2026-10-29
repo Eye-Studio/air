@@ -1,0 +1,364 @@
+{
+  "canvas": [
+    {
+      "height": 1277,
+      "id": "glcanvas",
+      "width": 1577
+    }
+  ],
+  "controls": [
+    {
+      "id": "settingsLanguage",
+      "value": "ru"
+    },
+    {
+      "id": "targetFps",
+      "value": ""
+    },
+    {
+      "id": "computePost",
+      "value": "sharpen"
+    },
+    {
+      "id": "computeSharpness",
+      "value": "35"
+    },
+    {
+      "id": "fov",
+      "value": "120"
+    },
+    {
+      "id": "aperture",
+      "value": "15"
+    },
+    {
+      "id": "manualFocusDist",
+      "value": "6"
+    },
+    {
+      "checked": true,
+      "id": "autoFocus",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "thirdPerson",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "handheldCam",
+      "value": "on"
+    },
+    {
+      "id": "characterAnimSelect",
+      "value": ""
+    },
+    {
+      "id": "physicsBackend",
+      "value": "jolt"
+    },
+    {
+      "id": "gravity",
+      "value": "80"
+    },
+    {
+      "id": "floorBounce",
+      "value": "60"
+    },
+    {
+      "id": "objBounce",
+      "value": "80"
+    },
+    {
+      "id": "waterStorm",
+      "value": "0.15"
+    },
+    {
+      "id": "waterWindSpeed",
+      "value": "4"
+    },
+    {
+      "id": "waterWindAzimuth",
+      "value": "0"
+    },
+    {
+      "checked": false,
+      "id": "enableGoogleTerrainProvider",
+      "value": "on"
+    },
+    {
+      "id": "googleMapsApiKey",
+      "value": ""
+    },
+    {
+      "id": "googleMapZoom",
+      "value": "10"
+    },
+    {
+      "checked": true,
+      "id": "enableSun",
+      "value": "on"
+    },
+    {
+      "id": "sunElevation",
+      "value": "28"
+    },
+    {
+      "id": "sunAzimuth",
+      "value": "135"
+    },
+    {
+      "id": "sunIntensity",
+      "value": "36"
+    },
+    {
+      "checked": true,
+      "id": "enableAtmosphere",
+      "value": "on"
+    },
+    {
+      "id": "atmosphereDensity",
+      "value": "100"
+    },
+    {
+      "id": "atmosphereThickness",
+      "value": "100"
+    },
+    {
+      "id": "atmosphereR",
+      "value": "38"
+    },
+    {
+      "id": "atmosphereG",
+      "value": "62"
+    },
+    {
+      "id": "atmosphereB",
+      "value": "100"
+    },
+    {
+      "checked": false,
+      "id": "enableCloudLayer",
+      "value": "on"
+    },
+    {
+      "id": "cloudLayerBottom",
+      "value": "1800"
+    },
+    {
+      "id": "cloudLayerTop",
+      "value": "12000"
+    },
+    {
+      "id": "cloudLayerDensity",
+      "value": "100"
+    },
+    {
+      "id": "lightIntensity",
+      "value": "0"
+    },
+    {
+      "id": "lightR",
+      "value": "100"
+    },
+    {
+      "id": "lightG",
+      "value": "96"
+    },
+    {
+      "id": "lightB",
+      "value": "84"
+    },
+    {
+      "id": "ambientMethod",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "enableShadows",
+      "value": "on"
+    },
+    {
+      "id": "shadowMethod",
+      "value": "analytic"
+    },
+    {
+      "id": "characterShadowBackend",
+      "value": "cpu"
+    },
+    {
+      "checked": false,
+      "id": "compareMode",
+      "value": "on"
+    },
+    {
+      "id": "compareLeftShadow",
+      "value": "analytic"
+    },
+    {
+      "id": "compareLeftSolver",
+      "value": "inherit"
+    },
+    {
+      "id": "compareLeftDof",
+      "value": "inherit"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftSun",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareLeftAtmosphere",
+      "value": "on"
+    },
+    {
+      "id": "compareRightShadow",
+      "value": "analytic"
+    },
+    {
+      "id": "compareRightSolver",
+      "value": "inherit"
+    },
+    {
+      "id": "compareRightDof",
+      "value": "inherit"
+    },
+    {
+      "checked": true,
+      "id": "compareRightReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareRightSun",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "compareRightAtmosphere",
+      "value": "on"
+    },
+    {
+      "id": "renderSolver",
+      "value": "ray"
+    },
+    {
+      "checked": false,
+      "id": "enableReflections",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "enableSmartReflections",
+      "value": "on"
+    },
+    {
+      "id": "reflectionBlurMethod",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "enableReflectionShadows",
+      "value": "on"
+    },
+    {
+      "id": "reflectionMaxDist",
+      "value": "140"
+    },
+    {
+      "id": "pixelScale",
+      "value": "2"
+    },
+    {
+      "checked": true,
+      "id": "proceduralMipFiltering",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "webgpuUpscaler",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "webgpuFrameGen",
+      "value": "on"
+    },
+    {
+      "id": "webgpuFrameGenMode",
+      "value": "reproject"
+    },
+    {
+      "id": "webgpuRenderFps",
+      "value": "30"
+    },
+    {
+      "id": "temporalBlend",
+      "value": "50"
+    },
+    {
+      "id": "motionBlur",
+      "value": "35"
+    },
+    {
+      "id": "glowStrength",
+      "value": "20"
+    },
+    {
+      "checked": true,
+      "id": "lensGhosts",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "lensStreak",
+      "value": "on"
+    },
+    {
+      "id": "dofMode",
+      "value": "off"
+    },
+    {
+      "checked": true,
+      "id": "dofNoiseResample",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "autoISO",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "enableAA",
+      "value": "on"
+    },
+    {
+      "checked": true,
+      "id": "crosshair",
+      "value": "on"
+    },
+    {
+      "checked": false,
+      "id": "stereo3d",
+      "value": "on"
+    },
+    {
+      "id": "stereoSep",
+      "value": "20"
+    }
+  ],
+  "url": "https://localhost:4173/ground/?scene=earth&framePerf=1&gpuPassPerf=1",
+  "viewport": [
+    1577,
+    1277
+  ]
+}

@@ -74,6 +74,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Ordinary Earth triage: docs/earth-runtime-triage-2026-10-29.md. Clean c15 full
+required readiness/errors[] and actual obstructed image captured; reported
+GlassSolar143.020s. Rolling GPU~45.68ms with Direct16.52/Atmosphere17.20/Glass4.19
+is mixed-focus triage, NOT foreground FPS or a matched A/B. Do not infer that
+Glass dominates frame cost from its compile duration. Candidate source unchanged.
+
 Earth follow-sphere source witness: docs/earth-camera-sphere-review-2026-10-29.md.
 Box-only endpoint correction can leave an eye inside a nonplayer sphere after
 yaw changes; controlled draws/yaw90 prove a source gap, NOT the current public

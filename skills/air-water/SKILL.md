@@ -11,6 +11,11 @@ reload. Register host retirement before first await; next scene waits for late
 owners/pending GPU/map work. Remove Glass overlays and abort owned input on menu
 exit, preserving genuine startup diagnostics. Host tests are not GPU/runtime
 acceptance; explicit R reset remains a document-reload path.
+Clean c15c57c0 passed actual local Glass live image/menu->Lab full-ready,
+repeat early-loading exit/re-entry and menu->landing with errors[]. Deploy
+40887757415 SUCCESS, exact public HTTPS/bundles and ordinary public Glass live
+startup/menu->landing plus early-loading exit/errors[] accepted. No water/pour
+quality or FPS claim; full original goal remains open.
 
 Authored Lake capture baseline: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 Actual world textures/WorldWater/shared blit,18fixed-time DX12 views/weather/status
