@@ -9,8 +9,9 @@ Demo freeze2026-10-29: prioritize Earth FPS/NVIDIA startup and existing-scene
 stability over new features or broad rewrites. Sky-view LUT remains default-OFF:
 docs/sky-view-lut-2026-10-29.md. Shared canonical integration into per-view
 256x128RGBA16F, group0 sampled20/21, separate group2 producer; exact poles and
-texel-centre V mapping. Real GPU mapping and full-game startup pass, but first
-47.874ms bounded GPU result lacks paired baseline/ordinary/native acceptance.
+texel-centre V mapping. Real GPU mapping/full-game startup pass; paired fixed
+daylight GPU56.033->47.874ms (including LUT), no query truncation/errors, small
+regional image error. Ordinary/sunset/orbit/native acceptance remains OPEN.
 Do not claim foreground FPS from the local240-frame GPU-fenced diagnostic.
 
 Per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.

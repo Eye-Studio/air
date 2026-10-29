@@ -2,6 +2,19 @@
 
 ## Status
 
+2026-10-29 actual game run is TERMINAL, returned normally to menu. Full-ready
+image and logs exist in evidence/sky-frame-host-2026-10-28. Startup completed,
+no captured error, but cache-only did NOT establish a useful speedup: early
+300frame HUD median57.70ms (RAF, not GPU), later rolling GPU61..123ms was
+unstable with RAF eventually~1008ms despite visible/focus=true. This is not a
+matched foreground comparison and must not be presented as a measured slowdown
+ratio. DirectPrepare remains dominant; cold GlassPrepare216.271s and
+GlassSolarLighting136.291s still violate the intended startup experience.
+Do not rerun this cache-only candidate as if it solves nested quadrature cost.
+It stays diagnostic; public/default unchanged. The actual angular atmosphere
+LUT successor is implemented and paired daylight GPU measurements are complete:
+`sky-view-lut-2026-10-29.md`. Do not repeat this superseded cache-only run.
+
 Shared producer/consumer factories and actual GPU numeric/usage gate exist.
 Browser host integration is now a DIAGNOSTIC opt-in, not a default change or
 production deployment. Native exports/layouts/scheduling, actual scene quality
