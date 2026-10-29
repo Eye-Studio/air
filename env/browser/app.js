@@ -1242,9 +1242,7 @@ async function prepareGameplayScene() {
     elements: ui,
     playerCtrl,
     getThirdPerson: () => thirdPerson,
-  });
-  listenScene(characterAnimSelect, 'change', () => {
-    playerCtrl.characterLayer?.setPreviewAnimation?.(characterAnimSelect.value || null);
+    signal: sceneLifetime.signal,
   });
 
   // Factory already placed spheres/props on DEM — do not snap back to base sphere.

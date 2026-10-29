@@ -17,7 +17,7 @@
     };
   }
 
-  function bindCharacterAnimUI({ elements, playerCtrl, getThirdPerson }) {
+  function bindCharacterAnimUI({ elements, playerCtrl, getThirdPerson, signal }) {
     const wrap = elements.characterAnimWrap || document.getElementById('characterAnimWrap');
     const select = elements.characterAnimSelect || document.getElementById('characterAnimSelect');
     if (!wrap || !select) return;
@@ -33,7 +33,7 @@
       layer.setPreviewAnimation(select.value || null);
     }
 
-    select.addEventListener('change', applyPreview);
+    select.addEventListener('change', applyPreview, { signal });
 
     return {
       syncVisibility,
