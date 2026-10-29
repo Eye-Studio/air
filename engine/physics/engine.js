@@ -33,6 +33,26 @@
     let activeBackend = 'js';
     let worldEpoch = 0;
     let pendingWorldGeneration = null;
+    let disposed = false;
+
+    function requireLive() {
+      if (disposed) throw Error('Physics engine is disposed');
+    }
+
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      worldEpoch++;
+      try { retirePendingWorldGeneration(); }
+      finally {
+        const body = jolt.body;
+        jolt.body = null; jolt.module = null; jolt.ready = false; jolt.loading = false;
+        wasm.ready = false; wasm.loaded = false; wasm.memory = null; wasm.bufferView = null;
+        wasm.step = null; wasm.stepBodyLocal = null;
+        activeBackend = 'none';
+        body?.destroy?.();
+      }
+    }
 
     function retirePendingWorldGeneration() {
       pendingWorldGeneration?.dispose();
@@ -40,6 +60,7 @@
 
     /** Stage on owned copies; a terrain refinement must never destroy the live solver first. */
     function prepareWorldGeneration(args) {
+      requireLive();
       if (!canUseJolt() || !jolt.module || !args?.terrainPatch) {
         throw Error('World generation requires live Jolt and terrain');
       }
@@ -107,15 +128,17 @@
     }
 
     function canUseJolt() {
-      return !!(jolt.body?.ready && typeof jolt.body.stepBody === 'function' && !jolt.body.stub);
+      return !disposed && !!(jolt.body?.ready && typeof jolt.body.stepBody === 'function' && !jolt.body.stub);
     }
 
     function canUseWasm() {
+      if (disposed) return false;
       if (!useWasmBodyPhysics || !wasm.loaded || !wasm.bufferView) return false;
       return Boolean(wasm.stepBodyLocal);
     }
 
     function resolveBackend() {
+      if (disposed) { activeBackend = 'none'; return 'none'; }
       for (const candidate of backendOrder()) {
         if (candidate === 'jolt' && canUseJolt()) {
           activeBackend = 'jolt';
@@ -135,6 +158,7 @@
     }
 
     function getStatus() {
+      if (disposed) return { text: 'Physics closed', active: false, backend: 'none' };
       resolveBackend();
       if (activeBackend === 'jolt') {
         return { text: 'Jolt body', active: true, backend: 'jolt' };
@@ -155,9 +179,12 @@
     }
 
     async function bootWasm() {
+      if (disposed) return false;
       try {
         const mod = await import('../../pkg/physics_wasm.js');
+        if (disposed) return false;
         await mod.default();
+        if (disposed) return false;
         const mem = (typeof mod.memory === 'function' ? mod.memory() : mod.memory)
           ?? (typeof mod.get_physics_memory === 'function' ? mod.get_physics_memory() : null);
         if (!mem?.buffer) {
@@ -175,6 +202,7 @@
         wasm.error = wasm.ready ? null : (wasm.loaded ? null : 'old wasm');
         return wasm.loaded;
       } catch (e) {
+        if (disposed) return false;
         wasm.error = e;
         console.warn('Physics WASM not loaded:', e);
         return false;
@@ -182,24 +210,29 @@
     }
 
     async function loadJolt() {
+      if (disposed) return false;
       if (jolt.ready || jolt.loading) return jolt.ready;
       jolt.loading = true;
       jolt.error = null;
       try {
         const mod = await import(JOLT_MODULE_URL);
+        if (disposed) return false;
         const factory = mod.default;
         if (typeof factory !== 'function') {
           throw new Error('jolt-physics default export is not an async factory');
         }
         const Jolt = await factory();
-        jolt.module = Jolt;
+        if (disposed) return false;
         const adapter = window.EngineJoltBody?.createJoltBodyAdapter(Jolt);
+        if (disposed) { adapter?.destroy?.(); return false; }
+        jolt.module = Jolt;
         jolt.body = adapter ?? { ready: false, stepBody: null, stub: true };
         jolt.ready = canUseJolt();
         if (!jolt.ready) {
           jolt.error = jolt.body?.stub ? 'stub adapter' : 'Jolt adapter not ready';
         }
       } catch (e) {
+        if (disposed) return false;
         jolt.error = e;
         jolt.ready = false;
         jolt.body = { ready: false, stepBody: null, stub: true };
@@ -211,6 +244,7 @@
     }
 
     function setBackendMode(mode) {
+      requireLive();
       retirePendingWorldGeneration();
       preferredBackend = mode;
     }
@@ -220,6 +254,7 @@
     }
 
     function stepPlayer(args) {
+      requireLive();
       retirePendingWorldGeneration();
       worldEpoch++;
       const {
@@ -383,6 +418,7 @@
       loadJolt,
       stepPlayer,
       prepareWorldGeneration,
+      dispose,
       joltModuleUrl: JOLT_MODULE_URL,
     };
   }
