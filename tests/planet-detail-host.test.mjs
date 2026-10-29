@@ -41,6 +41,49 @@ test('PNG host verifies bytes/SHA/dimensions and owns bounded bitmap disposal', 
   await assert.rejects(bad.load(plan, signal), /integrity/); bad.dispose();
 });
 
+test('per-load photo transport is scoped and preserves type, SHA, dimensions and source metadata', async () => {
+  const bytes = new Uint8Array([137, 80, 78, 71]);
+  const catalog = structuredClone(preparation); catalog.tiles = [catalog.tiles[0]];
+  Object.assign(catalog.tiles[0], { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+  let defaults = 0, injected = 0, decodes = 0;
+  const pack = createPlanetDetailPack({ catalog,
+    fetch: async () => { defaults++; return new Response(bytes, { headers: { 'content-type': 'image/png' } }); },
+    decode: async () => { decodes++; return bitmap(512); } });
+  const plan = pack.plan(parent, view), signal = new AbortController().signal;
+  try {
+    const data = await pack.load(plan, signal, { deadlineMs: 210000, fetch: async (_url, options) => {
+      injected++; assert.equal(options.cache, 'force-cache'); assert.equal(options.credentials, 'omit');
+      assert.equal(options.signal.aborted, false);
+      return new Response(bytes, { headers: { 'content-type': 'image/png' } });
+    } });
+    assert.deepEqual(data[0].source, pack.source); assert.equal(data[0].entry.sha256, catalog.tiles[0].sha256);
+    await pack.load(plan, signal); assert.equal(defaults, 0); assert.equal(injected, 1); assert.equal(decodes, 1);
+  } finally { pack.dispose(); }
+  for (const failure of ['type', 'sha', 'dimensions', 'cancel']) {
+    let image;
+    const bad = createPlanetDetailPack({ catalog,
+      decode: async () => { image = bitmap(failure === 'dimensions' ? 256 : 512); return image; } });
+    const stop = new AbortController();
+    try {
+      await assert.rejects(bad.load(plan, stop.signal, { fetch: async () => {
+        if (failure === 'cancel') stop.abort(Error('camera moved'));
+        return new Response(failure === 'sha' ? new Uint8Array(4) : bytes,
+          { headers: { 'content-type': failure === 'type' ? 'text/html' : 'image/png' } });
+      } }));
+      assert.equal(bad.stats().resident, 0);
+      if (failure === 'dimensions') assert.equal(image.closed, 1);
+      else assert.equal(image, undefined, 'bad data never reaches decoding');
+    } finally { bad.dispose(); }
+  }
+  const ordinary = createPlanetDetailPack({ catalog,
+    fetch: async () => { defaults++; return new Response(bytes, { headers: { 'content-type': 'image/png' } }); },
+    decode: async () => bitmap(512) });
+  try {
+    await ordinary.load(plan, signal); assert.equal(defaults, 1);
+    await assert.rejects(ordinary.load(plan, signal, { deadlineMs: 210001 }), /budget/);
+  } finally { ordinary.dispose(); }
+});
+
 function host(detailPack, composeDetail) {
   const events = [], statuses = [], jpeg = new Uint8Array([255, 216, 255, 217]);
   const h = createPlanetImagery({ detailPack, composeDetail, localManifest: { tiles: {} },

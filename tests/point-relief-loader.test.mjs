@@ -42,6 +42,56 @@ test('absent service retains the genuine parent and disables request storms for 
   await assert.rejects(loader.load(parent, { lat: 90, lon: 0, radius, required: true }), /retain the live surface/);
   assert.equal(calls, 1); assert.equal(loader.stats().unavailable, true); loader.dispose();
 });
+
+test('proxy HTML rate limits retry metadata and binary within the existing job deadline', async () => {
+  const attempts = new Map(); let cancelled = 0;
+  const loader = createPointReliefLoader({ crypto: webcrypto, pollMs: 1,
+    fetch: async url => {
+      const count = attempts.get(url) || 0; attempts.set(url, count + 1);
+      if (!count) return new Response(new ReadableStream({
+        cancel() { cancelled++; },
+      }), { status: 429, headers: { 'content-type': 'text/html' } });
+      return url.endsWith('.bin') ? asset() : ready();
+    } });
+  try {
+    const result = await loader.load(parent, { plan, radius, required: true });
+    assert.equal(result.sampleHeight(plan.latitude, plan.longitude), 200);
+    assert.deepEqual([...attempts.values()], [2, 2]);
+    assert.equal(cancelled, 2); assert.equal(loader.stats().status, 'ready');
+  } finally { loader.dispose(); }
+});
+
+test('persistent proxy throttling settles at the deadline and external cancellation stops retries', async () => {
+  const loader = createPointReliefLoader({ crypto: webcrypto, pollMs: 1, deadlineMs: 20,
+    fetch: async () => new Response('rate limited', { status: 429 }) });
+  try {
+    await assert.rejects(loader.load(parent, { plan, radius, required: true }), /timeout|aborted/i);
+    assert.equal(loader.stats().resident, 0);
+    assert.equal(loader.stats().unavailable, false, 'throttling is not a missing host');
+  } finally { loader.dispose(); }
+  const stop = new AbortController(); let calls = 0;
+  const cancelled = createPointReliefLoader({ crypto: webcrypto, pollMs: 1,
+    fetch: async () => { calls++; stop.abort(Error('camera moved')); return new Response('', { status: 429 }); } });
+  try {
+    await assert.rejects(cancelled.load(parent, { plan, radius, signal: stop.signal }), /camera moved/);
+    assert.equal(calls, 1); assert.equal(cancelled.stats().resident, 0);
+  } finally { cancelled.dispose(); }
+});
+
+test('service-marked malformed busy state and non-429 proxy errors still fail closed', async () => {
+  for (const response of [
+    () => new Response('{}', { status: 429, headers }),
+    () => new Response('bad gateway', { status: 502 }),
+  ]) {
+    let calls = 0;
+    const loader = createPointReliefLoader({ crypto: webcrypto, pollMs: 1,
+      fetch: async () => { calls++; return response(); } });
+    try {
+      await assert.rejects(loader.load(parent, { plan, radius, required: true }));
+      assert.equal(calls, 1); assert.equal(loader.stats().resident, 0);
+    } finally { loader.dispose(); }
+  }
+});
 test('explicit retry recovers a restored service without automatic requests or losing resident data', async () => {
   let offline = true, calls = 0;
   const loader = createPointReliefLoader({ crypto: webcrypto, fetch: async url => {

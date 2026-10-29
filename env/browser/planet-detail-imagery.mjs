@@ -61,7 +61,9 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
   let disposed = false, ioPhase = null;
   return {
     plan: (parent, view) => planPlanetDetail(parent, view, catalog),
-    async load(plan, signal) {
+    async load(plan, signal, { fetch: loadFetch = fetchPort, deadlineMs = 20000 } = {}) {
+      if (typeof loadFetch !== 'function' || !Number.isInteger(deadlineMs)
+        || deadlineMs < 1 || deadlineMs > 210000) throw TypeError('Detailed imagery load ports/budget');
       const details = [];
       for (const { tile, entry } of plan.tiles) {
         signal.throwIfAborted(); lifetime.signal.throwIfAborted();
@@ -76,8 +78,9 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
           ioPhase = activity;
           const stage = kind => { activity.kind = kind; activity.since = performance.now(); };
           try {
-            const abort = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(20000)]);
-            const response = await fetchPort(`${root}/${entry.file}?sha256=${entry.sha256}`,
+            // Progressive callers supply their outer job signal; retries cannot renew it.
+            const abort = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(deadlineMs)]);
+            const response = await loadFetch(`${root}/${entry.file}?sha256=${entry.sha256}`,
               { signal: abort, cache: 'force-cache', credentials: 'omit' });
             if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) {
               await response.body?.cancel(); throw Error(`Detailed imagery HTTP ${response.status}`);

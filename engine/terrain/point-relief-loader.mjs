@@ -38,6 +38,16 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
     || !Number.isInteger(pollMs) || pollMs < 1 || pollMs > 3000) throw TypeError('Point relief loader ports/budget');
   const lifetime = new AbortController(), cache = new Map();
   let unavailable = false, error = null, status = 'idle';
+  async function fetchResponse(url, signal, cachePolicy) {
+    for (;;) {
+      signal.throwIfAborted();
+      const response = await fetchPort(url, { signal, cache: cachePolicy, credentials: 'omit', redirect: 'error' });
+      // Nginx admission replies are HTML, not the data service's JSON busy state.
+      if (response.status !== 429 || response.headers.get('x-air-world-data') === '1') return response;
+      await response.body?.cancel();
+      await pause(signal, pollMs);
+    }
+  }
   return {
     async load(parent, { latitude, longitude, lat = latitude, lon = longitude, plan, radius, signal, required = false } = {}) {
       if (lifetime.signal.aborted) throw Error('Point relief loader disposed');
@@ -55,7 +65,7 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
           let entry;
           for (;;) {
             job.throwIfAborted(); status = 'loading'; onStatus({ status, key: plan.key });
-            const response = await fetchPort(metadataUrl, { signal: job, cache: 'no-store', credentials: 'omit', redirect: 'error' });
+            const response = await fetchResponse(metadataUrl, job, 'no-store');
             if (response.status === 404) { await response.body?.cancel(); unavailable = true; throw Error('Point relief host unavailable'); }
             if (![200, 202, 429].includes(response.status)) { await response.body?.cancel(); throw Error(`Point relief host HTTP ${response.status}`); }
             if (response.headers.get('x-air-world-data') !== '1'
@@ -75,7 +85,7 @@ export function createPointReliefLoader({ fetch: fetchPort = globalThis.fetch, c
             || entry.key !== plan.key || entry.file !== plan.file || entry.latitude !== plan.latitude || entry.longitude !== plan.longitude
             || entry.resolution !== 30 || entry.width !== 513 || entry.height !== 513 || entry.bytes !== 513 * 513 * 4
             || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw Error('Point relief metadata mismatch');
-          const response = await fetchPort(`${ROOT}/${plan.file}`, { signal: job, cache: 'force-cache', credentials: 'omit', redirect: 'error' });
+          const response = await fetchResponse(`${ROOT}/${plan.file}`, job, 'force-cache');
           if (!response.ok || response.headers.get('x-air-world-data') !== '1'
             || !response.headers.get('content-type')?.startsWith('application/octet-stream')) {
             await response.body?.cancel(); throw Error('Point relief asset response');
