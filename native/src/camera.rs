@@ -199,14 +199,15 @@ impl Camera {
             .sub(basis.forward.scale(rig.distance))
             .add(up.scale(rig.height_offset));
         let origin = scene.render_origin();
-        let boxes = match scene {
-            ActiveScene::Planet(p) => &p.boxes,
-            ActiveScene::LabRoom(p) => &p.boxes,
+        let (boxes, spheres) = match scene {
+            ActiveScene::Planet(p) => (&p.boxes, &p.spheres),
+            ActiveScene::LabRoom(p) => (&p.boxes, &p.spheres),
         };
         self.pos = origin.add(blockers::pull_back(
             rig.anchor.sub(origin),
             desired.sub(origin),
             boxes,
+            spheres,
         ));
         self.constrain_follow_surface(scene);
         self.pos = origin.add(blockers::push_out(self.pos.sub(origin), boxes));
