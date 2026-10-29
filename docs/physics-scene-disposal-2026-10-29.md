@@ -50,3 +50,20 @@ Reused clean export source verified1982nonasset blobs before and1985after
 against Git or CRLF-only normalization. Existing prepared assets/pkg/deps
 reused. Clean candidate Node suite2290PASS/21skip/2311total,0fail,50.128s.
 Build and ordinary runtime acceptance remain pending their actual completion.
+
+Clean build completed95.2s PASS: revision194d2eab/dirty=false,
+app.32de9c0596.js/character.e0bea88ca2.js/styles.be87a848e6.css. Existing4173
+serves that exact clean artifact after verified contained dist moves. Offline
+gl-native Cargo check7.24s PASS/52existing warnings, generated active Naga
+checks included; no native application or native gameplay parity claim.
+
+Ordinary local Lab reached demanded stage readiness, actual astronaut/room
+image and empty error log. Normal menu return, actual menu re-entry, early
+exit during second startup, and subsequent landing navigation all completed
+with errors[]. This is scene-lifetime smoke evidence, not foreground FPS or
+all-scene visual acceptance. All local compilers and build/test jobs terminal.
+
+Candidate194d2eab was pushed fast-forward to main. Deploy40864234453 is the
+specific live CI run; public exact delivery and ordinary runtime acceptance
+remain PENDING its completion. Last public verified artifact is5e765b6e.
+Do not equate a main push with completed deployment or rerun/send Telegram tests.

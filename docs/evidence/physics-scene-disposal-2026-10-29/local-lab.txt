@@ -1,0 +1,27 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=lab-room".
+0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=lab-room
+	1 container
+		2 image glcanvas
+		8 container hudTop
+			9 button ← Меню, ID: backToMenuBtn
+			10 button -, ID: fovMinusBtn
+			11 button +, ID: fovPlusBtn
+			12 button Шар, ID: cameraModeToggle
+			13 button Настройки, ID: settingsBtn
+		14 container cameraHud
+			27 text Aperture f/4.0 / 1.7 mm
+			28 text ISO 107
+			29 text Focal 7 mm
+			30 text Height 17.6 m
+			31 text Ball 0.0 km/h
+			32 text Free 0.0 km/h
+			33 text Meter HDR 0.117
+		22 container fpsHud
+			34 text FPS 1.0
+			35 text Sim cap ∞
+			36 text Ray 1.0
+		26 container clockHud
+			37 text 29.10.2026 14:13:42
+			38 text Time x1.00
+
+The focused UI element is 0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=lab-room
