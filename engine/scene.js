@@ -154,16 +154,19 @@
     };
   }
 
-  const PLAYER_SPAWN_EAST = 5.5;
-  const PLAYER_SPAWN_NORTH = -6.0;
+  const HOUSE_CENTER_EAST = 5.5;
+  const HOUSE_CENTER_NORTH = -6.0;
+  const PLAYER_SPAWN_EAST = HOUSE_CENTER_EAST;
+  // Start beyond the front doorway, with room for the ordinary follow camera.
+  const PLAYER_SPAWN_NORTH = HOUSE_CENTER_NORTH + 4.0;
 
   function addHouseObject(sceneObjects, tools) {
     const wall = 0.22;
     const width = 6.0;
     const depth = 5.0;
     const height = 3.0;
-    const centerE = PLAYER_SPAWN_EAST;
-    const centerN = PLAYER_SPAWN_NORTH;
+    const centerE = HOUSE_CENTER_EAST;
+    const centerN = HOUSE_CENTER_NORTH;
     const wallColor = { r: 0.58, g: 0.53, b: 0.46 };
     const roofColor = { r: 0.38, g: 0.31, b: 0.25 };
     const trimColor = wallColor;

@@ -1,0 +1,28 @@
+# Earth Demo Start
+
+## Finding And Fix
+The shared scene placed the house AND actor at the same east/north constants.
+The default ready-character follow rig consequently sat at the front doorway,
+looking indoors. This explains the unhelpful composition; the observed139.4m
+camera versus139.5m anchor datum does NOT prove terrain penetration.
+
+`engine/scene.js` now separates immutable house centre(5.5,-6)m from the actor
+start(5.5,-2)m. House geometry stays in place; the actor starts1.5m in front of
+the doorway, with the existing camera behind it outside. No solver, terrain,
+camera clamp, rig or shader change. Ring interior and Lake's own spawn policy
+remain separate. Both hosts consume the shared scene export.
+
+## Evidence And Limits
+`node --test tests/earth-start-composition.test.mjs tests/scene-qa-seed.test.mjs tests/geographic-scene-surface.test.mjs tests/native-scene-profile-export.test.mjs`:6 PASS.
+
+New test constructs the actual scene, player profile and follow rig at default,
+Moscow and southern latitudes; checks unchanged roof/door placement, outside
+actor/camera/anchor, and initial camera sphere against every authored house OBB.
+Existing real global-height placement and native export checks also pass.
+This proves authored initial geometry, NOT final GPU image, terrain-follow
+clearance, arbitrary yaw clipping or native gameplay acceptance.
+
+The separate size-based follow-blocker inference still excludes some small
+opaque wall segments. Do not call that broader clipping issue fixed here.
+Bounded read-only Codex physics review identified this distinction; worker
+closed. Published/GPU acceptance must be recorded after its own release.
