@@ -41,7 +41,23 @@ no next-scene navigation until the late device is retired, then one navigation.
 Focused30 tests PASS. Full suite before the final integration-only test:
 2412PASS/34skipped/2446total,51.821s; final integration test passes in focused run.
 
-Clean release build, ordinary Glass GPU image/menu/next-scene verification and
-public delivery of this patch are NOT yet accepted. Browser Chrome control was
-unavailable at the previous public check; do not turn mock tests into runtime
-acceptance or claim that NVIDIA compilation/Earth FPS is solved.
+Selective main-based candidate c15c57c09020d30c24f6cd9b6e91d785897cc395,
+parent030eb796, contains exactly eight reviewed paths and three host runtime
+files. Isolated source1988nonasset blobs verified against Git; normal index
+preserved. Clean focused30PASS, full2305PASS/21skip/2326total/49.442s,
+build90.9sPASS (app.ef32a58a8d.js, dirty=false). No native or shader source change;
+no new native execution claim.
+
+Candidate now serves locally on the one HTTPS4173 listener. Trusted HTTPS
+metadata returns its exact revision. Previous030 artifact is retained at
+`.air-agents/dist-before-glass-menu-c15c57c0` for rollback. Server exec76776,
+node32508,0.0.0.0:4173. Snapshot directory still has its older menu-route name,
+but its source is c15 and its dist was moved to root; do not assume its name is
+the source revision. Receipt: `.air-agents/glass-menu-release.json`.
+
+Ordinary Glass GPU image/menu/next-scene verification and public delivery of
+this patch are NOT yet accepted. Current browser inventory has only in-app/MCP
+surfaces, not the existing Chrome tab. Do not bypass URL policy, launch a second
+renderer, turn mock tests into runtime acceptance or claim that NVIDIA
+compilation/Earth FPS is solved. Main/public remain030eb796; c15 is NOT pushed
+to main. Development source milestone e17b8bc1 is committed and pushed.
