@@ -55,6 +55,13 @@ test('an anchor inside a prop does not pull a clear desired eye back inside it',
   assert.deepEqual({ ...actual }, desired);
 });
 
+test('a near entry is not discarded by the box self-hit threshold', () => {
+  const prop = sphere(.7,0,0,.5);
+  const actual = harness([sphere(0,0,0,.36),prop])({x:0,y:0,z:0},{x:1,y:0,z:0});
+  assert.ok(distance(actual,prop.pos) >= prop.radius+.18-1e-12);
+  assert.ok(actual.x < .2, 'the old five-centimetre filter would leave the eye inside the visible sphere');
+});
+
 test('browser slot31 blocks and slot32 outside the rendered capacity does not', () => {
   const spheres = Array.from({ length:33 }, () => sphere(0,100,0,.5));
   const anchor = { x:0,y:0,z:0 }, desired = { x:4,y:0,z:0 };

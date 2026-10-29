@@ -61,7 +61,7 @@ pub(super) fn pull_back(
         } else {
             near
         };
-        if t > 0.05 && t < hit {
+        if t > 0. && t < hit {
             hit = t;
         }
     }
@@ -179,6 +179,14 @@ mod tests {
         assert_eq!(pull_back(Vec3::ZERO, desired, &[], &props).x, desired.x);
         props[MAX_SPHERES - 1] = sphere([2., 0., 0.], 0.5);
         assert!(pull_back(Vec3::ZERO, desired, &[], &props).x < 2.);
+    }
+
+    #[test]
+    fn near_prop_entry_is_not_lost_to_the_box_self_hit_bias() {
+        let prop = sphere([0.7, 0., 0.], 0.5);
+        let out = pull_back(Vec3::ZERO, Vec3::new(1., 0., 0.), &[], &[prop]);
+        assert!((out.x - 0.02).abs() < 1e-7);
+        assert!(out.x < 0.2);
     }
 
     #[test]

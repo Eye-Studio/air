@@ -7,6 +7,9 @@ disabled nonplayer spheres in its anchor-to-eye obstruction query. It now checks
 their rendered radius plus the existing0.18m camera radius, retaining the same
 nearest-hit safety margin, box/terrain policy and followed-player exclusion.
 No population, physics body, shadow mesh, free-camera control or shader changes.
+Only follow-camera sphere entries use a zero minimum positive distance; the
+old5cm box self-hit filter would discard a real nearby sphere entry. Generic
+shadow/scene sphere queries and boxes keep their original threshold.
 
 Containing inflated spheres are skipped for this follow query only: selecting
 their exit root and subtracting the safety margin would pull an already-clear
@@ -24,15 +27,15 @@ checks agreement, not completion of the full single-source architecture goal.
 
 ## Executed Checks And Limits
 
-Six Node tests execute the actual browser function and shared sphere/box
+Seven Node tests execute the actual browser function and shared sphere/box
 intersections: the prior yaw/embedded-eye witness, player exclusion, nearest hit
 independent of array order, containing-anchor regression, slot31/32 boundary and
-inflated-radius tangency. Six native unit tests PASS, including native first-slot
+inflated-radius tangency and near-entry bias. Seven native unit tests PASS, including native first-slot
 prop/capacity cases and128 actual-browser-source comparisons with correct
 player-free native mapping. These prove the specified calculation, not gameplay.
 
-Independent Codex physics reviewer Descartes found both the native slot contract
-mistake and inside-anchor regression in the initial draft; both repaired and
+Independent Codex physics reviewer Descartes found the native slot contract
+mistake, inside-anchor regression and near-entry bias; all repaired and
 tests updated. Initial passing fixtures had used a fictitious native player and
 the wrong64 count; do not cite that first pass as final acceptance.
 
@@ -41,3 +44,9 @@ release build and performance acceptance are pending. The earlier Earth image
 with a large nearby prop does not prove its eye was INSIDE the sphere; this patch
 must not be claimed to fix that exact composition without a runtime witness.
 No FPS improvement or NVIDIA shader-compilation claim follows from this change.
+
+Development full suite2419PASS/34skip/2453total52.570s before the final near-entry
+test. First clean candidate64ccf745 (parentc15,6paths/1990verified blobs) had
+2311PASS/21skip/2332total50.885s and build98.2s, but re-review found the near-entry
+gap AFTER that build. Candidate64 is NOT accepted or pushed to main. Its results
+do not validate the final source; new clean build/runtime gates remain required.
