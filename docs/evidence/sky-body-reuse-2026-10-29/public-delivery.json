@@ -1,0 +1,32 @@
+{
+  "origin": "https://airengine.tech",
+  "checkedAt": "2026-10-29T04:32:53.226Z",
+  "revision": "13b7537187e0739e59406910f97b3556c3722e71",
+  "dirty": false,
+  "files": {
+    "app": {
+      "name": "app.5ff77ea408.js",
+      "bytes": 1681936,
+      "sha256": "5ff77ea408ecf251f35f72261480b0a3b3785539381d4c93b5f69c1e2472c3e0",
+      "contentHashVerified": true
+    },
+    "character": {
+      "name": "character.e0bea88ca2.js",
+      "bytes": 941098,
+      "sha256": "e0bea88ca260be45a0c75e9e11a65f97635a731de018e8b87e8427cbcac69b53",
+      "contentHashVerified": true
+    },
+    "css": {
+      "name": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917",
+      "contentHashVerified": true
+    }
+  },
+  "scope": "Exact public revision and HTML/bundle byte delivery; NOT GPU runtime/FPS acceptance",
+  "worldData": {
+    "status": "ready",
+    "prepared": false,
+    "scope": "Existing public data-service readiness probe, no preparation job requested"
+  }
+}

@@ -42,12 +42,20 @@ or removed from their permanent source. Reproducible transient receipt/index:
 `.air-agents/sky-root-release.json` and `sky-root-release.index`.
 
 ## Delivery
-The accepted source revision was pushed to main. Deploy40817893763 was observed
-IN_PROGRESS after dispatch: https://github.com/Eye-Studio/air/actions/runs/40817893763.
-Public artifact/data/runtime verification remains pending; main push is NOT
-proof that airengine.tech has updated. Previous accepted public6450a771 remains
-the rollback/reference until this run succeeds and the exact HTTPS revision is
-checked. No manual Telegram test/repeated deployment was sent.
+The accepted source revision was pushed to main. Deploy40817893763 completed
+SUCCESS (build-push and deploy): https://github.com/Eye-Studio/air/actions/runs/40817893763.
+Actual public HTTPS/build-info at04:32:53Z reports13b75371/dirty=false; Ground
+HTML names the delivered bundles and their actual SHA256 prefixes match filenames:
+app.5ff77ea408.js/character.e0bea88ca2.js/styles.be87a848e6.css. The public data
+service reports ready without requesting preparation. Raw `evidence/sky-body-reuse-2026-10-29/public-delivery.json`.
+Local HTTPS4173 independently reports clean13b75371/app.ade99eb2a3.js.
+Build provenance is exact; differing obfuscated app hashes across environments
+are not asserted byte-identical. Previous accepted6450a771 remains the rollback
+reference. No manual Telegram test/repeated deployment was sent.
+
+Ordinary public same-tab Earth/Moscow startup was launched after those checks,
+with framePerf/gpuPassPerf and NO QA override; app.5ff77ea408 readiness/image/
+menu return are still pending. Preserve that live compiler rather than restarting.
 
 Ordinary public Earth startup/image/menu return, actual public frame cost and
 other views/native remain separate open gates. NVIDIA full compilation still
