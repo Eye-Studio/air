@@ -56,7 +56,9 @@ test('reject wrong topology, deferred/pruned/cached input, incompatible source a
   for (const bad of [null, {}, { ...valid, manifest: { ...valid.manifest, bytesPerPixel: 816 } },
     { ...valid, manifest: { ...valid.manifest, primaryWater: true } },
     { ...valid, manifest: { ...valid.manifest, primarySkyDeferred: true } },
-    { ...valid, manifest: { ...valid.manifest, tileABI: null } }, input({ skyFrame: true }),
+    { ...valid, manifest: { ...valid.manifest, tileABI: null } },
+    { ...valid, files: { ...valid.files, 'direct-prepare.wgsl':
+      valid.files['direct-prepare.wgsl'] + '\nstruct SkyFrame { value: vec4f, };' } },
     manifest.buildDirectTransportWGSL(ray, { ...params, pruneStageFunctions: true }), extend(valid, ray)]) {
     assert.throws(() => extend(bad, ray));
   }
