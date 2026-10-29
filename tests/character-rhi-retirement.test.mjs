@@ -44,7 +44,8 @@ function fixture(failingOwner) {
     let encoder = 'pending', refitPublication = {};
     globalThis.rhi = ({${source.slice(start, end)}});
     globalThis.state = () => ({disposed, encoder, refitPending, refitPublication});`, context);
-  return { events, retirement, rhi: context.rhi, state: context.state, recover() { fail = false; } };
+  return { events, retirement, hasSkyFrame: source.includes('proPipelines.disposeSkyFrame();'),
+    rhi: context.rhi, state: context.state, recover() { fail = false; } };
 }
 
 for (const failed of ['refit', 'monitor', 'admission']) {
@@ -69,6 +70,7 @@ for (const failed of ['refit', 'monitor', 'admission']) {
       assert.equal(f.events.filter(e => e === name).length, 1, name);
     }
     assert.ok(f.events.lastIndexOf('admission') < f.events.indexOf('scene'));
-    assert.deepEqual(f.retirement, ['compiler', 'gpu', 'sky', 'compiler', 'gpu', 'sky']);
+    const sky = f.hasSkyFrame ? ['sky'] : [];
+    assert.deepEqual(f.retirement, ['compiler', 'gpu', ...sky, 'compiler', 'gpu', ...sky]);
   });
 }

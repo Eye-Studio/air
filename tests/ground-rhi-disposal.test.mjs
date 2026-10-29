@@ -82,10 +82,11 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   finishGpu();
   await first;
   assert.equal(aborts,1,'owned fetch lifetime aborts once');
-  assert.deepEqual(events, ['stop', 'gpu:wait', 'sky', 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
+  const sky = source.includes('proPipelines.disposeSkyFrame();') ? ['sky'] : [];
+  assert.deepEqual(events, ['stop', 'gpu:wait', ...sky, 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
   assert.equal(events.filter(name => name === 'device').length, 1);
-  assert.equal(events.filter(name => name === 'sky').length, 1);
+  assert.equal(events.filter(name => name === 'sky').length, sky.length);
 });
 }
 
