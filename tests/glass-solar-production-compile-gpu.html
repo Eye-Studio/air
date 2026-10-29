@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>Production Glass Solar Compilation</title>
+<style>body{background:#182324;color:#e5eeee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:12px}</style>
+<h1>Production Glass solar compilation</h1>
+<p>Actual game WGSL and explicit RHI layouts. No scene dispatch, no stubs. Cache is uncontrolled.</p>
+<button id="run">Compile three production pipelines</button><pre id="status">Ready. No GPU work started.</pre>
+<script type="module">
+const button=document.querySelector('#run'),status=document.querySelector('#status');
+button.addEventListener('click',async()=>{
+ button.disabled=true;let device;
+ const report={state:'running',stages:[],errors:[],startedAt:new Date().toISOString()};
+ const show=()=>{status.textContent=JSON.stringify(report,null,2);};
+ try{
+  const response=await fetch('./glass-solar-production-probe.json');
+  if(!response.ok)throw Error('Fixture HTTP '+response.status);
+  const fixture=await response.json();
+  if(fixture.schemaVersion!==1||fixture.modules.map(m=>m.id).join()!=='baseline,visibility,solar')throw Error('Fixture schema');
+  report.scope=fixture.scope;report.params=fixture.params;
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No GPU adapter');
+  report.adapter={vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device,description:adapter.info.description};
+  device=await adapter.requestDevice({requiredLimits:fixture.requiredLimits});
+  device.addEventListener('uncapturederror',event=>{report.errors.push(event.error.message);show();});
+  device.lost.then(info=>{if(info.reason!=='destroyed'){report.errors.push('Device lost: '+info.message);report.state='fail';show();}});
+  for(const module of fixture.modules){
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(module.code))),b=>b.toString(16).padStart(2,'0')).join('');
+   if(digest!==module.sha256)throw Error('Source hash mismatch');
+   const stage={id:module.id,sha256:digest,bytes:module.bytes,state:'module',startedAt:new Date().toISOString()};
+   report.stages.push(stage);show();await new Promise(resolve=>setTimeout(resolve,0));
+   device.pushErrorScope('validation');
+   const started=performance.now();
+   const shader=device.createShaderModule({label:'production-'+module.id,code:module.code});
+   const info=await shader.getCompilationInfo();stage.moduleInfoMs=performance.now()-started;
+   stage.diagnostics=info.messages.map(m=>({type:m.type,message:m.message,lineNum:m.lineNum}));
+   if(info.messages.some(m=>m.type==='error'))throw Error('Shader diagnostics failed: '+module.id);
+   const groups=module.layouts.map(desc=>device.createBindGroupLayout(desc));
+   const layout=device.createPipelineLayout({bindGroupLayouts:groups});
+   stage.state='pipeline';show();await new Promise(resolve=>setTimeout(resolve,0));
+   const before=performance.now();
+   await device.createComputePipelineAsync({label:'production-'+module.id,layout,compute:{module:shader,entryPoint:module.entryPoint}});
+   stage.pipelineMs=performance.now()-before;stage.totalMs=performance.now()-started;
+   const validation=await device.popErrorScope();if(validation)throw validation;
+   stage.state='ready';stage.completedAt=new Date().toISOString();show();
+  }
+  if(report.errors.length)throw Error('Uncaptured GPU errors');
+  report.state='pass';report.completedAt=new Date().toISOString();
+ }catch(error){report.state='fail';report.failure=String(error.stack||error);console.error(error);}
+ finally{device?.destroy();show();}
+},{once:true});
+</script>

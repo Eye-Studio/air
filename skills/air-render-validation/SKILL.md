@@ -74,6 +74,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Production-only compile probe: docs/glass-solar-production-2026-10-30.md.
+Capture actual RHI source AND explicit layouts, verify hashes, separate module
+diagnostics from pipeline creation, preserve a live compile across tool loss.
+All3 real modules succeeded; timings148s vs26+85s are cache/order-uncontrolled,
+NOT FPS/cold/native acceptance. No need to reload the whole game for this gate.
+
 Dense field GPU candidate: docs/aerial-field-2026-10-30.md and its evidence.
 Actual producer+resolve owner, 992020 components, poison/omission/next-frame
 repair controls. Cheap synthetic cases are slower; sum BOTH passes and gap,

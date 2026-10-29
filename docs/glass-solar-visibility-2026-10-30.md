@@ -68,6 +68,11 @@ GPU compilation, final images or FPS. No screenshot timing claims.
 
 ## Open Gates
 
+Production compilation has since been executed successfully; see
+docs/glass-solar-production-2026-10-30.md. Observed148s baseline vs26+85s split,
+uncontrolled cache/order; not universal cold-start acceptance. The original
+pending statements below are historical next-step context.
+
 Production baseline/producer/consumer driver compilation A/B, full-scene total
 GPU overhead, actual browser/native images and default/public promotion remain
 OPEN. In particular the nested MISS sky/optical-depth closure remains in solar

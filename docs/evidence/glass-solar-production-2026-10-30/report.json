@@ -1,0 +1,60 @@
+{
+  "state": "pass",
+  "stages": [
+    {
+      "id": "baseline",
+      "sha256": "4b328ee3f506cc2b3c739adf019d18f2c581cc9d5d3623bba42f6960a612d101",
+      "bytes": 88402,
+      "state": "ready",
+      "startedAt": "2026-10-29T23:33:36.686Z",
+      "moduleInfoMs": 18.69999998807907,
+      "diagnostics": [],
+      "pipelineMs": 147850.10000002384,
+      "totalMs": 147869.5,
+      "completedAt": "2026-10-29T23:36:04.556Z"
+    },
+    {
+      "id": "visibility",
+      "sha256": "036951a49dacd02af9374e6f358225d31cd75b3a85a09de10c482874f6ab17cc",
+      "bytes": 72467,
+      "state": "ready",
+      "startedAt": "2026-10-29T23:36:04.556Z",
+      "moduleInfoMs": 13.900000035762787,
+      "diagnostics": [],
+      "pipelineMs": 26322.799999952316,
+      "totalMs": 26337,
+      "completedAt": "2026-10-29T23:36:30.894Z"
+    },
+    {
+      "id": "solar",
+      "sha256": "250792159577a07319d3e104514c12a7404eed8d49e48df8d9f471389f8faa6e",
+      "bytes": 74277,
+      "state": "ready",
+      "startedAt": "2026-10-29T23:36:30.895Z",
+      "moduleInfoMs": 14,
+      "diagnostics": [],
+      "pipelineMs": 84764.90000003576,
+      "totalMs": 84779.60000002384,
+      "completedAt": "2026-10-29T23:37:55.675Z"
+    }
+  ],
+  "errors": [],
+  "startedAt": "2026-10-29T23:33:36.620Z",
+  "scope": "Unmodified production WGSL and actual RHI explicit layouts. Pipeline compilation only, no scene dispatch. Cache and order uncontrolled; not cold-start or FPS evidence.",
+  "params": {
+    "maxSpheres": 32,
+    "primaryTransmission": true,
+    "primaryWater": false,
+    "worldGeometry": true,
+    "globalRelief": true,
+    "cloudTransport": false,
+    "lineLighting": true
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "completedAt": "2026-10-29T23:37:55.676Z"
+}

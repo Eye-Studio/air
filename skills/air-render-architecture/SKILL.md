@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Production Glass split compile: docs/glass-solar-production-2026-10-30.md.
+Actual RHI layouts+unchanged modules, RTX3060Ti baseline147.85s vs26.32+84.76s;
+allready/errors[]. One baseline-first/cache-uncontrolled observation, not cold
+or whole-game/FPS/native proof. Fullgraph overhead/image gate next; defaultOFF.
+
 Exact Glass solar split: docs/glass-solar-visibility-2026-10-30.md (earlier audit
 linked there). DefaultOFF shared generator +browser/native opt-in stages.
 Scalar@148 in leaf padding/stride176; Z3dry/Z12full; old profiler slots stable,
