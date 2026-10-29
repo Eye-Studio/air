@@ -1,0 +1,2 @@
+- heading "Direct Sky Wavefront" [level=1]
+- generic: "cloud=false: PASS; actual staged entries, partial tiles, stereo offset, reused poisoned storage and undersized capacity cloud=true: PASS; actual staged entries, partial tiles, stereo offset, reused poisoned storage and undersized capacity PASS 3420 HDR components; maxError=0; 3 missing-stage controls rejected. Actual generated entries and canonical clear-air/sky math; deterministic external geometry/lighting, not full terrain or FPS acceptance."

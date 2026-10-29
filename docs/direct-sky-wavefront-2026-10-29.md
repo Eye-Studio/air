@@ -38,14 +38,16 @@ reviewed128B ownership, added manifest/RHI/app wiring and numeric GPU gate.
 Worker closed. Actual Naga validated32production clear/cloud/relief modules
 and26fixture modules; that is not GPU pipeline execution.
 
-Actual Chrome RTX3060Ti deterministic gate:3420HDR components exact/maxError0,
+Actual Chrome RTX3060Ti deterministic gate:5580HDR components exact/maxError0,
 clear/cloud banks, atmosphereON/OFF, disabled sun, zero density, empty/clipped
 paths, partial tiles, stereo-offset coordinates, scratch reuse and undersized
 capacity. Omitting each of setup/samples/compose is rejected (3controls).
 Geometry/lighting boundary functions are deterministic stubs; this is not full
 terrain equivalence, images or performance. Reproduce via
 tools/direct-sky-wavefront-fixture.mjs and tests/direct-sky-wavefront-gpu.html.
-Evidence numeric-v2 under evidence/direct-sky-wavefront-2026-10-29.
+Evidence numeric-v3 under evidence/direct-sky-wavefront-2026-10-29. The final
+gate alternates grouped production-style and separate compute passes, and also
+checks nonempty zero-density paths. Earlier numeric-v2 contains3420components.
 
 Initial harness requested too few storage textures; corrected to the renderer's
 device-limit policy. A second harness incorrectly emitted nonzero clouds in the
@@ -57,3 +59,14 @@ Naga enabled (before the later fixture-regression file). Clean production
 artifact, actual real-geometry pipeline cost, fixed-view total GPU/image A/B,
 ordinary startup and native/public gates remain OPEN. Never infer a win from
 more/smaller shaders or the deterministic numeric fixture.
+
+Clean release test follow-up: the rejection test previously requested the
+private SkyFrame mode from an older public factory, which simply ignored it.
+The fixture now inserts an explicit incompatible SkyFrame declaration and
+requires rejection. This tests the same safety invariant without depending on
+unreleased host features. Clean candidate1d8ffb0c:2413PASS/1skip/2414total,
+50.7s, Naga enabled. This is source validation, not a real-scene speedup.
+Its production build completed104.5s (app.cea5fe722b.js, dirty=false).
+The existing sole local HTTPS4173 server now serves this candidate; previous02
+artifact is recoverably parked at .air-agents/dist-before-sky-wave-1d8ffb0c.
+No public branch promotion or deployment follows from these checks.

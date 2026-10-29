@@ -1,0 +1,14 @@
+[
+  {
+    "level": "error",
+    "message": "GPUPipelineError: [Invalid PipelineLayout (unlabeled)] is invalid due to a previous error.\n    at ValidateObject (..\\..\\third_party\\dawn\\src\\dawn\\native\\Device.cpp:877)\n\n    at ValidateObject (..\\..\\third_party\\dawn\\src\\dawn\\native\\Device.cpp:877)\n",
+    "timestamp": "2026-10-29T19:42:31.900Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "error",
+    "message": "Error: Mismatch cloud=false air=1 config=0 frame=0 component=0: 0.653938353061676/0.7671874761581421\n    at https://localhost:4173/tests/direct-sky-wavefront-gpu.html:66:91",
+    "timestamp": "2026-10-29T19:44:18.480Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  }
+]
