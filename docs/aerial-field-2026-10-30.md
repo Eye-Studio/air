@@ -65,3 +65,21 @@ Codex specialist Ramanujan implemented the builder and reviewed host ownership.
 Two review findings (cloud catch-up inclusion and unpinned preparation) were
 corrected and tested. Worker closed. Cursor breaker remains in effect; no paid
 Cursor dispatch occurred.
+
+## Clean Same-scene Candidate
+
+Candidate d2145d7c456a9547e4102e07a2bdfc03e76dea86 is a selective child of
+main95f75e3c, not the full development tree. Its 2121 non-asset source blobs were
+checked against the separate Git tree; normal index/HEAD preserved. Earlier
+8e37463c artifact is superseded and was never installed. V2 app.d2912424d5,
+dirty=false, build135.8s. Baseline clean full suite2420PASS/1skip/59.249s;
+V2 focused10PASS after diagnostic fixes. Sole existing HTTPS4173 now serves V2
+for LOCAL testing only; accepted02 rollback retained. No main push/deployment.
+
+Independent Codex reviewer Mill found two pre-existing bounded-burst QA defects:
+callbacks could count throttled/non-submitted frames, and diagnostic DOM
+survived scene abort. Development1cc8dde6 and the cleanV2 count only successful
+non-framegen scene submissions and remove all three diagnostic elements on
+abort. Four focused QA tests include skipped-frame and abort controls. No
+additional dense-host defect was found in that source-only review. Worker
+closed; this is not a runtime/performance acceptance statement.
