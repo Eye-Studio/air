@@ -30,6 +30,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
   const context = {
+    lease: null,
     characterPass:{abort(){characterAborts++;},dispose(){characterDisposals++;}},
     reflectionCompilePromise: pending,
     optionalJobs,
@@ -95,4 +96,28 @@ test('startup reflection compilation is tracked by the same promise used for tea
   for (const name of ['ensureReflectionPasses', 'ensureOutputDofPipeline']) {
     assert.match(source, new RegExp(`function ${name}\\([^\\n]*\\) \\{\\s*if \\(disposed\\)`));
   }
+});
+
+test('actual RHI resource cleanup failure still unconfigures and discards its lease', async () => {
+  const events = [];
+  const resource = { dispose() {}, destroy() {} };
+  const context = {
+    lease: { onDeviceLost(value) { assert.equal(value, null); }, async release({ discard }) {
+      events.push(['release', discard]); } },
+    characterPass: null, reflectionCompilePromise: null, optionalJobs: {}, outputDofPromise: null,
+    proPipelines: { stopCompilation() {}, disposeSkyFrame() {} },
+    postPipelines: { stopUpscaleCompilation() {} },
+    rigidLifetime: { abort() {} }, rigidUploads: [], rigidPreparation: null, rocketPlumePreparation: null,
+    rigidPass: null, rocketPlumePass: null, rigidTextures: new Set(),
+    device: { queue: { async onSubmittedWorkDone() {} }, destroy() { assert.fail('shared device directly destroyed'); } },
+    exposureMeter: null, refitPass: null, refitStatusMonitor: null, frameAdmission: null, gpuTimer: null,
+    uniformBuffers: [], postUniformBuffers: [], blitUniformBuffer: resource, sceneBuffers: resource,
+    sceneTextures: resource, emptyStatus: null,
+    targets: { dispose() { throw Error('target cleanup failed'); } },
+    context: { unconfigure() { events.push(['unconfigure']); } },
+  };
+  vm.runInNewContext(`let disposed=false, disposePromise=null, refitPending=false, encoder=null;
+    this.rhi=({${source.slice(begin,end)}});`, context);
+  await assert.rejects(context.rhi.dispose(), /target cleanup failed/);
+  assert.deepEqual(events, [['unconfigure'], ['release', true]]);
 });

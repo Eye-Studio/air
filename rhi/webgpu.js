@@ -309,23 +309,21 @@
     };
     checkOpen();
     await onStage?.('WebGPU · init');
-    const adapter = await navigator.gpu.requestAdapter();
-    checkOpen();
-    if (!adapter) throw new Error('WebGPU adapter not found');
-    const adapterLimits = adapter.limits;
     const wantGpuTiming = framePerfGpuTimingRequested();
-    const canTimestamp = !!(wantGpuTiming && adapter.features?.has?.('timestamp-query'));
-    const requiredFeatures = [];
-    if (canTimestamp) requiredFeatures.push('timestamp-query');
-    const device = await adapter.requestDevice({
-      requiredFeatures,
-      requiredLimits: {
-        maxStorageTexturesPerShaderStage: Math.min(
-          8,
-          adapterLimits.maxStorageTexturesPerShaderStage,
-        ),
-      },
-    });
+    const session = window.EngineWebGPUDeviceSession;
+    const lease = session ? await session.acquire({ gpu: navigator.gpu, wantGpuTiming, signal }) : null;
+    let device = lease?.device;
+    let canTimestamp = lease?.canTimestamp ?? false;
+    if (!device) {
+      const adapter = await navigator.gpu.requestAdapter();
+      checkOpen();
+      if (!adapter) throw new Error('WebGPU adapter not found');
+      canTimestamp = !!(wantGpuTiming && adapter.features?.has?.('timestamp-query'));
+      device = await adapter.requestDevice({
+        requiredFeatures: canTimestamp ? ['timestamp-query'] : [],
+        requiredLimits: { maxStorageTexturesPerShaderStage: Math.min(8, adapter.limits.maxStorageTexturesPerShaderStage) },
+      });
+    }
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
     let exposureMeter = null;
@@ -344,7 +342,7 @@
     const sceneFormat = 'rgba16float';
     context.configure({ device, format, alphaMode: 'opaque' });
 
-    device.addEventListener('uncapturederror', (event) => {
+    if (!lease) device.addEventListener('uncapturederror', (event) => {
       console.error('WebGPU uncaptured error:', event.error);
     });
 
@@ -374,7 +372,8 @@
         available: true,
         reason: null,
       }));
-      device.lost.then(() => {
+      const notifyDeviceLost = () => {
+        if (rigidLifetime.signal.aborted) return;
         if (gpuTimer) {
           gpuTimer.dispose();
           gpuTimer = null;
@@ -384,7 +383,9 @@
           available: false,
           reason: gpuTimingReason,
         }));
-      }).catch(() => { /* ignore */ });
+      };
+      if (lease) lease.onDeviceLost(notifyDeviceLost);
+      else device.lost.then(notifyDeviceLost).catch(() => { /* ignore */ });
     }
 
     const uniformBufferSize = 31 * 16;
@@ -431,6 +432,7 @@
     let disposed = false;
     await onStage?.('Compiling Pro Render passes…');
     proPipelines = await createWebGPUProRenderPipelines(device, {
+      pipelineCache: lease?.pipelineCache ?? null,
       maxSpheres,
       sceneBuffers,
       sceneTextures,
@@ -695,6 +697,7 @@
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
+        lease?.onDeviceLost(null);
         rigidLifetime.abort();
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
@@ -703,6 +706,7 @@
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         disposePromise = (async () => {
+          let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped,rigidPreparation,rocketPlumePreparation,...rigidUploads]);
@@ -715,6 +719,8 @@
           await refitPass?.dispose();
           await refitStatusMonitor?.dispose();
           await frameAdmission?.dispose();
+          // Failed borrowed-resource retirement keeps the lease for explicit retry.
+          try {
           if (gpuTimer) {
             gpuTimer.dispose();
             gpuTimer = null;
@@ -727,8 +733,15 @@
             sceneTextures.dispose();
             targets.dispose();
             emptyStatus?.destroy();
-            try { context.unconfigure(); }
-            finally { device.destroy(); }
+          }
+          cleaned = true;
+          } finally {
+            let surfaceClosed = false;
+            try { context.unconfigure(); surfaceClosed = true; }
+            finally {
+              if (lease) await lease.release({ discard: !cleaned || !surfaceClosed });
+              else device.destroy();
+            }
           }
         })();
         const attempt = disposePromise;
@@ -1200,9 +1213,10 @@
       // A rejected constructor still owns its device. Drain siblings before
       // destroying it; rejection must never leave an orphaned GPU owner.
       rigidLifetime.abort();
+      lease?.onDeviceLost(null);
+      try {
       await Promise.allSettled([proPipelines?.stopCompilation()]);
       proPipelines?.disposeSkyFrame();
-      try {
         await exposureMeter?.dispose();
         await refitPass?.dispose();
         await refitStatusMonitor?.dispose();
@@ -1214,7 +1228,7 @@
         targets?.dispose();
       } finally {
         try { context?.unconfigure(); }
-        finally { device.destroy(); }
+        finally { if (lease) await lease.release({ discard: true }); else device.destroy(); }
       }
       throw error;
     }

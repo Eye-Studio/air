@@ -15,7 +15,13 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published artifact isbb42086988016cc3d4c20fe53d2b9f110210599c
+Latest verified published artifact is604b3b6629dc8523f56ce0d7dcab50a73f32c93e
+(CI40911626977 success): repeatable ordinary scene scopes and serialized menu
+entry, boot retirement and owner-safe metrics disposal. Clean2328tests/build,
+local Lab/early-Orbit/menu/reentry/reflection-ON/errors[] and public exact HTTPS/
+ordinary Lab/menu/Lab/menu/image/ready/errors[] pass. No device/cache reuse or
+FPS/cold-compile claim. See docs/scene-factory-reentry-2026-10-29.md.
+Parentbb42086988016cc3d4c20fe53d2b9f110210599c
 (CI40903764880 success): animation preview callbacks now belong to the active
 scene, without a duplicate listener. Clean2315tests/build, local ordinary
 Lab/menu/reentry and public exact HTTPS/Lab preview/menu/reentry/errors[] pass.

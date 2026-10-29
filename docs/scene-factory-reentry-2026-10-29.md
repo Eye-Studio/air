@@ -54,8 +54,12 @@ metrics panel or errors. V3 evidence is prefixed `v3-` under
 docs/evidence/scene-factory-reentry-2026-10-29/. Other captures there belong to
 the superseded V2 and must not substitute for V3 evidence.
 
-Main fast-forward604b3b66 succeeded2026-10-29T16:26Z. Its CI/public acceptance
-is pending; this is not a claim that the new build is already served publicly.
+Main fast-forward604b3b66 succeeded2026-10-29T16:26Z. Deploy40911626977 then
+succeeded; independent public HTTPS revision/bundles/UI verification passes.
+Existing PUBLIC tab1570324720 was reloaded once to acquire the release, then
+ordinary Lab/menu/Lab/menu passed with ready-stage logs, actual image and
+errors[]. Public evidence is prefixed `public-` in the same evidence folder.
+This accepts repeatable scene lifecycle, not Earth FPS or native parity.
 
 This is a prerequisite, not GPU-device or pipeline-cache integration. The RHI
 still creates/destroys a device per scene. No cold-compile improvement, cache hit,

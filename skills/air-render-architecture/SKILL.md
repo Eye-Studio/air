@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Browser device/cache candidate: docs/device-session-pipeline-reuse-2026-10-29.md.
+Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
+resources cached; one active loss observer. Critical borrowed-resource retirement
+failure retains lease for retry, later cleanup failure discards it. Pro-only,
+browser-only; runtime reuse and performance admission must be proved separately.
+
 Ordinary repeatable scene host: docs/scene-factory-reentry-2026-10-29.md.
 Fresh per-entry app closure, tracked boot/RHI/physics drain, serialized/cancellable
 menu admission and owner-safe metrics disposal precede device reuse. Glass keeps

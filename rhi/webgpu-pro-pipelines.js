@@ -173,6 +173,7 @@
   }
 
   async function createWebGPUProRenderPipelines(device, options) {
+    const pipelineCache = options.pipelineCache ?? null;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, spatialAtmosphere = false, cloudTransport = true, skyFrame = false, skyViewLut = false, reliefFrame = false } = options;
     if (typeof reliefFrame !== 'boolean') throw TypeError('reliefFrame must be boolean');
     if (reliefFrame && (!skyFrame || !globalRelief)) throw TypeError('ReliefFrame requires per-view SkyFrame and global relief');
@@ -202,22 +203,27 @@
     const ray = window.EngineShaderChunks.webgpuRay;
     const computeStage = GPUShaderStage.COMPUTE;
 
-    const producerSceneLayout = device.createBindGroupLayout({ entries: sceneBindGroupLayoutEntries(computeStage) });
-    const sceneBindGroupLayout = skyFrame ? device.createBindGroupLayout({ entries: [
+    const producerSceneDescriptor = { entries: sceneBindGroupLayoutEntries(computeStage) };
+    const producerSceneLayout = device.createBindGroupLayout(producerSceneDescriptor);
+    const sceneLayoutDescriptor = skyFrame ? { entries: [
       ...sceneBindGroupLayoutEntries(computeStage),
       { binding: 19, visibility: computeStage, buffer: { type: 'uniform', minBindingSize: 32 } },
       ...(skyViewLut ? [
         { binding: 20, visibility: computeStage, texture: { sampleType: 'float' } },
         { binding: 21, visibility: computeStage, sampler: {} },
       ] : []),
-    ] }) : producerSceneLayout;
-    const skyOutputLayout = skyFrame ? device.createBindGroupLayout({ entries: [
+    ] } : producerSceneDescriptor;
+    const sceneBindGroupLayout = skyFrame ? device.createBindGroupLayout(sceneLayoutDescriptor) : producerSceneLayout;
+    const skyOutputDescriptor = { entries: [
       { binding: 0, visibility: computeStage, buffer: { type: 'storage', minBindingSize: 32 } },
-    ] }) : null;
-    const skyEmptyLayout = skyFrame ? device.createBindGroupLayout({ entries: [] }) : null;
-    const skyViewOutputLayout = skyViewLut ? device.createBindGroupLayout({ entries: [
+    ] };
+    const skyOutputLayout = skyFrame ? device.createBindGroupLayout(skyOutputDescriptor) : null;
+    const skyEmptyDescriptor = { entries: [] };
+    const skyEmptyLayout = skyFrame ? device.createBindGroupLayout(skyEmptyDescriptor) : null;
+    const skyViewOutputDescriptor = { entries: [
       { binding: 0, visibility: computeStage, storageTexture: ST('write-only', GBUF_FORMAT) },
-    ] }) : null;
+    ] };
+    const skyViewOutputLayout = skyViewLut ? device.createBindGroupLayout(skyViewOutputDescriptor) : null;
     const skyViewSampler = skyViewLut ? device.createSampler({ label: 'skyViewLut-linear-wrap',
       addressModeU: 'repeat', addressModeV: 'clamp-to-edge', magFilter: 'linear', minFilter: 'linear' }) : null;
     let skyFrameOwner = null;
@@ -265,10 +271,12 @@
       }
       return transportGraphs[id] = graph;
     };
-    const transportLayouts = Object.fromEntries(['write', 'read'].map(key => [key, device.createBindGroupLayout({ entries: [
+    const transportLayoutDescriptors = Object.fromEntries(['write', 'read'].map(key => [key, { entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
-    ] })]));
+    ] }]));
+    const transportLayouts = Object.fromEntries(Object.entries(transportLayoutDescriptors)
+      .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)]));
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -303,6 +311,18 @@
     function passLabel(passId, suffix) {
       const label = PASSES[passId]?.label || passId;
       return suffix ? `${label} · ${suffix}` : label;
+    }
+
+    function pipelineGroupDescriptors(passId) {
+      if (passId === 'skyFrame' || passId === 'skyViewLut') {
+        return [producerSceneDescriptor, skyEmptyDescriptor,
+          passId === 'skyFrame' ? skyOutputDescriptor : skyViewOutputDescriptor];
+      }
+      const owner = stageOwner(passId);
+      const stage = owner?.[1].stages.find(stage => stage.id === passId);
+      const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
+      return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : [])];
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
@@ -365,25 +385,35 @@
           skyViewLut,
           ...(reliefFrame ? { reliefFrame: true } : {}),
         });
+        const entryPoint = passId === 'skyFrame' ? 'skyFrameMain' : passId === 'skyViewLut' ? 'skyViewLutMain' : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        let pipeline;
+        if (pipelineCache) {
+          // Cache owns module diagnostics and pipeline creation; hits do neither again.
+          pipeline = await report(passLabel(passId, 'pipeline'), () => {
+            requireBankOpen(bank);
+            return pipelineCache.getCompute(device, { code, entryPoint,
+              bindGroups: pipelineGroupDescriptors(passId) });
+          });
+        } else {
         const module = await report(passLabel(passId, 'shader'), async () => {
           requireBankOpen(bank);
           const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
-        const entryPoint = passId === 'skyFrame' ? 'skyFrameMain' : passId === 'skyViewLut' ? 'skyViewLutMain' : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
         requireBankOpen(bank);
         const descriptor = {
           label: `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
           compute: { module, entryPoint },
         };
-        const pipeline = await report(passLabel(passId, 'pipeline'), () => {
+        pipeline = await report(passLabel(passId, 'pipeline'), () => {
           requireBankOpen(bank);
           return device.createComputePipelineAsync
             ? device.createComputePipelineAsync(descriptor)
             : Promise.resolve(device.createComputePipeline(descriptor));
         });
+        }
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
