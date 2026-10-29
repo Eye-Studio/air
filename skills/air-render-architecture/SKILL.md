@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Scalar local-terrain compiler trial CLOSED/REJECTED:
+docs/terrain-distance-candidate-2026-10-29.md. Exact normal-free projection of
+canonical triangle DDA/atlas consumers passes12376 GPU root comparisons, but
+actual full-relief GlassSolarLighting103.169s->140.067s regresses. Tools-only,
+no ordinary/native/public admission; do not repeat this pair or infer faster
+compilation from fewer WGSL bytes. Public remains5e765b6e.
+
 Spatial16 atmosphere diagnostic: docs/atmosphere-spatial-layout-2026-10-29.md.
 Transpose cooperative sample/ray axes,16rays/256invocations/9472Bshared storage;
 no new resource/sample policy. One explicit flag owns source AND dispatch;

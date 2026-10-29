@@ -1,0 +1,4 @@
+FAIL Error: sphere-none mismatch/omitted write case0: 1262644577,3212836864,1234,1
+    at https://localhost:4173/tests/terrain-distance-gpu.html?mutate=miss:36:76
+    at Array.forEach (<anonymous>)
+    at https://localhost:4173/tests/terrain-distance-gpu.html?mutate=miss:34:17

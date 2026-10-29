@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "canonical-terrain",
+      "bytes": 88221,
+      "sha256": "efad962542fc06816febd3209f3cf0730fb6b1adf5d3929bc436b232d3aae6ad",
+      "semanticMs": 19.19999998807907,
+      "totalMs": 103168.90000003576
+    },
+    {
+      "id": "scalar-terrain",
+      "bytes": 87281,
+      "sha256": "330b7a3eb200432e171790d4baafd36201f2bfe513707c5cb640f9b7c1881556",
+      "semanticMs": 17.900000035762787,
+      "totalMs": 140067
+    }
+  ],
+  "errors": [],
+  "scope": "Actual matched full-relief dry GlassSolarLighting modules. Isolated scalar local-terrain candidate, same resources/math. Cache uncontrolled; compile only, NOT frame-time acceptance."
+}

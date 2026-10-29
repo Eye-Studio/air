@@ -1,0 +1,93 @@
+PASS exact scalar terrain distances and visibility
+{
+  "rows": [
+    {
+      "scenario": "sphere-none",
+      "cases": 884,
+      "hits": 568,
+      "misses": 316
+    },
+    {
+      "scenario": "sphere-valley",
+      "cases": 884,
+      "hits": 545,
+      "misses": 339
+    },
+    {
+      "scenario": "sphere-peak",
+      "cases": 884,
+      "hits": 614,
+      "misses": 270
+    },
+    {
+      "scenario": "sphere-atlas",
+      "cases": 884,
+      "hits": 589,
+      "misses": 295
+    },
+    {
+      "scenario": "global-none",
+      "cases": 884,
+      "hits": 526,
+      "misses": 358
+    },
+    {
+      "scenario": "global-valley",
+      "cases": 884,
+      "hits": 482,
+      "misses": 402
+    },
+    {
+      "scenario": "global-peak",
+      "cases": 884,
+      "hits": 502,
+      "misses": 382
+    },
+    {
+      "scenario": "global-atlas",
+      "cases": 884,
+      "hits": 481,
+      "misses": 403
+    },
+    {
+      "scenario": "sphere-valley-ridges",
+      "cases": 884,
+      "hits": 538,
+      "misses": 346
+    },
+    {
+      "scenario": "sphere-peak-ridges",
+      "cases": 884,
+      "hits": 614,
+      "misses": 270
+    },
+    {
+      "scenario": "sphere-atlas-ridges",
+      "cases": 884,
+      "hits": 585,
+      "misses": 299
+    },
+    {
+      "scenario": "global-valley-ridges",
+      "cases": 884,
+      "hits": 493,
+      "misses": 391
+    },
+    {
+      "scenario": "global-peak-ridges",
+      "cases": 884,
+      "hits": 502,
+      "misses": 382
+    },
+    {
+      "scenario": "global-atlas-ridges",
+      "cases": 884,
+      "hits": 488,
+      "misses": 396
+    }
+  ],
+  "distanceComparisons": 12376,
+  "visibilityComparisons": 12376,
+  "errors": [],
+  "scope": "Bitwise distance agreement using actual shared sphere/global/mask/triangle solvers and synthetic flat/ridged v1/v2 packets; not full-scene performance."
+}
