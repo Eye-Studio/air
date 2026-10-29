@@ -3,6 +3,7 @@
   const teardownJobs = new Set();
   let teardownError = null;
   let leaving = false;
+  let navigationRevision = 0;
   function trackTeardown(promise) {
     const job = Promise.resolve(promise);
     teardownJobs.add(job);
@@ -19,6 +20,8 @@
   const SCENES = new Set(['earth', 'rocket', 'orbit', 'lake', 'lab-room', 'glass-liquid']);
   const groundRoute = /^\/ground(?:\/|$)/.test(location.pathname);
   const initialUrl = new URL(location.href);
+  const documentOwnsGlass = initialUrl.searchParams.get('scene') === 'glass-liquid'
+    || (!groundRoute && sessionStorage.getItem(STORAGE_KEY) === 'glass-liquid');
   if (groundRoute) {
     const scene = initialUrl.searchParams.get('scene');
     if (SCENES.has(scene)) sessionStorage.setItem(STORAGE_KEY, scene);
@@ -78,21 +81,27 @@
     leaving = true;
     const status = document.getElementById('sceneExitStatus');
     returnToMenu();
+    const revision = navigationRevision;
+    let failed = false;
     link?.setAttribute('aria-busy', 'true');
     status.textContent = 'Завершаем работу GPU перед переходом…';
     try {
       await whenIdle();
-      navigate();
+      if (revision !== navigationRevision) return;
+      await navigate(() => revision === navigationRevision);
     } catch (error) {
-      leaving = false;
-      link?.removeAttribute('aria-busy');
+      failed = true;
       status.textContent = 'Ошибка завершения GPU. Переход отменён, чтобы не выгружать занятое устройство.';
       console.error('Scene exit failed:', error);
+    } finally {
+      leaving = false;
+      link?.removeAttribute('aria-busy');
+      if (!failed) status.textContent = '';
     }
   }
   function pickScene(sceneId) {
     if (!SCENES.has(sceneId)) return;
-    return navigateAfterTeardown(() => {
+    return navigateAfterTeardown(async canStart => {
       sessionStorage.setItem(STORAGE_KEY, sceneId);
       if (groundRoute) {
         const url = new URL(location.href);
@@ -104,12 +113,18 @@
           }
         }
         url.searchParams.set('scene', sceneId);
-        location.assign(url.href);
+        const host = window.EngineBrowserSceneHost;
+        // Glass still owns a separate auto-starting host and GPU lifetime.
+        if (!documentOwnsGlass && sceneId !== 'glass-liquid' && host?.start) {
+          history.replaceState(null, '', url.href);
+          await host.start({ canStart });
+        } else location.assign(url.href);
       } else location.reload();
     });
   }
 
   function returnToMenu() {
+    navigationRevision += 1;
     sessionStorage.removeItem(STORAGE_KEY);
     if (groundRoute) {
       const url = new URL(location.href);

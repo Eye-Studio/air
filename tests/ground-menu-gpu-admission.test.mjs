@@ -17,7 +17,7 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
     document: { addEventListener: (_, fn) => events.push(fn), body: { classList: { add() {} } } },
     window: { EngineSceneMenu: { show: () => shows++ }, createRHI: () => assert.fail('menu allocated RHI') },
   };
-  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n})();`, context);
+  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n}\ncreateSceneScope();\n})();`, context);
   context.window.__glBrowserAppBoot();
   events.forEach(fn => fn());
   assert.equal(shows, 1);
@@ -26,14 +26,16 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
 test('closing shader admission prevents pipeline submission after shader validation', async () => {
   const source = read('../rhi/webgpu-pro-pipelines.js');
   const start = source.indexOf('    async function compilePass(');
-  const end = source.indexOf("    await reportStage('Pro Render", start);
+  const skyStart = source.indexOf('    if (skyFrame) {', start);
+  const end = skyStart < 0 ? source.indexOf("    await reportStage('Pro Render · core passes'", start) : skyStart;
+  assert.ok(start > 0 && end > start, 'extract compilePass before graph initialization');
   let validate;
   const pending = new Promise(resolve => { validate = resolve; });
   let enterValidation;
   const validationEntered = new Promise(resolve => { enterValidation = resolve; });
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
-    signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, cloudTransport: true,
+    signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, spatialAtmosphere: false, cloudTransport: true, skyFrame: false, skyViewLut: false, reliefFrame: false,
     performance: { now: () => 0 }, console: { info() {} },
     stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
     reportStage: (_, work) => work(), passLabel: () => 'test',

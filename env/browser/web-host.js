@@ -17,6 +17,32 @@
     };
   }
 
+  function createSceneHost(createScope, waitForIdle = async () => {}) {
+    let current = null;
+    let pending = null;
+    function start({ canStart = () => true } = {}) {
+      if (pending) {
+        if (current?.closed) return pending.then(() => start({ canStart }));
+        return pending;
+      }
+      const run = Promise.resolve().then(async () => {
+        await waitForIdle();
+        if (!canStart()) return { mode: 'cancelled' };
+        if (current && !current.closed) return { mode: current.mode };
+        const next = createScope();
+        current = next;
+        await next.ready;
+        return { mode: next.mode };
+      });
+      const settled = run.finally(() => {
+        if (pending === settled) pending = null;
+      });
+      pending = settled;
+      return settled;
+    }
+    return { start };
+  }
+
   function bindCharacterAnimUI({ elements, playerCtrl, getThirdPerson, signal }) {
     const wrap = elements.characterAnimWrap || document.getElementById('characterAnimWrap');
     const select = elements.characterAnimSelect || document.getElementById('characterAnimSelect');
@@ -54,6 +80,7 @@
 
   window.EngineBrowserHost = {
     createWebHost,
+    createSceneHost,
     bindCharacterAnimUI,
     wireSettingsFromEngine,
   };

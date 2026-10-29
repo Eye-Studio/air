@@ -218,9 +218,70 @@ test('fresh menu still exits actual app bootstrap before renderer admission', t 
   context.URLSearchParams = URLSearchParams;
   context.location.search = '';
   context.location.hostname = 'localhost';
-  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n})();`, context);
+  vm.runInNewContext(`${app.slice(0, end)}\nthrow new Error('menu fell through');\n}\ncreateSceneScope();\n})();`, context);
   context.window.__glBrowserAppBoot();
   doc.dispatchEvent(new context.window.Event('DOMContentLoaded'));
   assert.equal(shows, 1);
   assert.deepEqual(calls, []);
+});
+
+test('ordinary soft navigation waits, admits one start and permits later selections', async t => {
+  const { api, window, context, calls, doc } = menu(t, 'https://localhost/ground/?qa=lab-front&framePerf=1');
+  let finish;
+  api.trackTeardown(new Promise(resolve => { finish = resolve; }));
+  const starts = [];
+  window.EngineBrowserSceneHost = { async start({ canStart }) {
+    assert.ok(canStart());
+    starts.push(window.sessionStorage.getItem('glActiveScene'));
+  } };
+  const first = api.pickScene('lab-room');
+  await tick();
+  await api.pickScene('orbit');
+  assert.deepEqual(starts, []);
+  finish();
+  await first;
+  assert.deepEqual(starts, ['lab-room']);
+  assert.equal(new URL(context.location.href).searchParams.has('qa'), false);
+  await api.pickScene('earth');
+  assert.deepEqual(starts, ['lab-room', 'earth']);
+  assert.ok(!calls.some(([kind]) => kind === 'assign' || kind === 'reload'));
+  assert.equal(doc.getElementById('sceneExitStatus').textContent, '');
+});
+
+test('menu return while teardown is pending cancels the requested soft start', async t => {
+  const { api, window, doc } = menu(t);
+  let finish;
+  api.trackTeardown(new Promise(resolve => { finish = resolve; }));
+  let starts = 0;
+  window.EngineBrowserSceneHost = { start() { starts++; } };
+  const pending = api.pickScene('earth');
+  await tick();
+  api.returnToMenu();
+  finish();
+  await pending;
+  assert.equal(starts, 0);
+  assert.equal(window.sessionStorage.getItem('glActiveScene'), null);
+  assert.equal(doc.getElementById('sceneExitStatus').textContent, '');
+  await api.pickScene('orbit');
+  assert.equal(starts, 1);
+});
+
+test('failed soft start releases admission and retains its visible error', async t => {
+  const { api, window, doc } = menu(t);
+  window.EngineBrowserSceneHost = { async start() { throw Error('scope failure'); } };
+  await api.pickScene('earth');
+  assert.match(doc.getElementById('sceneExitStatus').textContent, /Ошибка/);
+  let starts = 0;
+  window.EngineBrowserSceneHost.start = async () => { starts++; };
+  await api.pickScene('lab-room');
+  assert.equal(starts, 1);
+});
+
+test('Glass source and target keep full-document ownership even with a scene factory', async t => {
+  for (const [from, to] of [['glass-liquid', 'earth'], ['earth', 'glass-liquid']]) {
+    const { api, window, calls } = menu(t, `https://localhost/ground/?scene=${from}`, from);
+    window.EngineBrowserSceneHost = { start() { assert.fail('Glass used ordinary host'); } };
+    await api.pickScene(to);
+    assert.equal(calls.filter(([kind]) => kind === 'assign').length, 1);
+  }
 });
