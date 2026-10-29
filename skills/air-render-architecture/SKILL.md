@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Animation UI lifetime follow-up: docs/character-animation-ui-lifetime-2026-10-29.md.
+The helper change listener also needs the scene abort signal; retiring only app
+listeners leaves its captured player alive. Keep one selection handler, not the
+helper plus a duplicate app handler. Event tests are not heap/GPU/cache proof.
+
 Explicit reflection-OFF demand: docs/specular-off-demand-2026-10-29.md.
 Dry/no-GI/no-forced-consumer frames may omit Specular compile/dispatch, retaining
 Glass and cloud/atmosphere consumers with the actual color-owner binding.
