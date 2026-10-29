@@ -9,8 +9,11 @@ Exact relief-certificate candidate: docs/relief-frame-certificate-2026-10-29.md.
 Reuse unused SkyFrame32B visibility.z, canonical GPU header validation against
 the same binding18 generation, then uniform19 enabled guard before stage pruning
 (including Trace). No CPU bit, private cache, root/math change or new storage
-slot. Naga+actual GPU10packet/2slot/2560branch and omitted/stale controls pass;
-full-game performance/native admission OPEN. Default/public remains OFF.
+slot. Naga+actual GPU10packet/2slot/2560branch and omitted/stale controls pass.
+Fixed-view full-game pair is TERMINAL:56.2299ms OFF versus54.2638ms ON,
+same P0/1905/7001 clocks and four photo layers; static scene ROI JPEG identical.
+Only3.50% GPU saving, while compilation still takes minutes. No demo/default
+promotion; ordinary/native admission remains OPEN. Keep OFF, do not repeat pair.
 
 Demo freeze2026-10-29: prioritize Earth FPS/NVIDIA startup and existing-scene
 stability over new features or broad rewrites. Sky-view LUT remains default-OFF:

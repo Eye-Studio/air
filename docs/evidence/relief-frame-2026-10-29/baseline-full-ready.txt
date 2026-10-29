@@ -1,0 +1,74 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=direct&gpuBurst=1&gpuBurstStart=manual".
+0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=direct&gpuBurst=1&gpuBurstStart=manual
+	1 container
+		2 image glcanvas
+		8 container hudTop
+			9 button ← Меню, ID: backToMenuBtn
+			10 button -, ID: fovMinusBtn
+			11 button +, ID: fovPlusBtn
+			12 button Free view, ID: cameraModeToggle
+			13 button Настройки, ID: settingsBtn
+		20 container cameraHud
+			21 text Aperture f/5.6 / 3.1 mm
+			22 text ISO 100
+			23 text Focal 17 mm
+			24 text Height 348.3 m
+			25 text Ball 0.0 km/h
+			26 text Free 0.0 km/h
+		27 container fpsHud
+			28 text FPS 1.0
+			29 text Sim cap ∞
+			30 text Ray 1.0
+		31 text Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s
+		32 container clockHud
+			33 text 24.09.2026 12:00:00
+			34 text Time x1.00
+		35 text framePerf visibility=visible focus=true
+RAF interval ms  med=1004.20 p95=1008.90 n=36
+CPU total ms  med=21.60 p95=45.63 n=36
+CPU sim/player/char ms  med=7.35 p95=31.30 n=36
+CPU character subset ms  med=6.45 p95=18.75 n=36
+CPU packet ms  med=9.35 p95=12.85 n=36
+CPU present encode-submit ms  med=3.70 p95=6.15 n=36
+GPU frame ms  med=109.25 p95=154.78 n=36
+Scene present interval ms  med=1004.40 p95=1019.08 n=35
+counts raf=37 cpuFrames=36 scene=36 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=36 charCulled=0
+GPU: full-encoder timestamp-query async (not RAF/host scheduling)
+CPU shadow BVH subset ms  med=8.10 p95=12.02 n=36
+CPU ray mesh subset ms  med=0.20 p95=0.35 n=36
+CPU present begin ms  med=0.10 p95=0.30 n=36
+CPU present scene-upload ms  med=1.80 p95=2.88 n=36
+CPU present views ms  med=1.60 p95=3.57 n=36
+CPU present finish-submit ms  med=0.10 p95=0.30 n=36
+CPU character present prepare subset ms  med=0.00 p95=0.40 n=36
+CPU character present encode subset ms  med=1.20 p95=2.60 n=36
+CPU character present history subset ms  med=0.00 p95=0.02 n=36
+CPU character present copy subset ms  med=0.00 p95=0.10 n=36
+CPU character present surface subset ms  med=1.20 p95=2.43 n=36
+CPU character present upload subset ms  med=1.10 p95=2.15 n=36
+CPU character present upload-write subset ms  med=1.10 p95=2.05 n=36
+CPU character present uniform-write subset ms  med=0.00 p95=0.00 n=36
+CPU character present bind-group subset ms  med=0.00 p95=0.10 n=36
+CPU character present final-output subset ms  med=0.00 p95=0.10 n=36
+GPU pro-trace ms  med=11.08 p95=15.52 n=36
+GPU direct-stage-directPrepare ms  med=48.01 p95=68.44 n=36
+GPU direct-stage-directLighting ms  med=0.85 p95=1.51 n=36
+GPU direct-stage-directSolarVisibility ms  med=4.69 p95=7.31 n=36
+GPU direct-stage-directSolarLighting ms  med=3.47 p95=5.24 n=36
+GPU direct-stage-directCompose ms  med=0.26 p95=0.59 n=36
+GPU glass-tiled-light-transport ms  med=5.28 p95=15.19 n=36
+GPU specular-tiled-light-transport ms  med=3.15 p95=13.52 n=36
+GPU pro-atmosphere ms  med=17.83 p95=30.13 n=36
+GPU pro-output ms  med=1.70 p95=3.28 n=36
+GPU beginRenderPass ms  med=0.33 p95=0.74 n=36
+GPU post-pass-0 ms  med=0.07 p95=0.39 n=36
+GPU post-tile-max-0 ms  med=0.07 p95=0.20 n=30
+GPU post-tile-neighbor-0 ms  med=0.00 p95=0.07 n=30
+		19 text Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+		36 text Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 4 prepared layers · NASA under remaining nodata · CC-BY-4.0
+		37 link Description: Precision QA: fixed daylight / camera / objects. Return to game, Value: localhost:4173/
+		38 text Warming up frame-time sample...
+		39 text GPU burst ready: manual start, not browser FPS
+		40 button Run 240 GPU frames, ID: gpuBurstRun
+
+The focused UI element is 0 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=direct&gpuBurst=1&gpuBurstStart=manual

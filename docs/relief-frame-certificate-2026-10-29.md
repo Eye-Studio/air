@@ -53,11 +53,19 @@ directory. This is NOT foreground FPS or visual equivalence acceptance.
 Startup is still unacceptable for the demo: recorded compile events span
 03:20:08..03:33:39Z; GlassPrepare212.403s, GlassSolar136.326s and SpecularSolar
 137.397s remain expensive. No compilation-speed improvement is claimed.
-Matched OFF run of the SAME bundle/current data started03:35:4xZ in the SAME
-tab and is pending; do not substitute the older56ms baseline or restart it.
+Matched OFF run of the SAME bundle/current data is now TERMINAL: GPU median
+56.229888ms/p9556.9606144,120 samples after240 bounded frames, P0/1905/7001
+captured during the burst. Both views installed four photo layers and matched
+1577x1221; decoded static scene ROI0,180,850x860 has2193000identical8-bit JPEG
+channels. This is limited static-image evidence, not linear HDR/full-image proof.
+ON saves1.96608ms/3.50% in this pair, NOT a demo-class FPS fix. Full startup
+still takes minutes on both. No ordinary/native/default promotion is accepted;
+keep OFF rather than expand the demo's host/resource scope for this small gain.
+The baseline is closed and returned to menu; do not repeat this pair.
 
-Full scene: actual producer/consumer GPU layouts, image and fresh matched total
-GPU/compile cost versus the same current baseline, including real photo demand.
+Full scene layout/image/paired GPU observation exists as scoped above; ordinary
+scene variety, native scheduling and robust startup/performance benefit remain
+open, not implied by the small fixed-view saving.
 Native per-view host activation remains separate. Never promote from smaller
 source, isolated branch agreement or passing Naga alone. This candidate is
 default-OFF and has not been deployed.
