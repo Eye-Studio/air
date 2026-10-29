@@ -1,0 +1,107 @@
+PASS exact scalar terrain distances and visibility
+{
+  "rows": [
+    {
+      "scenario": "sphere-none",
+      "cases": 884,
+      "hits": 568,
+      "misses": 316,
+      "saved": 0
+    },
+    {
+      "scenario": "sphere-valley",
+      "cases": 884,
+      "hits": 545,
+      "misses": 339,
+      "saved": 45
+    },
+    {
+      "scenario": "sphere-peak",
+      "cases": 884,
+      "hits": 614,
+      "misses": 270,
+      "saved": 44
+    },
+    {
+      "scenario": "sphere-atlas",
+      "cases": 884,
+      "hits": 589,
+      "misses": 295,
+      "saved": 59
+    },
+    {
+      "scenario": "global-none",
+      "cases": 884,
+      "hits": 526,
+      "misses": 358,
+      "saved": 0
+    },
+    {
+      "scenario": "global-valley",
+      "cases": 884,
+      "hits": 482,
+      "misses": 402,
+      "saved": 45
+    },
+    {
+      "scenario": "global-peak",
+      "cases": 884,
+      "hits": 502,
+      "misses": 382,
+      "saved": 44
+    },
+    {
+      "scenario": "global-atlas",
+      "cases": 884,
+      "hits": 481,
+      "misses": 403,
+      "saved": 59
+    },
+    {
+      "scenario": "sphere-valley-ridges",
+      "cases": 884,
+      "hits": 538,
+      "misses": 346,
+      "saved": 50
+    },
+    {
+      "scenario": "sphere-peak-ridges",
+      "cases": 884,
+      "hits": 614,
+      "misses": 270,
+      "saved": 44
+    },
+    {
+      "scenario": "sphere-atlas-ridges",
+      "cases": 884,
+      "hits": 585,
+      "misses": 299,
+      "saved": 63
+    },
+    {
+      "scenario": "global-valley-ridges",
+      "cases": 884,
+      "hits": 493,
+      "misses": 391,
+      "saved": 50
+    },
+    {
+      "scenario": "global-peak-ridges",
+      "cases": 884,
+      "hits": 502,
+      "misses": 382,
+      "saved": 44
+    },
+    {
+      "scenario": "global-atlas-ridges",
+      "cases": 884,
+      "hits": 488,
+      "misses": 396,
+      "saved": 63
+    }
+  ],
+  "distanceComparisons": 12376,
+  "visibilityComparisons": 12376,
+  "errors": [],
+  "scope": "Actual geometry root agreement and executed body-search counts; synthetic packets, not full-scene image/FPS."
+}

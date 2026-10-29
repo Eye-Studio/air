@@ -1,0 +1,13 @@
+✔ local-cover preserves canonical fallback and masks, global=false (2.8034ms)
+✔ local-cover preserves canonical fallback and masks, global=true (1.7015ms)
+✔ numerical oracle preserves the canonical reference and counts actual searches (16.756ms)
+✔ actual Naga validates the complete numeric certificate fixture (67.7948ms)
+✔ actual shared production consumers validate with local-cover selection (2376.2845ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2531.1441

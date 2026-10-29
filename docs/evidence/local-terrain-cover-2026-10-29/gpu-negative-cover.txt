@@ -1,0 +1,4 @@
+FAIL Error: sphere-valley mismatch/omitted write case15: 1046296276,1123051111,1234,16
+    at https://localhost:4173/tests/local-terrain-cover-gpu.html?mutate=cover:37:92
+    at Array.forEach (<anonymous>)
+    at https://localhost:4173/tests/local-terrain-cover-gpu.html?mutate=cover:35:17

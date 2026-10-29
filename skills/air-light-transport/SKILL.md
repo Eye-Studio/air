@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local terrain interval candidate: docs/local-terrain-cover-2026-10-29.md.
+Same aggregate local hit first; skip body search ONLY when ONE eligible patch
+covers closed[0.01,localT] in XZ AND positive body hemisphere, with f32 margins.
+Any earlier/equal body root is masked, later roots lose. Actual GPU12376equal
+roots/610fewer shell searches; forced-cover control fails. Tools-only, NOT
+normal/image/FPS/native/public acceptance. Adversarial margins and full-game
+cost including miss/space overhead remain open; no ordinary admission yet.
+
 Shared raw body-query result: docs/scene-body-query-result-2026-10-29.md.
 SceneTraceResult is LOCAL WGSL Hit+raw body distance; legacy APIs project Hit.
 Glass transmission/reflection reuse that exact-origin result, including the

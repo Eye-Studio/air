@@ -1,0 +1,4 @@
+FAIL Error: sphere-none mismatch/omitted write case0: 4294967295,4294967295,4294967295,4294967295
+    at https://localhost:4173/tests/local-terrain-cover-gpu.html?omit=1:37:92
+    at Array.forEach (<anonymous>)
+    at https://localhost:4173/tests/local-terrain-cover-gpu.html?omit=1:35:17
