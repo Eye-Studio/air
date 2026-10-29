@@ -73,11 +73,14 @@ fn shadeInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPla
         let cloudShadow = exp(-cloudOpticalDepth(pos + hit.normal * 8.0, sunDir, -1.0) * 0.00008);
         sunShadow = sunShadow * mix(1.0, cloudShadow, cloudShadowView);
       }
-      var sunColor = vec3f(1.0);
-      if (u.atmosphereParams.z > 0.5) {
-        sunColor = sunAtmosphereColor(pos);
+      // A fully occluded solar term contributes nothing; retain the night tail below.
+      if (sunShadow != 0.0) {
+        var sunColor = vec3f(1.0);
+        if (u.atmosphereParams.z > 0.5) {
+          sunColor = sunAtmosphereColor(pos);
+        }
+        outCol = outCol + hit.color * sunColor * sunDiff * sunShadow * solarDiffuseRadianceScale(u.sunDirIntensity.w);
       }
-      outCol = outCol + hit.color * sunColor * sunDiff * sunShadow * solarDiffuseRadianceScale(u.sunDirIntensity.w);
     }
   }
   if (hit.isGravityBody > 0.5) {

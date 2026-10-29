@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md. Canonical
+shadeInternal guards only sunAtmosphereColor + solar addition when visibility
+equals zero; night/city tail stays outside. No epsilon/early return/ray cut.
+Actual GPU360cases/1890HDR components match old body exactly with finite
+stubbed inputs; not scene geometry/FPS/native acceptance. DirectPrepare sky
+quadrature remains the larger measured group; do not call this the whole fix.
+
 Monotone relief interval trial CLOSED/no demo promotion:
 docs/relief-monotone-2026-10-29.md. Actual672v3GPU roots agree/maxError0,
 but only15/30483trace samples saved (~0.049%); no total-frame win measured.
