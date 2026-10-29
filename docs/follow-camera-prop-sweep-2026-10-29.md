@@ -50,3 +50,9 @@ test. First clean candidate64ccf745 (parentc15,6paths/1990verified blobs) had
 2311PASS/21skip/2332total50.885s and build98.2s, but re-review found the near-entry
 gap AFTER that build. Candidate64 is NOT accepted or pushed to main. Its results
 do not validate the final source; new clean build/runtime gates remain required.
+Final threshold-only source re-review found no remaining concrete finding in
+that bounded change; no reviewer runtime/performance claim. Worker closed.
+Local HTTPS was restored to accepted c15 after the draft review; unaccepted64
+artifact retained at `.air-agents/dist-follow-spheres-64ccf745-unaccepted`.
+No active browser scene was running during the artifact swap; production c15
+was never changed. Final source is pushed on development as02317610.
