@@ -21,7 +21,7 @@ key/certificate files are NOT committed or uploaded. Windows trust has NOT been
 changed; explicit user approval was requested. Existing Mac trust for the old
 self-signed leaf also does not automatically trust this replacement.
 
-Sole new HTTPS listener started using tools/start-web-https.ps1 -Address0.0.0.0,
+Sole new HTTPS listener started using `./tools/start-web-https.ps1 -Address '0.0.0.0'`,
 same4173 and same provider paths, execution handle24361. Node request with this
 specific leaf as per-request trust validates hostname+chain (authorized=true),
 returns200 and d2145d7c build revision. This is not a Chrome/Mac trust claim.
