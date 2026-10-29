@@ -112,6 +112,13 @@ window.addEventListener('air:return-to-menu', () => {
   if (sceneClosed) return;
   sceneClosed = true;
   sceneLifetime.abort();
+  const previousPhysics = physicsEngine;
+  physicsEngine = null;
+  if (previousPhysics) {
+    const cleanup = Promise.resolve().then(() => previousPhysics.dispose());
+    cleanup.catch(error => console.error('Physics teardown failed:', error));
+    window.EngineSceneMenu?.trackTeardown(cleanup);
+  }
   if (planetReliefStream) planetReliefStream.dispose();
   else terrainStream?.dispose();
   planetCameraRelief?.dispose();
@@ -1045,6 +1052,7 @@ document.getElementById('terrainRetryBtn')?.addEventListener('click', async even
 });
 
 function updatePhysicsBackendStatus(text = null, active = null) {
+  if (sceneClosed) return;
   if (!physicsBackendStatus) return;
   if (text === null) {
     if (!physicsEngine) {
@@ -1061,6 +1069,7 @@ function updatePhysicsBackendStatus(text = null, active = null) {
 }
 
 async function prepareGameplayScene() {
+  if (sceneClosed) return;
   let loadedPatch = null;
   if (ACTIVE_SCENE === 'earth') {
     terrainActivation = {
@@ -1080,12 +1089,14 @@ async function prepareGameplayScene() {
     } else {
       try {
         if (planetReliefPolicy.global) {
-          globalReliefPayload = await window.EngineGlobalRelief.load({
+          const payload = await window.EngineGlobalRelief.load({
             radius: gravityBody.radius, signal: sceneLifetime.signal,
               detail: planetReliefPolicy.fine
                 ? { lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
                   point: planetReliefPolicy.point && !deferInitialPoint } : undefined,
           });
+          if (sceneClosed) return;
+          globalReliefPayload = payload;
           const initialRelief = globalReliefPayload.relief;
           const heightGrid = window.EngineTerrainHeightGrid;
           const body = { center: gravityBody.center, radius: gravityBody.radius };
@@ -1097,6 +1108,7 @@ async function prepareGameplayScene() {
             sampleHeight: (lat, lon) => initialRelief.sampleHeight(lat, lon),
             signal: sceneLifetime.signal,
           });
+          if (sceneClosed) return;
           const encoded = heightGrid.encodeMeshBinary(factory.mesh);
           loadedPatch = window.EngineTerrainRuntimePatch.load(
             window.EngineTerrainRegionalStream.buildManifest(factory, encoded, body, heightGrid),
@@ -1106,9 +1118,11 @@ async function prepareGameplayScene() {
           fetch: typeof fetch === 'function' ? fetch.bind(globalThis) : undefined,
           crypto: globalThis.crypto,
         });
+        if (sceneClosed) return;
         terrainActivation.status = 'ready';
         terrainActivation.halfExtent = loadedPatch.grid?.halfExtent ?? null;
       } catch (error) {
+        if (sceneClosed) return;
         loadedPatch = null;
         terrainActivation.status = 'error';
         terrainActivation.error = String(error?.message || error);
@@ -1127,6 +1141,7 @@ async function prepareGameplayScene() {
     };
   }
 
+  if (sceneClosed) return;
   terrainPatch = loadedPatch;
 
   const built = ACTIVE_SCENE === 'lab-room'
@@ -1231,6 +1246,7 @@ async function prepareGameplayScene() {
     if (physicsBackendSelect) physicsBackendSelect.value = 'jolt';
     physicsEngine.setBackendMode('jolt');
     const joltOk = await physicsEngine.loadJolt();
+    if (sceneClosed) return;
     const status = physicsEngine.getStatus();
     if (!joltOk || status.backend !== 'jolt') {
       const detail = status.text || String(physicsEngine.getStatus?.() || 'Jolt unavailable');
@@ -1249,14 +1265,17 @@ async function prepareGameplayScene() {
     if (ACTIVE_SCENE === 'earth') {
       try {
         ensurePlanetReliefStreams();
-        terrainStream = await window.EngineBrowserTerrainStream.create({
+        const createdTerrainStream = await window.EngineBrowserTerrainStream.create({
           apis: window, initialPatch: terrainPatch,
           body: { center: gravityBody.center, radius: gravityBody.radius },
           fetch: window.fetch.bind(window), crypto: window.crypto,
           globalRelief: globalReliefPayload?.relief,
         });
+        if (sceneClosed) { createdTerrainStream.dispose(); return; }
+        terrainStream = createdTerrainStream;
         ensurePlanetReliefStreams();
       } catch (error) {
+        if (sceneClosed) return;
         terrainActivation.error = `Regional streaming unavailable: ${error?.message || error}`;
         console.error('[terrain] retaining resident DEM; regional streaming unavailable', error);
       }

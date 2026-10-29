@@ -26,14 +26,16 @@ function host() {
     updateRHIStatus: value => calls.push(['status', value]), canvas: {}, MAX_SPHERES: 1, MAX_BOXES: 1, MAX_LINE_LIGHTS: 1,
     groundTextureURL: null, nightTextureURL: null, labTextureURLs: {}, proRender: true,
     orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
+    precisionQA: false, framePerfEnabled: false,
     sceneMode: 'lab-room', cloudLayer: { enabled: false }, observedCloudCapability: false, forceWorldGeometry: false, planetReliefPolicy: { global: false, fine: false },
     forceGlossyPass: false, forceIndirectPass: false, enableReflections: true, reflectionBlurMethod: 0,
-    framePerf: null, planetImagery: null, planetReliefStream: null, planetCameraRelief: null, terrainStream: null,
+    framePerf: null, physicsEngine: null, planetImagery: null, planetReliefStream: null, planetCameraRelief: null, terrainStream: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
   vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
+    setPhysicsOwner(owner) { physicsEngine = owner; },
     setTerrainOwners(owner, child, camera = null) { planetReliefStream = owner; terrainStream = child; planetCameraRelief = camera; } };`, context);
   return { ...context, listeners, tasks, calls, cleanups, resolveRhi };
 }
@@ -90,4 +92,34 @@ test('menu exit disposes the planetary residency owner once, not its child strea
   assert.equal(owner, 1);
   assert.equal(child, 0);
   assert.equal(camera, 1);
+});
+
+test('menu exit detaches physics immediately and includes its single retirement in the close barrier',async()=>{
+ const state=host();let destroyed=0;
+ state.api.setPhysicsOwner({dispose(){destroyed++;}});
+ state.listeners.get('air:return-to-menu')();state.listeners.get('air:return-to-menu')();
+ assert.equal(state.physicsEngine,null);assert.equal(destroyed,0);
+ await Promise.all(state.cleanups);assert.equal(destroyed,1);
+});
+
+test('late Jolt readiness cannot read or publish closed scene status',async()=>{
+ let resolve;const pending=new Promise(r=>{resolve=r;});
+ const start=app.indexOf('    const joltOk = await physicsEngine.loadJolt();');
+ const end=app.indexOf('    terrainActivation.active = true;',start);
+ const context=vm.createContext({sceneClosed:false,physicsEngine:{loadJolt:()=>pending,getStatus:()=>assert.fail('closed status read')}});
+ const job=vm.runInContext(`(async()=>{${app.slice(start,end)}return 'continued';})()`,context);
+ context.sceneClosed=true;resolve(true);assert.equal(await job,undefined);
+});
+
+test('late regional stream is disposed instead of installed into a closed scene',async()=>{
+ let resolve,destroyed=0;const pending=new Promise(r=>{resolve=r;});
+ const start=app.indexOf('        const createdTerrainStream = await window.EngineBrowserTerrainStream.create({');
+ const end=app.indexOf('\n      } catch (error)',start);
+ assert.ok(start>0&&end>start);
+ const context=vm.createContext({sceneClosed:false,terrainStream:null,terrainPatch:{},gravityBody:{center:{},radius:1},
+  globalReliefPayload:null,ensurePlanetReliefStreams:()=>assert.fail('closed stream publication'),
+  window:{EngineBrowserTerrainStream:{create:()=>pending},fetch(){} }});
+ const job=vm.runInContext(`(async()=>{${app.slice(start,end)}})()`,context);
+ context.sceneClosed=true;resolve({dispose(){destroyed++;}});await job;
+ assert.equal(destroyed,1);assert.equal(context.terrainStream,null);
 });
