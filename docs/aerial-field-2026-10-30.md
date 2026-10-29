@@ -2,8 +2,9 @@
 
 ## Status
 
-Default OFF, loopback precision QA only. Not deployed and not accepted as a
-performance improvement. This is a dense quarter-resolution producer followed
+Default OFF, loopback precision QA only. Not deployed. A full-relief ground
+performance gain is now measured below; space/ordinary/native gates remain
+open, so this is not general acceptance. This is a dense quarter-resolution producer followed
 by a full-resolution resolve, not the rejected masked-lane aerial quad.
 
 ## Implementation And Invariants
@@ -55,11 +56,10 @@ run timings differed; no controlled clock/adapter qualification is claimed.
 
 ## Open Gates
 
-Full-relief same-scene OFF/ON/OFF, total GPU time including extra resources and
-dispatch, fixed settings/data/camera, image comparison, actual space/ordinary
-moving-Sun regression, and native GPU acceptance remain open. No game artifact
-was built or replaced in this checkpoint; sole HTTPS4173 still serves accepted
-02c4910c. Do not publish or enable this candidate based on numeric equality.
+Actual space/ordinary moving-Sun regression and native GPU acceptance remain
+open. The clean same-scene candidate below replaces the earlier fixture-only
+checkpoint locally, not publicly. Do not enable by default based only on ground
+or numeric equality; cold compilation is separately unresolved.
 
 Codex specialist Ramanujan implemented the builder and reviewed host ownership.
 Two review findings (cloud catch-up inclusion and unpinned preparation) were
@@ -83,3 +83,36 @@ non-framegen scene submissions and remove all three diagnostic elements on
 abort. Four focused QA tests include skipped-frame and abort controls. No
 additional dense-host defect was found in that source-only review. Worker
 closed; this is not a runtime/performance acceptance statement.
+
+## Full-relief Ground OFF/ON/OFF
+
+Actual cleanV2, same existing Chrome tab, same planet-shadows scene, fixed
+camera/date/seed/settings, 4 prepared photo layers and
+relief35/12|terrain/16/2880/1072. All required pipelines ready. Manual bursts each
+submitted240 scene frames and retained120 GPU samples; no framegen, throttled,
+background or upload skips, no query truncation.
+
+| Mode | Full GPU Median | Atmosphere | Trace | Direct | Glass |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OFF | 45.285376ms | 12.517376ms | 7.700480ms | 19.169280ms | 3.637248ms |
+| ON | 39.878656ms | produce2.293760 + resolve3.735552ms | 7.798784ms | 19.464192ms | 3.866624ms |
+| OFF reverse | 45.744128ms | 12.517376ms | 7.864320ms | 19.464192ms | 3.866624ms |
+
+This is approximately12-13% less whole-encoder GPU time in this fixed case.
+The two stage medians are not a paired sum statistic; whole-encoder timestamps
+include both, pass transitions and other frame work. Finite clockCSVs show
+P0 graphics1905..1920MHz/memory7001 during active sections; clocks are not locked.
+Browser scheduling is roughly1Hz outside burst; do NOT report HUD/RAF as gameFPS.
+
+ON/OFF screenshot ROI x0..847,y256..1087 (2116608 RGB components, excludes
+diagnostics) max difference2/255, mean0.0001214/255; reverseOFF difference0.
+This is a JPEG display comparison, NOT an HDR/volume-shadow error bound. The
+inherited coarse-floor/fixture-sphere composition is not ordinary Earth artistic
+acceptance. Unfiltered current artifact console has no errors. Evidence includes
+reports, AX, images, clockCSVs and compile events in the linked folder.
+
+Actual observed pipeline readiness: canonical atmosphere17.592s,
+fieldProduce15.837s/fieldResolve15.944s; glassSolarLighting114.119s. These are
+uncontrolled warm/cold observations, NOT a cold-start improvement. The existing
+menu return removed variant panel and all burst elements (counts0/0). Space
+regression is the next gate, not another rerun of this completed ground trial.

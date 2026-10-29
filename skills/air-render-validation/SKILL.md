@@ -77,8 +77,9 @@ still not GPU execution.
 Dense field GPU candidate: docs/aerial-field-2026-10-30.md and its evidence.
 Actual producer+resolve owner, 992020 components, poison/omission/next-frame
 repair controls. Cheap synthetic cases are slower; sum BOTH passes and gap,
-not resolve alone. Full-scene image/totalGPU/space gates remain open. No public
-performance acceptance follows from this numeric fixture.
+not resolve alone. Clean full-relief ground same-scene OFF/ON/OFF now measured
+45.285/39.879/45.744ms; screenshot ROI max2/255 vs reverseOFF0, display-only.
+Space/ordinary/native/public gates remain open; no FPS/cold-start claim follows.
 
 Historical live atmospheric A/B: docs/aerial-quad-2026-10-30.md. Candidate4a
 loopback precision QA +framePerf+aerialQuad=1 compiled once and toggled the live

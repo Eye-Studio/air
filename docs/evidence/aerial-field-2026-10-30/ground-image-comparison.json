@@ -1,0 +1,21 @@
+{
+  "scope": "JPEG screenshot RGB ROI x0..847 y256..1087, excludes diagnostics; display comparison NOT HDR radiance bound",
+  "width": 1577,
+  "height": 1277,
+  "candidate": {
+    "components": 2116608,
+    "max": 2,
+    "mean": 0.00012142068819545235,
+    "rms": 0.011273426128356216,
+    "p99": 0,
+    "aboveTwoFraction": 0
+  },
+  "reverseBaseline": {
+    "components": 2116608,
+    "max": 0,
+    "mean": 0,
+    "rms": 0,
+    "p99": 0,
+    "aboveTwoFraction": 0
+  }
+}

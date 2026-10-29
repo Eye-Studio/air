@@ -9,8 +9,10 @@ Dense aerial field candidate: docs/aerial-field-2026-10-30.md. DefaultOFF,
 loopback QA only; separate quarter-density producer/full-res resolve, local-view
 rgba32float owner, exact edge fallback, clear bank pinned across async compile.
 Exclude field stages from cloud catch-up; select by actual frame demand. Real
-GPU numeric/poison/omission/repair gates pass, but cheap cases are SLOWER. No
-full-relief/space/native acceptance or deployment; do not claim an FPS win.
+GPU numeric/poison/omission/repair gates pass; cheap cases are SLOWER. CleanV2
+full-relief same-scene OFF45.285/ON39.879/reverseOFF45.744ms gives12-13% less
+wholeGPUtime in that fixed ground case. No ordinary/space/native acceptance or
+deployment; no100FPS/cold-start claim. NextSPACE gate, not repeat ground trial.
 
 Adaptive surface aerial CLOSED/REJECTED: docs/aerial-quad-2026-10-30.md.
 Actual full-relief same-sceneOFF/ON/OFF:GPU40.960/42.041/41.288ms;
