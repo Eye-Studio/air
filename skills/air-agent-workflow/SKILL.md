@@ -5,6 +5,14 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+MODEL EXECUTOR BREAKER2026-10-29: latest bounded Direct review7a1ea8ba again
+timed out121.635s/EMPTYstdout/noedits after status/models0. Several equivalent
+failures already exist below. Do NOT dispatch another paid model task merely
+because auth/models pass or the task key changes. Resume only after an actual
+provider-state change (connection/service/CLI recovery) justifies ONE bounded
+recovery probe. No retry this failed task. Continue coordinator/useful Codex
+work without spawning agents to meet the ratio; be explicit about this limit.
+
 Latest primary-Glass demand review3adcc093 timed out151.492s with EMPTY stdout,
 no edits/violations despite non-model status/models passing. No paid retry or
 accepted report. Coordinator source audit/limits:

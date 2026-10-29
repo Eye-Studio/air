@@ -15,7 +15,15 @@ open; the demo is a prioritized milestone, not a reduced replacement goal.
 4. Publish accepted changes and verify exact public artifact plus actual startup.
    Keep the previous accepted revision available; no mixed-WIP promotion.
 
-Latest verified published artifact is930691941a19dfb0ab6e8a08132ea107249f206d
+Latest verified published artifact is02c4910ccd1cf28bfa6e44a7a0fd0d93bf7a7ead
+(Deploy40937480879 SUCCESS). Exact-zero solar color guard retains canonical
+shadow/lighting math; actual GPU360cases/1890HDR components exact, clean2377
+tests/native-Naga/build plus local Earth/Lab and public Lab/image/errors/menu
+pass. Not a measured FPS, first-cold, full Earth quality or native parity fix.
+Details: docs/solar-zero-visibility-2026-10-29.md. Loopback primary coverage
+diagnostics are now included but remain absent from ordinary public UI.
+
+Prior verified published artifact930691941a19dfb0ab6e8a08132ea107249f206d
 (CI40919830605 success): document device lease and immutable Pro pipeline cache.
 Clean2348tests/build, local V3 Lab ON/reentry14hits and earlier V2 real Orbit
 Glass reuse; public exact HTTPS/Lab/menu/reentry14hits/device1/image/errors[]

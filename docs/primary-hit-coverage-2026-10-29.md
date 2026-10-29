@@ -79,5 +79,7 @@ change/test run or saving was claimed from this review; worker closed.
 Do not repeat marker-store implementation or promote this instrumentation as
 a performance fix. Prioritize actual Direct-stage costs and safe same-frame
 GPU demand scheduling, retaining all color/distance/geometry contracts.
-Public runtime remains93069194; main remains docs-only8a0aab96. Local HTTPS4173
-serves V2; accepted930 rollback is .air-agents/dist-before-primary-hit-5e763483.
+At the V2-only checkpoint public runtime was93069194/main8a0aab96. The accepted
+instrumentation was subsequently included with the exact-zero guard in public
+02c4910c; see docs/solar-zero-visibility-2026-10-29.md for actual delivery gates.
+The accepted930 rollback is .air-agents/dist-before-primary-hit-5e763483.

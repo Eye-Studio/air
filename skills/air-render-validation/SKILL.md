@@ -68,6 +68,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
+ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,
+localEarth/Lab+publicLab/image/errors/menu pass. PublicDeploy40937480879
+SUCCESS/exactHTTPS app.87d554f350. NoFPS/firstcold/nativegameplay acceptance.
+Primary coverage must recognize raster post-transport bit16(character18,
+rigid80); corrected actualV2 has0unknown. Unknown/stale isnotzero demand.
+
 Primary-hit demand diagnostic: docs/primary-hit-coverage-2026-10-29.md.
 Loopback +framePerf=1+primaryHitProbe=1, manual two-texture readback, no default
 GPU copies/new WGSL. Record actual frame/terrain/pipeline status and image;

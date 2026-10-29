@@ -1,0 +1,51 @@
+{
+  "scope": "one submitted full-target mono frame; not a work-admission certificate",
+  "serial": 1437,
+  "generation": 1,
+  "width": 788,
+  "height": 638,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "width": 788,
+    "height": 638
+  },
+  "stats": {
+    "pixels": 502744,
+    "validHits": 502744,
+    "miss": 0,
+    "unknown": 0,
+    "ring": 0,
+    "water": 0,
+    "character": 16430,
+    "body": 0,
+    "rigid": 0,
+    "ordinary": 486314,
+    "primaryGlass": 0,
+    "conservativeTransmission": 0,
+    "minDistance": 2.285667657852173,
+    "maxDistance": 48.09487533569336
+  },
+  "context": {
+    "scene": "lab-room",
+    "sceneMode": "lab-room",
+    "cameraMode": "ball",
+    "terrainStatus": "skipped",
+    "globalReliefReady": false
+  },
+  "pipelineStatus": {
+    "atmosphereReady": true,
+    "clouds": {
+      "capable": false,
+      "requested": false,
+      "state": "idle",
+      "error": null
+    },
+    "base": "ready",
+    "glossy": "idle",
+    "indirect": "idle",
+    "baseError": null,
+    "glossyError": null,
+    "indirectError": null
+  }
+}
