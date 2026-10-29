@@ -1,0 +1,17 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://airengine.tech/ground/?spawnLat=55.75&spawnLon=37.62&framePerf=1&gpuPassPerf=1&scene=lab-room".
+1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?spawnLat=55.75&spawnLon=37.62&framePerf=1&gpuPassPerf=1&scene=lab-room
+	2 container
+		3 image glcanvas
+		4 container bootLoader
+			5 progress indicator Description: Loading, Value: 0, ID: bootLoaderPie
+			6 text 0%
+			7 text Boot failed
+			8 text Scene location spawn requires earth without rocketMission
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Шар, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: airengine.tech/ground/?spawnLat=55.75&spawnLon=37.62&framePerf=1&gpuPassPerf=1&scene=lab-room

@@ -128,6 +128,40 @@ test('rocket selection outside GROUND uses existing session/reload semantics', a
   assert.deepEqual(calls, [['reload']]);
 });
 
+test('Earth GPS and geographic-camera parameters do not leak into other menu scenes', async t => {
+  for(const target of ['lab-room','orbit','lake','glass-liquid','rocket']) {
+    const {api,calls,context}=menu(t,'https://localhost/ground/?scene=earth&spawnLat=55.75&spawnLat=56&spawnLon=37.62&geoLat=55.75&geoLon=37.62&geoHeight=500&geoSun=1&qa=planet-shadows&framePerf=1&gpuPassPerf=1#camera','earth');
+    await api.pickScene(target);
+    const assigned=calls.find(([kind])=>kind==='assign');
+    assert.ok(assigned,target);
+    const url=new URL(assigned[1]);
+    assert.equal(url.searchParams.get('scene'),target);
+    for(const key of ['spawnLat','spawnLon','geoLat','geoLon','geoHeight','geoSun','qa'])
+      assert.equal(url.searchParams.has(key),false,`${target}/${key}`);
+    assert.equal(url.searchParams.get('framePerf'),'1');
+    assert.equal(url.searchParams.get('gpuPassPerf'),'1');
+    assert.equal(url.hash,'#camera');
+    vm.runInNewContext(source('env/browser/scene-location.js'),{...context,URLSearchParams});
+    assert.equal(context.window.EngineSceneLocation.parse(url.search,
+      {scene:target==='rocket'?'earth':target,rocketMission:target==='rocket'}),null);
+  }
+});
+
+test('Earth re-entry keeps authored location but exits a fixed QA view', async t => {
+  const {api,calls,context}=menu(t,'https://localhost/ground/?scene=earth&spawnLat=55.75&spawnLon=37.62&geoLat=55.75&geoLon=37.62&geoHeight=500&geoSun=1&qa=planet-shadows&framePerf=1','earth');
+  await api.pickScene('earth');
+  const url=new URL(calls.find(([kind])=>kind==='assign')[1]);
+  assert.equal(url.searchParams.get('spawnLat'),'55.75');
+  assert.equal(url.searchParams.get('spawnLon'),'37.62');
+  assert.equal(url.searchParams.get('geoHeight'),'500');
+  assert.equal(url.searchParams.get('geoSun'),'1');
+  assert.equal(url.searchParams.has('qa'),false);
+  assert.equal(url.searchParams.get('framePerf'),'1');
+  // The real location parser remains strict; the host fixes ownership, not validation.
+  vm.runInNewContext(source('env/browser/scene-location.js'),{...context,URLSearchParams});
+  assert.equal(context.window.EngineSceneLocation.parse(url.search,{scene:'earth'}).latDeg,55.75);
+});
+
 test('rocket return uses normal in-page lifecycle, not experimental-host reload', t => {
   const { api, window, doc, calls } = menu(t, 'https://localhost/ground/?scene=rocket&framePerf=1#launch');
   let returns = 0;

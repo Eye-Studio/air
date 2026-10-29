@@ -96,6 +96,13 @@
       sessionStorage.setItem(STORAGE_KEY, sceneId);
       if (groundRoute) {
         const url = new URL(location.href);
+        // Menu choices leave fixed QA views; geographic inputs belong only to Earth.
+        url.searchParams.delete('qa');
+        if (sceneId !== 'earth') {
+          for (const key of ['spawnLat', 'spawnLon', 'geoLat', 'geoLon', 'geoHeight', 'geoSun']) {
+            url.searchParams.delete(key);
+          }
+        }
         url.searchParams.set('scene', sceneId);
         location.assign(url.href);
       } else location.reload();
