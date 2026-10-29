@@ -5,14 +5,21 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Pending exact Glass solar split audit: docs/glass-solar-split-audit-2026-10-30.md.
+Read-only proposed visibility scalar boundary, not implementation or speedup.
+Preserve leaf/status/Beer/cloud/night order and verify padding ABI before use;
+coordinate generated stages/native profiler. Existing MISS sky split is NOT new.
+
 Dense aerial field candidate: docs/aerial-field-2026-10-30.md. DefaultOFF,
 loopback QA only; separate quarter-density producer/full-res resolve, local-view
 rgba32float owner, exact edge fallback, clear bank pinned across async compile.
 Exclude field stages from cloud catch-up; select by actual frame demand. Real
 GPU numeric/poison/omission/repair gates pass; cheap cases are SLOWER. CleanV2
 full-relief same-scene OFF45.285/ON39.879/reverseOFF45.744ms gives12-13% less
-wholeGPUtime in that fixed ground case. No ordinary/space/native acceptance or
-deployment; no100FPS/cold-start claim. NextSPACE gate, not repeat ground trial.
+wholeGPUtime in that fixed ground case. SPACE now10.682/11.010/10.551ms:
+no atmo saving +extra producer; UNIVERSAL admission rejected. Keep defaultOFF,
+require cost-aware view/data demand before promotion, not scene-name switching.
+No ordinary/native/deployment or100FPS/cold-start claim. Do not repeat these A/Bs.
 
 Adaptive surface aerial CLOSED/REJECTED: docs/aerial-quad-2026-10-30.md.
 Actual full-relief same-sceneOFF/ON/OFF:GPU40.960/42.041/41.288ms;

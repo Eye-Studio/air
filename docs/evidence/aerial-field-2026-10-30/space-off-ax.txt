@@ -1,0 +1,32 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Free view"
+- button "Настройки"
+- text: Aperture f/5.6 / 3.1 mm
+- text: ISO 100
+- text: Focal 17 mm
+- text: Height 5998 km
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: FPS 24.6
+- text: Sim cap ∞
+- text: Ray 24.9
+- generic: "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=53/14 · camera-point=none · photos=idle/0.0s"
+- text: 24.09.2026 12:00:00
+- text: Time x1.00
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=41.40 p95=49.38 n=120 CPU total ms med=15.45 p95=32.01 n=120 CPU sim/player/char ms med=8.25 p95=22.04 n=120 CPU character subset ms med=7.05 p95=21.52 n=120 CPU packet ms med=4.70 p95=11.70 n=120 CPU present encode-submit ms med=2.05 p95=5.41 n=120 GPU frame ms med=13.04 p95=39.19 n=120 Scene present interval ms med=40.55 p95=68.91 n=120 counts raf=2058 cpuFrames=2057 scene=2057 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=2057 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=4.20 p95=10.22 n=120 CPU ray mesh subset ms med=0.20 p95=0.40 n=120 CPU present begin ms med=0.10 p95=0.20 n=120 CPU present scene-upload ms med=1.60 p95=4.51 n=120 CPU present views ms med=0.10 p95=0.40 n=120 CPU present finish-submit ms med=0.20 p95=0.50 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.00 p95=0.00 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 GPU pro-trace ms med=2.56 p95=4.26 n=120 GPU direct-tiled-light-transport ms med=2.52 p95=8.15 n=120 GPU glass-tiled-light-transport ms med=6.03 p95=20.02 n=120 GPU pro-atmosphere ms med=0.98 p95=1.77 n=120 GPU pro-output ms med=0.13 p95=1.18 n=120 GPU post-pass-0 ms med=0.07 p95=0.39 n=120 GPU beginRenderPass ms med=0.26 p95=0.46 n=120 GPU post-tile-max-0 ms med=0.07 p95=0.13 n=120 GPU post-tile-neighbor-0 ms med=0.00 p95=0.07 n=120"
+- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+- generic: NASA imagery · source 500 m · ready imagery-window/1/2/0 · 4/4 · NASA BMNG permanent pack
+- 'link "Precision QA: fixed daylight / camera / objects. Return to game"':
+  - /url: /
+- generic: "300 render-frame intervals: median 16.70 ms, p95 25.10 ms, mean 18.6 FPS (not GPU timestamps)"
+- group "Aerial field QA (approximation)":
+  - generic: Aerial field QA (approximation)
+  - button "Prepare Aerial field"
+  - checkbox "Aerial field enabled" [disabled]
+  - text: Aerial field enabled
+  - generic: Baseline; candidate not compiled
+- generic: "GPU burst COMPLETE: 240 bounded GPU frames; not foreground/browser FPS"
+- button "Run 240 GPU frames"
+- generic: "{\"scope\":\"bounded submitted GPU frames, not foreground FPS\",\"frames\":240,\"snapshot\":{\"visibilityState\":\"visible\",\"documentFocused\":true,\"rafInterval\":{\"count\":120,\"median\":29.650000005960464,\"p95\":39.53999999761581},\"cpuTotal\":{\"count\":120,\"median\":12.950000017881393,\"p95\":22.899999979138375},\"cpuSim\":{\"count\":120,\"median\":6,\"p95\":12.204999989271165},\"cpuCharacter\":{\"count\":120,\"median\":5.5,\"p95\":11.409999978542327},\"cpuPacket\":{\"count\":120,\"median\":4.300000011920929,\"p95\":9.9150000333786},\"cpuShadowBvh\":{\"count\":120,\"median\":3.600000023841858,\"p95\":9.319999957084654},\"cpuShadowGpuInput\":{\"count\":0,\"median\":null,\"p95\":null},\"cpuRayMesh\":{\"count\":120,\"median\":0.19999998807907104,\"p95\":0.3999999761581421},\"cpuPresent\":{\"count\":120,\"median\":2,\"p95\":4.0050000011920925},\"cpuPresentPhases\":{\"begin\":{\"count\":120,\"median\":0.09999996423721313,\"p95\":0.20000004768371582},\"scene-upload\":{\"count\":120,\"median\":1.600000023841858,\"p95\":3.300000011920929},\"views\":{\"count\":120,\"median\":0.10000002384185791,\"p95\":0.30000001192092896},\"finish-submit\":{\"count\":120,\"median\":0.19999998807907104,\"p95\":0.3050000101327893}},\"cpuCharacterPresent\":{\"prepare\":{\"count\":120,\"median\":0,\"p95\":0.10000002384185791},\"encode\":{\"count\":120,\"median\":0,\"p95\":0},\"history\":{\"count\":120,\"median\":0,\"p95\":0}},\"gpuFrame\":{\"count\":120,\"median\":10.682368,\"p95\":11.534336},\"gpuPasses\":{\"pro-trace\":{\"count\":120,\"median\":1.900544,\"p95\":2.6902528},\"direct-tiled-light-transport\":{\"count\":120,\"median\":2.031616,\"p95\":2.5591807999999996},\"glass-tiled-light-transport\":{\"count\":120,\"median\":5.111808,\"p95\":5.832704},\"pro-atmosphere\":{\"count\":120,\"median\":0.786432,\"p95\":1.1206655999999995},\"pro-output\":{\"count\":120,\"median\":0.131072,\"p95\":0.131072},\"post-pass-0\":{\"count\":120,\"median\":0.065536,\"p95\":0.065536},\"beginRenderPass\":{\"count\":120,\"median\":0.196608,\"p95\":0.458752},\"post-tile-max-0\":{\"count\":120,\"median\":0.065536,\"p95\":0.065536},\"post-tile-neighbor-0\":{\"count\":120,\"median\":0,\"p95\":0.065536}},\"gpuPassTruncated\":false,\"gpuCapability\":{\"available\":true,\"reason\":null},\"sceneInterval\":{\"count\":120,\"median\":29.400000035762787,\"p95\":39.82500001192093},\"rafCount\":1115,\"cpuFrameCount\":1115,\"sceneFrameCount\":1115,\"fgSkipCount\":0,\"throttledCount\":0,\"backgroundSkipCount\":0,\"uploadBusyCount\":0,\"cpuUploadDeferred\":{\"count\":0,\"median\":null,\"p95\":null},\"characterRasterViews\":0,\"characterCullViews\":1115}}"

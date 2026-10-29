@@ -3,8 +3,9 @@
 ## Status
 
 Default OFF, loopback precision QA only. Not deployed. A full-relief ground
-performance gain is now measured below; space/ordinary/native gates remain
-open, so this is not general acceptance. This is a dense quarter-resolution producer followed
+performance gain is now measured below; space has NO gain and fails universal
+admission, while ordinary/native gates remain open. This is not general
+acceptance. This is a dense quarter-resolution producer followed
 by a full-resolution resolve, not the rejected masked-lane aerial quad.
 
 ## Implementation And Invariants
@@ -56,7 +57,8 @@ run timings differed; no controlled clock/adapter qualification is claimed.
 
 ## Open Gates
 
-Actual space/ordinary moving-Sun regression and native GPU acceptance remain
+Universal space admission is rejected by the measured gate below. Ordinary
+moving-Sun regression, cost-aware admission and native GPU acceptance remain
 open. The clean same-scene candidate below replaces the earlier fixture-only
 checkpoint locally, not publicly. Do not enable by default based only on ground
 or numeric equality; cold compilation is separately unresolved.
@@ -101,7 +103,10 @@ background or upload skips, no query truncation.
 This is approximately12-13% less whole-encoder GPU time in this fixed case.
 The two stage medians are not a paired sum statistic; whole-encoder timestamps
 include both, pass transitions and other frame work. Finite clockCSVs show
-P0 graphics1905..1920MHz/memory7001 during active sections; clocks are not locked.
+mostly P0 graphics1890..1920MHz/memory7001. Raw OFF also includes one P5
+1005/810 sample, ON includes one P3 1185/5001 and a P0 1635MHz sample around
+admission; no locked-clock or perfectly synchronized sampling claim. Reverse
+OFF is all P0,1905..1920/7001 and reproduces the atmosphere median.
 Browser scheduling is roughly1Hz outside burst; do NOT report HUD/RAF as gameFPS.
 
 ON/OFF screenshot ROI x0..847,y256..1087 (2116608 RGB components, excludes
@@ -116,3 +121,37 @@ fieldProduce15.837s/fieldResolve15.944s; glassSolarLighting114.119s. These are
 uncontrolled warm/cold observations, NOT a cold-start improvement. The existing
 menu return removed variant panel and all burst elements (counts0/0). Space
 regression is the next gate, not another rerun of this completed ground trial.
+
+## Space Gate: No Universal Admission
+
+Same cleanV2 artifact and existing tab, planet-space fixed camera at5998km,
+same Sun/date/seed and full ready pipelines, NASA window4/4. Each mode submitted
+240 scene frames, retained120 GPU timestamps, no skips/truncation. No errors
+in this artifact's console; preserve unfiltered log including preceding ground.
+
+| Mode | Full GPU Median | Atmosphere | Trace | Direct | Glass |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OFF | 10.682368ms | .786432ms | 1.900544ms | 2.031616ms | 5.111808ms |
+| ON | 11.010048ms | produce.065536 + resolve.786432ms | 1.966080ms | 2.031616ms | 5.177344ms |
+| OFF reverse | 10.551296ms | .786432ms | 1.933312ms | 2.031616ms | 4.915200ms |
+
+No atmosphere saving; producer adds cost. Whole-frame difference is~3-4%, but
+not all of it is attributable to the candidate: Trace/Glass also vary. The
+stage evidence is sufficient to reject enabling it universally, not to infer
+an exact .33ms candidate cost. Clocks are sampled/unlocked; raw OFF/ON CSVs
+include idle/admission and active portions, not a per-frame locked-clock trace.
+
+Both ON and reverseOFF screenshot ROI comparisons are exactly equal in the
+same2116608 display RGB components. This is NOT a global HDR/error bound.
+The inherited image still has conspicuous bright/star-like artifacts over the
+planet in BOTH modes; equality does not establish final planetary image quality.
+Evidence: space-{off,on,off-reverse}-{report.json,ax.txt,jpg}, compile/console
+logs, clocks and space-image-comparison.json. Menu return removed variant/burst
+controls; scene stopped, no GPU/compiler left running. Browser tab retained.
+
+Decision: retain defaultOFF QA prototype and the demonstrated ground result;
+DO NOT publish a global performance mode or repeat this completed A/B. Future
+promotion requires a measured cost-aware view/data demand policy (not scene-name
+switching), ordinary moving camera/Sun quality and native resource integration.
+Next independent priority is the exact Glass solar compilation split audited
+in docs/glass-solar-split-audit-2026-10-30.md. No cold-compile fix implemented.

@@ -79,7 +79,9 @@ Actual producer+resolve owner, 992020 components, poison/omission/next-frame
 repair controls. Cheap synthetic cases are slower; sum BOTH passes and gap,
 not resolve alone. Clean full-relief ground same-scene OFF/ON/OFF now measured
 45.285/39.879/45.744ms; screenshot ROI max2/255 vs reverseOFF0, display-only.
-Space/ordinary/native/public gates remain open; no FPS/cold-start claim follows.
+Space OFF/ON/OFF10.682/11.010/10.551ms: no atmosphere saving, universaladmission
+rejected. SpaceROI displayidentical; no HDR/globalquality proof. Ordinary/native/
+public gates remain open; no FPS/cold-start claim. Do not repeat completed A/Bs.
 
 Historical live atmospheric A/B: docs/aerial-quad-2026-10-30.md. Candidate4a
 loopback precision QA +framePerf+aerialQuad=1 compiled once and toggled the live
