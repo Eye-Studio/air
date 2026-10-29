@@ -68,6 +68,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Demo Earth composition: docs/earth-demo-start-2026-10-29.md. Shared scene used
+the actor constants as house centre; actor now starts1.5m beyond the doorway,
+house unchanged. Actual scene/player/follow-rig OBB checks at three latitudes
+and native export pass. Do not confuse camera radial altitude with patch-anchor
+datum or claim terrain penetration from that pair. Arbitrary yaw blockers and
+ordinary GPU/native gameplay acceptance remain separate gates.
+
 Geographic startup checks: `docs/planet-progressive-source-2026-10-28.md`.
 `qa=planet-space` forces reflection warmup BEFORE first frame; its boot time is
 not ordinary startup/source latency. Use ordinary scene selection without qa
