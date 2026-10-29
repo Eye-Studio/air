@@ -29,7 +29,8 @@ U wraps and V clamps, avoiding the initial zenith filtering error.
 - Baseline burst clock observation: RTX3060Ti P0,1920MHz graphics/7001MHz memory,77% utilisation,124W. No contemporaneous clock capture was retained for the earlier ON burst; comparable unchanged pass timings support the comparison but do not replace that missing observation. Do not claim a universal hardware speedup or whole-startup improvement.
 - Decoded JPEG regional comparison (8-bit RGB): static terrain/objects ROI[0,180,870,850],2218500components,mean absolute error0.00026234,max4; unobscured sky ROI[1150,0,265,95],75525components,mean absolute error0.0909633,max3. Diagnostic overlays excluded. This checks this daylight view, not sunset/orbit/water quality. Visual comparison shows no new region-scale artifact.
 - Browser RAF is separately limited near1Hz outside the bounded burst, so these GPU timestamps are NOT foreground FPS. Ordinary Earth/Orbit and native ownership acceptance remain open. Same-tab return to menu after full readiness completed without an error.
-- Space ON run also completed: fixed planet-space view,240 bounded frames, whole GPU13.467648ms/p9513.893632ms, producer1.310720ms, errors[]; raw space-on.json/jpg. Its baseline is still pending, so this is not another speedup claim. Visible bright coast/sea speckles must be compared before attributing them to LUT or accepting quality.
+- Space comparison COMPLETE: ON13.467648ms/p9513.893632ms versus OFF11.862016ms/p9512.320768ms. Producer1.310720ms adds avoidable work here; Trace1.835008ms, Direct1.966080ms and Atmosphere0.720896ms are equal. This is a13.54% GPU regression in this planet-filled view, NOT a universal speedup. ON used app.0a6c82af5e, OFF app.48173cac46 after the foreground-photo fix; both use the same physical render equations/options, and detail is inactive at5998km. Source/host differs, so retain this limitation with the otherwise identical unaffected pass timings. Raw space-on/off.json/jpg; errors[] and no query truncation.
+- Space static ROI[0,180,870,850]:2218500 RGB components,mean absolute error0.000598603,max6. Bright coast/sea speckles exist in BOTH images; not a new LUT regression and not resolved by this candidate. The regional comparison is not full planetary quality acceptance.
 
 ## Bounded Diagnostic Scheduler
 `gpuBurst=1` requires existing local precision QA plus framePerf. Browser host
@@ -47,3 +48,9 @@ producer, image/error checks, ordinary Earth/Orbit sky quality and native
 ownership acceptance before claiming parity. No new broad rendering experiment
 is needed before closing this paired comparison. Three-day demo takes priority
 over further architecture expansion; keep unaccepted candidates default-off.
+
+Global default promotion is REJECTED by the completed space comparison. A future
+admission policy must account for actual sky-consumer demand; scene name or
+whole-frame compile size alone is not sufficient for a freely moving camera.
+Do not repeat these terminal A/B runs. No rendering candidate was deployed with
+the separate accepted foreground-imagery release4543ef29.

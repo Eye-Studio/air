@@ -11,7 +11,10 @@ docs/sky-view-lut-2026-10-29.md. Shared canonical integration into per-view
 256x128RGBA16F, group0 sampled20/21, separate group2 producer; exact poles and
 texel-centre V mapping. Real GPU mapping/full-game startup pass; paired fixed
 daylight GPU56.033->47.874ms (including LUT), no query truncation/errors, small
-regional image error. Ordinary/sunset/orbit/native acceptance remains OPEN.
+regional image error. Space13.468 vs baseline11.862ms is a REGRESSION: producer
+work with no relevant consumer saving. Global promotion REJECTED; future demand
+admission needed, not another blind default or repeated terminal A/B. Ordinary/
+sunset/orbit/native acceptance remains OPEN.
 Do not claim foreground FPS from the local240-frame GPU-fenced diagnostic.
 
 Per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
