@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "cases": 387,
+  "comparisons": 23220,
+  "savedQueries": 144,
+  "poisonDifferences": 60,
+  "smallRadiusWitness": true,
+  "errors": [],
+  "scope": "Actual opaque/water tracing, glass preparation/composition and Hit packing with controlled external roots/material helpers. All result fields/counters and small-radius counterexample; NOT real DEM visibility, image, startup or FPS acceptance."
+}

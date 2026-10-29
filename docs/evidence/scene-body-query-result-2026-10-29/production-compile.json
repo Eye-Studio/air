@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "canonical",
+      "bytes": 108719,
+      "sha256": "5846a161f76bb5449fddbae5f8d47b4ed9644f41fae93eae7fde85906b73848d",
+      "semanticMs": 34.200000047683716,
+      "totalMs": 152700.80000001192
+    },
+    {
+      "id": "body-query-result",
+      "bytes": 107373,
+      "sha256": "efb72c7389c0e99273e5f4db0d67fdb0d036295cb41b134639e98cb93c11f6d8",
+      "semanticMs": 22.400000035762787,
+      "totalMs": 94550.90000003576
+    }
+  ],
+  "errors": [],
+  "adapter": {},
+  "scope": "Actual matched full-relief dry GlassPrepare modules with raw body-query result reuse. Same layouts/record stride. Driver cache uncontrolled. Compilation only, NOT whole-game image, startup or FPS acceptance."
+}

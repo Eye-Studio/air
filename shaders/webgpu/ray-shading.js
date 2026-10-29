@@ -352,13 +352,14 @@ fn glassTransmissionPrepare(ro: vec3f, rd: vec3f, firstWall: Hit) -> GlassTransm
   }
   }
 
-  let behind = resolveSceneHit(exitRo, exitDir, 1.0);
+  let behindTrace = traceSceneResult(exitRo, exitDir, 1.0);
+  let behind = behindTrace.hit;
   var pathBehind = select(0.0, behind.t, behind.t > 0.0);
   var behindDist: f32;
   if (inside) {
     behindDist = arcT + pathBehind;
   } else if (behind.t < 0.0) {
-    let tEarth = intersectGravityBody(exitRo, exitDir);
+    let tEarth = behindTrace.bodyDistance;
     pathBehind = max(tEarth, 0.0);
     behindDist = select(arcT, arcT + tEarth, tEarth > 0.0);
   } else {
@@ -432,10 +433,11 @@ fn composeGlassColor(ro: vec3f, rd: vec3f, hit: Hit) -> vec4f {
   if (u.flags0.w > 0.5) {
     reflDir = reflect(rd, hit.normal);
     reflOrigin = ro + rd * hit.t + hit.normal * 0.02;
-    reflHit = resolveSceneHit(reflOrigin, reflDir, 1.0);
+    let reflectionTrace = traceSceneResult(reflOrigin, reflDir, 1.0);
+    reflHit = reflectionTrace.hit;
     reflPathDist = select(0.0, reflHit.t, reflHit.t > 0.0);
     if (reflHit.t < 0.0) {
-      let tEarth = intersectGravityBody(reflOrigin, reflDir);
+      let tEarth = reflectionTrace.bodyDistance;
       reflPathDist = max(tEarth, 0.0);
     }
     legCount = 3;

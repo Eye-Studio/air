@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared raw body-query result: docs/scene-body-query-result-2026-10-29.md.
+SceneTraceResult is local WGSL Hit+raw body distance; legacy APIs project Hit.
+Glass transmission/reflection reuse the exact-origin result, including the
+radius0.75 scene-MISS/positive-root counterexample. No Hit/buffer ABI or quality
+change; browser/native sources remain shared. GPU387cases/23220exact fields/
+144saved queries and poison60differences/errors[] pass. Full-relief GlassPrepare
+152.701s->94.551s in one cache-uncontrolled pair. Strict mutation-tested inverse
+preserves historical hashes. Ordinary/public/native/frame-time gates remain
+separate; this is not an Earth FPS fix or completion of the full goal.
+
 Sky body-query reuse candidate: docs/sky-body-query-reuse-2026-10-29.md.
 Reuse getSkyColorInternal's exact bodyBlockRay via segment(rd,root,false),
 retaining negative/unbounded and positive clipping semantics, quadrature and
