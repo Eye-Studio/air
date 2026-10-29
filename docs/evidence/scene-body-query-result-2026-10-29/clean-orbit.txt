@@ -1,0 +1,29 @@
+Browser tab: 1570324372, Title: "GROUND | Air Engine", URL: "https://localhost:4173/ground/?scene=orbit".
+1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=orbit
+	2 container
+		3 image glcanvas
+		9 container hudTop
+			10 button ← Меню, ID: backToMenuBtn
+			11 button -, ID: fovMinusBtn
+			12 button +, ID: fovPlusBtn
+			13 button Шар, ID: cameraModeToggle
+			14 button Настройки, ID: settingsBtn
+		15 container cameraHud
+			32 text Aperture f/2.2 / 3.2 mm
+			33 text ISO 112
+			34 text Focal 7 mm
+			35 text Height 199.9 km
+			36 text Ball 0.0 km/h
+			37 text Free 0.0 km/h
+			38 text Meter HDR 0.0322
+		23 container fpsHud
+			39 text FPS 1.0
+			40 text Sim cap ∞
+			41 text Ray 1.0
+		27 container clockHud
+			42 text 29.10.2026 10:38:49
+			43 text Time x1.00
+		30 text Planet relief GPU active / NOAA ETOPO 2022 / 10 arcminute overview / collision parity pending
+		31 text NASA imagery · source 500 m · ready imagery-window/6/95/31 · 4/4 · NASA BMNG permanent pack
+
+The focused UI element is 1 AXWebArea GROUND | Air Engine, URL: localhost:4173/ground/?scene=orbit

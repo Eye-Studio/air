@@ -1,0 +1,12 @@
+{
+  "revision": "5e765b6e6a1161b5795faafa8db6047d20df912e",
+  "cleanSha256": "dc02042706d2fee6723c49b3c3adc443d3ff8164201969a9c98453f104936f5f",
+  "measuredSha256": "efb72c7389c0e99273e5f4db0d67fdb0d036295cb41b134639e98cb93c11f6d8",
+  "cleanBytes": 107371,
+  "measuredBytes": 107373,
+  "rawEqual": false,
+  "blankLineNormalizedEqual": true,
+  "normalizedSha256": "4c467a4720ade249ae201caa8cb51ad169c22ab44bdca6ad60ed1e6eb2ba0ee6",
+  "difference": "Exactly two extra empty lines before waterEnabled in worktree measurement; no token/formula/layout difference",
+  "bytesPerPixel": 1104
+}

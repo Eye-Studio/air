@@ -1,0 +1,230 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-29T07:52:57.424Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (11354 ms)",
+    "timestamp": "2026-10-29T07:53:08.779Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-29T07:53:08.779Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (40086 ms)",
+    "timestamp": "2026-10-29T07:53:48.866Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-29T07:53:48.866Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (33 ms)",
+    "timestamp": "2026-10-29T07:53:48.897Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-29T07:53:48.898Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (141 ms)",
+    "timestamp": "2026-10-29T07:53:49.039Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-29T07:53:49.039Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (17223 ms)",
+    "timestamp": "2026-10-29T07:54:06.262Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-29T07:54:06.262Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (25314 ms)",
+    "timestamp": "2026-10-29T07:54:31.577Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-29T07:54:31.577Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (16682 ms)",
+    "timestamp": "2026-10-29T07:54:48.259Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-29T07:54:48.259Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (6784 ms)",
+    "timestamp": "2026-10-29T07:54:55.042Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-29T07:54:55.042Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (30 ms)",
+    "timestamp": "2026-10-29T07:54:55.072Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-29T07:54:55.321Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (70719 ms)",
+    "timestamp": "2026-10-29T07:56:06.040Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-29T07:56:06.040Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (11264 ms)",
+    "timestamp": "2026-10-29T07:56:17.303Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassLighting",
+    "timestamp": "2026-10-29T07:56:17.303Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (28303 ms)",
+    "timestamp": "2026-10-29T07:56:45.608Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassSolarLighting",
+    "timestamp": "2026-10-29T07:56:45.608Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (104800 ms)",
+    "timestamp": "2026-10-29T07:58:30.410Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassCompose",
+    "timestamp": "2026-10-29T07:58:30.410Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (31608 ms)",
+    "timestamp": "2026-10-29T07:59:02.015Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-29T07:59:02.313Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (59 ms)",
+    "timestamp": "2026-10-29T07:59:02.372Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-29T07:59:02.372Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (11187 ms)",
+    "timestamp": "2026-10-29T07:59:13.559Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-29T07:59:13.559Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (26794 ms)",
+    "timestamp": "2026-10-29T07:59:40.354Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-29T07:59:40.354Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (102232 ms)",
+    "timestamp": "2026-10-29T08:01:22.588Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-29T08:01:22.588Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (48 ms)",
+    "timestamp": "2026-10-29T08:01:22.632Z",
+    "url": "https://localhost:4173/app.cad3ad4811.js"
+  }
+]

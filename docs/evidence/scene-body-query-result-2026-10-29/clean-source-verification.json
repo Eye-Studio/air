@@ -1,0 +1,8 @@
+{
+  "revision": "5e765b6e6a1161b5795faafa8db6047d20df912e",
+  "checked": 1982,
+  "mismatches": [],
+  "extraTests": [],
+  "extraShaderJs": [],
+  "policy": "Git blob identity or CRLF-only normalization, all tracked non-assets; existing prepared assets separately verified by build/test"
+}
