@@ -1,0 +1,2787 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "phase": "Complete",
+  "assets": {
+    "shader": {
+      "path": "actual-relief-shader.239b07a22f4e.bin",
+      "bytes": 47263,
+      "sha256": "239b07a22f4e7905c1e4324bd3f386f9be5360195ef58e556b4bd5f8ebdd30d9"
+    },
+    "reference": {
+      "path": "actual-relief-reference.e887c84537a2.bin",
+      "bytes": 42618,
+      "sha256": "e887c84537a23227326dd63e79c89da3a648398446f71fdf4feb2719dabca8a4"
+    },
+    "rays": {
+      "path": "actual-relief-rays.5f0b0cb6240e.bin",
+      "bytes": 393216,
+      "sha256": "5f0b0cb6240e456bbf6bc6c32afcc47b575c571444cfb01bc4b6883c343dbae7"
+    },
+    "pixels": {
+      "path": "actual-relief-pixels.3a1af7d36025.bin",
+      "bytes": 98304,
+      "sha256": "3a1af7d36025de52bef3aef19e903213f96ed9e9810878a3def80745ca80bbce"
+    },
+    "uniforms": {
+      "path": "actual-relief-uniforms.e081e2effcbf.bin",
+      "bytes": 496,
+      "sha256": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d"
+    },
+    "relief": {
+      "path": "actual-relief-relief.43e4817471b4.bin",
+      "bytes": 11833716,
+      "sha256": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64"
+    }
+  },
+  "candidateRevision": "all-rays-padded-v1",
+  "dispatchMapping": {
+    "mode": "stratified-primary-pixels",
+    "workgroupSize": [
+      32,
+      1,
+      1
+    ],
+    "columns": 128,
+    "rows": 96,
+    "limitation": "Pixel coordinates are inputs; camera rays reconstructed on GPU, not captured primary lane execution"
+  },
+  "directionMode": "primary-centre-grid",
+  "scope": "Reconstructed primary center/lens-zero queries with captured coverage offsets and authentic uniforms/relief; NOT logged emitted primary queries; excludes nearest-object masking, normals, full-frame transport and FPS",
+  "comparison": {
+    "candidate": "solar-parent-erp",
+    "rootDifferences": 0,
+    "differences": [],
+    "reference": {
+      "rays": 12288,
+      "hits": 10994,
+      "totalQueries": 391164,
+      "maxQueries": 1025,
+      "histogram": {
+        "33-128": 533,
+        ">128": 975,
+        "9-32": 1444,
+        "1-8": 9336
+      },
+      "tail": {
+        "count": 975,
+        "hits": 64,
+        "misses": 911,
+        "queries": 272023,
+        "queryShare": 0.6954193126156804,
+        "topCases": [
+          {
+            "index": 1280,
+            "pixel": [
+              3,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1281,
+            "pixel": [
+              9,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1282,
+            "pixel": [
+              15,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1283,
+            "pixel": [
+              21,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1284,
+            "pixel": [
+              27,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1285,
+            "pixel": [
+              33,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1286,
+            "pixel": [
+              40,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1287,
+            "pixel": [
+              46,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1288,
+            "pixel": [
+              52,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1289,
+            "pixel": [
+              58,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1290,
+            "pixel": [
+              64,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1291,
+            "pixel": [
+              70,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1292,
+            "pixel": [
+              76,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1293,
+            "pixel": [
+              83,
+              61
+            ],
+            "distance": -1,
+            "queries": 1025,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1294,
+            "pixel": [
+              89,
+              61
+            ],
+            "distance": 4358.53369140625,
+            "queries": 963,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1295,
+            "pixel": [
+              95,
+              61
+            ],
+            "distance": 4322.66162109375,
+            "queries": 737,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1296,
+            "pixel": [
+              101,
+              61
+            ],
+            "distance": 4273.8408203125,
+            "queries": 652,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1279,
+            "pixel": [
+              784,
+              55
+            ],
+            "distance": -1,
+            "queries": 648,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1278,
+            "pixel": [
+              778,
+              55
+            ],
+            "distance": -1,
+            "queries": 644,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1277,
+            "pixel": [
+              772,
+              55
+            ],
+            "distance": -1,
+            "queries": 643,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1275,
+            "pixel": [
+              760,
+              55
+            ],
+            "distance": -1,
+            "queries": 642,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1276,
+            "pixel": [
+              766,
+              55
+            ],
+            "distance": -1,
+            "queries": 642,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1273,
+            "pixel": [
+              747,
+              55
+            ],
+            "distance": -1,
+            "queries": 641,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1274,
+            "pixel": [
+              754,
+              55
+            ],
+            "distance": -1,
+            "queries": 640,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1271,
+            "pixel": [
+              735,
+              55
+            ],
+            "distance": -1,
+            "queries": 639,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1272,
+            "pixel": [
+              741,
+              55
+            ],
+            "distance": -1,
+            "queries": 636,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1268,
+            "pixel": [
+              717,
+              55
+            ],
+            "distance": -1,
+            "queries": 634,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1270,
+            "pixel": [
+              729,
+              55
+            ],
+            "distance": -1,
+            "queries": 634,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1269,
+            "pixel": [
+              723,
+              55
+            ],
+            "distance": -1,
+            "queries": 633,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1267,
+            "pixel": [
+              711,
+              55
+            ],
+            "distance": -1,
+            "queries": 632,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1266,
+            "pixel": [
+              704,
+              55
+            ],
+            "distance": -1,
+            "queries": 631,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1262,
+            "pixel": [
+              680,
+              55
+            ],
+            "distance": -1,
+            "queries": 629,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1265,
+            "pixel": [
+              698,
+              55
+            ],
+            "distance": -1,
+            "queries": 629,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1263,
+            "pixel": [
+              686,
+              55
+            ],
+            "distance": -1,
+            "queries": 628,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1264,
+            "pixel": [
+              692,
+              55
+            ],
+            "distance": -1,
+            "queries": 628,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1260,
+            "pixel": [
+              667,
+              55
+            ],
+            "distance": -1,
+            "queries": 627,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1261,
+            "pixel": [
+              674,
+              55
+            ],
+            "distance": -1,
+            "queries": 627,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1257,
+            "pixel": [
+              649,
+              55
+            ],
+            "distance": -1,
+            "queries": 622,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1259,
+            "pixel": [
+              661,
+              55
+            ],
+            "distance": -1,
+            "queries": 622,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1254,
+            "pixel": [
+              631,
+              55
+            ],
+            "distance": -1,
+            "queries": 621,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1258,
+            "pixel": [
+              655,
+              55
+            ],
+            "distance": -1,
+            "queries": 621,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1255,
+            "pixel": [
+              637,
+              55
+            ],
+            "distance": -1,
+            "queries": 620,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1256,
+            "pixel": [
+              643,
+              55
+            ],
+            "distance": -1,
+            "queries": 620,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1253,
+            "pixel": [
+              624,
+              55
+            ],
+            "distance": -1,
+            "queries": 617,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1251,
+            "pixel": [
+              612,
+              55
+            ],
+            "distance": -1,
+            "queries": 616,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1239,
+            "pixel": [
+              538,
+              55
+            ],
+            "distance": -1,
+            "queries": 615,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1252,
+            "pixel": [
+              618,
+              55
+            ],
+            "distance": -1,
+            "queries": 615,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1248,
+            "pixel": [
+              594,
+              55
+            ],
+            "distance": -1,
+            "queries": 614,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1250,
+            "pixel": [
+              606,
+              55
+            ],
+            "distance": -1,
+            "queries": 614,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1240,
+            "pixel": [
+              544,
+              55
+            ],
+            "distance": -1,
+            "queries": 612,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1246,
+            "pixel": [
+              581,
+              55
+            ],
+            "distance": -1,
+            "queries": 612,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1247,
+            "pixel": [
+              587,
+              55
+            ],
+            "distance": -1,
+            "queries": 612,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1245,
+            "pixel": [
+              575,
+              55
+            ],
+            "distance": -1,
+            "queries": 611,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1249,
+            "pixel": [
+              600,
+              55
+            ],
+            "distance": -1,
+            "queries": 610,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1234,
+            "pixel": [
+              507,
+              55
+            ],
+            "distance": -1,
+            "queries": 609,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1241,
+            "pixel": [
+              550,
+              55
+            ],
+            "distance": -1,
+            "queries": 609,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1222,
+            "pixel": [
+              434,
+              55
+            ],
+            "distance": -1,
+            "queries": 608,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1236,
+            "pixel": [
+              520,
+              55
+            ],
+            "distance": -1,
+            "queries": 608,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1225,
+            "pixel": [
+              452,
+              55
+            ],
+            "distance": -1,
+            "queries": 607,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1242,
+            "pixel": [
+              557,
+              55
+            ],
+            "distance": -1,
+            "queries": 607,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1223,
+            "pixel": [
+              440,
+              55
+            ],
+            "distance": -1,
+            "queries": 606,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1232,
+            "pixel": [
+              495,
+              55
+            ],
+            "distance": -1,
+            "queries": 606,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1237,
+            "pixel": [
+              526,
+              55
+            ],
+            "distance": -1,
+            "queries": 606,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1238,
+            "pixel": [
+              532,
+              55
+            ],
+            "distance": -1,
+            "queries": 606,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1243,
+            "pixel": [
+              563,
+              55
+            ],
+            "distance": -1,
+            "queries": 606,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1244,
+            "pixel": [
+              569,
+              55
+            ],
+            "distance": -1,
+            "queries": 606,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1224,
+            "pixel": [
+              446,
+              55
+            ],
+            "distance": -1,
+            "queries": 605,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1229,
+            "pixel": [
+              477,
+              55
+            ],
+            "distance": -1,
+            "queries": 605,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1230,
+            "pixel": [
+              483,
+              55
+            ],
+            "distance": -1,
+            "queries": 605,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1235,
+            "pixel": [
+              514,
+              55
+            ],
+            "distance": -1,
+            "queries": 605,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1221,
+            "pixel": [
+              427,
+              55
+            ],
+            "distance": -1,
+            "queries": 603,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1227,
+            "pixel": [
+              464,
+              55
+            ],
+            "distance": -1,
+            "queries": 603,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1228,
+            "pixel": [
+              470,
+              55
+            ],
+            "distance": -1,
+            "queries": 603,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1231,
+            "pixel": [
+              489,
+              55
+            ],
+            "distance": -1,
+            "queries": 603,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1233,
+            "pixel": [
+              501,
+              55
+            ],
+            "distance": -1,
+            "queries": 603,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1226,
+            "pixel": [
+              458,
+              55
+            ],
+            "distance": -1,
+            "queries": 602,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1220,
+            "pixel": [
+              421,
+              55
+            ],
+            "distance": -1,
+            "queries": 600,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1216,
+            "pixel": [
+              397,
+              55
+            ],
+            "distance": -1,
+            "queries": 599,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1214,
+            "pixel": [
+              384,
+              55
+            ],
+            "distance": -1,
+            "queries": 598,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1219,
+            "pixel": [
+              415,
+              55
+            ],
+            "distance": -1,
+            "queries": 598,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1217,
+            "pixel": [
+              403,
+              55
+            ],
+            "distance": -1,
+            "queries": 597,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1218,
+            "pixel": [
+              409,
+              55
+            ],
+            "distance": -1,
+            "queries": 596,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1215,
+            "pixel": [
+              390,
+              55
+            ],
+            "distance": -1,
+            "queries": 595,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1152,
+            "pixel": [
+              3,
+              55
+            ],
+            "distance": -1,
+            "queries": 594,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1154,
+            "pixel": [
+              15,
+              55
+            ],
+            "distance": -1,
+            "queries": 594,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1159,
+            "pixel": [
+              46,
+              55
+            ],
+            "distance": -1,
+            "queries": 594,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1210,
+            "pixel": [
+              360,
+              55
+            ],
+            "distance": -1,
+            "queries": 594,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1213,
+            "pixel": [
+              378,
+              55
+            ],
+            "distance": -1,
+            "queries": 594,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1153,
+            "pixel": [
+              9,
+              55
+            ],
+            "distance": -1,
+            "queries": 593,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1158,
+            "pixel": [
+              40,
+              55
+            ],
+            "distance": -1,
+            "queries": 593,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1202,
+            "pixel": [
+              310,
+              55
+            ],
+            "distance": -1,
+            "queries": 593,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1209,
+            "pixel": [
+              353,
+              55
+            ],
+            "distance": -1,
+            "queries": 593,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1212,
+            "pixel": [
+              372,
+              55
+            ],
+            "distance": -1,
+            "queries": 593,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1156,
+            "pixel": [
+              27,
+              55
+            ],
+            "distance": -1,
+            "queries": 592,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1203,
+            "pixel": [
+              317,
+              55
+            ],
+            "distance": -1,
+            "queries": 592,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1205,
+            "pixel": [
+              329,
+              55
+            ],
+            "distance": -1,
+            "queries": 592,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1207,
+            "pixel": [
+              341,
+              55
+            ],
+            "distance": -1,
+            "queries": 592,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1208,
+            "pixel": [
+              347,
+              55
+            ],
+            "distance": -1,
+            "queries": 592,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1211,
+            "pixel": [
+              366,
+              55
+            ],
+            "distance": -1,
+            "queries": 592,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1155,
+            "pixel": [
+              21,
+              55
+            ],
+            "distance": -1,
+            "queries": 591,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1157,
+            "pixel": [
+              33,
+              55
+            ],
+            "distance": -1,
+            "queries": 591,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1163,
+            "pixel": [
+              70,
+              55
+            ],
+            "distance": -1,
+            "queries": 591,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1201,
+            "pixel": [
+              304,
+              55
+            ],
+            "distance": -1,
+            "queries": 591,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1160,
+            "pixel": [
+              52,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1164,
+            "pixel": [
+              76,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1171,
+            "pixel": [
+              120,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1195,
+            "pixel": [
+              267,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1196,
+            "pixel": [
+              273,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1200,
+            "pixel": [
+              298,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1204,
+            "pixel": [
+              323,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1206,
+            "pixel": [
+              335,
+              55
+            ],
+            "distance": -1,
+            "queries": 590,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1166,
+            "pixel": [
+              89,
+              55
+            ],
+            "distance": -1,
+            "queries": 589,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1169,
+            "pixel": [
+              107,
+              55
+            ],
+            "distance": -1,
+            "queries": 589,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1172,
+            "pixel": [
+              126,
+              55
+            ],
+            "distance": -1,
+            "queries": 589,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1188,
+            "pixel": [
+              224,
+              55
+            ],
+            "distance": -1,
+            "queries": 589,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1193,
+            "pixel": [
+              255,
+              55
+            ],
+            "distance": -1,
+            "queries": 589,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1161,
+            "pixel": [
+              58,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1162,
+            "pixel": [
+              64,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1165,
+            "pixel": [
+              83,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1167,
+            "pixel": [
+              95,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1170,
+            "pixel": [
+              113,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1192,
+            "pixel": [
+              249,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1198,
+            "pixel": [
+              286,
+              55
+            ],
+            "distance": -1,
+            "queries": 588,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1168,
+            "pixel": [
+              101,
+              55
+            ],
+            "distance": -1,
+            "queries": 587,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1177,
+            "pixel": [
+              156,
+              55
+            ],
+            "distance": -1,
+            "queries": 587,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1179,
+            "pixel": [
+              169,
+              55
+            ],
+            "distance": -1,
+            "queries": 587,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1189,
+            "pixel": [
+              230,
+              55
+            ],
+            "distance": -1,
+            "queries": 587,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          },
+          {
+            "index": 1199,
+            "pixel": [
+              292,
+              55
+            ],
+            "distance": -1,
+            "queries": 587,
+            "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+          }
+        ],
+        "omitted": 847
+      }
+    },
+    "queryDifference": -70340
+  },
+  "timingProgress": {
+    "phase": "measured",
+    "completed": 16,
+    "total": 16,
+    "order": [
+      1,
+      0
+    ]
+  },
+  "timing": {
+    "scope": "Isolated instrumented root-query GPU timestamps; not frame time or FPS",
+    "batch": 8,
+    "samples": 16,
+    "warmup": 4,
+    "rawMs": [
+      [
+        29.16352,
+        29.229056,
+        29.425664,
+        29.425664,
+        30.14656,
+        28.83584,
+        28.83584,
+        29.622272,
+        29.229056,
+        29.425664,
+        29.425664,
+        29.16352,
+        29.229056,
+        28.966912,
+        29.4912,
+        29.425664
+      ],
+      [
+        29.622272,
+        30.277632,
+        29.360128,
+        29.425664,
+        29.229056,
+        29.16352,
+        29.360128,
+        29.16352,
+        29.360128,
+        29.360128,
+        29.556736,
+        29.360128,
+        28.83584,
+        29.16352,
+        29.425664,
+        29.294592
+      ]
+    ],
+    "rawMsUnit": "milliseconds per eight-dispatch batch",
+    "medianPerDispatchMs": [
+      3.66592,
+      3.670016
+    ],
+    "order": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "rays": 12288,
+  "hits": 10994,
+  "totalQueries": 320824,
+  "maxQueries": 1025,
+  "histogram": {
+    "33-128": 691,
+    ">128": 817,
+    "9-32": 1444,
+    "1-8": 9336
+  },
+  "tail": {
+    "count": 817,
+    "hits": 64,
+    "misses": 753,
+    "queries": 185568,
+    "queryShare": 0.5784105927237364,
+    "topCases": [
+      {
+        "index": 1280,
+        "pixel": [
+          3,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1281,
+        "pixel": [
+          9,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1282,
+        "pixel": [
+          15,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1283,
+        "pixel": [
+          21,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1284,
+        "pixel": [
+          27,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1285,
+        "pixel": [
+          33,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1286,
+        "pixel": [
+          40,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1287,
+        "pixel": [
+          46,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1288,
+        "pixel": [
+          52,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1289,
+        "pixel": [
+          58,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1290,
+        "pixel": [
+          64,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1291,
+        "pixel": [
+          70,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1292,
+        "pixel": [
+          76,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1293,
+        "pixel": [
+          83,
+          61
+        ],
+        "distance": -1,
+        "queries": 1025,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1294,
+        "pixel": [
+          89,
+          61
+        ],
+        "distance": 4358.53369140625,
+        "queries": 963,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1295,
+        "pixel": [
+          95,
+          61
+        ],
+        "distance": 4322.66162109375,
+        "queries": 737,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1296,
+        "pixel": [
+          101,
+          61
+        ],
+        "distance": 4273.8408203125,
+        "queries": 652,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1275,
+        "pixel": [
+          760,
+          55
+        ],
+        "distance": -1,
+        "queries": 428,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1279,
+        "pixel": [
+          784,
+          55
+        ],
+        "distance": -1,
+        "queries": 428,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1274,
+        "pixel": [
+          754,
+          55
+        ],
+        "distance": -1,
+        "queries": 427,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1264,
+        "pixel": [
+          692,
+          55
+        ],
+        "distance": -1,
+        "queries": 426,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1277,
+        "pixel": [
+          772,
+          55
+        ],
+        "distance": -1,
+        "queries": 426,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1278,
+        "pixel": [
+          778,
+          55
+        ],
+        "distance": -1,
+        "queries": 426,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1276,
+        "pixel": [
+          766,
+          55
+        ],
+        "distance": -1,
+        "queries": 425,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1273,
+        "pixel": [
+          747,
+          55
+        ],
+        "distance": -1,
+        "queries": 424,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1271,
+        "pixel": [
+          735,
+          55
+        ],
+        "distance": -1,
+        "queries": 423,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1272,
+        "pixel": [
+          741,
+          55
+        ],
+        "distance": -1,
+        "queries": 423,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1269,
+        "pixel": [
+          723,
+          55
+        ],
+        "distance": -1,
+        "queries": 422,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1267,
+        "pixel": [
+          711,
+          55
+        ],
+        "distance": -1,
+        "queries": 421,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1268,
+        "pixel": [
+          717,
+          55
+        ],
+        "distance": -1,
+        "queries": 421,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1270,
+        "pixel": [
+          729,
+          55
+        ],
+        "distance": -1,
+        "queries": 421,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1263,
+        "pixel": [
+          686,
+          55
+        ],
+        "distance": -1,
+        "queries": 419,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1266,
+        "pixel": [
+          704,
+          55
+        ],
+        "distance": -1,
+        "queries": 419,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1299,
+        "pixel": [
+          120,
+          61
+        ],
+        "distance": 4280.23828125,
+        "queries": 419,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1239,
+        "pixel": [
+          538,
+          55
+        ],
+        "distance": -1,
+        "queries": 418,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1260,
+        "pixel": [
+          667,
+          55
+        ],
+        "distance": -1,
+        "queries": 418,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1265,
+        "pixel": [
+          698,
+          55
+        ],
+        "distance": -1,
+        "queries": 418,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1261,
+        "pixel": [
+          674,
+          55
+        ],
+        "distance": -1,
+        "queries": 417,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1262,
+        "pixel": [
+          680,
+          55
+        ],
+        "distance": -1,
+        "queries": 417,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1240,
+        "pixel": [
+          544,
+          55
+        ],
+        "distance": -1,
+        "queries": 416,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1254,
+        "pixel": [
+          631,
+          55
+        ],
+        "distance": -1,
+        "queries": 415,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1257,
+        "pixel": [
+          649,
+          55
+        ],
+        "distance": -1,
+        "queries": 415,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1259,
+        "pixel": [
+          661,
+          55
+        ],
+        "distance": -1,
+        "queries": 415,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1255,
+        "pixel": [
+          637,
+          55
+        ],
+        "distance": -1,
+        "queries": 414,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1256,
+        "pixel": [
+          643,
+          55
+        ],
+        "distance": -1,
+        "queries": 414,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1258,
+        "pixel": [
+          655,
+          55
+        ],
+        "distance": -1,
+        "queries": 414,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1253,
+        "pixel": [
+          624,
+          55
+        ],
+        "distance": -1,
+        "queries": 413,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1241,
+        "pixel": [
+          550,
+          55
+        ],
+        "distance": -1,
+        "queries": 412,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1245,
+        "pixel": [
+          575,
+          55
+        ],
+        "distance": -1,
+        "queries": 412,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1246,
+        "pixel": [
+          581,
+          55
+        ],
+        "distance": -1,
+        "queries": 412,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1247,
+        "pixel": [
+          587,
+          55
+        ],
+        "distance": -1,
+        "queries": 411,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1248,
+        "pixel": [
+          594,
+          55
+        ],
+        "distance": -1,
+        "queries": 411,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1251,
+        "pixel": [
+          612,
+          55
+        ],
+        "distance": -1,
+        "queries": 411,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1250,
+        "pixel": [
+          606,
+          55
+        ],
+        "distance": -1,
+        "queries": 410,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1252,
+        "pixel": [
+          618,
+          55
+        ],
+        "distance": -1,
+        "queries": 410,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1242,
+        "pixel": [
+          557,
+          55
+        ],
+        "distance": -1,
+        "queries": 409,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1244,
+        "pixel": [
+          569,
+          55
+        ],
+        "distance": -1,
+        "queries": 409,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1300,
+        "pixel": [
+          126,
+          61
+        ],
+        "distance": 4266.29052734375,
+        "queries": 409,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1243,
+        "pixel": [
+          563,
+          55
+        ],
+        "distance": -1,
+        "queries": 408,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1249,
+        "pixel": [
+          600,
+          55
+        ],
+        "distance": -1,
+        "queries": 408,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1238,
+        "pixel": [
+          532,
+          55
+        ],
+        "distance": -1,
+        "queries": 405,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1237,
+        "pixel": [
+          526,
+          55
+        ],
+        "distance": -1,
+        "queries": 403,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1236,
+        "pixel": [
+          520,
+          55
+        ],
+        "distance": -1,
+        "queries": 401,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1234,
+        "pixel": [
+          507,
+          55
+        ],
+        "distance": -1,
+        "queries": 399,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1235,
+        "pixel": [
+          514,
+          55
+        ],
+        "distance": -1,
+        "queries": 398,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1233,
+        "pixel": [
+          501,
+          55
+        ],
+        "distance": -1,
+        "queries": 390,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1232,
+        "pixel": [
+          495,
+          55
+        ],
+        "distance": -1,
+        "queries": 389,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1231,
+        "pixel": [
+          489,
+          55
+        ],
+        "distance": -1,
+        "queries": 386,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1230,
+        "pixel": [
+          483,
+          55
+        ],
+        "distance": -1,
+        "queries": 385,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1229,
+        "pixel": [
+          477,
+          55
+        ],
+        "distance": -1,
+        "queries": 383,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1227,
+        "pixel": [
+          464,
+          55
+        ],
+        "distance": -1,
+        "queries": 381,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1298,
+        "pixel": [
+          113,
+          61
+        ],
+        "distance": 4235.2734375,
+        "queries": 380,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1228,
+        "pixel": [
+          470,
+          55
+        ],
+        "distance": -1,
+        "queries": 379,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1224,
+        "pixel": [
+          446,
+          55
+        ],
+        "distance": -1,
+        "queries": 375,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1225,
+        "pixel": [
+          452,
+          55
+        ],
+        "distance": -1,
+        "queries": 374,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1226,
+        "pixel": [
+          458,
+          55
+        ],
+        "distance": -1,
+        "queries": 373,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1223,
+        "pixel": [
+          440,
+          55
+        ],
+        "distance": -1,
+        "queries": 372,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1222,
+        "pixel": [
+          434,
+          55
+        ],
+        "distance": -1,
+        "queries": 371,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1221,
+        "pixel": [
+          427,
+          55
+        ],
+        "distance": -1,
+        "queries": 364,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1220,
+        "pixel": [
+          421,
+          55
+        ],
+        "distance": -1,
+        "queries": 359,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1219,
+        "pixel": [
+          415,
+          55
+        ],
+        "distance": -1,
+        "queries": 353,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1217,
+        "pixel": [
+          403,
+          55
+        ],
+        "distance": -1,
+        "queries": 351,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1218,
+        "pixel": [
+          409,
+          55
+        ],
+        "distance": -1,
+        "queries": 351,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1216,
+        "pixel": [
+          397,
+          55
+        ],
+        "distance": -1,
+        "queries": 349,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1215,
+        "pixel": [
+          390,
+          55
+        ],
+        "distance": -1,
+        "queries": 344,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1214,
+        "pixel": [
+          384,
+          55
+        ],
+        "distance": -1,
+        "queries": 343,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1212,
+        "pixel": [
+          372,
+          55
+        ],
+        "distance": -1,
+        "queries": 338,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1213,
+        "pixel": [
+          378,
+          55
+        ],
+        "distance": -1,
+        "queries": 338,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1210,
+        "pixel": [
+          360,
+          55
+        ],
+        "distance": -1,
+        "queries": 336,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1209,
+        "pixel": [
+          353,
+          55
+        ],
+        "distance": -1,
+        "queries": 333,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1211,
+        "pixel": [
+          366,
+          55
+        ],
+        "distance": -1,
+        "queries": 333,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1208,
+        "pixel": [
+          347,
+          55
+        ],
+        "distance": -1,
+        "queries": 329,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1207,
+        "pixel": [
+          341,
+          55
+        ],
+        "distance": -1,
+        "queries": 328,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1206,
+        "pixel": [
+          335,
+          55
+        ],
+        "distance": -1,
+        "queries": 325,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1204,
+        "pixel": [
+          323,
+          55
+        ],
+        "distance": -1,
+        "queries": 324,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1205,
+        "pixel": [
+          329,
+          55
+        ],
+        "distance": -1,
+        "queries": 324,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1203,
+        "pixel": [
+          317,
+          55
+        ],
+        "distance": -1,
+        "queries": 321,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1202,
+        "pixel": [
+          310,
+          55
+        ],
+        "distance": -1,
+        "queries": 318,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1201,
+        "pixel": [
+          304,
+          55
+        ],
+        "distance": -1,
+        "queries": 317,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1200,
+        "pixel": [
+          298,
+          55
+        ],
+        "distance": -1,
+        "queries": 315,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1199,
+        "pixel": [
+          292,
+          55
+        ],
+        "distance": -1,
+        "queries": 310,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1196,
+        "pixel": [
+          273,
+          55
+        ],
+        "distance": -1,
+        "queries": 309,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1197,
+        "pixel": [
+          280,
+          55
+        ],
+        "distance": -1,
+        "queries": 309,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1198,
+        "pixel": [
+          286,
+          55
+        ],
+        "distance": -1,
+        "queries": 309,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1195,
+        "pixel": [
+          267,
+          55
+        ],
+        "distance": -1,
+        "queries": 307,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1193,
+        "pixel": [
+          255,
+          55
+        ],
+        "distance": -1,
+        "queries": 306,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1192,
+        "pixel": [
+          249,
+          55
+        ],
+        "distance": -1,
+        "queries": 303,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1194,
+        "pixel": [
+          261,
+          55
+        ],
+        "distance": -1,
+        "queries": 303,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1144,
+        "pixel": [
+          741,
+          49
+        ],
+        "distance": -1,
+        "queries": 302,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1142,
+        "pixel": [
+          729,
+          49
+        ],
+        "distance": -1,
+        "queries": 301,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1146,
+        "pixel": [
+          754,
+          49
+        ],
+        "distance": -1,
+        "queries": 301,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1148,
+        "pixel": [
+          766,
+          49
+        ],
+        "distance": -1,
+        "queries": 301,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1151,
+        "pixel": [
+          784,
+          49
+        ],
+        "distance": -1,
+        "queries": 301,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1147,
+        "pixel": [
+          760,
+          49
+        ],
+        "distance": -1,
+        "queries": 300,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1150,
+        "pixel": [
+          778,
+          49
+        ],
+        "distance": -1,
+        "queries": 299,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1191,
+        "pixel": [
+          243,
+          55
+        ],
+        "distance": -1,
+        "queries": 299,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1145,
+        "pixel": [
+          747,
+          49
+        ],
+        "distance": -1,
+        "queries": 298,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1149,
+        "pixel": [
+          772,
+          49
+        ],
+        "distance": -1,
+        "queries": 298,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1140,
+        "pixel": [
+          717,
+          49
+        ],
+        "distance": -1,
+        "queries": 297,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1143,
+        "pixel": [
+          735,
+          49
+        ],
+        "distance": -1,
+        "queries": 297,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1190,
+        "pixel": [
+          237,
+          55
+        ],
+        "distance": -1,
+        "queries": 297,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1297,
+        "pixel": [
+          107,
+          61
+        ],
+        "distance": 4222.5615234375,
+        "queries": 297,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1131,
+        "pixel": [
+          661,
+          49
+        ],
+        "distance": -1,
+        "queries": 296,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1141,
+        "pixel": [
+          723,
+          49
+        ],
+        "distance": -1,
+        "queries": 296,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1189,
+        "pixel": [
+          230,
+          55
+        ],
+        "distance": -1,
+        "queries": 296,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1139,
+        "pixel": [
+          711,
+          49
+        ],
+        "distance": -1,
+        "queries": 295,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1188,
+        "pixel": [
+          224,
+          55
+        ],
+        "distance": -1,
+        "queries": 294,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      },
+      {
+        "index": 1137,
+        "pixel": [
+          698,
+          49
+        ],
+        "distance": -1,
+        "queries": 293,
+        "rayDefinition": "Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction"
+      }
+    ],
+    "omitted": 689
+  },
+  "invalid": 0,
+  "diagnosticStepLimit": null,
+  "adapter": {}
+}

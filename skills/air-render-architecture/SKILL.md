@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary public Earth startup audit: docs/public-earth-startup-2026-10-31.md.
+Actual3ff all-requested compilation497.211s, not acceptable startup. Public
+gpuBurst URL does not enable the loopback-only bounded scheduler. New OPEN
+same-frame primary Glass tile demand must preserve world/secondary geometry,
+exact current GBuffer and inactive scratch color/distance contracts. Older
+one-frame zero coverage and inactive marker stores already exist; no repeat.
+Classifier alone is not host/native scheduling, compilation or FPS acceptance.
+
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md before another
 optimization. Both invocation-private AND per-view producer/header certificates
 are already tested/closed; don't rediscover them from a clean snapshot alone.
@@ -16,28 +24,79 @@ production Solar compile96.99->134.57s is CLOSED/NOT ACCEPTED. Do not integrate
 or rerun the unchanged R32 scope. NOT RHI/native admission,
 ordinary HDR, startup/FPS or public enablement. Preserve exact terrain prefix.
 
-Private exact-summary owner: docs/specular-point-summary-runtime-2026-10-30.md.
-Opt-in70,771,100B buffer/per-device limits, raw copied nodes+tables published
-together; immutable all-frame bit guards before12B anchor writes. Keep existing
-transaction lock/rebase rejection and both-view binding rollback. QA overrides
-only SpecularExpand with identical expanded-buffer ownership in both arms;
-ordinary flag/index/native stay unchanged. Actual3entries/layouts/error-free
-but NO useful whole-frame win; no default/native/max-window allocation acceptance.
+Clean Glass scene candidate CLOSED/NO PERFORMANCE PROMOTION:
+docs/glass-solar-scene-validation-2026-10-30.md.
+Selective main95 child cbc4e16d retains aggregate base reads (not development's
+indexed variant). Full2428PASS/1skip/nativecheck/build pass. Actual same-scene
+GPU42.795->43.745ms, Glass3.080->4.424ms; solarcompile107.951s vs20.854+89.969s
+shows no total win. ROI1636404displaycomponents equal/errors[]. Keep defaultOFF;
+do not repeat unchanged A/B or substitute earlier development compile timings.
+
+Production Glass split compile: docs/glass-solar-production-2026-10-30.md.
+Actual RHI layouts+unchanged modules, RTX3060Ti baseline147.85s vs26.32+84.76s;
+allready/errors[]. One baseline-first/cache-uncontrolled observation, not cold
+or whole-game/FPS/native proof. Fullgraph overhead/image gate next; defaultOFF.
+
+Exact Glass solar split: docs/glass-solar-visibility-2026-10-30.md (earlier audit
+linked there). DefaultOFF shared generator +browser/native opt-in stages.
+Scalar@148 in leaf padding/stride176; Z3dry/Z12full; old profiler slots stable,
+visibility appended6. Full2588PASS/1skip/native4PASS/Naga; actual controlled GPU
+2535HDR exact +poison/omission/ownership gates. External geometry/atmosphere
+are STUBS in numeric fixture. Real module compile/scene/nativeGPU/perf/public
+remain OPEN. Existing MISS sky split is NOT new; nested optical-depth cost stays.
+
+Dense aerial field candidate: docs/aerial-field-2026-10-30.md. DefaultOFF,
+loopback QA only; separate quarter-density producer/full-res resolve, local-view
+rgba32float owner, exact edge fallback, clear bank pinned across async compile.
+Exclude field stages from cloud catch-up; select by actual frame demand. Real
+GPU numeric/poison/omission/repair gates pass; cheap cases are SLOWER. CleanV2
+full-relief same-scene OFF45.285/ON39.879/reverseOFF45.744ms gives12-13% less
+wholeGPUtime in that fixed ground case. SPACE now10.682/11.010/10.551ms:
+no atmo saving +extra producer; UNIVERSAL admission rejected. Keep defaultOFF,
+require cost-aware view/data demand before promotion, not scene-name switching.
+No ordinary/native/deployment or100FPS/cold-start claim. Do not repeat these A/Bs.
+
+Adaptive surface aerial CLOSED/REJECTED: docs/aerial-quad-2026-10-30.md.
+Actual full-relief same-sceneOFF/ON/OFF:GPU40.960/42.041/41.288ms;
+Atmosphere10.945/12.255/10.945ms. Do not repeat masked-lane reuse as a speedup.
+Game index/RHI/manifest admission WITHDRAWN; tools-only reproduction remains.
+2x2 depth/normal-gated reuse with homogeneous transfer rescaling and exact edge
+fallback. One heavy call site/two barriers/no new bindings. Not Direct sky or
+the rejected per-sample cooperative path. Cheap-geometry GPU overhead exists;
+require full-relief same-scene total-cost/image gates before promotion. Depth
+agreement alone is not an atmospheric visibility/radiance error bound.
+
+Exact sky-view cache lifetime: docs/sky-view-cache-2026-10-29.md. DefaultOFF,
+per-view exact f32 dependencies plus terrain content versions; validity only
+after submission, poisoned on async GPU errors. Actual owner GPU4608components
+exact/15dispatches, not gameFPS. Ordinary moving Sun invalidates exact reuse;
+do not infer a general speedup or repeat frozenQA as ordinary-frame evidence.
+
+Direct sky wavefront CLOSED/REJECTED: docs/direct-sky-wavefront-2026-10-29.md.
+Actual fixed-ground240frameGPU:45.187->45.744ms, Direct19.268->20.185ms.
+No performance promotion/default/public change. Do not repeat unchanged.
+DefaultOFF, same canonical quadrature split into setup/12independentZqueries/
+orderedcomposition;128B bounded Direct scratch, record0 tile metadata96/112,
+no additional binding/uniform ABI. Cloud bank keeps stride and canonical fallback.
+ActualGPU5580HDR exact/grouped+separatepasses/3omission controls and Naga pass, NOT real-scene/FPS/
+startup/native/public acceptance. This differs from rejected shared-memory4ray
+cooperative trials; do not enable by default before total-cost/image gates.
 
 Browser device/cache: docs/device-session-pipeline-reuse-2026-10-29.md.
 Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
 resources cached; one active loss observer. Critical borrowed-resource retirement
 failure retains lease for retry, later cleanup failure discards it. Pro-only,
-browser-only. Public930/Deploy40919830605 and actual public Lab reentry prove
-14cachehits on device1/errors[]. V2 Orbit Glass reuse is separately versioned;
-V3 Orbit/FPS/first-cold/reload/native acceptance is NOT implied. See exact gates.
+browser-only. V3 actual Lab has14hits/14misses on repeated device1; V2 Orbit has
+separate real Glass reuse evidence, NOT a V3 Orbit/FPS/cold-start claim. Public930
+Deploy40919830605 succeeded; exact HTTPS and ordinary publicLab/menu/reentry
+also prove14cachehits on device1/errors[]. Document lifetime only, not page
+reload/disk/native cache; post/raster/rigid pipeline reuse remains open.
 
 Ordinary repeatable scene host: docs/scene-factory-reentry-2026-10-29.md.
 Fresh per-entry app closure, tracked boot/RHI/physics drain, serialized/cancellable
 menu admission and owner-safe metrics disposal precede device reuse. Glass keeps
-explicit full-document fallback. This precursor alone did not provide cache
-reuse; the later document-device integration is described above. Preserve
-clean release/runtime gates; source tests are not FPS proof.
+explicit full-document fallback. Source/tests are not cache hits or FPS proof;
+current RHI still destroys the device. Preserve clean release/runtime gates.
 
 Animation UI lifetime follow-up: docs/character-animation-ui-lifetime-2026-10-29.md.
 The helper change listener also needs the scene abort signal; retiring only app
@@ -49,12 +108,92 @@ Dry/no-GI/no-forced-consumer frames may omit Specular compile/dispatch, retainin
 Glass and cloud/atmosphere consumers with the actual color-owner binding.
 Typed f32/NaN guards and pendingOFF->ON readiness are mandatory. Shared shaders
 unchanged; browser host tests are not native parity or enabled-effect FPS proof.
+Selective030eb796 is public (Deploy40881186418 SUCCESS), exact HTTPS/bundles
+and public Lab ON/full-ready/image/errors checked. Public menu-return was
+interrupted by browser-control loss; do not inherit local menu acceptance as
+public acceptance. Mandatory glass cold compilation and EarthFPS remain open.
 
 Scene callback lifetime: docs/scene-callback-retirement-2026-10-29.md.
 Browser scene listeners use its abort signal; RAF/diagnostic timer handles are
 cancelled on close and late callbacks cannot render/update UI. Keep document
 settings/menu ownership separate. Host tests are not runtime/FPS acceptance;
 soft navigation/device leasing/cache integration remain separate work.
+Selective9c746472 is now public (Deploy40868078212 SUCCESS); clean2295tests,
+build/native check, localcontrols/earlyexit and publicLab image/errors/menu pass.
+Production86listeners exclude the development GPU-burst listener. No shader,
+FPS/cold-start speedup or full-light artistic acceptance claim follows.
+
+Pipeline lifetime component: docs/pipeline-cache-lifetime-2026-10-29.md.
+Exact source/entry/constants/layout + device identity, bounded LRU, pending
+reuse/failure eviction/device-loss retirement, no scene resources. Node9 and
+actual GPU independent-resource/device/loss gates pass. NOT RHI-wired/deployed
+or a startup/FPS fix: menu still reloads document and RHI destroys its device.
+Reentrant scene close/listener/physics ownership must precede real reuse.
+
+Scalar local-terrain compiler trial CLOSED/REJECTED:
+docs/terrain-distance-candidate-2026-10-29.md. Exact normal-free projection of
+canonical triangle DDA/atlas consumers passes12376 GPU root comparisons, but
+actual full-relief GlassSolarLighting103.169s->140.067s regresses. Tools-only,
+no ordinary/native/public admission; do not repeat this pair or infer faster
+compilation from fewer WGSL bytes. Public remains5e765b6e.
+
+Spatial16 atmosphere diagnostic: docs/atmosphere-spatial-layout-2026-10-29.md.
+Transpose cooperative sample/ray axes,16rays/256invocations/9472Bshared storage;
+no new resource/sample policy. One explicit flag owns source AND dispatch;
+loopback fixed-QA/dry/cooperative-only, defaultsOFF, clouds retain legacy path.
+Actual GPU108half components exact and production relief module17.776s compile
+pass; full game now TERMINAL:46.039ms total/26.771ms atmosphere, no demonstrated
+win over accepted42.467ms reference (not a matched new artifact pair). Static
+ROI2193000JPEG channels identical; scoped errors[], menu exit checked. NO demo
+promotion, do not repeat spatial16 or old4ray C. Native/public acceptance OPEN. This is distinct
+from rejected ordinary4ray C, not a reason to repeat that unchanged trial or
+claim speedup from small-fixture/compile results.
+
+Exact relief-certificate candidate: docs/relief-frame-certificate-2026-10-29.md.
+Reuse unused SkyFrame32B visibility.z, canonical GPU header validation against
+the same binding18 generation, then uniform19 enabled guard before stage pruning
+(including Trace). No CPU bit, private cache, root/math change or new storage
+slot. Naga+actual GPU10packet/2slot/2560branch and omitted/stale controls pass.
+Fixed-view full-game pair is TERMINAL:56.2299ms OFF versus54.2638ms ON,
+same P0/1905/7001 clocks and four photo layers; static scene ROI JPEG identical.
+Only3.50% GPU saving, while compilation still takes minutes. No demo/default
+promotion; ordinary/native admission remains OPEN. Keep OFF, do not repeat pair.
+
+Demo freeze2026-10-29: prioritize Earth FPS/NVIDIA startup and existing-scene
+stability over new features or broad rewrites. Sky-view LUT remains default-OFF:
+docs/sky-view-lut-2026-10-29.md. Shared canonical integration into per-view
+256x128RGBA16F, group0 sampled20/21, separate group2 producer; exact poles and
+texel-centre V mapping. Real GPU mapping/full-game startup pass; paired fixed
+daylight GPU56.033->47.874ms (including LUT), no query truncation/errors, small
+regional image error. Space13.468 vs baseline11.862ms is a REGRESSION: producer
+work with no relevant consumer saving. Global promotion REJECTED; future demand
+admission needed, not another blind default or repeated terminal A/B. Ordinary/
+sunset/orbit/native acceptance remains OPEN.
+Do not claim foreground FPS from the local240-frame GPU-fenced diagnostic.
+
+Per-view solar data prototype: docs/sky-frame-producer-2026-10-28.md.
+Shared32B producer storage(group2/0) -> consumer uniform(group0/19), distinct
+passes; never alias write/uniform in one pass or overwrite FrameUniforms.
+Consumer does not spend a ninth storage slot. Real GPU32B transition/math and
+production producer compilation pass. Browser DIAGNOSTIC host integration now
+exists(framePerf=1&skyFrame=1/dry/non-cooperative): strict pre-upload slot reuse
+guard, weak relief registrations, one earlier pass and fence-before-disposal.
+Cloud variants reuse the same producer. Host tests pass;55actual shared modules
+validate in native Naga. Native scheduling and actual image/FPS admission remain
+OPEN; default is unchanged. Coordinate ownership with hosts.
+
+Native incremental Glass candidate: docs/native-incremental-glass-2026-10-28.md.
+Glass/Specular have independent owners/jobs. Glass-only Atmosphere reads Glass;
+Specular retains Direct+Glass inputs; Glossy/Indirect require Specular. Admit
+both success and error only for matching request AND Arc graph owner. Invalidate
+targets/history on publication. Wiring, ordinary image and cost gates remain
+distinct; this is not a shader compile/FPS optimization by itself.
+DX12 production WorldDry Glass-only encode/binding controls now PASS559.82s;
+Lab graph regression PASS; canonical native-jolt suite141PASS/26ignored.
+Retained evidence lives under docs/evidence/native-incremental-glass-2026-10-28.
+Ordinary DX12/Jolt Orbit now visibly publishes Glass before pending Specular
+(14:28:03Z vs14:29:11Z), with before/after captures. WorldWater incremental
+image, native stale-result race and full-feature cost remain open; no FPS gain.
 
 Cooperative secondary sky API candidate:
 `docs/specular-cooperative-sky-2026-10-28.md`. Shared compact-tile callback

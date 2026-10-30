@@ -21,7 +21,7 @@ button.addEventListener('click',async()=>{
    referenceQueries:report.comparison?.reference.totalQueries,rootDifferences:report.comparison?.rootDifferences,
    isolatedGPUms:report.timing?.medianPerDispatchMs,
    enclosure:report.probeSummary,
-   scope:'Isolated compacted ray queries; not full scene time or FPS'},null,2);
+   scope:report.scope??'Isolated field queries; not full scene time or FPS'},null,2);
  };
  try{
   if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback diagnostic only');
@@ -30,9 +30,14 @@ button.addEventListener('click',async()=>{
   const manifest=await response.json();
   if(manifest.probe!==undefined&&manifest.probe!=='blend-enclosure')throw Error('Unknown numeric probe');
   report.assets=manifest.assets;report.candidateRevision=manifest.candidateRevision??null;report.dispatchMapping=manifest.dispatchMapping;
-  if(manifest.directionMode!==undefined&&!['captured','sun-at-captured-origins'].includes(manifest.directionMode))throw Error('Unknown query direction mode');
-  report.directionMode=manifest.directionMode??'captured';
+  if(manifest.directionMode!==undefined&&!['captured','sun-at-captured-origins','primary-centre-grid'].includes(manifest.directionMode))throw Error('Unknown query direction mode');
+  report.directionMode=manifest.directionMode??'captured';report.scope=manifest.scope;
   if(report.directionMode==='sun-at-captured-origins')document.querySelector('h1').textContent='Counterfactual Sun queries at captured origins (not actual solar transport)';
+  if(report.directionMode==='primary-centre-grid'){
+   document.querySelector('h1').textContent='Reconstructed primary centre rays (not logged primary queries)';
+   button.textContent='Run primary ray grid';
+   document.querySelector('title').textContent='Reconstructed primary relief queries';
+  }
   if(timingRequested&&(!manifest.candidate||manifest.trace||manifest.diagnosticStepLimit||manifest.probe))throw Error('Timing requires an untraced paired candidate');
   if(!Number.isInteger(manifest.rayCount)||manifest.rayCount<1||manifest.rayCount>65536)throw Error('Ray count budget');
   const assets={};
@@ -103,12 +108,18 @@ button.addEventListener('click',async()=>{
    document.querySelector('#rows').textContent=JSON.stringify({workloadSHA256:manifest.workloadSHA256,traceSHA256:manifest.traceSHA256,words:Array.from(words)});
    Object.assign(report,{status:invalid||report.errors.length||!normalAdmitted||normalViolations||!controlViolations?'FAIL':'PASS',scope:manifest.scope});show('Complete');return;
   }
-  const summary=summarizeActualReliefRows({words,rays:new Float32Array(assets.rays),pixelIds:new Uint32Array(assets.pixels)});
+  function summarize(words){
+   const result=summarizeActualReliefRows({words,rays:new Float32Array(assets.rays),pixelIds:new Uint32Array(assets.pixels)});
+   if(report.directionMode==='primary-centre-grid')result.tail.topCases=result.tail.topCases.map(({origin,direction,...item})=>({...item,
+    rayDefinition:'Reconstructed on GPU from captured camera and pixel; input storage encodes pixels, not origin/direction'}));
+   return result;
+  }
+  const summary=summarize(words);
   document.querySelector('#rows').textContent=JSON.stringify({workloadSHA256:manifest.workloadSHA256,words:Array.from(words),
    ...(trace?{trace,traceWords:Array.from(traceWords)}:{}),...(referenceWords?{candidate:manifest.candidate,referenceWords:Array.from(referenceWords)}:{})});
   let rootDifferences=0;
   if(referenceWords){
-   const baseline=summarizeActualReliefRows({words:referenceWords,rays:new Float32Array(assets.rays),pixelIds:new Uint32Array(assets.pixels)});
+   const baseline=summarize(referenceWords);
    const differences=[];
    for(let i=0;i<manifest.rayCount;i++)if(words[i*4]!==referenceWords[i*4]){rootDifferences++;if(differences.length<8)differences.push({index:i,referenceBits:referenceWords[i*4],candidateBits:words[i*4]});}
    report.comparison={candidate:manifest.candidate,rootDifferences,differences,reference:baseline,queryDifference:summary.totalQueries-baseline.totalQueries};

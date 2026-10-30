@@ -1,0 +1,59 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/2.8 / 2.5 mm
+- text: ISO 110
+- text: Focal 7 mm
+- text: Height 342.9 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.0604
+- text: FPS 1.0
+- text: Sim cap ∞
+- text: Ray 1.0
+- generic: "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s"
+- text: 31.10.2026 00:52:29
+- text: Time x1.00
+- dialog "Настройки движка":
+  - heading "Настройки" [level=2]
+  - paragraph: Графика, камера, освещение и мир
+  - button "Закрыть"
+  - combobox "Язык интерфейса":
+    - option "Русский" [selected]
+    - option "English"
+  - tablist "Разделы настроек":
+    - button "Система" [active]
+    - button "Мир и физика"
+    - button "Камера"
+    - button "Свет и атмосфера"
+    - button "Рендеринг"
+    - button "Эффекты"
+    - button "Сравнение"
+  - group "Графический движок":
+    - generic: Графический движок
+    - paragraph: "WebGPU: многопроходный рендеринг Pro Render."
+    - paragraph: WEBGPU
+    - text: Ограничение частоты кадров
+    - combobox "Ограничение частоты кадров":
+      - option "Без ограничения"
+      - option "30"
+      - option "40"
+      - option "60"
+      - option "90"
+      - option "120"
+      - option "144"
+    - paragraph: "Ограничивает частоту симуляции и отрисовки. Без ограничения: максимум, доступный браузеру."
+    - text: Постобработка
+    - combobox "Постобработка":
+      - option "Выключено"
+      - option "Повышение резкости" [selected]
+    - paragraph: Обработка готового изображения на GPU после рендеринга сцены.
+    - text: Сила повышения резкости
+    - slider "Сила повышения резкости 35 %": "35"
+    - generic: 35 %
+    - paragraph: Повышение резкости усиливает мелкие детали. Слишком высокое значение создаёт ореолы.
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1008.00 p95=1008.70 n=120 CPU total ms med=12.60 p95=16.11 n=120 CPU sim/player/char ms med=6.75 p95=9.90 n=120 CPU character subset ms med=4.60 p95=6.50 n=120 CPU packet ms med=4.30 p95=5.11 n=120 CPU present encode-submit ms med=1.50 p95=1.80 n=120 GPU frame ms med=122.39 p95=153.52 n=120 Scene present interval ms med=1006.10 p95=1010.75 n=120 counts raf=768 cpuFrames=767 scene=767 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=767 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=3.80 p95=4.61 n=120 CPU ray mesh subset ms med=0.10 p95=0.20 n=120 CPU present begin ms med=0.00 p95=0.10 n=120 CPU present scene-upload ms med=0.70 p95=0.81 n=120 CPU present views ms med=0.70 p95=0.90 n=120 CPU present finish-submit ms med=0.10 p95=0.10 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.60 p95=0.71 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 CPU character present copy subset ms med=0.00 p95=0.10 n=120 CPU character present surface subset ms med=0.60 p95=0.70 n=120 CPU character present upload subset ms med=0.50 p95=0.70 n=120 CPU character present upload-write subset ms med=0.50 p95=0.70 n=120 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=120 CPU character present bind-group subset ms med=0.00 p95=0.10 n=120 CPU character present final-output subset ms med=0.00 p95=0.10 n=120 GPU pro-trace ms med=8.91 p95=17.24 n=120 GPU direct-tiled-light-transport ms med=11.86 p95=20.97 n=120 GPU pro-atmosphere ms med=28.41 p95=44.31 n=120 GPU pro-output ms med=2.00 p95=3.94 n=120 GPU beginRenderPass ms med=0.62 p95=0.99 n=120 GPU post-pass-0 ms med=0.33 p95=1.38 n=120 GPU post-tile-max-0 ms med=0.23 p95=0.39 n=120 GPU post-tile-neighbor-0 ms med=0.07 p95=0.13 n=120 GPU glass-tiled-light-transport ms med=11.60 p95=14.56 n=120 GPU specular-tiled-light-transport ms med=45.09 p95=60.12 n=120 GPU exposure-meter-256-samples ms med=0.00 p95=0.00 n=120"
+- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0

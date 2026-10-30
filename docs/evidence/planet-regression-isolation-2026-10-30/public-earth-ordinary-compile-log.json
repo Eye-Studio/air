@@ -1,0 +1,608 @@
+[
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-10-30T21:48:39.593Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-10-30T21:48:39.593Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-10-30T21:48:39.593Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-10-30T21:48:39.593Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-10-30T21:48:39.594Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-30T21:48:39.596Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-30T21:50:13.527Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-30T21:50:13.527Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-10-30T21:51:52.902Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-10-30T21:51:53.401Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-10-30T21:51:53.412Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-10-30T21:51:54.239Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-10-30T21:51:54.240Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-10-30T21:51:54.319Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-10-30T21:51:54.353Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-10-30T21:51:54.388Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-10-30T21:51:54.419Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-10-30T21:51:55.322Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-10-30T21:51:55.374Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-30T21:51:55.374Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "[terrain] activation Object",
+    "timestamp": "2026-10-30T21:51:55.436Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-10-30T21:51:55.520Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: fetch",
+    "timestamp": "2026-10-30T21:51:55.530Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: fetch",
+    "timestamp": "2026-10-30T21:51:55.530Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: fetch",
+    "timestamp": "2026-10-30T21:51:55.530Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: fetch",
+    "timestamp": "2026-10-30T21:51:55.530Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: fetch",
+    "timestamp": "2026-10-30T21:51:55.531Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: fetch",
+    "timestamp": "2026-10-30T21:51:55.531Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: body",
+    "timestamp": "2026-10-30T21:51:55.552Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: body",
+    "timestamp": "2026-10-30T21:51:55.554Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: decode",
+    "timestamp": "2026-10-30T21:51:55.556Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: body",
+    "timestamp": "2026-10-30T21:51:55.561Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: body",
+    "timestamp": "2026-10-30T21:51:55.562Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: body",
+    "timestamp": "2026-10-30T21:51:55.562Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: decode",
+    "timestamp": "2026-10-30T21:51:55.564Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: decode",
+    "timestamp": "2026-10-30T21:51:55.568Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: resize",
+    "timestamp": "2026-10-30T21:51:55.605Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterRoughness: ready",
+    "timestamp": "2026-10-30T21:51:55.605Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: resize",
+    "timestamp": "2026-10-30T21:51:55.609Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterNormal: ready",
+    "timestamp": "2026-10-30T21:51:55.610Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: resize",
+    "timestamp": "2026-10-30T21:51:55.627Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterColor: ready",
+    "timestamp": "2026-10-30T21:51:55.627Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: body",
+    "timestamp": "2026-10-30T21:51:55.668Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: decode",
+    "timestamp": "2026-10-30T21:51:55.672Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: decode",
+    "timestamp": "2026-10-30T21:51:55.719Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: resize",
+    "timestamp": "2026-10-30T21:51:55.769Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] CharacterMetallic: ready",
+    "timestamp": "2026-10-30T21:51:55.770Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: resize",
+    "timestamp": "2026-10-30T21:51:55.857Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Night: ready",
+    "timestamp": "2026-10-30T21:51:55.857Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: decode",
+    "timestamp": "2026-10-30T21:51:56.012Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: resize",
+    "timestamp": "2026-10-30T21:51:56.581Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.",
+    "timestamp": "2026-10-30T21:51:56.581Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU texture] Ground: ready",
+    "timestamp": "2026-10-30T21:51:57.302Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-30T21:51:57.586Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (10983 ms)",
+    "timestamp": "2026-10-30T21:52:08.569Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-30T21:52:08.569Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (38014 ms)",
+    "timestamp": "2026-10-30T21:52:46.584Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-30T21:52:46.584Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (26 ms)",
+    "timestamp": "2026-10-30T21:52:46.609Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-30T21:52:46.609Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (122 ms)",
+    "timestamp": "2026-10-30T21:52:46.731Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-30T21:52:46.732Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (16877 ms)",
+    "timestamp": "2026-10-30T21:53:03.609Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-30T21:53:03.609Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (24496 ms)",
+    "timestamp": "2026-10-30T21:53:28.106Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-30T21:53:28.106Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (15932 ms)",
+    "timestamp": "2026-10-30T21:53:44.038Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-30T21:53:44.038Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (6763 ms)",
+    "timestamp": "2026-10-30T21:53:50.800Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-30T21:53:50.800Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (30 ms)",
+    "timestamp": "2026-10-30T21:53:50.830Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-30T21:53:51.039Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "RHI backend: WebGPU",
+    "timestamp": "2026-10-30T21:53:51.403Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-30T21:53:51.480Z",
+    "url": "https://airengine.tech/character.88586e2d10.js"
+  },
+  {
+    "level": "info",
+    "message": "Player hitbox applied Object",
+    "timestamp": "2026-10-30T21:53:51.480Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics synced Object",
+    "timestamp": "2026-10-30T21:53:51.480Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (71441 ms)",
+    "timestamp": "2026-10-30T21:55:02.482Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-30T21:55:02.482Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (10975 ms)",
+    "timestamp": "2026-10-30T21:55:13.455Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassLighting",
+    "timestamp": "2026-10-30T21:55:13.455Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (27776 ms)",
+    "timestamp": "2026-10-30T21:55:41.233Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassSolarLighting",
+    "timestamp": "2026-10-30T21:55:41.233Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (102191 ms)",
+    "timestamp": "2026-10-30T21:57:23.426Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassCompose",
+    "timestamp": "2026-10-30T21:57:23.426Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (32191 ms)",
+    "timestamp": "2026-10-30T21:57:55.615Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-30T21:57:55.754Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (38 ms)",
+    "timestamp": "2026-10-30T21:57:55.792Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-30T21:57:55.792Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (16420 ms)",
+    "timestamp": "2026-10-30T21:58:12.212Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-30T21:58:12.213Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (25812 ms)",
+    "timestamp": "2026-10-30T21:58:38.026Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-30T21:58:38.027Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (96724 ms)",
+    "timestamp": "2026-10-30T22:00:14.751Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-30T22:00:14.751Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (46 ms)",
+    "timestamp": "2026-10-30T22:00:14.797Z",
+    "url": "https://airengine.tech/app.1791b5585f.js"
+  }
+]

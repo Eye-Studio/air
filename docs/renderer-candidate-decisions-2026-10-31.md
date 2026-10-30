@@ -31,6 +31,11 @@ whole-frame timestamps, ordinary FPS and public delivery.
 | Actor-core v4 range loop | Actual11088results exact, ZERO jumps;2.302->3.236ms | CLOSED; axial fixtures don't establish actual-ray benefit | relief-range-loop-v4-2026-10-30.md |
 | Parent-only ERP, reflected query scope | Isolated0.5..2% saving, no useful demonstrated frame win | No unchanged promotion | actual-relief-tails-2026-10-30.md |
 | All-direction parent ERP, Sun proxy |79004queries unchanged;0.373->0.406ms slower | CLOSED cheap gate; COUNTERFACTUAL origins/directions, not actual Solar transport | complete-optical-depth-v3-2026-10-30.md |
+| All-direction parent ERP, primary camera grid |12288 reconstructed centre rays, roots exact;391164->320824queries;3.666->3.670ms | CLOSED cheap cost gate; not logged primary execution or whole-frame timing | primary-relief-cost-2026-10-31.md |
+| Runtime-uniform12x4 atmosphere loop bounds | Actual Direct258.831s/atmosphere115.862s compilation | CLOSED; do not rediscover dynamic bounds as an unrolling cure | dynamic-atmosphere-2026-10-27.md |
+| Exact per-view camera-solar data only | Actual scene ready, unstable GPU61..123ms; no matched useful speedup | CLOSED cache-only repeat; distinct from header certificate and angular LUT | sky-frame-producer-2026-10-28.md |
+| Primary Glass same-frame tile demand | Older one-frame zero coverage already proven; unconditional world-ring capability admits Glass | OPEN classifier/indirect ownership + actual GPU total-cost gate; never remove world/secondary rings or reuse previous-frame negative readback | primary-glass-demand-audit-2026-10-29.md |
+| Ordinary public Earth startup | All requested base stages ready, actual497.211s total, no errors; idleP5 RAF~1Hz | UNACCEPTABLE startup; not full-loadFPS. Public burst query is ignored by current loopback-only gate | public-earth-startup-2026-10-31.md |
 
 ## Decomposition And Review
 - Search this index and the named receipt before claiming an idea is new.

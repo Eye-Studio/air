@@ -1,0 +1,108 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/2.6 / 2.7 mm
+- text: ISO 132
+- text: Focal 7 mm
+- text: Height 342.8 m
+- text: Ball 0.2 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.0458
+- text: FPS 1.0
+- text: Sim cap ∞
+- text: Ray 1.0
+- generic: "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=compiling/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s"
+- text: 31.10.2026 00:51:59
+- text: Time x1.00
+- dialog "Настройки движка":
+  - heading "Настройки" [level=2]
+  - paragraph: Графика, камера, освещение и мир
+  - button "Закрыть"
+  - combobox "Язык интерфейса":
+    - option "Русский" [selected]
+    - option "English"
+  - tablist "Разделы настроек":
+    - button "Система"
+    - button "Мир и физика"
+    - button "Камера"
+    - button "Свет и атмосфера" [active]
+    - button "Рендеринг"
+    - button "Эффекты"
+    - button "Сравнение"
+  - group "Солнце":
+    - generic: Солнце
+    - checkbox "Солнечный свет Включено" [checked]
+    - text: Солнечный свет
+    - generic: Включено
+    - text: Высота солнца над горизонтом
+    - slider "Высота солнца над горизонтом 85 °": "85"
+    - generic: 85 °
+    - text: Направление солнца по горизонту
+    - slider "Направление солнца по горизонту 135 °": "135"
+    - generic: 135 °
+    - text: Яркость солнца
+    - slider "Яркость солнца 36 ×": "36"
+    - generic: 36 ×
+    - paragraph: Высота задаёт положение над горизонтом, азимут — направление по горизонту. Солнце освещает сцену параллельными лучами.
+  - group "Атмосфера":
+    - generic: Атмосфера
+    - checkbox "Атмосфера Включено" [checked]
+    - text: Атмосфера
+    - generic: Включено
+    - text: Плотность атмосферы
+    - slider "Плотность атмосферы 100 %": "100"
+    - generic: 100 %
+    - text: Толщина атмосферы
+    - slider "Толщина атмосферы 100 %": "100"
+    - generic: 100 %
+    - text: "Цвет атмосферы: красный"
+    - 'slider "Цвет атмосферы: красный 38 %"': "38"
+    - generic: 38 %
+    - text: "Цвет атмосферы: зелёный"
+    - 'slider "Цвет атмосферы: зелёный 62 %"': "62"
+    - generic: 62 %
+    - text: "Цвет атмосферы: синий"
+    - 'slider "Цвет атмосферы: синий 100 %"': "100"
+    - generic: 100 %
+    - paragraph: Атмосфера рассеивает свет. Плотность и толщина задаются относительно базовых значений; 100% толщины соответствует примерно 100 км.
+  - group "Облачный слой":
+    - generic: Облачный слой
+    - checkbox "Облачный слой Выключено"
+    - text: Облачный слой
+    - generic: Выключено
+    - status: Облака выключены.
+    - text: Нижняя граница облаков
+    - slider "Нижняя граница облаков 1 800 м": "1800"
+    - generic: 1 800 м
+    - text: Верхняя граница облаков
+    - slider "Верхняя граница облаков 12 000 м": "12000"
+    - generic: 12 000 м
+    - text: Плотность облаков
+    - slider "Плотность облаков 100 %": "100"
+    - generic: 100 %
+  - group "Локальный свет":
+    - generic: Локальный свет
+    - text: Яркость света
+    - slider "Яркость света 0 ×": "0"
+    - generic: 0 ×
+    - text: "Цвет света: красный"
+    - 'slider "Цвет света: красный 100 %"': "100"
+    - generic: 100 %
+    - text: "Цвет света: зелёный"
+    - 'slider "Цвет света: зелёный 96 %"': "96"
+    - generic: 96 %
+    - text: "Цвет света: синий"
+    - 'slider "Цвет света: синий 84 %"': "84"
+    - generic: 84 %
+  - group "Фоновое освещение":
+    - generic: Фоновое освещение
+    - text: Модель фонового света
+    - combobox "Модель фонового света":
+      - option "Выключено" [selected]
+      - option "Равномерный свет"
+      - option "Свет неба и земли"
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1008.20 p95=1008.60 n=120 CPU total ms med=10.20 p95=26.57 n=120 CPU sim/player/char ms med=3.90 p95=13.43 n=120 CPU character subset ms med=2.90 p95=10.23 n=120 CPU packet ms med=4.60 p95=9.94 n=120 CPU present encode-submit ms med=1.70 p95=5.51 n=120 GPU frame ms med=75.73 p95=126.13 n=120 Scene present interval ms med=1007.70 p95=1012.44 n=120 counts raf=145 cpuFrames=144 scene=144 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=144 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=3.90 p95=9.03 n=120 CPU ray mesh subset ms med=0.20 p95=0.30 n=120 CPU present begin ms med=0.10 p95=0.20 n=120 CPU present scene-upload ms med=0.85 p95=3.30 n=120 CPU present views ms med=0.80 p95=2.00 n=120 CPU present finish-submit ms med=0.10 p95=0.20 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.70 p95=1.71 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 CPU character present copy subset ms med=0.00 p95=0.10 n=120 CPU character present surface subset ms med=0.60 p95=1.70 n=120 CPU character present upload subset ms med=0.60 p95=1.60 n=120 CPU character present upload-write subset ms med=0.60 p95=1.60 n=120 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=120 CPU character present bind-group subset ms med=0.00 p95=0.10 n=120 CPU character present final-output subset ms med=0.00 p95=0.10 n=120 GPU pro-trace ms med=11.76 p95=20.66 n=120 GPU direct-tiled-light-transport ms med=15.01 p95=23.16 n=120 GPU pro-atmosphere ms med=44.17 p95=80.55 n=120 GPU pro-output ms med=2.75 p95=4.92 n=120 GPU beginRenderPass ms med=0.79 p95=1.32 n=120 GPU post-pass-0 ms med=1.05 p95=2.43 n=120 GPU post-tile-max-0 ms med=0.33 p95=0.46 n=120 GPU post-tile-neighbor-0 ms med=0.07 p95=0.13 n=120 GPU exposure-meter-256-samples ms med=0.00 p95=0.00 n=61"
+- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0

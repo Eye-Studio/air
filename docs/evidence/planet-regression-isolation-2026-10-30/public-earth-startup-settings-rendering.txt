@@ -1,0 +1,81 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/2.3 / 3.0 mm
+- text: ISO 103
+- text: Focal 7 mm
+- text: Height 342.9 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.0409
+- text: FPS 8.8
+- text: Sim cap ∞
+- text: Ray 4.5
+- generic: "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s"
+- text: 31.10.2026 00:52:17
+- text: Time x1.00
+- dialog "Настройки движка":
+  - heading "Настройки" [level=2]
+  - paragraph: Графика, камера, освещение и мир
+  - button "Закрыть"
+  - combobox "Язык интерфейса":
+    - option "Русский" [selected]
+    - option "English"
+  - tablist "Разделы настроек":
+    - button "Система"
+    - button "Мир и физика"
+    - button "Камера"
+    - button "Свет и атмосфера"
+    - button "Рендеринг" [active]
+    - button "Эффекты"
+    - button "Сравнение"
+  - group "Тени":
+    - generic: Тени
+    - checkbox "Тени Включено" [checked]
+    - text: Тени
+    - generic: Включено
+    - text: Метод расчёта теней
+    - combobox "Метод расчёта теней":
+      - option "Жёсткие"
+      - option "Несколько лучей"
+      - option "Аналитические" [selected]
+    - text: Обновление теней персонажа
+    - combobox "Обновление теней персонажа":
+      - option "На CPU" [selected]
+      - option "GPU (экспериментально)"
+    - paragraph: Тот же полный меш на CPU или GPU. Применяется при следующем входе в сцену.
+    - status: "Тени персонажа: CPU. Выбор применяется при следующем входе в сцену."
+  - group "Многопроходный рендеринг":
+    - generic: Многопроходный рендеринг
+    - paragraph: Свет, стекло, отражения и атмосфера рассчитываются отдельными проходами. Основные шейдеры загружаются при запуске сцены, отражения — в фоне.
+  - group "Трассировка":
+    - generic: Трассировка
+    - text: Метод рендеринга
+    - combobox "Метод рендеринга":
+      - option "Трассировка лучей" [selected]
+      - option "Трассировка путей"
+    - paragraph: "Трассировка лучей: прямой свет, тени и отражения. Трассировка путей: накопление выборок рассеянного света; требует времени для стабилизации изображения."
+  - group "Отражения":
+    - generic: Отражения
+    - checkbox "Отражения Включено" [checked]
+    - text: Отражения
+    - generic: Включено
+    - checkbox "Оптимизация отражений Включено" [checked]
+    - text: Оптимизация отражений
+    - generic: Включено
+    - text: Размытие отражений
+    - combobox "Размытие отражений":
+      - option "Выключено" [selected]
+      - option "Шумовые выборки"
+      - option "Выборки Пуассона"
+    - checkbox "Тени в отражениях Включено" [checked]
+    - text: Тени в отражениях
+    - generic: Включено
+    - text: Максимальная дистанция отражений
+    - slider "Максимальная дистанция отражений 140 м": "140"
+    - generic: 140 м
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1007.90 p95=1008.60 n=120 CPU total ms med=12.00 p95=16.02 n=120 CPU sim/player/char ms med=6.05 p95=9.62 n=120 CPU character subset ms med=3.60 p95=6.50 n=120 CPU packet ms med=4.30 p95=5.30 n=120 CPU present encode-submit ms med=1.50 p95=1.90 n=120 GPU frame ms med=105.91 p95=149.96 n=120 Scene present interval ms med=1005.90 p95=1010.61 n=120 counts raf=513 cpuFrames=512 scene=512 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=512 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=3.80 p95=4.61 n=120 CPU ray mesh subset ms med=0.10 p95=0.20 n=120 CPU present begin ms med=0.10 p95=0.10 n=120 CPU present scene-upload ms med=0.70 p95=0.91 n=120 CPU present views ms med=0.70 p95=0.90 n=120 CPU present finish-submit ms med=0.10 p95=0.20 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.60 p95=0.80 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 CPU character present copy subset ms med=0.00 p95=0.10 n=120 CPU character present surface subset ms med=0.60 p95=0.70 n=120 CPU character present upload subset ms med=0.50 p95=0.60 n=120 CPU character present upload-write subset ms med=0.50 p95=0.60 n=120 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=120 CPU character present bind-group subset ms med=0.00 p95=0.10 n=120 CPU character present final-output subset ms med=0.00 p95=0.10 n=120 GPU pro-trace ms med=10.58 p95=20.27 n=120 GPU direct-tiled-light-transport ms med=17.20 p95=26.68 n=120 GPU pro-atmosphere ms med=31.23 p95=56.39 n=120 GPU pro-output ms med=2.20 p95=4.22 n=120 GPU beginRenderPass ms med=0.69 p95=1.64 n=120 GPU post-pass-0 ms med=0.36 p95=1.39 n=120 GPU post-tile-max-0 ms med=0.26 p95=0.46 n=120 GPU post-tile-neighbor-0 ms med=0.07 p95=0.13 n=120 GPU glass-tiled-light-transport ms med=11.76 p95=14.43 n=98 GPU specular-tiled-light-transport ms med=44.04 p95=57.48 n=98 GPU exposure-meter-256-samples ms med=0.00 p95=0.00 n=14"
+- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0

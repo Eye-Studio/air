@@ -1,5 +1,43 @@
 # Current Agent Handoff
 
+## Latest Continuation / Primary Cost And Public Earth
+- Previous user-only reply NO PROGRESS; revalidated actual checkpoint3e8fa015
+  on remote private branch, normal HEAD02d196fb/index preserved. This turn
+  PROGRESS: new primary camera workload gate and actual ordinary PUBLIC startup
+  evidence, not a new runtime FPS fix. Full original goal remains active.
+- Read docs/renderer-candidate-decisions-2026-10-31.md FIRST. Added missing
+  closed dynamic-uniform loop and camera-solar-only trials; do not rediscover.
+- Primary all-rays parent query:12288 reconstructed centre/lens-zero rays,
+  authentic capture bytes/helpers; roots bitexact/errors[],391164->320824
+  queries but isolated GPU3.665920->3.670016ms, NO speed gain.22focused tests
+  pass/0skip incl existing Naga gates. Default unchanged, no fullscene rerun.
+  Receipt docs/primary-relief-cost-2026-10-31.md; RESEARCH new primary replay
+  builder/test/stager plus actual replay page labels, no RHI admission.
+- Ordinary PUBLIC3ff Earth actual all-ready:497.211s startup/compiler span;
+  GlassPrepare71.441s/GlassSolar102.191s/SpecularSolar96.724s. Current errors[].
+  Photos3layers/real GLO30 collider/atmosphere/reflections active, cloudsOFF.
+  Near camera occluded by large sphere, NOT quality accepted. RAF~1Hz/P5;
+  idle/mixed GPU medians NOT full-loadFPS. Public gpuBurst flag ignored due
+  loopback-only precision gate; no public bounded run occurred. Don't widen
+  gate alone: worker review found demand throttling/freshness/recovery gaps.
+  Receipt docs/public-earth-startup-2026-10-31.md +raw evidence public-earth-*.
+- Current browser3/replayTab1570325110 is PUBLIC GROUND MENU, normal menu exit
+  passed/errors[], deliverable marked. No live scene/compiler/map/device.
+  One HTTPS4173 listener PID22468 still serves ROOT dist, only test overlay
+  changed. No extra visible terminal/native/server or public deployment.
+- OPEN NEXT: exact SAME-FRAME GPU primary Glass tile demand/indirect dispatch,
+  not scene-name culling/removing rings or CPU previous-frame certification.
+  Existing docs/primary-glass-demand-audit-2026-10-29.md and V2 coverage ALREADY
+  audit and prove one old frame zero Glass; inactive marker stores already done.
+- Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af assigned bounded implementation
+  of ONLY RESEARCH shaders/webgpu/primary-glass-demand.mjs and corresponding
+  tests/primary-glass-demand.test.mjs. Revalidate actual worker status; don't
+  call source-only classifier a runtime speedup. Coordinator owns GPU fixture,
+  browser/native integration and acceptance next. Cursor breaker unchanged.
+- New private checkpoint script .air-agents/checkpoint-primary-relief.mjs will
+  record outcome in .air-agents/primary-relief-private.json; verify before repeat.
+  Public runtime remains3ff; no rejected candidate deployed.
+
 ## Latest Continuation / 2026-10-31 Local
 - Previous goal turn PROGRESS: published17% fixed-view GPU saving3ff. This turn
   PROGRESS: counterfactual solar gate rejected cheaply; complete physical OD
