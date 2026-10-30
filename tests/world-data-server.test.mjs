@@ -4,6 +4,22 @@ import { createWorldDataServer, startWorldDataServer } from '../tools/world-data
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { DETAIL_HTTP_ROOT } from '../tools/world-detail-http.mjs';
+
+test('production proxy and CI health probe route the active immutable generation', () => {
+  const nginx = readFileSync(new URL('../deploy/nginx.conf', import.meta.url), 'utf8');
+  const route = nginx.match(/location ~ (\^\/world-data\/[^ ]+) \{/);
+  assert.ok(route, 'bounded data proxy location');
+  const pattern = new RegExp(route[1]);
+  assert.ok(pattern.test(DETAIL_HTTP_ROOT + '/tiles/12/4952/779.json'));
+  assert.ok(pattern.test('/world-data/imagery-detail/swissimage-v1/tiles/18/1/1.json'));
+  assert.ok(pattern.test('/world-data/terrain-detail/copernicus-point-v1/tiles/1/1/1.json'));
+  assert.equal(pattern.test('/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4952/779.json'), false);
+  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes('http://proxy' + DETAIL_HTTP_ROOT + '/tiles/12/4952/779.json'));
+  assert.equal(workflow.includes('worldcover-annual-v2/'), false);
+});
 
 async function listen(t, store, options) {
   const server = createWorldDataServer(store, options);
@@ -29,7 +45,7 @@ test('data-only health is non-mutating, bounded and does not serve static files'
 test('data service routes metadata and distinguishes itself from static 404 pages', async t => {
   const { base } = await listen(t, { dispose() {}, request: async () => ({ status: 'queued', key: 'imagery/12/4952/779' }),
     asset: async () => null });
-  const path = '/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4952/779.json';
+  const path = '/world-data/imagery-detail/worldcover-annual-v3/tiles/12/4952/779.json';
   const response = await fetch(base + path);
   assert.equal(response.status, 202); assert.equal(response.headers.get('x-air-world-data'), '1');
   assert.equal((await response.json()).status, 'queued');
@@ -60,7 +76,7 @@ test('regional photos share the bounded data listener without crossing provider 
 
 test('unanticipated port errors are redacted rather than crashing the listener', async t => {
   const { base } = await listen(t, { dispose() {}, request: async () => { throw Error('private-file-name'); } });
-  const response = await fetch(base + '/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4952/779.json');
+  const response = await fetch(base + '/world-data/imagery-detail/worldcover-annual-v3/tiles/12/4952/779.json');
   assert.equal(response.status, 502);
   assert.ok(!(await response.text()).includes('private-file-name'));
   assert.equal((await fetch(base + '/healthz')).status, 200);

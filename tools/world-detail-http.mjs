@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-export const DETAIL_HTTP_ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+export const DETAIL_HTTP_ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
 
 /** Opt-in same-origin host adapter; keep disabled on public hosts without admission policy. */
 export function createWorldDetailHandler(store, { root = DETAIL_HTTP_ROOT } = {}) {

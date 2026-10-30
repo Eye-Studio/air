@@ -64,3 +64,22 @@ test('omitting the shared planetary grid reproduces the real CI packaging failur
   files.delete('engine/world/planet-imagery-grid.mjs');
   assert.throws(() => requireClosure(files, 'tools/prepare-worldcover-detail.mjs'), /Missing Docker.*planet-imagery-grid/);
 });
+
+test('detail Docker stage copies the full migrated v3 pack before verification', () => {
+  const root = 'assets/world/imagery/esa-worldcover-2021/annual-v3';
+  const stage = docker.split('FROM node-deps AS imagery-detail')[1].split('FROM node-deps AS build')[0];
+  const copy = `COPY ${root}/ ./${root}/`;
+  assert.ok(stage.includes(copy));
+  assert.ok(stage.indexOf(copy) < stage.indexOf('RUN node tools/prepare-worldcover-detail.mjs'));
+  assert.ok(docker.includes(`COPY --from=imagery-detail /app/${root}/ ./${root}/`));
+  assert.ok(!read('.dockerignore').includes('annual-v3'));
+  const preparation = JSON.parse(read(`${root}/preparation.json`));
+  assert.equal(preparation.tiles.length, 14);
+  for (const tile of preparation.tiles) assert.equal(readFileSync(new URL(`../${root}/${tile.file}`, import.meta.url)).length, tile.bytes);
+});
+
+test('world detail worker forwards the shared raw source cache separately from cooked root', () => {
+  const worker = read('tools/world-detail-cook-worker.mjs');
+  assert.match(worker, /root: workerData\.root, sourceRoot: workerData\.sourceRoot, annualFallback: true/);
+  assert.ok(worker.includes("workerData.provider !== 'worldcover-annual-v3'"));
+});

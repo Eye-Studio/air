@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -14,6 +14,7 @@ async function fixture(t, options = {}) {
   return { root, store };
 }
 async function prepared(address, root) {
+  root = address.sourceRoot ? root : join(root, 'rgbnir-v3');
   const tile = address.tile, file = `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`;
   const bytes = Buffer.from('verified-test-payload');
   const receipt = { version: 1, status: 'complete-tile', recipe: ANNUAL_RECIPE,
@@ -74,7 +75,7 @@ test('corrupt persistent bytes fail closed without overwriting permanent data', 
   let calls = 0;
   const { root, store } = await fixture(t, { cook: () => { calls++; } });
   const receipt = await prepared(detailTileAddress(12, 4312, 989), root);
-  await writeFile(join(root, receipt.file), Buffer.alloc(receipt.bytes, 7));
+  await writeFile(join(root, 'rgbnir-v3', receipt.file), Buffer.alloc(receipt.bytes, 7));
   assert.equal((await store.request(12, 4312, 989)).status, 'failed');
   await assert.rejects(store.asset(12, 4312, 989), /integrity/);
   assert.equal(calls, 0);
@@ -89,7 +90,7 @@ test('failed metadata reconciles later verified publication without a restart or
   await store.request(12, 4312, 990); await settled(store);
   assert.equal((await store.request(12, 4312, 990)).status, 'failed');
   const receipt = await prepared(detailTileAddress(12, 4312, 990), root);
-  await writeFile(join(root, receipt.file), Buffer.alloc(receipt.bytes, 7));
+  await writeFile(join(root, 'rgbnir-v3', receipt.file), Buffer.alloc(receipt.bytes, 7));
   assert.match((await store.request(12, 4312, 990)).error, /integrity/);
   await prepared(detailTileAddress(12, 4312, 990), root);
   const ready = await store.request(12, 4312, 990);
@@ -122,4 +123,43 @@ test('permanent verified assets remain readable when all new preparation is refu
   await prepared(detailTileAddress(12, 4312, 989), root);
   assert.equal((await store.request(12, 4312, 989)).status, 'ready');
   assert.ok(await store.asset(12, 4312, 989));
+});
+
+test('v3 ignores old cooked files, preserves them, and reuses raw source root', async t => {
+  let cooked = 0;
+  const { root, store } = await fixture(t, { cook: async (address, assetRoot) => {
+    cooked++;
+    assert.equal(assetRoot, join(root, 'rgbnir-v3'));
+    assert.equal(address.sourceRoot, join(root, 'source'));
+    assert.equal(await readFile(join(address.sourceRoot, 'raw-marker'), 'utf8'), 'existing verified raw cache');
+    await prepared(address, assetRoot);
+  } });
+  const address = detailTileAddress(12, 4312, 989);
+  // Place a plausible old asset directly in the pre-cutover cooked namespace.
+  const old = await prepared({ ...address, sourceRoot: join(root, 'source') }, root);
+  const oldReceiptPath = join(root, old.file.replace('.png', '.json'));
+  const oldReceipt = JSON.stringify({ ...old,
+    recipe: 'worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2' });
+  await writeFile(oldReceiptPath, oldReceipt);
+  const oldBytes = await readFile(join(root, old.file));
+  await mkdir(join(root, 'source'), { recursive: true });
+  await writeFile(join(root, 'source', 'raw-marker'), 'existing verified raw cache');
+  assert.equal(await store.asset(12, 4312, 989), null);
+  assert.ok(['queued', 'preparing'].includes((await store.request(12, 4312, 989)).status));
+  await settled(store);
+  assert.equal(cooked, 1);
+  assert.equal((await store.request(12, 4312, 989)).status, 'ready');
+  assert.equal((await store.asset(12, 4312, 989)).path, join(root, 'rgbnir-v3', old.file));
+  assert.deepEqual(await readFile(join(root, old.file)), oldBytes);
+  assert.equal(await readFile(oldReceiptPath, 'utf8'), oldReceipt);
+  assert.throws(() => detailTileAddress(12, 4312, 989, 'worldcover-annual-v2'), /provider/);
+});
+
+test('v2 recipe cannot be served from the v3 cooked namespace', async t => {
+  const { root, store } = await fixture(t, { cook: () => assert.fail('invalid generation must not recook') });
+  const receipt = await prepared(detailTileAddress(12, 4312, 989), root);
+  await writeFile(join(root, 'rgbnir-v3', receipt.file.replace('.png', '.json')),
+    JSON.stringify({ ...receipt, recipe: 'worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2' }));
+  assert.equal((await store.request(12, 4312, 989)).status, 'failed');
+  await assert.rejects(store.asset(12, 4312, 989), /receipt mismatch/);
 });

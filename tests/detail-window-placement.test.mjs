@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import annual from '../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
+import annual from '../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 import { planPlanetDetail } from '../engine/world/detail-imagery-plan.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
@@ -37,7 +37,7 @@ function assertCovers(plan, footprint) {
   assert.ok(plan.bounds.lonMax >= footprint.lonMax + shift, 'east edge covered');
 }
 
-test('annual-v2 real footprint selects zoom11 and retains the zoom12 fine tile', () => {
+test('annual-v3 real footprint selects zoom11 and retains the zoom12 fine tile', () => {
   const latitude = 46.51611328125;
   const longitude = 9.51416015625;
   const parent = imageryWindowAt(latitude, longitude, 7);

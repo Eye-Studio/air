@@ -1675,8 +1675,19 @@ async function initRHI() {
   }
   rhi = createdRhi;
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
-    signal: sceneLifetime.signal, getContext: () => ({ scene: ACTIVE_SCENE, sceneMode, cameraMode,
-      terrainStatus: terrainActivation.status, globalReliefReady: !!globalReliefPayload }) });
+    signal: sceneLifetime.signal, getContext: () => {
+      const local = terrainPatch?.worldToLocal(viewCamPos);
+      const sample = local ? terrainPatch.queryLocal(local.x, local.z) : null;
+      return { scene: ACTIVE_SCENE, sceneMode, cameraMode,
+        terrainStatus: terrainActivation.status, globalReliefReady: !!globalReliefPayload,
+        hostSnapshotScope: 'CPU context at request; submitted GPU frame may precede it',
+        cameraWorld: { ...viewCamPos }, bodyCenter: { ...gravityBody.center }, bodyRadius: gravityBody.radius,
+        datumAltitude: Math.hypot(viewCamPos.x - gravityBody.center.x, viewCamPos.y - gravityBody.center.y,
+          viewCamPos.z - gravityBody.center.z) - gravityBody.radius,
+        terrainLocal: local ?? null, terrainHeight: sample?.height ?? null,
+        terrainClearance: sample ? local.y - sample.height : null,
+        terrainNormal: sample?.normal ?? null, spawn: { ...gravityBody.spawn } };
+    } });
   updateCharacterShadowBackendStatus();
   window.__rhiBackend = rhi.backend;
   updateRHIStatus('WEBGPU');

@@ -241,7 +241,7 @@ jobs:
             -v "$PWD/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine
           docker exec "$prefix-proxy" nginx -t
           docker exec "$prefix-data" node --input-type=module -e \
-            "let passed=false; for(let i=0;i<15;i++){try{const r=await fetch('http://proxy/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4952/779.json',{method:'HEAD',signal:AbortSignal.timeout(3000)});if(r.status===404&&r.headers.get('x-air-world-data')==='1'){passed=true;break;}}catch{} await new Promise(r=>setTimeout(r,1000));} if(!passed)throw Error('proxy route');"
+            "let passed=false; for(let i=0;i<15;i++){try{const r=await fetch('http://proxy/world-data/imagery-detail/worldcover-annual-v3/tiles/12/4952/779.json',{method:'HEAD',signal:AbortSignal.timeout(3000)});if(r.status===404&&r.headers.get('x-air-world-data')==='1'){passed=true;break;}}catch{} await new Promise(r=>setTimeout(r,1000));} if(!passed)throw Error('proxy route');"
           docker restart "$prefix-data"
           docker exec "$prefix-data" node --input-type=module -e \
             "import {readFile} from 'node:fs/promises'; if(await readFile('/data/world-detail/.qa-volume-check','utf8')!=='fake QA marker')throw Error('volume persistence');"

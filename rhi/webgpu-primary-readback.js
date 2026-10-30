@@ -1,12 +1,13 @@
 /** Opt-in, one-shot diagnostic copies. Never used as a rendering admission certificate. */
 (function () {
-  async function read({ device, hit0, hit2, width, height }) {
+  async function read({ device, hit0, hit1, hit2, width, height }) {
     const api = window.EnginePrimaryHitStats;
-    const layout = api.getLayout(width, height);
+    const layout = api.getLayout(width, height, { includeColor: !!hit1 });
     const buffers = [];
     try {
       const copies = [[hit0, layout.hit0.bytesPerRow, layout.hit0.byteLength],
         [hit2, layout.hit2.bytesPerRow, layout.hit2.byteLength]];
+      if (hit1) copies.push([hit1, layout.hit1.bytesPerRow, layout.hit1.byteLength]);
       const encoder = device.createCommandEncoder({ label: 'primary-hit-diagnostic-copy' });
       for (const [texture, bytesPerRow, size] of copies) {
         const buffer = device.createBuffer({ label: 'primary-hit-diagnostic-readback', size,
@@ -19,7 +20,8 @@
       const maps = await Promise.allSettled(buffers.map(async buffer => buffer.mapAsync(GPUMapMode.READ)));
       const failed = maps.find(result => result.status === 'rejected');
       if (failed) throw failed.reason;
-      return api.analyze({ width, height, hit0: buffers[0].getMappedRange(), hit2: buffers[1].getMappedRange() });
+      return api.analyze({ width, height, hit0: buffers[0].getMappedRange(), hit2: buffers[1].getMappedRange(),
+        ...(hit1 ? { hit1: buffers[2].getMappedRange() } : {}) });
     } finally {
       for (const buffer of buffers) {
         if (buffer.mapState === 'mapped') buffer.unmap();

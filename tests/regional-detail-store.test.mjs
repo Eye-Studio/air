@@ -45,7 +45,7 @@ test('regional store retains provider provenance and never treats WorldCover rec
   assert.equal(ready.entry.source.attribution, SWISSIMAGE_SOURCE.attribution);
   assert.equal(ready.entry.coveredPixels, 512 ** 2);
   assert.equal((await store.asset(tile.zoom, tile.x, tile.y)).path, path);
-  await writeFile(path.replace('.png', '.json'), JSON.stringify({ ...receipt, recipe: 'worldcover-annual-v2' }));
+  await writeFile(path.replace('.png', '.json'), JSON.stringify({ ...receipt, recipe: 'worldcover-annual-v3' }));
   await assert.rejects(store.asset(tile.zoom, tile.x, tile.y), /mismatch/);
   await writeFile(path.replace('.png', '.json'), JSON.stringify({ ...receipt, source: { ...SWISSIMAGE_SOURCE, attribution: 'wrong' } }));
   await assert.rejects(store.asset(tile.zoom, tile.x, tile.y), /provenance/);
@@ -70,6 +70,6 @@ test('regional endpoint is isolated, accepts six-digit ERP addresses and HEAD ca
   const reply = await run(path, 'GET');
   assert.equal(reply.status, 202); assert.equal(JSON.parse(reply.body).root, rootUrl);
   assert.equal(requests, 1); assert.equal(assets, 1);
-  assert.equal((await run('/world-data/imagery-detail/worldcover-annual-v2/tiles/12/1/1.json', 'GET')).handled, false);
+  assert.equal((await run('/world-data/imagery-detail/worldcover-annual-v3/tiles/12/1/1.json', 'GET')).handled, false);
   assert.throws(() => createWorldDetailHandler({}, { root: '/unrestricted' }), /root/);
 });

@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Physical WorldCover bands: docs/worldcover-physical-rgb-2026-10-30.md.
+Use actual asynchronous TIFF GDAL metadata: B04/red, B03/green, B02/blue,
+B08/infrared, NOT collection wavelength-list ordering. Conversion changes
+require new immutable recipes, asset/provider namespaces and pinned pack hashes;
+never overwrite old prepared imagery or drop reusable verified raw COG ranges.
+GPU material readback distinguishes wrong cooked color from geometry/lighting.
+Pack/data tests are not ordinary visual or frame-time acceptance.
+
 Foreground photo admission: docs/planet-foreground-imagery-2026-10-29.md.
 Use canonical world.surfaceViewDetailInterest, not centre-only range/all-ray-hit
 admission:15 real rays,20km and4x-nearest foreground window, non-degenerate area.

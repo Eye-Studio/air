@@ -77,9 +77,11 @@ test('primary readback usage is opt-in and resize advances its target generation
  const ordinary=loadTargets();ordinary.targets.ensurePostTextures(17,3);
  assert.throws(()=>ordinary.targets.getPrimaryReadbackTextures(),/not enabled/);
  assert.equal(ordinary.targets.getProBufferViews().gbufHit2View.texture.descriptor.usage & USAGE.COPY_SRC,0);
+ assert.equal(ordinary.targets.getProBufferViews().gbufHit1View.texture.descriptor.usage & USAGE.COPY_SRC,0);
  const diagnostic=loadTargets({primaryReadback:true});diagnostic.targets.ensurePostTextures(17,3);
  const first=diagnostic.targets.getPrimaryReadbackTextures();
  assert.equal(first.hit0.descriptor.usage & USAGE.COPY_SRC,USAGE.COPY_SRC);
+ assert.equal(first.hit1.descriptor.usage & USAGE.COPY_SRC,USAGE.COPY_SRC);
  assert.equal(first.hit2.descriptor.usage & USAGE.COPY_SRC,USAGE.COPY_SRC);
  diagnostic.targets.ensurePostTextures(17,3);assert.equal(diagnostic.targets.state.generation,first.generation);
  diagnostic.targets.ensurePostTextures(18,3);

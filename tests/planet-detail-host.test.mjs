@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import preparation from '../assets/world/imagery/esa-worldcover-2021/preparation.json' with { type: 'json' };
-import annual from '../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
+import annual from '../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { planPlanetDetail, createPlanetDetailPack } from '../env/browser/planet-detail-imagery.mjs';
 import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
@@ -146,8 +146,9 @@ test('partial real detail publication reports missing layers rather than full re
   h.dispose();
 });
 test('release includes only pinned detail PNGs, not source ranges or unknown files', () => {
-  const root = 'assets/world/imagery/esa-worldcover-2021/annual-v2';
+  const root = 'assets/world/imagery/esa-worldcover-2021/annual-v3';
   assert.equal(includeReleaseAsset(`${root}/${annual.tiles[0].file}`), true);
+  assert.equal(includeReleaseAsset(`assets/world/imagery/esa-worldcover-2021/annual-v2/${annual.tiles[0].file}`), false);
   for (const path of ['source', 'source/N46E009/0-1024.bin', 'tiles/12/4312/989.json', 'tiles/12/0/0.png', 'preparation.json.tmp'])
     assert.equal(includeReleaseAsset(`${root}/${path}`), false);
   for (const path of ['', '/source/0-1024.bin', '/v1/source/native/ranges.json', '/v1/tiles/18/1/1.png']) {
@@ -186,7 +187,7 @@ test('fine provider uses the same ordinary planet loader and reports its actual 
 
 test('ordinary planet host keeps one busy job across frames and publishes after admission recovers', async () => {
   const position = { latitude: 35.68, longitude: 139.76, height: 4500 };
-  const root = '/world-data/imagery-detail/worldcover-annual-v2';
+  const root = '/world-data/imagery-detail/worldcover-annual-v3';
   const bytes = new Uint8Array([137, 80, 78, 71]);
   let calls = 0, release;
   const pack = createStreamedDetailPack({

@@ -25,7 +25,7 @@ export function annualTargets(recipe) {
   return [...targets.values()];
 }
 
-export async function cookAnnualPack(root = 'assets/world/imagery/esa-worldcover-2021/annual-v2', { onProgress = console.log } = {}) {
+export async function cookAnnualPack(root = 'assets/world/imagery/esa-worldcover-2021/annual-v3', { onProgress = console.log } = {}) {
   root = resolve(root);
   const recipe = JSON.parse(await readFile(join(root, 'recipe.json'), 'utf8'));
   const tiles = [];

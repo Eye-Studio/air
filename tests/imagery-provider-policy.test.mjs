@@ -9,7 +9,7 @@ test('provider descriptors preserve source metadata, same-origin roots and zoom 
   const swiss = select();
   const world = select(0, 0);
   assert.equal(swiss.id, 'swissimage-v1');
-  assert.equal(world.id, 'worldcover-annual-v2');
+  assert.equal(world.id, 'worldcover-annual-v3');
   for (const [provider, min, max, resolution] of [[swiss, 12, 18, 0.1], [world, 8, 14, 10]]) {
     assert.equal(provider.baseUrl, `/world-data/imagery-detail/${provider.id}`);
     assert.equal(provider.minZoom, min);
@@ -31,7 +31,7 @@ test('regional candidate bbox includes edges but not neighboring positions', () 
   }
   for (const [lat, lon] of [[45.7 - 1e-10, 8], [47.9 + 1e-10, 8],
     [46, 5.8 - 1e-10], [46, 10.6 + 1e-10], [0, 8], [46, 120]]) {
-    assert.equal(select(lat, lon).id, 'worldcover-annual-v2');
+    assert.equal(select(lat, lon).id, 'worldcover-annual-v3');
   }
 });
 
@@ -40,7 +40,7 @@ test('regional preference requires strictly less than eight metres per pixel', (
     assert.equal(select(46, 8, footprint).id, 'swissimage-v1');
   }
   for (const footprint of [8, 8.000000001, Number.MAX_VALUE]) {
-    assert.equal(select(46, 8, footprint).id, 'worldcover-annual-v2');
+    assert.equal(select(46, 8, footprint).id, 'worldcover-annual-v3');
   }
 });
 
@@ -50,7 +50,7 @@ test('longitude wraps before shifting, including tiny and huge finite values', (
   }
   for (const lon of [Number.MIN_VALUE, 1e-15, -1e-15, Number.MAX_VALUE, -Number.MAX_VALUE]) {
     assert.strictEqual(select(46, lon), select(46, lon % 360));
-    assert.equal(select(46, lon).id, 'worldcover-annual-v2');
+    assert.equal(select(46, lon).id, 'worldcover-annual-v3');
   }
   for (const lon of [-540, -180, 180, 540]) {
     assert.strictEqual(select(46, lon), select(46, -180));
@@ -58,7 +58,7 @@ test('longitude wraps before shifting, including tiny and huge finite values', (
 });
 
 test('actual WorldCover latitude range excludes northern edge and poles', () => {
-  for (const lat of [-60, 0, 83 - 1e-10]) assert.equal(select(lat, 0).id, 'worldcover-annual-v2');
+  for (const lat of [-60, 0, 83 - 1e-10]) assert.equal(select(lat, 0).id, 'worldcover-annual-v3');
   for (const lat of [-90, -60 - 1e-10, 83, 90]) assert.equal(select(lat, 0), null);
 });
 

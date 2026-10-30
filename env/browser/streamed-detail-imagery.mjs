@@ -5,7 +5,7 @@ import { selectImageryProvider, SWISSIMAGE } from '../../engine/world/imagery-pr
 import { SWISSIMAGE_SOURCE } from '../../engine/world/swissimage-source.mjs';
 import { createProgressivePhotoSource } from './progressive-photo-source.mjs';
 
-const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+const ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
 
 /** Same planetary atlas/material, but geographic demand is not limited to the fixture catalog. */
 function createWorldcoverDetailPack(options = {}) {

@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return {promise,resolve,reject}; };
-function fixture({ failSubmit=false, syncMapFailure=false }={}) {
-  const window = {}, buffers=[], copies=[], gates=[deferred(),deferred()];
+function fixture({ failSubmit=false, syncMapFailure=false, includeColor=false }={}) {
+  const window = {}, buffers=[], copies=[], gates=Array.from({length:includeColor?3:2},()=>deferred());
   vm.runInNewContext(read('../engine/render/primary-hit-stats.js'), {window,ArrayBuffer,DataView});
   vm.runInNewContext(read('../rhi/webgpu-primary-readback.js'), {window,GPUBufferUsage:{COPY_DST:1,MAP_READ:2},GPUMapMode:{READ:1}});
-  const width=17,height=2,layout=window.EnginePrimaryHitStats.getLayout(width,height);
+  const width=17,height=2,layout=window.EnginePrimaryHitStats.getLayout(width,height,{includeColor});
   const hit0={bytes:new Uint8Array(layout.hit0.byteLength)},hit2={bytes:new Uint8Array(layout.hit2.byteLength)};
   const d0=new DataView(hit0.bytes.buffer),d2=new DataView(hit2.bytes.buffer);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)d0.setFloat32(y*layout.hit0.bytesPerRow+x*16+12,-1,true);
@@ -25,7 +25,9 @@ function fixture({ failSubmit=false, syncMapFailure=false }={}) {
     createCommandEncoder(){return{copyTextureToBuffer(src,dst,extent){copies.push({src,dst,extent});},finish(){return copies;}};},
     queue:{submit(){submissions++;if(failSubmit)throw Error('submit failed');for(const {src,dst}of copies)dst.buffer.bytes.set(src.texture.bytes);}},
   };
-  const source={hit0,hit2,width,height,generation:3};
+  const hit1=includeColor?{bytes:new Uint8Array(layout.hit1.byteLength)}:null;
+  if(hit1){d2.setUint16(4,0x3c00,true);new DataView(hit1.bytes.buffer).setUint16(0,0x3800,true);}
+  const source={hit0,hit2,...(hit1?{hit1}:{}),width,height,generation:3};
   let frame={serial:8,width,height,generation:3},closed=false;
   const owner=window.EngineWebGPUPrimaryReadback.create({device,targets:{getPrimaryReadbackTextures:()=>source},
     getFrame:()=>frame,isClosed:()=>closed});
@@ -39,6 +41,23 @@ test('one-shot copy uses padded rows, shares admission and returns actual decode
   assert.equal(r.serial,8);assert.equal(r.stats.pixels,34);assert.equal(r.stats.primaryGlass,1);assert.equal(r.stats.miss,33);
   assert.equal(f.submissions,1);assert.deepEqual(Array.from(f.copies[0].extent),[17,2]);
   assert.equal(f.copies[0].dst.bytesPerRow,512);assert.equal(f.copies[1].dst.bytesPerRow,256);
+  assert.ok(f.buffers.every(b=>b.destroyed===1));
+});
+
+test('optional material copy is padded, mapped and retired with both geometry buffers',async()=>{
+  const f=fixture({includeColor:true}),job=f.owner.request();
+  await Promise.resolve();f.gates.forEach(g=>g.resolve());const result=await job;
+  assert.equal(f.copies.length,3);assert.equal(f.copies[2].src.texture,f.source.hit1);
+  assert.equal(f.copies[2].dst.bytesPerRow,256);assert.equal(result.stats.body,1);
+  assert.ok(result.stats.bodyDetail);assert.equal(f.submissions,1);
+  assert.ok(f.buffers.every(b=>b.destroyed===1));
+});
+
+test('material mapping failure waits for both pending geometry siblings',async()=>{
+  const f=fixture({includeColor:true}),job=f.owner.request();const failed=assert.rejects(job,/color map failure/);
+  await Promise.resolve();f.gates[2].reject(Error('color map failure'));
+  await Promise.resolve();await Promise.resolve();assert.ok(f.buffers.every(b=>b.destroyed===0));
+  f.gates[0].resolve();f.gates[1].resolve();await failed;
   assert.ok(f.buffers.every(b=>b.destroyed===1));
 });
 

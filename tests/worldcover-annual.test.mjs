@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { annualTargets } from '../tools/cook-worldcover-annual-pack.mjs';
 import { selectWorldcoverOverview, fillWorldcoverNodata, sampleWorldcoverWindow } from '../tools/cook-worldcover-tile.mjs';
-import recipe from '../assets/world/imagery/esa-worldcover-2021/annual-v2/recipe.json' with { type: 'json' };
-import manifest from '../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
+import recipe from '../assets/world/imagery/esa-worldcover-2021/annual-v3/recipe.json' with { type: 'json' };
+import manifest from '../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 
 test('coherent regional parents cover both sides, with pinned finer levels', () => {
   const targets = annualTargets(recipe);
@@ -29,5 +29,5 @@ test('overview sampler uses actual grid dimensions rather than hardcoded12000 ed
     700, 800, 900, 0, 1000, 1100, 1200, 0]);
   const color = sampleWorldcoverWindow({ raster, window: [0, 0, 2, 2],
     origin: [9, 47], resolution: [.5, -.5], sourceWidth: 2, sourceHeight: 2 }, 46, 10);
-  for (const [a, b] of color.map((v, i) => [v, [.12, .11, .1, 1][i]])) assert.ok(Math.abs(a - b) < 1e-12);
+  for (const [a, b] of color.map((v, i) => [v, [.1, .11, .12, 1][i]])) assert.ok(Math.abs(a - b) < 1e-12);
 });

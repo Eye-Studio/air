@@ -5,7 +5,7 @@ import { PNG } from 'pngjs';
 import { verifyWorldDataRelease } from '../tools/verify-world-data-release.mjs';
 
 const SITE = 'https://release.example.invalid/';
-const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+const ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
 const META = `${ROOT}/tiles/12/4952/779.json`;
 const PNG_PATH = `${ROOT}/tiles/12/4952/779.png`;
 const KEY = 'imagery/12/4952/779';

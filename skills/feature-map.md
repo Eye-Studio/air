@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+WorldCover physical RGB correction:
+docs/worldcover-physical-rgb-2026-10-30.md. Actual TIFF band metadata, shared
+conversion, verified immutable cooked-pixel migration and generation cutover.
+Source recook and GPU material diagnosis are distinct from final image/FPS
+and public release acceptance; see the receipt for current limits.
+
 Pro primary sky camera-ray ownership:
 docs/pro-primary-sky-miss-2026-10-30.md. Direct-only same-ray MISS reuse,
 guarded small-body query, browser/native capability admission and unchanged

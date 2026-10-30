@@ -24,7 +24,7 @@ export async function verifyPhotoHierarchy({ root = ROOT, output, view = {
   if (!plan?.streamed) throw Error('No global photographic hierarchy demand');
   const details = [], receipts = [];
   for (const { tile } of plan.tiles) {
-    const base = join(root, 'assets/world/imagery/esa-worldcover-2021/on-demand-v2/tiles',
+    const base = join(root, 'assets/world/imagery/esa-worldcover-2021/on-demand-v2/rgbnir-v3/tiles',
       String(tile.zoom), String(tile.x), String(tile.y));
     const bytes = await readFile(base + '.png'), receipt = JSON.parse(await readFile(base + '.json', 'utf8'));
     const sha256 = createHash('sha256').update(bytes).digest('hex');

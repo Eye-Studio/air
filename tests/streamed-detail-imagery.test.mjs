@@ -5,7 +5,7 @@ import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 
-const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+const ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
 const view = { latitude: 35.68, longitude: 139.76, height: 4500 };
 const parent = imageryWindowAt(view.latitude, view.longitude, 7);
 const bytes = Buffer.from('encoded-png-fixture');
@@ -73,7 +73,7 @@ test('one prepared fine tile cannot suppress missing neighbors in the planetary 
   assert.deepEqual(images.map(item => item.tile.key), plan.tiles.map(item => item.tile.key));
   assert.equal(calls.filter(url => url.endsWith('.json')).length, plan.tiles.length - 1,
     'request missing neighbor and genuine coarse parents, not the prepared fine image');
-  assert.ok(calls.some(url => url.startsWith('/assets/world/imagery/esa-worldcover-2021/annual-v2/')));
+  assert.ok(calls.some(url => url.startsWith('/assets/world/imagery/esa-worldcover-2021/annual-v3/')));
   assert.ok(calls.some(url => url.startsWith(ROOT)));
   assert.equal(pack.stats().streamed.resident, plan.tiles.length);
   pack.dispose(); assert.equal(closed, plan.tiles.length);

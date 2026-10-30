@@ -5,7 +5,7 @@ import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 
-const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+const ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
 const bytes = Buffer.from('global-progressive-photo');
 const sha256 = createHash('sha256').update(bytes).digest('hex');
 const tile = worldcoverOutputTileAt(35.68, 139.76, 12), span = tile.bounds.lonMax - tile.bounds.lonMin;

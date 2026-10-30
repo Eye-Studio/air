@@ -6,19 +6,34 @@ import { join, resolve, dirname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import { prepareWorldcoverDetail, validateDetailPreparation } from '../tools/prepare-worldcover-detail.mjs';
+import { RECIPE, ANNUAL_RECIPE } from '../tools/cook-worldcover-tile.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const pinned = JSON.parse(await readFile(new URL('../assets/world/imagery/esa-worldcover-2021/preparation.json', import.meta.url), 'utf8'));
+const pinned = JSON.parse(await readFile(new URL('../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json', import.meta.url), 'utf8'));
 test('tracked preparation identifies real tiles but never claims a whole 10m planet', () => {
   validateDetailPreparation(pinned);
-  assert.equal(pinned.tiles.length, 2);
-  assert.match(pinned.coverageClaim, /not a complete/);
+  assert.equal(pinned.tiles.length, 14);
+  assert.match(pinned.coverageClaim, /not whole-world/);
   for (const alter of [m => m.tiles.push(m.tiles[0]), m => m.tiles[0].file = '../foreign.png',
     m => m.tiles[0].key = 'imagery/12/0/0', m => m.tiles[0].rgbaSha256 = 'bad',
     m => m.status = 'complete', m => m.tiles[0].zoom = 7]) {
     const manifest = structuredClone(pinned); alter(manifest);
     assert.throws(() => validateDetailPreparation(manifest), /WorldCover|zoom/);
   }
+});
+
+test('preparation accepts only corrected detail and annual recipe versions', () => {
+  validateDetailPreparation({ ...pinned, recipe: ANNUAL_RECIPE });
+  const detail = { ...pinned, recipe: RECIPE, tiles: pinned.tiles.filter(tile => tile.zoom >= 11) };
+  validateDetailPreparation(detail);
+  for (const recipe of ['worldcover2021-erp-bilinear-linear-srgb-alpha-png-v1',
+    'worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2'])
+    assert.throws(() => validateDetailPreparation({ ...pinned, recipe }), /manifest/);
+});
+
+test('default annual-v3 pack verifies all 14 migrated tiles without cooking', async () => {
+  const result = await prepareWorldcoverDetail(undefined, { cook: () => assert.fail('complete pack must not recook') });
+  assert.equal(result.tiles.length, 14);
 });
 
 async function fixture(t) {

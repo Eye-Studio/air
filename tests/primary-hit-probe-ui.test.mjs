@@ -4,6 +4,22 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {setImmediate as tick} from 'node:timers/promises';
 const source=readFileSync(new URL('../env/browser/primary-hit-probe-ui.js',import.meta.url),'utf8');
+
+test('actual app context distinguishes reference-datum height from collider clearance',()=>{
+ const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+ const callback=app.match(/getContext: (\(\) => \{[\s\S]*?\n    \}) \}\);/)?.[1];
+ assert.ok(callback);
+ const context={ACTIVE_SCENE:'earth',sceneMode:'earth',cameraMode:'ball',
+   terrainActivation:{status:'ready'},globalReliefPayload:{},viewCamPos:{x:0,y:1010,z:0},
+   gravityBody:{center:{x:0,y:0,z:0},radius:1000,spawn:{latDeg:23,lonDeg:0}},
+   terrainPatch:{worldToLocal:p=>({x:p.x,y:4,z:p.z}),queryLocal:()=>({height:3.8,normal:{x:0,y:1,z:0}})}};
+ const read=vm.runInNewContext(`(${callback})`,context),result=read();
+ assert.equal(result.datumAltitude,10);assert.ok(Math.abs(result.terrainClearance-.2)<1e-12);
+ assert.equal(result.terrainHeight,3.8);assert.match(result.hostSnapshotScope,/may precede/);
+ context.viewCamPos.y=1020;assert.equal(result.cameraWorld.y,1010);
+ context.terrainPatch=null;const absent=read();assert.equal(absent.terrainClearance,null);
+ assert.equal(absent.terrainHeight,null);assert.equal(absent.terrainLocal,null);
+});
 function fixture({aborted=false,contextFailure=false}={}){
  const nodes=[],body=[];let resolve,reject,requests=0;
  const pending=new Promise((a,b)=>{resolve=a;reject=b;});

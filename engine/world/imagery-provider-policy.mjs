@@ -1,8 +1,8 @@
 /** Pure source preference; hosts own readiness, nodata fallback and delivered grids. */
 const WORLDCOVER = Object.freeze({
-  id: 'worldcover-annual-v2',
+  id: 'worldcover-annual-v3',
   label: 'ESA WorldCover annual composite',
-  baseUrl: '/world-data/imagery-detail/worldcover-annual-v2',
+  baseUrl: '/world-data/imagery-detail/worldcover-annual-v3',
   minZoom: 8,
   maxZoom: 14,
   sourceResolutionMeters: 10,

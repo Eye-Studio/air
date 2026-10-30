@@ -3,11 +3,11 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETOPO_RELEASE_FILES, verifyEtopoReleasePack } from './etopo-release-pack.mjs';
 import { includeBmngPyramidReleaseAsset } from './bmng-pyramid-pack.mjs';
-import detailPreparation from '../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
+import detailPreparation from '../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 
 const DETAIL_ROOT = 'assets/world/imagery/esa-worldcover-2021';
-const DETAIL_FILES = ['annual-v2/preparation.json', 'annual-v2/recipe.json',
-  ...detailPreparation.tiles.map(tile => `annual-v2/${tile.file}`)];
+const DETAIL_FILES = ['annual-v3/preparation.json', 'annual-v3/recipe.json',
+  ...detailPreparation.tiles.map(tile => `annual-v3/${tile.file}`)];
 
 export const TERRAIN_RELEASE_ROOT = 'assets/world/terrain';
 export const TERRAIN_RELEASE_FILES = Object.freeze([

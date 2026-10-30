@@ -13,12 +13,12 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function providerPolicy(provider) {
-  if (provider === 'worldcover-annual-v2') return { minZoom: 8, maxZoom: 14, recipe: ANNUAL_RECIPE };
+  if (provider === 'worldcover-annual-v3') return { minZoom: 8, maxZoom: 14, recipe: ANNUAL_RECIPE };
   if (provider === 'swissimage-v1') return { minZoom: 12, maxZoom: 18, recipe: SWISSIMAGE_RECIPE };
   throw RangeError('Detailed imagery provider');
 }
 
-export function detailTileAddress(zoom, x, y, provider = 'worldcover-annual-v2') {
+export function detailTileAddress(zoom, x, y, provider = 'worldcover-annual-v3') {
   const policy = providerPolicy(provider);
   if (!Number.isInteger(zoom) || zoom < policy.minZoom || zoom > policy.maxZoom
     || !Number.isInteger(x) || !Number.isInteger(y)
@@ -63,17 +63,19 @@ export function cookDetailInWorker(address, root, signal) {
 /** Permanent assets plus a bounded, deduplicated preparation queue. No HTTP policy here. */
 export function createWorldDetailStore({ root, cook = cookDetailInWorker,
   maxJobs = 16, deadlineMs = 210000, admission, createJobs = createPermanentDataJobs,
-  provider = 'worldcover-annual-v2' } = {}) {
+  provider = 'worldcover-annual-v3' } = {}) {
   if (typeof root !== 'string' || !root || typeof cook !== 'function') throw TypeError('Detail store ports');
   const policy = providerPolicy(provider);
   root = resolve(root);
+  const assetRoot = provider === 'swissimage-v1' ? root : join(root, 'rgbnir-v3');
+  const sourceRoot = join(root, 'source');
   admission ??= createDetailAdmission({ root });
   async function readPrepared(address) {
     const { tile } = address;
     const file = `tiles/${tile.zoom}/${tile.x}/${tile.y}.png`;
     let receipt;
     try {
-      const path = join(root, file.replace(/\.png$/, '.json'));
+      const path = join(assetRoot, file.replace(/\.png$/, '.json'));
       if ((await stat(path)).size > 65536) throw Error('Permanent detail receipt budget');
       receipt = JSON.parse(await readFile(path, 'utf8'));
     }
@@ -82,8 +84,8 @@ export function createWorldDetailStore({ root, cook = cookDetailInWorker,
       || receipt.file !== file || JSON.stringify(receipt.tile) !== JSON.stringify(tile)
       || !Number.isSafeInteger(receipt.bytes) || receipt.bytes < 1 || receipt.bytes > MAX_BYTES
       || !/^[a-f0-9]{64}$/.test(receipt.sha256)) throw Error('Permanent detail receipt mismatch');
-    if ((await stat(join(root, file))).size !== receipt.bytes) throw Error('Permanent detail asset size');
-    const bytes = await readFile(join(root, file));
+    if ((await stat(join(assetRoot, file))).size !== receipt.bytes) throw Error('Permanent detail asset size');
+    const bytes = await readFile(join(assetRoot, file));
     if (bytes.length !== receipt.bytes || hash(bytes) !== receipt.sha256) throw Error('Permanent detail asset integrity');
     if (provider === 'swissimage-v1' && (receipt.source?.id !== SWISSIMAGE_SOURCE.id
       || receipt.source.attribution !== SWISSIMAGE_SOURCE.attribution
@@ -100,19 +102,19 @@ export function createWorldDetailStore({ root, cook = cookDetailInWorker,
     if (!match) throw RangeError('Detailed imagery key');
     const address = detailTileAddress(+match[1], +match[2], +match[3], provider);
     if (address.tile.key !== key) throw RangeError('Detailed imagery canonical key');
-    return address;
+    return provider === 'swissimage-v1' ? address : { ...address, sourceRoot };
   }
   const jobs = createJobs({
     readPrepared: key => readPrepared(addressFor(key)),
     refreshFailed: key => readPrepared(addressFor(key)),
-    prepare: (key, signal) => cook(addressFor(key), root, signal),
+    prepare: (key, signal) => cook(addressFor(key), assetRoot, signal),
     admission, maxJobs, deadlineMs,
   });
   return {
     request(zoom, x, y) { return jobs.request(detailTileAddress(zoom, x, y, provider).tile.key); },
     async asset(zoom, x, y) {
       const entry = await jobs.asset(detailTileAddress(zoom, x, y, provider).tile.key);
-      return entry ? { entry, path: join(root, entry.file) } : null;
+      return entry ? { entry, path: join(assetRoot, entry.file) } : null;
     },
     stats: jobs.stats, dispose: jobs.dispose,
   };

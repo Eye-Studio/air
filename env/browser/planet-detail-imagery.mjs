@@ -1,9 +1,9 @@
-import preparation from '../../assets/world/imagery/esa-worldcover-2021/annual-v2/preparation.json' with { type: 'json' };
+import preparation from '../../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 import { WORLDCOVER_SOURCE } from '../../engine/world/worldcover-source.mjs';
 import { planPlanetDetail as planDetail } from '../../engine/world/detail-imagery-plan.mjs';
 import { composeGeographicImagery } from '../../engine/world/imagery-composite.mjs';
 
-const ROOT = '/assets/world/imagery/esa-worldcover-2021/annual-v2';
+const ROOT = '/assets/world/imagery/esa-worldcover-2021/annual-v3';
 
 export function planPlanetDetail(parentPlan, view, catalog = preparation) {
   if (view.allowDetail === false) return null;

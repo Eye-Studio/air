@@ -3,13 +3,13 @@ import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
-import { cookWorldcoverTile, ANNUAL_RECIPE } from './cook-worldcover-tile.mjs';
+import { cookWorldcoverTile, RECIPE, ANNUAL_RECIPE } from './cook-worldcover-tile.mjs';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const SHA = /^[a-f0-9]{64}$/;
 export function validateDetailPreparation(manifest) {
-  if (manifest?.version !== 1 || !['worldcover2021-erp-bilinear-linear-srgb-alpha-png-v1', ANNUAL_RECIPE].includes(manifest.recipe)
+  if (manifest?.version !== 1 || ![RECIPE, ANNUAL_RECIPE].includes(manifest.recipe)
     || manifest.status !== 'partial-source-integration' || manifest.license !== 'CC-BY-4.0'
     || !Array.isArray(manifest.tiles) || manifest.tiles.length < 1 || manifest.tiles.length > 64)
     throw Error('WorldCover preparation manifest');
@@ -25,7 +25,7 @@ export function validateDetailPreparation(manifest) {
   return manifest;
 }
 
-export async function prepareWorldcoverDetail(root = 'assets/world/imagery/esa-worldcover-2021/annual-v2', { cook = cookWorldcoverTile } = {}) {
+export async function prepareWorldcoverDetail(root = 'assets/world/imagery/esa-worldcover-2021/annual-v3', { cook = cookWorldcoverTile } = {}) {
   root = resolve(root);
   const manifest = validateDetailPreparation(JSON.parse(await readFile(join(root, 'preparation.json'), 'utf8')));
   const prepared = [];

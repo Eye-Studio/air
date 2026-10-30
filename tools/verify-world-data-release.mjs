@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 
-const ROOT = '/world-data/imagery-detail/worldcover-annual-v2';
+const ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
 const FIXTURE = Object.freeze({ z: 12, x: 4952, y: 779 });
 const META_PATH = `${ROOT}/tiles/${FIXTURE.z}/${FIXTURE.x}/${FIXTURE.y}.json`;
 const PNG_PATH = `${ROOT}/tiles/${FIXTURE.z}/${FIXTURE.x}/${FIXTURE.y}.png`;

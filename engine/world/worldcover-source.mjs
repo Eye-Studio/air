@@ -8,8 +8,8 @@ export const WORLDCOVER_SOURCE = Object.freeze({
   sourceResolutionMeters: 10,
   pixelSizeDegrees: 1 / 12000,
   baseUrl: 'https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021',
-  bands: Object.freeze(['B02', 'B03', 'B04', 'B08']),
-  bandNames: Object.freeze(['blue', 'green', 'red', 'nir']),
+  bands: Object.freeze(['B04', 'B03', 'B02', 'B08']),
+  bandNames: Object.freeze(['red', 'green', 'blue', 'nir']),
   sampleType: 'uint16',
   scale: 0.0001,
   offset: 0,
@@ -25,10 +25,10 @@ export const WORLDCOVER_SOURCE = Object.freeze({
     'https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites',
   ]),
   recipe: Object.freeze({
-    id: 'worldcover2021-bgrnir-reflectance-srgb-v1',
+    id: 'worldcover2021-rgbnir-reflectance-srgb-v2',
     gain: 1,
     white: 1,
-    rgbBandIndices: Object.freeze([2, 1, 0]),
+    rgbBandIndices: Object.freeze([0, 1, 2]),
     alpha: 'all-rgb-zero-transparent',
     display: 'clamp-linear-0-1-then-iec-srgb-round-uint8',
   }),
@@ -81,7 +81,7 @@ export function worldcoverOutputTileAt(lat, lon, zoom = 12) {
 
 function validatePixel(raw) {
   if (raw == null || raw.length !== 4) {
-    throw new TypeError('Expected four uint16 samples in B02, B03, B04, B08 order');
+    throw new TypeError('Expected four uint16 samples in B04, B03, B02, B08 order');
   }
   for (let i = 0; i < 4; i++) {
     if (!Number.isInteger(raw[i]) || raw[i] < 0 || raw[i] > 65535) {
@@ -91,7 +91,7 @@ function validatePixel(raw) {
 }
 
 /**
- * Raw B02/B03/B04/B08 -> linear [red, green, blue, alpha], gain=1.
+ * Physical TIFF B04/B03/B02/B08 -> linear [red, green, blue, alpha], gain=1.
  * Preserve scaled reflectance, including values above 1; no sRGB decoding.
  * These processed annual composites are NOT physically calibrated PBR albedo.
  * All-zero visible bands mean nodata even if NIR is nonzero; partial zeros
@@ -100,8 +100,8 @@ function validatePixel(raw) {
 export function worldcoverPixelToLinearRgba(raw) {
   validatePixel(raw);
   const alpha = raw[0] === 0 && raw[1] === 0 && raw[2] === 0 ? 0 : 1;
-  return [raw[2] * WORLDCOVER_SOURCE.scale, raw[1] * WORLDCOVER_SOURCE.scale,
-    raw[0] * WORLDCOVER_SOURCE.scale, alpha];
+  return [raw[0] * WORLDCOVER_SOURCE.scale, raw[1] * WORLDCOVER_SOURCE.scale,
+    raw[2] * WORLDCOVER_SOURCE.scale, alpha];
 }
 
 /** IEC sRGB encoding of nonnegative linear light; saturate only for display. */

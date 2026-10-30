@@ -1,0 +1,381 @@
+{
+  "version": 1,
+  "status": "partial-source-integration",
+  "recipe": "worldcover2021-2020-erp-rgbnir-overview-linear-srgb-alpha-png-v3",
+  "license": "CC-BY-4.0",
+  "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+  "coverageClaim": "Only listed prepared regions/levels; not whole-world10m coverage",
+  "tiles": [
+    {
+      "latitude": 46.58203125,
+      "longitude": 9.31640625,
+      "zoom": 9,
+      "key": "imagery/9/538/123",
+      "file": "tiles/9/538/123.png",
+      "bytes": 633685,
+      "sha256": "3edcc11de3e2415f4bccaf823130a3407b8c6a0c2c261007e8d3ede8759f7b71",
+      "rgbaSha256": "c03acd4cf763bcc79a69c9a41edb9a51a3a76de5d47931a02b5e9b834994f035",
+      "nodataPixels": 1192,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/538/123.png",
+        "inputBytes": 633654,
+        "inputSha256": "3db496b826180fde9a52bf6c03ae7017815a2f11e7b2ce17ce7a219e0549e028",
+        "inputRgbaSha256": "1556c77d3acae37fc82fda8250bc83fa38dcf8dbfb112795d275c2c07844e839"
+      }
+    },
+    {
+      "latitude": 46.58203125,
+      "longitude": 9.66796875,
+      "zoom": 9,
+      "key": "imagery/9/539/123",
+      "file": "tiles/9/539/123.png",
+      "bytes": 640067,
+      "sha256": "53901bb33c09bb381b418dd937dc0c01bb4b936b21fcd0f15a0840d9d8553322",
+      "rgbaSha256": "72f89c468c8bde8530f5e445abff4989ea46a7f8ba1a6ee8f0e0fa2c15e0b127",
+      "nodataPixels": 1240,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/539/123.png",
+        "inputBytes": 640070,
+        "inputSha256": "cefea0fc84eb644113b2574890ee75934da82757f4e45642705bf673af85c3b6",
+        "inputRgbaSha256": "88859ee9c069250ba76d6ea030ae2b8b806bc64535366fde09cf8367d52b714a"
+      }
+    },
+    {
+      "latitude": 46.23046875,
+      "longitude": 9.31640625,
+      "zoom": 9,
+      "key": "imagery/9/538/124",
+      "file": "tiles/9/538/124.png",
+      "bytes": 588270,
+      "sha256": "11309ea47de8031a9633d1c686c97d448c8e120bf3966a66ffddba82379397c4",
+      "rgbaSha256": "a993a4f7c3a42fc9a2df4a5e6cc8f547fe901fc192de40b56c2bbc6d38a9c9c9",
+      "nodataPixels": 87,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/538/124.png",
+        "inputBytes": 588292,
+        "inputSha256": "fedbe021934899fa816e38fd96cffd9070db01660b861e0eb54beb28ea23b7e8",
+        "inputRgbaSha256": "ae14888f7f010ca843f888c61310042234f010d58711b1a6f40a9e50e21f7744"
+      }
+    },
+    {
+      "latitude": 46.23046875,
+      "longitude": 9.66796875,
+      "zoom": 9,
+      "key": "imagery/9/539/124",
+      "file": "tiles/9/539/124.png",
+      "bytes": 625715,
+      "sha256": "ff50601e4823781d96e8877007d3520fee3e47edf8dbe41b886f1c2d8575c513",
+      "rgbaSha256": "436241721a343686b1ded492204336c64ca8a9a040a4bd2af50d9a5059a473c9",
+      "nodataPixels": 4839,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/539/124.png",
+        "inputBytes": 625704,
+        "inputSha256": "adde38764330fc20b4797cd9470876f441dd80454ca53cebd8fc393504020fc3",
+        "inputRgbaSha256": "aca706d11f40fdd8079955aafd9f1caa209baad0d3ad3a209da7d0c0e3ec0c6d"
+      }
+    },
+    {
+      "latitude": 46.5,
+      "longitude": 9.5,
+      "zoom": 10,
+      "key": "imagery/10/1078/247",
+      "file": "tiles/10/1078/247.png",
+      "bytes": 601519,
+      "sha256": "52301e61c7e1d9be82c279561b13b0e05c0c93758e82ca12d0daead0f3fa4d43",
+      "rgbaSha256": "8301cc093daaf4d55c0146f8c12734bcf1f9fde396e4015ed27aa75f7384f7b1",
+      "nodataPixels": 1446,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/10/1078/247.png",
+        "inputBytes": 601529,
+        "inputSha256": "9af58c16f93136ea9906679e013ab7186938535f0ce2bfcee79a0592aa6d954c",
+        "inputRgbaSha256": "f5bc9f9e47341fd33d9172c3d9e448d717f1a93783b6bc2b1e3a9d229b709713"
+      }
+    },
+    {
+      "latitude": 46.5,
+      "longitude": 9.5,
+      "zoom": 11,
+      "key": "imagery/11/2156/494",
+      "file": "tiles/11/2156/494.png",
+      "bytes": 544343,
+      "sha256": "e08310e129ae8d23d623551424eb155bf0249207415e6b1925d697cf14ad08fd",
+      "rgbaSha256": "1a9e14349f66aa0da9819b51b00826d23a5c0ad0cc199bd11ab7fa31924144d5",
+      "nodataPixels": 2628,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/11/2156/494.png",
+        "inputBytes": 544321,
+        "inputSha256": "5f5f3b49dbe2b2217212ff9a531761874d053dea3a86391d84fb83539d323a36",
+        "inputRgbaSha256": "349df0bde2224dcc6f8ae6035a4563282a8a1846b42398d759d0fdf51c830686"
+      }
+    },
+    {
+      "latitude": 46.5,
+      "longitude": 9.5,
+      "zoom": 12,
+      "key": "imagery/12/4312/989",
+      "file": "tiles/12/4312/989.png",
+      "bytes": 449455,
+      "sha256": "2997779201e5e17be237feb397d05f0836dc008078ea9b98f773d777c8c80842",
+      "rgbaSha256": "f311c98bcde6305a7d54ecc59d91fdddc405cf0d3a41e3fbc383927bf545008c",
+      "nodataPixels": 896,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/12/4312/989.png",
+        "inputBytes": 449516,
+        "inputSha256": "9563e23b8ca2e763bcaf775379c8ada4caa7812b86b619dd9f33abfc630531a4",
+        "inputRgbaSha256": "d0a216844d20d7e92c2fe612a06f5f50f937fa4f260e3a734d48c83cf5b859f9"
+      }
+    },
+    {
+      "latitude": -32.51953125,
+      "longitude": -70.13671875,
+      "zoom": 9,
+      "key": "imagery/9/312/348",
+      "file": "tiles/9/312/348.png",
+      "bytes": 601276,
+      "sha256": "e3f151701d3e5c98d513a0505b8a84e6a79ca096a3d7840d32005607842922e7",
+      "rgbaSha256": "7d5308ec1292b96ea566003261470077e1c3673bc32e1c0fa8203abb3628b67d",
+      "nodataPixels": 13889,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/312/348.png",
+        "inputBytes": 601285,
+        "inputSha256": "54226c4cbed9acca690fe5e06e9a4bc4fb562df2b17981e0434c0f1b1b24fdb5",
+        "inputRgbaSha256": "96d9472b3523c4a3fde3c96e8f4786f4422cc458c21982fce7fad28826055b9a"
+      }
+    },
+    {
+      "latitude": -32.51953125,
+      "longitude": -69.78515625,
+      "zoom": 9,
+      "key": "imagery/9/313/348",
+      "file": "tiles/9/313/348.png",
+      "bytes": 590635,
+      "sha256": "6625128a5b354384480e3e5e03f55a2261ccfdbd5a71593f0ae0c8318b8371ad",
+      "rgbaSha256": "59235d131c43b03851877877bf18b4d827e1219b8a6249bf418b0b876ca4f28b",
+      "nodataPixels": 1302,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/313/348.png",
+        "inputBytes": 590602,
+        "inputSha256": "4009ff93c13c2bd21355fb7396b673f71cea6dd2b2d8113c3782343fd644ea96",
+        "inputRgbaSha256": "3c6f9bfb3d3663e94195a378345caf3af34dbc9eff74ca33f33af389c876b102"
+      }
+    },
+    {
+      "latitude": -32.87109375,
+      "longitude": -70.13671875,
+      "zoom": 9,
+      "key": "imagery/9/312/349",
+      "file": "tiles/9/312/349.png",
+      "bytes": 603397,
+      "sha256": "999657cbb27cce0ede4c6cd1b01086a0073c417583cb5dfade277a7bf7febe3c",
+      "rgbaSha256": "40b49b7503020cc45f5b59b2543cd8d03e44a3058f1d20e8d49dd85f431a5a02",
+      "nodataPixels": 7539,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/312/349.png",
+        "inputBytes": 603410,
+        "inputSha256": "13ffa9962563912694092e1b82afa094231ec57c77448f09157ae6355be60fe2",
+        "inputRgbaSha256": "99bc8829378ae697375ce760d593caa3959c43689d0ece51fee67e55bc8e5d29"
+      }
+    },
+    {
+      "latitude": -32.87109375,
+      "longitude": -69.78515625,
+      "zoom": 9,
+      "key": "imagery/9/313/349",
+      "file": "tiles/9/313/349.png",
+      "bytes": 597410,
+      "sha256": "44d5ff8ece149806f781ac877118b694cfe28d1041983ef62871d944f35fcd8c",
+      "rgbaSha256": "9e8030fc58050bb36c2ad32fc3e38ea89d5c3affc87bb8b2988827be0d546a7b",
+      "nodataPixels": 1563,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/9/313/349.png",
+        "inputBytes": 597396,
+        "inputSha256": "b7e5a844230aa967b77d1a1511b3b3fb84805f59cb70808b2256867b4310097b",
+        "inputRgbaSha256": "a1ec0788acaa54f545158132bbe2dd8bdcb0da4eb0cd70822a6b611fd7a4bcce"
+      }
+    },
+    {
+      "latitude": -32.6,
+      "longitude": -70,
+      "zoom": 10,
+      "key": "imagery/10/625/697",
+      "file": "tiles/10/625/697.png",
+      "bytes": 575844,
+      "sha256": "ed2dc520357f92b5156818e4d4cbbf5bf550d8ea447aa96d5aceb445e110613e",
+      "rgbaSha256": "2f5097a007322ac7427b7e32554c1d4e22be6ed196d44921bdbf4b173e0e40f9",
+      "nodataPixels": 39629,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/10/625/697.png",
+        "inputBytes": 575798,
+        "inputSha256": "685e06bd20d739b0ecaaca59b75667635f08238459021508f3f04f4cf247a230",
+        "inputRgbaSha256": "28d3149e32bc3e052e58c896f9db692659d8d349066948fe68dff5dd0f3da2cb"
+      }
+    },
+    {
+      "latitude": -32.6,
+      "longitude": -70,
+      "zoom": 11,
+      "key": "imagery/11/1251/1394",
+      "file": "tiles/11/1251/1394.png",
+      "bytes": 494492,
+      "sha256": "6e905a2ef40eca21d534309ff47ffff8d4a1642e10604e08915ccc39731de5bf",
+      "rgbaSha256": "91d004685da596c019ca1a652173ee692ad8aa91b794410b246405f8bae5daca",
+      "nodataPixels": 64467,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/11/1251/1394.png",
+        "inputBytes": 494428,
+        "inputSha256": "194fc81da4317ef21a6f7b42153acffbbd8dd0cd6827863df1c26a2043875ee5",
+        "inputRgbaSha256": "6ba03bc5039303f886a2a97d6b07260047f74853e0b61b6474b4a37062d3e095"
+      }
+    },
+    {
+      "latitude": -32.6,
+      "longitude": -70,
+      "zoom": 12,
+      "key": "imagery/12/2503/2789",
+      "file": "tiles/12/2503/2789.png",
+      "bytes": 384310,
+      "sha256": "9c4b5614efcc7b974ac15261e5ac8def67572e5c01edc30da758112c3647f974",
+      "rgbaSha256": "ff2d00154110a5d01b2d532d807c6ccbaf704c5c8c6ed45724dc806c317d7efa",
+      "nodataPixels": 40735,
+      "migration": {
+        "method": "exact-cooked-rgba-red-blue-permutation-v1",
+        "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+        "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+        "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+        "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+        "inputFile": "tiles/12/2503/2789.png",
+        "inputBytes": 384193,
+        "inputSha256": "8e458a8a457ad9f449d1874c8b98301b80a23b4d0fa619d44ec22edba886f610",
+        "inputRgbaSha256": "1ccb3b4075564fe309d395eb2e1186cfa7d23e0d1329ab0157a1224810863e27"
+      }
+    }
+  ],
+  "source": {
+    "year": 2021,
+    "version": "v200",
+    "projection": "EPSG:4326",
+    "sourceResolutionMeters": 10,
+    "pixelSizeDegrees": 0.00008333333333333333,
+    "baseUrl": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021",
+    "bands": [
+      "B04",
+      "B03",
+      "B02",
+      "B08"
+    ],
+    "bandNames": [
+      "red",
+      "green",
+      "blue",
+      "nir"
+    ],
+    "sampleType": "uint16",
+    "scale": 0.0001,
+    "offset": 0,
+    "nodata": 0,
+    "nominalRawRange": [
+      0,
+      10000
+    ],
+    "latitudeCoverage": [
+      -60,
+      83
+    ],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+    "citationUrl": "https://doi.org/10.5281/zenodo.7254221",
+    "documentation": [
+      "https://esa-worldcover.org/en/data-access",
+      "https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites"
+    ],
+    "recipe": {
+      "id": "worldcover2021-rgbnir-reflectance-srgb-v2",
+      "gain": 1,
+      "white": 1,
+      "rgbBandIndices": [
+        0,
+        1,
+        2
+      ],
+      "alpha": "all-rgb-zero-transparent",
+      "display": "clamp-linear-0-1-then-iec-srgb-round-uint8"
+    },
+    "years": [
+      2021,
+      2020
+    ]
+  },
+  "migration": {
+    "method": "exact-cooked-rgba-red-blue-permutation-v1",
+    "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+    "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+    "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+    "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition"
+  }
+}

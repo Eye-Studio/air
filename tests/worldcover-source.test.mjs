@@ -113,9 +113,11 @@ test('actual latitude coverage excludes poles and upper edge; invalid input retu
   }
 });
 
-test('metadata pins official band order, raw radiometry, attribution, and display recipe', () => {
-  assert.deepEqual(WORLDCOVER_SOURCE.bands, ['B02', 'B03', 'B04', 'B08']);
-  assert.deepEqual(WORLDCOVER_SOURCE.bandNames, ['blue', 'green', 'red', 'nir']);
+test('metadata pins physical TIFF band order, raw radiometry, attribution, and display recipe', () => {
+  assert.deepEqual(WORLDCOVER_SOURCE.bands, ['B04', 'B03', 'B02', 'B08']);
+  assert.deepEqual(WORLDCOVER_SOURCE.bandNames, ['red', 'green', 'blue', 'nir']);
+  assert.deepEqual(WORLDCOVER_SOURCE.recipe.rgbBandIndices, [0, 1, 2]);
+  assert.equal(WORLDCOVER_SOURCE.recipe.id, 'worldcover2021-rgbnir-reflectance-srgb-v2');
   assert.equal(WORLDCOVER_SOURCE.scale, 0.0001);
   assert.equal(WORLDCOVER_SOURCE.nodata, 0);
   assert.equal(WORLDCOVER_SOURCE.license, 'CC-BY-4.0');
@@ -125,12 +127,12 @@ test('metadata pins official band order, raw radiometry, attribution, and displa
   assert.equal(WORLDCOVER_SOURCE.recipe.white, 1);
 });
 
-test('RGB reorders B04/B03/B02 and preserves linear reflectance without gain', () => {
-  const raw = new Uint16Array([100, 1000, 3000, 9000]);
+test('physical RGB stays B04/B03/B02 and preserves linear reflectance without gain', () => {
+  const raw = new Uint16Array([3000, 1000, 100, 9000]);
   assert.deepEqual(worldcoverPixelToLinearRgba(raw), [0.3, 0.1, 0.01, 1]);
   assert.deepEqual(worldcoverPixelToSrgbRgba(raw), [149, 89, 25, 255]);
-  assert.deepEqual(Array.from(raw), [100, 1000, 3000, 9000]);
-  assert.deepEqual(worldcoverPixelToSrgbRgba([100, 1000, 3000, 0]), [149, 89, 25, 255]);
+  assert.deepEqual(Array.from(raw), [3000, 1000, 100, 9000]);
+  assert.deepEqual(worldcoverPixelToSrgbRgba([3000, 1000, 100, 0]), [149, 89, 25, 255]);
 });
 
 test('black visible nodata is transparent independently of NIR; dark partial zeros survive', () => {
@@ -138,7 +140,7 @@ test('black visible nodata is transparent independently of NIR; dark partial zer
     assert.deepEqual(worldcoverPixelToLinearRgba([0, 0, 0, nir]), [0, 0, 0, 0]);
     assert.deepEqual(worldcoverPixelToSrgbRgba([0, 0, 0, nir]), [0, 0, 0, 0]);
   }
-  assert.deepEqual(worldcoverPixelToLinearRgba([0, 0, 1, 0]), [0.0001, 0, 0, 1]);
+  assert.deepEqual(worldcoverPixelToLinearRgba([0, 0, 1, 0]), [0, 0, 0.0001, 1]);
   assert.deepEqual(worldcoverPixelToSrgbRgba([0, 0, 1, 0]), [0, 0, 0, 255]);
   assert.deepEqual(worldcoverPixelToSrgbRgba([0, 10, 0, 0]), [0, 3, 0, 255]);
 });
@@ -152,7 +154,8 @@ test('known sRGB transfer values, toe, and display saturation', () => {
   near(srgbEncodeLinear(1), 1);
   near(srgbEncodeLinear(6.5535), 1);
   const linear = worldcoverPixelToLinearRgba([10000, 3000, 65535, 0]);
-  near(linear[0], 6.5535);
+  near(linear[0], 1);
+  near(linear[2], 6.5535);
   assert.deepEqual(worldcoverPixelToSrgbRgba([10000, 3000, 65535, 0]), [255, 149, 255, 255]);
 });
 

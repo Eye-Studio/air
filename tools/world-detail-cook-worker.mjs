@@ -7,9 +7,9 @@ try {
     await cookSwissimageTile({ latitude: workerData.latitude, longitude: workerData.longitude,
       zoom: workerData.zoom, root: workerData.root });
   } else {
-    if (workerData.provider !== undefined && workerData.provider !== 'worldcover-annual-v2') throw Error('Unknown imagery provider');
+    if (workerData.provider !== undefined && workerData.provider !== 'worldcover-annual-v3') throw Error('Unknown imagery provider');
     await cookWorldcoverTile({ latitude: workerData.latitude, longitude: workerData.longitude,
-      zoom: workerData.zoom, root: workerData.root, annualFallback: true });
+      zoom: workerData.zoom, root: workerData.root, sourceRoot: workerData.sourceRoot, annualFallback: true });
   }
   parentPort.postMessage({ ok: true });
 } catch (error) { parentPort.postMessage({ ok: false, error: error.message }); }

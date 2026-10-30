@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "status": "migrated-tile",
+  "recipe": "worldcover2021-2020-erp-rgbnir-overview-linear-srgb-alpha-png-v3",
+  "latitude": 46.5,
+  "longitude": 9.5,
+  "zoom": 11,
+  "key": "imagery/11/2156/494",
+  "file": "tiles/11/2156/494.png",
+  "bytes": 544343,
+  "sha256": "e08310e129ae8d23d623551424eb155bf0249207415e6b1925d697cf14ad08fd",
+  "rgbaSha256": "1a9e14349f66aa0da9819b51b00826d23a5c0ad0cc199bd11ab7fa31924144d5",
+  "nodataPixels": 2628,
+  "migration": {
+    "method": "exact-cooked-rgba-red-blue-permutation-v1",
+    "oldRecipe": "worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2",
+    "inputPreparationSha256": "7637680ee0cb936bcdc6c64d26ab381cb8f3cb9e9732ba3599c3cb0f9ffb01a4",
+    "inputRecipeSha256": "8e388d7709362aae69865aef5e0964dd0d96c69e9876e0997abaa711607ed498",
+    "limitations": "Offline cooked PNG channel correction, not a TIFF recook or new source acquisition",
+    "inputFile": "tiles/11/2156/494.png",
+    "inputBytes": 544321,
+    "inputSha256": "5f5f3b49dbe2b2217212ff9a531761874d053dea3a86391d84fb83539d323a36",
+    "inputRgbaSha256": "349df0bde2224dcc6f8ae6035a4563282a8a1846b42398d759d0fdf51c830686"
+  },
+  "source": {
+    "year": 2021,
+    "version": "v200",
+    "projection": "EPSG:4326",
+    "sourceResolutionMeters": 10,
+    "pixelSizeDegrees": 0.00008333333333333333,
+    "baseUrl": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021",
+    "bands": [
+      "B04",
+      "B03",
+      "B02",
+      "B08"
+    ],
+    "bandNames": [
+      "red",
+      "green",
+      "blue",
+      "nir"
+    ],
+    "sampleType": "uint16",
+    "scale": 0.0001,
+    "offset": 0,
+    "nodata": 0,
+    "nominalRawRange": [
+      0,
+      10000
+    ],
+    "latitudeCoverage": [
+      -60,
+      83
+    ],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+    "citationUrl": "https://doi.org/10.5281/zenodo.7254221",
+    "documentation": [
+      "https://esa-worldcover.org/en/data-access",
+      "https://remotesensing.vito.be/news/simplify-your-processing-worldcover-annual-composites"
+    ],
+    "recipe": {
+      "id": "worldcover2021-rgbnir-reflectance-srgb-v2",
+      "gain": 1,
+      "white": 1,
+      "rgbBandIndices": [
+        0,
+        1,
+        2
+      ],
+      "alpha": "all-rgb-zero-transparent",
+      "display": "clamp-linear-0-1-then-iec-srgb-round-uint8"
+    },
+    "years": [
+      2021,
+      2020
+    ]
+  },
+  "license": "CC-BY-4.0",
+  "attribution": "ESA WorldCover project 2020/2021 / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium"
+}

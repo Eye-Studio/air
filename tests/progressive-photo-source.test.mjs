@@ -7,7 +7,7 @@ import { createProgressivePhotoSource as sharedPhotoSource } from '../engine/wor
 import { createPlanetDetailPack } from '../env/browser/planet-detail-imagery.mjs';
 import { planetImageryTileAt } from '../engine/world/planet-imagery-grid.mjs';
 
-const root = '/world-data/imagery-detail/worldcover-annual-v2';
+const root = '/world-data/imagery-detail/worldcover-annual-v3';
 const tiles = [139.76, 139.8].map(lon => ({ tile: planetImageryTileAt(35.68, lon, 14) }));
 
 test('browser facade exports the canonical shared acquisition policy without import-time IO', () => {

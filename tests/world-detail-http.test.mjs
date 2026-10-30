@@ -25,6 +25,10 @@ test('route rejects malformed addresses, cross-site requests and mutation method
     const out = await invoke({}, input); assert.ok([400, 403, 405].includes(out.status));
   }
   assert.equal((await invoke({}, { url: '/unrelated' })).handled, false);
+  assert.equal(DETAIL_HTTP_ROOT, '/world-data/imagery-detail/worldcover-annual-v3');
+  assert.equal((await invoke({}, {
+    url: '/world-data/imagery-detail/worldcover-annual-v2/tiles/12/4312/989.png',
+  })).handled, false);
 });
 
 test('HEAD never starts preparation and absent PNG never triggers cooking', async () => {

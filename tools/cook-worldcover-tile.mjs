@@ -10,8 +10,8 @@ import { WORLDCOVER_SOURCE, worldcoverTileAt, worldcoverOutputTileAt,
   worldcoverPixelToLinearRgba, srgbEncodeLinear } from '../engine/world/worldcover-source.mjs';
 
 const EDGE = 512;
-const RECIPE = 'worldcover2021-erp-bilinear-linear-srgb-alpha-png-v1';
-export const ANNUAL_RECIPE = 'worldcover2021-2020-erp-overview-linear-srgb-alpha-png-v2';
+export const RECIPE = 'worldcover2021-erp-rgbnir-bilinear-linear-srgb-alpha-png-v2';
+export const ANNUAL_RECIPE = 'worldcover2021-2020-erp-rgbnir-overview-linear-srgb-alpha-png-v3';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function validateWorldcoverImage(image, source) {
@@ -24,6 +24,16 @@ export function validateWorldcoverImage(image, source) {
     || image.getGDALNoData() !== 0 || [0, 1, 2, 3].some(i => image.getBitsPerSample(i) !== 16 || image.getSampleFormat(i) !== 1))
     throw Error('WorldCover source geometry/radiometry mismatch');
   return { origin, resolution };
+}
+
+/** Physical TIFF order is authoritative, not the collection's wavelength list. */
+export async function validateWorldcoverBands(image) {
+  const metadata = await image.getGDALMetadata();
+  const bands = metadata?.bands;
+  if (typeof bands !== 'string' || bands.replace(/\s+/g, '').toLowerCase()
+    !== 'band1:b04(red),band2:b03(green),band3:b02(blue),band4:b08(infrared)') {
+    throw Error('WorldCover GDAL bands metadata missing or physical order mismatch');
+  }
 }
 
 /** Linear reflectance sampling at geographic texel centers; clamp at source tile edges. */
@@ -77,6 +87,7 @@ async function readWorldcoverCrop(group, { sourceRoot, texelDegrees, year, deadl
   try {
     const tiff = await GeoTIFF.fromSource(source, { cache: true }, deadline);
     const base = await tiff.getImage(); validateWorldcoverImage(base, address);
+    await validateWorldcoverBands(base);
     const images = [base];
     if (overviews) for (let i = 1, count = await tiff.getImageCount(); i < count; i++) images.push(await tiff.getImage(i));
     const level = selectWorldcoverOverview(images.map(image => ({ width: image.getWidth(), height: image.getHeight() })), texelDegrees);

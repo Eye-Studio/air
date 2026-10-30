@@ -6,7 +6,7 @@ export function planDetailImageryDemand({ latitude, longitude, height, footprint
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw TypeError('Finite geographic coordinates required');
   if (latitude < -90 || latitude > 90) throw RangeError('Latitude outside planet');
   if (!Number.isFinite(height) || height < 0 || height > 20000) return null;
-  const worldcover = !provider || provider.id === 'worldcover-annual-v2';
+  const worldcover = !provider || provider.id === 'worldcover-annual-v3';
   const minZoom = provider?.minZoom ?? 8, providerMaxZoom = provider?.maxZoom ?? 14;
   if (!Number.isInteger(minZoom) || !Number.isInteger(providerMaxZoom) || minZoom < 0
     || providerMaxZoom > 20 || minZoom > providerMaxZoom) throw RangeError('Provider demand zoom');
