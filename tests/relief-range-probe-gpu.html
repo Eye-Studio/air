@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><title>Relief range GPU probe</title>
+<style>body{font:14px monospace;padding:24px;background:#181b20;color:#ddd}pre{white-space:pre-wrap}</style>
+<h1>Relief range GPU probe</h1>
+<p>Empirical interval containment only. No traversal changes or FPS claim.</p>
+<button id="run">Run</button><pre id="result">Not run</pre>
+<script type="module">
+import { inspectReliefRangeProbe, compareReliefRangeProbe, assessReliefRangeProbe, summarizeReliefRangeBand } from './relief-range-probe-report.mjs';
+import { timeReliefQueryPair } from './time-relief-query-pair.mjs';
+const button=document.querySelector('#run'), output=document.querySelector('#result');
+button.onclick=async()=>{
+ button.disabled=true; let device;const buffers=[];const errors=[];
+ const report={status:'RUNNING',scope:'GPU sampled interval containment, not a continuous certificate, rendering change or performance result',scenarios:[],errors};
+ const show=()=>{output.textContent=JSON.stringify(report,null,2);};
+ const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+ try{
+  const response=await fetch('./relief-range-probe-fixture.json');if(!response.ok)throw Error(`Fixture HTTP${response.status}`);
+  const fixture=await response.json();
+  if(fixture.schema!==1||fixture.sources?.length!==2||!fixture.sources.every(x=>typeof x==='string'&&x.length<2e6)
+   ||!fixture.cases?.length||fixture.cases.length>4096||fixture.cases.some(x=>x.length!==8||!x.every(Number.isFinite))
+   ||!fixture.scenarios?.length||fixture.scenarios.length>16)throw Error('Fixture shape');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
+  report.adapter={vendor:adapter.info?.vendor||'unknown',architecture:adapter.info?.architecture||'unknown'};
+  if(typeof fixture.costReferenceSource!=='string'||fixture.costReferenceSource.length>2e6)throw Error('Invalid scalar cost source');
+  device=await adapter.requestDevice({requiredFeatures:adapter.features.has('timestamp-query')?['timestamp-query']:[]});device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+  let lost=false;device.lost.then(info=>{lost=true;if(info.reason!=='destroyed')errors.push(`device lost:${info.message}`);});
+  const pipelines=[];
+  const sources=[...fixture.sources,fixture.costReferenceSource];
+  for(let arm=0;arm<sources.length;arm++){
+   report.progress=`Compiling ${arm+1}/${sources.length}`;show();device.pushErrorScope('validation');
+   const module=device.createShaderModule({code:sources[arm]});
+   const info=await module.getCompilationInfo();const failures=info.messages.filter(x=>x.type==='error');
+   if(failures.length)throw Error(failures.map(x=>x.message).join('\n'));
+   const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'checkMain'}});
+   const validation=await device.popErrorScope();if(validation)throw validation;
+   pipelines.push(pipeline);
+  }
+  const n=fixture.cases.length,size=n*48;
+  const cases=new Float32Array(fixture.cases.flat());
+  const input=make(cases.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+  const results=make(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+  const readback=make(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+  for(let index=0;index<fixture.scenarios.length;index++){
+   const scenario=fixture.scenarios[index];report.progress=`Scenario ${index+1}/${fixture.scenarios.length}`;show();
+   if(!Array.isArray(scenario.packet)||scenario.packet.length<16||scenario.packet.length>16e6||!scenario.packet.every(Number.isFinite))throw Error('Invalid packet');
+   const packet=make(scenario.packet.length*4,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+   device.queue.writeBuffer(packet,0,new Float32Array(scenario.packet));
+   const groups=pipelines.map(p=>device.createBindGroup({layout:p.getBindGroupLayout(0),entries:[
+    {binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:results}},{binding:18,resource:{buffer:packet}}]}));
+   const capture=async(arm,data)=>{
+    if(lost)throw Error('Device lost');
+    device.queue.writeBuffer(input,0,data);device.queue.writeBuffer(results,0,new Float32Array(n*12).fill(NaN));
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipelines[arm]);pass.setBindGroup(0,groups[arm]);pass.dispatchWorkgroups(Math.ceil(n/32));pass.end();
+    encoder.copyBufferToBuffer(results,0,readback,0,size);device.queue.submit([encoder.finish()]);
+    let timer;try{await Promise.race([readback.mapAsync(GPUMapMode.READ),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Map timeout')),15000);})]);
+     try{const data=new Float32Array(readback.getMappedRange().slice(0));
+      if(arm===2){for(let i=0;i<n;i++){const row=data.subarray(i*4,i*4+4);if(!row.every(Number.isFinite)||row[3]!==1234||!Number.isInteger(row[1])||row[1]<0||row[1]>1025||row[2]!==0)throw Error('Invalid original scalar cost output');}}
+      else inspectReliefRangeProbe(data,n,{reference:arm===0,active:scenario.packet[0]===3});return data;
+     }finally{readback.unmap();}
+    }finally{clearTimeout(timer);}
+   };
+   const reference=await capture(0,cases),candidate=await capture(1,cases);
+   const control=cases.slice();for(let i=0;i<n;i++)control[i*8+3]=0;
+   const wrong=await capture(1,control),repair=await capture(1,cases);
+   const eligible=Uint8Array.from({length:n},(_,i)=>candidate[i*12+8]);
+   const result=compareReliefRangeProbe(reference,candidate),negative=compareReliefRangeProbe(reference,wrong,eligible),restored=compareReliefRangeProbe(reference,repair);
+   const candidateBits=new Uint32Array(candidate.buffer),repairBits=new Uint32Array(repair.buffer);
+   report.scenarios.push({shape:scenario.shape,active:scenario.packet[0]===3,...result,band:summarizeReliefRangeBand(candidate,fixture.cases),controlValidViolations:negative.violations,repairViolations:restored.violations,
+    repairBitDifferences:candidateBits.reduce((sum,x,i)=>sum+Number(x!==repairBits[i]),0)});
+   if(index===fixture.costScenarioIndex){
+    if(scenario.packet[0]!==3||scenario.source?.sha256!=='7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a')throw Error('Real v3 cost source required');
+    if(assessReliefRangeProbe(report.scenarios,errors)!=='PASS')throw Error('Containment gate must pass before overhead timing');
+    await capture(2,cases);
+    if(device.features.has('timestamp-query')){
+     report.overhead=await timeReliefQueryPair({device,pipelines:[pipelines[2],pipelines[1]],bindGroups:[groups[2],groups[1]],
+      workgroups:[Math.ceil(n/32),Math.ceil(n/32)],onProgress:({phase,completed,total})=>{report.progress=`Overhead ${phase} ${completed}/${total}`;show();}});
+     report.overhead.scope='Different outputs: original scalar root query vs one empirical interval evaluation. Overhead comparison only, NOT an optimization, frame time or speedup';
+    }else report.overhead={available:false,reason:'timestamp-query unavailable; no wall-clock substitute'};
+   }
+   packet.destroy();
+  }
+  if(fixture.costScenarioIndex===-1)report.overhead={available:false,reason:'Verified real v3 source not supplied; no UNKNOWN-only timing'};
+  report.status=assessReliefRangeProbe(report.scenarios,errors);
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack||error);}
+ finally{for(const b of buffers)b.destroy();device?.destroy();report.progress='Finished; GPU resources destroyed';show();button.disabled=false;}
+};
+</script>

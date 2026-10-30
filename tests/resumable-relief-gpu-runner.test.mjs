@@ -241,6 +241,19 @@ test('finite results, nonnegative candidate counts and zero baseline advances ar
   }
 });
 
+test('one extra initial-jump query is explicit and never hides contradiction or strict differences', async () => {
+  const data = { ...fixture(), initialJumpProbe: true, maxQueryCount: 1026 };
+  const report = await host({ fixture: data, queryCount: 1026, advanceCount: 1 }).run();
+  assert.equal(report.invalidResults, 0); assert.equal(report.status, 'FAIL');
+  assert.ok(report.scenarios.some(s => s.queryCountDifferences > 0));
+  const contradiction = await host({ fixture: data, advanceCount: 1025 }).run();
+  assert.ok(contradiction.invalidResults > 0); assert.equal(contradiction.status, 'FAIL');
+  for (const changed of [{ ...fixture(), maxQueryCount: 1026 }, { ...data, maxQueryCount: 1027 }]) {
+    const invalid = await host({ fixture: changed }).run();
+    assert.equal(invalid.status, 'FAIL'); assert.match(invalid.errors.join(' '), /query count contract/);
+  }
+});
+
 test('shader compilation failure still closes scopes and destroys the device', async () => {
   const h = host({ compileError: true }), report = await h.run();
   assert.equal(report.status, 'FAIL'); assert.match(report.errors.join(' '), /shader rejected/);

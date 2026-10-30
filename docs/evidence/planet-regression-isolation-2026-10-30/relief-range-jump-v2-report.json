@@ -1,0 +1,230 @@
+{
+  "status": "PASS",
+  "scope": "Numeric and optional isolated root-query timestamps; not frame/FPS/scene acceptance",
+  "scenarios": [
+    {
+      "shape": "global-parent-v1",
+      "source": null,
+      "cases": 1584,
+      "differences": 0,
+      "controlDifferences": 672,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "initialJumps": {
+        "cases": 0,
+        "total": 0
+      }
+    },
+    {
+      "shape": "flat-v3",
+      "source": null,
+      "cases": 1584,
+      "differences": 0,
+      "controlDifferences": 672,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "initialJumps": {
+        "cases": 0,
+        "total": 0
+      }
+    },
+    {
+      "shape": "ridge-v3",
+      "source": null,
+      "cases": 1584,
+      "differences": 0,
+      "controlDifferences": 1056,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "initialJumps": {
+        "cases": 0,
+        "total": 0
+      }
+    },
+    {
+      "shape": "overlap-v4",
+      "source": null,
+      "cases": 1584,
+      "differences": 0,
+      "controlDifferences": 1056,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "initialJumps": {
+        "cases": 0,
+        "total": 0
+      }
+    },
+    {
+      "shape": "separate-v4",
+      "source": null,
+      "cases": 1584,
+      "differences": 0,
+      "controlDifferences": 1056,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "initialJumps": {
+        "cases": 0,
+        "total": 0
+      }
+    },
+    {
+      "shape": "real-dsm-v3-synthetic-parent",
+      "source": {
+        "key": "Copernicus_DSM_COG_10_N55_00_E037_00_DEM/1232-644-513",
+        "sha256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+        "width": 513,
+        "height": 513
+      },
+      "cases": 1584,
+      "differences": 0,
+      "controlDifferences": 1484,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "initialJumps": {
+        "cases": 8,
+        "total": 8
+      },
+      "timing": {
+        "scope": "Isolated instrumented root-query GPU timestamps; not frame time or FPS",
+        "batch": 8,
+        "samples": 16,
+        "warmup": 4,
+        "rawMs": [
+          [
+            16.842752,
+            15.204352,
+            15.007744,
+            14.942208,
+            14.942208,
+            14.942208,
+            15.07328,
+            15.204352,
+            14.942208,
+            14.876672,
+            14.942208,
+            14.811136,
+            14.942208,
+            14.7456,
+            14.942208,
+            14.7456
+          ],
+          [
+            15.466496,
+            14.942208,
+            15.466496,
+            14.942208,
+            15.07328,
+            14.942208,
+            15.204352,
+            14.680064,
+            15.466496,
+            15.269888,
+            14.942208,
+            15.269888,
+            14.942208,
+            15.138816,
+            14.942208,
+            15.138816
+          ]
+        ],
+        "rawMsUnit": "milliseconds per eight-dispatch batch",
+        "medianPerDispatchMs": [
+          1.867776,
+          1.8882560000000002
+        ],
+        "order": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "failures": [],
+  "failureCount": 0,
+  "invalidResults": 0,
+  "errors": [],
+  "controlDifferences": 5996,
+  "repairDifferences": 0,
+  "fixtureScope": "EXPERIMENTAL empirical v3 initial interval jump; same field/full budgets; strict root/query differences remain FAIL. Not portable proof, scene/FPS/default admission",
+  "timingRequiresExactBits": false,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "unknown",
+    "description": "unknown"
+  }
+}

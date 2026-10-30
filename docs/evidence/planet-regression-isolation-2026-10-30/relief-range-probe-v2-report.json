@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "scope": "GPU sampled interval containment, not a continuous certificate, rendering change or performance result",
+  "scenarios": [
+    {
+      "shape": "global-parent-v1",
+      "active": false,
+      "valid": 0,
+      "unknown": 1584,
+      "violations": 0,
+      "first": [],
+      "controlValidViolations": 0,
+      "repairViolations": 0,
+      "repairBitDifferences": 0
+    },
+    {
+      "shape": "flat-v3",
+      "active": true,
+      "valid": 92,
+      "unknown": 1492,
+      "violations": 0,
+      "first": [],
+      "controlValidViolations": 368,
+      "repairViolations": 0,
+      "repairBitDifferences": 0
+    },
+    {
+      "shape": "ridge-v3",
+      "active": true,
+      "valid": 92,
+      "unknown": 1492,
+      "violations": 0,
+      "first": [],
+      "controlValidViolations": 368,
+      "repairViolations": 0,
+      "repairBitDifferences": 0
+    },
+    {
+      "shape": "overlap-v4",
+      "active": false,
+      "valid": 0,
+      "unknown": 1584,
+      "violations": 0,
+      "first": [],
+      "controlValidViolations": 0,
+      "repairViolations": 0,
+      "repairBitDifferences": 0
+    },
+    {
+      "shape": "separate-v4",
+      "active": false,
+      "valid": 0,
+      "unknown": 1584,
+      "violations": 0,
+      "first": [],
+      "controlValidViolations": 0,
+      "repairViolations": 0,
+      "repairBitDifferences": 0
+    },
+    {
+      "shape": "real-dsm-v3-synthetic-parent",
+      "active": true,
+      "valid": 360,
+      "unknown": 1224,
+      "violations": 0,
+      "first": [],
+      "controlValidViolations": 1440,
+      "repairViolations": 0,
+      "repairBitDifferences": 0
+    }
+  ],
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "progress": "Finished; GPU resources destroyed"
+}

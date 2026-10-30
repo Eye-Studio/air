@@ -61,6 +61,8 @@ function validateFixture(fixture) {
     || fixture.dispatchDivisors.length !== 2 || fixture.dispatchDivisors[0] !== 32
     || ![32, 256].includes(fixture.dispatchDivisors[1]))) throw Error('Invalid dispatch divisors');
   if (fixture.timing !== undefined && fixture.timing !== true) throw Error('Invalid timing request');
+  if (fixture.initialJumpProbe !== undefined && fixture.initialJumpProbe !== true) throw Error('Invalid initial jump metric');
+  if (fixture.maxQueryCount !== undefined && (fixture.initialJumpProbe !== true || fixture.maxQueryCount !== 1026)) throw Error('Invalid query count contract');
   if (fixture.timeDespiteBitDifferences !== undefined
     && (!fixture.timing || fixture.timeDespiteBitDifferences !== true)) throw Error('Invalid nonidentical timing request');
   if (fixture.originalScalarSource !== undefined && (!fixture.timing || typeof fixture.originalScalarSource !== 'string'
@@ -144,7 +146,7 @@ async function run() {
       for (let i = 0; i < count; i++) {
         const row = values.subarray(i * 4, i * 4 + 4);
         if (!row.every(Number.isFinite) || row[3] !== 1234
-          || !Number.isInteger(row[1]) || row[1] < 0 || row[1] > 1025
+          || !Number.isInteger(row[1]) || row[1] < 0 || row[1] > (arm === 'reference' ? 1025 : fixture.maxQueryCount || 1025)
           || !Number.isInteger(row[2]) || row[2] < 0 || row[2] > 1024
           || (arm === 'reference' && row[2] !== 0)) {
           report.invalidResults++;
@@ -209,6 +211,9 @@ async function run() {
         report.scenarios.push({ shape: scenario.shape, source: scenario.source,
           cases: count, differences, controlDifferences, repairDifferences,
           maxRootDeltaMetres, maxRootUlp, queryCountDifferences });
+        if (fixture.initialJumpProbe) report.scenarios.at(-1).initialJumps = {
+          cases: Array.from({length:count},(_,i)=>bv[i*4+2]).filter(x=>x>0).length,
+          total: Array.from({length:count},(_,i)=>bv[i*4+2]).reduce((sum,x)=>sum+x,0) };
         if (fixture.timing && index === fixture.scenarios.length - 1) {
           if (report.invalidResults || report.errors.length || !report.controlDifferences
             || (!fixture.timeDespiteBitDifferences && (report.failureCount || report.repairDifferences)))

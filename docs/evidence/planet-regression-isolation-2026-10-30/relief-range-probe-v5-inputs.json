@@ -1,0 +1,43 @@
+{
+  "scope": "Empirical v3-only GPU interval containment at17samples/segment; UNKNOWN fallback; no traversal change, portable proof, FPS or quality admission",
+  "fixtureSHA256": "adaf8260f086f2fc1424e0cd6128568dff8ce65d7e3a0a05e96a708c9a09e5c4",
+  "sourceSHA256": [
+    "849de2478350f983406179beb6f73585702eaa7fac61706ab8964f57471523ba",
+    "6e9a49c6207367f9f13ae0ab7e0f094ddc376c8af5d1a1de83ccc6528ba05bfe"
+  ],
+  "costSourceSHA256": "1a4d6e8522a77959a20ed71dcc1ee43758696353de63077b0c33dd1320e2e5f8",
+  "cases": 1584,
+  "casesF32SHA256": "aa5129c3047c0cf7a39923486bbbbbb1f4d2a977015d67f4adff58e8107db4b1",
+  "packets": [
+    {
+      "shape": "global-parent-v1",
+      "floats": 24,
+      "sha256": "641388bcfa1342260a813f5cd28dc6a2ccb3f2054801bd7f34ecce8fc63d6377"
+    },
+    {
+      "shape": "flat-v3",
+      "floats": 1153,
+      "sha256": "bbe0c1b776514fd3e415a72f6181b038d8f4012615daabe1220b37a24e18be6e"
+    },
+    {
+      "shape": "ridge-v3",
+      "floats": 1153,
+      "sha256": "cdf254ac2406075e5ac99782f84bcede5c1ca9f715ad3be2c031c4a31e7fe9a8"
+    },
+    {
+      "shape": "overlap-v4",
+      "floats": 2282,
+      "sha256": "d8eb0fd26a4ef3c600a051c4801c09971cf2722e996f06b1708d9bfe5b14f614"
+    },
+    {
+      "shape": "separate-v4",
+      "floats": 2282,
+      "sha256": "40b62fc7768c837e9b48a176c37e99c7e6f22c6374b9ced4dd650cdeae27610c"
+    },
+    {
+      "shape": "real-dsm-v3-synthetic-parent",
+      "floats": 263233,
+      "sha256": "f23afc681d895ce923f2fd4b8bf0d78fcf144e05eafebf76a9d02cd302e5cc1e"
+    }
+  ]
+}

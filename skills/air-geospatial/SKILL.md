@@ -5,6 +5,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+GPU range diagnostic and CLOSED entry-only jump trial:
+docs/relief-range-gpu-2026-10-30.md. Actual v3 sampled containment is limited;
+v4 remains UNKNOWN. Initial jumps saved no measured queries/cost, so do not
+promote or rerun that unchanged trial. Interval counts are not frame savings.
+
 Terrain acceleration: docs/terrain-range-acceleration-contract-2026-10-30.md.
 engine/terrain/height-range-pyramid.mjs builds owned exact bilinear CELL ranges,
 not resampled geometry or a GPU ABI. Skip intervals only after proving curved
