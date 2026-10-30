@@ -1623,6 +1623,7 @@ async function initRHI() {
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
     primaryHitDiagnostics,
+    primaryGlassDemand: precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1',
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
@@ -3438,6 +3439,9 @@ function render(timeMs) {
 }
 
 function setupPrecisionQA() {
+  if (framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1') {
+    window.EnginePrimaryGlassDemandQA.attach({ rhi, signal: sceneLifetime.signal });
+  }
   // A local-only, fixed exterior view. Do not persist these settings to storage.
   simulationDate = new Date('2026-09-24T09:00:00Z');
   cameraMode = 'free';

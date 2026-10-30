@@ -12,7 +12,9 @@
       postUniformBuffers,
       blitUniformBuffer,
       primaryReadback = false,
+      fxTempReadback = false,
     } = options;
+    if (typeof fxTempReadback !== 'boolean') throw TypeError('fxTempReadback must be boolean');
     // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
     const postBuffers = Array.isArray(postUniformBuffers)
       ? postUniformBuffers
@@ -46,10 +48,12 @@
     let fxColorTexture = null;
     let fxScratchTexture = null;
     let fxTempTexture = null;
+    let fxTempReadbackReady = false;
     let characterDepthTexture = null;
     let viewPassIndex = 0;
     let currentViewSlot = 0;
     let glassTransport = null;
+    let primaryGlassDemandOwner = null;
     let specularTransport = null;
     let directTransport = null;
     let glossyTransport = null;
@@ -89,7 +93,9 @@
     };
 
     function destroyFrameTextures() {
+      fxTempReadbackReady = false;
       glassTransport?.dispose(); glassTransport = null;
+      primaryGlassDemandOwner?.dispose(); primaryGlassDemandOwner = null;
       specularTransport?.dispose(); specularTransport = null;
       directTransport?.dispose(); directTransport = null;
       glossyTransport?.dispose(); glossyTransport = null;
@@ -212,6 +218,7 @@
       const transferUsage = GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST;
       fxScratchTexture = createProStorageTexture(width, height, 'rgba16float', false, transferUsage);
       fxTempTexture = createProStorageTexture(width, height, 'rgba16float', false, transferUsage);
+      fxTempReadbackReady = true;
       state.sceneTextureView = sceneTexture.createView();
       state.sceneCopyTextureView = sceneCopyTexture.createView();
       state.sceneStorageView = sceneTexture.createView();
@@ -286,6 +293,10 @@
     }
 
     return {
+      getFxTempReadbackTexture() {
+        if (!fxTempReadback || !fxTempReadbackReady) throw Error('FX temp readback is not enabled/ready');
+        return { texture: fxTempTexture, width: targetWidth, height: targetHeight, generation, format: 'rgba16float' };
+      },
       getPrimaryReadbackTextures() {
         if (!primaryReadback || !gbufHit0 || !gbufHit2) throw Error('Primary hit readback is not enabled/ready');
         return { hit0: gbufHit0, hit1: gbufHit1, hit2: gbufHit2, width: targetWidth, height: targetHeight, generation };
@@ -304,6 +315,7 @@
         state.firstPass = true;
         viewPassIndex = 0;
         glassTransport?.beginFrame();
+        primaryGlassDemandOwner?.beginFrame();
         specularTransport?.beginFrame();
         directTransport?.beginFrame();
         glossyTransport?.beginFrame();
@@ -406,8 +418,19 @@
           }
           if (passId === 'glass') {
             glassTransport ||= proPipelines.createGlassTransportResources(targetWidth, targetHeight);
+            // Without Specular's full write, atmosphereGlass reads the Glass
+            // passthrough on ordinary pixels. Keep that path unchanged.
+            const safePlan = !proPassOptions.midPassIds && passOrder.slice(0, 4).join() === 'trace,direct,glass,specular';
+            let prepareIndirect;
+            if (safePlan && proPipelines.primaryGlassDemandRuntime) {
+              primaryGlassDemandOwner ||= window.EnginePrimaryGlassDemand.create({ device,
+                runtime: proPipelines.primaryGlassDemandRuntime, targetWidth, targetHeight,
+                waterEnabled: proPipelines.primaryGlassDemandWater });
+              prepareIndirect = plan => primaryGlassDemandOwner.prepare({ encoder, plan, slot: currentViewSlot,
+                hit0: state.gbufHit0View, hit2: state.gbufHit2View, viewOffsetX });
+            }
             glassTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glass,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot, { prepareIndirect });
             continue;
           }
           if (passId === 'specular') {
