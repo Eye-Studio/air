@@ -1622,8 +1622,8 @@ async function initRHI() {
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
-    primaryHitDiagnostics,
     primaryGlassDemand: precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1',
+    primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
