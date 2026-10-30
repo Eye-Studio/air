@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Resumable traversal precursor: docs/resumable-relief-2026-10-30.md. Exact pinned
+canonical begin/one-step continuation, private state and CPU sample/root oracle
+across yields +Naga; no scheduler/default/runtime acceptance yet. Keep retries,
+all192/1024iterations and complete trace certificates. Eight current storage
+bindings rule out an unbudgeted ninth global queue. Workgroup-local scheduling
+still needs explicit mapping, full traceScene ownership and actual GPU gates.
+
 Private field-cost candidate: docs/point-core-short-circuit-2026-10-30.md.
 Actual same-device candidate/reference/candidate GPU68.682/66.126/68.190ms,
 Expand19.366/18.776/19.202ms: REJECTED/no usefulwin. ROI2,016,000RGB exact,
