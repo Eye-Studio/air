@@ -61,6 +61,8 @@ function validateFixture(fixture) {
     || fixture.dispatchDivisors.length !== 2 || fixture.dispatchDivisors[0] !== 32
     || ![32, 256].includes(fixture.dispatchDivisors[1]))) throw Error('Invalid dispatch divisors');
   if (fixture.timing !== undefined && fixture.timing !== true) throw Error('Invalid timing request');
+  if (fixture.timeDespiteBitDifferences !== undefined
+    && (!fixture.timing || fixture.timeDespiteBitDifferences !== true)) throw Error('Invalid nonidentical timing request');
   if (fixture.originalScalarSource !== undefined && (!fixture.timing || typeof fixture.originalScalarSource !== 'string'
     || !fixture.originalScalarSource.length || fixture.originalScalarSource.length > 2 * 1024 * 1024)) throw Error('Invalid scalar cost baseline');
   return fixture;
@@ -83,7 +85,7 @@ async function run() {
   const progress = phase => { output.textContent = JSON.stringify({ status: 'RUNNING', phase }); };
   progress('Loading fixture');
   const report = { status: 'FAIL', scope: 'Numeric and optional isolated root-query timestamps; not frame/FPS/scene acceptance',
-    scenarios: [], failures: [], failureCount: 0, errors: [], controlDifferences: 0, repairDifferences: 0 };
+    scenarios: [], failures: [], failureCount: 0, invalidResults: 0, errors: [], controlDifferences: 0, repairDifferences: 0 };
   const buffers = new Set();
   let device, scopes = 0;
   const uncaptured = event => report.errors.push(String(event.error?.message || event.error));
@@ -98,6 +100,7 @@ async function run() {
     if (text.length > 128 * 1024 * 1024) throw Error('Fixture JSON exceeds bound');
     const fixture = validateFixture(JSON.parse(text));
     report.fixtureScope = fixture.scope;
+    report.timingRequiresExactBits = !fixture.timeDespiteBitDifferences;
     progress('Requesting WebGPU device');
     const adapter = await navigator.gpu?.requestAdapter();
     if (!adapter) throw Error('No WebGPU adapter');
@@ -144,6 +147,7 @@ async function run() {
           || !Number.isInteger(row[1]) || row[1] < 0 || row[1] > 1025
           || !Number.isInteger(row[2]) || row[2] < 0 || row[2] > 1024
           || (arm === 'reference' && row[2] !== 0)) {
+          report.invalidResults++;
           fail({ scenario, arm, label: fixture.labels[i], reason: 'Invalid result/count/sentinel', values: Array.from(row) });
         }
       }
@@ -206,8 +210,9 @@ async function run() {
           cases: count, differences, controlDifferences, repairDifferences,
           maxRootDeltaMetres, maxRootUlp, queryCountDifferences });
         if (fixture.timing && index === fixture.scenarios.length - 1) {
-          if (report.failureCount || report.errors.length || !report.controlDifferences
-            || report.repairDifferences) throw Error('Numeric gate must pass before root timing');
+          if (report.invalidResults || report.errors.length || !report.controlDifferences
+            || (!fixture.timeDespiteBitDifferences && (report.failureCount || report.repairDifferences)))
+            throw Error('Numeric gate must pass before root timing');
           const timing = await timeReliefQueryPair({ device, pipelines: pipelines.slice(0, 2), bindGroups: groups.slice(0, 2),
             workgroups: [0, 1].map(arm => Math.ceil(count / (fixture.dispatchDivisors?.[arm] || 32))),
             onProgress: ({ phase, completed, total }) => progress(`Root-query timing: ${phase} ${completed}/${total}`) });

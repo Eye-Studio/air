@@ -185,6 +185,18 @@ test('original scalar cost is separate and never erases its strict numeric failu
   assert.ok(report.failureCount > 0);
 });
 
+test('explicit nonidentical cost study retains FAIL and still rejects invalid GPU outputs', async () => {
+  const f = fixture(); f.timing = true; f.timeDespiteBitDifferences = true;
+  const h = host({ fixture: f, queryMismatch: true });
+  const result = await h.run();
+  assert.equal(result.status, 'FAIL'); assert.ok(result.failureCount > 0);
+  assert.equal(result.timingRequiresExactBits, false);
+  assert.equal(h.timingCalls.length, 1);
+  const invalid = host({ fixture: f, badSentinel: true });
+  assert.equal((await invalid.run()).status, 'FAIL');
+  assert.equal(invalid.timingCalls.length, 0);
+});
+
 test('labels accept bounded JSON and reject undefined or unsafe types', () => {
   const h = host();
   for (const expression of ['"label"', 'null', '{x: 1, direction: [0, -1, 0], flag: true}', '"x".repeat(2046)']) {

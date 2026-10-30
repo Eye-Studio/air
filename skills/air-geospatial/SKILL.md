@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Terrain acceleration: docs/terrain-range-acceleration-contract-2026-10-30.md.
+engine/terrain/height-range-pyramid.mjs builds owned exact bilinear CELL ranges,
+not resampled geometry or a GPU ABI. Skip intervals only after proving curved
+support and complete composed-field enclosure; actor-only extrema are insufficient.
+The small-angle projection trial is closed without a speedup; its receipt is
+docs/small-angle-projection-2026-10-30.md. Do not revive unchanged arithmetic or
+queue trials, or treat CPU hierarchy tests as scene performance acceptance.
+
 Physical WorldCover bands: docs/worldcover-physical-rgb-2026-10-30.md.
 Delivered runtime receipt: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md.
 Actual public Git manifest/all14PNG hashes and v3 endpoint verified; local GPU
