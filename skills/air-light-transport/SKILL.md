@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
+Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.
+Keep full Result/bodyDistance APIs; do not shorten the canonical solver endpoint
+to the nearer hit. Candidate early rejection runs only after existing root/
+bracket handling. CPU/Naga pass is not actual GPU/image/performance acceptance.
+
 Solar broadphase audit: docs/planet-solar-broadphase-audit-2026-10-30.md.
 The scalar global-relief solver ALREADY rejects outside its composed maximum
 shell before point/fine/global samples. Do not hoist that bound above explicit

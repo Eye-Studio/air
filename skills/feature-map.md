@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Tools-only nearest-body pruning candidate:
+docs/nearest-body-hit-2026-10-30.md. Measured SpecularExpand target, derived
+Hit-only traversal, full Result API preservation and same-device menu A/B
+harness. Full Node/Naga passes; actual candidate GPU/image/performance pending.
+No ordinary render feature is enabled by this checkpoint.
+
 WorldCover physical RGB correction:
 docs/worldcover-physical-rgb-2026-10-30.md. Actual TIFF band metadata, shared
 conversion, verified immutable cooked-pixel migration and generation cutover.
