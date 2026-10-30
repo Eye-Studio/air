@@ -6,6 +6,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 # Air Light Transport
 
 Private field-cost candidate: docs/point-core-short-circuit-2026-10-30.md.
+Actual same-device candidate/reference/candidate GPU68.682/66.126/68.190ms,
+Expand19.366/18.776/19.202ms: REJECTED/no usefulwin. ROI2,016,000RGB exact,
+errors[]; no ordinary source promotion. Do not repeat unchanged.
 Actual iteration data narrows the next action to per-step work; don't lower the
 1024 cap blindly. Weight-one point-core ancestor elision has CPU/Naga support,
 but signed-zero/modeled f32 endpoint differences and real GPU/image/cost gates
