@@ -36,6 +36,7 @@ whole-frame timestamps, ordinary FPS and public delivery.
 | Exact per-view camera-solar data only | Actual scene ready, unstable GPU61..123ms; no matched useful speedup | CLOSED cache-only repeat; distinct from header certificate and angular LUT | sky-frame-producer-2026-10-28.md |
 | Primary Glass same-frame tile demand | Older one-frame zero coverage already proven; unconditional world-ring capability admits Glass | OPEN classifier/indirect ownership + actual GPU total-cost gate; never remove world/secondary rings or reuse previous-frame negative readback | primary-glass-demand-audit-2026-10-29.md |
 | Ordinary public Earth startup | All requested base stages ready, actual497.211s total, no errors; idleP5 RAF~1Hz | UNACCEPTABLE startup; not full-loadFPS. Public burst query is ignored by current loopback-only gate | public-earth-startup-2026-10-31.md |
+| Shared primary Glass classifier/finalizer | Actual12GPU indirect cases;10normal/seed/recovery exact,2controls detected104 discrepancies each;2736NodePASS/1skip | OPEN RHI/native ownership + same-scene total-cost; no FPS/startup/default promotion | primary-glass-demand-2026-10-31.md |
 
 ## Decomposition And Review
 - Search this index and the named receipt before claiming an idea is new.

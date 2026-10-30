@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><title>Primary Glass same-frame demand</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Primary Glass same-frame demand</h1><p>Controlled GBuffer and actual indirect dispatch. Not game FPS or renderer enablement.</p>
+<button id="run">Run GPU ownership checks</button><pre id="report">Not run</pre>
+<script type="module">
+import {createPrimaryGlassDemandConfig} from './primary-glass-demand-owner.mjs';
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ let device;const buffers=[],textures=[],report={status:'RUNNING',errors:[],cases:[]};
+ const show=phase=>{report.phase=phase;output.textContent=JSON.stringify(report,null,2);};
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const response=await fetch('./primary-glass-demand-fixture.json');if(!response.ok)throw Error('Missing fixture');
+  const fixture=await response.json();report.sourceHashes=fixture.hashes;report.scope=fixture.scope;
+  for(const [name,source]of Object.entries(fixture.sources)){
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))),v=>v.toString(16).padStart(2,'0')).join('');
+   if(hash!==fixture.hashes[name])throw Error('Shader integrity');
+  }
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+  device=await adapter.requestDevice();report.adapter=adapter.info;
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const pipeline=async(code,entryPoint)=>{
+   const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+   if(info.messages.some(x=>x.type==='error'))throw Error(info.messages.map(x=>x.message).join('\n'));
+   return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
+  };
+  show('Compiling shared demand kernels');
+  const classifier=await pipeline(fixture.sources.classifier,'primaryGlassDemandMain');
+  const finalizer=await pipeline(fixture.sources.finalizer,'primaryGlassDemandFinalizeMain');
+  const consumer=await pipeline(`struct Tile {index:u32}
+   @group(0) @binding(0) var<uniform> tile:Tile;
+   @group(0) @binding(1) var<storage,read_write> counts:array<atomic<u32>>;
+   @compute @workgroup_size(1) fn consume(){atomicAdd(&counts[tile.index],1u);}`,'consume');
+  const width=420,height=32,base={targetWidth:width,targetHeight:height,viewWidth:197,viewHeight:23,tileSize:16};
+  const config=createPrimaryGlassDemandConfig(base),n=config.tileCount;
+  const uniform=make(48,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  const demand=make(config.demandBytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+  const indirect=make(config.indirectBytes,GPUBufferUsage.STORAGE|GPUBufferUsage.INDIRECT|GPUBufferUsage.COPY_SRC);
+  const counts=make(n*4,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
+  const read=make(n*16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+  const tileUniforms=make(n*256,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  for(let i=0;i<n;i++)device.queue.writeBuffer(tileUniforms,i*256,new Uint32Array([i,0,0,0]));
+  const tex=format=>{const t=device.createTexture({size:[width,height],format,
+   usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST});textures.push(t);return t;};
+  const hit0=tex('rgba32float'),hit2=tex('rgba16float');
+  const cg=device.createBindGroup({layout:classifier.getBindGroupLayout(0),entries:[
+   {binding:0,resource:{buffer:uniform}},{binding:1,resource:hit0.createView()},
+   {binding:2,resource:hit2.createView()},{binding:3,resource:{buffer:demand}}]});
+  const fg=device.createBindGroup({layout:finalizer.getBindGroupLayout(0),entries:[
+   {binding:0,resource:{buffer:uniform}},{binding:3,resource:{buffer:demand}},{binding:4,resource:{buffer:indirect}}]});
+  const consumers=Array.from({length:n},(_,i)=>device.createBindGroup({layout:consumer.getBindGroupLayout(0),entries:[
+   {binding:0,resource:{buffer:tileUniforms,offset:i*256,size:16}},{binding:1,resource:{buffer:counts}}]}));
+  const half=x=>Number.isNaN(x)?0x7e00:x===Infinity?0x7c00:x<0?0xbc00:x===0?0:
+   ((Math.floor(Math.log2(x))+15)<<10)|Math.round((x/2**Math.floor(Math.log2(x))-1)*1024);
+  const eligible=(d,f,water)=>!Number.isFinite(d)||!Number.isFinite(f)||f<0||f>95||f!==Math.floor(f)||(f&~95)!==0||
+   d>=0&&((f&4)!==0||water&&(f&8)!==0);
+  const flags=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,32,64,80,95,96,NaN,Infinity,-1,1.25];
+  async function runCase({name,water=false,offsetX=0,offsetY=0,mode='pattern',omit=false,reset=true}){
+   const c=createPrimaryGlassDemandConfig({...base,viewOffsetX:offsetX,viewOffsetY:offsetY,waterEnabled:water});
+   const row0=Math.ceil(width*16/256)*256,row2=Math.ceil(width*8/256)*256;
+   const a=new Float32Array(row0/4*height),b=new Uint16Array(row2/2*height),wanted=new Uint32Array(n);
+   // Outside-view poison must not contribute to this eye's demand.
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++)b[y*row2/2+x*4+2]=half(4);
+   for(let y=0;y<base.viewHeight;y++)for(let x=0;x<base.viewWidth;x++){
+    const tile=Math.floor(y/base.tileSize)*c.tilesX+Math.floor(x/base.tileSize);
+    let depth=-1,flag=0;
+    if(mode==='ring'){depth=0;flag=4;}
+    if(mode==='pattern'&&x%base.tileSize===0&&y%base.tileSize===0){depth=tile%3===0?-1:tile%3===1?0:1;flag=flags[tile];}
+    if(mode==='last'&&x===base.viewWidth-1&&y===base.viewHeight-1){depth=0;flag=4;}
+    if(mode==='nan'&&x===0&&y===0){depth=NaN;flag=0;}
+    a[(y+offsetY)*row0/4+(x+offsetX)*4+3]=depth;
+    b[(y+offsetY)*row2/2+(x+offsetX)*4+2]=half(flag);
+    if(eligible(depth,flag,water))wanted[tile]=1;
+   }
+   device.queue.writeTexture({texture:hit0},a,{bytesPerRow:row0},[width,height]);
+   device.queue.writeTexture({texture:hit2},b,{bytesPerRow:row2},[width,height]);
+   device.queue.writeBuffer(uniform,0,c.uniforms);
+   const encoder=device.createCommandEncoder();if(reset)encoder.clearBuffer(demand);encoder.clearBuffer(counts);
+   if(!omit){const p=encoder.beginComputePass();p.setPipeline(classifier);p.setBindGroup(0,cg);p.dispatchWorkgroups(...c.classifierWorkgroups);p.end();}
+   {const p=encoder.beginComputePass();p.setPipeline(finalizer);p.setBindGroup(0,fg);p.dispatchWorkgroups(...c.finalizerWorkgroups);p.end();}
+   {const p=encoder.beginComputePass();p.setPipeline(consumer);for(let i=0;i<n;i++){
+    p.setBindGroup(0,consumers[i]);p.dispatchWorkgroupsIndirect(indirect,i*12);}p.end();}
+   encoder.copyBufferToBuffer(indirect,0,read,0,n*12);encoder.copyBufferToBuffer(counts,0,read,n*12,n*4);
+   device.queue.submit([encoder.finish()]);let timer;
+   try{await Promise.race([read.mapAsync(GPUMapMode.READ),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Readback timeout')),15000);})]);}
+   finally{clearTimeout(timer);}
+   const words=new Uint32Array(read.getMappedRange().slice(0));read.unmap();let differences=0,active=0;
+   for(let i=0;i<n;i++){
+    const x=i%c.tilesX,y=Math.floor(i/c.tilesX),wx=Math.ceil(Math.min(base.tileSize,base.viewWidth-x*base.tileSize)/8),wy=Math.ceil(Math.min(base.tileSize,base.viewHeight-y*base.tileSize)/8);
+    const expected=wanted[i]?[wx,wy,1,wx*wy]:[0,0,0,0];active+=wanted[i];
+    for(let k=0;k<4;k++)if(words[k===3?n*3+i:i*3+k]!==expected[k])differences++;
+   }
+   report.cases.push({name,differences,expectedActiveTiles:active,tiles:n,omittedClassifier:omit,reset});show('Checking same-frame ownership');
+   return differences;
+  }
+  for(const water of [false,true])for(const offsetX of [0,210])if(await runCase({name:`pattern-${water}-${offsetX}`,water,offsetX,offsetY:offsetX?3:0}))throw Error('Pattern mismatch');
+  for(const mode of ['miss','ring','last','nan'])if(await runCase({name:mode,mode,offsetX:210,offsetY:3}))throw Error('Boundary mismatch');
+  if(!await runCase({name:'omitted-producer-control',mode:'ring',omit:true}))throw Error('Omitted producer not detected');
+  if(await runCase({name:'stale-seed',mode:'ring'}))throw Error('Seed failed');
+  if(!await runCase({name:'stale-no-reset-control',mode:'miss',reset:false}))throw Error('Stale demand not detected');
+  if(await runCase({name:'normal-recovery',mode:'miss'}))throw Error('Recovery failed');
+  const error=await device.popErrorScope();if(error)report.errors.push(error.message);
+  report.status=report.errors.length?'FAIL':'PASS';show('Complete');
+ }catch(error){report.status='FAIL';report.errors.push(String(error.message||error));show('Failed');}
+ finally{for(const b of buffers)b.destroy();for(const t of textures)t.destroy();device?.destroy();button.disabled=false;}
+});
+</script>

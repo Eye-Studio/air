@@ -1,0 +1,10 @@
+✔ known sRGB transfer values, toe, and display saturation (0.1677ms)
+✔ malformed pixels and invalid samples reject, including invalid NIR on nodata (0.9348ms)
+ℹ tests 2737
+ℹ suites 2
+ℹ pass 2736
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 61112.8285

@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Same-frame primary Glass work admission prototype:
+docs/primary-glass-demand-2026-10-31.md. Shared classifier/finalizer factories
+in shaders/webgpu/primary-glass-demand.mjs;48Bconfig/12B indirect triples.
+Actual controlled GPU indirect execution +omission/stale/recovery pass; no
+browser/native RHI admission, scene FPS, startup improvement or deployment.
+Ordinary public startup evidence: docs/public-earth-startup-2026-10-31.md.
+Do not repeat the earlier zero-primary-Glass CPU snapshot/marker-store audit.
+
 Complete smooth optical-depth v3: docs/complete-optical-depth-v3-2026-10-30.md.
 Shared WGSL + independent CPU reference; distance/horizon mapping, analytic
 below-datum and vacuum domains, empirical compensated outside tangency.
@@ -7,57 +15,14 @@ Actual2120GPUqueries/negativecontrols pass; production compile96.99->134.57s
 is CLOSED/NOT ACCEPTED. No unchanged R32 integration/retry. No RHI,
 native owner, ordinary/public renderer admission or demonstrated FPS gain yet.
 
-Actual relief-tail/composed blend investigation:
-docs/actual-relief-tails-2026-10-30.md. Original field/root/ABI unchanged,
-SpecularExpand-only tools candidate. Actual5052root bits exact, isolated query
-3.883->1.827ms, sampled1384x17enclosure pass with detecting negative controls.
-Full-scene C/R/C47.42/57.34/48.66ms, displayROI exact; shared runtime staged.
-NOT final Earth FPS or public/native/cross-adapter promotion acceptance.
-Use explicit return-site branch tags, not w/reach to infer parent-only traces.
+Exact Glass solar visibility candidate: docs/glass-solar-visibility-2026-10-30.md.
+Shared producer/consumer, padded leaf ABI, browser/native opt-in and evidence;
+defaultOFF, production compile/scene performance/public acceptance still OPEN.
 
-Scoped exact-summary owner/runtime candidate:
-docs/specular-point-summary-runtime-2026-10-30.md. Shared existing table/packet
-builders, opt-in resource+generation owner,12B rebase and two-view rollback,
-SpecularExpand-only QA. Source/Naga and actualfixedC/R/C/error-free/menu gates
-pass, ROI exact. WholeGPU65.831/65.929/65.929ms despite Expand improvement:
-NO useful whole-frame win or default/native/public promotion. Don't repeat
-unchanged scope. Preserve ROOT unrelated WIP and ordinary quality limits.
-
-Workgroup-local resumable root queue: docs/queued-relief-2026-10-30.md and
-docs/resumable-relief-2026-10-30.md. Actual GPU queue/cursor8640exact matches;
-scalar/cursor1ULP limit explicitly retained. Cost gateCLOSED/REJECTED: queue
-2.605ms vs ORIGINALscalar1.880ms, slower despite faster-than-cursor result.
-No fulltraceScene/native/ordinary image or default/deployment admission. Do not
-repeat the unchanged queue or report its cursor ratio as an engine speedup.
-
-Isolated traversal/field-cost work (branch codex/specular-field-cost-20261030):
-docs/specular-traversal-diagnostics-2026-10-30.md and
-docs/point-core-short-circuit-2026-10-30.md. Actual GPU counts are reproducible;
-point-core C/R/C68.682/66.126/68.190ms is REJECTED, no ordinary promotion.
-Readback API/source tooling is private candidate scope, not deployed runtime.
-CPU-only spatial models: same attribution doc, not measured subgroup cycles.
-QA UI ownership: docs/precision-qa-ownership-2026-10-30.md; repeated scene abort
-removes fixed-view panels. Ordinary/public browser verification remains open.
-
-Tools-only nearest-body pruning candidate:
-docs/nearest-body-hit-2026-10-30.md. Measured SpecularExpand target, derived
-Hit-only traversal, full Result API preservation and same-device menu A/B
-harness. Actual candidate gives no useful win; no promotion. Regional image
-exact, reverse test invalid; corrected route is documented with explicit limits.
-No ordinary render feature is enabled by this checkpoint; do not repeat unchanged.
-
-WorldCover physical RGB correction:
-docs/worldcover-physical-rgb-2026-10-30.md. Actual TIFF band metadata, shared
-conversion, verified immutable cooked-pixel migration and generation cutover.
-Delivery: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md. Local GPU material,
-public14PNG hashes and v3 endpoint pass; final image/FPS/native remain open.
-
-Pro primary sky camera-ray ownership:
-docs/pro-primary-sky-miss-2026-10-30.md. Direct-only same-ray MISS reuse,
-guarded small-body query, browser/native capability admission and unchanged
-secondary/ABI contracts. Actual fixed-scene GPU/image evidence and reproducible
-source/native-assembler/Naga tests; cold compilation/public/native gameplay
-limits remain explicit.
+GROUND proposed game design: local docs/game-design/README.md routes to concept,
+mechanics, full scenario and four-frame blockout. These are private draft
+design documents, NOT runtime acceptance or completed gameplay. Keep plot/ending
+spoilers out of public publication pending explicit approval.
 
 Shared planetary data host ports:
 docs/planet-relief-host-ports-2026-10-28.md. Acquisition, verification, actor/view

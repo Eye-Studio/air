@@ -1,6 +1,21 @@
 # Current Agent Handoff
 
 ## Latest Continuation / Primary Cost And Public Earth
+- LATEST OVERRIDE: Archimedes completed shared classifier/finalizer +8tests.
+  Coordinator implemented GPU fixture/stager and ran actual12cases:10normal/
+  seed/recovery exact, omission/stale controls each104detected differences,
+  errors[]. Full suite exec63427 TERMINAL0:2737total/2736pass/0fail/1skip,
+  61.113s. No shader/default/RHI/native admission yet. Canonical receipt
+  docs/primary-glass-demand-2026-10-31.md details source hashes/invariants.
+- Research new files shaders/webgpu/primary-glass-demand.mjs,
+  tests/primary-glass-demand.test.mjs, tests/primary-glass-demand-gpu.html,
+  tools/stage-primary-glass-demand.mjs. Tab is again PUBLIC GROUND MENU after
+  completed GPU gate; no live compiler/device/map/test process. Worker idle.
+- NEXT actionable step: coordinator RHI owner/indirect scheduling with exact
+  reset/generation/stereo/consumer ownership; actual total-cost test before
+  promotion. Do not mistake standalone12case PASS for in-game acceleration.
+- .air-agents/primary-relief-private.json already confirms b35aa855 pushed;
+  next source checkpoint receipt will be .air-agents/primary-glass-demand-private.json.
 - Previous user-only reply NO PROGRESS; revalidated actual checkpoint3e8fa015
   on remote private branch, normal HEAD02d196fb/index preserved. This turn
   PROGRESS: new primary camera workload gate and actual ordinary PUBLIC startup

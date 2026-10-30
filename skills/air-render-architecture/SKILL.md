@@ -12,6 +12,12 @@ same-frame primary Glass tile demand must preserve world/secondary geometry,
 exact current GBuffer and inactive scratch color/distance contracts. Older
 one-frame zero coverage and inactive marker stores already exist; no repeat.
 Classifier alone is not host/native scheduling, compilation or FPS acceptance.
+Shared source/GPU gate now exists: docs/primary-glass-demand-2026-10-31.md.
+48Bconfig, atomic per-view tile demand, packed12B indirect triples; reset and
+separate classify/finalize/consume passes are mandatory. Unknowns retain work,
+invalid config is poison, NOT fallback. Actual12controlled GPU indirect cases
+pass including omitted/stale controls. RHI/native generation/lifecycle, complete
+consumer audit, total-scene cost/image and startup gates remain OPEN.
 
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md before another
 optimization. Both invocation-private AND per-view producer/header certificates
