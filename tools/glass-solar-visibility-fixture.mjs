@@ -200,8 +200,11 @@ export function validateGlassSolarVisibilityFixture(fixture) {
 
 export function writeGlassSolarVisibilityFixture(output, fixture) {
   validateGlassSolarVisibilityFixture(fixture);
-  const target = resolve(output), parent = realpathSync(resolve(target, '..'));
-  const allowed = realpathSync(resolve(root, '.air-agents'));
+  const target = resolve(output), directory = resolve(root, '.air-agents');
+  const lexical = relative(directory, resolve(target, '..'));
+  if (lexical.startsWith('..') || isAbsolute(lexical) || !target.endsWith('.json')) throw Error('Fresh .air-agents JSON path required');
+  const parent = realpathSync(resolve(target, '..'));
+  const allowed = realpathSync(directory);
   const rel = relative(allowed, parent);
   if (rel.startsWith('..') || isAbsolute(rel) || !target.endsWith('.json')) throw Error('Fresh .air-agents JSON path required');
   writeFileSync(target, JSON.stringify(fixture), { flag: 'wx' });
