@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Transport stage comparison</title>
+<body>Preparing local transport comparison...</body><script type="module">
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  || !/^\/ground\//.test(location.pathname)) throw Error('Local ground comparison route required');
+const query = new URLSearchParams(location.search);
+if (query.get('qa') !== 'planet-shadows' || query.get('gpuBurstStart') !== 'manual') throw Error('Fixed manual comparison required');
+const config = await (await fetch(new URL('./transport-comparison-config.json', import.meta.url))).json();
+if (!/^\.\/transport-candidate\.[a-f0-9]{10}\.mjs$/.test(config.candidateModule)
+  || !/^\.\/transport-comparison-host\.[a-f0-9]{10}\.mjs$/.test(config.hostModule)) throw Error('Invalid staged module path');
+const candidate = await import(new URL(config.candidateModule, import.meta.url));
+const host = await import(new URL(config.hostModule, import.meta.url));
+window.EngineTransportComparisonQA = { install: host.installTransportComparison,
+  transform: candidate[config.exportName], name: config.name,
+  initialArm: query.get('arm') || 'candidate', allowedFiles: config.allowedFiles };
+function start(api) {
+  api.install({ window, document, location, history, MutationObserver, transform: api.transform,
+    initialArm: api.initialArm, name: api.name, allowedFiles: api.allowedFiles });
+}
+const response = await fetch('/ground/'); if (!response.ok) throw Error('Ordinary game HTML unavailable');
+const html = await response.text(); if (html.split('<head>').length !== 2) throw Error('HTML head changed');
+const injected = `<base href="/"><script>(${start.toString()})(window.EngineTransportComparisonQA);<\/script>`;
+document.open(); document.write(html.replace('<head>', `<head>${injected}`)); document.close();
+</script>

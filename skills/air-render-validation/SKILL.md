@@ -68,6 +68,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Private traversal attribution: docs/specular-traversal-diagnostics-2026-10-30.md.
+Actual3captures identical:23782eligible/549348steps/20exhausted; mean23.099.
+Counters replace RGB, so timings/image are NOT baseline performance/quality.
+Explicit row-padded FX readback is<=32MiB, abort/generation checked and retired.
+Actual /ground reentry device1/lease2 works; historical /tests comparisons reload.
+
 Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
 ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,
 localEarth/Lab+publicLab/image/errors/menu pass. PublicDeploy40937480879

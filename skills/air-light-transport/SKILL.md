@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Private field-cost candidate: docs/point-core-short-circuit-2026-10-30.md.
+Actual iteration data narrows the next action to per-step work; don't lower the
+1024 cap blindly. Weight-one point-core ancestor elision has CPU/Naga support,
+but signed-zero/modeled f32 endpoint differences and real GPU/image/cost gates
+remain explicit. No ordinary shader/default is changed by the tools candidate.
+
 Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
 Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.
 Keep full Result/bodyDistance APIs; do not shorten the canonical solver endpoint

@@ -96,6 +96,24 @@ function fxPair(targets) {
   return { scratch: views.fxScratchView.texture, temp: views.fxTempView.texture };
 }
 
+test('FX readback is opt-in, has no texture-usage changes and rejects retired generations', () => {
+  assert.throws(() => loadTargets({ fxTempReadback: 1 }), /must be boolean/);
+  const ordinary = loadTargets(), diagnostic = loadTargets({ fxTempReadback: true });
+  assert.throws(() => diagnostic.targets.getFxTempReadbackTexture(), /not enabled\/ready/);
+  ordinary.targets.ensurePostTextures(17, 3); diagnostic.targets.ensurePostTextures(17, 3);
+  assert.throws(() => ordinary.targets.getFxTempReadbackTexture(), /not enabled\/ready/);
+  const first = diagnostic.targets.getFxTempReadbackTexture();
+  assert.equal(first.texture, fxPair(diagnostic.targets).temp);
+  assert.equal(first.width, 17); assert.equal(first.height, 3); assert.equal(first.format, 'rgba16float');
+  assert.equal(JSON.stringify(diagnostic.textures.map(t => t.descriptor)), JSON.stringify(ordinary.textures.map(t => t.descriptor)));
+  diagnostic.targets.ensurePostTextures(18, 3);
+  const next = diagnostic.targets.getFxTempReadbackTexture();
+  assert.equal(next.generation, first.generation + 1); assert.notEqual(next.texture, first.texture);
+  assert.equal(first.texture.destroyed, true);
+  diagnostic.targets.dispose(); ordinary.targets.dispose();
+  assert.throws(() => diagnostic.targets.getFxTempReadbackTexture(), /not enabled\/ready/);
+});
+
 test('base and reflected atmosphere use distinct declared inputs without copies or double dispatch',()=>{
   const {targets}=loadTargets();targets.ensurePostTextures(20,12);
   const direct={},reflected={},output={};

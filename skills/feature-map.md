@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Isolated traversal/field-cost work (branch codex/specular-field-cost-20261030):
+docs/specular-traversal-diagnostics-2026-10-30.md and
+docs/point-core-short-circuit-2026-10-30.md. Actual GPU counts are reproducible;
+new point-core shortcut has CPU/Naga support, real performance/quality pending.
+Readback API/source tooling is private candidate scope, not deployed runtime.
+
 Tools-only nearest-body pruning candidate:
 docs/nearest-body-hit-2026-10-30.md. Measured SpecularExpand target, derived
 Hit-only traversal, full Result API preservation and same-device menu A/B

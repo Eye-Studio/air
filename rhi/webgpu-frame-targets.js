@@ -12,7 +12,9 @@
       postUniformBuffers,
       blitUniformBuffer,
       primaryReadback = false,
+      fxTempReadback = false,
     } = options;
+    if (typeof fxTempReadback !== 'boolean') throw TypeError('fxTempReadback must be boolean');
     // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
     const postBuffers = Array.isArray(postUniformBuffers)
       ? postUniformBuffers
@@ -46,6 +48,7 @@
     let fxColorTexture = null;
     let fxScratchTexture = null;
     let fxTempTexture = null;
+    let fxTempReadbackReady = false;
     let characterDepthTexture = null;
     let viewPassIndex = 0;
     let currentViewSlot = 0;
@@ -89,6 +92,7 @@
     };
 
     function destroyFrameTextures() {
+      fxTempReadbackReady = false;
       glassTransport?.dispose(); glassTransport = null;
       specularTransport?.dispose(); specularTransport = null;
       directTransport?.dispose(); directTransport = null;
@@ -212,6 +216,7 @@
       const transferUsage = GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST;
       fxScratchTexture = createProStorageTexture(width, height, 'rgba16float', false, transferUsage);
       fxTempTexture = createProStorageTexture(width, height, 'rgba16float', false, transferUsage);
+      fxTempReadbackReady = true;
       state.sceneTextureView = sceneTexture.createView();
       state.sceneCopyTextureView = sceneCopyTexture.createView();
       state.sceneStorageView = sceneTexture.createView();
@@ -286,6 +291,10 @@
     }
 
     return {
+      getFxTempReadbackTexture() {
+        if (!fxTempReadback || !fxTempReadbackReady) throw Error('FX temp readback is not enabled/ready');
+        return { texture: fxTempTexture, width: targetWidth, height: targetHeight, generation, format: 'rgba16float' };
+      },
       getPrimaryReadbackTextures() {
         if (!primaryReadback || !gbufHit0 || !gbufHit2) throw Error('Primary hit readback is not enabled/ready');
         return { hit0: gbufHit0, hit1: gbufHit1, hit2: gbufHit2, width: targetWidth, height: targetHeight, generation };
