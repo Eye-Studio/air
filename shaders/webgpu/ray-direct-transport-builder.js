@@ -52,6 +52,7 @@ const expectedWaterLoop = `for (var rayIndex = 0u; rayIndex < rayCount; rayIndex
 const expectedWaterTail = '\n  }\n  if (exiting) { color *= waterAttenuation(hit.t); }\n  return vec4f(color, hit.t);\n';
 
 function generateDirectContinuations(source, { primaryWater = true } = {}) {
+  const proPrimarySkyMiss = typeof source === 'string' && source.includes('fn getPrimarySkyColorFromProMiss(');
   if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
   if (typeof source !== 'string' || !source) throw new Error('Direct WGSL source is required');
   if (/@group\(2\)/.test(source) || /DirectContinuation/.test(source)) throw new Error('Stage ABI name/binding collision');
@@ -131,7 +132,7 @@ fn directStagePrepare(camPos: vec3f, rd: vec3f, hit: Hit) -> DirectContinuationP
   pixel.parent.rayCount = 0.0;
   if (hit.t < 0.0) {
     pixel.base.modeSky = 1.0;
-    pixel.base.preparedColor = getPrimarySkyColor(rd);
+    pixel.base.preparedColor = ${proPrimarySkyMiss ? 'getPrimarySkyColorFromProMiss(rd)' : 'getPrimarySkyColor(rd)'};
     return pixel;
   }
 ${primaryWater ? `  if (hit.isWater > 0.5) {
@@ -380,6 +381,7 @@ function createTiledDirectTransport(base) {
 function compactOpaqueDirectTransport(graph, { primarySkyDeferred = false } = {}) {
   if (typeof primarySkyDeferred !== 'boolean') throw TypeError('primarySkyDeferred must be boolean');
   const files = graph?.files;
+  const proPrimarySkyMiss = files?.['direct-prepare.wgsl']?.includes('fn getPrimarySkyColorFromProMiss(');
   const names = ['direct-prepare.wgsl', 'direct-lighting.wgsl', 'direct-solar-visibility.wgsl',
     'direct-solar-lighting.wgsl', 'direct-compose.wgsl'];
   if (!files || Object.keys(files).join() !== names.join() || graph.manifest?.entryPoint !== 'directMain'
@@ -392,7 +394,7 @@ function compactOpaqueDirectTransport(graph, { primarySkyDeferred = false } = {}
   const ordinary = '  if (hit.t < 0.0 || hit.isRing > 0.5) { return; }\n';
   const bodies = [
     `  var color = vec3f(0.0);
-  if (hit.t < 0.0) { color = ${primarySkyDeferred ? 'vec3f(0.0)' : 'getPrimarySkyColor(rd)'}; }
+  if (hit.t < 0.0) { color = ${primarySkyDeferred ? 'vec3f(0.0)' : proPrimarySkyMiss ? 'getPrimarySkyColorFromProMiss(rd)' : 'getPrimarySkyColor(rd)'}; }
   else if (hit.isRing > 0.5) { color = hit.color; }
   directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0);`,
     ordinary + '  directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);',

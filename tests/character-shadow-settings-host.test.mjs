@@ -11,10 +11,11 @@ const policy = { window: {} };
 vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
-async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room' } = {}) {
+async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room',
+  precisionQA = false, framePerfEnabled = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
-    primaryHitDiagnostics: false,
+    primaryHitDiagnostics: false, precisionQA, framePerfEnabled,
     document: { getElementById: () => diagnosticToggle },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
     labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
@@ -40,6 +41,18 @@ test('actual browser init passes persisted actor GPU choice as typed RHI capabil
     const { options, status } = await start({ requested });
     assert.equal(options.characterGpuRefit, requested === 'gpu');
     assert.match(status.textContent, requested === 'gpu' ? /GPU/ : /CPU/);
+  }
+});
+
+test('only explicit local profiled QA values override the renderer primary sky policy', async () => {
+  for (const precisionQA of [false, true]) for (const framePerfEnabled of [false, true]) {
+    for (const value of [null, '0', '1', 'true', 'invalid']) {
+      const search = value === null ? '' : `?proPrimarySkyMiss=${value}`;
+      const { options } = await start({ precisionQA, framePerfEnabled, search });
+      assert.equal(options.proPrimarySkyMiss,
+        precisionQA && framePerfEnabled && ['0', '1'].includes(value) ? value === '1' : undefined,
+        JSON.stringify({ precisionQA, framePerfEnabled, value }));
+    }
   }
 });
 

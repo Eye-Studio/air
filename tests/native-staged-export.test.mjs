@@ -214,7 +214,7 @@ test('native export contains exactly the shared stage bodies and graph metadata'
     const nativeY = source => source.replace('  baseUv.y = -baseUv.y;\n', '  // native: skip browser canvas Y flip\n');
     for (const graph of catalog.graphs) {
       const kind = graph.id[0].toUpperCase() + graph.id.slice(1);
-      const shared = manifest[`build${kind}TransportWGSL`](ray, catalog.params);
+      const shared = manifest[`build${kind}TransportWGSL`](ray, graph.params ?? catalog.params);
       assert.deepEqual(graph.manifest, JSON.parse(JSON.stringify(shared.manifest)));
       for (const stage of graph.stages) {
         const file = stage.file.replace(/^ray-staged\//, '');

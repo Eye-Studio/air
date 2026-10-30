@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Pro primary sky camera-ray ownership:
+docs/pro-primary-sky-miss-2026-10-30.md. Direct-only same-ray MISS reuse,
+guarded small-body query, browser/native capability admission and unchanged
+secondary/ABI contracts. Actual fixed-scene GPU/image evidence and reproducible
+source/native-assembler/Naga tests; cold compilation/public/native gameplay
+limits remain explicit.
+
 Shared planetary data host ports:
 docs/planet-relief-host-ports-2026-10-28.md. Acquisition, verification, actor/view
 residency and packet production live in engine/terrain, with browser facade and

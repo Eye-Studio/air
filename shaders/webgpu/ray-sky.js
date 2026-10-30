@@ -1,6 +1,7 @@
 (function () {
-  function createRaySkyWGSL() {
-    return `
+  function createRaySkyWGSL({ proPrimarySkyMiss = false } = {}) {
+    if (typeof proPrimarySkyMiss !== 'boolean') throw TypeError('Pro primary sky must be boolean');
+    const source = `
 fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
   let localUp = normalize(uCamPos() - uBodyCenter());
@@ -85,6 +86,17 @@ fn atmosphereVolumeToSurface(rd: vec3f, maxDist: f32) -> vec4f {
   return integrateAtmosphere(rd, maxDist);
 }
 `;
+    if (!proPrimarySkyMiss) return source;
+    const signature = 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {';
+    const bodyQuery = '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';
+    const start = source.indexOf(signature), end = source.indexOf('\nfn getSkyColor(rd:', start);
+    if (start < 0 || end < 0 || source.split(bodyQuery).length !== 2) throw Error('Primary sky ray policy changed');
+    // Pro MISS is certified for this exact centre/lens-zero ray, not the
+    // legacy outward-biased environment ray. Keep legacy/secondary callers.
+    const resolved = source.slice(start, end).replace(signature,
+      'fn getPrimarySkyColorFromProMiss(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;')
+      .replace(bodyQuery, '  var bodyBlockRay = -1.0;\n  if (uGravityBodyRadius() <= 1.0) {\n    bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);\n  }');
+    return source + resolved;
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

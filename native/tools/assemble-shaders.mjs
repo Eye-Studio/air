@@ -290,6 +290,8 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
 const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
 
 function resolveContractParams(contract, params = DEFAULT_PARAMS) {
+  if (contract.id === 'direct') return { ...params,
+    proPrimarySkyMiss: params.worldGeometry === true && params.cooperativeAtmosphere !== true };
   return contract.id === 'glass' ? glassTransportParams(params) : { ...params };
 }
 
@@ -346,6 +348,7 @@ for (const contract of STAGE_CONTRACTS) {
   writeStageGraphFiles(graph, stages, stagedDir, contract.id);
   graphRecords.push({
     id: contract.id,
+    ...(contract.id === 'direct' ? { params } : {}),
     entryPoint: graph.manifest.entryPoint,
     bytesPerPixel: graph.manifest.bytesPerPixel,
     stageOrder: Array.from(graph.manifest.stageOrder),
@@ -393,6 +396,7 @@ for (const profile of NATIVE_PROFILES) {
     for (const stage of stages) profileSourceFiles.push(stage.file);
     graphs.push({
       id: contract.id,
+      ...(contract.id === 'direct' ? { params: graphParams } : {}),
       entryPoint: graph.manifest.entryPoint,
       bytesPerPixel: graph.manifest.bytesPerPixel,
       stageOrder: Array.from(graph.manifest.stageOrder),

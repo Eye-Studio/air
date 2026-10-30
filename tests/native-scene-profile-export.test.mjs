@@ -199,7 +199,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
       assert.deepEqual(profile.passes.map((p) => p.id), [...ATOMIC_PASS_IDS]);
 
       for (const graph of profile.graphs) {
-        const shared = manifest[BUILDERS[graph.id]](ray, profile.params);
+        const shared = manifest[BUILDERS[graph.id]](ray, graph.params ?? profile.params);
         const contractStages = Array.from(graph.id === 'glass'
           ? manifest.getGlassTransportStages(profile.params) : manifest[STAGE_LISTS[graph.id]]);
         assert.equal(graph.entryPoint, String(shared.manifest.entryPoint));
@@ -264,7 +264,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.equal(staged.graphs.find((g) => g.id === 'direct').bytesPerPixel, 816);
     assert.equal(staged.graphs.find((g) => g.id === 'specular').bytesPerPixel, 1024);
     for (const graph of staged.graphs) {
-      const shared = manifest[BUILDERS[graph.id]](ray, DEFAULT_STAGED_PARAMS);
+      const shared = manifest[BUILDERS[graph.id]](ray, graph.params ?? DEFAULT_STAGED_PARAMS);
       assert.deepEqual(graph.manifest, hostJson(shared.manifest));
       for (const stage of graph.stages) {
         const fileName = stage.file.replace(/^ray-staged\//, '');

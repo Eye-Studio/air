@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Pro primary sky ownership: docs/pro-primary-sky-miss-2026-10-30.md. Shared
+Direct-only helper consumes the SAME unbiased trace MISS, never a certificate
+for the legacy2m-biased ray. Radius<=1 guards only the original query; no second
+radiance call. Browser/native world profiles share WGSL; Lab/secondary/deferred
+and non-Direct outputs unchanged. Actual fixed-scene GPU38.24->26.02ms/ROI exact;
+ordinary/public/native gameplay and cold compilation remain separate gates.
+
 Exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md. Canonical
 shadeInternal guards only sunAtmosphereColor + solar addition when visibility
 equals zero; night/city tail stays outside. No epsilon/early return/ray cut.

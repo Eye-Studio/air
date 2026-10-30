@@ -23,7 +23,7 @@
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRayAtmosphereWGSL' },
     { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
-    { fn: 'createRaySkyWGSL' },
+    { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
     { fn: 'createRaySceneWGSL' },
@@ -50,7 +50,7 @@
     { fn: 'createRayAtmosphereWGSL' },
     { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
     { fn: 'createRayStarsWGSL' },
-    { fn: 'createRaySkyWGSL' },
+    { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
   ];
 
   const TRACE_SCENE = [
@@ -354,7 +354,8 @@
     if (pass.status !== 'active') {
       throw new Error(`Ray pass "${passId}" is not active yet (${pass.status})`);
     }
-    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
+    if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
+    const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
     const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       return ray.createAtmosphereCooperativeCompositePassWGSL(source,
