@@ -3,8 +3,11 @@
 Same-frame primary Glass work admission prototype:
 docs/primary-glass-demand-2026-10-31.md. Shared classifier/finalizer factories
 in shaders/webgpu/primary-glass-demand.mjs;48Bconfig/12B indirect triples.
-Actual controlled GPU indirect execution +omission/stale/recovery pass; no
-browser/native RHI admission, scene FPS, startup improvement or deployment.
+Browser RHI owner now preserves actual Z3/Z12 banks, same-frame/view lifetime,
+and scratch consumer safety; controlled GPU omission/stale/recovery pass.
+One fixed Earth OFF/ON/OFF whole-GPU46.989/44.958/47.251ms, exact displayROI:
+4.32..4.85% reduction, not foregroundFPS/startup/native/default/public acceptance.
+Do not repeat that unchanged Earth pair. Active Orbit/ordinary gates remain open.
 Ordinary public startup evidence: docs/public-earth-startup-2026-10-31.md.
 Do not repeat the earlier zero-primary-Glass CPU snapshot/marker-store audit.
 

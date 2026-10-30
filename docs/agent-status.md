@@ -21,8 +21,8 @@ no paid retry. One reused Codex worker Archimedes is idle.
   2160non-asset blobs verified (WindowsEOL normalized), no unrelated research
   QA cleanup imported. Receipt .air-agents/primary-glass-demand-main.json.
 - Research .air-agents/release-validation/menu-route-96812632 has additional
-  prototypes/tests; inherited GitHEAD NOT provenance. Long research branch
-  codex/specular-field-cost-20261030 is still89f3a051; do not mistake it for4bd6.
+  prototypes/tests; inherited GitHEAD NOT provenance. Long research head is in
+  .air-agents/glass-rhi-banks-private.json (latest verified6f4b90f7), NOT4bd6.
 - One HTTPS4173 listener PID22468 serves ROOT dist. Exact candidate HTML/bundles
   at /ground/glass-demand-runtime.html; root build-info/assets NOT replaced.
   Stage receipt .air-agents/glass-demand-main-stage.json. No extra server,
@@ -36,20 +36,24 @@ no paid retry. One reused Codex worker Archimedes is idle.
   nested junction under candidate/.air-agents/... remains; deletion tool-policy
   blocked, no alternate deletion attempted. Outside tracked source/build output.
 
-## LIVE Runtime Gate / Next Action
+## Runtime Gate / Next Action
 - Browser3/replayTab1570325110, HANDOFF MARKED, exact URL:
-  https://localhost:4173/ground/glass-demand-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&primaryGlassDemand=1
-- Last actual observation23:07:23UTC: core33%/Boot8, atmosphere COMPILING,
-  clean app.bd4f4a2099, errors[]. Revalidate SAME tab/compiler; NEVER reload
-  merely because observation expires. No shell/test/native job left running.
-- Once allready: inspect ReflectionsON/settings, photo4layers/relief readiness.
-  Confirm GPU profiler actually includes primary-glass-demand-classify/finalize
-  ON; otherwise do NOT take a meaningless A/B of a fallback path.
-- Use checkbox Primary Glass same-frame tile admission + Run240GPUframes for
-  same-document OFF/ON/OFF. Save frozen reports/settings/images/errors and
-  finite clocks. Total GPU includes both new passes; compare sceneROI, not
-  isolated counts or idle1Hz HUD. Ordinary/Orbit/native gates still OPEN.
-- No actual A/B/new FPS improvement claimed. Do not deploy default-OFF
+  https://localhost:4173/ground/glass-demand-runtime.html?qa=orbit-inside&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&primaryGlassDemand=1
+- Earth same-document OFF/ON/OFF COMPLETED: wholeGPU medians
+  46.989312/44.957696/47.251456ms; Glass3.080192/.589824/3.080192ms.
+  240submitted/120complete samples each, errors[], no skips/truncation.
+  Actual classifier/finalizer labels ON, exact629000pixel displayROI.
+  4.32..4.85% wholeGPU reduction in ONE fixedQAview, not foregroundFPS,
+  startup, final terrain/photo quality, native or universal performance.
+- Source evidence glass-demand-bank-scene-summary.json plus raw images,
+  reports/settings/clocks. P0 late ON/reverseOFF1905/7001MHz; clocks not
+  synchronized/locked and firstOFF capture incomplete. Reverse reproducesOFF.
+- Earth returned to MENU normally; diagnostics removed. Do NOT repeat its
+  completed pair unchanged. Current turn navigated SAME tab to orbit-inside:
+  initial observation Boot3/13%, WebGPU init. Revalidate same live compiler.
+- No shell/test/native job left running. Archimedes assigned bounded read-only
+  feature-toggle/view/lifecycle review; coordinator owns Orbit GPU acceptance.
+- Ordinary/Orbit/native gates remain OPEN. Do not deploy default-OFF
   instrumentation merely to count a deployment; promote only accepted runtime.
 
 ## Implementation And Evidence

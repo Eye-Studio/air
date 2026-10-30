@@ -161,3 +161,37 @@ yet. Additional research `primary-glass-real-stages.test.mjs` has8PASS across
 all six actual manifest profiles, proving real prepared[1,3,12] admission and
 that the old[1] mutant falls back without falsely counting as optimization.
 It is not part of the frozen2497-pass clean suite/build source yet.
+
+## Completed Earth Same-document Cost Gate
+The 4bd6 banked candidate completed OFF/ON/OFF on RTX3060Ti in one fixed
+Earth QA view. Each mode submitted240frames and retained120 complete GPU
+samples, with no skipped/background/upload frames, timestamp truncation or
+runtime errors. Actual classifier/finalizer labels exist only in ON, proving
+this is not the unit-only fallback. All figures below are milliseconds.
+
+| Mode | Whole GPU median | Glass median |
+| --- | ---: | ---: |
+| OFF | 46.989312 | 3.080192 |
+| ON | 44.957696 | 0.589824 |
+| Reverse OFF | 47.251456 | 3.080192 |
+
+Whole GPU includes classifier0.065536ms, finalizer0ms (timestamp quantization,
+not zero actual cost), indirect and all other frame work:4.32357..4.85437%
+less time. Decoded display ROI(0,180,850,740),629000pixels/1887000RGB
+components, has max0/mean0/changed0 for ON and reverseOFF against firstOFF.
+Settings: ray tracing, CPU analytical shadows, reflections/reflection shadows
+ON, glossyOFF, reflection distance140m, atmosphere100%, cloudsOFF; full relief
+and four photo layers ready. Finite ON/reverseOFF late clocks show P0,
+1905MHz graphics/7001MHz memory. Clocks are not locked/synchronized; firstOFF
+capture does not cover all retained samples. The reverse control reproduces
+baseline. This is not a foreground FPS claim or a startup improvement.
+
+Authoritative raw evidence and combined scope:
+`docs/evidence/planet-regression-isolation-2026-10-30/glass-demand-bank-scene-summary.json`
+and its `glass-demand-bank-{off,on,reverse}-*` reports/images/clocks.
+The inherited coarse beige floor/spheres/house view is not final ordinary
+Earth art or terrain/photo quality acceptance. Menu exit removed both diagnostic
+controls and returned normally. Do not repeat this completed Earth pair without
+a material source/view delta. Active Orbit/ordinary images and cost, relevant
+feature-toggle regressions, native scheduling, default admission and public
+delivery remain OPEN. Candidate is still defaultOFF and not deployed.

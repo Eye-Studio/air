@@ -3,6 +3,16 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native Orbit startup observation: docs/native-orbit-startup-2026-10-28.md.
+Clean Glass split scene gate CLOSED/no promotion:
+docs/glass-solar-scene-validation-2026-10-30.md. Actual240submitted frames per
+mode show GPU42.795->43.745ms, no gain; compile total107.951->110.823s.
+Image ROI equality is not ordinary/native quality. Do not repeat unchanged.
+Direct featureless cargo build omits Jolt; use native/tools/run-native.ps1
+for actual game acceptance. Base-ready with pending glass/specular is NOT
+full-feature timing. Observed DX12 directPrepare132.7s/atmosphere67s;
+revalidate the same live compiler instead of restarting on a long stage.
+
 Path UI/runtime: docs/native-path-settings-2026-10-26.md. Solver belongs in
 profile labels so120frame medians do not mix modes. Actual DX12 Ray0/Path~6.4ms/
 Ray0 indirect and one-compile reuse checked; noisy output is NOT quality accepted.
@@ -68,30 +78,68 @@ still not GPU execution.
 
 # Air Render Validation
 
-Precision QA ownership: docs/precision-qa-ownership-2026-10-30.md. Fixed-view
-document nodes retire on scene abort; repeated-entry JSDOM tests preserve seed
-and unrelated DOM. This is QA lifecycle cleanup, not an ordinary FPS claim.
-Traversal diagnostics adds CPU-only rectangular lockstep models; these are NOT
-actual GPU subgroup/cycle measurements. See specular-traversal attribution doc.
+Primary Glass same-frame admission: docs/primary-glass-demand-2026-10-31.md.
+Actual browser owner must preserve real Z3/Z12 dispatch banks, not quietly
+benchmark an unsupported-Z fallback. Banked20controlledGPUcases pass; real
+fixed Earth OFF/ON/OFF46.989/44.958/47.251ms includes new producer/finalizer
+and indirect overhead, exact629000pixel displayROI. One scoped4.32..4.85%
+wholeGPU improvement is NOT foregroundFPS, startup, native or universal gain.
+Do not repeat unchanged Earth pair. Active Orbit/ordinary image and cost,
+feature toggles, default admission and public delivery remain separate gates.
 
-Private traversal attribution: docs/specular-traversal-diagnostics-2026-10-30.md.
-Actual3captures identical:23782eligible/549348steps/20exhausted; mean23.099.
-Counters replace RGB, so timings/image are NOT baseline performance/quality.
-Explicit row-padded FX readback is<=32MiB, abort/generation checked and retired.
-Actual /ground reentry device1/lease2 works; historical /tests comparisons reload.
+Local HTTPS renewal: docs/local-https-renewal-2026-10-30.md. Expired leaf blocked
+restart; new exact-address non-CA leaf generated and server restored, OS trust
+installed in CurrentUser/Root after explicit approval, Windows chain+ordinary
+Chrome HTTPS menu verified. Mac remains unverified. Do not repeat trust import
+or approval. Keep one listener; never TLS bypass or silent root import.
 
-Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
-ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,
-localEarth/Lab+publicLab/image/errors/menu pass. PublicDeploy40937480879
-SUCCESS/exactHTTPS app.87d554f350. NoFPS/firstcold/nativegameplay acceptance.
-Primary coverage must recognize raster post-transport bit16(character18,
-rigid80); corrected actualV2 has0unknown. Unknown/stale isnotzero demand.
+Production-only compile probe: docs/glass-solar-production-2026-10-30.md.
+Capture actual RHI source AND explicit layouts, verify hashes, separate module
+diagnostics from pipeline creation, preserve a live compile across tool loss.
+All3 real modules succeeded; timings148s vs26+85s are cache/order-uncontrolled,
+NOT FPS/cold/native acceptance. No need to reload the whole game for this gate.
+
+Dense field GPU candidate: docs/aerial-field-2026-10-30.md and its evidence.
+Actual producer+resolve owner, 992020 components, poison/omission/next-frame
+repair controls. Cheap synthetic cases are slower; sum BOTH passes and gap,
+not resolve alone. Clean full-relief ground same-scene OFF/ON/OFF now measured
+45.285/39.879/45.744ms; screenshot ROI max2/255 vs reverseOFF0, display-only.
+Space OFF/ON/OFF10.682/11.010/10.551ms: no atmosphere saving, universaladmission
+rejected. SpaceROI displayidentical; no HDR/globalquality proof. Ordinary/native/
+public gates remain open; no FPS/cold-start claim. Do not repeat completed A/Bs.
+
+Historical live atmospheric A/B: docs/aerial-quad-2026-10-30.md. Candidate4a
+loopback precision QA +framePerf+aerialQuad=1 compiled once and toggled the live
+pipeline, and preserves scene/data/settings. Measure fresh bounded windows,
+record checkbox mode/clock samples and reverse control. This rejected masked
+quad approach slowed the actual pass; numeric equality/poison controls alone
+are not performance acceptance. No repeated full scene reload is needed for
+the same prepared variant. This rejected variant's game hooks are now removed;
+the source-only fixture remains. Keep future optional QA listeners scene-owned.
 
 Primary-hit demand diagnostic: docs/primary-hit-coverage-2026-10-29.md.
 Loopback +framePerf=1+primaryHitProbe=1, manual two-texture readback, no default
 GPU copies/new WGSL. Record actual frame/terrain/pipeline status and image;
 negative Ring coverage is NOT a future work-admission certificate. Node tests
 do not establish GPU/FPS acceptance. Scene abort drains mappings before targets.
+Actual localV2 now passes502744pixels/0unknown/0Ring,11926raster-character;
+recognize post-transport bit16(character18/rigid80). Full demanded readiness,
+errors[]/menu/panel removal pass. Night image/foregroundFPS remain unaccepted;
+no public deployment or shader optimization. Inactive marker stores already
+exist; independent review rejected reimplementing that old optimization.
+
+Ordinary Earth triage: docs/earth-runtime-triage-2026-10-29.md. Clean c15 full
+required readiness/errors[] and actual obstructed image captured; reported
+GlassSolar143.020s. Rolling GPU~45.68ms with Direct16.52/Atmosphere17.20/Glass4.19
+is mixed-focus triage, NOT foreground FPS or a matched A/B. Do not infer that
+Glass dominates frame cost from its compile duration. Candidate source unchanged.
+
+Earth follow-sphere source witness: docs/earth-camera-sphere-review-2026-10-29.md.
+Box-only endpoint correction can leave an eye inside a nonplayer sphere after
+yaw changes; controlled draws/yaw90 prove a source gap, NOT the current public
+initial-image cause. Spawn clearance/default yaw do not reproduce that view.
+Do not accept base-only opaque-colour images while Glass still compiles, or
+silently change the decorative-prop pullback policy without runtime checks.
 
 Demo Earth composition: docs/earth-demo-start-2026-10-29.md. Shared scene used
 the actor constants as house centre; actor now starts1.5m beyond the doorway,
