@@ -1,8 +1,12 @@
 // Isolated instrumented root-query timing, not whole-frame or FPS evidence.
-export async function timeReliefQueryPair({ device, pipelines, bindGroups, workgroups, signal, onProgress } = {}) {
+export async function timeReliefQueryPair({ device, pipelines, bindGroups, groupSets, workgroups, signal, onProgress } = {}) {
   if (!device?.features?.has('timestamp-query')) throw Error('timestamp-query feature required; no wall-clock substitute');
+  const bindings = groupSets === undefined && Array.isArray(bindGroups) ? bindGroups.map(group => [group]) : groupSets;
   if (!Array.isArray(pipelines) || pipelines.length !== 2 || Array.from(pipelines).some(value => !value)
-    || !Array.isArray(bindGroups) || bindGroups.length !== 2 || Array.from(bindGroups).some(value => !value)
+    || groupSets !== undefined && bindGroups !== undefined
+    || !Array.isArray(bindings) || bindings.length !== 2 || Array.from(bindings).some(groups =>
+      !Array.isArray(groups) || groups.length < 1 || groups.length > (device.limits?.maxBindGroups ?? 4)
+      || Array.from(groups).some(group => !group))
     || (onProgress !== undefined && typeof onProgress !== 'function')
     || (signal !== undefined && (typeof signal.addEventListener !== 'function'
       || typeof signal.removeEventListener !== 'function'))) throw TypeError('Invalid query pair inputs');
@@ -11,6 +15,7 @@ export async function timeReliefQueryPair({ device, pipelines, bindGroups, workg
     || Array.from(workgroups).some(value => !Number.isSafeInteger(value) || value < 1 || value > max)) {
     throw RangeError('Invalid workgroups');
   }
+  const ownedBindings = bindings.map(groups => groups.slice());
   const groupsPerArm = workgroups.slice();
   const abortError = () => signal?.reason ?? Object.assign(Error('Timing aborted'), { name: 'AbortError' });
   let lost, rejectPending, finished = false;
@@ -37,7 +42,8 @@ export async function timeReliefQueryPair({ device, pipelines, bindGroups, workg
       for (const arm of arms) {
         const pass = encoder.beginComputePass({ timestampWrites: { querySet: queries,
           beginningOfPassWriteIndex: arm * 2, endOfPassWriteIndex: arm * 2 + 1 } });
-        pass.setPipeline(pipelines[arm]); pass.setBindGroup(0, bindGroups[arm]);
+        pass.setPipeline(pipelines[arm]);
+        ownedBindings[arm].forEach((group, index) => pass.setBindGroup(index, group));
         for (let batch = 0; batch < 8; batch++) pass.dispatchWorkgroups(groupsPerArm[arm]);
         pass.end();
       }

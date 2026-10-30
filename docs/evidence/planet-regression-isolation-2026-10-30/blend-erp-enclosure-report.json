@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "phase": "Complete",
+  "assets": {
+    "shader": {
+      "path": "actual-relief-shader.5f0585dcbf4c.bin",
+      "bytes": 42712,
+      "sha256": "5f0585dcbf4c267cf58d7e1099e4d3addb57a36ac90e8140e230d452d11351f0"
+    },
+    "rays": {
+      "path": "actual-relief-rays.cd9ef21ed0fe.bin",
+      "bytes": 88576,
+      "sha256": "cd9ef21ed0fe44764ca47b06d045a38bd426f9d1f5d1966c315410799af2ef16"
+    },
+    "pixels": {
+      "path": "actual-relief-pixels.6bd974df6344.bin",
+      "bytes": 22144,
+      "sha256": "6bd974df63442266cc70222747fee1d6aa52447e71c301ca550ae54bd185a317"
+    },
+    "uniforms": {
+      "path": "actual-relief-uniforms.e081e2effcbf.bin",
+      "bytes": 496,
+      "sha256": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d"
+    },
+    "relief": {
+      "path": "actual-relief-relief.43e4817471b4.bin",
+      "bytes": 11833716,
+      "sha256": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64"
+    }
+  },
+  "candidateRevision": null,
+  "dispatchMapping": {
+    "mode": "recorded-blend-step-probe",
+    "workgroupSize": [
+      32,
+      1,
+      1
+    ]
+  },
+  "probeSummary": {
+    "pairs": 1384,
+    "normalAdmitted": 1384,
+    "controlAdmitted": 1384,
+    "normalViolations": 0,
+    "controlViolations": 22799,
+    "normalMaxExcess": 0,
+    "controlMaxExcess": 0.5350341796875,
+    "invalid": 0
+  },
+  "scope": "Actual original branch-3 committed states; sampled 17-point candidate enclosure with paired zero-rate controls. Require nonzero normal admission and coupled control sensitivity. NOT continuous/portable proof, geometry equivalence, timing or FPS."
+}

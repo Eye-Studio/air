@@ -5,6 +5,16 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual tail investigation: docs/actual-relief-tails-2026-10-30.md.88MISS rays
+consume39.1% of tile queries; four1025-query rays exhaust budget without retries.
+Explicit tags distinguish point-blend from parent-only; finite reach/w0 does NOT.
+Selected high-budget diagnostic confirms four true shell misses; runtime budget
+unchanged. Parent-only ERP bound saves queries but only~0.5..2% isolated GPU cost,
+not a frame win. Composed blend candidate preserves all5052 captured root bits
+and measures3.883->1.827ms isolated;1384x17 sampled GPU enclosure checks pass
+with detecting negative controls. Full-scene gate pending; no default promotion.
+Never report compacted32-lane replay timing as original8x8 frame/FPS timing.
+
 Actual reflected-ray workload tooling: docs/transport-workload-capture-2026-10-30.md.
 Capture existing Prepare scratch before tile reuse, paired with actual published
 relief/uniform generation and source manifest; never reconstruct from overwritten

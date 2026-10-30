@@ -36,6 +36,25 @@ test('empty captured tiles cannot silently become synthetic replay workloads', a
   const f = fixture(); f.sections.scratch.fill(0);
   await assert.rejects(buildActualReliefReplay(f), /no eligible/);
 });
+test('higher diagnostic budget is bounded to explicitly selected rays and leaves default source unchanged', async () => {
+  for (const diagnosticStepLimit of [1024, 16385, Infinity, 1025.5])
+    await assert.rejects(buildActualReliefReplay(fixture(), { traceIndices: [0], diagnosticStepLimit }), /diagnostic budget/);
+  await assert.rejects(buildActualReliefReplay(fixture(), { diagnosticStepLimit: 16384 }), /diagnostic budget/);
+  const high = await buildActualReliefReplay(fixture(), { traceIndices: [0], diagnosticStepLimit: 16384 });
+  assert.equal(high.diagnosticStepLimit, 16384); assert.equal(high.trace.rowsPerRay, 4100);
+  assert.match(high.source, /select\(GLOBAL_RELIEF_MAX_STEPS, 16384,/);
+  const normal = await buildActualReliefReplay(fixture());
+  assert.match(normal.source, /select\(GLOBAL_RELIEF_MAX_STEPS, 1024,/);
+  assert.equal(normal.diagnosticStepLimit, undefined);
+});
+test('comparison transform cannot silently replace the field, solver or baseline with a no-op', async () => {
+  await assert.rejects(buildActualReliefReplay(fixture(), { sourceTransform: false }), /transform function/);
+  await assert.rejects(buildActualReliefReplay(fixture(), { sourceTransform: source => source }), /Changed bounded/);
+  await assert.rejects(buildActualReliefReplay(fixture(), { sourceTransform: source => source.replace('fn globalReliefField(', 'fn renamedField(') }));
+  await assert.rejects(buildActualReliefReplay(fixture(), { sourceTransform: source => source.replace('  var t = tEnter;', '  var t = tExit;') }), /canonical solver/);
+  const changed = await buildActualReliefReplay(fixture(), { sourceTransform: source => source + '\n// candidate provenance only\n' });
+  assert.match(changed.source, /candidate provenance only/);
+});
 test('captured-source field closure validates through Naga', {
   skip: !process.env.AIR_WGSL_VALIDATOR && 'AIR_WGSL_VALIDATOR required',
 }, async () => {

@@ -1,0 +1,89 @@
+{
+  "scope": "Explicit GPU return-site branch tags; untimed",
+  "cases": [
+    {
+      "index": 280,
+      "terminal": "budget-exhausted",
+      "acceptedProbes": 1024,
+      "retries": 0,
+      "queries": 1025,
+      "oldRootQueryWordsEqual": true,
+      "branches": {
+        "point-directional": 127,
+        "point-blend": 817,
+        "point-global-fallback": 6,
+        "parent-only": 74
+      },
+      "firstParent": {
+        "iteration": 950,
+        "t": 5266.0869140625,
+        "field": 1.61334228515625,
+        "bound": 1.3990265130996704,
+        "reach": 1.5731022357940674
+      }
+    },
+    {
+      "index": 423,
+      "terminal": "budget-exhausted",
+      "acceptedProbes": 1024,
+      "retries": 0,
+      "queries": 1025,
+      "oldRootQueryWordsEqual": true,
+      "branches": {
+        "point-directional": 111,
+        "point-blend": 127,
+        "point-global-fallback": 2,
+        "parent-only": 784
+      },
+      "firstParent": {
+        "iteration": 240,
+        "t": 4614.02294921875,
+        "field": 9.109161376953125,
+        "bound": 1.3990265130996704,
+        "reach": 8.719306945800781
+      }
+    },
+    {
+      "index": 571,
+      "terminal": "budget-exhausted",
+      "acceptedProbes": 1024,
+      "retries": 0,
+      "queries": 1025,
+      "oldRootQueryWordsEqual": true,
+      "branches": {
+        "point-directional": 111,
+        "point-blend": 262,
+        "point-global-fallback": 2,
+        "parent-only": 649
+      },
+      "firstParent": {
+        "iteration": 375,
+        "t": 4558.20751953125,
+        "field": 4.329193115234375,
+        "bound": 1.3990265130996704,
+        "reach": 1.5731022357940674
+      }
+    },
+    {
+      "index": 580,
+      "terminal": "budget-exhausted",
+      "acceptedProbes": 1024,
+      "retries": 0,
+      "queries": 1025,
+      "oldRootQueryWordsEqual": true,
+      "branches": {
+        "point-directional": 138,
+        "point-blend": 178,
+        "point-global-fallback": 2,
+        "parent-only": 706
+      },
+      "firstParent": {
+        "iteration": 318,
+        "t": 5740.69287109375,
+        "field": 8.220458984375,
+        "bound": 1.3990265130996704,
+        "reach": 2.76413631439209
+      }
+    }
+  ]
+}

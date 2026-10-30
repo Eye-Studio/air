@@ -15,6 +15,7 @@ function host(options = {}) {
   controller.signal.addEventListener = (type, listener, options) => { abortListeners.add(listener); add(type, listener, options); };
   controller.signal.removeEventListener = (type, listener) => { abortListeners.delete(listener); remove(type, listener); };
   const pipelines = [{ arm: 0 }, { arm: 1 }], bindGroups = [{ arm: 0 }, { arm: 1 }];
+  const groupSets = pipelines.map(({ arm }) => Array.from({ length: 4 }, (_, index) => ({ arm, index })));
   const device = {
     features: new Set(options.noFeature ? [] : ['timestamp-query']),
     limits: { maxComputeWorkgroupsPerDimension: 65535 },
@@ -49,7 +50,10 @@ function host(options = {}) {
           const ts = timestampWrites;
           return {
             setPipeline(pipeline) { arm = pipeline.arm; },
-            setBindGroup(index, group) { assert.equal(index, 0); assert.equal(group, bindGroups[arm]); },
+            setBindGroup(index, group) {
+              if (options.multiGroup) assert.equal(group, groupSets[arm][index]);
+              else { assert.equal(index, 0); assert.equal(group, bindGroups[arm]); }
+            },
             dispatchWorkgroups(...counts) {
               assert.deepEqual(counts, [arm === 0 ? 45 : 6]);
               dispatchLog[arm].push(counts[0]); dispatches++;
@@ -89,6 +93,7 @@ function host(options = {}) {
   };
   const args = { device, pipelines, bindGroups, workgroups: [45, 6], signal: controller.signal,
     onProgress(value) { progress.push(value); if (options.abortAfterProgress) controller.abort(Error('cancelled progress')); } };
+  if (options.multiGroup) { delete args.bindGroups; args.groupSets = groupSets; }
   return { args, resources, trials, progress, abortListeners, controller, dispatchLog,
     get maps() { return maps; }, get unmaps() { return unmaps; } };
 }
@@ -112,6 +117,18 @@ test('actual helper alternates arms, excludes four warmups and converts batch na
   assert.equal(h.progress.filter(value => value.phase === 'warmup').length, 4);
   assert.equal(h.progress.filter(value => value.phase === 'measured').length, 16);
   assert.match(result.scope, /not frame time or FPS/); cleaned(h);
+});
+test('four-group actual replay binds every group while preserving the original ABBA timing method', async () => {
+  const h = host({ multiGroup: true }), result = await timeReliefQueryPair(h.args);
+  assert.deepEqual(result.medianPerDispatchMs, [8.5, 17]);
+  assert.equal(h.dispatchLog[0].length, 160); assert.equal(h.dispatchLog[1].length, 160); cleaned(h);
+});
+test('multi-group timing rejects ambiguous, sparse or oversized bindings before allocations', async () => {
+  for (const mutate of [a => { a.bindGroups = [{}, {}]; }, a => { a.groupSets = new Array(2); },
+    a => { a.groupSets[0] = new Array(4); }, a => { a.groupSets[1].push({}); }]) {
+    const h = host({ multiGroup: true }); mutate(h.args);
+    await assert.rejects(timeReliefQueryPair(h.args)); assert.equal(h.resources.length, 0);
+  }
 });
 
 test('missing timestamp feature and malformed inputs reject without allocations', async () => {

@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Live Continuation / Actual Blend Gate
+- Previous user-only turn was NO PROGRESS; live work revalidated, not restarted.
+- Selected snapshot .air-agents/release-validation/menu-route-96812632 contains
+  tools-only composed blend ERP bound. Ordinary runtime/main unchanged.
+- Actual5052captured roots bit-exact; isolated3.883008->1.826816ms, NOT frameFPS.
+  Sampled GPU1384states x17positions:normal0violations, negative controls22799.
+  Canonical receipt docs/actual-relief-tails-2026-10-30.md in selected snapshot.
+- Full suite exec31210 TERMINAL0:2682total/2681pass/0fail/1skip/61.074s.
+  Log .air-agents/actual-relief-blend-final-tests.log. Do not start it again.
+- LIVE Chrome3 tab1570325110/replayTab full-scene blend-erp candidate. Do NOT
+  reload/restart on observation timeout. Last observed compiling
+  specularSolarLighting; candidate Expand ready17260ms,Lighting26363ms;
+  glassSolar ready105625ms. selected=candidate/last-assembled=candidate/graphs1.
+- URL https://localhost:4173/ground/transport-comparison-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&arm=candidate
+- NEXT all-ready: Run240GPUframes -> save #gpuBurstReport+C1screenshot; menu,
+  Nextscene reference, DOM button /^Земля /, same cached document ->R; thenC2.
+  Compare wholeGPU/stage/image/errors. Isolated gain is NOT promotion acceptance.
+- Codex Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af read-only correctness
+  review submission01a18e30-41cd-7c61-830b-80010e03b7e7 pending. No Cursor paid
+  retry: EMPTY timeout breaker unchanged. One trusted HTTPS4173PID22468.
+
 ## Scope And Sources
 - Full goal ACTIVE and unachieved: docs/platform-parity-goal.md. Earth FPS is
   NOT fixed; native parity, world/terrain/photo quality, water, VR and other
@@ -42,6 +63,8 @@
   exec65613/57158 both polled TERMINAL0; no active tests.
 
 ## Actual Workload Capture / Latest Continuation
+- Final negative scene receipt PUSHED60d2ffc6d49885f313a9650baa8a7791f2212889
+  on the same private branch; no main deployment. No compiler/test/map left live.
 - Private checkpoint PUSHED41ea9b3b24c98186ee4349ba3be45f68fcff9c61,
   30 scoped paths including compressed actual workload/receipts. Index preserved.
 - PROGRESS: actual GPU capture+replay and independently tested source-funnel
@@ -84,7 +107,7 @@
   numeric pages (they destroyed their resources). Current CUA handles replayTab,
   proofFs,regressionEvidence; no compileTab/browser variable after reset.
 - Archimedes completed source/transform/fixture/isolation tasks and is idle.
-  Cursor EMPTY breaker unchanged. Private result checkpoint to follow.
+  Cursor EMPTY breaker unchanged. Final checkpoint recorded above.
 
 ## Earlier Next-Action Rationale (Design Now Implemented)
 - Capture ACTUAL SpecularPrepare scratch ray records +uniform bits +published

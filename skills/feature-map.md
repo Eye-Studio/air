@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Actual relief-tail/composed blend investigation:
+docs/actual-relief-tails-2026-10-30.md. Original field/root/ABI unchanged,
+SpecularExpand-only tools candidate. Actual5052root bits exact, isolated query
+3.883->1.827ms, sampled1384x17enclosure pass with detecting negative controls.
+Full-scene comparison pending; NOT an Earth FPS fix or public/native promotion.
+Use explicit return-site branch tags, not w/reach to infer parent-only traces.
+
 Scoped exact-summary owner/runtime candidate:
 docs/specular-point-summary-runtime-2026-10-30.md. Shared existing table/packet
 builders, opt-in resource+generation owner,12B rebase and two-view rollback,

@@ -3,13 +3,21 @@ import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 const root = resolve(import.meta.dirname, '..'), [profile, directory, ...extra] = process.argv.slice(2);
-if (!['point-core', 'point-summary', 'shadow-funnel'].includes(profile) || extra.length) throw Error('Expected comparison profile and optional served dist directory');
+const profiles = {
+  'point-core': { module: 'point-core-short-circuit', name: 'Point-core parent short circuit', exportName: 'applyPointCoreShortCircuitGraph' },
+  'point-summary': { module: 'point-summary-qa', name: 'Exact point summaries / SpecularExpand only', exportName: 'applySpecularPointSummaryGraph', bundle: true, pointSummaryOwner: true },
+  'shadow-funnel': { module: 'directional-shadow-funnel', name: 'Directional shadow source funnel / Specular solar only', exportName: 'applyDirectionalShadowFunnel', file: 'specular-solar-lighting.wgsl' },
+  'parent-erp': { module: 'parent-erp-directional', name: 'Local ERP parent directional bound', exportName: 'applyParentERPDirectionalGraph' },
+  'blend-erp': { module: 'blend-erp-directional', name: 'Local ERP composed blend bound', exportName: 'applyBlendERPDirectionalGraph', bundle: true },
+};
+const selected = Object.hasOwn(profiles, profile) ? profiles[profile] : null;
+if (!selected || extra.length) throw Error('Expected comparison profile and optional served dist directory');
 const dist = resolve(directory || join(root, 'dist'));
 const info = JSON.parse(await readFile(join(dist, 'build-info.json'), 'utf8'));
 if (!/^[a-f0-9]{40}$/.test(info.revision) || info.dirty !== false) throw Error('Clean local base artifact required');
 const prepared = [];
-async function source(path, prefix, extension) {
-  const bytes = path === 'tools/candidates/point-summary-qa.mjs'
+async function source(path, prefix, extension, bundle = false) {
+  const bytes = bundle
     ? Buffer.from((await build({ entryPoints: [join(root, path)], bundle: true,
       platform: 'browser', format: 'esm', write: false, legalComments: 'none' })).outputFiles[0].contents)
     : await readFile(join(root, path));
@@ -19,16 +27,11 @@ async function source(path, prefix, extension) {
   prepared.push({ target, bytes, sha256 }); return './' + target;
 }
 await source('tests/transport-comparison-runtime.html', 'transport-comparison-runtime', 'html');
-const candidateModule = await source(profile === 'shadow-funnel' ? 'tools/candidates/directional-shadow-funnel.mjs'
-  : profile === 'point-summary' ? 'tools/candidates/point-summary-qa.mjs'
-  : 'tools/candidates/point-core-short-circuit.mjs', 'transport-candidate', 'mjs');
+const candidateModule = await source(`tools/candidates/${selected.module}.mjs`, 'transport-candidate', 'mjs', selected.bundle);
 const hostModule = await source('tools/candidates/transport-comparison-host.mjs', 'transport-comparison-host', 'mjs');
-const config = { id: profile, name: profile === 'shadow-funnel' ? 'Directional shadow source funnel / Specular solar only'
-  : profile === 'point-summary' ? 'Exact point summaries / SpecularExpand only' : 'Point-core parent short circuit', candidateModule, hostModule,
-  exportName: profile === 'shadow-funnel' ? 'applyDirectionalShadowFunnel'
-    : profile === 'point-summary' ? 'applySpecularPointSummaryGraph' : 'applyPointCoreShortCircuitGraph',
-  ...(profile === 'point-summary' ? { pointSummaryOwner: true } : {}),
-  allowedFiles: [profile === 'shadow-funnel' ? 'specular-solar-lighting.wgsl' : 'specular-expand.wgsl'], baseRevision: info.revision,
+const config = { id: profile, name: selected.name, candidateModule, hostModule, exportName: selected.exportName,
+  ...(selected.pointSummaryOwner ? { pointSummaryOwner: true } : {}),
+  allowedFiles: [selected.file || 'specular-expand.wgsl'], baseRevision: info.revision,
   scope: 'Loopback single-stage comparison; ordinary bundle/build-info unchanged',
   files: prepared.map(({ target, bytes, sha256 }) => ({ target, bytes: bytes.length, sha256 })) };
 const targetRoot = join(dist, 'ground'); await mkdir(targetRoot, { recursive: true });
