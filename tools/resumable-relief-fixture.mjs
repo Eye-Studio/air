@@ -22,8 +22,10 @@ function synthetic(shape, lon = 37.5) {
     grid: 'PixelIsPoint', dataType: 'float32-le', horizontalCrs: 4326, verticalCrs: 3855, units: 'metres' }, { blendCells: 4 });
 }
 
-export async function buildResumableReliefFixture({ realAssetRoot, queued = false, cursorReference = false } = {}) {
+export async function buildResumableReliefFixture({ realAssetRoot, queued = false, cursorReference = false, timing = false, scalarCost = false } = {}) {
   if (cursorReference && !queued) throw Error('Cursor reference requires queued comparison');
+  if (timing && (!queued || !cursorReference)) throw Error('First timing gate requires queue vs cursor');
+  if (scalarCost && !timing) throw Error('Scalar cost baseline requires explicit timing');
   const { ray, builder } = await loadRayTransport('specular');
   const scalar = ray.createGlobalReliefWGSL();
   let resumed = createResumableGlobalReliefSource(scalar, builder.functionRange);
@@ -94,7 +96,9 @@ var<private> advanceCount:u32=0u;
       }
     }
   }
-  return { schema: 1, dispatchDivisors: [32, queued ? 256 : 32],
+  return { schema: 1, ...(timing ? { timing: true } : {}),
+    ...(scalarCost ? { originalScalarSource: common + instrument(scalar) + baseline } : {}),
+    dispatchDivisors: [32, queued ? 256 : 32],
     sources: [common + (cursorReference ? instrument(resumed) + cursorEntry.replace('f32(advanceCount),1234.', '0.0,1234.')
       : instrument(scalar) + baseline), common + instrument(resumed) + candidate],
     cases, labels, scenarios: entries.map(([shape, relief]) => ({ shape, packet: Array.from(relief.gpuPacket(R,
@@ -104,7 +108,7 @@ var<private> advanceCount:u32=0u;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2), at = args.indexOf('--real-root'), stage = args.indexOf('--stage');
-  const fixture = await buildResumableReliefFixture({ queued: args.includes('--queued'), cursorReference: args.includes('--cursor-reference'),
+  const fixture = await buildResumableReliefFixture({ scalarCost: args.includes('--scalar-cost'), timing: args.includes('--timing'), queued: args.includes('--queued'), cursorReference: args.includes('--cursor-reference'),
     realAssetRoot: at < 0 ? undefined : resolve(args[at + 1]) });
   if (stage < 0) process.stdout.write(JSON.stringify(fixture));
   else {
@@ -114,6 +118,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await mkdir(join(dist, 'tests'), { recursive: true });
     await writeFile(join(dist, 'tests/resumable-relief-fixture.json'), JSON.stringify(fixture));
     await copyFile(new URL('../tests/resumable-relief-gpu.html', import.meta.url), join(dist, 'tests/resumable-relief-gpu.html'));
+    await copyFile(new URL('./candidates/time-relief-query-pair.mjs', import.meta.url), join(dist, 'tests/time-relief-query-pair.mjs'));
     console.log(JSON.stringify({ staged: true, baseRevision: info.revision, cases: fixture.cases.length,
       scenarios: fixture.scenarios.map(s => ({ shape: s.shape, floats: s.packet.length, source: s.source })) }));
   }

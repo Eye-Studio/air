@@ -2,8 +2,10 @@
 
 Workgroup-local resumable root queue: docs/queued-relief-2026-10-30.md and
 docs/resumable-relief-2026-10-30.md. Actual GPU queue/cursor8640exact matches;
-scalar/cursor1ULP limit explicitly retained. No timing, fulltraceScene/native,
-ordinary image or default/deployment admission. Next gate is bounded cost.
+scalar/cursor1ULP limit explicitly retained. Cost gateCLOSED/REJECTED: queue
+2.605ms vs ORIGINALscalar1.880ms, slower despite faster-than-cursor result.
+No fulltraceScene/native/ordinary image or default/deployment admission. Do not
+repeat the unchanged queue or report its cursor ratio as an engine speedup.
 
 Isolated traversal/field-cost work (branch codex/specular-field-cost-20261030):
 docs/specular-traversal-diagnostics-2026-10-30.md and

@@ -1,5 +1,9 @@
 # Resumable Relief Traversal: Private Precursor
 
+Cost decision: docs/queued-relief-2026-10-30.md. Queue/cursor path CLOSED and
+NOT accepted: original scalar is faster. Do not integrate unchanged or treat
+the cursor's favorable comparison as an engine optimization.
+
 Motivation/evidence: specular-traversal-diagnostics-2026-10-30.md. Logical loop
 allocation is not proof of actual hardware warp occupancy or performance.
 

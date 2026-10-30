@@ -8,8 +8,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Queued root candidate: docs/queued-relief-2026-10-30.md. Actual8640GPU comparisons
 match the UNQUEUED CURSOR bitwise, control4756differences/repair0/errors[]. The
 original scalar comparison still has the same1ULP real-ray discrepancy; do not
-erase it or call scalar bit equivalence. No timings/fulltraceScene/host/default
-admission. Need bounded matched root timings before expensive whole-game wiring.
+erase it or call scalar bit equivalence. CLOSED/REJECTED: queue2.605ms vs ORIGINAL
+scalar1.880ms (~39%slower). Cursor6.607ms is a misleading favorable baseline;
+do not integrate/repeat unchanged. AdapterNVIDIAAmpere, clock limits documented.
+No fulltraceScene/host/default admission or engineFPS improvement.
 
 Resumable traversal precursor: docs/resumable-relief-2026-10-30.md. Exact pinned
 canonical begin/one-step continuation, private state and CPU sample/root oracle

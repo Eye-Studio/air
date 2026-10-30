@@ -3,10 +3,11 @@
 <title>Resumable relief numeric check</title>
 <style>body{font:14px monospace;padding:24px;background:#181b20;color:#ddd}pre{white-space:pre-wrap}</style>
 <h1>Resumable relief numeric check</h1>
-<p>Manual numeric comparison only. No timing, FPS or scene acceptance.</p>
+<p>Manual numeric comparison. Optional bounded root-query timestamps are not frame time, FPS or scene acceptance.</p>
 <button id="run" type="button">Run</button>
 <pre id="result">Not run</pre>
 <script type="module">
+import { timeReliefQueryPair } from './time-relief-query-pair.mjs';
 const button = document.querySelector('#run');
 const output = document.querySelector('#result');
 const MAP_TIMEOUT_MS = 15000;
@@ -59,6 +60,9 @@ function validateFixture(fixture) {
   if (fixture.dispatchDivisors !== undefined && (!Array.isArray(fixture.dispatchDivisors)
     || fixture.dispatchDivisors.length !== 2 || fixture.dispatchDivisors[0] !== 32
     || ![32, 256].includes(fixture.dispatchDivisors[1]))) throw Error('Invalid dispatch divisors');
+  if (fixture.timing !== undefined && fixture.timing !== true) throw Error('Invalid timing request');
+  if (fixture.originalScalarSource !== undefined && (!fixture.timing || typeof fixture.originalScalarSource !== 'string'
+    || !fixture.originalScalarSource.length || fixture.originalScalarSource.length > 2 * 1024 * 1024)) throw Error('Invalid scalar cost baseline');
   return fixture;
 }
 
@@ -78,7 +82,7 @@ async function run() {
   button.disabled = true;
   const progress = phase => { output.textContent = JSON.stringify({ status: 'RUNNING', phase }); };
   progress('Loading fixture');
-  const report = { status: 'FAIL', scope: 'Numeric only; no timing/FPS/scene acceptance',
+  const report = { status: 'FAIL', scope: 'Numeric and optional isolated root-query timestamps; not frame/FPS/scene acceptance',
     scenarios: [], failures: [], failureCount: 0, errors: [], controlDifferences: 0, repairDifferences: 0 };
   const buffers = new Set();
   let device, scopes = 0;
@@ -97,7 +101,10 @@ async function run() {
     progress('Requesting WebGPU device');
     const adapter = await navigator.gpu?.requestAdapter();
     if (!adapter) throw Error('No WebGPU adapter');
-    device = await adapter.requestDevice();
+    if (fixture.timing && !adapter.features.has('timestamp-query')) throw Error('Timestamp-query unavailable');
+    device = await adapter.requestDevice(fixture.timing ? { requiredFeatures: ['timestamp-query'] } : {});
+    report.adapter = Object.fromEntries(['vendor', 'architecture', 'device', 'description']
+      .map(key => [key, String(adapter.info?.[key] || 'unknown')]));
     device.addEventListener('uncapturederror', uncaptured);
     for (const type of ['out-of-memory', 'validation']) { device.pushErrorScope(type); scopes++; }
     const count = fixture.cases.length;
@@ -108,8 +115,8 @@ async function run() {
       || fixture.scenarios.some(s => s.packet.length * 4 > maxBinding
         || s.packet.length * 4 > device.limits.maxBufferSize)) throw Error('Fixture exceeds device limits');
     const pipelines = [];
-    for (const code of fixture.sources) {
-      progress(`Compiling ${pipelines.length === 0 ? 'reference' : 'candidate'} pipeline`);
+    for (const code of [...fixture.sources, ...(fixture.originalScalarSource ? [fixture.originalScalarSource] : [])]) {
+      progress(`Compiling ${['reference', 'candidate', 'original scalar cost baseline'][pipelines.length]} pipeline`);
       const module = device.createShaderModule({ code });
       const info = await module.getCompilationInfo();
       const errors = info.messages.filter(message => message.type === 'error');
@@ -198,6 +205,24 @@ async function run() {
         report.scenarios.push({ shape: scenario.shape, source: scenario.source,
           cases: count, differences, controlDifferences, repairDifferences,
           maxRootDeltaMetres, maxRootUlp, queryCountDifferences });
+        if (fixture.timing && index === fixture.scenarios.length - 1) {
+          if (report.failureCount || report.errors.length || !report.controlDifferences
+            || report.repairDifferences) throw Error('Numeric gate must pass before root timing');
+          const timing = await timeReliefQueryPair({ device, pipelines: pipelines.slice(0, 2), bindGroups: groups.slice(0, 2),
+            workgroups: [0, 1].map(arm => Math.ceil(count / (fixture.dispatchDivisors?.[arm] || 32))),
+            onProgress: ({ phase, completed, total }) => progress(`Root-query timing: ${phase} ${completed}/${total}`) });
+          report.scenarios.at(-1).timing = timing;
+          if (fixture.originalScalarSource) {
+            const scalar = await capture(2, cases);
+            const originalScalarDifferences = compare(scalar, candidate, 'original-scalar', index);
+            // Strict differences remain failures. Collect cost without relabelling numeric acceptance.
+            report.scenarios.at(-1).originalScalar = { strictStatus: originalScalarDifferences ? 'FAIL' : 'PASS',
+              differences: originalScalarDifferences,
+              timing: await timeReliefQueryPair({ device, pipelines: [pipelines[2], pipelines[1]],
+                bindGroups: [groups[2], groups[1]], workgroups: [Math.ceil(count / 32), Math.ceil(count / 256)],
+                onProgress: ({ phase, completed, total }) => progress(`Original-scalar cost: ${phase} ${completed}/${total}`) }) };
+          }
+        }
       } finally { packet.destroy(); buffers.delete(packet); }
     }
     if (!report.controlDifferences) fail({ reason: 'One-advance control did not change any root/query count' });

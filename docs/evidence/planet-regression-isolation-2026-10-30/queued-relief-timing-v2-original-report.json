@@ -1,0 +1,411 @@
+{
+  "status": "FAIL",
+  "scope": "Numeric and optional isolated root-query timestamps; not frame/FPS/scene acceptance",
+  "scenarios": [
+    {
+      "shape": "global-parent-v1",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 352,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0
+    },
+    {
+      "shape": "flat-v3",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 336,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0
+    },
+    {
+      "shape": "ridge-v3",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 928,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0
+    },
+    {
+      "shape": "overlap-v4",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 928,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0
+    },
+    {
+      "shape": "separate-v4",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 936,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0
+    },
+    {
+      "shape": "real-dsm-v3-synthetic-parent",
+      "source": {
+        "key": "Copernicus_DSM_COG_10_N55_00_E037_00_DEM/1232-644-513",
+        "sha256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+        "width": 513,
+        "height": 513
+      },
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 1276,
+      "repairDifferences": 0,
+      "maxRootDeltaMetres": 0,
+      "maxRootUlp": 0,
+      "queryCountDifferences": 0,
+      "timing": {
+        "scope": "Isolated instrumented root-query GPU timestamps; not frame time or FPS",
+        "batch": 8,
+        "samples": 16,
+        "warmup": 4,
+        "rawMs": [
+          [
+            52.297728,
+            52.166656,
+            52.363264,
+            52.494336,
+            52.297728,
+            52.4288,
+            52.10112,
+            53.542912,
+            53.477376,
+            53.73952,
+            53.608448,
+            53.608448,
+            52.953088,
+            52.75648,
+            53.73952,
+            53.41184
+          ],
+          [
+            20.840448,
+            20.64384,
+            20.840448,
+            20.578304,
+            20.840448,
+            20.64384,
+            21.037056,
+            20.709376,
+            21.495808,
+            21.62688,
+            21.102592,
+            21.495808,
+            21.62688,
+            20.64384,
+            21.233664,
+            20.64384
+          ]
+        ],
+        "rawMsUnit": "milliseconds per eight-dispatch batch",
+        "medianPerDispatchMs": [
+          6.606848,
+          2.605056
+        ],
+        "order": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "originalScalar": {
+        "strictStatus": "FAIL",
+        "differences": 4,
+        "timing": {
+          "scope": "Isolated instrumented root-query GPU timestamps; not frame time or FPS",
+          "batch": 8,
+          "samples": 16,
+          "warmup": 4,
+          "rawMs": [
+            [
+              15.335424,
+              15.597568,
+              15.07328,
+              14.7456,
+              15.466496,
+              15.269888,
+              15.007744,
+              14.942208,
+              14.876672,
+              14.7456,
+              15.269888,
+              15.007744,
+              15.07328,
+              15.204352,
+              14.7456,
+              14.7456
+            ],
+            [
+              21.430272,
+              20.97152,
+              21.102592,
+              20.512768,
+              20.381696,
+              22.020096,
+              20.709376,
+              20.31616,
+              20.905984,
+              21.168128,
+              20.31616,
+              20.709376,
+              20.840448,
+              20.381696,
+              20.97152,
+              20.840448
+            ]
+          ],
+          "rawMsUnit": "milliseconds per eight-dispatch batch",
+          "medianPerDispatchMs": [
+            1.880064,
+            2.605056
+          ],
+          "order": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "failures": [
+    {
+      "scenario": 5,
+      "phase": "original-scalar",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 1
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "original-scalar",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 7
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "original-scalar",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 32
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "original-scalar",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 128
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    }
+  ],
+  "failureCount": 4,
+  "errors": [],
+  "controlDifferences": 4756,
+  "repairDifferences": 0,
+  "fixtureScope": "Actual shared resumable vs workgroup-queued relief GPU roots/query counts; v1/v3/v4 synthetic parent, optional verified real DSM; not game/FPS/native acceptance",
+  "adapter": {}
+}

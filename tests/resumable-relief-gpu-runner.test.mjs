@@ -4,7 +4,8 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('./resumable-relief-gpu.html', import.meta.url), 'utf8');
-const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
+  .replace("import { timeReliefQueryPair } from './time-relief-query-pair.mjs';", '');
 const fixture = () => ({ schema: 1, sources: ['reference', 'candidate'], scope: 'Mock numeric fixture',
   cases: [1, 7, 32, 128].map((q, i) => [i, 2, 3, q, 12, 0, 0, 0]),
   labels: [1, 7, 32, 128].map((quantum, x) => ({ fieldIndex: 0, x, y: 0, height: 2,
@@ -17,7 +18,7 @@ function host(options = {}) {
   const button = { disabled: false, addEventListener(type, fn) { assert.equal(type, 'click'); this.click = fn; } };
   let content = 'Not run';
   const output = { get textContent() { return content; }, set textContent(value) { content = value; progress.push(value); } };
-  const buffers = [], captures = [], writes = [], listeners = new Map();
+  const buffers = [], captures = [], writes = [], listeners = new Map(), timingCalls = [];
   let requested = 0, destroyed = false, scopes = 0, unmaps = 0;
   const device = {
     limits: { maxStorageBufferBindingSize: 128 << 20, maxBufferSize: 256 << 20, maxComputeWorkgroupsPerDimension: 65535 },
@@ -74,6 +75,7 @@ function host(options = {}) {
             if (!candidate && options.baselineAdvance) values[i * 4 + 2] = 1;
             if (candidate && options.queryCount !== undefined) values[i * 4 + 1] = options.queryCount;
             if (candidate && options.advanceCount !== undefined) values[i * 4 + 2] = options.advanceCount;
+            if (pipeline.arm === 'original' && options.originalMismatch) values[i * 4] += 1;
           }
           if (options.uncaptured) listeners.get('uncapturederror')({ error: { message: 'uncaptured validation' } });
           const [from, fromOffset, to, toOffset, size] = copy;
@@ -91,13 +93,19 @@ function host(options = {}) {
     destroy() { destroyed = true; },
   };
   const context = vm.createContext({ document: { querySelector: selector => selector === '#run' ? button : output },
-    navigator: { gpu: { async requestAdapter() { requested++; return { requestDevice: async () => device }; } } },
+    navigator: { gpu: { async requestAdapter() { requested++; return {
+      features: { has: name => name === 'timestamp-query' && !options.noTimestamp },
+      requestDevice: async value => {
+        if (data.timing) assert.deepEqual(Array.from(value.requiredFeatures), ['timestamp-query']);
+        return device;
+      } }; } } },
+    timeReliefQueryPair: async args => { timingCalls.push(args); return { scope: 'mock isolated query', samples: 16 }; },
     fetch: async (url, init) => { assert.equal(url, './resumable-relief-fixture.json'); assert.equal(init.cache, 'no-store');
       return { ok: true, text: async () => JSON.stringify(data) }; },
     GPUBufferUsage: { STORAGE: 1, COPY_DST: 2, COPY_SRC: 4, MAP_READ: 8 }, GPUMapMode: { READ: 1 },
     setTimeout: (fn, ms) => setTimeout(fn, options.timeout ? 1 : ms), clearTimeout });
   vm.runInContext(script, context);
-  return { button, output, buffers, captures, writes, listeners, progress,
+  return { button, output, buffers, captures, writes, listeners, progress, timingCalls,
     validateLabel(expression) {
       return vm.runInContext(`(() => { const f = ${JSON.stringify(fixture())};
         f.labels[0] = ${expression}; return validateFixture(f); })()`, context);
@@ -148,6 +156,33 @@ test('queued fixture uses its declared disjoint 256-case regions and rejects unk
   assert.equal(result.scenarios[0].queryCountDifferences, 0);
   f.dispatchDivisors = [32, 64];
   assert.equal((await host({ fixture: f }).run()).status, 'FAIL');
+});
+
+test('timestamp work is opt-in, last-scenario-only and gated by repaired numeric success', async () => {
+  const f = fixture(); f.timing = true; f.dispatchDivisors = [32, 256];
+  const h = host({ fixture: f });
+  assert.equal((await h.run()).status, 'PASS');
+  assert.equal(h.timingCalls.length, 1);
+  assert.deepEqual(Array.from(h.timingCalls[0].workgroups), [1, 1]);
+  assert.equal(h.timingCalls[0].bindGroups[0].entries[2].resource.buffer,
+    h.timingCalls[0].bindGroups[1].entries[2].resource.buffer);
+  const bad = host({ fixture: f, queryMismatch: true });
+  assert.equal((await bad.run()).status, 'FAIL'); assert.equal(bad.timingCalls.length, 0);
+  const missing = host({ fixture: f, noTimestamp: true });
+  assert.equal((await missing.run()).status, 'FAIL'); assert.equal(missing.timingCalls.length, 0);
+});
+
+test('original scalar cost is separate and never erases its strict numeric failure', async () => {
+  const f = fixture(); f.timing = true; f.dispatchDivisors = [32, 256]; f.originalScalarSource = 'original';
+  const h = host({ fixture: f, originalMismatch: true });
+  const report = await h.run();
+  assert.equal(report.status, 'FAIL');
+  assert.equal(h.timingCalls.length, 2);
+  assert.equal(h.timingCalls[1].pipelines[0].arm, 'original');
+  assert.equal(h.timingCalls[1].pipelines[1].arm, 'candidate');
+  assert.equal(report.scenarios.at(-1).originalScalar.strictStatus, 'FAIL');
+  assert.equal(report.scenarios.at(-1).originalScalar.differences, 4);
+  assert.ok(report.failureCount > 0);
 });
 
 test('labels accept bounded JSON and reject undefined or unsafe types', () => {

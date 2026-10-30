@@ -6,6 +6,16 @@ import { buildResumableReliefFixture } from '../tools/resumable-relief-fixture.m
 const fixture = await buildResumableReliefFixture();
 const queued = await buildResumableReliefFixture({ queued: true });
 const queueVsCursor = await buildResumableReliefFixture({ queued: true, cursorReference: true });
+test('timing admission requires the explicit queue/cursor pair without changing rays or shader equations', async () => {
+  await assert.rejects(buildResumableReliefFixture({ timing: true }), /requires queue vs cursor/);
+  const timed = await buildResumableReliefFixture({ queued: true, cursorReference: true, timing: true });
+  assert.equal(timed.timing, true);
+  assert.deepEqual(timed.sources, queueVsCursor.sources);
+  assert.deepEqual(timed.cases, queueVsCursor.cases);
+  assert.deepEqual(timed.scenarios, queueVsCursor.scenarios);
+  const withScalar = await buildResumableReliefFixture({ queued: true, cursorReference: true, timing: true, scalarCost: true });
+  assert.equal(withScalar.originalScalarSource, fixture.sources[0]);
+});
 test('actual fixture covers unchanged parent and v3/v4 packets and four scheduling quanta', () => {
   assert.equal(fixture.scenarios.length, 5);
   assert.deepEqual(fixture.scenarios.map(s => s.packet[0]), [1, 3, 3, 4, 4]);
