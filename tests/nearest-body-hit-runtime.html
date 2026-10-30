@@ -2,6 +2,7 @@
 <body>Preparing bounded local comparison...</body><script type="module">
 import { applyNearestBodyHitGraph } from './nearest-body-hit.mjs';
 if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+if (!/^\/ground\//.test(location.pathname)) throw Error('Ground route required for same-document scene ownership');
 const query = new URLSearchParams(location.search);
 if (query.get('qa') !== 'planet-shadows' || query.get('gpuBurstStart') !== 'manual') throw Error('Fixed manual planet QA required');
 const arm = query.get('arm') || 'reference';
@@ -9,6 +10,20 @@ if (!['reference', 'bounded'].includes(arm)) throw Error('Choose reference or bo
 window.EngineNearestBodyHitQAApply = applyNearestBodyHitGraph;
 function install(initialArm, transform) {
   let activeArm = initialArm, implementation, controls;
+  let sceneHost;
+  Object.defineProperty(window, 'EngineBrowserSceneHost', { configurable: true,
+    get: () => sceneHost,
+    set(value) {
+      if (typeof value?.start !== 'function') throw Error('Scene host contract changed');
+      sceneHost = Object.freeze({ ...value, start(...args) {
+        // Ordinary menu choices deliberately clear QA; keep this test's fixed view.
+        const url = new URL(location.href);
+        url.searchParams.set('qa', 'planet-shadows');
+        history.replaceState(null, '', url.href);
+        return value.start.apply(value, args);
+      } });
+    },
+  });
   function refresh() {
     if (!controls) return;
     controls.status.textContent = `SpecularExpand nearest-body arm: ${activeArm}; selection applies on next scene entry`;

@@ -3,8 +3,9 @@
 Tools-only nearest-body pruning candidate:
 docs/nearest-body-hit-2026-10-30.md. Measured SpecularExpand target, derived
 Hit-only traversal, full Result API preservation and same-device menu A/B
-harness. Full Node/Naga passes; actual candidate GPU/image/performance pending.
-No ordinary render feature is enabled by this checkpoint.
+harness. Actual candidate gives no useful win; no promotion. Regional image
+exact, reverse test invalid; corrected route is documented with explicit limits.
+No ordinary render feature is enabled by this checkpoint; do not repeat unchanged.
 
 WorldCover physical RGB correction:
 docs/worldcover-physical-rgb-2026-10-30.md. Actual TIFF band metadata, shared

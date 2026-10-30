@@ -9,7 +9,10 @@ Nearest-body tools-only candidate: docs/nearest-body-hit-2026-10-30.md.
 Actual full-feature profile isolates SpecularExpand18.678ms of66.322ms total.
 Keep full Result/bodyDistance APIs; do not shorten the canonical solver endpoint
 to the nearer hit. Candidate early rejection runs only after existing root/
-bracket handling. CPU/Naga pass is not actual GPU/image/performance acceptance.
+bracket handling. Actual candidate66.093ms/Expand18.743ms gives no useful win;
+NOT ACCEPTED. ROI2,016,000RGB exact/errors[]. Reverse test invalidated by the
+old /tests route; fixed /ground harness still needs actual device/view checks.
+Do not rerun this unchanged candidate as a fresh optimization.
 
 Solar broadphase audit: docs/planet-solar-broadphase-audit-2026-10-30.md.
 The scalar global-relief solver ALREADY rejects outside its composed maximum

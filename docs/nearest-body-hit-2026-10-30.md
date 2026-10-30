@@ -1,5 +1,9 @@
 # Nearest Body Hit Candidate
 
+Status: NOT ACCEPTED for promotion. The first actual case established no useful
+frame-time improvement; do not repeat it as a new optimization merely because
+the test harness has since been corrected. Production defaults remain unchanged.
+
 ## Measured Target
 
 Local b4413a60 runtime, identical renderer to public bc7877c9, fixed
@@ -45,9 +49,9 @@ Full same-source suite:2450total,2449PASS/0FAIL/1skip,59.558s, with Naga enabled
 Stage a diagnostic overlay with
 `node tools/stage-nearest-body-hit-qa.mjs C:/path/to/served/dist`.
 It checks a clean base manifest and copies only bounded test sources into
-dist/tests; ordinary app/build-info are not replaced. Open on the existing
+dist/ground; ordinary app/build-info are not replaced. Open on the existing
 trusted local HTTPS server:
-`/tests/nearest-body-hit-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&arm=bounded`.
+`/ground/nearest-body-hit-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&arm=bounded`.
 
 Wait for all required pipelines, then use Run240GPUframes. Return to menu,
 select Next scene:reference and reenter Earth. The document-owned device and
@@ -57,10 +61,36 @@ Never interrupt a live compiler merely to change an arm. Save the frozen
 
 ## Acceptance
 
-Actual candidate startup is currently in progress, NOT accepted. Require real
-GPU equivalence/console, same-view image, complete total GPU cost and a reverse
-comparison before any promotion. Compilation, CPU double witnesses and smaller
-query count are not a speedup. No ordinary source/default/native host changed.
+Actual candidate required pipelines finished, errors[]. Frozen240frames/120
+samples: GPU66.093056ms, Expand18.743296ms, Solar11.501568ms, Trace7.372800ms,
+Atmosphere13.336576ms. No truncation. Five in-burst clock observations were
+P0/1905MHz graphics/7001MHz memory,53..87% GPU load,111..114W; not locked clocks.
+Against the earlier baseline66.322432ms/Expand18.677760ms, this establishes no
+useful win. Do not interpret the 0.35% total difference as a speedup.
+
+Both JPEG captures are1577x1119. Unobstructed ROI(0,180,840,800) has2,016,000
+RGB components; all are exactly equal. This is one static displayed region,
+not full HDR/f32 root equivalence or worldwide/native correctness.
+Raw nearest-body-v1-bounded-{report.json,settings.txt,errors.json,clocks.csv}
+and image are in the same coordinator evidence directory.
+
+The attempted reverse comparison was INVALID: the original harness was staged
+under /tests, so ordinary menu selection reloaded the document, reset the arm
+to bounded, and recreated device1/lease1. No reference result was taken from
+that run. It subsequently reached ready and returned normally to menu.
+Do not claim a matched same-device A/B/reverse gate passed.
+
+The harness is now restricted to /ground and restores fixed QA before the
+real scene host starts (ordinary menu policy intentionally removes qa). Two
+new regression tests cover routing and view preservation; six harness tests
+pass. Actual same-device cache reuse of this corrected harness is NOT verified.
+Future diagnostic use must confirm the selected arm, unchanged view and
+device identity with incrementing lease ids. No further unchanged candidate
+run is justified by these harness repairs alone.
+
+Overall root/GPU/image/native promotion gates were not completed. Compilation,
+CPU double witnesses and smaller query count are not a speedup. No ordinary
+source/default/native host changed.
 
 ## Compilation Scope
 

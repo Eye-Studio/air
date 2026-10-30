@@ -18,7 +18,7 @@ for (const [source, target] of inputs) {
   if (bytes.length < 100 || bytes.length > 64 * 1024) throw Error('Bounded QA source budget');
   prepared.push({ target, bytes, sha256: createHash('sha256').update(bytes).digest('hex') });
 }
-const targetRoot = join(dist, 'tests');
+const targetRoot = join(dist, 'ground');
 await mkdir(targetRoot, { recursive: true });
 for (const { target, bytes } of prepared) await writeFile(join(targetRoot, target), bytes);
 const receipt = { scope: 'Loopback test overlay; ordinary artifact and build-info unchanged',
