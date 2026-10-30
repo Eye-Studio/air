@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+V4 actor-core probe and in-loop trial: docs/relief-range-loop-v4-2026-10-30.md.
+Real mixed DSM sampled containment passes in a limited core; camera-only/blend
+domains stay UNKNOWN. The tested loop variant accepted zero jumps and cost more.
+All rejections were domain-class in a heavily axial fixture, not band-class;
+capture actual scene rays before tuning or extrapolating this to scene FPS.
+
 GPU range diagnostic and CLOSED entry-only jump trial:
 docs/relief-range-gpu-2026-10-30.md. Actual v3 sampled containment is limited;
 v4 remains UNKNOWN. Initial jumps saved no measured queries/cost, so do not

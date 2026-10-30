@@ -18,13 +18,14 @@ button.onclick=async()=>{
   if(fixture.schema!==1||fixture.sources?.length!==2||!fixture.sources.every(x=>typeof x==='string'&&x.length<2e6)
    ||!fixture.cases?.length||fixture.cases.length>4096||fixture.cases.some(x=>x.length!==8||!x.every(Number.isFinite))
    ||!fixture.scenarios?.length||fixture.scenarios.length>16)throw Error('Fixture shape');
+  if(fixture.supportedVersions!==undefined&&JSON.stringify(fixture.supportedVersions)!=='[3,4]')throw Error('Unsupported probe versions');
   const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
   report.adapter={vendor:adapter.info?.vendor||'unknown',architecture:adapter.info?.architecture||'unknown'};
-  if(typeof fixture.costReferenceSource!=='string'||fixture.costReferenceSource.length>2e6)throw Error('Invalid scalar cost source');
+  if(fixture.costScenarioIndex>=0&&(typeof fixture.costReferenceSource!=='string'||fixture.costReferenceSource.length>2e6))throw Error('Invalid scalar cost source');
   device=await adapter.requestDevice({requiredFeatures:adapter.features.has('timestamp-query')?['timestamp-query']:[]});device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
   let lost=false;device.lost.then(info=>{lost=true;if(info.reason!=='destroyed')errors.push(`device lost:${info.message}`);});
   const pipelines=[];
-  const sources=[...fixture.sources,fixture.costReferenceSource];
+  const sources=[...fixture.sources,...(fixture.costScenarioIndex>=0?[fixture.costReferenceSource]:[])];
   for(let arm=0;arm<sources.length;arm++){
    report.progress=`Compiling ${arm+1}/${sources.length}`;show();device.pushErrorScope('validation');
    const module=device.createShaderModule({code:sources[arm]});
@@ -41,6 +42,7 @@ button.onclick=async()=>{
   const readback=make(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
   for(let index=0;index<fixture.scenarios.length;index++){
    const scenario=fixture.scenarios[index];report.progress=`Scenario ${index+1}/${fixture.scenarios.length}`;show();
+   const active=scenario.packet[0]===3||fixture.supportedVersions?.includes(4)&&scenario.packet[0]===4;
    if(!Array.isArray(scenario.packet)||scenario.packet.length<16||scenario.packet.length>16e6||!scenario.packet.every(Number.isFinite))throw Error('Invalid packet');
    const packet=make(scenario.packet.length*4,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
    device.queue.writeBuffer(packet,0,new Float32Array(scenario.packet));
@@ -54,7 +56,7 @@ button.onclick=async()=>{
     let timer;try{await Promise.race([readback.mapAsync(GPUMapMode.READ),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Map timeout')),15000);})]);
      try{const data=new Float32Array(readback.getMappedRange().slice(0));
       if(arm===2){for(let i=0;i<n;i++){const row=data.subarray(i*4,i*4+4);if(!row.every(Number.isFinite)||row[3]!==1234||!Number.isInteger(row[1])||row[1]<0||row[1]>1025||row[2]!==0)throw Error('Invalid original scalar cost output');}}
-      else inspectReliefRangeProbe(data,n,{reference:arm===0,active:scenario.packet[0]===3});return data;
+      else inspectReliefRangeProbe(data,n,{reference:arm===0,active});return data;
      }finally{readback.unmap();}
     }finally{clearTimeout(timer);}
    };
@@ -64,7 +66,7 @@ button.onclick=async()=>{
    const eligible=Uint8Array.from({length:n},(_,i)=>candidate[i*12+8]);
    const result=compareReliefRangeProbe(reference,candidate),negative=compareReliefRangeProbe(reference,wrong,eligible),restored=compareReliefRangeProbe(reference,repair);
    const candidateBits=new Uint32Array(candidate.buffer),repairBits=new Uint32Array(repair.buffer);
-   report.scenarios.push({shape:scenario.shape,active:scenario.packet[0]===3,...result,band:summarizeReliefRangeBand(candidate,fixture.cases),controlValidViolations:negative.violations,repairViolations:restored.violations,
+   report.scenarios.push({shape:scenario.shape,active,...result,band:summarizeReliefRangeBand(candidate,fixture.cases),controlValidViolations:negative.violations,repairViolations:restored.violations,
     repairBitDifferences:candidateBits.reduce((sum,x,i)=>sum+Number(x!==repairBits[i]),0)});
    if(index===fixture.costScenarioIndex){
     if(scenario.packet[0]!==3||scenario.source?.sha256!=='7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a')throw Error('Real v3 cost source required');
@@ -78,7 +80,7 @@ button.onclick=async()=>{
    }
    packet.destroy();
   }
-  if(fixture.costScenarioIndex===-1)report.overhead={available:false,reason:'Verified real v3 source not supplied; no UNKNOWN-only timing'};
+  if(fixture.costScenarioIndex===-1)report.overhead={available:false,reason:'No verified real v3 cost target selected; no UNKNOWN-only timing'};
   report.status=assessReliefRangeProbe(report.scenarios,errors);
  }catch(error){report.status='FAIL';report.failure=String(error?.stack||error);}
  finally{for(const b of buffers)b.destroy();device?.destroy();report.progress='Finished; GPU resources destroyed';show();button.disabled=false;}

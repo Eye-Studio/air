@@ -4,7 +4,7 @@ import { RELIEF_RANGE_PROBE_HELPERS } from '../relief-range-probe-fixture.mjs';
 /** Experimental v3-only arithmetic envelope; NOT a portable certificate or
  * production admission. Canonical geometry, budgets and fallback stay intact.
  */
-export function installReliefRangeInitialJump(source, functionRange) {
+export function assertReliefRangeScalarSource(source, functionRange) {
   if (typeof source !== 'string' || typeof functionRange !== 'function' || source.includes('reliefRangeInitialJump')) throw Error('Unmodified scalar source required');
   const range = functionRange(source, 'intersectGlobalReliefDistance');
   let hash = 2166136261;
@@ -16,6 +16,11 @@ export function installReliefRangeInitialJump(source, functionRange) {
     for (const c of functionRange(source, name).text) value = Math.imul(value ^ c.charCodeAt(0), 16777619) >>> 0;
     if (value !== pin) throw Error(`Enclosure source drift: ${name}`);
   }
+  return range;
+}
+
+export function installReliefRangeInitialJump(source, functionRange) {
+  const range = assertReliefRangeScalarSource(source, functionRange);
   const anchor = '  for (var i = 0; i < stepLimit; i = i + 1) {';
   if (range.text.split(anchor).length !== 2) throw Error('Scalar loop anchor drift');
   const jump = `  if (globalRelief[0] == 3.0 && f > 16.0) {

@@ -62,6 +62,8 @@ function validateFixture(fixture) {
     || ![32, 256].includes(fixture.dispatchDivisors[1]))) throw Error('Invalid dispatch divisors');
   if (fixture.timing !== undefined && fixture.timing !== true) throw Error('Invalid timing request');
   if (fixture.initialJumpProbe !== undefined && fixture.initialJumpProbe !== true) throw Error('Invalid initial jump metric');
+  if (fixture.loopRangeProbe !== undefined && (fixture.loopRangeProbe !== true || fixture.initialJumpProbe)) throw Error('Invalid loop range metric');
+  if (fixture.loopRangeReasons !== undefined && (fixture.loopRangeReasons !== true || !fixture.loopRangeProbe || fixture.timing)) throw Error('Invalid range reason diagnostic');
   if (fixture.maxQueryCount !== undefined && (fixture.initialJumpProbe !== true || fixture.maxQueryCount !== 1026)) throw Error('Invalid query count contract');
   if (fixture.timeDespiteBitDifferences !== undefined
     && (!fixture.timing || fixture.timeDespiteBitDifferences !== true)) throw Error('Invalid nonidentical timing request');
@@ -148,6 +150,12 @@ async function run() {
         if (!row.every(Number.isFinite) || row[3] !== 1234
           || !Number.isInteger(row[1]) || row[1] < 0 || row[1] > (arm === 'reference' ? 1025 : fixture.maxQueryCount || 1025)
           || !Number.isInteger(row[2]) || row[2] < 0 || row[2] > 1024
+          || fixture.loopRangeProbe && (row[2]%16>8||Math.floor(row[2]/16)%16>8||row[2]%16>Math.floor(row[2]/16)%16
+            ||Math.floor(row[2]/256)>(fixture.loopRangeReasons?3:0))
+          || fixture.loopRangeReasons && (
+            Math.floor(row[2]/256)===0&&Math.floor(row[2]/16)%16!==row[2]%16
+            ||Math.floor(row[2]/256)>0&&Math.floor(row[2]/16)%16<=row[2]%16
+            ||Math.floor(row[2]/256)===3&&Math.floor(row[2]/16)%16<row[2]%16+2)
           || (arm === 'reference' && row[2] !== 0)) {
           report.invalidResults++;
           fail({ scenario, arm, label: fixture.labels[i], reason: 'Invalid result/count/sentinel', values: Array.from(row) });
@@ -214,6 +222,17 @@ async function run() {
         if (fixture.initialJumpProbe) report.scenarios.at(-1).initialJumps = {
           cases: Array.from({length:count},(_,i)=>bv[i*4+2]).filter(x=>x>0).length,
           total: Array.from({length:count},(_,i)=>bv[i*4+2]).reduce((sum,x)=>sum+x,0) };
+        if (fixture.loopRangeProbe) {
+          const codes=Array.from({length:count},(_,i)=>bv[i*4+2]);
+          report.scenarios.at(-1).rangeLoop={jumpedCases:codes.filter(x=>x%16>0).length,
+            attemptedCases:codes.filter(x=>Math.floor(x/16)%16>0).length,
+            jumps:codes.reduce((sum,x)=>sum+x%16,0),attempts:codes.reduce((sum,x)=>sum+Math.floor(x/16)%16,0),
+            maxAttempts:Math.max(...codes.map(x=>Math.floor(x/16)%16))};
+          if(fixture.loopRangeReasons) report.scenarios.at(-1).rangeLoop.rejectedCases={
+            domainOnly:codes.filter(x=>Math.floor(x/256)===1).length,
+            bandOnly:codes.filter(x=>Math.floor(x/256)===2).length,
+            both:codes.filter(x=>Math.floor(x/256)===3).length};
+        }
         if (fixture.timing && index === fixture.scenarios.length - 1) {
           if (report.invalidResults || report.errors.length || !report.controlDifferences
             || (!fixture.timeDespiteBitDifferences && (report.failureCount || report.repairDifferences)))

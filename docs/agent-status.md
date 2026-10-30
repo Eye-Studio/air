@@ -1,114 +1,67 @@
 # Current Agent Handoff
 
-## Scope And Safety
+## Scope And Sources
+- Full goal ACTIVE and unachieved: docs/platform-parity-goal.md. Earth FPS is
+  NOT fixed; native parity, world/terrain/photo quality, water, VR and other
+  original gates remain open. Never narrow success to numeric probes.
+- Root cwd is the dirty rocket-world-release/gl worktree, HEAD02d196fb9.
+  Preserve its index/unrelated WIP. Selected candidate source lives at
+  .air-agents/release-validation/menu-route-96812632, NOT its inherited Git HEAD.
+- Private branch codex/specular-field-cost-20261030; previous pushed09f8e639.
+  Main0eaddddd/public runtimebc7877c9 remain unchanged. No new main deployment.
+- Historical chronology moved intact to docs/agent-status-history-2026-10-30.md.
+  Read only a relevant dated receipt, not the entire historical log.
 
-- Full original goal ACTIVE: docs/platform-parity-goal.md. Do not narrow to
-  geography; native/render/physics/water/game/VR/rocket/performance remain OPEN.
-- Immediate user priority: real terrain and photographs ON the whole planet,
-  not floating rectangles, fixed regional demos or another surface.
-- Work ONLY C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl, branch
-  codex/rocket-world-release-20261025. Primary C:/Users/f-sai/dev/gl is dirty
-  READ ONLY. Preserve permanent ignored geographic assets on archival.
-- Previous continuation PROGRESS: actual public8dplanetary image/full-ready
-  verified, not just HTTPS files. Current PROGRESS: shared terrain data host
-  boundary implemented/tested, build and normal local data/image gate pass.
+## Current Milestone / 2026-10-30 16:20UTC
+- Previous turn PROGRESS: actual v3 range probe and closed initial-only jump.
+  This turn PROGRESS: v4 actor-core enclosure, real mixed DSM crop, actual
+  in-loop cost/negative controls and rejection-reason GPU evidence.
+- Canonical detailed receipt in candidate docs/relief-range-loop-v4-2026-10-30.md;
+  geospatial skill updated there. v4 actor-core only; camera-only/blend domains
+  UNKNOWN. Rounding envelopes remain EMPIRICAL, not portable/continuous proof.
+- Real v4 packet: authenticated513 DSM, exact257actor crop +original513camera,
+  synthetic100m parent. Actual full-node crop assertions pass, no resampling.
+  Layout/metadata SHA guards and finite camera width/min-max guard added.
+- Actual NVIDIA Ampere sampled containment: v4 overlap92/separate92/real72
+  covered cases, zero violations/repairbits/errors;17samples per segment.
+- Actual in-loop vanilla11088scalar results (1584x7), roots AND querycounts
+  bit-exact, control7480/repair0/invalid0/errors[]. ZERO accepted jumps. Real-v4
+  336attempted cases/2060attempts; median original2.301952->candidate3.235840ms
+  WORSE. Timestamp4warm/16measured/8batch ABBA; not foregroundFPS/lockedclocks.
+- Separate reason-instrumented run is NOT timed. Same numeric PASS, all
+  attempted cases domain-only rejection, band-only/both0. This combines several
+  invalid/support checks; it does not identify one numeric fault. The fixture
+  has many axial/edge rays/repeated scalar directions, NOT an ordinary frame.
+- SharedJolt terrain mesh ALREADY packed to GPU binding16 and intersected by
+  regular-triangle DDA. Another BVH alone will not remove global relief calls.
+  Do NOT repeat closed local-hit-first coverage shortcut or unchanged
+  entry-only/atan/queue/cache/summary trials. Review worker report in new receipt.
+- Full source log .air-agents/relief-range-loop-v4-final-source-tests.log:
+  2606total/2605PASS/0FAIL/1skip/53.686s with rootnative Naga validator.
+  exec65613/57158 both polled TERMINAL0; no active tests.
 
-## Shared Host-Port Candidate
+## Next Action
+- Capture ACTUAL SpecularPrepare scratch ray records +uniform bits +published
+  terrain generation +actual source/manifest, then replay reflected ray inputs.
+  Do not tune on biased synthetic rejection counts as a proxy for Earth FPS.
+- Design review COMPLETE, worker idle. Do NOT use post-submit hit textures:
+  raster character/rigid overwrite them, and existing readback omits hit3.
+  Smaller next route: tools wrapper of createWebGPUTransport(label=specular),
+  existing gpuStagePerf separate passes; COPY_SRC scratch/tile-parameter buffers,
+  copy immediately after selected actual Prepare pass, before Expand/tile reuse.
+  RHI endFrame success commits readback only after submit. Copy actual base
+  reflOrigin/reflDir by captured manifest offsets, no new shader or ninth storage
+  binding. Detailed invariants in new receipt's capture-design section.
+- Pair synchronous uniform clone +published GPU packet with same owner/serial/
+  tile/generation, transaction/rebase/resize/menu tests and bounded binary export.
+  This capture is NOT implemented yet. Reuse Archimedes for bounded subtask.
+- Cursor paid executor EMPTY breaker persists. No paid retries or ratio-driven
+  worker spawns. Root worker list has no active Cursor jobs.
 
-- Accepted source/tests98eb5578dbaa497a8b0a5c30118003aa03056436 promoted to
-  main after fresh fetch/ancestor/path review; parked WIP excluded. Normal
-  Deploy40686494013 TERMINATED SUCCESS, build122810062817/deploy122811685876.
-  Exact public HTTPS revision98/bundles/UI PASS (saved public-web.json), all FOUR
-  data preparation RUN stages actually CACHED. Latest delivery is98, not8d.
-  New public GPU/FPS acceptance remains separate; do not redeploy/reverify8d.
-
-- Sourceb4e420f3 moves loaders/residency into engine/terrain, with explicit
-  createTerrainStream port and browser-only compatibility/registration facade.
-  Standalone tools use the engine directly; formats/math/budgets unchanged.
-  docs/planet-relief-host-ports-2026-10-28.md.22focused dots exit0, full Node dot
-  suite exit0, independent Codex Faraday six contract tests PASS/closed.
-- New normal local build dirtyb4e420f3,90.9s/appc6794efc1e/module56ab3e202e.
-  Same tab now on LOCALHOST:4173, actor Jolt/waits0, camera GLO30 active,
-  atmosphere ready, four installed WorldCover layers/LOD10/38.18m/photos idle.
-  Actual AX/JPEG/errors[] saved/inspected. Reflections subsequently REALLY reached
-  ready/idle/idle in this SAME page; final AX/JPEG/errors[] saved/inspected.
-  Current local page is FULL-READY, not compiling. No viewport override or new
-  server/native app. Do not repeat this accepted point as broader coverage proof.
-- This extracts shared ES modules, NOT a Rust executable bridge, binding18,
-  native photo atlas or dynamic native owner. Those requirements remain open.
-  No fixed snapshot substitution or native-parity claim. Next: actual native
-  data-consumer integration/coverage/startup work; release98checks are complete.
-
-## Delivered Release And Next Step
-
-- CURRENT continuation: ordinary public image gate now EXECUTED in SAME Chrome
-  tab1570324445 on airengine.tech (not localhost). FOV55 SIX WorldCover layers
-  at9.54m/LOD12; actual settings change toFOV120 loaded then settled FOUR layers
-  at38.18m/LOD10. Camera GLO30 active, actor Jolt/waits0, atmosphere ready.
-  Actual AX/image/logs: docs/planet-public-8d41296d-2026-10-28.md. No error-level
-  captured logs; existing FBX warnings remain. Public reflections subsequently
-  REALLY reached ready/idle/idle, final AX/JPEG/empty error log saved/inspected.
-  No viewport override. Roughly1Hz automation is NOT foreground FPS. Current tab
-  is full-ready, not a live compiler. Next: native consumer/coverage/startup work;
-  do not rerun this accepted point or treat it as whole-planet quality/FPS proof.
-
-- Previous verified public release is8d41296dcb8798155a13f2a1f08e14d4684529fa.
-  Deploy40681566277 completed SUCCESS at2026-10-28T11:42:56Z; exact HTTPS
-  revision/bundles/UI verifier passed. This supersedes the03delivery and NEXT
-  promotion instructions below. All four geographic preparation RUN stages
-  were actually CACHED in build122793289244, not inferred from duration.
-  Step-domain runtime is now delivered; public ordinary GPU/image/FPS and
-  native parity remain separate OPEN gates. Do not deploy again for this note.
-
-- Historical cold87minute03build came from changed floating Node/Rust base
-  tags: docs/planet-release-03e76fd3-2026-10-28.md. Pinned executed indexes and
-  four explicit build/push steps shipped in8d; all data RUN stages then CACHED.
-  Never restart a live CI/compiler because an observation/log API times out.
-
-## Accepted Workbranch Successor
-
-- Runtime38528832, ordinary evidence4651d2aa: certified per-step point-interior/
-  parent-only balls recover16/9 demand at SAME256cap/30km/5cm tolerance.
-  See docs/planet-step-domains-2026-10-28.md. Full Node/Naga dot exit0; final
-  focused14PASS includes nonconstant/polar/submeter/first-root cases.
-- Actual composed Moscow actor+Himalayas camera source:4/3 784samples and16/9
- 634samples, no unresolved rays; real photographic plans. Isolated moving Node
-  queries are NOT browser FPS. Do not repeat expensive source preparation.
-- Normal local build dirty38528832,87.5s/app0a6a08f2dc/module6a4f7cda7a.
-  Same ordinary tab with DOM-confirmed canvas1280x720, FOV120/focal7mm/datum12km
-  installed EIGHT photos/LOD10/38.18m, camera GLO30 active, actor Jolt/waits0,
-  atmosphere ready, phaseidle/errors[]. Evidence ordinary-16x9 AX/image.
-- Historical temporary viewport RESET; that page later reached full-ready before
-  normal menu exit. Current candidate compiler is described above, not this one.
-  FPS/final photographic quality/whole-planet coverage remain OPEN.
-- Codex Arendt independent geometry/probes PASS, closed/no edits. No live agents.
-  Cursor paid-model breaker persists: repeated EMPTY timeouts despite non-model
-  health; no blind paid retry. User prefers ~one third Codex worker assignments.
-
-## Runtime And Earlier Findings
-
-- Chrome3 existing qaPlanet/tab1570324445, no new tabs/windows/native restarts:
-  https://localhost:4173/ground/?spawnLat=55.74&spawnLon=37.62&geoLat=27.9881&geoLon=86.9250&geoHeight=12000&geoSun=1&framePerf=1&gpuPassPerf=1&scene=earth
-- One trusted HTTPS server Node7624/hidden launcher22500,0.0.0.0:4173, existing
-  LAN PFX. Earlier server33588 truly absent before replacement; no cert bypass.
-- docs/planet-local-query-field-2026-10-28.md: budget-only bcac/989 FAILED full
-  actor+camera ordinary field. Never substitute a camera-only probe for that
-  composition. Certified local selector successor passed ordinary4/3, then the
-  new step-domain source above passed16/9. Status cancellation now restores the
-  actually installed parent label without additional fetch/upload.
-- Publicb701 partial1/6 ->6/6 photos at FOV55 and renderer eventually ready
-  were ACTUALLY observed. Old322 indefinite loading did not reproduce there.
-- Native still lacks production relief18/photo atlas/actor-view owner; static
-  Terrarium/NASA are not parity: docs/native-planet-data-gap-2026-10-28.md.
-- Preserve WorldCover on-demand-v2/annual-v2, Swiss v1 and ETOPO/BMNG permanent
-  assets. Broader findings live in routed skills and dated evidence documents.
-
-## Parked Work: Preserve
-
-- Unrelated dirty native/build.rs, native/tools/assemble-shaders.mjs,
-  shaders/webgpu/ray-atmosphere-cooperative.js, ray-specular-cooperative.js,
-  tests/production-compile-gpu.html, specular-cooperative-sky tests/fixtures/
-  tools/native probe/evidence are NOT accepted or included in scoped commits.
-- Diagnostic API17118e45 tracked; later four-ray D3D12 E_OUTOFMEMORY/Vulkan
-  NVVM/device-lost candidates rejected; one-ray unverified. Six/seven-stage
- 149.74/141.72s vs133.60s compile trials rejected. Do not restart them.
+## Runtime Handles
+- Existing Chrome3/tab1570324723: completed reason-instrumented numeric page,
+  all GPU resources destroyed, report/errors/jpg saved and handoff marked.
+- Existing HTTPS4173 only, PID22468. Ordinary distb441 unchanged; QA overlays
+  only. No new tab/server/native launch. No new deployment or Telegram tests.
+- Raw evidence ROOT docs/evidence/planet-regression-isolation-2026-10-30/
+  relief-range-v4-* and relief-range-loop-*. Do not call a PASS a game speedup.

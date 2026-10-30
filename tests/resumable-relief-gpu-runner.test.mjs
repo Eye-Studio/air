@@ -254,6 +254,33 @@ test('one extra initial-jump query is explicit and never hides contradiction or 
   }
 });
 
+test('loop range counters decode bounded attempts/jumps without hiding contradictions or impossible metrics', async () => {
+  const data = { ...fixture(), loopRangeProbe: true };
+  const report = await host({ fixture: data, advanceCount: 33 }).run();
+  assert.equal(report.status, 'PASS');
+  assert.equal(report.scenarios[0].rangeLoop.jumps, 4);
+  assert.equal(report.scenarios[0].rangeLoop.attempts, 8);
+  assert.equal(report.scenarios[0].rangeLoop.maxAttempts, 2);
+  for (const code of [1, 16 * 9, 1025, 16 + 2]) {
+    const invalid = await host({ fixture: data, advanceCount: code }).run();
+    assert.equal(invalid.status, 'FAIL'); assert.ok(invalid.invalidResults > 0);
+  }
+});
+
+test('range rejection diagnostics preserve count causality and cannot be mixed with timing', async () => {
+  const data = { ...fixture(), loopRangeProbe: true, loopRangeReasons: true };
+  const report = await host({ fixture: data, advanceCount: 512 + 33 }).run();
+  assert.equal(report.status, 'PASS');
+  assert.equal(report.scenarios[0].rangeLoop.attempts, 8);
+  assert.equal(report.scenarios[0].rangeLoop.rejectedCases.bandOnly, 4);
+  for (const code of [33, 256, 768 + 16, 1025]) {
+    const invalid = await host({ fixture: data, advanceCount: code }).run();
+    assert.equal(invalid.status, 'FAIL'); assert.ok(invalid.invalidResults > 0);
+  }
+  const invalidTiming = await host({ fixture: { ...data, timing: true }, advanceCount: 512 + 33 }).run();
+  assert.equal(invalidTiming.status, 'FAIL'); assert.match(invalidTiming.errors.join(' '), /reason diagnostic/);
+});
+
 test('shader compilation failure still closes scopes and destroys the device', async () => {
   const h = host({ compileError: true }), report = await h.run();
   assert.equal(report.status, 'FAIL'); assert.match(report.errors.join(' '), /shader rejected/);
