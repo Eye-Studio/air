@@ -5,6 +5,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Exact derived point summaries: docs/point-trace-summary-2026-10-30.md. CPU
+engine/terrain/point-trace-summary.mjs owns six f32 reductions per4x4block;
+only tools append reserved d+34/35 metadata. Ordinary frames would overwrite
+those slots and current buffer capacity is insufficient at maximum size.
+Do not admit without atomic node/table generation and rebase/resource gates.
+Actual1568GPU roots/steps match; real DSM uses synthetic parent, not full world.
+
 Foreground photo admission: docs/planet-foreground-imagery-2026-10-29.md.
 Use canonical world.surfaceViewDetailInterest, not centre-only range/all-ray-hit
 admission:15 real rays,20km and4x-nearest foreground window, non-degenerate area.

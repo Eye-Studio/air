@@ -1,0 +1,12 @@
+✔ RGB reorders B04/B03/B02 and preserves linear reflectance without gain (0.6884ms)
+✔ black visible nodata is transparent independently of NIR; dark partial zeros survive (0.2885ms)
+✔ known sRGB transfer values, toe, and display saturation (0.3088ms)
+✔ malformed pixels and invalid samples reject, including invalid NIR on nodata (5.5565ms)
+ℹ tests 2607
+ℹ suites 2
+ℹ pass 2606
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 59995.7648

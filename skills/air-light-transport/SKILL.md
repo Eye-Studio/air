@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact point-node summaries: docs/point-trace-summary-2026-10-30.md. Tools-only
+candidate removes repeated4x4 reductions, not ray samples/bounds. Actual1568
+GPUqueries roots/steps bitexact incl real513DSM/syntheticparent; omission/stale/
+repair controls pass. Real query1.722->1.669ms is NOTgameFPS. Atomic generation,
+frame rebasing, RHIbudget, v4GPU and whole-scene/native gates remain OPEN.
+
 Exact Glass visibility split: docs/glass-solar-visibility-2026-10-30.md. Default
 OFF, shared producer returns original directionalShadow value; consumer retains
 cloud/solar-zero/night/city/Beer order. Scalar-only leaf@148 write, initialized

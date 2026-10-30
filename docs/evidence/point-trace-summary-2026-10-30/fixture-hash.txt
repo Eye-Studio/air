@@ -1,0 +1,3 @@
+Algorithm : SHA256
+Hash      : 77AA8B94E4E01FECDBBB22A9EA2DCA0C4A19678CE2E04D76A6E47E46F3E4E03B
+Path      : C:\Users\f-sai\.codex\worktrees\rocket-world-release\gl\dist\tests\point-trace-summary-fixture.json
