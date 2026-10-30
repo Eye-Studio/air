@@ -76,8 +76,9 @@ still not GPU execution.
 
 Local HTTPS renewal: docs/local-https-renewal-2026-10-30.md. Expired leaf blocked
 restart; new exact-address non-CA leaf generated and server restored, OS trust
-still pending approval. Use existing script/one listener, never TLS bypass or
-silent root import. A successful per-request CA check is NOT browser/Mac trust.
+installed in CurrentUser/Root after explicit approval, Windows chain+ordinary
+Chrome HTTPS menu verified. Mac remains unverified. Do not repeat trust import
+or approval. Keep one listener; never TLS bypass or silent root import.
 
 Production-only compile probe: docs/glass-solar-production-2026-10-30.md.
 Capture actual RHI source AND explicit layouts, verify hashes, separate module

@@ -1,0 +1,86 @@
+[
+  {
+    "level": "info",
+    "message": "Character build 2026-07-09t",
+    "timestamp": "2026-10-30T00:07:28.407Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loading...",
+    "timestamp": "2026-10-30T00:07:28.425Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "log",
+    "message": "ESEP Crypto extension content: loaded.",
+    "timestamp": "2026-10-30T00:07:28.426Z",
+    "url": "chrome-extension://ndhkcelnoeacagmhbidalbidnkjeokma/content.min.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+    "timestamp": "2026-10-30T00:07:28.928Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "warn",
+    "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+    "timestamp": "2026-10-30T00:07:28.937Z",
+    "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+  },
+  {
+    "level": "info",
+    "message": "Character mesh Object",
+    "timestamp": "2026-10-30T00:07:29.816Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip idle: mixamo.com (9.40s)",
+    "timestamp": "2026-10-30T00:07:29.816Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running: mixamo.com (0.70s)",
+    "timestamp": "2026-10-30T00:07:29.854Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip running2: mixamo.com (0.62s)",
+    "timestamp": "2026-10-30T00:07:29.892Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip jumping: mixamo.com (1.88s)",
+    "timestamp": "2026-10-30T00:07:29.914Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip runningJump: mixamo.com (1.00s)",
+    "timestamp": "2026-10-30T00:07:29.931Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character clip falling: mixamo.com (4.50s)",
+    "timestamp": "2026-10-30T00:07:30.045Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character physics profile Object",
+    "timestamp": "2026-10-30T00:07:30.104Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  },
+  {
+    "level": "info",
+    "message": "Character hitbox synced Object",
+    "timestamp": "2026-10-30T00:07:30.104Z",
+    "url": "https://localhost:4173/character.257f32306f.js"
+  }
+]

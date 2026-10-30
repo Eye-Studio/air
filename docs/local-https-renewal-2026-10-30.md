@@ -1,6 +1,16 @@
 # Local HTTPS Certificate Renewal
 
-## Incident And Current State
+## Current Verified Trust
+
+After explicit human approval, exact leaf thumbprint
+C66E9D05FE42C461E5ABC7B52586581D2FDC2BCF was added to CurrentUser/Root only.
+Windows chain validation returns true. Existing Chrome tab then reloaded the
+normal https://localhost:4173/ground/ menu successfully without any warning
+bypass. Evidence: docs/evidence/local-https-2026-10-30/ (trust JSON, AX, image,
+console). Mac trust remains separate and unverified. Do NOT request Windows
+approval or reimport the same certificate again based on the historical notes.
+
+## Incident And Renewal Before Trust
 
 After a desktop tool reconnect, former HTTPS4173 process32508 and execution
 handle76776 were absent and port4173 had no listener. Cause of that process
@@ -57,6 +67,7 @@ without changing valid files. Static policy checks preserve startup expiration
 refusal and forbid automatic trust/validation bypass. Temporary cleanup is
 explicitly scope checked.
 
-OS trust installation and actual browser/Mac access remain pending user
-approval/verification. The local server being alive is not proof of client trust.
+At initial renewal, OS trust and browser access were pending; Windows/Chrome
+have since been verified above after approval. Mac access remains unverified.
+The local server being alive is not proof of client trust.
 Do not automatically import this leaf or click through certificate warnings.
