@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "phase": "Complete",
+  "scope": "Actual captured reflected rays and field/uniform bytes; production distance query bounds; excludes normals, nearest-object masking and other scene/transport work",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "rays": 5052,
+  "hits": 3947,
+  "invalid": 0,
+  "totalQueries": 75995,
+  "maxQueries": 1025,
+  "histogram": {
+    "33-128": 314,
+    ">128": 88,
+    "9-32": 732,
+    "1-8": 3918
+  },
+  "adapter": {}
+}

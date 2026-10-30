@@ -1,0 +1,234 @@
+{
+  "status": "PASS",
+  "control": true,
+  "errors": [],
+  "differences": [
+    {
+      "case": 0,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 0,
+        "label": "clear",
+        "enabled": 0
+      },
+      "old": [
+        1065353216,
+        0,
+        2166136261,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 1,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 0,
+        "label": "clear",
+        "enabled": 1
+      },
+      "old": [
+        1065353216,
+        6,
+        1926372850,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 2,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 1,
+        "label": "box-negative",
+        "enabled": 0
+      },
+      "old": [
+        1065353216,
+        0,
+        2166136261,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 3,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 1,
+        "label": "box-negative",
+        "enabled": 1
+      },
+      "old": [
+        1065353216,
+        6,
+        1926372850,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 4,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 2,
+        "label": "box-zero",
+        "enabled": 0
+      },
+      "old": [
+        1065353216,
+        0,
+        2166136261,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 5,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 2,
+        "label": "box-zero",
+        "enabled": 1
+      },
+      "old": [
+        1065353216,
+        6,
+        1926372850,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 6,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 3,
+        "label": "box-tiny-positive",
+        "enabled": 0
+      },
+      "old": [
+        1065353216,
+        0,
+        2166136261,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    },
+    {
+      "case": 7,
+      "label": {
+        "mode": 0,
+        "receiver": 0,
+        "direction": [
+          2,
+          0.25,
+          -0.5
+        ],
+        "scenario": 3,
+        "label": "box-tiny-positive",
+        "enabled": 1
+      },
+      "old": [
+        0,
+        1,
+        3822217509,
+        1234
+      ],
+      "next": [
+        0,
+        0,
+        2166136261,
+        1234
+      ]
+    }
+  ],
+  "invalid": 0,
+  "phase": "Complete",
+  "cases": 1584,
+  "differenceCount": 1584,
+  "scope": "Diagnostic old/candidate directional-shadow control and arithmetic fixture with explicit geometry stubs; NOT whole geometry, scene, visual or performance equivalence.",
+  "provenance": {
+    "originalSHA256": "2d4ae667d1d8eea8d1e219c5633327473e6adfdcf7cf735c438e81bbff2b427f",
+    "candidateSHA256": "11866dbdb1a2f1675775b21c9b02a16b6c27807536a1d3899e7475ed721bea0f",
+    "samplingSHA256": "33f22634f43a2051305ae6236807588b83e13ba5d3770e67e1265b7ff0f51e50"
+  },
+  "adapter": {}
+}

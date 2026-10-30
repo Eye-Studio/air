@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>Actual reflected relief queries</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Actual reflected relief queries</h1><p>Isolated field-query diagnostic, not scene FPS or a performance fix.</p>
+<button id="run">Replay captured tile</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const buffers=[];let device;const report={status:'RUNNING',errors:[]};
+ const show=phase=>{report.phase=phase;output.textContent=JSON.stringify(report,null,2);};
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback diagnostic only');
+  show('Loading authenticated assets');
+  const response=await fetch('./actual-relief-replay.json');if(!response.ok)throw Error('Missing replay manifest');
+  const manifest=await response.json();
+  if(!Number.isInteger(manifest.rayCount)||manifest.rayCount<1||manifest.rayCount>65536)throw Error('Ray count budget');
+  const assets={};
+  for(const name of ['shader','rays','uniforms','relief']){
+   const item=manifest.assets[name];
+   if(!/^actual-relief-[a-z]+\.[a-f0-9]{12}\.bin$/.test(item.path)||item.bytes<1||item.bytes>80*1024*1024)throw Error('Asset budget/path');
+   const res=await fetch('./'+item.path);if(!res.ok)throw Error('Replay asset unavailable');
+   const bytes=await res.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+   if(bytes.byteLength!==item.bytes||hash!==item.sha256)throw Error('Replay asset integrity');assets[name]=bytes;
+  }
+  if(assets.rays.byteLength!==manifest.rayCount*32)throw Error('Ray byte count');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
+  device=await adapter.requestDevice();device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const upload=(bytes,usage)=>{const b=make(bytes.byteLength,usage|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(b,0,bytes);return b;};
+  const uniforms=upload(assets.uniforms,GPUBufferUsage.UNIFORM),relief=upload(assets.relief,GPUBufferUsage.STORAGE);
+  const rays=upload(assets.rays,GPUBufferUsage.STORAGE),size=manifest.rayCount*16;
+  const result=make(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC),read=make(size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  show('Compiling captured field closure');device.pushErrorScope('validation');
+  const module=device.createShaderModule({code:new TextDecoder().decode(assets.shader)});
+  const messages=await module.getCompilationInfo();const errors=messages.messages.filter(m=>m.type==='error');
+  if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:manifest.entryPoint}});
+  const groups=[device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniforms}},{binding:18,resource:{buffer:relief}}]}),
+   device.createBindGroup({layout:pipeline.getBindGroupLayout(1),entries:[]}),device.createBindGroup({layout:pipeline.getBindGroupLayout(2),entries:[]}),
+   device.createBindGroup({layout:pipeline.getBindGroupLayout(3),entries:[{binding:0,resource:{buffer:rays}},{binding:1,resource:{buffer:result}}]})];
+  show('Executing captured rays');const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);
+  groups.forEach((g,i)=>pass.setBindGroup(i,g));pass.dispatchWorkgroups(Math.ceil(manifest.rayCount/32));pass.end();encoder.copyBufferToBuffer(result,0,read,0,size);device.queue.submit([encoder.finish()]);
+  let timer;try{await Promise.race([read.mapAsync(GPUMapMode.READ),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Readback timeout')),15000);})]);}finally{clearTimeout(timer);}
+  const values=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+  let hits=0,invalid=0,totalQueries=0,maxQueries=0;const histogram={};
+  for(let i=0;i<manifest.rayCount;i++){
+   const t=values[i*4],q=values[i*4+1];if(!Number.isFinite(t)||!Number.isInteger(q)||q<0||values[i*4+3]!==1234)invalid++;
+   if(t>0)hits++;totalQueries+=q;maxQueries=Math.max(maxQueries,q);const bucket=q===0?'0':q<=8?'1-8':q<=32?'9-32':q<=128?'33-128':'>128';histogram[bucket]=(histogram[bucket]||0)+1;
+  }
+  const error=await device.popErrorScope();if(error)report.errors.push(error.message);
+  Object.assign(report,{status:invalid||report.errors.length?'FAIL':'PASS',scope:manifest.scope,workloadSHA256:manifest.workloadSHA256,
+   rays:manifest.rayCount,hits,invalid,totalQueries,maxQueries,histogram,adapter:adapter.info});show('Complete');
+ }catch(error){report.status='FAIL';report.errors.push(String(error.message||error));show('Failed');}
+ finally{for(const buffer of buffers)buffer.destroy();device?.destroy();button.disabled=false;}
+});
+</script>

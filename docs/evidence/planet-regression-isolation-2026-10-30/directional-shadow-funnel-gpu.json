@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "control": false,
+  "errors": [],
+  "differences": [],
+  "invalid": 0,
+  "phase": "Complete",
+  "cases": 1584,
+  "differenceCount": 0,
+  "scope": "Diagnostic old/candidate directional-shadow control and arithmetic fixture with explicit geometry stubs; NOT whole geometry, scene, visual or performance equivalence.",
+  "provenance": {
+    "originalSHA256": "2d4ae667d1d8eea8d1e219c5633327473e6adfdcf7cf735c438e81bbff2b427f",
+    "candidateSHA256": "11866dbdb1a2f1675775b21c9b02a16b6c27807536a1d3899e7475ed721bea0f",
+    "samplingSHA256": "33f22634f43a2051305ae6236807588b83e13ba5d3770e67e1265b7ff0f51e50"
+  },
+  "adapter": {}
+}

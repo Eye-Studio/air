@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Directional source-funnel candidate: docs/directional-shadow-funnel-2026-10-30.md.
+Hard/sampled blocker evaluation is shared without changing bias/thresholds or
+the analytic tail. Independent old oracle/control tests and24 Naga assemblies
+pass. Actual stub-geometry GPU1584 old/new cases equal, broken control1584diff;
+whole geometry equality, solar compile cost and whole-frame/image gates OPEN.
+This is not the closed glass-solar pass split and not a proven performance fix.
+
 Exact summaries/full-scene candidate: docs/specular-point-summary-runtime-2026-10-30.md.
 Existing f32 min/max/difference tables now have a reviewed optional owner and
 SpecularExpand-only QA transform; interpolation/root/normal functions unchanged.

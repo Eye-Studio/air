@@ -8,8 +8,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 Actual reflected-ray workload tooling: docs/transport-workload-capture-2026-10-30.md.
 Capture existing Prepare scratch before tile reuse, paired with actual published
 relief/uniform generation and source manifest; never reconstruct from overwritten
-post-submit hit textures.18 focused tests pass; actual capture/replay and frame
-performance remain unaccepted. Do not promote diagnostics as an Earth FPS fix.
+post-submit hit textures. Actual tile5/frame22:5052rays,75995queries,max1025,
+88rays>128queries; replay errors0. Respect one-shot submit ownership while map
+is pending; a later frame must not cancel an already submitted copy. One tile
+excludes normals/scene masking; not frame cost or an Earth FPS fix.
 
 V4 actor-core probe and in-loop trial: docs/relief-range-loop-v4-2026-10-30.md.
 Real mixed DSM sampled containment passes in a limited core; camera-only/blend

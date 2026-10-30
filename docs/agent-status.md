@@ -7,8 +7,8 @@
 - Root cwd is the dirty rocket-world-release/gl worktree, HEAD02d196fb9.
   Preserve its index/unrelated WIP. Selected candidate source lives at
   .air-agents/release-validation/menu-route-96812632, NOT its inherited Git HEAD.
-- Private branch codex/specular-field-cost-20261030 now PUSHED1208743e410b53b
-  287f8856676541ee2c98aeddc (14source/doc/skill +2handoff +10receipt paths).
+- Private branch codex/specular-field-cost-20261030 holds range1208743e and
+  capture-f9a51e00 checkpoints; see latest continuation below for successor.
   Main0eaddddd/public runtimebc7877c9 remain unchanged. No new main deployment.
 - Historical chronology moved intact to docs/agent-status-history-2026-10-30.md.
   Read only a relevant dated receipt, not the entire historical log.
@@ -42,24 +42,42 @@
   exec65613/57158 both polled TERMINAL0; no active tests.
 
 ## Actual Workload Capture / Latest Continuation
-- Implemented in selected snapshot: tools/candidates/transport-workload-{owner,
-  binary,host}.mjs, three focused test files, local runtime page and stager.
-  Receipt: docs/transport-workload-capture-2026-10-30.md; geospatial skill updated.
-- 18 focused tests PASS. Independent Archimedes review found late export after
-  retirement; fixed result/error ownership. Coordinator fixed reserved metadata
-  collision and added owner-to-codec roundtrip. No shader/layout changes.
-- Actual current Chrome tab1570324723 is now workload-runtime.html with qa=
-  planet-shadows/framePerf1/gpuPassPerf1/gpuStagePerf=specular/manual start.
-  Base b441 artifact unchanged. Existing reflection warmup remains LIVE at
-  253.6s on last DOM observation; errors[]. Do not reload it while compiling.
-- First loaded overlay f03f127ba9 predates metadata/race fixes. No actual capture
-  file yet. AFTER compiler terminal, stage corrected overlay with
-  node tools/stage-transport-workload-qa.mjs <ROOTdist>, reload SAME tab and enable
-  reflections if needed. Capture selected actual tile; verify export hashes and
-  distribution before real-field replay. No FPS fix/main promotion/deploy yet.
-- Archimedes completed bounded codec implementation + host review/tests; idle.
-  Cursor breaker unchanged. This continuation made tooling/test state progress,
-  not ordinary/native/public acceptance. Full goal remains ACTIVE.
+- PROGRESS: actual GPU capture+replay and independently tested source-funnel
+  candidate; no ordinary FPS fix, main promotion or deployment. Full goal ACTIVE.
+- Capture owner now ignores later frames AFTER one successful submission while
+  map is pending. Two rejected old captures led to regression/fix, not weakened
+  pre-submit generation validation. Actual corrected tile5/frame22 exports5052
+  eligible rays, mono788x559, uniform22/relief23. Receipt in candidate
+  docs/transport-workload-capture-2026-10-30.md.
+- ROOT evidence actual-specular-tile5-frame22.airray.gz,13,137,868B, rawSHA256
+  be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48.
+  Node stager supports bounded gzip and hashes all binary assets; actual GPU
+  replay PASS/5052rays/3947roots/75995queries/max1025/invalid0/errors[].88rays
+  exceed128queries. ONE tile, excludes normals/masking; not scene timing.
+- Solar ordinary compile repeated ~103s each Glass/Specular. New strict tools
+  candidate funnels hard/sample blocker evaluation, preserves analytic tail.
+  Actual1584 stub-geometry GPU cases bit/count/checksum equal; broken control
+  1584diff/invalid0/errors[]. Not whole-geometry/scene or performance acceptance.
+  Receipt docs/directional-shadow-funnel-2026-10-30.md.
+- Candidate is ISOLATED in tools; ordinary ray-shadow-directional.js byte-equal
+  f9 baseline after initial8 pinned-hash failures. Goldens unchanged. Final full
+  suite2644tests/2643PASS/0FAIL/1skip/56.804s with actual root Naga. Log ROOT
+  .air-agents/transport-workload-funnel-isolated-tests.log; exec94698 terminal0.
+- NEXT: existing Chrome3/replayTab1570325110 runs transport-comparison-runtime
+  with arm=candidate,gpuBurst=1/manual,framePerf1/gpuPassPerf1/gpuStagePerf=specular.
+  Latest reflection warmup192.3s/errors[]; graph count0 until Specular builds.
+  Do NOT reload live compiler. Once all-ready verify candidate graph admission,
+  solar compile time and bounded240-frame capture. Then same-document menu
+  reference and candidate reentries for matched A/B/C; common pipelines cached.
+  Check HDR/image equivalence, frame cost and unrelated loads before promotion.
+- Old Chrome tab1570324723 completed capture/download then lost debugger attach;
+  REPL reset discarded handle. New light QA tab was used only because old could
+  not be controlled. No other user tabs touched. Old tab may survive until tool
+  cleanup; account for it before timing. No pending capture/map/device in replay
+  numeric pages (they destroyed their resources). Current CUA handles replayTab,
+  proofFs,regressionEvidence; no compileTab/browser variable after reset.
+- Archimedes completed source/transform/fixture/isolation tasks and is idle.
+  Cursor EMPTY breaker unchanged. Private checkpoint to follow; preserve index.
 
 ## Earlier Next-Action Rationale (Design Now Implemented)
 - Capture ACTUAL SpecularPrepare scratch ray records +uniform bits +published
@@ -76,13 +94,13 @@
   binding. Detailed invariants in new receipt's capture-design section.
 - Pair synchronous uniform clone +published GPU packet with same owner/serial/
   tile/generation, transaction/rebase/resize/menu tests and bounded binary export.
-  Capture tooling is implemented above; actual GPU export still unverified.
+  Capture tooling and one actual export/replay are verified above; not FPS.
 - Cursor paid executor EMPTY breaker persists. No paid retries or ratio-driven
   worker spawns. Root worker list has no active Cursor jobs.
 
 ## Runtime Handles
-- Existing Chrome3/tab1570324723: completed reason-instrumented numeric page,
-  all GPU resources destroyed, report/errors/jpg saved and handoff marked.
+- Existing Chrome3/tab1570325110: live candidate comparison, handoff marked;
+  old capture tab1570324723 currently unattached (not an active compiler).
 - Existing HTTPS4173 only, PID22468. Ordinary distb441 unchanged; QA overlays
   only. No new tab/server/native launch. No new deployment or Telegram tests.
 - Raw evidence ROOT docs/evidence/planet-regression-isolation-2026-10-30/

@@ -3,7 +3,7 @@ import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 const root = resolve(import.meta.dirname, '..'), [profile, directory, ...extra] = process.argv.slice(2);
-if (!['point-core', 'point-summary'].includes(profile) || extra.length) throw Error('Expected point-core or point-summary and optional served dist directory');
+if (!['point-core', 'point-summary', 'shadow-funnel'].includes(profile) || extra.length) throw Error('Expected comparison profile and optional served dist directory');
 const dist = resolve(directory || join(root, 'dist'));
 const info = JSON.parse(await readFile(join(dist, 'build-info.json'), 'utf8'));
 if (!/^[a-f0-9]{40}$/.test(info.revision) || info.dirty !== false) throw Error('Clean local base artifact required');
@@ -19,13 +19,16 @@ async function source(path, prefix, extension) {
   prepared.push({ target, bytes, sha256 }); return './' + target;
 }
 await source('tests/transport-comparison-runtime.html', 'transport-comparison-runtime', 'html');
-const candidateModule = await source(profile === 'point-summary' ? 'tools/candidates/point-summary-qa.mjs'
+const candidateModule = await source(profile === 'shadow-funnel' ? 'tools/candidates/directional-shadow-funnel.mjs'
+  : profile === 'point-summary' ? 'tools/candidates/point-summary-qa.mjs'
   : 'tools/candidates/point-core-short-circuit.mjs', 'transport-candidate', 'mjs');
 const hostModule = await source('tools/candidates/transport-comparison-host.mjs', 'transport-comparison-host', 'mjs');
-const config = { id: profile, name: profile === 'point-summary' ? 'Exact point summaries / SpecularExpand only' : 'Point-core parent short circuit', candidateModule, hostModule,
-  exportName: profile === 'point-summary' ? 'applySpecularPointSummaryGraph' : 'applyPointCoreShortCircuitGraph',
+const config = { id: profile, name: profile === 'shadow-funnel' ? 'Directional shadow source funnel / Specular solar only'
+  : profile === 'point-summary' ? 'Exact point summaries / SpecularExpand only' : 'Point-core parent short circuit', candidateModule, hostModule,
+  exportName: profile === 'shadow-funnel' ? 'applyDirectionalShadowFunnel'
+    : profile === 'point-summary' ? 'applySpecularPointSummaryGraph' : 'applyPointCoreShortCircuitGraph',
   ...(profile === 'point-summary' ? { pointSummaryOwner: true } : {}),
-  allowedFiles: ['specular-expand.wgsl'], baseRevision: info.revision,
+  allowedFiles: [profile === 'shadow-funnel' ? 'specular-solar-lighting.wgsl' : 'specular-expand.wgsl'], baseRevision: info.revision,
   scope: 'Loopback single-stage comparison; ordinary bundle/build-info unchanged',
   files: prepared.map(({ target, bytes, sha256 }) => ({ target, bytes: bytes.length, sha256 })) };
 const targetRoot = join(dist, 'ground'); await mkdir(targetRoot, { recursive: true });

@@ -59,14 +59,20 @@ export function createTransportWorkloadOwner({ device, getUniforms, getRelief, o
   }
   function afterSubmit(frame) {
     const pending = request;
-    if (!pending?.encoded) return;
+    if (!pending?.encoded || pending.submitted) return;
     const uniform = getUniforms(), relief = getRelief();
     if (pending.frame !== frame || frame.uniformWrites !== 1 || frame.resize !== pending.resize
       || uniform?.version !== pending.uniformVersion || relief?.buffer !== pending.relief.buffer
       || relief?.version !== pending.relief.version || relief?.bytes !== pending.relief.bytes) {
-      fail(Error('Capture frame/generation changed before submission')); return;
+      fail(Error('Capture frame/generation changed before submission: ' + JSON.stringify({
+        sameFrame: pending.frame === frame, uniformWrites: frame?.uniformWrites,
+        resize: [pending.resize, frame?.resize], uniform: [pending.uniformVersion, uniform?.version],
+        sameReliefBuffer: relief?.buffer === pending.relief.buffer,
+        relief: [pending.relief.version, relief?.version], bytes: [pending.relief.bytes, relief?.bytes],
+      }))); return;
     }
     clearTimeout(pending.timer);
+    pending.submitted = true;
     // The original RHI endFrame has returned successfully, so mapping cannot
     // make these buffers unavailable before their copy commands are submitted.
     const maps = pending.buffers.map(buffer => Promise.resolve().then(() => {

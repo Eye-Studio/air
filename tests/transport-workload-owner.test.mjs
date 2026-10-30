@@ -5,7 +5,7 @@ import { encodeTransportWorkload, decodeTransportWorkload } from '../tools/candi
 
 globalThis.GPUBufferUsage = { COPY_DST: 8, MAP_READ: 1 };
 globalThis.GPUMapMode = { READ: 1 };
-function setup({ mapFailure = -1, pendingMaps = false, timeoutMs = 500 } = {}) {
+function setup({ mapFailure = -1, pendingMaps = false, mapDelayMs = 0, timeoutMs = 500 } = {}) {
   const made = [], copies = []; let submitted = false;
   const device = { lost: new Promise(() => {}), createBuffer({ size }) {
     const index = made.length, data = new ArrayBuffer(size);
@@ -14,7 +14,7 @@ function setup({ mapFailure = -1, pendingMaps = false, timeoutMs = 500 } = {}) {
       mapAsync() { assert.equal(submitted, true, 'mapping before submit is forbidden');
         if (index === mapFailure) return Promise.reject(Error('map failed'));
         if (pendingMaps) { this.mapState = 'pending'; return new Promise((_, reject) => { rejectMap = reject; }); }
-        this.mapState = 'mapped'; return Promise.resolve(); },
+        this.mapState = 'mapped'; return new Promise(resolve => setTimeout(resolve, mapDelayMs)); },
       getMappedRange() { assert.equal(this.mapState, 'mapped'); return data; },
       unmap() { this.mapState = 'unmapped'; new Uint8Array(data).fill(99); },
       destroy() { this.destroyed = true; this.mapState = 'unmapped'; rejectMap?.(Error('map cancelled')); } };
@@ -55,6 +55,16 @@ test('mutable generation metadata cannot defeat same-frame version rejection', a
     const h = setup(), promise = h.owner.arm(1); h.encode(); mutate(h); h.submit();
     await assert.rejects(promise, /changed/); await h.owner.close(); assert.ok(h.made.every(b => b.destroyed));
   }
+});
+test('a later submitted frame cannot cancel an already submitted immutable readback', async () => {
+  const h = setup({ mapDelayMs: 20 }), promise = h.owner.arm(1);
+  h.encode(); h.submit(); h.uniform.version++; h.relief.version++;
+  h.owner.afterSubmit({ ...h.frame, serial: h.frame.serial + 1 });
+  const capture = await promise;
+  assert.equal(capture.metadata.frameSerial, 7);
+  assert.equal(capture.metadata.uniformVersion, 1);
+  assert.equal(capture.metadata.reliefVersion, 1);
+  await h.owner.close();
 });
 
 test('failed submission aborts without mapping; one pending request and summary ABI are enforced', async () => {

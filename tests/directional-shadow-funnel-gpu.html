@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Directional shadow funnel GPU check</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Directional shadow funnel GPU check</h1><p>Explicit geometry stubs: not scene quality or performance acceptance.</p>
+<label><input id="control" type="checkbox">Deliberately broken control</label>
+<button id="run">Run old/new arithmetic check</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const control=document.querySelector('#control').checked;
+ const report={status:'RUNNING',control,errors:[],differences:[],invalid:0};let device;const owned=[];
+ const show=phase=>{report.phase=phase;output.textContent=JSON.stringify(report,null,2);};
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback diagnostic only');
+  show('Loading fixture');const res=await fetch('./directional-shadow-funnel-fixture.json');if(!res.ok)throw Error('Missing fixture');
+  const fixture=await res.json();if(fixture.schema!==1||fixture.caseCount!==1584||fixture.workgroups!==50||fixture.resultByteLength!==50688||fixture.source.length>1024*1024)throw Error('Fixture contract');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');
+  const anchor='let newVisibility = directionalShadowFunnel(pos, normal, activeCase.direction, activeCase.receiver);';
+  if(fixture.source.split(anchor).length!==2)throw Error('Control anchor drift');
+  const code=control?fixture.source.replace(anchor,'let newVisibility = 0.0;'):fixture.source;
+  const module=device.createShaderModule({code});show('Compiling arithmetic probe');
+  const info=await module.getCompilationInfo();if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.filter(m=>m.type==='error').map(m=>m.message).join('\n'));
+  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'checkMain'}});
+  const result=device.createBuffer({size:fixture.resultByteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});owned.push(result);
+  const read=device.createBuffer({size:fixture.resultByteLength,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});owned.push(read);
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:result}}]});
+  const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(fixture.workgroups);pass.end();encoder.copyBufferToBuffer(result,0,read,0,fixture.resultByteLength);device.queue.submit([encoder.finish()]);
+  show('Reading results');let timer;try{await Promise.race([read.mapAsync(GPUMapMode.READ),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Readback timeout')),15000);})]);}finally{clearTimeout(timer);}
+  const words=new Uint32Array(read.getMappedRange().slice(0));read.unmap();let differences=0;
+  for(let i=0;i<fixture.caseCount;i++){
+   const old=Array.from(words.subarray(i*8,i*8+4)),next=Array.from(words.subarray(i*8+4,i*8+8));
+   if(old[3]!==1234||next[3]!==1234)report.invalid++;
+   if(old.some((v,j)=>v!==next[j])){differences++;if(report.differences.length<8)report.differences.push({case:i,label:fixture.labels[i],old,next});}
+  }
+  const error=await device.popErrorScope();if(error)report.errors.push(error.message);
+  Object.assign(report,{status:report.invalid||report.errors.length||(control?differences===0:differences!==0)?'FAIL':'PASS',cases:fixture.caseCount,differenceCount:differences,
+   scope:fixture.scope,provenance:fixture.provenance,adapter:adapter.info});show('Complete');
+ }catch(error){report.status='FAIL';report.errors.push(String(error.message||error));show('Failed');}
+ finally{owned.forEach(b=>b.destroy());device?.destroy();button.disabled=false;}
+});
+</script>
