@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Shared SpecularExpand relief bounds: docs/relief-directional-runtime-2026-10-30.md.
+Actual same-view C/R/C saves15..17% whole GPU with exact629000pixel displayROI.
+One captured workload is not all-view/cross-adapter/native parity. Keep original
+scalar fallbacks, field/root/ABI and explicit OFF capability unchanged.
+
+
 Physical WorldCover bands: docs/worldcover-physical-rgb-2026-10-30.md.
 Delivered runtime receipt: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md.
 Actual public Git manifest/all14PNG hashes and v3 endpoint verified; local GPU

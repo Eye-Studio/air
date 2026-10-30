@@ -156,6 +156,7 @@ const transportModules = [
   'shaders/webgpu/ray-specular-transport-builder.js',
   'shaders/webgpu/ray-direct-transport-builder.js',
   'shaders/webgpu/ray-glossy-transport-builder.js',
+  'shaders/webgpu/ray-relief-directional.js',
 ];
 for (const file of transportModules) load(file);
 load('shaders/webgpu/ray-pass-manifest.js');
@@ -273,7 +274,9 @@ const STAGE_CONTRACTS = [
   {
     id: 'specular',
     stages: manifest.SPECULAR_TRANSPORT_STAGES,
-    build: (params = DEFAULT_PARAMS) => manifest.buildSpecularTransportWGSL(ray, { ...params }),
+    build: (params = DEFAULT_PARAMS) => manifest.buildSpecularTransportWGSL(ray, {
+      ...params, reliefDirectionalBounds: params.globalRelief === true && params.worldGeometry === true && params.primaryWater === false,
+    }),
   },
   {
     id: 'glossy',
