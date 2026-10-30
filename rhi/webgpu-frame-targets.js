@@ -430,7 +430,8 @@
                 hit0: state.gbufHit0View, hit2: state.gbufHit2View, viewOffsetX });
             }
             glassTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glass,
-              viewWidth, viewHeight, currentViewSlot, { prepareIndirect });
+              viewWidth, viewHeight, currentViewSlot, { prepareIndirect,
+                indirectDepths: proPipelines.primaryGlassDemandRuntime?.dispatchDepths });
             continue;
           }
           if (passId === 'specular') {

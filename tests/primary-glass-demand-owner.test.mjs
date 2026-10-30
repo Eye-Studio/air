@@ -62,6 +62,24 @@ const view = (m, overrides = {}) => ({ encoder: m.encoder(), plan: plan(), slot:
   hit0: { name: 'borrowed-hit0', destroy() { assert.fail('Borrowed texture destroyed'); } },
   hit2: { name: 'borrowed-hit2', destroy() { assert.fail('Borrowed texture destroyed'); } }, ...overrides });
 
+test('banked owner allocates and selects exact per-tile Z1/Z3/Z12 offsets', () => {
+  const m = mockDevice(), p = plan(), banks = Object.freeze([1, 3, 12]);
+  const owner = createPrimaryGlassDemandOwner({ device: m.device, runtime: { ...runtime, dispatchDepths: banks },
+    targetWidth: 257, targetHeight: 129, waterEnabled: false });
+  owner.beginFrame(); const token = owner.prepare(view(m, { plan: p }));
+  assert.equal(m.buffers[2].descriptor.size, p.tiles.length * 12 * banks.length);
+  for (const z of banks) for (let i = 0; i < p.tiles.length; i++) token.dispatch(m.indirectPass, i, z);
+  assert.deepEqual(m.events.filter(e => e[0] === 'indirect').map(e => e[2]),
+    banks.flatMap((_, bank) => p.tiles.map((_, i) => (bank * p.tiles.length + i) * 12)));
+  assert.throws(() => token.dispatch(m.indirectPass, 0, 4), /incompatible/);
+  token.finish(); owner.dispose();
+  const tiny = mockDevice({ limits: { maxComputeWorkgroupsPerDimension: 8 } });
+  const limited = createPrimaryGlassDemandOwner({ device: tiny.device, runtime: { ...runtime, dispatchDepths: banks },
+    targetWidth: 1, targetHeight: 1, waterEnabled: false });
+  assert.throws(() => limited.prepare(view(tiny, { plan: plan(128, 1, 1) })), /device limits/);
+  assert.equal(tiny.buffers.length, 0); limited.dispose();
+});
+
 test('immutable 48B per-slot uniforms and reset/classify/end/finalize/end precede indirect use', () => {
   const m = mockDevice(), owner = makeOwner(m), v = view(m);
   owner.beginFrame(); const token = owner.prepare(v);

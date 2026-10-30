@@ -1,7 +1,8 @@
 import { createPrimaryGlassDemandConfig, createPrimaryGlassDemandClassifierWGSL,
   createPrimaryGlassDemandFinalizerWGSL } from '../shaders/webgpu/primary-glass-demand.mjs';
 
-export async function preparePrimaryGlassDemand({ device, source, functionRange, pipelineCache, assertOpen = () => {} }) {
+export async function preparePrimaryGlassDemand({ device, source, functionRange, pipelineCache, dispatchDepths = [1, 3, 12], assertOpen = () => {} }) {
+  const depths = createPrimaryGlassDemandConfig({ targetWidth: 1, targetHeight: 1, viewWidth: 1, viewHeight: 1, dispatchDepths }).dispatchDepths;
   const compute = globalThis.GPUShaderStage?.COMPUTE ?? 4;
   const common = [{ binding: 0, visibility: compute, buffer: { type: 'uniform', minBindingSize: 48 } },
     { binding: 3, visibility: compute, buffer: { type: 'storage' } }];
@@ -25,8 +26,8 @@ export async function preparePrimaryGlassDemand({ device, source, functionRange,
     assertOpen(); return result;
   }
   const classifier = await compile(createPrimaryGlassDemandClassifierWGSL(source, functionRange), 'primaryGlassDemandMain', classifierLayout);
-  const finalizer = await compile(createPrimaryGlassDemandFinalizerWGSL(), 'primaryGlassDemandFinalizeMain', finalizerLayout);
-  return Object.freeze({ classifier, finalizer });
+  const finalizer = await compile(createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths: depths }), 'primaryGlassDemandFinalizeMain', finalizerLayout);
+  return Object.freeze({ classifier, finalizer, dispatchDepths: depths });
 }
 
 /** Owns immutable per-view uniforms and same-frame indirect buffers. Does not
@@ -34,7 +35,8 @@ export async function preparePrimaryGlassDemand({ device, source, functionRange,
  * Caller must finish indirect use before beginFrame/resize/dispose. */
 export function createPrimaryGlassDemandOwner({ device, runtime, targetWidth, targetHeight, waterEnabled }) {
   if (!runtime?.classifier || !runtime.finalizer) throw TypeError('Primary Glass demand runtime required');
-  createPrimaryGlassDemandConfig({ targetWidth, targetHeight, viewWidth: targetWidth, viewHeight: targetHeight, waterEnabled });
+  const depths = createPrimaryGlassDemandConfig({ targetWidth, targetHeight, viewWidth: targetWidth, viewHeight: targetHeight,
+    waterEnabled, dispatchDepths: runtime.dispatchDepths ?? [1] }).dispatchDepths;
   const views = new Map(), retired = [];
   let frame = 0, frameEncoder = null, disposed = false;
   const usedSlots = new Set();
@@ -51,7 +53,7 @@ export function createPrimaryGlassDemandOwner({ device, runtime, targetWidth, ta
     if (usedSlots.has(slot) || frameEncoder && frameEncoder !== encoder) throw Error('Primary Glass demand view reused before next frame');
     const tileSize = Math.max(plan.tiles[0].width, plan.tiles[0].height);
     const config = createPrimaryGlassDemandConfig({ targetWidth, targetHeight, viewWidth: plan.width, viewHeight: plan.height,
-      viewOffsetX, viewOffsetY, tileSize, waterEnabled });
+      viewOffsetX, viewOffsetY, tileSize, waterEnabled, dispatchDepths: depths });
     if (plan.tiles.length !== config.tileCount) throw Error('Primary Glass demand tile grid mismatch');
     for (const [i, tile] of plan.tiles.entries()) {
       const x = i % config.tilesX * tileSize, y = Math.floor(i / config.tilesX) * tileSize;
@@ -64,7 +66,7 @@ export function createPrimaryGlassDemandOwner({ device, runtime, targetWidth, ta
     const maxStorage = device.limits?.maxStorageBufferBindingSize ?? 128 * 1024 * 1024;
     const maxGroups = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if ([config.demandBytes, config.indirectBytes].some(size => size > Math.min(maxBuffer, maxStorage))
-      || [...config.classifierWorkgroups, ...config.finalizerWorkgroups].some(n => n > maxGroups))
+      || [...config.classifierWorkgroups, ...config.finalizerWorkgroups, ...depths].some(n => n > maxGroups))
       throw Error('Primary Glass demand exceeds device limits');
     let entry = views.get(slot);
     if (!entry || entry.plan !== plan || entry.hit0 !== hit0 || entry.hit2 !== hit2
@@ -101,9 +103,10 @@ export function createPrimaryGlassDemandOwner({ device, runtime, targetWidth, ta
     return Object.freeze({
       dispatch(pass, tileIndex, depth) {
         open();
-        if (finished || epoch !== frame || !Number.isSafeInteger(tileIndex) || tileIndex < 0 || tileIndex >= config.tileCount || depth !== 1)
+        const bank = depths.indexOf(depth);
+        if (finished || epoch !== frame || !Number.isSafeInteger(tileIndex) || tileIndex < 0 || tileIndex >= config.tileCount || bank < 0)
           throw Error('Stale or incompatible primary Glass indirect dispatch');
-        pass.dispatchWorkgroupsIndirect(entry.indirect, tileIndex * 12);
+        pass.dispatchWorkgroupsIndirect(entry.indirect, (bank * config.tileCount + tileIndex) * 12);
       },
       finish() { finished = true; },
     });

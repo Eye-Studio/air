@@ -10,6 +10,8 @@ const sources={classifier:createPrimaryGlassDemandClassifierWGSL(ray.createRayPr
  finalizer:createPrimaryGlassDemandFinalizerWGSL()};
 const fixture={sources,hashes:Object.fromEntries(Object.entries(sources).map(([name,source])=>[name,createHash('sha256').update(source).digest('hex')])),
  scope:'Actual shared classifier/finalizer and real indirect command execution with controlled GBuffer; NOT renderer admission, game FPS, startup or native parity'};
+fixture.ownerSources={classifier:sources.classifier,finalizer:createPrimaryGlassDemandFinalizerWGSL({dispatchDepths:[1,3,12]})};
+fixture.ownerHashes=Object.fromEntries(Object.entries(fixture.ownerSources).map(([name,source])=>[name,createHash('sha256').update(source).digest('hex')]));
 const target=join(resolve(directory),'tests');await mkdir(target,{recursive:true});
 await writeFile(join(target,'primary-glass-demand-fixture.json'),JSON.stringify(fixture,null,2));
 await copyFile(new URL('../shaders/webgpu/primary-glass-demand.mjs',import.meta.url),join(target,'primary-glass-demand-owner.mjs'));

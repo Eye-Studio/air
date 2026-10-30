@@ -135,7 +135,7 @@ test('actual transport prepares before any pass and preserves tile/stage/offset 
   }
 });
 
-test('multi-Z schedules retain original dispatches without preparing an indirect token', () => {
+test('unprepared multi-Z schedules retain original dispatches without preparing an indirect token', () => {
   const m = setup(), t = m.transport({ stages: [{ id: 'prepare' }, { id: 'solar', workgroupsZ: 3 }] });
   const events = [];
   t.encode(encoder(events), m.pipelines.pipelines, {}, {}, 257, 129, 0,
@@ -143,6 +143,25 @@ test('multi-Z schedules retain original dispatches without preparing an indirect
   assert.equal(events.filter(e => e[0] === 'direct-dispatch').length, 12);
   assert.equal(events.filter(e => e[0] === 'direct-dispatch' && e[1] === 'solar').every(e => e.at(-1) === 3), true);
   assert.throws(() => t.encode(encoder([]), {}, {}, {}, 257, 129, 0, { prepareIndirect: true }), /function/);
+  t.dispose(); m.targets.dispose();
+});
+
+test('prepared depth banks preserve the real Z=1/3/12 stage schedule and tile order', () => {
+  const m = setup(), stages = [{ id: 'prepare' }, { id: 'dry', workgroupsZ: 3 }, { id: 'full', workgroupsZ: 12 }];
+  const t = m.transport({ stages }), calls = []; let count, finished = 0;
+  t.encode(encoder([]), m.pipelines.pipelines, {}, {}, 257, 129, 0, {
+    indirectDepths: [1, 3, 12], prepareIndirect(plan) {
+      count = plan.tiles.length;
+      return { dispatch(_pass, index, depth) { calls.push([index, depth]); }, finish() { finished++; } };
+    },
+  });
+  assert.deepEqual(calls, Array.from({ length: count }, (_, i) => [1, 3, 12].map(z => [i, z])).flat());
+  assert.equal(finished, 1);
+  for (const indirectDepths of [[], [1, 1], [0], [1.5], Array(2), [1, 100000]]) {
+    assert.throws(() => t.encode(encoder([]), {}, {}, {}, 257, 129, 0, {
+      indirectDepths, prepareIndirect() { assert.fail('Invalid banks prepared'); },
+    }), /depth banks/);
+  }
   t.dispose(); m.targets.dispose();
 });
 

@@ -71,10 +71,15 @@
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
-        // Only unit-depth schedules share these indirect triples. Unsupported
-        // graphs retain the original dispatches rather than dropping work.
-        const admission = schedule.every(stage => stage.depth === 1)
-          ? options.prepareIndirect?.(view.plan) : null;
+        let admission = null;
+        if (options.prepareIndirect) {
+          const depths = options.indirectDepths ?? [1];
+          if (!Array.isArray(depths) || !depths.length || depths.length > 8 || new Set(depths).size !== depths.length
+            || Array.from(depths).some(depth => !Number.isSafeInteger(depth) || depth < 1 || depth > maxDepth))
+            throw TypeError('Invalid transport indirect depth banks');
+          // Each stage retains its real Z depth. Unprepared banks fall back.
+          if (schedule.every(stage => depths.includes(stage.depth))) admission = options.prepareIndirect(view.plan);
+        }
         let groupedPass = null;
         // All stages share scene/effects layouts; state lasts only for this pass.
         let sharedBindingsSet = false;
