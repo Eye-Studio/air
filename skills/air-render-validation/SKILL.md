@@ -4,6 +4,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 ---
 
 Native Orbit startup observation: docs/native-orbit-startup-2026-10-28.md.
+Clean Glass split scene gate CLOSED/no promotion:
+docs/glass-solar-scene-validation-2026-10-30.md. Actual240submitted frames per
+mode show GPU42.795->43.745ms, no gain; compile total107.951->110.823s.
+Image ROI equality is not ordinary/native quality. Do not repeat unchanged.
 Direct featureless cargo build omits Jolt; use native/tools/run-native.ps1
 for actual game acceptance. Base-ready with pending glass/specular is NOT
 full-feature timing. Observed DX12 directPrepare132.7s/atmosphere67s;

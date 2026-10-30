@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Clean Glass scene candidate CLOSED/NO PERFORMANCE PROMOTION:
+docs/glass-solar-scene-validation-2026-10-30.md.
+Selective main95 child cbc4e16d retains aggregate base reads (not development's
+indexed variant). Full2428PASS/1skip/nativecheck/build pass. Actual same-scene
+GPU42.795->43.745ms, Glass3.080->4.424ms; solarcompile107.951s vs20.854+89.969s
+shows no total win. ROI1636404displaycomponents equal/errors[]. Keep defaultOFF;
+do not repeat unchanged A/B or substitute earlier development compile timings.
+
 Production Glass split compile: docs/glass-solar-production-2026-10-30.md.
 Actual RHI layouts+unchanged modules, RTX3060Ti baseline147.85s vs26.32+84.76s;
 allready/errors[]. One baseline-first/cache-uncontrolled observation, not cold

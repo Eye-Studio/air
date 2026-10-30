@@ -1,0 +1,21 @@
+> build
+> node tools/build.mjs
+
+[8%] Read index.html
+Reusing complete SHA-verified BMNG level pyramid
+[17%] Bundle 131 classic scripts
+[25%] Obfuscate app bundle
+[33%] Bundle module env/browser/modules.mjs
+[42%] Minify CSS
+[50%] Write production HTML
+[58%] Copy assets
+[67%] Copy shaders/compute
+[75%] Copy pkg
+[83%] Copy dzin.mp3
+[92%] Copy vendor/jolt-physics
+[100%] Clean pkg extras
+[100%] Build complete → dist (146.5s)
+  app.a7361af089.js
+  character.257f32306f.js
+  styles.be87a848e6.css
+  revision cbc4e16d6e9dcba68d4107d9b8ce1873e90d3611

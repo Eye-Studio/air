@@ -1,0 +1,14 @@
+ 7 | pub struct RigidMeshAsset {
+   |            -------------- fields in this struct
+...
+11 |     pub bounds_min: [f32; 3],
+   |         ^^^^^^^^^^
+12 |     pub bounds_max: [f32; 3],
+   |         ^^^^^^^^^^
+13 |     pub source_triangle_count: usize,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `RigidMeshAsset` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `gl-native` (bin "gl-native") generated 52 warnings (run `cargo fix --bin "gl-native" -p gl-native` to apply 7 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.53s

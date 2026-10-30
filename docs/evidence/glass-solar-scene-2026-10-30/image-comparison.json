@@ -1,0 +1,17 @@
+{
+  "scope": "JPEG display ROI comparison, not HDR or full-scene physical validation",
+  "dimensions": [
+    1577,
+    1119
+  ],
+  "roi": {
+    "x": 0,
+    "y": 256,
+    "width": 847,
+    "height": 644
+  },
+  "count": 1636404,
+  "changed": 0,
+  "max": 0,
+  "mean": 0
+}
