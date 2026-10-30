@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Queued root candidate: docs/queued-relief-2026-10-30.md. Actual8640GPU comparisons
+match the UNQUEUED CURSOR bitwise, control4756differences/repair0/errors[]. The
+original scalar comparison still has the same1ULP real-ray discrepancy; do not
+erase it or call scalar bit equivalence. No timings/fulltraceScene/host/default
+admission. Need bounded matched root timings before expensive whole-game wiring.
+
 Resumable traversal precursor: docs/resumable-relief-2026-10-30.md. Exact pinned
 canonical begin/one-step continuation, private state and CPU sample/root oracle
 across yields +Naga; no scheduler/default/runtime acceptance yet. Keep retries,

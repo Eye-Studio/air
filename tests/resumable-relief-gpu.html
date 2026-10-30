@@ -1,0 +1,223 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Resumable relief numeric check</title>
+<style>body{font:14px monospace;padding:24px;background:#181b20;color:#ddd}pre{white-space:pre-wrap}</style>
+<h1>Resumable relief numeric check</h1>
+<p>Manual numeric comparison only. No timing, FPS or scene acceptance.</p>
+<button id="run" type="button">Run</button>
+<pre id="result">Not run</pre>
+<script type="module">
+const button = document.querySelector('#run');
+const output = document.querySelector('#result');
+const MAP_TIMEOUT_MS = 15000;
+
+function boundedJSON(value) {
+  let nodes = 0;
+  function safe(item, depth) {
+    if (++nodes > 2048 || depth > 16) return false;
+    if (item === null || typeof item === 'string' || typeof item === 'boolean') return true;
+    if (typeof item === 'number') return Number.isFinite(item);
+    if (typeof item !== 'object') return false;
+    if (Array.isArray(item)) {
+      for (let i = 0; i < item.length; i++) {
+        if (!Object.hasOwn(item, i) || !safe(item[i], depth + 1)) return false;
+      }
+      return true;
+    }
+    if (Object.getPrototypeOf(item) !== Object.prototype && Object.getPrototypeOf(item) !== null) return false;
+    return Object.keys(item).every(key => !['__proto__', 'constructor', 'prototype'].includes(key)
+      && safe(item[key], depth + 1));
+  }
+  return safe(value, 0) && JSON.stringify(value).length <= 2048;
+}
+
+function validateFixture(fixture) {
+  const finite = value => typeof value === 'number' && Number.isFinite(Math.fround(value));
+  if (!fixture || fixture.schema !== 1 || !Array.isArray(fixture.sources)
+    || fixture.sources.length !== 2 || fixture.sources.some(s => typeof s !== 'string'
+      || !s.length || s.length > 2 * 1024 * 1024)) throw Error('Invalid shader sources/schema');
+  if (!Array.isArray(fixture.cases) || !fixture.cases.length || fixture.cases.length > 4096
+    || fixture.cases.some(row => !Array.isArray(row) || row.length !== 8 || !row.every(finite)
+      || ![1, 7, 32, 128].includes(row[3]))) throw Error('Invalid cases/yield quantum');
+  if (!Array.isArray(fixture.labels) || fixture.labels.length !== fixture.cases.length
+    || fixture.labels.some(label => !boundedJSON(label))
+    || typeof fixture.scope !== 'string' || fixture.scope.length > 4096) throw Error('Invalid labels/scope');
+  let packetBytes = 0;
+  if (!Array.isArray(fixture.scenarios) || !fixture.scenarios.length || fixture.scenarios.length > 32) {
+    throw Error('Invalid scenario count');
+  }
+  for (const scenario of fixture.scenarios) {
+    if (!scenario || scenario.shape === undefined || JSON.stringify(scenario.shape).length > 2048
+      || (scenario.source !== undefined && JSON.stringify(scenario.source).length > 2048)
+      || !Array.isArray(scenario.packet) || scenario.packet.length < 16
+      || scenario.packet.length > 16 * 1024 * 1024 || !scenario.packet.every(finite)) {
+      throw Error('Invalid scenario/packet');
+    }
+    packetBytes += scenario.packet.length * 4;
+    if (packetBytes > 128 * 1024 * 1024) throw Error('Fixture packets exceed bound');
+  }
+  if (fixture.dispatchDivisors !== undefined && (!Array.isArray(fixture.dispatchDivisors)
+    || fixture.dispatchDivisors.length !== 2 || fixture.dispatchDivisors[0] !== 32
+    || ![32, 256].includes(fixture.dispatchDivisors[1]))) throw Error('Invalid dispatch divisors');
+  return fixture;
+}
+
+async function mapWithTimeout(buffer) {
+  let timer;
+  try {
+    await Promise.race([buffer.mapAsync(GPUMapMode.READ), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error('Readback map timeout')), MAP_TIMEOUT_MS);
+    })]);
+    try { return buffer.getMappedRange().slice(0); }
+    finally { buffer.unmap(); }
+  } finally { clearTimeout(timer); }
+}
+
+async function run() {
+  if (button.disabled) return;
+  button.disabled = true;
+  const progress = phase => { output.textContent = JSON.stringify({ status: 'RUNNING', phase }); };
+  progress('Loading fixture');
+  const report = { status: 'FAIL', scope: 'Numeric only; no timing/FPS/scene acceptance',
+    scenarios: [], failures: [], failureCount: 0, errors: [], controlDifferences: 0, repairDifferences: 0 };
+  const buffers = new Set();
+  let device, scopes = 0;
+  const uncaptured = event => report.errors.push(String(event.error?.message || event.error));
+  const fail = value => {
+    report.failureCount++;
+    if (report.failures.length < 8) report.failures.push(value);
+  };
+  try {
+    const response = await fetch('./resumable-relief-fixture.json', { cache: 'no-store' });
+    if (!response.ok) throw Error(`Fixture HTTP ${response.status}`);
+    const text = await response.text();
+    if (text.length > 128 * 1024 * 1024) throw Error('Fixture JSON exceeds bound');
+    const fixture = validateFixture(JSON.parse(text));
+    report.fixtureScope = fixture.scope;
+    progress('Requesting WebGPU device');
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) throw Error('No WebGPU adapter');
+    device = await adapter.requestDevice();
+    device.addEventListener('uncapturederror', uncaptured);
+    for (const type of ['out-of-memory', 'validation']) { device.pushErrorScope(type); scopes++; }
+    const count = fixture.cases.length;
+    const workgroups = Math.ceil(count / 32);
+    const maxBinding = device.limits.maxStorageBufferBindingSize;
+    if (workgroups > device.limits.maxComputeWorkgroupsPerDimension
+      || count * 32 > maxBinding || count * 32 > device.limits.maxBufferSize
+      || fixture.scenarios.some(s => s.packet.length * 4 > maxBinding
+        || s.packet.length * 4 > device.limits.maxBufferSize)) throw Error('Fixture exceeds device limits');
+    const pipelines = [];
+    for (const code of fixture.sources) {
+      progress(`Compiling ${pipelines.length === 0 ? 'reference' : 'candidate'} pipeline`);
+      const module = device.createShaderModule({ code });
+      const info = await module.getCompilationInfo();
+      const errors = info.messages.filter(message => message.type === 'error');
+      if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
+      pipelines.push(await device.createComputePipelineAsync({ layout: 'auto',
+        compute: { module, entryPoint: 'checkMain' } }));
+    }
+    const makeBuffer = (size, usage) => {
+      const buffer = device.createBuffer({ size, usage });
+      buffers.add(buffer);
+      return buffer;
+    };
+    const cases = new Float32Array(fixture.cases.flat());
+    const control = cases.slice();
+    for (let i = 3; i < control.length; i += 8) control[i] = 0;
+    const input = makeBuffer(cases.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+    const results = makeBuffer(count * 16, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST);
+    const readback = makeBuffer(count * 16, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+    const poison = new Float32Array(count * 4).fill(NaN);
+    function inspect(data, arm, scenario) {
+      const values = new Float32Array(data);
+      for (let i = 0; i < count; i++) {
+        const row = values.subarray(i * 4, i * 4 + 4);
+        if (!row.every(Number.isFinite) || row[3] !== 1234
+          || !Number.isInteger(row[1]) || row[1] < 0 || row[1] > 1025
+          || !Number.isInteger(row[2]) || row[2] < 0 || row[2] > 1024
+          || (arm === 'reference' && row[2] !== 0)) {
+          fail({ scenario, arm, label: fixture.labels[i], reason: 'Invalid result/count/sentinel', values: Array.from(row) });
+        }
+      }
+    }
+    function compare(a, b, phase, scenario) {
+      const left = new Uint32Array(a), right = new Uint32Array(b);
+      let differences = 0;
+      for (let i = 0; i < count; i++) {
+        if (left[i * 4] !== right[i * 4] || left[i * 4 + 1] !== right[i * 4 + 1]) {
+          differences++;
+          if (phase !== 'control') fail({ scenario, phase, label: fixture.labels[i],
+            referenceBits: Array.from(left.subarray(i * 4, i * 4 + 2)),
+            candidateBits: Array.from(right.subarray(i * 4, i * 4 + 2)) });
+        }
+      }
+      return differences;
+    }
+    for (let index = 0; index < fixture.scenarios.length; index++) {
+      progress(`Scenario ${index + 1}/${fixture.scenarios.length}`);
+      const scenario = fixture.scenarios[index];
+      const packetData = new Float32Array(scenario.packet);
+      const packet = makeBuffer(packetData.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+      try {
+        device.queue.writeBuffer(packet, 0, packetData);
+        const groups = pipelines.map(pipeline => device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+          entries: [{ binding: 0, resource: { buffer: input } },
+            { binding: 1, resource: { buffer: results } }, { binding: 18, resource: { buffer: packet } }] }));
+        async function capture(arm, data) {
+          device.queue.writeBuffer(input, 0, data);
+          device.queue.writeBuffer(results, 0, poison);
+          const encoder = device.createCommandEncoder();
+          const pass = encoder.beginComputePass();
+          pass.setPipeline(pipelines[arm]); pass.setBindGroup(0, groups[arm]);
+          pass.dispatchWorkgroups(Math.ceil(count / (fixture.dispatchDivisors?.[arm] || 32))); pass.end();
+          encoder.copyBufferToBuffer(results, 0, readback, 0, count * 16);
+          device.queue.submit([encoder.finish()]);
+          const captured = await mapWithTimeout(readback);
+          inspect(captured, arm === 0 ? 'reference' : 'candidate', index);
+          return captured;
+        }
+        const reference = await capture(0, cases);
+        const candidate = await capture(1, cases);
+        const differences = compare(reference, candidate, 'candidate', index);
+        const unfinished = await capture(1, control);
+        const controlDifferences = compare(reference, unfinished, 'control', index);
+        const repaired = await capture(1, cases);
+        const repairDifferences = compare(reference, repaired, 'repair', index);
+        report.controlDifferences += controlDifferences;
+        report.repairDifferences += repairDifferences;
+        const av = new Float32Array(reference), bv = new Float32Array(candidate);
+        const ab = new Uint32Array(reference), bb = new Uint32Array(candidate);
+        const ordered = bits => bits >= 0x80000000 ? 0x80000000 - (bits & 0x7fffffff) : 0x80000000 + bits;
+        let maxRootDeltaMetres = 0, maxRootUlp = 0, queryCountDifferences = 0;
+        for (let i = 0; i < count; i++) {
+          maxRootDeltaMetres = Math.max(maxRootDeltaMetres, Math.abs(av[i * 4] - bv[i * 4]));
+          maxRootUlp = Math.max(maxRootUlp, Math.abs(ordered(ab[i * 4]) - ordered(bb[i * 4])));
+          queryCountDifferences += Number(ab[i * 4 + 1] !== bb[i * 4 + 1]);
+        }
+        report.scenarios.push({ shape: scenario.shape, source: scenario.source,
+          cases: count, differences, controlDifferences, repairDifferences,
+          maxRootDeltaMetres, maxRootUlp, queryCountDifferences });
+      } finally { packet.destroy(); buffers.delete(packet); }
+    }
+    if (!report.controlDifferences) fail({ reason: 'One-advance control did not change any root/query count' });
+  } catch (error) { report.errors.push(String(error.stack || error)); }
+  finally {
+    while (scopes > 0) {
+      scopes--;
+      try { const error = await device.popErrorScope(); if (error) report.errors.push(error.message); }
+      catch (error) { report.errors.push(String(error)); }
+    }
+    for (const buffer of buffers) {
+      try { buffer.destroy(); } catch (error) { report.errors.push(String(error)); }
+    }
+    try { device?.destroy(); } catch (error) { report.errors.push(String(error)); }
+    device?.removeEventListener('uncapturederror', uncaptured);
+    report.status = report.scenarios.length > 0 && !report.errors.length && !report.failureCount
+      && report.controlDifferences > 0 && report.repairDifferences === 0 ? 'PASS' : 'FAIL';
+    output.textContent = JSON.stringify(report, null, 2);
+    button.disabled = false;
+  }
+}
+button.addEventListener('click', run);
+</script>

@@ -1,0 +1,250 @@
+{
+  "status": "FAIL",
+  "scope": "Numeric only; no timing/FPS/scene acceptance",
+  "scenarios": [
+    {
+      "shape": "global-parent-v1",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 352,
+      "repairDifferences": 0
+    },
+    {
+      "shape": "flat-v3",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 336,
+      "repairDifferences": 0
+    },
+    {
+      "shape": "ridge-v3",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 928,
+      "repairDifferences": 0
+    },
+    {
+      "shape": "overlap-v4",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 928,
+      "repairDifferences": 0
+    },
+    {
+      "shape": "separate-v4",
+      "source": null,
+      "cases": 1440,
+      "differences": 0,
+      "controlDifferences": 936,
+      "repairDifferences": 0
+    },
+    {
+      "shape": "real-dsm-v3-synthetic-parent",
+      "source": {
+        "key": "Copernicus_DSM_COG_10_N55_00_E037_00_DEM/1232-644-513",
+        "sha256": "7f8ce7073bbef2facb072c381578fd5c918261026263d629e4d5c4d33116447a",
+        "width": 513,
+        "height": 513
+      },
+      "cases": 1440,
+      "differences": 4,
+      "controlDifferences": 1276,
+      "repairDifferences": 4
+    }
+  ],
+  "failures": [
+    {
+      "scenario": 5,
+      "phase": "candidate",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 1
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "candidate",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 7
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "candidate",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 32
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "candidate",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 128
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "repair",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 1
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "repair",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 7
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "repair",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 32
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    },
+    {
+      "scenario": 5,
+      "phase": "repair",
+      "label": {
+        "fieldIndex": 4,
+        "x": 0.44,
+        "y": 0,
+        "height": -3,
+        "direction": [
+          -1,
+          0.01
+        ],
+        "quantum": 128
+      },
+      "referenceBits": [
+        1123322822,
+        1107558400
+      ],
+      "candidateBits": [
+        1123322823,
+        1107558400
+      ]
+    }
+  ],
+  "failureCount": 8,
+  "errors": [],
+  "controlDifferences": 4756,
+  "repairDifferences": 4,
+  "fixtureScope": "Actual shared scalar vs resumable relief GPU roots/query counts; v1/v3/v4 synthetic parent, optional verified real DSM; not game/FPS/native acceptance"
+}

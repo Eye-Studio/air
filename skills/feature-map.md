@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Workgroup-local resumable root queue: docs/queued-relief-2026-10-30.md and
+docs/resumable-relief-2026-10-30.md. Actual GPU queue/cursor8640exact matches;
+scalar/cursor1ULP limit explicitly retained. No timing, fulltraceScene/native,
+ordinary image or default/deployment admission. Next gate is bounded cost.
+
 Isolated traversal/field-cost work (branch codex/specular-field-cost-20261030):
 docs/specular-traversal-diagnostics-2026-10-30.md and
 docs/point-core-short-circuit-2026-10-30.md. Actual GPU counts are reproducible;

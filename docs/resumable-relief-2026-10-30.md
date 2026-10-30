@@ -50,3 +50,30 @@ Acceptance still needs actual GPU root controls, pixel mapping/poison ownership,
 same immutable relief frame, before-scratch-reuse completion, resize/menu abort,
 browser/native resource checks and full image plus matched A/B/A frame timing.
 No default promotion or performance result exists for this precursor.
+
+## Actual Standalone GPU Gate V1
+
+tools/resumable-relief-fixture.mjs and tests/resumable-relief-gpu.html compare
+the same untouched packet on both pipelines, with poisoned outputs, four yield
+quanta, a deliberately one-advance control, then repaired inputs. Sources use
+the actual shared relief and shell helpers. Real nodes are SHA-verified from
+the existing513x513 Copernicus DSM window; the planetary parent is synthetic100m,
+NOT the streamed ordinary ETOPO composition. No download/global data cook.
+
+Executed RTX3060Ti Chrome:1440rays x6scenarios =8640comparisons. Parentv1,
+flatv3,ridgev3,overlapv4,separatev4 have0differences. Real DSM has4differences:
+the SAME one ray at quanta1/7/32/128, root122.27299499511719 vs122.27300262451172,
+delta0.00000762939453125m (1ULP), querycount33 unchanged. All query counts across
+the whole gate agree. Repair retains the same4root-bit differences; controls
+change4756cases; errors empty. Strict status is FAIL, preserved, not relabelled
+as a bit-exact success. This is tiny relative to the existing0.05m root tolerance,
+but does NOT prove sample positions/field bits or universal GPU equivalence.
+No production promotion or FPS result follows. Further scheduling must retain
+this known rounding limit and its own actual GPU/image/performance gates.
+
+Evidence in coordinator ROOT docs/evidence/planet-regression-isolation-2026-10-30/
+resumable-relief-v1-report.json,errors.json and.jpg. Targeted15tests including
+full fixture Naga and mocked manual-runner controls pass. Agent Archimedes owns
+the runner/test; coordinator owns the generator and integration. Subsequent
+runner changes retain strict root/query bit comparison while reporting numeric
+deltas and explicit per-arm dispatch ownership for the queued candidate.
