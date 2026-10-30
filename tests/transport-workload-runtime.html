@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Actual transport workload capture</title>
+<body>Preparing local workload capture...</body><script type="module">
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  || !/^\/ground\//.test(location.pathname)) throw Error('Local ground route required');
+const config = await (await fetch('./transport-workload-config.json')).json();
+if (!/^\.\/transport-workload\.[a-f0-9]{10}\.mjs$/.test(config.module)) throw Error('Invalid workload module');
+window.EngineTransportWorkloadQA = { ...await import(config.module), buildInfo: config.buildInfo };
+function start(api) {
+  api.installTransportWorkloadHost({ window, document, location,
+    encodeTransportWorkload: api.encodeTransportWorkload,
+    extractSpecularTileRays: api.extractSpecularTileRays, buildInfo: api.buildInfo });
+}
+const response = await fetch('/ground/'); if (!response.ok) throw Error('Ordinary game HTML unavailable');
+const html = await response.text(); if (html.split('<head>').length !== 2) throw Error('HTML head changed');
+const injected = `<base href="/"><script>(${start.toString()})(window.EngineTransportWorkloadQA);<\/script>`;
+document.open(); document.write(html.replace('<head>', `<head>${injected}`)); document.close();
+</script>

@@ -7,12 +7,13 @@
 - Root cwd is the dirty rocket-world-release/gl worktree, HEAD02d196fb9.
   Preserve its index/unrelated WIP. Selected candidate source lives at
   .air-agents/release-validation/menu-route-96812632, NOT its inherited Git HEAD.
-- Private branch codex/specular-field-cost-20261030; previous pushed09f8e639.
+- Private branch codex/specular-field-cost-20261030 now PUSHED1208743e410b53b
+  287f8856676541ee2c98aeddc (14source/doc/skill +2handoff +10receipt paths).
   Main0eaddddd/public runtimebc7877c9 remain unchanged. No new main deployment.
 - Historical chronology moved intact to docs/agent-status-history-2026-10-30.md.
   Read only a relevant dated receipt, not the entire historical log.
 
-## Current Milestone / 2026-10-30 16:20UTC
+## Current Milestone / 2026-10-30 16:35UTC
 - Previous turn PROGRESS: actual v3 range probe and closed initial-only jump.
   This turn PROGRESS: v4 actor-core enclosure, real mixed DSM crop, actual
   in-loop cost/negative controls and rejection-reason GPU evidence.
@@ -40,13 +41,34 @@
   2606total/2605PASS/0FAIL/1skip/53.686s with rootnative Naga validator.
   exec65613/57158 both polled TERMINAL0; no active tests.
 
-## Next Action
+## Actual Workload Capture / Latest Continuation
+- Implemented in selected snapshot: tools/candidates/transport-workload-{owner,
+  binary,host}.mjs, three focused test files, local runtime page and stager.
+  Receipt: docs/transport-workload-capture-2026-10-30.md; geospatial skill updated.
+- 18 focused tests PASS. Independent Archimedes review found late export after
+  retirement; fixed result/error ownership. Coordinator fixed reserved metadata
+  collision and added owner-to-codec roundtrip. No shader/layout changes.
+- Actual current Chrome tab1570324723 is now workload-runtime.html with qa=
+  planet-shadows/framePerf1/gpuPassPerf1/gpuStagePerf=specular/manual start.
+  Base b441 artifact unchanged. Existing reflection warmup remains LIVE at
+  253.6s on last DOM observation; errors[]. Do not reload it while compiling.
+- First loaded overlay f03f127ba9 predates metadata/race fixes. No actual capture
+  file yet. AFTER compiler terminal, stage corrected overlay with
+  node tools/stage-transport-workload-qa.mjs <ROOTdist>, reload SAME tab and enable
+  reflections if needed. Capture selected actual tile; verify export hashes and
+  distribution before real-field replay. No FPS fix/main promotion/deploy yet.
+- Archimedes completed bounded codec implementation + host review/tests; idle.
+  Cursor breaker unchanged. This continuation made tooling/test state progress,
+  not ordinary/native/public acceptance. Full goal remains ACTIVE.
+
+## Earlier Next-Action Rationale (Design Now Implemented)
 - Capture ACTUAL SpecularPrepare scratch ray records +uniform bits +published
   terrain generation +actual source/manifest, then replay reflected ray inputs.
   Do not tune on biased synthetic rejection counts as a proxy for Earth FPS.
 - Design review COMPLETE, worker idle. Do NOT use post-submit hit textures:
   raster character/rigid overwrite them, and existing readback omits hit3.
   Smaller next route: tools wrapper of createWebGPUTransport(label=specular),
+  in rhi/webgpu-glass-transport.js (EngineWebGPUGlassTransport global),
   existing gpuStagePerf separate passes; COPY_SRC scratch/tile-parameter buffers,
   copy immediately after selected actual Prepare pass, before Expand/tile reuse.
   RHI endFrame success commits readback only after submit. Copy actual base
@@ -54,7 +76,7 @@
   binding. Detailed invariants in new receipt's capture-design section.
 - Pair synchronous uniform clone +published GPU packet with same owner/serial/
   tile/generation, transaction/rebase/resize/menu tests and bounded binary export.
-  This capture is NOT implemented yet. Reuse Archimedes for bounded subtask.
+  Capture tooling is implemented above; actual GPU export still unverified.
 - Cursor paid executor EMPTY breaker persists. No paid retries or ratio-driven
   worker spawns. Root worker list has no active Cursor jobs.
 

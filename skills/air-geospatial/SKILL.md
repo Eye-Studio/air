@@ -5,6 +5,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Actual reflected-ray workload tooling: docs/transport-workload-capture-2026-10-30.md.
+Capture existing Prepare scratch before tile reuse, paired with actual published
+relief/uniform generation and source manifest; never reconstruct from overwritten
+post-submit hit textures.18 focused tests pass; actual capture/replay and frame
+performance remain unaccepted. Do not promote diagnostics as an Earth FPS fix.
+
 V4 actor-core probe and in-loop trial: docs/relief-range-loop-v4-2026-10-30.md.
 Real mixed DSM sampled containment passes in a limited core; camera-only/blend
 domains stay UNKNOWN. The tested loop variant accepted zero jumps and cost more.
