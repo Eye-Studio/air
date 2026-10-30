@@ -42,6 +42,8 @@
   exec65613/57158 both polled TERMINAL0; no active tests.
 
 ## Actual Workload Capture / Latest Continuation
+- Private checkpoint PUSHED41ea9b3b24c98186ee4349ba3be45f68fcff9c61,
+  30 scoped paths including compressed actual workload/receipts. Index preserved.
 - PROGRESS: actual GPU capture+replay and independently tested source-funnel
   candidate; no ordinary FPS fix, main promotion or deployment. Full goal ACTIVE.
 - Capture owner now ignores later frames AFTER one successful submission while
@@ -63,13 +65,18 @@
   f9 baseline after initial8 pinned-hash failures. Goldens unchanged. Final full
   suite2644tests/2643PASS/0FAIL/1skip/56.804s with actual root Naga. Log ROOT
   .air-agents/transport-workload-funnel-isolated-tests.log; exec94698 terminal0.
-- NEXT: existing Chrome3/replayTab1570325110 runs transport-comparison-runtime
-  with arm=candidate,gpuBurst=1/manual,framePerf1/gpuPassPerf1/gpuStagePerf=specular.
-  Latest reflection warmup192.3s/errors[]; graph count0 until Specular builds.
-  Do NOT reload live compiler. Once all-ready verify candidate graph admission,
-  solar compile time and bounded240-frame capture. Then same-document menu
-  reference and candidate reentries for matched A/B/C; common pipelines cached.
-  Check HDR/image equivalence, frame cost and unrelated loads before promotion.
+- CLOSED/no win: actual C/R/C240frames each, final120 timestamp samples:
+  GPU57.606144/57.344000/57.606144ms; solar11.010048/10.944512/11.075584ms.
+  Compile109824ms candidate vs96809ms reference, common cache0..1ms.629000
+  displayROI pixels exact C1/R/C2; errors[]. Not rawHDR/foregroundFPS or locked
+  clocks; no useful gain. Do NOT rerun/promote unchanged source-funnel scope.
+  ROOT directional-shadow-funnel-scene-summary.json + all c1/r/c2 receipts.
+- NEXT: analyze the authenticated actual5052-ray field workload, especially88
+  >128query rays/max1025. Export per-ray root/query rows or bounded top cases
+  from actual-relief-replay GPU runner, linked to captured pixel IDs/origins/
+  directions and v3 packet support. No synthetic camera/normal reconstruction.
+  Establish where expensive tails lie before changing acceleration logic.
+  Do not repeat closed atan/queue/entry-jump/summary/funnel trials unchanged.
 - Old Chrome tab1570324723 completed capture/download then lost debugger attach;
   REPL reset discarded handle. New light QA tab was used only because old could
   not be controlled. No other user tabs touched. Old tab may survive until tool
@@ -77,7 +84,7 @@
   numeric pages (they destroyed their resources). Current CUA handles replayTab,
   proofFs,regressionEvidence; no compileTab/browser variable after reset.
 - Archimedes completed source/transform/fixture/isolation tasks and is idle.
-  Cursor EMPTY breaker unchanged. Private checkpoint to follow; preserve index.
+  Cursor EMPTY breaker unchanged. Private result checkpoint to follow.
 
 ## Earlier Next-Action Rationale (Design Now Implemented)
 - Capture ACTUAL SpecularPrepare scratch ray records +uniform bits +published
@@ -99,7 +106,8 @@
   worker spawns. Root worker list has no active Cursor jobs.
 
 ## Runtime Handles
-- Existing Chrome3/tab1570325110: live candidate comparison, handoff marked;
+- Existing Chrome3/tab1570325110: comparison MENU, no compiler/benchmark live,
+  handoff marked (reuse for next numeric page);
   old capture tab1570324723 currently unattached (not an active compiler).
 - Existing HTTPS4173 only, PID22468. Ordinary distb441 unchanged; QA overlays
   only. No new tab/server/native launch. No new deployment or Telegram tests.

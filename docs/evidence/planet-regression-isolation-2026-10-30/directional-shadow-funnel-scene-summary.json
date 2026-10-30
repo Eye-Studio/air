@@ -1,0 +1,97 @@
+{
+  "scope": "C/R/C bounded submitted scene frames, not foreground FPS/locked clocks/native acceptance",
+  "decision": "No useful compile or whole-frame improvement; do not promote unchanged candidate",
+  "timings": [
+    {
+      "arm": "c1",
+      "frames": 240,
+      "gpu": {
+        "count": 120,
+        "median": 57.606144,
+        "p95": 59.57550079999999
+      },
+      "solar": {
+        "count": 120,
+        "median": 11.010048000000001,
+        "p95": 11.730944
+      },
+      "expand": {
+        "count": 120,
+        "median": 18.251776000000003,
+        "p95": 18.877644800000002
+      },
+      "truncated": false
+    },
+    {
+      "arm": "r",
+      "frames": 240,
+      "gpu": {
+        "count": 120,
+        "median": 57.344,
+        "p95": 59.378892799999996
+      },
+      "solar": {
+        "count": 120,
+        "median": 10.944512,
+        "p95": 11.668684800000001
+      },
+      "expand": {
+        "count": 120,
+        "median": 18.350080000000002,
+        "p95": 19.005440000000004
+      },
+      "truncated": false
+    },
+    {
+      "arm": "c2",
+      "frames": 240,
+      "gpu": {
+        "count": 120,
+        "median": 57.606144,
+        "p95": 59.447705600000006
+      },
+      "solar": {
+        "count": 120,
+        "median": 11.075584,
+        "p95": 11.734220800000001
+      },
+      "expand": {
+        "count": 120,
+        "median": 18.350080000000005,
+        "p95": 18.939904000000006
+      },
+      "truncated": false
+    }
+  ],
+  "comparisons": [
+    {
+      "arm": "c1",
+      "roi": [
+        0,
+        180,
+        850,
+        740
+      ],
+      "pixels": 629000,
+      "changed": 0,
+      "maxChannelDifference": 0
+    },
+    {
+      "arm": "c2",
+      "roi": [
+        0,
+        180,
+        850,
+        740
+      ],
+      "pixels": 629000,
+      "changed": 0,
+      "maxChannelDifference": 0
+    }
+  ],
+  "errors": [],
+  "compileMs": {
+    "candidate": 109824,
+    "reference": 96809
+  }
+}

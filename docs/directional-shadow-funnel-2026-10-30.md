@@ -62,3 +62,29 @@ view, Specular-only solar transform, gpuBurst=1/manual start. Old capture tab
 handle and stale lifecycle close could not run. No unrelated tabs touched.
 Account for any surviving other scene during later timing; not isolated FPS.
 Compilation/full-frame/image acceptance remains OPEN.
+
+## Closed Scene Trial: No Win
+
+This supersedes the pending comparison above. Same-document/device C/R/C,
+240submitted frames per arm, final120 GPU timestamp samples, no query truncation:
+whole GPU57.606144 /57.344000 /57.606144ms medians. Specular solar11.010048 /
+10.944512 /11.075584ms; Expand18.251776 /18.350080 /18.350080ms. No useful gain.
+Actual Specular solar compilation109824ms candidate versus96809ms reference;
+source funnel did not solve compile cost either. Common passes reused0..1ms
+pipeline-cache hits on scene reentry; C2 solar reused the cached candidate.
+
+Display JPEG-decode ROI [0,180,850,740],629000pixels, all RGB values exact C1/R
+and C2/R; errors[]. This is not raw-HDR or whole-image/geometry acceptance.
+Measurements are bounded submitted GPU work, not foreground FPS/locked clocks;
+other browser workload isolation was not established. Negative result gives
+no reason for default promotion. CLOSED: do not rerun unchanged funnel scope.
+Ordinary generator remains exact original, not the candidate, and no main
+deployment occurred. Final full source suite2644total/2643PASS/0FAIL/1skip,
+56.804s with actual rootnative Naga; original goldens unchanged.
+
+ROOT raw receipts: directional-shadow-funnel-{c1,r,c2}-{burst,compile}.json,
+matching screenshots, scene-errors.json and scene-summary.json, under the same
+planet-regression-isolation evidence directory. Same QA tab is now in MENU;
+no candidate compiler or benchmark remains live. Next useful work is the
+authenticated real-ray field-query tail, not another source-only duplication
+trial. Full original goal remains ACTIVE and unachieved.

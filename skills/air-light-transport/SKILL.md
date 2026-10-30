@@ -9,8 +9,11 @@ Directional source-funnel candidate: docs/directional-shadow-funnel-2026-10-30.m
 Hard/sampled blocker evaluation is shared without changing bias/thresholds or
 the analytic tail. Independent old oracle/control tests and24 Naga assemblies
 pass. Actual stub-geometry GPU1584 old/new cases equal, broken control1584diff;
-whole geometry equality, solar compile cost and whole-frame/image gates OPEN.
-This is not the closed glass-solar pass split and not a proven performance fix.
+CLOSED/no win: wholeGPU C/R/C57.606/57.344/57.606ms, solar11.010/10.945/11.076ms;
+compile109824ms candidate vs96809ms reference.629000display ROI pixels exact,
+errors0; not rawHDR/foregroundFPS. Ordinary generator restored, goldens intact.
+Do not rerun/promote unchanged scope. This is separate from the closed glass
+solar pass split; use authenticated actual-ray tails for the next investigation.
 
 Exact summaries/full-scene candidate: docs/specular-point-summary-runtime-2026-10-30.md.
 Existing f32 min/max/difference tables now have a reviewed optional owner and
