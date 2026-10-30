@@ -5,6 +5,17 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+FIRST consult docs/renderer-candidate-decisions-2026-10-31.md before another
+optimization. Both invocation-private AND per-view producer/header certificates
+are already tested/closed; don't rediscover them from a clean snapshot alone.
+
+Complete optical-depth kernel candidate: docs/complete-optical-depth-v3-2026-10-30.md.
+Version3 distance-to-top table + analytic interior/vacuum extension, no inline
+smooth fallback. GPU2120numeric queries and omission/stale controls pass;
+production Solar compile96.99->134.57s is CLOSED/NOT ACCEPTED. Do not integrate
+or rerun the unchanged R32 scope. NOT RHI/native admission,
+ordinary HDR, startup/FPS or public enablement. Preserve exact terrain prefix.
+
 Private exact-summary owner: docs/specular-point-summary-runtime-2026-10-30.md.
 Opt-in70,771,100B buffer/per-device limits, raw copied nodes+tables published
 together; immutable all-frame bit guards before12B anchor writes. Keep existing

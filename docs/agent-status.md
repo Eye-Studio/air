@@ -1,138 +1,155 @@
 # Current Agent Handoff
 
-## Live Continuation / Actual Blend Gate
-- Previous user-only turn was NO PROGRESS; live work revalidated, not restarted.
-- Selected snapshot .air-agents/release-validation/menu-route-96812632 contains
-  tools-only composed blend ERP bound. Ordinary runtime/main unchanged.
-- Actual5052captured roots bit-exact; isolated3.883008->1.826816ms, NOT frameFPS.
-  Sampled GPU1384states x17positions:normal0violations, negative controls22799.
-  Canonical receipt docs/actual-relief-tails-2026-10-30.md in selected snapshot.
-- Full suite exec31210 TERMINAL0:2682total/2681pass/0fail/1skip/61.074s.
-  Log .air-agents/actual-relief-blend-final-tests.log. Do not start it again.
-- LIVE Chrome3 tab1570325110/replayTab full-scene blend-erp candidate. Do NOT
-  reload/restart on observation timeout. Last observed compiling
-  specularSolarLighting; candidate Expand ready17260ms,Lighting26363ms;
-  glassSolar ready105625ms. selected=candidate/last-assembled=candidate/graphs1.
-- URL https://localhost:4173/ground/transport-comparison-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&arm=candidate
-- NEXT all-ready: Run240GPUframes -> save #gpuBurstReport+C1screenshot; menu,
-  Nextscene reference, DOM button /^Земля /, same cached document ->R; thenC2.
-  Compare wholeGPU/stage/image/errors. Isolated gain is NOT promotion acceptance.
-- Codex Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af read-only correctness
-  review submission01a18e30-41cd-7c61-830b-80010e03b7e7 pending. No Cursor paid
-  retry: EMPTY timeout breaker unchanged. One trusted HTTPS4173PID22468.
+## Latest Continuation / 2026-10-31 Local
+- Previous goal turn PROGRESS: published17% fixed-view GPU saving3ff. This turn
+  PROGRESS: counterfactual solar gate rejected cheaply; complete physical OD
+  kernel, CPU reference, actualGPU precision fix/negative controls; production
+  compile gate REJECTED. No new FPS fix or runtime deployment this turn.
+- FIRST READ docs/renderer-candidate-decisions-2026-10-31.md before delegating
+  another optimization. Exact per-view header producer is ALREADY tested/closed
+  (3.5% wholeGPU, minute startup), as is invocation-private caching. Worker first
+  missed the producer receipt; corrected before implementation. Don't repeat it.
+- New source in RESEARCH snapshot .air-agents/release-validation/menu-route-96812632:
+  shaders/webgpu/atmosphere-optical-depth.mjs (version3 distance-horizon-v1),
+  tools/candidates/complete-optical-depth-{model,consumer,query}.mjs,
+  numeric+compile stagers/pages/tests. No index/native/RHI admission for OD.
+- Canonical receipt docs/complete-optical-depth-v3-2026-10-30.md (ROOT +research).
+  Model covers negative altitudes and exterior vacuum analytically; terrain/body
+  prefix remains EXACT. Continuous physical policy differs from legacy4samples.
+- CPU10032checks maxtrans.000227024; Moon top-wide.0000156214. ActualRTX3060Ti
+  GPU4*530=2120queries: errors0/invalid0/failed0; maxRGB.000150481, wide CPUexp
+  ofGPUdepth through beta.001 max.000396529. Not continuous/all-adapter proof.
+  An actual tangent case initially13.788m vs5.24535ref was fixed with empirical
+  compensatedf32 pairs to5.23802m. WGSLfma is NOT guaranteed fused; M4 untested.
+- Numeric controls: omitted producer1631failures, stale model1230; normal recovery
+  PASS. These are NOT an implemented generation/residency guard.
+- Actual production Solar compiler gate TERMINAL PASS/errors[] but COST FAIL:
+  canonical96991.7ms vsR32complete134572.6ms (+38.75%).72main3ff source files
+  verified, exact actual layouts +tex22/uniform23. Do NOT implement owner or
+  repeat unchanged R32 scope. Smaller standalone kernels were not a speedup.
+- Full private suite7059 TERMINAL0:2722total/2721pass/0fail/1skip/59.853s;
+  .air-agents/complete-od-v3-final-tests.log. No compiler/test/map/device left live.
+- Solar-parent all-rays tools-only: counterfactualSun at actual5052origins,
+ 79004queries/max31/1hit, rootbits exact, no query reduction; ABBA.372736->.405504ms
+  SLOWER. Not actual Solar/volume workload or whole-frame timing. Do not promote.
+- Raw ROOT evidence prefix complete-od-v[23]- and solar-parent-* in existing
+  planet-regression-isolation evidence dir; pre-fix failures/frozen shaders kept.
+- Chrome3/replayTab1570325110 now https://airengine.tech/ground/ MENU,
+  deliverable marked. Same tab reused; no new server/native/visible terminals.
+- Archimedes idle after bounded implementation/review/acknowledgment. Cursor
+  EMPTY circuit breaker unchanged; no paid retries made to satisfy a ratio.
+- Private checkpoint receipt .air-agents/complete-od-v3-private.json records new
+  branch head when written. Ordinary ROOT HEAD/index and unrelated WIP preserved.
+- NEXT choose a MATERIAL delta from the decision index. Potentially test a
+  different table representation/hardware sampling with a bounded cost gate,
+  or the genuinely-open cost-aware dense-field admission +quality gates.
+  Do not rediscover header certification or call numerical success an FPS fix.
+  Public runtime remains3ff/main docsdfde; full original goal remains ACTIVE.
 
-## Scope And Sources
-- Full goal ACTIVE and unachieved: docs/platform-parity-goal.md. Earth FPS is
-  NOT fixed; native parity, world/terrain/photo quality, water, VR and other
-  original gates remain open. Never narrow success to numeric probes.
-- Root cwd is the dirty rocket-world-release/gl worktree, HEAD02d196fb9.
-  Preserve its index/unrelated WIP. Selected candidate source lives at
-  .air-agents/release-validation/menu-route-96812632, NOT its inherited Git HEAD.
-- Private branch codex/specular-field-cost-20261030 holds range1208743e and
-  capture-f9a51e00 checkpoints; see latest continuation below for successor.
-  Main0eaddddd/public runtimebc7877c9 remain unchanged. No new main deployment.
-- Historical chronology moved intact to docs/agent-status-history-2026-10-30.md.
-  Read only a relevant dated receipt, not the entire historical log.
+## Scope And Ground Truth
+- Full goal ACTIVE/unachieved: docs/platform-parity-goal.md. Earth target FPS,
+  whole-planet terrain/photos, native parity, water, VR and other original gates
+  remain OPEN. Do not substitute query probes or this one speedup for completion.
+- This continuation PROGRESS: measured full-scene gain, shared production source,
+  clean release checks and actual main push. Previous user-only reply was no
+  progress; its live handles were revalidated rather than restarted.
+- ROOT HEAD02d196fb9 is dirty with unrelated WIP. Preserve normal HEAD/index.
+  No reset/checkouts. Selected research snapshot:
+  .air-agents/release-validation/menu-route-96812632 (inherited Git HEAD is NOT
+  provenance). Clean release snapshot:
+  .air-agents/release-validation/relief-directional-main.
+- Private research branch codex/specular-field-cost-20261030 pushed5068c1a0;
+  prior60d2 closes directional shadow funnel. Published runtime is3ff2ca6d2a650325ae7be59ed3deec7581852ff0;
+  main nowdfde135d2d8455197b5a8e4ec3259a4331034d1a (docs/skills/evidence ONLY,
+  no new deployment expected). Clean source parent6e48acf7658a9fa652c305c6555a110d6a291c55.
+  3ff changes only tests/docs versus built6e; runtime sources EXACTLY identical.
+  Private release branch codex/relief-directional-release-20261030 also holds3ff.
 
-## Current Milestone / 2026-10-30 16:35UTC
-- Previous turn PROGRESS: actual v3 range probe and closed initial-only jump.
-  This turn PROGRESS: v4 actor-core enclosure, real mixed DSM crop, actual
-  in-loop cost/negative controls and rejection-reason GPU evidence.
-- Canonical detailed receipt in candidate docs/relief-range-loop-v4-2026-10-30.md;
-  geospatial skill updated there. v4 actor-core only; camera-only/blend domains
-  UNKNOWN. Rounding envelopes remain EMPIRICAL, not portable/continuous proof.
-- Real v4 packet: authenticated513 DSM, exact257actor crop +original513camera,
-  synthetic100m parent. Actual full-node crop assertions pass, no resampling.
-  Layout/metadata SHA guards and finite camera width/min-max guard added.
-- Actual NVIDIA Ampere sampled containment: v4 overlap92/separate92/real72
-  covered cases, zero violations/repairbits/errors;17samples per segment.
-- Actual in-loop vanilla11088scalar results (1584x7), roots AND querycounts
-  bit-exact, control7480/repair0/invalid0/errors[]. ZERO accepted jumps. Real-v4
-  336attempted cases/2060attempts; median original2.301952->candidate3.235840ms
-  WORSE. Timestamp4warm/16measured/8batch ABBA; not foregroundFPS/lockedclocks.
-- Separate reason-instrumented run is NOT timed. Same numeric PASS, all
-  attempted cases domain-only rejection, band-only/both0. This combines several
-  invalid/support checks; it does not identify one numeric fault. The fixture
-  has many axial/edge rays/repeated scalar directions, NOT an ordinary frame.
-- SharedJolt terrain mesh ALREADY packed to GPU binding16 and intersected by
-  regular-triangle DDA. Another BVH alone will not remove global relief calls.
-  Do NOT repeat closed local-hit-first coverage shortcut or unchanged
-  entry-only/atan/queue/cache/summary trials. Review worker report in new receipt.
-- Full source log .air-agents/relief-range-loop-v4-final-source-tests.log:
-  2606total/2605PASS/0FAIL/1skip/53.686s with rootnative Naga validator.
-  exec65613/57158 both polled TERMINAL0; no active tests.
+## Completed Deployment / Next Required Action
+- LATEST OVERRIDES pending lines below: Deploy41116845589 is TERMINAL SUCCESS,
+  build226s/deploy40s. Exact public3ff revision/HTML/bundle/UI verifier PASS;
+  .air-agents/relief-directional-public-release.json copied to ROOT evidence
+  blend-erp-public-release.json. Public GROUND menu opened/errors[].
+- Browser3/replayTab1570325110 is now https://airengine.tech/ground/ MENU,
+  markDeliverable set, no scene/GPU running. Public scene/FPS NOT measured.
+- Clean ordinary-bundle result47.546368ms GPU/8.224768Expand;629000ROI exact.
+  Main receipt and canonical geospatial knowledge updated in clean release
+  snapshot with production/public receipts and PUSHEDdfde135d. Next performance
+  focus solar/atmosphere/primary, retaining original full goal.
+- Deploy41116845589 TERMINAL SUCCESS on fsaint-vps-2; build-push124273178919 and
+  deploy124274928628 succeeded. Do not restart or dispatch a duplicate workflow.
+  Existing helper for any necessary inspection:
+  node .air-agents/check-geo-deploy.mjs 3ff2ca6d2a650325ae7be59ed3deec7581852ff0
+- gh is NOT on PATH. Existing helper uses stored Git credential internally;
+  NEVER print credentials. Source/private push alone is NOT public delivery.
+- Already PASSED (no need to repeat unchanged):
+  node tools/verify-web-release.mjs https://airengine.tech/ 3ff2ca6d2a650325ae7be59ed3deec7581852ff0
+  Verified revision/HTML/bundles/UI; public menu opened/error-free. Public scene
+  GPU/FPS remains separate, not claimed. Previous public runtime wasbc7877c9.
+- HTTPS4173 PID22468 still serves ROOT dist. Ordinary artifact there remains
+  b4413a60; only QA HTML/hashed bundles overlaid, existing build-info/assets intact.
+  .air-agents/relief-directional-production-stage.json records exact clean stage.
 
-## Actual Workload Capture / Latest Continuation
-- Final negative scene receipt PUSHED60d2ffc6d49885f313a9650baa8a7791f2212889
-  on the same private branch; no main deployment. No compiler/test/map left live.
-- Private checkpoint PUSHED41ea9b3b24c98186ee4349ba3be45f68fcff9c61,
-  30 scoped paths including compressed actual workload/receipts. Index preserved.
-- PROGRESS: actual GPU capture+replay and independently tested source-funnel
-  candidate; no ordinary FPS fix, main promotion or deployment. Full goal ACTIVE.
-- Capture owner now ignores later frames AFTER one successful submission while
-  map is pending. Two rejected old captures led to regression/fix, not weakened
-  pre-submit generation validation. Actual corrected tile5/frame22 exports5052
-  eligible rays, mono788x559, uniform22/relief23. Receipt in candidate
-  docs/transport-workload-capture-2026-10-30.md.
-- ROOT evidence actual-specular-tile5-frame22.airray.gz,13,137,868B, rawSHA256
-  be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48.
-  Node stager supports bounded gzip and hashes all binary assets; actual GPU
-  replay PASS/5052rays/3947roots/75995queries/max1025/invalid0/errors[].88rays
-  exceed128queries. ONE tile, excludes normals/masking; not scene timing.
-- Solar ordinary compile repeated ~103s each Glass/Specular. New strict tools
-  candidate funnels hard/sample blocker evaluation, preserves analytic tail.
-  Actual1584 stub-geometry GPU cases bit/count/checksum equal; broken control
-  1584diff/invalid0/errors[]. Not whole-geometry/scene or performance acceptance.
-  Receipt docs/directional-shadow-funnel-2026-10-30.md.
-- Candidate is ISOLATED in tools; ordinary ray-shadow-directional.js byte-equal
-  f9 baseline after initial8 pinned-hash failures. Goldens unchanged. Final full
-  suite2644tests/2643PASS/0FAIL/1skip/56.804s with actual root Naga. Log ROOT
-  .air-agents/transport-workload-funnel-isolated-tests.log; exec94698 terminal0.
-- CLOSED/no win: actual C/R/C240frames each, final120 timestamp samples:
-  GPU57.606144/57.344000/57.606144ms; solar11.010048/10.944512/11.075584ms.
-  Compile109824ms candidate vs96809ms reference, common cache0..1ms.629000
-  displayROI pixels exact C1/R/C2; errors[]. Not rawHDR/foregroundFPS or locked
-  clocks; no useful gain. Do NOT rerun/promote unchanged source-funnel scope.
-  ROOT directional-shadow-funnel-scene-summary.json + all c1/r/c2 receipts.
-- NEXT: analyze the authenticated actual5052-ray field workload, especially88
-  >128query rays/max1025. Export per-ray root/query rows or bounded top cases
-  from actual-relief-replay GPU runner, linked to captured pixel IDs/origins/
-  directions and v3 packet support. No synthetic camera/normal reconstruction.
-  Establish where expensive tails lie before changing acceleration logic.
-  Do not repeat closed atan/queue/entry-jump/summary/funnel trials unchanged.
-- Old Chrome tab1570324723 completed capture/download then lost debugger attach;
-  REPL reset discarded handle. New light QA tab was used only because old could
-  not be controlled. No other user tabs touched. Old tab may survive until tool
-  cleanup; account for it before timing. No pending capture/map/device in replay
-  numeric pages (they destroyed their resources). Current CUA handles replayTab,
-  proofFs,regressionEvidence; no compileTab/browser variable after reset.
-- Archimedes completed source/transform/fixture/isolation tasks and is idle.
-  Cursor EMPTY breaker unchanged. Final checkpoint recorded above.
+## Verified Rendering Change
+- Shared shaders/webgpu/ray-relief-directional.js IIFE contains reviewed
+  parent-v3 + composed blend-v1 bound. Manifest applies ONLY SpecularExpand before
+  function pruning. Browser RHI immutable capability defaults ON for dry
+  worldGeometry+globalRelief; explicitOFF retains old graph. Cloud banks share it.
+  Native loads SAME builder, but lacks browser relief packets; no native speedup.
+- Field/root/tolerance/budget/overrelax/bindings/resources/dispatch ABI unchanged.
+  v3 parentVersion1 ERP support only; unsupported/interior/near-band fallback.
+  f32 outward envelopes remain EMPIRICAL, not portable mathematical proof.
+- Actual captured5052ray roots bit-exact; q75995->63616/max1025->490.
+  Compacted32lane isolated ABBA3.883008->1.826816ms is NOT full-frame/FPS.
+  GPU enclosure1384states x17positions: normal0violations; controls22799.
+- Same-document fixed Earth C/R/C240submitted frames each, last120timestamps:
+  wholeGPU47.415296/57.344000/48.660480ms; Expand8.192/18.284544/8.257536ms.
+  No truncation/errors; visible/focused.629000decodedJPEG sceneROI pixels exact.
+  ~15..17% less wholeGPUtime in ONE view, not all-view/foregroundFPS.
+- CLEAN ordinary-bundle QA (no source transform/comparison wrapper):
+  wholeGPU47.546368ms/p9549.4239744, Expand8.224768ms; same629000ROI exact/errors[].
+  nvidia-smi DURING burst: RTX3060Ti/P0/1890MHz/7001MHz/50%/115.69W.
+- Clean Earth->Menu->Orbit->Menu->Lab->Menu startup completed/errors[].
+  Orbit/Lab screenshots are startup receipts, NOT comparative image/FPS parity.
+  Native offline compile only. All broader goal gates remain OPEN.
+- ROOT evidence prefix docs/evidence/planet-regression-isolation-2026-10-30/blend-erp-:
+  scene-summary, c1/r/c2-burst+jpg, production-summary/burst/earth/orbit/lab.jpg,
+  production-errors/compile.json. Production scope summary records exact sources.
+- Main receipt docs/relief-directional-runtime-2026-10-30.md and canonical
+  geospatial skill/feature map describe source/methods/invariants/limits.
+  Detailed private research docs/actual-relief-tails-2026-10-30.md updated in
+  research snapshot (some newest doc edits not yet checkpointed after5068).
 
-## Earlier Next-Action Rationale (Design Now Implemented)
-- Capture ACTUAL SpecularPrepare scratch ray records +uniform bits +published
-  terrain generation +actual source/manifest, then replay reflected ray inputs.
-  Do not tune on biased synthetic rejection counts as a proxy for Earth FPS.
-- Design review COMPLETE, worker idle. Do NOT use post-submit hit textures:
-  raster character/rigid overwrite them, and existing readback omits hit3.
-  Smaller next route: tools wrapper of createWebGPUTransport(label=specular),
-  in rhi/webgpu-glass-transport.js (EngineWebGPUGlassTransport global),
-  existing gpuStagePerf separate passes; COPY_SRC scratch/tile-parameter buffers,
-  copy immediately after selected actual Prepare pass, before Expand/tile reuse.
-  RHI endFrame success commits readback only after submit. Copy actual base
-  reflOrigin/reflDir by captured manifest offsets, no new shader or ninth storage
-  binding. Detailed invariants in new receipt's capture-design section.
-- Pair synchronous uniform clone +published GPU packet with same owner/serial/
-  tile/generation, transaction/rebase/resize/menu tests and bounded binary export.
-  Capture tooling and one actual export/replay are verified above; not FPS.
-- Cursor paid executor EMPTY breaker persists. No paid retries or ratio-driven
-  worker spawns. Root worker list has no active Cursor jobs.
+## Completed Processes / Browser
+- Full research suite31210 TERMINAL0:2682total/2681pass/0fail/1skip/61.074s.
+- Clean main suite72865 TERMINAL0:2460total/2459pass/0fail/1skip/61.913s.
+  .air-agents/relief-directional-main-tests-fixed.log. First suite68652 failed
+  four old exact-forwarding pins + explicit dependency path; fixed and rerun.
+- Clean npm build84626 TERMINAL0/146.4s, AIR_BUILD_REVISION=6e48acf7.
+  .air-agents/relief-directional-main-build-fixed.log; first55294 TERMINAL1
+  missing rootnode_modules, fixed by existing dependency junction before retry.
+- Assembly validator TERMINAL0. Native33484 TERMINAL0/30.13s/52warnings,
+  .air-agents/relief-directional-main-native.log. No native window started.
+- No live compiler/tests/maps now. Do not restart completed commands unchanged.
+- Chrome browser3, replayTab1570325110 now PUBLIC MENU/GPUfreed/deliverable marked.
+  Current URL https://airengine.tech/ground/. Previous local clean QA URL:
+  https://localhost:4173/ground/relief-production-runtime.html?qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual
+  New bundle app.8f44414f80.js SHA8f44414f80dbf562925345f4e5d31029ad03ba45fb4aaa42ed495d0307884cc2.
+  Same tab reused throughout; no extra server/native/visible terminals.
+- CUA bindings replayTab/proofFs/regressionEvidence persist; rewriteDocumentation
+  after compaction. Old tab1570324723 lost debugger after prior download; don't
+  revive it or use native Chrome controls (prior policy stop). Other user tabs
+  untouched; workload isolation/locked clocks not established.
 
-## Runtime Handles
-- Existing Chrome3/tab1570325110: comparison MENU, no compiler/benchmark live,
-  handoff marked (reuse for next numeric page);
-  old capture tab1570324723 currently unattached (not an active compiler).
-- Existing HTTPS4173 only, PID22468. Ordinary distb441 unchanged; QA overlays
-  only. No new tab/server/native launch. No new deployment or Telegram tests.
-- Raw evidence ROOT docs/evidence/planet-regression-isolation-2026-10-30/
-  relief-range-v4-* and relief-range-loop-*. Do not call a PASS a game speedup.
+## Coordination And Next Performance Work
+- Reused Codex Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af is IDLE after
+  independent review, shared builder/tests and four forwarding test updates.
+  Cursor EMPTY timeout breaker persists; no paid retries merely for ratios.
+- Do not repeat closed nearest-body/point-core/atan/queue/cursor/entry-jump/
+  actor-core range/summary/funnel trials unchanged. Relevant dated receipts
+  in research snapshot; older chronology docs/agent-status-history-2026-10-30.md.
+- Remaining fixed Earth cost: solar~11ms, atmosphere~10ms, primary~7ms,
+  direct~5ms, glass~3ms, optimizedExpand~8ms. Need further actual workload/cost
+  evidence, not lowered settings or removed terrain. Do not call47.5ms good FPS.
+- Public delivery and production receipts/docs checkpoint DONE. Continue original
+  performance/startup/world/native goals; this17% step is not final Earth FPS.

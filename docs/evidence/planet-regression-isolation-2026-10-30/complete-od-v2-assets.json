@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "width": 256,
+  "height": 128,
+  "samples": 128,
+  "maxTransmissionError": 0.003,
+  "producer": {
+    "path": "complete-od-producer.0675093df778.bin",
+    "bytes": 1882,
+    "sha256": "0675093df77887137a7ccca241a27201efae593241936bd55879d9f402382602"
+  },
+  "consumer": {
+    "path": "complete-od-consumer.3dbb6119beb7.bin",
+    "bytes": 2899,
+    "sha256": "3dbb6119beb795782e0150ccb718147e2f1c81c5439ac3f8cec00478736b735d"
+  },
+  "models": [
+    {
+      "name": "Earth",
+      "model": {
+        "version": 2,
+        "radius": 6371000,
+        "thickness": 80000,
+        "scaleHeight": 8000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v2:[6371000,80000,8000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.b494e979ad0c.bin",
+        "bytes": 4024,
+        "sha256": "b494e979ad0cc9bb34f4f54c78d679f9268777f650fa932304cf1b2478b6daba"
+      },
+      "references": {
+        "path": "complete-od-references.89d3a0644855.bin",
+        "bytes": 81774,
+        "sha256": "89d3a06448558374a1f55aafe8a3ecb6dce798f603e2a3023c420e1dfb60696d"
+      }
+    },
+    {
+      "name": "Compact",
+      "model": {
+        "version": 2,
+        "radius": 100000,
+        "thickness": 20000,
+        "scaleHeight": 4000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v2:[100000,20000,4000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.9fc46474b2f4.bin",
+        "bytes": 4024,
+        "sha256": "9fc46474b2f442ba8faf63a3ab2b162c84501ecf7c021d4c2fb16b623dd45a79"
+      },
+      "references": {
+        "path": "complete-od-references.6430ef6f0359.bin",
+        "bytes": 80504,
+        "sha256": "6430ef6f0359b9638e55389d5b4b4095e44532e165f6eaed717a2a79f9407684"
+      }
+    },
+    {
+      "name": "Mars-scale",
+      "model": {
+        "version": 2,
+        "radius": 3389500,
+        "thickness": 80000,
+        "scaleHeight": 11000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v2:[3389500,80000,11000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.9bd8a09ae26f.bin",
+        "bytes": 4024,
+        "sha256": "9bd8a09ae26fd1037a66887fe812deb5eb7b008358e35d448ae4e07671eee923"
+      },
+      "references": {
+        "path": "complete-od-references.6205da9b082b.bin",
+        "bytes": 81714,
+        "sha256": "6205da9b082be59bca3dcf4cb24fc1f5c5d9710e7920da8e4f1dfc97b0aa0652"
+      }
+    }
+  ],
+  "scope": "Complete finite-shell smooth-medium GPU numeric check against independent 16384-midpoint CPU integration; not terrain visibility, real scene HDR, compilation speed or FPS acceptance"
+}

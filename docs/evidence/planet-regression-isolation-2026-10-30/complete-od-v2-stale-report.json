@@ -1,0 +1,133 @@
+{
+  "status": "FAIL",
+  "phase": "Complete",
+  "models": [
+    {
+      "name": "Earth",
+      "key": "od-v2:[6371000,80000,8000,256,128,128]",
+      "queries": 503,
+      "maxTransmissionError": 0.0005484495656268296,
+      "failed": 0,
+      "invalid": 0,
+      "worst": [
+        {
+          "h": 79278.5390625,
+          "mu": -0.1398378163576126,
+          "error": 0.0005484495656268296,
+          "label": "exterior-map"
+        },
+        {
+          "h": 71411.3203125,
+          "mu": -0.12333130091428757,
+          "error": 0.0005456851029654874,
+          "label": "exterior-map"
+        },
+        {
+          "h": 61500.6171875,
+          "mu": -0.1043265238404274,
+          "error": 0.00045329784282749364,
+          "label": "exterior-map"
+        },
+        {
+          "h": 37294.84765625,
+          "mu": -0.07229837030172348,
+          "error": 0.00039930277524530267,
+          "label": "exterior-map"
+        },
+        {
+          "h": 63710000,
+          "mu": -0.9958391785621643,
+          "error": 0.0003871897096558996,
+          "label": "surface-horizon"
+        }
+      ]
+    },
+    {
+      "name": "Compact",
+      "key": "od-v2:[100000,20000,4000,256,128,128]",
+      "queries": 503,
+      "maxTransmissionError": 0.7271343670086924,
+      "failed": 438,
+      "invalid": 0,
+      "worst": [
+        {
+          "h": 1,
+          "mu": -0.004472102504223585,
+          "error": 0.7271343670086924,
+          "label": "surface-horizon"
+        },
+        {
+          "h": 1,
+          "mu": -0.004472202621400356,
+          "error": 0.72700053566305,
+          "label": "surface-horizon"
+        },
+        {
+          "h": 1,
+          "mu": -0.004492102190852165,
+          "error": 0.7254209056686314,
+          "label": "surface-horizon"
+        },
+        {
+          "h": 100,
+          "mu": -0.04468785226345062,
+          "error": 0.7189293137534948,
+          "label": "surface-horizon"
+        },
+        {
+          "h": 100,
+          "mu": -0.04468794912099838,
+          "error": 0.7188544501083572,
+          "label": "surface-horizon"
+        }
+      ]
+    },
+    {
+      "name": "Mars-scale",
+      "key": "od-v2:[3389500,80000,11000,256,128,128]",
+      "queries": 503,
+      "maxTransmissionError": 0.5099825072724242,
+      "failed": 343,
+      "invalid": 0,
+      "worst": [
+        {
+          "h": 55352.5234375,
+          "mu": -0.12923486530780792,
+          "error": 0.5099825072724242,
+          "label": "exterior-map"
+        },
+        {
+          "h": 76721.96875,
+          "mu": -0.16037289798259735,
+          "error": 0.49712377444825173,
+          "label": "exterior-map"
+        },
+        {
+          "h": 35983.109375,
+          "mu": -0.05798128619790077,
+          "error": 0.44006026068983956,
+          "label": "exterior-map"
+        },
+        {
+          "h": 61500.6171875,
+          "mu": -0.1528467833995819,
+          "error": 0.41583937182953173,
+          "label": "exterior-map"
+        },
+        {
+          "h": 49654.37890625,
+          "mu": -0.09211631119251251,
+          "error": 0.41295670246557853,
+          "label": "exterior-map"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "control": "stale-model",
+  "scope": "Complete finite-shell smooth-medium GPU numeric check against independent 16384-midpoint CPU integration; not terrain visibility, real scene HDR, compilation speed or FPS acceptance",
+  "producerSHA256": "0675093df77887137a7ccca241a27201efae593241936bd55879d9f402382602",
+  "consumerSHA256": "3dbb6119beb795782e0150ccb718147e2f1c81c5439ac3f8cec00478736b735d",
+  "failures": 781,
+  "invalid": 0
+}

@@ -17,7 +17,7 @@ button.addEventListener('click',async()=>{
  const show=phase=>{
   report.phase=phase;output.textContent=JSON.stringify(report,null,2);
   document.querySelector('#summary').textContent=JSON.stringify({status:report.status,phase,errors:report.errors,
-   candidate:report.candidateRevision,rays:report.rays,queries:report.totalQueries,
+   candidate:report.candidateRevision,directionMode:report.directionMode,rays:report.rays,queries:report.totalQueries,
    referenceQueries:report.comparison?.reference.totalQueries,rootDifferences:report.comparison?.rootDifferences,
    isolatedGPUms:report.timing?.medianPerDispatchMs,
    enclosure:report.probeSummary,
@@ -30,10 +30,13 @@ button.addEventListener('click',async()=>{
   const manifest=await response.json();
   if(manifest.probe!==undefined&&manifest.probe!=='blend-enclosure')throw Error('Unknown numeric probe');
   report.assets=manifest.assets;report.candidateRevision=manifest.candidateRevision??null;report.dispatchMapping=manifest.dispatchMapping;
+  if(manifest.directionMode!==undefined&&!['captured','sun-at-captured-origins'].includes(manifest.directionMode))throw Error('Unknown query direction mode');
+  report.directionMode=manifest.directionMode??'captured';
+  if(report.directionMode==='sun-at-captured-origins')document.querySelector('h1').textContent='Counterfactual Sun queries at captured origins (not actual solar transport)';
   if(timingRequested&&(!manifest.candidate||manifest.trace||manifest.diagnosticStepLimit||manifest.probe))throw Error('Timing requires an untraced paired candidate');
   if(!Number.isInteger(manifest.rayCount)||manifest.rayCount<1||manifest.rayCount>65536)throw Error('Ray count budget');
   const assets={};
-  if(manifest.candidate!==undefined&&!['parent-erp','blend-erp'].includes(manifest.candidate))throw Error('Unknown comparison candidate');
+  if(manifest.candidate!==undefined&&!['parent-erp','blend-erp','solar-parent-erp'].includes(manifest.candidate))throw Error('Unknown comparison candidate');
   for(const name of ['shader','rays','pixels','uniforms','relief',...(manifest.candidate?['reference']:[])]){
    const item=manifest.assets[name];
    if(!/^actual-relief-[a-z]+\.[a-f0-9]{12}\.bin$/.test(item.path)||item.bytes<1||item.bytes>80*1024*1024)throw Error('Asset budget/path');

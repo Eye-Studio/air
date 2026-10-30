@@ -1,0 +1,75 @@
+
+struct OpticalDepthModel { params: vec4f }
+
+fn odHorizon(model: OpticalDepthModel, h: f32) -> f32 {
+  let R = model.params.x;
+  return -sqrt(max(h * (2.0 * R + h), 0.0)) / (R + h);
+}
+
+fn odExteriorCoordinate(model: OpticalDepthModel, h: f32, mu: f32) -> vec2f {
+  let horizon = odHorizon(model, h);
+  return sqrt(clamp(vec2f((mu - horizon) / (1.0 - horizon), h / model.params.y),
+    vec2f(0.0), vec2f(1.0)));
+}
+
+@group(0) @binding(0) var<uniform> odModel: OpticalDepthModel;
+@group(0) @binding(1) var odTexture: texture_2d<f32>;
+
+fn odExteriorLookup(model: OpticalDepthModel, h: f32, mu: f32) -> f32 {
+  let dims = textureDimensions(odTexture);
+  let p = odExteriorCoordinate(model, h, mu) * vec2f(dims - vec2u(1u));
+  let lo = vec2u(floor(p));
+  let hi = min(lo + vec2u(1u), dims - vec2u(1u));
+  let f = fract(p);
+  let a = mix(textureLoad(odTexture, vec2i(lo), 0).x,
+    textureLoad(odTexture, vec2i(vec2u(hi.x, lo.y)), 0).x, f.x);
+  let b = mix(textureLoad(odTexture, vec2i(vec2u(lo.x, hi.y)), 0).x,
+    textureLoad(odTexture, vec2i(hi), 0).x, f.x);
+  return mix(a, b, f.y);
+}
+
+// Optical metres for the complete finite-shell density exp(-max(h,0)/S).
+// No smooth integral or canonical fallback loop exists in this consumer.
+fn odCompleteDepth(model: OpticalDepthModel, altitude: f32, cosine: f32) -> f32 {
+  let R = model.params.x;
+  let H = model.params.y;
+  var h = altitude;
+  var mu = clamp(cosine, -1.0, 1.0);
+  if (h > H) {
+    if (mu >= 0.0) { return 0.0; }
+    let impact = (R + h) * sqrt(max((1.0 - mu) * (1.0 + mu), 0.0));
+    let top = R + H;
+    if (impact >= top) { return 0.0; }
+    h = H;
+    mu = -sqrt(max((top - impact) * (top + impact), 0.0)) / top;
+  }
+  let r = R + h;
+  let b = r * mu;
+  let c = h * (2.0 * R + h);
+  if (h < 0.0) {
+    let root = sqrt(max(b * b - c, 0.0));
+    var inside = root - b;
+    if (b >= 0.0) { inside = -c / (root + b); }
+    return max(inside, 0.0) + odExteriorLookup(model, 0.0, clamp(root / R, 0.0, 1.0));
+  }
+  let discriminant = b * b - c;
+  if (mu < 0.0 && discriminant >= 0.0) {
+    let root = sqrt(max(discriminant, 0.0));
+    let surfaceMu = clamp(root / R, 0.0, 1.0);
+    // Reverse tail removes the exterior section behind the query origin;
+    // density is exactly one over the intervening chord inside radius R.
+    return max(2.0 * odExteriorLookup(model, 0.0, surfaceMu) + 2.0 * root
+      - odExteriorLookup(model, h, -mu), 0.0);
+  }
+  return odExteriorLookup(model, h, mu);
+}
+
+@group(0) @binding(2) var<storage,read> odQueries: array<vec2f>;
+@group(0) @binding(3) var<storage,read_write> odResults: array<vec4f>;
+@compute @workgroup_size(64)
+fn opticalDepthQuery(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= arrayLength(&odQueries)) { return; }
+  let q = odQueries[id.x];
+  let depth = odCompleteDepth(odModel, q.x, q.y);
+  odResults[id.x] = vec4f(depth, exp(-depth * vec3f(10.802e-6, 18.558e-6, 38.100e-6)));
+}

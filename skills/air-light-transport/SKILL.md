@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Complete smooth OD candidate: docs/complete-optical-depth-v3-2026-10-30.md.
+Optical metres, not visibility. Keep actual terrain/body query+blocked sentinel;
+never substitute the LUT's ideal-sphere parameterization for geometry. Physical
+continuous integration changes legacy four-point/outside-shell semantics.
+Numerical GPU success is NOT scene HDR or speed acceptance; default remains OFF.
+
 Directional source-funnel candidate: docs/directional-shadow-funnel-2026-10-30.md.
 Hard/sampled blocker evaluation is shared without changing bias/thresholds or
 the analytic tail. Independent old oracle/control tests and24 Naga assemblies

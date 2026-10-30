@@ -36,6 +36,30 @@ test('empty captured tiles cannot silently become synthetic replay workloads', a
   const f = fixture(); f.sections.scratch.fill(0);
   await assert.rejects(buildActualReliefReplay(f), /no eligible/);
 });
+
+test('Sun-direction diagnostic explicitly labels counterfactual queries and retains captured input bytes', async () => {
+  const original = await buildActualReliefReplay(fixture());
+  const result = await buildActualReliefReplay(fixture(), { directionMode: 'sun-at-captured-origins' });
+  assert.equal(original.directionMode, 'captured');
+  assert.equal(result.directionMode, 'sun-at-captured-origins');
+  assert.deepEqual(result.rays, original.rays);
+  assert.deepEqual(result.pixelIds, original.pixelIds);
+  assert.deepEqual(result.uniforms, original.uniforms);
+  assert.match(result.scope, /COUNTERFACTUAL.*not actual solar/);
+  assert.match(result.source, /let queryDirection = normalize\(sun\)/);
+  assert.match(result.source, /ray\.origin\.xyz,queryDirection,0\.01,1\.0e12/);
+  assert.match(result.source, /capturedReliefResults\[id.x\]=vec4f\(-1.0,-1.0,0.0,-1234.0\)/);
+  assert.doesNotMatch(original.source, /queryDirection|Counterfactual/);
+});
+
+test('diagnostic direction modes cannot silently relabel actual traces or accept unknown values', async () => {
+  for (const directionMode of [null, '', 'solar', false, {}])
+    await assert.rejects(buildActualReliefReplay(fixture(), { directionMode }), /direction mode/);
+  for (const extra of [{ traceIndices: [0] }, { diagnosticStepLimit: 16384 }])
+    await assert.rejects(buildActualReliefReplay(fixture(), {
+      directionMode: 'sun-at-captured-origins', ...extra,
+    }), /Counterfactual direction/);
+});
 test('higher diagnostic budget is bounded to explicitly selected rays and leaves default source unchanged', async () => {
   for (const diagnosticStepLimit of [1024, 16385, Infinity, 1025.5])
     await assert.rejects(buildActualReliefReplay(fixture(), { traceIndices: [0], diagnosticStepLimit }), /diagnostic budget/);
@@ -63,4 +87,9 @@ test('captured-source field closure validates through Naga', {
     encoding: 'utf8', windowsHide: true, timeout: 30000 });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+  const sun = await buildActualReliefReplay(fixture(), { directionMode: 'sun-at-captured-origins' });
+  const sunResult = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], { input: sun.source,
+    encoding: 'utf8', windowsHide: true, timeout: 30000 });
+  assert.ifError(sunResult.error);
+  assert.equal(sunResult.status, 0, sunResult.stdout + sunResult.stderr);
 });

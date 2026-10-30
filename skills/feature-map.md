@@ -1,10 +1,18 @@
 # Air Feature And Implementation Map
 
+Complete smooth optical-depth v3: docs/complete-optical-depth-v3-2026-10-30.md.
+Shared WGSL + independent CPU reference; distance/horizon mapping, analytic
+below-datum and vacuum domains, empirical compensated outside tangency.
+Actual2120GPUqueries/negativecontrols pass; production compile96.99->134.57s
+is CLOSED/NOT ACCEPTED. No unchanged R32 integration/retry. No RHI,
+native owner, ordinary/public renderer admission or demonstrated FPS gain yet.
+
 Actual relief-tail/composed blend investigation:
 docs/actual-relief-tails-2026-10-30.md. Original field/root/ABI unchanged,
 SpecularExpand-only tools candidate. Actual5052root bits exact, isolated query
 3.883->1.827ms, sampled1384x17enclosure pass with detecting negative controls.
-Full-scene comparison pending; NOT an Earth FPS fix or public/native promotion.
+Full-scene C/R/C47.42/57.34/48.66ms, displayROI exact; shared runtime staged.
+NOT final Earth FPS or public/native/cross-adapter promotion acceptance.
 Use explicit return-site branch tags, not w/reach to infer parent-only traces.
 
 Scoped exact-summary owner/runtime candidate:

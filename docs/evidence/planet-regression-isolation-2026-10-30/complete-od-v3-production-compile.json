@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "canonical",
+      "bytes": 87474,
+      "sha256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+      "semanticMs": 35.5,
+      "totalMs": 96991.69999998808
+    },
+    {
+      "id": "complete-optical-depth",
+      "bytes": 91989,
+      "sha256": "fc76b529e4879aac5b854dfbf99457f4b1f20df3eb80afb8769a9c270040282b",
+      "semanticMs": 18.80000001192093,
+      "totalMs": 134572.60000002384
+    }
+  ],
+  "errors": [],
+  "baselineRevision": "3ff2ca6d2a650325ae7be59ed3deec7581852ff0",
+  "adapter": {},
+  "scope": "Actual current-main clear dry-world SpecularSolar modules/layouts, exact terrain prefix retained; complete physical table consumer has no inline smooth fallback. Sequential compile only, uncontrolled driver cache; NOT image, HDR, game FPS or native parity acceptance."
+}

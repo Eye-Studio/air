@@ -102,4 +102,27 @@ blend-erp-enclosure-report.json, rows.json and blend-erp-enclosure.jpg.
 Full source suite with actual Naga validator:2682tests,2681pass,0fail,1skip,
 61.074s. ROOT log .air-agents/actual-relief-blend-final-tests.log; exec31210
 terminal0. A same-document full-scene candidate/reference/candidate comparison
-is still pending; no ordinary runtime or public deployment was changed.
+completed below; no public deployment was changed by this investigation.
+
+## Full Scene And Shared Runtime Integration
+
+Same-document C/R/C,240submitted GPU frames per arm, final120timestamps:
+wholeGPU47.415296/57.344000/48.660480ms;
+SpecularExpand8.192000/18.284544/8.257536ms. No timestamp truncation/errors,
+document visible/focused. Both candidates'629000decoded JPEG ROI pixels match
+reference exactly. This is15.1..17.3% less wholeGPUtime in this fixed view,
+not foreground FPS, locked clocks, rawHDR or all-scene acceptance.
+ROOT blend-erp-scene-summary.json and c1/r/c2 receipts/images preserve evidence.
+
+Shared runtime IIFE shaders/webgpu/ray-relief-directional.js now implements the
+same exact WGSL, without tools dependencies; stage manifest applies it before
+pruning only to SpecularExpand. Browser dry world-relief capability defaults ON,
+explicit OFF retains original; native builder is shared but needs global-relief
+profile data, which native currently lacks. Four profile variants/all five
+stages match the GPU-tested source exactly,20actual Naga validations pass.
+See docs/relief-directional-runtime-2026-10-30.md for remaining release gates.
+
+Read-only independent review refined the ideal radius argument: a parent
+component may cross zero before the blended first root. ERP reach/grazing limits
+and radius padding give the geometric argument instead; this is NOT a portable
+f32 certificate. No algebra/sign/nonunit-direction flaw was found in composition.

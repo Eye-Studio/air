@@ -1,0 +1,47 @@
+# Renderer Candidate Decision Index
+
+Read this BEFORE proposing or delegating another renderer optimization.
+This is an evidence index, not a claim that every candidate is in main.
+Detailed receipts belong to the development workbench/private checkpoint.
+The live public runtime is3ff2ca6d; docs-only main dfde135d is not a new runtime.
+
+A new branch, date, agent, guard spelling or cache warmup is not a material
+experimental delta. Name the old failed gate and explain why the NEW method
+could change it. Run one bounded numeric/cost gate before broad host work.
+Do not compare a candidate to an already slower candidate instead of original.
+Distinguish assembly, Naga, real pipeline compilation, GPU numeric checks,
+whole-frame timestamps, ordinary FPS and public delivery.
+
+| Method / Scope | Observed Evidence | Decision / Required Delta | Detailed Receipt |
+| --- | --- | --- | --- |
+| Composed ERP blend, SpecularExpand | Actual roots exact; fixed Earth GPU57.34->47.55ms | PUBLISHED3ff; one view, not finalFPS | relief-directional-runtime-2026-10-30.md |
+| Complete smooth optical depth v3/R32 | GPU2120checks pass; actual Solar compile96.99->134.57s | CLOSED/no unchanged integration; needs genuinely different pipeline/representation cost gate | complete-optical-depth-v3-2026-10-30.md |
+| Partial optical-depth LUT + inline fallback | Standalone numeric pass; production100.39->138.69s | CLOSED; removing fallback alone in v3 did not fix compilation | atmosphere-optical-depth-gpu-2026-10-29.md |
+| Invocation-private header memoization | Compile279.18vs217.33s, no win | CLOSED; no private-cache retry | relief-header-cache-2026-10-27.md |
+| Exact per-view header producer/certificate | Numeric2560checks/controls pass; GPU54.26ONvs56.23OFF (~3.5%); startup minutes | CLOSED baseline/defaultOFF; this is ALREADY the generation-validation idea | relief-frame-certificate-2026-10-29.md |
+| Dense quarter-density aerial field | Ground45.29->39.88ms; space10.68->11.01ms | Universal admission REJECTED; cost-aware view/data demand + moving-view/HDR/native quality remain genuinely OPEN | aerial-field-2026-10-30.md |
+| Masked adaptive aerial quad | Ground40.96->42.04ms | CLOSED/no masked-lane repeat | aerial-quad-2026-10-30.md |
+| Direct sky wavefront | GPU45.19->45.74ms; direct19.27->20.19ms | CLOSED/no same dispatch split | direct-sky-wavefront-2026-10-29.md |
+| Exact sky-view cache | Moving Sun invalidates exact key; frozen QA reuse only | Not ordinary-frame savings; don't infer a temporal error policy exists | sky-view-cache-2026-10-29.md |
+| Glass solar split, clean scene | GPU42.80->43.75ms; total compile no win | CLOSED; shorter pieces alone are not faster total | glass-solar-scene-validation-2026-10-30.md |
+| Directional blocker source funnel | C/R/C57.61/57.34/57.61ms | CLOSED/no useful frame win | directional-shadow-funnel-2026-10-30.md |
+| Exact point-node summary owner | C/R/C65.83/65.93/65.93ms despite component improvement | CLOSED/no whole-frame win | specular-point-summary-runtime-2026-10-30.md |
+| Resumable root workgroup queue | Original scalar1.880ms vsqueue2.605ms | CLOSED; cursor-relative ratio was misleading | queued-relief-2026-10-30.md |
+| Point-core parent shortcut | C/R/C68.68/66.13/68.19ms | CLOSED/worse | point-core-short-circuit-2026-10-30.md |
+| Actor-core v4 range loop | Actual11088results exact, ZERO jumps;2.302->3.236ms | CLOSED; axial fixtures don't establish actual-ray benefit | relief-range-loop-v4-2026-10-30.md |
+| Parent-only ERP, reflected query scope | Isolated0.5..2% saving, no useful demonstrated frame win | No unchanged promotion | actual-relief-tails-2026-10-30.md |
+| All-direction parent ERP, Sun proxy |79004queries unchanged;0.373->0.406ms slower | CLOSED cheap gate; COUNTERFACTUAL origins/directions, not actual Solar transport | complete-optical-depth-v3-2026-10-30.md |
+
+## Decomposition And Review
+- Search this index and the named receipt before claiming an idea is new.
+- Read the actual source: proposed validation is pure packet-dependent, but its
+  existing per-view producer already has measured acceptance limits.
+- A reviewer must report a matching old prototype even if it is absent from the
+  clean release snapshot. Root workbench, private candidate and published source
+  are different scopes; absence in one is not proof of absence in the others.
+- Keep defaults OFF when a required cost/quality gate failed. A valid numeric
+  prototype can be retained without being the next demo integration task.
+- Do not restart terminal tests or compilers unchanged. Do not call an observation
+  timeout terminal; revalidate the same live handle.
+- Preserve the full game/world/native/water/VR goal. This index is not a reduced
+  definition of success, and none of these micro results establishes100FPS.

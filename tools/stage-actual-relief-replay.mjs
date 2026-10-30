@@ -10,16 +10,23 @@ const options = {};
 for (let i = 0; i < args.length; i += 2) {
   if (args[i] === '--trace' && !Object.hasOwn(options, 'traceIndices') && /^\d+(,\d+){0,7}$/.test(args[i + 1])) options.traceIndices = args[i + 1].split(',').map(Number);
   else if (args[i] === '--diagnostic-limit' && !Object.hasOwn(options, 'diagnosticStepLimit') && /^\d+$/.test(args[i + 1])) options.diagnosticStepLimit = Number(args[i + 1]);
-  else if (args[i] === '--candidate' && !Object.hasOwn(options, 'candidate') && ['parent-erp','blend-erp'].includes(args[i + 1])) options.candidate = args[i + 1];
+  else if (args[i] === '--candidate' && !Object.hasOwn(options, 'candidate') && ['parent-erp','blend-erp','solar-parent-erp'].includes(args[i + 1])) options.candidate = args[i + 1];
+  else if (args[i] === '--direction-mode' && !Object.hasOwn(options, 'directionMode') && ['captured','sun-at-captured-origins'].includes(args[i + 1])) options.directionMode = args[i + 1];
   else throw Error('Unknown/duplicate diagnostic option');
 }
 const stored = await readFile(resolve(file));
 const bytes = file.endsWith('.gz') ? gunzipSync(stored, { maxOutputLength: 128 * 1024 * 1024 }) : stored;
 const capture = await decodeTransportWorkload(bytes);
 if (options.candidate && (options.traceIndices || options.diagnosticStepLimit)) throw Error('Candidate comparison excludes step/budget instrumentation');
-const reference = options.candidate ? await buildActualReliefReplay(capture) : null;
-const candidateModule = options.candidate ? await import(options.candidate === 'blend-erp' ? './candidates/blend-erp-directional.mjs' : './candidates/parent-erp-directional.mjs') : null;
-const transform = options.candidate === 'blend-erp' ? candidateModule?.applyBlendERPDirectionalSource : candidateModule?.applyParentERPDirectionalSource;
+const reference = options.candidate ? await buildActualReliefReplay(capture, { directionMode: options.directionMode }) : null;
+const candidates = {
+  'parent-erp': ['./candidates/parent-erp-directional.mjs','applyParentERPDirectionalSource','PARENT_ERP_CANDIDATE_REVISION'],
+  'blend-erp': ['./candidates/blend-erp-directional.mjs','applyBlendERPDirectionalSource','BLEND_ERP_CANDIDATE_REVISION'],
+  'solar-parent-erp': ['./candidates/solar-parent-erp.mjs','applySolarParentERPSource','SOLAR_PARENT_ERP_CANDIDATE_REVISION'],
+};
+const candidate = candidates[options.candidate];
+const candidateModule = candidate ? await import(candidate[0]) : null;
+const transform = candidateModule?.[candidate[1]];
 const replay = await buildActualReliefReplay(capture, { ...options, sourceTransform: transform });
 const target = join(resolve(directory), 'tests'); await mkdir(target, { recursive: true });
 const files = { shader: new TextEncoder().encode(replay.source),
@@ -32,10 +39,10 @@ for (const [name, data] of Object.entries(files)) {
   await writeFile(join(target, path), data); assets[name] = { path, bytes: data.length, sha256 };
 }
 const manifest = { workloadSHA256: createHash('sha256').update(bytes).digest('hex'),
-  sourceFrame: capture.metadata, assets, counts: replay.counts, scope: replay.scope, dispatchMapping: replay.dispatchMapping,
+  sourceFrame: capture.metadata, assets, counts: replay.counts, scope: replay.scope, directionMode: replay.directionMode, dispatchMapping: replay.dispatchMapping,
   entryPoint: replay.entryPoint, rayCount: replay.rays.length / 8, ...(replay.trace ? { trace: replay.trace } : {}),
   ...(replay.diagnosticStepLimit ? { diagnosticStepLimit: replay.diagnosticStepLimit } : {}) };
-if (reference) { manifest.candidate = options.candidate; manifest.candidateRevision = options.candidate === 'blend-erp' ? candidateModule.BLEND_ERP_CANDIDATE_REVISION : candidateModule.PARENT_ERP_CANDIDATE_REVISION; }
+if (reference) { manifest.candidate = options.candidate; manifest.candidateRevision = candidateModule[candidate[2]]; }
 await writeFile(join(target, 'actual-relief-replay.json'), JSON.stringify(manifest, null, 2) + '\n');
 await copyFile(new URL('../tests/actual-relief-replay-gpu.html', import.meta.url), join(target, 'actual-relief-replay-gpu.html'));
 await copyFile(new URL('./candidates/actual-relief-result-summary.mjs', import.meta.url), join(target, 'actual-relief-result-summary.mjs'));

@@ -42,6 +42,34 @@ test('RHI and all Pro shader families receive the same world capability', () => 
   assert.match(rhi, /typeof worldGeometry !== 'boolean'/);
   assert.match(pipelines, /typeof worldGeometry !== 'boolean'/);
   assert.match(rhi, /createWebGPUProRenderPipelines\(device, \{[\s\S]*?worldGeometry,/);
-  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss \}\)/);
+  assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds \}\)/);
   assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{\s*maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief,/);
+});
+
+test('directional relief capability snapshots the dry world-relief default and strictly validates explicit booleans', () => {
+  const start = pipelines.indexOf('    const { reliefDirectionalBounds =');
+  const end = pipelines.indexOf('    if (typeof proPrimarySkyMiss', start);
+  assert.ok(start >= 0 && end > start);
+  const declarationAndGuard = pipelines.slice(start, end);
+  assert.match(declarationAndGuard, /^    const \{ reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater \} = options;/);
+  const snapshot = new Function('options', 'globalRelief', 'worldGeometry', 'primaryWater',
+    declarationAndGuard + '\nreturn () => reliefDirectionalBounds;');
+  for (const globalRelief of [false, true]) for (const worldGeometry of [false, true]) for (const primaryWater of [false, true]) {
+    const expected = globalRelief && worldGeometry && !primaryWater;
+    for (const options of [{}, { reliefDirectionalBounds: undefined }]) {
+      const captured = snapshot(options, globalRelief, worldGeometry, primaryWater);
+      assert.equal(captured(), expected);
+      options.reliefDirectionalBounds = !expected;
+      assert.equal(captured(), expected, 'later option mutation cannot change the captured capability');
+    }
+    assert.equal(snapshot({ reliefDirectionalBounds: false }, globalRelief, worldGeometry, primaryWater)(), false);
+    if (globalRelief && worldGeometry) {
+      assert.equal(snapshot({ reliefDirectionalBounds: true }, globalRelief, worldGeometry, primaryWater)(), true);
+    } else {
+      assert.throws(() => snapshot({ reliefDirectionalBounds: true }, globalRelief, worldGeometry, primaryWater), /Directional relief capability/);
+    }
+  }
+  for (const value of [null, 0, 1, 'true', 'false', [], {}, NaN]) {
+    assert.throws(() => snapshot({ reliefDirectionalBounds: value }, true, true, false), /Directional relief capability/);
+  }
 });

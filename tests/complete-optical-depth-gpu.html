@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8"><title>Complete smooth optical depth</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Complete smooth optical depth</h1>
+<p>Physical numeric check only. No terrain visibility, real scene HDR or FPS claim.</p>
+<label><input id="omit" type="checkbox">Omit producer (negative control)</label>
+<label><input id="stale" type="checkbox">Keep previous model texture (negative control)</label>
+<button id="run">Run complete-domain GPU check</button><pre id="report">Not run</pre>
+<details><summary>Raw query results</summary><pre id="rows"></pre></details>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',phase:'Loading assets',models:[],errors:[]};
+ const rows=[],buffers=[];let device,texture;
+ const show=phase=>{report.phase=phase;output.textContent=JSON.stringify(report,null,2);};
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback fixture only');
+  const omit=document.querySelector('#omit').checked,stale=document.querySelector('#stale').checked;
+  if(omit&&stale)throw Error('Choose one negative control');
+  report.control=omit?'omitted-producer':stale?'stale-model':'none';
+  document.querySelector('#rows').textContent='';show('Loading authenticated fixtures');
+  const res=await fetch('./complete-optical-depth.json');if(!res.ok)throw Error('Fixture unavailable');
+  const manifest=await res.json();report.scope=manifest.scope;
+  if(manifest.version!==3||manifest.width!==256||manifest.height!==128||manifest.samples!==128
+    ||manifest.maxTransmissionError!==.003||!Array.isArray(manifest.models)||manifest.models.length!==4
+    ||JSON.stringify(manifest.wideExtinction)!==JSON.stringify([1e-6,1e-5,1e-4,.001]))throw Error('Fixture contract');
+  report.producerSHA256=manifest.producer.sha256;report.consumerSHA256=manifest.consumer.sha256;
+  const asset=async item=>{
+   if(!/^complete-od-[a-z]+\.[a-f0-9]{12}\.bin$/.test(item.path)||!(item.bytes>0&&item.bytes<=2*1024*1024))throw Error('Asset contract');
+   const response=await fetch('./'+item.path);if(!response.ok)throw Error('Asset unavailable');
+   const data=await response.arrayBuffer();
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+   if(data.byteLength!==item.bytes||sha!==item.sha256)throw Error('Asset integrity');return data;
+  };
+  const producerSource=new TextDecoder().decode(await asset(manifest.producer));
+  const consumerSource=new TextDecoder().decode(await asset(manifest.consumer));
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
+  device=await adapter.requestDevice();device.addEventListener('uncapturederror',event=>report.errors.push(event.error.message));
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  show('Compiling small producer and loop-free consumer');
+  const producerModule=device.createShaderModule({code:producerSource});
+  const consumerModule=device.createShaderModule({code:consumerSource});
+  for(const module of [producerModule,consumerModule]){
+   const info=await module.getCompilationInfo();const errors=info.messages.filter(m=>m.type==='error');
+   if(errors.length)throw Error(errors.map(e=>e.message).join('\n'));
+  }
+  const producer=await device.createComputePipelineAsync({layout:'auto',compute:{module:producerModule,entryPoint:'opticalDepthProduce'}});
+  const queryLayout=device.createBindGroupLayout({entries:[
+   {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}},
+   {binding:1,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'unfilterable-float',viewDimension:'2d'}},
+   {binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+   {binding:3,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+  ]});
+  const consumer=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[queryLayout]}),
+   compute:{module:consumerModule,entryPoint:'opticalDepthQuery'}});
+  const modelBuffer=make(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  texture=device.createTexture({size:[manifest.width,manifest.height],format:'r32float',
+   usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING});
+  const textureView=texture.createView();
+  const producerGroup=device.createBindGroup({layout:producer.getBindGroupLayout(0),entries:[
+   {binding:0,resource:{buffer:modelBuffer}},{binding:1,resource:textureView},
+  ]});
+  let failures=0,invalid=0;
+  for(let modelIndex=0;modelIndex<manifest.models.length;modelIndex++){
+   const entry=manifest.models[modelIndex],m=entry.model;show('Evaluating '+entry.name);
+   if(!(m.version===3&&m.radius>0&&m.thickness>0&&m.scaleHeight>0&&m.samples===128&&m.width===256&&m.height===128))throw Error('Model contract');
+   const input=await asset(entry.queries),reference=JSON.parse(new TextDecoder().decode(await asset(entry.references)));
+   if(!Array.isArray(reference)||reference.length<1||reference.length>4096||input.byteLength!==reference.length*8)throw Error('Query budget');
+   const queries=make(input.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+   device.queue.writeBuffer(queries,0,input);
+   device.queue.writeBuffer(modelBuffer,0,new Float32Array([m.radius,m.thickness,m.scaleHeight,m.samples]));
+   const result=make(reference.length*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+   const read=make(reference.length*16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+   const group=device.createBindGroup({layout:queryLayout,entries:[
+    {binding:0,resource:{buffer:modelBuffer}},{binding:1,resource:textureView},
+    {binding:2,resource:{buffer:queries}},{binding:3,resource:{buffer:result}},
+   ]});
+   device.pushErrorScope('validation');
+   const encoder=device.createCommandEncoder();
+   if(!omit&&(!stale||modelIndex===0)){
+    const pass=encoder.beginComputePass();pass.setPipeline(producer);pass.setBindGroup(0,producerGroup);
+    pass.dispatchWorkgroups(Math.ceil(manifest.width/8),Math.ceil(manifest.height/8));pass.end();
+   }
+   const pass=encoder.beginComputePass();pass.setPipeline(consumer);pass.setBindGroup(0,group);
+   pass.dispatchWorkgroups(Math.ceil(reference.length/64));pass.end();
+   encoder.copyBufferToBuffer(result,0,read,0,reference.length*16);device.queue.submit([encoder.finish()]);
+   await read.mapAsync(GPUMapMode.READ);const values=new Float32Array(read.getMappedRange().slice(0));read.unmap();
+   const error=await device.popErrorScope();if(error)throw Error(error.message);
+   let maxError=0,maxWideError=0,failed=0,bad=0;const worst=[];
+   for(let i=0;i<reference.length;i++){
+    const actual=Array.from(values.subarray(i*4,i*4+4)),expected=reference[i];
+    const finite=actual.every(Number.isFinite)&&actual[0]>=0&&actual.slice(1).every(v=>v>=0&&v<=1);
+    const delta=Math.max(...expected.transmission.map((v,j)=>Math.abs(v-actual[j+1])));
+    const wideDelta=Math.max(...manifest.wideExtinction.map(beta=>Math.abs(Math.exp(-beta*expected.depth)-Math.exp(-beta*actual[0]))));
+    if(!finite){bad++;invalid++;}if(!finite||Math.max(delta,wideDelta)>manifest.maxTransmissionError){failed++;failures++;}
+    maxError=Math.max(maxError,delta);worst.push({h:expected.h,mu:expected.mu,error:delta,label:expected.label});
+    maxWideError=Math.max(maxWideError,wideDelta);
+    rows.push({model:entry.name,...expected,gpu:actual,error:delta,wideCpuTransmissionError:wideDelta});
+   }
+   worst.sort((a,b)=>b.error-a.error);
+   report.models.push({name:entry.name,key:m.key,queries:reference.length,maxTransmissionError:maxError,
+    maxWideCpuTransmissionError:maxWideError,failed,invalid:bad,worst:worst.slice(0,5)});
+  }
+  report.failures=failures;report.invalid=invalid;
+  report.status=failures||invalid||report.errors.length?'FAIL':'PASS';
+  document.querySelector('#rows').textContent=JSON.stringify(rows);show('Complete');
+ }catch(error){report.status='ERROR';report.errors.push(String(error?.stack||error));show('Failed');}
+ finally{texture?.destroy();for(const b of buffers)b.destroy();device?.destroy();button.disabled=false;}
+});
+</script>

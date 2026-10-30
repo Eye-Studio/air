@@ -411,7 +411,16 @@
     const graph = builder.createTiledSpecularTransport(builder.generateSpecularContinuations(
       buildRayPassWGSL(ray, 'specular', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'specular');
-    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueSpecularTransport(split) : split, params);
+    let selected = params?.primaryWater === false ? builder.compactOpaqueSpecularTransport(split) : split;
+    if (params?.reliefDirectionalBounds === true) {
+      if (params.worldGeometry !== true || params.globalRelief !== true) {
+        throw new TypeError('Directional relief bounds require world relief geometry');
+      }
+      const directional = window.EngineReliefDirectionalBuilder;
+      if (!directional?.applySpecularReliefDirectionalGraph) throw new Error('Shared relief bound builder missing');
+      selected = directional.applySpecularReliefDirectionalGraph(selected, builder.functionRange);
+    }
+    return finalizeStageGraph(selected, params);
   }
 
   function buildDirectTransportWGSL(ray, params) {

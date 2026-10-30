@@ -12,7 +12,9 @@ Selected high-budget diagnostic confirms four true shell misses; runtime budget
 unchanged. Parent-only ERP bound saves queries but only~0.5..2% isolated GPU cost,
 not a frame win. Composed blend candidate preserves all5052 captured root bits
 and measures3.883->1.827ms isolated;1384x17 sampled GPU enclosure checks pass
-with detecting negative controls. Full-scene gate pending; no default promotion.
+with detecting negative controls. Full-scene C/R/C47.42/57.34/48.66ms and629000
+exact displayROI pixels confirm15..17% wholeGPU gain in one view. Shared runtime
+integration is staged; ordinary/public/native/cross-adapter gates remain separate.
 Never report compacted32-lane replay timing as original8x8 frame/FPS timing.
 
 Actual reflected-ray workload tooling: docs/transport-workload-capture-2026-10-30.md.

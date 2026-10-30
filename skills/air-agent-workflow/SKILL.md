@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Renderer decomposition MUST first consult docs/renderer-candidate-decisions-2026-10-31.md
+and the matching receipt, including private/workbench prototypes absent from a
+clean release. Name a material delta and the old failed gate before paid work;
+new branch/date/agent is not a new method. This prevents repeating closed header,
+LUT, wavefront and range trials. Keep tests/compile/image/FPS evidence separate.
+
 MODEL EXECUTOR BREAKER2026-10-29: latest bounded Direct review7a1ea8ba again
 timed out121.635s/EMPTYstdout/noedits after status/models0. Several equivalent
 failures already exist below. Do NOT dispatch another paid model task merely

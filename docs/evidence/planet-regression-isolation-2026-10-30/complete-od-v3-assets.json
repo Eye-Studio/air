@@ -1,0 +1,122 @@
+{
+  "version": 3,
+  "width": 256,
+  "height": 128,
+  "samples": 128,
+  "maxTransmissionError": 0.003,
+  "wideExtinction": [
+    0.000001,
+    0.00001,
+    0.0001,
+    0.001
+  ],
+  "producer": {
+    "path": "complete-od-producer.e78b71ba5037.bin",
+    "bytes": 2861,
+    "sha256": "e78b71ba50379a32fcd398de96bd383be22e15d253c3bd4cb21d585fada3703a"
+  },
+  "consumer": {
+    "path": "complete-od-consumer.e33cf36baa59.bin",
+    "bytes": 5424,
+    "sha256": "e33cf36baa5980e8b1f058b937bb1eafeca22e17c5d2cc6f0776ba9f0021fe97"
+  },
+  "models": [
+    {
+      "name": "Earth",
+      "model": {
+        "version": 3,
+        "mapping": "distance-horizon-v1",
+        "radius": 6371000,
+        "thickness": 80000,
+        "scaleHeight": 8000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v3:[\"distance-horizon-v1\",6371000,80000,8000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.4f5a4451165a.bin",
+        "bytes": 4240,
+        "sha256": "4f5a4451165a2b150b751febf6b7f27e8344c8d397de6631a0ae860534415439"
+      },
+      "references": {
+        "path": "complete-od-references.494e90ce33b8.bin",
+        "bytes": 86570,
+        "sha256": "494e90ce33b85e89a6bc4ea64cb788a30ec3a155516d0e730eac0f39c5b08aa6"
+      }
+    },
+    {
+      "name": "Compact",
+      "model": {
+        "version": 3,
+        "mapping": "distance-horizon-v1",
+        "radius": 100000,
+        "thickness": 20000,
+        "scaleHeight": 4000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v3:[\"distance-horizon-v1\",100000,20000,4000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.788863140e1b.bin",
+        "bytes": 4240,
+        "sha256": "788863140e1bfc73318d20393018dba7b212de885c358ff60e5d02454db9daaa"
+      },
+      "references": {
+        "path": "complete-od-references.5d792e30da7a.bin",
+        "bytes": 84569,
+        "sha256": "5d792e30da7a8004b7471b18bf9762cf4f92ce1e4f9d81598ccbb3fde8b1493c"
+      }
+    },
+    {
+      "name": "Mars-scale",
+      "model": {
+        "version": 3,
+        "mapping": "distance-horizon-v1",
+        "radius": 3389500,
+        "thickness": 80000,
+        "scaleHeight": 11000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v3:[\"distance-horizon-v1\",3389500,80000,11000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.18f4b804235b.bin",
+        "bytes": 4240,
+        "sha256": "18f4b804235b5f9f26baab7fa087d663e49b2f53493f39a56fb97fac4d6eff3c"
+      },
+      "references": {
+        "path": "complete-od-references.fb6fd060fa55.bin",
+        "bytes": 86405,
+        "sha256": "fb6fd060fa554fbee6badc5a3390bcb5a985dc1049a51265551a7ac1af7574c1"
+      }
+    },
+    {
+      "name": "Moon-radius synthetic atmosphere",
+      "model": {
+        "version": 3,
+        "mapping": "distance-horizon-v1",
+        "radius": 1737400,
+        "thickness": 20000,
+        "scaleHeight": 4000,
+        "width": 256,
+        "height": 128,
+        "samples": 128,
+        "key": "od-v3:[\"distance-horizon-v1\",1737400,20000,4000,256,128,128]"
+      },
+      "queries": {
+        "path": "complete-od-queries.ebad8e7c900d.bin",
+        "bytes": 4240,
+        "sha256": "ebad8e7c900d38fd61e7339979fbd855dc61ea64d2630da11a3a88f7acc397f6"
+      },
+      "references": {
+        "path": "complete-od-references.686c8a0c78e0.bin",
+        "bytes": 86142,
+        "sha256": "686c8a0c78e0a5f2e5cd79c8d673c4cdde0f631bd64d313c7f60754418041c2f"
+      }
+    }
+  ],
+  "scope": "Complete finite-shell smooth-medium GPU numeric check against independent 16384-midpoint CPU integration; not terrain visibility, real scene HDR, compilation speed or FPS acceptance"
+}

@@ -1,0 +1,82 @@
+{
+  "scope": "same-document bounded GPU frames, not foreground FPS",
+  "arms": [
+    {
+      "arm": "c1",
+      "frames": 240,
+      "gpu": {
+        "count": 120,
+        "median": 47.415296,
+        "p95": 48.6309888
+      },
+      "expand": {
+        "count": 120,
+        "median": 8.192,
+        "p95": 8.716287999999999
+      },
+      "solar": {
+        "count": 120,
+        "median": 11.010048,
+        "p95": 11.534336
+      },
+      "truncated": false,
+      "visible": "visible",
+      "focused": true
+    },
+    {
+      "arm": "r",
+      "frames": 240,
+      "gpu": {
+        "count": 120,
+        "median": 57.344,
+        "p95": 59.9031808
+      },
+      "expand": {
+        "count": 120,
+        "median": 18.284544000000004,
+        "p95": 19.336396800000006
+      },
+      "solar": {
+        "count": 120,
+        "median": 10.944512,
+        "p95": 11.730944
+      },
+      "truncated": false,
+      "visible": "visible",
+      "focused": true
+    },
+    {
+      "arm": "c2",
+      "frames": 240,
+      "gpu": {
+        "count": 120,
+        "median": 48.66048,
+        "p95": 51.2622592
+      },
+      "expand": {
+        "count": 120,
+        "median": 8.257536,
+        "p95": 8.916172799999998
+      },
+      "solar": {
+        "count": 120,
+        "median": 11.141119999999999,
+        "p95": 11.862015999999999
+      },
+      "truncated": false,
+      "visible": "visible",
+      "focused": true
+    }
+  ],
+  "displayROI": {
+    "x": 0,
+    "y": 180,
+    "width": 850,
+    "height": 740,
+    "pixels": 629000,
+    "c1Different": 0,
+    "c2Different": 0,
+    "encoding": "decoded JPEG display, not raw HDR"
+  },
+  "errors": []
+}

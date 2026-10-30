@@ -4,7 +4,11 @@ import { extractSpecularTileRays } from './transport-workload-binary.mjs';
 import { instrumentActualReliefTrace } from './actual-relief-trace.mjs';
 
 /** Replay only the production distance field query, not full scene transport. */
-export async function buildActualReliefReplay(capture, { traceIndices, diagnosticStepLimit, sourceTransform } = {}) {
+export async function buildActualReliefReplay(capture, { traceIndices, diagnosticStepLimit, sourceTransform,
+  directionMode = 'captured' } = {}) {
+  if (!['captured', 'sun-at-captured-origins'].includes(directionMode)) throw Error('Unknown replay direction mode');
+  if (directionMode !== 'captured' && (traceIndices !== undefined || diagnosticStepLimit !== undefined))
+    throw Error('Counterfactual direction excludes actual-ray trace/budget instrumentation');
   const { metadata, sections } = capture;
   let { rays, pixelIds, counts } = extractSpecularTileRays({ scratch: sections.scratch,
     tile: sections.tile, manifest: metadata.manifest });
@@ -55,17 +59,25 @@ struct CapturedReliefRay { origin:vec4f,direction:vec4f }
  if(id.x>=arrayLength(&capturedReliefRays)){return;}
  let ray=capturedReliefRays[id.x];
  ${trace?.before || ''}
- let distance=intersectGlobalReliefDistance(ray.origin.xyz,ray.direction.xyz,0.01,1.0e12);
+ ${directionMode === 'captured' ? '' : `// Counterfactual diagnostic: captured origins, NOT captured transport directions.
+ let sun = u.sunDirIntensity.xyz;
+ if (!(all(abs(sun) < vec3f(1e10)) && dot(sun,sun) > 1e-20)) {
+   capturedReliefResults[id.x]=vec4f(-1.0,-1.0,0.0,-1234.0); return;
+ }
+ let queryDirection = normalize(sun);`}
+ let distance=intersectGlobalReliefDistance(ray.origin.xyz,${directionMode === 'captured' ? 'ray.direction.xyz' : 'queryDirection'},0.01,1.0e12);
  ${trace?.after || ''}
  capturedReliefResults[id.x]=vec4f(distance,f32(capturedReliefQueries),0.0,1234.0);
 }`;
   const replay = selector.selectStageModuleSource(instrumented + entry, 'capturedReliefMain');
   if (!replay.includes('@group(0) @binding(18)') || !replay.includes('var<uniform> u: FrameUniforms')) throw Error('Captured relief/uniform ABI drift');
-  return { source: replay, entryPoint: 'capturedReliefMain', rays, pixelIds, counts,
+  return { source: replay, entryPoint: 'capturedReliefMain', rays, pixelIds, counts, directionMode,
     dispatchMapping: { mode: 'compacted-active-rays', workgroupSize: [32, 1, 1],
       limitation: 'Original pixel IDs/inputs retained; not the original 8x8 Expand lane layout or full scene transport' },
     ...(diagnosticStepLimit !== undefined ? { diagnosticStepLimit } : {}),
     ...(trace ? { trace: { indices: traceIndices.slice(), rowsPerRay: trace.rowsPerRay, layout: trace.layout } } : {}),
     uniforms: sections.uniforms.slice(), relief: sections.relief.slice(),
-    scope: 'Actual captured reflected rays and field/uniform bytes; production distance query bounds; excludes normals, nearest-object masking and other scene/transport work' };
+    scope: directionMode === 'captured'
+      ? 'Actual captured reflected rays and field/uniform bytes; production distance query bounds; excludes normals, nearest-object masking and other scene/transport work'
+      : 'COUNTERFACTUAL Sun-direction queries at captured reflected-ray origins; authentic field/uniform bytes, not actual solar or volume transport queries, full scene time or FPS' };
 }
