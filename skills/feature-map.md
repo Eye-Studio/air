@@ -3,8 +3,8 @@
 WorldCover physical RGB correction:
 docs/worldcover-physical-rgb-2026-10-30.md. Actual TIFF band metadata, shared
 conversion, verified immutable cooked-pixel migration and generation cutover.
-Source recook and GPU material diagnosis are distinct from final image/FPS
-and public release acceptance; see the receipt for current limits.
+Delivery: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md. Local GPU material,
+public14PNG hashes and v3 endpoint pass; final image/FPS/native remain open.
 
 Pro primary sky camera-ray ownership:
 docs/pro-primary-sky-miss-2026-10-30.md. Direct-only same-ray MISS reuse,

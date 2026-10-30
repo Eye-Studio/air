@@ -41,6 +41,7 @@ N23E000 used zero requests; N22E000 needed one 1,753-byte metadata request.
 Both validated the source band metadata. This is one actual source sample,
 not worldwide photographic acceptance or a frame-time improvement claim.
 
-Current correction is not yet runtime-accepted or deployed. Full tests,
-ordinary GPU image/readback, release provenance and public delivery remain
-separate acceptance gates. The performance regression goal remains open.
+Delivered successor: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md records
+actual tests, local GPU readback and public hashes/routes. Final appearance,
+ordinary public FPS and native gameplay remain separate open acceptance gates.
+The performance regression goal remains open.

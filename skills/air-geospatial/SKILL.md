@@ -6,6 +6,9 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 # Air Geospatial World
 
 Physical WorldCover bands: docs/worldcover-physical-rgb-2026-10-30.md.
+Delivered runtime receipt: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md.
+Actual public Git manifest/all14PNG hashes and v3 endpoint verified; local GPU
+albedo corrected. Final world appearance/native/FPS remain separate open gates.
 Use actual asynchronous TIFF GDAL metadata: B04/red, B03/green, B02/blue,
 B08/infrared, NOT collection wavelength-list ordering. Conversion changes
 require new immutable recipes, asset/provider namespaces and pinned pack hashes;

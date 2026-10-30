@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Solar broadphase audit: docs/planet-solar-broadphase-audit-2026-10-30.md.
+The scalar global-relief solver ALREADY rejects outside its composed maximum
+shell before point/fine/global samples. Do not hoist that bound above explicit
+terrain-patch traversal: binding16 patches have an independent enclosure.
+No speedup was established; avoid repeating this unsafe coarse-only proposal.
+
 Delivered f8a842fc: docs/primary-sky-release-f8a842fc-2026-10-30.md. CI and
 actual HTTPS bundle/UI hashes pass; ordinary LOCAL Earth/Lab required-ready,
 images/errors/menu checked; PUBLIC Earth pipelines ready/errors[]/frame saved,
