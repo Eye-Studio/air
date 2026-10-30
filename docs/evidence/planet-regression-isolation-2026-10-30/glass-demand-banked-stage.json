@@ -1,0 +1,27 @@
+{
+  "revision": "4bd6bb394d23ada615887564b8f903f4826d612a",
+  "scope": "Exact clean ordinary HTML/bundles staged at local QA path; no source wrapper or replacement of existing root build-info/assets",
+  "htmlSHA256": "341009a9178c75bff0892da14309076d92674728c0338e8ce1843804ae9d38c0",
+  "files": [
+    {
+      "name": "app.bd4f4a2099.js",
+      "sha256": "bd4f4a20996276a122493130799c20552d5988970f139d1db30815c667d4c589"
+    },
+    {
+      "name": "character.8664bba87b.js",
+      "sha256": "8664bba87bae11d6e5da03644ee75c76f3485596c18203b7d629d93bb8e736a1"
+    },
+    {
+      "name": "landing.00c6d53919.css",
+      "sha256": "00c6d53919d0ea81426faf1baa587a2de482a0902f29f606f94f61dba54e1c0a"
+    },
+    {
+      "name": "landing.d91d546fd2.js",
+      "sha256": "d91d546fd2449c4fa7171b871c38b31ce317b3e0a6c5c75e043bf5f678f0783a"
+    },
+    {
+      "name": "styles.be87a848e6.css",
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917"
+    }
+  ]
+}

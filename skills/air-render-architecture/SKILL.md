@@ -18,6 +18,17 @@ separate classify/finalize/consume passes are mandatory. Unknowns retain work,
 invalid config is poison, NOT fallback. Actual12controlled GPU indirect cases
 pass including omitted/stale controls. RHI/native generation/lifecycle, complete
 consumer audit, total-scene cost/image and startup gates remain OPEN.
+Browser diagnostic integration successor is in that receipt: immutable per-view
+RHI owner + token lifetime/plan checks, serial cached pipeline preparation.
+ONLY canonical Glass->Specular plans may skip; bypass/explicit-mid/multiZ stay
+original. Actual ownerGPU12controls and clean2492NodePASS/build/nativecheck
+pass; clean7542 candidate still needs fullscene cost/image. No default/native
+owner admission or new startup/FPS/public improvement is established yet.
+Correction: real Glass stage depths are3(dry)/12(full), so unit-only7542
+always retained original work and was NOT benchmarked. Banked4bd6 uses exact
+ordered[1,3,12] bank-major triples; config/finalizer/owner order must match.
+Actual20ownerGPU cases +six-real-profile tests pass; fullscene gate remains
+open. Do not rerun7542 as if it were an active optimization. See that receipt.
 
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md before another
 optimization. Both invocation-private AND per-view producer/header certificates

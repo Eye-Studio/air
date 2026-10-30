@@ -6,7 +6,9 @@
 // an undersized dispatch is not a negative certificate. Consumers must bind the
 // matching per-tile origin/extent; these modules emit counts, not tile uniforms.
 // demand[0] is invalid-status; demand[1+tile] is conservative demand. Indirect
-// output is three packed u32 per row-major tile (12 bytes, not vec3 array stride).
+// output is bank-major: three packed u32 per row-major tile per dispatch depth
+// (12 bytes, not vec3 array stride). Config and prepared finalizer MUST use the
+// SAME ordered depth list; the unchanged 48-byte uniform does not encode it.
 // Invalid GPU config writes 0xffffffff triples, NEVER a certified negative;
 // this is diagnostic poison, not a supported fallback. Host must reject invalid
 // config before submission. Skipping Glass is NOT declared safe for all consumers.
@@ -21,8 +23,23 @@ const UNPACK = `fn unpackHitFlags(flags: f32) -> vec4f {
   );
 }`;
 
+function ownedDispatchDepths(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 8)
+    throw TypeError('Primary Glass demand dispatch depths array');
+  const depths = [];
+  for (let i = 0; i < value.length; i++) {
+    if (!Object.hasOwn(value, i)) throw TypeError('Primary Glass demand dispatch depths must be dense');
+    const depth = value[i];
+    if (!Number.isSafeInteger(depth) || depth < 1 || depth > 64 || depths.includes(depth))
+      throw RangeError('Primary Glass demand dispatch depths must be unique integers in 1..64');
+    depths.push(depth);
+  }
+  return Object.freeze(depths);
+}
+
 export function createPrimaryGlassDemandConfig({ targetWidth, targetHeight, viewWidth, viewHeight,
-  viewOffsetX = 0, viewOffsetY = 0, tileSize = 128, waterEnabled = false }) {
+  viewOffsetX = 0, viewOffsetY = 0, tileSize = 128, waterEnabled = false, dispatchDepths = [1] }) {
+  const depths = ownedDispatchDepths(dispatchDepths);
   if (![targetWidth, targetHeight, viewWidth, viewHeight].every(n => Number.isSafeInteger(n) && n >= 1 && n <= 16384)
     || ![viewOffsetX, viewOffsetY].every(n => Number.isSafeInteger(n) && n >= 0)
     || viewOffsetX + viewWidth > targetWidth || viewOffsetY + viewHeight > targetHeight
@@ -31,9 +48,9 @@ export function createPrimaryGlassDemandConfig({ targetWidth, targetHeight, view
   const tilesX = Math.ceil(viewWidth / tileSize), tilesY = Math.ceil(viewHeight / tileSize);
   const tileCount = tilesX * tilesY;
   if (tileCount > 65536) throw RangeError('Primary Glass demand tile budget');
-  return Object.freeze({ tilesX, tilesY, tileCount, demandBytes: (tileCount + 1) * 4,
-    indirectBytes: tileCount * 12, classifierWorkgroups: Object.freeze([Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8), 1]),
-    finalizerWorkgroups: Object.freeze([Math.ceil(tileCount / 64), 1, 1]),
+  return Object.freeze({ tilesX, tilesY, tileCount, dispatchDepths: depths, demandBytes: (tileCount + 1) * 4,
+    indirectBytes: tileCount * 12 * depths.length, classifierWorkgroups: Object.freeze([Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8), 1]),
+    finalizerWorkgroups: Object.freeze([Math.ceil(tileCount * depths.length / 64), 1, 1]),
     // Owned mutable upload bytes; do not mutate after pairing with the view.
     uniforms: new Uint32Array([viewOffsetX, viewOffsetY, viewWidth, viewHeight,
       tileSize, tilesX, tilesY, Number(waterEnabled), targetWidth, targetHeight, tileCount, 0]) });
@@ -93,8 +110,9 @@ fn primaryGlassDemandMain(@builtin(global_invocation_id) gid:vec3u) {
 `;
 }
 
-export function createPrimaryGlassDemandFinalizerWGSL() {
-  return COMMON + `
+export function createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths = [1] } = {}) {
+  const depths = ownedDispatchDepths(dispatchDepths);
+  const base = COMMON + `
 @group(0) @binding(4) var<storage,read_write> glassTileIndirect:array<u32>;
 @compute @workgroup_size(64)
 fn primaryGlassDemandFinalizeMain(@builtin(global_invocation_id) gid:vec3u) {
@@ -116,4 +134,16 @@ fn primaryGlassDemandFinalizeMain(@builtin(global_invocation_id) gid:vec3u) {
  glassTileIndirect[index*3u+2u]=groups.z;
 }
 `;
+  // Preserve the already-tested default shader byte-for-byte. Other lists only
+  // specialize dispatch ownership/Z; demand classification remains identical.
+  if (depths.length === 1 && depths[0] === 1) return base;
+  return base
+    .replace('@group(0) @binding(4)', `const glassDemandDispatchDepths=array<u32,${depths.length}>(${depths.map(n => n + 'u').join(',')});\n@group(0) @binding(4)`)
+    .replace('glassDemandConfig.limits.z*3u)', `glassDemandConfig.limits.z*3u*${depths.length}u)`)
+    .replace('groups=vec3u(0u);', 'let tileIndex=index%glassDemandConfig.limits.z;\n     let bankIndex=index/glassDemandConfig.limits.z;\n     groups=vec3u(0u);')
+    .replace('glassTileDemand[1u+index]', 'glassTileDemand[1u+tileIndex]')
+    .replace('vec2u(index%glassDemandConfig.grid.y,index/glassDemandConfig.grid.y)',
+      'vec2u(tileIndex%glassDemandConfig.grid.y,tileIndex/glassDemandConfig.grid.y)')
+    .replace('groups=vec3u((extent+vec2u(7u))/8u,1u);',
+      'groups=vec3u((extent+vec2u(7u))/8u,glassDemandDispatchDepths[bankIndex]);');
 }

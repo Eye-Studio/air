@@ -53,6 +53,7 @@
     let viewPassIndex = 0;
     let currentViewSlot = 0;
     let glassTransport = null;
+    let primaryGlassDemandOwner = null;
     let specularTransport = null;
     let directTransport = null;
     let glossyTransport = null;
@@ -94,6 +95,7 @@
     function destroyFrameTextures() {
       fxTempReadbackReady = false;
       glassTransport?.dispose(); glassTransport = null;
+      primaryGlassDemandOwner?.dispose(); primaryGlassDemandOwner = null;
       specularTransport?.dispose(); specularTransport = null;
       directTransport?.dispose(); directTransport = null;
       glossyTransport?.dispose(); glossyTransport = null;
@@ -313,6 +315,7 @@
         state.firstPass = true;
         viewPassIndex = 0;
         glassTransport?.beginFrame();
+        primaryGlassDemandOwner?.beginFrame();
         specularTransport?.beginFrame();
         directTransport?.beginFrame();
         glossyTransport?.beginFrame();
@@ -415,8 +418,20 @@
           }
           if (passId === 'glass') {
             glassTransport ||= proPipelines.createGlassTransportResources(targetWidth, targetHeight);
+            // Without Specular's full write, atmosphereGlass reads the Glass
+            // passthrough on ordinary pixels. Keep that path unchanged.
+            const safePlan = !proPassOptions.midPassIds && passOrder.slice(0, 4).join() === 'trace,direct,glass,specular';
+            let prepareIndirect;
+            if (safePlan && proPipelines.primaryGlassDemandRuntime) {
+              primaryGlassDemandOwner ||= window.EnginePrimaryGlassDemand.create({ device,
+                runtime: proPipelines.primaryGlassDemandRuntime, targetWidth, targetHeight,
+                waterEnabled: proPipelines.primaryGlassDemandWater });
+              prepareIndirect = plan => primaryGlassDemandOwner.prepare({ encoder, plan, slot: currentViewSlot,
+                hit0: state.gbufHit0View, hit2: state.gbufHit2View, viewOffsetX });
+            }
             glassTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glass,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot, { prepareIndirect,
+                indirectDepths: proPipelines.primaryGlassDemandRuntime?.dispatchDepths });
             continue;
           }
           if (passId === 'specular') {

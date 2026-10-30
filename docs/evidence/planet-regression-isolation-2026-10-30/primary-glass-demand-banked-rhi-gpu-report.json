@@ -1,0 +1,195 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "cases": [
+    {
+      "name": "pattern-false-0",
+      "differences": 0,
+      "expectedActiveTiles": 12,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "pattern-false-210",
+      "differences": 0,
+      "expectedActiveTiles": 12,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "pattern-true-0",
+      "differences": 0,
+      "expectedActiveTiles": 15,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "pattern-true-210",
+      "differences": 0,
+      "expectedActiveTiles": 15,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "miss",
+      "differences": 0,
+      "expectedActiveTiles": 0,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "ring",
+      "differences": 0,
+      "expectedActiveTiles": 26,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "last",
+      "differences": 0,
+      "expectedActiveTiles": 1,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "nan",
+      "differences": 0,
+      "expectedActiveTiles": 1,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "omitted-producer-control",
+      "differences": 104,
+      "expectedActiveTiles": 26,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": true,
+      "reset": true
+    },
+    {
+      "name": "stale-seed",
+      "differences": 0,
+      "expectedActiveTiles": 26,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "stale-no-reset-control",
+      "differences": 104,
+      "expectedActiveTiles": 0,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": false
+    },
+    {
+      "name": "normal-recovery",
+      "differences": 0,
+      "expectedActiveTiles": 0,
+      "tiles": 26,
+      "depth": 1,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-3-pattern",
+      "differences": 0,
+      "expectedActiveTiles": 12,
+      "tiles": 26,
+      "depth": 3,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-3-miss",
+      "differences": 0,
+      "expectedActiveTiles": 0,
+      "tiles": 26,
+      "depth": 3,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-3-ring",
+      "differences": 0,
+      "expectedActiveTiles": 26,
+      "tiles": 26,
+      "depth": 3,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-3-last",
+      "differences": 0,
+      "expectedActiveTiles": 1,
+      "tiles": 26,
+      "depth": 3,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-12-pattern",
+      "differences": 0,
+      "expectedActiveTiles": 12,
+      "tiles": 26,
+      "depth": 12,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-12-miss",
+      "differences": 0,
+      "expectedActiveTiles": 0,
+      "tiles": 26,
+      "depth": 12,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-12-ring",
+      "differences": 0,
+      "expectedActiveTiles": 26,
+      "tiles": 26,
+      "depth": 12,
+      "omittedClassifier": false,
+      "reset": true
+    },
+    {
+      "name": "depth-12-last",
+      "differences": 0,
+      "expectedActiveTiles": 1,
+      "tiles": 26,
+      "depth": 12,
+      "omittedClassifier": false,
+      "reset": true
+    }
+  ],
+  "runtimeOwner": true,
+  "ownerIndirectReadbackAddsCopySrc": true,
+  "sourceHashes": {
+    "classifier": "77303ec4302038baa9dfccf40ec0ba955f4da9b33d8f7cd8e9c1fb9adbed2dc6",
+    "finalizer": "61ed98e90a6a9e26e2811a74e46458846225fb7fa473b95fb85de187970db78c"
+  },
+  "scope": "Actual shared classifier/finalizer and real indirect command execution with controlled GBuffer; NOT renderer admission, game FPS, startup or native parity",
+  "adapter": {},
+  "phase": "Complete"
+}

@@ -173,13 +173,15 @@ test('failed binding attempt cannot leak cached pass state into a fresh encode',
     targetWidth: 257, targetHeight: 129, stages, label: 'recovery',
   });
   const pipelines = { W: 'W', R: 'R' };
+  let failedEnded = 0;
   const failed = { beginComputePass() {
     return { setPipeline() {}, setBindGroup(index) {
       if (index === 1) throw new Error('injected binding failure');
-    } };
+    }, end() { failedEnded++; } };
   } };
   assert.throws(() => transport.encode(failed, pipelines, 'old-scene', 'old-effects', 257, 129, 0),
     /injected binding failure/);
+  assert.equal(failedEnded, 1);
   const recovered = fakeEncoder();
   transport.encode(recovered, pipelines, 'new-scene', 'new-effects', 257, 129, 0);
   assert.deepEqual(recovered.effective, oracle(planFor(257, 129), stages, pipelines,

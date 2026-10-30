@@ -177,6 +177,8 @@
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
+    const { primaryGlassDemand = false } = options;
+    if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof reliefDirectionalBounds !== 'boolean'
       || reliefDirectionalBounds && (!globalRelief || !worldGeometry)) throw TypeError('Directional relief capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
@@ -386,6 +388,17 @@
       if (failure) throw failure.reason;
     });
 
+    let primaryGlassDemandRuntime = null;
+    let primaryGlassDemandEnabled = primaryGlassDemand;
+    if (primaryGlassDemand) {
+      const job = compilerTail.then(() => window.EnginePrimaryGlassDemand.prepare({ device,
+        source: ray.createRayProGBufferCommonWGSL(), functionRange: window.EngineWgslModuleSelector.functionRange,
+        pipelineCache, assertOpen: () => { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); },
+      }));
+      compilerTail = job.catch(() => {});
+      primaryGlassDemandRuntime = await reportStage('Pro Render · primary Glass tile demand', () => job);
+    }
+
     const requiredCloudPasses = () => [...new Set([...corePassOrder,
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])];
@@ -545,6 +558,13 @@
     return {
       get pipelines() { return pipelines; },
       cooperativeAtmosphere,
+      get primaryGlassDemandRuntime() { return primaryGlassDemandEnabled ? primaryGlassDemandRuntime : null; },
+      setPrimaryGlassDemandEnabled(enabled) {
+        if (typeof enabled !== 'boolean' || enabled && !primaryGlassDemandRuntime) throw TypeError('Primary Glass demand is not prepared');
+        if (compilationStopped) throw Error('Pro renderer disposed');
+        primaryGlassDemandEnabled = enabled;
+      },
+      primaryGlassDemandWater: primaryWater,
       get cloudTransport() { return activeBank.cloudTransport; },
       setCloudTransportDemand,
       publishCloudTransport,

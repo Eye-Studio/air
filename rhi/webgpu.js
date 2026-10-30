@@ -272,7 +272,8 @@
     createGpuFrameTimer,
   };
 
-async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+    if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
@@ -435,6 +436,7 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
       signal,
       primaryTransmission,
       primaryWater,
+      primaryGlassDemand,
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
@@ -675,6 +677,7 @@ async function createWebGPURHI(canvas, { maxSpheres, primaryHitDiagnostics = fal
         refitEnabled = enabled;
       },
       ensureReflectionPasses,
+      setPrimaryGlassDemandEnabled(enabled) { proPipelines.setPrimaryGlassDemandEnabled(enabled); },
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
         return Object.freeze({

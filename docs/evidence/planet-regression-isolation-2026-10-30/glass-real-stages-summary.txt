@@ -1,0 +1,9 @@
+✔ manifest rejects inadmissible full-water sky variant rather than substituting a dry schedule (0.399ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 710.2472

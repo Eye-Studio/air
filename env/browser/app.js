@@ -1622,6 +1622,7 @@ async function initRHI() {
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
+    primaryGlassDemand: precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1',
     primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
     maxBoxes: MAX_BOXES,
@@ -3437,15 +3438,10 @@ function render(timeMs) {
   }
 }
 
-function appendPrecisionQANodes(...nodes) {
-  if (sceneLifetime.signal.aborted) return;
-  document.body.append(...nodes);
-  sceneLifetime.signal.addEventListener('abort', () => {
-    for (const node of nodes) node.remove();
-  }, { once: true });
-}
-
 function setupPrecisionQA() {
+  if (framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1') {
+    window.EnginePrimaryGlassDemandQA.attach({ rhi, signal: sceneLifetime.signal });
+  }
   // A local-only, fixed exterior view. Do not persist these settings to storage.
   simulationDate = new Date('2026-09-24T09:00:00Z');
   cameraMode = 'free';
@@ -3554,12 +3550,12 @@ function setupPrecisionQA() {
     label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;
   }
   label.style.cssText = 'position:fixed;top:12px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
-  appendPrecisionQANodes(label);
+  document.body.append(label);
   const metrics = document.createElement('div');
   metrics.id = 'precisionQaMetrics';
   metrics.textContent = 'Warming up frame-time sample...';
   metrics.style.cssText = 'position:fixed;top:50px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
-  appendPrecisionQANodes(metrics);
+  document.body.append(metrics);
   if (precisionQAView === 'lab-turn') {
     const reverse = document.createElement('button');
     reverse.textContent = 'QA reverse facing';
@@ -3569,7 +3565,7 @@ function setupPrecisionQA() {
     status.id = 'precisionQaTurn';
     status.style.cssText = 'position:fixed;top:125px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
     status.textContent = 'Waiting for character pose...';
-    appendPrecisionQANodes(reverse, status);
+    document.body.append(reverse, status);
   }
   setupWaterTransportDiagnostics();
   setupPrecisionQAMaterialDebugSwitcher();
@@ -3619,7 +3615,7 @@ function setupWaterTransportDiagnostics() {
     cameraButtons.push([button, view]);
     panel.append(button);
   }
-  appendPrecisionQANodes(panel);
+  document.body.append(panel);
   sync();
 }
 function resolvePrecisionQAMaterialDebug(view) {
@@ -3665,7 +3661,7 @@ function setupPrecisionQAMaterialDebugSwitcher() {
     panel.append(button);
   }
   panel.append(status);
-  appendPrecisionQANodes(panel);
+  document.body.append(panel);
   sync();
   return panel;
 }
