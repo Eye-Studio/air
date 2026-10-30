@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Delivered f8a842fc: docs/primary-sky-release-f8a842fc-2026-10-30.md. CI and
+actual HTTPS bundle/UI hashes pass; ordinary LOCAL Earth/Lab required-ready,
+images/errors/menu checked; PUBLIC Earth pipelines ready/errors[]/frame saved,
+but terrain visual correspondence FAILED acceptance (inspect primary-hit data).
+Reflections checkbox was OFF during38->26ms QA:
+never infer settings from pipeline-ready labels. Reflections-ON68ms includes
+32ms whole specular group; not a finished FPS fix, native or public GPU proof.
+
 Pro primary sky ownership: docs/pro-primary-sky-miss-2026-10-30.md. Shared
 Direct-only helper consumes the SAME unbiased trace MISS, never a certificate
 for the legacy2m-biased ray. Radius<=1 guards only the original query; no second
