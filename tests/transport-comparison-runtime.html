@@ -12,7 +12,12 @@ const host = await import(new URL(config.hostModule, import.meta.url));
 window.EngineTransportComparisonQA = { install: host.installTransportComparison,
   transform: candidate[config.exportName], name: config.name,
   initialArm: query.get('arm') || 'candidate', allowedFiles: config.allowedFiles };
+if (config.pointSummaryOwner === true) Object.assign(window.EngineTransportComparisonQA, {
+  ownerFactory: candidate.ownerFactory, installOwner: candidate.installPointSummaryOwnerHost,
+  appendPointTraceSummaries: candidate.appendPointTraceSummaries });
 function start(api) {
+  if (api.ownerFactory) api.installOwner({ window, ownerFactory: api.ownerFactory,
+    appendPointTraceSummaries: api.appendPointTraceSummaries });
   api.install({ window, document, location, history, MutationObserver, transform: api.transform,
     initialArm: api.initialArm, name: api.name, allowedFiles: api.allowedFiles });
 }

@@ -1,0 +1,89 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Free view"
+- button "Настройки" [active]
+- text: Aperture f/5.6 / 3.1 mm
+- text: ISO 100
+- text: Focal 17 mm
+- text: Height 348.3 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: FPS 5.1
+- text: Sim cap ∞
+- text: Ray 3.0
+- generic: "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s"
+- text: 24.09.2026 12:00:00
+- text: Time x1.00
+- dialog "Настройки движка":
+  - heading "Настройки" [level=2]
+  - paragraph: Графика, камера, освещение и мир
+  - button "Закрыть"
+  - combobox "Язык интерфейса":
+    - option "Русский" [selected]
+    - option "English"
+  - tablist "Разделы настроек":
+    - button "Система"
+    - button "Мир и физика"
+    - button "Камера"
+    - button "Свет и атмосфера"
+    - button "Рендеринг"
+    - button "Эффекты"
+    - button "Сравнение"
+  - group "Тени":
+    - generic: Тени
+    - checkbox "Тени Включено" [checked]
+    - text: Тени
+    - generic: Включено
+    - text: Метод расчёта теней
+    - combobox "Метод расчёта теней":
+      - option "Жёсткие"
+      - option "Несколько лучей"
+      - option "Аналитические" [selected]
+    - text: Обновление теней персонажа
+    - combobox "Обновление теней персонажа":
+      - option "На CPU" [selected]
+      - option "GPU (экспериментально)"
+    - paragraph: Тот же полный меш на CPU или GPU. Применяется при следующем входе в сцену.
+    - status: "Тени персонажа: CPU. Выбор применяется при следующем входе в сцену."
+  - group "Многопроходный рендеринг":
+    - generic: Многопроходный рендеринг
+    - paragraph: Свет, стекло, отражения и атмосфера рассчитываются отдельными проходами. Основные шейдеры загружаются при запуске сцены, отражения — в фоне.
+  - group "Трассировка":
+    - generic: Трассировка
+    - text: Метод рендеринга
+    - combobox "Метод рендеринга":
+      - option "Трассировка лучей" [selected]
+      - option "Трассировка путей"
+    - paragraph: "Трассировка лучей: прямой свет, тени и отражения. Трассировка путей: накопление выборок рассеянного света; требует времени для стабилизации изображения."
+  - group "Отражения":
+    - generic: Отражения
+    - checkbox "Отражения Включено" [checked]
+    - text: Отражения
+    - generic: Включено
+    - checkbox "Оптимизация отражений Включено" [checked]
+    - text: Оптимизация отражений
+    - generic: Включено
+    - text: Размытие отражений
+    - combobox "Размытие отражений":
+      - option "Выключено" [selected]
+      - option "Шумовые выборки"
+      - option "Выборки Пуассона"
+    - checkbox "Тени в отражениях Включено" [checked]
+    - text: Тени в отражениях
+    - generic: Включено
+    - text: Максимальная дистанция отражений
+    - slider "Максимальная дистанция отражений 140 м": "140"
+    - generic: 140 м
+- complementary:
+  - paragraph: "Exact point summaries / SpecularExpand only: selected=candidate; last-assembled=candidate; graphs=1. Changes apply on next scene entry."
+  - 'button "Next scene: reference" [disabled]'
+  - 'button "Next scene: candidate" [disabled]'
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1007.80 p95=1008.80 n=51 CPU total ms med=23.40 p95=45.35 n=51 CPU sim/player/char ms med=9.20 p95=19.35 n=51 CPU character subset ms med=7.70 p95=15.00 n=51 CPU packet ms med=8.50 p95=24.25 n=51 CPU present encode-submit ms med=3.90 p95=8.15 n=51 GPU frame ms med=74.78 p95=151.65 n=51 Scene present interval ms med=1001.20 p95=1026.45 n=50 counts raf=52 cpuFrames=51 scene=51 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=51 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=7.30 p95=22.30 n=51 CPU ray mesh subset ms med=0.20 p95=1.00 n=51 CPU present begin ms med=0.10 p95=0.35 n=51 CPU present scene-upload ms med=1.80 p95=4.55 n=51 CPU present views ms med=1.80 p95=4.65 n=51 CPU present finish-submit ms med=0.20 p95=0.40 n=51 CPU character present prepare subset ms med=0.00 p95=0.15 n=51 CPU character present encode subset ms med=1.40 p95=3.25 n=51 CPU character present history subset ms med=0.00 p95=0.10 n=51 CPU character present copy subset ms med=0.00 p95=0.00 n=51 CPU character present surface subset ms med=1.40 p95=3.20 n=51 CPU character present upload subset ms med=1.30 p95=3.00 n=51 CPU character present upload-write subset ms med=1.20 p95=2.95 n=51 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=51 CPU character present bind-group subset ms med=0.00 p95=0.10 n=51 CPU character present final-output subset ms med=0.00 p95=0.10 n=51 GPU pro-trace ms med=9.37 p95=13.57 n=51 GPU direct-tiled-light-transport ms med=7.60 p95=19.40 n=51 GPU glass-tiled-light-transport ms med=5.18 p95=9.04 n=51 GPU specular-stage-specularPrepare ms med=1.25 p95=3.24 n=51 GPU specular-stage-specularExpand ms med=20.45 p95=32.90 n=51 GPU specular-stage-specularLighting ms med=0.39 p95=1.25 n=51 GPU specular-stage-specularSolarLighting ms med=13.30 p95=20.84 n=51 GPU specular-stage-specularCompose ms med=0.46 p95=3.64 n=51 GPU pro-atmosphere ms med=15.40 p95=27.30 n=51 GPU pro-output ms med=1.70 p95=3.90 n=51 GPU beginRenderPass ms med=0.39 p95=0.95 n=51 GPU post-pass-0 ms med=0.07 p95=0.46 n=51 GPU post-tile-max-0 ms med=0.07 p95=0.31 n=45 GPU post-tile-neighbor-0 ms med=0.00 p95=0.28 n=45"
+- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 4 prepared layers · NASA under remaining nodata · CC-BY-4.0
+- 'link "Precision QA: fixed daylight / camera / objects. Return to game"':
+  - /url: /
+- generic: Warming up frame-time sample...
+- generic: "GPU burst ready: manual start, not browser FPS"
+- button "Run 240 GPU frames"

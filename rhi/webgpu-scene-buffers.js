@@ -23,7 +23,14 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, pointTraceSummary = false }) {
+    if (typeof pointTraceSummary !== 'boolean' || pointTraceSummary && !globalRelief) throw TypeError('Point trace summary requires global relief');
+    const rawReliefCapacity = (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 2 * (40 + 1025 * 1025)) * 4;
+    const reliefCapacity = globalRelief ? rawReliefCapacity + (pointTraceSummary ? 2 * ((1025 - 3) ** 2 * 6 + 3) * 4 : 0) : 64;
+    const derivePointPacket = pointTraceSummary ? window.EnginePointTracePacket?.appendPointTraceSummaries : null;
+    if (pointTraceSummary && (typeof derivePointPacket !== 'function'
+      || !(device.limits?.maxStorageBufferBindingSize >= reliefCapacity)
+      || !(device.limits?.maxBufferSize >= reliefCapacity))) throw RangeError('Point trace summary resource budget');
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -74,7 +81,7 @@
     const disabledWater = waterApi.packDisabled();
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     let globalReliefBuffer = device.createBuffer({
-      size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 2 * (40 + 1025 * 1025)) * 4 : 64,
+      size: reliefCapacity,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
@@ -154,19 +161,25 @@
     }
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      if (pointTraceSummary && packet instanceof Float32Array) packet = packet.slice();
       validateGlobalRelief(packet);
-      device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+      const gpuPacket = pointTraceSummary && packet[0] >= 3 ? derivePointPacket(packet) : packet;
+      if (gpuPacket.byteLength > reliefCapacity) throw RangeError('Point trace summary resource budget');
+      device.queue.writeBuffer(globalReliefBuffer, 0, gpuPacket);
       pointFrames = packetPointFrames(packet);
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
+      if (pointTraceSummary && packet instanceof Float32Array) packet = packet.slice();
       validateGlobalRelief(packet);
+      const gpuPacket = pointTraceSummary && packet[0] >= 3 ? derivePointPacket(packet) : packet;
+      if (gpuPacket.byteLength > reliefCapacity) throw RangeError('Point trace summary resource budget');
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         label: 'global-relief-candidate' });
-      try { device.queue.writeBuffer(candidate, 0, packet); }
+      try { device.queue.writeBuffer(candidate, 0, gpuPacket); }
       catch (error) { candidate.destroy(); throw error; }
       let committed = false, closed = false;
       function check() {
@@ -196,11 +209,20 @@
         || frame.some((value, i) => i % 32 >= 3 && value !== pointFrames[Math.floor(i / 32)].template[i % 32])) {
         throw RangeError('Global relief point frame');
       }
+      if (pointTraceSummary) {
+        const bits = new Uint32Array(frame.buffer, frame.byteOffset, frame.length);
+        for (let i = 0; i < pointFrames.length; i++) {
+          const template = pointFrames[i].template;
+          const expected = new Uint32Array(template.buffer, template.byteOffset, template.length);
+          for (let j = 3; j < 32; j++) if (bits[i * 32 + j] !== expected[j]) throw RangeError('Global relief immutable point frame');
+        }
+      }
       let changed = false;
       for (let i = 0; i < pointFrames.length; i++) {
         const entry = pointFrames[i], part = frame.subarray(i * 32, i * 32 + 32);
         if (part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
-        device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
+        // Derived metadata occupies immutable frame padding; only anchors move.
+        device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, pointTraceSummary ? part.subarray(0, 3) : part);
         entry.template = part.slice(); changed = true;
       }
       return changed;

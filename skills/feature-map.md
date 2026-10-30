@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Scoped exact-summary owner/runtime candidate:
+docs/specular-point-summary-runtime-2026-10-30.md. Shared existing table/packet
+builders, opt-in resource+generation owner,12B rebase and two-view rollback,
+SpecularExpand-only QA. Source/Naga and actualfixedC/R/C/error-free/menu gates
+pass, ROI exact. WholeGPU65.831/65.929/65.929ms despite Expand improvement:
+NO useful whole-frame win or default/native/public promotion. Don't repeat
+unchanged scope. Preserve ROOT unrelated WIP and ordinary quality limits.
+
 Workgroup-local resumable root queue: docs/queued-relief-2026-10-30.md and
 docs/resumable-relief-2026-10-30.md. Actual GPU queue/cursor8640exact matches;
 scalar/cursor1ULP limit explicitly retained. Cost gateCLOSED/REJECTED: queue

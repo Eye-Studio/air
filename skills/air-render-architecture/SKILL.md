@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Private exact-summary owner: docs/specular-point-summary-runtime-2026-10-30.md.
+Opt-in70,771,100B buffer/per-device limits, raw copied nodes+tables published
+together; immutable all-frame bit guards before12B anchor writes. Keep existing
+transaction lock/rebase rejection and both-view binding rollback. QA overrides
+only SpecularExpand with identical expanded-buffer ownership in both arms;
+ordinary flag/index/native stay unchanged. Actual3entries/layouts/error-free
+but NO useful whole-frame win; no default/native/max-window allocation acceptance.
+
 Browser device/cache: docs/device-session-pipeline-reuse-2026-10-29.md.
 Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
 resources cached; one active loss observer. Critical borrowed-resource retirement

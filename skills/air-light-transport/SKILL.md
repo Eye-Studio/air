@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact summaries/full-scene candidate: docs/specular-point-summary-runtime-2026-10-30.md.
+Existing f32 min/max/difference tables now have a reviewed optional owner and
+SpecularExpand-only QA transform; interpolation/root/normal functions unchanged.
+Actual C/R/C wholeGPU65.831/65.929/65.929ms,Expand18.252/18.743/17.990:
+component gain only, NO useful whole-frame win/default promotion. ROI2,016,000
+RGB exact/errors[]; same device/leases1/2/3. Do not repeat unchanged scope.
+Both arms use the same node/table packet, so compare computation not geometry.
+
 Queued root candidate: docs/queued-relief-2026-10-30.md. Actual8640GPU comparisons
 match the UNQUEUED CURSOR bitwise, control4756differences/repair0/errors[]. The
 original scalar comparison still has the same1ULP real-ray discrepancy; do not

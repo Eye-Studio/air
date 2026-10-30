@@ -1,0 +1,32 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=1 device=1",
+    "timestamp": "2026-10-30T13:48:41.997Z",
+    "url": "https://localhost:4173/app.629f6b8d8d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=1 device=1 cache={\"entries\":19,\"hits\":0,\"misses\":19,\"retired\":false,\"layouts\":10,\"pending\":0}",
+    "timestamp": "2026-10-30T13:59:33.025Z",
+    "url": "https://localhost:4173/app.629f6b8d8d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=2 device=1",
+    "timestamp": "2026-10-30T13:59:47.595Z",
+    "url": "https://localhost:4173/app.629f6b8d8d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] release lease=2 device=1 cache={\"entries\":20,\"hits\":18,\"misses\":20,\"retired\":false,\"layouts\":10,\"pending\":0}",
+    "timestamp": "2026-10-30T14:02:55.221Z",
+    "url": "https://localhost:4173/app.629f6b8d8d.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU session] acquire lease=3 device=1",
+    "timestamp": "2026-10-30T14:02:56.311Z",
+    "url": "https://localhost:4173/app.629f6b8d8d.js"
+  }
+]
