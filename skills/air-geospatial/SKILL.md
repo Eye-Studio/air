@@ -12,6 +12,9 @@ support and complete composed-field enclosure; actor-only extrema are insufficie
 The small-angle projection trial is closed without a speedup; its receipt is
 docs/small-angle-projection-2026-10-30.md. Do not revive unchanged arithmetic or
 queue trials, or treat CPU hierarchy tests as scene performance acceptance.
+Prepared height-range queries own an extra bounded copy; mixed-field enclosures
+model v4 additive camera detail and the solver's acceptance band, not just zero.
+They are CPU arithmetic contracts, NOT admitted GPU/projection skip certificates.
 
 Physical WorldCover bands: docs/worldcover-physical-rgb-2026-10-30.md.
 Delivered runtime receipt: docs/worldcover-rgb-release-bc7877c9-2026-10-30.md.
