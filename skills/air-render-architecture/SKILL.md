@@ -27,8 +27,14 @@ owner admission or new startup/FPS/public improvement is established yet.
 Correction: real Glass stage depths are3(dry)/12(full), so unit-only7542
 always retained original work and was NOT benchmarked. Banked4bd6 uses exact
 ordered[1,3,12] bank-major triples; config/finalizer/owner order must match.
-Actual20ownerGPU cases +six-real-profile tests pass; fullscene gate remains
-open. Do not rerun7542 as if it were an active optimization. See that receipt.
+Actual20ownerGPU cases +six-real-profile tests pass. Fixed Earth real
+OFF/ON/OFF46.989/44.958/47.251ms includes admission overhead, exact displayROI:
+4.32..4.85% wholeGPU reduction, not startup/foregroundFPS/native acceptance.
+Active-ring Orbit33.030/33.980/33.161ms regresses2.47..2.88%, identical display
+ROI; universal/default admission REJECTED. Actual SpecularOFF fallback transition
+preserves full Glass/identical image. DefaultOFF; ordinary/native/stereo/moving
+view gates remain open. Do not rerun7542 or either completed pair unchanged.
+No startup improvement. See that receipt before another cost-policy design.
 
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md before another
 optimization. Both invocation-private AND per-view producer/header certificates

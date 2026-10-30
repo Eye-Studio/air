@@ -195,3 +195,48 @@ controls and returned normally. Do not repeat this completed Earth pair without
 a material source/view delta. Active Orbit/ordinary images and cost, relevant
 feature-toggle regressions, native scheduling, default admission and public
 delivery remain OPEN. Candidate is still defaultOFF and not deployed.
+
+## Completed Active-ring Orbit Gate / Universal Admission Rejected
+Same clean4bd6, same-document orbit-inside OFF/ON/OFF,240submittedframes and
+120completeGPU samples per mode, visible/focused, no skipped frames/truncation
+or runtime errors. WholeGPU medians33.030144/33.980416/33.161216ms; Glass
+28.835840/29.425664/28.901376ms. ON classifier0.262144ms, finalizer below
+timestamp resolution; whole-frame includes all overhead. ON is2.47..2.88%
+slower than the two controls. Finite clocks are recorded, not locked or
+synchronized. This is not a foreground FPS measurement.
+
+DisplayROI(200,180,650,850),552500pixels/1657500RGB components, is exact
+for both ON and reverseOFF against firstOFF. Actual visible glass tube/ribs
+were inspected; diagnostic view culls the character, so this does not establish
+ordinary gameplay/character placement quality. Atmosphere100%, cloudsOFF,
+ray tracing, analytical CPU shadows, reflections/reflection shadowsON,
+glossyOFF, reflection distance140m; four NASA photo layers ready.
+
+Actual reflectionOFF transition was separately exercised after the ON/OFF
+sequence, for240frames per admissionOFF/ON mode. Both profiles omit Specular
+AND classifier/finalizer, retain full Glass, and have exact same displayROI.
+Thus the passthrough guard works on this real GPU transition, not only mocks.
+No timing comparison is claimed for that guard check. Reflection settings
+were restored, admission disabled, menu exit removed both diagnostic controls.
+
+Evidence: `glass-demand-orbit-scene-summary.json`, its raw OFF/ON/OFF reports,
+images/clocks/settings, `glass-demand-orbit-reflections-off-admission-*-burst.json`
+and `glass-demand-orbit-guard-image-comparison.json`, in the same evidence dir.
+Raw console capture includes replayed previous-document entries stamped at
+23:34:04UTC; do NOT sum those as current compilation. Actual current entries
+show GlassPrepare70.276s, GlassSolar102.368s, SpecularSolar97.405s. Startup
+remains unacceptable and is NOT improved by this runtime demand classifier.
+
+Decision: universal/default admission is REJECTED. Keep defaultOFF; the
+Earth4.3..4.9% gain cannot justify the active-ring regression. Do not repeat
+these two completed view pairs unchanged, redeploy unchanged instrumentation,
+or use a scene-name switch as a universal performance policy. A genuinely
+different cost-admission method would need its own complete-cost gate; none
+is implemented/accepted here. Ordinary/native/default/public gates remain open.
+
+Independent bounded Codex review found no additional supported-plan incorrect
+skip, but identified resize/feature/view transition gates. Research host tests
+now add successive ON/SpecularOFF/disabled/ON and odd515x131 resize/retirement
+regressions; coordinator reran19hosttestsPASS. These are mocked contracts,
+not device-loss, stereo, moving-character or native GPU acceptance. Frozen
+clean4bd6 source/build is unchanged by these test-only additions.

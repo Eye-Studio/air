@@ -84,8 +84,12 @@ benchmark an unsupported-Z fallback. Banked20controlledGPUcases pass; real
 fixed Earth OFF/ON/OFF46.989/44.958/47.251ms includes new producer/finalizer
 and indirect overhead, exact629000pixel displayROI. One scoped4.32..4.85%
 wholeGPU improvement is NOT foregroundFPS, startup, native or universal gain.
-Do not repeat unchanged Earth pair. Active Orbit/ordinary image and cost,
-feature toggles, default admission and public delivery remain separate gates.
+Active-ring Orbit33.030/33.980/33.161ms is2.47..2.88% SLOWER, exact552500pixel
+ROI. Actual SpecularOFF transition omits classifier/Specular and preserves
+full Glass/identical image in both admission modes. Universal/default admission
+REJECTED; do not repeat either unchanged pair. Ordinary/stereo/moving-character/
+native/public gates are separate. Do not sum replayed console entries from a
+previous document into a new compile total; current logs retain timestamps.
 
 Local HTTPS renewal: docs/local-https-renewal-2026-10-30.md. Expired leaf blocked
 restart; new exact-address non-CA leaf generated and server restored, OS trust

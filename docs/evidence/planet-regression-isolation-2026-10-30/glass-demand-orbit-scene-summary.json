@@ -1,0 +1,363 @@
+{
+  "candidate": "4bd6bb394d23ada615887564b8f903f4826d612a",
+  "runs": {
+    "off": {
+      "frames": 240,
+      "samples": 120,
+      "gpuFrame": {
+        "count": 120,
+        "median": 33.030144,
+        "p95": 34.275328
+      },
+      "gpuPasses": {
+        "pro-trace": {
+          "count": 120,
+          "median": 0.851968,
+          "p95": 1.376256
+        },
+        "direct-tiled-light-transport": {
+          "count": 120,
+          "median": 1.048576,
+          "p95": 1.0584063999999993
+        },
+        "glass-tiled-light-transport": {
+          "count": 120,
+          "median": 28.83584,
+          "p95": 29.884416
+        },
+        "specular-tiled-light-transport": {
+          "count": 120,
+          "median": 1.703936,
+          "p95": 2.097152
+        },
+        "pro-atmosphere": {
+          "count": 120,
+          "median": 0.065536,
+          "p95": 0.131072
+        },
+        "pro-output": {
+          "count": 120,
+          "median": 0.131072,
+          "p95": 0.131072
+        },
+        "post-pass-0": {
+          "count": 120,
+          "median": 0,
+          "p95": 0.065536
+        },
+        "beginRenderPass": {
+          "count": 120,
+          "median": 0.196608,
+          "p95": 0.196608
+        },
+        "post-tile-max-0": {
+          "count": 120,
+          "median": 0.065536,
+          "p95": 0.065536
+        },
+        "post-tile-neighbor-0": {
+          "count": 120,
+          "median": 0,
+          "p95": 0.065536
+        }
+      },
+      "visibility": "visible",
+      "focus": true,
+      "clocks": {
+        "count": 60,
+        "lastFour": [
+          [
+            "2026-10-30T23:45:01.2347694Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "900",
+            "810",
+            "2",
+            "28.81"
+          ],
+          [
+            "2026-10-30T23:45:01.8006938Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "900",
+            "810",
+            "71",
+            "29.52"
+          ],
+          [
+            "2026-10-30T23:45:02.3625503Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "900",
+            "810",
+            "2",
+            "28.40"
+          ],
+          [
+            "2026-10-30T23:45:02.9237083Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "630",
+            "810",
+            "73",
+            "29.55"
+          ]
+        ],
+        "scope": "Finite observations, not clock-locked or GPU-sample synchronized"
+      }
+    },
+    "on": {
+      "frames": 240,
+      "samples": 120,
+      "gpuFrame": {
+        "count": 120,
+        "median": 33.980416000000005,
+        "p95": 35.002777599999995
+      },
+      "gpuPasses": {
+        "pro-trace": {
+          "count": 120,
+          "median": 0.851968,
+          "p95": 0.9863167999999999
+        },
+        "direct-tiled-light-transport": {
+          "count": 120,
+          "median": 1.048576,
+          "p95": 1.3139968
+        },
+        "glass-tiled-light-transport": {
+          "count": 120,
+          "median": 29.425663999999998,
+          "p95": 30.343168
+        },
+        "specular-tiled-light-transport": {
+          "count": 120,
+          "median": 1.703936,
+          "p95": 2.031616
+        },
+        "pro-atmosphere": {
+          "count": 120,
+          "median": 0.131072,
+          "p95": 0.131072
+        },
+        "pro-output": {
+          "count": 120,
+          "median": 0.131072,
+          "p95": 0.131072
+        },
+        "post-pass-0": {
+          "count": 120,
+          "median": 0.065536,
+          "p95": 0.065536
+        },
+        "beginRenderPass": {
+          "count": 120,
+          "median": 0.196608,
+          "p95": 0.196608
+        },
+        "post-tile-max-0": {
+          "count": 120,
+          "median": 0.065536,
+          "p95": 0.065536
+        },
+        "post-tile-neighbor-0": {
+          "count": 120,
+          "median": 0,
+          "p95": 0.065536
+        },
+        "primary-glass-demand-classify": {
+          "count": 120,
+          "median": 0.262144,
+          "p95": 0.2719743999999994
+        },
+        "primary-glass-demand-finalize": {
+          "count": 120,
+          "median": 0,
+          "p95": 0
+        }
+      },
+      "visibility": "visible",
+      "focus": true,
+      "clocks": {
+        "count": 60,
+        "lastFour": [
+          [
+            "2026-10-30T23:45:55.6401468Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "930",
+            "810",
+            "5",
+            "28.49"
+          ],
+          [
+            "2026-10-30T23:45:56.2005887Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "1035",
+            "810",
+            "2",
+            "29.01"
+          ],
+          [
+            "2026-10-30T23:45:56.7617546Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P0",
+            "1710",
+            "7001",
+            "1",
+            "31.40"
+          ],
+          [
+            "2026-10-30T23:45:57.3257162Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P0",
+            "1710",
+            "7001",
+            "1",
+            "45.68"
+          ]
+        ],
+        "scope": "Finite observations, not clock-locked or GPU-sample synchronized"
+      }
+    },
+    "reverse": {
+      "frames": 240,
+      "samples": 120,
+      "gpuFrame": {
+        "count": 120,
+        "median": 33.161216,
+        "p95": 34.2130688
+      },
+      "gpuPasses": {
+        "pro-trace": {
+          "count": 120,
+          "median": 0.851968,
+          "p95": 1.31072
+        },
+        "direct-tiled-light-transport": {
+          "count": 120,
+          "median": 1.048576,
+          "p95": 1.3139968
+        },
+        "glass-tiled-light-transport": {
+          "count": 120,
+          "median": 28.901376,
+          "p95": 29.756620799999997
+        },
+        "specular-tiled-light-transport": {
+          "count": 120,
+          "median": 1.703936,
+          "p95": 2.162688
+        },
+        "pro-atmosphere": {
+          "count": 120,
+          "median": 0.131072,
+          "p95": 0.131072
+        },
+        "pro-output": {
+          "count": 120,
+          "median": 0.131072,
+          "p95": 0.131072
+        },
+        "post-pass-0": {
+          "count": 120,
+          "median": 0.065536,
+          "p95": 0.065536
+        },
+        "beginRenderPass": {
+          "count": 120,
+          "median": 0.196608,
+          "p95": 0.196608
+        },
+        "post-tile-max-0": {
+          "count": 120,
+          "median": 0.065536,
+          "p95": 0.065536
+        },
+        "post-tile-neighbor-0": {
+          "count": 120,
+          "median": 0,
+          "p95": 0.065536
+        }
+      },
+      "visibility": "visible",
+      "focus": true,
+      "clocks": {
+        "count": 60,
+        "lastFour": [
+          [
+            "2026-10-30T23:46:59.9200400Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P3",
+            "1185",
+            "5001",
+            "2",
+            "52.06"
+          ],
+          [
+            "2026-10-30T23:47:00.4866865Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P3",
+            "1185",
+            "5001",
+            "2",
+            "47.39"
+          ],
+          [
+            "2026-10-30T23:47:01.0351957Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P3",
+            "1185",
+            "5001",
+            "2",
+            "48.76"
+          ],
+          [
+            "2026-10-30T23:47:01.5960262Z",
+            "NVIDIA GeForce RTX 3060 Ti",
+            "P5",
+            "630",
+            "810",
+            "2",
+            "48.60"
+          ]
+        ],
+        "scope": "Finite observations, not clock-locked or GPU-sample synchronized"
+      }
+    }
+  },
+  "errors": [],
+  "images": {
+    "comparisons": [
+      {
+        "mode": "on",
+        "changedComponents": 0,
+        "max": 0,
+        "components": 1657500,
+        "mean": 0
+      },
+      {
+        "mode": "reverse",
+        "changedComponents": 0,
+        "max": 0,
+        "components": 1657500,
+        "mean": 0
+      }
+    ],
+    "roi": {
+      "y": 180,
+      "height": 850,
+      "x": 200,
+      "width": 650
+    },
+    "scope": "Decoded 8-bit display ROI, excludes diagnostic overlays; not HDR or ordinary scene artistic acceptance",
+    "pixels": 552500
+  },
+  "wholeGpuIncreasePercent": [
+    2.876984126984139,
+    2.4703557312252933
+  ],
+  "decision": "Universal/default admission REJECTED: fixed active-ring view is slower. Earth-only result is insufficient; no default or production promotion.",
+  "scope": "One same-document fixed orbit-inside QA view, RTX3060Ti; display ROI not HDR/ordinary gameplay/whole-goal quality. No startup or foreground FPS improvement."
+}

@@ -1,0 +1,19 @@
+{
+  "pixels": 552500,
+  "comparisons": [
+    {
+      "max": 0,
+      "mean": 0.0,
+      "components": 1657500,
+      "mode": "on",
+      "changedComponents": 0
+    }
+  ],
+  "scope": "Decoded 8-bit display ROI, excludes diagnostic overlays; not HDR or ordinary scene artistic acceptance",
+  "roi": {
+    "height": 850,
+    "width": 650,
+    "y": 180,
+    "x": 200
+  }
+}

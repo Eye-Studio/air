@@ -5,8 +5,9 @@ Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
 terrain/photos, water, game, VR, input/audio/physics). Priority remains real Earth
 performance/startup and stable delivery, not another passing synthetic fixture.
-Previous turn PROGRESS; current turn PROGRESS: real RHI owner/integration,
-consumer audit/failure fix, depth-bank correction, clean checks and actual GPU.
+Previous user-facing turn NO PROGRESS (status only). Current turn PROGRESS:
+actual active-ring GPU gate rejects universal admission, actual SpecularOFF
+transition passes, reviewed/tested two host-transition regressions, Git evidence.
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md; closed trials
 must not be rediscovered. Older chronological handoff is preserved in
 docs/agent-status-history-2026-10-31.md. Cursor model-executor breaker stays;
@@ -22,7 +23,8 @@ no paid retry. One reused Codex worker Archimedes is idle.
   QA cleanup imported. Receipt .air-agents/primary-glass-demand-main.json.
 - Research .air-agents/release-validation/menu-route-96812632 has additional
   prototypes/tests; inherited GitHEAD NOT provenance. Long research head is in
-  .air-agents/glass-rhi-banks-private.json (latest verified6f4b90f7), NOT4bd6.
+  .air-agents/glass-orbit-private.json (latest checkpoint receipt), NOT4bd6.
+  Predecessors6f4b90f7 and6a39aabb preserve RHI and measured Earth evidence.
 - One HTTPS4173 listener PID22468 serves ROOT dist. Exact candidate HTML/bundles
   at /ground/glass-demand-runtime.html; root build-info/assets NOT replaced.
   Stage receipt .air-agents/glass-demand-main-stage.json. No extra server,
@@ -37,7 +39,7 @@ no paid retry. One reused Codex worker Archimedes is idle.
   blocked, no alternate deletion attempted. Outside tracked source/build output.
 
 ## Runtime Gate / Next Action
-- Browser3/replayTab1570325110, HANDOFF MARKED, exact URL:
+- Browser3/replayTab1570325110, MENU / DELIVERABLE MARKED, exact URL:
   https://localhost:4173/ground/glass-demand-runtime.html?qa=orbit-inside&framePerf=1&gpuPassPerf=1&gpuBurst=1&gpuBurstStart=manual&primaryGlassDemand=1
 - Earth same-document OFF/ON/OFF COMPLETED: wholeGPU medians
   46.989312/44.957696/47.251456ms; Glass3.080192/.589824/3.080192ms.
@@ -48,12 +50,23 @@ no paid retry. One reused Codex worker Archimedes is idle.
 - Source evidence glass-demand-bank-scene-summary.json plus raw images,
   reports/settings/clocks. P0 late ON/reverseOFF1905/7001MHz; clocks not
   synchronized/locked and firstOFF capture incomplete. Reverse reproducesOFF.
-- Earth returned to MENU normally; diagnostics removed. Do NOT repeat its
-  completed pair unchanged. Current turn navigated SAME tab to orbit-inside:
-  initial observation Boot3/13%, WebGPU init. Revalidate same live compiler.
-- No shell/test/native job left running. Archimedes assigned bounded read-only
-  feature-toggle/view/lifecycle review; coordinator owns Orbit GPU acceptance.
-- Ordinary/Orbit/native gates remain OPEN. Do not deploy default-OFF
+- Active-ring Orbit OFF/ON/OFF COMPLETED:33.030144/33.980416/33.161216ms,
+  240frames/120samples each, errors[], no skips/truncation;552500pixelROI exact.
+  ON2.47..2.88% SLOWER. Universal/default admission REJECTED; defaultOFF.
+  Raw glass-demand-orbit-*; scene-summary is authoritative. Finite clocks
+  not locked/synchronized. Diagnostic view culls character, not gameplay proof.
+- Real SpecularOFF transition:240frames each admissionOFF/ON, no Specular OR
+  demand passes, fullGlass retained, sameROI exact. Restored reflectionsON,
+  admissionOFF, returned to MENU; both diagnostic controls removed.
+- No live compiler/shell/test/native/sampler job. Clock sessions21377/86437/
+  23993 TERMINAL0. One server22468 unchanged; Archimedes idle after review
+  and two disjoint host-transition tests, coordinator reran19hosttestsPASS.
+- Do NOT repeat Earth/Orbit pairs or recompile unchanged candidate. Startup
+  remains unacceptable (actual GlassPrepare70s/GlassSolar102s/SpecularSolar97s).
+  Next performance work must target compulsory reflection/atmosphere work or
+  startup demand with a material source delta, not another renamed microcache
+  or a scene-name exception. Consult decision index BEFORE decomposition.
+- Ordinary/native/stereo/moving-view gates remain OPEN. Do not deploy default-OFF
   instrumentation merely to count a deployment; promote only accepted runtime.
 
 ## Implementation And Evidence
@@ -77,5 +90,7 @@ COPY_SRC only for readback, not production. Raw primary-glass-demand-banked-*
 in docs/evidence/planet-regression-isolation-2026-10-30.
 Additional research tests/primary-glass-real-stages.test.mjs8PASS across all
 six REAL manifest profiles; catches old[1] mutant false-admission. Test-only,
-not yet in frozen4bd6 clean artifact. Need preserve it in next knowledge/source
-checkpoint. Fullscene/ordinary/native/Metal/cost/public gates remain OPEN.
+not in frozen4bd6 clean artifact, preserved in6f4 checkpoint. Two new research
+host-transition tests cover ON/SpecularOFF/disabled/ON and odd515x131 resize;
+mock contracts only, not GPU stereo/device-loss/character acceptance.
+Original goal/ordinary/native/Metal/startup/public gates remain OPEN.

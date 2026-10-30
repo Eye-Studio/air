@@ -7,7 +7,10 @@ Browser RHI owner now preserves actual Z3/Z12 banks, same-frame/view lifetime,
 and scratch consumer safety; controlled GPU omission/stale/recovery pass.
 One fixed Earth OFF/ON/OFF whole-GPU46.989/44.958/47.251ms, exact displayROI:
 4.32..4.85% reduction, not foregroundFPS/startup/native/default/public acceptance.
-Do not repeat that unchanged Earth pair. Active Orbit/ordinary gates remain open.
+Active-ring Orbit33.030/33.980/33.161ms regresses2.47..2.88%, exact552500pixel
+displayROI; actual SpecularOFF guard transition passes. Universal/default
+admission REJECTED, defaultOFF. Do not repeat unchanged Earth/Orbit pairs;
+ordinary/native/startup/public acceptance remains open. Receipt records limits.
 Ordinary public startup evidence: docs/public-earth-startup-2026-10-31.md.
 Do not repeat the earlier zero-primary-Glass CPU snapshot/marker-store audit.
 

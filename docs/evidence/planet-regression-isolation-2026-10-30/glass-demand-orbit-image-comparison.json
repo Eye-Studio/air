@@ -1,0 +1,26 @@
+{
+  "comparisons": [
+    {
+      "mode": "on",
+      "changedComponents": 0,
+      "max": 0,
+      "components": 1657500,
+      "mean": 0.0
+    },
+    {
+      "mode": "reverse",
+      "changedComponents": 0,
+      "max": 0,
+      "components": 1657500,
+      "mean": 0.0
+    }
+  ],
+  "roi": {
+    "y": 180,
+    "height": 850,
+    "x": 200,
+    "width": 650
+  },
+  "scope": "Decoded 8-bit display ROI, excludes diagnostic overlays; not HDR or ordinary scene artistic acceptance",
+  "pixels": 552500
+}
