@@ -1,0 +1,63 @@
+{
+  "runtimeRevision": "6e48acf7658a9fa652c305c6555a110d6a291c55",
+  "publishedSource": "3ff2ca6d2a650325ae7be59ed3deec7581852ff0",
+  "stage": {
+    "revision": "6e48acf7658a9fa652c305c6555a110d6a291c55",
+    "scope": "Exact clean ordinary HTML and hashed bundles at loopback QA path; existing build-info/assets untouched",
+    "htmlSHA256": "fac15b80f6b99d15f933b716b4461b4b596419f96fa0bb523303ada3e6b943d9",
+    "files": [
+      {
+        "name": "app.8f44414f80.js",
+        "sha256": "8f44414f80dbf562925345f4e5d31029ad03ba45fb4aaa42ed495d0307884cc2"
+      },
+      {
+        "name": "character.88586e2d10.js",
+        "sha256": "88586e2d101449a11ed0e8dc4c980b1919c51aa558e4f2cd96261a3c401b16ed"
+      },
+      {
+        "name": "landing.00c6d53919.css",
+        "sha256": "00c6d53919d0ea81426faf1baa587a2de482a0902f29f606f94f61dba54e1c0a"
+      },
+      {
+        "name": "landing.d91d546fd2.js",
+        "sha256": "d91d546fd2449c4fa7171b871c38b31ce317b3e0a6c5c75e043bf5f678f0783a"
+      },
+      {
+        "name": "styles.be87a848e6.css",
+        "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917"
+      }
+    ]
+  },
+  "earth": {
+    "frames": 240,
+    "gpu": {
+      "count": 120,
+      "median": 47.546368,
+      "p95": 49.4239744
+    },
+    "expand": {
+      "count": 120,
+      "median": 8.224768000000001,
+      "p95": 8.650752
+    },
+    "roi": {
+      "x": 0,
+      "y": 180,
+      "width": 850,
+      "height": 740,
+      "differentPixels": 0,
+      "maxDifference": 0,
+      "encoding": "decoded JPEG display, not raw HDR"
+    }
+  },
+  "sceneTransitions": [
+    "Earth ready",
+    "Menu",
+    "Orbit ready",
+    "Menu",
+    "Lab ready",
+    "Menu"
+  ],
+  "errors": [],
+  "limits": "Fixed Earth view timing; Orbit/Lab startup only, not comparative quality/FPS. Native compile only. Public delivery pending."
+}

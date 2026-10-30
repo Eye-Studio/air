@@ -51,6 +51,26 @@ types. Initial clean-copy dependency-path failures were environment setup,
 resolved by reusing the installed node_modules, not by skipping assertions.
 ROOT logs .air-agents/relief-directional-main-{tests-fixed,build-fixed,native}.log.
 
-Ordinary browser startup/image, menu reentry, Orbit/Lab regressions, public delivery and
-cross-adapter performance remain separate gates. This is not final Earth FPS,
+Clean ordinary-bundle QA (no comparison wrapper) also completed240frames:
+wholeGPU47.546368ms/p9549.4239744, Expand8.224768ms; the same629000displayROI
+pixels match reference exactly, errors[]. Earth->Menu->Orbit->Menu->Lab->Menu
+startup checks completed without errors. Orbit/Lab are startup-only checks,
+not comparative image/FPS acceptance. During Earth burst, nvidia-smi reported
+RTX3060Ti/P0/1890MHz SM/7001MHz memory; other-workload isolation is not proven.
+
+## Public Delivery
+
+Runtime3ff2ca6d2a650325ae7be59ed3deec7581852ff0 was pushed to main.
+Deploy41116845589 succeeded, build226s/deploy40s on fsaint-vps-2; no retries or
+extra Telegram tests. HTTPS verifier confirms exact revision, page references,
+bundle content hashes and declared UI assets. Public app.1791b5585f.js differs
+from local app hash due build output; source revision and verifier scope are
+explicit. Actual public GROUND menu opened without errors in the existing tab.
+No public scene GPU/FPS or Mac/iPhone/native rendering claim follows from this.
+Evidence: blend-erp-deploy.json, public-release.json, public-menu.jpg and
+public-menu-errors.json in the evidence directory above. Ordinary bundle source,
+timing and transition receipts are blend-erp-production-*.
+
+Cross-adapter performance and ordinary/public full-scene quality remain separate
+gates. This is not final Earth FPS,
 whole-planet data quality, native parity or completion of the overall goal.

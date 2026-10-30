@@ -9,6 +9,9 @@ Shared SpecularExpand relief bounds: docs/relief-directional-runtime-2026-10-30.
 Actual same-view C/R/C saves15..17% whole GPU with exact629000pixel displayROI.
 One captured workload is not all-view/cross-adapter/native parity. Keep original
 scalar fallbacks, field/root/ABI and explicit OFF capability unchanged.
+Published runtime3ff2ca6d/deploy41116845589 verified via HTTPS and public menu;
+clean ordinary-bundle fixed Earth GPU47.55ms vs57.34ms reference. This remains
+one RTX3060Ti view, not public-scene/Mac/native FPS acceptance.
 
 
 Physical WorldCover bands: docs/worldcover-physical-rgb-2026-10-30.md.
