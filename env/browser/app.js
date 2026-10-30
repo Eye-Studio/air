@@ -3437,6 +3437,14 @@ function render(timeMs) {
   }
 }
 
+function appendPrecisionQANodes(...nodes) {
+  if (sceneLifetime.signal.aborted) return;
+  document.body.append(...nodes);
+  sceneLifetime.signal.addEventListener('abort', () => {
+    for (const node of nodes) node.remove();
+  }, { once: true });
+}
+
 function setupPrecisionQA() {
   // A local-only, fixed exterior view. Do not persist these settings to storage.
   simulationDate = new Date('2026-09-24T09:00:00Z');
@@ -3546,12 +3554,12 @@ function setupPrecisionQA() {
     label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;
   }
   label.style.cssText = 'position:fixed;top:12px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
-  document.body.append(label);
+  appendPrecisionQANodes(label);
   const metrics = document.createElement('div');
   metrics.id = 'precisionQaMetrics';
   metrics.textContent = 'Warming up frame-time sample...';
   metrics.style.cssText = 'position:fixed;top:50px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
-  document.body.append(metrics);
+  appendPrecisionQANodes(metrics);
   if (precisionQAView === 'lab-turn') {
     const reverse = document.createElement('button');
     reverse.textContent = 'QA reverse facing';
@@ -3561,7 +3569,7 @@ function setupPrecisionQA() {
     status.id = 'precisionQaTurn';
     status.style.cssText = 'position:fixed;top:125px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
     status.textContent = 'Waiting for character pose...';
-    document.body.append(reverse, status);
+    appendPrecisionQANodes(reverse, status);
   }
   setupWaterTransportDiagnostics();
   setupPrecisionQAMaterialDebugSwitcher();
@@ -3611,7 +3619,7 @@ function setupWaterTransportDiagnostics() {
     cameraButtons.push([button, view]);
     panel.append(button);
   }
-  document.body.append(panel);
+  appendPrecisionQANodes(panel);
   sync();
 }
 function resolvePrecisionQAMaterialDebug(view) {
@@ -3657,7 +3665,7 @@ function setupPrecisionQAMaterialDebugSwitcher() {
     panel.append(button);
   }
   panel.append(status);
-  document.body.append(panel);
+  appendPrecisionQANodes(panel);
   sync();
   return panel;
 }

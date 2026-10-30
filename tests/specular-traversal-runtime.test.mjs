@@ -25,7 +25,8 @@ function fixture() {
     instrumentSpecularTraversalGraph: graph => ({ ...graph, instrumented: true }),
     async readFxDiagnostics(options) { captures++; options.getTarget(); return { data: new Uint16Array(128),
       width: 2, height: 1, generation: 1, bytesPerRow: 256 }; },
-    summarizeSpecularTraversal: () => ({ eligible: 1, steps: 8 }) };
+    summarizeSpecularTraversal: () => ({ eligible: 1, steps: 8 }),
+    summarizeSpecularSpatialTraversal: () => ({ scope: 'logical model', models: {} }) };
   vm.runInContext(source + '\nthis.install = install;', context); context.install(api);
   context.window.EngineWebGPUFrameTargets = { createWebGPUFrameTargets: () => assert.fail('old factory used') };
   const targets = context.window.EngineWebGPUFrameTargets.createWebGPUFrameTargets({ device: {} }); onReady();
@@ -40,6 +41,7 @@ test('explicit frame owner enables getter only for QA and captures after a compl
   await f.button.events.click(); assert.match(f.report.textContent, /not ready/); assert.equal(f.captures, 0);
   f.frame(); await f.button.events.click();
   assert.equal(JSON.parse(f.report.textContent).stats.steps, 8); assert.equal(f.captures, 1);
+  assert.equal(JSON.parse(f.report.textContent).spatial.scope, 'logical model');
   assert.equal(f.button.disabled, false);
   f.targets.dispose(); assert.equal(f.disposed, true);
   await f.button.events.click(); assert.match(f.report.textContent, /not ready/);

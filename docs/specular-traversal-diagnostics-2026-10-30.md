@@ -1,5 +1,35 @@
 # Specular Traversal Attribution
 
+## Spatial Follow-Up
+
+summarizeSpecularSpatialTraversal reads the SAME captured rgba16float pixels
+and adds rectangular8x4/4x8/8x8 logical lockstep models. It sums rectangle maxima,
+allocated-lane steps, exhausted groups and512+-step tail allocation. These are
+NOT measured cycles, actual subgroup mapping, or a portable GPU speedup bound.
+No WGSL, binding, root limit or rendering option changes. Two tests distinguish
+horizontal/vertical sparse tails and reject malformed/edge-padded captures;
+updated harness test requires the new report.
+
+Actual same fixed-scene capture:788x559,23782eligible,549348iterations,20budget
+exhaustions. Existing aggregate counts match all three earlier captures exactly.
+Logical8x4:839active groups,98778sum of maxima,3,160,896allocated lane-steps,
+1,652,896in512+ groups, useful fraction0.173795. Logical4x8 is WORSE:
+3,428,576lane-steps/useful0.160226;8x8 gives5,087,040/useful0.107990.
+Do NOT launch an unchanged transpose experiment based on these data or claim
+17% actual device utilization. Subgroup width/order and non-loop work differ.
+The next justified question is bounded resumable traversal plus work compaction,
+preserving the canonical roots/retries/1024 budget and explicit shared resources.
+
+Evidence in coordinator ROOT docs/evidence/planet-regression-isolation-2026-10-30/
+specular-spatial-v1-{report,compile-log,errors}.json and.jpg. Errors empty.
+Compile log reports glassPrepare88.965s/glassSolarLighting107.599s/
+specularSolarLighting99.872s; NOT controlled cold-cache measurements. Source
+audit confirms finalizeStageGraph ALREADY prunes unreachable functions, so
+another duplicate function-pruning implementation is not justified. A new
+document does not reuse the old document's device cache, and disk persistence
+was not established. No Chrome cache-disable flags were present in process args.
+Full source suite2481PASS/0FAIL/1skip,2482total55.401s with actualNaga.
+
 Source scope: isolated branch codex/specular-field-cost-20261030. The new
 readback API and tooling are not ordinary main/runtime feature admission.
 

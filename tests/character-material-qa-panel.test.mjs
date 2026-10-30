@@ -8,7 +8,10 @@ const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf
 const start = app.indexOf('function resolvePrecisionQAMaterialDebug(');
 const end = app.indexOf('async function boot()', start);
 assert.ok(start >= 0 && end > start);
-const functions = app.slice(start, end);
+const helperStart = app.indexOf('function appendPrecisionQANodes(');
+const helperEnd = app.indexOf('function setupPrecisionQA()', helperStart);
+assert.ok(helperStart >= 0 && helperEnd > helperStart);
+const functions = app.slice(helperStart, helperEnd) + app.slice(start, end);
 const modes = [['Shaded', false], ['Albedo', true], ['Visor mask', 'visor-mask'], ['Normals', 'normal-view']];
 const views = ['lab-back', 'lab-albedo', 'lab-visor-mask', 'lab-normal-view'];
 
@@ -25,6 +28,7 @@ function mount(view, enabled = true) {
     set() { throw new Error('Unexpected navigation write'); },
   });
   const context = {
+    AbortController, sceneLifetime: new AbortController(),
     document: dom.window.document, location: navigation, window: { location: navigation },
     precisionQA: enabled, precisionQAView: view, precisionQAMaterialDebug: undefined,
     freeCamPos: { x: 1, y: 2, z: 3 }, precisionQAFrameTimes: [12.5],
@@ -62,6 +66,10 @@ test('front material QA initializes from the route and all four live choices upd
       assert.deepEqual(context.precisionQAFrameTimes, [12.5]);
       assert.equal(context.precisionQAView, views[index]);
       assert.equal(errors.length, 0);
+      assert.equal(panel.isConnected, true);
+      context.sceneLifetime.abort();
+      assert.equal(panel.isConnected, false);
+      assert.equal(dom.window.document.querySelector('#precisionQaMaterialDebug'), null);
     } finally { dom.window.close(); }
   }
 });

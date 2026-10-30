@@ -116,3 +116,34 @@ export function summarizeSpecularTraversal(dataUint16, width, height, bytesPerRo
   return { total: width * height, eligible, bodyHit, exhausted, steps, max,
     mean: eligible ? steps / eligible : 0, bins };
 }
+
+/** Logical spatial lockstep models, NOT measured warp cycles or a portable
+ * promise about subgroup lane order. Includes inactive and out-of-view lanes.
+ */
+export function summarizeSpecularSpatialTraversal(data, width, height, bytesPerRow) {
+  const totals = summarizeSpecularTraversal(data, width, height, bytesPerRow);
+  const models = {};
+  for (const [name, blockWidth, blockHeight] of [['8x4', 8, 4], ['4x8', 4, 8], ['8x8', 8, 8]]) {
+    let activeGroups = 0, maxStepSum = 0, exhaustedGroups = 0, tailLaneSteps = 0;
+    for (let by = 0; by < height; by += blockHeight) for (let bx = 0; bx < width; bx += blockWidth) {
+      let max = 0, active = false, ended = false;
+      for (let y = by; y < Math.min(by + blockHeight, height); y++)
+        for (let x = bx; x < Math.min(bx + blockWidth, width); x++) {
+          const at = y * bytesPerRow / 2 + x * 4;
+          if (half(data[at + 2]) === 0) continue;
+          active = true;
+          max = Math.max(max, half(data[at]) * 1024);
+          ended ||= half(data[at + 1]) === 1;
+        }
+      if (!active) continue;
+      activeGroups++;
+      maxStepSum += max;
+      exhaustedGroups += Number(ended);
+      if (max >= 512) tailLaneSteps += max * blockWidth * blockHeight;
+    }
+    const laneSteps = maxStepSum * blockWidth * blockHeight;
+    models[name] = { activeGroups, maxStepSum, laneSteps, exhaustedGroups, tailLaneSteps,
+      usefulFraction: laneSteps ? totals.steps / laneSteps : 0 };
+  }
+  return { scope: 'Logical rectangular lockstep model; not GPU cycles/subgroup mapping', models };
+}

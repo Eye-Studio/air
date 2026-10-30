@@ -3,8 +3,11 @@
 Isolated traversal/field-cost work (branch codex/specular-field-cost-20261030):
 docs/specular-traversal-diagnostics-2026-10-30.md and
 docs/point-core-short-circuit-2026-10-30.md. Actual GPU counts are reproducible;
-new point-core shortcut has CPU/Naga support, real performance/quality pending.
+point-core C/R/C68.682/66.126/68.190ms is REJECTED, no ordinary promotion.
 Readback API/source tooling is private candidate scope, not deployed runtime.
+CPU-only spatial models: same attribution doc, not measured subgroup cycles.
+QA UI ownership: docs/precision-qa-ownership-2026-10-30.md; repeated scene abort
+removes fixed-view panels. Ordinary/public browser verification remains open.
 
 Tools-only nearest-body pruning candidate:
 docs/nearest-body-hit-2026-10-30.md. Measured SpecularExpand target, derived

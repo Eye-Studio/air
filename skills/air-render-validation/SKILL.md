@@ -68,6 +68,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Precision QA ownership: docs/precision-qa-ownership-2026-10-30.md. Fixed-view
+document nodes retire on scene abort; repeated-entry JSDOM tests preserve seed
+and unrelated DOM. This is QA lifecycle cleanup, not an ordinary FPS claim.
+Traversal diagnostics adds CPU-only rectangular lockstep models; these are NOT
+actual GPU subgroup/cycle measurements. See specular-traversal attribution doc.
+
 Private traversal attribution: docs/specular-traversal-diagnostics-2026-10-30.md.
 Actual3captures identical:23782eligible/549348steps/20exhausted; mean23.099.
 Counters replace RGB, so timings/image are NOT baseline performance/quality.

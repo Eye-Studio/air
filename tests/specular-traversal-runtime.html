@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Specular traversal diagnostics</title>
 <body>Preparing local traversal capture...</body><script type="module">
-import { instrumentSpecularTraversalGraph, summarizeSpecularTraversal } from './specular-traversal-diagnostics.mjs';
+import { instrumentSpecularTraversalGraph, summarizeSpecularTraversal, summarizeSpecularSpatialTraversal } from './specular-traversal-diagnostics.mjs';
 import { readFxDiagnostics } from './read-fx-diagnostics.mjs';
 import './traversal-frame-targets.js';
 if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -8,7 +8,7 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 const query = new URLSearchParams(location.search);
 if (query.get('qa') !== 'planet-shadows' || query.has('gpuBurst')) throw Error('Fixed single-capture planet QA required');
 const targetFactory = window.EngineWebGPUFrameTargets;
-window.EngineSpecularTraversalQA = { instrumentSpecularTraversalGraph, summarizeSpecularTraversal, readFxDiagnostics, targetFactory };
+window.EngineSpecularTraversalQA = { instrumentSpecularTraversalGraph, summarizeSpecularTraversal, summarizeSpecularSpatialTraversal, readFxDiagnostics, targetFactory };
 function install(api) {
   let manifest, targets, sceneHost, current = null, busy = false, ui;
   Object.defineProperty(window, 'EngineRayPassManifest', { configurable: true,
@@ -74,7 +74,8 @@ function install(api) {
         if (!stats.eligible || !stats.steps) throw Error('No executed traversals; capture is not an attribution witness');
         report.textContent = JSON.stringify({ scope: 'One instrumented full mono FX target; not baseline frame time',
           width: capture.width, height: capture.height, generation: capture.generation,
-          frameAtReadback: slot.frame, stats }, null, 2);
+          frameAtReadback: slot.frame, stats,
+          spatial: api.summarizeSpecularSpatialTraversal(capture.data, capture.width, capture.height, capture.bytesPerRow) }, null, 2);
       } catch (error) { report.textContent = `Capture FAILED: ${error.message}`; console.error(error); }
       finally { busy = false; button.disabled = false; }
     });

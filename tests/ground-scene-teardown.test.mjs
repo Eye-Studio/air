@@ -65,11 +65,19 @@ test('scene abort removes real input and settings listeners and rejects late reg
 });
 
 test('all scene-owned listeners use abort lifetime, except the menu-only bootstrap', () => {
-  // The abort observer must not register with its own signal: that would remove
-  // it before dispatch. Its once-only cleanup is exercised by gpu-burst-qa.
-  const withoutAbortObserver = app.replace("sceneLifetime.signal.addEventListener('abort',", 'sceneAbortObserver(');
-  const declarations = withoutAbortObserver.match(/addEventListener\(/g) || [];
-  assert.equal((app.match(/sceneLifetime\.signal\.addEventListener\('abort',/g) || []).length, 1);
+  // These two once-only cleanup observers cannot register with their own signal.
+  // Match their complete bodies so another unowned handler is never exempted.
+  const observers = [
+    /sceneLifetime\.signal\.addEventListener\('abort', \(\) => \{\s*for \(const node of nodes\) node\.remove\(\);\s*\}, \{ once: true \}\);/g,
+    /sceneLifetime\.signal\.addEventListener\('abort', \(\) => \{\s*for \(const id of \['gpuBurstStatus', 'gpuBurstRun', 'gpuBurstReport'\]\) document\.getElementById\(id\)\?\.remove\(\);\s*\}, \{ once: true \}\);/g,
+  ];
+  let withoutAbortObservers = app;
+  for (const observer of observers) {
+    assert.equal((app.match(observer) || []).length, 1, 'expected explicit cleanup observer');
+    withoutAbortObservers = withoutAbortObservers.replace(observer, '');
+  }
+  const declarations = withoutAbortObservers.match(/addEventListener\(/g) || [];
+  assert.equal((app.match(/sceneLifetime\.signal\.addEventListener\('abort',/g) || []).length, 2);
   assert.equal(declarations.length, 2, 'only menu-only bootstrap and scene helper register directly');
   const helper = app.slice(app.indexOf('function listenScene('), app.indexOf('let sceneFrameRequest'));
   const received = [];
