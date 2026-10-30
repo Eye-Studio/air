@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared directional relief bound: docs/relief-directional-runtime-2026-10-30.md.
+SpecularExpand-only; explicit dry world-relief capability; scalar fallbacks and
+field/root/ABI unchanged. Fixed-view wholeGPU15..17% lower,629000displayROI
+pixels exact. Shared dry/full clear/cloud WGSL parity+Naga passes; native does
+not yet supply browser relief packets. Do not infer all-view/native/public FPS.
+
 Tools-only nearest-body pruning candidate:
 docs/nearest-body-hit-2026-10-30.md. Measured SpecularExpand target, derived
 Hit-only traversal, full Result API preservation and same-device menu A/B

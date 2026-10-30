@@ -24,7 +24,8 @@ Actual captured5052reflected rays:3947positive roots, zero root-bit differences
 or GPU errors; queries75995->63616/max1025->490. Isolated ABBA3.883->1.827ms
 is a microbenchmark, not frame time. GPU enclosure1384states x17positions has
 zero normal violations and22799detecting negative-control sample violations.
-Detailed private investigation: docs/actual-relief-tails-2026-10-30.md.
+Detailed investigation is retained in private research checkpoint5068c1a0,
+docs/actual-relief-tails-2026-10-30.md; that receipt is not a runtime dependency.
 
 Same-document fixed Earth scene, candidate/reference/candidate,240submitted
 frames each (last120actual timestamps): GPU47.415296/57.344000/48.660480ms;
@@ -41,7 +42,15 @@ unchanged; invalid capabilities, source/dependency drift fail closed.
 
 ## Remaining Acceptance
 
-Clean main-based release build, full suite, ordinary browser startup/image,
-menu reentry, Orbit/Lab regressions, native compilation, public delivery and
+Clean main-based6e48acf7 runtime build passed (146.4s), as did the assembly
+validator and offline native cargo check (30.13s,52warnings). Native was not run.
+Clean final suite:2460total/2459pass/0fail/1skip/61.913s with actual Naga.
+Four existing exact-forwarding tests now require the added capability; an
+immutable-policy test covers all world/water/relief combinations and invalid
+types. Initial clean-copy dependency-path failures were environment setup,
+resolved by reusing the installed node_modules, not by skipping assertions.
+ROOT logs .air-agents/relief-directional-main-{tests-fixed,build-fixed,native}.log.
+
+Ordinary browser startup/image, menu reentry, Orbit/Lab regressions, public delivery and
 cross-adapter performance remain separate gates. This is not final Earth FPS,
 whole-planet data quality, native parity or completion of the overall goal.
