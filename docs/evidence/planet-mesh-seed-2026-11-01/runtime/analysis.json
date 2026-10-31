@@ -1,0 +1,230 @@
+{
+  "status": "REJECT",
+  "results": [
+    {
+      "name": "near",
+      "pass": true,
+      "sampledHits": 335,
+      "totalHits": 84730,
+      "maxRadialErrorMeters": 0.014922699441740406,
+      "radialLimitMeters": 0.02,
+      "maxUnitError": 1.602577071047051e-7,
+      "minFacing": 0.9144299807338498,
+      "rasterMedianMs": 0.057344,
+      "rasterP95Ms": 0.159744,
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "cell": {
+        "face": "px",
+        "level": 20,
+        "x": 496123,
+        "y": 803318
+      },
+      "camera": {
+        "position": {
+          "x": 5625471.126071646,
+          "y": 2993928.2682665545,
+          "z": 302202.9094503739
+        },
+        "right": {
+          "x": 0.05364311403570168,
+          "y": 0,
+          "z": -0.9985601716053734
+        },
+        "up": {
+          "x": -0.4686124751524583,
+          "y": 0.8830450803261567,
+          "z": -0.025174078796615675
+        },
+        "forward": {
+          "x": -0.8817736469457678,
+          "y": -0.4692881695842881,
+          "z": -0.047369287942601375
+        },
+        "fov": 55
+      },
+      "positions": {
+        "file": "near-positions.bin",
+        "bytes": 50700,
+        "sha256": "904cf436c4c8d3f78a7d5016cd8bc5b3c66aabf0e3a0757927838e658914110f"
+      },
+      "indices": {
+        "file": "near-indices.bin",
+        "bytes": 98304,
+        "sha256": "7e59e4fd1a50d90d2d7ebd8b3d09b5d127c327e240fc4f494020bc4612eb021f"
+      },
+      "generationMs": 6.704100000000011,
+      "packingErrorMeters": 3.2326881559616757e-7,
+      "maxDepthDifference": 5.888106773266344e-7,
+      "oracle": [
+        {
+          "x": 264,
+          "y": 104,
+          "distance": 1.948432445526123,
+          "radialResidualMeters": 0.014922699441740406,
+          "triangle": 8065,
+          "triangleDistance": 1.9484329277544847,
+          "depthDifferenceMeters": 4.822283616867651e-7,
+          "triangleRadialResidualMeters": 0.014923198028554907
+        },
+        {
+          "x": 264,
+          "y": 88,
+          "distance": 1.9388525485992432,
+          "radialResidualMeters": 0.014920470046490664,
+          "triangle": 8065,
+          "triangleDistance": 1.9388524957618067,
+          "depthDifferenceMeters": 5.2837436426145246e-8,
+          "triangleRadialResidualMeters": 0.014920416184395435
+        },
+        {
+          "x": 264,
+          "y": 120,
+          "distance": 1.9590328931808472,
+          "radialResidualMeters": 0.014897396986270905,
+          "triangle": 8064,
+          "triangleDistance": 1.9590334819915245,
+          "depthDifferenceMeters": 5.888106773266344e-7,
+          "triangleRadialResidualMeters": 0.014898002558766166
+        },
+        {
+          "x": 264,
+          "y": 136,
+          "distance": 1.9706782102584839,
+          "radialResidualMeters": 0.014838295359368203,
+          "triangle": 8064,
+          "triangleDistance": 1.9706783767787386,
+          "depthDifferenceMeters": 1.6652025469632292e-7,
+          "triangleRadialResidualMeters": 0.014838464601780288
+        },
+        {
+          "x": 264,
+          "y": 168,
+          "distance": 1.9974323511123657,
+          "radialResidualMeters": 0.014829826715867966,
+          "triangle": 7937,
+          "triangleDistance": 1.997432185916716,
+          "depthDifferenceMeters": 1.651956498260887e-7,
+          "triangleRadialResidualMeters": 0.014829658741291496
+        }
+      ]
+    },
+    {
+      "name": "far",
+      "pass": false,
+      "sampledHits": 278,
+      "totalHits": 71981,
+      "maxRadialErrorMeters": 2.8758750739834795,
+      "radialLimitMeters": 0.5,
+      "maxUnitError": 1.102638633732056e-7,
+      "minFacing": 0.336015633118014,
+      "rasterMedianMs": 0.08192,
+      "rasterP95Ms": 0.212992,
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "cell": {
+        "face": "px",
+        "level": 12,
+        "x": 1937,
+        "y": 3137
+      },
+      "camera": {
+        "position": {
+          "x": 5626351.136171298,
+          "y": 2994396.6178598,
+          "z": 302250.18399974064
+        },
+        "right": {
+          "x": 0.05364311403570168,
+          "y": 0,
+          "z": -0.9985601716053734
+        },
+        "up": {
+          "x": -0.4686124751524583,
+          "y": 0.8830450803261567,
+          "z": -0.025174078796615675
+        },
+        "forward": {
+          "x": -0.8817736469457678,
+          "y": -0.4692881695842881,
+          "z": -0.047369287942601375
+        },
+        "fov": 55
+      },
+      "positions": {
+        "file": "far-positions.bin",
+        "bytes": 199692,
+        "sha256": "a815e5cdb0897f635bdafb7e09647b7a3e19e77689f17f53ecbd34cb8bf10011"
+      },
+      "indices": {
+        "file": "far-indices.bin",
+        "bytes": 393216,
+        "sha256": "f685901e3396ce7c56d3495d32717d9dd1ad37c2e9f6a85b7f53b658e776803d"
+      },
+      "generationMs": 9.140100000000018,
+      "packingErrorMeters": 0.0001016650506559871,
+      "maxDepthDifference": 0.008377335318300538,
+      "oracle": [
+        {
+          "x": 184,
+          "y": 216,
+          "distance": 1082.0443115234375,
+          "radialResidualMeters": 2.8758750739834795,
+          "triangle": 31217,
+          "triangleDistance": 1082.043656467923,
+          "depthDifferenceMeters": 0.0006550555144713144,
+          "triangleRadialResidualMeters": 2.875291451353405
+        },
+        {
+          "x": 88,
+          "y": 168,
+          "distance": 1239.1812744140625,
+          "radialResidualMeters": 2.2325968069271767,
+          "triangle": 32225,
+          "triangleDistance": 1239.1859944443481,
+          "depthDifferenceMeters": 0.004720030285625398,
+          "triangleRadialResidualMeters": 2.2361626243873616
+        },
+        {
+          "x": 120,
+          "y": 200,
+          "distance": 1207.072998046875,
+          "radialResidualMeters": 2.0632103978223313,
+          "triangle": 31718,
+          "triangleDistance": 1207.0710676961185,
+          "depthDifferenceMeters": 0.001930350756538246,
+          "triangleRadialResidualMeters": 2.0615744235383318
+        },
+        {
+          "x": 168,
+          "y": 376,
+          "distance": 1429.3538818359375,
+          "radialResidualMeters": 2.0250253376543697,
+          "triangle": 27115,
+          "triangleDistance": 1429.3567881171637,
+          "depthDifferenceMeters": 0.00290628122615999,
+          "triangleRadialResidualMeters": 2.026828734358787
+        },
+        {
+          "x": 8,
+          "y": 200,
+          "distance": 1556.515625,
+          "radialResidualMeters": 1.9512416616598784,
+          "triangle": 31692,
+          "triangleDistance": 1556.5240023353183,
+          "depthDifferenceMeters": 0.008377335318300538,
+          "triangleRadialResidualMeters": 1.9539976053238206
+        }
+      ]
+    }
+  ],
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "scope": "Sampled radial geometry residual and standalone raster cost; f64 packed-triangle depth diagnosis does not waive radial gates. NOT root/material/HDR equivalence or game FPS. Readback hash is shape-checked, not independently recoverable from sparse samples."
+}

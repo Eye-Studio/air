@@ -1,5 +1,16 @@
 # Air Feature And Implementation Map
 
+Planet mesh seed foundation: docs/planet-mesh-seed-2026-11-01.md. Shared cube
+cell cooker uses published composed field/f64 anchor-before-f32; tiny shared
+WGSL/RHI emits metric seed/unknown pixels, no game integration. Actual authentic
+Everest v3 GPU cost.057/.082ms; near sampled radial error.0149m PASS, far2.8759m
+vs.5m REJECT. Independent CPU packed triangles reproduce far residual2.8753m;
+this is a mesh approximation failure, not merely world float packing. Completed
+component gate/no unchanged repeat or tolerance waiver. Full2830/2804PASS0fail26skip,
+20focused+Naga PASS. Required next: error-driven spatial LOD/edge ownership and
+atomic source/frame lifecycle, then real primary/whole-frame acceptance. Not
+the closed local DDA/BVH/cover retry; no new default or public performance claim.
+
 Earth transmission preparation candidate: docs/earth-transmission-demand-2026-10-31.md.
 Existing lazy Glass scheduling, new ordinary dry initial-mono Earth policy with
 explicit0 opt-out; world/secondary geometry unchanged. Cached frozen observer

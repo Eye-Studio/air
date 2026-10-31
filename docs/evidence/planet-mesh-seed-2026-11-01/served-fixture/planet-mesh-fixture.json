@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "source": {
+    "radius": 6371000,
+    "latitude": 27.9881,
+    "longitude": 86.925,
+    "pointSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "packetSha256": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+    "packetVersion": 3,
+    "verticalCrs": 3855,
+    "scope": "Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance"
+  },
+  "width": 512,
+  "height": 384,
+  "shaderSha256": "dc3a0bba739a19467a69ee4cd33a7f560e723620f96ee7acaca2b5dd99650df3",
+  "cases": [
+    {
+      "name": "near",
+      "level": 20,
+      "cells": 64,
+      "clearance": 2,
+      "maxRadialError": 0.02,
+      "cell": {
+        "face": "px",
+        "level": 20,
+        "x": 496123,
+        "y": 803318
+      },
+      "anchor": {
+        "x": 5625469.010737912,
+        "y": 2993922.101594362,
+        "z": 302197.49823175033
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "generationMs": 6.704100000000011,
+      "maxPackingErrorMeters": 3.2326881559616757e-7,
+      "triangles": 8192,
+      "vertices": 4225,
+      "positions": {
+        "file": "near-positions.bin",
+        "bytes": 50700,
+        "sha256": "904cf436c4c8d3f78a7d5016cd8bc5b3c66aabf0e3a0757927838e658914110f"
+      },
+      "indices": {
+        "file": "near-indices.bin",
+        "bytes": 98304,
+        "sha256": "7e59e4fd1a50d90d2d7ebd8b3d09b5d127c327e240fc4f494020bc4612eb021f"
+      },
+      "camera": {
+        "position": {
+          "x": 5625471.126071646,
+          "y": 2993928.2682665545,
+          "z": 302202.9094503739
+        },
+        "right": {
+          "x": 0.05364311403570168,
+          "y": 0,
+          "z": -0.9985601716053734
+        },
+        "up": {
+          "x": -0.4686124751524583,
+          "y": 0.8830450803261567,
+          "z": -0.025174078796615675
+        },
+        "forward": {
+          "x": -0.8817736469457678,
+          "y": -0.4692881695842881,
+          "z": -0.047369287942601375
+        },
+        "fov": 55
+      }
+    },
+    {
+      "name": "far",
+      "level": 12,
+      "cells": 128,
+      "clearance": 1000,
+      "maxRadialError": 0.5,
+      "cell": {
+        "face": "px",
+        "level": 12,
+        "x": 1937,
+        "y": 3137
+      },
+      "anchor": {
+        "x": 5624244.442627905,
+        "y": 2991999.1798062027,
+        "z": 303456.54829608573
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "generationMs": 9.140100000000018,
+      "maxPackingErrorMeters": 0.0001016650506559871,
+      "triangles": 32768,
+      "vertices": 16641,
+      "positions": {
+        "file": "far-positions.bin",
+        "bytes": 199692,
+        "sha256": "a815e5cdb0897f635bdafb7e09647b7a3e19e77689f17f53ecbd34cb8bf10011"
+      },
+      "indices": {
+        "file": "far-indices.bin",
+        "bytes": 393216,
+        "sha256": "f685901e3396ce7c56d3495d32717d9dd1ad37c2e9f6a85b7f53b658e776803d"
+      },
+      "camera": {
+        "position": {
+          "x": 5626351.136171298,
+          "y": 2994396.6178598,
+          "z": 302250.18399974064
+        },
+        "right": {
+          "x": 0.05364311403570168,
+          "y": 0,
+          "z": -0.9985601716053734
+        },
+        "up": {
+          "x": -0.4686124751524583,
+          "y": 0.8830450803261567,
+          "z": -0.025174078796615675
+        },
+        "forward": {
+          "x": -0.8817736469457678,
+          "y": -0.4692881695842881,
+          "z": -0.047369287942601375
+        },
+        "fov": 55
+      }
+    }
+  ],
+  "gates": {
+    "minimumSampledHits": 32,
+    "minimumTotalHits": 1024,
+    "normalUnitTolerance": 0.002,
+    "p95RasterMs": 2,
+    "batches": 32,
+    "drawsPerBatch": 16,
+    "warmupBatches": 4
+  },
+  "limits": "Geometry-seed component only. Unknown pixels need canonical fallback; no material/normal authority, full planet LOD, game FPS or main integration."
+}
