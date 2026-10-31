@@ -1,0 +1,24 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/6.0 / 1.2 mm
+- text: ISO 183
+- text: Focal 7 mm
+- text: Height 199.9 km
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.0542
+- text: FPS 32.7
+- text: Sim cap ∞
+- text: Ray 45.7
+- text: 31.10.2026 06:07:07
+- text: Time x1.00
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1008.15 p95=1008.60 n=120 CPU total ms med=10.60 p95=16.20 n=120 CPU sim/player/char ms med=4.20 p95=10.01 n=120 CPU character subset ms med=3.00 p95=5.40 n=120 CPU packet ms med=4.60 p95=5.10 n=120 CPU present encode-submit ms med=1.60 p95=1.81 n=120 GPU frame ms med=67.47 p95=148.51 n=120 Scene present interval ms med=1007.85 p95=1011.20 n=120 counts raf=573 cpuFrames=572 scene=572 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=572 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=4.20 p95=4.70 n=120 CPU ray mesh subset ms med=0.10 p95=0.20 n=120 CPU present begin ms med=0.10 p95=0.10 n=120 CPU present scene-upload ms med=0.70 p95=0.91 n=120 CPU present views ms med=0.70 p95=0.80 n=120 CPU present finish-submit ms med=0.10 p95=0.20 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.60 p95=0.70 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 CPU character present copy subset ms med=0.00 p95=0.10 n=120 CPU character present surface subset ms med=0.60 p95=0.70 n=120 CPU character present upload subset ms med=0.50 p95=0.61 n=120 CPU character present upload-write subset ms med=0.50 p95=0.60 n=120 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=120 CPU character present bind-group subset ms med=0.00 p95=0.10 n=120 CPU character present final-output subset ms med=0.00 p95=0.10 n=120"
+- status: Canonical core ready; optional reflection preparation is separate
+- status: Преломления готовы
+- button "Capture primary hit coverage"
+- generic: "{ \"scope\": \"one submitted full-target mono frame; not a work-admission certificate\", \"serial\": 186, \"generation\": 1, \"width\": 788, \"height\": 559, \"view\": { \"x\": 0, \"y\": 0, \"width\": 788, \"height\": 559 }, \"stats\": { \"pixels\": 440492, \"validHits\": 440492, \"miss\": 0, \"unknown\": 0, \"ring\": 426106, \"water\": 0, \"character\": 12737, \"body\": 0, \"rigid\": 0, \"ordinary\": 1649, \"primaryGlass\": 426106, \"conservativeTransmission\": 426106, \"minDistance\": 2.2917392253875732, \"maxDistance\": 211.31710815429688, \"bodyDetail\": { \"count\": 0, \"distance\": { \"min\": null, \"max\": null, \"mean\": null }, \"normal\": { \"min\": [ null, null, null ], \"max\": [ null, null, null ], \"mean\": [ null, null, null ], \"invalidComponents\": [ 0, 0, 0 ] }, \"albedo\": { \"min\": [ null, null, null ], \"max\": [ null, null, null ], \"mean\": [ null, null, null ], \"invalidComponents\": [ 0, 0, 0 ] }, \"nearest\": null, \"farthest\": null, \"bands\": [ { \"startRow\": 0, \"endRow\": 70, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 70, \"endRow\": 140, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 140, \"endRow\": 210, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 210, \"endRow\": 280, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 280, \"endRow\": 350, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 350, \"endRow\": 420, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 420, \"endRow\": 490, \"count\": 0, \"minDistance\": null, \"maxDistance\": null }, { \"startRow\": 490, \"endRow\": 559, \"count\": 0, \"minDistance\": null, \"maxDistance\": null } ] } }, \"context\": { \"scene\": \"orbit\", \"sceneMode\": \"orbit\", \"cameraMode\": \"ball\", \"terrainStatus\": \"skipped\", \"globalReliefReady\": true, \"hostSnapshotScope\": \"CPU context at request; submitted GPU frame may precede it\", \"cameraWorld\": { \"x\": 6570876.651363019, \"y\": -6370997.542524065, \"z\": 50.04791431846667 }, \"bodyCenter\": { \"x\": 0, \"y\": -6371000, \"z\": 0 }, \"bodyRadius\": 6371000, \"datumAltitude\": 199876.651554076, \"terrainLocal\": null, \"terrainHeight\": null, \"terrainClearance\": null, \"terrainNormal\": null, \"spawn\": { \"latDeg\": 23, \"lonDeg\": 0 } }, \"pipelineStatus\": { \"atmosphereReady\": true, \"clouds\": { \"capable\": false, \"requested\": false, \"state\": \"idle\", \"error\": null }, \"base\": \"compiling\", \"glossy\": \"idle\", \"indirect\": \"idle\", \"baseError\": null, \"glossyError\": null, \"indirectError\": null } }"
+- generic: Planet relief GPU active / NOAA ETOPO 2022 / 10 arcminute overview / collision parity pending
+- generic: NASA imagery · source 500 m · ready imagery-window/6/95/31 · 4/4 · NASA BMNG permanent pack

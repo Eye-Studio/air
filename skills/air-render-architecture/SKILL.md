@@ -5,6 +5,18 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Ordinary visible-first-Ring mono gate: docs/transmission-preparation-2026-10-31.md.
+Frozen c2ce now observed preview->core/opaque-pending->originalGlassReady->menu,
+actual426106Ring pixels, scopederrors0, sessionpending0 after release. Needed
+GlassSolar still105s; not a compile/FPS fix/default/native/stereo acceptance.
+Do not repeat the same mono transition as new evidence.
+
+Relief source capability audit: docs/relief-source-capability-audit-2026-10-31.md.
+Orbit initial overview is NOT immutable: camera streaming can publish fine/point
+data. Static overview code needs a packet-capability + every shader bank cohort
+transaction; existing buffer/bindgroup commit alone is insufficient. Never
+disable detail streaming or use scene names to make a specialization look safe.
+
 Primary-transmission PREPARATION policy components:
 docs/transmission-preparation-2026-10-31.md. Tiny full-view scratch fallback
 stores current RGB plus canonical packed metric distance, never RGBA alpha1.

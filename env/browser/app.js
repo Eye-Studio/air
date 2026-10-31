@@ -1697,7 +1697,8 @@ async function initRHI() {
     && new URLSearchParams(location.search).get('cameraProbe') === '1') {
     cameraProbe = window.EngineCameraProbe.attach({signal:sceneLifetime.signal});
   }
-  if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal });
+  if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
+    language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
     language: document.documentElement.lang || 'en' });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,

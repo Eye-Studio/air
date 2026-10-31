@@ -980,6 +980,15 @@ in the same milestone; documentation must not claim completion ahead of tests.
 
 # World shader capability
 
+Overview/fine/point source audit: `docs/relief-source-capability-audit-2026-10-31.md`.
+No implementation/compile win. Orbit upgrades overview by camera streaming;
+safe narrower shader cohorts need atomic packet/capability/pipeline publication.
+
+Progressive transmission ordinary mono Ring gate: receipt
+`docs/transmission-preparation-2026-10-31.md`. Actual426106Ring pixels and
+preview->core->originalGlassReady->menu observed on frozen c2ce. Slow required
+Glass compilation remains; no default/native/stereo/FPS/public promotion.
+
 Explicit terrain spatial-index candidate: `docs/terrain-triangle-bvh-2026-10-31.md`.
 Shared owned static BVH + canonical WGSL leaf predicates, not an active binding.
 Actual4294 GPU rays match full triangle scan; strict DDA compatibility FAILS

@@ -172,3 +172,44 @@ captures have prefixes `lazy-transmission-earth-ready-*` and
 game scene is left running; device retirement timing is not separately exposed.
 Next gates remain daytime/HDR/image diagnosis, visible-first-Ring publication,
 moving/stereo transitions and whole-scene performance before any promotion.
+
+### Ordinary Visible-first-Ring Witness
+Same existing trusted HTTPS4173 tab, frozen c2ce application, ordinary Orbit
+entered2026-10-31T03:06:38.226Z. No precision QA camera, no source rebuild or
+page restart while the compiler ran. Five top-level hashed bundles and the
+specific game HTML independently match the frozen clean dist. Destination
+root build-info is NOT provenance; unhashed assets/services are not frozen.
+Structured cohort/stage receipt: `lazy-transmission-orbit-cohort-and-stages.json`
+in the same evidence directory, alongside raw logs/images/DOM/run metadata.
+
+Observed sequence in one document: labelled geometry-only preview, canonical
+core ready with explicitly opaque-pending transmission, automatically requested
+original Glass, then `Преломления готовы` and a transparent view of Earth/stars
+through the torus. Actual submitted-frame probe at serial186:440492pixels,
+426106Ring/primaryGlass, unknown0, Water0; min2.291739m/max211.317108m.
+This proves a genuinely visible-Ring case, not an empty-space negative sample.
+The request status and completed Glass compiler are observed; per-sample
+observer telemetry still is not exposed in this candidate.
+
+Pipeline observations (not cold A/B or first-present timing): trace11.265s,
+preview0.016s, output0.124s; DirectCompose ready03:08:36.187Z;
+GlassPrepare70.423s, GlassExpand10.921s, GlassLighting27.937s,
+GlassSolarLighting105.463s, GlassCompose29.206s ending03:14:59.039Z.
+SpecularSolarLighting100.264s. Needed-Glass compilation is STILL unacceptably
+slow; early preview does not solve it. The final image changes from an opaque
+shell to transmitted Earth/stars, but is not general art/HDR/optics acceptance.
+Automated RAF~1Hz, unlocked clocks and mixed rolling GPU windows: NO FPS gain
+or scene throughput acceptance inferred from HUD or these images.
+
+Normal Menu exit passed. New status/probe panels removed, scoped errors=[];
+two FBX import warnings predate scene entry and remain in raw history. Session
+lease1/device1 released03:16:53.681Z with22entries/0hits/22misses/pending0.
+The document retains its cached device (`retired:false`); do not claim hardware
+device destruction. No game frame/compiler remains active in menu.
+
+The visible-first-Ring MONO publication/menu gate is now observed, not a
+default/public/native/stereo/moving-view or final performance acceptance.
+Research-only status localization now passes the document language into
+`attachProgressiveCoreStatus`; RU pending/prepared/error/ready labels preserve
+the preview-vs-final distinction.30focused related tests PASS. It was NOT in
+the running frozen c2ce bundle and has not been built/deployed as a new cohort.

@@ -1,7 +1,28 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: c2ce ordinary Orbit visible-first-Ring mono publication/menu
+gate observed, not default/production/performance accepted. Start03:06:38.226Z,
+trace11.265s/preview16ms; DirectCompose03:08:36.187; Glass final03:14:59.039.
+Real440492primarypixels/426106Ring/unknown0; opaque shell becomes transmitted
+Earth/stars. GlassSolar105.463s STILL bad, no cold comparison or FPS claim.
+Source/cohort5bundles verified; scopederrors0/menu panelsremoved. Session
+lease1/device1 release03:16:53.681 pending0/retiredfalse (cachednotdestroyed).
+Browser3/replayTab returned to ordinary lazy-transmission MENU, no live GPU
+scene/compiler; handoff marked. Evidence lazy-transmission-orbit-* + receipt.
+Research RU core-status language pass-through/labels fixed,30focusedtestsPASS;
+NOT rebuilt into frozen c2ce/runtime. Full source/native/default gates remain.
+Worker read-only relief capability audit completed/idle; new receipt
+docs/relief-source-capability-audit-2026-10-31.md. Orbit CAN upgrade overview
+to fine/point: cannot prune by scene-name or suppress streaming. A prospective
+source capability needs atomic packet+allpipelinebanks cohort, not headercache.
+NEXT release decision for preview/primary-demand needs moving/stereo/image/
+native/default gates or an explicitly scoped browser milestone; no tools-only
+deploy count. Performance remains priority; do not restart closed BVH trials.
+
 Latest turn PROGRESS overrides old pending BVH paragraphs: boundary diagnosis
+PUSHED23664411b6126530a50407848e3826feb3658e68, private receipt
+.air-agents/terrain-bvh-closure-private.json. Ordinary HEAD/index preserved.
 complete198rays/errors0/overflow0, instrumentedDDA matches untouchedcontrol.
 170differences all BVHwinnercellunvisited byDDA,119equalT/51unequalT; source
 and accepted barycentric records retained. No strict compatibility waiver.
@@ -15,6 +36,13 @@ NEXT do not spend another turn repairing this candidate's boundary parity;
 it does NOT address global-relief marching. Consult decision index. A genuine
 planet mesh/LOD authority or measured cost-aware aerial policy is distinct;
 neither is implemented/promoted by these receipts. Keep original full goal.
+NEXT immediate delivery gate: finish existing c2ce ordinary visible-first-Ring
+lazy-transmission publication (pending->originalGlassReady->menu) before more
+micro-optimizations. This is startup delivery, NOT an FPS fix or native parity.
+Final browser location is now lazy-transmission-runtime.html?framePerf=1&
+progressiveCore=1&lazyPrimaryTransmission=1&primaryHitProbe=1, MENU, noGPU
+scene/compiler, handoff marked. Same c2ce specific bundles, root build-info
+still not its provenance. Do not use comparison host (forcesplanet-shadows).
 
 Latest turn PROGRESS: shared explicit terrain BVH builder + WGSL + GPU gate,
 PUSHED d82dcbc2caf3efc74c65d53bdb7b8c511a6840d7 on long private branch,

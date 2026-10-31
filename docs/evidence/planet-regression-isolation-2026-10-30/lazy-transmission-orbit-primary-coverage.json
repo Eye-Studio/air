@@ -1,0 +1,184 @@
+{
+  "scope": "one submitted full-target mono frame; not a work-admission certificate",
+  "serial": 186,
+  "generation": 1,
+  "width": 788,
+  "height": 559,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "width": 788,
+    "height": 559
+  },
+  "stats": {
+    "pixels": 440492,
+    "validHits": 440492,
+    "miss": 0,
+    "unknown": 0,
+    "ring": 426106,
+    "water": 0,
+    "character": 12737,
+    "body": 0,
+    "rigid": 0,
+    "ordinary": 1649,
+    "primaryGlass": 426106,
+    "conservativeTransmission": 426106,
+    "minDistance": 2.2917392253875732,
+    "maxDistance": 211.31710815429688,
+    "bodyDetail": {
+      "count": 0,
+      "distance": {
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "normal": {
+        "min": [
+          null,
+          null,
+          null
+        ],
+        "max": [
+          null,
+          null,
+          null
+        ],
+        "mean": [
+          null,
+          null,
+          null
+        ],
+        "invalidComponents": [
+          0,
+          0,
+          0
+        ]
+      },
+      "albedo": {
+        "min": [
+          null,
+          null,
+          null
+        ],
+        "max": [
+          null,
+          null,
+          null
+        ],
+        "mean": [
+          null,
+          null,
+          null
+        ],
+        "invalidComponents": [
+          0,
+          0,
+          0
+        ]
+      },
+      "nearest": null,
+      "farthest": null,
+      "bands": [
+        {
+          "startRow": 0,
+          "endRow": 70,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 70,
+          "endRow": 140,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 140,
+          "endRow": 210,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 210,
+          "endRow": 280,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 280,
+          "endRow": 350,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 350,
+          "endRow": 420,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 420,
+          "endRow": 490,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 490,
+          "endRow": 559,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        }
+      ]
+    }
+  },
+  "context": {
+    "scene": "orbit",
+    "sceneMode": "orbit",
+    "cameraMode": "ball",
+    "terrainStatus": "skipped",
+    "globalReliefReady": true,
+    "hostSnapshotScope": "CPU context at request; submitted GPU frame may precede it",
+    "cameraWorld": {
+      "x": 6570876.651363019,
+      "y": -6370997.542524065,
+      "z": 50.04791431846667
+    },
+    "bodyCenter": {
+      "x": 0,
+      "y": -6371000,
+      "z": 0
+    },
+    "bodyRadius": 6371000,
+    "datumAltitude": 199876.651554076,
+    "terrainLocal": null,
+    "terrainHeight": null,
+    "terrainClearance": null,
+    "terrainNormal": null,
+    "spawn": {
+      "latDeg": 23,
+      "lonDeg": 0
+    }
+  },
+  "pipelineStatus": {
+    "atmosphereReady": true,
+    "clouds": {
+      "capable": false,
+      "requested": false,
+      "state": "idle",
+      "error": null
+    },
+    "base": "compiling",
+    "glossy": "idle",
+    "indirect": "idle",
+    "baseError": null,
+    "glossyError": null,
+    "indirectError": null
+  }
+}
