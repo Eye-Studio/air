@@ -63,3 +63,14 @@ owned snapshots and explicit mono admission address them.
 Actual new browser GPU witness, image/performance acceptance and public rollout
 are OPEN. The old candidate remains rejected; ordinary presentation and public
 runtime are unchanged. Do not claim a performance fix from diagnostic tests.
+
+Clean source checkpoint `599aeb39ae8446e92fb9ce3a6d67758340547ff0` built in
+115.2 seconds: app `f2e198ef45`, character `cc4e5f08b1`, styles `be87a848e6`.
+Private staging HTML SHA-256 is
+`55e30028ee3558168bbdd4fb9457500263b849e377c5112868455b47ea904713`.
+Existing Chrome tab 1570325110 is loading that exact local QA route; ordinary
+root/ground documents and public deployment were not changed. Initial real
+compile observed core completion and reflection warmup, glassPrepare 69.909s,
+glassExpand 10.955s, then glassLighting started. No console errors at this point.
+This is a LIVE unfinished GPU check, not GPU-witness acceptance or quick startup.
+Continue the same tab/compiler; do not start another scene to replace waiting.
