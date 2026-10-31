@@ -5,8 +5,11 @@ Existing lazy Glass scheduling, new ordinary dry initial-mono Earth policy with
 explicit0 opt-out; world/secondary geometry unchanged. Cached frozen observer
 telemetry now distinguishes delivered negative/positive/unknown. Exact-loopback
 coordinate UI enables SAME Earth negative-to-visible-Ring gate without enabling
-relief source variants. Source tests/review only; no new runtime/default/public
-acceptance yet. Do not repeat old12GPU or positive-at-entry Orbit witnesses.
+relief source variants. Actual f5c14 SAME Earth negative->Ring->Glass ready->actor
+and menu54ms PASS,327negative/1positive/0unknown/errors0. No initial five Glass
+compiles, reflectionsready253.9s (not matched cold speedup). Full2810/2785PASS/
+0fail25skip. Main promoted; CI/public delivery pending. No foreground FPS/native
+or optical/HDR equivalence claim. Do not repeat completed transition or old12GPU.
 
 Aerial view-cost admission candidate: docs/aerial-coverage-admission-2026-10-31.md.
 Shared f64 sphere-disc proxy81corners/64cells, >=.5 addition to shell/clear/dry

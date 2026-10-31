@@ -63,3 +63,44 @@ fixture hosts initially lacked new stereo/comparison dependencies; repaired
 with explicit inactive states, retaining their lifecycle assertions.
 Assembly PASS, native offline check0.38s/52 existing warnings. No GPU result
 is inferred from these checks; clean-build and new runtime gate remain OPEN.
+
+## Actual Same-Earth Transitionf5c14
+
+Clean f5c14d8ac7da3efebd5596a14896d10f6150b477 build125.9s, dirtyfalse,
+app.ccbeb849cc/character.1b9d9fe04d/css.be87a848e6. Stage observer SHA256
+ce36051bccb0004bcb015aa0a19e0c255fef786c579bcb085b33054b1aba2833.
+Existing trusted HTTPS4173 Chrome tab, ordinary scene, no lazy opt-in query,
+full source/v3 retained. One owner1 throughout, actual terrain/Jolt/photos.
+
+Initial downward camera: preview-created15.896s/core119.897s/reflections253.911s.
+Negative-ready receipt has218 delivered negatives/0positives/0unknowns; no Glass
+compile in current-bundle logs. Eventually327 negatives preceded the positive.
+All five primary Glass stages were absent from initial preparation. These
+observed times are NOT a matched cold-start speedup versus old494s.
+Actual pro-transmissionFallback plus Specular/aerial GPU passes are observed.
+
+Actor view with explicit85-degree Sun shows house/balls/astronaut; at original
+geographic Sun its different location was dark. No final lighting/art/HDR quality
+claim is inferred. QA Sun slider values/labels can differ after programmatic
+geoSun changes; original persisted Sun28/az135/intensity36 restored explicitly.
+
+Using visible coordinate controls, SAME camera owner moves to0/0/200000m.
+Delivered sample328 becomes positive (327negative/1positive/0unknown), request
+reason primary-view-demand, original Glass compiles naturally. This is successful
+readback/completion-marker evidence, not a quantified primary-hit flag census.
+Glass publishes at686.897s. Pending opaque grey torus wall changes to full Glass
+output with visible star transmission/reflection; ribs remain. Optical accuracy
+of that image is NOT established. GlassSolar101.885s/Compose29.882s show that
+needed-Glass compiler cost remains unacceptable and unchanged.
+
+Normal return to actor works with ready Glass and the existing aerial selection;
+full source/v3 point packet returns to original generation. Menu54ms, current:null,
+1061real/0generated frames, observer retired, console/host errors0.
+Raw DOM/state/compiler/images plus build/stage provenance:
+`docs/evidence/transmission-earth-f5c14-2026-10-31/`.
+Artifact audit verifies one owner, known-negative initial state/reflectionsready,
+zero initial Glass compiles, five later Glass compiles scoped to exact bundle,
+ready publication/request reason, no errors/generated frames and actual disposal.
+Completed NEW transition gate; do not repeat unchanged or reinterpret HUD/idle
+rolling timestamps as foreground FPS, paired quality or whole-scene cost gain.
+Nonforce main promotionf5c14; CI/public delivery still pending below.
