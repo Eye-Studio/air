@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Forced pair-v3 default REJECTED: docs/point-pair-frame-cost-2026-10-31.md.
+Actual C/R/C47.776/46.957/48.169ms, exact JPEG ROI but reverse2.582%slower
+fails predeclared2%bound. Do not waive/repeat unchanged. New LOCAL adaptive
+policy selects oldpositive single-point forv3 and pairONLYv4; cached return
+tests pass, actual adaptive/v4cost gate OPEN. Ordinary/public remains full.
+
 Shared v3/v4 point-pair source (local QA only):
 docs/point-pair-relief-source-2026-10-31.md. Four pinned parent1 projections keep
 both point windows/overlap/root unchanged. Hash-bound synthetic510GPU inputs/

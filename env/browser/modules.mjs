@@ -8,6 +8,7 @@ import {registerPointPairReliefSource} from '../../shaders/webgpu/point-pair-rel
 import {createReliefPreparationLease} from '../../rhi/relief-preparation-lease.mjs';
 import {assertOverviewReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability} from '../../engine/terrain/relief-source-capability.mjs';
 import {createInitialReliefPublication} from '../../engine/terrain/initial-relief-publication.mjs';
+import {chooseReliefSourcePolicy} from './relief-source-policy.mjs';
 import {chooseAerialField} from '../../engine/render/aerial-field-policy.mjs';
 import '../../engine/character/index.js';
 import './glass-liquid.mjs';
@@ -33,6 +34,7 @@ registerPointPairReliefSource(window);
 window.EngineReliefPreparationLease=Object.freeze({create:createReliefPreparationLease});
 window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability});
 window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefPublication});
+window.EngineReliefSourcePolicy=Object.freeze({choose:chooseReliefSourcePolicy});
 window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});
 window.EngineExposureMeter=Object.freeze({create:createExposureMeter});

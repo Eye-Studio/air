@@ -10,7 +10,7 @@ function fixture(capability = 'overview-v1') {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
   const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
-    pointPairReliefSource: capability === 'point-pair-v3-v4',
+    reliefSourcePolicy: capability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
     window: { EngineReliefSourceCapability: { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } },
@@ -65,7 +65,7 @@ test('point-pair v3/v4/v3 owns both-eye data without requesting another shader b
 });
 
 test('point-pair policy survives overview startup and unsupported schemas still request full',async()=>{
-  const f=fixture();f.context.pointPairReliefSource=true;
+  const f=fixture();f.context.reliefSourcePolicy='point-pair';
   const pending=f.context.prepare(pointPairPacket());
   assert.deepEqual(f.events,['validate',['prepare-source','point-pair-v3-v4']]);
   f.sourceTx.commit=()=>{f.context.proPipelines.reliefSourceCapability='point-pair-v3-v4';};
@@ -73,6 +73,20 @@ test('point-pair policy survives overview startup and unsupported schemas still 
   const g=fixture('point-pair-v3-v4'),p=singlePointPacket();p[p[15]]=2;
   const fallback=g.context.prepare(p);assert.deepEqual(g.events,['validate',['prepare-source','full']]);
   g.pending.resolve(g.sourceTx);(await fallback).dispose();
+});
+
+test('adaptive policy chooses the single-point source again after leaving a camera point window',async()=>{
+  const f=fixture('single-point-v3');f.context.reliefSourcePolicy='adaptive';
+  const initial=f.context.prepare(singlePointPacket());initial.commit();initial.dispose();
+  const camera=f.context.prepare(pointPairPacket());
+  assert.deepEqual(f.events.filter(e=>Array.isArray(e)&&e[0]==='prepare-source'),[['prepare-source','point-pair-v3-v4']]);
+  f.sourceTx.commit=()=>{f.context.proPipelines.reliefSourceCapability='point-pair-v3-v4';};
+  f.pending.resolve(f.sourceTx);const cameraTx=await camera;cameraTx.commit();cameraTx.dispose();
+  f.sourceTx.commit=()=>{f.context.proPipelines.reliefSourceCapability='single-point-v3';};
+  const back=await f.context.prepare(singlePointPacket());back.commit();back.dispose();
+  assert.equal(f.context.proPipelines.reliefSourceCapability,'single-point-v3');
+  assert.deepEqual(f.events.filter(e=>Array.isArray(e)&&e[0]==='prepare-source'),
+    [['prepare-source','point-pair-v3-v4'],['prepare-source','single-point-v3']]);
 });
 
 test('RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation',async()=>{

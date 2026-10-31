@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { setImmediate as tick } from 'node:timers/promises';
+import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
 const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf('let renderWidth = 1;'));
@@ -21,7 +22,8 @@ function host() {
     skyWavefrontRequested: false,
     scope: { closed: false },
     AbortController, EventTarget, Event,
-    URL, URLSearchParams, location: { search: '', href: 'https://localhost/ground/?scene=lab-room' },
+    URL, URLSearchParams, location: { hostname:'localhost', search: '', href: 'https://localhost/ground/?scene=lab-room' },
+    globalReliefPayload:null,
     characterShadowBackendSelect: { value: 'cpu', addEventListener() {} },
     characterShadowBackendStatus: { textContent: '' }, rocketMission: false,
     window: { EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' }, EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
@@ -42,6 +44,7 @@ function host() {
     framePerf: null, physicsEngine: null, planetImagery: null, planetReliefStream: null, planetCameraRelief: null, terrainStream: null,
     bootRunStep() {}, resize: () => calls.push('resize'), syncCharacterMeshToRHI: () => calls.push('upload'),
   };
+  context.window.EngineReliefSourcePolicy={choose:chooseReliefSourcePolicy};
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
   vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,

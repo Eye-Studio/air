@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "event": "create",
+      "at": 2775.3000000715256,
+      "owner": 1,
+      "capability": "point-pair-v3-v4"
+    },
+    {
+      "event": "created",
+      "at": 57918,
+      "owner": 1
+    },
+    {
+      "event": "packet-prepare",
+      "at": 221819.70000004768,
+      "owner": 1,
+      "version": 3,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-commit",
+      "at": 222014.80000007153,
+      "owner": 1,
+      "source": {
+        "current": "point-pair-v3-v4",
+        "requested": null,
+        "state": "unrequested",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "dispose",
+      "at": 397760,
+      "owner": 1
+    },
+    {
+      "event": "disposed",
+      "at": 397767.3000000715,
+      "owner": 1
+    }
+  ],
+  "realFrames": 403,
+  "generatedFrames": 0,
+  "errors": [],
+  "current": null,
+  "transmission": null,
+  "reflections": null,
+  "milestones": {
+    "transmissionReadyAt": 57918.200000047684,
+    "reflectionsReadyAt": 221819.70000004768
+  }
+}

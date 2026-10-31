@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createInitialReliefPublication} from '../engine/terrain/initial-relief-publication.mjs';
-import {selectReliefSourceCapability} from '../engine/terrain/relief-source-capability.mjs';
+import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return {promise,resolve,reject}; };
 test('ordinary and fixed planet-shadows loopback opt-ins select the validated initial packet schema',()=>{
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
-  const expression=app.match(/reliefSourceCapability: ([\s\S]*?),\s*proPrimarySkyMiss:/)[1];
-  const policy=app.match(/const pointPairReliefSource = ([\s\S]*?);\s*updateRHIStatus\('starting\.\.\.'\)/)[1];
-  const evaluate=new Function('precisionQA','planetReliefPolicy','globalReliefPayload','location','window',`const pointPairReliefSource=(${policy});return (${expression});`);
-  const select=(...args)=>evaluate(...args,{EngineReliefSourceCapability:{selectReliefSourceCapability}});
+  assert.match(app,/window\.EngineReliefSourcePolicy\.choose\(/);
+  assert.match(app,/reliefSourceCapability: initialReliefSourcePolicy\.capability/);
+  assert.match(app,/reliefSourcePolicy: initialReliefSourcePolicy\.mode/);
+  const select=(precisionQA,policy,payload,location)=>chooseReliefSourcePolicy({
+    precisionQA,globalRelief:policy.global,packet:payload?.packet,location}).capability;
   const location={hostname:'localhost',search:'?framePerf=1&reliefSourceCohorts=1'};
   const packet=new Float32Array(24);packet.set([1,1,4,2,-5,10,1,0,0]);
   assert.equal(select(false,{global:true},null,location),'overview-v1');

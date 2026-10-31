@@ -130,11 +130,16 @@ export function assertPointPairReliefPacket(p) {
     descriptorOffset: d, cameraDescriptorOffset: c, floatCount: p.length });
 }
 
-export function selectReliefSourceCapability(packet, { pointPair = false } = {}) {
-  if (typeof pointPair !== 'boolean') throw TypeError('Point-pair source capability option must be boolean');
+export function selectReliefSourceCapability(packet, { pointPair = false, adaptive = false } = {}) {
+  if (typeof pointPair !== 'boolean' || typeof adaptive !== 'boolean' || pointPair && adaptive) {
+    throw TypeError('Boolean, nonconflicting relief source capability options required');
+  }
   try {
     if(packet?.[0]===1){assertOverviewReliefPacket(packet);return 'overview-v1';}
     if(pointPair && (packet?.[0]===3 || packet?.[0]===4)) {
+      assertPointPairReliefPacket(packet);return 'point-pair-v3-v4';
+    }
+    if(adaptive && packet?.[0]===4) {
       assertPointPairReliefPacket(packet);return 'point-pair-v3-v4';
     }
     if(packet?.[0]===3){assertSinglePointReliefPacket(packet);return 'single-point-v3';}

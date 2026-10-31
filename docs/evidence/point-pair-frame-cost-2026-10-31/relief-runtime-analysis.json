@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "status": "FAILcost",
+  "costAdmission": {
+    "medianRatioLimit": 1.02,
+    "p95RatioLimit": 1.05,
+    "medianPass": false,
+    "p95Pass": true
+  },
+  "sourceRevision": "e123e8047138f119939f9094d0376900bf9b9fe2",
+  "candidateCapability": "point-pair-v3-v4",
+  "modes": [
+    "candidate1",
+    "full",
+    "candidate2"
+  ],
+  "viewport": {
+    "width": 1577,
+    "height": 1119
+  },
+  "packet": {
+    "version": 3,
+    "fine": 2332816,
+    "point": 2695220
+  },
+  "framesPerMode": 240,
+  "gpuSamplesPerMode": 120,
+  "requiredPasses": [
+    "pro-trace",
+    "direct-tiled-light-transport",
+    "glass-tiled-light-transport",
+    "pro-atmosphere",
+    "specular-stage-specularExpand",
+    "specular-stage-specularSolarLighting"
+  ],
+  "gpuMedianMs": [
+    47.775744,
+    46.956544,
+    48.16896
+  ],
+  "gpuP95Ms": [
+    49.482956800000004,
+    48.7620608,
+    49.676288
+  ],
+  "reductionPercent": [
+    -1.7445917655268817,
+    -2.581995812979754
+  ],
+  "p95ReductionPercent": [
+    -1.4783952691351354,
+    -1.8748740004032038
+  ],
+  "expandMs": [
+    8.257536,
+    8.192,
+    8.388608
+  ],
+  "solarMs": [
+    11.206656,
+    10.944512,
+    11.337728
+  ],
+  "expandReductionPercent": [
+    -0.8000000000000007,
+    -2.400000000000002
+  ],
+  "solarReductionPercent": [
+    -2.3952095808383422,
+    -3.592814371257491
+  ],
+  "roi": {
+    "x": 0,
+    "y": 310,
+    "width": 847,
+    "height": 777
+  },
+  "fullVsCandidate1": {
+    "max": 0,
+    "mean": 0,
+    "nonzero": 0,
+    "components": 1974357
+  },
+  "candidate2VsCandidate1": {
+    "max": 0,
+    "mean": 0,
+    "nonzero": 0,
+    "components": 1974357
+  },
+  "fullVsCandidate2": {
+    "max": 0,
+    "mean": 0,
+    "nonzero": 0,
+    "components": 1974357
+  },
+  "clocks": [
+    {
+      "mode": "candidate1",
+      "samples": 30,
+      "pstates": [
+        "P0",
+        "P3",
+        "P5"
+      ],
+      "graphicsMHz": [
+        1695,
+        1650,
+        1530,
+        1440,
+        1320,
+        1140,
+        1185,
+        1200,
+        960,
+        1110,
+        810,
+        795,
+        975,
+        1920
+      ],
+      "memoryMHz": [
+        7001,
+        5001,
+        810
+      ],
+      "scope": "Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement"
+    },
+    {
+      "mode": "full",
+      "samples": 30,
+      "pstates": [
+        "P5",
+        "P3",
+        "P0"
+      ],
+      "graphicsMHz": [
+        960,
+        870,
+        675,
+        930,
+        1125,
+        1110,
+        1665,
+        1455,
+        1500,
+        1470,
+        1905
+      ],
+      "memoryMHz": [
+        810,
+        5001,
+        7001
+      ],
+      "scope": "Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement"
+    },
+    {
+      "mode": "candidate2",
+      "samples": 30,
+      "pstates": [
+        "P0",
+        "P3",
+        "P5"
+      ],
+      "graphicsMHz": [
+        1470,
+        1665,
+        1575,
+        1650,
+        1590,
+        1485,
+        1440,
+        1305,
+        1260,
+        1020,
+        1185,
+        735,
+        885,
+        915,
+        1920,
+        1905
+      ],
+      "memoryMHz": [
+        7001,
+        5001,
+        810
+      ],
+      "scope": "Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement"
+    }
+  ],
+  "scope": "Matched fixed whole-encoder GPU timestamps and decoded display RGB only; NOT foreground FPS or paired cold compilation. PASS includes the declared 2% median/5% p95 non-regression bounds in both reversals, not universal production admission.",
+  "limits": "JPEG display comparison is not lossless HDR/radiance equivalence. Clocks are unlocked and sampled separately. Moving, cloud, stereo, native, public and ordinary startup gates remain separate."
+}

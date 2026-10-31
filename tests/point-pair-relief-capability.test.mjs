@@ -139,3 +139,27 @@ test('unsupported versions and malformed fine metadata select full without suppr
   const absent = packets[0][1].slice(); absent[10] = 602;
   assert.throws(() => admit(absent));
 });
+
+test('adaptive selects old single-point v3 and strict pair v4, without changing legacy or explicit pair modes', () => {
+  for (const group of packets) for (const p of group) {
+    assert.equal(select(p, { adaptive: true }), p[0] === 3 ? 'single-point-v3' : 'point-pair-v3-v4');
+    assert.equal(select(p, { adaptive: false }), select(p));
+    assert.equal(select(p, { pointPair: true, adaptive: false }), 'point-pair-v3-v4');
+    for (const index of [p[15], p[15] + 1, p[15] + 34]) {
+      const q = p.slice(); q[index] = index === p[15] ? 2 : 1;
+      assert.equal(select(q, { adaptive: true }), 'full');
+    }
+    const padded = new Float32Array(p.length + 4); padded.set(p);
+    assert.equal(select(padded, { adaptive: true }), 'full');
+  }
+  assert.equal(select(overview.gpuPacket(R), { adaptive: true }), 'overview-v1');
+  for (const packet of [undefined, null, {}, [], new Float32Array([2]), new Float32Array([5])]) {
+    assert.equal(select(packet, { adaptive: true }), 'full');
+  }
+  const q = packets[0][1].slice(), c = q[q[15] + 37]; q[c + 32] = 0;
+  assert.equal(select(q, { adaptive: true }), 'full');
+  for (const value of [null, 0, 1, 'true', [], {}]) assert.throws(() => select(q, { adaptive: value }), TypeError);
+  for (const packet of [q, overview.gpuPacket(R), undefined]) {
+    assert.throws(() => select(packet, { pointPair: true, adaptive: true }), TypeError);
+  }
+});

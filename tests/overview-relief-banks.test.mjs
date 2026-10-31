@@ -55,6 +55,17 @@ test('obsolete queued source request cancels before the first GPU leaf without p
   assert.equal(api.getReliefSourceStatus().error,null);
 });
 
+test('single/pair source banks are reused on return without retaining the slower pair in a v3-only scene',async()=>{
+  const f=fixture(),api=await f.create({reliefSourceCapability:'single-point-v3'});
+  const pair=await api.prepareReliefSourceCapability('point-pair-v3-v4');pair.commit();pair.dispose();
+  assert.equal(api.reliefSourceCapability,'point-pair-v3-v4');const compiled=f.calls.length;
+  const back=await api.prepareReliefSourceCapability('single-point-v3');back.commit();back.dispose();
+  assert.equal(api.reliefSourceCapability,'single-point-v3');assert.equal(f.calls.length,compiled);
+  const again=await api.prepareReliefSourceCapability('point-pair-v3-v4');again.commit();again.dispose();
+  assert.equal(api.reliefSourceCapability,'point-pair-v3-v4');assert.equal(f.calls.length,compiled);
+  await api.stopCompilation();
+});
+
 test('one cancelled consumer cannot cancel another consumer of the same source bank',async()=>{
   const f=fixture(),api=await f.create(),hold=deferred(),abort=new AbortController();
   f.holds.set('full/clear:trace',hold);

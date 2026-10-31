@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const init = source.match(/async function initRHI\(\) \{[\s\S]*?\n\}/)?.[0];
@@ -14,7 +15,7 @@ vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.
 async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room',
   precisionQA = false, framePerfEnabled = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
-  const context = { URLSearchParams, location: { search }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
+  const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     primaryHitDiagnostics: false, precisionQA, framePerfEnabled,
     globalReliefPayload: null,
     document: { getElementById: () => diagnosticToggle },
@@ -27,6 +28,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
     bootRunStep() {}, updateRHIStatus() {}, resize() {}, syncCharacterMeshToRHI() {},
     framePerf: null, forceResetAccumulation: false, lastRhiTerrainTileKey: '', window: {
       EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
+      EngineReliefSourcePolicy: {choose:chooseReliefSourcePolicy},
       EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
       async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },
     }, canvas: {},

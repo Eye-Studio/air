@@ -1629,21 +1629,16 @@ async function initRHI() {
     && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     && new URLSearchParams(location.search).get('lazyPrimaryTransmission') === '1'
     && (Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission);
-  const pointPairReliefSource = (!precisionQA || new URLSearchParams(location.search).get('qa') === 'planet-shadows') && planetReliefPolicy.global
-    && new URLSearchParams(location.search).get('framePerf') === '1'
-    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-    && new URLSearchParams(location.search).get('reliefSourceCohorts') === '1'
-    && new URLSearchParams(location.search).get('reliefPointPair') === '1';
+  const initialReliefSourcePolicy = window.EngineReliefSourcePolicy.choose({
+    precisionQA, globalRelief: planetReliefPolicy.global,
+    packet: globalReliefPayload?.packet, location,
+  });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
     lazyPrimaryTransmission,
-    pointPairReliefSource,
-    reliefSourceCapability: (!precisionQA || new URLSearchParams(location.search).get('qa') === 'planet-shadows') && planetReliefPolicy.global
-      && new URLSearchParams(location.search).get('framePerf') === '1'
-      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-      && new URLSearchParams(location.search).get('reliefSourceCohorts') === '1'
-      ? !globalReliefPayload ? 'overview-v1' : window.EngineReliefSourceCapability.selectReliefSourceCapability(globalReliefPayload.packet, {pointPair: pointPairReliefSource}) : 'full',
+    reliefSourcePolicy: initialReliefSourcePolicy.mode,
+    reliefSourceCapability: initialReliefSourcePolicy.capability,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,

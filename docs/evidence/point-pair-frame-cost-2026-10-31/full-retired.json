@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "event": "create",
+      "at": 2834.2999999523163,
+      "owner": 1,
+      "capability": "full"
+    },
+    {
+      "event": "created",
+      "at": 117993.60000002384,
+      "owner": 1
+    },
+    {
+      "event": "packet-prepare",
+      "at": 497932.2999999523,
+      "owner": 1,
+      "version": 3,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-commit",
+      "at": 498029.10000002384,
+      "owner": 1,
+      "source": {
+        "current": "full",
+        "requested": null,
+        "state": "ready",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "dispose",
+      "at": 630239.7000000477,
+      "owner": 1
+    },
+    {
+      "event": "disposed",
+      "at": 630249.7000000477,
+      "owner": 1
+    }
+  ],
+  "realFrames": 359,
+  "generatedFrames": 0,
+  "errors": [],
+  "current": null,
+  "transmission": null,
+  "reflections": null,
+  "milestones": {
+    "transmissionReadyAt": 117993.70000004768,
+    "fullReadyAt": 117993.70000004768,
+    "reflectionsReadyAt": 497932.5
+  }
+}
