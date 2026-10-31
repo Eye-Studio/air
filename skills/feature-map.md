@@ -9,7 +9,9 @@ actual actor fraction.5; corrected with AA-phase-independent envelope. Ordinary
 8cd90 ordinary activation PASS: real produce/resolve, UI OFF canonical/ON cached,
 errors0/menu168.4ms. Browser checkbox defaults ON in follow-up; backend remains
 opt-in, mono clear/dry Earth only. Startup still494s, not an overall FPS fix.
-Previous fixed cost/HDR gates complete. Final public delivery separate.
+Previous fixed cost/HDR gates complete.315e8407 PUBLISHED/CI41236270112 SUCCESS
+2026-10-31T19:57:12UTC; exact public HTTPS bundles/assets and menu default
+checked/errors0 verified. Public GPU/FPS/native/full performance remain OPEN.
 
 Same-frame stored-HDR comparison candidate:
 docs/aerial-same-frame-hdr-2026-10-31.md. Pure shared CPU error metrics and

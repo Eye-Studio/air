@@ -117,3 +117,25 @@ remain. Explicit saved user OFF is retained by existing preference restoration.
 Prior positive ground cost, five HDR captures, new sky exclusion and ordinary
 ON/OFF/ON permit this scoped opt-out release, NOT a whole-planet FPS fix.
 Exact final build/public delivery remain to be recorded independently.
+
+## Published315e8407
+
+Final full suite2801/2776PASS/0fail/25optional skips57.474s; clean local build
+120.7s, app85a6e41393/characterfa393ed0f7/cssbe87a848e6, dirtyfalse.
+Actual final menu checked attribute/default enabled; no scene/RHI created.
+8cd90->315 runtime source delta is ONLY index checkbox attribute; JS/WGSL
+unchanged (other paths tests/docs/evidence). Obfuscation changes app bytes per
+build, so production delivery is verified against its OWN manifest hashes.
+Nonforce main promotion; CI41236270112 SUCCESS, runnerfsaint-vps-2,
+build19:52:59..19:56:29UTC, deploy19:56:32..19:57:12UTC on2026-10-31.
+Independent trusted HTTPS `verify-web-release` PASS exact revision
+315e8407ce84c650ca40c3920c11698964d2cd2b, landing/game references,
+hash-valid bundles and all four declared UI assets. Public app.e4a2a7597d,
+character.fa393ed0f7, styles.be87a848e6. Actual public menu default checked,
+console errors0. No fresh public GPU-scene/FPS acceptance claimed.
+Local ordinary HTTPS entrypoints/build-info/hashed bundles updated coherently;
+actual local menu checked. Node verifier could not fetch local TLS origin,
+browser trust was not bypassed/weakened; public verifier succeeded normally.
+This closes the scoped aerial admission delivery milestone, not the original
+planet performance/native/whole-world/water/VR goal. Compilation still494s in
+the actual ordinary scene and no100FPS or all-view saving is established.
