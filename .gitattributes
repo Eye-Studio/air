@@ -3,3 +3,5 @@ assets/world/imagery/nasa-bmng-august/source-manifest.json text eol=lf
 # Numeric receipts bind exact artifact bytes, including line endings.
 docs/evidence/point-pair-relief-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/point-pair-frame-cost-2026-10-31/** -text whitespace=cr-at-eol
+docs/evidence/point-pair-v4-2026-10-31/** -text whitespace=cr-at-eol
+docs/evidence/relief-adaptive-live-2026-10-31/** -text whitespace=cr-at-eol

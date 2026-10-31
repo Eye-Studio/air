@@ -27,6 +27,17 @@ function fixture() {
         image: { width: 1577, height: 1119, data: pixels }, clocks: clockText };
     }) };
 }
+function v4Fixture(initialV3 = true) {
+  const input = fixture(); input.expectedPacketVersion = 4;
+  for (const run of input.runs) {
+    run.state.dom = 'Terrain DEM: active · camera-relief=resident · camera-point=active';
+    const host = run.state.host;
+    if (initialV3) host.events.push({ event: 'packet-prepare', owner: 1, version: 4, fine: 2332816, point: 2695220 },
+      { event: 'packet-commit', owner: 1, source: { current: host.current.current } });
+    else host.events[1].version = 4;
+  }
+  return input;
+}
 test('matched three-mode gate reports GPU/pass reductions and exact display ROI without claiming FPS', () => {
   const input = fixture(), before = JSON.stringify(input.runs.map(r => [r.report, r.state, r.clocks]));
   const result = analyze(input);
@@ -85,6 +96,44 @@ test('requires matched committed v3 fine/point publication, rejects stale owners
     const input = fixture(); mutate(input.runs[1].state.host); assert.throws(() => analyze(input));
   }
 });
+test('v4 accepts initial v3 then final v4, or direct v4, with matched source and active camera evidence', () => {
+  for (const initialV3 of [false, true]) {
+    const input = v4Fixture(initialV3), result = analyze(input);
+    assert.equal(result.status, 'PASS'); assert.equal(result.expectedPacketVersion, 4);
+    assert.deepEqual(result.packet, { version: 4, fine: 2332816, point: 2695220 });
+  }
+  assert.equal(analyze(fixture()).expectedPacketVersion, 3);
+  const wrongDefault = v4Fixture(); delete wrongDefault.expectedPacketVersion;
+  assert.throws(() => analyze(wrongDefault), /version downgrade/);
+  for (const version of [null, 0, 2, 5, '3', '4', NaN]) {
+    assert.throws(() => analyze({ ...fixture(), expectedPacketVersion: version }), TypeError);
+  }
+});
+test('v4 rejects only-v3, pending v4, any committed downgrade, inactive camera and unequal final offsets', () => {
+  for (const mutate of [r => r.state.host.events.splice(3), r => r.state.host.events.pop(),
+    r => r.state.host.events.push({ event: 'packet-prepare', owner: 1, version: 3, fine: 2332816, point: 2695220 },
+      { event: 'packet-commit', owner: 1, source: { current: r.state.host.current.current } }),
+    r => r.state.host.events.push({ event: 'packet-prepare', owner: 1, version: 3, fine: 2332816, point: 2695220 },
+      { event: 'packet-commit', owner: 1, source: { current: r.state.host.current.current } },
+      { event: 'packet-prepare', owner: 1, version: 4, fine: 2332816, point: 2695220 },
+      { event: 'packet-commit', owner: 1, source: { current: r.state.host.current.current } }),
+    r => r.state.dom = 'camera-point=none', r => r.state.dom = 'camera-point=inactive', r => delete r.state.dom,
+    r => r.state.host.events[3].point++, r => r.state.host.events[3].fine++,
+    r => r.state.host.events[4].owner = 2, r => r.state.host.events[4].source.current = 'single-point-v3']) {
+    const input = v4Fixture(); mutate(input.runs[1]); assert.throws(() => analyze(input));
+  }
+});
+test('v4 retains identical cost/image gates and requires every original GPU/clock sample', () => {
+  const median = v4Fixture(); median.runs[2].report.snapshot.gpuFrame = { count: 120, median: 51.001, p95: 54.5 };
+  assert.equal(analyze(median).status, 'FAILcost');
+  const tail = v4Fixture(); tail.runs[0].report.snapshot.gpuFrame.p95 = 54.601;
+  assert.equal(analyze(tail).status, 'FAILcost');
+  const image = v4Fixture(), changed = pixels.slice(); changed[(310 * 1577) * 4] = 1;
+  image.runs[1].image.data = changed; assert.equal(analyze(image).status, 'FAILimage');
+  const samples = v4Fixture(); samples.runs[1].report.snapshot.gpuFrame.count = 119;
+  assert.throws(() => analyze(samples));
+  const clock = v4Fixture(); clock.runs[0].clocks = ''; assert.throws(() => analyze(clock));
+});
 test('requires 30 six-column clock observations with finite valid units, without synchronized-clock claims', () => {
   for (const value of [null, '', clockText.split('\n').slice(1).join('\n'), clockText + '\n' + clockText.split('\n')[0],
     clockText.replace('1905 MHz', 'NaN MHz'), clockText.replace('7001 MHz', '7001'),
@@ -113,6 +162,9 @@ test('directory loader uses canonical suffixes and decodes JPEGs with existing d
   const result = await analyzeReliefRuntimeDirectory(dir, revision, capability);
   assert.equal(result.status, 'PASS');
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'relief-runtime-analysis.json'), 'utf8')), result);
+  for (const r of v4Fixture().runs) await writeFile(join(dir, r.mode + '-state.json'), JSON.stringify(r.state));
+  const v4 = await analyzeReliefRuntimeDirectory(dir, revision, capability, 4);
+  assert.equal(v4.status, 'PASS'); assert.equal(v4.packet.version, 4);
   await rm(join(dir, 'candidate2-report.json'));
   await assert.rejects(analyzeReliefRuntimeDirectory(dir, revision, capability), /ENOENT/);
 });

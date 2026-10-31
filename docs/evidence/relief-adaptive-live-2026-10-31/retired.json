@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "event": "create",
+      "at": 2883.6999999284744,
+      "owner": 1,
+      "capability": "single-point-v3"
+    },
+    {
+      "event": "created",
+      "at": 32988,
+      "owner": 1
+    },
+    {
+      "event": "packet-prepare",
+      "at": 33782.39999997616,
+      "owner": 1,
+      "version": 3,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-commit",
+      "at": 34008.799999952316,
+      "owner": 1,
+      "source": {
+        "current": "single-point-v3",
+        "requested": null,
+        "state": "unrequested",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "packet-prepare",
+      "at": 250226.39999997616,
+      "owner": 1,
+      "version": 4,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-prepared",
+      "at": 462074.6999999285,
+      "owner": 1
+    },
+    {
+      "event": "packet-commit",
+      "at": 462704.60000002384,
+      "owner": 1,
+      "source": {
+        "current": "point-pair-v3-v4",
+        "requested": "point-pair-v3-v4",
+        "state": "ready",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "packet-prepare",
+      "at": 541967.3999999762,
+      "owner": 1,
+      "version": 3,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-prepared",
+      "at": 542018.8999999762,
+      "owner": 1
+    },
+    {
+      "event": "packet-commit",
+      "at": 542092.8999999762,
+      "owner": 1,
+      "source": {
+        "current": "single-point-v3",
+        "requested": "single-point-v3",
+        "state": "ready",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "packet-prepare",
+      "at": 557531,
+      "owner": 1,
+      "version": 4,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-prepared",
+      "at": 557718.3999999762,
+      "owner": 1
+    },
+    {
+      "event": "packet-commit",
+      "at": 557871,
+      "owner": 1,
+      "source": {
+        "current": "point-pair-v3-v4",
+        "requested": "point-pair-v3-v4",
+        "state": "ready",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "dispose",
+      "at": 592422,
+      "owner": 1
+    },
+    {
+      "event": "disposed",
+      "at": 592425.5,
+      "owner": 1
+    }
+  ],
+  "realFrames": 580,
+  "generatedFrames": 0,
+  "errors": [],
+  "current": null,
+  "transmission": null,
+  "reflections": null,
+  "milestones": {
+    "transmissionReadyAt": 32988.299999952316,
+    "reflectionsReadyAt": 117995.79999995232
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "sourceRevision": "74ee4b2e1ee72f9cecbdbdedc605658defa5bd28",
+  "host": {
+    "schema": 1,
+    "events": [
+      {
+        "event": "create",
+        "at": 2899.7000000476837,
+        "owner": 1,
+        "capability": "full"
+      },
+      {
+        "event": "created",
+        "at": 117251.30000007153,
+        "owner": 1
+      },
+      {
+        "event": "packet-prepare",
+        "at": 489840.3000000715,
+        "owner": 1,
+        "version": 3,
+        "fine": 2332816,
+        "point": 2695220
+      },
+      {
+        "event": "packet-commit",
+        "at": 489940.39999997616,
+        "owner": 1,
+        "source": {
+          "current": "full",
+          "requested": null,
+          "state": "ready",
+          "waitingFor": null,
+          "error": null
+        }
+      },
+      {
+        "event": "packet-prepare",
+        "at": 490849.5,
+        "owner": 1,
+        "version": 4,
+        "fine": 2332816,
+        "point": 2695220
+      },
+      {
+        "event": "packet-commit",
+        "at": 491016.3000000715,
+        "owner": 1,
+        "source": {
+          "current": "full",
+          "requested": null,
+          "state": "ready",
+          "waitingFor": null,
+          "error": null
+        }
+      }
+    ],
+    "realFrames": 447,
+    "generatedFrames": 0,
+    "errors": [],
+    "current": {
+      "current": "full",
+      "requested": null,
+      "state": "ready",
+      "waitingFor": null,
+      "error": null
+    },
+    "transmission": {
+      "state": "ready",
+      "requestedBy": null,
+      "error": null,
+      "ready": true,
+      "fallbackRequired": false
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "milestones": {
+      "transmissionReadyAt": 117251.5,
+      "fullReadyAt": 117251.5,
+      "reflectionsReadyAt": 489840.39999997616
+    }
+  },
+  "logs": [
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+      "timestamp": "2026-10-31T16:28:55.129Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+      "timestamp": "2026-10-31T16:28:55.129Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+      "timestamp": "2026-10-31T16:29:08.682Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+      "timestamp": "2026-10-31T16:29:08.692Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+      "timestamp": "2026-10-31T16:41:00.901Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+      "timestamp": "2026-10-31T16:41:00.903Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: %s map is not supported in three.js, skipping texture. SpecularFactor",
+      "timestamp": "2026-10-31T16:55:45.176Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    },
+    {
+      "level": "warn",
+      "message": "THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.",
+      "timestamp": "2026-10-31T16:55:45.185Z",
+      "url": "chrome-extension://fmkadmapgofadopljbjfkapdkoienihi/build/installHook.js"
+    }
+  ],
+  "dom": "- button \"← Меню\"\n- button \"-\"\n- button \"+\"\n- button \"Free view\"\n- button \"Настройки\"\n- text: Aperture f/5.6 / 3.1 mm\n- text: ISO 100\n- text: Focal 17 mm\n- text: Height 1.00 km\n- text: Ball 0.0 km/h\n- text: Free 0.0 km/h\n- text: FPS 1.3\n- text: Sim cap ∞\n- text: Ray 1.0\n- generic: \"Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor|terrain/16/2881/1072 · camera-point=active · photos=idle/0.0s\"\n- text: 24.09.2026 12:00:00\n- text: Time x1.00\n- generic: \"{\\\"schema\\\":1,\\\"events\\\":[{\\\"event\\\":\\\"create\\\",\\\"at\\\":2899.7000000476837,\\\"owner\\\":1,\\\"capability\\\":\\\"full\\\"},{\\\"event\\\":\\\"created\\\",\\\"at\\\":117251.30000007153,\\\"owner\\\":1},{\\\"event\\\":\\\"packet-prepare\\\",\\\"at\\\":489840.3000000715,\\\"owner\\\":1,\\\"version\\\":3,\\\"fine\\\":2332816,\\\"point\\\":2695220},{\\\"event\\\":\\\"packet-commit\\\",\\\"at\\\":489940.39999997616,\\\"owner\\\":1,\\\"source\\\":{\\\"current\\\":\\\"full\\\",\\\"requested\\\":null,\\\"state\\\":\\\"ready\\\",\\\"waitingFor\\\":null,\\\"error\\\":null}},{\\\"event\\\":\\\"packet-prepare\\\",\\\"at\\\":490849.5,\\\"owner\\\":1,\\\"version\\\":4,\\\"fine\\\":2332816,\\\"point\\\":2695220},{\\\"event\\\":\\\"packet-commit\\\",\\\"at\\\":491016.3000000715,\\\"owner\\\":1,\\\"source\\\":{\\\"current\\\":\\\"full\\\",\\\"requested\\\":null,\\\"state\\\":\\\"ready\\\",\\\"waitingFor\\\":null,\\\"error\\\":null}}],\\\"realFrames\\\":447,\\\"generatedFrames\\\":0,\\\"errors\\\":[],\\\"current\\\":{\\\"current\\\":\\\"full\\\",\\\"requested\\\":null,\\\"state\\\":\\\"ready\\\",\\\"waitingFor\\\":null,\\\"error\\\":null},\\\"transmission\\\":{\\\"state\\\":\\\"ready\\\",\\\"requestedBy\\\":null,\\\"error\\\":null,\\\"ready\\\":true,\\\"fallbackRequired\\\":false},\\\"reflections\\\":{\\\"atmosphereReady\\\":true,\\\"clouds\\\":{\\\"capable\\\":false,\\\"requested\\\":false,\\\"state\\\":\\\"idle\\\",\\\"error\\\":null},\\\"base\\\":\\\"ready\\\",\\\"glossy\\\":\\\"idle\\\",\\\"indirect\\\":\\\"idle\\\",\\\"baseError\\\":null,\\\"glossyError\\\":null,\\\"indirectError\\\":null},\\\"milestones\\\":{\\\"transmissionReadyAt\\\":117251.5,\\\"fullReadyAt\\\":117251.5,\\\"reflectionsReadyAt\\\":489840.39999997616}}\"\n- generic: \"framePerf visibility=visible focus=true RAF interval ms med=44.35 p95=1010.11 n=120 CPU total ms med=19.90 p95=35.97 n=120 CPU sim/player/char ms med=7.80 p95=18.64 n=120 CPU character subset ms med=7.05 p95=17.21 n=120 CPU packet ms med=7.75 p95=20.80 n=120 CPU present encode-submit ms med=2.20 p95=4.80 n=120 GPU frame ms med=15.73 p95=133.91 n=120 Scene present interval ms med=44.25 p95=1016.91 n=120 counts raf=448 cpuFrames=447 scene=447 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=447 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=7.10 p95=19.43 n=120 CPU ray mesh subset ms med=0.20 p95=0.30 n=120 CPU present begin ms med=0.10 p95=0.20 n=120 CPU present scene-upload ms med=1.60 p95=3.42 n=120 CPU present views ms med=0.30 p95=1.10 n=120 CPU present finish-submit ms med=0.10 p95=0.50 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.00 p95=0.00 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 GPU pro-trace ms med=3.08 p95=18.15 n=120 GPU direct-tiled-light-transport ms med=2.16 p95=19.55 n=120 GPU glass-tiled-light-transport ms med=3.08 p95=27.80 n=120 GPU specular-stage-specularPrepare ms med=0.59 p95=12.59 n=120 GPU specular-stage-specularExpand ms med=0.46 p95=4.07 n=120 GPU specular-stage-specularLighting ms med=0.46 p95=3.48 n=120 GPU specular-stage-specularSolarLighting ms med=0.39 p95=2.76 n=120 GPU specular-stage-specularCompose ms med=0.46 p95=8.13 n=120 GPU pro-atmosphere ms med=4.72 p95=29.05 n=120 GPU pro-output ms med=0.13 p95=2.69 n=120 GPU post-pass-0 ms med=0.07 p95=0.79 n=120 GPU beginRenderPass ms med=0.20 p95=1.11 n=120 GPU post-tile-max-0 ms med=0.07 p95=0.33 n=120 GPU post-tile-neighbor-0 ms med=0.00 p95=0.07 n=120\"\n- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30\n- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0\n- 'link \"Precision QA: fixed daylight / camera / objects. Return to game\"':\n  - /url: /\n- generic: \"300 render-frame intervals: median 51.30 ms, p95 1008.30 ms, mean 2.4 FPS (not GPU timestamps)\"\n- generic: \"GPU burst COMPLETE: 240 bounded GPU frames; not foreground/browser FPS\"\n- button \"Run 240 GPU frames\"\n- generic: \"{\\\"scope\\\":\\\"bounded submitted GPU frames, not foreground FPS\\\",\\\"frames\\\":240,\\\"snapshot\\\":{\\\"visibilityState\\\":\\\"visible\\\",\\\"documentFocused\\\":true,\\\"rafInterval\\\":{\\\"count\\\":120,\\\"median\\\":41.75,\\\"p95\\\":57.7899999320507},\\\"cpuTotal\\\":{\\\"count\\\":120,\\\"median\\\":20.300000071525574,\\\"p95\\\":35.90500009059906},\\\"cpuSim\\\":{\\\"count\\\":120,\\\"median\\\":7.899999976158142,\\\"p95\\\":18.635000020265576},\\\"cpuCharacter\\\":{\\\"count\\\":120,\\\"median\\\":7.299999952316284,\\\"p95\\\":17.429999977350235},\\\"cpuPacket\\\":{\\\"count\\\":120,\\\"median\\\":8.099999964237213,\\\"p95\\\":16.525000065565095},\\\"cpuShadowBvh\\\":{\\\"count\\\":120,\\\"median\\\":7.449999988079071,\\\"p95\\\":15.69500000476836},\\\"cpuShadowGpuInput\\\":{\\\"count\\\":0,\\\"median\\\":null,\\\"p95\\\":null},\\\"cpuRayMesh\\\":{\\\"count\\\":120,\\\"median\\\":0.19999992847442627,\\\"p95\\\":0.3999999761581421},\\\"cpuPresent\\\":{\\\"count\\\":120,\\\"median\\\":2.200000047683716,\\\"p95\\\":5.399999976158142},\\\"cpuPresentPhases\\\":{\\\"begin\\\":{\\\"count\\\":120,\\\"median\\\":0.10000002384185791,\\\"p95\\\":0.20000004768371582},\\\"scene-upload\\\":{\\\"count\\\":120,\\\"median\\\":1.600000023841858,\\\"p95\\\":3.7550000488758055},\\\"views\\\":{\\\"count\\\":120,\\\"median\\\":0.30000001192092896,\\\"p95\\\":1.0999999046325684},\\\"finish-submit\\\":{\\\"count\\\":120,\\\"median\\\":0.10000002384185791,\\\"p95\\\":0.5}},\\\"cpuCharacterPresent\\\":{\\\"prepare\\\":{\\\"count\\\":120,\\\"median\\\":0,\\\"p95\\\":0.10000002384185791},\\\"encode\\\":{\\\"count\\\":120,\\\"median\\\":0,\\\"p95\\\":0},\\\"history\\\":{\\\"count\\\":120,\\\"median\\\":0,\\\"p95\\\":0}},\\\"gpuFrame\\\":{\\\"count\\\":120,\\\"median\\\":15.466496,\\\"p95\\\":16.121856},\\\"gpuPasses\\\":{\\\"pro-trace\\\":{\\\"count\\\":120,\\\"median\\\":3.014656,\\\"p95\\\":3.473408},\\\"direct-tiled-light-transport\\\":{\\\"count\\\":120,\\\"median\\\":2.162688,\\\"p95\\\":2.490368},\\\"glass-tiled-light-transport\\\":{\\\"count\\\":120,\\\"median\\\":3.080192,\\\"p95\\\":3.407872},\\\"specular-stage-specularPrepare\\\":{\\\"count\\\":120,\\\"median\\\":0.589824,\\\"p95\\\":0.9175040000000001},\\\"specular-stage-specularExpand\\\":{\\\"count\\\":120,\\\"median\\\":0.45875199999999994,\\\"p95\\\":0.589824},\\\"specular-stage-specularLighting\\\":{\\\"count\\\":120,\\\"median\\\":0.39321599999999995,\\\"p95\\\":0.524288},\\\"specular-stage-specularSolarLighting\\\":{\\\"count\\\":120,\\\"median\\\":0.29491199999999995,\\\"p95\\\":0.524288},\\\"specular-stage-specularCompose\\\":{\\\"count\\\":120,\\\"median\\\":0.39321599999999995,\\\"p95\\\":0.589824},\\\"pro-atmosphere\\\":{\\\"count\\\":120,\\\"median\\\":4.390912,\\\"p95\\\":4.849664},\\\"pro-output\\\":{\\\"count\\\":120,\\\"median\\\":0.131072,\\\"p95\\\":0.131072},\\\"post-pass-0\\\":{\\\"count\\\":120,\\\"median\\\":0.065536,\\\"p95\\\":0.065536},\\\"beginRenderPass\\\":{\\\"count\\\":120,\\\"median\\\":0.196608,\\\"p95\\\":0.196608},\\\"post-tile-max-0\\\":{\\\"count\\\":120,\\\"median\\\":0.065536,\\\"p95\\\":0.065536},\\\"post-tile-neighbor-0\\\":{\\\"count\\\":120,\\\"median\\\":0,\\\"p95\\\":0.065536}},\\\"gpuPassTruncated\\\":false,\\\"gpuCapability\\\":{\\\"available\\\":true,\\\"reason\\\":null},\\\"sceneInterval\\\":{\\\"count\\\":120,\\\"median\\\":41.89999997615814,\\\"p95\\\":59.74500004649162},\\\"rafCount\\\":415,\\\"cpuFrameCount\\\":415,\\\"sceneFrameCount\\\":415,\\\"fgSkipCount\\\":0,\\\"throttledCount\\\":0,\\\"backgroundSkipCount\\\":0,\\\"uploadBusyCount\\\":0,\\\"cpuUploadDeferred\\\":{\\\"count\\\":0,\\\"median\\\":null,\\\"p95\\\":null},\\\"characterRasterViews\\\":0,\\\"characterCullViews\\\":415}}\""
+}

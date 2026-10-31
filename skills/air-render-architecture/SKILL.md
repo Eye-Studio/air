@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Earth preview-first browser candidate: docs/earth-progressive-startup-2026-10-31.md.
+Ordinary Earth only, explicit0 opt-out, precision controls and other scene
+defaults retained. RHI/native defaults unchanged; final-ready/image/menu/public
+gates required. No shader-math/FPS or fast final compilation claim.
+Pair-v4 cost rejection/cache distinction: docs/point-pair-v4-rejection-2026-10-31.md.
+
 Browser device/cache: docs/device-session-pipeline-reuse-2026-10-29.md.
 Lazy exclusive document lease, exact explicit-layout/source cache key, no scene
 resources cached; one active loss observer. Critical borrowed-resource retirement

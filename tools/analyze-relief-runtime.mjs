@@ -8,11 +8,12 @@ const VIEW = Object.freeze({ width: 1577, height: 1119 });
 const ROI = Object.freeze({ x: 0, y: 310, width: 847, height: 777 });
 const EXPAND = 'specular-stage-specularExpand', SOLAR = 'specular-stage-specularSolarLighting';
 const REQUIRED = ['pro-trace', 'direct-tiled-light-transport', 'glass-tiled-light-transport', 'pro-atmosphere', EXPAND, SOLAR];
-function options(revision, capability) {
+function options(revision, capability, expectedPacketVersion = 3) {
   if (typeof revision !== 'string' || !/^[a-f0-9]{40}$/.test(revision)
       || typeof capability !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(capability) || capability === 'full') {
     throw TypeError('Exact source revision and non-full candidate capability required');
   }
+  if (expectedPacketVersion !== 3 && expectedPacketVersion !== 4) throw TypeError('Expected packet version must be 3 or 4');
 }
 function metric(value, positive, label) {
   if (value?.count !== 120 || !Number.isFinite(value.median) || !Number.isFinite(value.p95)
@@ -45,15 +46,17 @@ function clocks(text, mode) {
     graphicsMHz: [...new Set(parsed.map(row => row.graphics))], memoryMHz: [...new Set(parsed.map(row => row.memory))],
     scope: 'Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement' };
 }
-function publishedPacket(host, expected) {
+function publishedPacket(host, expected, expectedPacketVersion) {
   if (!Array.isArray(host.events)) throw Error('Packet publication events required');
   let first = 0;
   for (let i = 0; i < host.events.length; i++) if (host.events[i]?.event === 'created') first = i + 1;
   let pending = null, committed = null;
   for (const event of host.events.slice(first)) {
     if (event?.event === 'packet-prepare') {
-      if (pending || event.version !== 3 || !Number.isInteger(event.fine) || event.fine <= 0
-          || !Number.isInteger(event.point) || event.point <= event.fine) throw Error('Invalid v3 packet prepare');
+      if (pending || (event.version !== 3 && !(expectedPacketVersion === 4 && event.version === 4))
+          || committed?.version === 4 && event.version !== 4
+          || !Number.isInteger(event.fine) || event.fine <= 0
+          || !Number.isInteger(event.point) || event.point <= event.fine) throw Error('Invalid packet prepare/version downgrade');
       pending = event;
     } else if (event?.event === 'packet-commit') {
       if (!pending || event.source?.current !== expected
@@ -61,7 +64,7 @@ function publishedPacket(host, expected) {
       committed = { version: pending.version, fine: pending.fine, point: pending.point }; pending = null;
     } else if (['packet-rollback', 'dispose', 'disposed'].includes(event?.event)) throw Error('Packet/owner retired or rolled back');
   }
-  if (pending || !committed) throw Error('Committed v3 fine/point packet required');
+  if (pending || committed?.version !== expectedPacketVersion) throw Error(`Committed final v${expectedPacketVersion} fine/point packet required`);
   return committed;
 }
 function diff(a, b) {
@@ -76,8 +79,8 @@ function diff(a, b) {
 }
 
 /** Pure analysis of decoded images and captured data; never infers foreground FPS. */
-export function analyzeReliefRuntime({ sourceRevision, candidateCapability, runs }) {
-  options(sourceRevision, candidateCapability);
+export function analyzeReliefRuntime({ sourceRevision, candidateCapability, runs, expectedPacketVersion = 3 }) {
+  options(sourceRevision, candidateCapability, expectedPacketVersion);
   if (!Array.isArray(runs) || runs.length !== 3) throw Error('Three ordered runtime modes required');
   const packets = [], clockObservations = [];
   for (let i = 0; i < 3; i++) {
@@ -111,7 +114,10 @@ export function analyzeReliefRuntime({ sourceRevision, candidateCapability, runs
     if (state.viewport !== undefined && (state.viewport?.width !== VIEW.width || state.viewport?.height !== VIEW.height)) {
       throw Error('Unmatched viewport');
     }
-    packets.push(publishedPacket(host, expected));
+    if (expectedPacketVersion === 4 && (typeof state.dom !== 'string' || !state.dom.includes('camera-point=active'))) {
+      throw Error('Final v4 requires active camera-point DOM evidence');
+    }
+    packets.push(publishedPacket(host, expected, expectedPacketVersion));
     clockObservations.push(clocks(run.clocks, run.mode));
   }
   if (packets.some(p => p.fine !== packets[0].fine || p.point !== packets[0].point)) throw Error('Unmatched fine/point packet offsets');
@@ -127,7 +133,7 @@ export function analyzeReliefRuntime({ sourceRevision, candidateCapability, runs
   const status = [fullVsCandidate1, candidate2VsCandidate1, fullVsCandidate2].some(d => d.nonzero)
     ? 'FAILimage' : costAdmission.medianPass && costAdmission.p95Pass ? 'PASS' : 'FAILcost';
   return { schema: 1, status, costAdmission,
-    sourceRevision, candidateCapability, modes: [...MODES], viewport: { ...VIEW }, packet: packets[0],
+    sourceRevision, candidateCapability, expectedPacketVersion, modes: [...MODES], viewport: { ...VIEW }, packet: packets[0],
     framesPerMode: 240, gpuSamplesPerMode: 120, requiredPasses: [...REQUIRED],
     gpuMedianMs, gpuP95Ms, reductionPercent: reduction(gpuMedianMs), p95ReductionPercent: reduction(gpuP95Ms),
     expandMs, solarMs, expandReductionPercent: reduction(expandMs), solarReductionPercent: reduction(solarMs),
@@ -143,8 +149,8 @@ async function bounded(path, limit) {
   if (bytes.length !== info.size) throw Error('Runtime evidence file changed during read');
   return bytes;
 }
-export async function analyzeReliefRuntimeDirectory(directory, sourceRevision, candidateCapability) {
-  options(sourceRevision, candidateCapability);
+export async function analyzeReliefRuntimeDirectory(directory, sourceRevision, candidateCapability, expectedPacketVersion = 3) {
+  options(sourceRevision, candidateCapability, expectedPacketVersion);
   const dir = resolve(directory), runs = [];
   for (const mode of MODES) {
     const load = (suffix, limit) => bounded(join(dir, mode + suffix), limit);
@@ -154,14 +160,15 @@ export async function analyzeReliefRuntimeDirectory(directory, sourceRevision, c
       image: jpeg.decode(await load('.jpg', 32 * 1024 * 1024), { useTArray: true, maxResolutionInMP: 4, maxMemoryUsageInMB: 64 }),
       clocks: (await load('-clocks.csv', 64 * 1024)).toString('utf8') });
   }
-  const result = analyzeReliefRuntime({ sourceRevision, candidateCapability, runs });
+  const result = analyzeReliefRuntime({ sourceRevision, candidateCapability, runs, expectedPacketVersion });
   await writeFile(join(dir, 'relief-runtime-analysis.json'), JSON.stringify(result, null, 2));
   return result;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const [directory, revision, capability, ...extra] = process.argv.slice(2);
-  if (!directory || !revision || !capability || extra.length) throw Error('Usage: analyze-relief-runtime.mjs <directory> <sourceRevision> <candidateCapability>');
-  const result = await analyzeReliefRuntimeDirectory(directory, revision, capability);
+  const [directory, revision, capability, version, ...extra] = process.argv.slice(2);
+  if (!directory || !revision || !capability || extra.length) throw Error('Usage: analyze-relief-runtime.mjs <directory> <sourceRevision> <candidateCapability> [expectedPacketVersion=3]');
+  if (version !== undefined && version !== '3' && version !== '4') throw TypeError('Expected packet version must be 3 or 4');
+  const result = await analyzeReliefRuntimeDirectory(directory, revision, capability, version === undefined ? 3 : Number(version));
   console.log(JSON.stringify(result));
   if (result.status !== 'PASS') process.exitCode = 1;
 }

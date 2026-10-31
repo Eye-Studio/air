@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Pair-v4 cost EARLY REJECTED: docs/point-pair-v4-rejection-2026-10-31.md.
+Actual16.450 vs full15.466ms (+6.356%); exact JPEG ROI, reverse deliberately
+not run. Adaptive live source/cache gate passes, first pair still212.5s.
+Neither pair nor adaptive may become public default from this evidence.
+Public source remains full; do not repeat unchanged failed cost gates.
+
 Forced pair-v3 default REJECTED: docs/point-pair-frame-cost-2026-10-31.md.
 Actual C/R/C47.776/46.957/48.169ms, exact JPEG ROI but reverse2.582%slower
 fails predeclared2%bound. Do not waive/repeat unchanged. New LOCAL adaptive

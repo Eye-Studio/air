@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const startupPolicy = source.slice(source.indexOf('function shouldUseProgressiveCore('), source.indexOf('\nfunction createSceneScope()'));
 const init = source.match(/async function initRHI\(\) \{[\s\S]*?\n\}/)?.[0];
 const update = source.match(/function updateCharacterShadowBackendStatus\(\) \{[\s\S]*?\n\}/)?.[0];
 assert.ok(init && update);
@@ -16,9 +17,9 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
   precisionQA = false, framePerfEnabled = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
-    primaryHitDiagnostics: false, precisionQA, framePerfEnabled,
+    primaryHitDiagnostics: false, precisionQA, framePerfEnabled, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
     globalReliefPayload: null,
-    document: { getElementById: () => diagnosticToggle },
+    document: { getElementById: () => diagnosticToggle, documentElement: { lang: 'en' } },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
     labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
     sceneMode, cloudLayer: { enabled: false }, planetReliefPolicy: { global: sceneMode === 'earth' && !rocketMission },
@@ -29,12 +30,13 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
     framePerf: null, forceResetAccumulation: false, lastRhiTerrainTileKey: '', window: {
       EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
       EngineReliefSourcePolicy: {choose:chooseReliefSourcePolicy},
+      EngineProgressiveCoreStatus: { attach: () => () => {} },
       EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
       async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },
     }, canvas: {},
   };
   vm.createContext(context);
-  vm.runInContext(`${init}\n${update}`, context);
+  vm.runInContext(`${startupPolicy}\n${init}\n${update}`, context);
   await context.initRHI();
   return { context, options: requests[0], status, diagnosticToggle };
 }

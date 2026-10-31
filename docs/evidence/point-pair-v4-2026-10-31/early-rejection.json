@@ -1,0 +1,27 @@
+{
+  "status": "REJECTcost-early",
+  "modes": [
+    "candidate1",
+    "full"
+  ],
+  "gpuMedianMs": [
+    16.449536,
+    15.466496
+  ],
+  "gpuP95Ms": [
+    17.6357376,
+    16.121856
+  ],
+  "regressionPercent": 6.355932203389814,
+  "p95RegressionPercent": 9.39024390243901,
+  "roi": {
+    "x": 0,
+    "y": 310,
+    "width": 847,
+    "height": 777,
+    "max": 0,
+    "nonzero": 0,
+    "components": 1974357
+  },
+  "scope": "Two actual runs already violate predeclared 2% median/5% p95 bounds. Reverse deliberately not run: this is early rejection, NOT complete C/R/C, FPS or cold-start acceptance."
+}

@@ -3,6 +3,15 @@
  * Wires input/settings/RHI presentation to Game + Physics + Render + Audio engines.
  */
 (function () {
+function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
+  const params = new URLSearchParams(search);
+  if (precisionQA || params.get('progressiveCore') === '0') return false;
+  if (scene === 'earth' && !rocketMission) return true;
+  return params.get('framePerf') === '1'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.get('progressiveCore') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1622,9 +1631,8 @@ function setBootLoaderVisible(visible) {
 
 async function initRHI() {
   if (sceneClosed) return;
-  const progressiveCore = !precisionQA && new URLSearchParams(location.search).get('framePerf') === '1'
-    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-    && new URLSearchParams(location.search).get('progressiveCore') === '1';
+  const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
+    precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = !precisionQA && new URLSearchParams(location.search).get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     && new URLSearchParams(location.search).get('lazyPrimaryTransmission') === '1'
@@ -1695,7 +1703,8 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
-  if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal });
+  if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
+    compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
     language: document.documentElement.lang || 'en' });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,

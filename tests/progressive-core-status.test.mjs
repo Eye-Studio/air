@@ -12,3 +12,18 @@ test('preview status never calls pending or failed core final; retirement remove
   abort.abort();assert.equal(nodes.length,0);const before=label.textContent;state='error';update();assert.equal(label.textContent,before);
   const stopped=attachProgressiveCoreStatus({signal:abort.signal,document:doc,rhi:null});stopped();assert.equal(nodes.length,0);
 });
+
+test('public status is localized, hides only at ready and retains visible failures',()=>{
+  for(const language of ['en','ru']) {
+    const abort=new AbortController();let label,state='preview';
+    const doc={body:{append:node=>{label=node;}},createElement:()=>({style:{},setAttribute(){},remove(){}})};
+    const update=attachProgressiveCoreStatus({signal:abort.signal,document:doc,language,compact:true,
+      rhi:{getCoreCompilationStatus:()=>({state,error:'compile failed'})}});
+    assert.equal(label.hidden,false);
+    assert.match(label.textContent,language==='ru'?/\u041f\u0440\u0435\u0434\u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440/:/Preview/);
+    state='prepared';update();assert.equal(label.hidden,false);
+    state='ready';update();assert.equal(label.hidden,true);
+    state='error';update();assert.equal(label.hidden,false);assert.match(label.textContent,/compile failed/);
+    abort.abort();
+  }
+});

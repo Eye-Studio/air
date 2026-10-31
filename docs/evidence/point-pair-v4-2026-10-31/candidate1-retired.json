@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "event": "create",
+      "at": 2868.100000023842,
+      "owner": 1,
+      "capability": "point-pair-v3-v4"
+    },
+    {
+      "event": "created",
+      "at": 56700.60000002384,
+      "owner": 1
+    },
+    {
+      "event": "packet-prepare",
+      "at": 215893.19999992847,
+      "owner": 1,
+      "version": 3,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-commit",
+      "at": 216104.39999997616,
+      "owner": 1,
+      "source": {
+        "current": "point-pair-v3-v4",
+        "requested": null,
+        "state": "unrequested",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "packet-prepare",
+      "at": 216980.39999997616,
+      "owner": 1,
+      "version": 4,
+      "fine": 2332816,
+      "point": 2695220
+    },
+    {
+      "event": "packet-commit",
+      "at": 217297.19999992847,
+      "owner": 1,
+      "source": {
+        "current": "point-pair-v3-v4",
+        "requested": null,
+        "state": "unrequested",
+        "waitingFor": null,
+        "error": null
+      }
+    },
+    {
+      "event": "dispose",
+      "at": 475029.6999999285,
+      "owner": 1
+    },
+    {
+      "event": "disposed",
+      "at": 475033.6999999285,
+      "owner": 1
+    }
+  ],
+  "realFrames": 495,
+  "generatedFrames": 0,
+  "errors": [],
+  "current": null,
+  "transmission": null,
+  "reflections": null,
+  "milestones": {
+    "transmissionReadyAt": 56700.699999928474,
+    "reflectionsReadyAt": 215893.29999995232
+  }
+}

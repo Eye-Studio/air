@@ -6,6 +6,7 @@ import { setImmediate as tick } from 'node:timers/promises';
 import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
 
 const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+const startupPolicy = app.slice(app.indexOf('function shouldUseProgressiveCore('), app.indexOf('\nfunction createSceneScope()'));
 const lifecycle = app.slice(app.indexOf('let rhi = null;'), app.indexOf('let renderWidth = 1;'));
 const init = app.slice(app.indexOf('async function initRHI()'), app.indexOf('async function syncCharacterMeshToRHI()'));
 const cloudStatus = app.match(/function updateCloudTransportStatus\(\) \{[\s\S]*?\n\}/)[0];
@@ -17,7 +18,7 @@ function host() {
   let resolveRhi;
   const pending = new Promise(resolve => { resolveRhi = resolve; });
   const context = {
-    primaryHitDiagnostics: false,
+    primaryHitDiagnostics: false, ACTIVE_SCENE: 'lab-room',
     initialReliefPublication: null,
     skyWavefrontRequested: false,
     scope: { closed: false },
@@ -47,7 +48,7 @@ function host() {
   context.window.EngineReliefSourcePolicy={choose:chooseReliefSourcePolicy};
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), context);
-  vm.runInContext(`${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
+  vm.runInContext(`${startupPolicy}\n${lifecycle}\nlet lastRhiTerrainTileKey;\n${cloudStatus}\n${init}\nthis.api = { initRHI, getRhi: () => rhi,
     scheduleSceneFrame, scheduleSceneRenderTimer, listenScene,
     setPhysicsOwner(owner) { physicsEngine = owner; },
     setTerrainOwners(owner, child, camera = null) { planetReliefStream = owner; terrainStream = child; planetCameraRelief = camera; } };`, context);
