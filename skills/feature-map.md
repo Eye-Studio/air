@@ -6,7 +6,10 @@ gates; optional mono adaptive preparation/real-frame publication/history reset.
 No WGSL change/default promotion or new FPS claim; actual4d44 inside-shell sky
 OFF/ON/OFF exclusion PASS, exact ROI and no field dispatch. Original.75 missed
 actual actor fraction.5; corrected with AA-phase-independent envelope. Ordinary
-activation gate pending. Previous fixed cost/HDR gates complete.
+8cd90 ordinary activation PASS: real produce/resolve, UI OFF canonical/ON cached,
+errors0/menu168.4ms. Browser checkbox defaults ON in follow-up; backend remains
+opt-in, mono clear/dry Earth only. Startup still494s, not an overall FPS fix.
+Previous fixed cost/HDR gates complete. Final public delivery separate.
 
 Same-frame stored-HDR comparison candidate:
 docs/aerial-same-frame-hdr-2026-10-31.md. Pure shared CPU error metrics and

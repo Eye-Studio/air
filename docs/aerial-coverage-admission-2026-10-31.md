@@ -21,8 +21,8 @@ use canonical atmosphere. Normal field-OFF rendering does not run81 tests.
 Optional adaptive owner requests preparation only on an eligible real view,
 publishes prepared selection on a real-frame boundary, forces temporal/exposure
 reset, drains started work and latches failure until explicit retry. Automatic
-admission initially full-target mono only. RHI defaultfalse/browser checkbox
-unchecked until runtime/cost gates; public3745 unchanged. UI preference persists
+admission full-target mono only. RHI defaultfalse; browser checkbox initially
+unchecked until runtime/cost gates, promoted ON below. UI preference persists
 and is EN/RU localized. Existing manual diagnostic mode remains distinct.
 
 ## Predeclared Runtime Gate
@@ -90,3 +90,30 @@ ordinary image/history/menu and default-release acceptance remain OPEN.
 Read-only Codex review confirmed scope and requested boundary/AA/history checks.
 Corrected-source full suite:2800 tests/2775 PASS/0 failures/25 optional skips,
 57.356s; assembly PASS. This is not runtime acceptance of the corrected source.
+
+## Ordinary Browser Activation8cd90
+
+Clean8cd90 build122.7s, app.e7020e8a4d/character.fa393ed0f7; native check0.59s
+with52 existing warnings. Same existing Chrome tab, no new server/process.
+Ordinary `scene=earth&framePerf=1&gpuPassPerf=1&aerialAuto=1`, NOT precisionQA.
+Full source/v3, authentic terrain/Jolt/photos. Preview created16.008s,
+core120.016s, reflections494.017s: compilation remains unacceptably long.
+At fraction.5 automatic preparation now starts; produce10668ms/resolve10917ms,
+then actual active=true and real GPU aerial-field-produce/resolve timestamps.
+Settings OFF: requested=false/active=false/prepared=true, no coverage estimator,
+canonical pro-atmosphere timestamps. Settings ON: cached active=true without a
+second aerial compile. Inputs/Sun changes remain responsive; initial night and
+bright85-degree Sun images recorded. Sun restored28/az135/intensity36.
+Night black ground and bright exposure are NOT asserted as final visual quality.
+Real-frame history-reset code tests + prior five same-frame HDR gates retained;
+no new HDR, moving/stereo/native quality proof is inferred from these images.
+No errors,754 real/0 generated frames. Menu disposal168.4ms/current:null.
+Evidence: `docs/evidence/aerial-ground-8cd90-2026-10-31/`.
+Mixed rolling/idle clock samples are NOT foreground FPS or another cost trial.
+
+Follow-up changes only the browser checkbox default to ON; backend defaultfalse
+and ordinary Earth/non-Rocket/full-target mono/clear/dry/shell/coverage gates
+remain. Explicit saved user OFF is retained by existing preference restoration.
+Prior positive ground cost, five HDR captures, new sky exclusion and ordinary
+ON/OFF/ON permit this scoped opt-out release, NOT a whole-planet FPS fix.
+Exact final build/public delivery remain to be recorded independently.

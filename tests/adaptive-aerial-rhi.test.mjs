@@ -5,6 +5,14 @@ import {readFileSync} from 'node:fs';
 import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
 const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
 
+test('browser adaptive preference starts on while backend stays opt-in and scene-scoped',()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+  assert.match(html,/<input type="checkbox" id="adaptiveAtmosphere" checked\s*\/>/);
+  assert.match(source,/adaptiveAerialField = false/);
+  assert.match(app,/adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA/);
+});
+
 test('coverage admission uses the same conservative envelope for all AA phases',()=>{
   const start=source.indexOf('coverage = window.EngineAerialFieldPolicy.estimateBodyCoverage({');
   const end=source.indexOf('bodyCoverage = coverage.fraction;',start);
