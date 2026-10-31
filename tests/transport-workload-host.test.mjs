@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { installTransportWorkloadHost } from '../tools/candidates/transport-workload-host.mjs';
 import { encodeTransportWorkload, decodeTransportWorkload, extractSpecularTileRays } from '../tools/candidates/transport-workload-binary.mjs';
 import { encodeAtmosphereWorkload, decodeAtmosphereWorkload } from '../tools/candidates/atmosphere-workload.mjs';
+import { encodeSolarLeafWorkload } from '../tools/candidates/solar-leaf-workload.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const { manifest: factory, ray } = await loadRayTransport('specular');
@@ -24,9 +25,18 @@ function element(tag) {
     click() { return this.listeners.click?.(); } };
 }
 
-async function setup({ encode = encodeTransportWorkload, failSubmit = false, solar = false, mismatchPrepare = false, terrain = false } = {}) {
+const directionalMarker = '\n// HOST TEST directional Solar only';
+const directionalGraph = input => ({ ...input, files: { ...input.files,
+  'specular-solar-lighting.wgsl': input.files['specular-solar-lighting.wgsl'] + directionalMarker } });
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+async function setup({ encode, failSubmit = false, solar = false, mismatchPrepare = false, terrain = false,
+  skyCompare = false, comparisonTransform = directionalGraph, comparisonCompilation = null, retirement = null } = {}) {
   const body = element('body'), events = {}, made = [], calls = [], copies = [];
-  let submitted = false, relief, terrainBuffer, transport, pipelines, buffers, rendererDisposed = false;
+  let submitted = false, relief, terrainBuffer, transport, pipelines, buffers, rendererDisposed = false, activeRenderer;
   const document = { body, createElement: element, addEventListener(name, callback) { events[name] = callback; } };
   const device = Object.freeze({ limits: {}, lost: new Promise(() => {}),
     queue: Object.freeze({ writeBuffer(buffer, offset, data) {
@@ -49,7 +59,7 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
       assert.equal(this, encoder);
       let group;
       const pass = Object.freeze({
-        setPipeline(pipeline) { assert.equal(this, pass); calls.push(['pipeline', pipeline.code]); },
+        setPipeline(pipeline) { assert.equal(this, pass); calls.push(['pipeline', pipeline.code, pipeline]); },
         setBindGroup(index, value, offsets) {
           assert.equal(this, pass); calls.push(['group', index, value, offsets]); if (index === 2) group = value;
         },
@@ -116,7 +126,9 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
   } });
   const cache = Object.freeze({ async getCompute(gpu, descriptor) {
     assert.equal(this, cache); assert.equal(gpu, device); assert.equal(typeof descriptor.code, 'string');
-    calls.push(['compile', descriptor.code]); return Object.freeze({ code: descriptor.code });
+    calls.push(['compile', descriptor.code]);
+    if (descriptor.code.endsWith(directionalMarker)) await comparisonCompilation;
+    return Object.freeze({ code: descriptor.code });
   } });
   window.EngineWebGPUProPipelines = Object.freeze({ async createWebGPUProRenderPipelines(gpu, options) {
     const actual = window.EngineRayPassManifest.buildSpecularTransportWGSL();
@@ -140,31 +152,43 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
       endFrame() { assert.equal(this, renderer); if (failSubmit) throw Error('submit failed');
         for (const copy of copies.splice(0)) copy(); submitted = true; },
       resize() { assert.equal(this, renderer); },
-      dispose() { assert.equal(this, renderer); rendererDisposed = true; transport.dispose(); buffers.dispose(); },
+      dispose() {
+        assert.equal(this, renderer); calls.push(['renderer-dispose', renderer]); rendererDisposed = true;
+        const finish = () => { transport.dispose(); buffers.dispose(); };
+        if (retirement) { retirement.entered.resolve(); return retirement.job.promise.then(finish); }
+        finish();
+      },
     });
     return renderer;
   } });
-  const host = installTransportWorkloadHost({ window, document, location, encodeTransportWorkload: encode,
+  const host = installTransportWorkloadHost({ window, document, location,
+    encodeTransportWorkload: encode ?? (solar ? encodeSolarLeafWorkload : encodeTransportWorkload),
     extractSpecularTileRays, buildInfo: { revision: 'test' }, captureTerrain: terrain,
+    ...(skyCompare ? { skyDirectionalGraph: comparisonTransform } : {}),
     ...(solar ? { capturePoint: 'after-specularLighting', summarizeWorkload: () => ({ counts: { tested: 1 }, scope: 'test' }) } : {}) });
   events.DOMContentLoaded();
   const capture = body.children[0].children.find(child => child.textContent === (terrain ? 'Capture atmosphere inputs' : solar ? 'Capture Solar inputs' : 'Capture actual rays'));
+  const download = body.children[0].children.find(child => /^Download /.test(child.textContent || ''));
   const renderer = await window.EngineWebGPURHI.createWebGPURHI();
+  activeRenderer = renderer;
+  const skyPrepare = body.children[0].children.find(child => child.textContent === 'Prepare directional sky comparison');
+  const skyToggle = body.children[0].children.find(child => child.textContent === 'Directional sky: OFF');
   const vector = { x: 0, y: 0, z: 0 }, color = { r: 1, g: 1, b: 1 };
   const frame = { lightPos: vector, lightColor: color, playerLightPos: vector, playerLightColor: color,
     sunDir: vector, atmosphereColor: color };
   const uniformData = new Float32Array(128);
   function draw({ view = {}, beforeSubmit = () => {} } = {}) {
-    renderer.beginFrame({});
+    activeRenderer.beginFrame({});
     window.EngineWebGPUUniforms.writeWebGPUUniforms({ device, uniformData, frame,
       view: { resolutionWidth: 2, resolutionHeight: 1, eyeOffsetX: 0, camPos: vector, bodyCenter: vector, ...view },
       viewCameraBasis: () => ({ forward: vector, right: vector, up: vector }),
       buffer: { data: new ArrayBuffer(512) }, terrainTileUniform: [0, 0, 0, 0] });
     transport.encode(encoder, pipelines, 'scene-group', 'effects-group', 2, 1, 0);
-    beforeSubmit(); renderer.endFrame();
+    beforeSubmit(); activeRenderer.endFrame();
   }
-  return { host, renderer, draw, capture, made, calls, buffers, uniformData,
-    reopen: () => window.EngineWebGPURHI.createWebGPURHI(),
+  return { host, get renderer() { return activeRenderer; }, draw, capture, download, skyPrepare, skyToggle, made, calls,
+    get buffers() { return buffers; }, uniformData,
+    async reopen() { activeRenderer = await window.EngineWebGPURHI.createWebGPURHI(); return activeRenderer; },
     get disposed() { return rendererDisposed; } };
 }
 
@@ -318,4 +342,179 @@ test('closing during asynchronous binary encoding must not publish a retired cap
   await h.renderer.dispose(); assert.equal(h.host.getStatus().phase, 'closed');
   finish(new Uint8Array([1])); await pending;
   assert.equal(h.host.getStatus().phase, 'closed', 'retired async encoding must not overwrite menu state or latest download');
+});
+
+const compileCalls = h => h.calls.filter(call => call[0] === 'compile');
+const executed = h => h.calls.filter(call => call[0] === 'pipeline').slice(-4);
+
+test('sky comparison prepares only on explicit action and remains canonical while compilation is pending', async t => {
+  const job = deferred();
+  const h = await setup({ solar: true, skyCompare: true, comparisonCompilation: job.promise });
+  t.after(async () => { job.resolve(); await h.renderer.dispose(); });
+  assert.ok(h.skyPrepare && h.skyToggle); assert.equal(compileCalls(h).length, 4);
+  h.draw();
+  assert.equal(h.host.getStatus().skyComparison, 'unprepared');
+  assert.equal(h.host.getStatus().skySelected, 'canonical');
+  assert.equal(h.host.getStatus().skyActual, 'canonical');
+  assert.equal(h.skyPrepare.disabled, false); assert.equal(h.skyToggle.disabled, true);
+  const preparing = h.skyPrepare.click();
+  assert.equal(compileCalls(h).length, 5);
+  assert.equal(h.host.getStatus().skyComparison, 'compiling');
+  await h.skyPrepare.click(); await h.skyToggle.click(); h.draw();
+  assert.equal(compileCalls(h).length, 5, 'duplicate UI activation cannot schedule another job');
+  assert.equal(h.host.getStatus().skyActual, 'canonical');
+  assert.equal(executed(h).at(-1)[1], graph.files['specular-solar-lighting.wgsl']);
+  job.resolve(); await preparing;
+  assert.equal(h.host.getStatus().skyComparison, 'ready');
+  assert.equal(h.host.getStatus().skySelected, 'canonical');
+  assert.equal(h.skyToggle.disabled, false);
+  h.draw(); assert.equal(h.host.getStatus().skyActual, 'canonical');
+});
+
+test('ON/OFF switches only the actual Solar pipeline, reuses ready pipelines, and keeps borrowed resources', async t => {
+  const h = await setup({ solar: true, skyCompare: true }); t.after(() => h.renderer.dispose());
+  h.draw(); const baseline = executed(h);
+  await h.skyPrepare.click();
+  const compiled = compileCalls(h).length;
+  await h.skyToggle.click(); h.draw();
+  assert.equal(h.host.getStatus().skyActual, 'directional');
+  assert.equal(h.skyToggle.textContent, 'Directional sky: ON');
+  const candidate = executed(h);
+  for (let i = 0; i < 3; i++) assert.equal(candidate[i][2], baseline[i][2]);
+  assert.notEqual(candidate[3][2], baseline[3][2]);
+  assert.equal(candidate[3][1], graph.files['specular-solar-lighting.wgsl'] + directionalMarker);
+  await h.skyToggle.click(); h.draw();
+  assert.equal(h.host.getStatus().skyActual, 'canonical');
+  assert.equal(h.skyToggle.textContent, 'Directional sky: OFF');
+  assert.equal(executed(h)[3][2], baseline[3][2]);
+  await h.skyToggle.click(); h.draw(); assert.equal(executed(h)[3][2], candidate[3][2]);
+  assert.equal(compileCalls(h).length, compiled);
+  assert.ok(h.made.filter(buffer => !/readback/.test(buffer.label)).every(buffer => !buffer.destroyed));
+});
+
+test('capture and comparison handlers enforce canonical capture and pending-request toggle/prepare guards', async t => {
+  const h = await setup({ solar: true, skyCompare: true }); t.after(() => h.renderer.dispose()); h.draw();
+  const pending = h.capture.click();
+  assert.equal(h.skyPrepare.disabled, true);
+  await h.skyPrepare.click(); assert.equal(compileCalls(h).length, 4);
+  h.draw(); await pending; assert.equal(h.host.getStatus().phase, 'saved');
+  await h.skyPrepare.click();
+  const canonicalCapture = h.capture.click();
+  assert.equal(h.skyToggle.disabled, true); await h.skyToggle.click();
+  assert.equal(h.host.getStatus().skySelected, 'canonical');
+  h.draw(); await canonicalCapture;
+  await h.skyToggle.click(); h.draw();
+  assert.equal(h.capture.disabled, true);
+  const copies = h.calls.filter(call => call[0] === 'copy').length;
+  await h.capture.click();
+  assert.equal(h.host.getStatus().phase, 'failed');
+  assert.match(h.host.getStatus().message, /canonical Solar/);
+  assert.equal(h.calls.filter(call => call[0] === 'copy').length, copies);
+  await h.skyToggle.click(); h.draw(); assert.equal(h.capture.disabled, false);
+});
+
+test('a comparison transform changing non-Solar source or manifest is rejected before compilation', async () => {
+  for (const change of [
+    derived => { derived.files['specular-prepare.wgsl'] += '\n// unrelated change'; },
+    derived => { derived.manifest = { ...derived.manifest, bytesPerPixel: 400 }; },
+    derived => { delete derived.files['specular-solar-lighting.wgsl']; },
+    derived => { derived.files['specular-solar-lighting.wgsl'] = graph.files['specular-solar-lighting.wgsl']; },
+  ]) {
+    const h = await setup({ solar: true, skyCompare: true, comparisonTransform(input) {
+      const derived = directionalGraph(input); change(derived); return derived;
+    } });
+    try {
+      h.draw(); await h.skyPrepare.click();
+      assert.equal(h.host.getStatus().skyComparison, 'failed');
+      assert.match(h.host.getStatus().skyComparisonError, /only Solar/);
+      assert.equal(compileCalls(h).length, 4);
+      h.draw(); assert.equal(h.host.getStatus().skyActual, 'canonical');
+      assert.equal(executed(h)[3][1], graph.files['specular-solar-lighting.wgsl']);
+    } finally { await h.renderer.dispose(); }
+  }
+});
+
+test('comparison compilation failure stays explicit without automatic retry; a new scene starts clean', async () => {
+  const job = deferred(), h = await setup({ solar: true, skyCompare: true, comparisonCompilation: job.promise });
+  try {
+    h.draw(); const preparing = h.skyPrepare.click(); job.reject(Error('comparison compile failed')); await preparing;
+    assert.equal(h.host.getStatus().skyComparison, 'failed');
+    assert.match(h.host.getStatus().skyComparisonError, /comparison compile failed/);
+    assert.equal(h.skyPrepare.disabled, true); assert.equal(h.skyToggle.disabled, true);
+    h.draw(); await h.skyPrepare.click();
+    assert.equal(compileCalls(h).length, 5); assert.equal(h.host.getStatus().skyActual, 'canonical');
+    await h.renderer.dispose(); await h.reopen(); h.draw();
+    assert.equal(h.host.getStatus().skyComparison, 'unprepared');
+    assert.equal(h.host.getStatus().skyActual, 'canonical');
+    assert.ok(h.host.getStatus().skyComparisonError == null, 'a new scene must not retain the retired comparison failure');
+    assert.equal(h.skyPrepare.disabled, false); assert.equal(h.skyToggle.disabled, true);
+    assert.equal(compileCalls(h).filter(call => call[1].endsWith(directionalMarker)).length, 1);
+  } finally { job.resolve(); await h.renderer.dispose(); }
+});
+
+test('retired scene cannot publish a late compiled comparison or leak selection into the next scene', async () => {
+  const job = deferred(), h = await setup({ solar: true, skyCompare: true, comparisonCompilation: job.promise });
+  let preparing;
+  try {
+    h.draw(); preparing = h.skyPrepare.click();
+    await h.renderer.dispose(); assert.equal(h.host.getStatus().skyComparison, 'closed');
+    await h.reopen(); h.draw();
+    job.resolve(); await preparing;
+    assert.equal(h.host.getStatus().skyComparison, 'unprepared');
+    assert.equal(h.host.getStatus().skySelected, 'canonical');
+    assert.equal(h.host.getStatus().skyActual, 'canonical');
+    assert.equal(h.skyToggle.disabled, true);
+    assert.equal(executed(h)[3][1], graph.files['specular-solar-lighting.wgsl']);
+  } finally { job.resolve(); await preparing; await h.renderer.dispose(); }
+});
+
+test('comparison publication is blocked while original renderer disposal is still draining', async () => {
+  const job = deferred(), retirement = { entered: deferred(), job: deferred() };
+  const h = await setup({ solar: true, skyCompare: true, comparisonCompilation: job.promise, retirement });
+  h.draw(); const preparing = h.skyPrepare.click(), disposing = h.renderer.dispose();
+  try {
+    await retirement.entered.promise;
+    job.resolve(); await preparing;
+    assert.equal(h.host.getStatus().phase, 'closed', 'retirement must close the UI before awaited resource draining');
+    assert.equal(h.host.getStatus().skyComparison, 'closed', 'a compiler callback cannot publish during retirement');
+    assert.equal(h.skyToggle.disabled, true);
+  } finally { job.resolve(); retirement.job.resolve(); await preparing; await disposing; }
+});
+
+test('late capture encoding cannot publish saved data while original renderer disposal is draining', async () => {
+  const entered = deferred(), encoding = deferred(), retirement = { entered: deferred(), job: deferred() };
+  const h = await setup({ solar: true, skyCompare: true, retirement,
+    encode: async () => { entered.resolve(); return encoding.promise; } });
+  h.draw(); const capture = h.capture.click(); h.draw(); await entered.promise;
+  const disposing = h.renderer.dispose();
+  try {
+    await retirement.entered.promise;
+    assert.equal(h.host.getStatus().phase, 'closed');
+    const closed = structuredClone(h.host.getStatus());
+    encoding.resolve(new Uint8Array([1, 2, 3])); await capture;
+    assert.deepEqual(h.host.getStatus(), closed, 'late encoding must not replace retirement status');
+    assert.notEqual(h.host.getStatus().phase, 'saved');
+    assert.notEqual(h.host.getStatus().bytes, 3, 'late encoded size cannot replace the earlier readback capacity');
+    assert.equal(h.download.disabled, true, 'no latest encoded capture may be offered during retirement');
+    assert.equal(h.capture.disabled, true);
+    assert.equal(h.skyToggle.disabled, true);
+  } finally { encoding.resolve(new Uint8Array([1])); retirement.job.resolve(); await capture; await disposing; }
+});
+
+test('old facade repeated disposal after scene reopen neither clobbers fresh UI nor repeats original disposal', async () => {
+  const h = await setup({ solar: true, skyCompare: true });
+  const old = h.renderer;
+  await old.dispose();
+  assert.equal(h.calls.filter(call => call[0] === 'renderer-dispose').length, 1);
+  await h.reopen();
+  try {
+    h.draw(); const fresh = structuredClone(h.host.getStatus());
+    assert.equal(fresh.phase, 'ready'); assert.equal(fresh.skyComparison, 'unprepared');
+    await old.dispose(); await old.dispose();
+    assert.equal(h.calls.filter(call => call[0] === 'renderer-dispose').length, 1);
+    assert.deepEqual(h.host.getStatus(), fresh);
+    assert.equal(h.skyPrepare.disabled, false); assert.equal(h.skyToggle.disabled, true);
+    h.draw(); assert.equal(h.host.getStatus().skyActual, 'canonical');
+  } finally { await h.renderer.dispose(); }
+  assert.equal(h.calls.filter(call => call[0] === 'renderer-dispose').length, 2);
 });

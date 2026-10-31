@@ -9,9 +9,9 @@ const methodProxy = (target, methods) => new Proxy(Object.create(null), { get(_o
   const value = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
 } });
 
-/** Tools-only overlay. Original shaders and bind-group layouts are unchanged. */
+/** Tools-only overlay; optional explicit Solar comparison never changes layouts. */
 export function installTransportWorkloadHost({ window, document, location, encodeTransportWorkload, extractSpecularTileRays, buildInfo,
-  capturePoint = 'after-specularPrepare', summarizeWorkload, captureTerrain = false }) {
+  capturePoint = 'after-specularPrepare', summarizeWorkload, captureTerrain = false, skyDirectionalGraph = null }) {
   const params = new URLSearchParams(location.search);
   if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || !/^\/ground\//.test(location.pathname)
     || params.get('qa') !== 'planet-shadows' || params.get('gpuStagePerf') !== 'specular'
@@ -21,6 +21,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
     || capturePoint === 'after-specularLighting' && typeof summarizeWorkload !== 'function') throw TypeError('Capture phase/statistics dependencies');
   const solar = capturePoint === 'after-specularLighting';
   if (typeof captureTerrain !== 'boolean' || captureTerrain && !solar) throw TypeError('Terrain snapshot requires Solar input phase');
+  if (skyDirectionalGraph !== null && (typeof skyDirectionalGraph !== 'function' || !solar)) throw TypeError('Solar comparison transform required');
   const phaseName = solar ? 'post-Lighting' : 'Prepare';
   const pipelineName = solar ? 'specularLighting' : 'specularPrepare';
   const pipelineSources = new WeakMap(), sceneOwners = new WeakMap();
@@ -30,8 +31,13 @@ export function installTransportWorkloadHost({ window, document, location, encod
     Object.assign(state, patch);
     if (!ui) return;
     ui.status.textContent = JSON.stringify(state, null, 2);
-    ui.capture.disabled = !current?.ready || !current?.seenPrepare || current.owner?.pending || state.phase === 'encoding';
+    ui.capture.disabled = !current?.ready || !current?.seenPrepare || current.owner?.pending || state.phase === 'encoding' || current?.skyEnabled;
     ui.download.disabled = !latest;
+    if (ui.skyPrepare) {
+      ui.skyPrepare.disabled = !current?.ready || !current?.skyActive || current.skyActive.state !== 'unprepared' || current.owner?.pending;
+      ui.skyToggle.disabled = !current?.ready || !current?.skyActive?.candidate || current.owner?.pending;
+      ui.skyToggle.textContent = `Directional sky: ${current?.skyEnabled ? 'ON' : 'OFF'}`;
+    }
   };
   function hook(name, wrap) {
     let value = window[name];
@@ -105,6 +111,31 @@ export function installTransportWorkloadHost({ window, document, location, encod
     const wrapped = methodProxy(cache, { async getCompute(...args) {
       const pipeline = await cache.getCompute(...args);
       pipelineSources.set(pipeline, { code: args[1].code, session: s, sceneBuffers: options.sceneBuffers });
+      const graph = skyDirectionalGraph && s?.graphs.find(g => g.files['specular-solar-lighting.wgsl'] === args[1].code);
+      if (graph && !s.skyRecords.has(pipeline)) {
+        const descriptor = { ...args[1] };
+        const record = { state: 'unprepared', candidate: null, error: null, async prepare() {
+          if (record.state !== 'unprepared' || current !== s || s.retiring) throw Error('Inactive or already prepared comparison');
+          record.state = 'compiling'; show({ skyComparison: record.state });
+          try {
+            const derived = skyDirectionalGraph(copySourceGraph(graph, true));
+            const solarFile = 'specular-solar-lighting.wgsl';
+            if (JSON.stringify(derived?.manifest) !== JSON.stringify(graph.manifest)
+              || typeof derived.files?.[solarFile] !== 'string' || derived.files[solarFile] === graph.files[solarFile]
+              || Object.keys(graph.files).some(name => name !== solarFile && derived.files[name] !== graph.files[name]))
+              throw Error('Comparison must change only Solar source');
+            const candidate = await cache.getCompute(args[0], { ...descriptor, code: derived.files[solarFile] });
+            if (current !== s || s.retiring) throw Error('Comparison scene retired');
+            record.candidate = candidate; record.state = 'ready';
+            show({ skyComparison: 'ready' });
+          } catch (error) {
+            record.error = String(error?.message ?? error); record.state = 'failed';
+            if (current === s && !s.retiring) show({ skyComparison: 'failed', skyComparisonError: record.error });
+            throw error;
+          }
+        } };
+        s.skyRecords.set(pipeline, record);
+      }
       return pipeline;
     } });
     return api.createWebGPUProRenderPipelines(device, { ...options, pipelineCache: wrapped });
@@ -127,6 +158,14 @@ export function installTransportWorkloadHost({ window, document, location, encod
     const original = api.createWebGPUTransport({ ...options, device: proxy });
     return methodProxy(original, { encode(encoder, pipelines, scene, effects, width, height, slot) {
       const tag = pipelineSources.get(pipelines[pipelineName]), s = tag?.session;
+      let selected = pipelines;
+      if (skyDirectionalGraph && s && current === s && !s.retiring) {
+        s.skyActive = s.skyRecords.get(pipelines.specularSolarLighting) ?? null;
+        const use = Boolean(s.skyEnabled && s.skyActive?.candidate);
+        if (use) selected = { ...pipelines, specularSolarLighting: s.skyActive.candidate };
+        show({ skyComparison: s.skyActive?.state ?? 'unavailable', skySelected: s.skyEnabled ? 'directional' : 'canonical',
+          skyActual: use ? 'directional' : 'canonical', skyComparisonError: s.skyActive?.error ?? null });
+      }
       const graph = s?.graphs.find(g => g.files[`specular-${solar ? 'lighting' : 'prepare'}.wgsl`] === tag.code
         && g.files['specular-prepare.wgsl'] === pipelineSources.get(pipelines.specularPrepare)?.code
         && g.files['specular-expand.wgsl'] === pipelineSources.get(pipelines.specularExpand)?.code
@@ -153,7 +192,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
           } catch (error) { s.owner.abort(error); }
         } });
       } });
-      try { original.encode(wrappedEncoder, pipelines, scene, effects, width, height, slot); }
+      try { original.encode(wrappedEncoder, selected, scene, effects, width, height, slot); }
       catch (error) { s?.owner?.abort(error); throw error; }
       if (s && current === s) {
         if (s.owner?.pending && s.owner.requestedTile >= tileIndex) s.owner.abort(Error(`Tile out of range; available0..${tileIndex - 1}`));
@@ -163,9 +202,11 @@ export function installTransportWorkloadHost({ window, document, location, encod
   } }));
   hook('EngineWebGPURHI', api => ({ ...api, async createWebGPURHI(...args) {
     if (current) throw Error('Capture overlay requires serialized RHI ownership');
-    const s = { id: ++nextSession, graphs: [], uniformVersion: 0, frameSerial: 0, resize: 0, ready: false };
+    const s = { id: ++nextSession, graphs: [], uniformVersion: 0, frameSerial: 0, resize: 0, ready: false,
+      skyRecords: new WeakMap(), skyEnabled: false, skyActive: null, retiring: false };
     latest = null;
     current = s;
+    if (skyDirectionalGraph) show({ skyComparison: 'boot', skySelected: 'canonical', skyActual: 'none', skyComparisonError: null });
     let renderer;
     try { renderer = await api.createWebGPURHI(...args); }
     catch (error) { await s.owner?.close(); if (current === s) current = null; throw error; }
@@ -182,9 +223,17 @@ export function installTransportWorkloadHost({ window, document, location, encod
         finally { s.frame = null; }
       },
       resize(...resizeArgs) { s.resize++; s.owner?.abort(Error('Capture viewport resized')); return renderer.resize(...resizeArgs); },
-      async dispose(...disposeArgs) {
-        try { await s.owner?.close(); return await renderer.dispose(...disposeArgs); }
-        finally { if (current === s) { current = null; latest = null; show({ phase: 'closed', message: 'Scene retired' }); } }
+      dispose(...disposeArgs) {
+        if (s.disposePromise) return s.disposePromise;
+        s.retiring = true; s.ready = false; s.skyEnabled = false; s.skyActive = null;
+        if (current === s) show({ phase: 'closed', message: 'Scene retiring',
+          ...(skyDirectionalGraph ? { skyActual: 'none', skySelected: 'canonical', skyComparison: 'closed' } : {}) });
+        s.disposePromise = (async () => {
+          try { await s.owner?.close(); return await renderer.dispose(...disposeArgs); }
+          finally { if (current === s) { current = null; latest = null; show({ phase: 'closed', message: 'Scene retired',
+            ...(skyDirectionalGraph ? { skyActual: 'none', skySelected: 'canonical', skyComparison: 'closed' } : {}) }); } }
+        })();
+        return s.disposePromise;
       },
     });
   } }));
@@ -200,22 +249,23 @@ export function installTransportWorkloadHost({ window, document, location, encod
     capture.addEventListener('click', async () => {
       const s = current;
       try {
-        if (!s?.owner || !s.seenPrepare) throw Error(`No actual ${phaseName} frame yet`);
+        if (s?.skyEnabled) throw Error('Capture requires canonical Solar selection');
+        if (!s?.owner || !s.seenPrepare || s.retiring) throw Error(`No actual ${phaseName} frame yet`);
         const snapshot = await s.owner.arm(Number(tile.value));
-        if (current !== s) throw Error('Capture scene changed');
+        if (current !== s || s.retiring) throw Error('Capture scene changed');
         show({ phase: 'encoding' });
         snapshot.metadata.buildInfo = buildInfo;
         const summaryInput = { scratch: snapshot.sections.scratch, tile: snapshot.sections.tile, manifest: snapshot.metadata.manifest };
         const rays = solar ? null : extractSpecularTileRays(summaryInput);
         const solarSummary = solar ? summarizeWorkload(summaryInput) : null;
         const encoded = await encodeTransportWorkload(snapshot);
-        if (current !== s) return;
+        if (current !== s || s.retiring) return;
         latest = encoded;
         show({ phase: 'saved', bytes: latest.byteLength,
           ...(solar ? { capturePoint, solarSummary: { counts: solarSummary.counts, scope: solarSummary.scope } }
             : { eligibleRays: rays.rays.length / 8, counts: rays.counts }),
           frameSerial: snapshot.metadata.frameSerial, tileIndex: snapshot.metadata.tileIndex });
-      } catch (error) { if (current === s) show({ phase: 'failed', message: String(error.message || error) }); }
+      } catch (error) { if (current === s && !s?.retiring) show({ phase: 'failed', message: String(error?.message ?? error) }); }
     });
     download.addEventListener('click', () => {
       if (!latest) return;
@@ -223,7 +273,24 @@ export function installTransportWorkloadHost({ window, document, location, encod
       const link = document.createElement('a'); link.href = url; link.download = captureTerrain ? 'air-atmosphere-inputs.airatm' : solar ? 'air-solar-leaves.airslf' : 'air-specular-workload.airray'; link.click();
       setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     });
-    panel.append(label, capture, download, status); document.body.append(panel); ui = { status, capture, download }; show({});
+    panel.append(label, capture, download, status);
+    let skyPrepare, skyToggle;
+    if (skyDirectionalGraph) {
+      skyPrepare = document.createElement('button'); skyPrepare.textContent = 'Prepare directional sky comparison';
+      skyToggle = document.createElement('button'); skyToggle.textContent = 'Directional sky: OFF';
+      skyPrepare.addEventListener('click', async () => {
+        const s = current, record = s?.skyActive;
+        if (!record || !s.ready || s.retiring || s.owner?.pending) return;
+        try { await record.prepare(); } catch { /* Failure is retained in visible comparison status. */ }
+      });
+      skyToggle.addEventListener('click', () => {
+        const s = current;
+        if (!s?.ready || s.retiring || !s.skyActive?.candidate || s.owner?.pending) return;
+        s.skyEnabled = !s.skyEnabled; show({ skySelected: s.skyEnabled ? 'directional' : 'canonical' });
+      });
+      panel.append(skyPrepare, skyToggle);
+    }
+    document.body.append(panel); ui = { status, capture, download, skyPrepare, skyToggle }; show({});
   });
   return Object.freeze({ getStatus: () => ({ ...state }) });
 }

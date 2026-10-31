@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Tools-only same-device Solar comparison: docs/sky-body-frame-cost-2026-10-31.md.
+Optional canonical-default host records candidate per original pipeline identity,
+same cache/layout/scene, explicit prepare only; unmatched bank falls back and
+reports actualmode. Retiring must precede awaited disposal; reject BOTH compile
+and capture encoding publication, and old-facade dispose must be idempotent.
+55tests/Naga PASS; fixed wholeGPUpositive, no ordinary/native/default admission.
+
 Height-range pack/lookup: docs/mixed-interval-current-cost-2026-10-31.md.
 Owned minmaxpairs + vec4u levelrecords/tree descriptors are research serialization,
 not ordinary bindings or native host parity. Shared WGSL checks ranges/metadata

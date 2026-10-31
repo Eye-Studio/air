@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Scoped sky fixed whole frame: docs/sky-body-frame-cost-2026-10-31.md. Existing
+camera-only clone gives C/R/C47.120/44.597/47.186ms GPU, Solar11.010->8.159;
+JPEGdisplayROI exact. Positivefixed gate, NOTstartup/moving/HDR/native/default.
+Do not repeat samefixedtrial or promote empiricallybounded rootfromthis alone.
+
 Complete atmosphere consumer: docs/atmosphere-integral-cost-2026-10-31.md.
 Existing directional camera clone now measured with full canonical integral and
 terrain:913rays/7304words exact, GPU4.710->3.293ms (-30.08%). Not oldroot-only

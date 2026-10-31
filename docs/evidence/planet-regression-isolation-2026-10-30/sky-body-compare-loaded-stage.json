@@ -1,0 +1,9 @@
+{
+  "revision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+  "baseName": "sky-body-compare-base.833bdfe14928.html",
+  "baseSHA256": "833bdfe14928d26bcfe9c26edde8d4475e9abff6163c3aece40e42b830cc73f8",
+  "moduleName": "sky-body-compare.f288b000ada6.mjs",
+  "moduleSHA256": "f288b000ada6249870d1c2b47e6d0f966daa75031f11bc19f89cd510daa268bb",
+  "comparison": true,
+  "scope": "Local explicit Solar comparison, canonical default, unchanged production bundles/layouts. No runtime acceptance from staging."
+}

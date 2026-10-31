@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Scoped sky whole-frame gate: docs/sky-body-frame-cost-2026-10-31.md.
+Research transport-workload-host.mjs explicit Solar prepare/ON/OFF and per-original
+pipeline identity, canonical default;55tests/Naga lifecycle regressions covered.
+Actual03116 fixed wholeGPU5.35..5.49%lower/JPEGROI exact, no ordinary/native/
+startup/temporal/HDR/default/public acceptance. Loaded/final overlay hashes differ.
+
 Complete-integral consumer cost: docs/atmosphere-integral-cost-2026-10-31.md.
 Research atmosphere-workload-replay.mjs explicit sky-directional arm, private
 phase counters and strict analyzer. Actual913ray complete integral30.08%lower

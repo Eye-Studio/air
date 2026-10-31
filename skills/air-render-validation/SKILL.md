@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Scoped sky full-frame gate: docs/sky-body-frame-cost-2026-10-31.md. Fixed03116
+C/R/C wholeGPU47.120/44.597/47.186ms (-5.35..5.49%), displayROI exact. No
+unchanged repeat. Browserf288 overlay predates55test/Naga lifecyclefixes; final
+52886staging is NOTtheirbrowservalidation. No temporalreset; JPEG exactness is
+not HDR/history/moving/ordinary/native/default/public acceptance. Keep scope.
+
 Complete-integral matched cost: docs/atmosphere-integral-cost-2026-10-31.md.
 Counters preserve original8words/ray then16f32entrycounts; require rawbit equality
 and finite nonnegative integer counts<2^24. Never time instrumentedsource as an

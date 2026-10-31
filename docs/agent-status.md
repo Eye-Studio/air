@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Scoped Sky: Fixed Full Frame Gate Complete
+
+Read docs/sky-body-frame-cost-2026-10-31.md. ActualChrome03116 OFF/ON/OFF240GPU
+frames each,120samples: whole47.120384/44.597248/47.185920ms (-5.35..5.49%),
+Solar11.010048/8.159232/11.010048. AllJPEG ROI1974357RGB components exact,
+errors0/skips0/truncationfalse. NOTforeFPS/HDR/temporal/moving/native/startup.
+Loadedoverlayf288 actualbaseline507.096s; final52886 overlaystagedNOTloaded.
+Final lifecycle fixes during drain unitaccepted55tests/Naga, notbrowserproven.
+QAretired130ms/1156realframes, existingtabMENU/no compiler; no publicdeploy.
+No unchanged C/R/C repeat. FullgoalstillACTIVE; default/prod/othergatesOPEN.
+
 ## Complete Atmosphere Cost: Positive Scoped Gate
 
 Read docs/atmosphere-integral-cost-2026-10-31.md. Actual913SKY complete integral
