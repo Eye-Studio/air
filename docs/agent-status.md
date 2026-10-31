@@ -13,8 +13,8 @@ FIRST consult docs/renderer-candidate-decisions-2026-10-31.md; closed trials
 must not be rediscovered. Older chronological handoff is preserved in
 docs/agent-status-history-2026-10-31.md. Cursor model-executor breaker stays;
 no paid retry. Reused Codex worker Archimedes completed observer, pipeline,
-source review and five fixture updates. Latest reused worker task is bounded
-deferred-global-normal candidate+tests (two tools-only files); poll SAME handle.
+source review and five fixture updates. Reused worker completed the deferred
+normal candidate/tests; coordinator reviewed/reran4PASS. Worker now idle.
 
 ## Current Next Action
 - Current receipt docs/orbital-nearest-slab-2026-10-31.md. New slab candidate
@@ -36,9 +36,10 @@ deferred-global-normal candidate+tests (two tools-only files); poll SAME handle.
   Analytic gradient would change the cell-scale shading model; do not call exact.
   NEXT bounded worker submission01a18fb5-f1eb-7033-b75a-11c791523671 owns only
   tools/candidates/deferred-global-normal.mjs + tests/deferred-global-normal.test.mjs.
-  First check prior receipts; aim to retain exact original root/masking/tie/
-  normal formula, but compute normal only after final surface ownership.
-  No host/browser/build/fullsuite requested. Do not resend on timeout.
+  COMPLETED: strict one-function transform +1344mocked branch witnesses and
+  4Naga profiles. Receipt docs/deferred-global-normal-2026-10-31.md. Next actual
+  GPU body-output equality/control and real normal-work cost, not mock-countFPS.
+  No host/browser/build/fullsuite/default change; no live worker or shell job.
 
 ## Latest Integration Gate
 - docs/transmission-preparation-2026-10-31.md is the current integration receipt.

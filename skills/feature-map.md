@@ -5,6 +5,9 @@ docs/orbital-nearest-slab-2026-10-31.md. Actual primary readback440492pixels,
 Ring/Water/unknown0; normal daytime image after azimuth-only control supports
 night illumination, not missing geometry. No foregroundFPS claim. Controlled
 GPU16384distance words exact but mixed cost worsened; no host integration.
+Next tools-only deferred normal: docs/deferred-global-normal-2026-10-31.md.
+Same root/mask/tie/normal formula, normal reconstructed only for final owner;
+1344branch mocks+4Naga profiles pass, actual GPU/image/cost gates OPEN.
 
 Primary transmission preparation components:
 docs/transmission-preparation-2026-10-31.md. Shared fallback6657B + lifecycle
