@@ -3,10 +3,15 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Live cohort packet transition verified: docs/cohort-live-camera-qa-2026-10-31.md.
+Actual one-owner v3->v4->v3 and retirement pass; full capability stays absorbing.
+Upgrade still took516.9s: NOT fast startup/foreground FPS/continuous-flight or
+visual quality acceptance. Do not rerun unchanged fixed C/R/C or this QA gate.
+
 Live cohort camera QA: docs/cohort-live-camera-qa-2026-10-31.md. Explicit loopback
 waypoint controls share normal geographic free-camera application, preserve actor/
-RHI, zero velocity and reset history. Source tests14PASS; live packet3->4->3,
-images/errors/owner acceptance still OPEN. Returnlon.05 crosses hysteresis;
+RHI, zero velocity and reset history. Source tests14PASS; live packet3->4->3
+and owner/error/retirement gate PASS, visual quality remains OPEN. Returnlon.05 crosses hysteresis;
 sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
