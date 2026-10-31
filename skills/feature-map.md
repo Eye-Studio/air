@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Relief source cohort integration: docs/relief-source-cohorts-2026-10-31.md.
+Shared manifest specialization, relief/cloud pipeline banks, RHI packet/all-eye
+transaction, async actor/camera residency and frame-boundary initial publication.
+Loopback opt-in only; source/host tests do not establish GPU/FPS/public acceptance.
+
 Ordinary Earth night/day diagnosis and closed nearest-orbital-slab trial:
 docs/orbital-nearest-slab-2026-10-31.md. Actual primary readback440492pixels,
 Ring/Water/unknown0; normal daytime image after azimuth-only control supports

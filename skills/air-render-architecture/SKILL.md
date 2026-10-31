@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Relief cohort host successor: docs/relief-source-cohorts-2026-10-31.md.
+Research shared manifest specialization and relief x cloud banks are implemented;
+packet/source/all-eye bindings publish transactionally at a real-frame boundary.
+Async residency must prepare Jolt using latest live poses. Initial loader callbacks
+only queue data, never publish. Loopback-only opt-in; default full/native runtime
+selection unchanged. Host tests/assembly are NOT current GPU/FPS/public acceptance.
+
 Overview source candidate: docs/overview-relief-source-2026-10-31.md.
 Actual304Earth-data queries exact, frozen productionSpecularSolar11.197s vs
 96.011s (one cache-uncontrolled pair). TOOLS ONLY/no host/default/FPS proof.

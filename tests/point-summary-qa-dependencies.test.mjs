@@ -32,7 +32,7 @@ test('actual HTML injection installs summary owner before the transport graph an
         calls.push('owner'); assert.equal(options.window, window);
         assert.equal(options.ownerFactory, api.ownerFactory);
       } } : {}) };
-    vm.runInNewContext(source + '\nstart(api);', { window, api, document: {}, location: {}, history: {}, MutationObserver() {} });
+    vm.runInNewContext(source + '\nstart(api);', { config: {}, window, api, document: {}, location: {}, history: {}, MutationObserver() {} });
     assert.deepEqual(calls, enabled ? ['owner', 'graph'] : ['graph']);
   }
   assert.ok(html.indexOf('document.open()') > html.indexOf('const injected'));

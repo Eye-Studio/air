@@ -4,7 +4,14 @@ import { pointReliefPlan } from './point-relief-demand.mjs';
 
 const keyOf = detail => detail ? `${detail.x}/${detail.y}` : null;
 
-/** GPU-only camera interest. The host must install each new actor packet first. */
+/** GPU-only camera interest. The host must install each new actor packet first.
+ * publish's prepareGpu(packet, {signal}) may return a transaction or a Promise.
+ * Preparation MUST NOT publish; only a later publish() commits an async result.
+ * Abort cancels stale preparation; ignored aborts still dispose late results.
+ * Optional transaction.isReady() may initiate catch-up, but must not publish.
+ * False retains the prepared transaction for a later publish() readiness check.
+ * whenIdle() drains preparation/retirement, not source acquisition.
+ */
 export function createReliefCameraResidency({ initial, radius, load, disposeLoader, retryLoader,
   pointDetail = !!initial.relief.pointField, protectPrimary = true }) {
   if (typeof pointDetail !== 'boolean') throw TypeError('Camera point relief policy');
@@ -14,8 +21,37 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
   let generation = 0, disposed = false, error = null, failedKey;
   let residentField = initial.relief, previousPoint = null;
   let viewSurface = Object.freeze({ relief: initial.relief, packet: initial.packet });
+  let preparing = null;
+  const preparationJobs = new Set(), cleanupFailures = [];
+  const current = candidate => !disposed && ready === candidate && candidate.primary === primary
+    && candidate.generation === generation && candidate.key === desiredKey;
+  function track(promise) {
+    const job = Promise.resolve(promise).catch(failure => { cleanupFailures.push(failure); })
+      .finally(() => preparationJobs.delete(job));
+    preparationJobs.add(job);
+  }
+  function release(job) {
+    const transaction = job.transaction; job.transaction = null;
+    return transaction?.dispose?.();
+  }
+  function retirePreparation() {
+    const job = preparing; preparing = null;
+    if (!job) return;
+    job.controller.abort();
+    try {
+      const cleanup = release(job);
+      if (cleanup && typeof cleanup.then === 'function') track(cleanup);
+    } catch (failure) { cleanupFailures.push(failure); }
+  }
+  function preparationFailed(job, failure) {
+    if (current(job.candidate)) {
+      error = String(failure?.message || failure); failedKey = job.candidate.key; ready = null;
+    }
+    if (preparing === job) preparing = null;
+  }
   function invalidate() {
     generation++; loading?.controller.abort(); pending = null; ready = null;
+    retirePreparation();
     error = null; failedKey = undefined;
   }
   function start() {
@@ -62,7 +98,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       const key = pointKey ? `${fineKey ?? 'actor'}|${pointKey}` : fineKey;
       desiredKey = key;
       if (key === residentKey) {
-        if (pending || ready || loading && !loading.controller.signal.aborted) invalidate();
+        if (pending || ready || preparing || loading && !loading.controller.signal.aborted) invalidate();
         return 'resident';
       }
       if (ready?.key === key) return 'ready';
@@ -79,21 +115,56 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
     publish(prepareGpu) {
       if (disposed || !ready) return false;
       const candidate = ready;
-      if (candidate.primary !== primary || candidate.generation !== generation
-        || candidate.key !== desiredKey) { ready = null; return false; }
+      if (!current(candidate)) { ready = null; retirePreparation(); return false; }
+      if (preparing && preparing.candidate !== candidate) retirePreparation();
+      if (preparing?.stage === 'preparing') return false;
+      const job = preparing ?? { candidate, controller: new AbortController(), stage: 'preparing', transaction: null };
       let transaction;
       try {
-        transaction = prepareGpu(candidate.packet);
+        if (preparing?.stage === 'prepared') {
+          transaction = job.transaction; job.transaction = null; preparing = null;
+        } else {
+          preparing = job;
+          transaction = prepareGpu(candidate.packet, { signal: job.controller.signal });
+          if (transaction && typeof transaction.then === 'function') {
+            track(Promise.resolve(transaction).then(value => {
+              job.transaction = value;
+              if (preparing !== job || !current(candidate)) return release(job);
+              if (typeof value?.commit !== 'function') {
+                preparationFailed(job, new TypeError('Camera relief preparation transaction'));
+                return release(job);
+              }
+              job.stage = 'prepared';
+            }, failure => preparationFailed(job, failure)));
+            transaction = null;
+            return false;
+          }
+          if (preparing === job) preparing = null;
+        }
+        if (!current(candidate) || job.controller.signal.aborted) return false;
+        if (transaction?.isReady) {
+          const readyToCommit = transaction.isReady();
+          if (typeof readyToCommit !== 'boolean') throw TypeError('Camera relief transaction readiness must be boolean');
+          if (!current(candidate) || job.controller.signal.aborted) return false;
+          if (!readyToCommit) {
+            job.transaction = transaction; job.stage = 'prepared'; preparing = job;
+            transaction = null;
+            return false;
+          }
+        }
         transaction.commit(); residentKey = candidate.key; residentField = candidate.field; ready = null; error = null;
         viewSurface = Object.freeze({ relief: candidate.field, packet: candidate.packet });
         return true;
       } catch (failure) {
+        if (preparing === job) preparing = null;
         try { transaction?.rollback(); }
         catch (rollback) { throw new AggregateError([failure, rollback], 'Camera relief rollback failed'); }
-        error = String(failure?.message || failure);
-        failedKey = candidate.key; ready = null;
+        preparationFailed(job, failure);
         return false;
-      } finally { transaction?.dispose(); }
+      } finally {
+        const cleanup = transaction?.dispose();
+        if (cleanup && typeof cleanup.then === 'function') track(cleanup);
+      }
     },
     retry() {
       if (disposed) throw Error('Camera relief residency disposed');
@@ -106,9 +177,17 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
         ?? (residentField.pointField !== primary.relief.pointField ? residentField.pointField : null);
       return { residentKey, desiredKey, loadingKey: loading?.key ?? null,
         readyKey: ready?.key ?? null, generation, error, disposed,
+        preparingKey: preparing?.stage === 'preparing' ? preparing.candidate.key : null,
+        preparedKey: preparing?.stage === 'prepared' ? preparing.candidate.key : null,
+        preparationStage: preparing?.stage ?? 'idle',
+        cleanupError: cleanupFailures.length ? String(cleanupFailures[0]?.message || cleanupFailures[0]) : null,
         primaryPointActive: !!primary.relief.pointField,
         cameraPointActive: !!cameraPoint,
         cameraPointCenter: cameraPoint ? [...cameraPoint.center] : null };
+    },
+    async whenIdle() {
+      while (preparationJobs.size) await Promise.all([...preparationJobs]);
+      if (cleanupFailures.length) throw new AggregateError(cleanupFailures, 'Camera relief preparation cleanup failed');
     },
     dispose() {
       if (disposed) return;

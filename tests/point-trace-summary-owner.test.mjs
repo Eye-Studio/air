@@ -314,6 +314,7 @@ function summaryRhiHost(owner) {
   let failSecond = false;
   const context = {
     sceneBuffers: owner, uniformBuffers, previousGroups,
+    disposed: false, checkOpen() {},
     mutableRigidResources() { if (lifetime.signal.aborted) throw Error('Renderer closed'); },
     proPipelines: { createSceneBindGroup(buffer, reliefBuffer) {
       if (failSecond && buffer.view === 1) throw Error('Second view binding failure');

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
+import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
 import { createRocketPlumeWGSL } from '../../shaders/webgpu/rocket-plume.mjs';
@@ -89,6 +90,7 @@ const stagedDir = join(outDir, STAGED_SUBDIR);
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
 registerWaterSecondaryGeometry(ctx.window);
+registerOverviewReliefSource(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {

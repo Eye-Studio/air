@@ -80,7 +80,7 @@ test('strict drift/double-apply/range rejection and already-pruned optional func
   assert.throws(() => specializeOverviewReliefSource(source + '\n' + range(source, names[0]).text, range));
   const minimal = range(source, 'globalReliefHeaderOk').text;
   assert.equal(specializeOverviewReliefSource(minimal, range).slice(marker.length), range(output, 'globalReliefHeaderOk').text);
-  const module = readFileSync(new URL('../tools/candidates/overview-relief-source.mjs', import.meta.url), 'utf8');
+  const module = readFileSync(new URL('../shaders/webgpu/overview-relief-source.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(module, /\bimport\s|\brequire\(|\bprocess\b|\bBuffer\b/);
 });
 

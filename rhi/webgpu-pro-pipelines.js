@@ -182,6 +182,11 @@
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
+    const { reliefSourceCapability = 'full' } = options;
+    if (!['full', 'overview-v1'].includes(reliefSourceCapability)
+        || reliefSourceCapability === 'overview-v1' && (!globalRelief || !worldGeometry)) {
+      throw TypeError('Relief source capability requires a compatible world');
+    }
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand))
       throw TypeError('Lazy primary transmission capability');
     if (lazyPrimaryTransmission && typeof pipelineCache?.getCompute !== 'function')
@@ -222,13 +227,22 @@
       });
     }
 
-    const makeBank = enabled => ({ cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, paused: false });
-    const banks = new Map([[cloudTransport, makeBank(cloudTransport)]]);
-    let activeBank = banks.get(cloudTransport);
+    const bankKey = (capability, enabled) => `${capability}/${enabled ? 'clouds' : 'clear'}`;
+    const makeBank = (enabled, capability = reliefSourceCapability) => ({ reliefSourceCapability: capability,
+      cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, paused: false });
+    const banks = new Map();
+    const bankFor = (capability, enabled) => {
+      const key = bankKey(capability, enabled);
+      if (!banks.has(key)) banks.set(key, makeBank(enabled, capability));
+      return banks.get(key);
+    };
+    let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let compilerTail = Promise.resolve();
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
+    let reliefUpgrade = null, reliefFailure = null, reliefPublication = 0, reliefRequested = false;
+    let reliefHistoryPending = false;
     const requireBankOpen = bank => {
       signal?.throwIfAborted();
       if (compilationStopped) throw new Error('Pro renderer disposed');
@@ -246,7 +260,8 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds });
+      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+        reliefSourceCapability: bank.reliefSourceCapability });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -347,6 +362,7 @@
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
         const code = stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          reliefSourceCapability: bank.reliefSourceCapability,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
         });
@@ -460,8 +476,7 @@
       cloudDemand = enabled;
       if (enabled && !previousDemand) cloudFailure = null;
       if (activeBank.cloudTransport) return;
-      if (!banks.has(true)) banks.set(true, makeBank(true));
-      const target = banks.get(true);
+      const target = bankFor(activeBank.reliefSourceCapability, true);
       target.paused = !enabled;
       if (!enabled) { cloudReady = false; return; }
       if (cloudUpgrade || cloudReady || cloudFailure) return;
@@ -481,7 +496,7 @@
 
     function publishCloudTransport() {
       if (compilationStopped || !cloudDemand || !cloudReady || activeBank.cloudTransport) return false;
-      const target = banks.get(true);
+      const target = bankFor(activeBank.reliefSourceCapability, true);
       if (requiredCloudPasses().some(id => !target.pipelines[id])) {
         cloudReady = false; setCloudTransportDemand(true); return false;
       }
@@ -489,6 +504,89 @@
       ({ pipelines, transportGraphs } = activeBank);
       cloudReady = false;
       return true;
+    }
+
+    const fullReliefTarget = () => bankFor('full', cloudDemand || activeBank.cloudTransport);
+    const reliefBankReady = bank => requiredCloudPasses().every(id => Boolean(bank.pipelines[id]));
+    function ensureFullReliefBank() {
+      signal?.throwIfAborted();
+      if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
+      if (activeBank.reliefSourceCapability === 'full') return Promise.resolve(activeBank);
+      if (reliefFailure) return Promise.reject(reliefFailure.error);
+      if (reliefUpgrade) return reliefUpgrade;
+      reliefRequested = true;
+      const job = (async () => {
+        if (corePreparation) await corePreparation.whenPrepared();
+        let target;
+        do {
+          target = fullReliefTarget();
+          target.paused = false;
+          for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true }, target);
+          requireBankOpen(target);
+        } while (target !== fullReliefTarget() || !reliefBankReady(target));
+        return target;
+      })();
+      const attempt = job.catch(error => {
+        if (!compilationStopped && !signal?.aborted) reliefFailure = { error };
+        throw error;
+      });
+      reliefUpgrade = attempt;
+      attempt.finally(() => { if (reliefUpgrade === attempt) reliefUpgrade = null; }).catch(() => {});
+      return attempt;
+    }
+
+    async function prepareReliefSourceCapability(capability) {
+      if (!['full', 'overview-v1'].includes(capability)) throw TypeError('Relief source capability');
+      signal?.throwIfAborted();
+      if (compilationStopped) throw Error('Pro renderer disposed');
+      if (capability === 'full') await ensureFullReliefBank();
+      let closed = false, committed = false, previous = null, published = null, generation = 0;
+      const check = () => {
+        signal?.throwIfAborted();
+        if (closed || compilationStopped) throw Error('Relief source transaction closed');
+      };
+      const isReady = () => {
+        check();
+        if (capability === 'overview-v1' || activeBank.reliefSourceCapability === 'full') return true;
+        if (reliefFailure) throw reliefFailure.error;
+        const target = fullReliefTarget();
+        if (reliefBankReady(target)) return true;
+        ensureFullReliefBank().catch(() => {});
+        return false;
+      };
+      return Object.freeze({
+        capability,
+        isReady,
+        async whenReady() {
+          check();
+          if (capability === 'full') await ensureFullReliefBank();
+          check();
+        },
+        commit() {
+          check();
+          if (committed) throw Error('Relief source transaction already committed');
+          if (!isReady()) throw Error('Relief source preparation pending');
+          committed = true;
+          if (capability === 'overview-v1' || activeBank.reliefSourceCapability === 'full') return false;
+          previous = activeBank; published = fullReliefTarget();
+          activeBank = published;
+          ({ pipelines, transportGraphs } = activeBank);
+          generation = ++reliefPublication;
+          cloudReady = false; cloudFailure = null;
+          return true;
+        },
+        rollback() {
+          check();
+          if (!committed || !previous) return;
+          if (reliefPublication !== generation || activeBank !== published) throw Error('Stale relief source rollback');
+          activeBank = previous;
+          ({ pipelines, transportGraphs } = activeBank);
+          reliefPublication++;
+          cloudReady = false; cloudFailure = null;
+          previous = null; committed = false;
+        },
+        dispose() { closed = true; },
+      });
     }
 
     async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
@@ -624,6 +722,24 @@
       },
       primaryGlassDemandWater: primaryWater,
       get cloudTransport() { return activeBank.cloudTransport; },
+      get reliefSourceCapability() { return activeBank.reliefSourceCapability; },
+      markReliefPublication() { reliefHistoryPending = true; },
+      needsReliefRealFrame() { return reliefHistoryPending; },
+      consumeReliefPublication(realFrame) {
+        if (typeof realFrame !== 'boolean') throw TypeError('Relief publication requires real-frame status');
+        if (!reliefHistoryPending) return false;
+        if (!realFrame) throw Error('Relief publication requires a real scene packet');
+        reliefHistoryPending = false; return true;
+      },
+      prepareReliefSourceCapability,
+      getReliefSourceStatus() {
+        const ready = activeBank.reliefSourceCapability === 'full';
+        return Object.freeze({ current: activeBank.reliefSourceCapability,
+          requested: reliefRequested ? 'full' : null,
+          state: ready ? 'ready' : reliefFailure ? 'error' : !reliefRequested ? 'unrequested'
+            : reliefBankReady(fullReliefTarget()) ? 'prepared' : 'compiling',
+          error: reliefFailure ? String(reliefFailure.error?.message ?? reliefFailure.error) : null });
+      },
       setCloudTransportDemand,
       publishCloudTransport,
       getCloudTransportStatus() {
@@ -636,7 +752,7 @@
         compilationStopped = true;
         corePreparation?.stop();
         return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
-          cloudUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+          cloudUpgrade, reliefUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) { return transmissionPreparation?.request(reason) ?? Promise.resolve(); },
       observeTransmission(needed) {

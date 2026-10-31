@@ -371,6 +371,7 @@
   }
 
   function buildRayPassWGSL(ray, passId, params) {
+    validateReliefSourceCapability(params);
     const pass = PASSES[passId];
     if (!pass) {
       throw new Error(`Unknown ray pass: ${passId}`);
@@ -380,17 +381,19 @@
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const resolvedParams={...params,primarySkyDeferred:primarySkyDeferred(params),skyOptions:{proPrimarySkyMiss:passId==='direct'&&params?.proPrimarySkyMiss===true},rayIntersectionsOptions:{worldGeometry:params?.worldGeometry,globalRelief:params?.globalRelief}};
-    const source = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
+    const source = assembled;
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
-      return ray.createAtmosphereCooperativeCompositePassWGSL(source,
+      const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });
+      return selectReliefSourceCapability(composite, params, pass.entryPoints.compute);
     }
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
       if (typeof select !== 'function') throw new Error('Shared primary module selector missing');
-      return select(source, pass.entryPoints.compute);
+      return selectReliefSourceCapability(select(source, pass.entryPoints.compute), params, pass.entryPoints.compute);
     }
-    return source;
+    return SIMPLE_COMPUTE_PASSES.has(passId) ? applyReliefSourceCapability(source, params) : source;
   }
 
   function listRayPasses() {
@@ -405,11 +408,36 @@
   }
 
   function finalizeStageGraph(transport, params) {
-    if (params?.pruneStageFunctions === false) return transport;
+    validateReliefSourceCapability(params);
+    const overview = params?.reliefSourceCapability === 'overview-v1';
+    if (params?.pruneStageFunctions === false) return overview ? { ...transport,
+      files: Object.fromEntries(Object.entries(transport.files).map(([file, source]) =>
+        [file, applyReliefSourceCapability(source, params)])) } : transport;
     const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
     if (typeof select !== 'function') throw new Error('Shared stage module selector missing');
     return { ...transport, files: Object.fromEntries(Object.entries(transport.files)
-      .map(([file, source]) => [file, select(source, transport.manifest.entryPoint)])) };
+      .map(([file, source]) => [file, selectReliefSourceCapability(select(source, transport.manifest.entryPoint), params, transport.manifest.entryPoint)])) };
+  }
+
+  function validateReliefSourceCapability(params) {
+    const capability = params?.reliefSourceCapability ?? 'full';
+    if (!['full', 'overview-v1'].includes(capability)
+        || capability === 'overview-v1' && (params?.globalRelief !== true || params?.worldGeometry !== true)) {
+      throw TypeError('Relief source capability requires a compatible world graph');
+    }
+  }
+
+  function applyReliefSourceCapability(source, params) {
+    if (params?.reliefSourceCapability !== 'overview-v1' || !source.includes('fn globalReliefHeaderOk(')) return source;
+    const specialize = window.EngineOverviewReliefSource?.specializeOverviewReliefSource;
+    const range = window.EngineWgslModuleSelector?.functionRange;
+    if (typeof specialize !== 'function' || typeof range !== 'function') throw Error('Shared overview relief source generator missing');
+    return specialize(source, range);
+  }
+
+  function selectReliefSourceCapability(source, params, entryPoint) {
+    const changed = applyReliefSourceCapability(source, params);
+    return changed === source ? source : window.EngineWgslModuleSelector.selectStageModuleSource(changed, entryPoint);
   }
 
   function buildGlassTransportWGSL(ray, params) {

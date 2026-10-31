@@ -7,6 +7,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 export async function loadRayTransport(kind) {
   if (!['glass', 'direct', 'specular', 'glossy'].includes(kind)) throw new Error('Unsupported transport');
   const context = { window: {} };
+  (await import(pathToFileURL(resolve(root, 'shaders/webgpu/overview-relief-registration.mjs'))))
+    .registerOverviewReliefSource(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/water-secondary-registration.mjs'))))
     .registerWaterSecondaryGeometry(context.window);
   const wet = resolve(root, 'shaders/webgpu/surface-wetness-registration.mjs');

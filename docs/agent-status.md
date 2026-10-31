@@ -1,6 +1,19 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: shared relief source cohort integration in research
+.air-agents/release-validation/menu-route-96812632. See
+docs/relief-source-cohorts-2026-10-31.md. Shared generator/manifest, capability x
+cloud banks, packet/all-eye commit, real-frame/history fence, async actor/camera
+residency and initial loader frame-boundary owner implemented. Initial47PASS/
+1skip; updated host contracts64PASS/3skip; assemblyPASS. Fullsuite2937PASS/1skip/
+0FAIL with actualNaga; then loaded-detailed-packet startup guard added and affected
+27hosttestsPASS. Webbuild130.3s PASS app.92f6c0684f.js/character.61da2f8a2a.js;
+nativeofflinecheck29.75s PASS/52warnings. All shelljobs terminal. No fresh
+GPU/FPS/native-runtime/default/public acceptance. Browser remains prior c2ce MENU, server
+4173 PID22468 untouched. Need finish fullsuite/build then clean source cohort and
+ordinary overview->fine/point transition. Existing public runtime unchanged.
+
 LATEST PROGRESS: overview-v1 source partial evaluation POSITIVE gate, receipt
 docs/overview-relief-source-2026-10-31.md. Six pinned functions retain v1math,
 published directionalvariant included.10focusedPASS/104Naga profiles+3query
@@ -9,7 +22,9 @@ review input/pole-envelope/cleanup findings fixed and GPU rerun exact/errors0.
 Actual c2ce73sourceblobs verified SpecularSolar candidate11.197s vsreference
 96.011s, sameGPU/explicitRHI8storagebuffers7storagetextures, candidatefirst/
 cacheuncontrolled. NOT FPS/ordinary/native/default acceptance or deployment.
-Source/evidence checkpoint pending afterd67a. No shell/compiler jobs left.
+Source/evidence PUSHEDf98b1ecf1ddc8b520904eee2f2f91fdb175a4d7c,
+receipt .air-agents/overview-relief-private.json, ordinaryHEAD/indexpreserved.
+No shell/compiler jobs left.
 Browser3/replayTab back in lazy-transmission MENU, no scene; handoffmarked.
 Worker decomposition completed/idle. NEXT IMPLEMENT atomic reliefcapability x
 cloud banks, initialupload+transactionalGPU/Jolt/worldpublication, upstream
