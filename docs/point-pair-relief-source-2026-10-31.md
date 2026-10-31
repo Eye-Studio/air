@@ -1,5 +1,9 @@
 # Point-Pair Relief Source Candidate
 
+Shared host successor: point-pair-relief-host-2026-10-31.md. The tools-only
+description below records the original numeric milestone, not current absence
+of the later explicit local host integration. Defaults remain unchanged.
+
 ## Material Delta
 
 The previous single-point source rejects packet v4 and therefore requires a

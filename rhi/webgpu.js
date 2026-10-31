@@ -272,9 +272,10 @@
     createGpuFrameTimer,
   };
 
-async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'full', progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
-    if (!['full', 'overview-v1', 'single-point-v3'].includes(reliefSourceCapability)
+async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'full', pointPairReliefSource = reliefSourceCapability === 'point-pair-v3-v4', progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+    if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
+    if (typeof pointPairReliefSource !== 'boolean') throw TypeError('Point-pair relief source policy must be boolean');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
@@ -697,6 +698,8 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
           window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
         } else if (proPipelines.reliefSourceCapability === 'single-point-v3') {
           window.EngineReliefSourceCapability.assertSinglePointReliefPacket(packet);
+        } else if (proPipelines.reliefSourceCapability === 'point-pair-v3-v4') {
+          window.EngineReliefSourceCapability.assertPointPairReliefPacket(packet);
         }
         sceneBuffers.uploadGlobalRelief(packet);
         proPipelines.markReliefPublication?.();
@@ -731,7 +734,7 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
               preparationSignal?.throwIfAborted();
               if (sourceTransaction && !sourceTransaction.isReady()) throw Error('Global relief shader preparation pending');
               if (!sourceTransaction && proPipelines.reliefSourceCapability !== 'full'
-                  && window.EngineReliefSourceCapability.selectReliefSourceCapability(owned) !== proPipelines.reliefSourceCapability) {
+                  && window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: pointPairReliefSource}) !== proPipelines.reliefSourceCapability) {
                 throw Error('Stale global relief source capability');
               }
               if (!transaction) allocate();
@@ -761,7 +764,7 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         if (!(packet instanceof Float32Array)) throw TypeError('Global relief packet');
         const owned = packet.slice();
         sceneBuffers.validateGlobalReliefPacket(owned);
-        const capability = window.EngineReliefSourceCapability.selectReliefSourceCapability(owned);
+        const capability = window.EngineReliefSourceCapability.selectReliefSourceCapability(owned, {pointPair: pointPairReliefSource});
         if (capability === proPipelines.reliefSourceCapability) {
           return makeTransaction(owned, null, true);
         }

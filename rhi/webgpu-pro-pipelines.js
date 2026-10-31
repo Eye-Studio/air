@@ -242,7 +242,7 @@
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { reliefSourceCapability = 'full' } = options;
-    if (!['full', 'overview-v1', 'single-point-v3'].includes(reliefSourceCapability)
+    if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) {
       throw TypeError('Relief source capability requires a compatible world');
     }
@@ -649,7 +649,7 @@
     }
 
     async function prepareReliefSourceCapability(capability, { signal: preparationSignal } = {}) {
-      if (!['full', 'overview-v1', 'single-point-v3'].includes(capability)) throw TypeError('Relief source capability');
+      if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)) throw TypeError('Relief source capability');
       signal?.throwIfAborted();
       if (compilationStopped) throw Error('Pro renderer disposed');
       const leaseCapability = reliefCapabilityTarget(capability);

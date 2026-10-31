@@ -8,7 +8,8 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a,b) 
 test('ordinary and fixed planet-shadows loopback opt-ins select the validated initial packet schema',()=>{
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   const expression=app.match(/reliefSourceCapability: ([\s\S]*?),\s*proPrimarySkyMiss:/)[1];
-  const evaluate=new Function('precisionQA','planetReliefPolicy','globalReliefPayload','location','window',`return (${expression});`);
+  const policy=app.match(/const pointPairReliefSource = ([\s\S]*?);\s*updateRHIStatus\('starting\.\.\.'\)/)[1];
+  const evaluate=new Function('precisionQA','planetReliefPolicy','globalReliefPayload','location','window',`const pointPairReliefSource=(${policy});return (${expression});`);
   const select=(...args)=>evaluate(...args,{EngineReliefSourceCapability:{selectReliefSourceCapability}});
   const location={hostname:'localhost',search:'?framePerf=1&reliefSourceCohorts=1'};
   const packet=new Float32Array(24);packet.set([1,1,4,2,-5,10,1,0,0]);
@@ -24,6 +25,10 @@ test('ordinary and fixed planet-shadows loopback opt-ins select the validated in
   const detailed=new Float32Array(73),d=24;detailed.set([3,1,4,2,-5,10,2,1,2]);detailed[15]=d;
   detailed[d]=1;detailed[d+2]=d+40;detailed[d+3]=2;detailed[d+11]=3;detailed[d+15]=3;detailed[d+32]=1;detailed[d+33]=3855;detailed[d+36]=100;
   assert.equal(select(false,{global:true},{packet:detailed},location),'single-point-v3');
+  const pairLocation={...location,search:location.search+'&reliefPointPair=1'};
+  assert.equal(select(false,{global:true},{packet:detailed},pairLocation),'point-pair-v3-v4');
+  assert.equal(select(false,{global:true},null,pairLocation),'overview-v1');
+  assert.equal(select(false,{global:true},{packet:detailed},{...pairLocation,hostname:'airengine.tech'}),'full');
   const fixed={...location,search:location.search+'&qa=planet-shadows'};
   for(const hostname of ['localhost','127.0.0.1','[::1]']) {
     const local={...fixed,hostname};

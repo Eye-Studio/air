@@ -10,6 +10,7 @@ function fixture(capability = 'overview-v1') {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
   const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
+    pointPairReliefSource: capability === 'point-pair-v3-v4',
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
     window: { EngineReliefSourceCapability: { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } },
@@ -45,6 +46,34 @@ const singlePointPacket=()=>{
   const p=new Float32Array(73),d=24;p.set([3,1,4,2,-5,10,2,1,2]);p[15]=d;
   p[d]=1;p[d+2]=d+40;p[d+3]=2;p[d+11]=3;p[d+15]=3;p[d+32]=1;p[d+33]=3855;p[d+36]=100;return p;
 };
+const pointPairPacket=()=>{
+  const actor=singlePointPacket(),p=new Float32Array(actor.length+49),d=actor[15],c=actor.length;
+  p.set(actor);p.set(actor.subarray(d),c);p[0]=4;p[c+2]=c+40;
+  p[d+37]=c;p[d+38]=1;p[d+39]=p[d+3];return p;
+};
+
+test('point-pair v3/v4/v3 owns both-eye data without requesting another shader bank',()=>{
+  const f=fixture('point-pair-v3-v4');
+  f.context.proPipelines.prepareReliefSourceCapability=()=>assert.fail('Unnecessary source upgrade');
+  for(const p of [singlePointPacket(),pointPairPacket(),singlePointPacket()]){
+    const version=p[0],tx=f.context.prepare(p);assert.equal(typeof tx.then,'undefined');
+    p[0]=99;tx.commit();tx.dispose();
+    assert.equal(f.context.proPipelines.reliefSourceCapability,'point-pair-v3-v4');
+    assert.equal(f.events.filter(e=>Array.isArray(e)&&e[0]==='allocate').at(-1)[1][0],version);
+    assert.ok(f.context.proSceneBindGroups.every(g=>g.buffer===f.nextBuffer));
+  }
+});
+
+test('point-pair policy survives overview startup and unsupported schemas still request full',async()=>{
+  const f=fixture();f.context.pointPairReliefSource=true;
+  const pending=f.context.prepare(pointPairPacket());
+  assert.deepEqual(f.events,['validate',['prepare-source','point-pair-v3-v4']]);
+  f.sourceTx.commit=()=>{f.context.proPipelines.reliefSourceCapability='point-pair-v3-v4';};
+  f.pending.resolve(f.sourceTx);const tx=await pending;tx.commit();tx.dispose();
+  const g=fixture('point-pair-v3-v4'),p=singlePointPacket();p[p[15]]=2;
+  const fallback=g.context.prepare(p);assert.deepEqual(g.events,['validate',['prepare-source','full']]);
+  g.pending.resolve(g.sourceTx);(await fallback).dispose();
+});
 
 test('RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation',async()=>{
   const f=fixture(),abort=new AbortController();let forwarded;

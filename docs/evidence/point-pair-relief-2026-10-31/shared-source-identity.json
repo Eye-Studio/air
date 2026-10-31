@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "bytes": 84511,
+  "sha256": "c3eec339dc050a25a11ed012c46c4b433fb25d431ccaf2c59d935caec8b6512b",
+  "scope": "Promoted shared source matches the previously compiled Solar WGSL byte-for-byte; no new GPU compilation."
+}

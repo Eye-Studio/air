@@ -1,11 +1,13 @@
 # Air Feature And Implementation Map
 
-Tools-only shared v3/v4 point-pair source:
+Shared v3/v4 point-pair source (local QA only):
 docs/point-pair-relief-source-2026-10-31.md. Four pinned parent1 projections keep
 both point windows/overlap/root unchanged. Hash-bound synthetic510GPU inputs/
 8160words exact, two camera controls discriminate; fullSolar creation31s but
-cacheuncontrolled/no paired speedup. No host/default/native/public admission;
-actual fine602/full-frame/moving/quality/performance gates remain separate.
+cacheuncontrolled/no paired speedup. Host successor:
+docs/point-pair-relief-host-2026-10-31.md. Shared registration and strict CPU
+admission, same-source v3/v4 RHI transaction tests pass; explicit loopback flag,
+defaults unchanged. Live/fine602/full-frame/native/public acceptance separate.
 
 Shared directional relief bound: docs/relief-directional-runtime-2026-10-30.md.
 SpecularExpand-only; explicit dry world-relief capability; scalar fallbacks and

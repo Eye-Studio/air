@@ -60,9 +60,83 @@ export function assertSinglePointReliefPacket(p) {
   return Object.freeze({kind:'single-point-v3/parent-v1',width:w,height:h,hasFine,pointWidth:width,pointHeight:height,descriptorOffset:d,floatCount:p.length});
 }
 
-export function selectReliefSourceCapability(packet) {
+/** Exact logical v3/v4 parent1 packet admission, not ownership transfer or a
+ * Lipschitz proof. Caller must own stable upload bytes and publish atomically.
+ * GPU binding padding is deliberately NOT part of this CPU logical packet.
+ */
+export function assertPointPairReliefPacket(p) {
+  if (!(p instanceof Float32Array)
+      || typeof SharedArrayBuffer !== 'undefined' && p.buffer instanceof SharedArrayBuffer) {
+    throw TypeError('Owned point-pair Float32Array required');
+  }
+  if (p[0] === 3) {
+    const single = assertSinglePointReliefPacket(p);
+    return Object.freeze({ ...single, kind: 'point-pair-v3-v4/parent-v1', version: 3,
+      pointCount: 1, cameraDescriptorOffset: null });
+  }
+  if (p.length < 16 || p[0] !== 4 || p[1] !== 1) throw RangeError('Enabled v3/v4 point-pair packet required');
+  const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  for (let i = 0; i < 16; i++) if (!Number.isFinite(p[i])) throw RangeError('Nonfinite point-pair header');
+  const width = p[2], height = p[3], minimum = p[4], maximum = p[5], bound = p[6];
+  if (!integer(width, 2, 4320) || !integer(height, 2, 2160)) throw RangeError('Global grid dimensions');
+  if (minimum < -12000 || maximum > 10000 || maximum < minimum || bound < 1 || bound > 10000
+      || p[7] < minimum || p[7] > maximum || p[8] < minimum || p[8] > maximum) {
+    throw RangeError('Global elevation envelope');
+  }
+  const need = 16 + width * height, d = p[15], hasFine = p[9] !== 0;
+  if (!integer(d, need, p.length - 40)) throw RangeError('Actor descriptor offset');
+  if (hasFine) {
+    if (p[9] !== need || p[10] !== 602 || !integer(p[11], 0, 71) || !integer(p[12], 1, 33)
+        || p[13] !== .5 || p[14] !== 10800 || d !== need + 602 * 602) {
+      throw RangeError('Single primary fine layer');
+    }
+  } else {
+    if (d !== need) throw RangeError('Unexpected parent payload');
+    for (let i = 9; i < 15; i++) if (p[i] !== 0) throw RangeError('Absent fine metadata');
+  }
+  function elevations(from, to, lo, hi) {
+    for (let i = from; i < to; i++) if (!Number.isFinite(p[i]) || p[i] < lo || p[i] > hi) {
+      throw RangeError('Elevation outside declared envelope');
+    }
+  }
+  function descriptor(offset) {
+    if (!integer(offset, need, p.length - 40)) throw RangeError('Point descriptor offset');
+    for (let i = offset; i < offset + 40; i++) if (!Number.isFinite(p[i])) throw RangeError('Nonfinite point descriptor');
+    const w = p[offset + 11], h = p[offset + 15], parentBound = p[offset + 3];
+    if (!integer(w, 3, 1025) || !integer(h, 3, 1025)
+        || p[offset] !== 1 || p[offset + 1] !== 0 || p[offset + 2] !== offset + 40
+        || parentBound < 1 || parentBound > bound || p[offset + 32] !== 1 || p[offset + 33] !== 3855
+        || p[offset + 34] !== 0 || p[offset + 35] !== 0 || p[offset + 36] <= 0) {
+      throw RangeError('Point descriptor/payload contract');
+    }
+    const end = offset + 40 + w * h, lo = p[offset + 26], hi = p[offset + 27];
+    if (end > p.length || lo < minimum || hi > maximum || hi < lo) throw RangeError('Point payload extent/envelope');
+    elevations(offset + 40, end, lo, hi);
+    return { width: w, height: h, end, parentBound };
+  }
+  const actor = descriptor(d), c = p[d + 37];
+  if (c !== actor.end || !integer(p[d + 38], 1, 64) || p[d + 39] < actor.parentBound || p[d + 39] > bound) {
+    throw RangeError('Actor/camera link, moat or combined bound');
+  }
+  const camera = descriptor(c);
+  if (camera.end !== p.length || camera.parentBound !== actor.parentBound
+      || p[c + 37] !== 0 || p[c + 38] !== 0 || p[c + 39] !== 0) {
+    throw RangeError('Camera link/reserved metadata or exact logical length');
+  }
+  elevations(16, d, minimum, maximum);
+  return Object.freeze({ kind: 'point-pair-v3-v4/parent-v1', version: 4, pointCount: 2,
+    width, height, hasFine, pointWidth: actor.width, pointHeight: actor.height,
+    cameraPointWidth: camera.width, cameraPointHeight: camera.height,
+    descriptorOffset: d, cameraDescriptorOffset: c, floatCount: p.length });
+}
+
+export function selectReliefSourceCapability(packet, { pointPair = false } = {}) {
+  if (typeof pointPair !== 'boolean') throw TypeError('Point-pair source capability option must be boolean');
   try {
     if(packet?.[0]===1){assertOverviewReliefPacket(packet);return 'overview-v1';}
+    if(pointPair && (packet?.[0]===3 || packet?.[0]===4)) {
+      assertPointPairReliefPacket(packet);return 'point-pair-v3-v4';
+    }
     if(packet?.[0]===3){assertSinglePointReliefPacket(packet);return 'single-point-v3';}
   } catch(error) {
     if(!(error instanceof TypeError||error instanceof RangeError)) throw error;
