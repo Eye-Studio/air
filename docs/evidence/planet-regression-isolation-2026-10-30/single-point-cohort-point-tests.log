@@ -1,0 +1,19 @@
+✔ unintegrated source windows and raw ranges cannot enter the public terrain package (1.1142ms)
+✔ source window rejects unbounded dimensions before any acquisition (0.5683ms)
+✔ actual prepared alps heights have pinned identity and point-grid geometry (18.9115ms)
+✔ actual prepared moscow heights have pinned identity and point-grid geometry (17.5107ms)
+{"initialPoint":true,"pointSwaps":3,"contactSteps":360,"maxGap":0.008801388729929416,"maxRadialDifference":0.006206745946684578,"activationMs":[],"translation":1000000000000}
+✔ actual point windows initialize authored terrain and switch real Jolt inside the same ETOPO parent (20422.308ms)
+{"initialPoint":false,"pointSwaps":3,"contactSteps":360,"maxGap":0.007818061278199728,"maxRadialDifference":0.006172432949369977,"activationMs":[242.41189999999915,235.4928],"translation":1000000000000}
+✔ ETOPO fallback upgrades live actor, static box and actual Jolt atomically after service restoration (19454.388ms)
+✔ point release probe is HTTPS only and HEAD does not prepare missing data (12.6545ms)
+✔ point release rejects foreign service, pending deadline and absent licence (25.0186ms)
+✔ point release accepts actual pinned default-region bytes and rejects corruption (13.842ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39980.6191

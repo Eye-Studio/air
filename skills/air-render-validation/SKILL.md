@@ -108,6 +108,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Detailed cohort successor: docs/single-point-relief-cohorts-2026-10-31.md.
+Keep generated logs OUTSIDE clean candidate roots: untracked logs mark build-info
+dirty even when tracked source is unchanged. Stage dependencies and permanent
+geographic fixtures before acceptance; skipped Jolt/point tests are not passes.
+After adding missing fixtures, run affected tests rather than repeating the
+whole unchanged suite. Shared-source/Naga/host tests do not prove runtime FPS.
+
 Detailed v3 source receipt: docs/single-point-relief-source-2026-10-31.md.
 Geometry replay requires every index/header/marker, finite values, positive roots
 and height-discriminating control; exact-entry Naga, not just production modules.

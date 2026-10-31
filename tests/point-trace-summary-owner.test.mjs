@@ -316,7 +316,7 @@ function summaryRhiHost(owner) {
     sceneBuffers: owner, uniformBuffers, previousGroups,
     disposed: false, checkOpen() {},
     mutableRigidResources() { if (lifetime.signal.aborted) throw Error('Renderer closed'); },
-    proPipelines: { createSceneBindGroup(buffer, reliefBuffer) {
+    proPipelines: { reliefSourceCapability: 'full', createSceneBindGroup(buffer, reliefBuffer) {
       if (failSecond && buffer.view === 1) throw Error('Second view binding failure');
       const group = { buffer, reliefBuffer }; created.push(group); return group;
     } },

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared detailed source cohort implementation:
+docs/single-point-relief-cohorts-2026-10-31.md. Canonical shaders transform + CPU
+schema selector + capability/cloud bank transactions + all-eye publication.
+Research3027PASS/1skip; clean build/runtime acceptance recorded separately.
+
 Detailed single-point source partial evaluation:
 docs/single-point-relief-source-2026-10-31.md. Strict owned-v3 admission + pinned
 WGSL specialization + exact3523-position GPU/control checks; full Solar18.858s

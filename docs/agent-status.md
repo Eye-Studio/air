@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## New Integration Handoff
+
+Read docs/single-point-relief-cohorts-2026-10-31.md. Third detailed source is now
+shared manifest/browser/native-assembly registered; RHI banks and owned packet/
+all-eye transactions implemented, loopback opt-in only. Research3027PASS/1skip,
+0fail,90.101s with concurrency4 + actual Naga. Initial5fail fixed: four stale RHI
+fakes lacked full capability, one data wait under load; unchanged physics+RHI26
+PASS then full pass. No weakened physics timeout/assertions.
+Clean candidate .air-agents/release-validation/single-point-cohorts-main at
+19cefe22 (base03116 plus18named files and minimal browser patch), no probes or
+other research hooks. Warm inputs staged safely, no downloads/recook. Initial
+clean failed missing deps/assets BEFORE staging, not source acceptance. Final
+clean test handle68795 TERMINAL exit0:2672PASS/0fail/6skip68.773s. Five skips need
+point inputs, now staged8binarylinks/8JSONcopies; run those affected tests only.
+Web build1631 TERMINAL exit0/119.3s, app.964b2c848a.js/character.4cd84a7506.js;
+dirty build-info caused by untracked generated logs, NOT clean artifact receipt.
+Native check7771 TERMINAL exit0/21.00s/52warnings. Previously skipped point
+fixtures now9PASS/0skip39.981s (27212terminal); only opt-inGPUmarker remains.
+Source git status empty after moving generated logs out. Clean-provenance
+rebuild69874 TERMINAL exit0/122.1s, dirty:false, app.d762a1f451.js,
+character.4cd84a7506.js, source19cefe229f73a73d5b4729fad4097616ec5caff6.
+Same clean source pushed/remote verified codex/single-point-cohorts-candidate-20261031.
+No live compiler/test/build handles. Existing ROOT HTTPS4173/dist unchanged.
+NEXT actual current-cohort runtime/HDR/moving/stereo/full-frame FPS before default/public
+promotion. No GPU compiler or native window launched this continuation.
+Archimedes completed shared implementation and read-only RHI review/idle. No
+Cursor paid retry. Previous private checkpoint b8043029ef73c4d6f7cd758eb660ef53089dd758.
+
 ## Latest Detailed-Source Gate
 
 Previous user-threat reply was NO PROGRESS (status only); this continuation

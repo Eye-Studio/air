@@ -1,5 +1,9 @@
 # Single-Point Detailed Relief Source
 
+Source-integration successor: `single-point-relief-cohorts-2026-10-31.md`.
+The tools-only scope below records this original numeric/compile milestone,
+not a claim that the later shared host integration is absent.
+
 ## Method And Ownership
 
 Research implementation: `.air-agents/release-validation/menu-route-96812632`.

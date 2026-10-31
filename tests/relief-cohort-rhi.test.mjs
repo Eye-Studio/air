@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { assertOverviewReliefPacket } from '../engine/terrain/relief-source-capability.mjs';
+import { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } from '../engine/terrain/relief-source-capability.mjs';
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const method = source.slice(source.indexOf('      prepareGlobalRelief(packet)'), source.indexOf('      needsReliefRealFrame()'));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
@@ -12,7 +12,7 @@ function fixture(capability = 'overview-v1') {
   const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
     checkOpen() { if (context.disposed) throw Error('Renderer disposed'); },
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
-    window: { EngineReliefSourceCapability: { assertOverviewReliefPacket } },
+    window: { EngineReliefSourceCapability: { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } },
     uniformBuffers: [{ eye: 0 }, { eye: 1 }], proSceneBindGroups: oldGroups,
     sceneBuffers: {
       globalReliefBuffer: oldBuffer,
@@ -41,6 +41,31 @@ function fixture(capability = 'overview-v1') {
 }
 const fullPacket = () => new Float32Array([3, 1, 4, 2, -5, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 const overviewPacket = () => { const p = new Float32Array(24); p.set([1, 1, 4, 2, -5, 10, 1, 0, 0]); return p; };
+const singlePointPacket=()=>{
+  const p=new Float32Array(73),d=24;p.set([3,1,4,2,-5,10,2,1,2]);p[15]=d;
+  p[d]=1;p[d+2]=d+40;p[d+3]=2;p[d+11]=3;p[d+15]=3;p[d+32]=1;p[d+33]=3855;p[d+36]=100;return p;
+};
+
+test('overview upgrade selects single-point from validated owned bytes and keeps both eyes atomic',async()=>{
+  const f=fixture(),p=singlePointPacket(),pending=f.context.prepare(p);
+  assert.deepEqual(f.events,['validate',['prepare-source','single-point-v3']]);
+  p[0]=4;
+  f.sourceTx.commit=()=>{f.events.push('source-commit');f.context.proPipelines.reliefSourceCapability='single-point-v3';};
+  f.pending.resolve(f.sourceTx);const tx=await pending;tx.commit();
+  assert.equal(f.events.find(e=>Array.isArray(e)&&e[0]==='allocate')[1][0],3);
+  assert.ok(f.context.proSceneBindGroups.every(g=>g.buffer===f.nextBuffer));tx.dispose();
+});
+
+test('single-point active format falls back to full for parent2/v4 and never publishes incompatible bytes directly',async()=>{
+  for(const poison of [p=>p[0]=4,p=>p[p[15]]=2]){
+    const f=fixture('single-point-v3'),p=singlePointPacket();poison(p);
+    const pending=f.context.prepare(p);assert.deepEqual(f.events,['validate',['prepare-source','full']]);
+    f.pending.resolve(f.sourceTx);const tx=await pending;tx.commit();assert.equal(f.context.proPipelines.reliefSourceCapability,'full');tx.dispose();
+  }
+  const f=fixture(),tx=f.context.prepare(overviewPacket());
+  f.context.proPipelines.reliefSourceCapability='single-point-v3';
+  assert.throws(()=>tx.commit(),/Stale/);assert.ok(!f.events.some(e=>Array.isArray(e)&&e[0]==='allocate'));tx.dispose();
+});
 
 test('full default keeps synchronous buffer transaction and marks histories on commit and rollback', () => {
   const f = fixture('full'), tx = f.context.prepare(fullPacket());

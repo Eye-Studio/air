@@ -273,8 +273,8 @@
   };
 
 async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'full', progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
-    if (!['full', 'overview-v1'].includes(reliefSourceCapability)
-        || reliefSourceCapability === 'overview-v1' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
+    if (!['full', 'overview-v1', 'single-point-v3'].includes(reliefSourceCapability)
+        || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
@@ -695,6 +695,8 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         mutableRigidResources();
         if (proPipelines.reliefSourceCapability === 'overview-v1') {
           window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
+        } else if (proPipelines.reliefSourceCapability === 'single-point-v3') {
+          window.EngineReliefSourceCapability.assertSinglePointReliefPacket(packet);
         }
         sceneBuffers.uploadGlobalRelief(packet);
         proPipelines.markReliefPublication?.();
@@ -726,6 +728,10 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
             commit() {
               check();
               if (sourceTransaction && !sourceTransaction.isReady()) throw Error('Global relief shader preparation pending');
+              if (!sourceTransaction && proPipelines.reliefSourceCapability !== 'full'
+                  && window.EngineReliefSourceCapability.selectReliefSourceCapability(owned) !== proPipelines.reliefSourceCapability) {
+                throw Error('Stale global relief source capability');
+              }
               if (!transaction) allocate();
               try {
                 sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
@@ -749,15 +755,15 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
             },
           });
         };
-        if (proPipelines.reliefSourceCapability !== 'overview-v1') return makeTransaction(packet);
+        if (proPipelines.reliefSourceCapability === 'full') return makeTransaction(packet);
         if (!(packet instanceof Float32Array)) throw TypeError('Global relief packet');
         const owned = packet.slice();
         sceneBuffers.validateGlobalReliefPacket(owned);
-        if (owned[0] === 1 && owned[9] === 0 && owned[15] === 0) {
-          window.EngineReliefSourceCapability.assertOverviewReliefPacket(owned);
+        const capability = window.EngineReliefSourceCapability.selectReliefSourceCapability(owned);
+        if (capability === proPipelines.reliefSourceCapability) {
           return makeTransaction(owned, null, true);
         }
-        return proPipelines.prepareReliefSourceCapability('full').then(sourceTransaction => {
+        return proPipelines.prepareReliefSourceCapability(capability).then(sourceTransaction => {
           try { checkOpen(); if (disposed) throw Error('Renderer disposed'); }
           catch (error) { sourceTransaction.dispose(); throw error; }
           return makeTransaction(owned, sourceTransaction, true);

@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Detailed cohort integration: docs/single-point-relief-cohorts-2026-10-31.md.
+Shared single-point-v3 source now registered in browser/native assembly; RHI
+banks and owned packet/two-eye publication integrated in research/clean candidate.
+Full is absorbing; incompatible overview under active point uses full, never
+silent geometry rejection. Jobs/failures are capability-local. Same-source
+deferred transactions must reject a newly incompatible active source before
+allocation. Default/public/native runtime selection remain unaccepted.
+
 Detailed source successor: docs/single-point-relief-source-2026-10-31.md.
 Tools-only v3/parent1 specialization keeps fine602/point513. Actual3523geometry
 queries exact, full Solar Vulkan18.858s vs historical115.016s (not paired FPS).

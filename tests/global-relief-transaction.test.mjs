@@ -157,7 +157,7 @@ test('actual RHI transaction switches all view bind groups and restores them on 
     sceneBuffers: { prepareGlobalRelief() {
       return { buffer: newBuffer, commit() { liveBuffer = newBuffer; },
         rollback() { liveBuffer = oldBuffer; }, dispose() { destroyed++; } };
-    } }, proPipelines: { createSceneBindGroup(buffer, reliefBuffer) {
+    } }, proPipelines: { reliefSourceCapability: 'full', createSceneBindGroup(buffer, reliefBuffer) {
       if (failBindings) throw Error('invalid bindings');
       return { buffer, reliefBuffer };
     } } };
