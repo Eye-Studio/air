@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Source-aligned adaptive mesh: docs/source-aligned-mesh-2026-11-01.md.
+engine/terrain/{spherical-bilinear-error,source-aligned-planet-mesh}.mjs bounds
+piecewise source-height error, curvature/twist and conforming fans; no T-junctions,
+f64anchor-before-f32, owned generations/budget rejection. Real same-camera GPU
+near/far residual .000583/.022672m PASS vs unchanged .02/.5m; standalone P95
+.365/.508ms, errors0 and omission controls. Not ordinarygame/globalcoverage/FPS.
+No default change. Need async residency/coverage/canonical fallback and actual
+primary whole-frame/HDR gates before promotion. Receipt+raw served artifacts
+retained; do not repeat completed component gate unchanged.
+
 Planet mesh seed foundation: docs/planet-mesh-seed-2026-11-01.md. Shared cube
 cell cooker uses published composed field/f64 anchor-before-f32; tiny shared
 WGSL/RHI emits metric seed/unknown pixels, no game integration. Actual authentic

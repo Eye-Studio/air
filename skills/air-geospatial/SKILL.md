@@ -5,6 +5,16 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Adaptive source-aligned geometry: docs/source-aligned-mesh-2026-11-01.md.
+Shared pure PixelIsPoint cooker uses source-fragment extrema, spherical
+curvature/twist bounds and conforming endpoint-owned fans; f64anchor-before-f32.
+Actual authentic Everest near/far GPU radial gates PASS(.000583/.022672m),
+P95 raster .365/.508ms; NOT gameFPS/globalcoverage or ordinary admission.
+Only pure point weight=1, never blend/composed masks. Shared buffers reject;
+work/packing budgets fail closed. Cook313ms must be asynchronous before host
+integration. Next: generation/residency/projectedcoverage + real primary/HDR/
+whole-frame acceptance, not another unchanged standalone gate.
+
 Shared SpecularExpand relief bounds: docs/relief-directional-runtime-2026-10-30.md.
 Actual same-view C/R/C saves15..17% whole GPU with exact629000pixel displayROI.
 One captured workload is not all-view/cross-adapter/native parity. Keep original

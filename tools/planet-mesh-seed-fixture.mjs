@@ -19,9 +19,10 @@ export async function loadPlanetMeshFixtureField(){
   const base=join(ROOT,'assets/world/terrain/copernicus-dem-30m/regions/16/4270/992');
   const metadata=JSON.parse(await readFile(base+'.json','utf8')),bytes=await readFile(base+'.bin');
   if(bytes.length!==metadata.bytes||hash(bytes)!==metadata.sha256)throw Error('Mesh fixture actual point integrity');
-  const relief=createPointRelief(parent.relief,createPointHeightField(bytes,metadata),{radius:RADIUS});
+  const pointField=createPointHeightField(bytes,metadata);
+  const relief=createPointRelief(parent.relief,pointField,{radius:RADIUS});
   const packet=relief.gpuPacket(RADIUS),packetSha256=hash(new Uint8Array(packet.buffer,packet.byteOffset,packet.byteLength));
-  return {relief,source:{radius:RADIUS,latitude:27.9881,longitude:86.925,
+  return {relief,pointField,pointMetadata:metadata,source:{radius:RADIUS,latitude:27.9881,longitude:86.925,
     pointSha256:metadata.sha256,packetSha256,packetVersion:packet[0],verticalCrs:3855,
     scope:'Authored cameras and authentic prepared ETOPO/fine/point field; not captured game rays or GPU frame acceptance'}};
 }
