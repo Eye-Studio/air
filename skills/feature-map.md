@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Atmosphere complete-resource replay: docs/atmosphere-workload-replay-2026-10-31.md.
+Research AIRATM01/terrain ownership + canonical SKY integral, CLI staging and
+controlled actual Vulkan four-ray semantics pass. Authentic terrain capture,
+GPU cost/whole-frame/FPS/public gates remain unproven. Old AIRSLF01 lacks terrain.
+
 Mixed interval root cost CLOSED: docs/mixed-interval-current-cost-2026-10-31.md.
 engine/terrain/height-range-pack.mjs + shaders/webgpu/height-range-ancestor.mjs
 data components pass; actual full interval/current-root/cost diagnostics expose

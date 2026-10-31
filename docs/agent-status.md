@@ -2,6 +2,13 @@
 
 ## Atmosphere Replay Resource Gap
 
+Successor controlled CLI->Vulkan test PASS on3060Ti/617.42: four complete finite
+daylight sphere records, nonzero scattering, down-hit1002m. Exact input bytes
+and invalid-identity/no-publication tested. Not authentic terrain/game/FPS.
+Session23608 terminal; no newservers/windows or GPU jobs left. Bounded Codex
+review found no new redundant atmosphere integration/scheduling bug. Details
+and temporary raw-report limitation in the receipt below; no unchanged rerun.
+
 Read docs/atmosphere-workload-replay-2026-10-31.md. Tools-only AIRATM01 adds
 exact full binding16 terrain snapshot/version to unchanged AIRSLF01. Shared
 strict ownership snapshot, generation rejection and canonical atmosphere replay

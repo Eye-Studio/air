@@ -7,6 +7,9 @@ Complete atmosphere resource replay: docs/atmosphere-workload-replay-2026-10-31.
 AIRATM01 snapshots full binding16 terrain capacity and generation; old AIRSLF01
 is insufficient for canonical atmosphere body closure. Tools-only32tests/Naga
 PASS, not actual capture/dispatch/cost/FPS. Disabled atmosphere inputs reject.
+Successor CLI controlled four-ray Vulkan semantics PASS; not authentic captured
+terrain or performance evidence. AIR_GPU_BUFFER_FIXTURE is optional in that test;
+its absence checks CLI staging only. See receipt for exact scope/retention limits.
 
 Headless actual Solar callers: docs/solar-authentic-callers-2026-10-31.md.
 Use tracked native gpu-buffer-fixture for bounded OWN buffer kernels when browser

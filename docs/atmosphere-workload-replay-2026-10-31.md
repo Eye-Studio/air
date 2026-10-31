@@ -35,9 +35,38 @@ actual native wgsl-validate executable: 32 PASS, zero failures/skips, 495.3ms.
 Canonical replay closure validates in Naga. Browser esbuild overlay: 47930 bytes
 (163840 limit), write:false. Both staging CLIs pass node --check.
 
-No fresh AIRATM01 capture, GPU dispatch/cost, image or foreground FPS acceptance
+No authentic game AIRATM01 capture, captured-workload GPU cost, image or foreground FPS acceptance
 yet. User cannot foreground the existing browser now; no repeat request or
 automation workaround. No new server/window or public deployment.
+
+### Controlled End-To-End Successor
+
+tests/atmosphere-replay-cli.test.mjs creates explicitly CONTROLLED daylight
+sphere inputs with disabled terrain/global relief. It invokes the real binary
+codec and staging CLI, checks exact full input bytes, and confirms invalid frame
+identity creates no output directory. With AIR_GPU_BUFFER_FIXTURE set to the
+existing native gpu-buffer-fixture executable, it dispatches the generated
+fixture on real Vulkan, requiring four completion markers, finite/nonzero RGB,
+valid opacity and independent sphere-hit/segment semantic checks.
+
+Actual RTX3060Ti/NVIDIA617.42 Vulkan run: PASS/errors[], four completed records,
+pipeline wall17300.8723ms (cache uncontrolled, NOT startup or GPU cost).
+Up RGBA:0.0164761394/0.0168446470/0.0174844470/0.124215305;
+down RGBA:0.000120539873/0.000261871581/0.000559976732/0.0172803998,
+bodyHit1002m. Both horizontal directions match RGBA
+0.00671205856/0.00819839817/0.00833414309/0.977095306, bodyMiss-1.
+Raw GPU report was temporary and cleaned after assertions; tool session23608
+retains console result, not a permanent complete provenance archive. No claim
+of full captured-terrain numerics or field/scene cost follows from this test.
+
+The combined source/CLI suite passed33/0fail/0skip in504.3ms with Naga enabled
+(separate from the18.15s actual-GPU CLI test); supply AIR_WGSL_VALIDATOR for Naga.
+Without AIR_GPU_BUFFER_FIXTURE the CLI test checks staging only, not a GPU run.
+Independent bounded Codex source review found no justified new redundant primary
+atmosphere/Solar integration or scheduling bug. Resolved primary segments,
+Direct/deferred atmosphere assignment and aerial substitution already avoid
+double work; secondary SKY directions differ from primary rays. No new optimizer
+or rejected LUT/cache experiment was introduced from this audit.
 
 ## Why This Scope
 
