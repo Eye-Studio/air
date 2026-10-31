@@ -1633,7 +1633,7 @@ async function initRHI() {
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
     lazyPrimaryTransmission,
-    reliefSourceCapability: !precisionQA && planetReliefPolicy.global
+    reliefSourceCapability: (!precisionQA || new URLSearchParams(location.search).get('qa') === 'planet-shadows') && planetReliefPolicy.global
       && new URLSearchParams(location.search).get('framePerf') === '1'
       && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
       && new URLSearchParams(location.search).get('reliefSourceCohorts') === '1'
