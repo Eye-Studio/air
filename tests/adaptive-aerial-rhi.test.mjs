@@ -5,6 +5,21 @@ import {readFileSync} from 'node:fs';
 import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
 const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
 
+test('coverage admission uses the same conservative envelope for all AA phases',()=>{
+  const start=source.indexOf('coverage = window.EngineAerialFieldPolicy.estimateBodyCoverage({');
+  const end=source.indexOf('bodyCoverage = coverage.fraction;',start);
+  assert.ok(start>0&&end>start);
+  const samples=[];
+  for(const coverageSampleIndex of [0,1,2,3,4]) {
+    vm.runInNewContext(source.slice(start,end),{
+      coverage:null,view:{camPos:{},bodyCenter:{},coverageSampleIndex},frame:{fov:60},
+      uniformData:new Float32Array(124),viewWidth:100,viewHeight:100,
+      window:{EngineAerialFieldPolicy:{estimateBodyCoverage:input=>{samples.push(input.coverageSampleIndex);return {fraction:.5};}}},
+    });
+  }
+  assert.deepEqual(samples,[1,1,1,1,1]);
+});
+
 test('manual selection cannot overtake pending automatic OFF publication',async()=>{
   const calls=[],owner=createAdaptiveAerial({enabled:true,prepare:async()=>{},publish:enabled=>{calls.push(enabled);return true;}});
   await owner.observeEligibleView(true);owner.beginFrame(true);owner.setRequested(false);

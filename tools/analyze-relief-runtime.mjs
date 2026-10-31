@@ -8,6 +8,7 @@ const VIEW = Object.freeze({ width: 1577, height: 1119 });
 const ROI = Object.freeze({ x: 0, y: 310, width: 847, height: 777 });
 const EXPAND = 'specular-stage-specularExpand', SOLAR = 'specular-stage-specularSolarLighting';
 const REQUIRED = ['pro-trace', 'direct-tiled-light-transport', 'glass-tiled-light-transport', 'pro-atmosphere', EXPAND, SOLAR];
+export { clocks as validateClockObservations, diff as compareFixedDisplayRoi, publishedPacket as validatePublishedReliefPacket };
 function options(revision, capability, expectedPacketVersion = 3) {
   if (typeof revision !== 'string' || !/^[a-f0-9]{40}$/.test(revision)
       || typeof capability !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(capability) || capability === 'full') {

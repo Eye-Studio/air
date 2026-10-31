@@ -1,10 +1,12 @@
 # Air Feature And Implementation Map
 
 Aerial view-cost admission candidate: docs/aerial-coverage-admission-2026-10-31.md.
-Shared f64 sphere-disc proxy81corners/64cells, >=.75 addition to shell/clear/dry
+Shared f64 sphere-disc proxy81corners/64cells, >=.5 addition to shell/clear/dry
 gates; optional mono adaptive preparation/real-frame publication/history reset.
-No WGSL change/default promotion or new FPS claim; actual inside-shell sky cost
-and ordinary activation gates pending. Previous fixed cost/HDR gates complete.
+No WGSL change/default promotion or new FPS claim; actual4d44 inside-shell sky
+OFF/ON/OFF exclusion PASS, exact ROI and no field dispatch. Original.75 missed
+actual actor fraction.5; corrected with AA-phase-independent envelope. Ordinary
+activation gate pending. Previous fixed cost/HDR gates complete.
 
 Same-frame stored-HDR comparison candidate:
 docs/aerial-same-frame-hdr-2026-10-31.md. Pure shared CPU error metrics and

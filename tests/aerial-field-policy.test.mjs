@@ -64,9 +64,15 @@ test('strict boolean and finite numeric validation runs before all disabled earl
   for (const input of [undefined, null, {}, []]) assert.throws(() => chooseAerialField(input), TypeError);
 });
 
-test('proxy coverage needs at least 48 fully included cells; threshold is cost-only',()=>{
-  for(const bodyCoverage of [0,1/64,47/64,.75-Number.EPSILON])assert.equal(choose({bodyCoverage}),false);
-  for(const bodyCoverage of [.75,49/64,1])assert.equal(choose({bodyCoverage}),true);
+test('proxy coverage includes the measured half-ground view; threshold is cost-only',()=>{
+  for(const bodyCoverage of [0,1/64,31/64,adjacent(.5,false)])assert.equal(choose({bodyCoverage}),false);
+  for(const bodyCoverage of [.5,adjacent(.5,true),33/64,.75,1])assert.equal(choose({bodyCoverage}),true);
+  for(const bodyCoverage of [.5,1]) {
+    for(const patch of [{enabled:false},{prepared:false},{cloudsEnabled:true},{waterEnabled:true},
+      {atmosphereEnabled:false},{cameraHeight:100000},{cameraHeight:-1}]) {
+      assert.equal(choose({bodyCoverage,...patch}),false);
+    }
+  }
   for(const bodyCoverage of [-.01,1.01])assert.throws(()=>choose({bodyCoverage}),/0\.\.1/);
 });
 

@@ -1118,7 +1118,8 @@ async function createWebGPURHI(canvas, {
               right: { x: uniformData[76], y: uniformData[77], z: uniformData[78] },
               up: { x: uniformData[80], y: uniformData[81], z: uniformData[82] },
               fov: frame.fov, width: viewWidth, height: viewHeight,
-              coverageSampleIndex: view.coverageSampleIndex ?? 0,
+              // Enclose every AA phase, including the unjittered first frame.
+              coverageSampleIndex: 1,
             });
             bodyCoverage = coverage.fraction;
           }

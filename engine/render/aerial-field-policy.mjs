@@ -18,5 +18,5 @@ export function chooseAerialField({ enabled, prepared, cameraHeight, atmosphereT
   const shellHeight = Math.max(scaledThickness, 0.1);
   return enabled && prepared && atmosphereEnabled && !cloudsEnabled && !waterEnabled
     && worldRadius > 0.5 && cameraHeight >= 0 && cameraHeight < shellHeight
-    && bodyCoverage >= 0.75;
+    && bodyCoverage >= 0.5;
 }

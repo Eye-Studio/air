@@ -1,0 +1,128 @@
+{
+  "status": "PASS",
+  "revision": "4d44fa5e298ec46dd638bb0b55193ab0323c7245",
+  "gpuMedianMs": [
+    12.189696,
+    11.4688,
+    11.79648
+  ],
+  "gpuP95Ms": [
+    13.041664,
+    12.5861888,
+    12.910592000000001
+  ],
+  "images": [
+    {
+      "max": 0,
+      "mean": 0,
+      "nonzero": 0,
+      "components": 1974357
+    },
+    {
+      "max": 0,
+      "mean": 0,
+      "nonzero": 0,
+      "components": 1974357
+    }
+  ],
+  "clocks": [
+    {
+      "mode": "off1",
+      "samples": 30,
+      "pstates": [
+        "P5",
+        "P8",
+        "P0"
+      ],
+      "graphicsMHz": [
+        495,
+        465,
+        480,
+        300,
+        510,
+        555,
+        330,
+        525,
+        405,
+        420,
+        1665,
+        1710,
+        1815,
+        1695,
+        1785
+      ],
+      "memoryMHz": [
+        810,
+        405,
+        7001
+      ],
+      "scope": "Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement"
+    },
+    {
+      "mode": "on",
+      "samples": 30,
+      "pstates": [
+        "P8",
+        "P5",
+        "P0"
+      ],
+      "graphicsMHz": [
+        285,
+        360,
+        420,
+        495,
+        270,
+        435,
+        450,
+        465,
+        660,
+        525,
+        480,
+        405,
+        540,
+        1665,
+        1755,
+        1590,
+        1905
+      ],
+      "memoryMHz": [
+        405,
+        810,
+        7001
+      ],
+      "scope": "Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement"
+    },
+    {
+      "mode": "off2",
+      "samples": 30,
+      "pstates": [
+        "P5",
+        "P8",
+        "P0"
+      ],
+      "graphicsMHz": [
+        660,
+        495,
+        255,
+        285,
+        210,
+        360,
+        420,
+        345,
+        510,
+        585,
+        480,
+        450,
+        1710,
+        1725
+      ],
+      "memoryMHz": [
+        810,
+        405,
+        7001
+      ],
+      "scope": "Separate unlocked-clock observations, not synchronized per GPU frame or an FPS measurement"
+    }
+  ],
+  "scope": "Inside-shell sky-heavy exclusion only. No field passes; not ground speedup, foreground FPS, arbitrary-view quality or default acceptance."
+}
