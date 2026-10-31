@@ -1,0 +1,23 @@
+- button "← Меню"
+- button "-"
+- button "+"
+- button "Шар"
+- button "Настройки"
+- text: Aperture f/1.0 / 6.9 mm
+- text: ISO 510
+- text: Focal 7 mm
+- text: Height 342.9 m
+- text: Ball 0.0 km/h
+- text: Free 0.0 km/h
+- text: Meter HDR 0.000107
+- text: FPS 1.0
+- text: Sim cap ∞
+- text: Ray 1.0
+- generic: "Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s"
+- text: 31.10.2026 03:35:46
+- text: Time x1.00
+- generic: "framePerf visibility=visible focus=true RAF interval ms med=1007.90 p95=1008.80 n=120 CPU total ms med=12.30 p95=15.71 n=120 CPU sim/player/char ms med=6.30 p95=9.61 n=120 CPU character subset ms med=4.60 p95=6.81 n=120 CPU packet ms med=4.30 p95=5.21 n=120 CPU present encode-submit ms med=1.50 p95=1.70 n=120 GPU frame ms med=106.50 p95=143.38 n=120 Scene present interval ms med=1006.30 p95=1013.01 n=120 counts raf=1036 cpuFrames=1035 scene=1035 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=1035 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU shadow BVH subset ms med=3.80 p95=4.71 n=120 CPU ray mesh subset ms med=0.10 p95=0.20 n=120 CPU present begin ms med=0.10 p95=0.10 n=120 CPU present scene-upload ms med=0.70 p95=0.90 n=120 CPU present views ms med=0.70 p95=0.80 n=120 CPU present finish-submit ms med=0.10 p95=0.10 n=120 CPU character present prepare subset ms med=0.00 p95=0.10 n=120 CPU character present encode subset ms med=0.60 p95=0.70 n=120 CPU character present history subset ms med=0.00 p95=0.00 n=120 CPU character present copy subset ms med=0.00 p95=0.00 n=120 CPU character present surface subset ms med=0.60 p95=0.70 n=120 CPU character present upload subset ms med=0.50 p95=0.60 n=120 CPU character present upload-write subset ms med=0.50 p95=0.60 n=120 CPU character present uniform-write subset ms med=0.00 p95=0.00 n=120 CPU character present bind-group subset ms med=0.00 p95=0.10 n=120 CPU character present final-output subset ms med=0.00 p95=0.00 n=120"
+- generic "Camera geometry diagnostics (not a performance test)" [active]
+- status: Canonical core ready; optional reflection preparation is separate
+- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 3 prepared layers · NASA under remaining nodata · CC-BY-4.0

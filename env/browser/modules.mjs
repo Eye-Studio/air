@@ -11,6 +11,7 @@ import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi
 import {attachPrimaryGlassDemandQA} from './primary-glass-demand-qa.mjs';
 import {createProgressiveCore} from '../../rhi/progressive-core.mjs';
 import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
+import {attachCameraProbe} from './camera-probe.mjs';
 import './rocket-world.mjs';
 import './planet-imagery.mjs';
 import './global-relief.mjs';
@@ -22,4 +23,5 @@ window.EnginePrimaryGlassDemand=Object.freeze({prepare:preparePrimaryGlassDemand
 window.EnginePrimaryGlassDemandQA=Object.freeze({attach:attachPrimaryGlassDemandQA});
 window.EngineProgressiveCore=Object.freeze({create:createProgressiveCore});
 window.EngineProgressiveCoreStatus=Object.freeze({attach:attachProgressiveCoreStatus});
+window.EngineCameraProbe=Object.freeze({attach:attachCameraProbe});
 window.EngineBrowserModules.ready();

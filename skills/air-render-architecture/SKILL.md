@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Primary-transmission PREPARATION policy components:
+docs/transmission-preparation-2026-10-31.md. Tiny full-view scratch fallback
+stores current RGB plus canonical packed metric distance, never RGBA alpha1.
+Visible Ring/Water fallback is temporarily opaque and MUST remain labelled
+pending/error, not final. Reuses progressive publication lifecycle; observer/
+host/GPU/default integration is still missing. This is NOT the closed universal
+indirect work-admission trial and has no startup/performance acceptance yet.
+
 Opt-in preview-first core candidate: docs/progressive-core-preview-2026-10-31.md.
 Shared tiny GBuffer visualization is explicitly NOT final shading. Canonical
 publication must happen before all eyes at a real-frame boundary, not from a

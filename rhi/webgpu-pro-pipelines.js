@@ -27,6 +27,7 @@
     resolve: 'effects',
     preview: 'effects',
     glass: 'glass',
+    transmissionFallback: 'glass',
     specular: 'specular',
     glossy: 'glossy',
     indirect: 'indirect',

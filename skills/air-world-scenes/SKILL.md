@@ -5,6 +5,12 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 # Air World Scenes
 
+Actual initial Earth camera capture: docs/earth-camera-actual-geometry-2026-10-31.md.
+One ordinary FOV120 case has desired=resolved2.471675m from anchor, no terrain/
+box pullback. Initial-image compression hypothesis is NOT reproduced. The
+unused minDistance is not permission to force the eye through obstacles.
+On-demand probe is local diagnostics, not GPU data/FPS or all-camera acceptance.
+
 Follow-camera prop sweep: docs/follow-camera-prop-sweep-2026-10-29.md. Browser
 slot0 is the followed player; native export removes it, so native slot0 is a
 prop. Sweep inflated nonplayer spheres only from outside anchors; enclosing
@@ -15,7 +21,17 @@ Scene URL ownership: docs/scene-menu-location-isolation-2026-10-29.md. Explicit
 GROUND menu selection exits fixed QA; non-Earth targets discard spawnLat/Lon
 and geoLat/Lon/Height/Sun, while Earth keeps its authored location. Preserve
 strict parsing, unrelated flags/hash and teardown ordering. Public13b Earth ->
-Lab Boot failed was actually reproduced; fixed-route GPU acceptance is separate.
+Lab Boot failed was actually reproduced. Selective96812632 now has clean2269
+tests/build and actual public corrected-URL/Lab full-ready image/errors[]/menu
+return acceptance. Other scene/native/FPS gates remain separate.
+
+GROUND narrative/design DRAFT: local `docs/game-design/README.md`, with concept,
+mechanics, scenario and a deliberately modest reference-based storyboard.
+Preserve the author's airlock rescue ending; distinguish proposed grips,
+tethers, station/capsule/joint traversal from implemented systems. This is a
+design deliverable, not authorization to claim features complete or immediately
+implement the whole draft. Full script has spoilers: keep private personal
+Pages/local sources out of public Git/site publication unless authorized.
 
 Geographic free-view QA: `docs/planet-imagery-window-2026-10-26.md` and
 `env/browser/geographic-view.mjs`. Explicit geoLat/geoLon/geoHeight sets f64

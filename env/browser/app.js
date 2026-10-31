@@ -24,6 +24,7 @@ let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 let updateCorePreparation = null;
+let cameraProbe = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
@@ -1517,9 +1518,14 @@ function resolveFollowCameraPosition(anchor, desired, ignoreSphereIndex = PLAYER
     y: anchor.y + dir.y * safeT,
     z: anchor.z + dir.z * safeT,
   };
+  const probeStages = cameraProbe ? { beforeTerrain: {...resolved} } : null;
   keepCameraAboveTerrain(resolved, cameraRadius);
+  if (probeStages) probeStages.afterTerrain = {...resolved};
   pushCameraOutOfBlockers(resolved, cameraRadius);
+  if (probeStages) probeStages.afterBoxes = {...resolved};
   keepCameraAboveTerrain(resolved, cameraRadius);
+  cameraProbe?.setResolution({anchor:{...anchor},desired:{...desired},distance:dist,hitT,safeT,minDistance,
+    stages:probeStages,resolved:{...resolved},terrainAtEye:terrainPatch?.queryWorld(resolved) ?? null});
   return resolved;
 }
 
@@ -1680,6 +1686,11 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if (new URLSearchParams(location.search).get('framePerf') === '1'
+    && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+    && new URLSearchParams(location.search).get('cameraProbe') === '1') {
+    cameraProbe = window.EngineCameraProbe.attach({signal:sceneLifetime.signal});
+  }
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
     signal: sceneLifetime.signal, getContext: () => {
@@ -2393,6 +2404,15 @@ function render(timeMs) {
     speedFovOffset = targetSpeedFovOffset;
   }
   const effectiveFov = Math.max(25, Math.min(125, fov + speedFovOffset));
+  cameraProbe?.setSource(() => ({sceneMode,cameraMode,thirdPerson,yawView,pitchView,effectiveFov,
+    player:{position:{...player.pos},radius:player.radius,up:{...playerUp}},camera:{...viewCamPos},
+    characterProfile:characterLayer?.getPhysicsProfile?.() ?? null,
+    rig:playerCtrl.getThirdPersonRig(player.pos,playerUp),
+    body:{center:{...gravityBody.center},radius:gravityBody.radius,spawn:gravityBody.spawn},
+    patch:terrainPatch ? {anchor:terrainPatch.anchor,frame:terrainPatch.frame} : null,
+    spheres:spheres.slice(0,MAX_SPHERES).map((sphere,index)=>({index,position:{...sphere.pos},radius:sphere.radius})),
+    boxes:sceneObjects.filter(object=>object.type==='box').map(object=>({id:object.id,center:object.center,
+      half:object.half,axisX:object.axisX,axisY:object.axisY,axisZ:object.axisZ,blocker:isFollowCameraBlocker(object)}))}));
   if (cameraMode === 'ball') {
     const localYawView = camYaw + (enableHandheld ? handheldYawOffset : 0);
     const localPitchView = camPitch + (enableHandheld ? handheldPitchOffset : 0);
@@ -3447,6 +3467,14 @@ function render(timeMs) {
   }
 }
 
+function appendPrecisionQANodes(...nodes) {
+  if (sceneLifetime.signal.aborted) return;
+  document.body.append(...nodes);
+  sceneLifetime.signal.addEventListener('abort', () => {
+    for (const node of nodes) node.remove();
+  }, { once: true });
+}
+
 function setupPrecisionQA() {
   if (framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1') {
     window.EnginePrimaryGlassDemandQA.attach({ rhi, signal: sceneLifetime.signal });
@@ -3559,12 +3587,12 @@ function setupPrecisionQA() {
     label.textContent += `; camera ${precisionQAView === 'lake-underwater' ? -2 : 2}m from mean water plane; waves at 12.5s`;
   }
   label.style.cssText = 'position:fixed;top:12px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
-  document.body.append(label);
+  appendPrecisionQANodes(label);
   const metrics = document.createElement('div');
   metrics.id = 'precisionQaMetrics';
   metrics.textContent = 'Warming up frame-time sample...';
   metrics.style.cssText = 'position:fixed;top:50px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
-  document.body.append(metrics);
+  appendPrecisionQANodes(metrics);
   if (precisionQAView === 'lab-turn') {
     const reverse = document.createElement('button');
     reverse.textContent = 'QA reverse facing';
@@ -3574,7 +3602,7 @@ function setupPrecisionQA() {
     status.id = 'precisionQaTurn';
     status.style.cssText = 'position:fixed;top:125px;left:230px;color:white;background:#222;padding:8px;z-index:9999';
     status.textContent = 'Waiting for character pose...';
-    document.body.append(reverse, status);
+    appendPrecisionQANodes(reverse, status);
   }
   setupWaterTransportDiagnostics();
   setupPrecisionQAMaterialDebugSwitcher();
@@ -3624,7 +3652,7 @@ function setupWaterTransportDiagnostics() {
     cameraButtons.push([button, view]);
     panel.append(button);
   }
-  document.body.append(panel);
+  appendPrecisionQANodes(panel);
   sync();
 }
 function resolvePrecisionQAMaterialDebug(view) {
@@ -3670,7 +3698,7 @@ function setupPrecisionQAMaterialDebugSwitcher() {
     panel.append(button);
   }
   panel.append(status);
-  document.body.append(panel);
+  appendPrecisionQANodes(panel);
   sync();
   return panel;
 }

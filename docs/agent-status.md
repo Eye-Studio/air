@@ -5,9 +5,9 @@ Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
 terrain/photos, water, game, VR, input/audio/physics). Priority remains real Earth
 performance/startup and stable delivery, not another passing synthetic fixture.
-Previous turn PROGRESS: actual Orbit gate rejected universal Glass admission.
-Current turn PROGRESS: new preview-first core source/owner/shared WGSL,
-independent review fixes, clean tests/build and actual ordinary GPU transition.
+Previous turn PROGRESS: preview-first core source/clean checks/actual GPU flow.
+Current turn PROGRESS: actual camera capture rules out compression in this case;
+new transmission-preparation fallback/lifecycle components + focused Node/Naga.
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md; closed trials
 must not be rediscovered. Older chronological handoff is preserved in
 docs/agent-status-history-2026-10-31.md. Cursor model-executor breaker stays;
@@ -27,7 +27,7 @@ no paid retry. One reused Codex worker Archimedes is idle.
   QA cleanup imported. Receipt .air-agents/primary-glass-demand-main.json.
 - Research .air-agents/release-validation/menu-route-96812632 has additional
   prototypes/tests; inherited GitHEAD NOT provenance. Long research head is in
-  .air-agents/progressive-core-private.json (latest checkpoint receipt), NOT4bd6.
+  .air-agents/transmission-components-private.json (latest receipt), NOT4bd6.
   Predecessors6f4b90f7 and6a39aabb preserve RHI and measured Earth evidence.
 - One HTTPS4173 listener PID22468 serves ROOT dist. Exact candidate HTML/bundles
   at /ground/glass-demand-runtime.html; root build-info/assets NOT replaced.
@@ -44,7 +44,7 @@ no paid retry. One reused Codex worker Archimedes is idle.
 
 ## Runtime Gate / Next Action
 - Browser3/replayTab1570325110, MENU / DELIVERABLE MARKED, current path
-  https://localhost:4173/ground/progressive-core-runtime.html?framePerf=1&gpuPassPerf=1&progressiveCore=1
+  https://localhost:4173/ground/camera-probe.html?framePerf=1&progressiveCore=1&cameraProbe=1
   Menu owns scene query updates; inspect actual URL before navigation.
 - New receipt docs/progressive-core-preview-2026-10-31.md. Actual ordinary
   Earth preview before Direct (GPU trace/preview/output only); same-document
@@ -62,6 +62,25 @@ no paid retry. One reused Codex worker Archimedes is idle.
 - Next: source-grounded first camera/ordinary full-ready quality and continued
   compulsory transport performance/startup work. Preview default/public/native
   gates remain OPEN. Do not call preview or canonical-core full-feature ready.
+- Actual camera probe: requested=hitT=safeT=2.471675m, terrain/box corrections
+  unchanged, FOV120, actor height1.701657m. Compression NOT reproduced; do not
+  force unused minDistance through obstacles. Canonical doc
+  earth-camera-actual-geometry-2026-10-31.md.263input diagnostic bundle based
+  on frozen eb40, not production/FPS. All required reflections later ready,
+  errors[]; exited normally, probe removed. No scene/compiler/shell job known
+  live; old test handles terminal. Do not reload an unfinished scene blindly.
+- NEXT actual implementation: demand-driven primary-transmission PREPARATION,
+  not the rejected universal indirect rendering policy. Receipt
+  docs/transmission-preparation-2026-10-31.md. Shared fallback6657B hashes,
+  current RGB+packed distance to full-view scratch; temporarily opaque Ring/
+  Water MUST remain pending/error, never called final.8builder/Naga +7lifecycle
+  tests pass;28focused combined with existing preview/host regression. No full
+  suite/build/GPU/host admission/default/deploy for new components.
+- Core publication owner reused by transmission preparation state. Negative
+  observations NEVER certify render skipping. Observer must aggregate all
+  primary views before character/rigid GBuffer rewrites, bounded classifier-only
+  readback, errors request Glass, no render await/backlog/borrowed destroy.
+  Real Glass publishes only on real-frame boundary, reset histories/exposure.
 - Earth same-document OFF/ON/OFF COMPLETED: wholeGPU medians
   46.989312/44.957696/47.251456ms; Glass3.080192/.589824/3.080192ms.
   240submitted/120complete samples each, errors[], no skips/truncation.

@@ -132,6 +132,18 @@
         { fn: 'createRayPreviewEntryWGSL' },
       ],
     },
+    transmissionFallback: {
+      status: 'active',
+      stage: 'compute',
+      label: 'Primary transmission pending (opaque fallback)',
+      entryPoints: { compute: 'transmissionFallbackMain' },
+      chunks: [
+        { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
+        ...PRO_BUFFER_COMMON,
+        { fn: 'createRayProGBufferEffectsReflectWGSL' },
+        { fn: 'createRayTransmissionFallbackEntryWGSL' },
+      ],
+    },
     glass: {
       status: 'active',
       stage: 'compute',
@@ -338,7 +350,7 @@
   }
 
   // Continuation-generator inputs deliberately retain uncalled wrapper bodies.
-  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'output', 'outputDof', 'indirect', 'atmosphere']);
+  const SIMPLE_COMPUTE_PASSES = new Set(['trace', 'resolve', 'preview', 'transmissionFallback', 'output', 'outputDof', 'indirect', 'atmosphere']);
 
   // Only dry world profiles guarantee a terminal atmosphere pass on both
   // hosts. Lab and water/underwater topologies retain the original sky owner.

@@ -1,0 +1,380 @@
+[
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-31T00:34:44.206Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (11337 ms)",
+    "timestamp": "2026-10-31T00:34:44.206Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-10-31T00:34:44.206Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (50 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (134 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (38219 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (24 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (16861 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (24715 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (16139 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (6702 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (31 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (70238 ms)",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-31T00:34:44.207Z",
+    "url": "https://localhost:4173/app.559bfc1daf.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling trace",
+    "timestamp": "2026-10-31T00:34:58.553Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready trace (11210 ms)",
+    "timestamp": "2026-10-31T00:35:09.764Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling preview",
+    "timestamp": "2026-10-31T00:35:09.764Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready preview (13 ms)",
+    "timestamp": "2026-10-31T00:35:09.774Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling output",
+    "timestamp": "2026-10-31T00:35:09.774Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready output (124 ms)",
+    "timestamp": "2026-10-31T00:35:09.898Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directPrepare",
+    "timestamp": "2026-10-31T00:35:12.263Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directPrepare (38444 ms)",
+    "timestamp": "2026-10-31T00:35:50.709Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling resolve",
+    "timestamp": "2026-10-31T00:35:50.709Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready resolve (15 ms)",
+    "timestamp": "2026-10-31T00:35:50.726Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling atmosphere",
+    "timestamp": "2026-10-31T00:35:50.727Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready atmosphere (17021 ms)",
+    "timestamp": "2026-10-31T00:36:07.743Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directLighting",
+    "timestamp": "2026-10-31T00:36:07.743Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directLighting (24573 ms)",
+    "timestamp": "2026-10-31T00:36:32.317Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarVisibility",
+    "timestamp": "2026-10-31T00:36:32.317Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarVisibility (16431 ms)",
+    "timestamp": "2026-10-31T00:36:48.748Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directSolarLighting",
+    "timestamp": "2026-10-31T00:36:48.748Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directSolarLighting (6973 ms)",
+    "timestamp": "2026-10-31T00:36:55.720Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling directCompose",
+    "timestamp": "2026-10-31T00:36:55.720Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready directCompose (33 ms)",
+    "timestamp": "2026-10-31T00:36:55.752Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassPrepare",
+    "timestamp": "2026-10-31T00:36:55.863Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassPrepare (69436 ms)",
+    "timestamp": "2026-10-31T00:38:05.301Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassExpand",
+    "timestamp": "2026-10-31T00:38:05.301Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassExpand (11062 ms)",
+    "timestamp": "2026-10-31T00:38:16.361Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassLighting",
+    "timestamp": "2026-10-31T00:38:16.361Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassLighting (27834 ms)",
+    "timestamp": "2026-10-31T00:38:44.197Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassSolarLighting",
+    "timestamp": "2026-10-31T00:38:44.198Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassSolarLighting (103040 ms)",
+    "timestamp": "2026-10-31T00:40:27.239Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling glassCompose",
+    "timestamp": "2026-10-31T00:40:27.239Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready glassCompose (29510 ms)",
+    "timestamp": "2026-10-31T00:40:56.746Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularPrepare",
+    "timestamp": "2026-10-31T00:40:56.905Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularPrepare (38 ms)",
+    "timestamp": "2026-10-31T00:40:56.943Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularExpand",
+    "timestamp": "2026-10-31T00:40:56.944Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularExpand (12251 ms)",
+    "timestamp": "2026-10-31T00:41:09.196Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularLighting",
+    "timestamp": "2026-10-31T00:41:09.196Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularLighting (25751 ms)",
+    "timestamp": "2026-10-31T00:41:34.947Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularSolarLighting",
+    "timestamp": "2026-10-31T00:41:34.948Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularSolarLighting (95703 ms)",
+    "timestamp": "2026-10-31T00:43:10.653Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] compiling specularCompose",
+    "timestamp": "2026-10-31T00:43:10.653Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  },
+  {
+    "level": "info",
+    "message": "[WebGPU] ready specularCompose (47 ms)",
+    "timestamp": "2026-10-31T00:43:10.695Z",
+    "url": "https://localhost:4173/camera-probe-app.36e7d9ea33.js"
+  }
+]

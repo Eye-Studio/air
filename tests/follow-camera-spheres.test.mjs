@@ -10,7 +10,7 @@ function harness(spheres, boxes = []) {
   vm.runInContext(read('engine/world.js'), c);
   vm.runInContext(read('engine/collisions.js'), c);
   c.spheres = spheres; c.sceneObjects = boxes;
-  vm.runInContext(`const PLAYER_INDEX=0, MAX_SPHERES=32, terrainPatch=null;
+  vm.runInContext(`const PLAYER_INDEX=0, MAX_SPHERES=32, terrainPatch=null, cameraProbe=null;
     const gravityBody={center:{x:0,y:-1e8,z:0},radius:1};
     const intersectSphereJS=window.EngineWorld.intersectSphereJS;
     const intersectBoxJS=window.EngineCollisions.intersectBoxJS;

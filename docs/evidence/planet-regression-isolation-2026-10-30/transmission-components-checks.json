@@ -1,0 +1,15 @@
+{
+  "scope": "Coordinator terminal-result summary, not a raw test log/GPU acceptance",
+  "command": "node --test tests/transmission-fallback-builder.test.mjs tests/transmission-preparation.test.mjs tests/progressive-preview-builder.test.mjs tests/progressive-core-host.test.mjs",
+  "tests": 28,
+  "pass": 28,
+  "fail": 0,
+  "skip": 0,
+  "previewHash": "f4718694dccc616be1c64eff301af3ee28f061026c8bf451590bca0737daa67a",
+  "fallbackHash": "260d556e9a56fbf35c85a38d745f01a6134e518dae41f345396ed90dff9ffb98",
+  "actualNaga": true,
+  "hostIntegration": false,
+  "gpuAcceptance": false,
+  "defaultEnabled": false,
+  "productionDeployed": false
+}

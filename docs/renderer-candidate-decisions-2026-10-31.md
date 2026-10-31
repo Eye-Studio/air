@@ -39,6 +39,10 @@ whole-frame timestamps, ordinary FPS and public delivery.
 | Shared primary Glass classifier/finalizer + browser owner | Earth46.989/44.958/47.251ms gain4.32..4.85%; active-ring Orbit33.030/33.980/33.161ms regression2.47..2.88%; both displayROI exact | Universal/default admission REJECTED. Do NOT repeat unchanged Earth/Orbit pairs. Startup NOT improved. Guarded real SpecularOFF transition passed; ordinary/native/default/public still unaccepted | primary-glass-demand-2026-10-31.md |
 
 ## Decomposition And Review
+- Primary transmission preparation successor: docs/transmission-preparation-2026-10-31.md.
+  COMPONENTS ONLY: tiny canonical-distance fallback + publication lifecycle,
+  not host/GPU/default integration or a measured gain. This changes compile
+  demand rather than retrying universal per-frame indirect rendering admission.
 - Search this index and the named receipt before claiming an idea is new.
 - Read the actual source: proposed validation is pure packet-dependent, but its
   existing per-view producer already has measured acceptance limits.
