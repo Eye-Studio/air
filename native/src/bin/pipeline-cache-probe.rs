@@ -113,9 +113,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let cache = if mode == "off" {
         None
     } else {
-        // SAFETY: load accepts only our own local get_data output, with exact
-        // source/entry/wgpu/adapter/driver identity and corruption checks above.
-        // This diagnostic must not be used to import downloaded/untrusted blobs.
+        // SAFETY: the caller must supply only this probe's own local get_data
+        // output. Identity/checksum checks detect accidental mismatch/corruption;
+        // they do not authenticate provenance. Never import untrusted blobs.
         Some(unsafe {
             device.create_pipeline_cache(&wgpu::PipelineCacheDescriptor {
                 label: Some("own persistent-cache gate"),
