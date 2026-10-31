@@ -1,0 +1,4 @@
+adapter=AdapterInfo { name: "NVIDIA GeForce RTX 3060 Ti", vendor: 4318, device: 9353, device_type: DiscreteGpu, driver: "NVIDIA", driver_info: "617.42", backend: Vulkan }
+COMPILING actual-context-full-Solar bytes=97249
+PASS actual-context-full-Solar ms=127266.408
+PASS exact Vulkan pipeline creation; auto layout, no dispatch/image/FPS claim

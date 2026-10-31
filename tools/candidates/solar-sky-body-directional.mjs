@@ -35,13 +35,8 @@ function pinned(source, name, hash, range) {
   return r;
 }
 
-/** Tools-only dry Specular Solar candidate. The sole redirected caller is the
- * camera-origin bodyBlockRay in getSkyColorInternal. Sun/OD/surface queries and
- * every original field/solver/body function remain byte-identical.
- * Composed empirical bounds are NOT a portable f32 proof or scene acceptance.
- * Entry closure may be reselected by the caller after this transformation.
- */
-export function applySolarSkyBodyDirectionalSource(source, range) {
+/** Validate the exact canonical Solar caller and geometry dependencies. */
+export function validateSolarSkyBodyDirectionalSource(source, range) {
   if (typeof source !== 'string' || source.length > 2 * 1024 * 1024 || typeof range !== 'function'
       || /\bsolarSkyBody/.test(source)) throw TypeError('Unmodified Solar source required');
   let sky;
@@ -50,6 +45,14 @@ export function applySolarSkyBodyDirectionalSource(source, range) {
     if (name === 'getSkyColorInternal') sky = r;
   }
   if (sky.text.split(BODY_CALL).length !== 2) throw Error('Sky body directional caller anchor drift');
+  return sky;
+}
+
+/** Tools-only camera-body redirection. Original Sun/OD/field/body functions stay
+ * unchanged; composed empirical bounds are not a portable f32 certificate.
+ */
+export function applySolarSkyBodyDirectionalSource(source, range) {
+  const sky = validateSolarSkyBodyDirectionalSource(source, range);
   const composed = applySolarComposedERPSource(source, range);
   const cloned = [];
   for (const [name, hash] of Object.entries(CLONES)) {

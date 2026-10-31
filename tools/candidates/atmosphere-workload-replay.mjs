@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { summarizeSolarLeafWorkload } from './solar-leaf-workload.mjs';
 import { snapshotAtmosphereWorkload } from './atmosphere-workload.mjs';
 import { applySolarSkyBodyDirectionalSource } from './solar-sky-body-directional.mjs';
+import { applySolarSkyBodyContextSource, SKY_CAMERA_CONTEXT } from './solar-sky-body-context.mjs';
 
 const PINS = { specularSolarLight: 0x06276d98, getSkyColorInternal: 0x8fd33308,
   atmosphereDensity: 0x15a95e0e, opticalDepthToSun: 0x12980a8b, integrateAtmosphereSegment: 0xc937d669 };
@@ -17,7 +18,7 @@ function own(object, key) {
  * a primary full-frame capture, or a frame/FPS measurement.
  */
 export async function buildAtmosphereWorkloadReplay(packet, variant = 'canonical') {
-  if (!['canonical', 'sky-directional'].includes(variant)) throw Error('Unsupported atmosphere replay variant');
+  if (!['canonical', 'sky-directional', 'sky-context'].includes(variant)) throw Error('Unsupported atmosphere replay variant');
   if (own(packet, 'capturePoint') !== 'after-specularLighting'
     || own(packet, 'resourceScope') !== 'atmosphere-body') {
     throw Error('Captured atmosphere-body resources and generation required');
@@ -53,8 +54,9 @@ export async function buildAtmosphereWorkloadReplay(packet, variant = 'canonical
   const flag = new DataView(sections.uniforms.buffer, sections.uniforms.byteOffset, sections.uniforms.byteLength)
     .getFloat32(flagField * 16 + 8, true);
   if (!Number.isFinite(flag) || flag < 0.5) throw Error('Atmosphere integral was not reached by the disabled Solar sky caller');
-  if (variant === 'sky-directional' && ownedMetadata.manifest.primaryWater !== false) throw Error('Dry sky directional replay required');
-  const replaySource = variant === 'sky-directional' ? applySolarSkyBodyDirectionalSource(source, selector.functionRange) : source;
+  if (variant !== 'canonical' && ownedMetadata.manifest.primaryWater !== false) throw Error('Dry sky directional replay required');
+  const replaySource = variant === 'sky-directional' ? applySolarSkyBodyDirectionalSource(source, selector.functionRange)
+    : variant === 'sky-context' ? applySolarSkyBodyContextSource(source, selector.functionRange) : source;
   const entry = `
 @group(3) @binding(0) var<storage,read> atmosphereWorkloadReplayDirections:array<vec4f>;
 @group(3) @binding(1) var<storage,read_write> atmosphereWorkloadReplayOutput:array<vec4f>;
@@ -64,10 +66,10 @@ fn atmosphereWorkloadReplayMain(@builtin(global_invocation_id) id:vec3u){
  let rd=atmosphereWorkloadReplayDirections[id.x].xyz;
  // Match getSkyColorInternal: camera origin and outward bias, NOT leaf.ro.
  let up=normalize(uCamPos()-uBodyCenter());
- let bodyHit=${variant === 'sky-directional' ? 'solarSkyBody_intersectGravityBody' : 'intersectGravityBody'}(uCamPos()+up*SURFACE_RAY_BIAS,rd);
- let atmosphere=integrateAtmosphereSegment(rd,bodyHit,false);
+${variant === 'sky-context' ? ` let savedContext=${SKY_CAMERA_CONTEXT};\n ${SKY_CAMERA_CONTEXT}=true;\n` : ''} let bodyHit=${variant === 'sky-directional' ? 'solarSkyBody_intersectGravityBody' : 'intersectGravityBody'}(uCamPos()+up*SURFACE_RAY_BIAS,rd);
+${variant === 'sky-context' ? ` ${SKY_CAMERA_CONTEXT}=savedContext;\n` : ''} let atmosphere=integrateAtmosphereSegment(rd,bodyHit,false);
  atmosphereWorkloadReplayOutput[id.x*2u]=atmosphere;
- atmosphereWorkloadReplayOutput[id.x*2u+1u]=vec4f(bodyHit,1.0,0.0,1234.0);
+ atmosphereWorkloadReplayOutput[id.x*2u+1u]=vec4f(bodyHit,1.0,${variant === 'sky-context' ? `select(0.0,1.0,${SKY_CAMERA_CONTEXT})` : '0.0'},1234.0);
 }`;
   const code = selector.selectStageModuleSource(replaySource + entry, 'atmosphereWorkloadReplayMain');
   if (!code.includes('@binding(16)') || !code.includes('@binding(18)') || !code.includes('fn intersectTerrainPatch(')) {

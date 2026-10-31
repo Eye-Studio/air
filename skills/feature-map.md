@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Sky context source representation CLOSED: docs/sky-context-representation-2026-10-31.md.
+Research solar-sky-body-context.mjs/shared validation/replay sky-context variant.
+Onechain exact913rays, but component7.06%slower vsacceptedclones/fullSolar127s.
+No host/default install; no unchangedprivateflag churn or source-size startupclaim.
+
 Scoped sky whole-frame gate: docs/sky-body-frame-cost-2026-10-31.md.
 Research transport-workload-host.mjs explicit Solar prepare/ON/OFF and per-original
 pipeline identity, canonical default;55tests/Naga lifecycle regressions covered.

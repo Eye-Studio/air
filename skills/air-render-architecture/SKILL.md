@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Single-chain private sky-context trial CLOSED:
+docs/sky-context-representation-2026-10-31.md. Removes sourceclones but actual
+fullSolar creation127s and componentcost7%worse than clones. SmallerWGSL does
+not prove smaller compilerIR or quickstartup. Not a production pattern/default.
+
 Tools-only same-device Solar comparison: docs/sky-body-frame-cost-2026-10-31.md.
 Optional canonical-default host records candidate per original pipeline identity,
 same cache/layout/scene, explicit prepare only; unmatched bank falls back and

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared-chain sky context CLOSED: docs/sky-context-representation-2026-10-31.md.
+Same empirical bounds via invocation-private flag, not headercache.913rays exact,
+yet7.06% slowerthan acceptedclone, fullSolarpipeline still127s. Do not replace
+positiveclone variant, repeatflag/parameterchurn or infer IR/startupfromtextsize.
+
 Scoped sky fixed whole frame: docs/sky-body-frame-cost-2026-10-31.md. Existing
 camera-only clone gives C/R/C47.120/44.597/47.186ms GPU, Solar11.010->8.159;
 JPEGdisplayROI exact. Positivefixed gate, NOTstartup/moving/HDR/native/default.

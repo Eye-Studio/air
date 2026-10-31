@@ -7,8 +7,8 @@ import { buildAtmosphereWorkloadReplay } from './candidates/atmosphere-workload-
 import { buildAtmosphereWorkloadCounters } from './candidates/atmosphere-workload-counters.mjs';
 const [file, destination, mode = 'canonical', variant = 'canonical', ...extra] = process.argv.slice(2);
 if (!file || !destination || extra.length || !['canonical', 'counters'].includes(mode)
-  || !['canonical', 'sky-directional'].includes(variant) || mode === 'counters' && variant !== 'canonical')
-  throw Error('Expected captured AIRATM01 file, new fixture directory, optional canonical/counters mode and canonical/sky-directional variant; counters require canonical');
+  || !['canonical', 'sky-directional', 'sky-context'].includes(variant) || mode === 'counters' && variant !== 'canonical')
+  throw Error('Expected captured AIRATM01 file, new fixture directory, optional canonical/counters mode and canonical/sky-directional/sky-context variant; counters require canonical');
 const stored = await readFile(resolve(file));
 if (stored.length > 128 * 1024 * 1024) throw Error('Stored capture budget');
 const bytes = file.endsWith('.gz') ? gunzipSync(stored, { maxOutputLength: 128 * 1024 * 1024 }) : stored;

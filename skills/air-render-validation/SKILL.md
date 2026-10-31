@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Sky context representation CLOSED: docs/sky-context-representation-2026-10-31.md.
+61tests/Naga plus actual913rays/7304words exact and restoredzero flag. Paired
+component7.06%slower than clone; new fullSolar creation127s. No flag/caching
+retry or startup claim from reduced source size; no browser/default integration.
+
 Scoped sky full-frame gate: docs/sky-body-frame-cost-2026-10-31.md. Fixed03116
 C/R/C wholeGPU47.120/44.597/47.186ms (-5.35..5.49%), displayROI exact. No
 unchanged repeat. Browserf288 overlay predates55test/Naga lifecyclefixes; final

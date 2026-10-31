@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "captureSHA256": "e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820",
+  "originalSHA256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+  "candidateSHA256": "2657093338205cf18ee7db16e337ecb2e43f5339ddaba3fac7ae054ed7e0ada9",
+  "fixtureSHA256": "8fb783dce0b9b86b99e670b8e1444588412574e6402a5810bb856a2e87c3efc2",
+  "originalBytes": 87478,
+  "candidateBytes": 97249,
+  "scope": "One new full Solar context pipeline, not cached baseline rerun, no dispatch/frame/FPS or cold-compile comparison claim"
+}

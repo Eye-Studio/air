@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Sky Context Representation: Closed
+
+Read docs/sky-context-representation-2026-10-31.md. NEW shared-single-chain
+invocationprivate flag (NOTheadercache) removes6sourceclones; falsepathsproject
+original, truepathscomposed, save/restorebeforeSun/OD/integral. Actual913rays/
+7304words exact/finalflags0. Pairedvsacceptedclone3.252610->3.482362ms +7.06%
+SLOWER; vsoriginal4.773322->3.559578 -25.43%. FullSolar97249B still127266ms
+pipelinecreate, cacheuncontrolled, nofaststartup. CLOSED/no integration/unchanged
+retry/flagspellingchurn. Canonicalcodehashunchanged. Sessions42820/92027terminal,
+pairs exit0;61tests/NagaPASS. No browseraction/window/server/publicdeploy. Keep priorclone fixed
+framepositive5.35..5.49%; thisnewvariant doesNOTreplaceit. FullgoalACTIVE.
+
 ## Scoped Sky: Fixed Full Frame Gate Complete
 
 Read docs/sky-body-frame-cost-2026-10-31.md. ActualChrome03116 OFF/ON/OFF240GPU

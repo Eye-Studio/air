@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "scope": "Tools-only invocation-private context representation, not cache, full GPU frame or startup improvement",
+  "failures": [],
+  "rays": 913,
+  "words": 7304,
+  "differences": 0,
+  "nonzeroFinalFlags": 0,
+  "pairs": [
+    {
+      "baseline": "clone",
+      "medianPerDispatchMs": [
+        3.25261,
+        3.482362
+      ],
+      "changePercent": 7.063619677735744,
+      "differences": 0,
+      "archivedBaseDrift": 0,
+      "fixtureSHA256": "e1064f48870249bc45109749b22a5d0fb75d688efb92aadf20182d9db75a139a",
+      "reportSHA256": "7007cbd46fe889593a65bd28d052c4e4c3b025944d559fe1d3ece10958ceb7c8"
+    },
+    {
+      "baseline": "canonical",
+      "medianPerDispatchMs": [
+        4.773322,
+        3.559578
+      ],
+      "changePercent": -25.42765813829446,
+      "differences": 0,
+      "archivedBaseDrift": 0,
+      "fixtureSHA256": "35ede75f7bd34ede2e1f1eab0dfd2ef59a11cbc90b278375af0079b3048d93df",
+      "reportSHA256": "f15fbd385189f46cfe5d7fa84c3560af2b145f594e9dc8a438ae6f1477cf9892"
+    }
+  ],
+  "fullSolarPipelineMillis": 127266.408,
+  "compileCacheControlled": false,
+  "clocksLocked": false,
+  "decision": "CLOSED-no-integration: slower than accepted clone; full Solar creation still minutes"
+}
