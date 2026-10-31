@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Clean cohort runtime: docs/relief-cohorts-clean-runtime-2026-10-31.md.
+fccf ordinary mono overview->full/fine + menu retirement observed/errors0, but
+546s upgrade remains unacceptable. Full-bank heavy leaves interleave ahead of
+visible Glass. Next requires foreground-family/first-observation admission OUTSIDE
+the compiler slot; cannot preempt started WebGPU compile or suppress detail.
+Stereo/generated-frame/FPS/default/public remain open; do not repeat mono as new.
+
 Relief cohort host successor: docs/relief-source-cohorts-2026-10-31.md.
 Research shared manifest specialization and relief x cloud banks are implemented;
 packet/source/all-eye bindings publish transactionally at a real-frame boundary.

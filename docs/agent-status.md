@@ -1,6 +1,37 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: CLEAN fccf ordinaryOrbit overview->fine/full real-frame commit
+AND menu-retirement now COMPLETE, not FPS/startup accepted. Receipt
+docs/relief-cohorts-clean-runtime-2026-10-31.md. Shared source full prep resolved
+561459.7ms, explicit finepacket commit561776.3ms; oldoverview retained untilthen.
+726realframes/errors0. OriginalGlass ready, transmittedEarth/starsimage saved.
+Settings/menu responsive; dispose692683/disposed692686ms, scenepanelsremoved.
+Browser3/replayTab now relief-cohorts-runtime MENU, NO scene/compiler, handoffmarked.
+Compile546.184s STILL unacceptable; fullGlassSolar100.906s/Compose29.135s.
+Concrete NEXT: active-image family/first-transmission-observation admission
+fence OUTSIDE compilerTail, checkedbeforeeveryfullcohortleaf; existingfull jobs
+steal slot from visibleGlass. Worker decomposition exacthooks/invariants in
+receipt; not implemented. Never suppress fine/point or holdslotwhilewaiting;
+release cancellation waiters; no unbounded hidden starvation. No unchanged GPU
+numeric/Solarpair or ordinarymono repeat. Stereo/generatedframe/FPS stillopen.
+Clean nativeofflinecheck18.74s PASS/52warnings, sessionterminal. All shelljobs
+terminal; only existingHTTPSserver22468. No productiondeploy.
+
+LATEST PROGRESS: CLEAN reliefcohorts candidate fccf32f8dd2040c8c96bd116c8fa89870531eee1
+PUSHEDcodex/relief-cohorts-candidate-20261031. 2189sourceblobs verified,
+2614NodePASS/1skip/0FAIL withNaga; build114.3s PASS/provenanceexplicit.
+app.25c6438f9f.js/character.110394ee07.js. See
+docs/relief-cohorts-clean-runtime-2026-10-31.md. SameChrome3/replayTab now LIVE
+/ground/relief-cohorts-runtime.html?framePerf=1&progressiveCore=1&lazyPrimaryTransmission=1&reliefSourceCohorts=1&primaryHitProbe=1
+ordinaryOrbit. InitialoverviewpacketCOMMITTED; finepacket waitsfullcohort,
+oldoverviewstillactive, framescontinue, errors0. Canonicalcore ready, Glass and
+fullcohort compiler STILL LIVE: do not restart/replace on timeout. Need pollsame
+tab DOMreliefCohortEvidence + WebGPU logs to terminal then finalimage/commit/menu.
+Pending screenshot/JSON saved, NOT final/FPSaccepted (~1HzRAF). No shelljobslive,
+single4173server22468 unchanged. Archimedes readonlyreview completed/nofindings.
+Default/sourceoptin remains full bydefault; no productiondeploy. FullgoalACTIVE.
+
 LATEST PROGRESS: shared relief source cohort integration in research
 .air-agents/release-validation/menu-route-96812632. See
 docs/relief-source-cohorts-2026-10-31.md. Shared generator/manifest, capability x
@@ -13,6 +44,14 @@ nativeofflinecheck29.75s PASS/52warnings. All shelljobs terminal. No fresh
 GPU/FPS/native-runtime/default/public acceptance. Browser remains prior c2ce MENU, server
 4173 PID22468 untouched. Need finish fullsuite/build then clean source cohort and
 ordinary overview->fine/point transition. Existing public runtime unchanged.
+Private checkpoint PUSHED2e0d6b380bde9cd7e095bca7211945c6082933ec; receipt
+.air-agents/relief-cohorts-private.json, ordinaryHEAD/indexpreserved. Archimedes
+actor task authoritatively COMPLETED/22scopedPASS; no live worker. Before runtime,
+derive a CLEAN c2ce successor: research app/module includes pre-existing camera
+probe/localization/QA cleanup changes; do not blindly copy broad app without its
+dependencies. Most RHI base matches c2ce, but inspect selected diff. No need to
+rerun unchanged prior304query/Solarpair. Current new source needs an ordinary
+overview-to-fine/point all-eye/history/GPU-error witness, then actual cost gate.
 
 LATEST PROGRESS: overview-v1 source partial evaluation POSITIVE gate, receipt
 docs/overview-relief-source-2026-10-31.md. Six pinned functions retain v1math,

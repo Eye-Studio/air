@@ -1,0 +1,4 @@
+{
+  "status": "",
+  "telemetry": "{\"schema\":1,\"events\":[{\"event\":\"create\",\"at\":9464,\"capability\":\"overview-v1\"},{\"event\":\"created\",\"at\":13824.699999928474},{\"event\":\"packet-prepare\",\"at\":14266.299999952316,\"version\":1,\"fine\":0,\"point\":0},{\"event\":\"packet-commit\",\"at\":14329,\"source\":{\"current\":\"overview-v1\",\"requested\":null,\"state\":\"unrequested\",\"error\":null}},{\"event\":\"packet-prepare\",\"at\":15276,\"version\":1,\"fine\":2332816,\"point\":0},{\"event\":\"packet-prepared\",\"at\":561459.6999999285},{\"event\":\"packet-commit\",\"at\":561776.2999999523,\"source\":{\"current\":\"full\",\"requested\":\"full\",\"state\":\"ready\",\"error\":null}},{\"event\":\"dispose\",\"at\":692683},{\"event\":\"disposed\",\"at\":692686}],\"realFrames\":726,\"generatedFrames\":0,\"errors\":[],\"current\":{\"current\":\"full\",\"requested\":\"full\",\"state\":\"ready\",\"error\":null}}"
+}

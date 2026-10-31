@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Clean relief cohort runtime successor: docs/relief-cohorts-clean-runtime-2026-10-31.md.
+fccf mono source/packet publication and menu retirement observed;546s full upgrade
+STILL unacceptable. Active-image compiler admission is next, not implemented.
+
 Relief source cohort integration: docs/relief-source-cohorts-2026-10-31.md.
 Shared manifest specialization, relief/cloud pipeline banks, RHI packet/all-eye
 transaction, async actor/camera residency and frame-boundary initial publication.
