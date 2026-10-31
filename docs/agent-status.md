@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Atmosphere Replay Resource Gap
+
+Read docs/atmosphere-workload-replay-2026-10-31.md. Tools-only AIRATM01 adds
+exact full binding16 terrain snapshot/version to unchanged AIRSLF01. Shared
+strict ownership snapshot, generation rejection and canonical atmosphere replay
+implemented in research workbench. 32tests PASS/0skip including actual Naga;
+browser overlay47930B, both staging CLIs syntaxPASS. No actual AIRATM capture,
+GPU dispatch/cost/image/FPS acceptance or public deployment. User cannot focus
+existing browser now; do not ask again or bypass earlier automation stop.
+Do not confuse completed diagnostic implementation with performance fix.
+
 ## Mixed Interval Cost: Closed Successor
 
 Read docs/mixed-interval-current-cost-2026-10-31.md. All planned component/

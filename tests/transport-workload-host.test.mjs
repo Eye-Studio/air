@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { installTransportWorkloadHost } from '../tools/candidates/transport-workload-host.mjs';
 import { encodeTransportWorkload, decodeTransportWorkload, extractSpecularTileRays } from '../tools/candidates/transport-workload-binary.mjs';
+import { encodeAtmosphereWorkload, decodeAtmosphereWorkload } from '../tools/candidates/atmosphere-workload.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const { manifest: factory, ray } = await loadRayTransport('specular');
@@ -23,12 +24,13 @@ function element(tag) {
     click() { return this.listeners.click?.(); } };
 }
 
-async function setup({ encode = encodeTransportWorkload, failSubmit = false, solar = false, mismatchPrepare = false } = {}) {
+async function setup({ encode = encodeTransportWorkload, failSubmit = false, solar = false, mismatchPrepare = false, terrain = false } = {}) {
   const body = element('body'), events = {}, made = [], calls = [], copies = [];
-  let submitted = false, relief, transport, pipelines, buffers, rendererDisposed = false;
+  let submitted = false, relief, terrainBuffer, transport, pipelines, buffers, rendererDisposed = false;
   const document = { body, createElement: element, addEventListener(name, callback) { events[name] = callback; } };
   const device = Object.freeze({ limits: {}, lost: new Promise(() => {}),
     queue: Object.freeze({ writeBuffer(buffer, offset, data) {
+      assert.equal(this, device.queue, 'queue facade must preserve receiver');
       new Uint8Array(buffer.data, offset, data.byteLength).set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
     } }),
     createBuffer(descriptor) {
@@ -80,6 +82,7 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
     },
     copyBufferToBuffer(from, start, to, offset, size) {
       assert.equal(this, encoder); calls.push(['copy', from.label, start, size]);
+      assert.ok(from.usage & GPUBufferUsage.COPY_SRC, 'actual copied buffers need COPY_SRC');
       copies.push(() => new Uint8Array(to.data, offset, size).set(new Uint8Array(from.data, start, size)));
     },
   });
@@ -90,7 +93,13 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
   window.EngineWebGPUSceneBuffers = Object.freeze({ createWebGPUSceneBuffers(gpu, options) {
     assert.equal(options.pointTraceSummary, false);
     relief = gpu.createBuffer({ label: 'global-relief', size: 64, usage: GPUBufferUsage.STORAGE });
+    if (terrain) {
+      terrainBuffer = gpu.createBuffer({ label: 'terrain-patch', size: 128, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+      gpu.queue.writeBuffer(terrainBuffer, 0, new Uint8Array(128).fill(4));
+    }
     const owner = Object.freeze({ get globalReliefBuffer() { return relief; },
+      get terrainBuffer() { return terrainBuffer; },
+      updateTerrain(data, offset = 0) { assert.equal(this, owner); gpu.queue.writeBuffer(terrainBuffer, offset, data); },
       uploadGlobalRelief(packet) { assert.equal(this, owner); gpu.queue.writeBuffer(relief, 0, packet); },
       prepareGlobalRelief(packet) {
         assert.equal(this, owner); const previous = relief;
@@ -101,7 +110,7 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
           dispose() { assert.equal(this, transaction); candidate.destroy(); } });
         return transaction;
       },
-      setScene() { assert.equal(this, owner); }, dispose() { assert.equal(this, owner); relief.destroy(); },
+      setScene() { assert.equal(this, owner); }, dispose() { assert.equal(this, owner); relief.destroy(); terrainBuffer?.destroy(); },
     });
     return owner;
   } });
@@ -136,10 +145,10 @@ async function setup({ encode = encodeTransportWorkload, failSubmit = false, sol
     return renderer;
   } });
   const host = installTransportWorkloadHost({ window, document, location, encodeTransportWorkload: encode,
-    extractSpecularTileRays, buildInfo: { revision: 'test' },
+    extractSpecularTileRays, buildInfo: { revision: 'test' }, captureTerrain: terrain,
     ...(solar ? { capturePoint: 'after-specularLighting', summarizeWorkload: () => ({ counts: { tested: 1 }, scope: 'test' }) } : {}) });
   events.DOMContentLoaded();
-  const capture = body.children[0].children.find(child => child.textContent === (solar ? 'Capture Solar inputs' : 'Capture actual rays'));
+  const capture = body.children[0].children.find(child => child.textContent === (terrain ? 'Capture atmosphere inputs' : solar ? 'Capture Solar inputs' : 'Capture actual rays'));
   const renderer = await window.EngineWebGPURHI.createWebGPURHI();
   const vector = { x: 0, y: 0, z: 0 }, color = { r: 1, g: 1, b: 1 };
   const frame = { lightPos: vector, lightColor: color, playerLightPos: vector, playerLightColor: color,
@@ -186,6 +195,44 @@ test('real transport and uniform APIs capture through frozen facades with the ac
   assert.equal(h.host.getStatus().phase, 'saved', h.host.getStatus().message);
   assert.equal(snapshot.metadata.viewWidth, 2, 'resolutionWidth is the actual uniform-view fallback');
   assert.equal(snapshot.metadata.viewHeight, 1, 'resolutionHeight is the actual uniform-view fallback');
+});
+
+test('atmosphere host records every terrain queue write and snapshots complete capacity after Lighting', async t => {
+  let snapshot, encoded;
+  const h = await setup({ solar: true, terrain: true, encode: async input => {
+    snapshot = input; encoded = await encodeAtmosphereWorkload(input); return encoded;
+  } });
+  t.after(() => h.renderer.dispose());
+  h.buffers.updateTerrain(new Uint8Array([9, 8, 7, 6]), 4);
+  h.draw(); const pending = h.capture.click(); h.draw();
+  h.buffers.updateTerrain(new Uint8Array([99]), 0);
+  await pending;
+  assert.equal(h.host.getStatus().phase, 'saved', h.host.getStatus().message);
+  assert.equal(snapshot.metadata.terrainVersion, 2, 'post-submit writes cannot rewrite the captured generation');
+  const decoded = await decodeAtmosphereWorkload(encoded);
+  assert.equal(decoded.resourceScope, 'atmosphere-body');
+  assert.equal(decoded.sections.terrain.length, 128);
+  assert.equal(decoded.sections.terrain[0], 4);
+  assert.deepEqual([...decoded.sections.terrain.slice(4, 8)], [9, 8, 7, 6]);
+  assert.equal(decoded.sections.terrain[127], 4, 'unused allocated tail is also part of the snapshot');
+  const copy = h.calls.findIndex(c => c[0] === 'copy');
+  assert.deepEqual(h.calls[copy - 1], ['end', 'specular-stage-specularLighting']);
+  assert.deepEqual(h.calls.slice(copy, copy + 4).map(c => c[1]),
+    ['specular-tile-scratch', 'specular-tile-parameters', 'global-relief', 'terrain-patch']);
+  assert.ok(h.made.filter(b => b.label === 'terrain-patch').every(b => b.usage & GPUBufferUsage.COPY_SRC));
+});
+
+test('atmosphere host rejects a terrain-only write between encode and submission', async t => {
+  let saved = false;
+  const h = await setup({ solar: true, terrain: true, encode: async input => { saved = true; return encodeAtmosphereWorkload(input); } });
+  t.after(() => h.renderer.dispose());
+  h.draw(); const pending = h.capture.click();
+  h.draw({ beforeSubmit: () => h.buffers.updateTerrain(new Uint8Array([88]), 12) });
+  await pending;
+  assert.equal(saved, false);
+  assert.equal(h.host.getStatus().phase, 'failed');
+  assert.match(h.host.getStatus().message, /generation changed/);
+  assert.ok(h.made.filter(b => b.label === 'transport-workload-readback').every(b => b.destroyed));
 });
 
 test('Solar input hook copies after actual Lighting end and before Solar with exact four source stages', async t => {

@@ -11,7 +11,7 @@ const methodProxy = (target, methods) => new Proxy(Object.create(null), { get(_o
 
 /** Tools-only overlay. Original shaders and bind-group layouts are unchanged. */
 export function installTransportWorkloadHost({ window, document, location, encodeTransportWorkload, extractSpecularTileRays, buildInfo,
-  capturePoint = 'after-specularPrepare', summarizeWorkload }) {
+  capturePoint = 'after-specularPrepare', summarizeWorkload, captureTerrain = false }) {
   const params = new URLSearchParams(location.search);
   if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || !/^\/ground\//.test(location.pathname)
     || params.get('qa') !== 'planet-shadows' || params.get('gpuStagePerf') !== 'specular'
@@ -20,6 +20,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
   if (!['after-specularPrepare', 'after-specularLighting'].includes(capturePoint)
     || capturePoint === 'after-specularLighting' && typeof summarizeWorkload !== 'function') throw TypeError('Capture phase/statistics dependencies');
   const solar = capturePoint === 'after-specularLighting';
+  if (typeof captureTerrain !== 'boolean' || captureTerrain && !solar) throw TypeError('Terrain snapshot requires Solar input phase');
   const phaseName = solar ? 'post-Lighting' : 'Prepare';
   const pipelineName = solar ? 'specularLighting' : 'specularPrepare';
   const pipelineSources = new WeakMap(), sceneOwners = new WeakMap();
@@ -56,10 +57,19 @@ export function installTransportWorkloadHost({ window, document, location, encod
   } }));
   hook('EngineWebGPUSceneBuffers', api => ({ ...api, createWebGPUSceneBuffers(device, options) {
     const s = current;
+    const terrainVersions = new WeakMap();
+    const queue = captureTerrain ? methodProxy(device.queue, { writeBuffer(buffer, ...args) {
+      const result = device.queue.writeBuffer(buffer, ...args);
+      const meta = terrainVersions.get(buffer); if (meta) meta.version++;
+      return result;
+    } }) : null;
     const proxy = methodProxy(device, { createBuffer(descriptor) {
-      return device.createBuffer(/^global-relief(?:-candidate)?$/.test(descriptor.label || '')
+      const terrain = captureTerrain && /^terrain-patch(?:-candidate)?$/.test(descriptor.label || '');
+      const buffer = device.createBuffer(terrain || /^global-relief(?:-candidate)?$/.test(descriptor.label || '')
         ? { ...descriptor, usage: descriptor.usage | GPUBufferUsage.COPY_SRC } : descriptor);
-    } });
+      if (terrain) terrainVersions.set(buffer, { version: 0 });
+      return buffer;
+    }, ...(captureTerrain ? { queue } : {}) });
     const original = api.createWebGPUSceneBuffers(proxy, options);
     const meta = { bytes: 64, version: 0, summary: options.pointTraceSummary === true };
     const owner = methodProxy(original, {
@@ -80,6 +90,11 @@ export function installTransportWorkloadHost({ window, document, location, encod
       s.device = device;
       s.sceneBuffers = owner;
       s.owner = createTransportWorkloadOwner({ device, getUniforms: () => s.uniform, capturePoint,
+        ...(captureTerrain ? { getTerrain: () => {
+          const buffer = owner.terrainBuffer, terrain = terrainVersions.get(buffer);
+          if (!terrain) throw Error('Active terrain buffer is not owned by this capture facade');
+          return { buffer, bytes: buffer.size, version: terrain.version };
+        } } : {}),
         getRelief: () => ({ ...meta, buffer: owner.globalReliefBuffer }), onStatus: patch => { if (current === s) show(patch); } });
     }
     return owner;
@@ -178,8 +193,8 @@ export function installTransportWorkloadHost({ window, document, location, encod
     panel.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:90;background:#111e;color:#fff;padding:10px;font:11px monospace;max-width:450px';
     const label = document.createElement('label'); label.textContent = `Actual ${phaseName} tile `;
     const tile = document.createElement('input'); tile.type = 'number'; tile.value = '0'; tile.min = '0'; tile.setAttribute('aria-label', 'Capture tile index'); label.append(tile);
-    const capture = document.createElement('button'); capture.textContent = solar ? 'Capture Solar inputs' : 'Capture actual rays';
-    const download = document.createElement('button'); download.textContent = solar ? 'Download Solar inputs' : 'Download ray workload';
+    const capture = document.createElement('button'); capture.textContent = captureTerrain ? 'Capture atmosphere inputs' : solar ? 'Capture Solar inputs' : 'Capture actual rays';
+    const download = document.createElement('button'); download.textContent = captureTerrain ? 'Download atmosphere inputs' : solar ? 'Download Solar inputs' : 'Download ray workload';
     const status = document.createElement('pre'); status.id = 'terrainWorkloadCaptureStatus';
     status.style.cssText = 'max-height:180px;overflow:auto;white-space:pre-wrap';
     capture.addEventListener('click', async () => {
@@ -205,7 +220,7 @@ export function installTransportWorkloadHost({ window, document, location, encod
     download.addEventListener('click', () => {
       if (!latest) return;
       const url = window.URL.createObjectURL(new Blob([latest], { type: 'application/octet-stream' }));
-      const link = document.createElement('a'); link.href = url; link.download = solar ? 'air-solar-leaves.airslf' : 'air-specular-workload.airray'; link.click();
+      const link = document.createElement('a'); link.href = url; link.download = captureTerrain ? 'air-atmosphere-inputs.airatm' : solar ? 'air-solar-leaves.airslf' : 'air-specular-workload.airray'; link.click();
       setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     });
     panel.append(label, capture, download, status); document.body.append(panel); ui = { status, capture, download }; show({});

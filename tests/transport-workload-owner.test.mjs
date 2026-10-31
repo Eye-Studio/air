@@ -5,7 +5,7 @@ import { encodeTransportWorkload, decodeTransportWorkload } from '../tools/candi
 
 globalThis.GPUBufferUsage = { COPY_DST: 8, MAP_READ: 1 };
 globalThis.GPUMapMode = { READ: 1 };
-function setup({ mapFailure = -1, pendingMaps = false, mapDelayMs = 0, timeoutMs = 500 } = {}) {
+function setup({ mapFailure = -1, pendingMaps = false, mapDelayMs = 0, timeoutMs = 500, terrain = false } = {}) {
   const made = [], copies = []; let submitted = false;
   const device = { lost: new Promise(() => {}), createBuffer({ size }) {
     const index = made.length, data = new ArrayBuffer(size);
@@ -22,17 +22,71 @@ function setup({ mapFailure = -1, pendingMaps = false, mapDelayMs = 0, timeoutMs
   } };
   const source = size => ({ size, data: new Uint8Array(size).map((_, i) => i % 255).buffer });
   const scratch = source(384), parameters = source(512), reliefBuffer = source(64);
+  const terrainBuffer = source(128), terrainState = { buffer: terrainBuffer, bytes: 128, version: 2 };
   const uniform = { version: 1, bytes: new Uint8Array([0, 0, 0, 128]) };
   const relief = { buffer: reliefBuffer, bytes: 64, version: 1, summary: false };
   const frame = { ownerSession: 1, serial: 7, resize: 2, width: 1, height: 1, uniformWrites: 1 };
   const graph = { manifest: { recordType: 'SpecularCompactPixel', bytesPerPixel: 384, primaryWater: false, tileABI: {} },
-    files: { 'specular-prepare.wgsl': 'actual prepare', 'specular-expand.wgsl': 'actual expand' } };
-  const owner = createTransportWorkloadOwner({ device, getUniforms: () => uniform, getRelief: () => relief, timeoutMs });
+    files: { 'specular-prepare.wgsl': 'actual prepare', 'specular-expand.wgsl': 'actual expand',
+      ...(terrain ? { 'specular-lighting.wgsl': 'actual lighting', 'specular-solar-lighting.wgsl': 'actual solar' } : {}) } };
+  const owner = createTransportWorkloadOwner({ device, getUniforms: () => uniform, getRelief: () => relief, timeoutMs,
+    ...(terrain ? { capturePoint: 'after-specularLighting', getTerrain: () => terrainState } : {}) });
   const encoder = { copyBufferToBuffer(from, fromOffset, to, toOffset, size) { copies.push(() => new Uint8Array(to.data, toOffset, size).set(new Uint8Array(from.data, fromOffset, size))); } };
   const encode = () => owner.encode({ encoder, scratch, parameters, dynamicOffset: 256, frame, graph, tileIndex: 1 });
   const submit = () => { for (const copy of copies) copy(); submitted = true; owner.afterSubmit(frame); };
-  return { owner, made, copies, frame, uniform, relief, scratch, parameters, reliefBuffer, graph, encode, submit };
+  return { owner, made, copies, frame, uniform, relief, scratch, parameters, reliefBuffer, graph, encode, submit,
+    terrain: terrainState, terrainBuffer };
 }
+
+test('atmosphere capture owns complete terrain storage and sources from the same encoded generation', async () => {
+  const h = setup({ terrain: true }), promise = h.owner.arm(1);
+  h.encode(); assert.equal(h.copies.length, 4);
+  h.graph.files['specular-prepare.wgsl'] = 'changed after encoding';
+  h.graph.manifest.recordType = 'changed after encoding';
+  h.submit(); h.terrain.version++;
+  const snapshot = await promise;
+  assert.equal(snapshot.metadata.captureSchema, 2);
+  assert.equal(snapshot.metadata.resourceScope, 'atmosphere-body');
+  assert.equal(snapshot.metadata.terrainVersion, 2);
+  assert.equal(snapshot.metadata.manifest.recordType, 'SpecularCompactPixel');
+  assert.equal(new TextDecoder().decode(snapshot.sections.prepare), 'actual prepare');
+  assert.deepEqual(snapshot.sections.terrain, new Uint8Array(h.terrainBuffer.data));
+  await h.owner.close();
+  assert.equal(h.terrainBuffer.destroyed, undefined);
+  assert.ok(h.made.every(b => b.destroyed));
+});
+
+test('terrain generation, handle and complete view cannot change before submission', async () => {
+  for (const mutate of [h => h.terrain.version++, h => { h.terrain.buffer = { size: 128 }; }, h => { h.terrain.bytes = 64; }]) {
+    const h = setup({ terrain: true }), promise = h.owner.arm(1);
+    h.encode(); mutate(h); h.submit();
+    await assert.rejects(promise, /generation changed/);
+    await h.owner.close(); assert.ok(h.made.every(b => b.destroyed));
+  }
+});
+
+test('terrain snapshot rejects partial capacities, invalid generations and over-budget capture before allocation', async () => {
+  for (const mutate of [h => { h.terrain.bytes = 64; }, h => { h.terrain.version = -1; },
+    h => { h.terrain.version = 0x100000000; }]) {
+    const h = setup({ terrain: true }), promise = h.owner.arm(1); mutate(h);
+    assert.throws(h.encode, /complete bounded terrain/);
+    h.owner.abort('invalid terrain'); await assert.rejects(promise); await h.owner.close();
+    assert.equal(h.made.length, 0);
+  }
+  const h = setup({ terrain: true }), promise = h.owner.arm(1);
+  h.scratch.size = 32 * 1024 * 1024 - 16;
+  h.relief.bytes = h.reliefBuffer.size = 80 * 1024 * 1024;
+  h.terrain.bytes = h.terrainBuffer.size = 16 * 1024 * 1024;
+  assert.throws(h.encode, /total body\/source budget/);
+  await assert.rejects(promise, /total body\/source budget/);
+  assert.equal(h.made.length, 0); await h.owner.close();
+});
+
+test('terrain map failure does not publish a partial body snapshot or destroy borrowed data', async () => {
+  const h = setup({ terrain: true, mapFailure: 3 }), promise = h.owner.arm(1);
+  h.encode(); h.submit(); await assert.rejects(promise, /map failed/); await h.owner.close();
+  assert.ok(h.made.every(b => b.destroyed)); assert.equal(h.terrainBuffer.destroyed, undefined);
+});
 
 test('copy commands precede mapping and exact owned bytes survive borrowed-buffer unmap poisoning', async () => {
   const h = setup(), promise = h.owner.arm(1);

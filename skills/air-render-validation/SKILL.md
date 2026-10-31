@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Complete atmosphere resource replay: docs/atmosphere-workload-replay-2026-10-31.md.
+AIRATM01 snapshots full binding16 terrain capacity and generation; old AIRSLF01
+is insufficient for canonical atmosphere body closure. Tools-only32tests/Naga
+PASS, not actual capture/dispatch/cost/FPS. Disabled atmosphere inputs reject.
+
 Headless actual Solar callers: docs/solar-authentic-callers-2026-10-31.md.
 Use tracked native gpu-buffer-fixture for bounded OWN buffer kernels when browser
 control is unavailable; never use it for browser-state/security bypass. Poison
