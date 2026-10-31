@@ -108,6 +108,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Camera/cancellation gate: docs/relief-preparation-cancellation-2026-10-31.md.
+Default actor is23/0; geo view must not be mistaken for actor teleport. At1Hz
+automation RAF, wall-time keyholds do not imply simulated travel/cell crossing.
+Require actual new camera key/v4 data/publication. ComputerUse stopped on native
+URLconfidence; no alternate-stack workaround. Last QA retirement unverified.
+
 Detailed source actual runtime: docs/single-point-relief-runtime-2026-10-31.md.
 Existing Chrome QA control recovered; retire prior owned captures before bursts.
 Fixed C/R/C6% totalGPU saving does not make Solar faster (it regresses) or prove

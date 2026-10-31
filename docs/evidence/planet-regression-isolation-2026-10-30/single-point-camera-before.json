@@ -1,0 +1,71 @@
+{
+  "scope": "Ordinary free camera, actor spawn23/0, camera initial23/.062/1000, before D input",
+  "host": {
+    "schema": 1,
+    "events": [
+      {
+        "event": "create",
+        "at": 2730.7000000476837,
+        "capability": "single-point-v3"
+      },
+      {
+        "event": "created",
+        "at": 8348.300000071526
+      },
+      {
+        "event": "packet-prepare",
+        "at": 9380.200000047684,
+        "version": 3,
+        "fine": 2332816,
+        "point": 2695220
+      },
+      {
+        "event": "packet-commit",
+        "at": 9575.900000095367,
+        "source": {
+          "current": "single-point-v3",
+          "requested": null,
+          "state": "unrequested",
+          "waitingFor": null,
+          "error": null
+        }
+      }
+    ],
+    "realFrames": 115,
+    "generatedFrames": 0,
+    "errors": [],
+    "current": {
+      "current": "single-point-v3",
+      "requested": null,
+      "state": "unrequested",
+      "waitingFor": null,
+      "error": null
+    },
+    "transmission": {
+      "state": "unrequested",
+      "requestedBy": null,
+      "error": null,
+      "ready": false,
+      "fallbackRequired": true
+    },
+    "reflections": {
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "milestones": {
+      "reflectionsReadyAt": 68362.60000002384
+    }
+  },
+  "dom": "- button \"← Меню\"\n- button \"-\"\n- button \"+\"\n- button \"Free view\"\n- button \"Настройки\"\n- text: Aperture f/8.7 / 0.8 mm\n- text: ISO 121\n- text: Focal 7 mm\n- text: Height 1.00 km\n- text: Ball 0.1 km/h\n- text: Free 0.0 km/h\n- text: Meter HDR 0.440\n- text: FPS 57.4\n- text: Sim cap ∞\n- text: Ray 76.1\n- generic: \"Terrain DEM: active · collider=jolt-geographic-terrain-mesh · 512m half-extent · chunks=1/1 · waits=0 · resident · atmosphere=ready · reflections=ready/idle/idle · relief=35/12|terrain/16/2880/1072 · camera-relief=actor · camera-point=none · photos=idle/0.0s\"\n- text: 31.10.2026 12:04:08\n- text: Time x1.00\n- generic: \"{\\\"schema\\\":1,\\\"events\\\":[{\\\"event\\\":\\\"create\\\",\\\"at\\\":2730.7000000476837,\\\"capability\\\":\\\"single-point-v3\\\"},{\\\"event\\\":\\\"created\\\",\\\"at\\\":8348.300000071526},{\\\"event\\\":\\\"packet-prepare\\\",\\\"at\\\":9380.200000047684,\\\"version\\\":3,\\\"fine\\\":2332816,\\\"point\\\":2695220},{\\\"event\\\":\\\"packet-commit\\\",\\\"at\\\":9575.900000095367,\\\"source\\\":{\\\"current\\\":\\\"single-point-v3\\\",\\\"requested\\\":null,\\\"state\\\":\\\"unrequested\\\",\\\"waitingFor\\\":null,\\\"error\\\":null}}],\\\"realFrames\\\":115,\\\"generatedFrames\\\":0,\\\"errors\\\":[],\\\"current\\\":{\\\"current\\\":\\\"single-point-v3\\\",\\\"requested\\\":null,\\\"state\\\":\\\"unrequested\\\",\\\"waitingFor\\\":null,\\\"error\\\":null},\\\"transmission\\\":{\\\"state\\\":\\\"unrequested\\\",\\\"requestedBy\\\":null,\\\"error\\\":null,\\\"ready\\\":false,\\\"fallbackRequired\\\":true},\\\"reflections\\\":{\\\"atmosphereReady\\\":true,\\\"clouds\\\":{\\\"capable\\\":false,\\\"requested\\\":false,\\\"state\\\":\\\"idle\\\",\\\"error\\\":null},\\\"base\\\":\\\"ready\\\",\\\"glossy\\\":\\\"idle\\\",\\\"indirect\\\":\\\"idle\\\",\\\"baseError\\\":null,\\\"glossyError\\\":null,\\\"indirectError\\\":null},\\\"milestones\\\":{\\\"reflectionsReadyAt\\\":68362.60000002384}}\"\n- generic: \"framePerf visibility=visible focus=true RAF interval ms med=1007.70 p95=1009.68 n=116 CPU total ms med=5.10 p95=17.10 n=116 CPU sim/player/char ms med=3.05 p95=13.45 n=116 CPU character subset ms med=0.00 p95=0.00 n=116 CPU packet ms med=0.50 p95=3.20 n=116 CPU present encode-submit ms med=0.80 p95=3.40 n=116 GPU frame ms med=77.46 p95=111.80 n=116 Scene present interval ms med=1004.80 p95=1016.66 n=115 counts raf=117 cpuFrames=116 scene=116 fgSkip=0 throttled=0 backgroundSkip=0 uploadBusy=0 charRaster=0 charCulled=0 GPU: full-encoder timestamp-query async (not RAF/host scheduling) CPU ray mesh subset ms med=0.00 p95=0.00 n=116 CPU present begin ms med=0.10 p95=0.33 n=116 CPU present scene-upload ms med=0.40 p95=2.00 n=116 CPU present views ms med=0.20 p95=1.03 n=116 CPU present finish-submit ms med=0.20 p95=0.85 n=116 CPU character present prepare subset ms med=0.00 p95=0.00 n=116 CPU character present encode subset ms med=0.00 p95=0.00 n=116 CPU character present history subset ms med=0.00 p95=0.00 n=116 GPU pro-trace ms med=12.94 p95=25.90 n=116 GPU pro-output ms med=1.31 p95=4.23 n=116 GPU post-pass-0 ms med=0.85 p95=2.46 n=116 GPU beginRenderPass ms med=1.64 p95=4.00 n=116 GPU transmission-demand-observe ms med=0.72 p95=2.11 n=89 GPU direct-tiled-light-transport ms med=16.38 p95=20.38 n=89 GPU pro-atmosphere ms med=30.15 p95=42.98 n=89 GPU exposure-meter-256-samples ms med=0.00 p95=0.07 n=88 GPU post-tile-max-0 ms med=0.33 p95=0.39 n=88 GPU post-tile-neighbor-0 ms med=0.07 p95=0.13 n=88 GPU pro-transmissionFallback ms med=0.85 p95=2.50 n=57 GPU specular-tiled-light-transport ms med=29.29 p95=37.57 n=57\"\n- status: Canonical core ready; optional reflection preparation is separate\n- status: \"Преломления: ожидание видимой поверхности. Стекло и вода временно непрозрачны; это не окончательный вид.\"\n- generic: Planet relief GPU active / Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent / shared collision source / produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved / The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30\n- generic: Planet imagery · ESA WorldCover · nominal source 10 m · atlas 2.39 m/px N-S · LOD 14 · 4 prepared layers · NASA under remaining nodata · CC-BY-4.0"
+}

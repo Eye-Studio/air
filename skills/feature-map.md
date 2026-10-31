@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Relief preparation demand cancellation:
+docs/relief-preparation-cancellation-2026-10-31.md. Signal propagation + shared
+per-capability leases skip obsolete unstarted work, retain real failures/cache.
+Full2691PASS/1skip; actual camera crossing/cancellation/runtime still open.
+
 Actual detailed source browser integration/cost:
 docs/single-point-relief-runtime-2026-10-31.md. f869 C/R/C totalGPU6% lower and
 JPEG ROI exact; startup sequence118..133vs490s. Solar slower; fullFPS, actual

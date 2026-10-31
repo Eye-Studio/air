@@ -146,7 +146,7 @@ test('validation precedes allocation and staging write failure leaves live gener
 
 test('actual RHI transaction switches all view bind groups and restores them on rollback', () => {
   const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
-  const begin = source.indexOf('      prepareGlobalRelief(packet) {');
+  const begin = source.indexOf('      prepareGlobalRelief(');
   const end = source.indexOf('      get characterGpuRefit()', begin);
   assert.ok(begin >= 0 && end > begin);
   const oldBuffer = {}, newBuffer = {}, oldGroups = [{ old: 1 }, { old: 2 }];

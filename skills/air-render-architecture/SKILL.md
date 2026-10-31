@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Obsolete source demand: docs/relief-preparation-cancellation-2026-10-31.md.
+Preserve residency prepareGpu(packet,{signal}) through app/RHI. Source consumers
+need independent lifetime leases; guard UNSTARTED families/queued leaves, not
+already-started WebGPU compilation. Keep completed leaves/cache and real falsey
+errors; cancellation cannot forbid rollback of a coupled failed publication.
+Source/tests passed; actual cancellation runtime acceptance remains open.
+
 Actual detailed-cohort runtime: docs/single-point-relief-runtime-2026-10-31.md.
 f869 fixed C/R/C wholeGPU44.30/47.12/44.17ms, displayROI exact, total6% benefit;
 Solar itself slower,100FPS not fixed. Observed startup118..133vs490s, uncontrolled

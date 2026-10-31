@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Cancellation Successor
+
+Read docs/relief-preparation-cancellation-2026-10-31.md. Previous camera gate did
+NOT crossv3->v4; UI keyhold advanced too little simulation time at automation1Hz.
+Native Chrome focus attemptSTOPPED ComputerUse for URLconfidence; no workaround.
+Last observed f869 QA scene geo23/.062/1000 was running/notretired; current UI
+state UNVERIFIED. Don't assume menu or killbrowser from older notes below.
+New concrete bug fixed: app dropped residency {signal}; stale full-source jobs
+kept preparing all families. Clean source7c0207cf now forwards request cancellation,
+reference-counts independent leases and stops UNSTARTED leaves/families only.
+Started shaders drain/cache, other consumers continue, falsey real failures stay
+explicit, cancelled commit disallowed but rollback still works. WGSL unchanged.
+Full2691PASS/1skip/0fail82.216s + finalaffected36PASS/0skip; independent reviewdone.
+Build16426 TERMINAL exit0/121.4s, dirty:false/app.5ac9e67e1a.js/character.a82f604464.js.
+Native offline checkPASS7.84s/52warnings; assemblyPASS. No live CLI jobs. Existing
+ROOT QA/dist notrestaged, no GUI/nativewindow/server or paidCursorretry.
+Need actual cancellation/camera crossing and existing fullFPS/HDR/stereo/native/
+public gates. Do not repeat completed f869 C/R/C. Latest privatef4fd932bffefe4c36bfe188b3d5b812851d69f60.
+User replied they cannot bring QA tab to foreground now. Don't repeat the
+request automatically or attempt native focus/security workarounds. Cancellation branch is code/tests accepted,
+NOT actual browser/GPU performance or production acceptance.
+
 ## Latest Actual Browser Cost
 
 docs/single-point-relief-runtime-2026-10-31.md now records COMPLETE ordinary

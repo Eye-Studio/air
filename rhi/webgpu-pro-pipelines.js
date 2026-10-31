@@ -321,7 +321,7 @@
       finally { foregroundPreparations.delete(token); compilerAdmission.notify(); }
     }
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
-    const reliefUpgrades = new Map(), reliefFailures = new Map();
+    const reliefUpgrades = new Map(), reliefFailures = new Map(), reliefConsumers = new Map();
     let reliefPublication = 0, reliefRequested = null;
     let reliefHistoryPending = false;
     let aerialFieldEnabled = false;
@@ -404,6 +404,7 @@
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
+      options.assertWanted?.();
       requireBankOpen(bank);
       const { pipelines, compilePromises } = bank;
       if (!primaryTransmission && (passId === 'glass' || stageOwner(passId)?.[0] === 'glass')) {
@@ -441,6 +442,7 @@
       // Only leaf shaders enter the queue: transport families await their
       // children and must not hold the compiler slot while doing so.
       compilePromises[passId] = compilerAdmission.enqueue(async () => {
+        options.assertWanted?.();
         requireBankOpen(bank);
         const started = performance.now();
         console.info(`[WebGPU] compiling ${passId}`);
@@ -615,7 +617,10 @@
       capability = reliefCapabilityTarget(capability);
       if (reliefTarget(capability) === activeBank) return Promise.resolve(activeBank);
       if (reliefFailures.has(capability)) return Promise.reject(reliefFailures.get(capability).error);
-      if (reliefUpgrades.has(capability)) return reliefUpgrades.get(capability);
+      if (reliefUpgrades.has(capability)) return reliefUpgrades.get(capability).catch(error => {
+        if (error?.code === 'AIR_RELIEF_PREPARATION_CANCELLED' && reliefConsumers.get(capability) > 0) return ensureReliefBank(capability);
+        throw error;
+      });
       reliefRequested = capability;
       const job = (async () => {
         if (corePreparation) await corePreparation.whenPrepared();
@@ -623,13 +628,19 @@
         do {
           target = reliefTarget(capability);
           target.paused = false;
-          for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true }, target);
+          const assertWanted = () => {
+            if (!(reliefConsumers.get(capability) > 0) && target.reliefSourceCapability !== activeBank.reliefSourceCapability) {
+              const error = new Error('Relief source preparation no longer requested');
+              error.code = 'AIR_RELIEF_PREPARATION_CANCELLED'; throw error;
+            }
+          };
+          for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true, assertWanted }, target);
           requireBankOpen(target);
         } while (target !== reliefTarget(capability) || !reliefBankReady(target));
         return target;
       })();
       const attempt = job.catch(error => {
-        if (!compilationStopped && !signal?.aborted) reliefFailures.set(capability, { error });
+        if (!compilationStopped && !signal?.aborted && error?.code !== 'AIR_RELIEF_PREPARATION_CANCELLED') reliefFailures.set(capability, { error });
         throw error;
       });
       reliefUpgrades.set(capability, attempt);
@@ -637,16 +648,32 @@
       return attempt;
     }
 
-    async function prepareReliefSourceCapability(capability) {
+    async function prepareReliefSourceCapability(capability, { signal: preparationSignal } = {}) {
       if (!['full', 'overview-v1', 'single-point-v3'].includes(capability)) throw TypeError('Relief source capability');
       signal?.throwIfAborted();
       if (compilationStopped) throw Error('Pro renderer disposed');
-      await ensureReliefBank(capability);
+      const leaseCapability = reliefCapabilityTarget(capability);
+      reliefConsumers.set(leaseCapability, (reliefConsumers.get(leaseCapability) ?? 0) + 1);
+      let released = false;
+      const release = () => {
+        if (released) return; released = true;
+        const remaining = reliefConsumers.get(leaseCapability) - 1;
+        if (remaining) reliefConsumers.set(leaseCapability, remaining); else reliefConsumers.delete(leaseCapability);
+        if (!remaining && !reliefFailures.has(leaseCapability) && reliefRequested === leaseCapability && activeBank.reliefSourceCapability !== leaseCapability) {
+          reliefRequested = reliefConsumers.keys().next().value ?? null;
+        }
+      };
+      let lease;
+      try {
+        lease = window.EngineReliefPreparationLease.create(preparationSignal, release);
+        await lease.wait(ensureReliefBank(capability)); lease.check();
+      } catch (error) { lease?.dispose(); release(); throw error; }
       let closed = false, committed = false, previous = null, published = null, generation = 0;
-      const check = () => {
+      const checkOpen = () => {
         signal?.throwIfAborted();
         if (closed || compilationStopped) throw Error('Relief source transaction closed');
       };
+      const check = () => { checkOpen(); lease.check(); };
       const isReady = () => {
         check();
         const target = reliefTarget(capability);
@@ -662,7 +689,7 @@
         isReady,
         async whenReady() {
           check();
-          await ensureReliefBank(capability);
+          await lease.wait(ensureReliefBank(capability));
           check();
         },
         commit() {
@@ -680,7 +707,7 @@
           return true;
         },
         rollback() {
-          check();
+          checkOpen();
           if (!committed || !previous) return;
           if (reliefPublication !== generation || activeBank !== published) throw Error('Stale relief source rollback');
           activeBank = previous;
@@ -689,7 +716,7 @@
           cloudReady = false; cloudFailure = null;
           previous = null; committed = false;
         },
-        dispose() { closed = true; },
+        dispose() { closed = true; lease.dispose(); },
       });
     }
 

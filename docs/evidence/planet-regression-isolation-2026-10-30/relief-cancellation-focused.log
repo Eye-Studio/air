@@ -1,0 +1,44 @@
+✔ obsolete queued source request cancels before the first GPU leaf without poisoning fallback (7.0406ms)
+✔ one cancelled consumer cannot cancel another consumer of the same source bank (3.9928ms)
+✔ new interest can join after the last old consumer cancelled but before the started compiler drains (1.7501ms)
+✔ last cancelled consumer drains started leaf but skips remaining families and can resume cached work (1.7372ms)
+✔ request abort forbids publication but permits atomic rollback after an already committed source (1.4571ms)
+✔ single-point detailed bank publishes explicitly, tracks clouds and falls back for overview incompatibility (2.0366ms)
+✔ stale detailed preparation cannot downgrade a later full publication; failures stay capability-local (1.4415ms)
+✔ prepared detailed token catches growing reflected/DOF/cloud demand before commit (3.5807ms)
+✔ prepared full bank never publishes from compiler callback; explicit commit/rollback preserves old graph (1.5253ms)
+✔ full cohort catches growing reflection, DOF and cloud demand before explicit publication (5.186ms)
+✔ post-preparation demand invalidates readiness without publishing incomplete target (2.2468ms)
+✔ full active graph never downgrades for overview packets and default capability stays full (1.3848ms)
+✔ falsey compilation failure stays explicit without auto retry or partial publication (1.3498ms)
+✔ shutdown drains the same pending compiler and prevents late full-capability publication (1.7499ms)
+✔ relief history publication requires a real packet and is consumed only once (1.2812ms)
+✔ full cohort waits outside the compiler until an actual first observation; negative result preserves full demand (2.0375ms)
+✔ visible Glass and complete reflection families finish before speculative full-bank leaves (2.8129ms)
+✔ unknown/error fallback requests original Glass before allowing queued full source work (1.8467ms)
+✔ menu shutdown releases a full cohort waiting for first observation without starting its compiler (1.7691ms)
+✔ RHI forwards request cancellation and abort rejects a deferred commit before buffer allocation (2.1239ms)
+✔ matching specialized packet abort is enforced even when no source compilation was needed (0.6035ms)
+✔ overview upgrade selects single-point from validated owned bytes and keeps both eyes atomic (1.0329ms)
+✔ single-point active format falls back to full for parent2/v4 and never publishes incompatible bytes directly (1.3705ms)
+✔ full default keeps synchronous buffer transaction and marks histories on commit and rollback (0.5148ms)
+✔ async source preparation owns packet bytes and never locks GPU data buffers before publication (0.6129ms)
+✔ matching overview prepares synchronously but allocates only at idle commit (1.0701ms)
+✔ allocation/bind failure cannot publish a new shader cohort or leak its transaction (0.549ms)
+✔ scene closure after source preparation disposes token without allocating GPU data (0.6348ms)
+✔ validates callback/signal; pre-aborted construction throws exact reason before registering or releasing (0.9567ms)
+✔ completed waits retain demand until disposal; one lifetime listener, no per-wait signal registrations (0.8394ms)
+✔ abort promptly rejects every pending wait with falsey reason and releases exactly once (0.3667ms)
+✔ dispose rejects unfinished work promptly; late success cannot revive the lease (0.1886ms)
+✔ two leases on one shared job cancel independently without cancelling compiler work (0.6922ms)
+✔ ordinary rejection including falsey reason does not end the lease (0.2294ms)
+✔ already-closed waits still observe late underlying rejection (0.1501ms)
+✔ release callback reentry/throw cannot duplicate release or retain listeners/waiters (0.6451ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.7987
