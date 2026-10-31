@@ -5,9 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Mixed interval root successor CLOSED: docs/mixed-interval-current-cost-2026-10-31.md.
+All5052paired roots exact, yet GPU2.072->2.882ms (+39%). Fewer trace samples do
+not pay for6995proof attempts. No integration/retry/parameter churn from earlier
+OPEN docs. Frozen prior roots drift0.1621m max/causeunassigned; do not silently
+attribute backend math or claim cross-platform fidelity. Generic meshLOD differs.
+
 Short mixed hierarchy successor: docs/mixed-relief-segments-2026-10-31.md.
 Shared query.ancestor reads one wider range; GPU field/point-projection witness
-gates pass, but full interval/root/cost admission remains open. Historical four
+gates passed; full interval/root gates now pass but cost successor is CLOSED
+at39% slower, not pending integration. Historical four
 1025-query traces are NOT current baseline: published composed ERP already uses
 293/267/270/296queries. Do not claim saved-query/FPS gains from overlapping CPU
 proposals or empirical projection margins; target current composed callers next.

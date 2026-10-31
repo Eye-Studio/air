@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Height-range pack/lookup: docs/mixed-interval-current-cost-2026-10-31.md.
+Owned minmaxpairs + vec4u levelrecords/tree descriptors are research serialization,
+not ordinary bindings or native host parity. Shared WGSL checks ranges/metadata
+but cannot authenticate generation identity. Root-loop consumer was39% slower;
+do not install it because the producer/reader numeric gates pass.
+
 Native persistence audit: docs/native-cache-current-audit-2026-10-31.md.
 Historical goal prose is NOT current code: native uses cache:None/no cachefeature.
 Current Solar Vulkan load148ms vs uncached-warm134ms shows no extra benefit;

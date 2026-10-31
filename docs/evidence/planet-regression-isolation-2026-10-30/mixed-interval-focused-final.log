@@ -1,0 +1,134 @@
+✔ GPU ancestor lookup uses supplied channels, bounded metadata and explicit reversed-zero rejection (0.7382ms)
+✔ GPU ancestor channel names reject injection, missing identifiers and aliases (0.3314ms)
+✔ all small rectangles on odd/rectangular/thin grids match independent original-node ancestor oracle (6.692ms)
+✔ power-of-two boundaries choose the smallest aligned ancestor, including clipped odd edges (1.4621ms)
+✔ signed zero and f32 subnormal extrema survive a single ancestor read exactly (0.6272ms)
+✔ ancestor uses the same strict bounds validation as exact DFS, without invoking getters (0.8021ms)
+✔ prepared private data and metadata outlive caller mutation; results and callable facade are frozen (0.5863ms)
+✔ two odd rectangular trees have absolute pair offsets and independent original-node ranges at every level (2.3774ms)
+✔ signed zero/subnormal bits and subview ownership survive packing without aliasing (0.3887ms)
+✔ caller metadata/input mutation and receiver-owned typed output do not alias subsequent packs (0.5584ms)
+✔ shared validation rejects poisoned layouts, extents, ranges and inconsistent reductions (1.4393ms)
+✔ entry/pyramid/descriptor/array accessors and inherited metadata reject without invoking getters (0.3023ms)
+✔ maximum valid eight-tree extent stays within the combined 128 MiB typed-output contract (191.4081ms)
+✔ minimum grid has one cell and exact corner extrema including inclusive elevation limits (1.3134ms)
+✔ all hierarchical ranges match brute-force nodes for odd rectangles and flat/steep/alternating/ridge fields (5.5267ms)
+✔ base ranges enclose bilinear interiors and extrema are attained at corner nodes (0.4946ms)
+✔ signed zero node bits and subnormal extrema survive every hierarchy level (0.8011ms)
+✔ rejects poisoned types, dimensions, lengths, nonfinite values and out-of-domain heights (0.5228ms)
+✔ subviews are read without mutation and outputs own independent storage and immutable descriptors (0.3193ms)
+✔ maximum node grid stays within the exact output budget and retains remote corner extrema (22.2817ms)
+✔ half-open cell rectangles match independent original-node oracle across random odd rectangles and thin domains (10.4184ms)
+✔ signed zeros, subnormals, alternating limits and steep/ridge fields retain exact extrema (7.0313ms)
+✔ visitedNodes distinguishes top coverage, partial descent and shared-edge exclusion (0.198ms)
+✔ prepared closure owns values and descriptor snapshots, including input subviews (0.3238ms)
+✔ rejects malformed dimensions, descriptor shapes, offsets, extents and poisoned ranges (0.9519ms)
+✔ bounds must be own finite integer, nonempty half-open cell indices (0.2575ms)
+✔ maximum hierarchy snapshot validates and answers boundary queries within the fixed values budget (99.0227ms)
+✔ isolated interval root leaves canonical source intact and preserves explicit repair/overlap policy (12.7045ms)
+✔ interval root fails closed on policy drift and namespace collision (3.5771ms)
+✔ GPU range receipt rejects binding group drift (74.96ms)
+✔ GPU range receipt rejects dispatch omission (68.2117ms)
+✔ GPU range receipt rejects output byte drift (77.4469ms)
+✔ GPU range receipt rejects completion marker drift (71.328ms)
+✔ GPU range receipt rejects unknown mode (69.9986ms)
+✔ actual mixed range diagnostic rejects missing root words (214.616ms)
+✔ actual mixed range diagnostic rejects duplicated selected ray (160.9899ms)
+✔ actual mixed range diagnostic rejects fractional selected ray (158.1118ms)
+✔ actual mixed range diagnostic rejects uncoupled root words (223.7205ms)
+✔ lower and upper support exclusion requires both endpoints in the same strict half-plane (1.3161ms)
+✔ closed support boundaries and positional uncertainty prevent unsafe exclusion (0.2439ms)
+✔ negative grid scale reverses coordinate sides without changing physical support (0.2055ms)
+✔ wholly behind projection excludes; crossing/touching its plane remains unknown (0.1231ms)
+✔ stored q=0 has positive H from mandatory anchorRadius, including meridian plane offsets (0.146ms)
+✔ stored tilted frame and translation: admitted whole segments exclude dense uncertainty witnesses (0.9921ms)
+✔ unsupported angular spans return unknown; malformed input is rejected (0.4629ms)
+✔ curved segment enclosure contains dense positions including latitude extremum (3.5588ms)
+✔ rejects parent blend boundaries, antipodal/polar paths, and uncertainty crossing core (0.1946ms)
+✔ support sphere excludes whole segment, not just endpoints (0.1915ms)
+✔ dateline continuity within a tile and malformed input fail closed (0.2742ms)
+✔ uncertainty ball witnesses remain enclosed near latitude extrema and dateline (0.8912ms)
+✔ distant large support ball contributes to arithmetic uncertainty (0.2193ms)
+✔ mixed v4 bounds include additive camera-parent contribution beyond both individual ranges (0.777ms)
+✔ full weight intervals preserve lerp correlation rather than doubling the raw range (0.7327ms)
+✔ independent f32 interpolation and composition variants stay enclosed over randomized domains (27.3094ms)
+✔ signed zeros, subnormals and flush-to-zero stay enclosed without mutating inputs (0.2751ms)
+✔ poisoned ranges, missing camera components and arithmetic overflow fail closed (0.4388ms)
+✔ zero-free grazing intervals still overlap the canonical acceptance band (0.211ms)
+✔ operand flushing is enclosed even when a subnormal weight times a large height becomes normal (0.1145ms)
+✔ narrow intervals include explicit operand/result flush models and exponent extremes (2.1407ms)
+✔ sparse or inherited endpoints cannot manufacture a spatial acceptance certificate (0.2464ms)
+✔ dense straight segments enclose the exact stored projection including anchor radius (15.7668ms)
+✔ latitude interior extremum cannot be bounded only by endpoint coordinates (4.3589ms)
+✔ stored f32 nonorthogonal axes and nonzero latitude retain dense uncertainty witnesses (7.7117ms)
+✔ positive/negative grid scales and origins preserve interval ordering and contain samples (11.811ms)
+✔ H crossing/touching zero, including positional uncertainty, returns unknown (3.1213ms)
+✔ malformed frame, scale, radius and uncertainty inputs throw TypeError (1.0012ms)
+✔ direct graph retains exact manifest and non-file metadata (31.616ms)
+✔ direct-prepare.wgsl is an exact reachable-function projection (19.7439ms)
+ℹ 192905 -> 103468 bytes; 156/317 functions
+✔ direct-lighting.wgsl is an exact reachable-function projection (15.5066ms)
+ℹ 193613 -> 56960 bytes; 89/318 functions
+✔ direct-solar-visibility.wgsl is an exact reachable-function projection (12.9647ms)
+ℹ 195637 -> 45252 bytes; 70/321 functions
+✔ direct-solar-lighting.wgsl is an exact reachable-function projection (13.1185ms)
+ℹ 194675 -> 52011 bytes; 80/319 functions
+✔ direct-compose.wgsl is an exact reachable-function projection (10.6608ms)
+ℹ 192198 -> 21832 bytes; 25/317 functions
+✔ glass graph retains exact manifest and non-file metadata (27.3089ms)
+✔ glass-prepare.wgsl is an exact reachable-function projection (14.8361ms)
+ℹ 193805 -> 78654 bytes; 126/318 functions
+✔ glass-expand.wgsl is an exact reachable-function projection (18.4439ms)
+ℹ 193723 -> 82874 bytes; 128/318 functions
+✔ glass-lighting.wgsl is an exact reachable-function projection (15.0508ms)
+ℹ 195520 -> 57807 bytes; 90/319 functions
+✔ glass-solar-lighting.wgsl is an exact reachable-function projection (15.1618ms)
+ℹ 196989 -> 66974 bytes; 104/321 functions
+✔ glass-compose.wgsl is an exact reachable-function projection (13.5991ms)
+ℹ 193933 -> 43179 bytes; 75/318 functions
+✔ specular graph retains exact manifest and non-file metadata (52.662ms)
+✔ specular-prepare.wgsl is an exact reachable-function projection (10.3294ms)
+ℹ 187547 -> 19312 bytes; 21/311 functions
+✔ specular-expand.wgsl is an exact reachable-function projection (14.0405ms)
+ℹ 188788 -> 82536 bytes; 128/312 functions
+✔ specular-lighting.wgsl is an exact reachable-function projection (12.2162ms)
+ℹ 188336 -> 57664 bytes; 89/312 functions
+✔ specular-solar-lighting.wgsl is an exact reachable-function projection (13.3304ms)
+ℹ 189685 -> 66808 bytes; 103/313 functions
+✔ specular-compose.wgsl is an exact reachable-function projection (11.329ms)
+ℹ 187346 -> 21671 bytes; 35/312 functions
+✔ glossy graph retains exact manifest and non-file metadata (58.5073ms)
+✔ glossy-prepare.wgsl is an exact reachable-function projection (10.4633ms)
+ℹ 188474 -> 20181 bytes; 21/311 functions
+✔ glossy-center.wgsl is an exact reachable-function projection (15.5263ms)
+ℹ 187578 -> 68606 bytes; 111/311 functions
+✔ glossy-rays.wgsl is an exact reachable-function projection (14.6302ms)
+ℹ 187363 -> 68561 bytes; 112/311 functions
+✔ glossy-expand.wgsl is an exact reachable-function projection (13.8555ms)
+ℹ 189259 -> 82115 bytes; 124/312 functions
+✔ glossy-lighting.wgsl is an exact reachable-function projection (14.1705ms)
+ℹ 187427 -> 83384 bytes; 124/311 functions
+✔ glossy-compose.wgsl is an exact reachable-function projection (11.52ms)
+ℹ 188528 -> 22552 bytes; 34/313 functions
+✔ transitive calls, global initializer roots, constructors and nested comments (0.7297ms)
+✔ attributes remain exact when retained and cannot dangle when omitted (0.4707ms)
+✔ unknown calls in omitted bodies, duplicate/colliding declarations and malformed modules fail closed (0.5665ms)
+✔ nested template expressions retain constructors and inner function calls (0.1632ms)
+✔ verified real DSM ranges compose without changing original heights or claiming new resolution (50.2251ms)
+✔ common-prefix builtin is admitted without allowing unresolved lookalikes or builtin shadowing (1.4432ms)
+✔ standalone owner exposes all six helpers without loading glass (0.524ms)
+✔ comment masking and function ranges preserve original source offsets (0.3031ms)
+✔ helper closure retains exact transitive bodies and external roots (0.6034ms)
+✔ helper selection rejects malformed, colliding and unresolved unused helpers (0.2657ms)
+✔ wrapper removal rejects retained calls and ignores comment-only calls (0.2674ms)
+✔ module closure preserves globals, attributes, nested template calls and exact bodies (0.4954ms)
+✔ module selection fails closed on malformed and unresolved omitted code (1.3944ms)
+✔ glass compatibility aliases have owner identity and require explicit load order (1.3806ms)
+ℹ tests 105
+ℹ suites 0
+ℹ pass 105
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1551.0497

@@ -12,6 +12,13 @@ const selector = context.window.EngineWgslModuleSelector;
 const names = ['functionRange', 'maskStageComments', 'stageHelperRanges',
   'removeStageWrappers', 'selectStageHelperSource', 'selectStageModuleSource'];
 
+test('common-prefix builtin is admitted without allowing unresolved lookalikes or builtin shadowing', () => {
+  const source = 'fn unused() {} fn main() { let v = countLeadingZeros(7u); }';
+  assert.equal(selector.selectStageModuleSource(source, 'main'), source.replace('fn unused() {}', ''));
+  assert.throws(() => selector.selectStageModuleSource('fn main() { countLeadingZero(7u); }', 'main'), /Unknown/);
+  assert.throws(() => selector.selectStageModuleSource('fn countLeadingZeros() {} fn main() {}', 'main'));
+});
+
 test('standalone owner exposes all six helpers without loading glass', () => {
   assert.equal(context.window.EngineGlassTransportBuilder, undefined);
   assert.ok(Object.isFrozen(selector));

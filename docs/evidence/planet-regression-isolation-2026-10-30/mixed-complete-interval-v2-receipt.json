@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "mode": "mixed-interval",
+  "scope": "Complete GPU mixed interval construction against captured WGSL field witnesses. Empirical geometry margins, not continuous certification, root traversal, cost or FPS.",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "rangesSHA256": "30bb743c0013d8c6045330c4ea005869c6d44965d75a1d00e9b5d1e41aada71c",
+  "fixtureSHA256": "8f57d91ffc129b98ddf0eb514ae57ddd572c394c5959448f9e91f59b436c296a",
+  "codeSHA256": "812891e77b2a2e475892988585b7075dd3896d85b42c347a5efd92e63725006c",
+  "inputSHA256": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "cases": "d3112e7a2d636cbaa3cf6bf0e2796001cd8fd94273f014435a6932f5950b4805",
+    "nodes": "25e856d42e84a521bf49a5c6e2c953c22bf1d49d6803c267a865f5e92d96029b",
+    "levels": "a05ffc8d2c98b698abec61340490aaca478d93d6a1edf62618f4af0848f81b81"
+  },
+  "cases": 408,
+  "samplesPerCase": 17,
+  "outputs": 408,
+  "byteCount": 26112
+}

@@ -1,0 +1,4198 @@
+{
+  "schema": 1,
+  "scope": "GPU one-ancestor min/max lookup from actual mixed-segment rectangles plus malformed-data controls. No GPU interval/root traversal, frame cost or production ABI acceptance.",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "cpuReportSHA256": "30bb743c0013d8c6045330c4ea005869c6d44965d75a1d00e9b5d1e41aada71c",
+  "fixtureSHA256": "eca9b5a4dac964b90f157bc40c81b2ba2a5c13d803baaa6f92085736a544d60c",
+  "codeSHA256": "984f1f0e49e49993403befa6dbb6280919337c79d87eab2953adee739a05685f",
+  "inputSHA256": {
+    "ranges": "e2fa962f8c7c1621d0ef87aab4adfe749210d4fc611a8332c3e60fd30c24b133",
+    "levels": "d655c72a866fa5c08225777830e09245ec6080f269f4cc95ddce71bd219984e0",
+    "requests": "de5b6a883297183ddd87e1951cc4487c619bd4119da4d42ae6c5169e99cce505"
+  },
+  "actualRequests": 588,
+  "totalRequests": 604,
+  "packedPairs": 831848,
+  "packedLevelRecords": 21,
+  "labels": [
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 2
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 280,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 280,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 423,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 423,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 571,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 571,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 0,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 0,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 0,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 64,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 64,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 64,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 128,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 128,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 128,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 192,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 192,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 192,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 256,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 256,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-point",
+      "ray": 580,
+      "step": 256,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 320,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 320,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 320,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 384,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 384,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 384,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 448,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 448,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 448,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 512,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 512,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 512,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 576,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 576,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 576,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 640,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 640,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 640,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 704,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 704,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 704,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 768,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 768,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 768,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 832,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 832,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 832,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 896,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 896,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 896,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 960,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 960,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 960,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 1023,
+      "reach": 16,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 1023,
+      "reach": 64,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "actual-parent",
+      "ray": 580,
+      "step": 1023,
+      "reach": 256,
+      "positionErrorMetres": 0.05
+    },
+    {
+      "type": "invalid",
+      "label": "empty-x"
+    },
+    {
+      "type": "invalid",
+      "label": "empty-y"
+    },
+    {
+      "type": "invalid",
+      "label": "outside-width"
+    },
+    {
+      "type": "invalid",
+      "label": "outside-height"
+    },
+    {
+      "type": "invalid",
+      "label": "level-pointer-overflow"
+    },
+    {
+      "type": "invalid",
+      "label": "zero-level-count"
+    },
+    {
+      "type": "invalid",
+      "label": "zero-cell-width"
+    },
+    {
+      "type": "invalid",
+      "label": "unsigned-edge"
+    },
+    {
+      "type": "invalid",
+      "label": "bad-base-span"
+    },
+    {
+      "type": "invalid",
+      "label": "bad-base-width"
+    },
+    {
+      "type": "invalid",
+      "label": "outside-level-data"
+    },
+    {
+      "type": "invalid",
+      "label": "nan-node"
+    },
+    {
+      "type": "invalid",
+      "label": "reversed-node"
+    },
+    {
+      "type": "invalid",
+      "label": "out-of-range-node"
+    },
+    {
+      "type": "invalid",
+      "label": "reversed-zero-node"
+    },
+    {
+      "type": "signed-zero"
+    }
+  ]
+}

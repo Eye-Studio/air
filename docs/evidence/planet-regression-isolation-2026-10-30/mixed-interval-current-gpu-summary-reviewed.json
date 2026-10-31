@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "numericStatus": "PASS",
+  "scope": "Isolated component acceptance/rejection only; not scene, native/browser parity, continuous certificate or FPS.",
+  "adapter": {
+    "backend": "Vulkan",
+    "device": 9353,
+    "deviceType": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "driverInfo": "617.42",
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "vendor": 4318
+  },
+  "ancestorGroups": {
+    "actual-parent": {
+      "count": 408,
+      "controlsRejected": 408
+    },
+    "actual-point": {
+      "count": 180,
+      "controlsRejected": 180
+    },
+    "invalid": {
+      "count": 15,
+      "controlsRejected": 0
+    },
+    "signed-zero": {
+      "count": 1,
+      "controlsRejected": 1
+    }
+  },
+  "intervalModels": [
+    {
+      "error": 2,
+      "cases": 204,
+      "witnesses": 3468,
+      "positive": 134,
+      "usefulPositive": 85,
+      "controlViolations": 3468
+    },
+    {
+      "error": 0.05,
+      "cases": 204,
+      "witnesses": 3468,
+      "positive": 197,
+      "usefulPositive": 138,
+      "controlViolations": 3468
+    }
+  ],
+  "rootSummary": {
+    "rays": 5052,
+    "pairedRootDifferences": 0,
+    "baselineQueries": 63618,
+    "candidateQueries": 61649,
+    "attempts": 6995,
+    "skips": 1774,
+    "repairs": 0,
+    "frozenRootDifferences": 2184,
+    "frozenQueryDifferences": 1,
+    "frozenHitMissDifferences": 0,
+    "frozenMaximumRootDifference": 0.16209840774536133
+  },
+  "timedRootFidelity": {
+    "pairedDifferences": 0,
+    "baselineVsInstrumentedDifferences": 0,
+    "candidateVsInstrumentedDifferences": 0,
+    "instrumentedHitMissDifferences": 0,
+    "maximumInstrumentedDifference": 0
+  },
+  "numericSourceChainVerified": true,
+  "frozenOracleNote": "Frozen earlier rows do not match this baseline bitwise; cause unassigned. Paired current roots match, but cross-run/source fidelity is not established.",
+  "cost": {
+    "baselineMilliseconds": 2.071992,
+    "candidateMilliseconds": 2.881598,
+    "slowdownPercent": 39.07379951273944,
+    "baselineGuard": "Both arms include the same extra resource-presence check",
+    "baselineCompileMillis": 2162.4181,
+    "candidateCompileMillis": 9406.3257,
+    "compileScope": "Pipeline creation observations, cache state unknown; not production startup",
+    "decision": "CLOSED-no-integration-or-unchanged-retry"
+  },
+  "reportSHA256": {
+    "ancestor": "81afc804f8761e250dd3fcfa8b83791a6842673c1804a43a44d8b6a308974424",
+    "interval": "e7bbadb07b035a60c125d72fe404edf79e3db37dadefdcd7c0298811ff6810f3",
+    "root": "8b72bfe32db93cf885313a7b5eae11d3bf2d8aa1d35ac600b977cfb0601deacb",
+    "cost": "8d9c0a7a82b1d499818035c90face25c9f6289305ceef01f38fb10476f55995b"
+  },
+  "productionPromoted": false
+}

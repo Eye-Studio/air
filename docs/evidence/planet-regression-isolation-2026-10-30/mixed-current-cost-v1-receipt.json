@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "scope": "Uninstrumented current composed-root versus mixed-interval component AB/BA. Not full scene transport or FPS; matched resource-presence guard adds baseline overhead.",
+  "numericReportSHA256": "8b72bfe32db93cf885313a7b5eae11d3bf2d8aa1d35ac600b977cfb0601deacb",
+  "numericFixtureSHA256": "effad09104358086635d51067ca06465208df59e8ff0de90937031afa5d94df2",
+  "fixtureSHA256": "80668432c2c7d8ef2b856e209bb2849ccf659495b7ef12503b54aea33b22fdaa",
+  "baselineCodeSHA256": "a012bd8b927a05af5f090cb721b7f738580d2bb5cb1780d1762d6dab044288cb",
+  "candidateCodeSHA256": "4e35262a733ea1edf5fb13f98854f3a07e657014122b3ae67d1b87b6496c0fad",
+  "baselineBytes": 50292,
+  "candidateBytes": 59099,
+  "inputSHA256": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "rays": "b52a550d169167831e9e82c3affba23c470416d32c54a3557864e7685a448bd5",
+    "nodes": "25e856d42e84a521bf49a5c6e2c953c22bf1d49d6803c267a865f5e92d96029b",
+    "levels": "a05ffc8d2c98b698abec61340490aaca478d93d6a1edf62618f4af0848f81b81"
+  }
+}

@@ -1,5 +1,10 @@
 # Short Mixed Relief Segments
 
+Successor CLOSED: docs/mixed-interval-current-cost-2026-10-31.md. Full GPU
+construction and5052current composed-root gates now execute, but measured cost
+is39.07% worse. The historical next-gate list below is not pending work or an
+instruction to repeat the experiment. No ordinary installation is justified.
+
 ## Delta And Boundary
 
 Successor to the parent-only whole-suffix gate. Short intervals at recorded

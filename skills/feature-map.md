@@ -1,10 +1,15 @@
 # Air Feature And Implementation Map
 
+Mixed interval root cost CLOSED: docs/mixed-interval-current-cost-2026-10-31.md.
+engine/terrain/height-range-pack.mjs + shaders/webgpu/height-range-ancestor.mjs
+data components pass; actual full interval/current-root/cost diagnostics expose
+39% GPU regression. No ordinary install/deploy or repeated small-step tuning.
+
 Short mixed hierarchy components: docs/mixed-relief-segments-2026-10-31.md.
 Research engine/terrain/height-range-query.mjs query.ancestor + point segment
 CPU/WGSL diagnostics; actual NVIDIA field and projection witnesses pass. Current
-published solver is already faster than historical traces. No full GPU interval
-consumer, root/cost/default/native/public acceptance yet; do not repeat gates.
+published solver is already faster than historical traces. Full GPU/root/cost
+successor is now CLOSED at39% slower; no default/native/public promotion.
 
 Parent hierarchy suffix-domain diagnostic:
 docs/parent-segment-domain-2026-10-31.md. Float64 curved-domain/point-meridian

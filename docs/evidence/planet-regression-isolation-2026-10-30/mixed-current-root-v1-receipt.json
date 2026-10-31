@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "scope": "Instrumented all5052 actual global-root numeric gate against CURRENT composed ERP; no timing, whole-frame, ordinary host or continuous certificate claim.",
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "referenceSHA256": "e606d6a88677293f3813bcd7abb33af89d5ee13e0f3bf29244c9ffdd433b3113",
+  "fixtureSHA256": "effad09104358086635d51067ca06465208df59e8ff0de90937031afa5d94df2",
+  "codeSHA256": "34e513b123faec3859889e85dff40f418cf44fc1bf0df1cc5308f8d8d66afdca",
+  "sourceBytes": 62187,
+  "rays": 5052,
+  "positionErrorMetres": 2,
+  "proposalMetres": 64,
+  "attemptEvery": 4,
+  "inputSHA256": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "rays": "b52a550d169167831e9e82c3affba23c470416d32c54a3557864e7685a448bd5",
+    "nodes": "25e856d42e84a521bf49a5c6e2c953c22bf1d49d6803c267a865f5e92d96029b",
+    "levels": "a05ffc8d2c98b698abec61340490aaca478d93d6a1edf62618f4af0848f81b81"
+  }
+}

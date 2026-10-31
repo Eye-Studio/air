@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Mixed Interval Cost: Closed Successor
+
+Read docs/mixed-interval-current-cost-2026-10-31.md. All planned component/
+current-root gates completed; NOTanFPSfix. GPU ancestorv2:604results exact,
+15malformed rejected inclreversedzero. Complete intervalv2:408valid/6936field
+witnesses/0fail/errors0 withexplicitfinitechecks. All5052currentcomposed paired
+rootbits match/0repairs; tracecalls63618->61649 but6995proofs1774skips.
+Uninstrumented16retainedAB/BAx8dispatch GPU2.071992->2.881598ms (+39.0738%).
+Separatepipeline outputs alsoallbitexact andmatchinstrumented. CLOSED/no
+integration, unchangedretry, stride/reach/error parameterchurn. GenericmeshLOD
+is distinct. Current root component trial must not be revived from oldOPENdocs.
+Frozen earlier oracle drifts2184rootwords/1query/max.1620984m,0hitmiss; cause
+UNASSIGNED, do not claimbackend explanation or fullsource/platformfidelity.
+Addedreviewedpackowner/sharedWGSLlookup; noordinaryRHIABI/default/game change.
+Selector countLeadingZeros allowlist fixednewmoduleclosure only, not public
+shaderhang. 105focusedNodePASS/0skip/0fail1.551s; assemblyPASS separately.
+Authoritative summary mixed-interval-current-gpu-summary-reviewed.json verifies
+fixture/input hashes, numeric/cost chain, allrootflags, finite results, timing.
+AllCLI/GPUjobsTERMINAL including68828numeric/87922cost; no newservers/windows,
+browseraction, paidCursorretry or publicdeploy. OriginalgoalACTIVE. Foreground
+still unavailable/usercannot now; no repeatrequest or URL-confidence workaround.
+Next work must reassess actual whole-pass budgets/representation, not another
+local root-step microtrial; preserve all other original acceptance requirements.
+
 ## Short Mixed Segment Successor
 
 Read docs/mixed-relief-segments-2026-10-31.md. Added research f64 point-domain
