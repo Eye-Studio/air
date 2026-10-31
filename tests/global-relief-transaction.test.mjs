@@ -152,6 +152,7 @@ test('actual RHI transaction switches all view bind groups and restores them on 
   const oldBuffer = {}, newBuffer = {}, oldGroups = [{ old: 1 }, { old: 2 }];
   let liveBuffer = oldBuffer, destroyed = 0, idle = true, failBindings = false;
   const scope = { previousGroups: oldGroups, uniformBuffers: [{ eye: 0 }, { eye: 1 }],
+    disposed: false, checkOpen() {},
     mutableRigidResources() { if (!idle) throw Error('busy'); },
     sceneBuffers: { prepareGlobalRelief() {
       return { buffer: newBuffer, commit() { liveBuffer = newBuffer; },

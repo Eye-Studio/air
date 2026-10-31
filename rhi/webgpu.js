@@ -272,7 +272,9 @@
     createGpuFrameTimer,
   };
 
-async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'full', progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+    if (!['full', 'overview-v1'].includes(reliefSourceCapability)
+        || reliefSourceCapability === 'overview-v1' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
@@ -442,6 +444,7 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, la
       primaryGlassDemand,
       progressiveCore,
       lazyPrimaryTransmission,
+      reliefSourceCapability,
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,
@@ -688,26 +691,78 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, la
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
+        if (proPipelines.reliefSourceCapability === 'overview-v1') {
+          window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
+        }
         sceneBuffers.uploadGlobalRelief(packet);
+        proPipelines.markReliefPublication?.();
       },
       prepareGlobalRelief(packet) {
         mutableRigidResources();
-        const transaction = sceneBuffers.prepareGlobalRelief(packet);
-        const previous = proSceneBindGroups;
-        let candidate;
-        try { candidate = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer, transaction.buffer)); }
-        catch (error) { transaction.dispose(); throw error; }
-        let closed = false;
-        const check = () => {
-          mutableRigidResources();
-          if (closed) throw Error('Global relief transaction closed');
+        const makeTransaction = (owned, sourceTransaction = null, deferred = false) => {
+          let transaction = null, previous = null, candidate = null, closed = false, committed = false;
+          const check = () => {
+            mutableRigidResources();
+            if (disposed || closed) throw Error('Global relief transaction closed');
+          };
+          const allocate = () => {
+            transaction = sceneBuffers.prepareGlobalRelief(owned); previous = proSceneBindGroups;
+            try { candidate = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer, transaction.buffer)); }
+            catch (error) { transaction.dispose(); transaction = null; throw error; }
+          };
+          if (!deferred) allocate();
+          return Object.freeze({
+            isReady() {
+              checkOpen(); if (disposed || closed) throw Error('Global relief transaction closed');
+              return sourceTransaction?.isReady() ?? true;
+            },
+            async whenReady() {
+              checkOpen(); if (disposed || closed) throw Error('Global relief transaction closed');
+              await sourceTransaction?.whenReady();
+              checkOpen(); if (disposed || closed) throw Error('Global relief transaction closed');
+            },
+            commit() {
+              check();
+              if (sourceTransaction && !sourceTransaction.isReady()) throw Error('Global relief shader preparation pending');
+              if (!transaction) allocate();
+              try {
+                sourceTransaction?.commit(); transaction.commit(); proSceneBindGroups = candidate; committed = true;
+                proPipelines.markReliefPublication?.();
+              } catch (error) {
+                const errors = [error];
+                try { sourceTransaction?.rollback(); } catch (failure) { errors.push(failure); }
+                try { transaction.rollback(); proSceneBindGroups = previous; } catch (failure) { errors.push(failure); }
+                if (errors.length > 1) throw new AggregateError(errors, 'Global relief cohort commit rollback failed');
+                throw error;
+              }
+            },
+            rollback() {
+              check(); sourceTransaction?.rollback(); transaction?.rollback();
+              if (transaction) proSceneBindGroups = previous;
+              if (committed) proPipelines.markReliefPublication?.(); committed = false;
+            },
+            dispose() {
+              if (closed) return; closed = true;
+              try { transaction?.dispose(); } finally { sourceTransaction?.dispose(); }
+            },
+          });
         };
-        return Object.freeze({
-          commit() { check(); transaction.commit(); proSceneBindGroups = candidate; },
-          rollback() { check(); transaction.rollback(); proSceneBindGroups = previous; },
-          dispose() { if (!closed) { closed = true; transaction.dispose(); } },
+        if (proPipelines.reliefSourceCapability !== 'overview-v1') return makeTransaction(packet);
+        if (!(packet instanceof Float32Array)) throw TypeError('Global relief packet');
+        const owned = packet.slice();
+        sceneBuffers.validateGlobalReliefPacket(owned);
+        if (owned[0] === 1 && owned[9] === 0 && owned[15] === 0) {
+          window.EngineReliefSourceCapability.assertOverviewReliefPacket(owned);
+          return makeTransaction(owned, null, true);
+        }
+        return proPipelines.prepareReliefSourceCapability('full').then(sourceTransaction => {
+          try { checkOpen(); if (disposed) throw Error('Renderer disposed'); }
+          catch (error) { sourceTransaction.dispose(); throw error; }
+          return makeTransaction(owned, sourceTransaction, true);
         });
       },
+      needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
+      getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       waitForGpu() { return device.queue.onSubmittedWorkDone(); },
       get characterGpuRefitFailure() { return refitFailure; },
@@ -880,6 +935,10 @@ async function createWebGPURHI(canvas, { maxSpheres, progressiveCore = false, la
         }
         frame = nextFrame;
         abortTransmissionSample();
+        if (proPipelines.consumeReliefPublication?.(!frame.skipSceneRender)) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true;
+          exposureMeter?.invalidate();
+        }
         if (lazyPrimaryTransmission && proPipelines.publishTransmission(!frame.skipSceneRender)) {
           frame.frameAlpha = 1;
           frame.resetMotionBlur = true;

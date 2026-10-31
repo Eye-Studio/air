@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
+const actual = await loadRayTransport('glass');
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
+function fixture() {
+  const calls = [], holds = new Map(), failures = new Map();
+  const stages = { direct: actual.manifest.DIRECT_TRANSPORT_STAGES,
+    glass: actual.manifest.getGlassTransportStages({ primaryWater: false }),
+    specular: actual.manifest.SPECULAR_TRANSPORT_STAGES, glossy: actual.manifest.GLOSSY_TRANSPORT_STAGES };
+  const code = (p, id) => `${p.reliefSourceCapability}/${p.cloudTransport ? 'clouds' : 'clear'}:${id}`;
+  const graph = (name, p) => ({ manifest: { bytesPerPixel: 16 },
+    files: Object.fromEntries(stages[name].map(stage => [stage.file, code(p, stage.id)])) });
+  const window = { EngineShaderChunks: { webgpuRay: {} }, EngineReflectionDemand: { foldColorPasses: ids => ids },
+    EngineRayPassManifest: { ...actual.manifest,
+      buildRayPassWGSL: (_ray, id, p) => code(p, id),
+      ...Object.fromEntries(['direct', 'glass', 'specular', 'glossy'].map(name =>
+        [`build${name[0].toUpperCase() + name.slice(1)}TransportWGSL`, (_ray, p) => graph(name, p)])),
+    } };
+  vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8'),
+    { window, GPUShaderStage: { COMPUTE: 4 }, console: { info() {} }, performance: { now: () => 0 } });
+  const device = { createBindGroupLayout: x => x, createPipelineLayout: x => x };
+  const create = options => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
+    maxSpheres: 32, worldGeometry: true, globalRelief: true, primaryWater: false, primaryTransmission: true,
+    cloudTransport: false, sceneBuffers: {}, sceneTextures: {}, reliefSourceCapability: 'overview-v1',
+    pipelineCache: { async getCompute(_device, descriptor) {
+      descriptor.assertOpen(); calls.push(descriptor.code);
+      if (holds.has(descriptor.code)) await holds.get(descriptor.code).promise;
+      descriptor.assertOpen();
+      if (failures.has(descriptor.code)) throw failures.get(descriptor.code);
+      return { code: descriptor.code };
+    } }, ...options });
+  return { create, calls, holds, failures };
+}
+async function eventually(predicate) {
+  for (let i = 0; i < 100; i++) { if (predicate()) return; await flush(); }
+  assert.fail('Bounded preparation did not settle');
+}
+
+test('prepared full bank never publishes from compiler callback; explicit commit/rollback preserves old graph', async () => {
+  const f = fixture(), api = await f.create();
+  const old = api.pipelines.trace;
+  const tx = await api.prepareReliefSourceCapability('full');
+  assert.equal(api.reliefSourceCapability, 'overview-v1'); assert.equal(api.pipelines.trace, old);
+  assert.equal(tx.isReady(), true); assert.equal(api.getReliefSourceStatus().state, 'prepared');
+  assert.equal(tx.commit(), true); assert.equal(api.reliefSourceCapability, 'full');
+  assert.match(api.pipelines.trace.code, /^full\//);
+  assert.throws(() => tx.commit(), /already committed/);
+  tx.rollback(); assert.equal(api.reliefSourceCapability, 'overview-v1'); assert.equal(api.pipelines.trace, old);
+  tx.dispose(); assert.throws(() => tx.isReady(), /closed/); await api.stopCompilation();
+});
+
+test('full cohort catches growing reflection, DOF and cloud demand before explicit publication', async () => {
+  const f = fixture(), api = await f.create(), hold = deferred();
+  f.holds.set('full/clear:trace', hold);
+  const prepared = api.prepareReliefSourceCapability('full');
+  await eventually(() => f.calls.includes('full/clear:trace'));
+  api.setCloudTransportDemand(true);
+  const reflection = api.compileReflectionPasses({ skipGlossy: false, skipIndirect: false });
+  const dof = api.ensureOutputDof();
+  assert.equal(api.reliefSourceCapability, 'overview-v1'); hold.resolve();
+  const tx = await prepared; await reflection; await dof;
+  await eventually(() => tx.isReady()); tx.commit();
+  assert.equal(api.reliefSourceCapability, 'full'); assert.equal(api.cloudTransport, true);
+  assert.equal(api.hasReflectionPasses(), true);
+  for (const id of ['trace', 'direct', 'glass', 'specular', 'glossy', 'indirect', 'outputDof']) {
+    assert.match(api.pipelines[id].code, /^full\/clouds:/, id);
+  }
+  tx.dispose(); await api.stopCompilation();
+});
+
+test('post-preparation demand invalidates readiness without publishing incomplete target', async () => {
+  const f = fixture(), api = await f.create(), tx = await api.prepareReliefSourceCapability('full');
+  const optional = api.compilePass('glossy');
+  assert.equal(tx.isReady(), false); assert.throws(() => tx.commit(), /pending/);
+  assert.equal(api.reliefSourceCapability, 'overview-v1');
+  await optional; await eventually(() => tx.isReady()); tx.commit();
+  assert.match(api.pipelines.glossy.code, /^full\//); tx.dispose(); await api.stopCompilation();
+});
+
+test('full active graph never downgrades for overview packets and default capability stays full', async () => {
+  const f = fixture(), api = await f.create({ reliefSourceCapability: 'full' }), before = f.calls.length;
+  for (const capability of ['overview-v1', 'full']) {
+    const tx = await api.prepareReliefSourceCapability(capability);
+    assert.equal(tx.isReady(), true); assert.equal(tx.commit(), false); tx.dispose();
+  }
+  assert.equal(f.calls.length, before); assert.equal(api.reliefSourceCapability, 'full'); await api.stopCompilation();
+});
+
+test('falsey compilation failure stays explicit without auto retry or partial publication', async () => {
+  const f = fixture(), api = await f.create(); f.failures.set('full/clear:trace', 0);
+  await assert.rejects(api.prepareReliefSourceCapability('full'), reason => reason === 0);
+  assert.equal(api.getReliefSourceStatus().state, 'error'); assert.equal(api.reliefSourceCapability, 'overview-v1');
+  const before = f.calls.length;
+  await assert.rejects(api.prepareReliefSourceCapability('full'), reason => reason === 0);
+  assert.equal(f.calls.length, before); await api.stopCompilation();
+});
+
+test('shutdown drains the same pending compiler and prevents late full-capability publication', async () => {
+  const f = fixture(), api = await f.create(), hold = deferred();
+  f.holds.set('full/clear:trace', hold);
+  const prepared = api.prepareReliefSourceCapability('full');
+  const rejected = assert.rejects(prepared, /disposed/);
+  await eventually(() => f.calls.includes('full/clear:trace'));
+  let drained = false; const stopped = api.stopCompilation().then(() => { drained = true; });
+  await flush(); assert.equal(drained, false); hold.resolve(); await stopped; await rejected;
+  assert.equal(api.reliefSourceCapability, 'overview-v1');
+});
+
+test('relief history publication requires a real packet and is consumed only once', async () => {
+  const f = fixture(), api = await f.create({ reliefSourceCapability: 'full' });
+  assert.equal(api.needsReliefRealFrame(), false); api.markReliefPublication();
+  assert.equal(api.needsReliefRealFrame(), true);
+  assert.throws(() => api.consumeReliefPublication(false), /real scene packet/);
+  assert.equal(api.needsReliefRealFrame(), true);
+  assert.equal(api.consumeReliefPublication(true), true);
+  assert.equal(api.consumeReliefPublication(true), false); await api.stopCompilation();
+});

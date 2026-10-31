@@ -164,6 +164,8 @@ listenScene(window, 'air:return-to-menu', () => {
   if (planetReliefStream) planetReliefStream.dispose();
   else terrainStream?.dispose();
   planetCameraRelief?.dispose();
+  initialReliefPublication?.dispose();
+  if (initialReliefPublication) window.EngineSceneMenu?.trackTeardown(initialReliefPublication.whenIdle());
   planetImagery?.dispose();
   document.getElementById('planetImageryStatus')?.remove();
   document.getElementById('globalReliefStatus')?.remove();
@@ -918,6 +920,7 @@ let planetImagery = null;
 let terrainStream = null;
 let terrainPhysicsInterest;
 let globalReliefPayload = null;
+let initialReliefPublication = null;
 let planetReliefStream = null;
 let planetCameraRelief = null;
 let planetViewSurface = null;
@@ -1630,6 +1633,12 @@ async function initRHI() {
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
     lazyPrimaryTransmission,
+    reliefSourceCapability: !precisionQA && planetReliefPolicy.global
+      && (!globalReliefPayload || (globalReliefPayload.packet?.[0] === 1
+        && globalReliefPayload.packet[9] === 0 && globalReliefPayload.packet[15] === 0))
+      && new URLSearchParams(location.search).get('framePerf') === '1'
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('reliefSourceCohorts') === '1' ? 'overview-v1' : 'full',
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1907,6 +1916,7 @@ function syncFreeCameraAngles() {
 function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
+  initialReliefPublication?.publish();
   updateCorePreparation?.();
   updateTransmissionPreparation?.();
   let gpuBurstSubmitted = false;
@@ -3004,6 +3014,7 @@ function render(timeMs) {
   const corePreparationState = rhi.getCoreCompilationStatus?.().state;
   if (corePreparationState && corePreparationState !== 'ready') forceResetAccumulation = true;
   if (rhi.needsTransmissionRealFrame?.()) forceResetAccumulation = true;
+  if (rhi.needsReliefRealFrame?.()) forceResetAccumulation = true;
   const resetAccumulation = forceResetAccumulation;
   if (!pathTracingActive || resetAccumulation) {
     pathSampleCount = 0;
@@ -3720,13 +3731,20 @@ async function boot() {
       const status = document.createElement('div'); status.id = 'globalReliefStatus';
       status.style.cssText = 'position:fixed;right:12px;bottom:115px;max-width:min(700px,calc(100vw - 24px));padding:6px;background:#111b;color:#ddd;font:11px/1.35 monospace;pointer-events:none;z-index:20';
       status.textContent = 'ETOPO global relief: loading verified overview'; document.body.append(status);
+      initialReliefPublication = window.EngineInitialReliefPublication.create({
+        prepare: packet => rhi.prepareGlobalRelief(packet),
+        onPublished(result) {
+          forceResetAccumulation = true;
+          globalReliefPayload = result;
+          ensurePlanetReliefStreams();
+          status.textContent = `Planet relief GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}${result.sourceNotice ? ' / ' + result.sourceNotice : ''}`;
+        },
+        onError(error) { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error?.message ?? error}`; },
+      });
       (globalReliefPayload ? Promise.resolve(globalReliefPayload)
         : window.EngineGlobalRelief.load({ radius: gravityBody.radius, signal: sceneLifetime.signal })).then(result => {
         if (sceneClosed) return;
-        rhi.uploadGlobalRelief(result.packet); forceResetAccumulation = true;
-        globalReliefPayload = result;
-        ensurePlanetReliefStreams();
-          status.textContent = `Planet relief GPU active / ${result.source} / ${sceneMode === 'earth' ? 'shared collision source' : 'collision parity pending'}${result.sourceNotice ? ' / ' + result.sourceNotice : ''}`;
+        initialReliefPublication.stage(result);
       }).catch(error => { if (!sceneClosed) status.textContent = `ETOPO global relief unavailable: ${error.message}`; });
     }
     if (sceneMode !== 'lab-room' && window.EnginePlanetImagery) {

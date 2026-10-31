@@ -6,12 +6,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
+import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..', '..');
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
 registerWaterSecondaryGeometry(ctx.window);
+registerOverviewReliefSource(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {

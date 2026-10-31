@@ -17,6 +17,7 @@ function host() {
   const pending = new Promise(resolve => { resolveRhi = resolve; });
   const context = {
     primaryHitDiagnostics: false,
+    initialReliefPublication: null,
     skyWavefrontRequested: false,
     scope: { closed: false },
     AbortController, EventTarget, Event,

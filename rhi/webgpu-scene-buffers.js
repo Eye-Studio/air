@@ -152,6 +152,7 @@
         || packet[4] < -12000 || packet[5] > 10000 || packet[4] > packet[5]
         || !packet.every(Number.isFinite)) throw RangeError('Global relief GPU packet');
     }
+    function validateGlobalReliefPacket(packet) { validateGlobalRelief(packet); }
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
@@ -367,6 +368,7 @@
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
       uploadGlobalRelief,
+      validateGlobalReliefPacket,
       prepareGlobalRelief,
       updateGlobalReliefPointFrame,
       setScene,

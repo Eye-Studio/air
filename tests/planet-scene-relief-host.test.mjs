@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import {createInitialReliefPublication} from '../engine/terrain/initial-relief-publication.mjs';
 
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const boot = source.slice(source.indexOf('async function boot()'));
@@ -44,12 +45,15 @@ async function host({ sceneMode = 'orbit', existing = null, closed = false, reje
     planetReliefPolicy: { global: true, fine: true, point: true },
     sceneMode, ACTIVE_SCENE: sceneMode, rocketMission: false, terrainStream: null,
     planetReliefStream: null, globalReliefPayload: sceneMode === 'earth' ? payload : null,
-    planetCameraRelief: existing, sceneClosed: closed, forceResetAccumulation: false,
+    planetCameraRelief: existing, initialReliefPublication: null, sceneClosed: closed, forceResetAccumulation: false,
     sceneLifetime: new AbortController(), gravityBody: { radius: 6371000 },
     document: { createElement() { return { style: {} }; }, body: { append(value) { elements.push(value); } } },
-    rhi: { uploadGlobalRelief(packet) { calls.push(['upload', packet]); } },
+    rhi: { prepareGlobalRelief(packet) { return {
+      commit() { calls.push(['upload', packet]); }, dispose() {},
+    }; } },
     window: {
       fetch() {}, crypto: {},
+      EngineInitialReliefPublication: {create:createInitialReliefPublication},
       EngineGlobalRelief: {
         async load(options) { calls.push(['load', options]); if (rejected) throw Error('fixture unavailable'); return payload; },
         createCameraStream(options) { calls.push(['camera', options]); return camera; },
@@ -62,6 +66,8 @@ async function host({ sceneMode = 'orbit', existing = null, closed = false, reje
   });
   vm.runInContext(actorInitialization + '\n' + initialization, scope);
   await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls.some(call => call[0] === 'upload'), false, 'load completion cannot publish GPU data');
+  scope.initialReliefPublication.publish();
   return { scope, calls, elements, payload, camera };
 }
 
