@@ -1,0 +1,19 @@
+{
+  "count": 3418,
+  "inputSummary": {
+    "records": 65536,
+    "nonSpecular": 0,
+    "passThrough": 0,
+    "disabledReflection": 60484,
+    "sky": 913,
+    "unshaded": 0,
+    "emissive": 0,
+    "shadedSurface": 4139
+  },
+  "scope": "Authentic captured gravity-surface Solar caller subset, GPU-computed production position/bias/guards and original global relief component. Excludes sky, other surfaces, explicit terrain masking/selection, OD integration, final lighting and game FPS.",
+  "sourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+  "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+  "codeSHA256": "dcd977afd7e7263f463fa115416b7b750bd900d2b99d4a7d84891a6880070393",
+  "tileIndex": 5,
+  "frameSerial": 48
+}

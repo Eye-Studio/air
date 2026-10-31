@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual Solar caller isolation and headless GPU execution:
+docs/solar-authentic-callers-2026-10-31.md. Surface-Sun component CLOSED/no gain;
+secondary-sky camera/body component26.77% timing reduction, namespaced source
+candidate tools-only. Root/pipeline/timing/image/default gates remain distinct.
+The buffer executor handles independent poison, completion and paired timestamps.
+
 Authentic Solar input tooling: docs/solar-leaf-capture-2026-10-31.md.
 AIRSLF01 post-Lighting same-encoder readback, exact four-source cohort identity,
 owned SHA-256 packet and ABI-aware branch classification. Actual3418gravity

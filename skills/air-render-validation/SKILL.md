@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Headless actual Solar callers: docs/solar-authentic-callers-2026-10-31.md.
+Use tracked native gpu-buffer-fixture for bounded OWN buffer kernels when browser
+control is unavailable; never use it for browser-state/security bypass. Poison
+both numeric arms, require completion and compare words separately before cost
+acceptance. Same-device AB/BA timestamps are not frame/FPS; native pipeline
+creation is not dispatch/image. Retain failed cleanup/control evidence.
+
 Authentic Solar inputs: docs/solar-leaf-capture-2026-10-31.md. Old AIRRAY01
 captures Prepare, not valid reflected hits/prior local colors. New tools-only
 AIRSLF01 copies after Lighting/beforeSolar, matches all four actual sources and

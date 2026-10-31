@@ -1,0 +1,13 @@
+Observed tool output excerpt; not a new benchmark run.
+Command: native/target/debug/wgsl-pipeline-probe.exe .air-agents/solar-sky-full-pipelines.json
+Session: 45381, terminal exit 0.
+Adapter: NVIDIA GeForce RTX 3060 Ti, Vulkan, NVIDIA 617.42.
+PASS captured-solar bytes=87478 ms=115015.595
+PASS sky-body-only-directional bytes=108255 ms=126860.726
+PASS exact Vulkan pipeline creation; auto layout, no dispatch/image/FPS claim
+
+Captured original source SHA-256:
+758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631
+Derived source SHA-256:
+4861a4bb07359f706e3e592d42bf5919211e3d6d4f7132a9923b975feca34bba
+Cache/clock uncontrolled. No startup or Chrome compilation speedup accepted.

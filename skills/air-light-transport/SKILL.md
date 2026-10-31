@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Authentic secondary-sky caller candidate: docs/solar-authentic-callers-2026-10-31.md.
+Use CAMERA+bias with actual leaf.rd for getSkyColorInternal body clipping, not
+reflected origins or surface-Sun callers. Scoped six-helper clone leaves all
+other Solar paths exact.913captured component roots match; Vulkan query2.965->
+2.171ms, but full pipeline115->127s (uncontrolled), no whole-frame/default proof.
+Surface Sun3418-case directional gate savedZEROqueries; do not repeat unchanged.
+
 Explicit terrain BVH candidate: docs/terrain-triangle-bvh-2026-10-31.md.
 Shared static local-triangle index preserves canonical terrain leaf predicates,
 not character tolerances. Actual4294GPU queries match independent full scan,

@@ -23,8 +23,8 @@ One reusable Codex worker Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af is idle
   Tests2659PASS/1skip; build124.7s/app.81fda58083.js/character.9a8aa5178b.js;
   offline native check7.92sPASS/52warnings, not native execution.
 - Code pushed codex/aerial-cost-policy-candidate-20261031. Latest evidence
-  checkpointf9ad547b94fb1339989712aa35c6f12eb7577ee5 pushed to
-  codex/specular-field-cost-20261030, includes closed parent-height +stage costs.
+  checkpoint1a2f557e406da3a049d44f7f9246c010a56e25c4 pushed to
+  codex/specular-field-cost-20261030, includes authentic Solar packet/tools.
 - Public runtime last verified3ff2ca6d, not this candidate; no new production
   deployment. Existing trusted HTTPS4173 serverPID22468 serves ROOT/dist.
   No new servers/native windows/terminal pileups.
@@ -51,6 +51,27 @@ docs/evidence/planet-regression-isolation-2026-10-30. No useful FPS claim.
 
 ## Live Handle And Next Action
 
+LATEST: docs/solar-authentic-callers-2026-10-31.md. Native Vulkan own-kernel
+executor implemented/repaired/tested, noGUI.39affectedNode/NagaPASS. Actual
+surfaceSun3418calls ->48378fieldqueries original/parent/composed unchanged; CLOSED.
+Actual secondarySky camera/body913calls ->45891/35653/35366queries, roots exact.
+Maxfieldqueries1025->488; p95162->132. UNINSTRUMENTED same-device AB/BA root-pair
+2.965024->2.171288ms,16samples/4warmups/8dispatchbatch,3652words equal/errors0.
+Positive writerPASS; omitted/paired-omittedwriterdetected; actual-query omission
+0vs48378 detected. Initialharness double-unmap fixed/mappedstatetracked; failed
+reportretained, notaccepted. Reviewcaughtsnapshot/transformgapsfixed+tests.
+Tools-only scopedSolarSkyBodyDirectional six-helper clone nowexists/testsPASS;
+changes ONLYgetSkyColorInternal bodycall, othersource/routines unchanged.
+Exact fullVulkan pipeline creationPASS baseline115015.595/candidate126860.726ms
+(uncontrolled/no startupwin). Session45381 TERMINAL exit0; no nativecompiler or
+other shelljoblive. Workercompleted/idle. NO default/host/release/promotion.
+NEXT: preserve this positive COMPONENT result withoutclaimingwholeFPS. Need
+fullbody/HDR/ordinary/cost+Chromecompile acceptance, or materially narrower typed
+source-cohort representation to address the stillhuge compilerclosure. Do not
+repeat unchanged counter/timing/fullpipeline pairs. Browserstillunattached;
+do not bypass URLconfidence/security or killunrelatedChrome tabs/processes.
+
+
 LATEST: authentic post-Lighting overlayb16842947db6 actual capture COMPLETE
 current03116 on Chrome3/replayTab1570325110:
 https://localhost:4173/ground/solar-leaf-runtime.html?scene=earth&qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual
@@ -66,12 +87,10 @@ preserved. DO NOT recapture/recompile/re-download unchanged.
 BrowserUse lostattachmentduringdownload (fileSUCCESS); nativefallback safety
 stopped onURLconfidence. Retirement UNVERIFIED, lastscene1Hz/ready/errors0before
 download. No browsersecuritybypass, no broadprocesskill. Source work continues.
-NEW source-only authentic3418gravitySolar root COMPONENT replay is implemented
-in research tools/candidates/solar-surface-relief-replay.mjs, staged ROOT/
-.air-agents/solar-surface-relief-v1/fixture.json;3focused/NagaPASS. Computesactual
-position/bias/guards onGPU, excludesexplicitterrain/sky/finalSolar. Worker owns
-newnative headlessbufferfixture executor, check stillinprogress; pollworker
-notrestart. This can execute ownQA kernels without browserUI/security bypass.
+Authentic caller fixtures ROOT/.air-agents/solar-surface-relief-v1 and
+solar-sky-body*-v1 nowCOMPLETED. Replay computesactualposition/bias/guards onGPU,
+excludesexplicitterrain/finalSolar. Headless executor build/runCOMPLETED above;
+no browserUI/security bypass. Captures andallraw reports are in evidence folder.
 
 Previous completed profile (not live):
 

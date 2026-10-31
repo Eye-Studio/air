@@ -1,0 +1,138 @@
+{
+  "scope": "Authentic sky Solar global-root component only; instrumented counts, not GPU frame time or FPS",
+  "arms": [
+    {
+      "arm": "solar-sky-body-v1",
+      "receipt": {
+        "candidate": "baseline",
+        "caller": "sky-body",
+        "count": 913,
+        "inputSummary": {
+          "records": 65536,
+          "nonSpecular": 0,
+          "passThrough": 0,
+          "disabledReflection": 60484,
+          "sky": 913,
+          "unshaded": 0,
+          "emissive": 0,
+          "shadedSurface": 4139
+        },
+        "scope": "Authentic captured sky-leaf initial CAMERA-origin body-clipping global root component. Excludes Sun/volume queries, explicit terrain masking/selection, final sky radiance and game FPS.",
+        "sourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+        "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+        "codeSHA256": "7c63df45781b8301839ea8277788b371510512a49e6d0967c4649c6d3f92946e",
+        "tileIndex": 5,
+        "frameSerial": 48
+      },
+      "adapter": {
+        "backend": "Vulkan",
+        "device": 9353,
+        "deviceType": "DiscreteGpu",
+        "driver": "NVIDIA",
+        "driverInfo": "617.42",
+        "name": "NVIDIA GeForce RTX 3060 Ti",
+        "vendor": 4318
+      },
+      "compileMillis": 1791.6236,
+      "records": 913,
+      "called": 913,
+      "skipped": 0,
+      "hits": 0,
+      "totalQueries": 45891,
+      "rootDifferences": 0,
+      "medianQueries": 19,
+      "p95Queries": 162,
+      "maxQueries": 1025,
+      "queryReductionFraction": 0
+    },
+    {
+      "arm": "solar-sky-body-parent-v1",
+      "receipt": {
+        "candidate": "parent",
+        "caller": "sky-body",
+        "count": 913,
+        "inputSummary": {
+          "records": 65536,
+          "nonSpecular": 0,
+          "passThrough": 0,
+          "disabledReflection": 60484,
+          "sky": 913,
+          "unshaded": 0,
+          "emissive": 0,
+          "shadedSurface": 4139
+        },
+        "scope": "Authentic captured sky-leaf initial CAMERA-origin body-clipping global root component. Excludes Sun/volume queries, explicit terrain masking/selection, final sky radiance and game FPS.",
+        "sourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+        "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+        "codeSHA256": "a95ffa70591d9dd67bcd24d1a8437d9467edddef7bf8904d85768dde3fe86d70",
+        "tileIndex": 5,
+        "frameSerial": 48
+      },
+      "adapter": {
+        "backend": "Vulkan",
+        "device": 9353,
+        "deviceType": "DiscreteGpu",
+        "driver": "NVIDIA",
+        "driverInfo": "617.42",
+        "name": "NVIDIA GeForce RTX 3060 Ti",
+        "vendor": 4318
+      },
+      "compileMillis": 1869.4264999999998,
+      "records": 913,
+      "called": 913,
+      "skipped": 0,
+      "hits": 0,
+      "totalQueries": 35653,
+      "rootDifferences": 0,
+      "medianQueries": 19,
+      "p95Queries": 132,
+      "maxQueries": 488,
+      "queryReductionFraction": 0.2230938528251727
+    },
+    {
+      "arm": "solar-sky-body-composed-v1",
+      "receipt": {
+        "candidate": "composed",
+        "caller": "sky-body",
+        "count": 913,
+        "inputSummary": {
+          "records": 65536,
+          "nonSpecular": 0,
+          "passThrough": 0,
+          "disabledReflection": 60484,
+          "sky": 913,
+          "unshaded": 0,
+          "emissive": 0,
+          "shadedSurface": 4139
+        },
+        "scope": "Authentic captured sky-leaf initial CAMERA-origin body-clipping global root component. Excludes Sun/volume queries, explicit terrain masking/selection, final sky radiance and game FPS.",
+        "sourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+        "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+        "codeSHA256": "5ac15992ccd9289c8404432c9f476fd0c84063e0ba8e2be15aceebd9b1ad9e91",
+        "tileIndex": 5,
+        "frameSerial": 48
+      },
+      "adapter": {
+        "backend": "Vulkan",
+        "device": 9353,
+        "deviceType": "DiscreteGpu",
+        "driver": "NVIDIA",
+        "driverInfo": "617.42",
+        "name": "NVIDIA GeForce RTX 3060 Ti",
+        "vendor": 4318
+      },
+      "compileMillis": 2326.738,
+      "records": 913,
+      "called": 913,
+      "skipped": 0,
+      "hits": 0,
+      "totalQueries": 35366,
+      "rootDifferences": 0,
+      "medianQueries": 19,
+      "p95Queries": 132,
+      "maxQueries": 488,
+      "queryReductionFraction": 0.22934780240134234
+    }
+  ],
+  "decision": "Query-count reduction needs a matched uninstrumented timing gate; no full-frame acceptance."
+}
