@@ -530,6 +530,8 @@
           throw Error('Solar comparison changed transport contract');
         }
         const code = window.EngineWgslModuleSelector.selectStageModuleSource(changed.files['specular-solar-lighting.wgsl'], 'specularMain');
+        record.sources=Object.freeze({baseline:window.EngineWgslModuleSelector.selectStageModuleSource(
+          graph.files['specular-solar-lighting.wgsl'],'specularMain'),candidate:code});
         let pipeline;
         if (pipelineCache) {
           pipeline = await pipelineCache.getCompute(device, { code, entryPoint: 'specularMain',
@@ -552,9 +554,10 @@
       if (compilationStopped || bank.cloudTransport || bank.reliefSourceCapability !== 'full' || !pipeline || !graph) return null;
       const baseline = Object.freeze({ ...bank.pipelines });
       return Object.freeze({ baseline, candidate: Object.freeze({ ...baseline, specularSolarLighting: pipeline }),
-        createTransport: (width, height) => window.EngineWebGPUGlassTransport.createWebGPUTransport({ device,
+        sources:bank.solarSkyComparison.sources,
+        createTransport: (width, height, { diagnosticCopySource = false } = {}) => window.EngineWebGPUGlassTransport.createWebGPUTransport({ device,
           layouts: transportLayouts, stages: SPECULAR_TRANSPORT_STAGES, label: 'solar-sky-comparison',
-          recordStride: graph.manifest.bytesPerPixel, targetWidth: width, targetHeight: height }) });
+          recordStride: graph.manifest.bytesPerPixel, targetWidth: width, targetHeight: height, diagnosticCopySource }) });
     }
 
     const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {

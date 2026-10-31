@@ -306,10 +306,10 @@
       afterAerialComparisonSubmit() { aerialComparison?.submitted(); },
       abortAerialComparison(error) { aerialComparison?.abortUnsubmitted(error); },
       closeAerialComparison() { return aerialComparison?.close(); },
-      requestSolarSkyComparison() {
+      requestSolarSkyComparison(witnessRequest = null) {
         solarSkyComparison ||= window.EngineWebGPUAerialComparison.create({ device,
           createPairOwner: window.EngineSolarSkyPairOwner.create, analyze: window.EngineHDRPairStats.analyze });
-        return solarSkyComparison.request();
+        return solarSkyComparison.request(witnessRequest);
       },
       getSolarSkyComparisonStatus() { return solarSkyComparison?.getStatus() ?? {state:'unrequested'}; },
       isSolarSkyComparisonRequested() { return solarSkyComparison?.getStatus().state === 'requested'; },
@@ -474,6 +474,7 @@
                 const view = proPassOptions.aerialFieldView;
                 if (!view?.atmosphereEnabled || view.cloudsEnabled || view.waterEnabled) throw Error('Solar comparison frame requires clear dry atmosphere');
                 solarSkyComparison.encode({ encoder, runtime: proPipelines.getSolarSkyComparisonRuntime(), sceneBindGroup,
+                  witnessResources:proPassOptions.solarSkyWitnessResources,
                   views: this.getProBufferViews(), input: 'fxScratch', targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
                   metadata: { serial: comparisonFrameSerial, generation, viewSlot: currentViewSlot,
                     source: proPipelines.reliefSourceCapability, view, uniforms: proPassOptions.solarSkyUniforms ?? null } });

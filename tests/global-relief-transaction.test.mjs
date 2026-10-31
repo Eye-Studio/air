@@ -68,14 +68,14 @@ test('point relief validates before allocation, rebases only128B, and preserves 
   owner.dispose();
 });
 
-function setup() {
+function setup(diagnosticCopySource = false) {
   const writes = [], allocations = [];
   let failWrite = false;
   const scope = { window: {
     EngineTerrainGpuPacket: { CAPACITY_BYTES: 64, pack() {},
       packDisabled: () => new Float32Array(16), createUploadState: () => ({}) },
     EngineWaterGpuPacket: { CAPACITY_BYTES: 128, pack() {}, packDisabled: () => new Float32Array(32) },
-  }, Float32Array, GPUBufferUsage: { STORAGE: 1, COPY_DST: 2 } };
+  }, Float32Array, GPUBufferUsage: { STORAGE: 1, COPY_DST: 2, COPY_SRC: 4 } };
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-scene-buffers.js', import.meta.url), 'utf8'), scope);
   const device = { createBuffer(options) {
     const buffer = { ...options, destroyed: 0, destroy() { this.destroyed++; } };
@@ -85,11 +85,25 @@ function setup() {
     writes.push({ buffer, offset, data });
   } } };
   const owner = scope.window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device,
-    { maxSpheres: 1, globalRelief: true });
+    { maxSpheres: 1, globalRelief: true, diagnosticCopySource });
   const packet = decodeGlobalRelief(readFileSync(new URL(
     '../assets/world/terrain/global/relief-10min.airdem', import.meta.url))).gpuPacket(6371000);
   return { owner, packet, allocations, writes, failWrites() { failWrite = true; } };
 }
+
+test('diagnostic COPY_SRC follows exact terrain/relief handles across atomic swaps; default unchanged',()=>{
+  for(const enabled of [false,true]){
+    const {owner,packet,allocations}=setup(enabled),previous=owner.globalReliefBuffer;
+    assert.equal(Boolean(owner.terrainBuffer.usage&4),enabled);
+    assert.equal(Boolean(previous.usage&4),enabled);
+    const transaction=owner.prepareGlobalRelief(packet);
+    assert.equal(Boolean(transaction.buffer.usage&4),enabled);
+    transaction.commit();assert.equal(owner.globalReliefBuffer,transaction.buffer);
+    transaction.rollback();assert.equal(owner.globalReliefBuffer,previous);transaction.dispose();
+    assert.ok(allocations.filter(b=>!['global-relief','global-relief-candidate','terrain-patch'].includes(b.label)).every(b=>!(b.usage&4)));
+    owner.dispose();
+  }
+});
 
 test('prepared relief does not change live storage; commit and rollback preserve both generations', () => {
   const { owner, packet, writes } = setup();

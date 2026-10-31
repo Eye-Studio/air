@@ -61,7 +61,7 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     });
   } };
   const owner = window.EngineWebGPUAerialComparison.create({ device,
-    [customPair?'createPairOwner':'createFieldOwner']() { const field = { disposed: 0, encode(args) {
+    [customPair?'createPairOwner':'createFieldOwner'](creation) { const field = { creation, disposed: 0, encode(args) {
       events.push(['field']); field.args = args;
       if (fieldFailure) throw Error('field encoding failed');
       commands.push(() => { if (!omitCompute) {
@@ -87,6 +87,22 @@ test('custom pair uses shared poison/readback lifetime without encoding the atmo
   const omitted=fixture({customPair:true,omitCompute:true}),bad=omitted.owner.request();
   omitted.owner.encode(omitted.args);omitted.submit();await assert.rejects(bad,/nonfinite|invalid/i);
   assert.equal(omitted.fields[0].disposed,1);
+});
+
+test('optional witness retains exact resource handles and drains before private pair retirement',async()=>{
+  const f=fixture({customPair:true}),point={x:1,y:0},resources={uniform:{},terrain:{},relief:{}};
+  const pending=f.owner.request(point);point.x=99;
+  assert.equal(f.owner.encode({...f.args,witnessResources:resources}),true);
+  assert.deepEqual({...f.fields[0].creation.witnessRequest},{x:1,y:0});
+  assert.equal(f.fields[0].creation.witnessResources,resources);
+  const gate=deferred(),payload={binary:true};f.fields[0].readWitness=()=>gate.promise;
+  f.submit();await tick();assert.equal(f.fields[0].disposed,0);
+  gate.resolve(payload);assert.equal((await pending).witness,payload);assert.equal(f.fields[0].disposed,1);
+  const bad=fixture({customPair:true}),rejected=bad.owner.request({x:1,y:0});bad.owner.encode(bad.args);
+  bad.fields[0].readWitness=()=>Promise.reject(false);bad.submit();await assert.rejects(rejected,e=>e===false);
+  assert.equal(bad.fields[0].disposed,1);assert.ok(bad.buffers.every(b=>b.destroyed===1));
+  const ordinary=fixture();await assert.rejects(ordinary.owner.request({x:1,y:0}),/Invalid pixel/);
+  assert.equal(ordinary.buffers.length,0);
 });
 
 test('same-view canonical/field encodes use private targets, exact bindings/offset copies and detached metadata', async () => {

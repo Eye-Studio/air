@@ -33,6 +33,25 @@ test('pair rejects a second changed leaf or absent candidate before scratch allo
   }
   assert.equal(created,0);
 });
+test('explicit witness observes both arms and owns its retirement; default has no observer',async()=>{
+  const observed=[],calls=[];let retired=0,transportRetired=0;
+  const witness={observer(...args){observed.push(args);},async read(){return {exactBytes:true};},dispose(){retired++;}};
+  const pipeline={getBindGroupLayout:()=>({})},baseline={specularSolarLighting:pipeline};
+  const sources={baseline:'canonical source',candidate:'candidate source'};
+  const runtime={baseline,candidate:{specularSolarLighting:{...pipeline}},sources,createTransport(w,h,options){
+    assert.deepEqual(options,{diagnosticCopySource:true});return {beginFrame(){},encode(...args){calls.push(args);args[7].afterStage({stageId:'specularLighting'});},dispose(){transportRetired++;}};
+  }};
+  const owner=createSolarSkyPairOwner({device:{createBindGroup:x=>x},witness});
+  await assert.rejects(owner.readWitness(),/unavailable/);
+  const encoder={},views={litColorView:{},fxScratchView:{}};
+  owner.encode({encoder,runtime,views,targetWidth:8,targetHeight:8,viewWidth:8,viewHeight:8});
+  assert.deepEqual(observed.map(a=>a[0]),['baseline','candidate']);
+  assert.ok(observed.every(a=>a[1]===encoder&&a[2].stageId==='specularLighting'));
+  assert.equal(calls.length,2);assert.deepEqual(await owner.readWitness(),{exactBytes:true,sources});
+  owner.dispose();owner.dispose();assert.equal(retired,1);assert.equal(transportRetired,1);
+  await assert.rejects(owner.readWitness(),/unavailable/);
+  for(const invalid of [{},{observer(){},read(){}}])assert.throws(()=>createSolarSkyPairOwner({device:{},witness:invalid}),/witness owner/);
+});
 test('Solar comparison UI is strictly explicit loopback; no preparation on attach and abort removes it',async()=>{
   const signal=new AbortController().signal;
   for(const hostname of ['airengine.tech','192.168.2.80','localhost.evil','localhost'])for(const search of ['', '?solarSkyCompare=1','?framePerf=1']){

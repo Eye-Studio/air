@@ -22,7 +22,8 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
+    preferredTileEdge = preferredTileEdgeRequested(recordStride), diagnosticCopySource = false }) {
+    if (typeof diagnosticCopySource !== 'boolean') throw TypeError('Transport diagnosticCopySource must be boolean');
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -34,7 +35,8 @@
     });
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
-    const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
+    const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes,
+      usage: GPUBufferUsage.STORAGE | (diagnosticCopySource ? GPUBufferUsage.COPY_SRC : 0) });
     const snapshots = new Map();
     const retired = [];
     const profileStages = stageProfilingRequested(label);
@@ -69,6 +71,12 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        const afterStage = options.afterStage;
+        if (afterStage !== undefined && (typeof afterStage !== 'function' || !diagnosticCopySource)) {
+          throw TypeError('Transport afterStage requires diagnosticCopySource and a synchronous observer');
+        }
+        if (afterStage && options.prepareIndirect !== undefined) throw TypeError('Transport stage witness cannot mix with indirect preparation');
+        const splitStages = profileStages || Boolean(afterStage);
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -86,7 +94,7 @@
         let boundGroup2;
         let boundOffset;
         try {
-        groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
+        groupedPass = splitStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
         for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
@@ -111,7 +119,18 @@
           }
           if (admission) admission.dispatch(pass, tileIndex, stage.depth);
           else pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
-          } finally { if (profileStages) pass.end(); }
+          } finally { if (splitStages) pass.end(); }
+          if (afterStage) {
+            // The pass is closed: the caller may copy a row-major scratch slice
+            // before Solar or the next tile overwrites it. No reserved record0.
+            // Observer failure propagates; the caller must discard that encoder.
+            const result = afterStage(Object.freeze({ stageId: stage.id, tileIndex, tile, plan: view.plan,
+              scratch, parameters: view.parameters, recordStride }));
+            if (result && typeof result.then === 'function') {
+              Promise.resolve(result).catch(() => {});
+              throw TypeError('Transport afterStage observer must be synchronous');
+            }
+          }
         }
         } finally { try { groupedPass?.end(); } finally { admission?.finish(); } }
       },

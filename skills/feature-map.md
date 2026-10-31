@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Exact Solar pixel witness: docs/solar-pixel-witness-2026-11-01.md.
+rhi/solar-pixel-witness.mjs + transport afterStage copy same-frame BOTH384B
+records beforeSolar and exact496B/fullterrain/relief; AIRSOL01 stores owned
+bytes/metadata and selected WGSL hashes. Explicit local manual mono diagnostic;
+no ordinary math/default/cost change. New GPU witness remains OPEN, not proof
+of rootcause/performance fix or admission of rejected Solar candidate.
+
 Scoped Solar HDR successor: docs/solar-sky-hdr-2026-11-01.md. Shared six-clone
 builder matches measured archived code; explicit per-bank extra leaf and private
 full Specular pair compare identical GBuffer/direct/Glass inputs in one view.

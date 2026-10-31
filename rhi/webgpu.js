@@ -409,10 +409,11 @@ async function createWebGPURHI(canvas, {
     }
 
     const uniformBufferSize = 31 * 16;
+    const solarSkyWitnessRequest=window.EngineSolarSkyPairOwner?.readRequest?.(typeof location==='undefined'?null:location)??null;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | (solarSkyWitnessRequest?GPUBufferUsage.COPY_SRC:0),
     }));
     // 52 f32: legacy 48 + viewRect (minXY, maxExclusiveXY). Dual snapshot buffers
     // so stereo/compare can write each view once before submit (no overwrite bug).
@@ -430,7 +431,8 @@ async function createWebGPURHI(canvas, {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     let overlayViews = [];
-    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief });
+    sceneBuffers = createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes, maxLineLights, globalRelief,
+      diagnosticCopySource:solarSkyWitnessRequest!==null });
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
@@ -822,7 +824,7 @@ async function createWebGPURHI(canvas, {
       requestSolarSkyComparison() {
         if (disposed || encoder || !proPipelines.isCoreReady() || !proPipelines.getSolarSkyComparisonRuntime()
             || frame?.cloudLayer?.enabled || !(frame?.enableAtmosphere >= 0.5)) return Promise.reject(Error('Solar comparison requires an idle prepared clear dry world'));
-        return targets.requestSolarSkyComparison();
+        return targets.requestSolarSkyComparison(solarSkyWitnessRequest);
       },
       setAerialFieldEnabled(enabled) {
         mutableRigidResources();
@@ -1140,7 +1142,9 @@ async function createWebGPURHI(canvas, {
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
-            solarSkyUniforms: targets.isSolarSkyComparisonRequested() ? Array.from(uniformData) : null,
+            solarSkyUniforms: !solarSkyWitnessRequest && targets.isSolarSkyComparisonRequested() ? Array.from(uniformData) : null,
+            solarSkyWitnessResources: solarSkyWitnessRequest && targets.isSolarSkyComparisonRequested()
+              ? {uniform:uniformBuffers[viewSlot],terrain:sceneBuffers.terrainBuffer,relief:sceneBuffers.globalReliefBuffer} : null,
             // A rigid-only late layer does not need the actor's SSR snapshot.
             deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
             // The preliminary image supplies reflections/depth; optics run after the mesh.

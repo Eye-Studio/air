@@ -23,7 +23,9 @@
     return api;
   }
 
-  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+  function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false, diagnosticCopySource = false }) {
+    if(typeof diagnosticCopySource!=='boolean')throw TypeError('Scene diagnosticCopySource must be boolean');
+    const diagnosticUsage=diagnosticCopySource?GPUBufferUsage.COPY_SRC:0;
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -60,7 +62,7 @@
     // Fixed bounded terrain capacity (~1.1 MiB). Bind-group owns this buffer handle.
     let terrainBuffer = device.createBuffer({
       size: terrainApi.CAPACITY_BYTES,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
       label: 'terrain-patch',
     });
     const disabledTerrain = terrainApi.packDisabled();
@@ -75,7 +77,7 @@
     device.queue.writeBuffer(waterBuffer, 0, disabledWater);
     let globalReliefBuffer = device.createBuffer({
       size: globalRelief ? (16 + 2160 * 1080 + 2 * 602 * 602 + 7 + 2 * (40 + 1025 * 1025)) * 4 : 64,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
@@ -165,7 +167,7 @@
       const previous = globalReliefBuffer;
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
-        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | diagnosticUsage,
         label: 'global-relief-candidate' });
       try { device.queue.writeBuffer(candidate, 0, packet); }
       catch (error) { candidate.destroy(); throw error; }

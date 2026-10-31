@@ -78,6 +78,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Solar pixel witness: docs/solar-pixel-witness-2026-11-01.md. Explicit loopback
+query adds COPY_SRC only to diagnostic resources. Copy BOTH384B records after
+Lighting/beforeSolar scratch reuse plus exact496Buniform/fullterrain/relief;
+no reservedrecord0. AIRSOL01 owns bytes/metadata before async SHA and retains
+actual selected shader sources. Mono only; not complete surface replay. Tests
+are not GPU evidence, error localization, FPS improvement or candidate admission.
+
 Public02c4910c exact-zero solar guard: docs/solar-zero-visibility-2026-10-29.md.
 ActualGPU360cases/1890HDR components exact; clean2377Node/native-Naga/build,
 localEarth/Lab+publicLab/image/errors/menu pass. PublicDeploy40937480879

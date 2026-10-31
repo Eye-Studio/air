@@ -49,10 +49,13 @@
       if (active === record) active = null;
       state = closed ? 'closed' : record.settled && error !== null ? 'error' : 'complete';
     }
-    function request() {
+    function request(witnessRequest = null) {
       if (closed) return Promise.reject(Error('Aerial comparison closed'));
       if (active) return active.promise;
+      if(witnessRequest!==null && (!customPair || !Number.isSafeInteger(witnessRequest.x) || witnessRequest.x<0
+        || !Number.isSafeInteger(witnessRequest.y) || witnessRequest.y<0))return Promise.reject(TypeError('Invalid pixel witness request'));
       const record = { buffers: [], textures: [], field: null, encoded: false, submitted: false, settled: false, hasEncodeError: false };
+      record.witnessRequest=witnessRequest===null?null:Object.freeze({x:witnessRequest.x,y:witnessRequest.y});
       record.promise = new Promise((resolve, reject) => { record.resolve = resolve; record.reject = reject; });
       record.promise.catch(() => {});
       active = record; state = 'requested'; error = null; metadata = null;
@@ -97,7 +100,7 @@
         }
         const outputViews = record.textures.map(texture => texture.createView());
         if (customPair) {
-          record.field = createPairOwner({ device });
+          record.field = createPairOwner({ device, witnessRequest:record.witnessRequest, witnessResources:args.witnessResources });
           if (!record.field?.encode || !record.field.dispose) throw TypeError('Private pair owner required');
           record.encoded = true;
           record.field.encode({ ...args, baselineView: outputViews[0], candidateView: outputViews[1] });
@@ -158,8 +161,10 @@
           const [baseline, candidate] = record.buffers.map(buffer => new Uint8Array(buffer.getMappedRange().slice(0)));
           const analysis = analyze({ width: record.width, height: record.height, bytesPerRow: record.bytesPerRow, baseline, candidate });
           if (analysis && typeof analysis.then === 'function') { Promise.resolve(analysis).catch(() => {}); throw TypeError('Synchronous HDR analyzer required'); }
+          const witness=record.witnessRequest===null?null:await record.field.readWitness();
+          if(closed)throw Error('Aerial comparison closed');
           settle(record, null, Object.freeze({ metadata: record.metadata, width: record.width, height: record.height,
-            bytesPerRow: record.bytesPerRow, analysis }), true);
+            bytesPerRow: record.bytesPerRow, analysis, ...(witness===null?{}:{witness}) }), true);
         } catch (failure) { settle(record, failure); }
         finally { if (timer !== null) clearTimeout(timer); cleanup(record); }
       })());
