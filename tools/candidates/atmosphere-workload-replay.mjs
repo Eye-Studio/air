@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { summarizeSolarLeafWorkload } from './solar-leaf-workload.mjs';
 import { snapshotAtmosphereWorkload } from './atmosphere-workload.mjs';
+import { applySolarSkyBodyDirectionalSource } from './solar-sky-body-directional.mjs';
 
 const PINS = { specularSolarLight: 0x06276d98, getSkyColorInternal: 0x8fd33308,
   atmosphereDensity: 0x15a95e0e, opticalDepthToSun: 0x12980a8b, integrateAtmosphereSegment: 0xc937d669 };
@@ -15,7 +16,8 @@ function own(object, key) {
  * directions. It is not the rest of Solar (surface shading, stars/glare/clouds),
  * a primary full-frame capture, or a frame/FPS measurement.
  */
-export async function buildAtmosphereWorkloadReplay(packet) {
+export async function buildAtmosphereWorkloadReplay(packet, variant = 'canonical') {
+  if (!['canonical', 'sky-directional'].includes(variant)) throw Error('Unsupported atmosphere replay variant');
   if (own(packet, 'capturePoint') !== 'after-specularLighting'
     || own(packet, 'resourceScope') !== 'atmosphere-body') {
     throw Error('Captured atmosphere-body resources and generation required');
@@ -51,6 +53,8 @@ export async function buildAtmosphereWorkloadReplay(packet) {
   const flag = new DataView(sections.uniforms.buffer, sections.uniforms.byteOffset, sections.uniforms.byteLength)
     .getFloat32(flagField * 16 + 8, true);
   if (!Number.isFinite(flag) || flag < 0.5) throw Error('Atmosphere integral was not reached by the disabled Solar sky caller');
+  if (variant === 'sky-directional' && ownedMetadata.manifest.primaryWater !== false) throw Error('Dry sky directional replay required');
+  const replaySource = variant === 'sky-directional' ? applySolarSkyBodyDirectionalSource(source, selector.functionRange) : source;
   const entry = `
 @group(3) @binding(0) var<storage,read> atmosphereWorkloadReplayDirections:array<vec4f>;
 @group(3) @binding(1) var<storage,read_write> atmosphereWorkloadReplayOutput:array<vec4f>;
@@ -60,19 +64,19 @@ fn atmosphereWorkloadReplayMain(@builtin(global_invocation_id) id:vec3u){
  let rd=atmosphereWorkloadReplayDirections[id.x].xyz;
  // Match getSkyColorInternal: camera origin and outward bias, NOT leaf.ro.
  let up=normalize(uCamPos()-uBodyCenter());
- let bodyHit=intersectGravityBody(uCamPos()+up*SURFACE_RAY_BIAS,rd);
+ let bodyHit=${variant === 'sky-directional' ? 'solarSkyBody_intersectGravityBody' : 'intersectGravityBody'}(uCamPos()+up*SURFACE_RAY_BIAS,rd);
  let atmosphere=integrateAtmosphereSegment(rd,bodyHit,false);
  atmosphereWorkloadReplayOutput[id.x*2u]=atmosphere;
  atmosphereWorkloadReplayOutput[id.x*2u+1u]=vec4f(bodyHit,1.0,0.0,1234.0);
 }`;
-  const code = selector.selectStageModuleSource(source + entry, 'atmosphereWorkloadReplayMain');
+  const code = selector.selectStageModuleSource(replaySource + entry, 'atmosphereWorkloadReplayMain');
   if (!code.includes('@binding(16)') || !code.includes('@binding(18)') || !code.includes('fn intersectTerrainPatch(')) {
     throw Error('Complete body/terrain source closure required');
   }
-  return { code, entryPoint: 'atmosphereWorkloadReplayMain', count: indices.length, directions, pixels,
+  return { code, variant, entryPoint: 'atmosphereWorkloadReplayMain', count: indices.length, directions, pixels,
     uniforms: sections.uniforms, relief: sections.relief, terrain: sections.terrain,
     dispatch: [Math.ceil(indices.length / 32), 1, 1], outputBytes: indices.length * 32,
     completion: { strideWords: 8, offsetWords: 7, value: 1150959616 },
     terrainVersion: ownedMetadata.terrainVersion,
-    scope: 'Canonical complete atmosphere integral at captured Solar SKY directions with supplied terrain. Excludes remaining Solar, primary full-frame execution, GPU cost and FPS.' };
+    scope: `${variant === 'canonical' ? 'Canonical' : 'Tools-only empirical sky-camera directional clipping with canonical'} complete atmosphere integral at captured Solar SKY directions with supplied terrain. Excludes remaining Solar, primary full-frame execution, GPU cost and FPS.` };
 }

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Complete atmosphere consumer: docs/atmosphere-integral-cost-2026-10-31.md.
+Existing directional camera clone now measured with full canonical integral and
+terrain:913rays/7304words exact, GPU4.710->3.293ms (-30.08%). Not oldroot-only
+cost, but still NOTfullSolar/frame/startup/native/default. Counter attribution
+camera45891 vs integral2716 field-helper entries; terraintriangles0 inthis tile.
+Do not infer general sun/terrain savings, retryunchanged, or deployfromcounts.
+
 Mixed interval root successor CLOSED: docs/mixed-interval-current-cost-2026-10-31.md.
 All5052paired roots exact, yet GPU2.072->2.882ms (+39%). Fewer trace samples do
 not pay for6995proof attempts. No integration/retry/parameter churn from earlier

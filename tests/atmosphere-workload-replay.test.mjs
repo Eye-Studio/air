@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { buildAtmosphereWorkloadReplay } from '../tools/candidates/atmosphere-workload-replay.mjs';
+import { buildAtmosphereWorkloadCounters, ATMOSPHERE_COUNTER_NAMES } from '../tools/candidates/atmosphere-workload-counters.mjs';
 import { encodeAtmosphereWorkload, decodeAtmosphereWorkload } from '../tools/candidates/atmosphere-workload.mjs';
 
 const { manifest: factory, ray, builder } = await loadRayTransport('specular');
@@ -105,4 +106,48 @@ test('complete canonical atmosphere closure validates in actual Naga', { skip: !
   const result = await buildAtmosphereWorkloadReplay(controlledPacket());
   const checked = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], { input: result.code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
   assert.ifError(checked.error); assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+});
+
+test('work counters preserve original helper arithmetic and separate camera/integral phases', async () => {
+  const replay = await buildAtmosphereWorkloadReplay(controlledPacket()), before = replay.code;
+  const input = { ...replay }, pending = buildAtmosphereWorkloadCounters(input);
+  input.code = 'changed during selector load'; input.count = 999;
+  const counted = await pending;
+  assert.equal(replay.code, before); assert.equal(counted.outputBytes, replay.count * 96);
+  assert.deepEqual(counted.counterNames, ATMOSPHERE_COUNTER_NAMES);
+  assert.deepEqual(counted.completion, { strideWords: 24, offsetWords: 7, value: 1150959616 });
+  for (const [index, name] of ['intersectGravityBodyDistanceHit', 'globalReliefTraceSample',
+    'intersectTerrainPatchLocalAt', 'terrainIntersectTriangle', 'atmosphereDensity',
+    'opticalDepthToSun', 'intersectGlobalReliefDistance', 'terrainHeightSampleAt'].entries()) {
+    const text = builder.functionRange(counted.code, name).text;
+    const insertion = `\n atmosphereDiagnosticCounts[atmosphereDiagnosticPhase*8u+${index}u]+=1u;`;
+    assert.equal(text.split(insertion).length, 2);
+    assert.equal(text.replace(insertion, ''), builder.functionRange(before, name).text);
+  }
+  assert.match(counted.code, /atmosphereDiagnosticPhase=1u;\n let atmosphere=integrateAtmosphereSegment/);
+  assert.match(counted.scope, /Instrumented time is not GPU cost/);
+  await assert.rejects(buildAtmosphereWorkloadCounters(counted), /Uninstrumented canonical/);
+  await assert.rejects(buildAtmosphereWorkloadCounters({ ...replay, code: before.replace(' let rd=', ' var rd=') }), /entry drift/);
+  if (process.env.AIR_WGSL_VALIDATOR) {
+    const checked = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], { input: counted.code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    assert.ifError(checked.error); assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  }
+});
+
+test('complete-integral directional arm changes only the initial camera body query', async () => {
+  const packet = controlledPacket();
+  const original = await buildAtmosphereWorkloadReplay(packet);
+  const changed = await buildAtmosphereWorkloadReplay(packet, 'sky-directional');
+  assert.match(changed.code, /let bodyHit=solarSkyBody_intersectGravityBody\(/);
+  for (const name of ['integrateAtmosphereSegment', 'opticalDepthToSun', 'atmosphereDensity',
+    'globalReliefField', 'intersectGlobalReliefDistance', 'intersectGravityBody']) {
+    assert.equal(builder.functionRange(changed.code, name).text, builder.functionRange(original.code, name).text);
+  }
+  assert.deepEqual(changed.terrain, original.terrain); assert.deepEqual(changed.directions, original.directions);
+  await assert.rejects(buildAtmosphereWorkloadReplay(packet, 'unknown'), /Unsupported/);
+  await assert.rejects(buildAtmosphereWorkloadCounters(changed), /Uninstrumented canonical/);
+  if (process.env.AIR_WGSL_VALIDATOR) {
+    const result = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], { input: changed.code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    assert.ifError(result.error); assert.equal(result.status, 0, result.stdout + result.stderr);
+  }
 });

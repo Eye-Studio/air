@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Complete Atmosphere Cost: Positive Scoped Gate
+
+Read docs/atmosphere-integral-cost-2026-10-31.md. Actual913SKY complete integral
+canonical4.710452->directional3.293378ms (-30.0836%) same-device16AB/BAx8,
+all7304words exact vs both arms AND archivedbaseline, errors0. NOTfullSolar/
+frame/FPS/startup/default. Reuses EXISTING scopedclones unchanged in NEW complete
+consumer, not old root-only rerun. Counts baselinecamera45891 vs integral2716
+TraceSample entries; terraintriangles0 despite suppliedcompletebuffer. Counter
+7304originalwords exact, counts validatedbynewstrict independentCodex analyzer.
+42focusedtests/Naga PASS. Sessions94380/98514TERMINAL, no browseraction/window/
+server/publicdeploy. OldfullSolar115->127s startupfailure stillstands. No
+unchangedpair/capture retry; fullSolar/frame/moving/native/browsergates remain.
+
 ## Atmosphere Replay Resource Gap
 
 ACTUAL successor now COMPLETE, not pending: read the final section of

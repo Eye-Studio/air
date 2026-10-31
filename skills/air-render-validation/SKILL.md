@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Complete-integral matched cost: docs/atmosphere-integral-cost-2026-10-31.md.
+Counters preserve original8words/ray then16f32entrycounts; require rawbit equality
+and finite nonnegative integer counts<2^24. Never time instrumentedsource as an
+optimization. Actual uninstrumented913ray pair all7304words exact,30.08%lower
+cost; fullSolar/frame/startup/HDR/native gates remain OPEN. Reuse savedinputs.
+
 Complete atmosphere resource replay: docs/atmosphere-workload-replay-2026-10-31.md.
 AIRATM01 snapshots full binding16 terrain capacity and generation; old AIRSLF01
 is insufficient for canonical atmosphere body closure. Actual03116frame75/tile5

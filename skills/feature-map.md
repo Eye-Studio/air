@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Complete-integral consumer cost: docs/atmosphere-integral-cost-2026-10-31.md.
+Research atmosphere-workload-replay.mjs explicit sky-directional arm, private
+phase counters and strict analyzer. Actual913ray complete integral30.08%lower
+GPUcost/exact7304words. NotfullSolar/frame/startup/native/public admission.
+
 Atmosphere complete-resource replay: docs/atmosphere-workload-replay-2026-10-31.md.
 Research AIRATM01/terrain ownership + canonical SKY integral, CLI staging and
 controlled actual Vulkan four-ray semantics pass. Authentic terrain capture and

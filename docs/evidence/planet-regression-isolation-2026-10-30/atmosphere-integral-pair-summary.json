@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "scope": "Uninstrumented complete atmosphere integral pair at actual SKY directions. Not full Solar/frame/FPS.",
+  "failures": [],
+  "sourceFrame": 75,
+  "rays": 913,
+  "outputWords": 7304,
+  "differences": 0,
+  "originalDrift": 0,
+  "medianPerDispatchMs": [
+    4.710452,
+    3.2933779999999997
+  ],
+  "reductionPercent": 30.083609810693336,
+  "clocksLocked": false,
+  "compileCacheControlled": false,
+  "compileMillis": 71.99,
+  "candidateCompileMillis": 17655.2404,
+  "fixtureSHA256": "f95b9c43c9bef74a88d96f6408ec3ef21e4408b24c0937d76576173f2030def4",
+  "reportSHA256": "9eba057a6d1cc259f5707cb7887d78ce0c0c1f5818ef2586d365389780cea210"
+}

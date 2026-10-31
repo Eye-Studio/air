@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "scope": "Diagnostic counts split camera/body and atmosphere-integral phases. Instrumented time is not GPU cost; compare radiance/body outputs to uninstrumented replay before interpreting counts.",
+  "mode": "counters",
+  "counterNames": [
+    "bodyQueries",
+    "reliefSamples",
+    "terrainLocalQueries",
+    "terrainTriangles",
+    "densitySamples",
+    "sunOpticalDepthQueries",
+    "reliefRoots",
+    "terrainHeightSamples"
+  ],
+  "captureSHA256": "e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820",
+  "storedSHA256": "c7503c881f832e7441045b95176eafda3df541665872bb327ef61c6f4fa468ab",
+  "fixtureSHA256": "c3dc35ebdfb987210f617b7ebbe472f6330e35710c3391c9ca7c425d78c496d9",
+  "codeSHA256": "a3eab8ca4cb303957dc128884a02023fd1dc5d432add61bb6a65c7a9a0c6f46c",
+  "inputSHA256": {
+    "uniforms": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d",
+    "relief": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64",
+    "terrain": "e9f02943625be56c429642750bdc92a1936eb571954ed0a6f5b7ffd8889a8b2f",
+    "directions": "b81d53579f893b034fe4bb9fd0d47e4b3696967327cf6d79e07b12f7e162dbce"
+  },
+  "pixelSHA256": "2865ee4df1d779983709022a95239fb9b6f12bee1522632a22ed01cb366c1269",
+  "rays": 913,
+  "sourceFrame": 75,
+  "tileIndex": 5,
+  "ownerSession": 1,
+  "resizeGeneration": 1,
+  "uniformVersion": 75,
+  "reliefVersion": 76,
+  "terrainVersion": 76,
+  "terrainStorageBytes": 1153432,
+  "captureBuildInfo": {
+    "schemaVersion": 1,
+    "revision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+    "dirty": false,
+    "builtAt": "2026-10-31T05:32:49.310Z",
+    "bundles": {
+      "app": "app.81fda58083.js",
+      "character": "character.9a8aa5178b.js",
+      "css": "styles.be87a848e6.css"
+    },
+    "landing": {
+      "script": "landing.d91d546fd2.js",
+      "css": "landing.00c6d53919.css"
+    },
+    "entrypoints": {
+      "landing": "/",
+      "game": "/ground/"
+    },
+    "uiAssets": {
+      "assets/ui/ground/optics-study.png": {
+        "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c",
+        "bytes": 1962188
+      },
+      "assets/ui/ground/ground-background.jpg": {
+        "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89",
+        "bytes": 244261
+      },
+      "assets/ui/ground/inter.ttf": {
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+        "bytes": 876576
+      },
+      "assets/ui/ground/oswald.ttf": {
+        "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+        "bytes": 172088
+      }
+    }
+  }
+}

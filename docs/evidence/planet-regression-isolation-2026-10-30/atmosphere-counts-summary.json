@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "rays": 913,
+  "counterNames": [
+    "bodyQueries",
+    "reliefSamples",
+    "terrainLocalQueries",
+    "terrainTriangles",
+    "densitySamples",
+    "sunOpticalDepthQueries",
+    "reliefRoots",
+    "terrainHeightSamples"
+  ],
+  "camera": {
+    "totals": {
+      "bodyQueries": 913,
+      "reliefSamples": 45891,
+      "terrainLocalQueries": 913,
+      "terrainTriangles": 0,
+      "densitySamples": 0,
+      "sunOpticalDepthQueries": 0,
+      "reliefRoots": 913,
+      "terrainHeightSamples": 0
+    },
+    "min": {
+      "bodyQueries": 1,
+      "reliefSamples": 9,
+      "terrainLocalQueries": 1,
+      "terrainTriangles": 0,
+      "densitySamples": 0,
+      "sunOpticalDepthQueries": 0,
+      "reliefRoots": 1,
+      "terrainHeightSamples": 0
+    },
+    "max": {
+      "bodyQueries": 1,
+      "reliefSamples": 1025,
+      "terrainLocalQueries": 1,
+      "terrainTriangles": 0,
+      "densitySamples": 0,
+      "sunOpticalDepthQueries": 0,
+      "reliefRoots": 1,
+      "terrainHeightSamples": 0
+    }
+  },
+  "integral": {
+    "totals": {
+      "bodyQueries": 10956,
+      "reliefSamples": 2716,
+      "terrainLocalQueries": 10956,
+      "terrainTriangles": 0,
+      "densitySamples": 54780,
+      "sunOpticalDepthQueries": 10956,
+      "reliefRoots": 10956,
+      "terrainHeightSamples": 0
+    },
+    "min": {
+      "bodyQueries": 12,
+      "reliefSamples": 2,
+      "terrainLocalQueries": 12,
+      "terrainTriangles": 0,
+      "densitySamples": 60,
+      "sunOpticalDepthQueries": 12,
+      "reliefRoots": 12,
+      "terrainHeightSamples": 0
+    },
+    "max": {
+      "bodyQueries": 12,
+      "reliefSamples": 49,
+      "terrainLocalQueries": 12,
+      "terrainTriangles": 0,
+      "densitySamples": 60,
+      "sunOpticalDepthQueries": 12,
+      "reliefRoots": 12,
+      "terrainHeightSamples": 0
+    }
+  },
+  "scope": "Bit-exact original eight-word agreement plus helper entry counts (including early returns), split camera/body and complete integral. Not memory traffic, GPU cost, timing or FPS.",
+  "baselineReportSHA256": "dceacd58d0a91bac12f63b730ee4b69a804771965e964d986112fefe39bf48bd",
+  "counterReportSHA256": "b84cf4587ce26eb2bd3cc223b9fad644cc8e23f8b6a6f587b8be71905a92ccbd",
+  "fixtureSHA256": "c3dc35ebdfb987210f617b7ebbe472f6330e35710c3391c9ca7c425d78c496d9",
+  "captureSHA256": "e5cad61f1004bc78052405d35316d7f8c435c53460d0775205e79b3d53c49820"
+}
