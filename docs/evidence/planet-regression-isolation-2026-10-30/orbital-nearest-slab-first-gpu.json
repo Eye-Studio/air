@@ -1,0 +1,66 @@
+{
+  "status": "FAIL",
+  "cases": [
+    {
+      "name": "surface-close",
+      "rays": 4096,
+      "differences": 0,
+      "excluded": 4096,
+      "omissionDifferences": 0,
+      "cost": {
+        "referenceMedianMs": 0.065536,
+        "candidateMedianMs": 0,
+        "samples": 24,
+        "order": "alternating AB/BA;16 warm pairs;unlocked clocks;microkernel only"
+      }
+    },
+    {
+      "name": "inside-tube",
+      "rays": 4096,
+      "differences": 0,
+      "excluded": 0,
+      "omissionDifferences": 0,
+      "cost": {
+        "referenceMedianMs": 0.065536,
+        "candidateMedianMs": 0.065536,
+        "samples": 24,
+        "order": "alternating AB/BA;16 warm pairs;unlocked clocks;microkernel only"
+      }
+    },
+    {
+      "name": "mixed-boundaries",
+      "rays": 4096,
+      "differences": 0,
+      "excluded": 318,
+      "omissionDifferences": 0,
+      "cost": {
+        "referenceMedianMs": 0.131072,
+        "candidateMedianMs": 0.131072,
+        "samples": 24,
+        "order": "alternating AB/BA;16 warm pairs;unlocked clocks;microkernel only"
+      }
+    },
+    {
+      "name": "space-nonunit",
+      "rays": 4096,
+      "differences": 0,
+      "excluded": 3877,
+      "omissionDifferences": 0,
+      "cost": {
+        "referenceMedianMs": 0.065536,
+        "candidateMedianMs": 0.065536,
+        "samples": 24,
+        "order": "alternating AB/BA;16 warm pairs;unlocked clocks;microkernel only"
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Controlled original orbital solver calls plus synthetic knownT. NOT captured secondary nearest-hit state or full scene timing.",
+  "timing": true,
+  "hashes": {
+    "reference": "01b7d356daba4f3a55996b60b659f6a19ee2efb17cb97f07fd7e1925baa0b1fe",
+    "candidate": "35a8019fb3ebd1ea494c77eb789a8789f80eab970d385da6e89a20e4dbe0f3a9",
+    "omitted": "63b00ff2cff6732162a9850ad3bb6fa297bbd60e272dca9baf49fbca24c06963"
+  },
+  "failure": "Error: Omission control did not discriminate\n    at HTMLButtonElement.<anonymous> (https://localhost:4173/tests/orbital-nearest-slab-gpu.html:65:63)"
+}

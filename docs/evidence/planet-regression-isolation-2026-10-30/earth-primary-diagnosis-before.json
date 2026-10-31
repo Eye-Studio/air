@@ -1,0 +1,220 @@
+{
+  "scope": "one submitted full-target mono frame; not a work-admission certificate",
+  "serial": 60,
+  "generation": 1,
+  "width": 788,
+  "height": 559,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "width": 788,
+    "height": 559
+  },
+  "stats": {
+    "pixels": 440492,
+    "validHits": 439224,
+    "miss": 1268,
+    "unknown": 0,
+    "ring": 0,
+    "water": 0,
+    "character": 59618,
+    "body": 49363,
+    "rigid": 0,
+    "ordinary": 330243,
+    "primaryGlass": 0,
+    "conservativeTransmission": 0,
+    "minDistance": 0.8152536153793335,
+    "maxDistance": 1349.33251953125,
+    "bodyDetail": {
+      "count": 49363,
+      "distance": {
+        "min": 2.0875823497772217,
+        "max": 1349.33251953125,
+        "mean": 6.716626712313454
+      },
+      "normal": {
+        "min": [
+          -0.0178757943212986,
+          0.3807390332221985,
+          0.9100726842880249
+        ],
+        "max": [
+          0.016830356791615486,
+          0.41419416666030884,
+          0.9246822595596313
+        ],
+        "mean": [
+          0.004192184547082841,
+          0.3876233125197608,
+          0.9218068328364134
+        ],
+        "invalidComponents": [
+          0,
+          0,
+          0
+        ]
+      },
+      "albedo": {
+        "min": [
+          0.280029296875,
+          0.187255859375,
+          0.1168212890625
+        ],
+        "max": [
+          0.36474609375,
+          0.2490234375,
+          0.12939453125
+        ],
+        "mean": [
+          0.2867320384352906,
+          0.19252995813143828,
+          0.12083955451831331
+        ],
+        "invalidComponents": [
+          0,
+          0,
+          0
+        ]
+      },
+      "nearest": {
+        "x": 391,
+        "y": 558,
+        "distance": 2.0875823497772217,
+        "normal": [
+          0.004543040879070759,
+          0.38735178112983704,
+          0.9219207167625427
+        ],
+        "albedo": [
+          0.2841796875,
+          0.1925048828125,
+          0.120849609375
+        ]
+      },
+      "farthest": {
+        "x": 463,
+        "y": 250,
+        "distance": 1349.33251953125,
+        "normal": [
+          0.003243661019951105,
+          0.3936448395252228,
+          0.919256865978241
+        ],
+        "albedo": [
+          0.36474609375,
+          0.2490234375,
+          0.12939453125
+        ]
+      },
+      "bands": [
+        {
+          "startRow": 0,
+          "endRow": 70,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 70,
+          "endRow": 140,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 140,
+          "endRow": 210,
+          "count": 0,
+          "minDistance": null,
+          "maxDistance": null
+        },
+        {
+          "startRow": 210,
+          "endRow": 280,
+          "count": 1151,
+          "minDistance": 28.433895111083984,
+          "maxDistance": 1349.33251953125
+        },
+        {
+          "startRow": 280,
+          "endRow": 350,
+          "count": 1446,
+          "minDistance": 5.272613048553467,
+          "maxDistance": 27.518159866333008
+        },
+        {
+          "startRow": 350,
+          "endRow": 420,
+          "count": 2741,
+          "minDistance": 3.245042085647583,
+          "maxDistance": 7.919632434844971
+        },
+        {
+          "startRow": 420,
+          "endRow": 490,
+          "count": 16563,
+          "minDistance": 2.452216625213623,
+          "maxDistance": 4.739166259765625
+        },
+        {
+          "startRow": 490,
+          "endRow": 559,
+          "count": 27462,
+          "minDistance": 2.0875823497772217,
+          "maxDistance": 3.4867937564849854
+        }
+      ]
+    }
+  },
+  "context": {
+    "scene": "earth",
+    "sceneMode": "earth",
+    "cameraMode": "ball",
+    "terrainStatus": "ready",
+    "globalReliefReady": true,
+    "hostSnapshotScope": "CPU context at request; submitted GPU frame may precede it",
+    "cameraWorld": {
+      "x": 5.480653725249949,
+      "y": -3881518.9863117835,
+      "z": 5864852.33230377
+    },
+    "bodyCenter": {
+      "x": 0,
+      "y": -6371000,
+      "z": 0
+    },
+    "bodyRadius": 6371000,
+    "datumAltitude": 342.76250093989074,
+    "terrainLocal": {
+      "x": 5.480653725249949,
+      "y": 1.468522672287965,
+      "z": 1.0145462965398309
+    },
+    "terrainHeight": -0.028614032830598334,
+    "terrainClearance": 1.4971367051185633,
+    "terrainNormal": {
+      "x": 0.0045430411568773005,
+      "y": 0.9999829680587797,
+      "z": 0.003663928137964507
+    },
+    "spawn": {
+      "latDeg": 23,
+      "lonDeg": 0
+    }
+  },
+  "pipelineStatus": {
+    "atmosphereReady": true,
+    "clouds": {
+      "capable": false,
+      "requested": false,
+      "state": "idle",
+      "error": null
+    },
+    "base": "compiling",
+    "glossy": "idle",
+    "indirect": "idle",
+    "baseError": null,
+    "glossyError": null,
+    "indirectError": null
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><title>Orbital nearest slab controlled GPU gate</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Orbital nearest-slab gate</h1><p>Controlled original orbital solvers and synthetic nearest hits. Not full-scene FPS.</p>
+<button id="run">Run numeric and cost gate</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',cases:[],errors:[]};let device,scopeOpen=false;const buffers=[];
+ const show=()=>output.textContent=JSON.stringify(report,null,2);show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const fixture=await(await fetch('./orbital-nearest-slab-fixture.json')).json();report.scope=fixture.scope;
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');
+  const timing=adapter.features.has('timestamp-query');device=await adapter.requestDevice({requiredFeatures:timing?['timestamp-query']:[]});report.timing=timing;
+  device.addEventListener('uncapturederror',event=>report.errors.push(event.error.message));device.pushErrorScope('validation');scopeOpen=true;
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const pipelines={};
+  for(const[name,code]of Object.entries(fixture.sources)){
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),v=>v.toString(16).padStart(2,'0')).join('');
+   if(hash!==fixture.hashes[name])throw Error('Source hash');
+   const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+   if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+   pipelines[name]=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'slabMain'}});
+  }
+  report.hashes=fixture.hashes;show();
+  const uniform=make(fixture.uniforms.length*4,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  device.queue.writeBuffer(uniform,0,new Float32Array(fixture.uniforms));
+  const n=4096,bytes=n*16,rays=make(n*32,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST);
+  const result=make(bytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST),readback=make(bytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const groups={};
+  for(const[name,pipeline]of Object.entries(pipelines))groups[name]=[
+   device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}}]}),
+   device.createBindGroup({layout:pipeline.getBindGroupLayout(3),entries:[{binding:0,resource:{buffer:rays}},{binding:1,resource:{buffer:result}}]})];
+  const query=timing?device.createQuerySet({type:'timestamp',count:2}):null;
+  const resolved=timing?make(16,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC):null;
+  const timeRead=timing?make(16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ):null;
+  async function run(name,numeric){
+   if(numeric)device.queue.writeBuffer(result,0,new Uint32Array(n*4).fill(0xa5a5a5a5));
+   if(numeric)device.queue.writeBuffer(readback,0,new Uint32Array(n*4).fill(0xa5a5a5a5));
+   const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass({label:name,
+    ...(query?{timestampWrites:{querySet:query,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}}:{})});
+   pass.setPipeline(pipelines[name]);pass.setBindGroup(0,groups[name][0]);pass.setBindGroup(3,groups[name][1]);
+   for(let repeat=0;repeat<(numeric?1:64);repeat++)pass.dispatchWorkgroups(n/32);pass.end();
+   if(numeric)encoder.copyBufferToBuffer(result,0,readback,0,bytes);
+   if(query){encoder.resolveQuerySet(query,0,2,resolved,0);encoder.copyBufferToBuffer(resolved,0,timeRead,0,16);}
+   device.queue.submit([encoder.finish()]);let words=null,ms=null;
+   if(numeric){await readback.mapAsync(GPUMapMode.READ);words=new Uint32Array(readback.getMappedRange().slice(0));readback.unmap();
+    if(name!=='debug')for(let i=0;i<n;i++)if(words[i*4+2]!==i||words[i*4+3]!==0x51ab1234)throw Error('Incomplete output');}
+   if(query){await timeRead.mapAsync(GPUMapMode.READ);const times=new BigUint64Array(timeRead.getMappedRange());ms=Number(times[1]-times[0])/1e6;timeRead.unmap();}
+   return {words,ms};
+  }
+  const median=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)];
+  for(const value of fixture.cases){
+   device.queue.writeBuffer(rays,0,new Float32Array(value.rays));
+   const reference=(await run('reference',true)).words,candidate=(await run('candidate',true)).words,omitted=(await run('omitted',true)).words;
+   let differences=0,omissionDifferences=0,excluded=0;
+   for(let i=0;i<n;i++){differences+=Number(reference[i*4]!==candidate[i*4]);omissionDifferences+=Number(reference[i*4]!==omitted[i*4]);excluded+=candidate[i*4+1];}
+   const debug=(await run('debug',true)).words;
+   const row={name:value.name,rays:n,differences,excluded,omissionDifferences,
+    firstKnownT:value.rays[3],firstReference:new Float32Array(reference.buffer,0,1)[0],
+    firstCandidate:new Float32Array(candidate.buffer,0,1)[0],firstOmitted:new Float32Array(omitted.buffer,0,1)[0],
+    debugFirst:Array.from(new Float32Array(debug.buffer,0,4)),debugLayout:['best','hoop','tube','localY']};report.cases.push(row);show();
+   if(differences)throw Error('Numeric gate failed');
+   if(timing){const samples={reference:[],candidate:[]};
+    for(let i=0;i<40;i++)for(const name of i%2?['candidate','reference']:['reference','candidate']){
+     const {ms}=await run(name,false);if(i>=16)samples[name].push(ms);
+    }
+    row.cost={referenceMedianMs:median(samples.reference),candidateMedianMs:median(samples.candidate),samples:24,dispatchesPerSample:64,
+     order:'alternating AB/BA;16 warm pairs;unlocked clocks;64-dispatch batch, not single-dispatch or scene cost'};
+   }show();
+  }
+  if(!report.cases.some(row=>row.omissionDifferences>0))throw Error('Omission control did not discriminate');
+  await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();scopeOpen=false;if(validation)report.errors.push(validation.message);
+  if(report.errors.length)throw Error('GPU validation');query?.destroy();report.status='PASS';
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack??error);}
+ finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});if(scopeOpen){const error=await device.popErrorScope();if(error)report.errors.push(error.message);}for(const b of buffers)b.destroy();device.destroy();}show();button.disabled=false;}
+});
+</script>

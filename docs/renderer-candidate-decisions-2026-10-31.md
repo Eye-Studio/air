@@ -14,6 +14,7 @@ whole-frame timestamps, ordinary FPS and public delivery.
 
 | Method / Scope | Observed Evidence | Decision / Required Delta | Detailed Receipt |
 | --- | --- | --- | --- |
+| Known-nearest orbital local-Y slab | GPU16384 selected distances exact;64dispatch batches surface1.114/1.114ms, mixed1.704/2.032ms worse | CLOSED cheap gate/no host integration; synthetic knownT, no actual secondary caller/FPS claim | orbital-nearest-slab-2026-10-31.md |
 | Composed ERP blend, SpecularExpand | Actual roots exact; fixed Earth GPU57.34->47.55ms | PUBLISHED3ff; one view, not finalFPS | relief-directional-runtime-2026-10-30.md |
 | Complete smooth optical depth v3/R32 | GPU2120checks pass; actual Solar compile96.99->134.57s | CLOSED/no unchanged integration; needs genuinely different pipeline/representation cost gate | complete-optical-depth-v3-2026-10-30.md |
 | Partial optical-depth LUT + inline fallback | Standalone numeric pass; production100.39->138.69s | CLOSED; removing fallback alone in v3 did not fix compilation | atmosphere-optical-depth-gpu-2026-10-29.md |
@@ -40,8 +41,9 @@ whole-frame timestamps, ordinary FPS and public delivery.
 
 ## Decomposition And Review
 - Primary transmission preparation successor: docs/transmission-preparation-2026-10-31.md.
-  COMPONENTS ONLY: tiny canonical-distance fallback + publication lifecycle,
-  not host/GPU/default integration or a measured gain. This changes compile
+  Research host/observer now integrated; controlledGPU12pass, clean2564Nodepass,
+  ordinary Earth requested reflections ready without Glass compilation. No
+  default/native/visible-Glass/image/FPS acceptance. This changes compile
   demand rather than retrying universal per-frame indirect rendering admission.
 - Search this index and the named receipt before claiming an idea is new.
 - Read the actual source: proposed validation is pure packet-dependent, but its

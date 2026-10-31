@@ -11,6 +11,13 @@ Keep observation markers separate from same-frame indirect admission ABI.
 Research2842NodePASS/1skip and source review are NOT clean release, ordinary
 image/startup/FPS/native acceptance; no default/public promotion yet.
 
+Negative-control layout trap: docs/orbital-nearest-slab-2026-10-31.md.
+Constant-false branches can still statically access uniform bindings. An invalid
+control encoder can map a prior successful readback; always collect validation
+scopes on failure too, poison readback independently, and require a discriminating
+control. Do not claim driver miscompilation from that stale-buffer symptom.
+The repaired slab microkernel gate is CLOSED/no useful performance gain.
+
 Native Orbit startup observation: docs/native-orbit-startup-2026-10-28.md.
 Clean Glass split scene gate CLOSED/no promotion:
 docs/glass-solar-scene-validation-2026-10-30.md. Actual240submitted frames per

@@ -5,14 +5,40 @@ Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
 terrain/photos, water, game, VR, input/audio/physics). Priority remains real Earth
 performance/startup and stable delivery, not another passing synthetic fixture.
-Previous user-facing goal turn NO PROGRESS: status restatement only.
-Current turn PROGRESS: research lazy transmission host/observer integration,
-12actualGPU controls and2842NodePASS/0fail/1skip with Naga. No new deploy/FPS claim.
+Previous turn PROGRESS: lazy host/observer integrated, clean2564tests + build,
+actual Earth no-Glass compile set and menu witness, source/evidence pushed.
+Current turn PROGRESS: ordinary primary readback and night/day discriminator;
+new nearest-orbital slab candidate rejected at controlled GPU cost gate.
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md; closed trials
 must not be rediscovered. Older chronological handoff is preserved in
 docs/agent-status-history-2026-10-31.md. Cursor model-executor breaker stays;
 no paid retry. Reused Codex worker Archimedes completed observer, pipeline,
-source review and five fixture updates; currently idle, no live model job.
+source review and five fixture updates. Latest reused worker task is bounded
+deferred-global-normal candidate+tests (two tools-only files); poll SAME handle.
+
+## Current Next Action
+- Current receipt docs/orbital-nearest-slab-2026-10-31.md. New slab candidate
+  CLOSED cheap gate:16384actualGPU selected distances exact/errors[], but
+  surface64dispatch1.114/1.114ms and mixed1.704/2.032ms worse. No integration.
+  Early harness controls invalid (empty statically required uniform BGL + stale
+  readback/error scope on failure); repaired control3952/1835differences proves
+  discrimination. Do not repeat unchanged cost trial or claim GPU driver bug.
+- Actual ordinary c2ce primary mono440492pixels, unknown0/Ring0/Water0/Glass0,
+  terrain clearance~1.497m. Existing azimuth135->0 yields normal daytime house/
+  spheres/actor; restored135. Darkness supports local night (Sun/localUp<0),
+  not geometry disappearing. Bright-arc exact pixel source still unproven.
+- Raw earth-primary-day.* + diagnosis-before.json and menu-errors[]; GPU
+  Specular remains dominant in mixed/unlocked rolling timers, NOT FPS benchmark.
+- Browser3/replayTab1570325110 returned to lazy-transmission MENU, no GPU
+  scene/compiler/device left by microkernel. One server22468. No shells live.
+- Normal audit COMPLETED: globalReliefNormal does4full height queries, and
+  full body query computes it BEFORE a nearer explicit terrain may replace it.
+  Analytic gradient would change the cell-scale shading model; do not call exact.
+  NEXT bounded worker submission01a18fb5-f1eb-7033-b75a-11c791523671 owns only
+  tools/candidates/deferred-global-normal.mjs + tests/deferred-global-normal.test.mjs.
+  First check prior receipts; aim to retain exact original root/masking/tie/
+  normal formula, but compute normal only after final surface ownership.
+  No host/browser/build/fullsuite requested. Do not resend on timeout.
 
 ## Latest Integration Gate
 - docs/transmission-preparation-2026-10-31.md is the current integration receipt.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Ordinary Earth night/day diagnosis and closed nearest-orbital-slab trial:
+docs/orbital-nearest-slab-2026-10-31.md. Actual primary readback440492pixels,
+Ring/Water/unknown0; normal daytime image after azimuth-only control supports
+night illumination, not missing geometry. No foregroundFPS claim. Controlled
+GPU16384distance words exact but mixed cost worsened; no host integration.
+
 Primary transmission preparation components:
 docs/transmission-preparation-2026-10-31.md. Shared fallback6657B + lifecycle
 wrapper have Node/Naga gates. Research lazy host + all-view after-Trace observer
