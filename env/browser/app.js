@@ -1634,11 +1634,10 @@ async function initRHI() {
     progressiveCore,
     lazyPrimaryTransmission,
     reliefSourceCapability: !precisionQA && planetReliefPolicy.global
-      && (!globalReliefPayload || (globalReliefPayload.packet?.[0] === 1
-        && globalReliefPayload.packet[9] === 0 && globalReliefPayload.packet[15] === 0))
       && new URLSearchParams(location.search).get('framePerf') === '1'
       && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-      && new URLSearchParams(location.search).get('reliefSourceCohorts') === '1' ? 'overview-v1' : 'full',
+      && new URLSearchParams(location.search).get('reliefSourceCohorts') === '1'
+      ? !globalReliefPayload ? 'overview-v1' : window.EngineReliefSourceCapability.selectReliefSourceCapability(globalReliefPayload.packet) : 'full',
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
