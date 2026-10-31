@@ -5,13 +5,39 @@ Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
 terrain/photos, water, game, VR, input/audio/physics). Priority remains real Earth
 performance/startup and stable delivery, not another passing synthetic fixture.
-Previous turn PROGRESS: preview-first core source/clean checks/actual GPU flow.
-Current turn PROGRESS: actual camera capture rules out compression in this case;
-new transmission-preparation fallback/lifecycle components + focused Node/Naga.
+Previous user-facing goal turn NO PROGRESS: status restatement only.
+Current turn PROGRESS: research lazy transmission host/observer integration,
+12actualGPU controls and2842NodePASS/0fail/1skip with Naga. No new deploy/FPS claim.
 FIRST consult docs/renderer-candidate-decisions-2026-10-31.md; closed trials
 must not be rediscovered. Older chronological handoff is preserved in
 docs/agent-status-history-2026-10-31.md. Cursor model-executor breaker stays;
-no paid retry. One reused Codex worker Archimedes is idle.
+no paid retry. Reused Codex worker Archimedes completed observer, pipeline,
+source review and five fixture updates; currently idle, no live model job.
+
+## Latest Integration Gate
+- docs/transmission-preparation-2026-10-31.md is the current integration receipt.
+  Research lazy host uses all-view after-Trace observer, marker2 + independent
+  queue poison, tenHz bounded sampling, explicit opaque-pending/error UI.
+- Actual observerGPU12/12PASS/errors[]; saved transmission-observer-gpu.*.
+  Existing browser tab reused, device retired, no game-scene FPS claim.
+- Research2843total/2842PASS/0FAIL/1skip56.751s, session84281 TERMINAL0.
+  First run12 extracted-method fixture failures repaired without assertion removal.
+- Frozen clean candidate c2ce0f55462b4a6660dda8a61719f9bf0b27d022,
+  parent eb40;2176 nonasset blobs verified. Source in
+  .air-agents/release-validation/lazy-transmission-main. App/modules use ONLY
+  scoped hooks, no research camera-probe or unrelated QA cleanup imported.
+- Clean suite2565total/2564PASS/0FAIL/1skip53.723s with Naga. Same sequential
+  session43333 TERMINAL0: build118.6s app997b1f3011/character93538753bb,
+  dirtyfalse; stage receipt .air-agents/lazy-transmission-stage.json, fivebundles.
+  Preparation session66637 TERMINAL0. No shell/build jobs running.
+- Default/public/native OFF. No new deploy or verified scene startup/FPS change.
+  Next: finished build provenance, stage exact separate QA HTML, ordinary Earth
+  compile-set/image/cost and visible-first-Ring publication/menu gates. Do not
+  rerun unchanged rejected indirect Earth/Orbit A/B pairs.
+- Browser3/replayTab1570325110 on exact lazy-transmission-runtime ordinary Earth,
+  started01:28:26.967UTC. Boot observed live; follow same document/compiler,
+  do not reload/restart on long stages. First-frame/core/reflection gates pending.
+  Single HTTPS4173 server22468 unchanged. No new terminal/native window/server.
 
 ## Source And Public State
 - ROOT HEAD02d196fb9 dirty unrelated WIP; preserve normal HEAD/index. No reset.
@@ -81,6 +107,19 @@ no paid retry. One reused Codex worker Archimedes is idle.
   primary views before character/rigid GBuffer rewrites, bounded classifier-only
   readback, errors request Glass, no render await/backlog/borrowed destroy.
   Real Glass publishes only on real-frame boundary, reset histories/exposure.
+- ACTIVE worker Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af, submission
+  01a18f77-8b35-7343-8f5d-c9ded2e06ec9: ONLY research
+  rhi/transmission-demand-observer.mjs + its test. Classifier-only bounded
+  async, every view before late raster, current source API checkpoint4442d56c.
+  Last wait10s timed out (not terminal); do NOT restart/reassign blindly.
+  No host integration/default/build/browser/fullsuite assigned. Reuse/report
+  same handle then independently review; do not accept mocks as GPU proof.
+- Delivery priority: finish a coherent preview-first production milestone
+  (localized explicit preview status, ordinary scene/transition/menu regressions,
+  separate first-visible/canonical times), then publish accepted runtime rather
+  than accumulating default-OFF diagnostics. Keep rejected universal tile
+  admission and unfinished lazy transmission out of the release's claim/scope.
+  Full FPS/canonical-compile/native parity remain explicit open requirements.
 - Earth same-document OFF/ON/OFF COMPLETED: wholeGPU medians
   46.989312/44.957696/47.251456ms; Glass3.080192/.589824/3.080192ms.
   240submitted/120complete samples each, errors[], no skips/truncation.

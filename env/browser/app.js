@@ -24,6 +24,7 @@ let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
 let updateCorePreparation = null;
+let updateTransmissionPreparation = null;
 let cameraProbe = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
@@ -1627,9 +1628,14 @@ async function initRHI() {
   const progressiveCore = !precisionQA && new URLSearchParams(location.search).get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     && new URLSearchParams(location.search).get('progressiveCore') === '1';
+  const lazyPrimaryTransmission = !precisionQA && new URLSearchParams(location.search).get('framePerf') === '1'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    && new URLSearchParams(location.search).get('lazyPrimaryTransmission') === '1'
+    && (Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission);
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    lazyPrimaryTransmission,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1692,6 +1698,8 @@ async function initRHI() {
     cameraProbe = window.EngineCameraProbe.attach({signal:sceneLifetime.signal});
   }
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal });
+  if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
+    language: document.documentElement.lang || 'en' });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
     signal: sceneLifetime.signal, getContext: () => {
       const local = terrainPatch?.worldToLocal(viewCamPos);
@@ -1911,6 +1919,7 @@ function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
   updateCorePreparation?.();
+  updateTransmissionPreparation?.();
   let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
     // Run only one submitted frame at a time. The microtask waits until this
@@ -3014,6 +3023,7 @@ function render(timeMs) {
   }
   const corePreparationState = rhi.getCoreCompilationStatus?.().state;
   if (corePreparationState && corePreparationState !== 'ready') forceResetAccumulation = true;
+  if (rhi.needsTransmissionRealFrame?.()) forceResetAccumulation = true;
   const resetAccumulation = forceResetAccumulation;
   if (!pathTracingActive || resetAccumulation) {
     pathSampleCount = 0;

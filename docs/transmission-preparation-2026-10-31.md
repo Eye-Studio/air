@@ -6,8 +6,10 @@ classifier/indirect rendering admission. That earlier view pair gained4.3..4.9%
 on fixed Earth but regressed active-ring Orbit2.5..2.9%; do not repeat it.
 The current proposal lets ordinary Specular prepare without automatically
 compiling expensive primary Glass, while preserving world/secondary geometry.
-No host/compiler scheduling integration, GPU demand observer, actual GPU test,
-startup saving or deployment is implemented/claimed yet.
+Research host/compiler scheduling and a production-shaped GPU observer are now
+implemented behind an ordinary loopback opt-in. Controlled GPU checks pass.
+No whole-scene startup saving, steady-frame cost, default/native acceptance or
+deployment is established yet. See the integration evidence below.
 
 ## Implemented Components
 - Shared manifest explicitly defines `transmissionFallback`; default orders
@@ -47,7 +49,90 @@ indirect rendering; no per-frame GPU wait, backlog or borrowed-texture destroy.
 Stop observation after original Glass readiness. A stale negative can affect
 only preparation timing, never scratch initialization or a final-ready claim.
 
-Next gate is actual observer/resource ownership + canonical host integration,
-then numeric/poison and visible-first-Ring transition, dense Orbit and ordinary
-Earth compile-set/image/cost tests. Do not call passing component tests a fix
-or ship default-OFF tooling merely to count a deployment. Full goal unchanged.
+## Observer And Host Integration
+Research source: `.air-agents/release-validation/menu-route-96812632`.
+This path is not a clean release or provenance by its inherited Git HEAD.
+
+- `rhi/transmission-demand-observer.mjs` prepares through the existing serial
+  pipeline cache; owns one all-view sample with no backlog or per-frame wait.
+  Each view is classified/copied after Trace ends, before character/rigid
+  GBuffer rewrites. `presenter.js` supplies actual mono/stereo/compare count
+  before beginFrame, not uniform-buffer capacity.
+- `createPrimaryTransmissionObservationClassifierWGSL` in the shared demand
+  source adds observation-only word0=2 after GPU configuration validation.
+  The rendering-admission classifier/finalizer hashes remain unchanged.
+  Independent queue poison before each readback makes omitted/invalid sampled
+  encoders and stale negative copies unknown-positive, never a false miss.
+  Missing eyes, maps, limits or timeout request original Glass conservatively.
+  Callback exceptions reject after mapping cleanup, not silently disappear.
+- `webgpu-pro-pipelines.js` separates lazy primary Glass from reflection
+  readiness; compiles full-view scratch fallback with canonical core, including
+  SpecularOFF atmosphereGlass. Actual Glass publication is real-frame owned;
+  requested Glass participates in cloud-bank catch-up and active-bank guards.
+- `webgpu.js` samples at most ten times/second while unrequested and idle;
+  forces a real upstream packet for required sampling/publication. Readback
+  follows successful submission without await. Submission/refit failure aborts
+  the sample; disposal drains observations before target/device destruction.
+- `exposure-meter.mjs` generation invalidation rejects pending pre-publication
+  samples without stalling. Ordinary metering remains enabled; Glass publication
+  resets exposure evidence plus temporal/motion history before all eyes.
+- `env/browser/transmission-status.mjs` labels pending/error output explicitly
+  temporarily opaque, offers explicit retry and removes itself on scene abort.
+  Research app opt-in: ordinary loopback + framePerf=1 +
+  lazyPrimaryTransmission=1; precision QA and ordinary production stay unchanged.
+
+### Evidence And Limits
+Independent focused component run:33PASS, including actual Naga classifiers/
+finalizers. Pipeline/default-hash/fallback/status run:19PASS. Additional
+presenter/Trace hook/exposure-generation/old demand-host run:30PASS. These
+overlap and must not be summed as unique test counts.
+
+`tools/prepare-transmission-observer-gpu.mjs <served-dist/tests>` stages the
+controlled `tests/transmission-observer-gpu.html` against exact shared sources.
+Existing Chrome tab, trusted local HTTPS4173, actual WebGPU:12/12PASS,
+GPU errors=[]; report and viewport screenshot are in
+`docs/evidence/planet-regression-isolation-2026-10-30/transmission-observer-gpu.*`.
+Cases include dry negative, Ring, Water OFF/ON, unknown flag, right eye,
+outside-view poison, omitted classifier/encoder/copy, missing eye and recovery.
+The tab log also contains two older FBX warnings from the preceding scene;
+they are not new observer shader/GPU errors. Full-page screenshot timed out;
+viewport capture succeeded. No screenshot timeout is hidden as a GPU result.
+
+Classifier SHA256:
+`be6adccc56e4ddd99c2f3209199e17d4c4be8e345b6d24c77f30a057e45eebe9`.
+Observer SHA256 at controlled run:
+`9c178ece543408061a0b81199bd3ec8f057fc080b23013510211823edd31c173`.
+
+First research full-suite run:2840total/2827PASS/12FAIL/1skip,59.810s.
+The12 failures expose extracted-method fixtures missing newly added closure
+bindings; they are being updated with explicit ownership dependencies, not
+removed. Do not cite this run as full-suite acceptance.
+
+After fixture repairs, the same research suite completed with actual Naga:
+2843total/2842PASS/0FAIL/1skip,56.751s, terminal exit0 (session84281).
+Raw log `.air-agents/transmission-host-tests-v2.log`. New positive fixture
+checks cover real-frame publication/exposure invalidation, refit retry abort
+and observer/preparation draining before borrowed-resource destruction.
+This remains a research-tree result, not a clean release or full-scene GPU gate.
+
+Bounded independent source review found no further concrete integration defect;
+it is not runtime acceptance. Next gates: repaired full suite, clean candidate,
+ordinary visible-first-Ring publication/menu transitions, Earth compile-set/
+HDR/image/whole-GPU cost and dense Orbit overhead. This does not make the
+multi-minute original Glass compiler faster when Glass genuinely is needed.
+Do not ship default-OFF tooling merely to count a deployment. Full goal unchanged.
+
+## Frozen Clean Candidate
+Revision `c2ce0f55462b4a6660dda8a61719f9bf0b27d022`, parent eb40,
+2176nonasset blobs verified. Source:
+`.air-agents/release-validation/lazy-transmission-main`.
+Only scoped app/module hooks were added to the frozen baseline; unrelated
+research camera-probe and QA-cleanup changes were not imported.
+Clean actual-Naga suite:2565total/2564PASS/0FAIL/1skip,53.723s.
+`node tools/build.mjs` against prepared assets succeeded118.6s with explicit
+verified source revision, dirtyfalse; app997b1f3011, character93538753bb,
+stylesbe87a848e6. Sequential shell session43333 TERMINAL0.
+Separate local QA path `/ground/lazy-transmission-runtime.html`; five hashed
+bundles staged without replacing root build-info/assets. HTML SHA256
+`4f9ad35b5560a4eca06dcd2c99b8a628f231ab33ec49df22a06b5d960ad66850`.
+Existing tab entered ordinary Earth at01:28:26.967UTC; full scene gates pending.

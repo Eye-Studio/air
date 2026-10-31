@@ -523,6 +523,16 @@
     const renderHeight = options.renderHeight ?? 1;
     const rasterCharacter = !!characterDraw && !packet.render.characterInRayScene;
     const compareEnabled = !!graphicsCompare?.state?.enabled;
+    const baseView = views[0] ?? {
+      camPos: { x: 0, y: 0, z: 0 }, camForward: { x: 0, y: 0, z: -1 },
+      camRight: { x: 1, y: 0, z: 0 }, camUp: { x: 0, y: 1, z: 0 },
+    };
+    const compareItems = !enableStereo && !skipSceneRender && scene
+      ? graphicsCompare?.makeViews
+        ? graphicsCompare.makeViews(baseView, renderWidth, renderHeight)
+        : [{ view: baseView, side: 'base' }]
+      : [];
+    baseFrame.primaryViewCount = skipSceneRender || !scene ? 0 : enableStereo ? views.length : compareItems.length;
 
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
@@ -536,16 +546,7 @@
       finishPhase?.('scene-upload');
 
       if (!enableStereo) {
-        const baseView = views[0] ?? {
-          camPos: { x: 0, y: 0, z: 0 },
-          camForward: { x: 0, y: 0, z: -1 },
-          camRight: { x: 1, y: 0, z: 0 },
-          camUp: { x: 0, y: 1, z: 0 },
-        };
         const compareBaseFrame = { ...baseFrame };
-        const compareItems = graphicsCompare?.makeViews
-          ? graphicsCompare.makeViews(baseView, renderWidth, renderHeight)
-          : [{ view: baseView, side: 'base' }];
         for (const item of compareItems) {
           if (compareEnabled) {
             Object.assign(baseFrame, graphicsCompare.apply(compareBaseFrame, item.frameSide));

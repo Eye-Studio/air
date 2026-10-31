@@ -75,6 +75,28 @@ function encoder(events, fail) {
 }
 const groups = { trace: {}, glass: {}, specular: {}, atmosphere: {}, atmosphereGlass: {}, output: {} };
 
+test('preparation observation sees each current primary view after Trace ends and before transport/raster', () => {
+  const m = setup({enabled:false}), e = encoder(m.events);
+  for (const viewOffsetX of [0,257]) {
+    m.targets.nextViewSlot(2);
+    let observations = 0;
+    m.targets.dispatchProRender(e,m.pipelines,{},groups,{viewWidth:257,viewHeight:129,viewOffsetX,
+      afterPrimaryTrace(value) {
+        observations++;
+        assert.deepEqual(m.events.at(-1),['end','pro-trace']);
+        assert.equal(value.hit0,m.targets.getProBufferViews().gbufHit0View);
+        assert.equal(value.hit2,m.targets.getProBufferViews().gbufHit2View);
+        assert.deepEqual([value.targetWidth,value.targetHeight,value.viewWidth,value.viewHeight,value.viewOffsetX],
+          [514,129,257,129,viewOffsetX]);
+        m.events.push(['observe']);
+      }});
+    assert.equal(observations,1);
+  }
+  assert.ok(m.events.findIndex(x=>x[0]==='observe') < m.events.findIndex(x=>x[0]==='direct'));
+  m.targets.dispatchProRender(e,m.pipelines,{},groups,{outputOnly:true,afterPrimaryTrace(){assert.fail('Output has no new primary geometry');}});
+  m.targets.dispose();
+});
+
 test('disabled runtime does not create a demand owner or indirect work', () => {
   const m = setup({ enabled: false }); m.targets.nextViewSlot(2);
   m.targets.dispatchProRender(encoder(m.events), m.pipelines, {}, groups);

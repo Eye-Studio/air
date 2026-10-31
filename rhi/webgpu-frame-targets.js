@@ -470,6 +470,10 @@
             pass.dispatchWorkgroups(wgX, wgY);
           }
           pass.end();
+          if (passId === 'trace') proPassOptions.afterPrimaryTrace?.({
+            hit0: state.gbufHit0View, hit2: state.gbufHit2View,
+            targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
+          });
         }
       },
       dispose: destroyFrameTextures,

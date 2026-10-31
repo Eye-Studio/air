@@ -24,6 +24,7 @@ test('present CPU phases partition actual mono and stereo calls without changing
   for (const stereo of [false, true]) {
     const f = fixture({stereo});
     assert.equal(f.packet.render.baseFrame.characterMappedUploadAllowed,!stereo);
+    assert.equal(f.packet.render.baseFrame.primaryViewCount,stereo ? 2 : 1);
     assert.deepEqual({...f.result.phases}, {
       begin: 1, 'scene-upload': 2, views: stereo ? 14 : 7, 'finish-submit': 5,
     });
@@ -40,19 +41,21 @@ test('unmeasured rendering does not read clocks; skipped frames do not upload or
   assert.equal(ordinary.result, null);
   assert.equal(ordinary.reads, 0);
   const skipped = fixture({skip: true});
+  assert.equal(skipped.packet.render.baseFrame.primaryViewCount,0);
   assert.deepEqual(skipped.order, ['begin', 'end']);
   assert.deepEqual({...skipped.result.phases}, {begin: 1, views: 0, 'finish-submit': 5});
   assert.equal(skipped.result.encodeSubmitMs, 6);
 });
 
 test('graphics comparison disables mapped uploads before either view is encoded',()=>{
-  const {window}=fixture();let admitted,draws=0;
+  const {window}=fixture();let admitted,draws=0,count;
   const packet={render:{baseFrame:{},scene:{},views:[{}]}};
-  const rhi={beginFrame(frame){admitted=frame.characterMappedUploadAllowed;},setScene(){},
+  const rhi={beginFrame(frame){admitted=frame.characterMappedUploadAllowed;count=frame.primaryViewCount;},setScene(){},
     drawView(){assert.equal(admitted,false);draws++;},endFrame(){}};
   window.EnginePresenter.presentFrame(rhi,packet,{graphicsCompare:{state:{enabled:true},
     makeViews:()=>[{view:{},frameSide:'left'},{view:{},frameSide:'right'}],apply:frame=>frame}});
   assert.equal(draws,2);
+  assert.equal(count,2);
 });
 
 test('phase statistics are bounded, finite and only expose the known CPU phase inventory', () => {

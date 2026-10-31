@@ -9,6 +9,9 @@ const method = source.slice(source.indexOf('      beginFrame(nextFrame)'), sourc
 function host({ lazy = true } = {}) {
   const events = [], state = { ready: false };
   const context = { disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
+    needsTransmissionObservation:()=>false,exposureMeter:null,
+    abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     primaryWater: true, primaryTransmission: true, worldGeometry: true,
     cloudTransport: false, lazyCloudTransport: lazy,
     proPipelines: { cloudTransport: false,
@@ -79,6 +82,22 @@ test('static capability and incompatible topology reject before demand/publicati
   const deferred = host(); deferred.context.worldGeometry = false;
   assert.throws(() => deferred.context.begin({ gravityBodyRadius: 6371000 }), /requires world geometry/);
   assert.deepEqual(deferred.events, []); assert.equal(deferred.context.frame, null);
+});
+
+test('lazy transmission publishes only on a real frame and invalidates exposure before encoding', () => {
+  const { context, events } = host({ lazy: false }); context.lazyPrimaryTransmission = true;
+  const a = source.indexOf('    function abortTransmissionSample()'), b = source.indexOf('    if (lazyPrimaryTransmission)', a);
+  vm.runInNewContext(source.slice(a, b), context);
+  let ready = true;
+  context.proPipelines.publishTransmission = real => { events.push(['transmission-publication', real]); return real && ready; };
+  context.exposureMeter = { invalidate() { events.push('exposure:invalidate'); } };
+  const generated = { skipSceneRender: true, frameAlpha: .2 }; context.begin(generated);
+  assert.equal(generated.frameAlpha, .2); assert.ok(!events.includes('exposure:invalidate'));
+  assert.deepEqual(events[0], ['transmission-publication', false]);
+  context.encoder = null; events.length = 0;
+  const real = { skipSceneRender: false, frameAlpha: .2, resetMotionBlur: false }; context.begin(real); ready = false;
+  assert.equal(real.frameAlpha, 1); assert.equal(real.resetMotionBlur, true);
+  assert.deepEqual(events.slice(0, 3), [['transmission-publication', true], 'exposure:invalidate', 'encoder']);
 });
 
 test('ordinary browser selects clear startup and requested/actual cloud status remains explicit and localized', () => {

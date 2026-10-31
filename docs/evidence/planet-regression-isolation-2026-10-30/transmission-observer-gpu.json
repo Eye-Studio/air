@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "scope": "Actual classifier and production observer; controlled inputs, not full renderer acceptance",
+  "cases": [
+    {
+      "name": "dry negative",
+      "needed": false,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "ring demand",
+      "needed": true,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "water disabled",
+      "needed": false,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "water enabled",
+      "needed": true,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "unknown flag conservative",
+      "needed": true,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "second eye demand",
+      "needed": true,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "outside view poison ignored",
+      "needed": false,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "omitted classifier",
+      "needed": true,
+      "unknown": true,
+      "reason": "Classifier completion marker missing/invalid",
+      "pass": true
+    },
+    {
+      "name": "omitted sampled encoder",
+      "needed": true,
+      "unknown": true,
+      "reason": "Classifier completion marker missing/invalid",
+      "pass": true
+    },
+    {
+      "name": "fresh negative before stale-copy control",
+      "needed": false,
+      "unknown": false,
+      "reason": "",
+      "pass": true
+    },
+    {
+      "name": "reused negative omitted copy",
+      "needed": true,
+      "unknown": true,
+      "reason": "Classifier completion marker missing/invalid",
+      "pass": true
+    },
+    {
+      "name": "missing expected eye",
+      "needed": true,
+      "unknown": true,
+      "reason": "Missing expected primary view",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "sourceHash": "fe60f76c8da8085ef3797a1d04090da16c23b7dc2a852fb687453a50d0735d28",
+  "adapter": {},
+  "classifierHash": "be6adccc56e4ddd99c2f3209199e17d4c4be8e345b6d24c77f30a057e45eebe9"
+}

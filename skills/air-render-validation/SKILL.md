@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Transmission preparation observer: docs/transmission-preparation-2026-10-31.md.
+Controlled realGPU12cases pass, including omitted classifier/encoder/copy and
+missing eye. A successful map of zeros is NOT proof a GPU producer executed:
+require producer completion marker and independent queue poison before sample.
+Keep observation markers separate from same-frame indirect admission ABI.
+Research2842NodePASS/1skip and source review are NOT clean release, ordinary
+image/startup/FPS/native acceptance; no default/public promotion yet.
+
 Native Orbit startup observation: docs/native-orbit-startup-2026-10-28.md.
 Clean Glass split scene gate CLOSED/no promotion:
 docs/glass-solar-scene-validation-2026-10-30.md. Actual240submitted frames per

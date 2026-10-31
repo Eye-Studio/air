@@ -100,7 +100,7 @@ test('cancellation and failed resource retirement cannot become successful CPU c
   await assert.rejects(prepare({ fail: 'admission', cleanupFails: true }), /cleanup failed/);
 });
 
-function frameHost(partial) {
+function frameHost(partial, { lazyTransmission = false } = {}) {
   const events = [];
   const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
@@ -110,6 +110,9 @@ function frameHost(partial) {
       abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },
       invalidateOutput() { throw Error('closed owner must not be invalidated'); },
     },
+    lazyPrimaryTransmission:lazyTransmission,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
+    needsTransmissionObservation:()=>false,
+    abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     refitEnabled: true, refitFailure: null, refitPending: false, refitPublication: null, refitStatusMonitor: null,
     sceneBuffers: {
       getCharacterShadowRefitOutput: () => ({ outputBuffer: {}, outputBytes: 64 }),
@@ -118,10 +121,20 @@ function frameHost(partial) {
     gpuTimer: { wrapEncoder: raw => raw, beginEncoder: () => events.push('timer:begin'), cancelActive: () => events.push('timer:cancel') },
     primaryWater: true, primaryTransmission: true, worldGeometry: true, lineLighting: true, cloudTransport: true, lazyCloudTransport: false,
     device: { createCommandEncoder: () => ({}) },
-    proPipelines: { publishCore: () => false, isCoreReady: () => true },
+    proPipelines: { publishCore: () => false, isCoreReady: () => true, publishTransmission: () => false },
     targets: { beginFrame: () => events.push('targets:begin') },
     characterPass: null, rigidPass: null, rocketPlumePass: null, overlayViews: [],
   };
+  if (lazyTransmission) {
+    context.transmissionObserver = {
+      beginSample(encoder, count) { assert.equal(count, 1); events.push(['sample:begin', encoder]); },
+      abort(encoder) { events.push(['sample:abort', encoder]); return Promise.resolve(); },
+    };
+    context.needsTransmissionObservation = () => true;
+    const a = source.indexOf('    function abortTransmissionSample()');
+    const b = source.indexOf('    if (lazyPrimaryTransmission)', a);
+    vm.runInNewContext(source.slice(a, b), context);
+  }
   vm.runInNewContext(`api = { ${capabilities} ${methods} };`, context);
   return { context, events, api: context.api };
 }
@@ -147,6 +160,20 @@ test('preflight and partial encode failure discard the encoder and permit a full
     api.setScene({ characterShadowBvh: { authoredTriangles: true } });
     assert.ok(context.encoder);
     assert.equal(events.at(-1), 'upload:cpu-full-mesh');
+  }
+});
+
+test('lazy observation is aborted with the discarded refit encoder, not left for a later submission', () => {
+  for (const partial of [false, true]) {
+    const { context, api, events } = frameHost(partial, { lazyTransmission: true });
+    api.beginFrame({ primaryViewCount: 1 });
+    const sampled = context.encoder;
+    assert.equal(context.transmissionSampleEncoder, sampled);
+    assert.throws(() => api.setScene({ characterShadowGpu: { plan: {} } }), /retry next frame/);
+    assert.equal(context.transmissionSampleEncoder, null); assert.equal(context.encoder, null);
+    const aborted = events.filter(e => Array.isArray(e) && e[0] === 'sample:abort');
+    assert.equal(aborted.length, 1); assert.equal(aborted[0][1], sampled);
+    assert.equal(api.characterGpuRefit, false);
   }
 });
 

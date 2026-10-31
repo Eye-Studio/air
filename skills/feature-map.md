@@ -2,8 +2,10 @@
 
 Primary transmission preparation components:
 docs/transmission-preparation-2026-10-31.md. Shared fallback6657B + lifecycle
-wrapper have Node/Naga gates; no actual lazy host, demand observer, GPU speedup
-or deployment. Preserve temporarily-opaque pending status for visible media.
+wrapper have Node/Naga gates. Research lazy host + all-view after-Trace observer
+now exist;12actualGPU controls pass with completion marker/independent poison.
+No clean scene startup/image/cost, native/default/public acceptance yet.
+Preserve temporarily-opaque pending status for visible media.
 Actual camera witness: docs/earth-camera-actual-geometry-2026-10-31.md.
 
 Preview-first startup candidate: docs/progressive-core-preview-2026-10-31.md.

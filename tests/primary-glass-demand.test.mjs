@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { createPrimaryGlassDemandConfig, createPrimaryGlassDemandClassifierWGSL,
-  createPrimaryGlassDemandFinalizerWGSL } from '../shaders/webgpu/primary-glass-demand.mjs';
+  createPrimaryGlassDemandFinalizerWGSL, createPrimaryTransmissionObservationClassifierWGSL } from '../shaders/webgpu/primary-glass-demand.mjs';
 
 const context = { window: {} }; vm.createContext(context);
 for (const name of ['wgsl-module-selector.js', 'ray-pro-gbuffer.js'])
@@ -14,6 +14,7 @@ for (const name of ['wgsl-module-selector.js', 'ray-pro-gbuffer.js'])
 const fr = context.window.EngineWgslModuleSelector.functionRange;
 const canonical = context.window.EngineShaderChunks.webgpuRay.createRayProGBufferCommonWGSL();
 const classifier = createPrimaryGlassDemandClassifierWGSL(canonical, fr);
+const observationClassifier = createPrimaryTransmissionObservationClassifierWGSL(canonical, fr);
 const finalizer = createPrimaryGlassDemandFinalizerWGSL();
 const config = overrides => createPrimaryGlassDemandConfig({ targetWidth: 300, targetHeight: 150,
   viewWidth: 129, viewHeight: 130, ...overrides });
@@ -23,6 +24,18 @@ test('legacy classifier and default unit-depth finalizer retain exact accepted s
   assert.equal(sha(classifier), '77303ec4302038baa9dfccf40ec0ba955f4da9b33d8f7cd8e9c1fb9adbed2dc6');
   assert.equal(sha(finalizer), '9588321f9d0e7764e552434374655e0b3e405d57b30b56a0d5311419ba9b4f61');
   assert.equal(createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths: [1] }), finalizer);
+});
+
+test('preparation observation marker is isolated from rendering admission and follows validation', () => {
+  const marker = ' if(all(gid==vec3u(0u))){atomicStore(&glassTileDemand[0],2u);}';
+  assert.equal(observationClassifier.replace('\n' + marker, ''), classifier);
+  assert.equal(observationClassifier.split(marker).length, 2);
+  const entry = fr(observationClassifier, 'primaryGlassDemandMain').text;
+  assert.ok(entry.indexOf('atomicStore(&glassTileDemand[0],1u)') < entry.indexOf(marker));
+  assert.ok(entry.indexOf('if(any(gid.xy>=glassDemandConfig.view.zw)){return;}') < entry.indexOf(marker));
+  assert.ok(entry.indexOf(marker) < entry.indexOf('let pixel='));
+  assert.doesNotMatch(classifier, /atomicStore\(&glassTileDemand\[0\],2u\)/);
+  assert.throws(() => createPrimaryTransmissionObservationClassifierWGSL('', null));
 });
 
 // Execute the actual scalar source predicates under explicitly translated CPU
@@ -203,10 +216,10 @@ test('stages use separate passes, exact texture formats, packed triples and no t
 
 const rootValidator = fileURLToPath(new URL('../../../../native/target/debug/wgsl-validate.exe', import.meta.url));
 const validator = process.env.AIR_WGSL_VALIDATOR || rootValidator;
-test('actual Naga validates classifier and finalizer (not GPU execution)', {
+test('actual Naga validates classifiers and finalizer (not GPU execution)', {
   skip: !existsSync(validator) && 'WGSL validator unavailable',
 }, () => {
-  for (const source of [classifier, finalizer,
+  for (const source of [classifier, observationClassifier, finalizer,
     createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths: [1, 3, 12] }),
     createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths: [64] }),
     createPrimaryGlassDemandFinalizerWGSL({ dispatchDepths: [1, 2, 3, 4, 8, 12, 32, 64] })]) {
