@@ -8,7 +8,10 @@ Private canonical/field outputs share real view inputs, with independent NaN
 poison and paired padded F16 readbacks. Manual exact-loopback/profile opt-in;
 presentation/defaults untouched. Predeclared per-component error gate is not
 continuous/temporal quality or performance acceptance; diagnostic frames do extra
-work. Drain maps before borrowed resource retirement. Runtime acceptance pending.
+work. Drain maps before borrowed resource retirement. Actual05ea five mono HDR
+captures PASS/maxrelative0.0009765625/errors0 with authentic v3 relief, including
+changed camera/Sun and fully ready reflected input. Not continuous/stereo/FPS
+or default acceptance; next useful-view cost gate, no unchanged repeats.
 
 Path UI/runtime: docs/native-path-settings-2026-10-26.md. Solver belongs in
 profile labels so120frame medians do not mix modes. Actual DX12 Ray0/Path~6.4ms/

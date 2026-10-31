@@ -21,6 +21,9 @@ test('manual preparation and capture stay explicit, errors visible, abort remove
   const rhi={async prepareAerialField(){prepares++;},async requestAerialFieldComparison(){captures++;throw Error('invalid view');}};
   attachAerialComparisonQA({signal:abort.signal,location:{hostname:'localhost',search:'?framePerf=1&aerialCompare=1'},document:doc,rhi});
   const [,prepare,capture,status]=nodes[0].children;
+  assert.match(nodes[0].style.cssText,/min-width:0/);
+  assert.match(nodes[0].style.cssText,/z-index:8/);
+  assert.match(status.style.cssText,/white-space:pre-wrap;overflow-wrap:anywhere/);
   assert.equal(prepares,0);assert.equal(captures,0);assert.equal(capture.disabled,true);
   await prepare.listeners.click();assert.equal(prepares,1);assert.equal(capture.disabled,false);
   await capture.listeners.click();assert.equal(captures,1);assert.match(status.textContent,/CAPTURE FAILED: invalid view/);

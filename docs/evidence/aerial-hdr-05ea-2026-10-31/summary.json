@@ -1,0 +1,49 @@
+{
+  "revision": "05eaebfa6c7aae376285f9451584c7d29272cdcf",
+  "status": "PASS_observed_HDR_only",
+  "captures": [
+    {
+      "name": "raised-1000",
+      "serial": 150,
+      "height": 1000.0000000009313,
+      "maxAbsolute": 0.00048828125,
+      "maxRelative": 0.0009765625,
+      "pixels": 440492
+    },
+    {
+      "name": "actor",
+      "serial": 218,
+      "height": 342.89813951030374,
+      "maxAbsolute": 0.000244140625,
+      "maxRelative": 0.000819000819000819,
+      "pixels": 440492
+    },
+    {
+      "name": "low-direction",
+      "serial": 416,
+      "height": 342.88007503561676,
+      "maxAbsolute": 0.0000152587890625,
+      "maxRelative": 0.0008756567425569177,
+      "pixels": 440492
+    },
+    {
+      "name": "bright-120",
+      "serial": 524,
+      "height": 342.92898585740477,
+      "maxAbsolute": 0.001953125,
+      "maxRelative": 0.0008968609865470852,
+      "pixels": 440492
+    },
+    {
+      "name": "full-bright",
+      "serial": 655,
+      "height": 342.9355316180736,
+      "maxAbsolute": 0.00048828125,
+      "maxRelative": 0.0007598784194528875,
+      "pixels": 440492
+    }
+  ],
+  "totalPixels": 2202460,
+  "maxRelative": 0.0009765625,
+  "scope": "Five actual same-frame stored-HDR captures, authentic active v3 fine/point relief. No default, temporal continuity, stereo, GPU cost or FPS acceptance."
+}

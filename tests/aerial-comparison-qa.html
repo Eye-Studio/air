@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>HDR comparison UI layout</title>
+<style>
+body{background:#283531;color:#eee;font:16px Georgia;margin:24px}
+#settings{position:fixed;inset:80px 20% 80px;background:#10181bf5;z-index:12;padding:24px}
+button{padding:8px;margin:4px}
+</style>
+<h1>Comparison UI only; no GPU or game</h1>
+<button id="open">Open settings overlay</button>
+<section id="settings" hidden><h2>Settings overlay (z-index12)</h2><button id="verify">Verify settings click</button><p id="result">Not clicked</p><button id="close">Close overlay</button></section>
+<script type="module">
+import {attachAerialComparisonQA} from './aerial-comparison-qa.mjs';
+const report=await(await fetch('./report.json')).json();
+attachAerialComparisonQA({location:{hostname:'localhost',search:'?framePerf=1&aerialCompare=1'},signal:new AbortController().signal,
+  rhi:{async prepareAerialField(){},async requestAerialFieldComparison(){return report;}}});
+const settings=document.getElementById('settings');
+document.getElementById('open').onclick=()=>settings.hidden=false;
+document.getElementById('close').onclick=()=>settings.hidden=true;
+document.getElementById('verify').onclick=()=>document.getElementById('result').textContent='Settings clicked: PASS';
+</script>

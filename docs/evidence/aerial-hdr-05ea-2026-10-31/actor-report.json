@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "serial": 218,
+    "generation": 1,
+    "viewSlot": 0,
+    "source": "full",
+    "view": {
+      "cameraHeight": 342.89813951030374,
+      "atmosphereThickness": 1,
+      "atmosphereEnabled": true,
+      "cloudsEnabled": false,
+      "waterEnabled": false,
+      "worldRadius": 6371000
+    }
+  },
+  "width": 788,
+  "height": 559,
+  "bytesPerRow": 6400,
+  "analysis": {
+    "status": "PASS",
+    "width": 788,
+    "height": 559,
+    "pixels": 440492,
+    "components": 1321476,
+    "failedComponents": 0,
+    "absolute": {
+      "max": 0.000244140625,
+      "p99": 2.384185791015625e-7,
+      "mean": 1.7550095644129374e-7
+    },
+    "relative": {
+      "max": 0.000819000819000819,
+      "p99": 0.00002384185791015625,
+      "mean": 0.0000015122917280508632
+    },
+    "worstPixel": {
+      "x": 281,
+      "y": 352,
+      "channel": 1,
+      "baseline": 0.309326171875,
+      "candidate": 0.3095703125,
+      "absolute": 0.000244140625,
+      "relative": 0.0007892659826361484
+    },
+    "worstRelativePixel": {
+      "x": 279,
+      "y": 358,
+      "channel": 0,
+      "baseline": 0.1490478515625,
+      "candidate": 0.149169921875,
+      "absolute": 0.0001220703125,
+      "relative": 0.000819000819000819
+    },
+    "policy": {
+      "absolute": 0.0001,
+      "relative": 0.01,
+      "darkFloor": 0.01
+    },
+    "scope": "Provisional per-RGB-component stored-HDR gate only; finite RGBA required. Not a continuous radiance/temporal quality certificate, GPU execution proof, FPS or default admission."
+  }
+}

@@ -54,3 +54,57 @@ suite exposed one stale isolated frame-encoder VM without aerialComparison;
 fixture now explicitly models absence, retaining cooperative/stereo assertions.
 Shader assembly passes; unchanged WGSL does not mean new GPU runtime acceptance.
 Clean build and actual captures are still pending at this checkpoint.
+
+## Actual Observed HDR Gate
+
+Clean05eaebfa6c7aae376285f9451584c7d29272cdcf build151.2s/dirty=false,
+app.e02c51b963.js/character.44fe4b5128.js. Offline native check passes32.94s
+with52 existing warnings; no native comparison execution claimed.
+
+Same existing Chrome tab, ordinary Earth with loopback framePerf/aerialCompare/
+lazyPrimaryTransmission. Actual full source/v3 fine2332816/point2695220, active
+Copernicus/ETOPO terrain/Jolt collider and NASA/WorldCover imagery. Initial view
+lat23/lon.062/height1000m/geoSun1; ordinary camera-mode button returned to actor.
+Cohort camera panel was NOT installed without reliefSourceCohorts; no east/v4
+transition claimed. Five paired HDR captures,788x559/stride6400 each:
+
+| Case | Frame | Max Absolute RGB | Max Relative RGB |
+| --- | --- | --- | --- |
+| Raised1000m |150|0.00048828125|0.0009765625|
+| Actor-view342.9m |218|0.000244140625|0.000819000819|
+| Sun azimuth14/elevation23 |416|0.0000152587890625|0.000875656743|
+| Elevation85/intensity120, reflections preparing |524|0.001953125|0.000896860987|
+| Same bright setting, reflected input fully ready |655|0.00048828125|0.000759878419|
+
+All1321476 RGB components per capture meet the predeclared gate, finite RGBA,
+zero failed components/GPU console errors. Bright case includes actual stored
+HDR2.177734375, not only near-black equality. Total2202460 pixel pairs. These
+are discrete changed views/Sun, NOT continuous motion/temporal/all-eye proof or
+an error bound for arbitrary rays. Presentation stayed canonical. Initial cases
+had reflections OFF to isolate primary transport; final case base reflections
+READY. Glossy/indirect idle; no water/cloud/stereo acceptance. Preferences restored
+to reflectionsON and Sun28/azimuth135/intensity36 before menu retirement.
+
+Observer readiness milestones record FIRST observations, not final Specular
+readiness after a later setting change; use full-bright-host/compiler for final
+case. Lazy Glass stayed unrequested, not a positive Glass optics/coverage test.
+Reports/host/compiler/errors/images/summary/retirement:
+`docs/evidence/aerial-hdr-05ea-2026-10-31/`. HDR readbacks analyzed in-memory;
+full raw planes NOT archived for offline recomputation. Menu retired636685.6 ->
+636726.8ms (41.2ms),729 real frames/0 generated/errors0. No new GPU cost/FPS
+trial repeated; diagnostic capture frames do extra work.
+
+## UI Fix And Next Gate
+
+Frozen05ea fieldset expanded over settings because intrinsic minimum width
+overrode max-width. Followup adds min-width0/explicit responsive420px/wrapping
+pre text/z8 below settings z12. Browser UI-only fixture using exact updated
+component measured420px at viewport1577, no horizontal overflow; overlying
+settings button clicked successfully. No GPU/game starts in that fixture;
+post-fix full GPU captures not repeated.
+
+Observed mono HDR gate POSITIVE, not universal default admission. Next missing
+release gate is useful-view cost admission (especially sky-heavy inside-shell)
+and scoped ordinary policy with safe history publication. Do not repeat these
+unchanged five captures or old ground C/R/C. Public runtime stays3745; candidate
+is working-branch only.

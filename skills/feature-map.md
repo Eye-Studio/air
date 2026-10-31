@@ -3,7 +3,9 @@
 Same-frame stored-HDR comparison candidate:
 docs/aerial-same-frame-hdr-2026-10-31.md. Pure shared CPU error metrics and
 WebGPU private-output/readback owner; manual browser QA only, no field default
-or shader math changes. Actual numeric/moving/sky-heavy gates remain open.
+or shader math changes. Actual05ea five mono same-frame HDR captures PASS with
+authentic v3 relief/camera+Sun changes/fully ready reflections, maxrelative.098%.
+Continuous/stereo/sky-heavy cost/default gates remain open; no unchanged repeats.
 
 Earth preview-first3745: docs/earth-progressive-startup-2026-10-31.md.
 Actual ordinary default/fullsource/eagerGlass: preview16s/core122s/reflections497s,
