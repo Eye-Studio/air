@@ -14,6 +14,7 @@ whole-frame timestamps, ordinary FPS and public delivery.
 
 | Method / Scope | Observed Evidence | Decision / Required Delta | Detailed Receipt |
 | --- | --- | --- | --- |
+| Same-position parent-height scalar reuse |5052captured roots bit-exact; uninstrumented AB/BA1.835008/1.814528ms | CLOSED/no meaningful regression fix; no host/default installation. Profile individual Specular stages next, not unchanged repetition | relief-parent-height-reuse-2026-10-31.md |
 | Immutable overview-v1 source partial evaluation | Actual304 Earth-data queries exact/control1696diff; frozen production SpecularSolar11.197s vs96.011s | POSITIVE compile gate, TOOLS ONLY; next atomic packet/all-bank/real-frame integration. Do not suppress Orbit fine/point streaming or infer FPS | overview-relief-source-2026-10-31.md |
 | Explicit terrain binary one-triangle-leaf BVH replacing local DDA | GPU4294 matches brute; boundary170 differ from DDA; isolated DDA/BVH0.094/0.426ms interior and0.172/0.434ms grazing | CLOSED cost gate; no host integration/unchanged repeat. Does NOT replace global relief roots or disprove planetary mesh LOD | terrain-triangle-bvh-2026-10-31.md |
 | Deferred winning global normal, SpecularExpand | GPU1344 branch cases pass; fullGPU R/C/R47.251/46.989/46.989ms; display ROI exact | CLOSED/no useful whole-frame win; no default integration or unchanged repeat | deferred-global-normal-2026-10-31.md |

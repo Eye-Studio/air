@@ -1,0 +1,217 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "phase": "Complete",
+  "assets": {
+    "shader": {
+      "path": "actual-relief-shader.1e2caaff52df.bin",
+      "bytes": 50288,
+      "sha256": "1e2caaff52df9f5d2ca713d40e4bb8bddf9af1fb29b113e745d295b875667b2a"
+    },
+    "reference": {
+      "path": "actual-relief-reference.261d73bebb7b.bin",
+      "bytes": 49557,
+      "sha256": "261d73bebb7b609c18eb5b007b68efb3af033ed0ee45dc0b01b5a52e64543475"
+    },
+    "rays": {
+      "path": "actual-relief-rays.b52a550d1691.bin",
+      "bytes": 161664,
+      "sha256": "b52a550d169167831e9e82c3affba23c470416d32c54a3557864e7685a448bd5"
+    },
+    "pixels": {
+      "path": "actual-relief-pixels.21e3ba60ec99.bin",
+      "bytes": 40416,
+      "sha256": "21e3ba60ec990b05ad5d63246b0595afe253bcd00cbeb9cfc0e5ce2a682917a6"
+    },
+    "uniforms": {
+      "path": "actual-relief-uniforms.e081e2effcbf.bin",
+      "bytes": 496,
+      "sha256": "e081e2effcbfed6f39db2dc438a5bd4f0af604993d56c7fe76068134a2fc600d"
+    },
+    "relief": {
+      "path": "actual-relief-relief.43e4817471b4.bin",
+      "bytes": 11833716,
+      "sha256": "43e4817471b409aed519ca0523c38bb5e46a099668a10fcff4a54b3bd6285c64"
+    }
+  },
+  "candidateRevision": "same-position-parent-height-v1",
+  "dispatchMapping": {
+    "mode": "compacted-active-rays",
+    "workgroupSize": [
+      32,
+      1,
+      1
+    ],
+    "limitation": "Original pixel IDs/inputs retained; not the original 8x8 Expand lane layout or full scene transport"
+  },
+  "directionMode": "captured",
+  "scope": "Uninstrumented actual captured reflected root queries, current published composed bounds in BOTH arms. Query-count output intentionally zero. Not full scene, normals, Solar transport or FPS.",
+  "comparison": {
+    "candidate": "parent-height-reuse",
+    "rootDifferences": 0,
+    "differences": [],
+    "reference": {
+      "rays": 5052,
+      "hits": 3947,
+      "totalQueries": 0,
+      "maxQueries": 0,
+      "histogram": {
+        "0": 5052
+      },
+      "tail": {
+        "count": 0,
+        "hits": 0,
+        "misses": 0,
+        "queries": 0,
+        "queryShare": 0,
+        "topCases": [],
+        "omitted": 0
+      }
+    },
+    "queryDifference": 0
+  },
+  "timingProgress": {
+    "phase": "measured",
+    "completed": 16,
+    "total": 16,
+    "order": [
+      1,
+      0
+    ]
+  },
+  "timing": {
+    "scope": "Isolated uninstrumented captured root-query GPU timestamps; not frame time or FPS",
+    "batch": 8,
+    "samples": 16,
+    "warmup": 4,
+    "rawMs": [
+      [
+        17.104896,
+        16.252928,
+        15.335424,
+        14.680064,
+        15.007744,
+        14.221312,
+        15.07328,
+        14.286848,
+        14.483456,
+        14.221312,
+        14.483456,
+        14.811136,
+        14.09024,
+        15.007744,
+        14.09024,
+        14.680064
+      ],
+      [
+        15.990784,
+        16.71168,
+        13.959168,
+        15.597568,
+        14.024704,
+        14.680064,
+        14.09024,
+        14.614528,
+        14.352384,
+        15.07328,
+        14.41792,
+        14.221312,
+        14.811136,
+        13.828096,
+        14.7456,
+        13.893632
+      ]
+    ],
+    "rawMsUnit": "milliseconds per eight-dispatch batch",
+    "medianPerDispatchMs": [
+      1.835008,
+      1.8145280000000001
+    ],
+    "order": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "workloadSHA256": "be166a56f1b46fa4d003b3f6104922f18708de519b42d69f59fc8885a7fbaf48",
+  "rays": 5052,
+  "hits": 3947,
+  "totalQueries": 0,
+  "maxQueries": 0,
+  "histogram": {
+    "0": 5052
+  },
+  "tail": {
+    "count": 0,
+    "hits": 0,
+    "misses": 0,
+    "queries": 0,
+    "queryShare": 0,
+    "topCases": [],
+    "omitted": 0
+  },
+  "invalid": 0,
+  "diagnosticStepLimit": null,
+  "adapter": {}
+}
