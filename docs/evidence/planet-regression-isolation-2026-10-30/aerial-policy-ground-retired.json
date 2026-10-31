@@ -1,0 +1,77 @@
+{
+  "current": {
+    "current": "full",
+    "error": null,
+    "requested": null,
+    "state": "ready",
+    "waitingFor": null
+  },
+  "errors": [],
+  "events": [
+    {
+      "at": 2778.8000000715256,
+      "capability": "full",
+      "event": "create"
+    },
+    {
+      "at": 116634.60000002384,
+      "event": "created"
+    },
+    {
+      "at": 491703,
+      "event": "packet-prepare",
+      "fine": 2332816,
+      "point": 2695220,
+      "version": 3
+    },
+    {
+      "at": 491776.7000000477,
+      "event": "packet-commit",
+      "source": {
+        "current": "full",
+        "error": null,
+        "requested": null,
+        "state": "ready",
+        "waitingFor": null
+      }
+    },
+    {
+      "at": 1600379.8000000715,
+      "event": "dispose"
+    },
+    {
+      "at": 1600440.5,
+      "event": "disposed"
+    }
+  ],
+  "generatedFrames": 0,
+  "milestones": {
+    "fullReadyAt": 116634.70000004768,
+    "reflectionsReadyAt": 491646.8000000715,
+    "transmissionReadyAt": 116634.70000004768
+  },
+  "realFrames": 1753,
+  "reflections": {
+    "atmosphereReady": true,
+    "base": "ready",
+    "baseError": null,
+    "clouds": {
+      "capable": false,
+      "error": null,
+      "requested": false,
+      "state": "idle"
+    },
+    "glossy": "idle",
+    "glossyError": null,
+    "indirect": "idle",
+    "indirectError": null
+  },
+  "schema": 1,
+  "transmission": {
+    "error": null,
+    "fallbackRequired": false,
+    "ready": true,
+    "requestedBy": null,
+    "state": "ready"
+  }
+}

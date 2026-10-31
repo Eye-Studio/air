@@ -1,0 +1,112 @@
+{
+  "scope": "Current03116 fixed ground whole-encoder GPU medians, not game FPS or cold startup",
+  "modes": [
+    "off1",
+    "on",
+    "off2"
+  ],
+  "gpuMedianMs": [
+    46.792704,
+    42.27072,
+    47.251456
+  ],
+  "reductionPercent": [
+    9.663865546218497,
+    10.540915395284333
+  ],
+  "atmosphereMs": [
+    9.895936,
+    {
+      "produce": 1.96608,
+      "resolve": 3.473408
+    },
+    10.092544
+  ],
+  "roi": {
+    "x": 0,
+    "y": 310,
+    "width": 847,
+    "height": 777
+  },
+  "images": {
+    "width": 1577,
+    "height": 1119
+  },
+  "onVsOff1": {
+    "max": 5,
+    "mean": 0.0004791433362861934,
+    "nonzero": 617,
+    "components": 1974357
+  },
+  "off2VsOff1": {
+    "max": 0,
+    "mean": 0,
+    "nonzero": 0,
+    "components": 1974357
+  },
+  "clocks": [
+    {
+      "mode": "off1",
+      "samples": 30,
+      "pstates": [
+        "P0",
+        "P3"
+      ],
+      "graphicsMHz": [
+        "1905 MHz",
+        "1110 MHz",
+        "930 MHz",
+        "1575 MHz",
+        "870 MHz",
+        "1485 MHz"
+      ],
+      "memoryMHz": [
+        "7001 MHz",
+        "5001 MHz",
+        "810 MHz"
+      ]
+    },
+    {
+      "mode": "on",
+      "samples": 30,
+      "pstates": [
+        "P0",
+        "P5"
+      ],
+      "graphicsMHz": [
+        "1920 MHz",
+        "975 MHz",
+        "1500 MHz",
+        "1335 MHz",
+        "840 MHz"
+      ],
+      "memoryMHz": [
+        "7001 MHz",
+        "810 MHz"
+      ]
+    },
+    {
+      "mode": "off2",
+      "samples": 30,
+      "pstates": [
+        "P0",
+        "P5"
+      ],
+      "graphicsMHz": [
+        "1890 MHz",
+        "1905 MHz",
+        "930 MHz",
+        "900 MHz",
+        "705 MHz",
+        "915 MHz",
+        "945 MHz",
+        "1425 MHz"
+      ],
+      "memoryMHz": [
+        "7001 MHz",
+        "810 MHz"
+      ]
+    }
+  ],
+  "limits": "JPEG display RGB, not HDR/radiance bound; unlocked sampled clocks, fixed precision scene, not ordinary game quality."
+}

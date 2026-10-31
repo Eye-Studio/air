@@ -2,7 +2,9 @@
 
 Current-view atmosphere cost admission: docs/aerial-field-cost-admission-2026-10-31.md.
 Shared pure policy + current RHI full-clear port, new actual shell/stale-field GPU
-gate; old ground gain is not a new measurement. Default OFF; real cost/HDR pending.
+gate. New03116 fixed ground OFF/ON/OFF wholeGPU46.79/42.27/47.25ms, scoped positive
+9.66..10.54%;120timestamps per mode, no query truncation. Default OFF; sky-heavy,
+moving/HDR/ordinary/native/public remain open, not gameFPS acceptance.
 
 Foreground shader scheduling: docs/foreground-compiler-admission-2026-10-31.md.
 Serial priority admission/family retention/first-observation fence; shader math

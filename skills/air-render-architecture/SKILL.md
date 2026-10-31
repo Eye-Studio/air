@@ -9,7 +9,10 @@ Aerial cost admission successor: docs/aerial-field-cost-admission-2026-10-31.md.
 03116 clean port uses current-view shell policy/full-clear bank; exterior views
 dispatch canonical only, no field allocation on first exterior frame. Field prep
 is background, excluded from cloud catch-up, never overview data suppression.
-7actualGPU policy/stale-poison/reentry cases pass; NOT new FPS/quality/default proof.
+7actualGPU policy/stale-poison/reentry cases pass. Current03116 fixed Earth
+wholeGPU OFF/ON/OFF46.79/42.27/47.25ms (9.66..10.54% reduction); clocks unlocked,
+displayJPEG ROI only. NOT gameFPS/HDR/ordinary/native/default acceptance. Do not
+repeat that completed pair unchanged; remaining sky-heavy/moving gates differ.
 
 Foreground compiler admission successor: docs/foreground-compiler-admission-2026-10-31.md.
 Research/clean59f source now prioritizes complete active-image families before

@@ -1,6 +1,19 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: current03116 matched Earth OFF/ON/OFF240-frame bursts COMPLETE:
+wholeGPU46.792704/42.270720/47.251456ms;9.66..10.54% reduction in fixed profile,
+NOT gameFPS.120timestamps/mode, errors0/skips0/no query truncation. Specular
+20.4ms stilldominant. JPEG displayROI max5/255 ON, reverseOFF exact; not HDRbound.
+Evidence aerial-policy-ground-* in docs/evidence/planet-regression-isolation-2026-10-30.
+PixelScale2/upscalerON/canvas1577x1119. ClockrampP0/P3/P5 qualified. No unchanged
+repeat. Old compilation-pending lines BELOW are superseded. Code03116 already
+pushedcandidatebranch, defaultOFF; no productiondeploy. Independent Archimedes
+bounded read-only review now seeks ONE genuinely new Specular work-elimination
+delta versus decisionindex; no paid Cursor retry. Currenttab QA MENU/noGPUscene
+orcompiler: disposal60.7ms/errors0, settingsclosed; retiredJSON/JPEG saved.
+No new shelljobs/servers. Record bounded review before next implementation.
+
 LATEST PROGRESS: current-view aerial03116 clean BUILD124.7sPASS/app.81fda58083.js/
 character.9a8aa5178b.js; nativeoffline7.92sPASS/52warn,2659cleanNodePASS/1skip.
 7actualGPU newpolicy/spacezeroalloc/stalepoison/reentry PASS/errors0,deviceclosed.
