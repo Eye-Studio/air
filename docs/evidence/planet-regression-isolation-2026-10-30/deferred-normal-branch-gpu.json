@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "arms": [
+    {
+      "name": "reference",
+      "expectedWordDifferences": 0,
+      "normalCalls": 288
+    },
+    {
+      "name": "candidate",
+      "expectedWordDifferences": 0,
+      "normalCalls": 54
+    },
+    {
+      "name": "omittedNormal",
+      "expectedWordDifferences": 0,
+      "normalCalls": 0
+    },
+    {
+      "name": "wrongOwner",
+      "expectedWordDifferences": 0,
+      "normalCalls": 72
+    }
+  ],
+  "scope": "Controlled external geometry/scalar-height stubs; actual old/transformed body and canonical relief wrapper. Branch/output diagnostic only, NOT real geometry, scene, performance or GPU acceptance.",
+  "count": 1344,
+  "hashes": {
+    "reference": "94e57f3420b6594a93f8a548bac274d879329bd215b3bf285471d33f3443b8d6",
+    "candidate": "790a64ee862751625730a1d2fae29c9f26d036c03dde7662b8f59707e150ed88",
+    "omittedNormal": "1d50a403585bfbe4cef829e6a20563ef9810c6e6313251edd2123a41b62b861e",
+    "wrongOwner": "0d816fd48859bc5b2001c27942f302b812b87e9a82aaa95527e1825b9382e537"
+  },
+  "hitDifferences": 0,
+  "controls": {
+    "omittedNormal": 162,
+    "wrongOwner": 54
+  }
+}

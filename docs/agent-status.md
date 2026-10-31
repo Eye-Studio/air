@@ -1,6 +1,16 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+Latest handoff override: deferred normal actual GPU1344cases PASS, full-scene
+R/C/R47.251456/46.989312/46.989312ms, display ROI exact. CLOSED/no useful
+whole-frame gain, no production release/default change. See current receipt
+docs/deferred-global-normal-2026-10-31.md and decision index before old notes.
+Browser comparison scene is back in MENU, no live compiler/burst. Active code
+cohort c2ce independently verified; destination build-info b441 is not provenance.
+Research stager/fixture tests and evidence need current checkpoint after4fc1.
+Archimedes completed mesh-primary audit, now bounded read-only secondary
+terrain acceleration decomposition. No implementation/renderer speedup claim.
+
 Full original goal ACTIVE, not complete/paused/blocked. Preserve
 docs/platform-parity-goal.md acceptance gates (web/native/shared source, world,
 terrain/photos, water, game, VR, input/audio/physics). Priority remains real Earth

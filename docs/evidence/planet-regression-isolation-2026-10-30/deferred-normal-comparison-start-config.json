@@ -1,0 +1,33 @@
+{
+  "id": "deferred-normal",
+  "name": "Deferred winning global normal / SpecularExpand only",
+  "candidateModule": "./transport-candidate.9382ae1d4d.mjs",
+  "hostModule": "./transport-comparison-host.19cb0c5663.mjs",
+  "exportName": "applyDeferredGlobalNormalGraph",
+  "allowedFiles": [
+    "specular-expand.wgsl"
+  ],
+  "baseRevision": "c2ce0f55462b4a6660dda8a61719f9bf0b27d022",
+  "scope": "Loopback single-stage comparison; ordinary bundle/build-info unchanged",
+  "files": [
+    {
+      "target": "transport-comparison-runtime.html",
+      "bytes": 2826,
+      "sha256": "a755765b7a7141a950c323f7d40178eb1f9acc6ad9a086a87da2b1e8974be577"
+    },
+    {
+      "target": "transport-candidate.9382ae1d4d.mjs",
+      "bytes": 2852,
+      "sha256": "9382ae1d4dc941039fa761d281d4f5a3c67f02a2ff53c1f259503ed551f6edb8"
+    },
+    {
+      "target": "transport-comparison-host.19cb0c5663.mjs",
+      "bytes": 3827,
+      "sha256": "19cb0c5663efbcc01021adab1fb01cec2ca29e6741df558214b1e7969bdc50f2"
+    }
+  ],
+  "gameHTML": {
+    "path": "./transport-comparison-base.html",
+    "sha256": "4f9ad35b5560a4eca06dcd2c99b8a628f231ab33ec49df22a06b5d960ad66850"
+  }
+}

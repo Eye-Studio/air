@@ -980,6 +980,12 @@ in the same milestone; documentation must not claim completion ahead of tests.
 
 # World shader capability
 
+Deferred global-normal ownership: `docs/deferred-global-normal-2026-10-31.md`.
+Tools-only exact branch transform passed actual GPU controls but full-scene
+R/C/R47.251/46.989/46.989ms establishes no useful whole-frame improvement.
+CLOSED for performance promotion; do not repeat unchanged. Top-level QA code
+cohort is verified separately from destination build-info/unhashed scene assets.
+
 See docs/world-shader-capability.md for the immutable renderer capability,
 exact header specialization, topology guards and runtime acceptance limits.
 

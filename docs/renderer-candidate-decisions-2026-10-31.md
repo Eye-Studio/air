@@ -14,6 +14,7 @@ whole-frame timestamps, ordinary FPS and public delivery.
 
 | Method / Scope | Observed Evidence | Decision / Required Delta | Detailed Receipt |
 | --- | --- | --- | --- |
+| Deferred winning global normal, SpecularExpand | GPU1344 branch cases pass; fullGPU R/C/R47.251/46.989/46.989ms; display ROI exact | CLOSED/no useful whole-frame win; no default integration or unchanged repeat | deferred-global-normal-2026-10-31.md |
 | Known-nearest orbital local-Y slab | GPU16384 selected distances exact;64dispatch batches surface1.114/1.114ms, mixed1.704/2.032ms worse | CLOSED cheap gate/no host integration; synthetic knownT, no actual secondary caller/FPS claim | orbital-nearest-slab-2026-10-31.md |
 | Composed ERP blend, SpecularExpand | Actual roots exact; fixed Earth GPU57.34->47.55ms | PUBLISHED3ff; one view, not finalFPS | relief-directional-runtime-2026-10-30.md |
 | Complete smooth optical depth v3/R32 | GPU2120checks pass; actual Solar compile96.99->134.57s | CLOSED/no unchanged integration; needs genuinely different pipeline/representation cost gate | complete-optical-depth-v3-2026-10-30.md |

@@ -1,0 +1,10 @@
+import {writeFile,mkdir,copyFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {buildDeferredGlobalNormalFixture} from './deferred-global-normal-fixture.mjs';
+const output=resolve(process.argv[2]??'dist/tests'),fixture=await buildDeferredGlobalNormalFixture();
+fixture.hashes=Object.fromEntries(Object.entries(fixture.sources).map(([name,source])=>[name,createHash('sha256').update(source).digest('hex')]));
+await mkdir(output,{recursive:true});
+await writeFile(join(output,'deferred-global-normal-fixture.json'),JSON.stringify(fixture));
+await copyFile(new URL('../tests/deferred-global-normal-gpu.html',import.meta.url),join(output,'deferred-global-normal-gpu.html'));
+console.log(JSON.stringify({output,count:fixture.count,hashes:fixture.hashes,scope:fixture.scope}));

@@ -21,8 +21,26 @@ function start(api) {
   api.install({ window, document, location, history, MutationObserver, transform: api.transform,
     initialArm: api.initialArm, name: api.name, allowedFiles: api.allowedFiles });
 }
-const response = await fetch('/ground/'); if (!response.ok) throw Error('Ordinary game HTML unavailable');
+if (config.gameHTML !== undefined && (config.gameHTML.path !== './transport-comparison-base.html'
+  || !/^[a-f0-9]{64}$/.test(config.gameHTML.sha256))) throw Error('Invalid frozen game path/hash');
+const response = await fetch(config.gameHTML ? new URL(config.gameHTML.path, import.meta.url) : '/ground/');
+if (!response.ok) throw Error('Ordinary game HTML unavailable');
 const html = await response.text(); if (html.split('<head>').length !== 2) throw Error('HTML head changed');
+if (config.gameHTML) {
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(html))),
+    value => value.toString(16).padStart(2, '0')).join('');
+  if (hash !== config.gameHTML.sha256) throw Error('Frozen game HTML integrity');
+  if (!Array.isArray(config.bundleFiles) || !config.bundleFiles.length) throw Error('Frozen bundles missing');
+  for (const item of config.bundleFiles) {
+    if (!/^\/[a-zA-Z0-9-]+\.[a-f0-9]{10}\.(js|mjs|css)$/.test(item.path)
+      || !/^[a-f0-9]{64}$/.test(item.sha256) || !Number.isSafeInteger(item.bytes) || item.bytes < 1) throw Error('Invalid frozen bundle');
+    const bundle = await fetch(item.path); if (!bundle.ok) throw Error('Frozen bundle unavailable');
+    const bytes = await bundle.arrayBuffer();
+    const sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+      value => value.toString(16).padStart(2, '0')).join('');
+    if (bytes.byteLength !== item.bytes || sha !== item.sha256) throw Error('Frozen bundle integrity');
+  }
+}
 const injected = `<base href="/"><script>(${start.toString()})(window.EngineTransportComparisonQA);<\/script>`;
 document.open(); document.write(html.replace('<head>', `<head>${injected}`)); document.close();
 </script>

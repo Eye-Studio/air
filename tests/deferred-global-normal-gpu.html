@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>Deferred normal GPU ownership gate</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Deferred global normal</h1><p>Actual wrapper control flow with diagnostic external geometry. Not scene performance.</p>
+<button id="run">Check GPU outputs and controls</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',errors:[],arms:[]};let device,scopeOpen=false;const buffers=[];
+ const show=()=>output.textContent=JSON.stringify(report,null,2);show();
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const fixture=await(await fetch('./deferred-global-normal-fixture.json')).json();
+  report.scope=fixture.scope;report.count=fixture.count;report.hashes=fixture.hashes;
+  if(fixture.count!==1344||fixture.cases.length!==fixture.count*8||fixture.layout.resultStrideBytes!==32)throw Error('Fixture layout');
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',event=>report.errors.push(event.error.message));device.pushErrorScope('validation');scopeOpen=true;
+  const make=(size,usage)=>{const buffer=device.createBuffer({size,usage});buffers.push(buffer);return buffer;};
+  const input=make(fixture.cases.length*4,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),bytes=fixture.count*32;
+  device.queue.writeBuffer(input,0,new Float32Array(fixture.cases));
+  const result=make(bytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
+  const read=make(bytes,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),all={};
+  for(const[name,code]of Object.entries(fixture.sources)){
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),v=>v.toString(16).padStart(2,'0')).join('');
+   if(hash!==fixture.hashes[name])throw Error('Source hash mismatch');
+   const module=device.createShaderModule({code}),info=await module.getCompilationInfo();
+   if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+   const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:fixture.entryPoint}});
+   const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:input}},{binding:1,resource:{buffer:result}}]});
+   const poison=new Uint32Array(bytes/4).fill(0xa5a5a5a5);device.queue.writeBuffer(result,0,poison);device.queue.writeBuffer(read,0,poison);
+   const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass({label:name});
+   pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(fixture.dispatchWorkgroups);pass.end();
+   encoder.copyBufferToBuffer(result,0,read,0,bytes);device.queue.submit([encoder.finish()]);
+   await read.mapAsync(GPUMapMode.READ);let words;
+   try{words=new Uint32Array(read.getMappedRange().slice(0));}finally{read.unmap();}
+   if(words.length!==fixture.outputs[name].length)throw Error('Output length');
+   let differences=0,normalCalls=0;
+   for(let i=0;i<words.length;i++)differences+=Number(words[i]!==fixture.outputs[name][i]);
+   for(let i=0;i<fixture.count;i++){if(words[i*8+6]!==i||words[i*8+7]!==fixture.layout.completion)throw Error('Completion failure');normalCalls+=words[i*8+5];}
+   report.arms.push({name,expectedWordDifferences:differences,normalCalls});all[name]=words;show();
+   if(differences)throw Error('GPU differs from independent branch expectation');
+  }
+  const differences=name=>{let changed=0;for(let i=0;i<fixture.count;i++)for(const word of fixture.layout.compareWords)changed+=Number(all.reference[i*8+word]!==all[name][i*8+word]);return changed;};
+  report.hitDifferences=differences('candidate');report.controls={omittedNormal:differences('omittedNormal'),wrongOwner:differences('wrongOwner')};
+  if(report.hitDifferences||!report.controls.omittedNormal||!report.controls.wrongOwner)throw Error('Candidate/control gate');
+  await device.queue.onSubmittedWorkDone();const error=await device.popErrorScope();scopeOpen=false;if(error)report.errors.push(error.message);
+  if(report.errors.length)throw Error('GPU validation errors');report.status='PASS';
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack??error);}
+ finally{if(device){await device.queue.onSubmittedWorkDone().catch(()=>{});if(scopeOpen){const error=await device.popErrorScope();if(error)report.errors.push(error.message);}for(const buffer of buffers)buffer.destroy();device.destroy();}show();button.disabled=false;}
+});
+</script>

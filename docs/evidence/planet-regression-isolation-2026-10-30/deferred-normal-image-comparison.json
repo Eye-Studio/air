@@ -1,0 +1,23 @@
+{
+  "scope": "Display screenshot ROI only; excludes diagnostics, not HDR/geometry/global equivalence",
+  "width": 1577,
+  "height": 1119,
+  "roi": {
+    "x": 0,
+    "y": 256,
+    "width": 848,
+    "height": 832
+  },
+  "candidate": {
+    "components": 2116608,
+    "differingComponents": 0,
+    "maxDifference": 0,
+    "meanDifference": 0
+  },
+  "reverseReference": {
+    "components": 2116608,
+    "differingComponents": 0,
+    "maxDifference": 0,
+    "meanDifference": 0
+  }
+}
