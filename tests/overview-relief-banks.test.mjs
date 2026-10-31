@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {createTransmissionPreparation} from '../rhi/transmission-preparation.mjs';
 const actual = await loadRayTransport('glass');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
@@ -15,6 +16,7 @@ function fixture() {
   const graph = (name, p) => ({ manifest: { bytesPerPixel: 16 },
     files: Object.fromEntries(stages[name].map(stage => [stage.file, code(p, stage.id)])) });
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineReflectionDemand: { foldColorPasses: ids => ids },
+    EngineTransmissionPreparation: {create:createTransmissionPreparation},
     EngineRayPassManifest: { ...actual.manifest,
       buildRayPassWGSL: (_ray, id, p) => code(p, id),
       ...Object.fromEntries(['direct', 'glass', 'specular', 'glossy'].map(name =>
@@ -118,4 +120,50 @@ test('relief history publication requires a real packet and is consumed only onc
   assert.equal(api.needsReliefRealFrame(), true);
   assert.equal(api.consumeReliefPublication(true), true);
   assert.equal(api.consumeReliefPublication(true), false); await api.stopCompilation();
+});
+
+test('full cohort waits outside the compiler until an actual first observation; negative result preserves full demand', async () => {
+  const f=fixture(),api=await f.create({lazyPrimaryTransmission:true});
+  const prepared=api.prepareReliefSourceCapability('full');
+  await flush(); await flush();
+  assert.equal(f.calls.some(code=>code.startsWith('full/')),false);
+  assert.equal(api.getReliefSourceStatus().state,'queued');
+  assert.equal(api.getReliefSourceStatus().waitingFor,'first-transmission-observation');
+  api.observeTransmission(false);
+  const tx=await prepared; assert.equal(tx.isReady(),true);
+  assert.equal(api.getTransmissionStatus().requestedBy,null);
+  tx.commit(); assert.equal(api.reliefSourceCapability,'full'); tx.dispose();await api.stopCompilation();
+});
+
+test('visible Glass and complete reflection families finish before speculative full-bank leaves', async()=>{
+  const f=fixture(),api=await f.create({lazyPrimaryTransmission:true});
+  const prepared=api.prepareReliefSourceCapability('full');
+  const reflection=api.compileReflectionPasses({skipGlossy:true,skipIndirect:true});
+  const glass=api.observeTransmission(true);
+  await Promise.all([reflection,glass]);
+  const tx=await prepared;
+  const firstFull=f.calls.findIndex(code=>code.startsWith('full/'));
+  const lastVisible=f.calls.reduce((last,code,i)=>code.startsWith('overview-v1/')?i:last,-1);
+  assert.ok(firstFull>lastVisible,JSON.stringify(f.calls));
+  assert.equal(api.getTransmissionStatus().requestedBy,'primary-hit');
+  tx.dispose();await api.stopCompilation();
+});
+
+test('unknown/error fallback requests original Glass before allowing queued full source work',async()=>{
+  const f=fixture(),api=await f.create({lazyPrimaryTransmission:true});
+  const prepared=api.prepareReliefSourceCapability('full');
+  const glass=api.requestTransmission('observer-error'); await glass;
+  const tx=await prepared;
+  const firstFull=f.calls.findIndex(code=>code.startsWith('full/'));
+  assert.ok(firstFull>f.calls.indexOf('overview-v1/clear:glassCompose'));
+  assert.equal(api.getTransmissionStatus().requestedBy,'observer-error');
+  tx.dispose();await api.stopCompilation();
+});
+
+test('menu shutdown releases a full cohort waiting for first observation without starting its compiler',async()=>{
+  const f=fixture(),api=await f.create({lazyPrimaryTransmission:true});
+  const prepared=api.prepareReliefSourceCapability('full');
+  const rejected=assert.rejects(prepared,/disposed/);
+  await flush();await api.stopCompilation();await rejected;
+  assert.equal(f.calls.some(code=>code.startsWith('full/')),false);
 });

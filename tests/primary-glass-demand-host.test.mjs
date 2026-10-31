@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { attachPrimaryGlassDemandQA } from '../env/browser/primary-glass-demand-qa.mjs';
+import {createCompilerAdmission} from './helpers/compiler-admission.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const usage = { STORAGE_BINDING: 8, TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16, COPY_SRC: 1, COPY_DST: 2 };
@@ -300,7 +301,9 @@ test('actual pipeline preparation waits for serial core and preserves cancellati
   for (const enabled of [false, true]) {
     let release, prepares = 0, args;
     const core = new Promise(resolve => release = resolve), device = {}, pipelineCache = {}, signal = new AbortController();
-    const context = { primaryGlassDemand: enabled, compilerTail: core, device, pipelineCache,
+    const compilerAdmission=createCompilerAdmission({canStartBackground:()=>true,assertOpen(){}});
+    const coreWork=compilerAdmission.enqueue(()=>core);
+    const context = { primaryGlassDemand: enabled, compilerAdmission, device, pipelineCache,
       compilationStopped: false, signal: signal.signal, ray: { createRayProGBufferCommonWGSL: () => 'canonical decoder source' },
       window: { EngineWgslModuleSelector: { functionRange() {} }, EnginePrimaryGlassDemand: {
         async prepare(options) { prepares++; args = options; return 'prepared-runtime'; } } },
@@ -309,6 +312,7 @@ test('actual pipeline preparation waits for serial core and preserves cancellati
     const result = vm.runInContext(`(async()=>{${fragment}\nreturn primaryGlassDemandRuntime;})()`, context);
     await Promise.resolve(); assert.equal(prepares, 0); release();
     assert.equal(await result, enabled ? 'prepared-runtime' : null); assert.equal(prepares, Number(enabled));
+    await coreWork;await compilerAdmission.whenIdle();
     if (enabled) {
       assert.equal(args.device, device); assert.equal(args.pipelineCache, pipelineCache);
       assert.equal(args.source, 'canonical decoder source'); args.assertOpen();
@@ -328,7 +332,8 @@ test('actual prepared-runtime accessor toggles the same pipelines without recomp
   const prepared = Object.freeze({ classifier: {}, finalizer: {} });
   for (const capability of [false, true]) {
     let prepares = 0;
-    const context = { primaryGlassDemand: capability, compilerTail: Promise.resolve(), compilationStopped: false,
+    const context = { primaryGlassDemand: capability,
+      compilerAdmission:createCompilerAdmission({canStartBackground:()=>true,assertOpen(){}}), compilationStopped: false,
       device: {}, pipelineCache: {}, ray: { createRayProGBufferCommonWGSL: () => 'canonical' },
       signal: new AbortController().signal, reportStage: (_label, work) => work(),
       window: { EngineWgslModuleSelector: { functionRange() {} }, EnginePrimaryGlassDemand: {

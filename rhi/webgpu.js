@@ -500,8 +500,10 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         if (disposed) return;
         transmissionObserver = window.EngineTransmissionDemandObserver.create({ device, runtime,
           onObservation(needed) {
+            if (disposed) return;
             nextTransmissionObservationTime = performance.now() + 100;
             if (needed) requestTransmission('primary-view-demand');
+            else proPipelines.observeTransmission(false);
           },
         });
       }).catch(error => {

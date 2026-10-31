@@ -174,6 +174,55 @@
     ];
   }
 
+  function createCompilerAdmission({ canStartBackground, assertOpen }) {
+    const queued = [], live = new Set();
+    let running = false, stopped = false, scheduled = false;
+    const notify = () => {
+      if (scheduled) return;
+      scheduled = true;
+      Promise.resolve().then(() => { scheduled = false; pump(); });
+    };
+    function pump() {
+      if (running || stopped || !queued.length) return;
+      let index;
+      try {
+        index = queued.findIndex(job => !job.isBackground());
+        if (index < 0) {
+          if (!canStartBackground()) return;
+          index = 0;
+        }
+      } catch (error) {
+        for (const job of queued.splice(0)) job.reject(error);
+        return;
+      }
+      const job = queued.splice(index, 1)[0];
+      running = true;
+      Promise.resolve().then(() => {
+        if (stopped) throw Error('Pro renderer disposed');
+        assertOpen();
+        return job.work();
+      }).then(job.resolve, job.reject).finally(() => { running = false; notify(); });
+    }
+    return Object.freeze({
+      enqueue(work, { isBackground = () => false } = {}) {
+        if (typeof work !== 'function' || typeof isBackground !== 'function') throw TypeError('Compiler admission job');
+        if (stopped) return Promise.reject(Error('Pro renderer disposed'));
+        const promise = new Promise((resolve, reject) => { queued.push({ work, isBackground, resolve, reject }); });
+        live.add(promise);
+        promise.then(() => live.delete(promise), () => live.delete(promise));
+        notify(); return promise;
+      },
+      notify,
+      stop() {
+        if (stopped) return;
+        stopped = true;
+        for (const job of queued.splice(0)) job.reject(Error('Pro renderer disposed'));
+      },
+      async whenIdle() { while (live.size) await Promise.allSettled([...live]); },
+      snapshot() { return { queued: queued.length, running, stopped }; },
+    });
+  }
+
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
@@ -239,7 +288,28 @@
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
-    let compilerTail = Promise.resolve();
+    const foregroundPreparations = new Set();
+    let transmissionObserved = !lazyPrimaryTransmission;
+    const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
+    const compilerAdmission = createCompilerAdmission({
+      canStartBackground: () => !foregroundBlocked(),
+      assertOpen() { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); },
+    });
+    const onCompilerAbort = () => compilerAdmission.stop();
+    signal?.addEventListener('abort', onCompilerAbort, { once: true });
+    function retainForeground(promise) {
+      foregroundPreparations.add(promise);
+      const release = () => { foregroundPreparations.delete(promise); compilerAdmission.notify(); };
+      promise.then(release, release); return promise;
+    }
+    function foregroundScope(work) {
+      // Hold the complete family, including gaps between awaited leaf stages.
+      const token = {};
+      foregroundPreparations.add(token);
+      try { return retainForeground(Promise.resolve(work())); }
+      catch (error) { return retainForeground(Promise.reject(error)); }
+      finally { foregroundPreparations.delete(token); compilerAdmission.notify(); }
+    }
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
     let reliefUpgrade = null, reliefFailure = null, reliefPublication = 0, reliefRequested = false;
     let reliefHistoryPending = false;
@@ -328,6 +398,7 @@
       if (compilePromises[passId]) return compilePromises[passId];
       const tracked = () => {
         const attempt = compilePromises[passId];
+        if (bank === activeBank) retainForeground(attempt);
         attempt.catch(() => {
           if (compilePromises[passId] === attempt) delete compilePromises[passId];
         });
@@ -353,7 +424,7 @@
 
       // Only leaf shaders enter the queue: transport families await their
       // children and must not hold the compiler slot while doing so.
-      compilePromises[passId] = compilerTail.then(async () => {
+      compilePromises[passId] = compilerAdmission.enqueue(async () => {
         requireBankOpen(bank);
         const started = performance.now();
         console.info(`[WebGPU] compiling ${passId}`);
@@ -400,11 +471,10 @@
         pipelines[passId] = pipeline;
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
-      });
+      }, { isBackground: () => bank.reliefSourceCapability === 'full'
+        && activeBank.reliefSourceCapability !== 'full' });
       // Failed optional stages remain explicitly retryable without poisoning
       // admission for other requested features.
-      compilerTail = compilePromises[passId].catch(() => {});
-
       return tracked();
     }
 
@@ -432,13 +502,12 @@
           await whenCorePrepared();
           const assertOpen = () => { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); };
           assertOpen();
-          const job = compilerTail.then(() => {
+          const job = compilerAdmission.enqueue(() => {
             assertOpen();
             return window.EngineTransmissionDemandObserver.prepare({ device,
               source: ray.createRayProGBufferCommonWGSL(), functionRange: window.EngineWgslModuleSelector.functionRange,
               pipelineCache, assertOpen });
           });
-          compilerTail = job.catch(() => {});
           return job;
         })();
       }
@@ -456,11 +525,10 @@
     let primaryGlassDemandRuntime = null;
     let primaryGlassDemandEnabled = primaryGlassDemand;
     if (primaryGlassDemand) {
-      const job = compilerTail.then(() => window.EnginePrimaryGlassDemand.prepare({ device,
+      const job = compilerAdmission.enqueue(() => window.EnginePrimaryGlassDemand.prepare({ device,
         source: ray.createRayProGBufferCommonWGSL(), functionRange: window.EngineWgslModuleSelector.functionRange,
         pipelineCache, assertOpen: () => { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); },
       }));
-      compilerTail = job.catch(() => {});
       primaryGlassDemandRuntime = await reportStage('Pro Render · primary Glass tile demand', () => job);
     }
 
@@ -492,6 +560,7 @@
       })().catch(error => {
         if (error?.name !== 'AbortError' && !compilationStopped && !signal?.aborted) cloudFailure = { error };
       }).finally(() => { cloudUpgrade = null; });
+      retainForeground(cloudUpgrade);
     }
 
     function publishCloudTransport() {
@@ -592,16 +661,18 @@
     async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
-      if (corePreparation) await corePreparation.whenPrepared();
-      const result = [];
-      for (const passId of reflectionPassOrder) {
-        if (lazyPrimaryTransmission && passId === 'glass') continue;
-        if (skipSpecular && passId === 'specular') continue;
-        if (skipGlossy && passId === 'glossy') continue;
-        if (skipIndirect && passId === 'indirect') continue;
-        result.push(await compilePass(passId, { quiet: true }));
-      }
-      return result;
+      return foregroundScope(async () => {
+        if (corePreparation) await corePreparation.whenPrepared();
+        const result = [];
+        for (const passId of reflectionPassOrder) {
+          if (lazyPrimaryTransmission && passId === 'glass') continue;
+          if (skipSpecular && passId === 'specular') continue;
+          if (skipGlossy && passId === 'glossy') continue;
+          if (skipIndirect && passId === 'indirect') continue;
+          result.push(await compilePass(passId, { quiet: true }));
+        }
+        return result;
+      });
     }
 
     function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
@@ -737,7 +808,9 @@
         return Object.freeze({ current: activeBank.reliefSourceCapability,
           requested: reliefRequested ? 'full' : null,
           state: ready ? 'ready' : reliefFailure ? 'error' : !reliefRequested ? 'unrequested'
-            : reliefBankReady(fullReliefTarget()) ? 'prepared' : 'compiling',
+            : reliefBankReady(fullReliefTarget()) ? 'prepared' : foregroundBlocked() ? 'queued' : 'compiling',
+          waitingFor: ready || !reliefRequested ? null : !transmissionObserved ? 'first-transmission-observation'
+            : foregroundPreparations.size ? 'active-image' : null,
           error: reliefFailure ? String(reliefFailure.error?.message ?? reliefFailure.error) : null });
       },
       setCloudTransportDemand,
@@ -750,16 +823,23 @@
       },
       stopCompilation() {
         compilationStopped = true;
+        signal?.removeEventListener('abort', onCompilerAbort);
+        compilerAdmission.stop();
         corePreparation?.stop();
         return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
-          cloudUpgrade, reliefUpgrade, ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+          cloudUpgrade, reliefUpgrade, compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
-      requestTransmission(reason) { return transmissionPreparation?.request(reason) ?? Promise.resolve(); },
+      requestTransmission(reason) {
+        const result = transmissionPreparation?.request(reason) ?? Promise.resolve();
+        retainForeground(result); transmissionObserved = true; compilerAdmission.notify(); return result;
+      },
       observeTransmission(needed) {
         if (typeof needed !== 'boolean') throw TypeError('Transmission observation must be boolean');
-        return transmissionPreparation?.observe(needed);
+        const result = transmissionPreparation?.observe(needed);
+        if (result) retainForeground(result);
+        transmissionObserved = true; compilerAdmission.notify(); return result;
       },
-      retryTransmission() { return transmissionPreparation?.retry() ?? Promise.resolve(); },
+      retryTransmission() { return retainForeground(transmissionPreparation?.retry() ?? Promise.resolve()); },
       publishTransmission,
       getTransmissionStatus() {
         const status = transmissionPreparation?.getStatus();
@@ -784,8 +864,10 @@
       hasGlossyPass: () => Boolean(pipelines.glossy),
       hasIndirectPass: () => Boolean(pipelines.indirect),
       async ensureOutputDof() {
-        if (corePreparation) await corePreparation.whenPrepared();
-        return compilePass('outputDof');
+        return foregroundScope(async () => {
+          if (corePreparation) await corePreparation.whenPrepared();
+          return compilePass('outputDof');
+        });
       },
       hasOutputDof() {
         return Boolean(pipelines.outputDof);
