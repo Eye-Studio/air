@@ -123,3 +123,9 @@ Unknown coverage keeps canonical intersections; secondary/shadow/physics must
 not silently switch representations. Final primary depth/material/occlusion,
 moving camera, limb/poles/seams, all-view and whole-frame cost gates remain OPEN.
 No ordinary import, default, native host or public deployment was added.
+
+Clean candidate285107de469e2e01c86337a662e8227961e63ede build completed122.5s,
+dirtyfalse, app08a6efda1c/character1b9d9fe04d/cssbe87a848e6. The seed remains
+unimported by the ordinary app; this build is not a new ordinary scene or GPU
+acceptance. Only the working branch was pushed. Local ordinary HTTPS/public
+remain f5c14; the unqualified far mesh was NOT staged as a game release.
