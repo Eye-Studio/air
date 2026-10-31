@@ -13,6 +13,7 @@ for(let i=0;i<modes.length;i++){
   ||s.fgSkipCount||s.throttledCount||s.backgroundSkipCount||s.uploadBusyCount||!s.gpuCapability?.available)throw Error('Incomplete GPU samples');
  if(states[i].sourceRevision!=='f869cbbad37244847e1adba049afa1010bbe2c6e'||h.current?.current!==expected
   ||h.errors.length||h.reflections?.base!=='ready'||!h.reflections.atmosphereReady||h.generatedFrames)throw Error('Source/state mismatch');
+ if(!Array.isArray(states[i].logs)||states[i].logs.some(row=>row.level==='error'))throw Error('Captured console error');
  for(const id of ['pro-trace','direct-tiled-light-transport','glass-tiled-light-transport','pro-atmosphere',
   'specular-stage-specularExpand','specular-stage-specularSolarLighting'])if(s.gpuPasses[id]?.count!==120)throw Error('Incomplete pass '+id);
  if(images[i].width!==1577||images[i].height!==1119)throw Error('Unmatched presentation dimensions');

@@ -20,7 +20,8 @@ NEXT actual ordinary camera crossing actor point-region boundary v3->v4 with
 actor stationary, preserve oldgeometry while preparing full and atomic latest
 camera/world-Jolt publication. Then HDR/moving/stereo/native/public gates; full
 originalgoal stillactive. Ordinary19ce idleautomation1Hz is NOT foregroundFPS.
-Latest prior private checkpointa32ca259c93363c7bf2289ba72a61f0d2625a2af.
+Latest prior private checkpointe82b39db12d694931c62bd99a340b93fc5e31acb;
+authoritative successor receipt .air-agents/single-point-runtime-private.json.
 
 ## Browser Runtime Successor
 
