@@ -873,6 +873,14 @@
         return { producer: clear.aerialFieldProduce, resolve: clear.aerialFieldResolve,
           producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };
       },
+      getAerialFieldComparisonRuntime() {
+        if (compilationStopped || activeBank.reliefSourceCapability !== 'full' || activeBank.cloudTransport
+            || !worldGeometry || primaryWater || cooperativeAtmosphere) return null;
+        const clear = activeBank.pipelines;
+        if (!clear.aerialFieldProduce || !clear.aerialFieldResolve) return null;
+        return { producer: clear.aerialFieldProduce, resolve: clear.aerialFieldResolve,
+          producerLayout: aerialFieldLayout('aerialFieldProduce'), resolveLayout: aerialFieldLayout('aerialFieldResolve') };
+      },
       cooperativeAtmosphere,
       get primaryGlassDemandRuntime() { return primaryGlassDemandEnabled ? primaryGlassDemandRuntime : null; },
       setPrimaryGlassDemandEnabled(enabled) {

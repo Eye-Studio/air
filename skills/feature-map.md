@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Same-frame stored-HDR comparison candidate:
+docs/aerial-same-frame-hdr-2026-10-31.md. Pure shared CPU error metrics and
+WebGPU private-output/readback owner; manual browser QA only, no field default
+or shader math changes. Actual numeric/moving/sky-heavy gates remain open.
+
 Earth preview-first3745: docs/earth-progressive-startup-2026-10-31.md.
 Actual ordinary default/fullsource/eagerGlass: preview16s/core122s/reflections497s,
 UI light/exposure response/errors0/menu retirement41ms checked. Main promoted;

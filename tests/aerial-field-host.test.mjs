@@ -104,7 +104,7 @@ test('actual frame dispatch delegates the atmosphere owner and never encodes bas
   const encoded = [], runtime = {}, scene = {}, views = {};
   const owner = { encode: value => encoded.push(value) };
   let creates = 0;
-  const context = { targetWidth: 25, targetHeight: 13, aerialField: null, device: {}, currentViewSlot: 0,
+  const context = { targetWidth: 25, targetHeight: 13, aerialField: null, aerialComparison: null, device: {}, currentViewSlot: 0,
     window: { EngineWebGPUAerialField: { create() { creates++; return owner; } } } };
   const api = vm.runInNewContext(`({${method}})`, context);
   api.getProBufferViews = () => views;
@@ -150,7 +150,7 @@ test('rejected views dispatch one canonical pass and never construct field owner
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
   const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
   let fieldCreates=0,canonical=0,dispatches=0;const pipeline={};
-  const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:0,
+  const context={targetWidth:25,targetHeight:13,aerialField:null,aerialComparison:null,device:{},currentViewSlot:0,
     window:{EngineWebGPUAerialField:{create(){fieldCreates++;assert.fail('ineligible field allocation');}}}};
   const api=vm.runInNewContext(`({${method}})`,context);
   api.getProBufferViews=()=>assert.fail('ineligible field resources');
@@ -168,4 +168,38 @@ test('CPU cost admission and shared shader use the same current atmosphere shell
   const rhi=read('rhi/webgpu.js');
   assert.match(rhi,/aerialFieldView: \{ cameraHeight: view.cameraHeight, atmosphereThickness: frame.atmosphereThickness/);
   assert.match(rhi,/cloudsEnabled: frame.cloudLayer\?\.enabled === true/);
+});
+
+test('comparison runtime is private preparation access, never enables presentation field or cloud bank',async()=>{
+  const f=await fixture();
+  assert.equal(f.pro.getAerialFieldComparisonRuntime(),null);
+  await f.pro.prepareAerialField();
+  assert.ok(f.pro.getAerialFieldComparisonRuntime());
+  assert.equal(f.pro.getAerialFieldRuntime(groundView),null);
+  f.pro.setCloudTransportDemand(true);
+  while(f.pro.getCloudTransportStatus().state==='compiling')await new Promise(resolve=>setImmediate(resolve));
+  f.pro.publishCloudTransport();
+  assert.equal(f.pro.getAerialFieldComparisonRuntime(),null);
+  await f.pro.stopCompilation();
+  assert.equal(f.pro.getAerialFieldComparisonRuntime(),null);
+});
+
+test('same-view comparison runs before canonical atmosphere without redirecting presentation bindings',()=>{
+  const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
+  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const events=[],scene={},views={},pipeline={},runtime={},bindings={};
+  const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:1,
+    generation:7,comparisonFrameSerial:12,
+    aerialComparison:{getStatus:()=>({state:'requested'}),encode(args){events.push('compare');assert.equal(args.canonicalPipeline,pipeline);
+      assert.equal(args.runtime,runtime);assert.equal(args.sceneBindGroup,scene);assert.equal(args.views,views);
+      assert.equal(args.metadata.serial,12);assert.equal(args.metadata.generation,7);
+      assert.equal(args.metadata.viewSlot,1);assert.equal(args.viewOffsetX,3);assert.equal(args.input,'fxScratch');}}};
+  const api=vm.runInNewContext(`({${method}})`,context);api.getProBufferViews=()=>views;
+  const encoder={beginComputePass(){events.push('canonical');return {setPipeline(value){assert.equal(value,pipeline);},
+    setBindGroup(index,value){if(index===1)assert.equal(value,bindings);},dispatchWorkgroups(){},end(){}};}};
+  const pro={pipelines:{atmosphere:pipeline},reliefSourceCapability:'full',
+    getDispatchPlan:()=>({passes:['atmosphere'],atmosphereInput:'fxScratch'}),
+    getAerialFieldRuntime:()=>null,getAerialFieldComparisonRuntime:()=>runtime};
+  api.dispatchProRender(encoder,pro,scene,{atmosphereGlass:bindings},{viewWidth:9,viewHeight:13,viewOffsetX:3,aerialFieldView:groundView});
+  assert.deepEqual(events,['compare','canonical']);
 });

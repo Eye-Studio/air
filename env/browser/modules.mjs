@@ -10,6 +10,9 @@ import {assertOverviewReliefPacket,assertSinglePointReliefPacket,assertPointPair
 import {createInitialReliefPublication} from '../../engine/terrain/initial-relief-publication.mjs';
 import {chooseReliefSourcePolicy} from './relief-source-policy.mjs';
 import {chooseAerialField} from '../../engine/render/aerial-field-policy.mjs';
+import {analyzeHdrPair} from '../../engine/render/hdr-pair-error.mjs';
+import '../../rhi/webgpu-aerial-comparison.js';
+import {attachAerialComparisonQA} from './aerial-comparison-qa.mjs';
 import '../../engine/character/index.js';
 import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
@@ -36,6 +39,8 @@ window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,as
 window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefPublication});
 window.EngineReliefSourcePolicy=Object.freeze({choose:chooseReliefSourcePolicy});
 window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField});
+window.EngineHDRPairStats=Object.freeze({analyze:analyzeHdrPair});
+window.EngineAerialComparisonQA=Object.freeze({attach:attachAerialComparisonQA});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});
 window.EngineExposureMeter=Object.freeze({create:createExposureMeter});
 window.EnginePrimaryGlassDemand=Object.freeze({prepare:preparePrimaryGlassDemand,create:createPrimaryGlassDemandOwner});

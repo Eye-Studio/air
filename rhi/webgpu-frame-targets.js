@@ -58,6 +58,7 @@
     let directTransport = null;
     let glossyTransport = null;
     let aerialField = null;
+    let aerialComparison = null, comparisonFrameSerial = 0;
 
     const state = {
       canvasTextureView: null,
@@ -295,6 +296,16 @@
     }
 
     return {
+      requestAerialComparison() {
+        aerialComparison ||= window.EngineWebGPUAerialComparison.create({ device,
+          createFieldOwner: () => window.EngineWebGPUAerialField.create({ device }),
+          analyze: window.EngineHDRPairStats.analyze });
+        return aerialComparison.request();
+      },
+      getAerialComparisonStatus() { return aerialComparison?.getStatus() ?? { state: 'unrequested' }; },
+      afterAerialComparisonSubmit() { aerialComparison?.submitted(); },
+      abortAerialComparison(error) { aerialComparison?.abortUnsubmitted(error); },
+      closeAerialComparison() { return aerialComparison?.close(); },
       getFxTempReadbackTexture() {
         if (!fxTempReadback || !fxTempReadbackReady) throw Error('FX temp readback is not enabled/ready');
         return { texture: fxTempTexture, width: targetWidth, height: targetHeight, generation, format: 'rgba16float' };
@@ -312,6 +323,7 @@
       state,
       ensurePostTextures,
       beginFrame(frame) {
+        comparisonFrameSerial++;
         ensurePostTextures(frame.renderWidth || canvas.width, frame.renderHeight || canvas.height);
         state.canvasTextureView = context.getCurrentTexture().createView();
         state.firstPass = true;
@@ -390,6 +402,10 @@
           : proPipelines.getDispatchPlan?.(proPassOptions)
             ?? { passes: proPipelines.getDispatchOrder(proPassOptions), atmosphereInput: 'fxTemp' };
         const passOrder = plan.passes;
+        if (!proPassOptions.outputOnly && aerialComparison?.getStatus().state === 'requested'
+            && !passOrder.includes('atmosphere')) {
+          aerialComparison.abortUnsubmitted(Error('Aerial comparison needs a canonical atmosphere view'));
+        }
         // Constrain every Pro pass to the active view rectangle (stereo/compare).
         // Shader proPixelCoord maps local gid → shared pixel via uEyeOffsetX.
         const viewWidth = Math.max(1, proPassOptions.viewWidth ?? targetWidth);
@@ -456,6 +472,20 @@
             glossyTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.glossy,
               viewWidth, viewHeight, currentViewSlot);
             continue;
+          }
+          if (passId === 'atmosphere' && aerialComparison?.getStatus().state === 'requested') {
+            try {
+              const view = proPassOptions.aerialFieldView;
+              if (!view?.atmosphereEnabled || view.cloudsEnabled || view.waterEnabled) {
+                throw Error('Aerial comparison frame no longer has clear dry atmosphere');
+              }
+              aerialComparison.encode({ encoder, canonicalPipeline: proPipelines.pipelines.atmosphere,
+                runtime: proPipelines.getAerialFieldComparisonRuntime(), sceneBindGroup,
+                views: this.getProBufferViews(), input: plan.atmosphereInput,
+                targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
+                metadata: { serial: comparisonFrameSerial, generation, viewSlot: currentViewSlot,
+                  source: proPipelines.reliefSourceCapability, view: proPassOptions.aerialFieldView } });
+            } catch (error) { aerialComparison.abortUnsubmitted(error); }
           }
           const fieldRuntime = passId === 'atmosphere' ? proPipelines.getAerialFieldRuntime?.(proPassOptions.aerialFieldView) : null;
           if (fieldRuntime) {

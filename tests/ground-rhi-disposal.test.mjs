@@ -22,6 +22,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const gpuPending = new Promise(resolve => { finishGpu = resolve; });
   let finishUpload,aborts=0,characterAborts=0,characterDisposals=0;
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
+  let finishAerial;
+  const aerialPending=new Promise(resolve=>{finishAerial=resolve;});
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
     promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
@@ -42,7 +44,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     exposureMeter: resource('meter'),
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
-    targets: resource('targets'), device: {...resource('device'),queue:{onSubmittedWorkDone:()=>{events.push('gpu:wait');return gpuPending;}}},
+    targets: {...resource('targets'),closeAerialComparison:()=>aerialPending}, device: {...resource('device'),queue:{onSubmittedWorkDone:()=>{events.push('gpu:wait');return gpuPending;}}},
     rigidPass:resource('rigid'),rocketPlumePass:resource('plume'),
     rigidTextures:new Set([resource('rigid-atlas')]),rigidPreparation:null,rocketPlumePreparation:null,
     rigidUploads:new Set([uploadPending]),rigidLifetime:{abort(){aborts++;}},
@@ -77,6 +79,9 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   await Promise.resolve();await Promise.resolve();
   assert.deepEqual(events,['stop'],'texture upload still owns atlas/device after compiler retirement');
   finishUpload();
+  await tick();
+  assert.deepEqual(events,['stop'],'paired HDR maps must retire before borrowed resources');
+  finishAerial();
   await tick();
   assert.deepEqual(events, ['stop'], 'sky resources remain live while the compiler still owns the device');
   finishCompiler();

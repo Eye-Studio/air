@@ -779,6 +779,15 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
+      requestAerialFieldComparison() {
+        if (disposed || encoder) return Promise.reject(Error('Aerial comparison requires an open idle renderer'));
+        if (!proPipelines.isCoreReady() || !proPipelines.getAerialFieldComparisonRuntime()
+            || frame?.cloudLayer?.enabled || !(frame?.enableAtmosphere >= 0.5)) {
+          return Promise.reject(Error('Aerial comparison requires prepared clear dry-world atmosphere'));
+        }
+        return targets.requestAerialComparison();
+      },
+      getAerialFieldComparisonStatus() { return targets.getAerialComparisonStatus(); },
       setAerialFieldEnabled(enabled) {
         mutableRigidResources();
         if (proPipelines.setAerialFieldEnabled(enabled)) exposureMeter?.invalidate();
@@ -824,11 +833,12 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         const compilationStopped = proPipelines.stopCompilation();
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
+        const aerialComparisonStopped = targets.closeAerialComparison?.();
         disposePromise = (async () => {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -1355,7 +1365,8 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        targets.afterAerialComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
           transmissionObserver.afterSubmit(encoder).catch(error => {

@@ -3837,6 +3837,7 @@ async function boot() {
         setEnabled(enabled) { rhi.setAerialFieldEnabled(enabled); forceResetAccumulation = true; },
       });
     }
+    window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
