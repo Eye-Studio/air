@@ -129,3 +129,31 @@ dirtyfalse, app08a6efda1c/character1b9d9fe04d/cssbe87a848e6. The seed remains
 unimported by the ordinary app; this build is not a new ordinary scene or GPU
 acceptance. Only the working branch was pushed. Local ordinary HTTPS/public
 remain f5c14; the unqualified far mesh was NOT staged as a game release.
+
+## Next Bound Candidate, Not Implemented
+
+A bounded independent algebra review supports this exact-arithmetic route for
+SOURCE-ALIGNED spherical latitude/longitude cells, not cube-UV triangles or
+arbitrary composed/blended fields. With bilinear radial height h(s,t),
+F=(R+h)*direction(lat0+s*dlat,lon0+t*dlon), let Q be the bilinear interpolation
+of four Cartesian corner positions and T the corresponding corner triangles.
+Radians, positive R+h, hmax bounding the entire rectangle:
+
+```text
+Mss = (R+hmax)*dlat^2 + 2*max_abs_north_south_height_difference*abs(dlat)
+Mtt = (R+hmax)*dlon^2 + 2*max_abs_east_west_height_difference*abs(dlon)
+sup ||F-Q|| <= (Mss+Mtt)/8
+sup ||Q-T|| <= ||q00-q10-q01+q11||/4
+```
+
+For an aligned rectangle spanning piecewise-bilinear source cells, add
+E=max over source-grid vertices |h_fine-h_coarse| to the COARSE-surface bound.
+The scalar height difference remains bilinear within each aligned source cell,
+so its extrema occur at corners. Height differences above cover the whole
+parameter rectangle and are absolute, not signed slopes. Neither bound covers
+normals, grazing ray distance, GPU/packing arithmetic or different UV mappings.
+Point weight-one support alone does not prove its stored coordinate map matches
+this spherical parameterization; verify the real sampler first. Fine/point blend
+and mask domains require a separate treatment, not optimistic reuse of this
+formula. Continuous numeric/adversarial and actual-source tests remain required
+BEFORE using any such bound for mesh authority or skipping primary fallback.
