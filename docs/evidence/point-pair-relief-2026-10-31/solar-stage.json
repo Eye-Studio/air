@@ -1,0 +1,7 @@
+{
+  "originalBytes": 87478,
+  "candidateBytes": 84511,
+  "candidateSHA256": "c3eec339dc050a25a11ed012c46c4b433fb25d431ccaf2c59d935caec8b6512b",
+  "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+  "scope": "Production Solar source pipeline creation only. Captured packet is v3; candidate v4 arithmetic checked structurally, NOT actual v4 GPU dispatch."
+}

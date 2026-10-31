@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Tools-only shared v3/v4 point-pair source:
+docs/point-pair-relief-source-2026-10-31.md. Four pinned parent1 projections keep
+both point windows/overlap/root unchanged. Hash-bound synthetic510GPU inputs/
+8160words exact, two camera controls discriminate; fullSolar creation31s but
+cacheuncontrolled/no paired speedup. No host/default/native/public admission;
+actual fine602/full-frame/moving/quality/performance gates remain separate.
+
 Shared directional relief bound: docs/relief-directional-runtime-2026-10-30.md.
 SpecularExpand-only; explicit dry world-relief capability; scalar fallbacks and
 field/root/ABI unchanged. Fixed-view wholeGPU15..17% lower,629000displayROI

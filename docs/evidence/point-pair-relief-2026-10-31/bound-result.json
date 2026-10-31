@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "fixtureDirectory": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031",
+  "runDirectory": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND",
+  "receiptSHA256": "beca8d6d5ba39c7cb75b93a016732188f882736933c5799d3da9ba2977c59d3f",
+  "count": 510,
+  "reports": [
+    {
+      "scenario": "v3-actor",
+      "arm": "original",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v3-actor-original.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v3-actor-original-report.json",
+      "fixtureSHA256": "8a26d42d25412b27af30f547ad0c52e10448694218d6391bc2a25c02dc4ddc4c",
+      "inputSHA256": {
+        "cases": "bd38b538e2b1b586984cbc4c3e67f4f741e3b2904c1b3c21b3908017dec3dcf2",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "54c2d9c49951483f2424a2442058d9771b945b195d839072171c3bc04f6355c4"
+      },
+      "codeSHA256": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+      "reportSHA256": "029880450582cf36d7dfd5515fabb48476478ff10a68166481bd34dd73ae4aed"
+    },
+    {
+      "scenario": "v3-actor",
+      "arm": "candidate",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v3-actor-candidate.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v3-actor-candidate-report.json",
+      "fixtureSHA256": "6bec3319767fb807f131f23d97f386e52873669721cb8b8d038aa9d5a5a4f86d",
+      "inputSHA256": {
+        "cases": "bd38b538e2b1b586984cbc4c3e67f4f741e3b2904c1b3c21b3908017dec3dcf2",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "54c2d9c49951483f2424a2442058d9771b945b195d839072171c3bc04f6355c4"
+      },
+      "codeSHA256": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784",
+      "reportSHA256": "ed6509365314e15e9a7e4047ebeba022d366eed5064679605bf41ef75b7b82c1"
+    },
+    {
+      "scenario": "v4-overlapping",
+      "arm": "original",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v4-overlapping-original.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v4-overlapping-original-report.json",
+      "fixtureSHA256": "9fbdce8428625299607129277389e1786f46188944675d78a20e59b8a0523bce",
+      "inputSHA256": {
+        "cases": "63c7ccb397d5443969c173e36d74a29349e3d5ebdaf1b130a1406cb592ce5355",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "f4229385aa94eaed543504caf54080889127b6a5a94aed3479bf0c02044138ec"
+      },
+      "codeSHA256": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+      "reportSHA256": "17dbf39d0db6d1bbbb3c588ffa86b4d7469c8d5eb7c09b06bdbb207d7dc52d2f"
+    },
+    {
+      "scenario": "v4-overlapping",
+      "arm": "candidate",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v4-overlapping-candidate.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v4-overlapping-candidate-report.json",
+      "fixtureSHA256": "81087251f4681253205021de5cef8da8f77683b45ac55fcd5d4705ed1a8826bc",
+      "inputSHA256": {
+        "cases": "63c7ccb397d5443969c173e36d74a29349e3d5ebdaf1b130a1406cb592ce5355",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "f4229385aa94eaed543504caf54080889127b6a5a94aed3479bf0c02044138ec"
+      },
+      "codeSHA256": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784",
+      "reportSHA256": "e377212174d67310d324a45270cf70755c7350a93748891802a0b706b2933f57"
+    },
+    {
+      "scenario": "v4-overlapping",
+      "arm": "camera-zero",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v4-overlapping-camera-zero.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v4-overlapping-camera-zero-report.json",
+      "fixtureSHA256": "900b3a64d1892eccf39cfab30a3fdf0f48aa180895126d499b94a4a5a19ac64f",
+      "inputSHA256": {
+        "cases": "63c7ccb397d5443969c173e36d74a29349e3d5ebdaf1b130a1406cb592ce5355",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "d62e17d7778711d2ab10bf6d8ab1da594772e4883601b256c153ece8a3a80533"
+      },
+      "codeSHA256": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784",
+      "reportSHA256": "68f3d5be70a90fc688dd03278a402247fd03de31431530163fd3a896e82483aa"
+    },
+    {
+      "scenario": "v4-separated",
+      "arm": "original",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v4-separated-original.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v4-separated-original-report.json",
+      "fixtureSHA256": "61a64d3ff8677b9520e857f9f30004789b50ae089eda703c0c0a0c57081fff71",
+      "inputSHA256": {
+        "cases": "7740ad32b8d2b2a829311f93f3a884117596d8cff850e02713b3311d66336abe",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "21bc8c25d1a0f33e95db28fa9fca97362d4297ee6b991cb3ad5790132a17b9ff"
+      },
+      "codeSHA256": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+      "reportSHA256": "477ecdae41b48f34d361efdae8cbd89238b30325dee5e9654c794ed1ee76d6cb"
+    },
+    {
+      "scenario": "v4-separated",
+      "arm": "candidate",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v4-separated-candidate.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v4-separated-candidate-report.json",
+      "fixtureSHA256": "0e62cbb3bfc24a9e1adcba295134979dd55af33153867a4a0882cadc565f59e8",
+      "inputSHA256": {
+        "cases": "7740ad32b8d2b2a829311f93f3a884117596d8cff850e02713b3311d66336abe",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "21bc8c25d1a0f33e95db28fa9fca97362d4297ee6b991cb3ad5790132a17b9ff"
+      },
+      "codeSHA256": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784",
+      "reportSHA256": "b3e7e8d4b0d508e2c99360bd2203088ed9516ba7465a3aca0400963c4bba7aec"
+    },
+    {
+      "scenario": "v4-separated",
+      "arm": "camera-zero",
+      "executable": "C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/gpu-buffer-fixture.exe",
+      "fixturePath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\v4-separated-camera-zero.json",
+      "reportPath": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\.air-agents\\point-pair-bound-20261031\\run-uvwEND\\v4-separated-camera-zero-report.json",
+      "fixtureSHA256": "c88d78ba6527129642cc4b65ce19f49f670c34f8ab3a69fca645d55bc5c2eebe",
+      "inputSHA256": {
+        "cases": "7740ad32b8d2b2a829311f93f3a884117596d8cff850e02713b3311d66336abe",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "21c17a50274037acd13030f0e548f20e26f626fa05f6864d81285b40c1ba4265"
+      },
+      "codeSHA256": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784",
+      "reportSHA256": "efaad9eee2e2ca745f5c49ebef00c7367103af8a4b6521dc5b612f1662d7312c"
+    }
+  ],
+  "comparisons": [
+    {
+      "scenario": "v3-actor",
+      "count": 116,
+      "version": 3,
+      "codeSHA256": {
+        "original": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+        "candidate": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784"
+      },
+      "comparison": {
+        "status": "PASS",
+        "count": 116,
+        "exactWords": 1856,
+        "changedControlFields": 0
+      }
+    },
+    {
+      "scenario": "v4-overlapping",
+      "count": 197,
+      "version": 4,
+      "codeSHA256": {
+        "original": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+        "candidate": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784"
+      },
+      "comparison": {
+        "status": "PASS",
+        "count": 197,
+        "exactWords": 3152,
+        "changedControlFields": 68
+      }
+    },
+    {
+      "scenario": "v4-separated",
+      "count": 197,
+      "version": 4,
+      "codeSHA256": {
+        "original": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+        "candidate": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784"
+      },
+      "comparison": {
+        "status": "PASS",
+        "count": 197,
+        "exactWords": 3152,
+        "changedControlFields": 25
+      }
+    }
+  ],
+  "scope": "Fresh serial numeric executions bound to fixture/code/input/report hashes. Synthetic geometry equality and v4 camera-field controls only; no timing, FPS, host publication or production admission."
+}

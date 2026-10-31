@@ -1,0 +1,3690 @@
+{
+  "schema": 1,
+  "count": 510,
+  "fixtureCount": 8,
+  "codeSHA256": {
+    "original": "d33ba126f7d33550e8eb2642a3a37263a5e828ef13eb75f8feb175b305ab1e7e",
+    "candidate": "807c6bbb99c64e341e745d1a95a4d1acacd9c9929acc4e87a583afdf46539784"
+  },
+  "nagaValidated": true,
+  "resultBytes": 64,
+  "completion": 1886417457,
+  "scope": "SYNTHETIC constant16x8 parent100 + actor9x7/camera65x49. Numeric field/trace/normal/root comparison only; not authentic captured rays, scene, FPS, admission or a runtime bank-switch test. Camera-zero control must differ in field; control roots need not be positive.",
+  "scenarios": [
+    {
+      "name": "v3-actor",
+      "count": 116,
+      "version": 3,
+      "parentVersion": 1,
+      "gridSizes": [
+        [
+          9,
+          7
+        ]
+      ],
+      "packetFloats": 247,
+      "paddingBytes": 64,
+      "fixtures": {
+        "original": "v3-actor-original.json",
+        "candidate": "v3-actor-candidate.json"
+      },
+      "files": {
+        "cases": "v3-actor-cases.bin",
+        "camera": "v3-actor-camera.bin",
+        "relief": "v3-actor-relief.bin"
+      },
+      "controlFile": null,
+      "labels": [
+        {
+          "index": 0,
+          "lat": 23.009,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 1,
+          "lat": 23.009,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 2,
+          "lat": 23.009,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 3,
+          "lat": 23.009,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 4,
+          "lat": 23.009,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 5,
+          "lat": 23.009,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 6,
+          "lat": 23.009,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 7,
+          "lat": 23.009,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 8,
+          "lat": 23.009,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 9,
+          "lat": 23.006,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 10,
+          "lat": 23.006,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 11,
+          "lat": 23.006,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 12,
+          "lat": 23.006,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 13,
+          "lat": 23.006,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 14,
+          "lat": 23.006,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 15,
+          "lat": 23.006,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 16,
+          "lat": 23.006,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 17,
+          "lat": 23.006,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 18,
+          "lat": 23.0048,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 19,
+          "lat": 23.0048,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 20,
+          "lat": 23.0048,
+          "lon": -0.006399999999985084,
+          "height": 159.67276004078093,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 21,
+          "lat": 23.0048,
+          "lon": -0.004000000000019099,
+          "height": 177.8777050049043,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 22,
+          "lat": 23.0048,
+          "lon": 0,
+          "height": 178.44438200685786,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 23,
+          "lat": 23.0048,
+          "lon": 0.004000000000019099,
+          "height": 178.8153551513894,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 24,
+          "lat": 23.0048,
+          "lon": 0.006399999999985084,
+          "height": 160.17720990016304,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 25,
+          "lat": 23.0048,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 26,
+          "lat": 23.0048,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 27,
+          "lat": 23.003,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 28,
+          "lat": 23.003,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 29,
+          "lat": 23.003,
+          "lon": -0.006399999999985084,
+          "height": 187.7357814794596,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 30,
+          "lat": 23.003,
+          "lon": -0.004000000000019099,
+          "height": 258.75968527793475,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 31,
+          "lat": 23.003,
+          "lon": 0,
+          "height": 260.9732608795124,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 32,
+          "lat": 23.003,
+          "lon": 0.004000000000019099,
+          "height": 262.42237472533753,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 33,
+          "lat": 23.003,
+          "lon": 0.006399999999985084,
+          "height": 189.70629100859958,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 34,
+          "lat": 23.003,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 35,
+          "lat": 23.003,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 36,
+          "lat": 23,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 37,
+          "lat": 23,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 38,
+          "lat": 23,
+          "lon": -0.006399999999985084,
+          "height": 194.5307983405272,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 39,
+          "lat": 23,
+          "lon": -0.004000000000019099,
+          "height": 278.351806640625,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 40,
+          "lat": 23,
+          "lon": 0,
+          "height": 280.9753112792969,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 41,
+          "lat": 23,
+          "lon": 0.004000000000019099,
+          "height": 282.6927795410156,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 42,
+          "lat": 23,
+          "lon": 0.006399999999985084,
+          "height": 196.86621972727713,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 43,
+          "lat": 23,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 44,
+          "lat": 23,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 45,
+          "lat": 22.997,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 46,
+          "lat": 22.997,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 47,
+          "lat": 22.997,
+          "lon": -0.006399999999985084,
+          "height": 187.29849321040996,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 48,
+          "lat": 22.997,
+          "lon": -0.004000000000019099,
+          "height": 257.51738262176104,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 49,
+          "lat": 22.997,
+          "lon": 0,
+          "height": 259.7309646606403,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 50,
+          "lat": 22.997,
+          "lon": 0.004000000000019099,
+          "height": 261.1800785064655,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 51,
+          "lat": 22.997,
+          "lon": 0.006399999999985084,
+          "height": 189.2690022863639,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 52,
+          "lat": 22.997,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 53,
+          "lat": 22.997,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 54,
+          "lat": 22.9952,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 55,
+          "lat": 22.9952,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 56,
+          "lat": 22.9952,
+          "lon": -0.006399999999985084,
+          "height": 159.4966631720281,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 57,
+          "lat": 22.9952,
+          "lon": -0.004000000000019099,
+          "height": 177.37742980959146,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 58,
+          "lat": 22.9952,
+          "lon": 0,
+          "height": 177.94410681154503,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 59,
+          "lat": 22.9952,
+          "lon": 0.004000000000019099,
+          "height": 178.31507995607657,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 60,
+          "lat": 22.9952,
+          "lon": 0.006399999999985084,
+          "height": 160.00111303141023,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 61,
+          "lat": 22.9952,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 62,
+          "lat": 22.9952,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 63,
+          "lat": 22.994,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 64,
+          "lat": 22.994,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 65,
+          "lat": 22.994,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 66,
+          "lat": 22.994,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 67,
+          "lat": 22.994,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 68,
+          "lat": 22.994,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 69,
+          "lat": 22.994,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 70,
+          "lat": 22.994,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 71,
+          "lat": 22.994,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 72,
+          "lat": 22.991,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 73,
+          "lat": 22.991,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 74,
+          "lat": 22.991,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 75,
+          "lat": 22.991,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 76,
+          "lat": 22.991,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 77,
+          "lat": 22.991,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 78,
+          "lat": 22.991,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 79,
+          "lat": 22.991,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 80,
+          "lat": 22.991,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 81,
+          "lat": 23,
+          "lon": -0.009000000000014552,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 82,
+          "lat": 22.993,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 83,
+          "lat": 23,
+          "lon": 0.009000000000014552,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 84,
+          "lat": 23.007,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 85,
+          "lat": 23,
+          "lon": -0.009999999999990905,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 86,
+          "lat": 22.992,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 87,
+          "lat": 23,
+          "lon": 0.009999999999990905,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 88,
+          "lat": 23.008,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 89,
+          "lat": 23,
+          "lon": -0.010999999999967258,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 90,
+          "lat": 22.991,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 91,
+          "lat": 23,
+          "lon": 0.010999999999967258,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 92,
+          "lat": 23.009,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 93,
+          "lat": 23,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 94,
+          "lat": 22.99,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 95,
+          "lat": 23,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 96,
+          "lat": 23.01,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 97,
+          "lat": 23,
+          "lon": -0.014000000000010004,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 98,
+          "lat": 22.988,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 99,
+          "lat": 23,
+          "lon": 0.014000000000010004,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 100,
+          "lat": 23.012,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 101,
+          "lat": -90,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 102,
+          "lat": -90,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 103,
+          "lat": -90,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 104,
+          "lat": -89.99,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 105,
+          "lat": -89.99,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 106,
+          "lat": -89.99,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 107,
+          "lat": 0,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 108,
+          "lat": 0,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 109,
+          "lat": 0,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 110,
+          "lat": 89.99,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 111,
+          "lat": 89.99,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 112,
+          "lat": 89.99,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 113,
+          "lat": 90,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 114,
+          "lat": 90,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 115,
+          "lat": 90,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        }
+      ],
+      "inputSHA256": {
+        "cases": "bd38b538e2b1b586984cbc4c3e67f4f741e3b2904c1b3c21b3908017dec3dcf2",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "54c2d9c49951483f2424a2442058d9771b945b195d839072171c3bc04f6355c4"
+      }
+    },
+    {
+      "name": "v4-overlapping",
+      "count": 197,
+      "version": 4,
+      "parentVersion": 1,
+      "gridSizes": [
+        [
+          9,
+          7
+        ],
+        [
+          65,
+          49
+        ]
+      ],
+      "packetFloats": 3472,
+      "paddingBytes": 64,
+      "fixtures": {
+        "original": "v4-overlapping-original.json",
+        "candidate": "v4-overlapping-candidate.json",
+        "camera-zero": "v4-overlapping-camera-zero.json"
+      },
+      "files": {
+        "cases": "v4-overlapping-cases.bin",
+        "camera": "v4-overlapping-camera.bin",
+        "relief": "v4-overlapping-relief.bin"
+      },
+      "controlFile": "v4-overlapping-camera-zero.bin",
+      "labels": [
+        {
+          "index": 0,
+          "lat": 23.009,
+          "lon": -0.011999999999943611,
+          "height": 255.3255140516493,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 1,
+          "lat": 23.009,
+          "lon": -0.008000000000038199,
+          "height": 496.2873029709256,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 2,
+          "lat": 23.009,
+          "lon": -0.006399999999985084,
+          "height": 493.38549098979195,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 3,
+          "lat": 23.009,
+          "lon": -0.004000000000019099,
+          "height": 487.16253089908616,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 4,
+          "lat": 23.009,
+          "lon": 0,
+          "height": 484.18623161319715,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 5,
+          "lat": 23.009,
+          "lon": 0.004000000000019099,
+          "height": 493.48481082920165,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 6,
+          "lat": 23.009,
+          "lon": 0.006399999999985084,
+          "height": 496.8483627319491,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 7,
+          "lat": 23.009,
+          "lon": 0.008000000000038199,
+          "height": 495.91808509830594,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 8,
+          "lat": 23.009,
+          "lon": 0.011999999999943611,
+          "height": 548.7880249023438,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 9,
+          "lat": 23.006,
+          "lon": -0.011999999999943611,
+          "height": 253.8079992223669,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 10,
+          "lat": 23.006,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 11,
+          "lat": 23.006,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 12,
+          "lat": 23.006,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 13,
+          "lat": 23.006,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 14,
+          "lat": 23.006,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 15,
+          "lat": 23.006,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 16,
+          "lat": 23.006,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 17,
+          "lat": 23.006,
+          "lon": 0.011999999999943611,
+          "height": 542.9347839355469,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 18,
+          "lat": 23.0048,
+          "lon": -0.011999999999943611,
+          "height": 253.31942116066244,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 19,
+          "lat": 23.0048,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 20,
+          "lat": 23.0048,
+          "lon": -0.006399999999985084,
+          "height": 159.67276004078093,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 21,
+          "lat": 23.0048,
+          "lon": -0.004000000000019099,
+          "height": 177.8777050049043,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 22,
+          "lat": 23.0048,
+          "lon": 0,
+          "height": 178.44438200685786,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 23,
+          "lat": 23.0048,
+          "lon": 0.004000000000019099,
+          "height": 178.8153551513894,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 24,
+          "lat": 23.0048,
+          "lon": 0.006399999999985084,
+          "height": 160.17720990016304,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 25,
+          "lat": 23.0048,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 26,
+          "lat": 23.0048,
+          "lon": 0.011999999999943611,
+          "height": 541.0502380371088,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 27,
+          "lat": 23.003,
+          "lon": -0.011999999999943611,
+          "height": 252.96100757740163,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 28,
+          "lat": 23.003,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 29,
+          "lat": 23.003,
+          "lon": -0.006399999999985084,
+          "height": 187.7357814794596,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 30,
+          "lat": 23.003,
+          "lon": -0.004000000000019099,
+          "height": 258.75968527793475,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 31,
+          "lat": 23.003,
+          "lon": 0,
+          "height": 260.9732608795124,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 32,
+          "lat": 23.003,
+          "lon": 0.004000000000019099,
+          "height": 262.42237472533753,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 33,
+          "lat": 23.003,
+          "lon": 0.006399999999985084,
+          "height": 189.70629100859958,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 34,
+          "lat": 23.003,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 35,
+          "lat": 23.003,
+          "lon": 0.011999999999943611,
+          "height": 539.6677856445312,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 36,
+          "lat": 23,
+          "lon": -0.011999999999943611,
+          "height": 253.59193929036456,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 37,
+          "lat": 23,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 38,
+          "lat": 23,
+          "lon": -0.006399999999985084,
+          "height": 194.5307983405272,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 39,
+          "lat": 23,
+          "lon": -0.004000000000019099,
+          "height": 278.351806640625,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 40,
+          "lat": 23,
+          "lon": 0,
+          "height": 280.9753112792969,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 41,
+          "lat": 23,
+          "lon": 0.004000000000019099,
+          "height": 282.6927795410156,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 42,
+          "lat": 23,
+          "lon": 0.006399999999985084,
+          "height": 196.86621972727713,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 43,
+          "lat": 23,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 44,
+          "lat": 23,
+          "lon": 0.011999999999943611,
+          "height": 542.1013793945312,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 45,
+          "lat": 22.997,
+          "lon": -0.011999999999943611,
+          "height": 255.09935054072628,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 46,
+          "lat": 22.997,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 47,
+          "lat": 22.997,
+          "lon": -0.006399999999985084,
+          "height": 187.29849321040996,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 48,
+          "lat": 22.997,
+          "lon": -0.004000000000019099,
+          "height": 257.51738262176104,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 49,
+          "lat": 22.997,
+          "lon": 0,
+          "height": 259.7309646606403,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 50,
+          "lat": 22.997,
+          "lon": 0.004000000000019099,
+          "height": 261.1800785064655,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 51,
+          "lat": 22.997,
+          "lon": 0.006399999999985084,
+          "height": 189.2690022863639,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 52,
+          "lat": 22.997,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 53,
+          "lat": 22.997,
+          "lon": 0.011999999999943611,
+          "height": 547.9157104492188,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 54,
+          "lat": 22.9952,
+          "lon": -0.011999999999943611,
+          "height": 255.81551151982046,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 55,
+          "lat": 22.9952,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 56,
+          "lat": 22.9952,
+          "lon": -0.006399999999985084,
+          "height": 159.4966631720281,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 57,
+          "lat": 22.9952,
+          "lon": -0.004000000000019099,
+          "height": 177.37742980959146,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 58,
+          "lat": 22.9952,
+          "lon": 0,
+          "height": 177.94410681154503,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 59,
+          "lat": 22.9952,
+          "lon": 0.004000000000019099,
+          "height": 178.31507995607657,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 60,
+          "lat": 22.9952,
+          "lon": 0.006399999999985084,
+          "height": 160.00111303141023,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 61,
+          "lat": 22.9952,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 62,
+          "lat": 22.9952,
+          "lon": 0.011999999999943611,
+          "height": 550.6780334472651,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 63,
+          "lat": 22.994,
+          "lon": -0.011999999999943611,
+          "height": 256.04627821180554,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 64,
+          "lat": 22.994,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 65,
+          "lat": 22.994,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 66,
+          "lat": 22.994,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 67,
+          "lat": 22.994,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 68,
+          "lat": 22.994,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 69,
+          "lat": 22.994,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 70,
+          "lat": 22.994,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 71,
+          "lat": 22.994,
+          "lon": 0.011999999999943611,
+          "height": 551.568115234375,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 72,
+          "lat": 22.991,
+          "lon": -0.011999999999943611,
+          "height": 255.53003833912038,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 73,
+          "lat": 22.991,
+          "lon": -0.008000000000038199,
+          "height": 496.9529199600614,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 74,
+          "lat": 22.991,
+          "lon": -0.006399999999985084,
+          "height": 494.05111312876903,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 75,
+          "lat": 22.991,
+          "lon": -0.004000000000019099,
+          "height": 487.828147888222,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 76,
+          "lat": 22.991,
+          "lon": 0,
+          "height": 484.851848602333,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 77,
+          "lat": 22.991,
+          "lon": 0.004000000000019099,
+          "height": 494.15042781833745,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 78,
+          "lat": 22.991,
+          "lon": 0.006399999999985084,
+          "height": 497.5140054702915,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 79,
+          "lat": 22.991,
+          "lon": 0.008000000000038199,
+          "height": 496.58370208744174,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 80,
+          "lat": 22.991,
+          "lon": 0.011999999999943611,
+          "height": 549.5769348144531,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 81,
+          "lat": 23.018,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 82,
+          "lat": 23.018,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 83,
+          "lat": 23.018,
+          "lon": -0.009799999999927422,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 84,
+          "lat": 23.018,
+          "lon": -0.0049999999999954525,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 85,
+          "lat": 23.018,
+          "lon": 0.0030000000000427463,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 86,
+          "lat": 23.018,
+          "lon": 0.011000000000080945,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 87,
+          "lat": 23.018,
+          "lon": 0.015800000000012915,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 88,
+          "lat": 23.018,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 89,
+          "lat": 23.018,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 90,
+          "lat": 23.012,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 91,
+          "lat": 23.012,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 92,
+          "lat": 23.012,
+          "lon": -0.009799999999927422,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 93,
+          "lat": 23.012,
+          "lon": -0.0049999999999954525,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 94,
+          "lat": 23.012,
+          "lon": 0.0030000000000427463,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 95,
+          "lat": 23.012,
+          "lon": 0.011000000000080945,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 96,
+          "lat": 23.012,
+          "lon": 0.015800000000012915,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 97,
+          "lat": 23.012,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 98,
+          "lat": 23.012,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 99,
+          "lat": 23.0096,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 100,
+          "lat": 23.0096,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 101,
+          "lat": 23.0096,
+          "lon": -0.009799999999927422,
+          "height": 518.9084940626608,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 102,
+          "lat": 23.0096,
+          "lon": -0.0049999999999954525,
+          "height": 501.5297178094548,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 103,
+          "lat": 23.0096,
+          "lon": 0.0030000000000427463,
+          "height": 502.7484577313301,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 104,
+          "lat": 23.0096,
+          "lon": 0.011000000000080945,
+          "height": 510.82492031263496,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 105,
+          "lat": 23.0096,
+          "lon": 0.015800000000012915,
+          "height": 505.89978046884175,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 106,
+          "lat": 23.0096,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 107,
+          "lat": 23.0096,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 108,
+          "lat": 23.006,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 109,
+          "lat": 23.006,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 110,
+          "lat": 23.006,
+          "lon": -0.009799999999927422,
+          "height": 322.18974919106597,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 111,
+          "lat": 23.006,
+          "lon": -0.0049999999999954525,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 112,
+          "lat": 23.006,
+          "lon": 0.0030000000000427463,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 113,
+          "lat": 23.006,
+          "lon": 0.011000000000080945,
+          "height": 484.0341568083292,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 114,
+          "lat": 23.006,
+          "lon": 0.015800000000012915,
+          "height": 540.3955139159696,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 115,
+          "lat": 23.006,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 116,
+          "lat": 23.006,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 117,
+          "lat": 23,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 118,
+          "lat": 23,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 119,
+          "lat": 23,
+          "lon": -0.009799999999927422,
+          "height": 321.83535688762163,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 120,
+          "lat": 23,
+          "lon": -0.0049999999999954525,
+          "height": 257.65306162850777,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 121,
+          "lat": 23,
+          "lon": 0.0030000000000427463,
+          "height": 282.3305053711092,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 122,
+          "lat": 23,
+          "lon": 0.011000000000080945,
+          "height": 483.33099747603484,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 123,
+          "lat": 23,
+          "lon": 0.015800000000012915,
+          "height": 539.5621398925321,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 124,
+          "lat": 23,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 125,
+          "lat": 23,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 126,
+          "lat": 22.994,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 127,
+          "lat": 22.994,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 128,
+          "lat": 22.994,
+          "lon": -0.009799999999927422,
+          "height": 325.86107851670005,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 129,
+          "lat": 22.994,
+          "lon": -0.0049999999999954525,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 130,
+          "lat": 22.994,
+          "lon": 0.0030000000000427463,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 131,
+          "lat": 22.994,
+          "lon": 0.011000000000080945,
+          "height": 491.318530091912,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 132,
+          "lat": 22.994,
+          "lon": 0.015800000000012915,
+          "height": 549.0288574218289,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 133,
+          "lat": 22.994,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 134,
+          "lat": 22.994,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 135,
+          "lat": 22.9904,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 136,
+          "lat": 22.9904,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 137,
+          "lat": 22.9904,
+          "lon": -0.009799999999927422,
+          "height": 517.8526578126634,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 138,
+          "lat": 22.9904,
+          "lon": -0.0049999999999954525,
+          "height": 500.5034194594576,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 139,
+          "lat": 22.9904,
+          "lon": 0.0030000000000427463,
+          "height": 501.72218064383276,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 140,
+          "lat": 22.9904,
+          "lon": 0.011000000000080945,
+          "height": 509.7690851563876,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 141,
+          "lat": 22.9904,
+          "lon": 0.015800000000012915,
+          "height": 504.8439343750944,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 142,
+          "lat": 22.9904,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 143,
+          "lat": 22.9904,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 144,
+          "lat": 22.988,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 145,
+          "lat": 22.988,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 146,
+          "lat": 22.988,
+          "lon": -0.009799999999927422,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 147,
+          "lat": 22.988,
+          "lon": -0.0049999999999954525,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 148,
+          "lat": 22.988,
+          "lon": 0.0030000000000427463,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 149,
+          "lat": 22.988,
+          "lon": 0.011000000000080945,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 150,
+          "lat": 22.988,
+          "lon": 0.015800000000012915,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 151,
+          "lat": 22.988,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 152,
+          "lat": 22.988,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 153,
+          "lat": 22.982,
+          "lon": -0.020999999999958163,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 154,
+          "lat": 22.982,
+          "lon": -0.012999999999919964,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 155,
+          "lat": 22.982,
+          "lon": -0.009799999999927422,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 156,
+          "lat": 22.982,
+          "lon": -0.0049999999999954525,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 157,
+          "lat": 22.982,
+          "lon": 0.0030000000000427463,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 158,
+          "lat": 22.982,
+          "lon": 0.011000000000080945,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 159,
+          "lat": 22.982,
+          "lon": 0.015800000000012915,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 160,
+          "lat": 22.982,
+          "lon": 0.019000000000005457,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 161,
+          "lat": 22.982,
+          "lon": 0.027000000000043656,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 162,
+          "lat": 23,
+          "lon": -0.009000000000014552,
+          "height": 213.19533348249027,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 163,
+          "lat": 22.993,
+          "lon": 0,
+          "height": 212.3185634614663,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 164,
+          "lat": 23,
+          "lon": 0.009000000000014552,
+          "height": 212.67701625988147,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 165,
+          "lat": 23.007,
+          "lon": 0,
+          "height": 211.27489089981808,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 166,
+          "lat": 23,
+          "lon": -0.009999999999990905,
+          "height": 351.9549407945209,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 167,
+          "lat": 22.992,
+          "lon": 0,
+          "height": 349.0743713377591,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 168,
+          "lat": 23,
+          "lon": 0.009999999999990905,
+          "height": 349.11833190782147,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 169,
+          "lat": 23.008,
+          "lon": 0,
+          "height": 347.0939025877604,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 170,
+          "lat": 23,
+          "lon": -0.010999999999967258,
+          "height": 401.37025832855534,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 171,
+          "lat": 22.991,
+          "lon": 0,
+          "height": 484.851848602333,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 172,
+          "lat": 23,
+          "lon": 0.010999999999967258,
+          "height": 483.33099746340304,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 173,
+          "lat": 23.009,
+          "lon": 0,
+          "height": 484.18623161319715,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 174,
+          "lat": 23,
+          "lon": -0.011999999999943611,
+          "height": 253.59193929036456,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 175,
+          "lat": 22.99,
+          "lon": 0,
+          "height": 442.68466525607636,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 176,
+          "lat": 23,
+          "lon": 0.011999999999943611,
+          "height": 542.1013793945312,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 177,
+          "lat": 23.01,
+          "lon": 0,
+          "height": 444.5168954354745,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 178,
+          "lat": 23,
+          "lon": -0.014000000000010004,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 179,
+          "lat": 22.988,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 180,
+          "lat": 23,
+          "lon": 0.014000000000010004,
+          "height": 538.6060791015625,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 181,
+          "lat": 23.012,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 182,
+          "lat": -90,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 183,
+          "lat": -90,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 184,
+          "lat": -90,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 185,
+          "lat": -89.99,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 186,
+          "lat": -89.99,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 187,
+          "lat": -89.99,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 188,
+          "lat": 0,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 189,
+          "lat": 0,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 190,
+          "lat": 0,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 191,
+          "lat": 89.99,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 192,
+          "lat": 89.99,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 193,
+          "lat": 89.99,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 194,
+          "lat": 90,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 195,
+          "lat": 90,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 196,
+          "lat": 90,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        }
+      ],
+      "inputSHA256": {
+        "cases": "63c7ccb397d5443969c173e36d74a29349e3d5ebdaf1b130a1406cb592ce5355",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "f4229385aa94eaed543504caf54080889127b6a5a94aed3479bf0c02044138ec",
+        "control": "d62e17d7778711d2ab10bf6d8ab1da594772e4883601b256c153ece8a3a80533"
+      }
+    },
+    {
+      "name": "v4-separated",
+      "count": 197,
+      "version": 4,
+      "parentVersion": 1,
+      "gridSizes": [
+        [
+          9,
+          7
+        ],
+        [
+          65,
+          49
+        ]
+      ],
+      "packetFloats": 3472,
+      "paddingBytes": 64,
+      "fixtures": {
+        "original": "v4-separated-original.json",
+        "candidate": "v4-separated-candidate.json",
+        "camera-zero": "v4-separated-camera-zero.json"
+      },
+      "files": {
+        "cases": "v4-separated-cases.bin",
+        "camera": "v4-separated-camera.bin",
+        "relief": "v4-separated-relief.bin"
+      },
+      "controlFile": "v4-separated-camera-zero.bin",
+      "labels": [
+        {
+          "index": 0,
+          "lat": 23.009,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 1,
+          "lat": 23.009,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 2,
+          "lat": 23.009,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 3,
+          "lat": 23.009,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 4,
+          "lat": 23.009,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 5,
+          "lat": 23.009,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 6,
+          "lat": 23.009,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 7,
+          "lat": 23.009,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 8,
+          "lat": 23.009,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 9,
+          "lat": 23.006,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 10,
+          "lat": 23.006,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 11,
+          "lat": 23.006,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 12,
+          "lat": 23.006,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 13,
+          "lat": 23.006,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 14,
+          "lat": 23.006,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 15,
+          "lat": 23.006,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 16,
+          "lat": 23.006,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 17,
+          "lat": 23.006,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 18,
+          "lat": 23.0048,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 19,
+          "lat": 23.0048,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 20,
+          "lat": 23.0048,
+          "lon": -0.006399999999985084,
+          "height": 159.67276004078093,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 21,
+          "lat": 23.0048,
+          "lon": -0.004000000000019099,
+          "height": 177.8777050049043,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 22,
+          "lat": 23.0048,
+          "lon": 0,
+          "height": 178.44438200685786,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 23,
+          "lat": 23.0048,
+          "lon": 0.004000000000019099,
+          "height": 178.8153551513894,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 24,
+          "lat": 23.0048,
+          "lon": 0.006399999999985084,
+          "height": 160.17720990016304,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 25,
+          "lat": 23.0048,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 26,
+          "lat": 23.0048,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 27,
+          "lat": 23.003,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 28,
+          "lat": 23.003,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 29,
+          "lat": 23.003,
+          "lon": -0.006399999999985084,
+          "height": 187.7357814794596,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 30,
+          "lat": 23.003,
+          "lon": -0.004000000000019099,
+          "height": 258.75968527793475,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 31,
+          "lat": 23.003,
+          "lon": 0,
+          "height": 260.9732608795124,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 32,
+          "lat": 23.003,
+          "lon": 0.004000000000019099,
+          "height": 262.42237472533753,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 33,
+          "lat": 23.003,
+          "lon": 0.006399999999985084,
+          "height": 189.70629100859958,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 34,
+          "lat": 23.003,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 35,
+          "lat": 23.003,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 36,
+          "lat": 23,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 37,
+          "lat": 23,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 38,
+          "lat": 23,
+          "lon": -0.006399999999985084,
+          "height": 194.5307983405272,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 39,
+          "lat": 23,
+          "lon": -0.004000000000019099,
+          "height": 278.351806640625,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 40,
+          "lat": 23,
+          "lon": 0,
+          "height": 280.9753112792969,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 41,
+          "lat": 23,
+          "lon": 0.004000000000019099,
+          "height": 282.6927795410156,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 42,
+          "lat": 23,
+          "lon": 0.006399999999985084,
+          "height": 196.86621972727713,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 43,
+          "lat": 23,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 44,
+          "lat": 23,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 45,
+          "lat": 22.997,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 46,
+          "lat": 22.997,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 47,
+          "lat": 22.997,
+          "lon": -0.006399999999985084,
+          "height": 187.29849321040996,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 48,
+          "lat": 22.997,
+          "lon": -0.004000000000019099,
+          "height": 257.51738262176104,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 49,
+          "lat": 22.997,
+          "lon": 0,
+          "height": 259.7309646606403,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 50,
+          "lat": 22.997,
+          "lon": 0.004000000000019099,
+          "height": 261.1800785064655,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 51,
+          "lat": 22.997,
+          "lon": 0.006399999999985084,
+          "height": 189.2690022863639,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 52,
+          "lat": 22.997,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 53,
+          "lat": 22.997,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 54,
+          "lat": 22.9952,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 55,
+          "lat": 22.9952,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 56,
+          "lat": 22.9952,
+          "lon": -0.006399999999985084,
+          "height": 159.4966631720281,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 57,
+          "lat": 22.9952,
+          "lon": -0.004000000000019099,
+          "height": 177.37742980959146,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 58,
+          "lat": 22.9952,
+          "lon": 0,
+          "height": 177.94410681154503,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 59,
+          "lat": 22.9952,
+          "lon": 0.004000000000019099,
+          "height": 178.31507995607657,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 60,
+          "lat": 22.9952,
+          "lon": 0.006399999999985084,
+          "height": 160.00111303141023,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 61,
+          "lat": 22.9952,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 62,
+          "lat": 22.9952,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 63,
+          "lat": 22.994,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 64,
+          "lat": 22.994,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 65,
+          "lat": 22.994,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 66,
+          "lat": 22.994,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 67,
+          "lat": 22.994,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 68,
+          "lat": 22.994,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 69,
+          "lat": 22.994,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 70,
+          "lat": 22.994,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 71,
+          "lat": 22.994,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 72,
+          "lat": 22.991,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 73,
+          "lat": 22.991,
+          "lon": -0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 74,
+          "lat": 22.991,
+          "lon": -0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 75,
+          "lat": 22.991,
+          "lon": -0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 76,
+          "lat": 22.991,
+          "lon": 0,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 77,
+          "lat": 22.991,
+          "lon": 0.004000000000019099,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 78,
+          "lat": 22.991,
+          "lon": 0.006399999999985084,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 79,
+          "lat": 22.991,
+          "lon": 0.008000000000038199,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 80,
+          "lat": 22.991,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "point-0-core-edge-outside"
+        },
+        {
+          "index": 81,
+          "lat": 23.018,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 82,
+          "lat": 23.018,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 83,
+          "lat": 23.018,
+          "lon": 0.06720000000007076,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 84,
+          "lat": 23.018,
+          "lon": 0.07200000000000273,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 85,
+          "lat": 23.018,
+          "lon": 0.08000000000004093,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 86,
+          "lat": 23.018,
+          "lon": 0.08800000000007913,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 87,
+          "lat": 23.018,
+          "lon": 0.0928000000000111,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 88,
+          "lat": 23.018,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 89,
+          "lat": 23.018,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 90,
+          "lat": 23.012,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 91,
+          "lat": 23.012,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 92,
+          "lat": 23.012,
+          "lon": 0.06720000000007076,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 93,
+          "lat": 23.012,
+          "lon": 0.07200000000000273,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 94,
+          "lat": 23.012,
+          "lon": 0.08000000000004093,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 95,
+          "lat": 23.012,
+          "lon": 0.08800000000007913,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 96,
+          "lat": 23.012,
+          "lon": 0.0928000000000111,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 97,
+          "lat": 23.012,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 98,
+          "lat": 23.012,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 99,
+          "lat": 23.0096,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 100,
+          "lat": 23.0096,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 101,
+          "lat": 23.0096,
+          "lon": 0.06720000000007076,
+          "height": 518.9084940626608,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 102,
+          "lat": 23.0096,
+          "lon": 0.07200000000000273,
+          "height": 511.6560882813852,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 103,
+          "lat": 23.0096,
+          "lon": 0.08000000000004093,
+          "height": 512.9099359376357,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 104,
+          "lat": 23.0096,
+          "lon": 0.08800000000007913,
+          "height": 510.82492031263496,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 105,
+          "lat": 23.0096,
+          "lon": 0.0928000000000111,
+          "height": 505.89978046884175,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 106,
+          "lat": 23.0096,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 107,
+          "lat": 23.0096,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 108,
+          "lat": 23.006,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 109,
+          "lat": 23.006,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 110,
+          "lat": 23.006,
+          "lon": 0.06720000000007076,
+          "height": 554.9141662597912,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 111,
+          "lat": 23.006,
+          "lon": 0.07200000000000273,
+          "height": 546.8199462890625,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 112,
+          "lat": 23.006,
+          "lon": 0.08000000000004093,
+          "height": 548.2193298339844,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 113,
+          "lat": 23.006,
+          "lon": 0.08800000000007913,
+          "height": 545.892333984375,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 114,
+          "lat": 23.006,
+          "lon": 0.0928000000000111,
+          "height": 540.3955139159696,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 115,
+          "lat": 23.006,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 116,
+          "lat": 23.006,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 117,
+          "lat": 23,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 118,
+          "lat": 23,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 119,
+          "lat": 23,
+          "lon": 0.06720000000007076,
+          "height": 554.0807922363537,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 120,
+          "lat": 23,
+          "lon": 0.07200000000000273,
+          "height": 545.986572265625,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 121,
+          "lat": 23,
+          "lon": 0.08000000000004093,
+          "height": 547.3859558105469,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 122,
+          "lat": 23,
+          "lon": 0.08800000000007913,
+          "height": 545.0589599609375,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 123,
+          "lat": 23,
+          "lon": 0.0928000000000111,
+          "height": 539.5621398925321,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 124,
+          "lat": 23,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 125,
+          "lat": 23,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 126,
+          "lat": 22.994,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 127,
+          "lat": 22.994,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 128,
+          "lat": 22.994,
+          "lon": 0.06720000000007076,
+          "height": 563.5475097656505,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 129,
+          "lat": 22.994,
+          "lon": 0.07200000000000273,
+          "height": 555.4533081054688,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 130,
+          "lat": 22.994,
+          "lon": 0.08000000000004093,
+          "height": 556.8526916503906,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 131,
+          "lat": 22.994,
+          "lon": 0.08800000000007913,
+          "height": 554.5256652832031,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 132,
+          "lat": 22.994,
+          "lon": 0.0928000000000111,
+          "height": 549.0288574218289,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 133,
+          "lat": 22.994,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 134,
+          "lat": 22.994,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 135,
+          "lat": 22.9904,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 136,
+          "lat": 22.9904,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 137,
+          "lat": 22.9904,
+          "lon": 0.06720000000007076,
+          "height": 517.8526578126634,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 138,
+          "lat": 22.9904,
+          "lon": 0.07200000000000273,
+          "height": 510.6002257813879,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 139,
+          "lat": 22.9904,
+          "lon": 0.08000000000004093,
+          "height": 511.8540953126383,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 140,
+          "lat": 22.9904,
+          "lon": 0.08800000000007913,
+          "height": 509.7690851563876,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 141,
+          "lat": 22.9904,
+          "lon": 0.0928000000000111,
+          "height": 504.8439343750944,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 142,
+          "lat": 22.9904,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 143,
+          "lat": 22.9904,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 144,
+          "lat": 22.988,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 145,
+          "lat": 22.988,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 146,
+          "lat": 22.988,
+          "lon": 0.06720000000007076,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 147,
+          "lat": 22.988,
+          "lon": 0.07200000000000273,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 148,
+          "lat": 22.988,
+          "lon": 0.08000000000004093,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 149,
+          "lat": 22.988,
+          "lon": 0.08800000000007913,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 150,
+          "lat": 22.988,
+          "lon": 0.0928000000000111,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 151,
+          "lat": 22.988,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 152,
+          "lat": 22.988,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 153,
+          "lat": 22.982,
+          "lon": 0.05600000000004002,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 154,
+          "lat": 22.982,
+          "lon": 0.06400000000007822,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 155,
+          "lat": 22.982,
+          "lon": 0.06720000000007076,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 156,
+          "lat": 22.982,
+          "lon": 0.07200000000000273,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 157,
+          "lat": 22.982,
+          "lon": 0.08000000000004093,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 158,
+          "lat": 22.982,
+          "lon": 0.08800000000007913,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 159,
+          "lat": 22.982,
+          "lon": 0.0928000000000111,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 160,
+          "lat": 22.982,
+          "lon": 0.09600000000000364,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 161,
+          "lat": 22.982,
+          "lon": 0.10400000000004184,
+          "height": 150,
+          "region": "point-1-core-edge-outside"
+        },
+        {
+          "index": 162,
+          "lat": 23,
+          "lon": -0.009000000000014552,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 163,
+          "lat": 22.993,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 164,
+          "lat": 23,
+          "lon": 0.009000000000014552,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 165,
+          "lat": 23.007,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 166,
+          "lat": 23,
+          "lon": -0.009999999999990905,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 167,
+          "lat": 22.992,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 168,
+          "lat": 23,
+          "lon": 0.009999999999990905,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 169,
+          "lat": 23.008,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 170,
+          "lat": 23,
+          "lon": -0.010999999999967258,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 171,
+          "lat": 22.991,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 172,
+          "lat": 23,
+          "lon": 0.010999999999967258,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 173,
+          "lat": 23.009,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 174,
+          "lat": 23,
+          "lon": -0.011999999999943611,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 175,
+          "lat": 22.99,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 176,
+          "lat": 23,
+          "lon": 0.011999999999943611,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 177,
+          "lat": 23.01,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 178,
+          "lat": 23,
+          "lon": -0.014000000000010004,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 179,
+          "lat": 22.988,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 180,
+          "lat": 23,
+          "lon": 0.014000000000010004,
+          "height": 150,
+          "region": "actor-moat-x"
+        },
+        {
+          "index": 181,
+          "lat": 23.012,
+          "lon": 0,
+          "height": 150,
+          "region": "actor-moat-y"
+        },
+        {
+          "index": 182,
+          "lat": -90,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 183,
+          "lat": -90,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 184,
+          "lat": -90,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 185,
+          "lat": -89.99,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 186,
+          "lat": -89.99,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 187,
+          "lat": -89.99,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 188,
+          "lat": 0,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 189,
+          "lat": 0,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 190,
+          "lat": 0,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 191,
+          "lat": 89.99,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 192,
+          "lat": 89.99,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 193,
+          "lat": 89.99,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 194,
+          "lat": 90,
+          "lon": -180,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 195,
+          "lat": 90,
+          "lon": 0,
+          "height": 150,
+          "region": "global-seam-pole"
+        },
+        {
+          "index": 196,
+          "lat": 90,
+          "lon": 179.99900000000002,
+          "height": 150,
+          "region": "global-seam-pole"
+        }
+      ],
+      "inputSHA256": {
+        "cases": "7740ad32b8d2b2a829311f93f3a884117596d8cff850e02713b3311d66336abe",
+        "camera": "5ea4f8a88a29e8ec6308e23a9a32a0e2e00d51a517ca84100c1f0698b54895ef",
+        "relief": "21bc8c25d1a0f33e95db28fa9fca97362d4297ee6b991cb3ad5790132a17b9ff",
+        "control": "21c17a50274037acd13030f0e548f20e26f626fa05f6864d81285b40c1ba4265"
+      }
+    }
+  ]
+}
