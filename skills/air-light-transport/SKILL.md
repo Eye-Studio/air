@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Dry Solar false-projection startup hypothesis CLOSED:
+docs/dry-solar-projection-2026-10-31.md. Existingcaller is alreadyliteralfalse;
+exact sourceprojection still114s fullpipeline, no runtimecause/benefit proof.
+Wetgraphs remainidentity. Do not retrythis compile or removewatercapabilities.
+
 Shared-chain sky context CLOSED: docs/sky-context-representation-2026-10-31.md.
 Same empirical bounds via invocation-private flag, not headercache.913rays exact,
 yet7.06% slowerthan acceptedclone, fullSolarpipeline still127s. Do not replace

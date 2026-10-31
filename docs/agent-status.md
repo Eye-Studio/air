@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Dry Solar Projection Closed; Resume Cohort Acceptance
+
+Read docs/dry-solar-projection-2026-10-31.md. Exactfalseargument helper projection
+keeps wetgraphs byidentity/allcallers guarded. Source87478->87043B/getSkycalls2->1,
+but NEW fullSolarVulkancreation114380.573ms/cacheuncontrolled. No dispatch/cost/
+frame/startupgain. CLOSED/no unchangedcompile retry orhostintegration; generic
+waterbranch NOT provenstallcause.67tests/NagaPASS, explicitrangefocused6PASS.
+36510TERMINAL, no browseraction/window/server/publicdeploy. Next priority actual
+single-point cohort livecamera v3->v4/back/publicacceptance, notnewSolarrewrites.
+Previous fixedcohort and skyclone cost gates COMPLETE; don'trerununchanged.
+
 ## Sky Context Representation: Closed
 
 Read docs/sky-context-representation-2026-10-31.md. NEW shared-single-chain

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "scope": "Exact literal-false helper projection, full Solar pipeline creation only; no dispatch/numerical/frame/startup gain claim",
+  "fixtureSHA256": "c259e5efd992c025280bd526d8c013d00e6c6818d8f57d290bec840fb5557f8e",
+  "candidateSHA256": "f34db73ee65b365f8ce7283b3f594c889a5f2f96e471b7cac45e022ec73dd3cf",
+  "originalBytes": 87478,
+  "candidateBytes": 87043,
+  "originalSkyCallsInHelper": 2,
+  "projectedSkyCallsInHelper": 1,
+  "fullSolarPipelineMillis": 114380.573,
+  "compileCacheControlled": false,
+  "dispatchExecuted": false,
+  "decision": "CLOSED-fast-startup-hypothesis: exact false projection still takes minutes; no runtime/default integration"
+}

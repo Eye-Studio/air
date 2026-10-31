@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Dry Solar projection compile gate CLOSED: docs/dry-solar-projection-2026-10-31.md.
+Literal-false sourceprojection preserves wetcapability/ABI but fullpipeline still
+114s. Source branches/call-site counts alone do NOT prove runtime compiler IR
+work or cold-start benefit. No extra dispatch/default install from this trial.
+
 Single-chain private sky-context trial CLOSED:
 docs/sky-context-representation-2026-10-31.md. Removes sourceclones but actual
 fullSolar creation127s and componentcost7%worse than clones. SmallerWGSL does

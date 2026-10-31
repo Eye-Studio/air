@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dry Solar projection CLOSED: docs/dry-solar-projection-2026-10-31.md.
+Research dry-specular-solar.mjs strictliteralfalse projection/wetidentity,
+67tests/Naga; one fullpipeline still114s. No RHI/default integration or water
+feature removal. Resume positivecohort moving/public acceptance instead of retry.
+
 Sky context source representation CLOSED: docs/sky-context-representation-2026-10-31.md.
 Research solar-sky-body-context.mjs/shared validation/replay sky-context variant.
 Onechain exact913rays, but component7.06%slower vsacceptedclones/fullSolar127s.
