@@ -508,6 +508,55 @@
       return tracked();
     }
 
+    function prepareSolarSkyComparison({ retry = false } = {}) {
+      requireBankOpen(activeBank);
+      const bank = activeBank;
+      if (!globalRelief || !worldGeometry || primaryWater || bank.cloudTransport || bank.reliefSourceCapability !== 'full'
+          || !bank.pipelines.specular || !bank.pipelines.specularSolarLighting) {
+        return Promise.reject(Error('Solar comparison requires fully prepared clear dry full-source world'));
+      }
+      if (typeof retry !== 'boolean') return Promise.reject(TypeError('Solar comparison retry must be boolean'));
+      if (bank.solarSkyComparison?.pipeline) return Promise.resolve();
+      if (bank.solarSkyComparison?.promise && (!bank.solarSkyComparison.failed || !retry)) return bank.solarSkyComparison.promise;
+      const record = { pipeline: null, error: null, failed: false, promise: null };
+      bank.solarSkyComparison = record;
+      record.promise = compilerAdmission.enqueue(async () => {
+        requireBankOpen(bank);
+        const graph = transportGraph('specular', bank);
+        const changed = window.EngineReliefDirectionalBuilder.applySolarSkyBodyDirectionalGraph(graph,
+          window.EngineWgslModuleSelector.functionRange);
+        if (changed.manifest !== graph.manifest || Object.keys(changed.files).join() !== Object.keys(graph.files).join()
+            || Object.keys(graph.files).some(file => file !== 'specular-solar-lighting.wgsl' && changed.files[file] !== graph.files[file])) {
+          throw Error('Solar comparison changed transport contract');
+        }
+        const code = window.EngineWgslModuleSelector.selectStageModuleSource(changed.files['specular-solar-lighting.wgsl'], 'specularMain');
+        let pipeline;
+        if (pipelineCache) {
+          pipeline = await pipelineCache.getCompute(device, { code, entryPoint: 'specularMain',
+            bindGroups: pipelineGroupDescriptors('specularSolarLighting'), assertOpen: () => requireBankOpen(bank) });
+        } else {
+          const module = device.createShaderModule({ code, label: 'solar-sky-comparison' });
+          await assertShaderClean(module); requireBankOpen(bank);
+          const descriptor = { layout: ensurePipelineLayout('specularSolarLighting'), compute: { module, entryPoint: 'specularMain' } };
+          pipeline = device.createComputePipelineAsync ? await device.createComputePipelineAsync(descriptor) : device.createComputePipeline(descriptor);
+        }
+        requireBankOpen(bank);
+        if (bank.solarSkyComparison !== record) throw Error('Solar comparison preparation retired');
+        record.pipeline = pipeline;
+      }, { isBackground: () => true }).catch(error => { record.failed = true; record.error = error; throw error; });
+      bank.compilePromises.solarSkyComparison = record.promise;
+      return record.promise;
+    }
+    function getSolarSkyComparisonRuntime() {
+      const bank = activeBank, pipeline = bank.solarSkyComparison?.pipeline, graph = bank.transportGraphs.specular;
+      if (compilationStopped || bank.cloudTransport || bank.reliefSourceCapability !== 'full' || !pipeline || !graph) return null;
+      const baseline = Object.freeze({ ...bank.pipelines });
+      return Object.freeze({ baseline, candidate: Object.freeze({ ...baseline, specularSolarLighting: pipeline }),
+        createTransport: (width, height) => window.EngineWebGPUGlassTransport.createWebGPUTransport({ device,
+          layouts: transportLayouts, stages: SPECULAR_TRANSPORT_STAGES, label: 'solar-sky-comparison',
+          recordStride: graph.manifest.bytesPerPixel, targetWidth: width, targetHeight: height }) });
+    }
+
     const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {
       const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
       const failure = results.find(result => result.status === 'rejected');
@@ -959,6 +1008,13 @@
       getDispatchOrder,
       getDispatchPlan,
       compilePass,
+      prepareSolarSkyComparison,
+      getSolarSkyComparisonRuntime,
+      getSolarSkyComparisonStatus() {
+        const record = activeBank.solarSkyComparison;
+        return Object.freeze({ state: record?.pipeline ? 'ready' : record?.failed ? 'error' : record ? 'preparing' : 'unrequested',
+          source: activeBank.reliefSourceCapability, error: record?.failed ? String(record.error?.message ?? record.error) : null });
+      },
       compileReflectionPasses,
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),

@@ -52,7 +52,7 @@ test('actual frame encoder uses 2D cooperative dispatch and keeps legacy/cloud 8
     vm.runInNewContext(read(`shaders/webgpu/${file}.js`),{window});
   const source=read('rhi/webgpu-frame-targets.js');
   const start=source.indexOf('      dispatchProRender('),end=source.indexOf('      dispose:',start);
-  const context={window,aerialComparison:null,device:{limits:{maxComputeWorkgroupsPerDimension:65535}},targetWidth:13,targetHeight:7};
+  const context={window,aerialComparison:null,solarSkyComparison:null,device:{limits:{maxComputeWorkgroupsPerDimension:65535}},targetWidth:13,targetHeight:7};
   const dispatch=vm.runInNewContext('({'+source.slice(start,end)+'}).dispatchProRender',context);
   for(const [passId,cooperative,input,expected] of [
     ['atmosphere',true,'litColor',[4,6,1]],['atmosphere',false,'fxTemp',[2,1]],['atmosphereClouds',true,'litColor',[2,1]],

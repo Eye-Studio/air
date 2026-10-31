@@ -17,8 +17,11 @@
     if (array && Object.keys(result).length !== value.length) throw TypeError('Metadata array holes unsupported');
     return Object.freeze(result);
   }
-  function create({ device, createFieldOwner, analyze }) {
-    if (!device || typeof createFieldOwner !== 'function' || typeof analyze !== 'function'
+  function create({ device, createFieldOwner, createPairOwner, analyze }) {
+    const customPair = typeof createPairOwner === 'function';
+    if (!device || (!customPair && typeof createFieldOwner !== 'function')
+        || (createPairOwner !== undefined && !customPair) || (customPair && createFieldOwner !== undefined)
+        || typeof analyze !== 'function'
         || ['createTexture', 'createBuffer', 'createBindGroup', 'pushErrorScope', 'popErrorScope'].some(k => typeof device[k] !== 'function')
         || typeof device.queue?.writeBuffer !== 'function' || typeof device.queue?.writeTexture !== 'function'
         || typeof device.queue?.onSubmittedWorkDone !== 'function') {
@@ -68,8 +71,8 @@
             || targetWidth > limit || targetHeight > limit || !Number.isSafeInteger(viewOffsetX) || viewOffsetX < 0
             || viewOffsetX + viewWidth > targetWidth || viewHeight > targetHeight) throw RangeError('Comparison rectangle/budget');
         const source = { litColor: 'litColorView', fxScratch: 'fxScratchView', fxTemp: 'fxTempView' }[input];
-        if (!source || !views?.[source] || !sceneBindGroup || !runtime?.producer || !runtime.resolve
-            || !runtime.producerLayout || !runtime.resolveLayout || !canonicalPipeline?.getBindGroupLayout
+        if (!source || !views?.[source] || !sceneBindGroup || (!customPair && (!runtime?.producer || !runtime.resolve
+            || !runtime.producerLayout || !runtime.resolveLayout || !canonicalPipeline?.getBindGroupLayout))
             || !encoder?.beginComputePass || !encoder.copyTextureToBuffer
             || [0, 1, 2, 3].some(i => !views[`gbufHit${i}View`])) throw TypeError('Comparison inputs incomplete');
         record.metadata = metadataCopy(args.metadata === undefined ? {} : args.metadata);
@@ -93,6 +96,12 @@
           const poison = new Uint16Array(size / 2); poison.fill(0x7e00); device.queue.writeBuffer(buffer, 0, poison);
         }
         const outputViews = record.textures.map(texture => texture.createView());
+        if (customPair) {
+          record.field = createPairOwner({ device });
+          if (!record.field?.encode || !record.field.dispose) throw TypeError('Private pair owner required');
+          record.encoded = true;
+          record.field.encode({ ...args, baselineView: outputViews[0], candidateView: outputViews[1] });
+        } else {
         const group = device.createBindGroup({ layout: canonicalPipeline.getBindGroupLayout(1), entries: [
           ...[0, 1, 2, 3].map(binding => ({ binding, resource: views[`gbufHit${binding}View`] })),
           { binding: 5, resource: outputViews[0] }, { binding: 9, resource: views[source] },
@@ -107,6 +116,7 @@
         } finally { pass.end(); }
         record.field.encode({ encoder, runtime, sceneBindGroup, views: { ...views, fxColorView: outputViews[1] }, input,
           targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
+        }
         for (let i = 0; i < 2; i++) encoder.copyTextureToBuffer(
           { texture: record.textures[i], origin: [viewOffsetX, 0, 0] },
           { buffer: record.buffers[i], bytesPerRow: record.bytesPerRow, rowsPerImage: viewHeight }, [viewWidth, viewHeight]);

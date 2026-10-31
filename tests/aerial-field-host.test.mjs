@@ -12,12 +12,15 @@ async function fixture(extra = {}) {
   const passes = ['trace', 'resolve', 'output', 'atmosphere'];
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: {chooseAerialField}, EngineAerialField: {
     build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
-  }, EngineWgslModuleSelector: { selectStageModuleSource: (source, entry) => source + ':' + entry },
+  }, EngineWgslModuleSelector: { selectStageModuleSource: (source, entry) => source + ':' + entry, functionRange() {} },
+  EngineReliefDirectionalBuilder:{applySolarSkyBodyDirectionalGraph:graph=>({...graph,files:{...graph.files,'specular-solar-lighting.wgsl':'solar-optimized'}})},
   EngineRayPassManifest: {
     buildRayPassWGSL: (_, id, params) => { events.push(['source', id, params]); return id; },
     buildDirectTransportWGSL: () => ({ files: { 'direct.wgsl': 'direct' }, manifest: { bytesPerPixel: 16 } }),
+    buildSpecularTransportWGSL:()=>({files:{'specular-solar-lighting.wgsl':'solar','specular-compose.wgsl':'compose'},manifest:{bytesPerPixel:16}}),
     getGlassTransportStages: () => [], getDirectTransportStages: () => stages,
-    DIRECT_TRANSPORT_STAGES: stages, SPECULAR_TRANSPORT_STAGES: [], GLOSSY_TRANSPORT_STAGES: [],
+    DIRECT_TRANSPORT_STAGES: stages, SPECULAR_TRANSPORT_STAGES: [
+      {id:'specularSolarLighting',file:'specular-solar-lighting.wgsl'}, {id:'specularCompose',file:'specular-compose.wgsl'}], GLOSSY_TRANSPORT_STAGES: [],
     PASSES: Object.fromEntries(passes.map(id => [id, { entryPoints: { compute: 'main' } }])),
     PRO_RENDER_CORE_ORDER: ['trace', 'direct', 'resolve', 'output'], PRO_RENDER_REFLECTION_ORDER: [], PRO_RENDER_OPTIONAL_ORDER: [],
   } };
@@ -34,6 +37,54 @@ async function fixture(extra = {}) {
   });
   return { pro, events, layouts, device };
 }
+
+test('Solar comparison explicitly prepares one separate leaf and never selects it for presentation',async()=>{
+  const f=await fixture({globalRelief:true}),{pro}=f;
+  assert.equal(pro.getSolarSkyComparisonRuntime(),null);
+  await assert.rejects(pro.prepareSolarSkyComparison(),/fully prepared/);
+  await pro.compilePass('specular');const original=pro.pipelines.specularSolarLighting;
+  const before=f.events.filter(e=>e[0]==='pipeline').length;
+  await pro.prepareSolarSkyComparison();const runtime=pro.getSolarSkyComparisonRuntime();
+  assert.equal(pro.pipelines.specularSolarLighting,original);assert.equal(runtime.baseline.specularSolarLighting,original);
+  assert.notEqual(runtime.candidate.specularSolarLighting,original);
+  assert.equal(runtime.baseline.specularCompose,runtime.candidate.specularCompose);
+  assert.equal(f.events.filter(e=>e[0]==='pipeline').length,before+1);
+  await pro.prepareSolarSkyComparison();assert.equal(f.events.filter(e=>e[0]==='pipeline').length,before+1);
+  await pro.stopCompilation();assert.equal(pro.getSolarSkyComparisonRuntime(),null);
+});
+
+test('Solar comparison faults are scoped and retry is explicit, no unsupported-bank compile',async()=>{
+  const f=await fixture({globalRelief:true}),{pro}=f;await pro.compilePass('specular');
+  const create=f.device.createComputePipelineAsync;let attempts=0;
+  f.device.createComputePipelineAsync=async d=>{if(d.compute.module.desc.label==='solar-sky-comparison'){attempts++;throw Error('extra leaf failed');}return create(d);};
+  await assert.rejects(pro.prepareSolarSkyComparison(),/extra leaf/);
+  await assert.rejects(pro.prepareSolarSkyComparison(),/extra leaf/);assert.equal(attempts,1);
+  assert.equal(pro.getSolarSkyComparisonStatus().state,'error');assert.ok(pro.pipelines.specular);
+  f.device.createComputePipelineAsync=create;await pro.prepareSolarSkyComparison({retry:true});
+  assert.ok(pro.getSolarSkyComparisonRuntime());await pro.stopCompilation();
+  const other=await fixture();await assert.rejects(other.pro.prepareSolarSkyComparison(),/full-source world/);await other.pro.stopCompilation();
+});
+
+test('closing during Solar preparation rejects late publication and leaves canonical pipeline unchanged',async()=>{
+  const f=await fixture({globalRelief:true});await f.pro.compilePass('specular');
+  const original=f.pro.pipelines.specularSolarLighting,create=f.device.createComputePipelineAsync;
+  let release,started=false;const gate=new Promise(resolve=>{release=resolve;});
+  f.device.createComputePipelineAsync=async desc=>{if(desc.compute.module.desc.label==='solar-sky-comparison'){started=true;await gate;}return create(desc);};
+  const preparing=f.pro.prepareSolarSkyComparison();
+  while(!started)await new Promise(resolve=>setImmediate(resolve));
+  const stopping=f.pro.stopCompilation();release();await assert.rejects(preparing,/disposed/);await stopping;
+  assert.equal(f.pro.getSolarSkyComparisonRuntime(),null);assert.equal(f.pro.pipelines.specularSolarLighting,original);
+});
+
+test('Solar comparison preserves falsey rejection and still allows an explicit retry',async()=>{
+  const f=await fixture({globalRelief:true});await f.pro.compilePass('specular');
+  const create=f.device.createComputePipelineAsync;
+  f.device.createComputePipelineAsync=async()=>{throw 0;};
+  await assert.rejects(f.pro.prepareSolarSkyComparison(),error=>error===0);
+  assert.equal(f.pro.getSolarSkyComparisonStatus().state,'error');assert.equal(f.pro.getSolarSkyComparisonStatus().error,'0');
+  f.device.createComputePipelineAsync=create;await f.pro.prepareSolarSkyComparison({retry:true});
+  assert.equal(f.pro.getSolarSkyComparisonStatus().state,'ready');await f.pro.stopCompilation();
+});
 
 test('field is explicit and fully ready before selection; ordinary graph has no field resources', async () => {
   const f = await fixture(), { pro } = f;
@@ -104,7 +155,7 @@ test('actual frame dispatch delegates the atmosphere owner and never encodes bas
   const encoded = [], runtime = {}, scene = {}, views = {};
   const owner = { encode: value => encoded.push(value) };
   let creates = 0;
-  const context = { targetWidth: 25, targetHeight: 13, aerialField: null, aerialComparison: null, device: {}, currentViewSlot: 0,
+  const context = { targetWidth: 25, targetHeight: 13, aerialField: null, aerialComparison: null, solarSkyComparison:null, device: {}, currentViewSlot: 0,
     window: { EngineWebGPUAerialField: { create() { creates++; return owner; } } } };
   const api = vm.runInNewContext(`({${method}})`, context);
   api.getProBufferViews = () => views;
@@ -150,7 +201,7 @@ test('rejected views dispatch one canonical pass and never construct field owner
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
   const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
   let fieldCreates=0,canonical=0,dispatches=0;const pipeline={};
-  const context={targetWidth:25,targetHeight:13,aerialField:null,aerialComparison:null,device:{},currentViewSlot:0,
+  const context={targetWidth:25,targetHeight:13,aerialField:null,aerialComparison:null,solarSkyComparison:null,device:{},currentViewSlot:0,
     window:{EngineWebGPUAerialField:{create(){fieldCreates++;assert.fail('ineligible field allocation');}}}};
   const api=vm.runInNewContext(`({${method}})`,context);
   api.getProBufferViews=()=>assert.fail('ineligible field resources');
@@ -188,7 +239,7 @@ test('same-view comparison runs before canonical atmosphere without redirecting 
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
   const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
   const events=[],scene={},views={},pipeline={},runtime={},bindings={};
-  const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:1,
+  const context={targetWidth:25,targetHeight:13,aerialField:null,solarSkyComparison:null,device:{},currentViewSlot:1,
     generation:7,comparisonFrameSerial:12,
     aerialComparison:{getStatus:()=>({state:'requested'}),encode(args){events.push('compare');assert.equal(args.canonicalPipeline,pipeline);
       assert.equal(args.runtime,runtime);assert.equal(args.sceneBindGroup,scene);assert.equal(args.views,views);
@@ -202,4 +253,20 @@ test('same-view comparison runs before canonical atmosphere without redirecting 
     getAerialFieldRuntime:()=>null,getAerialFieldComparisonRuntime:()=>runtime};
   api.dispatchProRender(encoder,pro,scene,{atmosphereGlass:bindings},{viewWidth:9,viewHeight:13,viewOffsetX:3,aerialFieldView:groundView});
   assert.deepEqual(events,['compare','canonical']);
+});
+
+test('Solar pair captures immediately after actual Specular with current source/pose metadata',()=>{
+  const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
+  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const events=[],views={},scene={},runtime={},ordinary={};
+  const context={targetWidth:25,targetHeight:13,aerialField:null,aerialComparison:null,specularTransport:null,currentViewSlot:0,
+    comparisonFrameSerial:7,generation:9,device:{},solarSkyComparison:{getStatus:()=>({state:'requested'}),
+      encode(args){events.push('pair');assert.equal(args.runtime,runtime);assert.equal(args.sceneBindGroup,scene);
+        assert.equal(args.views,views);assert.equal(args.metadata.serial,7);assert.equal(args.metadata.generation,9);
+        assert.deepEqual(Array.from(args.metadata.uniforms),[1,2,3]);},abortUnsubmitted(){assert.fail();}}};
+  const api=vm.runInNewContext('({'+method+'})',context);api.getProBufferViews=()=>views;
+  api.dispatchProRender({}, {pipelines:{},reliefSourceCapability:'full',getDispatchPlan:()=>({passes:['specular']}),
+    createSpecularTransportResources:()=>({encode(_e,_p,_s,group){assert.equal(group,ordinary);events.push('ordinary');}}),
+    getSolarSkyComparisonRuntime:()=>runtime},scene,{specular:ordinary},{aerialFieldView:groundView,solarSkyUniforms:[1,2,3]});
+  assert.deepEqual(events,['ordinary','pair']);
 });

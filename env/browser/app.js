@@ -3048,6 +3048,7 @@ function render(timeMs) {
   if (rhi.needsTransmissionRealFrame?.()) forceResetAccumulation = true;
   if (rhi.needsReliefRealFrame?.()) forceResetAccumulation = true;
   if (rhi.needsAerialRealFrame?.()) forceResetAccumulation = true;
+  if (rhi.needsComparisonRealFrame?.()) forceResetAccumulation = true;
   const resetAccumulation = forceResetAccumulation;
   if (!pathTracingActive || resetAccumulation) {
     pathSampleCount = 0;
@@ -3862,6 +3863,7 @@ async function boot() {
       });
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
+    window.EngineSolarSkyComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

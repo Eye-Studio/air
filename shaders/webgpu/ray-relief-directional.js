@@ -1,4 +1,4 @@
-/** Shared, opt-in SpecularExpand directional-bound builder. Not wired by this module.
+/** Shared, opt-in Expand and scoped Solar directional-bound builders. Not wired by this module.
  * Exact reviewed positive-grazing-v3 + composition-v1 WGSL; no host/tool dependencies.
  * Ideal real-arithmetic radius outline, assuming trusted height extrema and the
  * canonical shell start: positive parent field puts r0 above R+minHeight. ERP
@@ -250,8 +250,100 @@ function applySpecularReliefDirectionalGraph(graph, functionRange) {
   return { ...graph, files: { ...graph.files, [file]: applyBlendERPDirectionalSource(graph.files[file], functionRange) } };
 }
 
+const SKY_ORIGINAL = Object.freeze({
+  getSkyColorInternal: 0x8fd33308, specularSolarLight: 0x06276d98,
+  globalReliefField: 0x59e9b086, globalReliefPointLocalTrace: 0x4a256062,
+  globalReliefTraceSample: 0xca82fedf, intersectGlobalReliefDistance: 0xb3525c92,
+  intersectGravityBodyDistanceHit: 0x3e6a122c, intersectGravityBody: 0xd540cb76,
+});
+// Pins from the measured all-rays-padded-v1 + composition-v1 source, BEFORE
+// namespacing. Original Sun/OD/surface/root functions are never overwritten.
+const SKY_CLONES = Object.freeze({
+  parentERPDirectionalTrace: 0xbae7d505, globalReliefPointLocalTrace: 0xce791548,
+  globalReliefTraceSample: 0xbf21c50d, intersectGlobalReliefDistance: 0xb3525c92,
+  intersectGravityBodyDistanceHit: 0x3e6a122c, intersectGravityBody: 0xd540cb76,
+});
+const SKY_BODY_CALL = '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';
+const skyName = name => 'solarSkyBody_' + name;
+function skyPinned(source, name, expected, functionRange) {
+  const r = functionRange(source, name), token = 'fn ' + name + '(';
+  if (!r || !Number.isInteger(r.start) || !Number.isInteger(r.end)
+    || r.start < 0 || r.end <= r.start || r.end > source.length
+    || source.slice(r.start, r.end) !== r.text || !r.text.startsWith(token)
+    || source.indexOf(token) !== r.start || source.indexOf(token, r.start + 1) !== -1) {
+    throw Error('Sky body directional range drift: ' + name);
+  }
+  let hash = 2166136261;
+  for (const c of r.text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
+  if (hash !== expected) throw Error('Sky body directional source drift: ' + name);
+  return r;
+}
+function skyReplace(source, from, to) {
+  if (source.split(from).length !== 2) throw Error('Solar parent ERP helper anchor drift');
+  return source.replace(from, to);
+}
+function solarComposedSource(source, functionRange) {
+  const blend = applyBlendERPDirectionalSource(source, functionRange);
+  const target = skyPinned(blend, 'parentERPDirectionalTrace', 0x20b975e0, functionRange);
+  let helper = target.text;
+  // Exact archived all-rays-padded-v1 substitutions. The positive-field guard
+  // remains; only this cloned camera-body chain uses the enlarged envelope.
+  helper = skyReplace(helper,
+    '  // Radius envelopes assume an exterior segment before its first root.\n  // Interior/near-band starts retain the original bound instead.',
+    '  // Keep the positive-field guard; interior/near-band starts fall back.');
+  helper = skyReplace(helper,
+    '  // Cost admission only: the old certified trace remains the fallback.\n  if (!(abs(direction.y) < 0.999999) || abs(dot(rd, direction)) > 0.05 * rdLen) { return invalid; }',
+    `  if (!(abs(direction.y) < 0.999999)) { return invalid; }
+  let currentHeight = globalReliefRadialAltitude(pos);
+  if (!(abs(currentHeight) < 1e20 && currentHeight >= globalRelief[4] - 4.0
+    && currentHeight <= globalRelief[5] + 4.0)) { return invalid; }`);
+  helper = skyReplace(helper,
+    '  let radius = (uGravityBodyRadius() + globalRelief[4] - 4.0) * 0.9999;',
+    '  let radius = (uGravityBodyRadius() + globalRelief[4] - 4.0) * 0.999;');
+  helper = skyReplace(helper,
+    '  let outer = (uGravityBodyRadius() + globalRelief[5] + 4.0) * 1.0001;',
+    '  let outer = (uGravityBodyRadius() + globalRelief[5] + 4.0) * 1.001;');
+  return blend.slice(0, target.start) + helper + blend.slice(target.end);
+}
+
+/** Exact port of the measured dry Solar six-clone transform. Only the initial
+ * camera-origin bodyBlockRay changes; integral/Sun/surface callers retain their
+ * original chain. Empirical margins are not portable f32 or visual validation.
+ * The caller may reselect the entry closure after transformation.
+ */
+function applySolarSkyBodyDirectionalGraph(graph, functionRange) {
+  const file = 'specular-solar-lighting.wgsl';
+  if (graph?.manifest?.entryPoint !== 'specularMain' || graph.manifest.primaryWater !== false
+    || graph.manifest.recordType !== 'SpecularCompactPixel' || typeof graph?.files?.[file] !== 'string') {
+    throw TypeError('Dry SpecularSolarLighting graph required');
+  }
+  const source = graph.files[file];
+  if (source.length > 2 * 1024 * 1024 || typeof functionRange !== 'function' || /\bsolarSkyBody/.test(source)) {
+    throw TypeError('Unmodified Solar source and functionRange required');
+  }
+  let sky;
+  for (const [name, expected] of Object.entries(SKY_ORIGINAL)) {
+    const r = skyPinned(source, name, expected, functionRange);
+    if (name === 'getSkyColorInternal') sky = r;
+  }
+  if (sky.text.split(SKY_BODY_CALL).length !== 2) throw Error('Sky body directional caller anchor drift');
+  const composed = solarComposedSource(source, functionRange), clones = [];
+  for (const [name, expected] of Object.entries(SKY_CLONES)) {
+    let text = skyPinned(composed, name, expected, functionRange).text;
+    for (const dependency of Object.keys(SKY_CLONES)) {
+      text = text.replace(new RegExp('\\b' + dependency + '(?=\\s*\\()', 'g'), skyName(dependency));
+    }
+    clones.push(text);
+  }
+  const changedSky = sky.text.replace(SKY_BODY_CALL,
+    SKY_BODY_CALL.replace('intersectGravityBody(', skyName('intersectGravityBody') + '('));
+  const changed = source.slice(0, sky.start) + changedSky + source.slice(sky.end) + '\n\n' + clones.join('\n\n') + '\n';
+  return { ...graph, files: { ...graph.files, [file]: changed } };
+}
+
   window.EngineReliefDirectionalBuilder = Object.freeze({
     applySpecularReliefDirectionalGraph,
+    applySolarSkyBodyDirectionalGraph,
     revision: PARENT_ERP_CANDIDATE_REVISION + "+" + BLEND_ERP_CANDIDATE_REVISION,
     revisions: Object.freeze({ parent: PARENT_ERP_CANDIDATE_REVISION, blend: BLEND_ERP_CANDIDATE_REVISION }),
   });

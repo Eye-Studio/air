@@ -7,7 +7,7 @@ import { analyzeHdrPair } from '../engine/render/hdr-pair-error.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu-aerial-comparison.js', import.meta.url), 'utf8');
 function deferred() { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; }
-function fixture({ deferredMaps = false, fieldFailure = false, poison = false, omitCompute = false, bindingFailure = false, validation = null } = {}) {
+function fixture({ deferredMaps = false, fieldFailure = false, poison = false, omitCompute = false, bindingFailure = false, validation = null, customPair = false } = {}) {
   const textures = [], buffers = [], groups = [], events = [], commands = [], fields = [], timers = new Map();
   let analyzeCalls = 0, borrowedDestroyed = 0;
   const window = {};
@@ -61,10 +61,13 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     });
   } };
   const owner = window.EngineWebGPUAerialComparison.create({ device,
-    createFieldOwner() { const field = { disposed: 0, encode(args) {
+    [customPair?'createPairOwner':'createFieldOwner']() { const field = { disposed: 0, encode(args) {
       events.push(['field']); field.args = args;
       if (fieldFailure) throw Error('field encoding failed');
-      commands.push(() => { if (!omitCompute) fill(args.views.fxColorView.texture, poison); });
+      commands.push(() => { if (!omitCompute) {
+        if(customPair)fill(args.baselineView.texture);
+        fill(customPair?args.candidateView.texture:args.views.fxColorView.texture, poison);
+      } });
     }, dispose() { this.disposed++; } }; fields.push(field); return field; },
     analyze(input) { analyzeCalls++; return analyzeHdrPair(input); } });
   const args = { encoder, canonicalPipeline: Object.freeze({ getBindGroupLayout(index) { assert.equal(index, 1); return 'canonical-layout'; } }),
@@ -74,6 +77,18 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     get analyzeCalls() { return analyzeCalls; }, get borrowedDestroyed() { return borrowedDestroyed; },
     submit() { for (const command of commands) command(); owner.submitted(); } };
 }
+test('custom pair uses shared poison/readback lifetime without encoding the atmosphere baseline',async()=>{
+  const f=fixture({customPair:true}),pending=f.owner.request();
+  assert.equal(f.owner.encode({...f.args,canonicalPipeline:null,runtime:{privatePair:true}}),true);
+  assert.equal(f.groups.length,0);assert.equal(f.events.some(e=>e[0]==='begin'),false);
+  assert.notEqual(f.fields[0].args.baselineView,f.fields[0].args.candidateView);
+  f.submit();const result=await pending;assert.equal(result.analysis.status,'PASS');
+  assert.equal(f.fields[0].disposed,1);assert.ok(f.buffers.every(b=>b.destroyed===1));assert.equal(f.borrowedDestroyed,0);
+  const omitted=fixture({customPair:true,omitCompute:true}),bad=omitted.owner.request();
+  omitted.owner.encode(omitted.args);omitted.submit();await assert.rejects(bad,/nonfinite|invalid/i);
+  assert.equal(omitted.fields[0].disposed,1);
+});
+
 test('same-view canonical/field encodes use private targets, exact bindings/offset copies and detached metadata', async () => {
   const f = fixture(); assert.equal(f.owner.encode(f.args), false); assert.equal(f.textures.length, 0);
   const pending = f.owner.request(); assert.equal(f.owner.request(), pending);

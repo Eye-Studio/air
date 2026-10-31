@@ -58,7 +58,7 @@
     let directTransport = null;
     let glossyTransport = null;
     let aerialField = null;
-    let aerialComparison = null, comparisonFrameSerial = 0;
+    let aerialComparison = null, solarSkyComparison = null, comparisonFrameSerial = 0;
 
     const state = {
       canvasTextureView: null,
@@ -306,6 +306,16 @@
       afterAerialComparisonSubmit() { aerialComparison?.submitted(); },
       abortAerialComparison(error) { aerialComparison?.abortUnsubmitted(error); },
       closeAerialComparison() { return aerialComparison?.close(); },
+      requestSolarSkyComparison() {
+        solarSkyComparison ||= window.EngineWebGPUAerialComparison.create({ device,
+          createPairOwner: window.EngineSolarSkyPairOwner.create, analyze: window.EngineHDRPairStats.analyze });
+        return solarSkyComparison.request();
+      },
+      getSolarSkyComparisonStatus() { return solarSkyComparison?.getStatus() ?? {state:'unrequested'}; },
+      isSolarSkyComparisonRequested() { return solarSkyComparison?.getStatus().state === 'requested'; },
+      afterSolarSkyComparisonSubmit() { solarSkyComparison?.submitted(); },
+      abortSolarSkyComparison(error) { solarSkyComparison?.abortUnsubmitted(error); },
+      closeSolarSkyComparison() { return solarSkyComparison?.close(); },
       getFxTempReadbackTexture() {
         if (!fxTempReadback || !fxTempReadbackReady) throw Error('FX temp readback is not enabled/ready');
         return { texture: fxTempTexture, width: targetWidth, height: targetHeight, generation, format: 'rgba16float' };
@@ -406,6 +416,9 @@
             && !passOrder.includes('atmosphere')) {
           aerialComparison.abortUnsubmitted(Error('Aerial comparison needs a canonical atmosphere view'));
         }
+        if (!proPassOptions.outputOnly && solarSkyComparison?.getStatus().state === 'requested' && !passOrder.includes('specular')) {
+          solarSkyComparison.abortUnsubmitted(Error('Solar comparison requires the complete Specular transport'));
+        }
         // Constrain every Pro pass to the active view rectangle (stereo/compare).
         // Shader proPixelCoord maps local gid → shared pixel via uEyeOffsetX.
         const viewWidth = Math.max(1, proPassOptions.viewWidth ?? targetWidth);
@@ -456,6 +469,16 @@
             specularTransport ||= proPipelines.createSpecularTransportResources(targetWidth, targetHeight);
             specularTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.specular,
               viewWidth, viewHeight, currentViewSlot);
+            if (solarSkyComparison?.getStatus().state === 'requested') {
+              try {
+                const view = proPassOptions.aerialFieldView;
+                if (!view?.atmosphereEnabled || view.cloudsEnabled || view.waterEnabled) throw Error('Solar comparison frame requires clear dry atmosphere');
+                solarSkyComparison.encode({ encoder, runtime: proPipelines.getSolarSkyComparisonRuntime(), sceneBindGroup,
+                  views: this.getProBufferViews(), input: 'fxScratch', targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
+                  metadata: { serial: comparisonFrameSerial, generation, viewSlot: currentViewSlot,
+                    source: proPipelines.reliefSourceCapability, view, uniforms: proPassOptions.solarSkyUniforms ?? null } });
+              } catch (error) { solarSkyComparison.abortUnsubmitted(error); }
+            }
             continue;
           }
           if (passId === 'glossyCopy' || passId === 'indirectCopy') {

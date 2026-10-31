@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared scoped Solar sky HDR host: docs/solar-sky-hdr-2026-11-01.md.
+Exact measured six-clone transform is now applySolarSkyBodyDirectionalGraph in
+shared ray-relief-directional.js; only camera-origin bodyBlockRay redirects.
+RHI explicit full/clear/dry per-bank preparation +private same-frame Specular
+pair replay/poisoned HDR readback do NOT select it for presentation. Ordinary
+default unchanged. Loopback solarSkyCompare UI only; capture frames not cost
+samples. Current HDR/motion/runtime/rollout acceptance still OPEN at checkpoint.
+
 Stored-frame monotonic root study: docs/point-root-qualification-2026-11-01.md.
 Whole-prefix pure-point ownership +signed field-derivative enclosures and real
 sign bracket are implemented as CPU diagnostics, not shader admission. Actual

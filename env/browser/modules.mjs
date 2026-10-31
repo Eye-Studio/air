@@ -15,6 +15,8 @@ import {createAdaptiveAerial} from '../../rhi/adaptive-aerial.mjs';
 import {analyzeHdrPair} from '../../engine/render/hdr-pair-error.mjs';
 import '../../rhi/webgpu-aerial-comparison.js';
 import {attachAerialComparisonQA} from './aerial-comparison-qa.mjs';
+import {createSolarSkyPairOwner} from '../../rhi/solar-sky-comparison.mjs';
+import {attachSolarSkyComparisonQA} from './solar-sky-comparison-qa.mjs';
 import '../../engine/character/index.js';
 import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
@@ -44,6 +46,8 @@ window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField,estimateBodyCove
 window.EngineAdaptiveAerial=Object.freeze({create:createAdaptiveAerial});
 window.EngineHDRPairStats=Object.freeze({analyze:analyzeHdrPair});
 window.EngineAerialComparisonQA=Object.freeze({attach:attachAerialComparisonQA});
+window.EngineSolarSkyPairOwner=Object.freeze({create:createSolarSkyPairOwner});
+window.EngineSolarSkyComparisonQA=Object.freeze({attach:attachSolarSkyComparisonQA});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});
 window.EngineExposureMeter=Object.freeze({create:createExposureMeter});
 window.EnginePrimaryGlassDemand=Object.freeze({prepare:preparePrimaryGlassDemand,create:createPrimaryGlassDemandOwner});

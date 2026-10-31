@@ -815,6 +815,15 @@ async function createWebGPURHI(canvas, {
         return targets.requestAerialComparison();
       },
       getAerialFieldComparisonStatus() { return targets.getAerialComparisonStatus(); },
+      prepareSolarSkyComparison(options) { mutableRigidResources(); return proPipelines.prepareSolarSkyComparison(options); },
+      getSolarSkyComparisonStatus() { return Object.freeze({preparation:proPipelines.getSolarSkyComparisonStatus(),capture:targets.getSolarSkyComparisonStatus()}); },
+      needsComparisonRealFrame() { return targets.getSolarSkyComparisonStatus().state === 'requested'
+        || targets.getAerialComparisonStatus().state === 'requested'; },
+      requestSolarSkyComparison() {
+        if (disposed || encoder || !proPipelines.isCoreReady() || !proPipelines.getSolarSkyComparisonRuntime()
+            || frame?.cloudLayer?.enabled || !(frame?.enableAtmosphere >= 0.5)) return Promise.reject(Error('Solar comparison requires an idle prepared clear dry world'));
+        return targets.requestSolarSkyComparison();
+      },
       setAerialFieldEnabled(enabled) {
         mutableRigidResources();
         const automatic = adaptiveAerialOwner.getStatus();
@@ -866,12 +875,13 @@ async function createWebGPURHI(canvas, {
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
         const aerialComparisonStopped = targets.closeAerialComparison?.();
+        const solarComparisonStopped = targets.closeSolarSkyComparison?.();
         const adaptiveAerialStopped = adaptiveAerialOwner?.close();
         disposePromise = (async () => {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, solarComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -1130,6 +1140,7 @@ async function createWebGPURHI(canvas, {
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
+            solarSkyUniforms: targets.isSolarSkyComparisonRequested() ? Array.from(uniformData) : null,
             // A rigid-only late layer does not need the actor's SSR snapshot.
             deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
             // The preliminary image supplies reflections/depth; optics run after the mesh.
@@ -1436,8 +1447,9 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { targets.abortAerialComparison?.(error); targets.abortSolarSkyComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
         targets.afterAerialComparisonSubmit?.();
+        targets.afterSolarSkyComparisonSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
           transmissionObserver.afterSubmit(encoder).catch(error => {

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Scoped Solar HDR successor: docs/solar-sky-hdr-2026-11-01.md. Shared six-clone
+builder matches measured archived code; explicit per-bank extra leaf and private
+full Specular pair compare identical GBuffer/direct/Glass inputs in one view.
+NaN/marker-independent readback, submit/map lifetime, source/pose metadata;
+loopback manual UI/staging only. No ordinary pipeline selection/default/FPS
+change. Source/Naga/mock host checks pass; current HDR/live runtime OPEN.
+
 Stored-frame point-root study: docs/point-root-qualification-2026-11-01.md.
 engine/terrain/{point-frame-segment,point-root-qualification}.mjs encloses source
 projection and signed field rates across the WHOLE prefix; point blends/v4,
