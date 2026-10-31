@@ -108,6 +108,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Detailed v3 source receipt: docs/single-point-relief-source-2026-10-31.md.
+Geometry replay requires every index/header/marker, finite values, positive roots
+and height-discriminating control; exact-entry Naga, not just production modules.
+CPU logical packet exact length differs from padded GPU binding length. Full
+pipeline compilation and historical comparison do not establish full Solar/FPS.
+
 Primary Glass same-frame admission: docs/primary-glass-demand-2026-10-31.md.
 Actual browser owner must preserve real Z3/Z12 dispatch banks, not quietly
 benchmark an unsupported-Z fallback. Banked20controlledGPUcases pass; real

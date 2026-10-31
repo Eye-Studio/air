@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Detailed source successor: docs/single-point-relief-source-2026-10-31.md.
+Tools-only v3/parent1 specialization keeps fine602/point513. Actual3523geometry
+queries exact, full Solar Vulkan18.858s vs historical115.016s (not paired FPS).
+Next third shared cohort must atomically publish owned packet/all banks/eyes/
+world-Jolt; unsupported v4/parent2 upgrades use full, never suppress geometry.
+Do not repeat unchanged numeric/compile probes or claim host/default acceptance.
+
 Aerial cost admission successor: docs/aerial-field-cost-admission-2026-10-31.md.
 03116 clean port uses current-view shell policy/full-clear bank; exterior views
 dispatch canonical only, no field allocation on first exterior frame. Field prep

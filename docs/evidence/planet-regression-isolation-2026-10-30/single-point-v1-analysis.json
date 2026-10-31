@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "count": 3523,
+  "comparedWords": 56368,
+  "geometryDifferences": 0,
+  "controlDifferences": 4354,
+  "heightControlDifferences": 3523,
+  "positiveRoots": 3523,
+  "fixture": {
+    "schema": 1,
+    "count": 3523,
+    "actualSurfacePositions": 3418,
+    "syntheticGeographicCases": 105,
+    "capability": {
+      "kind": "single-point-v3/parent-v1",
+      "width": 2160,
+      "height": 1080,
+      "hasFine": true,
+      "pointWidth": 513,
+      "pointHeight": 513,
+      "descriptorOffset": 2695220,
+      "floatCount": 2958429
+    },
+    "bindingPaddingBytes": 64,
+    "nagaValidated": true,
+    "sourceRevision": "03116ae1a100b1688c6d52103b89e5cb50c8b75e",
+    "packetSHA256": "a817897f0069b6094d21f8a22148e322a3cc0d8d02d25caf635a5865584e4d85",
+    "codeSHA256": {
+      "original": "feaa74e1449fa1077e033f9f4969387eb453136d86d1ebb748c7ce7294422d76",
+      "specialized": "c24009943692e7e98cf3a7187f0c8f2da35a0a2ad6dadd9c5ec41e5e7e78c4da",
+      "control": "dcfe5b290d12f0185b4a0a35561a88108c612ec2306970417938e7914280fd1f"
+    },
+    "scope": "Actual v3 fine+513 point heights/field/normals/roots plus synthetic pole/seam/altitude cases; original published Expand solver policy in both arms. No whole scene/FPS claim."
+  },
+  "compileMillis": [
+    4551.3439,
+    1993.3128,
+    515.9679
+  ],
+  "scope": "Detailed relief geometry equality and discriminating zero-height control, not full Solar dispatch, whole-frame cost or FPS."
+}

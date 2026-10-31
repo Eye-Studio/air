@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Detailed single-point source partial evaluation:
+docs/single-point-relief-source-2026-10-31.md. Strict owned-v3 admission + pinned
+WGSL specialization + exact3523-position GPU/control checks; full Solar18.858s
+Vulkan creation. Tools-only, third atomic source cohort integration pending.
+
 Actual Solar caller isolation and headless GPU execution:
 docs/solar-authentic-callers-2026-10-31.md. Surface-Sun component CLOSED/no gain;
 secondary-sky camera/body component26.77% timing reduction, namespaced source

@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Latest Detailed-Source Gate
+
+Previous user-threat reply was NO PROGRESS (status only); this continuation
+revalidated terminal GPU reports and completed a materially new compile gate.
+Read docs/single-point-relief-source-2026-10-31.md first. Research tools-only
+v3/parent1 source retains fine602+point513. Actual3523positions/56368words exact,
+positive roots3523, finite, headers/markers valid/errors0; zero-height control
+4354worddiff/3523heightdiff. Eight focused tests/128actualNaga PASS; analyzer
+negative test PASS. Independent reused Archimedes review complete/no edits,
+no tools-only blocker; Cursor breaker still active/no paid retry.
+Full captured Solar candidate81117B Vulkan creation18857.667ms PASS, session14921
+TERMINAL exit0. Prior original115015.595ms historical/cache-uncontrolled, NOT a
+paired speedup/FPS. Numeric reports were already terminal, NOT restarted.
+No compiler/fixture job remains live. Browser retirement/control still unverified.
+NEXT implement third shared capability with atomic owned packet/all shader banks/
+eyes/world-Jolt publication; v4/parent2 requires full fallback, never detail loss.
+Then full Solar/HDR/ordinary/moving/stereo cost and startup gates before release.
+No production/default change this continuation. Preserve full goal. Latest prior
+private checkpoint d0b8c208401e666d3ed9de0d00fea4de115b6e22 (not stale1a2 below).
+
 ## Goal And Constraints
 
 Full goal ACTIVE: docs/platform-parity-goal.md. Earth performance/NVIDIA startup

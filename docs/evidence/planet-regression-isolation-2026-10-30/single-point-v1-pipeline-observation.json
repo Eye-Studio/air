@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "provenance": "Observed terminal output from exec session14921, terminal exit0; not a paired benchmark",
+  "adapter": "NVIDIA GeForce RTX 3060 Ti / NVIDIA617.42 / Vulkan",
+  "candidateBytes": 81117,
+  "candidateSHA256": "0a0dd466a751119daed58c37346ab03a2767c608b5fd17234e8a137178ad3f52",
+  "status": "PASS",
+  "pipelineCreationMillis": 18857.667,
+  "historicalOriginalMillis": 115015.595,
+  "historicalOriginalReceipt": "docs/solar-authentic-callers-2026-10-31.md",
+  "dispatchVerified": false,
+  "wholeFrameVerified": false,
+  "productionDeployed": false
+}
