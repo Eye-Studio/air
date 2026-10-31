@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Adaptive mesh host lifetime: docs/planet-mesh-worker-2026-11-01.md.
+Shared latest-demand CPU owner + lazy browser module-worker port have an actual
+three-job stale/current generation gate with byte-exact measured meshes. Browser
+facade terminates transport before owner drain (silentworker unit gate). RHI
+planet-mesh-seed-pass has maxMeshes/releaseMesh; caller MUST retire submitted
+work or discard encoders before release. These are not primary-hit admission,
+native worker scheduling, GPU retirement execution or ordinary FPS acceptance.
+
 Earth preview-first browser candidate: docs/earth-progressive-startup-2026-10-31.md.
 Ordinary Earth only, explicit0 opt-out, precision controls and other scene
 defaults retained. RHI/native defaults unchanged; final-ready/image/menu/public

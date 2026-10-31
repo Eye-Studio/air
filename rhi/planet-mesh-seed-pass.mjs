@@ -37,10 +37,13 @@ export function packPlanetSeedFrame({anchor,camera,viewport,near=.01,sampleOffse
 
 /** Separate unpublished geometry seed, not a primary-hit authority. Caller owns
  * output/depth targets and submits/discards the preceding encoder before reuse.
- * Dispose after owned submissions retire; borrowed targets are never destroyed.
+ * releaseMesh/dispose only after owned submissions retire (or encoders are
+ * discarded); borrowed targets are never destroyed. Handles cannot outlive the
+ * owner. maxMeshes bounds uploaded generations, not per-frame draw slots.
  */
-export async function createPlanetMeshSeedPass(device,{maxDraws=128}={}) {
+export async function createPlanetMeshSeedPass(device,{maxDraws=128,maxMeshes=128}={}) {
   if(!Number.isSafeInteger(maxDraws)||maxDraws<1||maxDraws>2048)throw RangeError('Planet seed draw budget');
+  if(!Number.isSafeInteger(maxMeshes)||maxMeshes<1||maxMeshes>2048)throw RangeError('Planet seed residency budget');
   const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:80}}]});
   const module=device.createShaderModule({label:'planet-mesh-seed',code:PLANET_MESH_SEED_WGSL});
   const errors=(await module.getCompilationInfo()).messages.filter(message=>message.type==='error');
@@ -57,6 +60,7 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128}={}) {
     beginFrame(){alive();started=true;next=0;},
     upload(mesh){
       alive();
+      if(meshes.size>=maxMeshes)throw RangeError('Planet seed resident mesh budget');
       if(!(mesh?.positions instanceof Float32Array)||!(mesh.indices instanceof Uint32Array)
         ||mesh.positions.length<9||mesh.positions.length%3||mesh.indices.length<3||mesh.indices.length%3
         ||mesh.positions.length>3*257*257||mesh.indices.length>6*256*256
@@ -81,6 +85,10 @@ export async function createPlanetMeshSeedPass(device,{maxDraws=128}={}) {
         const handle=Object.freeze({kind:'planet-seed-mesh',generation:mesh.generation});
         meshes.set(handle,{buffers,count:mesh.indices.length,anchor:{...anchor}});return handle;
       }catch(error){for(const buffer of buffers)buffer.destroy();throw error;}
+    },
+    releaseMesh(handle){
+      alive();const mesh=meshes.get(handle);if(!mesh)return false;
+      meshes.delete(handle);for(const buffer of mesh.buffers)buffer.destroy();return true;
     },
     encode(encoder,handle,{camera,viewport,hitView,depthView,clear=false,near=.01,sampleOffset, timestampWrites}={}) {
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Planet seed unknown mesh');

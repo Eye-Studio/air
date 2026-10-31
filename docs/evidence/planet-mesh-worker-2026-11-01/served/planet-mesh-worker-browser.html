@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Planet mesh worker ownership</title>
+<style>body{background:#202321;color:#e8e9e1;font:14px monospace;padding:24px}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Planet mesh worker ownership</h1>
+<p>Real source, real module worker. No GPU scene or FPS measurement.</p>
+<button id="run">Run worker ownership check</button><pre id="report">Not run</pre>
+<script type="module">
+import {createPlanetMeshWorkerPort} from './planet-mesh-worker-port.mjs';
+import {createPlanetMeshResidency} from './planet-mesh-residency.mjs';
+const output=document.querySelector('#report'),button=document.querySelector('#run');
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+button.addEventListener('click',async()=>{
+  button.disabled=true;
+  const report={status:'RUNNING',errors:[],workerCreations:0,workerReplies:[],cases:[]};
+  const show=()=>output.textContent=JSON.stringify(report,null,2);show();
+  let port,residency;
+  try{
+    if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+    const fixture=await(await fetch('./worker-fixture.json')).json();
+    const buffer=await(await fetch('./worker-source.bin')).arrayBuffer();
+    if(await hash(buffer)!==fixture.sourceSha256)throw Error('Worker source provenance');
+    report.sourceSha256=fixture.sourceSha256;report.generation=fixture.generation;
+    const grid={...fixture.grid,samples:new Float32Array(buffer)};
+    port=createPlanetMeshWorkerPort({createWorker:()=>{
+      report.workerCreations++;
+      const w=new Worker(new URL('./planet-mesh-worker.mjs',import.meta.url),{type:'module',name:'air-planet-mesh-ownership'});
+      w.addEventListener('message',e=>report.workerReplies.push({id:e.data.id,generation:e.data.mesh?.generation,error:e.data.error??null}));
+      return w;
+    }});
+    residency=createPlanetMeshResidency({cook:port.cook});
+    const request=spec=>({grid,radius:fixture.radius,generation:fixture.generation,
+      rectangle:spec.rectangle,positionErrorMeters:spec.positionErrorMeters,maxLeaves:32768});
+    const [near,far]=fixture.cases;
+    residency.request({...request(far),generation:fixture.generation+'-obsolete'});
+    await Promise.resolve();
+    report.startedObsolete=residency.getStatus().runningKey===1;
+    residency.request(request(near));
+    report.noStaleReadyAfterReplacement=residency.getReady()===null;
+    await residency.whenIdle();
+    async function verify(spec){
+      const mesh=residency.getReady();if(!mesh||mesh.generation!==fixture.generation)throw Error('Worker current generation absent');
+      const positionsSha256=await hash(mesh.positions.buffer),indicesSha256=await hash(mesh.indices.buffer);
+      if(positionsSha256!==spec.positions.sha256||indicesSha256!==spec.indices.sha256)throw Error('Worker geometry differs from measured CPU fixture');
+      report.cases.push({name:spec.name,positionsSha256,indicesSha256,
+        positionErrorMeters:mesh.boundedPositionErrorMeters,vertices:mesh.positions.length/3,triangles:mesh.indices.length/3});
+    }
+    await verify(near);show();
+    residency.request(request(far));
+    report.nearNotReturnedForFar=residency.getReady()===null;
+    await residency.whenIdle();await verify(far);
+    report.beforeDisposal=residency.getStatus().state;
+    await residency.dispose();port.dispose();
+    report.afterDisposal=residency.getStatus().state;
+    if(!report.startedObsolete||!report.noStaleReadyAfterReplacement||!report.nearNotReturnedForFar
+      ||report.workerCreations!==1||report.workerReplies.length!==3
+      ||report.workerReplies.some(r=>r.error)||report.afterDisposal!=='closed')throw Error('Worker ownership gate failed');
+    report.status='PASS';
+  }catch(error){report.status='ERROR';report.errors.push(String(error?.stack??error));}
+  finally{port?.dispose();await residency?.dispose();show();}
+});
+</script>

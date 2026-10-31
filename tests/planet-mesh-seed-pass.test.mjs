@@ -85,3 +85,16 @@ test('partial upload failures retire only owned buffers; malformed meshes never 
   assert.throws(()=>owner.upload(mesh),/write failed/);assert.ok(g.buffers.every(buffer=>buffer.destroyed===1));
   owner.dispose();
 });
+
+test('bounded uploaded generations release explicitly and cannot encode after release',async()=>{
+  const g=gpu(),owner=await createPlanetMeshSeedPass(g.device,{maxMeshes:1}),handle=owner.upload(mesh);
+  const first=g.buffers.slice();
+  assert.throws(()=>owner.upload(mesh),/resident mesh budget/);assert.equal(g.buffers.length,2);
+  assert.equal(owner.releaseMesh({}),false);assert.equal(owner.releaseMesh(handle),true);
+  assert.equal(owner.releaseMesh(handle),false);assert.ok(first.every(b=>b.destroyed===1));
+  owner.beginFrame();assert.throws(()=>owner.encode(g.encoder,handle,{camera,viewport,hitView:{},depthView:{}}),/unknown mesh/);
+  const next=owner.upload({...mesh,generation:'next'});assert.notEqual(next,handle);
+  owner.dispose();assert.ok(g.buffers.every(b=>b.destroyed===1));
+  assert.throws(()=>owner.releaseMesh(next),/closed/);
+  for(const maxMeshes of [0,1.5,2049,Infinity])await assert.rejects(createPlanetMeshSeedPass(g.device,{maxMeshes}),/residency budget/);
+});

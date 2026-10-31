@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "radius": 6371000,
+  "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+  "sourceSha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+  "grid": {
+    "version": 1,
+    "status": "complete-point-region",
+    "recipe": "copernicus-point-region-v1",
+    "key": "terrain/16/4270/992",
+    "file": "regions/16/4270/992.bin",
+    "latitude": 27.96875,
+    "longitude": 86.90625,
+    "resolution": 30,
+    "width": 513,
+    "height": 513,
+    "origin": [
+      86.83527777777778,
+      28.039722222222224
+    ],
+    "step": [
+      0.0002777777777777778,
+      -0.0002777777777777778
+    ],
+    "grid": "PixelIsPoint",
+    "dataType": "float32-le",
+    "horizontalCrs": 4326,
+    "verticalCrs": 3855,
+    "units": "metres",
+    "bytes": 1052676,
+    "sha256": "3a3b8151e85d1e36c5d697561a3c3e4ff6d8f14c9694a00a73562c6b78d352f6",
+    "verticalDatum": "EGM2008",
+    "minimum": 4388.39306640625,
+    "maximum": 8737.7880859375,
+    "maximumNeighborDelta": [
+      163.0810546875,
+      233.107421875
+    ],
+    "source": {
+      "sources": [
+        {
+          "id": "Copernicus_DSM_COG_10_N28_00_E086_00_DEM",
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E086_00_DEM/Copernicus_DSM_COG_10_N28_00_E086_00_DEM.tif",
+          "etag": "\"6103f546fec418f2377ca1c76ad41346\"",
+          "window": [
+            3007,
+            3457,
+            3520,
+            3600
+          ],
+          "nativeStep": [
+            0.0002777777777777778,
+            -0.0002777777777777778,
+            0
+          ],
+          "sourceWidth": 3600,
+          "sourceHeight": 3600
+        },
+        {
+          "id": "Copernicus_DSM_COG_10_N27_00_E086_00_DEM",
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E086_00_DEM/Copernicus_DSM_COG_10_N27_00_E086_00_DEM.tif",
+          "etag": "\"37c621f4f1b33740ea8f5997922a3f03\"",
+          "window": [
+            3007,
+            0,
+            3520,
+            370
+          ],
+          "nativeStep": [
+            0.0002777777777777778,
+            -0.0002777777777777778,
+            0
+          ],
+          "sourceWidth": 3600,
+          "sourceHeight": 3600
+        }
+      ],
+      "model": "DSM",
+      "resampling": "longitude-linear-native-row-to-global-1arcsecond",
+      "release": "AWS Copernicus DEM2021",
+      "licenseInformation": "https://registry.opendata.aws/copernicus-dem/",
+      "publicationRequiresAttributionReview": true
+    }
+  },
+  "cases": [
+    {
+      "name": "near",
+      "halfCells": 1,
+      "clearance": 2,
+      "positionErrorMeters": 0.005,
+      "maxRadialError": 0.02,
+      "rectangle": {
+        "x0": 322,
+        "y0": 184,
+        "x1": 324,
+        "y1": 186
+      },
+      "anchor": {
+        "x": 5625465.672100597,
+        "y": 2993954.787706401,
+        "z": 302202.6164605279
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "generationMs": 38.2576,
+      "geometricErrorMeters": 0.0037304016246174345,
+      "boundedPositionErrorMeters": 0.0037324574447359328,
+      "maxPackingErrorMeters": 0.000002055820118498149,
+      "leaves": 1616,
+      "vertices": 3321,
+      "triangles": 6504,
+      "positions": {
+        "file": "near-positions.bin",
+        "bytes": 39852,
+        "sha256": "44d4a18c1a31ba41f0f58598c33a7308579d220e80b2a4987149c48d2a69555e"
+      },
+      "indices": {
+        "file": "near-indices.bin",
+        "bytes": 78048,
+        "sha256": "f5b0a36ba8d1b7d6e52e2bf5376e859c200f5f7d77db07a100a89f0d5a8c4e6e"
+      },
+      "camera": {
+        "position": {
+          "x": 5625471.126071646,
+          "y": 2993928.2682665545,
+          "z": 302202.9094503739
+        },
+        "right": {
+          "x": 0.05364311403570168,
+          "y": 0,
+          "z": -0.9985601716053734
+        },
+        "up": {
+          "x": -0.4686124751524583,
+          "y": 0.8830450803261567,
+          "z": -0.025174078796615675
+        },
+        "forward": {
+          "x": -0.8817736469457678,
+          "y": -0.4692881695842881,
+          "z": -0.047369287942601375
+        },
+        "fov": 55
+      }
+    },
+    {
+      "name": "far",
+      "halfCells": 16,
+      "clearance": 1000,
+      "positionErrorMeters": 0.1,
+      "maxRadialError": 0.5,
+      "rectangle": {
+        "x0": 307,
+        "y0": 169,
+        "x1": 339,
+        "y1": 201
+      },
+      "anchor": {
+        "x": 5625465.672100597,
+        "y": 2993954.787706401,
+        "z": 302202.6164605279
+      },
+      "generation": "32168675e507c0e122230b312d36a0cfa4726db3542f113c648470cfdd5164da",
+      "generationMs": 319.82349999999997,
+      "geometricErrorMeters": 0.09926356579868596,
+      "boundedPositionErrorMeters": 0.09930776981166796,
+      "maxPackingErrorMeters": 0.000044204012981989865,
+      "leaves": 18782,
+      "vertices": 39563,
+      "triangles": 78609,
+      "positions": {
+        "file": "far-positions.bin",
+        "bytes": 474756,
+        "sha256": "56ba6ec089862e10f47c9692fcc689f16bdf25861a1bbfc9b334ff6d1647b427"
+      },
+      "indices": {
+        "file": "far-indices.bin",
+        "bytes": 943308,
+        "sha256": "bc7968515ccccc34780fb8a5ebac8c6faf6e3c6e1c7360bbe577b47a7ac4fc72"
+      },
+      "camera": {
+        "position": {
+          "x": 5626351.136171298,
+          "y": 2994396.6178598,
+          "z": 302250.18399974064
+        },
+        "right": {
+          "x": 0.05364311403570168,
+          "y": 0,
+          "z": -0.9985601716053734
+        },
+        "up": {
+          "x": -0.4686124751524583,
+          "y": 0.8830450803261567,
+          "z": -0.025174078796615675
+        },
+        "forward": {
+          "x": -0.8817736469457678,
+          "y": -0.4692881695842881,
+          "z": -0.047369287942601375
+        },
+        "fov": 55
+      }
+    }
+  ]
+}

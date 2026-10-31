@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Adaptive mesh async host: docs/planet-mesh-worker-2026-11-01.md.
+engine/terrain/planet-mesh-residency.mjs owns latest-demand snapshots/identity;
+env/browser/planet-mesh-worker{,-port}.mjs executes one lazy reusable worker.
+Actual Chrome staleFar->near->far/3jobs/1worker/byte-identical measured meshes/
+closed/errors0. request() is demand-change-only; getReady cheap for frames.
+RHI bounded maxMeshes+releaseMesh requires caller queue retirement. No ordinary
+app/default/native/GPU-lifetime or FPS claim; next conservative first-hit coverage
+and real primary whole-frame gate, not another unchanged standalone test.
+
 Source-aligned adaptive mesh: docs/source-aligned-mesh-2026-11-01.md.
 engine/terrain/{spherical-bilinear-error,source-aligned-planet-mesh}.mjs bounds
 piecewise source-height error, curvature/twist and conforming fans; no T-junctions,

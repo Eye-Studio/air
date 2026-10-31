@@ -5,6 +5,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 # Air Geospatial World
 
+Async adaptive geometry ownership: docs/planet-mesh-worker-2026-11-01.md.
+Shared planet-mesh-residency keeps one running/one latest pending source snapshot,
+exact byte+domain identities, stale rejection/explicitretry. request() copies/scans
+up to8MiB: demand changes ONLY, never frame polling. Browser worker port is lazy
+and drains aborted work; real Chrome worker produced exact near/far measured
+mesh bytes with obsolete generation rejected/errors0. Not ordinary primary/FPS
+or native scheduling. Need conservative first-hit coverage before game admission.
+
 Adaptive source-aligned geometry: docs/source-aligned-mesh-2026-11-01.md.
 Shared pure PixelIsPoint cooker uses source-fragment extrema, spherical
 curvature/twist bounds and conforming endpoint-owned fans; f64anchor-before-f32.
