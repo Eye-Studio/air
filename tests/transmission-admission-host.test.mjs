@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const start=source.indexOf('    if (lazyPrimaryTransmission) {\n      transmissionObserverJob =');
 const end=source.indexOf('\n    function ensureCloudAtmosphere()',start);
 assert.ok(start>0&&end>start);const fragment=source.slice(start,end);
