@@ -23,8 +23,8 @@ One reusable Codex worker Archimedes01a18cce-95f5-76e3-9f41-7eae3cef83af is idle
   Tests2659PASS/1skip; build124.7s/app.81fda58083.js/character.9a8aa5178b.js;
   offline native check7.92sPASS/52warnings, not native execution.
 - Code pushed codex/aerial-cost-policy-candidate-20261031. Latest evidence
-  checkpoint18e95526556afbeadb092dceec0ea5ca0a14c397 pushed to
-  codex/specular-field-cost-20261030. New parent-height trial not checkpointed yet.
+  checkpointcdc9031b53ba8c87ec5315a476d5ef439e560006 pushed to
+  codex/specular-field-cost-20261030, includes closed parent-height trial.
 - Public runtime last verified3ff2ca6d, not this candidate; no new production
   deployment. Existing trusted HTTPS4173 serverPID22468 serves ROOT/dist.
   No new servers/native windows/terminal pileups.
@@ -51,19 +51,21 @@ docs/evidence/planet-regression-isolation-2026-10-30. No useful FPS claim.
 
 ## Live Handle And Next Action
 
-Chrome browser3, existing replayTab1570325110, now LIVE03116 fixed Earth:
+Chrome browser3, existing replayTab1570325110, returned to MENU after03116 run:
 https://localhost:4173/ground/relief-cohorts-runtime.html?scene=earth&qa=planet-shadows&framePerf=1&gpuPassPerf=1&gpuStagePerf=specular&gpuBurst=1&gpuBurstStart=manual&aerialField=1
 
-Same source/cache, new individual-stage profiling only. Last observation core
-compiling38.3s/frames0/errors0. Revalidate SAME handle, do not reload/restart on
-elapsed time. This precision profile does not use ordinary progressive/lazy
-startup, so its warmup is not ordinary startup timing. Wait baseline/reflections
-ready, run ONE manual240GPUframe burst, save individual Specular-stage costs and
-query-truncation/error checks. Aerial field stays OFF for this baseline profile.
-Then retire scene. Need identify actual dominant stage before another micro idea.
+Same source/cache, individual-stage profile COMPLETE.240frames/120timestamps,
+wholeGPU47.120384ms, Expand8.192/Solar11.010/Prepare.590/Lighting.360/Compose.393ms.
+No truncation/skips/errors/generatedframes. AerialOFF. Startup still491.8s to
+reflections; not ordinary startup timing. Receipt docs/specular-stage-cost-2026-10-31.md.
+Evidence specular-stages-03116-report.json/-compile.json/.jpg. Do NOT repeat.
+Next inspect actual SolarLighting/atmospheric ray callers (old Sun-at-reflection-
+origins capture was counterfactual), or materially new geometry representation;
+do not spend whole-scene cost on tiny scalar changes/cheap prepare-compose splits.
 
-No shell job currently live. Browser QA pending compiler is real ongoing work.
-After profiling, update this short handoff and checkpoint new tools/evidence via
+No shell job/compiler live. Retirement verified331.5ms/362realframes/errors0;
+observer saved as specular-stages-03116-retired.json, tab remains menu.
+Checkpoint new profiling evidence via
 alternate index preserving ROOT HEAD/index. Remaining aerial sky-heavy/moving/
 HDR/stereo/native/default/public gates stay open. Full game/world/water/VR/native
 scope remains unchanged. Prior chronology: agent-status-history-2026-10-31-aerial-cost.md.

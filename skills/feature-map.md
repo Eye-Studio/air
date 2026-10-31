@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual Specular attribution03116: docs/specular-stage-cost-2026-10-31.md.
+Existing gpuStagePerf=specular + bounded240frames exposes Expand8.192ms and
+Solar11.010ms versus cheap Prepare/Lighting/Compose. WholeGPU47.120ms, no query
+truncation/errors; not an optimization/FPS claim. Closed scalar reuse is in
+docs/relief-parent-height-reuse-2026-10-31.md; no default/host installation.
+
 Current-view atmosphere cost admission: docs/aerial-field-cost-admission-2026-10-31.md.
 Shared pure policy + current RHI full-clear port, new actual shell/stale-field GPU
 gate. New03116 fixed ground OFF/ON/OFF wholeGPU46.79/42.27/47.25ms, scoped positive

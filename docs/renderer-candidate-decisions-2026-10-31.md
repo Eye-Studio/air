@@ -14,6 +14,7 @@ whole-frame timestamps, ordinary FPS and public delivery.
 
 | Method / Scope | Observed Evidence | Decision / Required Delta | Detailed Receipt |
 | --- | --- | --- | --- |
+| Current03116 individual Specular attribution |240frames/120timestamps, wholeGPU47.120ms; Expand8.192/Solar11.010/Prepare.590/Lighting.360/Compose.393ms | Actual target is geometry + Solar, not extra splitting of cheap boundaries. No optimization/FPS claim. Capture actual Solar callers before treating counterfactual rays as representative | specular-stage-cost-2026-10-31.md |
 | Same-position parent-height scalar reuse |5052captured roots bit-exact; uninstrumented AB/BA1.835008/1.814528ms | CLOSED/no meaningful regression fix; no host/default installation. Profile individual Specular stages next, not unchanged repetition | relief-parent-height-reuse-2026-10-31.md |
 | Immutable overview-v1 source partial evaluation | Actual304 Earth-data queries exact/control1696diff; frozen production SpecularSolar11.197s vs96.011s | POSITIVE compile gate, TOOLS ONLY; next atomic packet/all-bank/real-frame integration. Do not suppress Orbit fine/point streaming or infer FPS | overview-relief-source-2026-10-31.md |
 | Explicit terrain binary one-triangle-leaf BVH replacing local DDA | GPU4294 matches brute; boundary170 differ from DDA; isolated DDA/BVH0.094/0.426ms interior and0.172/0.434ms grazing | CLOSED cost gate; no host integration/unchanged repeat. Does NOT replace global relief roots or disprove planetary mesh LOD | terrain-triangle-bvh-2026-10-31.md |
