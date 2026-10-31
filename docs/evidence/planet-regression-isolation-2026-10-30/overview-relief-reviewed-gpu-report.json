@@ -1,0 +1,164 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "arms": [
+    {
+      "name": "reference",
+      "hits": 272,
+      "isolatedCompileMs": 7938.900000095367
+    },
+    {
+      "name": "candidate",
+      "hits": 272,
+      "isolatedCompileMs": 251.60000002384186
+    },
+    {
+      "name": "omittedHeight",
+      "hits": 272,
+      "isolatedCompileMs": 51.60000002384186
+    }
+  ],
+  "scope": "Controlled overview-v1 Earth-data queries, including poles/dateline/nonunit/grazing. Not captured game rays, scene HDR, pipeline compilation or FPS acceptance.",
+  "capability": {
+    "kind": "overview-v1/no-fine/no-point",
+    "width": 2160,
+    "height": 1080,
+    "floatCount": 2332816
+  },
+  "dataSHA256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+  "hashes": {
+    "reference": "ab4cbaacee6925e80d4c6ab717fe2842bdaee6d36e1fbfdc7a0ddf7dd6456d69",
+    "candidate": "6d1e31238b4784fa0af4f50ae69ea6e4a42cf72613afaba38b8d1126c7d08e29",
+    "omittedHeight": "b548b90d198cbe131cc453d330145ecfab292174f1bc54b1761c4ed6e30f0a77"
+  },
+  "count": 304,
+  "comparison": {
+    "wordDifferences": 0,
+    "examples": []
+  },
+  "heightControl": {
+    "wordDifferences": 1696,
+    "examples": [
+      {
+        "index": 0,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -1080,
+          "height": 2,
+          "scale": 0.5
+        }
+      },
+      {
+        "index": 1,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -1080,
+          "height": 200000,
+          "scale": 1
+        }
+      },
+      {
+        "index": 2,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -180.001,
+          "height": 2,
+          "scale": 2
+        }
+      },
+      {
+        "index": 3,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -180.001,
+          "height": 200000,
+          "scale": 0.5
+        }
+      },
+      {
+        "index": 4,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -180,
+          "height": 2,
+          "scale": 1
+        }
+      },
+      {
+        "index": 5,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -180,
+          "height": 200000,
+          "scale": 2
+        }
+      },
+      {
+        "index": 6,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -179.999,
+          "height": 2,
+          "scale": 0.5
+        }
+      },
+      {
+        "index": 7,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -179.999,
+          "height": 200000,
+          "scale": 1
+        }
+      },
+      {
+        "index": 8,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -90,
+          "height": 2,
+          "scale": 2
+        }
+      },
+      {
+        "index": 9,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": -90,
+          "height": 200000,
+          "scale": 0.5
+        }
+      },
+      {
+        "index": 10,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": 0,
+          "height": 2,
+          "scale": 1
+        }
+      },
+      {
+        "index": 11,
+        "case": {
+          "kind": "radial",
+          "latitude": -90,
+          "longitude": 0,
+          "height": 200000,
+          "scale": 2
+        }
+      }
+    ]
+  }
+}

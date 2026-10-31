@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Overview source candidate: docs/overview-relief-source-2026-10-31.md.
+Actual304Earth-data queries exact, frozen productionSpecularSolar11.197s vs
+96.011s (one cache-uncontrolled pair). TOOLS ONLY/no host/default/FPS proof.
+Next implement relief-capability x cloud banks + transactional GPU/world/Jolt
+publication, upstream real-frame forcing and histories. Existing idle encoder
+guard alone is insufficient. Do not repeat the numeric/compile pair unchanged
+or turn a fine/point rejection into silent detail suppression.
+
 Ordinary visible-first-Ring mono gate: docs/transmission-preparation-2026-10-31.md.
 Frozen c2ce now observed preview->core/opaque-pending->originalGlassReady->menu,
 actual426106Ring pixels, scopederrors0, sessionpending0 after release. Needed

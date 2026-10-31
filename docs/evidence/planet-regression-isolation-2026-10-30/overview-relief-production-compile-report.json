@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "candidate",
+      "sha256": "f797333edcd24aff0118f1562d1c8b933df880c908da5edccb154e480976e947",
+      "bytes": 68759,
+      "semanticMs": 13.600000023841858,
+      "totalMs": 11197.100000023842
+    },
+    {
+      "id": "reference",
+      "sha256": "758557e95df33d2b145b33d9b14f2fc2c88c9f69b3a704df2f8c376f868aa631",
+      "bytes": 87474,
+      "semanticMs": 20.199999928474426,
+      "totalMs": 96011
+    }
+  ],
+  "errors": [],
+  "scope": "Frozen production SpecularSolarLighting source and shared RHI explicit layouts; overview-v1 capability partial evaluation. No scene dispatch/admission. Driver cache and order uncontrolled; not cold startup, HDR, FPS or native acceptance.",
+  "revision": "c2ce0f55462b4a6660dda8a61719f9bf0b27d022",
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "primaryWater": false,
+    "lineLighting": false,
+    "globalRelief": true,
+    "cloudTransport": false,
+    "pruneStageFunctions": true,
+    "reliefDirectionalBounds": true
+  }
+}

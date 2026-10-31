@@ -1,7 +1,25 @@
 # Current Agent Handoff
 
 ## Goal And Decisions
+LATEST PROGRESS: overview-v1 source partial evaluation POSITIVE gate, receipt
+docs/overview-relief-source-2026-10-31.md. Six pinned functions retain v1math,
+published directionalvariant included.10focusedPASS/104Naga profiles+3query
+modules. Actual304NOAA Earth-data queries exact/272hits, heightcontrol1696diff;
+review input/pole-envelope/cleanup findings fixed and GPU rerun exact/errors0.
+Actual c2ce73sourceblobs verified SpecularSolar candidate11.197s vsreference
+96.011s, sameGPU/explicitRHI8storagebuffers7storagetextures, candidatefirst/
+cacheuncontrolled. NOT FPS/ordinary/native/default acceptance or deployment.
+Source/evidence checkpoint pending afterd67a. No shell/compiler jobs left.
+Browser3/replayTab back in lazy-transmission MENU, no scene; handoffmarked.
+Worker decomposition completed/idle. NEXT IMPLEMENT atomic reliefcapability x
+cloud banks, initialupload+transactionalGPU/Jolt/worldpublication, upstream
+real-frame/history fencing, demanded optionalpass catchup/cancellation; exact
+source locations and gates in receipt. Do NOT disableOrbitstreaming, repeat
+unchanged pair, or substitute another headercache/microBVH. Full goal ACTIVE.
+
 LATEST PROGRESS: c2ce ordinary Orbit visible-first-Ring mono publication/menu
+PUSHED d67a7f6cd6ea9a00310ccb6959316bbc7abf4bcd, private receipt
+.air-agents/orbit-transmission-private.json, ordinary HEAD/index preserved.
 gate observed, not default/production/performance accepted. Start03:06:38.226Z,
 trace11.265s/preview16ms; DirectCompose03:08:36.187; Glass final03:14:59.039.
 Real440492primarypixels/426106Ring/unknown0; opaque shell becomes transmitted

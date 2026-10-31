@@ -1,0 +1,17 @@
+import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { buildOverviewReliefFixture } from './overview-relief-fixture.mjs';
+const [assetPath, directory] = process.argv.slice(2);
+if (!assetPath || !directory) throw Error('Expected verified Earth AIRDEM and served tests directory');
+const bytes = await readFile(resolve(assetPath));
+const dataSHA = createHash('sha256').update(bytes).digest('hex');
+if (dataSHA !== '28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b') throw Error('Expected pinned NOAA overview');
+const { packet, fixture } = await buildOverviewReliefFixture(bytes);
+const raw = new Uint8Array(packet.buffer, packet.byteOffset, packet.byteLength);
+const sha256 = createHash('sha256').update(raw).digest('hex'), path = `overview-relief-packet.${sha256.slice(0, 12)}.bin`;
+const target = resolve(directory); await mkdir(target, { recursive: true });
+await writeFile(join(target, path), raw);
+await writeFile(join(target, 'overview-relief-fixture.json'), JSON.stringify({ ...fixture, packet: { path, bytes: raw.byteLength, sha256 } }));
+await copyFile(new URL('../tests/overview-relief-gpu.html', import.meta.url), join(target, 'overview-relief-gpu.html'));
+console.log(JSON.stringify({ dataSHA256: dataSHA, packetBytes: raw.byteLength, count: fixture.count, hashes: fixture.hashes }));

@@ -980,6 +980,12 @@ in the same milestone; documentation must not claim completion ahead of tests.
 
 # World shader capability
 
+Overview partial-evaluation candidate: `docs/overview-relief-source-2026-10-31.md`.
+Six pinned shared WGSL functions, original v1 geometry/normal/solver math. Actual
+304queries exact and productionSpecularSolar11.197/96.011s positive compile gate.
+No host/default/native/FPS acceptance; atomic packet/pipeline cohort integration
+is next. Capability schema checks do not certify slope or immutable ownership.
+
 Overview/fine/point source audit: `docs/relief-source-capability-audit-2026-10-31.md`.
 No implementation/compile win. Orbit upgrades overview by camera streaming;
 safe narrower shader cohorts need atomic packet/capability/pipeline publication.

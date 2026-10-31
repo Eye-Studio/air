@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8"><title>Overview relief capability GPU gate</title>
+<style>body{background:#181b20;color:#eee;font:14px monospace;padding:24px}pre{white-space:pre-wrap}</style>
+<h1>Overview Relief Source Capability</h1><p>Controlled data queries. No game admission or performance claim.</p>
+<button id="run">Check overview outputs and height control</button><pre id="report">Not run</pre>
+<script type="module">
+const button=document.querySelector('#run'),output=document.querySelector('#report');
+button.addEventListener('click',async()=>{
+ if(button.disabled)return;button.disabled=true;
+ const report={status:'RUNNING',errors:[],arms:[]},buffers=[];let device,scope=false;
+ const show=()=>output.textContent=JSON.stringify(report,null,2);show();
+ const bounded=(p,label,ms=20000)=>{let timer;return Promise.race([p,new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(Error(label+' timed out')),ms);
+ })]).finally(()=>clearTimeout(timer));};
+ const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ try{
+  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Loopback only');
+  const f=await(await fetch('./overview-relief-fixture.json')).json(),packet=await(await fetch('./'+f.packet.path)).arrayBuffer();
+  if(packet.byteLength!==f.packet.bytes||await sha(packet)!==f.packet.sha256||f.count!==304||f.rays.length!==f.count*12
+   ||f.uniforms.length!==124||f.cases.length!==f.count||f.resultStrideBytes!==48||f.rayStrideBytes!==48
+   ||f.capability.kind!=='overview-v1/no-fine/no-point'||packet.byteLength!==f.capability.floatCount*4
+   ||![...f.uniforms,...f.rays].every(Number.isFinite))throw Error('Fixture provenance/extent');
+  report.scope=f.scope;report.capability=f.capability;report.dataSHA256=f.dataSHA256;report.hashes=f.hashes;report.count=f.count;
+  const adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('WebGPU unavailable');device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');scope=true;
+  const make=(size,usage)=>{const b=device.createBuffer({size,usage});buffers.push(b);return b;};
+  const upload=(bytes,usage)=>{const b=make(bytes.byteLength,usage|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(b,0,bytes);return b;};
+  const uniform=upload(new Float32Array(f.uniforms),GPUBufferUsage.UNIFORM),relief=upload(packet,GPUBufferUsage.STORAGE);
+  const rays=upload(new Float32Array(f.rays),GPUBufferUsage.STORAGE),bytes=f.count*f.resultStrideBytes;
+  const result=make(bytes,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+  const read=make(bytes,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+  const scene=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',minBindingSize:496}},
+   {binding:18,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}}]});
+  const query=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+   {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}}]});
+  const layout=device.createPipelineLayout({bindGroupLayouts:[scene,query]});
+  const sceneGroup=device.createBindGroup({layout:scene,entries:[{binding:0,resource:{buffer:uniform}},{binding:18,resource:{buffer:relief}}]});
+  const queryGroup=device.createBindGroup({layout:query,entries:[{binding:0,resource:{buffer:rays}},{binding:1,resource:{buffer:result}}]});
+  const all={};
+  for(const[name,code]of Object.entries(f.sources)){
+   if(await sha(new TextEncoder().encode(code))!==f.hashes[name])throw Error('Shader provenance '+name);
+   report.current=name;show();const started=performance.now();
+   const module=device.createShaderModule({code}),info=await bounded(module.getCompilationInfo(),'WGSL '+name,180000);
+   if(info.messages.some(m=>m.type==='error'))throw Error(JSON.stringify(info.messages));
+   const pipeline=await bounded(device.createComputePipelineAsync({layout,compute:{module,entryPoint:'overviewProbeMain'}}),'Pipeline '+name,180000);
+   const compileMs=performance.now()-started;
+   const poison=new Uint32Array(bytes/4).fill(0xa5a5a5a5);device.queue.writeBuffer(result,0,poison);device.queue.writeBuffer(read,0,poison);
+   const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+   pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,queryGroup);pass.dispatchWorkgroups(Math.ceil(f.count/32));pass.end();
+   encoder.copyBufferToBuffer(result,0,read,0,bytes);device.queue.submit([encoder.finish()]);
+   await bounded(read.mapAsync(GPUMapMode.READ),'Readback '+name);let data;
+   try{data=read.getMappedRange().slice(0);}finally{read.unmap();}
+   const words=new Uint32Array(data),floats=new Float32Array(data);let hits=0;
+   for(let i=0;i<f.count;i++){
+    if(words[i*12+8]!==1||words[i*12+9]!==i||words[i*12+10]!==f.completion)throw Error('Completion/admission failure '+name+' '+i);
+    for(let k=0;k<8;k++)if(!Number.isFinite(floats[i*12+k]))throw Error('Nonfinite result '+name+' '+i);
+    hits+=Number(floats[i*12]>=0);
+   }
+   all[name]=words;report.arms.push({name,hits,isolatedCompileMs:compileMs});show();
+  }
+  const differences=name=>{let count=0;const examples=[];for(let i=0;i<f.count;i++){
+   let changed=false;for(let k=0;k<8;k++)if(all.reference[i*12+k]!==all[name][i*12+k]){count++;changed=true;}
+   if(changed&&examples.length<12)examples.push({index:i,case:f.cases[i]});
+  }return{wordDifferences:count,examples};};
+  report.comparison=differences('candidate');report.heightControl=differences('omittedHeight');
+  if(report.comparison.wordDifferences||!report.heightControl.wordDifferences)throw Error('Numeric/control gate');
+  const error=await device.popErrorScope();scope=false;if(error)report.errors.push(error.message);
+  if(report.errors.length)throw Error('GPU errors');delete report.current;report.status='PASS';
+ }catch(error){report.status='FAIL';report.failure=String(error?.stack??error);}
+ finally{if(device){await bounded(device.queue.onSubmittedWorkDone(),'Queue drain').catch(e=>report.errors.push(String(e)));if(scope){const e=await device.popErrorScope();if(e)report.errors.push(e.message);}for(const b of buffers)b.destroy();device.destroy();}if(report.errors.length)report.status='FAIL';button.disabled=false;show();}
+});
+</script>
