@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {chooseAerialField} from '../engine/render/aerial-field-policy.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const groundView = Object.freeze({ cameraHeight: 2, atmosphereThickness: 1,
-  atmosphereEnabled: true, cloudsEnabled: false, waterEnabled: false, worldRadius: 6371000 });
+  atmosphereEnabled: true, cloudsEnabled: false, waterEnabled: false, worldRadius: 6371000, bodyCoverage: 1 });
 
 async function fixture(extra = {}) {
   const events = [], layouts = [], stages = [{ id: 'directLeaf', file: 'direct.wgsl' }];
@@ -166,7 +166,7 @@ test('rejected views dispatch one canonical pass and never construct field owner
 test('CPU cost admission and shared shader use the same current atmosphere shell constant',()=>{
   assert.match(read('shaders/webgpu/ray-header.js'),/const BODY_ATMOSPHERE_THICKNESS = 100000\.0;/);
   const rhi=read('rhi/webgpu.js');
-  assert.match(rhi,/aerialFieldView: \{ cameraHeight: view.cameraHeight, atmosphereThickness: frame.atmosphereThickness/);
+  assert.match(rhi,/const aerialView = \{ cameraHeight: view.cameraHeight, atmosphereThickness: frame.atmosphereThickness/);
   assert.match(rhi,/cloudsEnabled: frame.cloudLayer\?\.enabled === true/);
 });
 

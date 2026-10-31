@@ -865,6 +865,7 @@
         const changed = aerialFieldEnabled !== enabled;
         aerialFieldEnabled = enabled; return changed;
       },
+      get aerialFieldEnabled() { return aerialFieldEnabled; },
       getAerialFieldRuntime(view) {
         if (!aerialFieldEnabled || !view || activeBank.reliefSourceCapability !== 'full') return null;
         const clear = bankFor('full', false).pipelines;

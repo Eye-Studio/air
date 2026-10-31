@@ -67,7 +67,7 @@ try{
   const sentinel=new Uint16Array(TW*H*4);for(let i=0;i<TW*H;i++)sentinel.set([0x4000,0,0x4000,0x3c00],i*4);
   upload(outputs[1],sentinel,8);
   const admitted=chooseAerialField({enabled:true,prepared:true,cameraHeight:height,atmosphereThickness:thickness,
-   atmosphereEnabled:true,cloudsEnabled:false,waterEnabled:false,worldRadius:6371000});
+   atmosphereEnabled:true,cloudsEnabled:false,waterEnabled:false,worldRadius:6371000,bodyCoverage:1});
   if(admitted!==expected)throw Error('Policy mismatch '+name);
   const e=device.createCommandEncoder();
   const base=group=>{const p=e.beginComputePass();p.setPipeline(baseline);p.setBindGroup(0,scene);p.setBindGroup(1,group);p.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));p.end();};

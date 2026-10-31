@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
+const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
+
+test('manual selection cannot overtake pending automatic OFF publication',async()=>{
+  const calls=[],owner=createAdaptiveAerial({enabled:true,prepare:async()=>{},publish:enabled=>{calls.push(enabled);return true;}});
+  await owner.observeEligibleView(true);owner.beginFrame(true);owner.setRequested(false);
+  const start=source.indexOf('      setAerialFieldEnabled(enabled) {'),end=source.indexOf('      waitForGpu()',start);
+  const api=vm.runInNewContext(`({${source.slice(start,end)}})`,{adaptiveAerialOwner:owner,
+    mutableRigidResources(){},exposureMeter:null,proPipelines:{setAerialFieldEnabled:value=>calls.push(value)}});
+  assert.throws(()=>api.setAerialFieldEnabled(true),/Finish disabling/);assert.deepEqual(calls,[true]);
+  assert.equal(owner.beginFrame(true),true);api.setAerialFieldEnabled(true);assert.deepEqual(calls,[true,false,true]);
+  await owner.close();
+});
+
+test('view selection changes reset accumulation/motion and rewrite the same slot before dispatch',()=>{
+  const start=source.indexOf('            const previous = aerialSelectionByView[viewSlot];');
+  const end=source.indexOf('            lastAerialSelection =',start);
+  assert.ok(start>0&&end>start);
+  for(const [previous,active,reset]of [[undefined,false,false],[undefined,true,true],[false,true,true],[true,false,true],[true,true,false]]) {
+    const writes=[],buffer={},data=new Float32Array(124),context={active,viewSlot:1,aerialSelectionByView:[true,previous],
+      frame:{frameAlpha:.2,resetMotionBlur:false},uniformData:data,uniformBuffers:[{},buffer],
+      device:{queue:{writeBuffer(...args){writes.push(args);}}},exposureMeter:{invalidate(){writes.push('exposure');}}};
+    vm.runInNewContext(source.slice(start,end),context);
+    assert.equal(context.aerialSelectionByView[1],active);assert.equal(context.aerialSelectionByView[0],true);
+    assert.equal(writes.length,reset?2:0);assert.equal(context.frame.resetMotionBlur,reset);
+    if(reset){assert.equal(context.frame.frameAlpha,1);assert.equal(data[23],1);assert.equal(writes[0][0],buffer);}
+  }
+});

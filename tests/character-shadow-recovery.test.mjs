@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
@@ -105,7 +106,8 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
   const methods = source.slice(source.indexOf('      setScene(scene) {'), source.indexOf('      drawView(view) {'));
   const capabilities = source.slice(source.indexOf('      get characterGpuRefit()'), source.indexOf('      ensureReflectionPasses,'));
   const context = {
-    disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false, refitPass: {
+    disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),refitPass: {
       encode() { events.push(partial ? 'encode:partial' : 'encode:preflight'); throw Error('refit rejected'); },
       abort() { events.push('abort'); if (!partial) throw Error('not in flight'); },
       invalidateOutput() { throw Error('closed owner must not be invalidated'); },

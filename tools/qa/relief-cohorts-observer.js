@@ -13,6 +13,7 @@
       evidence.transmission = active?.getTransmissionCompilationStatus?.() ?? null;
       evidence.reflections = active?.getReflectionCompilationStatus?.() ?? null;
       evidence.core = active?.getCoreCompilationStatus?.() ?? null;
+      evidence.aerial = active?.getAerialFieldStatus?.() ?? null;
       evidence.milestones ??= {};
       if (evidence.transmission?.ready && !evidence.milestones.transmissionReadyAt) evidence.milestones.transmissionReadyAt = performance.now();
       if (evidence.reflections?.base === 'ready' && !evidence.milestones.reflectionsReadyAt) evidence.milestones.reflectionsReadyAt = performance.now();

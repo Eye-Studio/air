@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const method = source.slice(source.indexOf('      beginFrame(nextFrame)'), source.indexOf('      drawView(view)'));
@@ -9,6 +10,7 @@ const method = source.slice(source.indexOf('      beginFrame(nextFrame)'), sourc
 function host({ lazy = true } = {}) {
   const events = [], state = { ready: false };
   const context = { disposed: false, encoder: null, frame: null, primaryHitDiagnostics: false,
+    adaptiveAerialOwner:createAdaptiveAerial({prepare(){assert.fail('unrequested aerial prepare');},publish(){assert.fail('unrequested aerial publication');}}),
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,transmissionSampleEncoder:null,
     needsTransmissionObservation:()=>false,exposureMeter:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
@@ -118,4 +120,18 @@ test('ordinary browser selects clear startup and requested/actual cloud status r
   status.capable = false; status.state = 'error'; status.error = 'compiler failed'; context.update();
   assert.match(element.textContent, /Turn clouds off and on/); assert.equal(element.title, 'compiler failed');
   context.cloudLayer.enabled = false; context.update(); assert.equal(element.textContent, 'localized:Clouds: off.');
+});
+
+test('adaptive atmosphere publishes on real frames and invalidates history before encoder creation',async()=>{
+  const {context,events}=host({lazy:false});
+  const owner=createAdaptiveAerial({enabled:true,prepare:async()=>{},publish(enabled){events.push(['aerial',enabled]);return true;}});
+  context.adaptiveAerialOwner=owner;context.exposureMeter={invalidate(){events.push('aerial:exposure');}};
+  await owner.observeEligibleView(true);assert.equal(owner.needsRealFrame(),true);
+  const generated={skipSceneRender:true,frameAlpha:.2};context.begin(generated);
+  assert.equal(generated.frameAlpha,.2);assert.equal(owner.getStatus().active,false);
+  context.encoder=null;events.length=0;
+  const real={skipSceneRender:false,frameAlpha:.2,resetMotionBlur:false};context.begin(real);
+  assert.equal(real.frameAlpha,1);assert.equal(real.resetMotionBlur,true);
+  assert.ok(events.findIndex(row=>Array.isArray(row)&&row[0]==='aerial')<events.indexOf('encoder'));
+  assert.ok(events.indexOf('aerial:exposure')<events.indexOf('encoder'));await owner.close();
 });

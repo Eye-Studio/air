@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { setImmediate as tick } from 'node:timers/promises';
+import {createAdaptiveAerial} from '../rhi/adaptive-aerial.mjs';
 
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const deferred = () => {
@@ -21,6 +22,7 @@ function host({ devicePromise, reflection = Promise.resolve(), failPost = false 
     navigator: { gpu: { requestAdapter: async () => ({ limits: { maxStorageTexturesPerShaderStage: 8 },
       requestDevice: () => devicePromise ?? Promise.resolve(device) }), getPreferredCanvasFormat: () => 'bgra8unorm' } },
     window: {
+      EngineAdaptiveAerial: {create:createAdaptiveAerial},
       EngineRHIUtils: {}, EngineWebGPUUniforms: {},
       EngineWebGPUTextures: { createWebGPUSceneTextures: async () => ({ dispose: () => events.push('textures') }) },
       EngineWebGPUSceneBuffers: { createWebGPUSceneBuffers: () => ({ dispose: () => events.push('buffers') }) },

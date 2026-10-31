@@ -35,3 +35,18 @@ test('daylight is explicit QA authoring, not an implicit camera side effect', ()
   assert.ok(Math.abs(dot(light,light)-1)<1e-12);
   assert.ok(Math.abs(light.y-Math.sin(23*Math.PI/180))<1e-12);
 });
+
+test('authored pitch rotates about local east without moving the camera or forcing sunlight',()=>{
+  const query='?geoLat=23&geoLon=0.062&geoHeight=1000';
+  const initial=createGeographicView(query,world,body),radial=world.geographicFrame({lat:23,lon:.062,height:1000},body).up;
+  assert.deepEqual(createGeographicView(query+'&geoPitch=-90',world,body),initial);
+  for(const pitch of [-90,-30,0,60,90]){
+    const view=createGeographicView(query+'&geoPitch='+pitch,world,body);
+    assert.deepEqual(view.eye,initial.eye);assert.equal(view.sunDirection,null);
+    for(const axis of [view.forward,view.up,view.right])assert.ok(Math.abs(dot(axis,axis)-1)<1e-12);
+    assert.ok(Math.abs(dot(view.forward,view.up))<1e-12);
+    assert.ok(Math.abs(dot(view.forward,radial)-Math.sin(pitch*Math.PI/180))<1e-12);
+  }
+  for(const suffix of ['','NaN','91','-91','0&geoPitch=1'])assert.throws(()=>createGeographicView(query+'&geoPitch='+suffix,world,body),/pitch/);
+  assert.throws(()=>createGeographicView('?geoPitch=0',world,body),/requires/);
+});

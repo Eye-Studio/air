@@ -14,10 +14,11 @@ vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
 async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room',
-  precisionQA = false, framePerfEnabled = false } = {}) {
+  precisionQA = false, framePerfEnabled = false, adaptive = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     primaryHitDiagnostics: false, precisionQA, framePerfEnabled, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
+    adaptiveAtmosphereCheckbox:{checked:adaptive},
     globalReliefPayload: null,
     document: { getElementById: () => diagnosticToggle, documentElement: { lang: 'en' } },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
@@ -47,6 +48,14 @@ test('actual browser init passes persisted actor GPU choice as typed RHI capabil
     assert.equal(options.characterGpuRefit, requested === 'gpu');
     assert.match(status.textContent, requested === 'gpu' ? /GPU/ : /CPU/);
   }
+});
+
+test('adaptive atmosphere remains explicit and scoped to ordinary Earth',async()=>{
+  assert.equal((await start({sceneMode:'earth',adaptive:true})).options.adaptiveAerialField,true);
+  for(const sceneMode of ['lab-room','orbit','lake'])assert.equal((await start({sceneMode,adaptive:true})).options.adaptiveAerialField,false);
+  for(const patch of [{sceneMode:'earth',adaptive:false},{sceneMode:'earth',adaptive:true,rocketMission:true},
+    {sceneMode:'earth',adaptive:true,precisionQA:true}])assert.equal((await start(patch)).options.adaptiveAerialField,false);
+  assert.equal((await start({sceneMode:'earth',framePerfEnabled:true,search:'?framePerf=1&aerialAuto=1'})).options.adaptiveAerialField,true);
 });
 
 test('only explicit local profiled QA values override the renderer primary sky policy', async () => {

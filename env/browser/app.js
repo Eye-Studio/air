@@ -258,6 +258,7 @@ const {
   sunAzimuthSlider,
   sunIntensitySlider,
   enableAtmosphereCheckbox,
+  adaptiveAtmosphereCheckbox,
   atmosphereDensitySlider,
   atmosphereThicknessSlider,
   atmosphereRSlider,
@@ -523,6 +524,13 @@ listenScene(sunIntensitySlider, 'input', () => {
 });
 listenScene(enableAtmosphereCheckbox, 'change', () => {
   enableAtmosphere = enableAtmosphereCheckbox.checked;
+});
+listenScene(adaptiveAtmosphereCheckbox, 'change', () => {
+  const enabled = ACTIVE_SCENE === 'earth' && !rocketMission && adaptiveAtmosphereCheckbox.checked;
+  const failed = rhi?.getAerialFieldStatus?.().automatic.state === 'error';
+  rhi?.setAdaptiveAerialFieldEnabled(enabled);
+  if (enabled && failed) rhi.retryAdaptiveAerialField().catch(error => console.warn('Adaptive atmosphere retry failed:', error));
+  forceResetAccumulation = true;
 });
 listenScene(atmosphereDensitySlider, 'input', () => {
   atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
@@ -1644,6 +1652,10 @@ async function initRHI() {
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
+      && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
+        && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && new URLSearchParams(location.search).get('aerialAuto') === '1'),
     lazyPrimaryTransmission,
     reliefSourcePolicy: initialReliefSourcePolicy.mode,
     reliefSourceCapability: initialReliefSourcePolicy.capability,
@@ -3024,6 +3036,7 @@ function render(timeMs) {
   if (corePreparationState && corePreparationState !== 'ready') forceResetAccumulation = true;
   if (rhi.needsTransmissionRealFrame?.()) forceResetAccumulation = true;
   if (rhi.needsReliefRealFrame?.()) forceResetAccumulation = true;
+  if (rhi.needsAerialRealFrame?.()) forceResetAccumulation = true;
   const resetAccumulation = forceResetAccumulation;
   if (!pathTracingActive || resetAccumulation) {
     pathSampleCount = 0;

@@ -47,6 +47,7 @@
     { id: 'sunAzimuth', field: 'sunAzimuth', parse: (el) => parseFloat(el.value) },
     { id: 'sunIntensity', field: 'sunIntensity', parse: (el) => parseFloat(el.value) },
     { id: 'enableAtmosphere', field: 'enableAtmosphere', parse: (el) => el.checked },
+    { id: 'adaptiveAtmosphere', field: 'adaptiveAtmosphere', parse: (el) => el.checked },
     { id: 'atmosphereDensity', field: 'atmosphereDensity', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'atmosphereThickness', field: 'atmosphereThickness', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'atmosphereR', field: 'atmosphereColor.r', parse: (el) => parseFloat(el.value) / 100 },

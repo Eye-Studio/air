@@ -272,7 +272,23 @@
     createGpuFrameTimer,
   };
 
-async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'full', reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy', progressiveCore = false, lazyPrimaryTransmission = false, primaryHitDiagnostics = false, primaryGlassDemand = false, maxBoxes = 32, maxLineLights = 8, groundTextureURL, nightTextureURL, labTextureURLs, primaryTransmission = true, primaryWater = true, worldGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false, characterMappedUploads = false, characterUploadAdmission = false, characterGpuRefit = false, onCharacterShadowFallback = null, initialSpecular = true, initialGlossy = true, forceGlossy = false, initialIndirect = true, forceIndirect = false, onStage: reportStage, signal, proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false }) {
+async function createWebGPURHI(canvas, {
+    maxSpheres, maxBoxes = 32, maxLineLights = 8,
+    reliefSourceCapability = 'full',
+    reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
+    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
+    primaryHitDiagnostics = false, primaryGlassDemand = false,
+    groundTextureURL, nightTextureURL, labTextureURLs,
+    primaryTransmission = true, primaryWater = true, worldGeometry = true,
+    lineLighting = true, glassSkyStage = false, globalRelief = false,
+    cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
+    characterMappedUploads = false, characterUploadAdmission = false,
+    characterGpuRefit = false, onCharacterShadowFallback = null,
+    initialSpecular = true, initialGlossy = true, forceGlossy = false,
+    initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
+    proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
+  }) {
+    if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
@@ -328,6 +344,7 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
     let context, sceneBuffers, sceneTextures, proPipelines, targets;
     let gpuTimer = null;
     let primaryReadback = null;
+    let adaptiveAerialOwner = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
@@ -457,6 +474,10 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
     });
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
+    adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
+      prepare: () => proPipelines.prepareAerialField(),
+      publish: enabled => proPipelines.setAerialFieldEnabled(enabled),
+      isClosed: () => disposed || !!signal?.aborted });
     exposureMeter = window.EngineExposureMeter?.create(device, {
       onError: error => console.warn('HDR exposure meter unavailable', error),
     }) ?? null;
@@ -639,6 +660,8 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
 
     let frame = null;
     let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
+    let lastAerialSelection = null;
+    const aerialSelectionByView = [];
     if (primaryHitDiagnostics) {
       primaryReadback = window.EngineWebGPUPrimaryReadback.create({ device, targets,
         getFrame: () => primaryFrame, isClosed: () => disposed || !!signal?.aborted });
@@ -779,6 +802,10 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
+      getAerialFieldStatus() { return Object.freeze({ selection: lastAerialSelection, automatic: adaptiveAerialOwner.getStatus() }); },
+      setAdaptiveAerialFieldEnabled(enabled) { mutableRigidResources(); adaptiveAerialOwner.setRequested(enabled); },
+      retryAdaptiveAerialField() { mutableRigidResources(); return adaptiveAerialOwner.retry(); },
+      needsAerialRealFrame() { return adaptiveAerialOwner.needsRealFrame(); },
       requestAerialFieldComparison() {
         if (disposed || encoder) return Promise.reject(Error('Aerial comparison requires an open idle renderer'));
         if (!proPipelines.isCoreReady() || !proPipelines.getAerialFieldComparisonRuntime()
@@ -790,6 +817,10 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
       getAerialFieldComparisonStatus() { return targets.getAerialComparisonStatus(); },
       setAerialFieldEnabled(enabled) {
         mutableRigidResources();
+        const automatic = adaptiveAerialOwner.getStatus();
+        if (automatic.requested || automatic.active || adaptiveAerialOwner.needsRealFrame()) {
+          throw Error('Finish disabling adaptive atmosphere before manual selection');
+        }
         if (proPipelines.setAerialFieldEnabled(enabled)) exposureMeter?.invalidate();
       },
       waitForGpu() { return device.queue.onSubmittedWorkDone(); },
@@ -834,11 +865,12 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
         const aerialComparisonStopped = targets.closeAerialComparison?.();
+        const adaptiveAerialStopped = adaptiveAerialOwner?.close();
         disposePromise = (async () => {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
@@ -963,6 +995,9 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+        }
         abortTransmissionSample();
         if (proPipelines.consumeReliefPublication?.(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true;
@@ -1066,11 +1101,33 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
               });
             }
           }
+          let bodyCoverage = 0, coverage = null;
+          const aerialView = { cameraHeight: view.cameraHeight, atmosphereThickness: frame.atmosphereThickness,
+            atmosphereEnabled: frame.enableAtmosphere >= 0.5, cloudsEnabled: frame.cloudLayer?.enabled === true,
+            waterEnabled: primaryWater, worldRadius: frame.gravityBodyRadius ?? 6371000 };
+          const automaticAerial = adaptiveAerialOwner.getStatus().requested;
+          const monoAerial = viewWidth === targets.state.targetWidth && viewHeight === targets.state.targetHeight
+            && Math.trunc(Math.fround(view.eyeOffsetX)) === 0;
+          const wantsAerial = proPipelines.aerialFieldEnabled || automaticAerial;
+          if (wantsAerial
+              && (!automaticAerial || monoAerial)
+              && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage: 1 })) {
+            coverage = window.EngineAerialFieldPolicy.estimateBodyCoverage({
+              camera: view.camPos, center: view.bodyCenter, radius: frame.gravityBodyRadius ?? 6371000,
+              forward: { x: uniformData[72], y: uniformData[73], z: uniformData[74] },
+              right: { x: uniformData[76], y: uniformData[77], z: uniformData[78] },
+              up: { x: uniformData[80], y: uniformData[81], z: uniformData[82] },
+              fov: frame.fov, width: viewWidth, height: viewHeight,
+              coverageSampleIndex: view.coverageSampleIndex ?? 0,
+            });
+            bodyCoverage = coverage.fraction;
+          }
+          adaptiveAerialOwner.observeEligibleView(wantsAerial && monoAerial && worldGeometry && !cooperativeAtmosphere
+            && proPipelines.reliefSourceCapability === 'full'
+            && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
             clouds: frame.cloudLayer?.enabled === true,
-            aerialFieldView: { cameraHeight: view.cameraHeight, atmosphereThickness: frame.atmosphereThickness,
-              atmosphereEnabled: frame.enableAtmosphere >= 0.5, cloudsEnabled: frame.cloudLayer?.enabled === true,
-              waterEnabled: primaryWater, worldRadius: frame.gravityBodyRadius ?? 6371000 },
+            aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
             deferOutput: !!frame.rasterRigidPending && !frame.rasterCharacterPending,
             // The preliminary image supplies reflections/depth; optics run after the mesh.
@@ -1086,6 +1143,18 @@ async function createWebGPURHI(canvas, { maxSpheres, reliefSourceCapability = 'f
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
             } : undefined,
           };
+          if (wantsAerial || lastAerialSelection?.requested) {
+            const active = Boolean(proPipelines.getAerialFieldRuntime(proDispatch.aerialFieldView));
+            const previous = aerialSelectionByView[viewSlot];
+            if (previous !== active && (previous !== undefined || active)) {
+              frame.frameAlpha = 1; frame.resetMotionBlur = true; uniformData[23] = 1;
+              device.queue.writeBuffer(uniformBuffers[viewSlot], 0, uniformData);
+              exposureMeter?.invalidate();
+            }
+            aerialSelectionByView[viewSlot] = active;
+            lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
+              active, coverage, viewSlot, cameraHeight: view.cameraHeight });
+          }
           targets.dispatchProRender(
             encoder,
             proPipelines,

@@ -1,5 +1,7 @@
 (function () {
   const entries = [
+    ['Adaptive atmosphere', 'Адаптивная атмосфера', 'Adaptive atmosphere'],
+    ['Prepare atmospheric reuse only for useful clear ground views; other views keep standard atmosphere.', 'Оптимизация атмосферы для ясных видов поверхности. В остальных ракурсах используется стандартный расчёт.', 'Prepare atmospheric reuse only for useful clear ground views; other views keep standard atmosphere.'],
     ['Retry geographic data', 'Повторить загрузку геоданных', 'Retry geographic data'],
     ['Clouds: off.', 'Облака выключены.', 'Clouds: off.'],
     ['Clouds: off; finishing the current shader.', 'Облака выключены; завершается текущий шейдер.', 'Clouds: off; finishing the current shader.'],
